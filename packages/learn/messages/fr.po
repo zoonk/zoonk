@@ -1211,7 +1211,6 @@ msgstr "Ouvrir la source"
 #: src/_components/stage-lessons.tsx
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/home/home-week-added.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/missions/onboarding-missions-list.tsx
@@ -1220,6 +1219,7 @@ msgstr "Ouvrir la source"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
+#: src/week/week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -1641,7 +1641,8 @@ msgid "Explain"
 msgstr "Explication"
 
 #: src/_components/week-days-row.tsx
-#: src/home/home-week-sheet.tsx
+#: src/stages/stages-menu.tsx
+#: src/week/week-sheet.tsx
 msgctxt "PtxhIN"
 msgid "This week"
 msgstr "Cette semaine"
@@ -5058,44 +5059,6 @@ msgstr "Leçon 1"
 msgctxt "dcRwV1"
 msgid "Your progress"
 msgstr "Ta progression"
-
-#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
-#: src/home/home-week-added.tsx
-msgctxt "oXgNDY"
-msgid "{time} more"
-msgstr "{time} de plus"
-
-#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
-#: src/home/home-week-added.tsx
-msgctxt "_DUZki"
-msgid "{count, number} more"
-msgstr "{count, number} de plus"
-
-#: src/home/home-week-added.tsx
-msgctxt "t1zI4h"
-msgid "New topics"
-msgstr "Nouveaux sujets"
-
-#: src/home/home-week-added.tsx
-msgctxt "IWrblK"
-msgid "Reviews done"
-msgstr "Révisions terminées"
-
-#: src/home/home-week-added.tsx
-msgctxt "mioNGq"
-msgid "Mistakes fixed"
-msgstr "Erreurs corrigées"
-
-#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
-#: src/home/home-week-added.tsx
-msgctxt "HZneUP"
-msgid "{topic} · {from} to {to}"
-msgstr "{topic} · de {from} à {to}"
-
-#: src/home/home-week-added.tsx
-msgctxt "YZYqtB"
-msgid "Most improved"
-msgstr "Plus forte progression"
 
 #. Under “Review”, on the screen that offers it as what to do next.
 #: src/home/use-cover-words.ts
@@ -13553,6 +13516,44 @@ msgstr "environ {time}"
 msgctxt "tmcr8K"
 msgid "Lesson 1 · {time}"
 msgstr "Leçon 1 · {time}"
+
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#: src/week/week-added.tsx
+msgctxt "oXgNDY"
+msgid "{time} more"
+msgstr "{time} de plus"
+
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#: src/week/week-added.tsx
+msgctxt "_DUZki"
+msgid "{count, number} more"
+msgstr "{count, number} de plus"
+
+#: src/week/week-added.tsx
+msgctxt "t1zI4h"
+msgid "New topics"
+msgstr "Nouveaux sujets"
+
+#: src/week/week-added.tsx
+msgctxt "IWrblK"
+msgid "Reviews done"
+msgstr "Révisions terminées"
+
+#: src/week/week-added.tsx
+msgctxt "mioNGq"
+msgid "Mistakes fixed"
+msgstr "Erreurs corrigées"
+
+#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
+#: src/week/week-added.tsx
+msgctxt "HZneUP"
+msgid "{topic} · {from} to {to}"
+msgstr "{topic} · de {from} à {to}"
+
+#: src/week/week-added.tsx
+msgctxt "YZYqtB"
+msgid "Most improved"
+msgstr "Plus forte progression"
 
 #. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx

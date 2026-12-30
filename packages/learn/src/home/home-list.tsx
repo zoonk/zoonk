@@ -33,13 +33,13 @@ import { MissionsRow } from "../missions/missions-row";
 import { MissionsSection } from "../missions/missions-section";
 import { DailyMissionsTomorrow, OnboardingMissionsRow } from "../missions/onboarding-missions-row";
 import { PageMissionRow } from "../missions/page-mission-row";
+import { WeekSheet } from "../week/week-sheet";
 import { getLessonAllowance } from "./home-allowance";
 import { HomeChangeNotice } from "./home-change-notice";
 import { useHome } from "./home-context";
 import { HomeExamChoice } from "./home-exam-choice";
 import { HomeFocusTest } from "./home-focus-test";
 import { HomeRebuild } from "./home-rebuild";
-import { HomeWeekSheet } from "./home-week-sheet";
 
 type QuietKind = LearnQuietRow["kind"];
 
@@ -297,7 +297,8 @@ export function HomeList({
 
 /** Beside the stage where there's room: the missions in full, one's own page, then the week. */
 export function HomeAside() {
-  const { days, today } = useHome().learn.week;
+  const { actions, learn } = useHome();
+  const { days, today } = learn.week;
 
   return (
     <>
@@ -306,7 +307,11 @@ export function HomeAside() {
         <HomePageMission />
       </ListGroup>
       <WeekDaysSection days={days} today={today}>
-        <HomeWeekSheet />
+        <WeekSheet
+          collectionHref={actions.collectionHref}
+          readWeeklyRecap={actions.readWeeklyRecap}
+          week={learn.week}
+        />
       </WeekDaysSection>
     </>
   );

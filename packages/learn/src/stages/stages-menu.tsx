@@ -11,6 +11,7 @@ import {
 import {
   AwardIcon,
   BookOpenIcon,
+  CalendarCheckIcon,
   CalendarDaysIcon,
   CrosshairIcon,
   EllipsisIcon,
@@ -130,7 +131,7 @@ function TestItems({ links }: { links: StagesLinks }) {
 }
 
 /** What the page can open over its stages. */
-export type StagesSheet = "chapters" | "examDate" | "skipped";
+export type StagesSheet = "chapters" | "examDate" | "skipped" | "week";
 
 function SheetItems({
   hasChapters,
@@ -195,6 +196,11 @@ export function StagesMenu({
       <PlanMenuTrigger busy={goal.isPending} />
 
       <DropdownMenuContent align="end" className={MENU_CLASS}>
+        <DropdownMenuItem aria-haspopup="dialog" onClick={() => onOpen("week")}>
+          <CalendarCheckIcon aria-hidden="true" />
+          {t("This week")}
+        </DropdownMenuItem>
+
         {links.exam && (
           <DropdownMenuItem render={<LearnLink href={links.exam} />}>
             <GraduationCapIcon aria-hidden="true" />

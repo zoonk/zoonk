@@ -27,7 +27,6 @@ import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
 import { usePathStageName } from "../stages/stage-name";
-import { useHome } from "./home-context";
 import { type WeeklyRecapState } from "./use-weekly-recap";
 
 const SKELETON_ROWS = 3;
@@ -126,10 +125,17 @@ function AddedRow({
 }
 
 /** The week's wins beside the trophy's medal, opening the collection. */
-function ChallengeWinsRow({ total, week }: { total: number; week: number }) {
+function ChallengeWinsRow({
+  collectionHref,
+  total,
+  week,
+}: {
+  collectionHref: string;
+  total: number;
+  week: number;
+}) {
   const format = useFormatter();
   const label = useChallengeWinsLabel();
-  const { collectionHref } = useHome().actions;
   const trophy = getTrophy(total);
 
   return (
@@ -151,7 +157,7 @@ function ChallengeWinsRow({ total, week }: { total: number; week: number }) {
 }
 
 /** A row with nothing to say isn't drawn, so a light week is a short list. */
-function AddedRows({ recap }: { recap: WeekSummary }) {
+function AddedRows({ collectionHref, recap }: { collectionHref: string; recap: WeekSummary }) {
   const t = useExtracted();
   const format = useFormatter();
   const formatShare = useFormatShare();
@@ -188,7 +194,9 @@ function AddedRows({ recap }: { recap: WeekSummary }) {
             />
           ),
       )}
-      {wins > 0 && <ChallengeWinsRow total={challengeWins} week={wins} />}
+      {wins > 0 && (
+        <ChallengeWinsRow collectionHref={collectionHref} total={challengeWins} week={wins} />
+      )}
       {turnaround && (
         <AddedRow
           chevronSpace={chevronSpace}
@@ -215,9 +223,15 @@ function AddedRows({ recap }: { recap: WeekSummary }) {
 }
 
 /** What the week added: stages, topics, reviews, fixes, wins and the topic that grew the most. */
-export function WeekAdded({ state }: { state: WeeklyRecapState }) {
+export function WeekAdded({
+  collectionHref,
+  state,
+}: {
+  collectionHref: string;
+  state: WeeklyRecapState;
+}) {
   if (state.recap) {
-    return <AddedRows recap={state.recap} />;
+    return <AddedRows collectionHref={collectionHref} recap={state.recap} />;
   }
 
   if (state.status === "failed") {

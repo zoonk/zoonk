@@ -1269,6 +1269,7 @@
     "./view-models/language/language-view-contract": "./src/view-models/language/language-view-contract.ts",
     "./view-models/learn/get-goal-stage": "./src/view-models/learn/get-goal-stage.ts",
     "./view-models/learn/get-goal-stages": "./src/view-models/learn/get-goal-stages.ts",
+    "./view-models/learn/get-goal-week": "./src/view-models/learn/get-goal-week.ts",
     "./view-models/learn/get-learn": "./src/view-models/learn/get-learn.ts",
     "./view-models/learn/learn-contract": "./src/view-models/learn/learn-contract.ts",
     "./view-models/map/get-field-map-view": "./src/view-models/map/get-field-map-view.ts",

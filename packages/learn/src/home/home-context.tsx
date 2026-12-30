@@ -1,6 +1,5 @@
 "use client";
 
-import { type WeekSummary } from "@zoonk/core/milestones/contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
@@ -12,6 +11,7 @@ import { type PageMissionLinks } from "../missions/page-mission-links";
 import { type LessonReadiness } from "../session/session-types";
 import { type StartStop } from "../session/set-stops";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
+import { type ReadWeeklyRecap } from "../week/use-weekly-recap";
 
 /** The change an exam choice made to the plan, as far as Learn needs it to undo it. */
 export type ExamChoiceChange = { canUndo: boolean; id: string };
@@ -32,6 +32,8 @@ export type HomeActions = {
   courseHref: (course: NextCourse) => string;
   dismissFocusTest: () => Promise<boolean>;
   examHref: string;
+  /** The Trickster's intro, or his result once he was fought. */
+  fightHref: (planItemId: string) => string;
   /** After the exam's day: goes on with the lessons left. */
   keepStudying: () => Promise<boolean>;
   lessonAgainHref: (lessonId: string) => string;
@@ -45,11 +47,7 @@ export type HomeActions = {
   /** Asks for what's next to be prepared, when nobody is preparing it. */
   prepare: () => Promise<boolean>;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
-  /**
-   * What the week adds up to so far; null when it couldn't be read. A company's site leaves it out,
-   * since it counts everything the learner does on Zoonk.
-   */
-  readWeeklyRecap?: () => Promise<WeekSummary | null>;
+  readWeeklyRecap?: ReadWeeklyRecap;
   /** Reads Learn again only when the plan changed since it was read. */
   refresh: () => unknown;
   reread: () => void;

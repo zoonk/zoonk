@@ -1505,7 +1505,7 @@ msgstr "Entraînement à la rédaction"
 
 #: src/exam/exam-page.tsx
 #: src/frame/learner-sections.tsx
-#: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-chooser-bar.tsx
 #: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
@@ -1808,6 +1808,7 @@ msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "Les questions auxquelles tu as mal répondu, pourquoi, et de quoi t’entraîner jusqu’à trouver les bonnes réponses."
 
+#: src/mock/mock-chooser-bar.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"

@@ -3,6 +3,7 @@
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
 import { type PlanTutor } from "@zoonk/learn/plan/plan-context";
+import { showView } from "@zoonk/learn/shell/app-history";
 import {
   type GoalStanding,
   type GoalStatusControl,
@@ -11,18 +12,22 @@ import {
   StagesScreen,
 } from "@zoonk/learn/stages/stages-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import { type WeekSheetProps } from "@zoonk/learn/week/week-sheet";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
 import { currentVisit } from "@zoonk/utils/page-visit";
 import { useSearchParams } from "next/navigation";
 import { claimCourseCertificateAction } from "../components/learn/certificate-actions";
 import { recordCertificateClaimArrival } from "../components/learn/certificate-claim-arrival";
+import { useLearnerSite } from "../components/learn/learner-site";
 import { useRouter } from "../i18n/navigation";
 import { getPlanFocusTestHref } from "../lib/focus-test/focus-test-href";
 import { RebuildFollower } from "../lib/goals/rebuild-follower";
 import { callHref } from "../lib/language/call-href";
 import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change";
 import { useTutorPlanDecision } from "../lib/learn/use-tutor-plan-decision";
+import { MENU_URLS } from "../lib/menu-urls";
+import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
 import { useTopicOutlineActions } from "../lib/topic-outlines/use-topic-outline-actions";
 import { getStagesHref, getStagesLinks } from "./stages-hrefs";
@@ -78,6 +83,7 @@ type StagesClientProps = Omit<
   | "standing"
   | "subject"
   | "tutor"
+  | "week"
 > & {
   certificates: FieldMapView["certificates"];
   goalId: string;
@@ -86,6 +92,7 @@ type StagesClientProps = Omit<
   lessons: Extract<GoalStanding, { kind: "lessons" }> | null;
   readAt: number;
   startNextLevel: () => Promise<boolean>;
+  week: WeekSheetProps["week"];
 };
 
 /** One opens its page; several open Certificates, marked for Plus while any is locked. */
@@ -133,6 +140,7 @@ export function StagesClient({
   lessons,
   readAt,
   startNextLevel,
+  week,
   ...props
 }: StagesClientProps & { buddy: PlanTutor["buddy"] }) {
   const router = useRouter();
@@ -175,6 +183,7 @@ export function StagesClient({
     return true;
   };
 
+  const { company } = useLearnerSite();
   const { rebuild } = props.goal;
   const subject = useSearchParams().get("subject");
 
@@ -212,7 +221,7 @@ export function StagesClient({
         }}
         goalStatus={status}
         links={getStagesLinks({ goalId, goalKind: props.goal.kind })}
-        onPickSubject={(key) => globalThis.history.replaceState(null, "", getStagesHref(key))}
+        onPickSubject={(key) => showView(getStagesHref(key), "replace")}
         openAdjust={arrival === "adjust"}
         openChapters={arrival === "chapters"}
         openFocus={arrival === "choose"}
@@ -220,6 +229,13 @@ export function StagesClient({
         standing={languageStanding ?? lessons}
         subject={subject}
         tutor={{ buddy, decide, href: "/buddy" }}
+        week={{
+          collectionHref: MENU_URLS.collection,
+          readWeeklyRecap: company
+            ? undefined
+            : () => readWeeklyRecap({ goalId, weekStart: week.today }),
+          week,
+        }}
       />
     </TopicOutlineProvider>
   );

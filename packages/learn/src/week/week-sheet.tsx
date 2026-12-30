@@ -7,15 +7,15 @@ import { isoDateToUtc } from "@zoonk/utils/date-format";
 import { useExtracted, useFormatter } from "next-intl";
 import { WEEK_ROW_CLASS, WeekDayLetter, useWeekDayText } from "../_components/week-row";
 import { useFormatDuration } from "../_utils/time-format";
-import { useHome } from "./home-context";
-import { WeekAdded, WeekGain, WeekQuestions } from "./home-week-added";
-import { useWeeklyRecap } from "./use-weekly-recap";
+import { type ReadWeeklyRecap, useWeeklyRecap } from "./use-weekly-recap";
+import { WeekAdded, WeekGain, WeekQuestions } from "./week-added";
 
 const SECONDS_PER_MINUTE = 60;
 const PERCENT = 100;
 const LEAST_FILL = 8;
 
-type WeekDay = GoalLearnView["week"]["days"][number];
+type StudyWeek = GoalLearnView["week"];
+type WeekDay = StudyWeek["days"][number];
 
 /** Whole minutes, so a day with any time never reads as none. */
 function toMinutes(seconds: number): number {
@@ -32,7 +32,7 @@ function WeekDayColumn({ day, isToday, most }: { day: WeekDay; isToday: boolean;
   const drawn = minutes > 0 || day.studied;
 
   return (
-    <li className="flex min-w-0 flex-1 flex-col items-center gap-1.5" data-slot="home-week-day">
+    <li className="flex min-w-0 flex-1 flex-col items-center gap-1.5" data-slot="week-day">
       <span className="sr-only">{dayText({ date, isToday, studied: day.studied })}</span>
       {minutes > 0 && <span className="sr-only">{formatDuration(minutes)}</span>}
       <span aria-hidden="true" className="text-2xs h-4 font-mono tabular-nums">
@@ -54,9 +54,8 @@ function WeekDayColumn({ day, isToday, most }: { day: WeekDay; isToday: boolean;
   );
 }
 
-function WeekDayColumns() {
+function WeekDayColumns({ week: { days, today: localDate } }: { week: StudyWeek }) {
   const t = useExtracted();
-  const { days, today: localDate } = useHome().learn.week;
   const most = Math.max(1, ...days.map((day) => day.seconds));
 
   return (
@@ -68,13 +67,19 @@ function WeekDayColumns() {
   );
 }
 
-/** The week behind Learn's side panel: its time, each day's share of it, then what it added up to. */
-export function HomeWeekSheet() {
+export type WeekSheetProps = {
+  collectionHref: string;
+  readWeeklyRecap?: ReadWeeklyRecap;
+  week: StudyWeek;
+};
+
+/** A goal's week in its sheet: its time, each day's share of it, then what it added up to. */
+export function WeekSheet({ collectionHref, readWeeklyRecap, week }: WeekSheetProps) {
   const formatDuration = useFormatDuration();
-  const { days } = useHome().learn.week;
+  const { days } = week;
   const seconds = days.reduce((total, day) => total + day.seconds, 0);
   const begun = seconds > 0 || days.some((day) => day.studied);
-  const { offered, retry, state } = useWeeklyRecap({ enabled: begun });
+  const { offered, retry, state } = useWeeklyRecap({ enabled: begun, readWeeklyRecap });
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,8 +98,8 @@ export function HomeWeekSheet() {
         </div>
       )}
 
-      <WeekDayColumns />
-      {begun && offered && <WeekAdded state={state} />}
+      <WeekDayColumns week={week} />
+      {begun && offered && <WeekAdded collectionHref={collectionHref} state={state} />}
     </div>
   );
 }

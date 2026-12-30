@@ -24,6 +24,7 @@ import { FocusSheet } from "../plan/plan-focus";
 import { PlanPlacementTest } from "../plan/plan-placement-test";
 import { PlanSuggestionProvider } from "../plan/plan-suggestion";
 import { type PlanEnd } from "../plan/plan-suggestion-context";
+import { type WeekSheetProps } from "../week/week-sheet";
 import { ChaptersSheet } from "./chapters-sheet";
 import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-actions";
 import { type PlanChapter } from "./plan-chapters";
@@ -34,6 +35,7 @@ import { StagesBar } from "./stages-bar";
 import { type StagesLinks, getPlanLibraryCourse } from "./stages-links";
 import { AdjustPlanButton, StagesMenu, type StagesSheet } from "./stages-menu";
 import { StagesPath } from "./stages-path";
+import { StagesWeekSheet } from "./stages-week-sheet";
 import { type GoalStanding } from "./standing-sheet";
 
 export type { PlanEnd } from "../plan/plan-suggestion-context";
@@ -97,7 +99,8 @@ function StagesSheets({
   links,
   onChange,
   sheet,
-}: Pick<StagesBodyProps, "chapters" | "links"> & {
+  week,
+}: Pick<StagesBodyProps, "chapters" | "links" | "week"> & {
   onChange: (sheet: StagesSheet | null) => void;
   sheet: StagesSheet | null;
 }) {
@@ -111,6 +114,7 @@ function StagesSheets({
       <ChaptersSheet chapters={chapters ?? []} links={links} {...sheetProps("chapters")} />
       <ExamDateSheet {...sheetProps("examDate")} />
       <SkippedSheet {...sheetProps("skipped")} />
+      <StagesWeekSheet {...sheetProps("week")} week={week} />
     </>
   );
 }
@@ -130,6 +134,8 @@ type StagesBodyProps = {
   standing: GoalStanding | null;
   /** The key of the one subject shown. */
   subject: string | null;
+  /** The goal's own week. */
+  week: WeekSheetProps;
 };
 
 function StagesBody({
@@ -145,6 +151,7 @@ function StagesBody({
   stages,
   standing,
   subject,
+  week,
 }: StagesBodyProps) {
   const { goal, plan } = usePlanScreen();
   const [sheet, setSheet] = useOpenSheet(openChapters);
@@ -208,7 +215,13 @@ function StagesBody({
         {bottomBar}
       </div>
 
-      <StagesSheets chapters={chapters} links={links} onChange={setSheet} sheet={sheet} />
+      <StagesSheets
+        chapters={chapters}
+        links={links}
+        onChange={setSheet}
+        sheet={sheet}
+        week={week}
+      />
       {canAdjust && <PlanEditor onOpenChange={editor.setIsOpen} open={editor.isOpen} />}
       <GoalMenuDialogs goalTitle={goal.displayName} menu={goalMenu} />
     </PlanSuggestionProvider>

@@ -1505,7 +1505,7 @@ msgstr "文章を書く練習"
 
 #: src/exam/exam-page.tsx
 #: src/frame/learner-sections.tsx
-#: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-chooser-bar.tsx
 #: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
@@ -1808,6 +1808,7 @@ msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "間違えた問題とその理由を振り返り、正解できるまで練習できます。"
 
+#: src/mock/mock-chooser-bar.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"

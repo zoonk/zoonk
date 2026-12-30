@@ -5,6 +5,7 @@ import { type GoalStages } from "@zoonk/core/plans/stage-contract";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
 import { getGoalStages } from "@zoonk/core/view-models/learn/get-goal-stages";
+import { getGoalWeek } from "@zoonk/core/view-models/learn/get-goal-week";
 import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
 import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
@@ -29,6 +30,7 @@ import { setReadingScriptAction } from "../lib/language/reading-script-action";
 import { skipAlphabetAction } from "../lib/language/skip-alphabet-action";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
 import { getReadAt } from "../lib/learn/read-at";
+import { getStudyTimeZone } from "../lib/learner/learner-clock";
 import { continueNextLevelAction } from "./plan-actions";
 import { StagesClient, StagesFocusClient } from "./stages-client";
 import { StagesNoGoal } from "./stages-no-goal";
@@ -237,6 +239,7 @@ async function StagesContent({ searchParams }: Props) {
     buddy,
     activeGoal,
     owned,
+    week,
   ] = await Promise.all([
     getReadAt(),
     getPlanTabPathView(),
@@ -246,6 +249,9 @@ async function StagesContent({ searchParams }: Props) {
     getLearnerBuddy(),
     goalRead,
     goalRead.then((goal) => (goal ? getOwnedGoal(goal.id) : null)),
+    Promise.all([goalRead, getStudyTimeZone()]).then(([goal, timeZone]) =>
+      goal ? getGoalWeek({ goalId: goal.id, timeZone }) : null,
+    ),
   ]);
 
   // A quick explanation has no stages, so the page offers to start a goal.
@@ -259,7 +265,7 @@ async function StagesContent({ searchParams }: Props) {
 
   const shown = getShownPlan({ owned, result });
 
-  if (!shown || listed?.status !== "ready") {
+  if (!shown || !week || listed?.status !== "ready") {
     return activeGoal ? <StagesWithoutPlan goal={activeGoal} /> : <StagesNoGoal />;
   }
 
@@ -305,6 +311,7 @@ async function StagesContent({ searchParams }: Props) {
       shareHref={`/plan-link/${plan.planId}`}
       stages={stages}
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
+      week={week}
     />
   );
 }
