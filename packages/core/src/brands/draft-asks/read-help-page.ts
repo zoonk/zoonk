@@ -86,10 +86,12 @@ function renumber({ kept, text }: { kept: readonly unknown[]; text: string }): s
     }
   }
 
-  return text.replaceAll(/\[picture (?<number>\d+)\]\n?/gu, (_mark, number: string) => {
-    const now = numbers.get(Number(number));
-    return now ? `[picture ${now}]\n` : "";
-  });
+  return text
+    .replaceAll(/\[picture (?<number>\d+)\]\n?/gu, (_mark, number: string) => {
+      const now = numbers.get(Number(number));
+      return now ? `[picture ${now}]\n` : "";
+    })
+    .trim();
 }
 
 export type HelpPage<Kept> = { pictures: Kept[]; text: string };

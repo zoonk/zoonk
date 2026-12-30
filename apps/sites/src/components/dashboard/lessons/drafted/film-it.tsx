@@ -49,8 +49,10 @@ export function FilmIt({ isFree, place }: { isFree: boolean; place: DraftPlace }
     <>
       <div className="flex flex-col gap-3">
         <video
+          autoPlay
           className="bg-muted/40 mx-auto max-h-[55dvh] max-w-full rounded-xl border"
           controls
+          loop
           muted
           onLoadedMetadata={({ currentTarget: { duration } }) =>
             // A recording this browser just made says how long it is only once it's played.

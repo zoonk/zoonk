@@ -8,7 +8,7 @@ import { type DraftAskKind } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { taskResult } from "@zoonk/testing/task-result";
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { startDraftAsk } from "./start-draft-ask";
 
@@ -114,6 +114,10 @@ async function run(id: string) {
   await getRun(await startDraftAsk(id)).returnValue;
   return read(id);
 }
+
+beforeEach(() => {
+  vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+});
 
 describe("a lesson our AI drafts for a company", () => {
   it("keeps a recording's steps for the device that has it, and deletes the copy", async () => {
