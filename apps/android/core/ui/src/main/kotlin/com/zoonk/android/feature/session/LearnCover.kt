@@ -2,7 +2,6 @@ package com.zoonk.android.feature.session
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -124,38 +123,40 @@ fun CoverShelf(
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        if (maxWidth >= SHELF_ROOM * scale) {
-            ShelfLayout(scale, hasCover = cover != null) {
-                if (cover != null) {
-                    Box(propagateMinConstraints = true) { CompositionLocalProvider(LocalCoverCard provides true, content = cover) }
-                }
-                for (lesson in lessons) LessonCard(lesson)
+        val isCards = maxWidth >= SHELF_ROOM * scale
+        ShelfLayout(scale, isCards, hasCover = cover != null) {
+            // In one place whatever the width, so a sheet it opened stays open as the window unfolds.
+            if (cover != null) {
+                Box(propagateMinConstraints = true) { CompositionLocalProvider(LocalCoverCard provides isCards, content = cover) }
             }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(SHELF_GAP)) {
-                cover?.invoke()
-                if (lessons.isNotEmpty()) StageRows(lessons)
+            if (isCards) {
+                for (lesson in lessons) LessonCard(lesson)
+            } else if (lessons.isNotEmpty()) {
+                StageRows(lessons)
             }
         }
     }
 }
 
-/** The cover first, then the lessons. Past the least each needs, the cover grows as two of them do. */
+/** The cover first, then the lessons. As cards, past the least each needs, the cover grows as two of them do. */
 @Composable
 private fun ShelfLayout(
     scale: Float,
+    isCards: Boolean,
     hasCover: Boolean,
     content: @Composable () -> Unit,
 ) {
     Layout(content) { parts, constraints ->
         val gap = SHELF_GAP.roundToPx()
         val width = constraints.maxWidth
-        val cover = parts.first().takeIf { hasCover }
+        val cover = parts.firstOrNull().takeIf { hasCover }
         val cards = if (hasCover) parts.drop(1) else parts
         val besides = (CARD_BESIDE * scale).roundToPx()
         val spare = width - (COVER_WIDTH * scale).roundToPx() - cards.size * (besides + gap)
         val rows =
-            if (cover != null && cards.isNotEmpty() && spare >= 0) {
+            if (!isCards) {
+                parts.map { listOf(it to width) }
+            } else if (cover != null && cards.isNotEmpty() && spare >= 0) {
                 val card = besides + spare / (cards.size + 2)
                 listOf(listOf(cover to width - cards.size * (card + gap)) + cards.map { it to card })
             } else {
@@ -166,8 +167,10 @@ private fun ShelfLayout(
             }
         val placed =
             rows.map { row ->
-                val height = row.maxOf { (part, partWidth) -> part.maxIntrinsicHeight(partWidth) }
-                row.map { (part, partWidth) -> part.measure(Constraints.fixed(partWidth, height)) }
+                val height = if (row.size == 1) null else row.maxOf { (part, partWidth) -> part.maxIntrinsicHeight(partWidth) }
+                row.map { (part, partWidth) ->
+                    part.measure(if (height == null) Constraints.fixedWidth(partWidth) else Constraints.fixed(partWidth, height))
+                }
             }
         layout(width, placed.sumOf { it.first().height } + gap * (placed.size - 1).coerceAtLeast(0)) {
             var y = 0
