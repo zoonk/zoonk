@@ -275,7 +275,7 @@ struct LearnGoalView: View {
             comment: "Title over the button that gets the next lessons written") : nil
         NextCover(
           cover: stop.cover(title: unwritten),
-          progress: stop.status == .active ? stop.answeredShare : nil,
+          progress: stop.status == .active && stop.answeredShare > 0 ? stop.answeredShare : nil,
           failure: coverFailure
         ) {
           actions
