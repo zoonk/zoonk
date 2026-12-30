@@ -5,8 +5,8 @@ const STEP = 150;
 const FIRST = 14;
 /** The second copy stands half a step on, so the copies never line up in columns. */
 const PLACES = [FIRST, FIRST + STEP / 2];
-/** The card's padding and the width its words may take. */
-const WORDS_END = 2 + 32;
+/** The card's padding, 2, and the most its words take, 32. */
+const WORDS_END = 34;
 const FADE = 5;
 /** A narrower card has room for a copy or two, which look like smudges. */
 const LEAST_WIDTH = 60;
