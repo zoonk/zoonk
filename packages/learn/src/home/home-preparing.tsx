@@ -14,8 +14,9 @@ import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getRunStop } from "../onboarding/steps/wait-run";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { LessonOneReadyStatus } from "../wait/wait-strip";
+import { AllStagesLink } from "./all-stages-link";
 import { CoverFrame } from "./home-cover";
-import { HOME_COLUMN_CLASS } from "./home-layout";
+import { HEADING_CLASS, HOME_COLUMN_CLASS } from "./home-layout";
 
 function LessonOneCover({ href, lesson }: { href: string | null; lesson: GenerationFirstLesson }) {
   const t = useExtracted();
@@ -71,12 +72,15 @@ export function HomePreparing({
       <LessonOneReadyStatus ready={isReady} />
 
       <div className={HOME_COLUMN_CLASS} {...pressGuard}>
-        <PageTitle className={lesson ? "text-base font-semibold lg:text-xl" : "sr-only"}>
-          {t({
-            description: "Over the first lesson of a plan still being made.",
-            message: "Lesson 1",
-          })}
-        </PageTitle>
+        <div className={HEADING_CLASS}>
+          <PageTitle className={lesson ? "text-base font-semibold lg:text-xl" : "sr-only"}>
+            {t({
+              description: "Over the first lesson of a plan still being made.",
+              message: "Lesson 1",
+            })}
+          </PageTitle>
+          {goalKind !== "explain" && <AllStagesLink className="ms-auto" />}
+        </div>
         {lesson && <LessonOneCover href={isReady ? lessonHref(lesson.id) : null} lesson={lesson} />}
         {!isReady && (
           <SetupStrip

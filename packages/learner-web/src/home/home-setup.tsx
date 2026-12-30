@@ -31,6 +31,7 @@ async function SetupLeft({
         </BottomBar>
       }
       buddy={await getLearnerBuddy()}
+      hasStages
       title={title}
     />
   );

@@ -32,6 +32,7 @@ export async function HomeGoalPaused({ banner }: { banner: React.ReactNode }) {
         banner={banner}
         bottomBar={<NewGoalBar />}
         buddy={buddy}
+        hasStages
         title={t("You finished your {goal} goal.", { goal: goal.displayName })}
       />
     );
@@ -56,6 +57,7 @@ export async function HomeGoalPaused({ banner }: { banner: React.ReactNode }) {
         )
       }
       buddy={buddy}
+      hasStages={goal !== null}
       sleeping
       title={t({
         description: "[status] Learn's title while the learner's goal is paused.",

@@ -5,11 +5,14 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
+import { usePageNames } from "../shell/use-page-names";
 import { type HomePickedStage, useHome } from "./home-context";
 import { StageHeading, StageRows, StageRowsSkeleton } from "./home-stage";
 
-function BackToStage({ number, onReturn }: { number: number; onReturn: () => void }) {
+/** Without a number once the goal is finished, since the learner is in no stage. */
+function BackToStage({ number, onReturn }: { number?: number; onReturn: () => void }) {
   const t = useExtracted();
+  const pages = usePageNames();
   const { actions } = useHome();
 
   return (
@@ -24,12 +27,14 @@ function BackToStage({ number, onReturn }: { number: number; onReturn: () => voi
       prefetch={false}
     >
       <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
-      {t({
-        description:
-          "On another stage of the learner's plan: goes back to the stage they're in, by its number.",
-        message: "Back to Stage {number, number}",
-        values: { number },
-      })}
+      {number
+        ? t({
+            description:
+              "On another stage of the learner's plan: goes back to the stage they're in, by its number.",
+            message: "Back to Stage {number, number}",
+            values: { number },
+          })
+        : t("Back to {page}", { page: pages.learn })}
     </LearnLink>
   );
 }
@@ -50,7 +55,7 @@ export function PickedStageView({
     <>
       <StageHeading hasStages subject={view?.stage.subject} title={title} />
       {view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}
-      {road.current && <BackToStage number={road.current.number} onReturn={onReturn} />}
+      <BackToStage number={road.current?.number} onReturn={onReturn} />
     </>
   );
 }
