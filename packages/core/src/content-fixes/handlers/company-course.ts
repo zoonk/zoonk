@@ -139,7 +139,9 @@ async function preparePageCourse(
     return { problem };
   }
 
-  const original = originalId ? await findOriginal(db, { language, originalId }) : fields;
+  const original = originalId
+    ? await findOriginal(db, { language, lessonCount: lessons.length, originalId })
+    : fields;
 
   if ("problem" in original) {
     return original;

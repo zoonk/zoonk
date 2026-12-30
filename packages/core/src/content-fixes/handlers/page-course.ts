@@ -40,20 +40,44 @@ export async function answerProblem(
     : null;
 }
 
-/** The course another one says in one more language, or why it can't. */
+/**
+ * The course another one says in one more language, or why it can't. Both have the same lessons,
+ * since a translation never counts as a lesson more.
+ */
 export async function findOriginal(
   db: TransactionClient,
-  { language, originalId }: { language: string; originalId: string },
+  {
+    language,
+    lessonCount,
+    originalId,
+  }: { language: string; lessonCount: number; originalId: string },
 ): Promise<{ kind: AcademyCourseKind; productId?: string } | { problem: string }> {
   const original = await db.query.academyCourses.findFirst({
     where: { course: { archivedAt: { isNull: true } }, courseId: originalId },
-    with: { translations: { columns: { language: true } } },
+    with: {
+      course: {
+        columns: {},
+        with: {
+          courseChapters: {
+            columns: {},
+            with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+          },
+        },
+      },
+      translations: { columns: { language: true } },
+    },
   });
 
   if (!original?.kind) {
     return {
       problem: "originalId: name the lesson on the page that the others are translations of.",
     };
+  }
+
+  const count = original.course.courseChapters.flatMap(({ chapter }) => chapter.lessons).length;
+
+  if (count !== lessonCount) {
+    return { problem: `lessons: send all ${String(count)} of that course, each in ${language}.` };
   }
 
   return [original, ...original.translations].some((version) => version.language === language)
