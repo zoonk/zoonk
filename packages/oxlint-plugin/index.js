@@ -6,6 +6,7 @@ import callerSlotWins from "./rules/caller-slot-wins.js";
 import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
+import mainActionInBar from "./rules/main-action-in-bar.js";
 import motionReducedForm from "./rules/motion-reduced-form.js";
 import noAppDatabase from "./rules/no-app-database.js";
 import noBareHookWait from "./rules/no-bare-hook-wait.js";
@@ -61,6 +62,7 @@ export default eslintCompatPlugin({
     "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
+    "main-action-in-bar": mainActionInBar,
     "motion-reduced-form": motionReducedForm,
     "no-app-database": noAppDatabase,
     "no-bare-hook-wait": noBareHookWait,

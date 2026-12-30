@@ -36,14 +36,15 @@ struct NotFoundView: View {
             .fieldBorder(minHeight: 48)
           }
           .buttonStyle(.plain)
-
-          if !router.tasks.isEmpty {
-            today
-          }
         }
         .frame(maxWidth: 448)
       }
       .lonePage()
+      .bottomBar {
+        if !router.tasks.isEmpty {
+          today
+        }
+      }
     } else {
       outsideApp
     }
@@ -63,11 +64,9 @@ struct NotFoundView: View {
       }
       .multilineTextAlignment(.leading)
       .frame(maxWidth: 384, alignment: .leading)
-    } actions: {
-      today
-        .padding(.top, 24)
     }
     .lonePage()
+    .bottomBar { today }
   }
 
   private var today: some View {
@@ -79,6 +78,6 @@ struct NotFoundView: View {
         comment: "Opens Today from a link that leads to something that doesn't exist")
     }
     .buttonStyle(.mainAction)
-    .controlSize(.large)
+    .keyboardShortcut(.defaultAction)
   }
 }

@@ -10,26 +10,62 @@ export function breakAnywhere(address: React.ReactNode) {
   return <span className="wrap-anywhere">{address}</span>;
 }
 
-export function CodeForm({
-  back,
-  busy,
-  error,
-  onCode,
-  owner,
-}: {
-  /** A way back of its own, where the screen has none. */
-  back?: React.ReactNode;
-  busy: boolean;
-  error: React.ReactNode;
-  onCode: (code: string) => void;
-  owner: React.ReactNode;
+/** The code typed for the email sent last: one typed for an earlier email is spent. */
+export function useTypedCode(sentId: string | null) {
+  const [typed, setTyped] = useState({ code: "", sentId });
+
+  return {
+    code: typed.sentId === sentId ? typed.code : "",
+    onChange: (code: string) => setTyped({ code, sentId }),
+  };
+}
+
+/** Sends the code typed in the form with this `id`, whose last digit also sends it by itself. */
+export function SendCode({
+  className,
+  code,
+  ...props
+}: Pick<React.ComponentProps<typeof EnterButton>, "busy" | "className" | "form"> & {
+  code: string;
 }) {
   const t = useExtracted();
-  const [code, setCode] = useState("");
+
+  return (
+    <EnterButton
+      className={className}
+      disabled={code.length !== CLAIM_CODE_LENGTH}
+      enter="host"
+      size="lg"
+      type="submit"
+      {...props}
+    >
+      {t("Continue")}
+    </EnterButton>
+  );
+}
+
+export function CodeForm({
+  busy,
+  children,
+  code,
+  id,
+  onChange,
+  onCode,
+}: {
+  busy: boolean;
+  /** Under the code. */
+  children?: React.ReactNode;
+  code: string;
+  id: string;
+  onChange: (code: string) => void;
+  onCode: (code: string) => void;
+}) {
+  const t = useExtracted();
 
   return (
     <form
       className="flex flex-col gap-4"
+      id={id}
       onSubmit={(event) => {
         event.preventDefault();
         onCode(code);
@@ -39,24 +75,12 @@ export function CodeForm({
         aria-label={t("Code from the email")}
         autoFocus
         length={CLAIM_CODE_LENGTH}
-        onChange={setCode}
+        onChange={onChange}
         onComplete={onCode}
         readOnly={busy}
         value={code}
       />
-      {owner}
-      <EnterButton
-        busy={busy}
-        className="w-full"
-        disabled={code.length !== CLAIM_CODE_LENGTH}
-        enter="host"
-        size="lg"
-        type="submit"
-      >
-        {t("Continue")}
-      </EnterButton>
-      {error}
-      {back}
+      {children}
     </form>
   );
 }

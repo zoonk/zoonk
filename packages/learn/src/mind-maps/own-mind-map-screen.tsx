@@ -1,6 +1,7 @@
 "use client";
 
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -178,7 +179,12 @@ export function OwnMindMapScreen({
   maker: React.ComponentType;
   onDeleted: () => void;
   /** Sends a failed map's request again as the learner sent it, words and files. */
-  retry: React.ComponentType<{ mapId: string; words: string | null }>;
+  retry: React.ComponentType<{
+    /** Draws the screen: the way to send it again in its bar, what came of that under the title. */
+    children: (parts: { action: React.ReactNode; result: React.ReactNode }) => React.ReactNode;
+    mapId: string;
+    words: string | null;
+  }>;
 }) {
   const t = useExtracted();
   const { map, reconnect, setMap } = useOwnMindMap({ initial, read: actions.read });
@@ -208,7 +214,7 @@ export function OwnMindMapScreen({
 
   const listed = map.status !== "refused" && map.status !== "notDrawn";
 
-  return (
+  const layout = ({ action, page }: { action?: React.ReactNode; page: React.ReactNode }) => (
     <DetailLayout
       bar={
         <LearnPageBar back={{ href: links.list, label: t("Mind maps") }}>
@@ -220,36 +226,16 @@ export function OwnMindMapScreen({
           )}
         </LearnPageBar>
       }
+      bottomBar={
+        action && (
+          <BottomBar>
+            <BottomBarActions>{action}</BottomBarActions>
+          </BottomBar>
+        )
+      }
       data-slot="own-mind-map"
     >
-      {(map.status === "reading" || map.status === "drawing" || map.status === "ready") && (
-        <MapBody
-          goalBox={goalBox}
-          guest={guest}
-          links={links}
-          map={map}
-          reconnect={reconnect}
-          share={share}
-        />
-      )}
-
-      {map.status === "notDrawn" && <NotDrawn guest={guest} links={links} map={map} />}
-
-      {map.status === "refused" && (
-        <StopScreen title={t("We can’t make a map of that")}>
-          <p className="text-muted-foreground">{t("Try another topic.")}</p>
-          <Maker />
-        </StopScreen>
-      )}
-
-      {map.status === "failed" && (
-        <StopScreen title={t("We couldn’t make this map")}>
-          <p className="text-muted-foreground">
-            {t("Something went wrong on our side. Try again.")}
-          </p>
-          <Retry mapId={map.id} words={map.words} />
-        </StopScreen>
-      )}
+      {page}
 
       <DeleteDialog
         onConfirm={() => void remove()}
@@ -260,4 +246,50 @@ export function OwnMindMapScreen({
       />
     </DetailLayout>
   );
+
+  if (map.status === "failed") {
+    return (
+      <Retry mapId={map.id} words={map.words}>
+        {({ action, result }) =>
+          layout({
+            action,
+            page: (
+              <StopScreen title={t("We couldn’t make this map")}>
+                <p className="text-muted-foreground">
+                  {t("Something went wrong on our side. Try again.")}
+                </p>
+                {result}
+              </StopScreen>
+            ),
+          })
+        }
+      </Retry>
+    );
+  }
+
+  return layout({
+    page: (
+      <>
+        {(map.status === "reading" || map.status === "drawing" || map.status === "ready") && (
+          <MapBody
+            goalBox={goalBox}
+            guest={guest}
+            links={links}
+            map={map}
+            reconnect={reconnect}
+            share={share}
+          />
+        )}
+
+        {map.status === "notDrawn" && <NotDrawn guest={guest} links={links} map={map} />}
+
+        {map.status === "refused" && (
+          <StopScreen title={t("We can’t make a map of that")}>
+            <p className="text-muted-foreground">{t("Try another topic.")}</p>
+            <Maker />
+          </StopScreen>
+        )}
+      </>
+    ),
+  });
 }

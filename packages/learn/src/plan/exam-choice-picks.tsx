@@ -53,6 +53,7 @@ function Picks({
       />
 
       {editor ? (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- One question among the plan editor's, saved by itself.
         <Button {...action} className="self-start" focusableWhenDisabled size="lg">
           {t("Save")}
         </Button>

@@ -258,11 +258,13 @@ struct AccountDeletionView: View {
       } icon: {
         Image(systemName: "checkmark.circle")
       }
-    } actions: {
+    }
+    .bottomBar {
       Button(action: dismiss.callAsFunction) {
         Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
       }
       .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
     }
   }
 
@@ -279,23 +281,23 @@ struct AccountDeletionView: View {
         tableName: "Account",
         comment:
           "Explains that Zoonk deletion succeeded but Apple authorization needs manual removal")
-    } actions: {
-      VStack(spacing: 12) {
-        Link(destination: AccountLinks.appleAccountAuthorizations) {
-          Text(
-            "Manage Sign in with Apple",
-            tableName: "Account",
-            comment: "Opens Apple account authorization management after deletion")
-        }
-        .buttonStyle(.mainAction)
-
-        Button(action: dismiss.callAsFunction) {
-          Text(
-            "Done",
-            tableName: "Account",
-            comment: "[button] Closes the Apple revocation outcome")
-        }
+    }
+    .bottomBar {
+      Button(action: dismiss.callAsFunction) {
+        Text(
+          "Done",
+          tableName: "Account",
+          comment: "[button] Closes the Apple revocation outcome")
       }
+      .quietAction()
+
+      Link(destination: AccountLinks.appleAccountAuthorizations) {
+        Text(
+          "Manage Sign in with Apple",
+          tableName: "Account",
+          comment: "Opens Apple account authorization management after deletion")
+      }
+      .buttonStyle(.mainAction)
     }
   }
 

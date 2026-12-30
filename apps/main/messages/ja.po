@@ -189,7 +189,6 @@ msgid "Start a new goal"
 msgstr "新しい目標を始める"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -1772,14 +1771,14 @@ msgid "You’ll use it on zoonk.com to approve changes."
 msgstr "zoonk.comで変更を承認するために使います。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.gvrTnc"
-msgid "Confirm with passkey"
-msgstr "パスキーで確認する"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.gvrTnc"
+msgid "Confirm with passkey"
+msgstr "パスキーで確認する"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1988,16 +1987,16 @@ msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "変更を承認"
 
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "l7LrIx"
-msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "月間上限に達しました。上限が引き上げられるまで、画像は作成されません。"
-
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "完了"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "月間上限に達しました。上限が引き上げられるまで、画像は作成されません。"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2299,14 +2298,14 @@ msgid "Go to the home page"
 msgstr "ホームに戻る"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
-msgctxt "join.P6PLpi"
-msgid "Join"
-msgstr "参加する"
-
-#: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
 msgstr "うまくいきませんでした。このページを再読み込みして、もう一度お試しください。"
+
+#: src/app/[lang]/join/[invitationId]/join-button.tsx
+msgctxt "join.P6PLpi"
+msgid "Join"
+msgstr "参加する"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
@@ -7094,16 +7093,6 @@ msgid "Code from the email"
 msgstr "メールで届いたコード"
 
 #: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.gdlGkp"
-msgid "Send a new code"
-msgstr "新しいコードを送信する"
-
-#: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.q5Xl0M"
-msgid "Verify"
-msgstr "認証する"
-
-#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "再送信する"
@@ -7112,6 +7101,16 @@ msgstr "再送信する"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.gdlGkp"
+msgid "Send a new code"
+msgstr "新しいコードを送信する"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.q5Xl0M"
+msgid "Verify"
+msgstr "認証する"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.4TJvmu"

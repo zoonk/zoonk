@@ -172,6 +172,13 @@ struct MockResultView: View {
       let pending = essay.status == .pending && run.essayGrading != .grading
       return ResultStep(
         id: id, layout: .page,
+        action: pending
+          ? .init(
+            label: LocalizedStringResource(
+              "Grade it", table: "Mock", comment: "Grades a mock's essays")
+          ) {
+            run.start { await run.gradeEssays() }
+          } : nil,
         skipLabel: pending
           ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
           : nil
@@ -376,7 +383,10 @@ struct MockResultView: View {
     } label: {
       Text(label)
     }.buttonStyle(.outline)
-    if let mockId = view.mistakesToPractice {
+    // An answer still waiting puts "Grade it" in the bar instead.
+    if let mockId = view.mistakesToPractice,
+      !view.essays.contains(where: { $0.status == .pending })
+    {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
@@ -1136,14 +1146,6 @@ private struct MockEssaySections: View {
           Text("It hasn’t been graded yet.", tableName: "Mock", comment: "An ungraded essay")
             .foregroundStyle(.mutedForeground)
         }
-        Button {
-          run.start { await run.gradeEssays() }
-        } label: {
-          Text("Grade it", tableName: "Mock", comment: "Grades a mock's essays")
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
       }
     }
   }

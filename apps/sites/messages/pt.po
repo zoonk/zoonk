@@ -219,17 +219,16 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Painel"
 
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "Sua escola está no ar"
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Início"
-
-#: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "Sua escola está no ar"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -483,15 +482,15 @@ msgid "Add a source"
 msgstr "Adicionar uma fonte"
 
 #: src/app/[host]/[lang]/error.tsx
-msgctxt "moTYVb"
-msgid "This page didn’t load"
-msgstr "Esta página não carregou"
-
-#: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Esta página não carregou"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
@@ -1657,14 +1656,11 @@ msgid "Expand sidebar"
 msgstr "Expandir barra lateral"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "nhM4fA"
-msgid "Log in to manage {company}"
-msgstr "Entre para gerenciar {company}"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "amt8B8"
-msgid "Only the team of {company} can open this page"
-msgstr "Só a equipe de {company} pode acessar esta página"
+#: src/components/setup/setup-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Entrar"
 
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
@@ -1673,11 +1669,14 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "Peça a um proprietário que convide você ou use a conta para a qual recebeu o convite."
 
 #: src/components/dashboard/dashboard-gate.tsx
-#: src/components/setup/setup-gate.tsx
-#: src/components/site-menu.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Entrar"
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "Entre para gerenciar {company}"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "Só a equipe de {company} pode acessar esta página"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"

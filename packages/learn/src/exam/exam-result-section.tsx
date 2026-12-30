@@ -248,6 +248,7 @@ export function ExamResultSection() {
 
         {status === "error" && <ChangeSaveError />}
 
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- Saves one section of a page that goes on under it. */}
         <Button
           busy={status === "pending"}
           className="sm:self-start"

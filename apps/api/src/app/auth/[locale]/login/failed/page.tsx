@@ -1,6 +1,7 @@
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { getResumedLoginHref, readRedirectTo } from "../../../_utils/auth-redirect";
@@ -21,7 +22,13 @@ async function FailedLogin({ searchParams }: Pick<Props, "searchParams">) {
   const redirectTo = readRedirectTo(params.redirectTo);
 
   return (
-    <AuthFrame {...frame} appUrl={getReturnAppUrl(redirectTo)}>
+    <AuthFrame
+      {...frame}
+      appUrl={getReturnAppUrl(redirectTo)}
+      centered
+      footer={<TryAgainLink href={getResumedLoginHref({ locale, redirectTo })} />}
+      logo={frame?.logo ?? <ZoonkLogo className="size-8" />}
+    >
       <AuthHeader>
         <AuthTitle>
           {t({
@@ -38,7 +45,6 @@ async function FailedLogin({ searchParams }: Pick<Props, "searchParams">) {
           })}
         </AuthDescription>
       </AuthHeader>
-      <TryAgainLink href={getResumedLoginHref({ locale, redirectTo })} />
     </AuthFrame>
   );
 }

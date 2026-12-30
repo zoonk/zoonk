@@ -219,17 +219,16 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Panel"
 
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "Akademin yayında"
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Ana sayfa"
-
-#: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "Akademin yayında"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -483,15 +482,15 @@ msgid "Add a source"
 msgstr "Kaynak ekle"
 
 #: src/app/[host]/[lang]/error.tsx
-msgctxt "moTYVb"
-msgid "This page didn’t load"
-msgstr "Bu sayfa yüklenemedi"
-
-#: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Bu sayfa yüklenemedi"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
@@ -1657,14 +1656,11 @@ msgid "Expand sidebar"
 msgstr "Kenar çubuğunu genişlet"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "nhM4fA"
-msgid "Log in to manage {company}"
-msgstr "{company} sayfasını yönetmek için giriş yap"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "amt8B8"
-msgid "Only the team of {company} can open this page"
-msgstr "Bu sayfayı yalnızca {company} ekibi açabilir"
+#: src/components/setup/setup-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Giriş yap"
 
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
@@ -1673,11 +1669,14 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "Seni davet etmesi için bir sahibe söyle ya da davet edildiğin hesabı kullan."
 
 #: src/components/dashboard/dashboard-gate.tsx
-#: src/components/setup/setup-gate.tsx
-#: src/components/site-menu.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Giriş yap"
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "{company} sayfasını yönetmek için giriş yap"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "Bu sayfayı yalnızca {company} ekibi açabilir"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"

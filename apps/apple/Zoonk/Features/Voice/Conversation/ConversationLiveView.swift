@@ -459,6 +459,7 @@ private struct CallEndedStatus: View {
           Text("Try again", tableName: "Voice", comment: "Retries saving a call")
             .frame(maxWidth: .infinity)
         }
+        // main-action-in-page -- Drawn where the call's controls were, at the bottom.
         .buttonStyle(.mainAction)
         .controlSize(.large)
       }

@@ -200,6 +200,7 @@
     "zoonk/caller-slot-wins": "error",
     "zoonk/disable-reason": "error",
     "zoonk/focus-visible-outline-style": "error",
+    "zoonk/main-action-in-bar": "error",
     "zoonk/no-bare-hyphens": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-effect-navigation": "error",
@@ -658,6 +659,19 @@
       "rules": { "zoonk/held-press-control": "error" }
     },
     { "files": ["packages/ui/src/**"], "rules": { "zoonk/no-page-top-spacing": "off" } },
+    {
+      "files": [
+        "apps/blog/**",
+        "apps/brands/**",
+        "apps/evals/**",
+        "apps/main/src/components/marketing/**",
+        "apps/main/src/components/pricing/**",
+        "apps/main/src/components/public/**",
+        "apps/playground/**",
+        "scripts/marketing/**"
+      ],
+      "rules": { "zoonk/main-action-in-bar": "off" }
+    },
     {
       "files": [
         "packages/ui/src/**",

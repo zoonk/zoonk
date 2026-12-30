@@ -1,3 +1,4 @@
+import { AuthBar } from "@/components/auth-bar";
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { OpenZoonkScreen } from "@/components/open-zoonk-screen";
@@ -5,7 +6,9 @@ import { getAuthPageLocale } from "@/i18n/page-locale";
 import { CONNECT_PATH } from "@zoonk/auth/brand-access-contract";
 import { getConnectRequest } from "@zoonk/core/brands/connections/connect-tool";
 import { AIToolIcon, findAIToolKind } from "@zoonk/ui/components/ai-tool-icon";
+import { DecisionHeadingSkeleton } from "@zoonk/ui/components/decision-heading";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { API_URL, BRANDS_URL } from "@zoonk/utils/url";
@@ -34,7 +37,7 @@ async function readOAuthQuery(searchParams: ConnectPageProps["searchParams"]): P
 
 function TopRow({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5">
+    <div className="absolute inset-x-0 top-0 flex items-center justify-between px-(--page-gutter) pt-5">
       <ZoonkLogo className="size-7" />
       {children}
     </div>
@@ -45,12 +48,16 @@ function ConnectSkeleton() {
   return (
     <>
       <TopRow />
-      <div className="my-auto flex w-full max-w-sm flex-col gap-7 pb-28">
-        <Skeleton className="h-10 w-40" />
-        <Skeleton className="h-9 w-64 max-w-full" />
-        <Skeleton className="h-36 w-full rounded-2xl" />
-        <Skeleton className="h-10 w-full" />
+      <div className="my-auto flex w-full max-w-sm flex-col gap-7 pb-10">
+        <DecisionHeadingSkeleton className="w-64" mark={<Skeleton className="h-10 w-40" />}>
+          <Skeleton className="h-20 w-full" />
+        </DecisionHeadingSkeleton>
       </div>
+      <AuthBar>
+        {/* Holds Cancel's line, so nothing moves when the buttons arrive. */}
+        <QuietAction className="invisible" />
+        <Skeleton className="h-11 w-full rounded-lg lg:w-40" />
+      </AuthBar>
     </>
   );
 }
@@ -111,15 +118,17 @@ async function Connect({ searchParams }: Pick<ConnectPageProps, "searchParams">)
       <TopRow>
         <PersonAvatar person={user} size="default" />
       </TopRow>
-      <div className="my-auto flex w-full max-w-sm flex-col gap-7 pb-28">
-        <ToolMark {...tool} />
-        <h1 className="text-title text-balance wrap-anywhere">
-          {companies.length > 1
+      <ConnectForm
+        companies={companies}
+        mark={<ToolMark {...tool} />}
+        oauthQuery={oauthQuery}
+        title={
+          companies.length > 1
             ? t("Which company?")
-            : t("Connect to {company}?", { company: only.name })}
-        </h1>
-        <ConnectForm companies={companies} oauthQuery={oauthQuery} tool={tool.name} />
-      </div>
+            : t("Connect to {company}?", { company: only.name })
+        }
+        tool={tool.name}
+      />
     </>
   );
 }

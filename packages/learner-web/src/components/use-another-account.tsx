@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -9,11 +9,9 @@ import { leaveAccount } from "../lib/logout";
 
 /** Logs this account out and goes straight to logging in with the other one. */
 export function UseAnotherAccount({
-  className,
   loginHref,
   onlyHere,
-  variant = "outline",
-}: Pick<React.ComponentProps<typeof Button>, "className" | "variant"> & {
+}: {
   loginHref: string;
   onlyHere?: boolean;
 }) {
@@ -21,9 +19,9 @@ export function UseAnotherAccount({
   const [pending, startTransition] = useTransition();
 
   return (
-    <Button
+    <EnterButton
       busy={pending}
-      className={className}
+      className="grow lg:grow-0"
       onClick={() =>
         startTransition(async () => {
           const { data: left } = await safeAsync(() => leaveAccount({ onlyHere }));
@@ -37,9 +35,9 @@ export function UseAnotherAccount({
         })
       }
       size="lg"
-      variant={variant}
+      type="button"
     >
       {t("Use another account")}
-    </Button>
+    </EnterButton>
   );
 }

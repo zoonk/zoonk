@@ -158,6 +158,7 @@ private struct CertificateDetail: View {
         Image(systemName: "square.and.arrow.up")
       }
     }
+    // main-action-in-page -- The first of four things to do with the picture they sit under.
     .buttonStyle(.mainAction)
     .disabled(!picturesAreCurrent)
   }

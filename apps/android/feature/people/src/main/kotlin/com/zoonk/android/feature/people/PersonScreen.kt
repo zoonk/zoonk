@@ -22,8 +22,9 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
@@ -102,7 +103,14 @@ private fun BlockedPage(
     VisitOf(ties.visit)
     ActOn(ties.failed) { app.snackbars.show(R.string.people_save_failed) }
 
-    PageScaffold(onBack = { navigator.back() }) { padding ->
+    PageScaffold(
+        onBack = { navigator.back() },
+        bottomBar = {
+            TaskActions { main ->
+                Button(onClick = ties::unblock, modifier = main, busy = ties.isBlocking) { Text(stringResource(R.string.people_undo)) }
+            }
+        },
+    ) { padding ->
         Column(
             Modifier.padding(padding).padding(pagePadding()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -113,7 +121,6 @@ private fun BlockedPage(
                 MaterialTheme.typography.titleLarge,
                 Modifier.pageTitle(),
             )
-            OutlinedButton(onClick = ties::unblock, busy = ties.isBlocking) { Text(stringResource(R.string.people_undo)) }
         }
     }
 }

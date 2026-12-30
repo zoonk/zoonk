@@ -7459,16 +7459,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "Impossible de supprimer cette carte mentale. Réessaie."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "Impossible de créer une carte mentale sur ce sujet"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "Essaie un autre sujet."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "Impossible de créer cette carte mentale"
@@ -7477,6 +7467,16 @@ msgstr "Impossible de créer cette carte mentale"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "Un problème est survenu de notre côté. Réessaie."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "Impossible de créer une carte mentale sur ce sujet"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Essaie un autre sujet."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -8605,14 +8605,14 @@ msgid "It hasn’t been graded yet."
 msgstr "Elle n’a pas encore été évaluée."
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "BtvKCA"
-msgid "Grade it"
-msgstr "Évaluer"
-
-#: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Tu n’as pas répondu."
+
+#: src/mock/mock-result-essays.tsx
+msgctxt "BtvKCA"
+msgid "Grade it"
+msgstr "Évaluer"
 
 #. Opens the feedback on one written answer of a mock exam, one part at a time.
 #: src/mock/mock-result-essays.tsx

@@ -28,8 +28,8 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadFailureRetry
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.taskColumn
@@ -85,7 +85,7 @@ fun SignInGate(
     ) { main ->
         // A learner who was logged out still has a plan; a second start would make a new one.
         if (!ended) {
-            OutlinedButton(onClick = { navigator.open(AppRoute.StartGoal()) }) { Text(stringResource(R.string.gate_build_plan)) }
+            QuietAction(onClick = { navigator.open(AppRoute.StartGoal()) }) { Text(stringResource(R.string.gate_build_plan)) }
         }
         Button(onClick = { navigator.open(AppRoute.Login) }, modifier = main) { Text(stringResource(R.string.gate_log_in)) }
     }

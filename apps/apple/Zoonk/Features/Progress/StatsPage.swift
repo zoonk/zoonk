@@ -49,8 +49,6 @@ struct StatsContent<Value: Equatable & Sendable, Content: View>: View {
 }
 
 struct StatsEmpty: View {
-  @Environment(AppRouter.self) private var router
-
   var body: some View {
     StateMessage {
       Label {
@@ -62,15 +60,6 @@ struct StatsEmpty: View {
     } description: {
       Text(
         "They show up after your first lesson.", tableName: "Progress")
-    } actions: {
-      Button {
-        router.showRoot(of: .today)
-      } label: {
-        Text(
-          "Today", tableName: "Progress"
-        )
-      }
-      .buttonStyle(.mainAction)
     }
     .lonePage()
     .background(Color(.systemBackground))

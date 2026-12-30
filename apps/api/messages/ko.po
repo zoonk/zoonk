@@ -41,25 +41,25 @@ msgid "Step {current, number} of {total, number}"
 msgstr "{current, number}단계, 전체 {total, number}단계"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool}에서 페이지와 코스, 고객이 문의한 내용을 확인할 수 있어요. 고객이 알려 준 이름과 이메일도 볼 수 있어요. 수정 사항을 제안할 수 있지만, 팀에서 승인하기 전까지는 아무것도 바뀌지 않아요."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "어느 기업인가요?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "wdrFbL"
-msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool}에서 페이지와 코스, 고객이 문의한 내용을 확인할 수 있어요. 고객이 알려 준 이름과 이메일도 볼 수 있어요. 수정 사항을 제안할 수 있지만, 팀에서 승인하기 전까지는 아무것도 바뀌지 않아요."
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
 msgid "Connect"
 msgstr "연결"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "취소"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
