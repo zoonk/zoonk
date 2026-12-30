@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
+import { toLessonIcon } from "../../library/icons/to-lesson-icon";
 import {
   type LessonMap,
   readLessonMap,
@@ -22,9 +23,10 @@ export async function loadLessonIcons(ids: readonly string[]): Promise<Map<strin
         });
 
   return new Map(
-    rows.flatMap((icon) =>
-      icon.url && icon.smallUrl ? [[icon.id, { smallUrl: icon.smallUrl, url: icon.url }]] : [],
-    ),
+    rows.flatMap(({ id, ...urls }): [string, LessonIcon][] => {
+      const icon = toLessonIcon(urls);
+      return icon ? [[id, icon]] : [];
+    }),
   );
 }
 
