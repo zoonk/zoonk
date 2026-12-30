@@ -25,21 +25,24 @@ function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
 
   switch (drawn.kind) {
     case "still":
-      return [{ ...at(drawn.place, drawn.text), look: drawn.look }];
+      return [{ ...at(drawn.place, drawn.text), look: drawn.look, marks: drawn.marks }];
 
     case "try": {
-      const { ask, misses, moves, other, press, start, text = "", works } = drawn;
+      const { ask, misses, moves, other, press, start, surprise, text = "", works } = drawn;
 
       const touched = (book.places[start]?.moves ?? [])
         .map(({ id }) => id)
-        .filter((id) => !moves || moves.includes(id));
+        .filter((id) => !surprise && (!moves || moves.includes(id)));
 
       // With only the button to press, the drawing stays on the page.
       const after = touched.length > 0 ? { touched: [] } : {};
 
       return [
         { ...at(start, `${text} ${ask} [${press}]`), ...(touched.length > 0 && { touched }) },
-        { ...endOf(works.places[0], `RIGHT: ${works.word}. ${works.line}`), ...after },
+        {
+          ...endOf(works.places[0], `${surprise ? "" : "RIGHT: "}${works.word}. ${works.line}`),
+          ...after,
+        },
         ...misses.map((miss) => ({
           ...endOf(miss.places[0], `WRONG: ${miss.word}. ${miss.line}`),
           ...after,
@@ -53,8 +56,8 @@ function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
       return [];
     case "watch":
       return [
-        at(drawn.start, `${drawn.text} [${drawn.press}]`),
-        endOf(drawn.place, `${drawn.word}. ${drawn.after}`),
+        { ...at(drawn.start, `${drawn.text} [${drawn.press}]`), marks: drawn.marks },
+        { ...endOf(drawn.place, `${drawn.word}. ${drawn.after}`), marks: drawn.afterMarks },
       ];
 
     default:

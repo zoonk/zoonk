@@ -44,7 +44,7 @@ function lineMarkup({ cap, dash, join, stroke, strokeWidth = 1 }: LineShape): st
         .join("");
 }
 
-function areaMarkup({ height, width, x, y }: DrawingArea): string {
+export function areaMarkup({ height, width, x, y }: DrawingArea): string {
   return `x="${String(x)}" y="${String(y)}" width="${String(Math.max(0, width))}" height="${String(Math.max(0, height))}"`;
 }
 
@@ -83,7 +83,7 @@ function textMarkup(shape: TextShape, book: DrawingBook): string {
     underline && "text-decoration:underline",
   ].filter(Boolean);
 
-  return `<text x="${String(at)}" y="${String(y)}" font-size="${String(size)}" font-weight="${String(weight)}" text-anchor="${anchor}" style="${style.join(";")}">${escaped(text)}</text>`;
+  return `<text data-width="${String(width)}" lengthAdjust="spacingAndGlyphs" x="${String(at)}" y="${String(y)}" font-size="${String(size)}" font-weight="${String(weight)}" text-anchor="${anchor}" style="${style.join(";")}">${escaped(text)}</text>`;
 }
 
 function lookMarkup(shape: DrawingShape, book: DrawingBook): string {

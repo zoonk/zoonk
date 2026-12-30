@@ -98,7 +98,10 @@ function sheetOf(items: readonly Shown[], { columns, width = PANEL.width }: Layo
   return `<div id="sheet" style="grid-template-columns:repeat(${String(columns)},${String(width + EDGE * 2)}px)">${figures.join("")}</div>`;
 }
 
-/** Runs in the page: waits for its fonts and pictures. */
+/**
+ * Runs in the page: waits for its fonts and pictures, and squeezes the words this font draws wider
+ * than they were measured, as an app does.
+ */
 async function settle(): Promise<void> {
   const pictures = [
     ...document.querySelectorAll<
@@ -117,6 +120,14 @@ async function settle(): Promise<void> {
       ),
     ),
   ]);
+
+  for (const words of document.querySelectorAll<SVGTextElement>("text[data-width]")) {
+    const width = Number(words.dataset.width);
+
+    if (words.getComputedTextLength() > width + 1) {
+      words.setAttribute("textLength", String(width));
+    }
+  }
 }
 
 /** Puts pictures side by side on a page, in the app's styles. */

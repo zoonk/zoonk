@@ -32,4 +32,4 @@ private fun List<DrawnShape>.isHandle(): Boolean {
 }
 
 private val DrawnShape.Box.isRound: Boolean
-    get() = abs(area.width - area.height) < 2 && corners.all { it >= area.width / 2 - 1 }
+    get() = abs(area.width - area.height) < 2 && corners.distinct().size == 1 && corners.first() >= area.width / 2 - 1
