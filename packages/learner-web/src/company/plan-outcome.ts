@@ -12,7 +12,7 @@ import { type LearnerApiResponse } from "../lib/api/learner-api";
 import { readRefusedLimit } from "../lib/api/refused-limit";
 import { toGoalStartFailure } from "../lib/goals/goal-limit-reason";
 
-export type Refusal = Exclude<
+type Refusal = Exclude<
   StartUnderstandingOutcome,
   { status: "materialUnavailable" | "started" | "startFailed" }
 >;
@@ -28,7 +28,7 @@ export type PlanOutcome =
   | { status: "loginNeeded" };
 
 /** The API found no session: this person logs in, or accepts what the company sees, first. */
-export const LOGIN_NEEDED = 401;
+const LOGIN_NEEDED = 401;
 
 /** What the API's error says beside its code. */
 export function readErrorDetails(body: unknown) {
@@ -37,7 +37,7 @@ export function readErrorDetails(body: unknown) {
   return { code: getString(error, "code"), details: isJsonObject(details) ? details : null };
 }
 
-export function toRefusal({ json, status }: LearnerApiResponse): Refusal {
+function toRefusal({ json, status }: LearnerApiResponse): Refusal {
   const limit = readRefusedLimit({ body: json, status: status ?? 0 });
 
   if (!limit) {

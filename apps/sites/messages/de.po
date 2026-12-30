@@ -39,7 +39,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Produkte"
 
-#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -127,8 +126,6 @@ msgstr "Einstellungen"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
-#: src/components/site-menu.tsx
-#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Kurse"
@@ -159,7 +156,6 @@ msgid "Ask your own AI"
 msgstr "Deine eigene KI beauftragen"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-#: src/components/making-steps.tsx
 msgctxt "02JUKM"
 msgid "Your products"
 msgstr "Deine Produkte"
@@ -1585,6 +1581,7 @@ msgstr "Neue Reihenfolge gespeichert"
 #: src/components/dashboard/sources/document-problem.tsx
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/describe-page.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "Das hat nicht geklappt. Versuch es noch einmal."
@@ -2786,6 +2783,7 @@ msgid "Last read"
 msgstr "Zuletzt gelesen"
 
 #: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-menu.tsx
 #: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3300,17 +3298,6 @@ msgstr "Mehr können wir heute nicht lesen. Versuch es morgen noch einmal."
 msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Weitermachen"
-
-#. Title while the first lesson of a company's new academy is written, over its name and the time left.
-#: src/components/lesson-writing.tsx
-msgctxt "FGtKWd"
-msgid "Writing your first lesson"
-msgstr "Wir erstellen deine erste Lektion"
-
-#: src/components/making-steps.tsx
-msgctxt "wNnnFa"
-msgid "Your first courses"
-msgstr "Deine ersten Kurse"
 
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx

@@ -5,7 +5,7 @@ import { brandPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { toStoreRequest } from "@/lib/store-brand-requests";
 import { askCompany } from "@zoonk/core/brands/lessons/ask-company";
-import { MAX_ASK_WORDS } from "@zoonk/core/brands/lessons/contract";
+import { MAX_ASK_WORDS } from "@zoonk/core/brands/lessons/ask-limits";
 import { getCompanyAsk } from "@zoonk/core/brands/lessons/get-company-ask";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { type NextRequest, NextResponse } from "next/server";

@@ -20,6 +20,6 @@ export const ANSWERED_PROBLEM = {
  * to it, or one that answers no problem at all, such as a job's. A visitor's stays in the dashboard,
  * since nobody at the company approved those words.
  */
-export const PUBLIC_ANSWER = {
+const PUBLIC_ANSWER = {
   OR: [{ academyCourse: LISTED_COURSE }, { academyCourse: false, brandProblems: false }],
 } satisfies Filter<"courses">;

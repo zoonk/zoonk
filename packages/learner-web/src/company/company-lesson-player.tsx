@@ -114,7 +114,7 @@ function FollowVisit({
 
   useEffect(() => {
     if (engaged && isSignedIn) {
-      // oxlint-disable-next-line zoonk/no-silent-catch -- Without it the finish still counts, naming nobody.
+      // Without it the finish still counts, naming nobody.
       visit?.knowPerson().catch(() => null);
     }
   }, [engaged, isSignedIn, visit]);

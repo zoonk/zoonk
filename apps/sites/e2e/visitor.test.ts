@@ -380,13 +380,17 @@ test("an owner looks over the academy alone, and going live opens it to everyone
   const company = await visitedCompany({ name: "Alder Lamps", site: { state: "draft" } });
   const { host, organizationId, slug, url } = company;
 
-  const [{ cookies, userId }, course] = await Promise.all([createAccount(), addCourse(company)]);
+  const [{ cookies, userId }, { course }] = await Promise.all([
+    createAccount(),
+    pageCourseFixture({ organizationId, productId: company.product.id }),
+  ]);
+
   await db.insert(tables.members).values({ organizationId, role: "owner", userId });
 
   await visitSite({ cookie: cookies, host });
   await page.goto(url);
 
-  await expect(page.getByRole("heading", { name: "Alder Lamps Academy" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Alder Lamps" })).toBeVisible();
   await expect(page.getByText("Only you see this")).toBeVisible();
   await expect(page.getByRole("link", { name: course.title })).toBeVisible();
 

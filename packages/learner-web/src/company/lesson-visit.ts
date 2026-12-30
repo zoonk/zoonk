@@ -44,7 +44,7 @@ export function createLessonVisit({
       // It goes out even as the page closes.
       keepalive: true,
       method: "POST",
-      // oxlint-disable-next-line zoonk/no-silent-catch -- A count that didn't get through is never worth a word to whoever is learning.
+      // A count that didn't get through is never worth a word to whoever is learning.
     }).catch(() => null);
   }
 
