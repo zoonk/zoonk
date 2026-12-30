@@ -63,8 +63,13 @@ struct ProfileFacts<Content: View>: View {
   @ViewBuilder let content: Content
 
   var body: some View {
-    FlowLayout(spacing: 16, rowSpacing: 6) { content }
-      .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+    FlowLayout(spacing: 16, rowSpacing: 6) {
+      ForEach(subviews: content) { fact in
+        // Plain words take a tap too, or it would open the link on the line above them.
+        fact.contentShape(NearestHitArea()).onTapGesture {}
+      }
+    }
+    .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
   }
 }
 
