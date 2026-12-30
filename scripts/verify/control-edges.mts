@@ -17,14 +17,13 @@ export function readCutRings(selector: string): string[] {
     return position === "fixed" ? null : box.parentElement;
   };
 
-  const findCut = (control: Element, outer: Element, ring: number) => {
+  const listRooms = (control: Element, outer: Element) => {
     const { overflowX, overflowY } = getComputedStyle(outer);
     const box = control.getBoundingClientRect();
     const edge = outer.getBoundingClientRect();
     const { clientHeight, clientWidth, scrollHeight, scrollLeft, scrollTop, scrollWidth } = outer;
 
-    // Only where the box can't scroll further: before that, any control can happen to stand at its edge.
-    const rooms = [
+    return [
       { clips: overflowX, isEnd: scrollLeft < 1, room: box.left - edge.left, side: "left" },
       {
         clips: overflowX,
@@ -39,14 +38,7 @@ export function readCutRings(selector: string): string[] {
         room: edge.bottom - box.bottom,
         side: "bottom",
       },
-    ];
-
-    return rooms
-      .filter(
-        ({ clips, isEnd, room }) =>
-          clips !== "visible" && isEnd && room > -SUBPIXEL && room < ring - SUBPIXEL,
-      )
-      .map(({ side }) => side);
+    ].filter(({ clips }) => clips !== "visible");
   };
 
   return [...document.querySelectorAll(selector)].flatMap((control) => {
@@ -56,8 +48,21 @@ export function readCutRings(selector: string): string[] {
       return [];
     }
 
+    // Where a box can still scroll, a control can happen to stand at any edge around it.
+    const scrolling = new Set<string>();
+
     for (let box = getOuterBox(control); box && box !== document.body; box = getOuterBox(box)) {
-      const sides = findCut(control, box, ring);
+      const rooms = listRooms(control, box);
+
+      for (const { side } of rooms.filter(({ isEnd }) => !isEnd)) {
+        scrolling.add(side);
+      }
+
+      const sides = rooms
+        .filter(
+          ({ room, side }) => !scrolling.has(side) && room > -SUBPIXEL && room < ring - SUBPIXEL,
+        )
+        .map(({ side }) => side);
 
       if (sides.length > 0) {
         const holder = box.closest<HTMLElement>("[data-slot]")?.dataset.slot ?? box.className;
@@ -70,19 +75,24 @@ export function readCutRings(selector: string): string[] {
   });
 }
 
-/** Each control that a press near its own edge misses, since a neighbor's press area lies over it. */
+/** Each control that a press on it or beside it misses, though it's the nearest that reaches there. */
 export function readCoveredControls(selector: string): string[] {
   const EDGE = 0.1;
   const MIDDLE = 0.5;
-  const shares = [EDGE, MIDDLE, 1 - EDGE];
-  const places = shares.flatMap((across) => shares.map((down) => ({ across, down })));
+  /** Inside the 14px that a 16px icon's 44px press area adds on each side. */
+  const BESIDE_PX = 6;
+  const TOLERANCE_PX = 2;
 
-  const holds = ({ bottom, left, right, top }: DOMRect, x: number, y: number) =>
-    x >= left && x <= right && y >= top && y <= bottom;
+  const measure = ({ bottom, left, right, top }: DOMRect, x: number, y: number) =>
+    Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
 
-  /** What's drawn over a control covers it by design: a pinned bar's button, the ✕ in a card's corner. */
-  const isDrawnOver = (box: DOMRect, over: DOMRect, x: number, y: number) =>
-    holds(over, x, y) || holds(box, over.left + over.width / 2, over.top + over.height / 2);
+  const listPlaces = (from: number, size: number) => [
+    from - BESIDE_PX,
+    from + size * EDGE,
+    from + size * MIDDLE,
+    from + size * (1 - EDGE),
+    from + size + BESIDE_PX,
+  ];
 
   return [...document.querySelectorAll(selector)].flatMap((control) => {
     if (!globalThis.zoonkPage.shown(control)) {
@@ -91,22 +101,24 @@ export function readCoveredControls(selector: string): string[] {
 
     const box = control.getBoundingClientRect();
 
-    for (const { across, down } of places) {
-      const x = box.left + box.width * across;
-      const y = box.top + box.height * down;
-      const layers = document.elementsFromPoint(x, y);
-      const pressed = layers[0]?.closest(selector);
+    for (const x of listPlaces(box.left, box.width)) {
+      for (const y of listPlaces(box.top, box.height)) {
+        const layers = document.elementsFromPoint(x, y);
+        const pressed = layers[0]?.closest(selector);
 
-      if (
-        pressed &&
-        // A part of it that's scrolled out of sight has no layer there.
-        layers.some((layer) => control.contains(layer)) &&
-        !pressed.contains(control) &&
-        !control.contains(pressed) &&
-        !isDrawnOver(box, pressed.getBoundingClientRect(), x, y)
-      ) {
-        const { label } = globalThis.zoonkPage;
-        return [`a press on "${label(control)}" opens "${label(pressed)}"`];
+        // Where it's scrolled out of sight or doesn't reach, it has no layer.
+        if (pressed && layers.some((layer) => control.contains(layer))) {
+          const over = pressed.getBoundingClientRect();
+
+          // The ✕ in a card's corner reaches over the card it's drawn on by design.
+          const isDrawnOnIt =
+            measure(box, over.left + over.width / 2, over.top + over.height / 2) === 0;
+
+          if (!isDrawnOnIt && measure(box, x, y) + TOLERANCE_PX < measure(over, x, y)) {
+            const { label } = globalThis.zoonkPage;
+            return [`a press nearest to "${label(control)}" opens "${label(pressed)}"`];
+          }
+        }
       }
     }
 

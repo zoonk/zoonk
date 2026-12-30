@@ -48,26 +48,44 @@ test("a scrolling row that ends where its tabs do cuts their focus rings", () =>
   assert.deepEqual(readCutRings("a"), []);
 });
 
-test("a press area over a neighbor's own box is found, and a control drawn over it isn't", () => {
-  document.body.innerHTML = `<a aria-label="Courses" data-box="0,0,200,32" href="/courses"></a>
-    <a aria-label="Pricing" data-box="0,34,200,32" href="/pricing"></a>`;
+/** Two links side by side or one over the other, the second lying over the first's press area. */
+function showLinks({ boxes, reaches }: { boxes: [string, string]; reaches: [DOMRect, DOMRect] }) {
+  document.body.innerHTML = `<a aria-label="LinkedIn" data-box="${boxes[0]}" href="/one"></a>
+    <a aria-label="Instagram" data-box="${boxes[1]}" href="/two"></a>`;
 
-  const [courses, pricing] = document.querySelectorAll("a");
-  assert.ok(courses && pricing);
+  const links = [...document.querySelectorAll("a")].toReversed();
 
-  const reachFrom = (top: number) => (_: number, y: number) =>
-    y >= top ? [pricing, courses] : [courses];
+  document.elementsFromPoint = (x, y) =>
+    links.filter((_, index) => {
+      const reach = reaches[1 - index];
 
-  // A 44px press area around a 32px row reaches 6px over it, so 4px into the row 2px above.
-  document.elementsFromPoint = reachFrom(28);
-  assert.deepEqual(readCoveredControls("a"), ['a press on "Courses" opens "Pricing"']);
+      return reach && x >= reach.left && x <= reach.right && y >= reach.top && y <= reach.bottom;
+    });
+}
 
-  document.elementsFromPoint = reachFrom(32);
+test("a press nearer to one of two icons opens it, however far their press areas reach", () => {
+  const boxes: [string, string] = ["100,100,16,16", "136,100,16,16"];
+
+  showLinks({ boxes, reaches: [new DOMRect(86, 86, 44, 44), new DOMRect(122, 86, 44, 44)] });
+
+  assert.deepEqual(readCoveredControls("a"), ['a press nearest to "LinkedIn" opens "Instagram"']);
+
+  showLinks({ boxes, reaches: [new DOMRect(91, 86, 44, 44), new DOMRect(127, 86, 44, 44)] });
   assert.deepEqual(readCoveredControls("a"), []);
+});
 
-  // The ✕ in a card's corner reaches over the card it's drawn on.
-  courses.dataset.box = "0,0,200,120";
-  pricing.dataset.box = "170,8,24,24";
-  document.elementsFromPoint = reachFrom(0);
+test("a row's press area over the row above is found, and a button drawn on a card isn't", () => {
+  showLinks({
+    boxes: ["0,0,200,32", "0,34,200,32"],
+    reaches: [new DOMRect(0, -6, 200, 44), new DOMRect(0, 28, 200, 44)],
+  });
+
+  assert.deepEqual(readCoveredControls("a"), ['a press nearest to "LinkedIn" opens "Instagram"']);
+
+  showLinks({
+    boxes: ["0,0,200,120", "170,8,24,24"],
+    reaches: [new DOMRect(0, 0, 200, 120), new DOMRect(160, -2, 44, 44)],
+  });
+
   assert.deepEqual(readCoveredControls("a"), []);
 });
