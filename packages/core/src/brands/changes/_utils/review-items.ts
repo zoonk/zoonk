@@ -62,9 +62,12 @@ function pictureItem(
   const isAttached = change.op === "attachPicture";
 
   return {
+    button: { after: null, before: null },
     change: "changed",
     facts: [],
+    figure: { after: null, before: null },
     hasUnseen: false,
+    isProduct: false,
     kind: "screen",
     lines: [],
     optionPictures: [],

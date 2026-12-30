@@ -16,6 +16,9 @@ type Place = { index: number; isLast: boolean; page: AcademyCourseKind; path: st
 const SHOW_IT =
   "Take a picture of the product at this moment, attach it, and put it here as attachment: { id, alt }.";
 
+/** How far a ring may pass its frame, which is what rounding a share can move it. */
+const EDGE = 0.01;
+
 const NO_QUIZ =
   "a lesson on your page shows the product and never tests anyone. Make it an explanation with a real picture and one line.";
 
@@ -112,6 +115,23 @@ function actionProblems(
   ];
 }
 
+/** A ring that the frame cuts off sends people to press something they can't see. */
+function ringProblems({ frame, ring }: Pick<Explanation, "frame" | "ring">, path: string) {
+  const isInside =
+    !frame ||
+    !ring ||
+    (ring.x >= frame.x - EDGE &&
+      ring.y >= frame.y - EDGE &&
+      ring.x + ring.width <= frame.x + frame.width + EDGE &&
+      ring.y + ring.height <= frame.y + frame.height + EDGE);
+
+  return isInside
+    ? []
+    : [
+        `${path}.ring: it's outside the part of the picture this screen shows, so nobody sees it. Widen the frame to hold it. Both are shares of the whole picture.`,
+      ];
+}
+
 function explanationProblems(content: Explanation, place: Place): string[] {
   const { compare, image, text, visual } = content;
   const { index, path } = place;
@@ -125,6 +145,7 @@ function explanationProblems(content: Explanation, place: Place): string[] {
       ? [`${path}.${extra}: leave it out. A screen has a picture and one line.`]
       : []),
     ...wordsProblems({ path: `${path}.text`, text }),
+    ...ringProblems(content, path),
     ...barsProblems(content, place),
     ...compareProblems(content, place),
     ...((image ?? visual ?? compare)

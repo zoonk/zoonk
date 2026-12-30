@@ -28,11 +28,11 @@ function countWords(text: string): number {
   return [...WORDS.segment(text)].filter(({ isWordLike }) => isWordLike).length;
 }
 
-/** What people read, in pieces. What's bold counts only when nothing else changed. */
+/** What people read, in pieces. Bold stays when nothing else changed. */
 function toPieces({ after, before }: Texts): { after: string[]; before: string[] } {
   const plain = { after: withoutBold(after), before: withoutBold(before) };
 
-  return before !== after && plain.after === plain.before
+  return plain.after === plain.before
     ? { after: toLines(after), before: toLines(before) }
     : { after: toSentences(plain.after), before: toSentences(plain.before) };
 }
@@ -133,7 +133,9 @@ export function compareText({
   isWhole = false,
   ...texts
 }: Texts & { isBrief?: boolean; isWhole?: boolean }): TextPart[] {
-  if (isWhole && texts.after !== texts.before) {
+  const isNew = texts.before === "" || texts.after === "";
+
+  if ((isWhole || isNew) && texts.after !== texts.before) {
     return replaceWhole(texts.before, texts.after);
   }
 

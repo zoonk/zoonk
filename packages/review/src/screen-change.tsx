@@ -3,8 +3,11 @@ import {
   type ReviewLine,
   type ScreenPicture,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
+import { AccessibilityIcon, CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
 import { ChangedText } from "./changed-text";
 import { Labeled, Note } from "./labeled";
 import { type ReviewWords } from "./review-words";
@@ -131,6 +134,132 @@ function getScreenNote({ change, was }: Screen, words: ReviewWords): string | nu
   return was === null ? null : words.moved;
 }
 
+/** What a picture says to someone who can't see it. */
+function ReadAloud({ children, words }: { children: React.ReactNode; words: ReviewWords }) {
+  return (
+    <p className="text-muted-foreground flex gap-2 text-sm">
+      <AccessibilityIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span className="sr-only">{words.parts.alt}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
+    </p>
+  );
+}
+
+function OptionPicture({
+  picture,
+  words,
+}: Pick<Screen["optionPictures"][number], "picture"> & { words: ReviewWords }) {
+  return (
+    <div className="mt-2 flex flex-col gap-2 ps-6.5">
+      <ReviewedPicture picture={{ ...picture, frame: null, ring: null }} />
+      {picture.alt && <ReadAloud words={words}>{picture.alt}</ReadAloud>}
+    </div>
+  );
+}
+
+/** What people read on a screen, in the order they meet it, each option over its picture. */
+function ScreenLines({
+  item: { lines, optionPictures },
+  words,
+}: {
+  item: Pick<Screen, "lines" | "optionPictures">;
+  words: ReviewWords;
+}) {
+  const pictureOf = ({ after, role }: ReviewLine) =>
+    role === "answer" ? optionPictures.find(({ option }) => option === after)?.picture : undefined;
+
+  return lines.map((line, index) => {
+    const picture = pictureOf(line);
+    const above = lines[index - 1];
+
+    return (
+      <div
+        className={cn(
+          line.role === "text" &&
+            above?.role === "answer" &&
+            !pictureOf(above) &&
+            "text-muted-foreground -mt-2 ps-6.5 text-sm",
+        )}
+        // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
+        key={index}
+      >
+        <ScreenLine line={line} words={words} />
+        {picture && <OptionPicture picture={picture} words={words} />}
+      </div>
+    );
+  });
+}
+
+type Figure = NonNullable<Screen["figure"]["after"]>;
+
+function FigureSide({ figure: { chart, compare }, note }: { figure: Figure; note: string | null }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {note && <p className="text-muted-foreground text-xs">{note}</p>}
+      <LessonVisual visual={chart} />
+      {compare && <WaysCompared compare={compare} />}
+    </div>
+  );
+}
+
+function FigureChange({
+  figure: { after, before },
+  isNew,
+  words: { screens },
+}: {
+  figure: Screen["figure"];
+  isNew: boolean;
+  words: ReviewWords;
+}) {
+  const isSame = JSON.stringify(after) === JSON.stringify(before);
+
+  return (
+    <>
+      {before && !isSame && <FigureSide figure={before} note={screens.removed} />}
+      {after && <FigureSide figure={after} note={isNew || isSame ? null : screens.added} />}
+    </>
+  );
+}
+
+type Button = NonNullable<Screen["button"]["after"]>;
+
+/** A lesson's button as it's drawn, over the address it opens, which the approver opens too. */
+function ButtonSide({ button: { label, url }, note }: { button: Button; note: string | null }) {
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      {note && <p className="text-muted-foreground text-xs">{note}</p>}
+      <span className={buttonVariants({ size: "sm" })}>{label}</span>
+      <a
+        className="text-muted-foreground text-sm wrap-anywhere underline underline-offset-4"
+        href={url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        {url}
+      </a>
+    </div>
+  );
+}
+
+function ButtonChange({
+  button: { after, before },
+  isNew,
+  words: { screens },
+}: {
+  button: Screen["button"];
+  isNew: boolean;
+  words: ReviewWords;
+}) {
+  const isSame = after?.label === before?.label && after?.url === before?.url;
+
+  return (
+    <>
+      {before && !isSame && <ButtonSide button={before} note={screens.removed} />}
+      {after && <ButtonSide button={after} note={isNew || isSame ? null : screens.added} />}
+    </>
+  );
+}
+
 export function ScreenChange({
   isNewLesson = false,
   item,
@@ -141,42 +270,31 @@ export function ScreenChange({
   item: Screen;
   words: ReviewWords;
 }) {
-  const { facts, hasUnseen, lines, optionPictures, picture } = item;
+  const { button, facts, figure, hasUnseen, isProduct, picture } = item;
   const note = isNewLesson ? null : getScreenNote(item, words);
+  const read = <ScreenLines item={item} words={words} />;
 
   return (
     <div className="flex flex-col gap-3">
       {note && <p className="text-muted-foreground text-xs">{note}</p>}
-      {lines.map((line, index) => (
-        <div
-          className={cn(
-            line.role === "text" &&
-              lines[index - 1]?.role === "answer" &&
-              "text-muted-foreground -mt-2 ps-6.5 text-sm",
-          )}
-          // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
-          key={index}
-        >
-          <ScreenLine line={line} words={words} />
-        </div>
-      ))}
+      {!isProduct && read}
       <PictureChange isNew={isNewLesson} picture={picture} words={words} />
-      {optionPictures.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {optionPictures.map(({ option, picture: shown }) => (
-            <li key={option}>
-              <PictureSide label={option} picture={{ ...shown, frame: null, ring: null }} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {facts.map(({ after, before, part }) => (
-        <Labeled key={`${part}${after ?? before ?? ""}`} label={words.parts[part]}>
-          <p className="wrap-anywhere whitespace-pre-line">
-            <ChangedText after={after} before={isNewLesson ? after : before} />
-          </p>
-        </Labeled>
-      ))}
+      {isProduct && read}
+      <FigureChange figure={figure} isNew={isNewLesson} words={words} />
+      <ButtonChange button={button} isNew={isNewLesson} words={words} />
+      {facts.map(({ after, before, part }) => {
+        const text = <ChangedText after={after} before={isNewLesson ? after : before} />;
+
+        return part === "alt" ? (
+          <ReadAloud key={part} words={words}>
+            {text}
+          </ReadAloud>
+        ) : (
+          <Labeled key={`${part}${after ?? before ?? ""}`} label={words.parts[part]}>
+            <p className="wrap-anywhere whitespace-pre-line">{text}</p>
+          </Labeled>
+        );
+      })}
       {hasUnseen && <Note icon={EyeOffIcon}>{words.unseen}</Note>}
     </div>
   );

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type SavedStepMarks, readSavedStepMarks } from "../../../library/marks/step-marks";
-import { readProductFacts, toScreenPicture, withoutShown } from "./product-screen";
+import { readProduct, toScreenPicture, withoutShown } from "./product-screen";
 import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
@@ -35,17 +35,16 @@ export function screenItem({
   const kept = before === null ? "added" : "changed";
   const words = { after: withoutShown(after), before: withoutShown(before) };
   const { drawing, hasUnseen, lines } = readScreen(words);
+  const { facts, ...product } = readProduct({ after, before });
 
   const shown = isDrawn
     ? lines
     : readScreen({ after: withoutImage(words.after), before: withoutImage(words.before) }).lines;
 
   return {
+    ...product,
     change: after === null ? "removed" : kept,
-    facts: [
-      ...(drawing ? [{ ...drawing, part: "drawing" as const }] : []),
-      ...(after === null ? [] : readProductFacts({ after, before })),
-    ],
+    facts: [...(drawing ? [{ ...drawing, part: "drawing" as const }] : []), ...facts],
     hasUnseen,
     kind: "screen",
     lines: shown,
@@ -124,7 +123,13 @@ function newExtrasOf({ marks }: SnapshotScreen) {
 const NO_EXTRAS = { iconId: null };
 
 const optionsSchema = z.object({
-  options: z.array(z.object({ id: z.string(), text: z.string() })),
+  options: z.array(
+    z.object({
+      id: z.string(),
+      picture: z.object({ alt: z.string() }).optional(),
+      text: z.string(),
+    }),
+  ),
 });
 
 /** The pictures someone tells apart, each with its option's words. */
@@ -136,8 +141,9 @@ function listOptionPictures(
 
   return optionPictures.flatMap(({ mediaAssetId, optionId }) => {
     const picture = pictures.get(mediaAssetId);
-    const option = options.find(({ id }) => id === optionId)?.text ?? "";
-    return picture ? [{ option, picture }] : [];
+    const option = options.find(({ id }) => id === optionId);
+    const alt = option?.picture?.alt ?? picture?.alt ?? null;
+    return picture ? [{ option: option?.text ?? "", picture: { ...picture, alt } }] : [];
   });
 }
 
@@ -192,6 +198,14 @@ function saidOnScreen({ after, before }: ScreensChange): ReadonlySet<string> {
 
   return new Set(
     closing.flatMap(({ content, kind }) => (kind === "summary" ? readScreenTexts(content) : [])),
+  );
+}
+
+function showsTheSame(from: SnapshotScreen, screen: SnapshotScreen): boolean {
+  return (
+    from.mediaAssetId === screen.mediaAssetId &&
+    isDeepStrictEqual(from.optionPictures, screen.optionPictures) &&
+    isDeepStrictEqual(from.content, screen.content)
   );
 }
 
@@ -288,9 +302,7 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
       item.was === null &&
       !changesExtras &&
       facts.length === 0 &&
-      from.mediaAssetId === screen.mediaAssetId &&
-      isDeepStrictEqual(from.optionPictures, screen.optionPictures) &&
-      isDeepStrictEqual(from.content, screen.content);
+      showsTheSame(from, screen);
 
     return stays
       ? []
