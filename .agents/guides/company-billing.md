@@ -1,6 +1,6 @@
 # Who pays for a company's learners
 
-Read this before starting AI work, a lesson or a plan that a company's learner can reach, or changing a company's bill.
+Read this before starting AI work, a lesson or a plan that a company's learner can reach, or changing a company's bill. What it charges is in [prices](company-prices.md).
 
 - **Decided once, when work is admitted.** `entitlements/_utils/find-sponsor.ts` says whether a company pays: its own lesson (or the private one an older plan opens on) in its own goal, for an account that accepted its notice, while its plan is live. Never work out a payer later from a goal, a lesson or a call.
 - **A hold carries the payer.** An admission that a company pays places a `BrandHold` in its own transaction (`brands/billing/holds.ts`), before the work. A claim takes `subject` (the goal and lesson it's for) and answers with a `holdId`; work a company starts or causes uses `holdCompanyWork`. A request someone makes keeps the hold it was admitted with (a chapter map's `launch`), and null means the company didn't admit it: a run reads it and never asks again who pays.
@@ -26,10 +26,3 @@ Read this before starting AI work, a lesson or a plan that a company's learner c
 - **A page that goes to someone else leaves its last team behind.** `giveBrandPage` lists everything that ends (`brands/pages/give-page.ts`): what the team kept to itself, their plan, months and holds move to a hidden company with no page and no members, so no read needs a filter. Staff can undo it for 30 days (`undoHandover`), which brings back all but the plan. Give anything new a team can have, pay for or be charged for its line there. A sweep that lists content rather than companies leaves out `hiddenFrom`.
 - **A plan started before a company knew the person** becomes its plan when they agree or sign up (`sponsorHeldGoals`), so it takes none of their own places.
 - **The bill outlives people and never names them.** A `BrandCharge` holds no person: a finish is keyed by its hold, and one on the page by a made-up key. `BrandFinish` names who finished, goes with their account and moves with the team they agreed with. Deleting an account clears the person from `BrandHold`, its `workKey` included (`anonymizeLearnerRecords`), so a new table or key that holds someone's id is cleared there too.
-
-## Prices
-
-- **A price is in Stripe, and code finds it by its lookup key** (`company-price.ts`, `getStripePrices`). Lint refuses a price in an environment variable, a price ID and `price_data` (`zoonk/stripe-price-lookup-key`). `BRAND_PRICES` holds the public amounts our static pages show: checkout refuses a monthly price in Stripe that differs, and a finished lesson, which Stripe never sells, is billed from there.
-- **What was sold keeps its price.** Moving a lookup key to a new price is for what's sold after it. Where Stripe can't be asked on each use, save the price on what was sold and read it there.
-- **What a company pays for our AI** (`AI_PRICE_LOOKUP_KEY`) is what it's billed for one dollar of our cost. Checkout names the one it sold, the API saves it on the plan (`subscriptions.aiPriceMicros`), and every hold and call reads it there. A plan without one yet has nothing on its bill until the hourly run saves it.
-- **That price is private:** never in the repository, a log, an error or a staff read. Amounts reach a screen as finished cents, never as a rate.

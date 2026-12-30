@@ -9,6 +9,7 @@ const NOT_MOVED = new Set([
   "accounts",
   "brand_attachments",
   "brand_claim_disputes",
+  "brand_draft_asks",
   "brand_finishes",
   "brand_handover_agreements",
   "brand_handover_people",
