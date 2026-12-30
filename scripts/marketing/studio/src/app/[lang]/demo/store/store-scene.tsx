@@ -72,6 +72,23 @@ function FinishedStage({ learn: { goal, progress, road } }: { learn: GoalLearnVi
   );
 }
 
+function NextLesson({ learn }: { learn: GoalLearnView }) {
+  return (
+    <div className={cn("px-(--page-gutter)", FRAME_GUTTER_CLASS)}>
+      <DemoPlan learn={learn} />
+    </div>
+  );
+}
+
+const US_CALL = {
+  situation: "You’re calling the landlord about an apartment for rent.",
+  title: "Renting an apartment",
+};
+
+function Call({ call, isLive }: { call: LanguageConversationView; isLive: boolean }) {
+  return isLive ? <LiveExample conversation={call} /> : <DemoCall back="#" call={call} />;
+}
+
 /** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
 const POST_MOODS = ["cheer", "happy", "kind", "sleepy", "think", "wow"] as const;
 
@@ -118,6 +135,10 @@ function Artwork() {
   );
 }
 
+function findGoal({ examples, id, plans }: Pick<Props, "examples" | "plans"> & { id: string }) {
+  return id === "earth" ? examples.earth.goal : (plans.find((plan) => plan.id === id)?.goal ?? "");
+}
+
 function Subject({
   result,
   duel,
@@ -133,7 +154,7 @@ function Subject({
   const selected = plans.find((plan) => plan.id === id);
 
   if (scene === "goal") {
-    return <Field words={id === "earth" ? examples.earth.goal : (selected?.goal ?? "")} />;
+    return <Field words={findGoal({ examples, id, plans })} />;
   }
 
   if (scene === "ready" && selected) {
@@ -154,16 +175,8 @@ function Subject({
     );
   }
 
-  if (scene === "stage") {
-    return <FinishedStage learn={learn} />;
-  }
-
-  if (scene === "next") {
-    return (
-      <div className={cn("px-(--page-gutter)", FRAME_GUTTER_CLASS)}>
-        <DemoPlan learn={learn} />
-      </div>
-    );
+  if (id === "progress") {
+    return scene === "stage" ? <FinishedStage learn={learn} /> : <NextLesson learn={learn} />;
   }
 
   if (scene === "tutor") {
@@ -180,19 +193,8 @@ function Subject({
   }
 
   if (scene === "call" || scene === "intro") {
-    const conversation =
-      id === "en-US"
-        ? {
-            ...call,
-            situation: "You’re calling the landlord about an apartment for rent.",
-            title: "Renting an apartment",
-          }
-        : call;
-
-    return scene === "call" ? (
-      <LiveExample conversation={conversation} />
-    ) : (
-      <DemoCall back="#" call={conversation} />
+    return (
+      <Call call={id === "en-US" ? { ...call, ...US_CALL } : call} isLive={scene === "call"} />
     );
   }
 

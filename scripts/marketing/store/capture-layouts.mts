@@ -22,11 +22,10 @@ const MOMENTS = [
 /** Where a won fight, a finished stage or the next lesson starts and ends, in any language. */
 export async function findMoment(page: Page) {
   return page.evaluate((moments) => {
-    const box = (slot: string) =>
-      document.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect();
-
     for (const { from, to } of moments) {
-      const [start, end] = [box(from), box(to)];
+      const [start, end] = [from, to].map((slot) =>
+        document.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect(),
+      );
 
       if (start && end) {
         const y = Math.max(0, Math.floor(start.top) - 20);

@@ -2,6 +2,8 @@
 import { type Parts, type Request } from "./composition.mts";
 import { hero, plan } from "./parts.mts";
 
+type Screen = ReturnType<Parts["screen"]>;
+
 function phoneEdges(
   scene: Request["scene"],
   { piece, buddy }: Parts,
@@ -57,6 +59,19 @@ function answered(req: Request, { piece, buddy, screen }: Parts, spanHeight: num
   );
 }
 
+/** Two moments of one story, one above the other. */
+function stacked(
+  [first, second]: readonly [Screen, Screen],
+  room: number,
+  y: number,
+  widest: number,
+) {
+  const width = Math.min(widest, (room - 28) / (first.ratio + second.ratio));
+  const left = (402 - width) / 2;
+
+  return first.draw(left, y, width) + second.draw(left, y + width * first.ratio + 14, width);
+}
+
 function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number) {
   const { scene } = req;
   const { piece, buddy, plus, screen } = parts;
@@ -78,22 +93,16 @@ function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number)
   }
 
   if (scene === "progress") {
-    const [stage, next] = [screen("stage", scene), screen("next", scene)];
-    const width = Math.min(366, (spanHeight - y - 28) / (stage.ratio + next.ratio));
-    const left = (402 - width) / 2;
-
-    return stage.draw(left, y, width) + next.draw(left, y + width * stage.ratio + 14, width);
+    return stacked([screen("stage", scene), screen("next", scene)], spanHeight - y, y, 366);
   }
 
   if (scene === "duel") {
-    const win = screen("phone", "win");
-    const width = Math.min((spanHeight - y - 28) / (1.014 + win.ratio), 350);
-    const left = (402 - width) / 2;
+    const question: Screen = {
+      draw: (x, top, span) => piece("duel", x, top, span, 0, 20, [52, 365]),
+      ratio: 1.014,
+    };
 
-    return (
-      piece("duel", left, y, width, 0, 20, [52, 365]) +
-      win.draw(left, y + width * 1.014 + 14, width)
-    );
+    return stacked([question, screen("phone", "win")], spanHeight - y, y, 350);
   }
 
   if (scene === "motion") {
