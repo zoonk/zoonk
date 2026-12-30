@@ -45,13 +45,10 @@ struct ProductScreen: View {
           if let url = product.helpURL {
             Link(destination: url) {
               Text("Help", tableName: "Brands", comment: "[support] A product’s help site.")
-                .factPressArea()
+                .contentShape(NearestHitArea())
             }
           }
         }
-      }
-      .sectionSpacing(12)
-      Section {
         ProfileTabs(name: summary.name, tab: $tab) {
           Text("About", tableName: "Brands", comment: "A product and what it does.").tag(
             ProductTab.about)

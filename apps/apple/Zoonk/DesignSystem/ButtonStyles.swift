@@ -319,6 +319,18 @@ struct MinimumHitArea: Shape {
   }
 }
 
+/// For links closer together than that, as main's `hit-area-nearest`: a tap between two opens the
+/// nearest. Each reaches back halfway to the one before it and on until it has its 44pt, and the
+/// next one lies over the rest. They sit 16 to 20pt apart side by side and 6pt from line to line.
+struct NearestHitArea: Shape {
+  func path(in rect: CGRect) -> Path {
+    Path(
+      CGRect(
+        x: rect.minX - 9, y: rect.minY - 3, width: max(rect.width + 18, 44),
+        height: max(rect.height + 6, 44)))
+  }
+}
+
 extension View {
   /// Controls side by side are one height: when a button's label wraps or a field beside it is
   /// taller, the row's buttons grow with it.

@@ -129,7 +129,7 @@ private struct OwnPageView: View {
         ) { form = $0 }
         ProfileTabs(name: page.name, tab: $tab) {
           ForEach(PersonTab.allCases, id: \.self) { item in item.title.tag(item) }
-        }.rowInsets(.top, 12)
+        }
       }.sectionSpacing(20)
     } details: {
       if let run = readingRun {

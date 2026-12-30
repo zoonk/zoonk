@@ -42,29 +42,33 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
           if verified { VerifiedMark() }
         }.accessibilityElement(children: .combine)
       }
-      if let line {
-        Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
-          horizontal: false, vertical: true)
+      VStack(alignment: .leading, spacing: 8) {
+        if let line {
+          Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
+            horizontal: false, vertical: true)
+        }
+        ProfileFacts { facts }
       }
-      ProfileFacts { facts }
     }
-    .listRowSeparator(.hidden).listBlock()
+    .listRowSeparator(.hidden).profileHeader()
   }
 }
 
-/// The quiet row under a name, on as many lines as it takes. Each fact is 44pt tall, and two lines
-/// share the blank part of that: the lower one lies over it, so a tap on a fact's words is its own.
+extension View {
+  /// The room before the tabs is in the header's own row, so the last fact's 44pt reaches into it.
+  func profileHeader() -> some View {
+    listBlock().rowInsets(.bottom, 24)
+  }
+}
+
+/// The quiet row under a name, on as many lines as it takes.
 struct ProfileFacts<Content: View>: View {
-  @ScaledMetric(relativeTo: .subheadline) private var line = 20.0
   @ViewBuilder let content: Content
 
   var body: some View {
-    FlowLayout(spacing: 16, rowSpacing: line + 12 - max(line, minimumRowHeight)) {
-      ForEach(subviews: content) { fact in fact.frame(minHeight: minimumRowHeight) }
-    }
-    .padding(.top, -8)
-    .labelStyle(FactLabelStyle())
-    .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+    FlowLayout(spacing: 16, rowSpacing: 6) { content }
+      .labelStyle(FactLabelStyle())
+      .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
   }
 }
 
@@ -73,16 +77,19 @@ struct ProfileFacts<Content: View>: View {
 struct FactLabelStyle: LabelStyle {
   func makeBody(configuration: Configuration) -> some View {
     AccessibilityStack(spacing: 6) {
-      configuration.icon.accessibilityHidden(true)
+      configuration.icon.typeStyle(.reading).accessibilityHidden(true)
       configuration.title
     }
   }
 }
 
-extension View {
-  /// The whole height of a fact takes the tap, where only what's drawn would.
-  func factPressArea() -> some View {
-    frame(minHeight: minimumRowHeight).contentShape(.rect)
+/// A picture as a fact's mark, as big as the system's own.
+struct FactMark: View {
+  let image: Image
+  @ScaledMetric(relativeTo: .callout) private var side = 16.0
+
+  var body: some View {
+    image.resizable().scaledToFit().frame(width: side, height: side)
   }
 }
 
@@ -101,7 +108,7 @@ struct ProfileTabs<Selection: Hashable, Items: View>: View {
       .pickerStyle(.segmented)
     }
     .layoutCellControl("segmented")
-    .listBlock()
+    .listBlock().rowInsets(.top, 0)
     .listRowSeparator(.hidden)
   }
 }
@@ -160,38 +167,32 @@ struct ProfileWebsite: View {
       } icon: {
         Image(systemName: "globe")
       }
-      .factPressArea()
+      .contentShape(NearestHitArea())
     }
   }
 }
 
 /// A person's or a company's own addresses, each its network's mark or a globe: one block, so it
-/// moves to the next line whole. Each takes half the room to the next, so a tap opens the nearest.
+/// moves to the next line whole.
 struct SocialLinks: View {
   let links: [URL]
-  @ScaledMetric(relativeTo: .body) private var side = 16.0
-  private let gap = 20.0
 
   var body: some View {
     if !links.isEmpty {
-      FlowLayout(spacing: 0) {
+      FlowLayout(spacing: 20, rowSpacing: 8) {
         ForEach(links, id: \.self) { url in
+          let network = Self.network(url)
+
           Link(destination: url) {
-            mark(url).frame(width: side, height: side).frame(width: side + gap).factPressArea()
+            FactMark(
+              image: network.map { Image("Brands/\($0.lowercased())") }
+                ?? Image(systemName: "globe")
+            )
+            .contentShape(NearestHitArea())
           }
+          .accessibilityLabel(Text(verbatim: network ?? url.host() ?? url.absoluteString))
         }
       }
-      .padding(.horizontal, -gap / 2)
-    }
-  }
-
-  @ViewBuilder private func mark(_ url: URL) -> some View {
-    if let name = Self.network(url) {
-      Image("Brands/\(name.lowercased())").resizable().scaledToFit()
-        .accessibilityLabel(Text(verbatim: name))
-    } else {
-      Image(systemName: "globe").resizable().scaledToFit()
-        .accessibilityLabel(Text(verbatim: url.host() ?? url.absoluteString))
     }
   }
 

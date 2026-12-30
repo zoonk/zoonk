@@ -109,7 +109,7 @@ struct PersonHeader: View {
           Label {
             Text(verbatim: addresses.page.label)
           } icon: {
-            Image(systemName: "at")
+            FactMark(image: Image(.zoonkMark))
           }
           Button {
             router.open(.ownDomain)
@@ -132,11 +132,11 @@ struct PersonHeader: View {
               }
             } icon: {
               Image(systemName: "globe")
-            }.factPressArea()
+            }.contentShape(NearestHitArea())
           }
         }
       }
-    }.listBlock().rowInsets(.bottom, 0).listRowSeparator(.hidden)
+    }.profileHeader().listRowSeparator(.hidden)
   }
 
   private var avatar: some View {

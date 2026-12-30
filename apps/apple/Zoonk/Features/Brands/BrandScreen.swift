@@ -75,21 +75,18 @@ private struct BrandPage: View {
                 "Courses by Zoonk", tableName: "Brands",
                 comment: "The company has no part in these courses.")
             } icon: {
-              Image(.zoonkMark).resizable().scaledToFit().frame(width: 14, height: 14)
+              FactMark(image: Image(.zoonkMark))
             }
             if let url = URL(string: "https://brands.zoonk.com") {
               Link(destination: url) {
                 Text(
                   "Is this your company?", tableName: "Brands",
                   comment: "Opens how to claim the page."
-                ).softLink().factPressArea()
+                ).softLink().contentShape(NearestHitArea())
               }
             }
           }
         }
-      }
-      .sectionSpacing(12)
-      Section {
         ProfileTabs(name: brand.name, tab: $tab) {
           Text("Courses", tableName: "Brands").tag(BrandTab.courses)
           Text("Products", tableName: "Brands", comment: "What a company makes.").tag(
