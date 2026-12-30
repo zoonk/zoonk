@@ -69,6 +69,27 @@ async function readDraft(place: { id: string; organizationId: string }): Promise
   return answer.lesson.draft;
 }
 
+/** Two pictures nobody described, between the draft's own. */
+function withWhich(draft: LessonDraft, pictureIds: readonly string[]): LessonDraft {
+  const [first, ...rest] = draft.screens;
+
+  const which: LessonDraft["screens"][number] = {
+    id: crypto.randomUUID(),
+    options: pictureIds.map((pictureId, index) => ({
+      alt: "",
+      id: crypto.randomUUID(),
+      isCorrect: index === 0,
+      pictureId,
+      text: index === 0 ? "With a day on it" : "Without one",
+    })),
+    question: "Which gets paid sooner?",
+    reveal: "Without a day, it waits.",
+    type: "which",
+  };
+
+  return { ...draft, screens: [...(first ? [first] : []), which, ...rest] };
+}
+
 describe(publishLessonDraft, () => {
   it("puts the lesson on the page once, and never what was cropped out of a picture", async () => {
     const made = await madeLesson();
@@ -160,6 +181,18 @@ describe(publishLessonDraft, () => {
     await undoBrandChanges({ input: { batchId }, organizationId });
 
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(live);
+  });
+
+  it("puts two pictures to tell apart on the page, and reads them back as they were", async () => {
+    const made = await madeLesson();
+    const { id, organizationId } = made;
+    const draft = withWhich(made.draft, await attachShots(organizationId, 2));
+
+    await saveLessonDraft({ input: { draft, id, was: made.draft }, organizationId });
+    const { lessonId } = await published(made);
+    const live = await readDraft({ id: lessonId, organizationId });
+
+    expect(live.screens[1]).toStrictEqual(draft.screens[1]);
   });
 
   it("keeps a draft a colleague wrote in after the press, and never publishes half a lesson", async () => {

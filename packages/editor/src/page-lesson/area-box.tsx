@@ -138,8 +138,9 @@ export function AreaBox({
         >
           <span
             className={cn(
-              "bg-background size-3.5 rounded-full border-2",
-              look === "ring" ? "border-(--viz-accent)" : "border-foreground/70",
+              "bg-background rounded-full border-2",
+              // Around a small button on a phone, larger ones would hide it.
+              look === "ring" ? "size-2.5 border-(--viz-accent)" : "border-foreground/70 size-3.5",
             )}
           />
         </span>
