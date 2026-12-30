@@ -273,6 +273,7 @@ private fun PracticeDone(
     if (state.unsaved || state.finishing || state.summary == null) {
         RunFinished(
             title = stringResource(if (state.unsaved) R.string.mistakes_practice_not_saved else R.string.practice_done_title),
+            headerTitle = stringResource(R.string.mistakes_practice_title),
             action = stringResource(R.string.mistakes_practice_done),
             saving = state.finishing,
             onClose = viewModel::leave,
