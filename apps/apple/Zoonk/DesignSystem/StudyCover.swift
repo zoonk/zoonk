@@ -115,6 +115,9 @@ struct StudyCover {
 
 /// The picture's part of a card.
 private let coverArtWidth: CGFloat = 208
+private let coverPadding: CGFloat = 32
+/// The most a card's words take.
+private let coverWordsWidth: CGFloat = 512
 
 /// A cover's own mark, over and over, as wrapping paper: faint, and only in the room a wide card has
 /// left between its words and its picture.
@@ -124,12 +127,12 @@ private struct CoverPaper<Mark: View>: View {
 
   private static var step: CGFloat { 75 }
   private static var tilt: Angle { .degrees(-12) }
+  private static var fade: CGFloat { 80 }
 
   var body: some View {
     Canvas { context, area in
       // A narrower card has room for a copy or two, which look like smudges.
       guard area.width >= 960, let mark = context.resolveSymbol(id: 0) else { return }
-      let across = cos(Self.tilt.radians)
       let down = -sin(Self.tilt.radians)
       context.rotate(by: Self.tilt)
 
@@ -138,19 +141,26 @@ private struct CoverPaper<Mark: View>: View {
       let rows = -1...Int((area.width * down + area.height) / Self.step) + 1
       for row in rows {
         for column in columns where (row + column).isMultiple(of: 2) {
-          let center = CGPoint(
-            x: (CGFloat(column) + 0.5) * Self.step, y: (CGFloat(row) + 0.5) * Self.step)
-          let x = center.x * across + center.y * down
-          let entry = min(1, max(0, (x - 480) / 192))
-          let exit = min(1, max(0, (area.width - coverArtWidth - x) / 80))
-          guard entry * exit > 0 else { continue }
-          var copy = context
-          copy.opacity = 0.18 * entry * exit
-          copy.draw(mark, at: center)
+          context.draw(
+            mark,
+            at: CGPoint(
+              x: (CGFloat(column) + 0.5) * Self.step, y: (CGFloat(row) + 0.5) * Self.step))
         }
       }
     } symbols: {
       mark.frame(width: size, height: size).tag(0)
+    }
+    .opacity(0.18)
+    .mask {
+      HStack(spacing: 0) {
+        Color.clear.frame(width: coverPadding + coverWordsWidth)
+        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+          .frame(width: Self.fade)
+        Color.black
+        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+          .frame(width: Self.fade)
+        Color.clear.frame(width: coverArtWidth)
+      }
     }
     .accessibilityHidden(true)
   }
@@ -280,7 +290,10 @@ struct NextCover<Actions: View>: View {
     if isCard {
       // The words stand on the card's lower edge, so the action keeps its place whatever the name's length.
       words(wide: true)
-        .padding(EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: coverArtWidth))
+        .padding(
+          EdgeInsets(
+            top: coverPadding, leading: coverPadding, bottom: coverPadding, trailing: coverArtWidth)
+        )
         .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .bottomLeading)
         .background { cover.art.face(side: 160, width: coverArtWidth, progress: progress) }
         .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
@@ -322,7 +335,7 @@ struct NextCover<Actions: View>: View {
       }
       if buttonsFirst, !cover.line.isEmpty { line(wide: wide).padding(.top, 12) }
     }
-    .frame(maxWidth: wide ? 512 : .infinity, alignment: .leading)
+    .frame(maxWidth: wide ? coverWordsWidth : .infinity, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
   }
 
