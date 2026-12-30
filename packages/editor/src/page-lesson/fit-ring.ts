@@ -22,9 +22,9 @@ const PARTS = 4;
 /** What rounded corners leave of a straight edge. */
 const EDGE_SHARE = 0.8;
 /** The press itself, then a fingertip around it. */
-const FINGER = 10;
-
-const BESIDE = [0, -1, 1, -2, 2].map((step) => step * FINGER);
+const NEAR = 10;
+const FAR = 20;
+const BESIDE = [0, -NEAR, NEAR, -FAR, FAR];
 
 const MOST = { height: 0.3, width: 0.97 };
 
