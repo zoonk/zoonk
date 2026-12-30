@@ -190,16 +190,19 @@ export function StagesMenu({
   const t = useExtracted();
   const share = useSharePlan();
   const { plan, tutor } = usePlanScreen();
+  const isActive = (goal.control?.status ?? "active") === "active";
 
   return (
     <DropdownMenu>
       <PlanMenuTrigger busy={goal.isPending} />
 
       <DropdownMenuContent align="end" className={MENU_CLASS}>
-        <DropdownMenuItem aria-haspopup="dialog" onClick={() => onOpen("week")}>
-          <CalendarCheckIcon aria-hidden="true" />
-          {t("This week")}
-        </DropdownMenuItem>
+        {isActive && (
+          <DropdownMenuItem aria-haspopup="dialog" onClick={() => onOpen("week")}>
+            <CalendarCheckIcon aria-hidden="true" />
+            {t("This week")}
+          </DropdownMenuItem>
+        )}
 
         {links.exam && (
           <DropdownMenuItem render={<LearnLink href={links.exam} />}>
