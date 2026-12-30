@@ -7,6 +7,7 @@ import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
+import { fillLanguageBasics } from "./_utils/language-basics";
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import { fillSpokenLimits } from "./_utils/spoken-limits";
 import {
@@ -75,6 +76,7 @@ export function getSystemPrompt({
       first: stage === "first",
       independent: stage === "independent",
       kana: shape.kana,
+      knowsBasics: shape.knowsBasics,
       named: getLearnerName(targetLanguage) !== null,
       opening: place.firstLesson === 1,
       patternTable: patternTable && !wholeLesson,
@@ -96,7 +98,7 @@ export function getSystemPrompt({
 
   const writerPrompt = fillRespellingRules({
     learnerLanguage,
-    template: fillSpokenLimits({ limits: shape.maxSpoken, template })
+    template: fillLanguageBasics(fillSpokenLimits({ limits: shape.maxSpoken, template }))
       .replaceAll("{{MAX_TILES}}", String(shape.maxTiles))
       .replaceAll("{{MAX_SAID_WORDS}}", String(shape.maxSaidWords))
       .replaceAll("{{MAX_THEIR_WORDS}}", String(shape.maxTheirWords)),

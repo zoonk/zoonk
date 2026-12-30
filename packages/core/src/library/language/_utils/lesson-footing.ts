@@ -73,8 +73,8 @@ function listEveryLine(content: LanguageLessonContent): string[] {
  */
 export function listUnshownLines(params: FootingParams): UnshownLine[] {
   const { content, inputs } = params;
-  const { picksWrongOptions, stage } = readStageRules(inputs);
-  const { chapterLines = [], chapterWords = [] } = inputs;
+  const { knowsBasics, picksWrongOptions, stage } = readStageRules(inputs);
+  const { chapterLines = [], chapterWords = [], knownWords = [] } = inputs;
 
   if (!picksWrongOptions) {
     return [];
@@ -86,6 +86,7 @@ export function listUnshownLines(params: FootingParams): UnshownLine[] {
     ...content.words.map(({ word }) => word),
     ...chapterWords,
     ...chapterLines,
+    ...(knowsBasics ? knownWords : []),
     ...(isFirst ? [] : listTipLines(content)),
   ];
 

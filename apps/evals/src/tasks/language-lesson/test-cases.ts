@@ -1099,6 +1099,25 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
+      "Someone who can already hold a simple conversation gets three phrases they couldn't say yet, such as a way to say what broke, since when, or what they'd like done. No card is a greeting, a number, a day, a thing in a room or a phrase made only of those (“la doccia”, “ho un problema”): the lines use them with no card. The learner's lines give a detail or a reason, and every other word in them is a basic someone at A2 has.",
+    id: "pt-it-a2-problem-in-the-room",
+    userInput: {
+      chapterLines: [],
+      chapterWords: [],
+      chaptersBefore: null,
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Explicar um problema no quarto do hotel",
+      lessonDescription: "Explicar um problema no quarto do hotel",
+      lessonTitle: "Dizer o que não funciona no quarto",
+      level: "A2",
+      targetLanguage: "it",
+      unitCanDos: ["Explicar um problema no quarto", "Pedir que resolvam"],
+      unitTitle: "Pedir ajuda com um problema no quarto",
+    },
+  },
+  {
+    expectations:
       "Nobody confirms a time by repeating it with a rising voice (“Sono le due?”): a line that's built or heard shows no question mark, so what's under the answer would speak of a question the screen doesn't have. Each explanation is about the words of its own line.",
     id: "pt-it-a2-what-time-is-it",
     userInput: {

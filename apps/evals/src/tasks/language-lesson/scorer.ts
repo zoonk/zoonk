@@ -6,6 +6,7 @@ import {
   definitionNamesWord,
   writesNumberInDigits,
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
+import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { listDroppedChats } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { CHAT_NAMES } from "@zoonk/core/library/language/_utils/lesson-chats";
@@ -106,11 +107,13 @@ function checkFooting({
     ...listUnusedWordProblems(params),
   ];
 
-  const unshown = input.firstLesson
-    ? []
-    : listUnshownLines(params).map(
-        ({ forms, line }) => `“${line}” asks for “${forms.join("”, “")}”, which nothing showed.`,
-      );
+  // At A2 a line may use the language's basics, so only the reviewer can judge what's left over.
+  const unshown =
+    input.firstLesson || readStageRules(input).knowsBasics
+      ? []
+      : listUnshownLines(params).map(
+          ({ forms, line }) => `“${line}” asks for “${forms.join("”, “")}”, which nothing showed.`,
+        );
 
   const toReview = [
     ...unshown,

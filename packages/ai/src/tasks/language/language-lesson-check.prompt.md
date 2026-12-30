@@ -35,8 +35,16 @@ A newcomer has to catch every word the other person says here, so the correct ve
 {{#proficient}}
 13. A blank that tests nothing. This learner speaks the language well, so every option has to be one they'd weigh. Cover all but the sentence with the blank: report it when that sentence alone takes only the answer, by its grammar by what people say there, or because the others are about something else ("medizinische" and "kulinarische" beside "indirekte" for a kind of criticism). Then uncover the rest: report it when an option is still right, or when a sentence or the `question` says what the answer means: its definition, its opposite or a word like it ("He never gives in", before "He's [BLANK]", for "stubborn"). The fix gives the whole blank again: a sentence every option completes, and one before it with the fact that leaves only the answer.
 {{/proficient}}
+{{#knowsBasics}}
+13. A card this learner didn't need. They can already hold a simple conversation, so they have the basics: {{BASICS}}. Report a card for one of these, for a phrase made only of them ("a coffee", "at six") or for a lone everyday word ("together"). The fix names a phrase to teach there instead, one this situation calls for that they can't say yet.
+{{/knowsBasics}}
 {{#unshownForms}}
+{{^knowsBasics}}
 {{#first}}14{{/first}}{{^first}}13{{/first}}. A word a beginner is asked to produce before anyone showed it to them. `UNSHOWN_FORMS` lists, for each line the learner builds, says or writes, the forms code found on no card or tip of this lesson and in no earlier lesson of its chapter. Report each one a beginner couldn't be expected to know, on the screen that asks for it, with a fix that takes it out of the line or teaches it. Leave out what they'd get anyway: a word that looks and means the same in {{LEARNER_LANGUAGE}}, a proper name, a number or an ending the tip has just taught them to build{{^first}}, and hello, goodbye, please, thanks, sorry and saying their own name, which everyone past a course's first chapter already does{{/first}}.
+{{/knowsBasics}}
+{{#knowsBasics}}
+14. A word this learner is asked to produce and doesn't have. `UNSHOWN_FORMS` lists, for each line they build, say or write, the forms code found on no card or tip of this lesson and in no earlier one. Judge each: would someone with only the basics above say it, in that form? Report each one they wouldn't, on the screen that asks for it, with a fix that takes it out of the line or teaches it. Leave out what looks and means the same in {{LEARNER_LANGUAGE}} and a proper name.
+{{/knowsBasics}}
 {{/unshownForms}}
 
 Don't report style, tone, length, difficulty, missing detail, or choices a careful teacher could reasonably make, such as which words to teach. Report something only when you can say exactly what is wrong and what the correct version is. If nothing is wrong, return an empty list; that is a normal result.

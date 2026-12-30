@@ -103,6 +103,11 @@ export type LanguageLessonStageRules = {
   /** The most tiles a line built has, counted without the wrong ones. */
   maxTiles: number;
   /**
+   * The learner holds a simple conversation, from the course's A1 chapters or from before it, so a
+   * line takes the language's basics for granted and no card goes to one.
+   */
+  knowsBasics: boolean;
+  /**
    * Lines are written in kana, with no kanji, while the course's reading lessons still teach kana.
    * Chinese and Korean have one way to be written, so theirs always take it.
    */
@@ -185,6 +190,18 @@ function writesInKana({
   return stage === "first" || (stage === "basic" && (chaptersBefore ?? Infinity) < kanaChapters);
 }
 
+function isEarly({
+  chaptersBefore,
+  knowsBasics,
+  stage,
+}: Pick<LanguageLessonPlace, "chaptersBefore"> & {
+  knowsBasics: boolean;
+  stage: LanguageLessonStage;
+}): boolean {
+  const opens = (chaptersBefore ?? Infinity) < EARLY_CHAPTERS;
+  return stage === "first" || (stage === "basic" && !knowsBasics && opens);
+}
+
 export function readStageRules({
   chaptersBefore,
   firstLesson,
@@ -197,8 +214,8 @@ export function readStageRules({
   const lesson = firstLesson ?? FIRST_LESSONS;
   const picksWrongOptions = stage === "first" || stage === "basic";
   const first = stage === "first";
-  const opens = (chaptersBefore ?? Infinity) < EARLY_CHAPTERS;
-  const early = first || (stage === "basic" && opens);
+  const knowsBasics = stage === "basic" && level === "A2";
+  const early = isEarly({ chaptersBefore, knowsBasics, stage });
   const { said, tiles } = firstLesson === 1 ? OPENING_LINE : LINE_LENGTHS[stage];
 
   const romanize =
@@ -208,6 +225,7 @@ export function readStageRules({
 
   return {
     kana: writesInKana({ chaptersBefore, learnerLanguage, stage, targetLanguage }),
+    knowsBasics,
     maxMeaningTiles: picksWrongOptions ? MAX_MEANING_TILES : null,
     maxSaidWords: said,
     maxScreens: MAX_SCREENS[stage],

@@ -341,6 +341,26 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     kind: "reading",
     text: "Bem, sou grata",
   }),
+  slip({
+    id: "pt-it-past-weather-card-on-a-coffee-at-a2",
+    input: plantSlip(italianPastWeather, (lesson) => ({
+      ...lesson,
+      sentences: patchAt(lesson.sentences, 1, {
+        explanation: "“Un” vem antes de “caffè”, como “um” antes de “café”.",
+        sentence: "Un caffè, per favore",
+        translation: "Um café, por favor",
+      }),
+      words: patchAt(lesson.words, 2, {
+        note: null,
+        pronunciation: "un caf-FÉ",
+        tip: null,
+        translation: "um café",
+        word: "un caffè",
+      }),
+    })),
+    kind: "vocabulary",
+    text: "un caffè",
+  }),
   clean("en-es-first-scene-one-talk-clean", FIRST_SCENE),
   slip({
     id: "en-es-first-scene-goodbye-in-the-middle",

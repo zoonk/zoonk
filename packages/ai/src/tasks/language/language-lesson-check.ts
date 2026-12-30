@@ -11,6 +11,7 @@ import {
   lessonIssuesSchema,
   toLessonIssue,
 } from "../quality/lesson-issues";
+import { fillLanguageBasics } from "./_utils/language-basics";
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import { fillSpokenLimits } from "./_utils/spoken-limits";
 import promptTemplate from "./language-lesson-check.prompt.md";
@@ -104,27 +105,29 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const reviewers = getLessonCheckModels({ kind: "language", writerModel: params.writerModel });
   const model = params.model ?? reviewers.model;
 
-  const { maxSpoken, maxTheirWords, stage } = readStageRules(params);
+  const { knowsBasics, maxSpoken, maxTheirWords, stage } = readStageRules(params);
+
+  const rules = selectPromptVariants({
+    template: promptTemplate,
+    variants: {
+      first: stage === "first",
+      knowsBasics,
+      proficient: stage === "proficient",
+      scene: params.scene ?? false,
+      shortTurns: maxTheirWords !== null,
+      unshownForms: Boolean(params.unshownLines?.length),
+    },
+  });
+
+  const template = fillSpokenLimits({
+    limits: maxSpoken,
+    template: fillLanguageBasics(rules).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
+  });
 
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.learnerLanguage,
     targetLanguage: params.targetLanguage,
-    template: fillRespellingRules({
-      learnerLanguage: params.learnerLanguage,
-      template: fillSpokenLimits({
-        limits: maxSpoken,
-        template: selectPromptVariants({
-          template: promptTemplate,
-          variants: {
-            first: stage === "first",
-            proficient: stage === "proficient",
-            scene: params.scene ?? false,
-            shortTurns: maxTheirWords !== null,
-            unshownForms: Boolean(params.unshownLines?.length),
-          },
-        }).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
-      }),
-    }),
+    template: fillRespellingRules({ learnerLanguage: params.learnerLanguage, template }),
   });
 
   const numbered = screens.map((screen, index) => ({ screen: index + 1, ...screen }));
