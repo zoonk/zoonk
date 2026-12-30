@@ -3,6 +3,7 @@ import {
   getPrivateBlobPathname,
   getSourceUploadPathname,
   isOwnPrivateFile,
+  isPrivateFileUrl,
   toOwnFileUrl,
   toWebOwnFileUrl,
   withFileUrls,
@@ -135,6 +136,16 @@ describe(getPrivateBlobPathname, () => {
   it("ignores public files and anything that isn't a URL", () => {
     expect(getPrivateBlobPathname(`${PUBLIC_STORE}/library/images/step-a1.webp`)).toBeNull();
     expect(getPrivateBlobPathname("/fallback.png")).toBeNull();
+  });
+});
+
+describe(isPrivateFileUrl, () => {
+  it.each([
+    ["https://store.private.blob.vercel-storage.com/images/one/a.webp", true],
+    ["/api/files/images/one/a.webp", true],
+    ["https://store.public.blob.vercel-storage.com/library/images/a.webp", false],
+  ])("knows whether %s needs a session", (url, isPrivate) => {
+    expect(isPrivateFileUrl(url)).toBe(isPrivate);
   });
 });
 

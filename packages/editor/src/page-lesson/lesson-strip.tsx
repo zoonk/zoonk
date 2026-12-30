@@ -26,7 +26,7 @@ import { useScreenName } from "./use-screen-words";
 export const END = "end";
 
 const TILE_CLASS =
-  "bg-muted/40 focus-visible:ring-ring/50 relative flex h-16 w-13 items-center justify-center overflow-hidden rounded-lg border outline-none focus-visible:ring-3 aria-[current]:outline-foreground aria-[current]:outline-2 aria-[current]:outline-offset-2";
+  "bg-muted/40 focus-visible:ring-ring/50 relative flex h-16 w-13 items-center justify-center overflow-hidden rounded-lg border ring-offset-background ring-offset-2 outline-none focus-visible:ring-3 aria-[current]:border-transparent aria-[current]:ring-foreground aria-[current]:ring-2";
 
 const ICONS: Record<DraftScreen["type"], LucideIcon> = {
   bars: ChartColumnBigIcon,

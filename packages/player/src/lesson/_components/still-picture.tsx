@@ -1,6 +1,6 @@
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { cn } from "@zoonk/ui/lib/utils";
-import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { OWN_FILES_WEB_PATH, isPrivateFileUrl, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import Image from "next/image";
 import { WHOLE_PICTURE, cropToRatio, placeInFrame, placePicture } from "../_utils/picture-place";
 
@@ -63,7 +63,7 @@ export function StillPicture({
     loading: isMain ? ("eager" as const) : ("lazy" as const),
     sizes: getSizes(widths, shown?.width ?? 1),
     src: toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url }),
-    unoptimized: getPrivateBlobPathname(url) !== null,
+    unoptimized: isPrivateFileUrl(url),
   };
 
   return (

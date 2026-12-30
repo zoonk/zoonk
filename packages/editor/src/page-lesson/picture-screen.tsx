@@ -4,7 +4,7 @@ import { type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { CropIcon, SquareDashedIcon } from "lucide-react";
+import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { WHOLE, areaAround, ringWithin, toFrame } from "./areas";
@@ -34,10 +34,19 @@ function Tools({
   if (framing) {
     return (
       <>
-        <Button onClick={() => onFraming(null)} variant="outline">
-          {t("Cancel")}
+        <Button
+          aria-label={t("Cancel")}
+          onClick={() => onFraming(null)}
+          size="icon"
+          variant="outline"
+        >
+          <XIcon aria-hidden="true" />
         </Button>
         <Button
+          aria-label={t({
+            description: "Keeps the part of the picture someone picked.",
+            message: "Done",
+          })}
           onClick={() => {
             onChange({
               frame: toFrame(framing),
@@ -46,8 +55,9 @@ function Tools({
 
             onFraming(null);
           }}
+          size="icon"
         >
-          {t({ description: "Keeps the part of the picture someone picked.", message: "Done" })}
+          <CheckIcon aria-hidden="true" />
         </Button>
       </>
     );
@@ -57,8 +67,11 @@ function Tools({
     <>
       <Button
         aria-pressed={ring !== null}
+        aria-label={t({
+          description: "The ring someone draws on a screenshot around the button to press.",
+          message: "Ring",
+        })}
         className="aria-pressed:bg-muted"
-        icon={<SquareDashedIcon aria-hidden="true" />}
         onClick={() =>
           onChange({
             ring: ring
@@ -73,19 +86,18 @@ function Tools({
                 }),
           })
         }
+        size="icon"
         variant="outline"
       >
-        {t({
-          description: "The ring someone draws on a screenshot around the button to press.",
-          message: "Ring",
-        })}
+        <SquareDashedMousePointerIcon aria-hidden="true" />
       </Button>
       <Button
-        icon={<CropIcon aria-hidden="true" />}
+        aria-label={t({ description: "Shows only a part of a picture.", message: "Crop" })}
         onClick={() => onFraming(shown)}
+        size="icon"
         variant="outline"
       >
-        {t({ description: "Shows only a part of a picture.", message: "Crop" })}
+        <CropIcon aria-hidden="true" />
       </Button>
     </>
   );
@@ -144,12 +156,11 @@ export function PictureScreen({
           onRing={(ring) => onChange({ ring })}
           picture={picture}
           ring={screen.ring}
+          teaches={teaches}
+          tools={
+            <Tools framing={framing} onChange={onChange} onFraming={setFraming} screen={screen} />
+          }
         />
-        {teaches && !framing && (
-          <p className="bg-foreground text-background pointer-events-none absolute bottom-3 rounded-lg px-3 py-1.5 text-sm font-medium">
-            {t("Press what they press")}
-          </p>
-        )}
       </div>
       {refused && (
         <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />
@@ -159,9 +170,6 @@ export function PictureScreen({
           {t("The rest of a clip can still be found. Film without what nobody should see.")}
         </p>
       )}
-      <div className="flex gap-2">
-        <Tools framing={framing} onChange={onChange} onFraming={setFraming} screen={screen} />
-      </div>
     </div>
   );
 }

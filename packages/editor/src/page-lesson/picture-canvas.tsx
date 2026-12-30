@@ -2,8 +2,8 @@
 
 import { type DraftPicture } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
-import { PICTURE_BOX_CLASS, pictureBoxStyle } from "@zoonk/learn/_components/picture-box";
 import { placePicture } from "@zoonk/player/lesson/_utils/picture-place";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { AreaBox } from "./area-box";
@@ -13,9 +13,13 @@ const MIDDLE = { x: 0.5, y: 0.5 };
 /** About a button on a phone's screenshot, so most rings need no resizing. */
 const RING_PIXELS = { height: 44, width: 88 };
 
-/** Leaves its line and the way on in sight on a phone. */
+/** Leaves its line and the way on in sight, on a phone too. */
 const HEIGHT_CLASS =
-  "[--picture-max-h:clamp(12rem,calc(100dvh_-_27rem),44rem)] lg:[--picture-max-h:clamp(16rem,calc(100dvh_-_20rem),52rem)]";
+  "[--picture-max-h:clamp(15rem,calc(100dvh_-_32rem),44rem)] lg:[--picture-max-h:clamp(16rem,calc(100dvh_-_18rem),52rem)]";
+
+/** The picture as large as its shape lets it be, and its tools right beside it. */
+const ROW_CLASS =
+  "grid w-full grid-cols-[min(100%_-_3.25rem,var(--picture-max-h)*var(--picture-ratio))_auto] justify-center gap-2";
 
 function Shown({ picture, style }: { picture: DraftPicture; style: React.CSSProperties }) {
   return picture.clip ? (
@@ -46,6 +50,8 @@ export function PictureCanvas({
   onRing,
   picture,
   ring,
+  teaches,
+  tools,
 }: {
   frame: PictureArea | null;
   /** The frame being drawn. Null when nobody is framing it. */
@@ -54,6 +60,9 @@ export function PictureCanvas({
   onRing: (area: PictureArea | null) => void;
   picture: DraftPicture;
   ring: PictureArea | null;
+  /** Says how a ring is put there, for someone who never did. */
+  teaches: boolean;
+  tools: React.ReactNode;
 }) {
   const t = useExtracted();
   const shown = framing ? WHOLE : (frame ?? WHOLE);
@@ -79,51 +88,55 @@ export function PictureCanvas({
     );
   }
 
+  const style: CSSPropertiesWithVariables = {
+    "--picture-ratio": (picture.width * shown.width) / (picture.height * shown.height),
+  };
+
   return (
-    <div
-      className={cn(
-        "bg-muted/40 relative overflow-hidden rounded-xl border select-none",
-        PICTURE_BOX_CLASS,
-        HEIGHT_CLASS,
-      )}
-      data-slot="picture-canvas"
-      style={pictureBoxStyle({
-        height: picture.height * shown.height,
-        width: picture.width * shown.width,
-      })}
-    >
-      <Shown picture={picture} style={placePicture(shown)} />
-      {!framing && (
-        <button
-          aria-label={t("Ring what they press")}
-          className="focus-visible:ring-ring/50 absolute inset-0 cursor-crosshair rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-inset"
-          onClick={press}
-          type="button"
-        />
-      )}
-      {framing ? (
-        <AreaBox
-          area={framing}
-          frame={WHOLE}
-          look="frame"
-          name={t("The part people see")}
-          onChange={onFraming}
-        />
-      ) : (
-        ring && (
-          <AreaBox
-            area={ring}
-            frame={shown}
-            look="ring"
-            name={t({
-              description: "The ring someone draws on a screenshot around the button to press.",
-              message: "Ring",
-            })}
-            onChange={onRing}
-            onRemove={() => onRing(null)}
+    <div className={cn(ROW_CLASS, HEIGHT_CLASS)} style={style}>
+      <div
+        className="bg-muted/40 relative aspect-(--picture-ratio) overflow-hidden rounded-xl border select-none"
+        data-slot="picture-canvas"
+      >
+        <Shown picture={picture} style={placePicture(shown)} />
+        {!framing && (
+          <button
+            aria-label={t("Ring what they press")}
+            className="focus-visible:ring-ring/50 absolute inset-0 cursor-crosshair rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-inset"
+            onClick={press}
+            type="button"
           />
-        )
-      )}
+        )}
+        {framing ? (
+          <AreaBox
+            area={framing}
+            frame={WHOLE}
+            look="frame"
+            name={t("The part people see")}
+            onChange={onFraming}
+          />
+        ) : (
+          ring && (
+            <AreaBox
+              area={ring}
+              frame={shown}
+              look="ring"
+              name={t({
+                description: "The ring someone draws on a screenshot around the button to press.",
+                message: "Ring",
+              })}
+              onChange={onRing}
+              onRemove={() => onRing(null)}
+            />
+          )
+        )}
+        {teaches && !framing && (
+          <p className="bg-foreground text-background pointer-events-none absolute inset-x-3 bottom-3 rounded-lg px-3 py-1.5 text-center text-sm font-medium text-balance">
+            {t("Press what they press")}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-col gap-2">{tools}</div>
     </div>
   );
 }

@@ -40,20 +40,36 @@ export function putPicture(
   return { ...draft, screens: draft.screens.map((screen) => change(screen)) };
 }
 
-/** Pasted anywhere on the page, a picture joins the lesson; pasted words go where they're typed. */
-export function usePastedFiles(onFiles: (files: File[]) => void) {
-  const paste = useEffectEvent((event: ClipboardEvent) => {
-    const media = listMedia(event.clipboardData?.files ?? []);
+/**
+ * Pasted or dropped anywhere on the page, a picture joins the lesson. Pasted words go where they're
+ * typed, and a drop on a field that takes files is that field's.
+ */
+export function useFilesOnPage(onFiles: (files: File[]) => void) {
+  const take = useEffectEvent((event: ClipboardEvent | DragEvent) => {
+    const files =
+      event instanceof DragEvent ? event.dataTransfer?.files : event.clipboardData?.files;
 
-    if (media.length > 0) {
+    const media = listMedia(files ?? []);
+    const isFields = event.target instanceof HTMLInputElement && event.target.type === "file";
+
+    if (media.length > 0 && !isFields) {
       event.preventDefault();
       onFiles(media);
     }
   });
 
   useEffect(() => {
-    document.addEventListener("paste", paste);
-    return () => document.removeEventListener("paste", paste);
+    // Without it the browser opens the file in the page's place.
+    const allow = (event: DragEvent) => event.preventDefault();
+    document.addEventListener("dragover", allow);
+    document.addEventListener("drop", take);
+    document.addEventListener("paste", take);
+
+    return () => {
+      document.removeEventListener("dragover", allow);
+      document.removeEventListener("drop", take);
+      document.removeEventListener("paste", take);
+    };
   }, []);
 }
 
