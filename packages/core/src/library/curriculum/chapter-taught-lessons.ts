@@ -2,10 +2,12 @@ import "server-only";
 import { CourseLevel, type TransactionClient, asc, db } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/path/plan-units";
+import { listSituations } from "../../plans/path/situations";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
 import { type QuestionBank, getBankChapterFilter } from "../items/question-bank";
 import { isReadingLesson } from "../language/reading/reading-lesson-identity";
+import { isSceneLesson } from "../language/scene-lesson-identity";
 
 const LEVEL_RANK = new Map(Object.values(CourseLevel).map((level, index) => [level, index]));
 
@@ -99,6 +101,7 @@ export async function loadChapterTaughtLessons({
       minutes: entry.lesson.estimatedMinutes,
       order: getCourseOrder({ lessonPosition: entry.position, placement }),
       ...(isReadingLesson(entry.lesson) && { reading: true as const }),
+      ...(isSceneLesson(entry.lesson) && { scene: true as const }),
       skillIds: [row.skillId],
       title: entry.lesson.title,
     }));
@@ -110,6 +113,62 @@ export async function loadChapterTaughtLessons({
       a.chapterId.localeCompare(b.chapterId) ||
       a.lessonId.localeCompare(b.lessonId),
   );
+}
+
+/**
+ * The rest of each situation a topic reaches through what one of its lessons teaches. A scene is
+ * tagged with all of it, so `taught` always holds the scene.
+ */
+export async function loadRestOfSituations({
+  chapterTaught,
+  db: client,
+  taught,
+  userId,
+}: {
+  chapterTaught: readonly CourseOrderedLesson[];
+  db: TransactionClient;
+  taught: readonly CourseOrderedLesson[];
+  userId: string | null;
+}): Promise<CourseOrderedLesson[]> {
+  const whole = new Set(chapterTaught.map((lesson) => lesson.chapterId));
+  const partial = [...listSituations(taught)].filter((chapterId) => !whole.has(chapterId));
+
+  if (partial.length === 0) {
+    return [];
+  }
+
+  const linked = Map.groupBy(taught, (lesson) => lesson.chapterId ?? "");
+
+  const rows = await client.query.chapterLessons.findMany({
+    columns: { chapterId: true, position: true },
+    orderBy: (row) => [asc(row.chapterId), asc(row.position)],
+    where: {
+      chapterId: { in: partial },
+      lesson: { ...libraryRowsVisibleTo(userId), setAsideAt: { isNull: true } },
+    },
+    with: {
+      lesson: { columns: { estimatedMinutes: true, id: true, identityKey: true, title: true } },
+    },
+  });
+
+  return rows.flatMap(({ chapterId, lesson, position }) => {
+    const own = linked.get(chapterId) ?? [];
+    const [first] = own;
+
+    return first
+      ? {
+          band: first.band,
+          chapterId,
+          lessonId: lesson.id,
+          minutes: lesson.estimatedMinutes,
+          order: [first.order[0], first.order[1], position] as const,
+          ...(isReadingLesson(lesson) && { reading: true as const }),
+          ...(isSceneLesson(lesson) && { scene: true as const }),
+          skillIds: [...new Set(own.flatMap((row) => row.skillIds))],
+          title: lesson.title,
+        }
+      : [];
+  });
 }
 
 export function mergePlannerLessons({

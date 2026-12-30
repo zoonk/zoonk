@@ -1,28 +1,12 @@
 "use client";
 
 import { type BrandAcademy, type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
-import {
-  LIST_ROW_CLASS,
-  LIST_ROW_INTERACTIVE_CLASS,
-  ListGroup,
-  ListRowBody,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-  ROW_FOLD_CLASS,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection } from "@zoonk/learn/_components/page";
+import { LIST_ROW_CLASS, ListRowContent, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  FoldChevron,
-} from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { FoldedRows } from "../folded-rows";
 import { ShowCourseButton } from "../show-on-page";
 
 type Look = Pick<BrandAcademy, "color" | "language">;
@@ -65,34 +49,16 @@ export function HiddenCourses({
   });
 
   return (
-    <PageSection aria-label={title}>
-      <Collapsible>
-        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-          <ListRowIcon>
-            <EyeOffIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowBody>
-            <ListRowContent>
-              <ListRowTitle>{title}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>{courses.length}</ListRowTrailing>
-          </ListRowBody>
-          <FoldChevron />
-        </CollapsibleTrigger>
-        <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ListGroup as="ul" className="border-t">
-            {courses.map((course) => (
-              <HiddenCourse
-                color={color}
-                course={course}
-                key={course.id}
-                language={language}
-                onShow={onShow}
-              />
-            ))}
-          </ListGroup>
-        </CollapsibleContent>
-      </Collapsible>
-    </PageSection>
+    <FoldedRows count={courses.length} icon={<EyeOffIcon aria-hidden="true" />} title={title}>
+      {courses.map((course) => (
+        <HiddenCourse
+          color={color}
+          course={course}
+          key={course.id}
+          language={language}
+          onShow={onShow}
+        />
+      ))}
+    </FoldedRows>
   );
 }

@@ -16,7 +16,6 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
 
 export type Command =
@@ -24,7 +23,6 @@ export type Command =
   | { name: "login" }
   | { name: "logout" }
   | { name: "disputedTakes" }
-  | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
   | DrawingsCommand
   | LessonActivitiesCommand
   | {
@@ -36,7 +34,7 @@ export type Command =
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-export type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
+type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
 export type CommandSpec = {
   arguments: number | "any" | "at least one";
@@ -80,18 +78,6 @@ const COMMANDS = new Map<string, CommandSpec>([
       arguments: 1,
       build: ([examBlueprintId], { apply }) =>
         post("/staff/exam-reading-repair", { apply: apply === true, examBlueprintId }),
-      options: ["apply"],
-    },
-  ],
-  [
-    "staff repair-language-plan-sizes",
-    { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
-  ],
-  [
-    "staff repair-language-courses",
-    {
-      arguments: 0,
-      build: (_args, { apply }) => post("/staff/language-course-repair", { apply: apply === true }),
       options: ["apply"],
     },
   ],
@@ -288,7 +274,6 @@ function parseCommandLine(argv: string[]) {
         by: { type: "string" },
         check: { type: "boolean" },
         fields: { type: "string" },
-        graph: { type: "string" },
         help: { short: "h", type: "boolean" },
         "ids-file": { type: "string" },
         limit: { type: "string" },

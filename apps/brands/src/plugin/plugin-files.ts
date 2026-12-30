@@ -21,7 +21,7 @@ import {
 import { MCP_URL } from "./mcp-url.ts";
 
 /** Tools keep the copy they installed until this changes. */
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 
 const NAME = "zoonk";
 const REPOSITORY = `https://github.com/${PLUGIN_REPOSITORY}`;

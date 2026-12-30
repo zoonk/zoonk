@@ -185,6 +185,8 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ editedByCompany: change.editId !== null, kind: "rewrite", why: change.why }];
     case "moveToRelease":
       return [releaseItem(change)];
+    case "setPicture":
+      return change.fields.map(({ after, before }) => ({ after, before, kind: "picture" }));
     case "attachPicture":
     case "detachPicture":
       return [pictureItem(change, names)];

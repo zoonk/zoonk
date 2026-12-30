@@ -7,8 +7,6 @@ import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as writeDemoCompany } from "./demo-company/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
-import { POST as repairLanguageCourses } from "./language-course-repair/route";
-import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
 import { POST as countRecords } from "./records/count/route";
@@ -47,22 +45,6 @@ const routes = [
         }),
       ),
     path: "/staff/exam-reading-repair",
-  },
-  {
-    call: () =>
-      repairLanguageCourses(staffRequest({ body: {}, path: "/staff/language-course-repair" })),
-    path: "/staff/language-course-repair",
-  },
-  {
-    // After the last possible id, so the page reads no plan.
-    call: () =>
-      repairLanguagePlanSizes(
-        staffRequest({
-          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
-          path: "/staff/language-plan-size-repair",
-        }),
-      ),
-    path: "/staff/language-plan-size-repair",
   },
   {
     call: () =>

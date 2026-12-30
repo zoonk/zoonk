@@ -22,7 +22,7 @@ import {
 function toSchema(params: GoalOpeningParams) {
   return z.object({
     chapter: toChapterSchema({
-      reads: toReadingChapters(params) > 0,
+      readingChapters: toReadingChapters(params),
       scene: params.goalKind === "language",
     }),
     course: courseSchema,

@@ -48,29 +48,6 @@ Release repairs
                                            With --apply, read it again with this release's
                                            instructions, as Admin's "Read notice again" does, and
                                            print the reading's workflow run. Spends about $2.
-  staff repair-language-courses [--apply]
-                                           List the bands of shared language courses an older
-                                           outline wrote, the ones learners are on first: their
-                                           chapters, written lessons, learners, and what
-                                           outlining them all again costs. With --apply, start
-                                           that and print its workflow run. It also writes the
-                                           next two lessons of each goal studied in the last
-                                           month ("plansStudied"), at a lesson's usual cost. A
-                                           course changes only once a band's new chapters are
-                                           complete, and learners keep what they finished and
-                                           chose. Run it without --apply to see what's left; one
-                                           that stopped goes on when applied again.
-  staff repair-language-plan-sizes [--apply]
-                                           List the language plans whose situations their sizing
-                                           stretched past the skill graph's lessons; with --apply,
-                                           put them back and lay out each path again, and lay out
-                                           again any other path out of date ("relaid"). Running it
-                                           again finds nothing left.
-  staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]
-                                           The same for one plan it lists as unverified, whose own
-                                           skill graph a goal with the same answers replaced:
-                                           size it from the graph you name, the one that replaced
-                                           it. A graph sharing no situation leaves it unverified.
 
 Demo company
   staff write-demo-company [--apply]       Whether the private company that AI tools' reviewers

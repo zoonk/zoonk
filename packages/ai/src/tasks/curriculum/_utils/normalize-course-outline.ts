@@ -73,6 +73,17 @@ function normalizeLesson({ lesson, level }: { lesson: RawLesson; level: CourseLe
   };
 }
 
+/**
+ * A model can list a chapter's scene among its lessons too, which would teach it twice. A lesson
+ * that only shares the scene's title teaches something of its own.
+ */
+function isSameLesson(a: OutlineLesson, b: OutlineLesson): boolean {
+  return (
+    normalizeString(a.title) === normalizeString(b.title) &&
+    normalizeString(a.canDo) === normalizeString(b.canDo)
+  );
+}
+
 const SCENE_MINUTES = 4;
 
 function toClosingLesson({
@@ -151,9 +162,12 @@ export function normalizeCourseOutline({
   const required = new Set(requiredSkillKeys);
 
   const cleaned = raw.chapters.flatMap((chapter, index) => {
+    const closing = listClosingLessons({ chapters: raw.chapters, index, readingChapters });
+    const scene = closing.find((lesson) => lesson.scene);
+
     const lessons: OutlineLesson[] = chapter.lessons
       .map((lesson) => normalizeLesson({ lesson, level }))
-      .filter((lesson) => lesson.title);
+      .filter((lesson) => lesson.title && !(scene && isSameLesson(lesson, scene)));
 
     const title = cleanText(chapter.title);
 
@@ -164,10 +178,7 @@ export function normalizeCourseOutline({
     return [
       {
         description: cleanText(chapter.description),
-        lessons: [
-          ...lessons,
-          ...listClosingLessons({ chapters: raw.chapters, index, readingChapters }),
-        ],
+        lessons: [...lessons, ...closing],
         objectives: cleanList(chapter.objectives),
         skillKeys: [...new Set(chapter.skillKeys.map((key) => key.trim()))].filter((key) =>
           required.has(key),
