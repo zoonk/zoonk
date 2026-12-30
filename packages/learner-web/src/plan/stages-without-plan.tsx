@@ -2,7 +2,7 @@ import "server-only";
 import { type getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { type getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
-import { ReadyLessons } from "../components/learn/ready-lessons";
+import { LazyReadyLessons } from "../components/learn/lazy-ready-lessons";
 import { loadGoalSetup } from "../frame/load-goal-setup";
 import { StagesNoGoal } from "./stages-no-goal";
 import { GoalSetupClient, PlanBuildingClient, PlanRevealClient } from "./stages-planless-client";
@@ -43,7 +43,7 @@ export async function StagesWithoutPlan({
   // Learn shows the same reveal: a ready plan is one press away from either page.
   if (plan && !required && props.goalStatus === "active") {
     return (
-      <ReadyLessons
+      <LazyReadyLessons
         firstPage={setup.readyLessons}
         key={goal.id}
         origin={{ goalId: goal.id, home: true }}
@@ -58,7 +58,7 @@ export async function StagesWithoutPlan({
             userId: setup.userId,
           }}
         />
-      </ReadyLessons>
+      </LazyReadyLessons>
     );
   }
 

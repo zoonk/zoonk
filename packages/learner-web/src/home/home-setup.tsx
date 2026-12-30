@@ -2,7 +2,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { HomeAtRest } from "@zoonk/learn/home/home-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
-import { ReadyLessons } from "../components/learn/ready-lessons";
+import { LazyReadyLessons } from "../components/learn/lazy-ready-lessons";
 import { loadGoalSetup } from "../frame/load-goal-setup";
 import { getGoalSetupHref } from "../lib/goals/goal-start-hrefs";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
@@ -67,7 +67,11 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
 
   // Around both, so the lessons opened while the plan is made stay open once it's ready.
   return (
-    <ReadyLessons firstPage={readyLessons} key={goal.id} origin={{ goalId: goal.id, home: true }}>
+    <LazyReadyLessons
+      firstPage={readyLessons}
+      key={goal.id}
+      origin={{ goalId: goal.id, home: true }}
+    >
       {plan ? (
         <HomeReveal
           banner={banner}
@@ -85,6 +89,6 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
           goalKind={goal.kind}
         />
       )}
-    </ReadyLessons>
+    </LazyReadyLessons>
   );
 }
