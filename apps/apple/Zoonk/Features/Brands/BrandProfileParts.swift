@@ -46,9 +46,42 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
           horizontal: false, vertical: true)
       }
-      facts.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+      ProfileFacts { facts }
     }
     .listRowSeparator(.hidden).listBlock()
+  }
+}
+
+/// The quiet row under a name, on as many lines as it takes. Each fact is 44pt tall, and two lines
+/// share the blank part of that: the lower one lies over it, so a tap on a fact's words is its own.
+struct ProfileFacts<Content: View>: View {
+  @ScaledMetric(relativeTo: .subheadline) private var line = 20.0
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    FlowLayout(spacing: 16, rowSpacing: line + 12 - max(line, minimumRowHeight)) {
+      ForEach(subviews: content) { fact in fact.frame(minHeight: minimumRowHeight) }
+    }
+    .padding(.top, -8)
+    .labelStyle(FactLabelStyle())
+    .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+  }
+}
+
+/// A fact's mark close to its words, or above them once large text needs the whole line.
+struct FactLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    AccessibilityStack(spacing: 6) {
+      configuration.icon.accessibilityHidden(true)
+      configuration.title
+    }
+  }
+}
+
+extension View {
+  /// The whole height of a fact takes the tap, where only what's drawn would.
+  func factPressArea() -> some View {
+    frame(minHeight: minimumRowHeight).contentShape(.rect)
   }
 }
 
@@ -115,39 +148,49 @@ struct ProfileActions: ToolbarContent {
 
 struct ProfileWebsite: View {
   let url: URL
+  var label: String?
+
   var body: some View {
     Link(destination: url) {
-      HStack(spacing: 6) {
-        Image(systemName: "globe").accessibilityHidden(true)
-        Text(verbatim: (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
+      Label {
+        Text(
+          verbatim: label
+            ?? (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
+      } icon: {
+        Image(systemName: "globe")
       }
-      .typeStyle(.meta).frame(minHeight: minimumRowHeight)
+      .factPressArea()
     }
   }
 }
 
+/// A person's or a company's own addresses, each its network's mark or a globe: one block, so it
+/// moves to the next line whole. Each takes half the room to the next, so a tap opens the nearest.
 struct SocialLinks: View {
   let links: [URL]
-  var inline = false
   @ScaledMetric(relativeTo: .body) private var side = 16.0
+  private let gap = 20.0
+
   var body: some View {
-    ForEach(links, id: \.self) { url in
-      Link(destination: url) {
-        Group {
-          if let name = Self.network(url) {
-            Image("Brands/\(name.lowercased())").resizable().scaledToFit()
-              .accessibilityLabel(Text(verbatim: name))
-          } else {
-            Image(systemName: "globe").accessibilityLabel(
-              Text(verbatim: url.host() ?? url.absoluteString))
+    if !links.isEmpty {
+      FlowLayout(spacing: 0) {
+        ForEach(links, id: \.self) { url in
+          Link(destination: url) {
+            mark(url).frame(width: side, height: side).frame(width: side + gap).factPressArea()
           }
         }
-        .frame(width: side, height: side)
-        .frame(
-          minWidth: inline ? nil : minimumRowHeight, minHeight: inline ? nil : minimumRowHeight
-        )
-        .contentShape(.rect.inset(by: inline ? min(0, (side - minimumRowHeight) / 2) : 0))
       }
+      .padding(.horizontal, -gap / 2)
+    }
+  }
+
+  @ViewBuilder private func mark(_ url: URL) -> some View {
+    if let name = Self.network(url) {
+      Image("Brands/\(name.lowercased())").resizable().scaledToFit()
+        .accessibilityLabel(Text(verbatim: name))
+    } else {
+      Image(systemName: "globe").resizable().scaledToFit()
+        .accessibilityLabel(Text(verbatim: url.host() ?? url.absoluteString))
     }
   }
 

@@ -84,7 +84,7 @@ struct PersonHeader: View {
           }.buttonStyle(.plain)
         }
       }.typeStyle(.reading)
-      FlowLayout(spacing: 12, rowSpacing: 6) {
+      ProfileFacts {
         if let own, own.state != ._public {
           Label {
             Text("Only you see this", tableName: "People", comment: "The page is private.")
@@ -100,17 +100,11 @@ struct PersonHeader: View {
           }.accessibilityElement(children: .combine)
         }
         if let site, let url = URL(string: site.url) {
-          Link(destination: url) {
-            Label {
-              Text(verbatim: site.label)
-            } icon: {
-              Image(systemName: "globe")
-            }.contentShape(.rect.inset(by: -10))
-          }
+          ProfileWebsite(url: url, label: site.label)
         }
         SocialLinks(
           links: links.filter { $0.webAddress != site?.url.webAddress }
-            .compactMap(URL.init(string:)), inline: true)
+            .compactMap(URL.init(string:)))
         if let addresses = own?.addresses {
           Label {
             Text(verbatim: addresses.page.label)
@@ -138,10 +132,10 @@ struct PersonHeader: View {
               }
             } icon: {
               Image(systemName: "globe")
-            }.contentShape(.rect.inset(by: -10))
-          }.buttonStyle(.plain)
+            }.factPressArea()
+          }
         }
-      }.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+      }
     }.listBlock().rowInsets(.bottom, 0).listRowSeparator(.hidden)
   }
 

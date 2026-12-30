@@ -229,7 +229,9 @@ private struct ProjectDetails: View {
         if hidden { HiddenOnPage() }
         HeroTitle(title).listRowSeparator(.hidden)
         if let words { Text(verbatim: words).typeStyle(.body).listRowSeparator(.hidden) }
-        if let link, let url = URL(string: link) { ProfileWebsite(url: url) }
+        if let link, let url = URL(string: link) {
+          ProfileWebsite(url: url).labelStyle(FactLabelStyle()).typeStyle(.meta)
+        }
       }
       if !skills.isEmpty {
         Section {
