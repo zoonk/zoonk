@@ -53,13 +53,13 @@ export function companyAddress(website: string) {
   return { domain, hostname, website: `https://${domain}/` };
 }
 
-export function customHostname(input: string) {
+export function customAddress(input: string) {
   if (/[\s/\\@:#?%]/u.test(input)) {
     return null;
   }
 
   const address = companyAddress(input);
-  return address && address.domain !== OWN_DOMAIN ? address.hostname : null;
+  return address && siteAddress(address.hostname) ? address : null;
 }
 
 function skeleton(slug: string) {

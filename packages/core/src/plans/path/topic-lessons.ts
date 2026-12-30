@@ -1,6 +1,7 @@
 import { type ExistingPlanItem } from "./plan-items";
 import { type PlanGraph, type PlanSettings } from "./plan-state";
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
+import { listSituations } from "./situations";
 
 /** Each skill's lessons, the ones it needs most first (`Skill.lessonOrder`). */
 export type SkillLessonOrders = ReadonlyMap<string, readonly string[]>;
@@ -31,9 +32,7 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
   );
 }
 
-/**
- * Cutting a chapter's last lesson or two would leave its scene out, so only a longer one is cut.
- */
+/** A lesson or two over a topic's size would only leave a hole in its chapter. */
 function countKept({ lessons, written }: { lessons: number; written: number }): number {
   return written <= lessons + SPARE_LESSONS ? Math.max(lessons, written) : lessons;
 }
@@ -80,9 +79,9 @@ export function listOverfullTopics<Lesson extends PlannerLesson>({
  * its size, plus every lesson they asked to go deeper with. A lesson two topics share counts for
  * the one the path assigns it to and is narrowed to it, so the path's own assignment of what's left
  * can't move it; a settled one counts for the topic the learner settled it under, even once it's
- * linked elsewhere, or another topic's credit would leave its own a lesson short. A topic a course
- * outlines is its chapter, so it stays whole, and so does every chapter from a language learner's
- * start on (`whole`).
+ * linked elsewhere, or another topic's credit would leave its own a lesson short. A situation with
+ * any lesson left stays whole. A topic a course outlines is its chapter, so it stays whole too, and
+ * so does every chapter from a language learner's start on (`whole`).
  */
 export function keepTopicLessons<Lesson extends PlannerLesson>({
   graph,
@@ -150,7 +149,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   const placeOf = ({ lessonId }: PlannerLesson) =>
     places.get(assigned.get(lessonId) ?? "")?.get(lessonId) ?? Number.MAX_SAFE_INTEGER;
 
-  const dropped = new Set(
+  const over = new Set(
     pinned
       .toSorted(
         (a, b) =>
@@ -171,10 +170,18 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
       }),
   );
 
+  const keptChapters = new Set(
+    pinned.flatMap(({ chapterId, lessonId, reading }) =>
+      reading || over.has(lessonId) ? [] : [chapterId ?? ""],
+    ),
+  );
+
+  const keptSituations = listSituations(pinned).intersection(keptChapters);
+
   return pinned.flatMap((lesson) => {
     const skillId = assigned.get(lesson.lessonId);
 
-    if (dropped.has(lesson.lessonId)) {
+    if (over.has(lesson.lessonId) && !keptSituations.has(lesson.chapterId ?? "")) {
       return [];
     }
 

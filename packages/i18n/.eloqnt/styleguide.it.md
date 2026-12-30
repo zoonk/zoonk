@@ -55,7 +55,7 @@
 - “jobs” (a company's openings): “offerte di lavoro”; one opening: “offerta”; who applies: “candidato”
 - A person's “own Zoonk plan”, beside a company's: “la formula Zoonk di ciascuna persona”, never “piano”
 - “connect” / “disconnect” (an AI tool or a domain): “collegare” / “scollegare”; a DNS “record”: “record”, never “dati”; “support ticket”: “ticket”
-- On a company's bill, “finished lesson”: “lezione completata”; “AI usage”: “uso dell’IA”; “billing month”: “mese di fatturazione”
+- On a company's bill, “completed lesson”: “lezione completata”; “AI usage”: “uso dell’IA”; “billing month”: “mese di fatturazione”
 
 ## Feature names and states
 

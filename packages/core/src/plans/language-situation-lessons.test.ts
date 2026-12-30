@@ -6,10 +6,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { awardLanguageLevelCertificates } from "../certificates/_utils/award-language-certificates";
+import { listPathLessons } from "../goals/_test-utils/instrument-goal";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
 import { getPlanLevelLabel, listPlanLevels } from "../language/levels/plan-levels";
 import { addEnglishChapter } from "../library/curriculum/_test-utils/english-chapter";
 import { listSkillExtensions } from "../library/curriculum/skill-extensions";
+import { getSceneKey } from "../library/language/scene-lesson-identity";
 import { languagePlanFixture } from "./_test-utils/language-plan";
 import { loadPlanScope } from "./_utils/plan-scope";
 import { changeGoalPath } from "./change-goal-plan";
@@ -75,6 +77,45 @@ describe("a language situation's lessons, up to its size", () => {
       expect(extensions).toStrictEqual([]);
     },
   );
+
+  it("teaches every lesson a scene plays when only the scene is about the plan's situation", async () => {
+    const course = await courseFixture({ language: "pt", targetLanguage: "en" });
+    const [planned, other] = await Promise.all([beginnerSkill(), beginnerSkill()]);
+
+    const chapter = await addEnglishChapter({
+      courseId: course.id,
+      lessons: 5,
+      position: 0,
+      skillIds: [other.id],
+      title: "Book by phone",
+    });
+
+    const lessons = await db.query.chapterLessons.findMany({
+      orderBy: { position: "asc" },
+      where: { chapterId: chapter.id },
+    });
+
+    const sceneId = lessons.at(-1)?.lessonId ?? "";
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: sceneId, skillId: planned.id }),
+      db
+        .update(tables.lessons)
+        .set({ identityKey: getSceneKey(chapter.id) })
+        .where(eq(tables.lessons.id, sceneId)),
+    ]);
+
+    const { goal } = await languagePlanFixture({
+      courseId: course.id,
+      situations: [{ id: planned.id, lessons: 1, name: planned.name }],
+    });
+
+    const items = await listPathLessons(goal.id);
+
+    expect(items.flatMap((item) => item.lessonId ?? [])).toStrictEqual(
+      lessons.map((row) => row.lessonId),
+    );
+  });
 
   it("earns a level once every lesson the plan holds for it is studied", async () => {
     const course = await courseFixture({
