@@ -83,7 +83,7 @@ export async function AcademyWriting({ site }: { site: LiveSite }) {
   }
 
   if (!writing.isWriting && (await hasHiddenCourses(language))) {
-    return redirect({ href: "/dashboard/courses", locale: language });
+    return redirect({ href: "/dashboard/lessons", locale: language });
   }
 
   const sources = new Set(courses.map(({ source }) => JSON.stringify(source)));

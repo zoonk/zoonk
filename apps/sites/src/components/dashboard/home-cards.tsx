@@ -24,7 +24,7 @@ function useCardWords(): Record<HomeCard, { href: string; title: string }> {
       }),
     },
     jobs: { href: "/dashboard/jobs", title: t("Help people prepare for your jobs") },
-    lessons: { href: "/dashboard/courses", title: t("Change any lesson") },
+    lessons: { href: "/dashboard/lessons", title: t("Change any lesson") },
     problems: {
       href: "/dashboard/problems",
       title: t({

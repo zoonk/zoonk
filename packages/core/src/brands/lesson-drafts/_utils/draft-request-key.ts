@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, inArray, sql, tables } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 /**
  * Names a press that publishes a draft by what the draft said then: the same press sent twice is one
@@ -17,23 +17,13 @@ export async function clearPublishedDraft(
   tx: TransactionClient,
   fixIds: readonly string[],
 ): Promise<void> {
-  const { brandLessonDrafts, contentFixes } = tables;
-
-  const pressed = await tx
-    .select({ key: contentFixes.requestKey })
-    .from(contentFixes)
-    .where(inArray(contentFixes.id, [...fixIds]));
-
-  const keys = pressed.flatMap(({ key }) => key ?? []);
-
-  if (keys.length > 0) {
-    await tx
-      .delete(brandLessonDrafts)
-      .where(
-        inArray(
-          sql`${brandLessonDrafts.id} || ':' || (extract(epoch FROM ${brandLessonDrafts.updatedAt}) * 1000)::bigint`,
-          keys,
-        ),
-      );
-  }
+  // A tool names its own requests, so a key counts only for a draft of the company the fix is for.
+  await tx.execute(sql`
+    DELETE FROM brand_lesson_drafts making
+    USING content_fixes fix
+    WHERE fix.id = ANY(${sql.param([...fixIds])}::uuid[])
+      AND fix.organization_id = making.organization_id
+      AND fix.request_key = making.id::text || ':' ||
+        round(extract(epoch FROM making.updated_at) * 1000)::bigint
+  `);
 }

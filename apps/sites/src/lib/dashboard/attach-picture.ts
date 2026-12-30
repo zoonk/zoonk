@@ -1,4 +1,7 @@
-import { type AttachAnswer, type PictureFiles } from "@zoonk/editor/page-lesson/page-lesson-actions";
+import {
+  type AttachAnswer,
+  type PictureFiles,
+} from "@zoonk/editor/page-lesson/page-lesson-actions";
 import { addAttachmentAction, createAttachmentUploadAction } from "./lesson-actions";
 
 type Sent = { pathname: string } | { status: Exclude<AttachAnswer["status"], "added"> };
