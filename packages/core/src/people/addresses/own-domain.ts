@@ -4,12 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../cache/tags";
-import {
-  addDomainOnce,
-  describeDomain,
-  domainNameSchema,
-  takeDomainDown,
-} from "../../domains/connect";
+import { addDomainOnce, describeDomain, takeDomainDown } from "../../domains/connect";
 import { finishDomain, refreshDomain } from "../../domains/lifecycle";
 import { readPageOwner } from "../profile/_utils/page-owner";
 
@@ -21,14 +16,8 @@ export async function connectOwnDomain(hostname: string) {
     return owner;
   }
 
-  const name = domainNameSchema.safeParse(hostname);
-
-  if (!name.success) {
-    return { status: "invalid" } as const;
-  }
-
   const { userId } = owner;
-  const status = await addDomainOnce({ hostname: name.data, owner: { userId } });
+  const status = await addDomainOnce({ hostname, owner: { userId } });
 
   if (status === "added") {
     revalidateCacheTags([getPersonCacheTag(userId)]);

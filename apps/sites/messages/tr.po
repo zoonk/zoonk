@@ -3059,6 +3059,11 @@ msgid "You’re already subscribed."
 msgstr "Zaten abonesin."
 
 #: src/components/dashboard/use-brand-action.ts
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Bu adresi başka bir sayfa zaten kullanıyor."
+
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "Sayfan zaten bu dilde."
