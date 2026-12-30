@@ -6,20 +6,46 @@ import {
   GROK_TERMINAL_INSTALL,
   PLUGIN_REPOSITORY,
 } from "@zoonk/utils/company-ai-tools";
+import {
+  CATEGORY,
+  EXAMPLES,
+  LONG_DESCRIPTION,
+  PRIVACY_URL,
+  PUBLISHER,
+  SHORT_DESCRIPTION,
+  SITE,
+  SUPPORT_URL,
+  TERMS_URL,
+  TITLE,
+} from "./listing.ts";
 import { MCP_URL } from "./mcp-url.ts";
 
 /** Tools keep the copy they installed until this changes. */
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const NAME = "zoonk";
-const TITLE = "Zoonk";
-const SITE = "https://brands.zoonk.com";
 const REPOSITORY = `https://github.com/${PLUGIN_REPOSITORY}`;
 const LOGO = "assets/logo.svg";
-const CATEGORY = "Productivity";
-const EXAMPLE = "What did customers struggle with this week?";
 
-const AUTHOR = { name: TITLE, url: "https://zoonk.com" };
+const AUTHOR = { name: PUBLISHER, url: "https://zoonk.com" };
+
+/** What ChatGPT and Codex show. `composerIcon` is the small one beside a message. */
+const OPENAI_LISTING = {
+  brandColor: "#000000",
+  brandColorDark: "#FFFFFF",
+  category: CATEGORY,
+  composerIcon: `./${LOGO}`,
+  defaultPrompt: EXAMPLES,
+  developerName: PUBLISHER,
+  displayName: TITLE,
+  logo: `./${LOGO}`,
+  longDescription: LONG_DESCRIPTION,
+  privacyPolicyURL: PRIVACY_URL,
+  shortDescription: SHORT_DESCRIPTION,
+  supportURL: SUPPORT_URL,
+  termsOfServiceURL: TERMS_URL,
+  websiteURL: SITE,
+};
 
 type Skill = { description: string; name: string; text: string };
 
@@ -81,9 +107,9 @@ ${ANTIGRAVITY_INSTALL}
 
 ## Then ask
 
-> ${EXAMPLE}
+${EXAMPLES.map((example) => `> - ${example}`).join("\n")}
 
-[What you can ask](${SITE}/docs/asking) · [How approval works](${SITE}/docs/approving) · [Privacy](https://zoonk.com/privacy)
+[What you can ask](${SITE}/docs/asking) · [How approval works](${SITE}/docs/approving) · [Privacy](${PRIVACY_URL}) · [Terms](${TERMS_URL}) · [Help](${SUPPORT_URL})
 
 These files are written from [zoonk/zoonk](https://github.com/zoonk/zoonk). Send changes there.
 `;
@@ -117,13 +143,13 @@ export function getPluginFiles(skillText: string): Record<string, string> {
       displayName: TITLE,
       logo: LOGO,
       name: NAME,
-      suggestedPrompts: [EXAMPLE],
+      suggestedPrompts: EXAMPLES,
       version: VERSION,
     },
     ".claude-plugin/marketplace.json": {
       description,
       name: NAME,
-      owner: { name: TITLE },
+      owner: { name: PUBLISHER },
       plugins: [{ description, name: NAME, source: "./" }],
     },
     ".claude-plugin/plugin.json": {
@@ -135,7 +161,7 @@ export function getPluginFiles(skillText: string): Record<string, string> {
       // Claude reads `.mcp.json` too, where the login is Grok's.
       mcpServers: { [NAME]: { type: "http", url: MCP_URL } },
       name: NAME,
-      privacyPolicyUrl: "https://zoonk.com/privacy",
+      privacyPolicyUrl: PRIVACY_URL,
       repository: REPOSITORY,
       version: VERSION,
     },
@@ -153,9 +179,7 @@ export function getPluginFiles(skillText: string): Record<string, string> {
       $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
       author: AUTHOR,
       description,
-      extensions: {
-        "com.openai": { interface: { category: CATEGORY, displayName: TITLE, logo: `./${LOGO}` } },
-      },
+      extensions: { "com.openai": { interface: OPENAI_LISTING } },
       homepage: SITE,
       license: "MIT",
       name: NAME,
