@@ -28,6 +28,7 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.awaited
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenCard
 import com.zoonk.android.feature.player.LessonWriting
@@ -380,13 +381,9 @@ internal fun UpNextScreen(
                         if (ready && stop.kind == StopKind.Review && stop.questions != null && !stop.easier) {
                             ReviewIntro(Modifier.padding(top = 24.dp))
                         }
-                        if (written && stop.kind == StopKind.Lesson) {
-                            Text(
-                                stringResource(R.string.session_next_lesson_ready),
-                                Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
+                        ActivityAnnouncement(
+                            if (written && stop.kind == StopKind.Lesson) stringResource(R.string.session_next_lesson_ready) else "",
+                        )
                         refusal?.let { LessonNotWrittenCard(it, { start(stop) }, navigator::open, Modifier.padding(top = 24.dp)) }
                         when {
                             failed -> {

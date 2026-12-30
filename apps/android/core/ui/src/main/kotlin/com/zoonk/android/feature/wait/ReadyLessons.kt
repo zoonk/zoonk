@@ -19,9 +19,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -275,6 +277,13 @@ private fun ReadyLessonsSheet(
                 Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN).padding(top = 16.dp, bottom = 8.dp),
                 placeholder = { Text(stringResource(R.string.wait_ready_lessons_search)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+                trailingIcon = {
+                    if (search.text.isNotEmpty()) {
+                        IconButton(onClick = { search.clearText() }) {
+                            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
+                        }
+                    }
+                },
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
             LazyColumn(Modifier.fillMaxWidth().weight(1f), listState) {
