@@ -11,9 +11,8 @@ import {
   TaskActions,
   TaskBody,
 } from "@zoonk/learn/_components/task-layout";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
-import { goBackOnClick } from "@zoonk/learn/shell/app-history";
+import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { UpcomingProductPicture } from "@zoonk/player/lesson/_components/product-picture";
 import {
   type LessonPlayerSlots,
@@ -48,19 +47,6 @@ type CompanyLessonPlayerProps = {
 };
 
 type Visit = ReturnType<typeof createLessonVisit>;
-
-/** Back to the page as they left it, instead of opening it again from its top. */
-function ReturnLink({ onClick, ...props }: React.ComponentProps<typeof LearnLink>) {
-  return (
-    <LearnLink
-      {...props}
-      onClick={(event) => {
-        onClick?.(event);
-        goBackOnClick(event);
-      }}
-    />
-  );
-}
 
 /** The next lesson takes this one's place in the history, so ✕ and Back lead to the page from any of them. */
 function NextLink({

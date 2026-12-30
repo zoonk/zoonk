@@ -10,8 +10,7 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { TextField } from "../changes/text-field";
-import { TheirChange } from "../changes/their-change";
-import { type Theirs } from "./line-field";
+import { TheirWords, type Theirs } from "./their-words";
 import { type Tell } from "./use-problems";
 
 type Action = LessonDraft["action"];
@@ -63,15 +62,7 @@ function AddressField({
         )}
       </div>
       {problem && <FieldError id={`${id}-problem`}>{problem}</FieldError>}
-      {theirs && (
-        <TheirChange
-          onTake={() => {
-            onChange(theirs.words);
-            theirs.forget();
-          }}
-          words={theirs.words}
-        />
-      )}
+      <TheirWords onTake={onChange} theirs={theirs} />
     </div>
   );
 }

@@ -93,8 +93,6 @@ export const lessonDraftSchema = z.strictObject({
   productId: uuidSchema().nullable(),
   screens: z.array(draftScreenSchema).max(MOST_SCREENS),
   title: text,
-  /** The course on the page that this new lesson says in another language. */
-  translationOf: uuidSchema().optional(),
 });
 
 export type LessonDraft = z.infer<typeof lessonDraftSchema>;

@@ -16,9 +16,10 @@ type PageCourse = {
   kind: AcademyCourseKind;
   language: string;
   organizationId: string;
+  /** The course it says in another language, which holds its place. */
+  originalId?: string;
   problemId?: string;
   productId: string;
-  translationOf?: string;
 };
 
 /** Why a lesson can't be what answers this problem. */
@@ -37,6 +38,51 @@ export async function answerProblem(
   return problem.course
     ? `That problem already has a lesson, "${problem.course.title}". Change that one, or leave problemId out.`
     : null;
+}
+
+/**
+ * The course another one says in one more language, or why it can't. Both have the same lessons,
+ * since a translation never counts as a lesson more.
+ */
+export async function findOriginal(
+  db: TransactionClient,
+  {
+    language,
+    lessonCount,
+    originalId,
+  }: { language: string; lessonCount: number; originalId: string },
+): Promise<{ kind: AcademyCourseKind; productId?: string } | { problem: string }> {
+  const original = await db.query.academyCourses.findFirst({
+    where: { course: { archivedAt: { isNull: true } }, courseId: originalId },
+    with: {
+      course: {
+        columns: {},
+        with: {
+          courseChapters: {
+            columns: {},
+            with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+          },
+        },
+      },
+      translations: { columns: { language: true } },
+    },
+  });
+
+  if (!original?.kind) {
+    return {
+      problem: "originalId: name the lesson on the page that the others are translations of.",
+    };
+  }
+
+  const count = original.course.courseChapters.flatMap(({ chapter }) => chapter.lessons).length;
+
+  if (count !== lessonCount) {
+    return { problem: `lessons: send all ${String(count)} of that course, each in ${language}.` };
+  }
+
+  return [original, ...original.translations].some((version) => version.language === language)
+    ? { problem: `That lesson is in ${language} already. Change that one instead.` }
+    : { kind: original.kind, ...(original.productId && { productId: original.productId }) };
 }
 
 /** The product a lesson is about: the one named, or the only one there is. */
@@ -70,73 +116,6 @@ export async function findLessonProduct(
     : { id: product.id };
 }
 
-/** The product of the lesson this one says in another language, or why it can't be its translation. */
-export async function findTranslated(
-  db: TransactionClient,
-  {
-    isApproved,
-    kind,
-    language,
-    lessons,
-    organizationId,
-    productId,
-    translationOf,
-  }: {
-    /** Asked again as it goes live, one at a time, so two can't both be the same language. */
-    isApproved: boolean;
-    kind: AcademyCourseKind;
-    language: string;
-    lessons: readonly unknown[];
-    organizationId: string;
-    productId?: string;
-    translationOf: string;
-  },
-): Promise<{ id: string } | { problem: string }> {
-  if (isApproved) {
-    await lockCourseHome({ homeId: organizationId, transaction: db });
-  }
-
-  const course = foundRow(
-    await db.query.courses.findFirst({
-      where: { id: translationOf },
-      with: {
-        academyCourse: { with: { translations: true } },
-        courseChapters: { with: { chapter: { with: { lessons: true } } } },
-      },
-    }),
-  );
-
-  const { academyCourse: place } = course;
-
-  if (place?.originalId) {
-    return { problem: `translationOf: name the course that one translates: ${place.originalId}.` };
-  }
-
-  if (!place?.kind || !place.productId || course.archivedAt) {
-    return { problem: "translationOf: that course isn't on the company's page." };
-  }
-
-  if (place.kind !== kind || (productId && productId !== place.productId)) {
-    return {
-      problem: `translationOf: it's the same lesson, so its kind is ${place.kind} and its product ${place.productId}.`,
-    };
-  }
-
-  const taken = [place, ...place.translations].find((version) => version.language === language);
-
-  if (taken) {
-    return {
-      problem: `translationOf: that lesson is in ${language} already: ${taken.courseId}. Change that one, or restore it if it's archived.`,
-    };
-  }
-
-  const count = course.courseChapters.flatMap(({ chapter }) => chapter.lessons).length;
-
-  return lessons.length === count
-    ? { id: place.productId }
-    : { problem: `translationOf: that course has ${String(count)} lessons, so send as many.` };
-}
-
 /** Asked again as it goes live, one at a time, so two approved at once can't both be the free one. */
 export async function roomProblem(
   tx: TransactionClient,
@@ -157,15 +136,15 @@ export function describeLesson(screens: readonly { content?: Record<string, unkn
 }
 
 /**
- * Puts a course on the company's page as the answer to what someone asked: last of its kind, or where
- * the one it translates stands.
+ * Puts a course on the company's page, as the answer to what someone asked: last of its kind, or
+ * where the course it translates is.
  */
 export async function placeOnPage(
   tx: TransactionClient,
-  { id: courseId, kind, language, organizationId, problemId, productId, translationOf }: PageCourse,
+  { id: courseId, kind, language, organizationId, originalId, problemId, productId }: PageCourse,
 ): Promise<void> {
-  const place = translationOf
-    ? { originalId: translationOf }
+  const place = originalId
+    ? { originalId }
     : { kind, position: (await findLastPlace(tx, { kind, organizationId })) + 1, productId };
 
   await tx.insert(tables.academyCourses).values({ ...place, courseId, language });

@@ -70,6 +70,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       message: "Name",
     }),
     origin: t({ description: "Where a document comes from, such as a website.", message: "From" }),
+    original: t({
+      description:
+        "In a change that adds a lesson to a company's page: the lesson it says in one more language.",
+      message: "Translates",
+    }),
     pay: t({ description: "What a job pays.", message: "Pay" }),
     payCurrency: t("Currency"),
     payMax: t({ description: "The most a job pays.", message: "Pay, up to" }),
@@ -103,11 +108,6 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
     team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
     title: t("Title"),
     topic: t("Topic"),
-    translationOf: t({
-      description:
-        "In a change that adds a lesson: over the name of the same lesson in another language.",
-      message: "Translation of",
-    }),
     website: t("Website"),
     workMode: t({
       description: "Whether a job is at the company's place, from home or both.",

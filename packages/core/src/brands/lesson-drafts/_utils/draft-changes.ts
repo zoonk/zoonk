@@ -87,18 +87,18 @@ function toEntry(
 }
 
 /** Adds the lesson to the page, as the only one of its course, which nobody reads as a course. */
-export function toNewLesson(draft: LessonDraft): object {
-  const { kind, language, problemId, productId, title, translationOf } = draft;
+export function toNewLesson(draft: LessonDraft, originalId: string | null): object {
+  const { kind, language, problemId, productId, title } = draft;
 
   return {
     create: {
       kind,
       language,
       lessons: [{ screens: toWrittenScreens(draft).map((row) => toEntry(row)) }],
+      ...(originalId && { originalId }),
       ...(problemId && { problemId }),
       ...(productId && { productId }),
       title: toLine(title),
-      ...(translationOf && { translationOf }),
     },
     model: "Course",
   };

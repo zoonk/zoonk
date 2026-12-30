@@ -17,7 +17,7 @@ export async function deleteExpiredAttachments(): Promise<number> {
             AND making.draft::text LIKE '%' || ${row.id}::text || '%'
         )`,
         batchId: { isNull: true },
-        expiresAt: { lt: new Date() },
+        expiresAt: { lte: new Date() },
       }),
     )
     .returning();

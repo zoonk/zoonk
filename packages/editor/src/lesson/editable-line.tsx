@@ -3,11 +3,12 @@
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { ArrowDownIcon, ArrowUpIcon, BoldIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { TheirChange } from "../changes/their-change";
 import { AskForChange, type LinePlace } from "./ask-for-change";
+import { BoldButton } from "./bold-button";
 import { type Line, isTooLong } from "./layout";
 import { LessonWords, MarkedWords } from "./lesson-words";
 import { type LineMarks, MarkActions } from "./line-marks";
@@ -124,7 +125,6 @@ function OpenLine({
   before: string;
   onClose: () => void;
 }) {
-  const t = useExtracted();
   const leave = useLeaveAfterPress(onClose);
 
   const { isBold, pickedText, ref, toggle, typing } = useBoldField({
@@ -171,18 +171,7 @@ function OpenLine({
       />
       <div className="flex flex-wrap items-start gap-2 pb-2 empty:hidden">
         {canBold && (
-          <Button
-            aria-label={t({ description: "Makes the selected words bold.", message: "Bold" })}
-            aria-pressed={isBold}
-            className="aria-pressed:bg-muted"
-            onClick={toggle}
-            // Keeps what's selected in the line.
-            onMouseDown={(event) => event.preventDefault()}
-            size="icon-lg"
-            variant="outline"
-          >
-            <BoldIcon aria-hidden="true" />
-          </Button>
+          <BoldButton isBold={isBold} onClick={toggle} size="icon-lg" variant="outline" />
         )}
         {marks && <MarkActions marks={marks} onClose={onClose} picked={pickedText} text={text} />}
         {tools && <RowActions {...tools} />}

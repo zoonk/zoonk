@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { asc, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { headers } from "next/headers";
 import { readBearerToken } from "../../auth/bearer-token";
@@ -181,21 +181,6 @@ export async function getBrandActor({
 }): Promise<ActorResult> {
   const tool = toolScope ? await getToolCaller(toolScope, organizationId) : null;
   return toActor(tool ?? (await getPersonCaller(organizationId)), role);
-}
-
-/**
- * Internal workflow bridge. The company's first owner, for what the team asked for and a run finishes
- * without them.
- */
-export async function getOwnerActor(organizationId: string): Promise<ActorResult> {
-  const owner = await db.query.members.findFirst({
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: { organizationId, role: "owner" },
-  });
-
-  return owner
-    ? toActor({ clientId: DASHBOARD_CLIENT, organizationId, userId: owner.userId }, "owner")
-    : { status: "notFound" };
 }
 
 /** The same, for a request only an AI tool or our command line makes. */

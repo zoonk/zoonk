@@ -14,13 +14,17 @@
     "./lesson/lesson-history": "./src/lesson/lesson-history.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
+    "./page-lesson/cut-clip": "./src/page-lesson/cut-clip.ts",
     "./page-lesson/page-lesson-actions": "./src/page-lesson/page-lesson-actions.tsx",
     "./page-lesson/page-lesson-editor": "./src/page-lesson/page-lesson-editor.tsx",
     "./page-lesson/pick-picture": "./src/page-lesson/pick-picture.tsx",
     "./page-lesson/use-files-on-page": "./src/page-lesson/use-files-on-page.ts",
     "./preview/draft-player": "./src/preview/draft-player.tsx",
     "./preview/lesson-preview": "./src/preview/lesson-preview.tsx",
-    "./preview/try-lesson": "./src/preview/try-lesson.tsx"
+    "./preview/try-lesson": "./src/preview/try-lesson.tsx",
+    "./recording/record-screen": "./src/recording/record-screen.ts",
+    "./recording/take-frames": "./src/recording/take-frames.ts",
+    "./recording/take-still": "./src/recording/take-still.ts"
   },
   "scripts": {
     "i18n:lint": "eloqnt lint --strict",

@@ -263,6 +263,12 @@ msgctxt "6GFiAs"
 msgid "Writing this lesson…"
 msgstr "Wir erstellen diese Lektion…"
 
+#. Makes the selected words bold.
+#: src/lesson/bold-button.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "Fett"
+
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
@@ -304,13 +310,6 @@ msgstr "Nach unten verschieben"
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Löschen"
-
-#. Makes the selected words bold.
-#: src/lesson/editable-line.tsx
-#: src/page-lesson/line-field.tsx
-msgctxt "Dkkmwm"
-msgid "Bold"
-msgstr "Fett"
 
 #: src/lesson/editable-line.tsx
 msgctxt "q2mtTy"
@@ -1208,7 +1207,7 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr ""
 
-#. Keeps the part of the picture someone picked.
+#. [button] Keeps the part of the picture someone picked.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -1370,7 +1369,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr ""
 
-#. A screen of a lesson. {place} is its number and {words} the line on it.
+#. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
 msgid "{place}. {words}"

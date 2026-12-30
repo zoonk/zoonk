@@ -128,9 +128,7 @@ function orderItems(
 
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (change.op === "hide" || change.op === "show") {
-    return change.op === "hide"
-      ? [{ change: "hidden", kind: "presence" }]
-      : [{ change: "shown", kind: "presence" }, ...told(names.lines.get(change.id), "line")];
+    return [{ change: change.op === "hide" ? "hidden" : "shown", kind: "presence" }];
   }
 
   if (isOrder(change)) {
@@ -223,10 +221,8 @@ const FOUND_BY_US = {
   restorePictures: true,
   roots: true,
   row: true,
-  skills: true,
   sourceFamilyId: true,
   state: true,
-  undoes: true,
   unit: true,
 } satisfies Record<Exclude<StoredPart<WithFields>, "answers" | "picture">, true>;
 

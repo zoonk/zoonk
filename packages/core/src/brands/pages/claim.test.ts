@@ -185,7 +185,7 @@ describe("Page claims", () => {
           columns: { name: true },
           where: { id: organizationId },
           with: {
-            brandPages: { columns: { language: true, line: true } },
+            brandPages: { columns: { line: true } },
             brandSite: { columns: { state: true } },
             products: {
               columns: { name: true },
@@ -196,7 +196,7 @@ describe("Page claims", () => {
         })
         .then(foundRow),
     ).resolves.toStrictEqual({
-      brandPages: [{ language: "en", line: "Bread baked every night." }],
+      brandPages: [{ line: "Bread baked every night." }],
       brandSite: { state: "draft" },
       name: "Fernwood Bakery",
       products: [{ name: "Bread knives" }, { name: kept.name }],

@@ -1143,31 +1143,15 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Kısa bir mola ver. {minutes, plural, other {# dakika}} sonra tekrar deneyebilirsin."
 
-#: src/_components/sortable-groups-drag.tsx
-#: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "{item} için taşıma iptal edildi. Önceki yerinde kaldı."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "a3yMk6"
-msgid "{item} dropped at position {position} of {group}."
-msgstr "{item}, {group} grubunda {position}. sıraya bırakıldı."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "InmULr"
-msgid "{item} is over position {position} of {group}."
-msgstr "{item}, {group} grubunda {position}. sıranın üzerinde."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "m9PwVR"
-msgid "Picked up {item} at position {position} of {group}."
-msgstr "{item}, {group} grubunda {position}. sıradan alındı."
-
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "Bir öğeyi taşımak için Boşluk veya Enter tuşuna bas, ok tuşlarıyla yerini değiştir, ardından bırakmak için Boşluk veya Enter tuşuna tekrar bas. İptal etmek için Esc tuşuna bas."
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "{item} için taşıma iptal edildi. Önceki yerinde kaldı."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"

@@ -31,7 +31,6 @@ import { searchCatalog } from "../../catalog/search-catalog";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { getSource } from "../../library/sources/get-source";
-import { getAcademy } from "../academy/get-academy";
 import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
 import { getCompanyBill, listCompanyInvoices } from "../billing/get-company-bill";
@@ -46,6 +45,7 @@ import { listPublicBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
 import { follow, getFollow, unfollow } from "../following/follow";
+import { readPageOrder } from "../lessons/page-order";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
@@ -421,10 +421,13 @@ describe("a page given to someone else", () => {
       db.query.brandPages.findFirst({ where: { organizationId } }).then(foundRow),
     ).resolves.toMatchObject({ line: null });
 
-    const { courses, topics } = await getAcademy({ language: "en", organizationId });
+    const { products, topics } = await readPageOrder({ language: "en", organizationId });
 
-    expect(courses.map(({ title }) => title)).toStrictEqual(["Close the month"]);
-    expect(topics).toStrictEqual([]);
+    expect(products.flatMap(({ why }) => why.map(({ title }) => title))).toStrictEqual([
+      "Close the month",
+    ]);
+
+    expect(topics.map(({ name }) => name)).toStrictEqual(["Freelancers"]);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });

@@ -182,49 +182,39 @@ describe("a lesson for a company's page", () => {
     });
   });
 
-  it("stands in one place in every language it's in", async () => {
+  it("can be in one more language before any plan, and never brings another lesson with it", async () => {
     const theirs = await company();
-    const lesson = await lessonOf(theirs, HOW_TO_EXAMPLE);
-    await approve(theirs, await proposed(theirs, lesson));
+    await approve(theirs, await proposed(theirs, await lessonOf(theirs, HOW_TO_EXAMPLE)));
     const original = await findCourse(theirs, HOW_TO_EXAMPLE.title);
 
-    const translationOf = async (language: string) => {
-      const { create } = await lessonOf(theirs, HOW_TO_EXAMPLE);
+    const { create, model } = await lessonOf(theirs, { ...HOW_TO_EXAMPLE, title: "Em português" });
+    const translated = { ...create, language: "pt", originalId: original.id };
+    const { lessons } = translated;
+    const more = { ...translated, lessons: [...lessons, ...lessons] };
 
-      return {
-        create: { ...create, language, title: `${language} title`, translationOf: original.id },
-        model: "Course",
-      };
-    };
-
-    const [first, second] = [await translationOf("pt"), await translationOf("pt")];
-    const waiting = [await proposed(theirs, first), await proposed(theirs, second)];
-
-    await expect(approve(theirs, waiting[0] ?? "")).resolves.toMatchObject({
-      fixes: [{ status: "applied" }],
+    await expect(propose(theirs, { create: more, model })).resolves.not.toMatchObject({
+      status: "proposed",
     });
 
-    const late = await approve(theirs, waiting[1] ?? "");
+    await expect(
+      approve(theirs, await proposed(theirs, { create: translated, model })),
+    ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
 
-    expect("fixes" in late ? late.fixes[0]?.status : late.status).not.toBe("applied");
+    await expect(
+      propose(theirs, { create: { ...translated, title: "De novo" }, model }),
+    ).resolves.not.toMatchObject({ status: "proposed" });
 
-    await expect(propose(theirs, await translationOf("en"))).resolves.toMatchObject({
-      message: expect.stringContaining("in en already"),
-      status: "invalid",
-    });
-
-    const listIn = async (language: string) => {
-      const courses = await listCompanyCourses({ language, organizationId: theirs.organizationId });
-      return courses.map(({ title }) => title);
-    };
+    const { organizationId } = theirs;
+    const languages = { languages: ["en", "pt"] };
 
     await db
       .update(tables.brandSites)
-      .set({ languages: ["en", "pt"] })
-      .where(eq(tables.brandSites.organizationId, theirs.organizationId));
+      .set(languages)
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
-    await expect(listIn("pt")).resolves.toStrictEqual(["pt title"]);
-    await expect(listIn("en")).resolves.toStrictEqual([HOW_TO_EXAMPLE.title]);
+    await expect(listCompanyCourses({ language: "pt", organizationId })).resolves.toMatchObject([
+      { title: "Em português" },
+    ]);
   });
 
   it("is never a quiz, a drawing or words our AI has to finish", async () => {

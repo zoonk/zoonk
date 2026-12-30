@@ -1,9 +1,5 @@
 import { type ScreenPicture } from "@zoonk/core/brands/changes/get-brand-change-review";
-import {
-  WHOLE_PICTURE,
-  placeInFrame,
-  placePicture,
-} from "@zoonk/player/lesson/_utils/picture-place";
+import { WHOLE_PICTURE, placePicture, placeRing } from "@zoonk/player/lesson/_utils/picture-place";
 
 /** The most of a screen one takes, so a phone's tall picture is read whole. */
 const HEIGHT = "28rem";
@@ -50,7 +46,7 @@ export function ReviewedPicture({
         <span
           aria-hidden="true"
           className="absolute rounded-lg border-3 border-(--viz-accent)"
-          style={placeInFrame({ area: ring, frame: shown })}
+          style={placeRing({ area: ring, frame: shown })}
         />
       )}
     </div>

@@ -31,6 +31,8 @@ import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
+import { draftLessonFromPageTask } from "./draft-lesson-from-page/task";
+import { draftLessonFromRecordingTask } from "./draft-lesson-from-recording/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { drawLessonTask } from "./draw-lesson/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
@@ -150,6 +152,7 @@ import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateBrandPageTask } from "./translate-brand-page/task";
+import { translateCompanyLessonTask } from "./translate-company-lesson/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { translateJobPostingTask } from "./translate-job-posting/task";
 import { understandGoalTask } from "./understand-goal/task";
@@ -178,6 +181,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandSiteKindTask,
       checkBrandAddressTask,
       describeBrandTask,
+      draftLessonFromPageTask,
+      draftLessonFromRecordingTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,
@@ -235,6 +240,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       uploadVisibilityTask,
       transcribeMaterialTask,
       sourceChangeNoticeTask,
+      translateCompanyLessonTask,
       translateBrandPageTask,
       translateExamWordsTask,
       citeMaterialTask,

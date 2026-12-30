@@ -4,8 +4,7 @@ import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limit
 import { FieldError } from "@zoonk/ui/components/field";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { useExtracted } from "next-intl";
-import { TheirChange } from "../changes/their-change";
-import { type Theirs } from "./line-field";
+import { TheirWords, type Theirs } from "./their-words";
 
 /** The lesson's name, which is the page's title and is typed over in place. */
 export function TitleField({
@@ -55,15 +54,7 @@ export function TitleField({
         />
       </h1>
       {problem && <FieldError>{problem}</FieldError>}
-      {theirs && (
-        <TheirChange
-          onTake={() => {
-            onChange(theirs.words);
-            theirs.forget();
-          }}
-          words={theirs.words}
-        />
-      )}
+      <TheirWords onTake={onChange} theirs={theirs} />
     </div>
   );
 }

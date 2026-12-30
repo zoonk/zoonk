@@ -237,7 +237,7 @@ describe("what a company reads about its learners", () => {
     await signInAs(company.owner);
 
     // A second person is on the team already, so nobody is told to invite one.
-    await expect(readCards()).resolves.toStrictEqual(["problems", "ai", "lessons", "jobs"]);
+    await expect(readCards()).resolves.toStrictEqual(["lessons", "problems", "ai", "jobs"]);
 
     await Promise.all([1, 2].map(() => putAwayHomeCard({ card: "ai", organizationId })));
 
@@ -246,11 +246,11 @@ describe("what a company reads about its learners", () => {
       .set({ jobsUrl: "https://papertrail.example/jobs" })
       .where(eq(tables.brandSites.organizationId, organizationId));
 
-    await expect(readCards()).resolves.toStrictEqual(["problems", "lessons"]);
+    await expect(readCards()).resolves.toStrictEqual(["lessons", "problems"]);
 
     await signInAs(teammate);
 
-    await expect(readCards()).resolves.toStrictEqual(["problems", "ai", "lessons"]);
+    await expect(readCards()).resolves.toStrictEqual(["lessons", "problems", "ai"]);
   });
 
   it("ends the last week on the reader's own day, not on tomorrow in UTC", async () => {

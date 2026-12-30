@@ -27,6 +27,7 @@ const MODEL_NAMES = {
   brandClaimDisputes: "BrandClaimDispute",
   brandDocumentSources: "BrandDocumentSource",
   brandDocuments: "BrandDocument",
+  brandDraftAsks: "BrandDraftAsk",
   brandFinishes: "BrandFinish",
   brandGuestSharedDays: "BrandGuestSharedDay",
   brandGuestSpendDays: "BrandGuestSpendDay",

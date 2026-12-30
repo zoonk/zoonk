@@ -502,9 +502,9 @@ msgid "Learn to use what you have, from who makes it"
 msgstr "Impara a usare ciò che hai, da chi lo produce"
 
 #: src/app/[lang]/(app)/(directory)/brands/page.tsx
-msgctxt "zd5WC5"
-msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
-msgstr "Trova i brand che usi e seguili. Di’ cosa vuoi fare e ricevi un breve piano di lezioni."
+msgctxt "ZY94y2"
+msgid "Find the brands you use and follow them. Their short lessons show what each product does and how to use it."
+msgstr ""
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"

@@ -5,11 +5,9 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted, useFormatter } from "next-intl";
-
-const WIDTHS = { computer: 72, phone: 72 };
+import { LessonCover } from "./lesson-cover";
 
 /** How far people got: the ones who went to the product, over the ones who finished, over all. */
 function LessonMeter({
@@ -41,9 +39,7 @@ export function LessonRow({
 
   return (
     <ListRowLink href={`/dashboard/lessons/${id}`}>
-      <span className="bg-muted/60 my-2 block h-12 w-18 shrink-0 self-center overflow-hidden rounded-lg">
-        {cover && <StillPicture className="size-full rounded-lg" picture={cover} widths={WIDTHS} />}
-      </span>
+      <LessonCover cover={cover} />
       <ListRowContent className="gap-2">
         <span className="flex items-baseline justify-between gap-3">
           <ListRowTitle lang={language}>

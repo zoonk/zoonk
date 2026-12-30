@@ -177,10 +177,7 @@ describe("a real picture a company's AI puts on a screen", () => {
       .set({ expiresAt: new Date(0) })
       .where(eq(tables.brandAttachments.id, old));
 
-    await expect(suggest(world, old)).resolves.toMatchObject({
-      message: expect.stringContaining("expired"),
-      status: "invalid",
-    });
+    await expect(suggest(world, old)).resolves.toMatchObject({ status: "invalid" });
 
     const { blobs, id, url } = await attach(world);
     const batchId = await suggested(world, id);

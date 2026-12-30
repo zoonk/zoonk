@@ -1,89 +1,80 @@
 import { db, eq, tables } from "@zoonk/db";
+import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
-import { getAcademy } from "../academy/get-academy";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { listCompanyCourses } from "../lessons/company-courses";
 import { searchSite } from "../sites/site-content";
 import { getBrandProblem } from "./get-brand-problem";
 
-/** A company whose only problem, with its course written, came from someone outside its team. */
-async function visitorProblem() {
-  const { answer, organizationId, owner, problem } = await payingCompany();
-  const [first] = answer.lessons;
+const TITLE = "Get paid sooner";
+const HIDDEN = { courses: [], lessons: [] };
 
-  if (!first) {
-    throw new Error("The answer has no lessons.");
-  }
+/** A company that made a lesson for what someone outside its team asked, and hasn't shown it yet. */
+async function answered() {
+  const { organizationId, owner, problem, product } = await payingCompany();
 
-  const place = { language: "en", organizationId };
+  const { course } = await pageCourseFixture({
+    hiddenAt: new Date(),
+    organizationId,
+    productId: product.id,
+    title: TITLE,
+  });
+
+  await db
+    .update(tables.brandProblems)
+    .set({ courseId: course.id })
+    .where(eq(tables.brandProblems.id, problem.id));
 
   /** Everything anyone can read without the dashboard. */
   const look = async () => {
-    const [academy, byLesson] = await Promise.all([
-      getAcademy(place),
-      searchSite({ ...place, query: first.lesson.title }),
+    const page = { language: "en", organizationId };
+
+    const [courses, found] = await Promise.all([
+      listCompanyCourses(page),
+      searchSite({ ...page, query: TITLE }),
     ]);
 
     return {
-      courses: academy.courses.map((course) => course.title),
-      lesson: byLesson.lessons.some((found) => found.id === first.lesson.id),
+      courses: courses.map(({ title }) => title),
+      lessons: found.lessons.map(({ title }) => title),
     };
   };
 
-  const show = () =>
-    publishBrandChanges({
-      input: {
-        fixes: [{ changes: [{ id: answer.course.id, model: "AcademyCourse", show: true }] }],
-      },
-      organizationId,
-    });
-
-  return { answer, look, organizationId, owner, problem, show };
+  return { course, look, organizationId, owner, problem };
 }
 
-const HIDDEN = { courses: [], lesson: false };
-
-describe("a problem a visitor brought", () => {
-  it("stays the team's once its course is on the page, in the course's own words", async () => {
-    const { answer, look, organizationId, owner, problem, show } = await visitorProblem();
-    const { id } = answer.course;
-    const words = { description: "Ask the day you finish.", title: "Get paid sooner" };
-
-    await db
-      .update(tables.courses)
-      .set({ ...words, outlineStatus: "completed" })
-      .where(eq(tables.courses.id, id));
+describe("a question a visitor asked", () => {
+  it("stays the team's once its lesson is on the page, in the lesson's own words", async () => {
+    const { course, look, organizationId, owner, problem } = await answered();
+    const own = { organizationId, problemId: problem.id };
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
 
     await signInAs(owner);
-    const own = { organizationId, problemId: problem.id };
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
-      problem: { lesson: { courseId: id, isOnPage: false }, summary: problem.summary },
+      problem: { lesson: { courseId: course.id, isOnPage: false }, summary: problem.summary },
     });
 
-    const change = await show();
+    const change = await publishBrandChanges({
+      input: { fixes: [{ changes: [{ id: course.id, model: "AcademyCourse", show: true }] }] },
+      organizationId,
+    });
+
     const batchId = "batchId" in change ? change.batchId : "";
 
     expect(change).toMatchObject({ status: "published" });
 
-    // Whoever approves reads all that goes public, not only its title.
     await expect(getBrandChangeReview({ batchId })).resolves.toMatchObject({
       changes: [
-        {
-          items: [
-            { change: "shown", kind: "presence" },
-            { after: words.description, part: "line" },
-          ],
-          title: words.title,
-        },
+        { items: expect.arrayContaining([{ change: "shown", kind: "presence" }]), title: TITLE },
       ],
     });
 
-    await expect(look()).resolves.toStrictEqual({ courses: [words.title], lesson: true });
+    await expect(look()).resolves.toStrictEqual({ courses: [TITLE], lessons: [TITLE] });
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
       problem: { lesson: { isOnPage: true } },

@@ -23,7 +23,7 @@ async function Job({ params, searchParams }: Props) {
     getBrandDashboard().then(readyOrMissing),
   ]);
 
-  const { courses, job, page, pages, people, preparing, subscribed } = answer;
+  const { job, page, pages, people, preparing, subscribed } = answer;
   const isOwner = person.role === "owner";
 
   if (!subscribed) {
@@ -39,11 +39,7 @@ async function Job({ params, searchParams }: Props) {
   }
 
   return (
-    <JobEditor
-      actions={<JobActions address={company.address} job={job} />}
-      courses={courses}
-      job={job}
-    >
+    <JobEditor actions={<JobActions address={company.address} job={job} />} job={job}>
       {preparing > 0 && (
         <PageSection className="gap-4 lg:pt-2.5">
           <PageSectionTitle>{t("People preparing")}</PageSectionTitle>

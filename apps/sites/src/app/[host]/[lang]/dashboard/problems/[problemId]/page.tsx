@@ -40,7 +40,14 @@ async function Problem({ params }: Props) {
   return (
     <DashboardChildPage
       actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
-      back={{ href: "/dashboard/problems", label: t("Questions") }}
+      back={{
+        href: "/dashboard/problems",
+        label: t({
+          description:
+            "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          message: "Questions",
+        }),
+      }}
       bar={isOwn && <ProblemBar problem={problem} />}
       measure="column"
       title={<span lang={problem.language}>{problem.title}</span>}
@@ -62,7 +69,14 @@ async function ProblemSkeleton() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/problems", label: t("Questions") }}
+      back={{
+        href: "/dashboard/problems",
+        label: t({
+          description:
+            "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          message: "Questions",
+        }),
+      }}
       measure="column"
       title={<PendingTitle />}
     >

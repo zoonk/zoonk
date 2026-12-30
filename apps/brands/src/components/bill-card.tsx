@@ -1,51 +1,37 @@
 "use client";
 
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { estimateBrandMonth } from "@zoonk/brand-prices/amounts";
+import { getBrandMonth } from "@zoonk/brand-prices/amounts";
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { BillCount } from "./bill-count";
 import { Held } from "./held";
 
-/** Fewer written than completed, since a lesson is written once and everyone reuses it. */
-const START = { completed: 10, written: 5 };
+const START = 100;
 
-/** Ones, then tens and so on, so a small company's months aren't all at a slider's start. */
-function getStops(sizes: number[]): number[] {
-  return sizes.flatMap((size) => Array.from({ length: 9 }, (_, index) => (index + 1) * size));
-}
+/** The top of the slider. The field takes more. */
+const MOST = 10_000;
 
-/** The top of each slider. A field takes more. */
-const MOST = { completed: 10_000, written: 1000 };
-const COMPLETED_STOPS = [...getStops([10, 100, 1000]), MOST.completed];
-const WRITTEN_STOPS = [0, ...getStops([1, 10, 100]), MOST.written];
+/** Tens, then hundreds and so on, so a small company's months aren't all at the slider's start. */
+const STOPS = [
+  0,
+  ...[10, 100, 1000].flatMap((size) => Array.from({ length: 9 }, (_, index) => (index + 1) * size)),
+  MOST,
+];
 
 export function BillCard() {
   const t = useExtracted("bill");
   const locale = useAppLocale();
-  const [completed, setCompleted] = useState(START.completed);
-  const [written, setWritten] = useState(START.written);
-  const month = estimateBrandMonth({ finishedLessons: completed, newLessons: written });
-
-  const longest = estimateBrandMonth({ finishedLessons: MOST.completed, newLessons: MOST.written });
-
+  const [completed, setCompleted] = useState(START);
+  const month = getBrandMonth(completed);
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
-
-  const about = (cents: number) =>
-    t({
-      description: "[price-estimate] An estimated amount on an example bill, such as “About $12”.",
-      message: "About {price}",
-      values: { price: price(cents) },
-    });
 
   return (
     <div className="st-card st-plan">
       <div className="brands-counts">
         <BillCount
-          cost={(count) =>
-            price(estimateBrandMonth({ finishedLessons: count, newLessons: 0 }).lessons)
-          }
+          cost={(count) => price(getBrandMonth(count).lessons)}
           count={completed}
           name={t({
             description:
@@ -53,21 +39,7 @@ export function BillCard() {
             message: "Completed lessons",
           })}
           onCount={setCompleted}
-          stops={COMPLETED_STOPS}
-        />
-        <BillCount
-          cost={(count) => {
-            const { ai } = estimateBrandMonth({ finishedLessons: 0, newLessons: count });
-            return ai > 0 ? about(ai) : price(ai);
-          }}
-          count={written}
-          name={t({
-            description:
-              "On an example bill, over a number people can change: the lessons AI wrote this month. “We” is Zoonk: a lesson the company's own AI writes has no such cost.",
-            message: "Lessons we write",
-          })}
-          onCount={setWritten}
-          stops={WRITTEN_STOPS}
+          stops={STOPS}
         />
       </div>
       <dl className="brands-lines brands-bill">
@@ -88,9 +60,7 @@ export function BillCard() {
             })}
           </dt>
           <dd>
-            <Held longest={about(longest.total)}>
-              {month.ai > 0 ? about(month.total) : price(month.total)}
-            </Held>
+            <Held longest={price(getBrandMonth(MOST).total)}>{price(month.total)}</Held>
           </dd>
         </div>
       </dl>

@@ -203,9 +203,7 @@ async function resolveTextRow<Model extends TextModel>(
   }
 
   if ("isOnPage" in loaded && loaded.isOnPage && ("title" in set || "description" in set)) {
-    return refuse(
-      "This course is on the company's page. Set its title and line with AcademyCourse.",
-    );
+    return refuse("This course is on the company's page. Set its title with AcademyCourse.");
   }
 
   const row = z.record(z.string(), z.json()).parse(toJson(loaded.row));

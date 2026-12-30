@@ -1,8 +1,8 @@
-import { PageCourses } from "@/components/dashboard/courses/page-courses";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
+import { PageOrderEditor } from "@/components/dashboard/order/page-order-editor";
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
-import { getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
+import { getPageOrder } from "@zoonk/core/brands/lessons/page-order";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -12,10 +12,11 @@ type Props = PageProps<"/[host]/[lang]/dashboard/lessons/arrange">;
 async function Arrange({ searchParams }: Pick<Props, "searchParams">) {
   const { language: asked } = await searchParams;
 
-  const academy = await getBrandAcademy({ language: toSearchText(asked) }).then(readyOrMissing);
+  const { order, page } = await getPageOrder({ language: toSearchText(asked) }).then(
+    readyOrMissing,
+  );
 
-  const { color, hidden, howTo, ideas, language, languages, loose, pageId, topics, waiting } =
-    academy;
+  const { language, languages, pageId } = page;
 
   return (
     <>
@@ -26,13 +27,7 @@ async function Arrange({ searchParams }: Pick<Props, "searchParams">) {
           language: code,
         }))}
       />
-      <PageCourses
-        color={color}
-        key={language}
-        language={language}
-        saved={{ hidden, howTo, ideas, loose, pageId, topics }}
-        waiting={waiting}
-      />
+      <PageOrderEditor key={language} language={language} pageId={pageId} saved={order} />
     </>
   );
 }

@@ -39,7 +39,7 @@ const CHECK = `## Before you propose
 
 To change one later, get_lesson shows its screens and ids. Lesson.setScreens with {id} for each screen that stays, and AcademyCourse.set renames it.
 
-The same lesson in another language is a Course.create with translationOf, the placeId get_page_lessons gives, and the same kind. Take its pictures again with the product in that language when it has it. It stands in the same place, and each visitor sees theirs.`;
+The same lesson in another language is a Course.create with originalId, the placeId get_page_lessons gives, and the same kind. Take its pictures again with the product in that language when it has it. It stands in the same place, and each visitor sees theirs.`;
 
 const example = (lesson: object) => `## A whole lesson
 

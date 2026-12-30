@@ -31,6 +31,7 @@ export const FIELD_PARTS = [
   "line",
   "name",
   "origin",
+  "original",
   "pay",
   "payCurrency",
   "payMax",
@@ -47,7 +48,6 @@ export const FIELD_PARTS = [
   "team",
   "title",
   "topic",
-  "translationOf",
   "website",
   "workMode",
 ] as const;

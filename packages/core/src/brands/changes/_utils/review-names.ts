@@ -23,8 +23,6 @@ export type ReviewNames = {
   beside: ReadonlyMap<string, string>;
   /** The pictures drawn for this change, by the key its screens ask for them with. */
   drawn?: ReadonlyMap<string, ReviewPicture>;
-  /** What a course says under its title on the company's page. */
-  lines: ReadonlyMap<string, string>;
   /** The lesson a practice question is about, by the question's id. */
   lessons: ReadonlyMap<string, string>;
   /** The chapters, lessons and screens on the company's page, which are shown as its visitors see them. */
@@ -205,10 +203,7 @@ export async function loadReviewNames({
     topicNames,
     onPage,
   ] = await Promise.all([
-    db.query.courses.findMany({
-      columns: { description: true, id: true, title: true },
-      where: own,
-    }),
+    db.query.courses.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.chapters.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.lessons.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.products.findMany({ columns: { id: true, name: true }, where: own }),
@@ -289,9 +284,6 @@ export async function loadReviewNames({
     beside: new Map([...beside, ...asked]),
     lessons: new Map(
       items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
-    ),
-    lines: new Map(
-      courses.flatMap(({ description, id }) => (description ? [[id, description]] : [])),
     ),
     onPage,
     pictures,

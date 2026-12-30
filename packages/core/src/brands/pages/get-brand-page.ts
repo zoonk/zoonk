@@ -4,7 +4,6 @@ import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { type Academy, getAcademy } from "../academy/get-academy";
 import { type BrandRole } from "../team/roles";
 
 type BrandPageWords = {
@@ -14,8 +13,6 @@ type BrandPageWords = {
 };
 
 export type EditableBrandPage = {
-  /** The page's courses, in its order. */
-  courses: Academy["courses"];
   company: { color: string | null; logo: string | null; name: string };
   /** The languages its words are ready in, the main one first. */
   languages: string[];
@@ -24,8 +21,6 @@ export type EditableBrandPage = {
   page: BrandPageWords | null;
   role: BrandRole;
   subscribed: boolean;
-  /** What the page groups them by, whose names people see. */
-  topics: Academy["topics"];
 };
 
 /** A company's page as its team edits it, in one of its languages, or in its main one. */
@@ -62,18 +57,13 @@ export async function getBrandPage({
 
   const page = pages.find((written) => written.language === language) ?? pages[0];
 
-  const academy =
-    page && (await getAcademy({ language: page.language, organizationId: reader.organizationId }));
-
   return {
     company: { color: brandSite?.color ?? null, logo, name },
-    courses: academy?.courses ?? [],
     languages: pages.map((written) => written.language),
     links,
     page: page ?? null,
     role: reader.role,
     status: "ready",
     subscribed: reader.subscribed,
-    topics: academy?.topics ?? [],
   };
 }

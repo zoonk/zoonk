@@ -9,6 +9,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { startDocumentReading } from "../brands/documents/start-document-reading";
+import { startDraftAsk } from "../brands/draft-asks/start-draft-ask";
 import { waitsForCompany } from "../brands/waits-for-company";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getPreparationToken } from "../courses/outline-tokens";
@@ -171,6 +172,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     }
     case "preparePlacementItems":
       return startPlacementPreparation(followUp);
+    case "draftCompanyLesson":
+      return startDraftAsk(followUp.input.askId);
     case "readBrandDocument":
       return startDocumentReading(followUp);
     case "researchGoal":

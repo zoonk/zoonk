@@ -1,4 +1,5 @@
 import { type Product, db, eq, foundRow, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -6,6 +7,9 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { attachShots, storedFiles } from "../attachments/_test-utils/attachment-files";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { saveAskedDraft } from "../draft-asks/_utils/save-asked-draft";
+import { askForDraft } from "../draft-asks/ask-for-draft";
+import { listOpenLanguages } from "../draft-asks/get-draft-asks";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { type LessonDraft } from "./draft-contract";
 import { getLessonDraft } from "./get-lesson-draft";
@@ -36,9 +40,11 @@ function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): L
   };
 }
 
+type MakerOf = Pick<Awaited<ReturnType<typeof companyWorld>>, "organizationId" | "owner">;
+
 /** A company with a lesson ready to publish, its first picture cropped. */
-async function madeLesson() {
-  const { organizationId, owner } = await companyWorld();
+async function madeLesson(maker?: MakerOf) {
+  const { organizationId, owner } = maker ?? (await companyWorld());
   await signInAs(owner);
 
   const product = await productFixture({ organizationId });
@@ -181,6 +187,54 @@ describe(publishLessonDraft, () => {
     await undoBrandChanges({ input: { batchId }, organizationId });
 
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(live);
+  });
+
+  it("publishes a lesson our AI put in another language as the same lesson, without a plan too", async () => {
+    const { organization, owner } = await brandSiteFixture({
+      site: { languages: ["en", "pt", "es"] },
+    });
+
+    const made = await madeLesson({ organizationId: organization.id, owner });
+    const { draft, organizationId } = made;
+    const { lessonId } = await published(made);
+
+    const askId = crypto.randomUUID();
+
+    await expect(
+      askForDraft({
+        input: { id: askId, input: { kind: "language", language: "pt", lessonId } },
+        organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "asked" });
+
+    await expect(listOpenLanguages({ lessonId, organizationId })).resolves.toStrictEqual(["es"]);
+
+    const live = await readDraft({ id: lessonId, organizationId });
+
+    const id = await saveAskedDraft({
+      askId,
+      draft: { ...live, language: "pt", productId: draft.productId, title: "Enviar uma fatura" },
+    });
+
+    const translated = await published({ ...made, id: id ?? "" });
+
+    const places = await db.query.academyCourses.findMany({
+      orderBy: { language: "asc" },
+      where: { course: { organizationId } },
+    });
+
+    expect(places).toMatchObject([
+      { kind: "howTo", language: "en", originalId: null },
+      { kind: null, language: "pt", originalId: places[0]?.courseId, position: null },
+    ]);
+
+    await expect(readDraft({ id: translated.lessonId, organizationId })).resolves.toMatchObject({
+      kind: "howTo",
+      language: "pt",
+      title: "Enviar uma fatura",
+    });
+
+    await expect(listOpenLanguages({ lessonId, organizationId })).resolves.toStrictEqual(["es"]);
   });
 
   it("puts two pictures to tell apart on the page, and reads them back as they were", async () => {
