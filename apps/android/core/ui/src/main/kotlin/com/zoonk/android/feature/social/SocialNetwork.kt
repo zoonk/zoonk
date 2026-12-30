@@ -29,3 +29,14 @@ enum class SocialNetwork(
         }
     }
 }
+
+/** The network an address is on, or its site for any other. */
+fun linkName(url: String): String =
+    SocialNetwork.of(url)?.label ?: url
+        .toUri()
+        .host
+        ?.removePrefix("www.") ?: url
+
+/** Its network's own mark, or a globe. */
+@DrawableRes
+fun linkIcon(url: String): Int = SocialNetwork.of(url)?.icon ?: R.drawable.ic_language

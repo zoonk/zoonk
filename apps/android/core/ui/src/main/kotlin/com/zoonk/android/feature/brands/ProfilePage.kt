@@ -51,7 +51,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
-import com.zoonk.android.feature.social.SocialNetwork
+import com.zoonk.android.feature.social.linkIcon
+import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -286,12 +287,14 @@ fun LinkFact(
     words: String,
 ) = FactLink(url) { LinkLabel(words) }
 
-/** Each network by its own mark, in the order they were given. A page we can't name isn't shown. */
+/** A person's or a company's own addresses, each its network's mark or a globe: one block, so it moves to the next line whole. */
 @Composable
-fun SocialFacts(links: List<String>) {
-    links.forEach { url ->
-        val network = SocialNetwork.of(url) ?: return@forEach
-        FactLink(url, network.label) { MarkIcon(network.icon, size = FACT_ICON) }
+fun SocialLinks(links: List<String>) {
+    if (links.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        links.forEach { url ->
+            FactLink(url, linkName(url)) { MarkIcon(linkIcon(url), size = FACT_ICON) }
+        }
     }
 }
 

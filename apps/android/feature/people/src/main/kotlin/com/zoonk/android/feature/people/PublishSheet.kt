@@ -55,6 +55,7 @@ import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.UsernameChoice
 import com.zoonk.android.feature.account.UsernameField
+import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
