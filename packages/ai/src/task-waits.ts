@@ -5,13 +5,11 @@ export const TASK_WAITS = {
   "activity-hint": "learner",
   "alphabet-lesson": "learner",
   "alphabet-lesson-fix": "later",
-  "answer-brand-problem": "learner",
   "answer-from-material": "learner",
   "assess-pronunciation": "learner",
   "background-placement": "learner",
   /** `quick-explanation` as it opens a company's plan. */
   "brand-course-picture": "soon",
-  "brand-first-stop": "learner",
   "brand-page-kind": "learner",
   "brand-site-kind": "learner",
   "call-goodbye": "learner",
@@ -114,8 +112,6 @@ export const TASK_WAITS = {
   "library-identity-decision": "learner",
   "library-search-terms": "learner",
   "live-conversation": "learner",
-  /** `understand-brand-need` and the library judge, matching one request after another. */
-  "match-brand-problems": "learner",
   "match-clip-reading": "soon",
   /** After a job's lessons are written, while the person is already in the first one. */
   "match-opening-skills": "soon",
@@ -174,7 +170,6 @@ export const TASK_WAITS = {
   "translate-academy": "learner",
   "translate-exam-words": "learner",
   "translate-job-posting": "later",
-  "understand-brand-need": "learner",
   "understand-goal": "learner",
   "unsafe-prompt": "learner",
   "upload-visibility": "later",
@@ -184,7 +179,6 @@ export const TASK_WAITS = {
   "write-brand-academy": "learner",
   "write-brand-culture": "learner",
   "write-drawn-lesson": "learner",
-  "write-first-stop-practice": "learner",
   "write-item-set": "soon",
   "write-listening-set": "soon",
   "write-opening-path": "learner",
