@@ -27,44 +27,19 @@ final class PlanAddBack {
   func failed(_ key: String) -> Bool { request.outcome == false && self.key == key }
 }
 
-/// Main's `PlanSkipped`: the Plan's last row, what the learner skipped and what a test found they
-/// know, each with Add back, which brings exactly that row back to its place on the path.
-struct PlanSkippedSection: View {
+struct PlanSkippedSheet: View {
   @Environment(PlanStore.self) private var store
-
+  static let title = LocalizedStringResource(
+    "planSkippedLessons", defaultValue: "Skipped lessons", table: "Plan",
+    comment:
+      "[skipped-lessons] Opens the lessons a learner's plan leaves out, each with a button that adds it back."
+  )
   let context: PlanContext
 
   var body: some View {
-    let skipped = context.plan.skipped
-
-    if !skipped.rows.isEmpty {
-      PageSection {
-        DisclosureGroup(isExpanded: fold("skipped")) {
-          ForEach(skipped.rows) { row in
-            SkippedRowView(row: row, context: context, isOpen: fold("skipped:\(row.key)"))
-          }
-        } label: {
-          ListRow(
-            Text(
-              LocalizedStringResource(
-                "planSkippedFold", defaultValue: "Skipped", table: "Plan",
-                comment:
-                  "[skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds."
-              )
-            )
-            .foregroundStyle(.mutedForeground)
-          ) {
-            EmptyView()
-          } trailing: {
-            if skipped.lessons > 0 {
-              Text(verbatim: planLessonCount(skipped.lessons))
-            }
-          }
-        }
-        // Its rows keep the row's edge, as main's fold.
-        .disclosureGroupStyle(.foldOnRail)
-      } header: {
-        EmptyView()
+    DetailsSheet(title: Text(Self.title)) {
+      ForEach(context.plan.skipped.rows) { row in
+        SkippedRowView(row: row, context: context, isOpen: fold("skipped:\(row.key)"))
       }
     }
   }
@@ -125,18 +100,19 @@ private struct SkippedRowView: View {
     }
   }
 
-  /// Its name and its lessons, which end on one edge, where a group's chevron stands.
   private func line(hasItems: Bool) -> some View {
     HStack(spacing: 12) {
-      title
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      if hasItems || row.lessons > 1 {
-        Text(verbatim: planLessonCount(row.lessons))
-          .layoutPart(.value)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
+      VStack(alignment: .leading, spacing: 2) {
+        title
+        if row.lessons > 1 {
+          Text(verbatim: planLessonCount(row.lessons))
+            .layoutPart(.note)
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
       }
+      .multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
 
       DisclosureChevron(foldIsOpen: isOpen, holdsRoom: !hasItems)
     }

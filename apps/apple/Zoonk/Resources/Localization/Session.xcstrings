@@ -344,15 +344,6 @@
     "For asking your first question." : {
       "comment" : "What earned the glasses"
     },
-    "For beating 5 stages." : {
-      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
-    "For beating your first stage." : {
-      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
-    "For beating your plan’s last stage." : {
-      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
     "For finishing 50 reviews." : {
       "comment" : "What earned the glasses"
     },
@@ -615,6 +606,15 @@
     },
     "of %@ studied" : {
       "comment" : "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied."
+    },
+    "For beating the Trickster or reaching a call 5 times." : {
+      "comment" : "What earned the learner's new glasses."
+    },
+    "For beating the Trickster or reaching a call." : {
+      "comment" : "What earned the learner's new glasses."
+    },
+    "For finishing your plan." : {
+      "comment" : "What earned the learner's new glasses."
     }
   },
   "version" : "1.0"

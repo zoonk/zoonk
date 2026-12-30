@@ -30,15 +30,28 @@ struct PlanTestRow: View {
     language = plan.languageAim?.targetLanguage
   }
 
-  var body: some View {
-    Button {
-      switch test {
-      case .focus: router.open(.focusTest(goalId: goalId))
-      case .placement(let test):
-        router.open(
-          test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId))
+  private func open() {
+    switch test {
+    case .focus: router.open(.focusTest(goalId: goalId))
+    case .placement(let test):
+      router.open(
+        test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId))
+    }
+  }
+
+  var menuItem: some View {
+    Button(action: open) {
+      Label {
+        Text(name)
+      } icon: {
+        Image(systemName: symbol)
       }
-    } label: {
+      if let end { Text(end) }
+    }
+  }
+
+  var body: some View {
+    Button(action: open) {
       ListRow(Text(name)) {
         Image(systemName: symbol)
       } trailing: {

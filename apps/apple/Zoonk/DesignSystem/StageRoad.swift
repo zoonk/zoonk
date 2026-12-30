@@ -12,6 +12,7 @@ struct StudyRoad {
     let title: String
     var call = false
     var done = false
+    var actionable = true
 
     var name: String {
       switch id {
@@ -131,7 +132,7 @@ struct StageRoad: View {
   @ViewBuilder private func target(
     _ mark: StudyRoad.Mark, here: Bool, @ViewBuilder content: () -> some View
   ) -> some View {
-    if let open {
+    if let open, mark.actionable {
       Button {
         open(mark.id)
       } label: {
@@ -147,6 +148,9 @@ struct StageRoad: View {
       .accessibilityAddTraits(selection == mark.id ? .isSelected : [])
     } else {
       content()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: mark.name))
+        .accessibilityValue(Text(verbatim: value(mark, here: here)))
     }
   }
 
@@ -250,12 +254,16 @@ private struct RoadLayout {
     let position: CGFloat? = current.map {
       origin + source + (CGFloat($0) * step - source) * progress
     }
-    if let position, position <= last || arrival != nil {
+    if road.current == .flag, !more, let position {
+      buddy = position + (flag - side * 0.75 - position) * progress
+    } else if let position, position <= last || arrival != nil {
       buddy = position
     } else {
       buddy = nil
     }
-    blue = position ?? (marks.first?.done == true ? width : 0)
+    blue =
+      road.current == .flag && progress == 1
+      ? flag : buddy ?? position ?? (marks.first?.done == true ? width : 0)
     above = side / 2 + 2 - (gap == nil ? 0 : (side / 2 + 3) * progress)
   }
 

@@ -36,6 +36,13 @@ extension GoalStop {
   }
 }
 
+extension Components.Schemas.StageCloser {
+  var challenge: AppRoute? {
+    guard kind == .trickster, let planItemId else { return nil }
+    return .challenge(planItemId: planItemId)
+  }
+}
+
 extension Components.Schemas.Road {
   func drawing(buddy: BuddyLook, title: String, days: String? = nil) -> StudyRoad {
     var marks = [StudyRoad.Mark]()
@@ -47,7 +54,7 @@ extension Components.Schemas.Road {
         marks.append(
           .init(
             id: .closer(stage.number), title: "", call: closer.kind == .call,
-            done: closer.state == .done))
+            done: closer.state == .done, actionable: closer.challenge != nil))
       }
     }
     marks.append(.init(id: .flag, title: title))
@@ -88,7 +95,13 @@ struct LearnStageView<Cover: View>: View {
           selected: selection?.number
         ) { place in
           switch place {
-          case .stage(let number), .closer(let number):
+          case .closer(let number):
+            if let challenge = road.stages.first(where: { $0.number == number })?.closer?.value1
+              .challenge
+            {
+              router.open(challenge)
+            }
+          case .stage(let number):
             guard let id = road.stages.first(where: { $0.number == number })?.id else { return }
             router.showStage(id == road.current?.id ? nil : id)
           case .flag: router.open(.stages())
@@ -117,17 +130,19 @@ struct LearnStageView<Cover: View>: View {
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        Button {
-          router.open(.stages())
-        } label: {
-          HStack(spacing: 4) {
-            Text(StagesScreen.title).typeStyle(.note.weight(.medium))
-            Image(systemName: "chevron.forward").imageScale(.small)
+        if view.goal.kind != .explain {
+          Button {
+            router.open(.stages())
+          } label: {
+            HStack(spacing: 4) {
+              Text(StagesScreen.title).typeStyle(.note.weight(.medium))
+              Image(systemName: "chevron.forward").imageScale(.small)
+            }
+            .frame(minHeight: 44)
+            .contentShape(.rect)
           }
-          .frame(minHeight: 44)
-          .contentShape(.rect)
+          .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
       }
       if let pick {
         switch pick.state {

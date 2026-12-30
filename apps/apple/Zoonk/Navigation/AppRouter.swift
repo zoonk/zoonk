@@ -53,6 +53,10 @@ final class AppRouter {
   var sidebarTabs: Set<AppTab> = [] {
     didSet {
       moveListedPlaceToItsRow()
+      if selectedTab == .practice, sidebarTabs.contains(.mistakes) {
+        stacks[.mistakes] = stacks.removeValue(forKey: .practice)
+        selectedTab = .mistakes
+      }
     }
   }
   var sheet: AppSheet?
@@ -346,7 +350,9 @@ final class AppRouter {
     pickedStageID = id
   }
 
-  func showRoot(of tab: AppTab) {
+  func showRoot(of requested: AppTab) {
+    let tab: AppTab =
+      requested == .practice && sidebarTabs.contains(.mistakes) ? .mistakes : requested
     if tab == .learn { pickedStageID = nil }
     tasks = []
     stacks[tab] = TabStack()

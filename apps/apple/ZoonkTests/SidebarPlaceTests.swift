@@ -71,7 +71,18 @@ final class SidebarPlaceTests: XCTestCase {
     XCTAssertEqual(router.shown, shown)
   }
 
-  func testWideningKeepsTheChapterOverThePlaceLinkedFromPlan() {
+  func testPracticeLinkSelectsAVisiblePageBeforeAndAfterTheSidebarAppears() {
+    let router = AppRouter()
+    router.open(link: .tab(.practice))
+    XCTAssertEqual(router.selectedTab, .practice)
+    router.sidebarTabs = Set(AppTab.sidebarPlaces)
+    XCTAssertEqual(router.selectedTab, .mistakes)
+    router.open(.mindMaps())
+    router.open(link: .tab(.practice))
+    XCTAssertEqual(router.selectedTab, .mistakes)
+  }
+
+  func testWideningKeepsTheChapterOverThePlaceLinkedFromPractice() {
     let router = AppRouter()
     router.selectedTab = .practice
     let plan = router.path(for: .practice)

@@ -27,7 +27,8 @@ struct GoalStageList: View {
         if let name, let subject = list.subjects.first(where: { $0.name == name }) {
           AccessibilityStack(spacing: 4) {
             Text(name).lineLimit(1).minimumScaleFactor(0.5)
-            Text(subject.progress.value, format: .share()).monospacedDigit().fixedSize()
+            Text(verbatim: goalProgressPercent(subject.progress.value)).monospacedDigit()
+              .fixedSize()
           }
         } else {
           Text("All", tableName: "Plan", comment: "All exam subjects")
@@ -63,8 +64,10 @@ struct GoalStageList: View {
             Rectangle().fill(current == nil ? Color.success : .surface3)
               .frame(width: 3, height: 10)
           }
-        Text(goalName).typeStyle(.rowTitle)
+          .layoutPart(.mark)
+        Text(goalName).typeStyle(.rowTitle).layoutPart(.label, text: Text(goalName))
       }
+      .layoutRow(.stageList)
       .accessibilityElement(children: .combine)
       .listRowSeparator(.hidden)
       .rowInsets(.all, 0)
@@ -92,7 +95,9 @@ private struct GoalStageListRow: View {
       if let end = row.closer?.value1 {
         let call = end.kind == .call
         button(
-          mark: .init(id: .closer(row.number), title: "", call: call, done: end.state == .done),
+          mark: .init(
+            id: .closer(row.number), title: "", call: call, done: end.state == .done,
+            actionable: call ? end.state == .current : end.challenge != nil),
           here: end.state == .current,
           title: call ? LearnKind.conversation.name : GoalStop.Kind.trickster.name, closer: true)
       }
@@ -104,21 +109,29 @@ private struct GoalStageListRow: View {
   }
 
   private var count: some View {
-    progress.typeStyle(.data).foregroundStyle(.mutedForeground).fixedSize()
+    progress.typeStyle(.data).foregroundStyle(.mutedForeground).fixedSize().layoutPart(
+      .value, text: progress)
   }
 
   private var runMark: some View {
     VStack(spacing: 4) {
       Text(verbatim: String(row.number))
-      Capsule().fill(Color(.foreground).opacity(0.2)).frame(width: 3, height: 12)
+      if row.state == .done {
+        Image(systemName: "checkmark").imageScale(.small)
+      } else {
+        Capsule().fill(Color(.foreground).opacity(0.2)).frame(width: 3, height: 12)
+      }
       Text(verbatim: String(row.lastNumber))
     }
     .typeStyle(.sectionTitle.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.4)
     .padding(.vertical, 8).padding(.horizontal, 2)
     .frame(width: size).frame(minHeight: 72)
-    .background(.boxBackground, in: .capsule)
+    .foregroundStyle(row.state == .done ? .boxBackground : Color(.foreground))
+    .background(row.state == .done ? Color.success : .boxBackground, in: .capsule)
     .overlay {
-      Capsule().strokeBorder(Color(.foreground).opacity(contrast == .increased ? 1 : 0.3))
+      if row.state != .done {
+        Capsule().strokeBorder(Color(.foreground).opacity(contrast == .increased ? 1 : 0.3))
+      }
     }
   }
 
@@ -145,10 +158,12 @@ private struct GoalStageListRow: View {
             .frame(width: size, height: size)
           }
         }
+        .layoutPart(.mark)
         .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
           Text(withSigns: title)
             .typeStyle(style)
+            .layoutPart(.label, text: Text(withSigns: title))
             .multilineTextAlignment(.leading)
             .wholeWords(title, in: style)
             .fixedSize(horizontal: false, vertical: true)
@@ -156,17 +171,19 @@ private struct GoalStageListRow: View {
           if !closer, showSubject, let subject = row.subject {
             Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
               subject, in: .meta
-            ).fixedSize(horizontal: false, vertical: true)
+            ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
           }
         }.frame(maxWidth: .infinity, alignment: .leading)
         if closer {
           if mark.done {
-            RowSymbol("checkmark").foregroundStyle(.success).frame(width: 32)
+            RowSymbol("checkmark").foregroundStyle(.success).frame(width: 32).layoutPart(
+              .end, words: false)
           }
         } else {
           if !stacked, here { count }
           if let picture = row.picture {
-            LessonArt(url: picture.url, inColor: mark.done || here, side: 32)
+            LessonArt(url: picture.url, inColor: mark.done || here, side: 32).layoutPart(
+              .end, words: false)
           }
         }
       }
@@ -184,10 +201,12 @@ private struct GoalStageListRow: View {
             .fill(Color.success.opacity(0.08)).padding(.horizontal, -8)
         }
       }
+      .layoutRow(.stageList)
+      .layoutCurrentRow(here)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .disabled(paused)
+    .disabled(paused || !mark.actionable)
     .accessibilityLabel(Text(verbatim: name(mark)))
     .accessibilityValue(value(mark, here: here, closer: closer))
   }

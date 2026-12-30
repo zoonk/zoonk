@@ -141,9 +141,6 @@
     "Statistics" : {
       "comment" : "Study place with the learner's statistics"
     },
-    "Study" : {
-      "comment" : "Sidebar section with the study places"
-    },
     "Subscribe" : {
       "comment" : "Opens the subscription"
     },

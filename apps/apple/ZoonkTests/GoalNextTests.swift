@@ -89,6 +89,8 @@ final class GoalNextTests: XCTestCase {
   func testEveryLearnFixtureKeepsItsStageThroughTheGeneratedClient() throws {
     let views = try StudyFixtures.learnViews()
     XCTAssertEqual(views["mid-stage"]?.week.daysStudied, 3)
+    XCTAssertEqual(views["your-page"]?.pageMission?.next, .line)
+    XCTAssertEqual(views["your-page"]?.pageMission?.done, 1)
     XCTAssertEqual(views["mock-next"]?.sessionNext.open?.next?.kind, .mock)
     XCTAssertEqual(views["mock-next"]?.stage?.stops.count, 4)
     XCTAssertNotNil(views["lesson-held"]?.next?.hold?.limit.availableAt)

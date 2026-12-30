@@ -16,7 +16,7 @@ enum AppTab: Hashable {
   /// A statistics page of its own, from the sidebar's Statistics group.
   case stats(StatsSection)
 
-  static let study: [AppTab] = [
+  static let practicePlaces: [AppTab] = [
     .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons,
   ]
 
@@ -26,12 +26,12 @@ enum AppTab: Hashable {
     .stats(.patterns),
   ]
 
-  static let sidebarPlaces = study + stats
+  static let sidebarPlaces = practicePlaces + stats
 
-  /// The Study tabs the learner's goal has. Your lessons stays while it shows: removing the last
+  /// The Practice tabs the learner's goal has. Your lessons stays while it shows: removing the last
   /// save there takes the place away once the learner leaves, as main's sidebar does.
-  static func listedStudy(for places: LearnerPlaces?, showing selected: AppTab) -> [AppTab] {
-    study.filter { tab in
+  static func listedPractice(for places: LearnerPlaces?, showing selected: AppTab) -> [AppTab] {
+    practicePlaces.filter { tab in
       switch tab {
       case .exam, .mockExam: places?.exam == true
       case .speaking: places?.speaking == true

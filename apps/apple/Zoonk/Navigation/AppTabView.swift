@@ -38,22 +38,24 @@ struct AppTabView: View {
         }
         learner.rememberBuddyTab()
       }
-      .onChange(of: isStudyShown) {
-        if !isStudyShown {
+      .onChange(of: showsSidebarPlaces) {
+        if !showsSidebarPlaces {
           // Let TabView finish writing back Learn's old path before moving the place onto it.
           Task { @MainActor in
-            if !isStudyShown {
+            if !showsSidebarPlaces {
               router.leaveStudyTab(keepingPlace: true)
             }
           }
         }
       }
-      .onChange(of: studyTabs) {
-        if AppTab.study.contains(router.selectedTab), !studyTabs.contains(router.selectedTab) {
+      .onChange(of: practiceTabs) {
+        if AppTab.practicePlaces.contains(router.selectedTab),
+          !practiceTabs.contains(router.selectedTab)
+        {
           router.leaveStudyTab(keepingPlace: false)
         }
       }
-      .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
+      .onChange(of: showsSidebarPlaces ? Set(practiceTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
       .onChange(of: router.selectedTab) { _, tab in
@@ -105,10 +107,12 @@ struct AppTabView: View {
       // What comes next, in the sidebar only; a tab bar would show it as an alert.
       .badge(nextBadge)
 
-      Tab(value: AppTab.practice) {
-        TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
-      } label: {
-        TabLabel(tab: .practice)
+      if !showsSidebarPlaces {
+        Tab(value: AppTab.practice) {
+          TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
+        } label: {
+          TabLabel(tab: .practice)
+        }
       }
 
       Tab(value: AppTab.buddy) {
@@ -126,9 +130,9 @@ struct AppTabView: View {
         TabRoot(tab: .search, tabBarPlacement: $tabBarPlacement)
       }
 
-      if isStudyShown {
+      if showsSidebarPlaces {
         TabSection {
-          ForEach(studyTabs, id: \.self) { tab in
+          ForEach(practiceTabs, id: \.self) { tab in
             Tab(value: tab) {
               TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
             } label: {
@@ -136,7 +140,7 @@ struct AppTabView: View {
             }
           }
         } header: {
-          Text(studyTitle)
+          Text(AppTab.practice.title)
         }
         .defaultVisibility(.hidden, for: .tabBar)
 
@@ -180,11 +184,6 @@ struct AppTabView: View {
     }
   }
 
-  private var studyTitle: LocalizedStringResource {
-    LocalizedStringResource(
-      "Study", table: "Navigation", comment: "Sidebar section with the study places")
-  }
-
   /// How wide the tabs are where they sit in the top bar: the system centers them there but says
   /// neither their width nor the room it leaves beside them. As iOS 27.2 lays them out, their
   /// titles and the sidebar and search icons at the ends follow the text size from large to extra
@@ -197,8 +196,8 @@ struct AppTabView: View {
     var titles = [AppTab.learn, .practice].map { String(localized: $0.title) }
     titles.append(learner.buddyTabName)
 
-    if isStudyShown {
-      titles += [studyTitle, AppTab.statistics.title].map { String(localized: $0) }
+    if showsSidebarPlaces {
+      titles.append(String(localized: AppTab.statistics.title))
     }
 
     let icons = body.pointSize * 2.5
@@ -212,14 +211,14 @@ struct AppTabView: View {
       ? learner.summary.value?.next.map { Text(verbatim: $0.kind.learnKind.name) } : nil
   }
 
-  /// The Study and Statistics places are a learner's own pages, so someone logged out gets none,
+  /// The Practice and Statistics places are a learner's own pages, so someone logged out gets none,
   /// as on main.
-  private var isStudyShown: Bool {
+  private var showsSidebarPlaces: Bool {
     !isVisitor && tabBarPlacement?.listsStudyPlaces == true
   }
 
-  private var studyTabs: [AppTab] {
-    AppTab.listedStudy(for: learner.summary.value?.places, showing: router.selectedTab)
+  private var practiceTabs: [AppTab] {
+    AppTab.listedPractice(for: learner.summary.value?.places, showing: router.selectedTab)
   }
 }
 

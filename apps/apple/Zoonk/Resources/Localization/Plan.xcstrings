@@ -894,9 +894,6 @@
     "Add back" : {
       "comment" : "Brings a skipped lesson, chapter or subject back to its place on the learner's plan."
     },
-    "Add exam date" : {
-      "comment" : "Opens the exam date's sheet"
-    },
     "Add it back" : {},
     "Add to plan" : {},
     "Add to your plan: %@?" : {
@@ -1239,12 +1236,6 @@
     "Exam date: %@." : {
       "comment" : "Says the exam's date changed; the argument is a day like \"May 5\""
     },
-    "Exam day: %@" : {
-      "comment" : "Read aloud for an exam's confirmed date."
-    },
-    "Exam day: about %@" : {
-      "comment" : "Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”."
-    },
     "Exam strategy added to your plan." : {},
     "Exam strategy isn’t in your plan." : {},
     "Fading" : {
@@ -1578,18 +1569,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@ added to your plan."
-          }
-        }
-      }
-    },
-    "planSkippedFold" : {
-      "comment" : "[skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Skipped"
           }
         }
       }
@@ -2223,7 +2202,22 @@
     "All stages" : {
       "comment" : "All stages in a learning goal"
     },
-    "Archived goals leave Learn and All stages. What you learned stays in your progress." : {}
+    "Archived goals leave Learn and All stages. What you learned stays in your progress." : {},
+    "planSkippedLessons" : {
+      "comment" : "[skipped-lessons] Opens the lessons a learner's plan leaves out, each with a button that adds it back.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped lessons"
+          }
+        }
+      }
+    },
+    "Units" : {
+      "comment" : "[course-units] The units of a language plan, listed in a sheet."
+    }
   },
   "version" : "1.0"
 }

@@ -7,20 +7,20 @@ struct OnboardingMissionsRow: View {
   let open: () -> Void
 
   @Environment(LearnerSummaryStore.self) private var learner
-  @ScaledMetric(relativeTo: .body) private var markSize = MarkColumnMetrics.width
+  private let markSize = 24.0
 
   var body: some View {
     let current = missions.current
 
     Button(action: open) {
-      ListRow(
-        Text("First steps", tableName: "Home", comment: "Onboarding missions"),
+      LearnRow(
+        title: Text("First steps", tableName: "Home", comment: "Onboarding missions"),
         description: missions.next.map { next in
           Text(verbatim: next.step.name(buddy: learner.buddyDisplayName))
         }
       ) {
         MissionsFace(done: current?.done ?? 0, total: current?.total ?? 0, size: markSize)
-      } trailing: {
+      } value: {
         if let current {
           Text("\(current.done) of \(current.total)", tableName: "DesignSystem")
         }
@@ -36,12 +36,15 @@ struct OnboardingMissionsRow: View {
 /// "Daily missions start tomorrow.": Learn's row the day the onboarding missions end.
 struct DailyMissionsTomorrow: View {
   var body: some View {
-    ListRow(
-      Text(
+    LearnRow(
+      title: Text(
         "Daily missions start tomorrow.", tableName: "Home",
-        comment: "Learn's missions row the day the learner finished or skipped every first mission")
+        comment:
+          "Learn's missions row the day the learner finished or skipped every first mission")
     ) {
       RowSymbol("calendar")
+    } value: {
+      EmptyView()
     }
     .paddedAsDividedRow()
   }
