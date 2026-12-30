@@ -47,6 +47,7 @@ struct LessonAudioButton: View {
     case inline
   }
 
+  @Environment(\.isEnabled) private var isEnabled
   @Environment(\.lessonAudio) private var audio
   @Environment(LessonPromptAudio.self) private var prompt
 
@@ -101,12 +102,12 @@ struct LessonAudioButton: View {
         button
           .buttonStyle(.outline.icon)
           .controlSize(.large)
-          .shortcut(.audio, perform: toggle)
+          .shortcut(.audio, isEnabled: isEnabled, perform: toggle)
           .containerValue(\.isBarReplay, true)
       case .inline where takesKey:
         button
           .buttonStyle(.borderless)
-          .shortcut(.audio, perform: toggle)
+          .shortcut(.audio, isEnabled: isEnabled, perform: toggle)
       case .inline:
         button
           .buttonStyle(.borderless)
