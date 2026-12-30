@@ -391,8 +391,8 @@ msgstr "Início"
 
 #. Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.
 #: src/components/price-questions.tsx
-msgctxt "pcXdZT"
-msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+msgctxt "wsXjH6"
+msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and each completed one costs {lesson}, like any other. No AI tool? We write the lessons for you."
 msgstr "Sim. Conecte Claude, ChatGPT, Grok ou Muse. A IA pode criar e alterar suas aulas, atualizar sua página e contar o que está causando dificuldades para as pessoas, e você aprova cada mudança. As aulas que ela cria não têm custo de criação, e cada aula concluída custa {lesson}, como qualquer outra. Não tem ferramenta de IA? A gente cria as aulas para você."
 
 #. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.

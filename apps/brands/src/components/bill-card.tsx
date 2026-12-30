@@ -7,6 +7,7 @@ import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 
 const NEW_LESSONS = 20;
 const FEWEST_LESSONS = 10;
@@ -18,8 +19,15 @@ const STOPS = [
   MOST_LESSONS,
 ];
 
-/** The longest number the field takes: 999,999. */
-const MOST_DIGITS = 6;
+/** A whole number up to 999,999, its zeros in front and the marks between its thousands gone. */
+function readCount(value: string): string | null {
+  const digits = value
+    .trim()
+    .replaceAll(/[.,\s](?=\d{3}(?!\d))/gu, "")
+    .replace(/^0+(?=\d)/u, "");
+
+  return /^\d{0,6}$/u.test(digits) ? digits : null;
+}
 
 /**
  * What the slider changes, in the room its longest value takes: that one is in the same cell,
@@ -40,8 +48,10 @@ export function BillCard() {
   const [lessons, setLessons] = useState(FEWEST_LESSONS);
   /** What the field holds while someone types in it, empty included. */
   const [typed, setTyped] = useState<string | null>(null);
+  /** The most lessons the card has shown, so a drag after a longer typed number moves nothing. */
+  const [most, setMost] = useState(MOST_LESSONS);
   const month = estimateBrandMonth({ finishedLessons: lessons, newLessons: NEW_LESSONS });
-  const longest = estimateBrandMonth({ finishedLessons: MOST_LESSONS, newLessons: NEW_LESSONS });
+  const longest = estimateBrandMonth({ finishedLessons: most, newLessons: NEW_LESSONS });
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
 
   const about = (cents: number) =>
@@ -66,12 +76,24 @@ export function BillCard() {
   const shown = typed ?? amount(lessons);
 
   function type(value: string) {
-    const digits = value.replaceAll(/\D/gu, "").slice(0, MOST_DIGITS);
-    setTyped(digits);
+    const count = readCount(value);
 
-    if (digits) {
-      setLessons(Number(digits));
+    if (count === null) {
+      return;
     }
+
+    setTyped(count);
+
+    if (count) {
+      setLessons(Number(count));
+      setMost(Math.max(most, Number(count)));
+    }
+  }
+
+  /** Typing happens on plain digits: a mark between thousands would send the caret to the end. */
+  function edit(input: HTMLInputElement) {
+    flushSync(() => setTyped(String(lessons)));
+    input.select();
   }
 
   function slide(stop: number) {
@@ -86,7 +108,7 @@ export function BillCard() {
       inputMode="numeric"
       onBlur={() => setTyped(null)}
       onChange={(event) => type(event.target.value)}
-      onFocus={(event) => event.target.select()}
+      onFocus={(event) => edit(event.target)}
       // Safari drops the selection when the mouse is let go.
       onMouseUp={(event) => event.preventDefault()}
       size={Math.max(shown.length, 1)}
@@ -101,8 +123,8 @@ export function BillCard() {
         <h2>
           <Held
             longest={
-              <BigQuantity figure={<span className="brands-count">{amount(MOST_LESSONS)}</span>}>
-                {completed(MOST_LESSONS)}
+              <BigQuantity figure={<span className="brands-count">{amount(most)}</span>}>
+                {completed(most)}
               </BigQuantity>
             }
           >
