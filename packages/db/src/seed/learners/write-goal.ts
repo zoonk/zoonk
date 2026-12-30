@@ -1,5 +1,13 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { type TransactionClient, eq, foundRow, matching, sql, tables } from "../../index";
+import {
+  type PlanItemKind,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "../../index";
 import { daysFrom, localDayFrom } from "../_utils/dates";
 import { localizeObject, localizeText } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
@@ -96,22 +104,26 @@ function writtenContent(scope: LearnerScope, { item, lesson }: WrittenItem) {
 
 type PlacedRow = { facts: { firstLessonKey: string } | null; stageId: number | null };
 
+function isCloser({ kind }: { kind: PlanItemKind }): boolean {
+  return kind === "boss" || kind === "checkpoint";
+}
+
 /**
- * A fight the persona already won keeps the lessons it asked about, a stage for each chapter's. Core
- * cuts the rest of the path.
+ * A fight the persona already won, or a call it held, keeps the lessons it was about, a stage for
+ * each chapter's. Core cuts the rest of the path.
  */
-function placeFights(
-  rows: readonly { chapterId: string | null; kind: string; lessonId: string | null }[],
+function placeClosers(
+  rows: readonly { chapterId: string | null; kind: PlanItemKind; lessonId: string | null }[],
 ): PlacedRow[] {
-  const lastFight = rows.findLastIndex((row) => row.kind === "boss");
+  const lastCloser = rows.findLastIndex((row) => isCloser(row));
   const stage = { chapterId: "", firstLessonKey: "", id: 0 };
 
   return rows.map(({ chapterId, kind, lessonId }, index) => {
-    if (index > lastFight) {
+    if (index > lastCloser) {
       return { facts: null, stageId: null };
     }
 
-    if (kind === "boss") {
+    if (isCloser({ kind })) {
       stage.chapterId = "";
       return { facts: { firstLessonKey: stage.firstLessonKey }, stageId: stage.id };
     }
@@ -147,7 +159,7 @@ async function writePlanItems(
     kind: entry.lesson ? ("lesson" as const) : entry.item.kind,
   }));
 
-  const placed = placeFights(rows);
+  const placed = placeClosers(rows);
 
   await Promise.all(
     written.map((entry, position) => {
