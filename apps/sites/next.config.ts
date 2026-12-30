@@ -42,13 +42,6 @@ const movedPageRedirects = localePrefixes.map((prefix) => ({
   source: `${prefix}/today`,
 }));
 
-/** The seed's lessons have their pictures in Main; real ones have a whole address. */
-const seedPictureRedirect = {
-  destination: `${MAIN_URL}/lesson-icons/:file`,
-  permanent: false,
-  source: "/lesson-icons/:file",
-};
-
 /** What's new in each product is on its own page. */
 const newsRedirects = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`].map((prefix) => ({
   destination: `${prefix}/products`,
@@ -76,12 +69,7 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   pageExtensions: ["ts", "tsx"],
-  redirects: async () => [
-    ...accountRedirects,
-    ...movedPageRedirects,
-    ...newsRedirects,
-    seedPictureRedirect,
-  ],
+  redirects: async () => [...accountRedirects, ...movedPageRedirects, ...newsRedirects],
 };
 
 export default withSentryConfig(learner.withNextIntl(nextConfig), {
