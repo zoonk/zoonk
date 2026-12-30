@@ -345,14 +345,11 @@ private fun ShownVerdict.barReason(language: String): VerdictReasonText {
     return verdictReason(barFeedback(), language)
 }
 
-/** Screens where the learner builds, says, hears or answers one line of the language. */
-private val LINE_KINDS = setOf(StepKind.Listening, StepKind.Reading, StepKind.Reply, StepKind.SpokenAnswer, StepKind.Translation)
-
 private fun ShownVerdict.barFeedback(): String? {
     if (fixing) return null
     if (!result.checked) return result.feedback.takeIf { result.answerText == null }
     // The note says what the learner just showed they know, or argues with another right line.
-    if (result.isCorrect && step.kind in LINE_KINDS) return null
+    if (result.isCorrect && (step.isLanguageStep || step.kind == StepKind.SpokenAnswer)) return null
     return rightReason() ?: result.feedback
 }
 

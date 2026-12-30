@@ -282,16 +282,11 @@ extension ShownVerdict {
         "Under “Not checked this time”, over a sample answer the learner can compare theirs with.")
   }
 
-  /// Screens where the learner builds, says, hears or answers one line of the language.
-  private static let lineKinds: Set<LessonStepKind> = [
-    .listening, .reading, .reply, .spokenAnswer, .translation,
-  ]
-
   func reason(language: String?) -> (reason: String?, more: Bool) {
     if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
     // The note says what the learner just showed they know, or argues with another right line.
-    if result.isCorrect, Self.lineKinds.contains(step.kind) { return (nil, false) }
+    if result.isCorrect, step.isLanguageStep || step.kind == .spokenAnswer { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
       case .activity(let answer) = answer,
       let reason = content.renderer?.mistakeReason?(content, answer, result)

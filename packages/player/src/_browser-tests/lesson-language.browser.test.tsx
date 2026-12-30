@@ -209,9 +209,10 @@ describe("language lesson screens", () => {
 
     await expect.element(feedback.getByText("Correct!")).toBeVisible();
 
+    // A right answer says nothing more.
     await expect
       .element(feedback.getByText("The electron is described by a cloud of chances."))
-      .toBeVisible();
+      .not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
