@@ -228,7 +228,6 @@ private fun StopCover(
 
             waiting -> {
                 cover.copy(
-                    // The heading over it already says the stage they're for.
                     title = stringResource(R.string.learn_next_lessons),
                     line = if (model.preparing) stringResource(R.string.learn_next_preparing) else "",
                 )

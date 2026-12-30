@@ -279,7 +279,6 @@ struct LearnGoalView: View {
       }
     case .stop:
       if let stop = view.coverStop {
-        // The heading over an unwritten lesson already says the stage it's for.
         let unwritten =
           stop.kind == .lesson && stop.lessonId == nil
           ? String(
