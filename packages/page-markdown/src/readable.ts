@@ -37,7 +37,7 @@ function isLeftOut({ properties, tagName }: Element): boolean {
   );
 }
 
-/** A slider says where it stands: “Lessons completed in a month: 10 completed lessons”. */
+/** A slider says where it stands: “Completed lessons: 10, $1”. */
 function readSlider(node: Element): Element | null {
   const name = getAttribute(node, "ariaLabel");
   const value = getAttribute(node, "ariaValueText");

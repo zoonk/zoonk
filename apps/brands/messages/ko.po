@@ -65,35 +65,23 @@ msgctxt "bill.1eqIqz"
 msgid "About {price}"
 msgstr "약 {price}"
 
-#. Over a slider on the prices page: how many lessons people complete in a month. {amount} is the same number, written the language's way, in a field to type another.
+#. On an example bill, over a number people can change: lessons people completed this month.
 #: src/components/bill-card.tsx
-msgctxt "bill.dEy4WI"
-msgid "{count, plural, one {{amount} completed lesson} other {{amount} completed lessons}}"
-msgstr "{count, plural, =1 {완료한 레슨 {amount}개} other {완료한 레슨 {amount}개}}"
+msgctxt "bill.odE1Ih"
+msgid "Completed lessons"
+msgstr "완료한 레슨"
 
-#. Names the slider that changes an example month's bill, for screen readers.
+#. On an example bill, over a number people can change: the month's new lessons, which AI writes. “We” is Zoonk: a lesson the company's own AI writes has no such cost.
 #: src/components/bill-card.tsx
-msgctxt "bill.uogXLQ"
-msgid "Lessons completed in a month"
-msgstr "한 달 동안 완료한 레슨"
+msgctxt "bill.pJBD9T"
+msgid "New lessons we write"
+msgstr "Zoonk가 작성한 새 레슨"
 
 #. On an example bill: the company's page itself.
 #: src/components/bill-card.tsx
 msgctxt "bill.Tgo-3c"
 msgid "Your page"
 msgstr "페이지 요금"
-
-#. On an example bill: lessons people completed this month.
-#: src/components/bill-card.tsx
-msgctxt "bill.odE1Ih"
-msgid "Completed lessons"
-msgstr "완료한 레슨"
-
-#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
-#: src/components/bill-card.tsx
-msgctxt "bill.7_BAea"
-msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
-msgstr "AI 사용료, Zoonk가 작성한 레슨 {count, plural, other {#개}}"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx

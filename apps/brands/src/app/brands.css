@@ -115,21 +115,50 @@
   }
 }
 
-/* The number over the slider, in a field: its fill says it can be typed. */
+/* What a bill counts: its name and cost, over a field and a slider for its number. */
+.brands-counts {
+  display: grid;
+  gap: 20px;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+}
+
 .brands-count {
-  display: inline-block;
-  field-sizing: content;
-  min-width: 1.6em;
-  max-width: 100%;
-  height: 1.26em;
-  padding-inline: 0.28em;
-  border-radius: 0.32em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.brands-count-line {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+
+  & label {
+    color: var(--st-muted);
+  }
+
+  & .brands-held {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}
+
+/* As wide as its longest number, 999,999. */
+.brands-count-field {
+  width: 5.4em;
+  height: 44px;
+  border-radius: 12px;
   background: var(--st-fill2);
-  color: inherit;
-  font: inherit;
-  line-height: 1.26;
-  /* A field cuts what passes its text's edge, and the title's tighter tracking pulls the last digit past it. */
-  letter-spacing: -0.02em;
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   outline: none;
 
   &:focus {
