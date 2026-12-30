@@ -63,6 +63,25 @@ struct StudyCover {
       }
     }
 
+    /// What a card's paper repeats; what's held goes without, as it does without color.
+    @MainActor @ViewBuilder private var paper: some View {
+      switch self {
+      case .icon(_, true), .lesson(_, true): EmptyView()
+      case .icon(let url, _):
+        LoadedLessonPicture(url: url) { picture in
+          if let picture { Self.paper(picture) }
+        }
+      case .lesson(let picture?, _): Self.paper(picture)
+      case .lesson(nil, _): CoverPaper(size: 46) { LessonPlaceholder(side: 92, tint: .success) }
+      case .activity(.challenge): CoverPaper(size: 46) { TricksterCharacter(faceOnly: true) }
+      default: CoverPaper(size: 46) { mark(side: 92) }
+      }
+    }
+
+    @MainActor private static func paper(_ picture: LessonPicture) -> some View {
+      CoverPaper(size: 60) { picture.image(inColor: false, ink: .success) }
+    }
+
     @MainActor func tile(height: CGFloat) -> some View {
       tint
         .frame(height: height)
@@ -75,6 +94,9 @@ struct StudyCover {
       side: CGFloat, width: CGFloat? = nil, progress: Double?
     ) -> some View {
       tint
+        .overlay {
+          if width != nil { paper }
+        }
         .overlay(alignment: .trailing) {
           onCover(side: side).frame(maxWidth: width ?? .infinity)
         }
@@ -89,6 +111,49 @@ struct StudyCover {
   let art: Art
   let title: String
   let line: String
+}
+
+/// The picture's part of a card.
+private let coverArtWidth: CGFloat = 208
+
+/// A cover's own mark, over and over, as wrapping paper: faint, and only in the room a wide card has
+/// left between its words and its picture.
+private struct CoverPaper<Mark: View>: View {
+  let size: CGFloat
+  @ViewBuilder let mark: Mark
+
+  private static var step: CGFloat { 75 }
+  private static var tilt: Angle { .degrees(-12) }
+
+  var body: some View {
+    Canvas { context, area in
+      // A narrower card has room for a copy or two, which look like smudges.
+      guard area.width >= 960, let mark = context.resolveSymbol(id: 0) else { return }
+      let across = cos(Self.tilt.radians)
+      let down = -sin(Self.tilt.radians)
+      context.rotate(by: Self.tilt)
+
+      // Tilted, the rows start before the card's corner and run past the opposite one.
+      let columns = Int(-area.height * down / Self.step) - 1...Int(area.width / Self.step) + 1
+      let rows = -1...Int((area.width * down + area.height) / Self.step) + 1
+      for row in rows {
+        for column in columns where (row + column).isMultiple(of: 2) {
+          let center = CGPoint(
+            x: (CGFloat(column) + 0.5) * Self.step, y: (CGFloat(row) + 0.5) * Self.step)
+          let x = center.x * across + center.y * down
+          let entry = min(1, max(0, (x - 480) / 192))
+          let exit = min(1, max(0, (area.width - coverArtWidth - x) / 80))
+          guard entry * exit > 0 else { continue }
+          var copy = context
+          copy.opacity = 0.18 * entry * exit
+          copy.draw(mark, at: center)
+        }
+      }
+    } symbols: {
+      mark.frame(width: size, height: size).tag(0)
+    }
+    .accessibilityHidden(true)
+  }
 }
 
 extension EnvironmentValues {
@@ -211,16 +276,13 @@ struct NextCover<Actions: View>: View {
   @Environment(\.listRowGutter) private var gutter
   @Environment(\.dynamicTypeSize) private var size
 
-  /// The picture's part of the card.
-  private static var artWidth: CGFloat { 208 }
-
   var body: some View {
     if isCard {
       // The words stand on the card's lower edge, so the action keeps its place whatever the name's length.
       words(wide: true)
-        .padding(EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: Self.artWidth))
+        .padding(EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: coverArtWidth))
         .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .bottomLeading)
-        .background { cover.art.face(side: 160, width: Self.artWidth, progress: progress) }
+        .background { cover.art.face(side: 160, width: coverArtWidth, progress: progress) }
         .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
     } else {
       VStack(spacing: 16) {
@@ -260,7 +322,7 @@ struct NextCover<Actions: View>: View {
       }
       if buttonsFirst, !cover.line.isEmpty { line(wide: wide).padding(.top, 12) }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: wide ? 512 : .infinity, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
   }
 
@@ -430,20 +492,33 @@ struct LessonArt: View {
   let url: String
   let inColor: Bool
   let side: CGFloat
-  @Environment(\.imageLoader) private var loader
-  @State private var loaded: (url: String, picture: LessonPicture)?
 
   var body: some View {
-    Group {
-      if let picture = loaded?.url == url
-        ? loaded?.picture : loader?.lessonPictures.object(forKey: url as NSString)
-      {
+    LoadedLessonPicture(url: url) { picture in
+      if let picture {
         picture.image(inColor: inColor)
       } else {
         LessonPlaceholder(side: side)
       }
     }
     .frame(width: side, height: side)
+  }
+}
+
+/// Hands on a lesson's picture, and none until it's there.
+private struct LoadedLessonPicture<Content: View>: View {
+  let url: String
+  @ViewBuilder let content: (LessonPicture?) -> Content
+  @Environment(\.imageLoader) private var loader
+  @State private var loaded: (url: String, picture: LessonPicture)?
+
+  var body: some View {
+    // A stack is there to load for even while its content draws nothing.
+    ZStack {
+      content(
+        loaded?.url == url
+          ? loaded?.picture : loader?.lessonPictures.object(forKey: url as NSString))
+    }
     .task(id: url) {
       guard let loader else { return }
       await loader.loadLessonPicture(url)
