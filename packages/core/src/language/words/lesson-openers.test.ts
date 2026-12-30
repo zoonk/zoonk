@@ -156,6 +156,7 @@ describe("the words that open a language lesson", () => {
     ).resolves.toMatchObject({ result: { isCorrect: false } });
 
     await expect(readWord()).resolves.toStrictEqual({ dueOn: day(1), recalledOn: null, stage: 0 });
+    await expect(openNext(next.lesson.id)).resolves.toStrictEqual([]);
   });
 
   it("brings a missed word back the next day, whatever else the day held", async () => {
