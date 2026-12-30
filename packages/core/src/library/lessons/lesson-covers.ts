@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, sql } from "@zoonk/db";
 import { type LessonIcon } from "../icons/lesson-icon-contract";
+import { toLessonIcon } from "../icons/to-lesson-icon";
 
 export type LessonCover = {
   description: string;
@@ -55,7 +56,7 @@ export async function loadLessonCovers({
   return new Map(
     rows.map(({ id, smallUrl, url, ...cover }) => [
       id,
-      { ...cover, picture: smallUrl && url ? { smallUrl, url } : null },
+      { ...cover, picture: toLessonIcon({ smallUrl, url }) },
     ]),
   );
 }

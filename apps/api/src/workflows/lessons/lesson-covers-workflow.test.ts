@@ -1,5 +1,5 @@
 import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
-import { type Filter, db, foundRow } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -35,12 +35,8 @@ function readLine(lessonId: string) {
     .then(foundRow);
 }
 
-function findHolds(where: Filter<"brandHolds">) {
-  return db.query.brandHolds.findMany({ columns: { id: true, settledAt: true }, where });
-}
-
 describe(chapterCoversWorkflow, () => {
-  it("has a company's own covers carry its hold, which ends with them", async () => {
+  it("writes a company's own covers at Zoonk's cost", async () => {
     const { organizationId } = await payingCompany();
     const { chapterId, lessonId } = await chapterOf(organizationId);
 
@@ -51,13 +47,14 @@ describe(chapterCoversWorkflow, () => {
     await expect(writeCovers(chapterId)).resolves.toBe("written");
     await expect(readLine(lessonId)).resolves.toStrictEqual({ coverLine: LINE });
 
-    const [hold, ...others] = await findHolds({ organizationId });
-
-    expect(others).toStrictEqual([]);
-    expect(hold?.settledAt).toStrictEqual(expect.any(Date));
+    await expect(
+      db.query.brandHolds.findMany({ where: { organizationId } }),
+    ).resolves.toStrictEqual([]);
 
     expect(generateLessonCovers).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ analytics: expect.objectContaining({ holdId: hold?.id }) }),
+      expect.objectContaining({
+        analytics: expect.not.objectContaining({ holdId: expect.anything() }),
+      }),
     );
   });
 });

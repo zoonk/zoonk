@@ -1,4 +1,3 @@
-import { holdChapterCovers } from "@zoonk/core/brands/billing/hold-chapter-covers";
 import {
   type ChapterCovers,
   draftChapterCovers,
@@ -10,12 +9,6 @@ export async function listCoversAheadStep(goalId: string): Promise<CoversAhead |
   "use step";
 
   return listCoversAhead(goalId);
-}
-
-export async function holdChapterCoversStep(input: Parameters<typeof holdChapterCovers>[0]) {
-  "use step";
-
-  return holdChapterCovers(input);
 }
 
 export async function draftChapterCoversStep(

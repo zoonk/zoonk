@@ -6,7 +6,7 @@ import { type SeedCourse } from "./types";
 
 const STYLE_VERSION = 3;
 
-/** Main serves the files, and the API gives other clients their whole address. */
+/** Main serves the files, and core completes their address (`toLessonIcon`). */
 function getUrl(name: string, size: 96 | 256): string {
   return `/lesson-icons/${toSlug(name)}-${size}.webp`;
 }

@@ -265,7 +265,7 @@ export function RoadSkeleton({ className }: { className?: string }) {
         </span>
         <span
           className="absolute bottom-0 grid h-[4em] w-0 place-items-center justify-center"
-          style={{ insetInlineStart: getPosition(0) }}
+          style={{ insetInlineStart: "var(--road-center)" }}
         >
           <span className="bg-surface-3 size-[2.75em] rounded-full" />
         </span>

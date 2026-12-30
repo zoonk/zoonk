@@ -6,6 +6,7 @@ import { Page } from "../_components/page";
 import { RoadSkeleton } from "../_components/road";
 import { PageWithAside } from "../shell/learn-shell";
 import { HOME_COLUMN_CLASS, HOME_ROAD_CLASS } from "./home-layout";
+import { StageHeadingSkeleton } from "./home-stage";
 
 function CoverSkeleton() {
   return (
@@ -37,9 +38,7 @@ export function HomeShell() {
       <Page aria-hidden="true" className="signed-in:flex hidden gap-0" data-slot="home-shell">
         <RoadSkeleton className={HOME_ROAD_CLASS} />
         <div className={HOME_COLUMN_CLASS}>
-          <div className="flex h-6 items-center lg:h-7" data-slot="stage-heading">
-            <Skeleton className="h-4 w-40 rounded-sm" />
-          </div>
+          <StageHeadingSkeleton />
           <CoverSkeleton />
         </div>
       </Page>

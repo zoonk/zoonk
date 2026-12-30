@@ -292,11 +292,18 @@ export async function storeLessonSpecs({
 
       const planned = toLessonData(first);
 
-      // Its cover stays true to the same lesson described in other words.
-      const isRenamed =
+      // Its cover stays true to the same lesson described in other words. A company's keeps its cover
+      // through every edit of theirs, so one planned after it had screens gets a new one.
+      const outgrowsCover =
         (await tx.$count(
           tables.lessons,
-          matching.lessons({ ...claim, normalizedTitle: { ne: planned.normalizedTitle } }),
+          matching.lessons({
+            ...claim,
+            OR: [
+              { normalizedTitle: { ne: planned.normalizedTitle } },
+              { organizationId: { isNotNull: true }, steps: { staged: false } },
+            ],
+          }),
         )) > 0;
 
       const updated = await tx
@@ -308,7 +315,7 @@ export async function storeLessonSpecs({
         throw new SpecClaimLostError();
       }
 
-      if (isRenamed) {
+      if (outgrowsCover) {
         await dropLessonCover(tx, lessonId);
       }
 

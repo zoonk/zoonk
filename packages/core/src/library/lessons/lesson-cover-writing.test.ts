@@ -222,6 +222,28 @@ describe(draftChapterCovers, () => {
     await expect(findChaptersOwingCovers(lessonIds)).resolves.toStrictEqual([chapterId]);
   });
 
+  it("stops paying when a lesson is renamed during every try", async () => {
+    const { chapterId, lessonIds } = await chapterOf(["Tides"]);
+    answerWith([]);
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- Each try counts the ones before it.
+      const covers = await draftOwed(chapterId);
+
+      // oxlint-disable-next-line no-await-in-loop -- The rename lands before its save.
+      await db
+        .update(tables.lessons)
+        .set({ title: `Tides ${String(attempt)}` })
+        .where(eq(tables.lessons.id, lessonIds[0] ?? ""));
+
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await saveChapterCovers(covers);
+    }
+
+    await expect(draft(chapterId)).resolves.toBeNull();
+    await expect(findChaptersOwingCovers(lessonIds)).resolves.toStrictEqual([]);
+  });
+
   it("takes a guest's chapter from the day all guests share, and leaves it for later once that's spent", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     await useIsolatedBudgetDay();

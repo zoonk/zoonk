@@ -1,6 +1,7 @@
 "use client";
 
 import { OpenPageHere } from "@zoonk/ui/components/open-page-here";
+import { SharedTricksterFaces } from "@zoonk/ui/components/shared-trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -299,12 +300,14 @@ export function StageList({ className, ...props }: React.ComponentProps<"ol">) {
 
   return (
     <LineDrawings>
-      <ol
-        aria-label={t("Stages")}
-        className={cn("flex flex-col [--stages-open:15rem]", className)}
-        data-slot="stage-list"
-        {...props}
-      />
+      <SharedTricksterFaces>
+        <ol
+          aria-label={t("Stages")}
+          className={cn("flex flex-col [--stages-open:15rem]", className)}
+          data-slot="stage-list"
+          {...props}
+        />
+      </SharedTricksterFaces>
     </LineDrawings>
   );
 }

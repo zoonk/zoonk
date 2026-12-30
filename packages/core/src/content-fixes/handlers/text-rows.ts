@@ -1,6 +1,7 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { parseCourseLandingPageContent } from "../../courses/course-landing-page";
+import { STAFF_WRITER } from "../../library/courses/whole-course";
 import { oweLessonCover } from "../../library/lessons/owed-covers";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
@@ -16,6 +17,7 @@ import {
 import { type ContentFixEffect } from "../contract";
 import {
   type FieldChange,
+  type FixContext,
   type PlanRoots,
   defineFixHandler,
   fieldChangeSchema,
@@ -25,7 +27,7 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { COVER_FIELDS, COVER_RULES, coverIconProblem, owesCover } from "./lesson-cover-fields";
+import { coverIconProblem, owesCover } from "./lesson-cover-fields";
 import {
   clearedDescription,
   extraData,
@@ -33,8 +35,7 @@ import {
   summaryProblem,
   textData,
 } from "./text-row-fields";
-
-type TextModel = "Chapter" | "Course" | "Lesson";
+import { TEXT_GUIDES, type TextModel, textFieldsOf } from "./text-row-guides";
 
 const UNIT_KINDS = { Chapter: "chapter", Course: "course", Lesson: "lesson" } as const;
 
@@ -43,19 +44,6 @@ const TABLES = {
   Course: "courses",
   Lesson: "library_lessons",
 } as const;
-
-const FIELDS = {
-  Chapter: ["title", "description", "objectives"],
-  Course: ["title", "description", "landingPage"],
-  Lesson: ["title", "description", "summary", "canDo", "relatedQuestions", ...COVER_FIELDS],
-} as const satisfies Record<TextModel, readonly string[]>;
-
-const RULES = {
-  Chapter: "Public chapters only. Its address keeps its slug.",
-  Course:
-    "Public courses only. Its address keeps its slug. One on a company's page changes its title and line with AcademyCourse instead.",
-  Lesson: `A public lesson that isn't being written, with no new version waiting. Until it's written, only title, description and canDo, which its writer reads, and its cover. summary keeps its shape and its ideas in order; each idea may change only its label and text. ${COVER_RULES}`,
-} as const satisfies Record<TextModel, string>;
 
 function fieldProblem({
   after,
@@ -167,15 +155,19 @@ function toEffects({
   fields,
   id,
   model,
+  scope,
 }: {
   fields: readonly FieldChange[];
   id: string;
   model: TextModel;
+  scope: FixScope;
 }): ContentFixEffect[] {
   return [
     fields.some(({ field }) => field === "title") && { id, kind: "slugKept" as const, model },
     fields.some(({ field }) => field === "summary") && { kind: "marksKept" as const, lessonId: id },
-    model === "Lesson" && owesCover(fields) && { kind: "coverOwed" as const, lessonId: id },
+    model === "Lesson" &&
+      scope.kind === "staff" &&
+      owesCover(fields) && { kind: "coverOwed" as const, lessonId: id },
   ].filter((effect) => effect !== false);
 }
 
@@ -191,7 +183,7 @@ async function resolveTextRow<Model extends TextModel>(
   { id, model, set }: { id: string; model: Model; set: Record<string, Json> },
   scope: FixScope,
 ): Promise<Resolution<TextStored<Model>>> {
-  const fixable: readonly string[] = FIELDS[model];
+  const fixable = textFieldsOf(model, scope);
   const unknownField = Object.keys(set).find((field) => !fixable.includes(field));
 
   if (unknownField) {
@@ -237,7 +229,7 @@ async function resolveTextRow<Model extends TextModel>(
   }
 
   return {
-    effects: toEffects({ fields, id, model }),
+    effects: toEffects({ fields, id, model, scope }),
     ok: true,
     stored: { fields, id, model, op: "set" },
     unit: { id, kind: UNIT_KINDS[model] },
@@ -247,6 +239,7 @@ async function resolveTextRow<Model extends TextModel>(
 async function applyText(
   tx: TransactionClient,
   { fields, id, model }: { fields: readonly FieldChange[]; id: string; model: TextModel },
+  { writer }: Pick<FixContext, "writer">,
 ): Promise<void> {
   if (model === "Course") {
     foundRow(
@@ -272,7 +265,7 @@ async function applyText(
     return;
   }
 
-  if (owesCover(fields)) {
+  if (writer === STAFF_WRITER && owesCover(fields)) {
     await oweLessonCover(tx, id);
   }
 
@@ -312,16 +305,15 @@ function textPlanRoots({
 
 function textRowHandler<Model extends TextModel>(model: Model, example?: Json) {
   return defineFixHandler({
-    apply: (tx, stored) => applyText(tx, stored),
+    apply: (tx, stored, context) => applyText(tx, stored, context),
     audience: "everyone",
     model,
     named: ({ id }) => id,
     op: "set",
     planRoots: (stored) => textPlanRoots(stored),
     proposal: {
+      ...TEXT_GUIDES[model],
       example,
-      fields: FIELDS[model],
-      rules: RULES[model],
       schema: z.strictObject({ id: idSchema, model: z.literal(model), set: setFieldsSchema }),
     },
     resolve: resolveTextRow,
