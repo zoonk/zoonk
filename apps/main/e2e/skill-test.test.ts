@@ -1,6 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -220,7 +221,11 @@ test.describe("A skill's test", () => {
     await startTest(page, start);
     await answerUntilLast({ isCorrect: true, userId: user.id });
     await openLastSeconds(page, await findSitting(user.id));
-    await page.getByRole("radio", { exact: true, name: "Right answer" }).click();
+    const answer = page.getByRole("radio", { exact: true, name: "Right answer" });
+
+    await expectHydrated(answer);
+
+    await answer.click();
     await runOutOffline(page);
     await page.getByRole("button", { name: "See result" }).click();
 
@@ -274,7 +279,7 @@ test.describe("A skill's test", () => {
     await openLastSeconds(page, sitting);
     const field = page.getByRole("textbox", { name: "Your answer" });
 
-    await expect(field).toBeEditable();
+    await expectHydrated(field);
 
     await page.context().setOffline(true);
     await field.fill("Hola Ana, ven el sábado");
