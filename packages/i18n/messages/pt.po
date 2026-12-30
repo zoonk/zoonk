@@ -34,7 +34,6 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Seu plano começa depois do básico dessas matérias. Um teste rápido define por onde você começa nas outras."
 
-#. Read aloud for an exam's confirmed date.
 #. Read aloud for an exam's confirmed date, such as "Exam day: March 14, 2027".
 msgctxt "-ibRMj"
 msgid "Exam day: {arg1}"
@@ -239,11 +238,6 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "Uma nova insígnia!"
 
-#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
-msgctxt "35PtLI"
-msgid "Beat your plan’s last stage"
-msgstr "Vença a última fase do seu plano"
-
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -345,7 +339,6 @@ msgctxt "4eKZ5I"
 msgid "Purchase linked to another account"
 msgstr "Compra vinculada a outra conta"
 
-#. Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”.
 #. Read aloud for an exam's date that isn't confirmed yet, such as "Exam day: about March 14, 2027".
 msgctxt "4kpEa_"
 msgid "Exam day: about {arg1}"
@@ -675,11 +668,6 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Crie sua conta grátis para continuar."
 
-#. Opens the words to say aloud again; "them" is the words
-msgctxt "9oOLxm"
-msgid "Say them"
-msgstr "Repetir as palavras"
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -928,11 +916,6 @@ msgstr "Escolher uma conversa"
 msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
 msgstr "O que você vai estudar para alcançar seu objetivo e o que ele inclui."
-
-#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
-msgctxt "FMILma"
-msgid "Beat your first stage"
-msgstr "Vença sua primeira fase"
 
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
@@ -1553,11 +1536,6 @@ msgctxt "QkvI_0"
 msgid "Start today, at your level"
 msgstr "Comece hoje, no seu nível"
 
-#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
-msgctxt "Qobe0M"
-msgid "For beating your first stage."
-msgstr "Por vencer sua primeira fase."
-
 #. The gray belt's color, under it on the belt rack
 msgctxt "QqhI5T"
 msgid "Gray"
@@ -1857,11 +1835,6 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "Revisão: você não pode mais alterar suas respostas."
 
-#. Pausing a goal keeps its progress
-msgctxt "VWGZn9"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "Pause um objetivo no seu Plano ou assine para estudar mais ao mesmo tempo."
-
 #. Sends push reminders to this device instead of the one chosen before
 #. Push reminders go to another of the learner's devices; this one can take over.
 msgctxt "VbmyoC"
@@ -1887,11 +1860,6 @@ msgstr "Para sua segurança, digite o código que enviamos para {arg1}."
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
 msgstr "O que você errou agora aparece antes"
-
-#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
-msgctxt "WHCtWe"
-msgid "For beating 5 stages."
-msgstr "Por vencer 5 fases."
 
 #. Opens Zoonk's Help page
 msgctxt "WTIBy7"
@@ -1993,11 +1961,6 @@ msgstr "Tente restaurar de novo daqui a pouco."
 msgctxt "YQztiS"
 msgid "Pass for a {arg1} on your page"
 msgstr "Aprovação com {arg1} na sua página"
-
-#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
-msgctxt "YdKLDo"
-msgid "For beating your plan’s last stage."
-msgstr "Por vencer a última fase do seu plano."
 
 #. A block that moves today's missions
 msgctxt "YimScf"
@@ -2210,11 +2173,6 @@ msgstr "A data da sua prova já passou, então preciso de uma nova para planejar
 msgctxt "ao-cWv"
 msgid "Blank {arg1}: {arg2}"
 msgstr "Lacuna {arg1}: {arg2}"
-
-#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
-msgctxt "awWALO"
-msgid "Beat 5 stages"
-msgstr "Vença 5 fases"
 
 #. How many challenges the learner has won, read out on the collection's button.
 msgctxt "ay0nLq"
@@ -2872,11 +2830,6 @@ msgstr "{count, plural, one {# pergunta} other {# perguntas}}"
 msgctxt "nQxr2A"
 msgid "hide the answer"
 msgstr "ocultar resposta"
-
-#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
-msgctxt "nX1W3y"
-msgid "Skipped"
-msgstr "Puladas"
 
 #. Saving the buddy failed
 msgctxt "ndm8NW"
