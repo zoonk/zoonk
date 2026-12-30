@@ -11,6 +11,7 @@ import { writeLessonPictures } from "../library/write-lesson-pictures";
 import { writeSeedPeople } from "../people/write-people";
 import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
+import { writeCompanyLessons } from "./company-lessons";
 
 const LANGUAGE = "en";
 const SLUG = "marlowick";
@@ -399,4 +400,6 @@ export async function writeSeedCompany(
     writeOpening(db, { now, organizationId }),
     writeSeedPeople(db, { companyId: organizationId, now }),
   ]);
+
+  await writeCompanyLessons({ companyId, db, organizationId, productId });
 }

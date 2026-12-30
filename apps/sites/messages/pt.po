@@ -39,7 +39,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Produtos"
 
-#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -127,8 +126,6 @@ msgstr "Configurações"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
-#: src/components/site-menu.tsx
-#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Cursos"
@@ -159,7 +156,6 @@ msgid "Ask your own AI"
 msgstr "Peça à sua própria IA"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-#: src/components/making-steps.tsx
 msgctxt "02JUKM"
 msgid "Your products"
 msgstr "Seus produtos"
@@ -1310,6 +1306,7 @@ msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr "Arquivo ou link"
 
+#. Beside the box: only the company's own people can open the new course.
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
@@ -1584,6 +1581,7 @@ msgstr "Nova ordem salva"
 #: src/components/dashboard/sources/document-problem.tsx
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/describe-page.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "Não deu certo. Tente de novo."
@@ -1615,11 +1613,6 @@ msgstr "Você atingiu seu limite mensal. Aumente-o para criar um curso novo."
 msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "Há uma mudança pendente"
-
-#: src/components/dashboard/courses/write-course-button.tsx
-msgctxt "r-HwFl"
-msgid "Write a course"
-msgstr "Criar um curso"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -2790,6 +2783,7 @@ msgid "Last read"
 msgstr "Última leitura"
 
 #: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-menu.tsx
 #: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3304,17 +3298,6 @@ msgstr "Isso é tudo que conseguimos ler hoje. Tente de novo amanhã."
 msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Continuar"
-
-#. Title while the first lesson of a company's new academy is written, over its name and the time left.
-#: src/components/lesson-writing.tsx
-msgctxt "FGtKWd"
-msgid "Writing your first lesson"
-msgstr "Criando sua primeira aula"
-
-#: src/components/making-steps.tsx
-msgctxt "wNnnFa"
-msgid "Your first courses"
-msgstr "Seus primeiros cursos"
 
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx

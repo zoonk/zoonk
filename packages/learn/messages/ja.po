@@ -293,15 +293,15 @@ msgid "From your file"
 msgstr "ファイルから"
 
 #: src/_components/data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "例として示した数値で、実際のデータではありません"
-
-#: src/_components/data-note.tsx
 #: src/onboarding/understood/understood-source-link.tsx
 msgctxt "_gUYR-"
 msgid "Source: {source}"
 msgstr "出典：{source}"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "例として示した数値で、実際のデータではありません"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.8PP61v"
@@ -1973,7 +1973,6 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "こんにちは！わたしは{name}です。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。"
 
 #: src/buddies/buddy-goal-start.tsx
-#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -3218,39 +3217,6 @@ msgstr "過去の勝利を表示"
 msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "勝利数"
-
-#: src/company/problem-box.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "ファイルまたはリンクを追加"
-
-#. The name of a line saying what we saw in the photo a person sent.
-#: src/company/request-facts.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "写真"
-
-#: src/company/request-facts.tsx
-msgctxt "aLfvFu"
-msgid "Your files"
-msgstr "送信したファイル"
-
-#: src/company/request-facts.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "ファイル"
-
-#. The name of a line with what a person wants to get done, on a company's page.
-#: src/company/request-facts.tsx
-msgctxt "BUxbAO"
-msgid "Your goal"
-msgstr "目標"
-
-#. The title over a company's products that help with what a person wants to get done.
-#: src/company/request-facts.tsx
-msgctxt "aUDDkG"
-msgid "What will help"
-msgstr "役立つもの"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx

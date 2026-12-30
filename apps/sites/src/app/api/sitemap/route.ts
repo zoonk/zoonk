@@ -1,8 +1,9 @@
 import { getSiteLanguages } from "@/lib/site";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { listCompanyCourses } from "@zoonk/core/brands/lessons/company-courses";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
+import { getLessonHref } from "@zoonk/learner-web/company/lesson-href";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 
@@ -18,13 +19,13 @@ export async function GET() {
   const languages = getSiteLanguages(site);
   const [language = "en"] = languages;
 
-  const [products, jobs, academies] = await Promise.all([
+  const [products, jobs, taught] = await Promise.all([
     listSiteProducts({ language, organizationId }),
     listBrandOpenings(site.slug),
     Promise.all(
       languages.map(async (locale) => {
-        const { courses } = await getAcademy({ language: locale, organizationId });
-        return { courses, locale };
+        const courses = await listCompanyCourses({ language: locale, organizationId });
+        return { courses: courses.filter(({ language: written }) => written === locale), locale };
       }),
     ),
   ]);
@@ -38,11 +39,17 @@ export async function GET() {
       : []),
   ];
 
-  // A course's address is its own in each language.
-  const urls = academies.flatMap(({ courses, locale }) =>
-    [...paths, ...courses.map(({ slug }) => `/courses/${slug}`)].map(
-      (href) => `https://${site.canonicalHost}${getPathname({ href, locale })}`,
-    ),
+  // A lesson's address is its own in each language, and one listed in another's place is found there.
+  const urls = taught.flatMap(({ courses, locale }) =>
+    [
+      ...paths,
+      ...courses.flatMap(({ lessons, slug }) => [
+        ...(lessons.length > 1 ? [`/courses/${slug}`] : []),
+        ...lessons.map((_, index) =>
+          getLessonHref({ courseSlug: slug, home: "", place: index + 1 }),
+        ),
+      ]),
+    ].map((href) => `https://${site.canonicalHost}${getPathname({ href, locale })}`),
   );
 
   const xml = [

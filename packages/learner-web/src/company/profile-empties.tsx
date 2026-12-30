@@ -8,15 +8,15 @@ import { ProfileEmpty } from "../profile/profile-empty";
 /** Main serves it from another route, so it isn't one of the app's own to check. */
 const OWN_PAGE: string = OWN_PAGE_PATH;
 
-export function NoCourses() {
+export function NoLessons() {
   const t = useExtracted();
 
   return (
     <ProfileEmpty
       icon={BookOpenIcon}
       title={t({
-        description: "On the page of a company that has no courses yet.",
-        message: "No courses yet",
+        description: "On the page of a company or a product nobody has made a lesson about yet.",
+        message: "No lessons yet",
       })}
     />
   );

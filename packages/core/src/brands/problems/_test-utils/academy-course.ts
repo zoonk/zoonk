@@ -3,7 +3,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { normalizeString } from "@zoonk/utils/string";
 import { type AcademyPlan } from "../../academy/academy-plan";
 
-export const PROMISED = ["Oil a clean chain", "Hear a worn chain", "Swap the chain"];
+const PROMISED = ["Oil a clean chain", "Hear a worn chain", "Swap the chain"];
 
 /** A course on a company's page, with no lesson written. */
 export async function academyCourseFixture({

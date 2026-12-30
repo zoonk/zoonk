@@ -1,9 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
-import { getAcademy } from "../../academy/get-academy";
 import { groupByTopic, topicsIn } from "../../academy/page-topics";
 import { listCompanyCourses } from "../../lessons/company-courses";
 import { type BrandProfile } from "../contract";
-import { toBrandCourse } from "./brand-course";
 import { productsIn, toListedProduct } from "./listed-products";
 import { toZoonkCourse, zoonkCoursesIn } from "./zoonk-courses";
 
@@ -27,7 +25,7 @@ export async function readPageParts({
 }): Promise<PageParts> {
   const place = { language, organizationId };
 
-  const [{ brandTopics, links, products }, academy, companyCourses, courses] = await Promise.all([
+  const [{ brandTopics, links, products }, companyCourses, courses] = await Promise.all([
     db.query.organizations
       .findFirst({
         columns: { links: true },
@@ -35,24 +33,24 @@ export async function readPageParts({
         with: { brandTopics: topicsIn(language), products: productsIn(language) },
       })
       .then(foundRow),
-    company ? getAcademy(place) : null,
     company ? listCompanyCourses(place) : [],
     zoonk ? db.query.courses.findMany(zoonkCoursesIn({ language, organizationId })) : [],
   ]);
 
-  const grouped = groupByTopic({
-    courses: [
-      ...(academy?.courses.map((course) => toBrandCourse(course)) ?? []),
-      ...courses.flatMap((course) => toZoonkCourse(course)),
-    ],
+  const own = groupByTopic({ courses: companyCourses, topics: brandTopics });
+
+  const ours = groupByTopic({
+    courses: courses.flatMap((course) => toZoonkCourse(course)),
     topics: brandTopics,
   });
 
+  const topics = [...own.topics, ...ours.topics];
+
   return {
-    allCourses: grouped.courses,
-    companyCourses,
+    allCourses: ours.courses,
+    companyCourses: own.courses,
     links: links ?? [],
     products: products.map((product) => toListedProduct(product)),
-    topics: grouped.topics,
+    topics: brandTopics.flatMap(({ id }) => topics.find((topic) => topic.id === id) ?? []),
   };
 }

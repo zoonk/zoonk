@@ -13,7 +13,6 @@ const ANSWER_MS = 15_000;
  */
 export function usePageProgress({
   active,
-  courseId,
   intervalMs,
   onWritten,
   progress,
@@ -21,8 +20,6 @@ export function usePageProgress({
   timeoutMs,
 }: {
   active: boolean;
-  /** Follows this course's first lesson instead of the page. */
-  courseId?: string;
   intervalMs: number;
   /** Instead of drawing the page again once no more courses are coming. */
   onWritten?: () => void;
@@ -42,9 +39,7 @@ export function usePageProgress({
         return;
       }
 
-      const query = courseId ? `?${new URLSearchParams({ course: courseId }).toString()}` : "";
-
-      const response = await fetch(`/${locale}/page-progress${query}`, {
+      const response = await fetch(`/${locale}/page-progress`, {
         signal: AbortSignal.any([signal, AbortSignal.timeout(ANSWER_MS)]),
       });
 

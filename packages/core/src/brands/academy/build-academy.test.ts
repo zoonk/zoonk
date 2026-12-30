@@ -9,7 +9,7 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { sourceKey } from "../pages/generation";
 import { claimReadyMail, claimWaitingMail, returnSetupMail } from "../pages/setup-mail";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
-import { loadAnswerPages } from "../problems/company-pages";
+import { selectCompanyPages } from "../written-courses/company-pages";
 import { buildAcademy } from "./build-academy";
 import { findFirstLesson, findLeadCourse, getTeamFirstLesson } from "./first-lesson";
 import { endAcademyWork, takeAcademyWork } from "./owe-academy";
@@ -100,13 +100,16 @@ describe(buildAcademy, () => {
     expect(writes).toMatchObject([{ product: { name: organization.name }, status: "pending" }]);
 
     // Its lessons are written from what its website says, as its courses were.
-    await expect(
-      loadAnswerPages({
-        organizationId,
-        productIds: writes.map((write) => write.productId),
-        query: "planting trees",
-      }),
-    ).resolves.toContain("We plant trees along the river");
+    const pages = await selectCompanyPages({
+      courseId: null,
+      maxCharacters: 20_000,
+      organizationId,
+      productIds: writes.map((write) => write.productId),
+      query: "planting trees",
+      uses: ["product"],
+    });
+
+    expect(pages.map((page) => page.text).join("\n")).toContain("We plant trees along the river");
   });
 
   it("has courses about everything its websites sell, when two of them sell the same thing", async () => {

@@ -22,10 +22,10 @@ import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { MenuIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The page someone is in, by the first part of its address. The home is the courses. */
-const COURSE_PATHS = new Set(["", "courses", "start", "topics"]);
+/** The page someone is in, by the first part of its address. The home is the lessons. */
+const LESSON_PATHS = new Set(["", "courses", "start", "topics"]);
 
-/** Its courses first; someone's own day comes last, since it's known only once they are. */
+/** Its lessons first; someone's own day comes last, since it's known only once they are. */
 function useMenuPages() {
   const t = useExtracted();
   const { learn } = usePageNames();
@@ -33,14 +33,14 @@ function useMenuPages() {
   const [, first = ""] = usePathname().split("/");
 
   const pages = [
-    { ...getMenu("courses"), label: t("Courses"), page: "courses", url: "/" },
+    { ...getMenu("courses"), label: t("Lessons"), page: "lessons", url: "/" },
     ...useCompanyPages(),
     ...(hasPlan ? [{ ...getMenu("learn"), label: learn, page: "learn" }] : []),
   ];
 
   return pages.map((item) => ({
     ...item,
-    isCurrent: item.page === "courses" ? COURSE_PATHS.has(first) : item.page === first,
+    isCurrent: item.page === "lessons" ? LESSON_PATHS.has(first) : item.page === first,
   }));
 }
 

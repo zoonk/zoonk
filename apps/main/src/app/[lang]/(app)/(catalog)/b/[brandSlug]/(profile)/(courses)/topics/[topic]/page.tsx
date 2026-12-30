@@ -10,7 +10,7 @@ export const instant = { unstable_disableValidation: true };
 
 export { getTopicStaticParams as generateStaticParams } from "@/data/catalog/catalog-static-params";
 
-/** The same courses as the company's page, narrowed, so search engines show that one. */
+/** The same lessons as the company's page, narrowed, so search engines show that one. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getExtracted();
 

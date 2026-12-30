@@ -1,6 +1,6 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { placeCourse } from "../../brands/academy/place-course";
-import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { getProblemKey } from "../../brands/problems/problem-key";
 
 type NewCourse = {
   description: string;
@@ -40,7 +40,7 @@ export async function offerCourse(
 ): Promise<void> {
   const { description, id: courseId, language, organizationId, productId, title } = course;
   const answers = { answerable: true, courseId };
-  const key = getProblemIdentityKey(title);
+  const key = getProblemKey(title);
   const identity = { identityKey: key, language, organizationId };
 
   const same = await tx.query.brandProblems.findFirst({

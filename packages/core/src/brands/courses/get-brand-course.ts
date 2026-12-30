@@ -49,12 +49,10 @@ export type BrandCourseDetail = {
     versions: { id: string; language: string }[];
   } | null;
   /**
-   * Whether its lessons are named; `failed` can be asked for again when a problem asked for it.
+   * Whether its lessons are named; `failed` can be asked for again when it's the team's.
    * `promised`: its page names them, and they're written once someone starts it.
    */
   outline: "failed" | "promised" | "ready" | "writing";
-  /** The problem it answers. */
-  problemId: string | null;
   teamOnly: boolean;
   title: string;
 };
@@ -140,7 +138,6 @@ export async function getBrandCourse({
           userId: { isNull: true },
         },
         with: {
-          brandProblems: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } },
           courseChapters: {
             orderBy: (row) => [asc(row.level), asc(row.position)],
             with: {
@@ -214,7 +211,6 @@ export async function getBrandCourse({
         ),
         isPromised: onPage !== null,
       }),
-      problemId: course.brandProblems[0]?.id ?? null,
       teamOnly: course.visibility === "private",
       title: course.title,
     },

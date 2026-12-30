@@ -59,43 +59,24 @@ export type BrandNews = z.infer<typeof brandNewsSchema>;
 
 export const brandCourseSchema = z
   .object({
-    byZoonk: z
-      .boolean()
-      .meta({
-        description:
-          "Zoonk's own course about the product, which opens from the catalog, at `/c/{slug}` under the brand. The others are the company's, at `/courses/{slug}`",
-      }),
-    id: uuidSchema().meta({
-      description:
-        "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes, unless `byZoonk`",
-    }),
+    id: uuidSchema(),
     imageUrl: z.string().nullable().meta({ description: "Null while its picture is being drawn" }),
-    isHowTo: z
-      .boolean()
-      .meta({
-        description:
-          "It teaches how to use its product. These come one product after another, each product's in the order someone needs them",
-      }),
     lessonCount: z
       .number()
       .int()
       .nullable()
-      .meta({ description: "Null while the lessons of a course `byZoonk` aren't all listed yet" }),
-    lessons: z
-      .array(z.string())
-      .meta({
-        description:
-          "The titles of the lessons it promises, in order. Empty when `byZoonk`, whose catalog page lists them",
-      }),
+      .meta({ description: "Null while its lessons aren't all listed yet" }),
     line: z.string().meta({ description: "The first useful thing it teaches" }),
     product: brandCourseProductSchema,
-    slug: z.string().meta({ description: "Its address under the brand, which never changes" }),
+    slug: z
+      .string()
+      .meta({ description: "Its address in the catalog, at `/c/{slug}` under the brand" }),
     title: z.string(),
     topicId: uuidSchema()
       .nullable()
       .meta({ description: "The one of the brand's `topics` it's in, or null for none" }),
   })
-  .meta({ description: "A course on a brand's page", id: "BrandCourse" });
+  .meta({ description: "Zoonk's own course about a brand's product", id: "BrandCourse" });
 
 export type BrandCourse = z.infer<typeof brandCourseSchema>;
 
@@ -131,13 +112,13 @@ export const brandProfileSchema = brandSummarySchema
       .array(brandCourseSchema)
       .meta({
         description:
-          "Every course on its page in the language asked for, in the page's order: the ones that help with what customers want to do, then the ones on how to use each product, then Zoonk's own, newest first",
+          "Zoonk's own courses about its products, in the language asked for, newest first. What the company teaches is in `companyCourses`",
       }),
     companyCourses: z
       .array(companyCourseSchema)
       .meta({
         description:
-          "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it. `allCourses` never has them",
+          "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it",
       }),
     hasJobs: z.boolean().meta({ description: "The company takes applications for a job now" }),
     links: z
@@ -150,7 +131,7 @@ export const brandProfileSchema = brandSummarySchema
       .array(brandTopicSchema)
       .meta({
         description:
-          "What its `allCourses` are grouped by, in the page's order. Only those with a course in the language asked for",
+          "What `companyCourses` and `allCourses` are grouped by, in the page's order. Only those with something in them",
       }),
     url: z
       .string()
@@ -160,21 +141,6 @@ export const brandProfileSchema = brandSummarySchema
   .meta({ id: "BrandProfile" });
 
 export type BrandProfile = z.infer<typeof brandProfileSchema>;
-
-const productUseSchema = z
-  .object({
-    courseIds: z
-      .array(uuidSchema())
-      .meta({ description: "Which of `courses` teach it, in the page's order. Empty for none" }),
-    id: uuidSchema(),
-    line: z.string().nullable(),
-    title: z
-      .string()
-      .meta({
-        description: "Something people do with the product, such as “Get ready for an exam”",
-      }),
-  })
-  .meta({ id: "BrandProductUse" });
 
 const productUpdateSchema = z
   .object({
@@ -199,23 +165,15 @@ const productUpdateSchema = z
 
 export const brandProductSchema = brandProductSummarySchema
   .extend({
-    about: z
-      .string()
-      .nullable()
-      .meta({ description: "A short text on what it is, or null until it's written" }),
     brand: brandSummarySchema,
     companyCourses: z
       .array(companyCourseSchema)
       .meta({ description: "What the company teaches about this product, in its page's order" }),
     courses: z
       .array(brandCourseSchema)
-      .meta({ description: "The brand's courses about this product, in its page's order" }),
+      .meta({ description: "Zoonk's own courses about this product, newest first" }),
     helpUrl: z.string().nullable().meta({ description: "Its official documentation or help" }),
-    howTo: z
-      .array(uuidSchema())
-      .meta({ description: "Which of `courses` teach how to use it, in the order to take them" }),
     updates: z.array(productUpdateSchema).meta({ description: "Its releases, newest first" }),
-    uses: z.array(productUseSchema).meta({ description: "What people do with it" }),
     website: z.string().meta({ description: "Its own page on the web" }),
   })
   .meta({ id: "BrandProduct" });
