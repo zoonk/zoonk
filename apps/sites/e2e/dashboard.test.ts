@@ -7,6 +7,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Account, CURRENT, ELSEWHERE, siteAccount } from "./site-account";
 import { fillRoute, siteRoutes } from "./site-routes";
 import { expect, test } from "./test";
@@ -128,6 +129,35 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       productId: product.id,
     });
 
+  // A lesson of the page as someone makes it, which the older editor's lesson above isn't.
+  const making = foundRow(
+    await db
+      .insert(tables.brandLessonDrafts)
+      .values({
+        draft: {
+          action: { label: "", url: "" },
+          kind: "why",
+          language: "en",
+          problemId: null,
+          productId: product.id,
+          screens: [
+            {
+              alt: "",
+              frame: null,
+              id: randomUUID(),
+              pictureId: null,
+              ring: null,
+              text: words,
+              type: "picture",
+            },
+          ],
+          title: words,
+        },
+        organizationId,
+      })
+      .returning(),
+  );
+
   await goalFixture({
     brandOpeningId: opening.id,
     organizationId,
@@ -135,11 +165,23 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     userId: learner.id,
   });
 
+  const askId = randomUUID();
+
+  await db
+    .insert(tables.verifications)
+    .values({
+      expiresAt: new Date(Date.now() + MS_PER_DAY),
+      identifier: `brand-pictures:${askId}`,
+      value: JSON.stringify({ organizationId, pictures: [{ id: randomUUID(), shows: words }] }),
+    });
+
   return {
+    askId,
     batchId: fix.batchId,
     courseId,
     jobId: opening.id,
     lessonId: first.lesson.id,
+    makingId: making.id,
     personId: learner.id,
     problemId: problem.id,
     productId: product.id,
@@ -198,7 +240,8 @@ test.describe("someone on the team of two companies", () => {
   recordRoutes.forEach((route) => {
     test(`draws the company's own record at /${route}`, async ({ page, visitSite }) => {
       const origin = await visitSite({ cookie: account.cookies, host });
-      await page.goto(`${origin}/${fillRoute(route, ours)}`);
+      const ids = route.startsWith("dashboard/lessons") ? { lessonId: ours.makingId } : ours;
+      await page.goto(`${origin}/${fillRoute(route, ids)}`);
 
       // A full-screen page names its record in its header, outside `main`.
       await expect(page.locator("body")).toContainText(CURRENT);
@@ -208,7 +251,7 @@ test.describe("someone on the team of two companies", () => {
   // A read that isn't in the link's prefetch leaves a skeleton on every press.
   [
     {
-      links: ["problems", "courses", "products", "sources", "people", "jobs", "settings"],
+      links: ["problems", "lessons", "products", "sources", "people", "jobs", "settings"],
       page: "/dashboard",
     },
     {

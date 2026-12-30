@@ -20,9 +20,9 @@ const courseSchema = z.object({
 });
 
 export const getAcademyPage = defineCapability({
-  command: "academy",
+  command: "page lessons",
   description:
-    "The courses on the company's page: the ones for what customers want to do, by topic, then how to use each product, and the ones the company hid. Read it before changing their order, topic, words or whether they show.",
+    "The lessons on the company's page, in its order: why its products are worth it, by topic, then how to use each product, and the ones the company hid. Each is a course here, with one lesson as a rule. Read it before changing their order, topic, name or whether they show.",
   effect: "read",
   input: z.strictObject({
     language: z
@@ -30,7 +30,8 @@ export const getAcademyPage = defineCapability({
       .optional()
       .meta({ description: "One of the page's languages; its main one when left out" }),
   }),
-  name: "get_academy",
+  name: "get_page_lessons",
+  open: true,
   output: z.object({
     hidden: z.array(courseSchema),
     howTo: z.array(
@@ -55,6 +56,7 @@ export const getAcademyPage = defineCapability({
       }),
     ),
   }),
+  // Installed command lines ask for it here.
   path: "/academy",
   role: "member",
   run: async ({ organizationId, slug }, { language: asked }) => {
@@ -82,7 +84,7 @@ export const getAcademyPage = defineCapability({
       line,
       placeId,
       title,
-      url: siteUrl({ path: `/courses/${address}`, slug }),
+      url: siteUrl({ path: `/lessons/${address}`, slug }),
     });
 
     const toCourses = (courses: readonly TeamCourse[]) => courses.map((course) => toCourse(course));
@@ -103,6 +105,6 @@ export const getAcademyPage = defineCapability({
       status: "ok",
     };
   },
-  summary: "The courses on your page, in order",
-  title: "Your page's courses",
+  summary: "The lessons on your page, in order",
+  title: "Your page's lessons",
 });

@@ -5,6 +5,8 @@ import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandCourse } from "@zoonk/core/brands/courses/get-brand-course";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -18,6 +20,13 @@ async function Course({ params }: Props) {
     getBrandDashboard().then(readyOrMissing),
   ]);
 
+  const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
+
+  // A lesson on the page is its own page, and nobody meets the course it's in.
+  if (course.onPage && lessons[0] && lessons.length === 1) {
+    return redirect({ href: `/dashboard/lessons/${lessons[0].id}`, locale: await getAppLocale() });
+  }
+
   return (
     <CourseScreen canEdit={subscribed} color={company.color} saved={course}>
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
@@ -30,7 +39,7 @@ async function CourseSkeleton() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/courses", label: t("Courses") }}
+      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
       className="gap-10"
       measure="column"
       title={<PendingTitle />}

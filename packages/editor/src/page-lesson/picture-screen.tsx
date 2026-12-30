@@ -1,0 +1,175 @@
+"use client";
+
+import { type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
+import { Button } from "@zoonk/ui/components/button";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, XIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { WHOLE, areaAround, ringWithin, toFrame } from "./areas";
+import { PicturePlace } from "./pick-picture";
+import { PictureCanvas } from "./picture-canvas";
+import { PictureProblemNote } from "./picture-problem";
+import { type LessonPictures } from "./use-pictures";
+
+const MIDDLE_RING = { height: 0.08, width: 0.3 };
+
+type Change = Partial<Pick<ScreenOf<"picture">, "frame" | "ring">>;
+
+function Tools({
+  framing,
+  onChange,
+  onFraming,
+  screen: { frame, ring },
+}: {
+  framing: PictureArea | null;
+  onChange: (change: Change) => void;
+  onFraming: (area: PictureArea | null) => void;
+  screen: ScreenOf<"picture">;
+}) {
+  const t = useExtracted();
+  const shown = frame ?? WHOLE;
+
+  if (framing) {
+    return (
+      <>
+        <Button
+          aria-label={t("Cancel")}
+          onClick={() => onFraming(null)}
+          size="icon"
+          variant="outline"
+        >
+          <XIcon aria-hidden="true" />
+        </Button>
+        <Button
+          aria-label={t({
+            description: "Keeps the part of the picture someone picked.",
+            message: "Done",
+          })}
+          onClick={() => {
+            onChange({
+              frame: toFrame(framing),
+              ring: ring && ringWithin({ frame: framing, ring }),
+            });
+
+            onFraming(null);
+          }}
+          size="icon"
+        >
+          <CheckIcon aria-hidden="true" />
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Button
+        aria-pressed={ring !== null}
+        aria-label={t({
+          description: "The ring someone draws on a screenshot around the button to press.",
+          message: "Ring",
+        })}
+        className="aria-pressed:bg-muted"
+        onClick={() =>
+          onChange({
+            ring: ring
+              ? null
+              : areaAround({
+                  point: { x: shown.x + shown.width / 2, y: shown.y + shown.height / 2 },
+                  size: {
+                    height: MIDDLE_RING.height * shown.height,
+                    width: MIDDLE_RING.width * shown.width,
+                  },
+                  within: shown,
+                }),
+          })
+        }
+        size="icon"
+        variant="outline"
+      >
+        <SquareDashedMousePointerIcon aria-hidden="true" />
+      </Button>
+      <Button
+        aria-label={t({ description: "Shows only a part of a picture.", message: "Crop" })}
+        onClick={() => onFraming(shown)}
+        size="icon"
+        variant="outline"
+      >
+        <CropIcon aria-hidden="true" />
+      </Button>
+    </>
+  );
+}
+
+/** A screen's picture, with the ring on what people press and the part of it they see. */
+export function PictureScreen({
+  onChange,
+  onFiles,
+  pictures,
+  problem,
+  screen,
+  teaches,
+}: {
+  onChange: (change: Change) => void;
+  onFiles: (files: File[]) => void;
+  pictures: LessonPictures;
+  problem?: string;
+  screen: ScreenOf<"picture">;
+  /** Nobody has ringed anything in this lesson yet, so the picture says how. */
+  teaches: boolean;
+}) {
+  const t = useExtracted();
+  const [framing, setFraming] = useState<PictureArea | null>(null);
+  const { isSending, picture, problem: refused } = pictures.at(screen.id, screen.pictureId);
+
+  if (!picture) {
+    return (
+      <div className="flex flex-col gap-3">
+        {isSending ? (
+          <div className="bg-muted/40 flex min-h-52 items-center justify-center rounded-xl border">
+            <Spinner aria-hidden="true" />
+          </div>
+        ) : (
+          <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
+        )}
+        {refused && (
+          <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />
+        )}
+        {problem && !refused && (
+          <p className="text-destructive-text text-sm" role="alert">
+            {problem}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative flex w-full justify-center">
+        <PictureCanvas
+          frame={screen.frame}
+          framing={framing}
+          onFraming={setFraming}
+          onRing={(ring) => onChange({ ring })}
+          picture={picture}
+          ring={screen.ring}
+          teaches={teaches}
+          tools={
+            <Tools framing={framing} onChange={onChange} onFraming={setFraming} screen={screen} />
+          }
+        />
+      </div>
+      {refused && (
+        <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />
+      )}
+      {framing && picture.clip && (
+        <p className="text-muted-foreground text-sm">
+          {t("The rest of a clip can still be found. Film without what nobody should see.")}
+        </p>
+      )}
+    </div>
+  );
+}

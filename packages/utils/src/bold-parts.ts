@@ -116,14 +116,19 @@ function widen(parts: readonly BoldPart[], { end, start }: Range): Range {
   return range;
 }
 
-/** Makes a stretch of the text bold, or plain when all of it is bold already. */
-export function toggleBold(parts: readonly BoldPart[], picked: Range): BoldPart[] {
-  const range = widen(parts, picked);
-  const isBold = !isRangeBold(parts, range);
-
+export function setBold(
+  parts: readonly BoldPart[],
+  { isBold, ...range }: Range & { isBold: boolean },
+): BoldPart[] {
   return join([
     ...slice(parts, { end: range.start, start: 0 }),
     ...slice(parts, range).map((part) => ({ ...part, isBold })),
     ...slice(parts, { end: Number.POSITIVE_INFINITY, start: range.end }),
   ]);
+}
+
+/** Makes a stretch of the text bold, or plain when all of it is bold already. */
+export function toggleBold(parts: readonly BoldPart[], picked: Range): BoldPart[] {
+  const range = widen(parts, picked);
+  return setBold(parts, { ...range, isBold: !isRangeBold(parts, range) });
 }

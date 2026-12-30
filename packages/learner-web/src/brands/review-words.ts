@@ -10,6 +10,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
   const t = await getExtracted();
 
   return {
+    alt: t({
+      description:
+        "Over what a screen reader says about a lesson's picture, for people who can't see it.",
+      message: "Read aloud to people who can’t see the picture",
+    }),
     applicantsKnow: t("What applicants already know"),
     applyUrl: t("Apply link"),
     audience: t("Who can open it"),
@@ -17,6 +22,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description:
         "In a change to a company's page: what its courses are grouped by, such as “Exams”.",
       message: "Topic",
+    }),
+    button: t({
+      description:
+        "Over the words of a lesson's last button and the address it opens, in the company's product.",
+      message: "Button",
     }),
     canDo: t({
       description: "In a change to a course: what someone who finishes it is able to do.",
@@ -42,6 +52,10 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
     highlight: t({
       description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
       message: "Highlighted",
+    }),
+    kind: t({
+      description: "Over who a company's lesson is for: “People deciding” or “People who have it”.",
+      message: "Who it’s for",
     }),
     language: t({
       description: "[language-label] The language something is in.",
@@ -215,6 +229,16 @@ export async function getReviewWords(): Promise<ReviewWords> {
         internship: t({ description: "[employment] A kind of job.", message: "Internship" }),
         partTime: t({ description: "[employment] A job's hours.", message: "Part time" }),
         temporary: t({ description: "[employment] A job that ends.", message: "Temporary" }),
+      },
+      kind: {
+        howTo: t({
+          description: "A lesson for people who have the company's product.",
+          message: "People who have it",
+        }),
+        why: t({
+          description: "A lesson for people deciding if they want the product.",
+          message: "People deciding",
+        }),
       },
       language: LOCALE_LABELS,
       origin: { github: "GitHub", site: t("Website") },

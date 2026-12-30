@@ -104,11 +104,13 @@ export function keepPrivateBlobsInMemory(
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
 
-  vi.mocked(del).mockImplementation(async (pathnames) => {
-    for (const pathname of [pathnames].flat()) {
-      blobs.delete(pathname);
-    }
-  });
+  if (vi.isMockFunction(del)) {
+    vi.mocked(del).mockImplementation(async (pathnames) => {
+      for (const pathname of [pathnames].flat()) {
+        blobs.delete(pathname);
+      }
+    });
+  }
 
   return blobs;
 }

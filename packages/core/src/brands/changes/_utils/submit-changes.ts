@@ -13,12 +13,14 @@ import {
 import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
+import { listAttached } from "../../../content-fixes/_utils/written-screens";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
+import { findMixedPicture } from "../../attachments/_utils/attached-copies";
+import { holdAttachments } from "../../attachments/_utils/hold-attachments";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
-import { isWebsite } from "../../documents/contract";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
@@ -143,52 +145,6 @@ const ADMIN_MODELS: ReadonlySet<string> = new Set(["BrandSite", "Organization"])
 
 export function needsAdmin(changes: readonly { model: string }[]): boolean {
   return changes.some((change) => ADMIN_MODELS.has(change.model));
-}
-
-const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
-  "archive",
-  "leaveFindings",
-  "restore",
-  "takeFindings",
-]);
-
-/** What a company's page says, shows and is made of. A lesson's content isn't among them. */
-const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["model"]>([
-  "AcademyCourse",
-  "BrandPage",
-  "BrandSite",
-  "BrandTopic",
-  "Organization",
-  "Product",
-  "ProductWord",
-]);
-
-/**
- * A company puts its page right before any plan, and connects the websites it's made from. While it
- * sets up its academy, so is everything else it wants read.
- */
-function isFree(change: StoredChange, inSetup: boolean): boolean {
-  if (FREE_MODELS.has(change.model)) {
-    return true;
-  }
-
-  if (change.model !== "BrandDocument") {
-    return false;
-  }
-
-  if (change.op === "create") {
-    return inSetup || isWebsite(change.row);
-  }
-
-  return inSetup || FREE_WEBSITE_CHANGES.has(change.op);
-}
-
-/** One change that takes a plan, and all it was sent with does. */
-export function needsPlan(
-  changes: readonly StoredChange[],
-  { inSetup }: { inSetup: boolean },
-): boolean {
-  return changes.some((change) => !isFree(change, inSetup));
 }
 
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {
@@ -330,8 +286,18 @@ export async function submitChanges<Refused = never>(
 
   const byHand = actor.clientId === DASHBOARD_CLIENT;
 
-  const stored = await storeBatch<{ batchId: string } | { status: "tooManyWaiting" }>({
-    admit: async (tx) => {
+  const attached = listAttached(prepared.fixes.flatMap(({ fix }) => fix.changes));
+  const mixed = findMixedPicture(attached);
+
+  if (mixed) {
+    return {
+      message: `attachment ${mixed}: a lesson everyone sees and one only your team sees can't share a picture. Attach it twice.`,
+      status: "invalid",
+    };
+  }
+
+  const stored = await storeBatch<{ batchId: string } | SubmitRefusal>({
+    admit: async (tx, newBatchId) => {
       await tx.execute(
         sql`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`,
       );
@@ -342,7 +308,22 @@ export async function submitChanges<Refused = never>(
         return { batchId };
       }
 
-      return !byHand && (await hasTooManyWaiting(tx, actor)) ? { status: "tooManyWaiting" } : null;
+      if (!byHand && (await hasTooManyWaiting(tx, actor))) {
+        return { status: "tooManyWaiting" };
+      }
+
+      const isHeld = await holdAttachments(tx, {
+        batchId: newBatchId,
+        ids: [...new Set(attached.map(({ id }) => id))],
+        organizationId: actor.organizationId,
+      });
+
+      return isHeld
+        ? null
+        : {
+            message: "Another change took one of its pictures first. Attach it again.",
+            status: "invalid",
+          };
     },
     batch: prepared.fixes,
     needsYes: !byHand,

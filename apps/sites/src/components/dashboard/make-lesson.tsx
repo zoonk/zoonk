@@ -6,7 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
 /** `problemId`: what people asked that the lesson answers. */
-const toNewLesson = (problemId: string) =>
+export const toNewLesson = (problemId: string) =>
   `/dashboard/lessons/new?${new URLSearchParams({ problem: problemId })}`;
 
 export function MakeLessonLink({ problemId }: { problemId: string }) {

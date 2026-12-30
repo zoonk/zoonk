@@ -10,6 +10,8 @@ export const DASHBOARD_PATHS = {
   newLesson: "/dashboard/lessons/new",
   page: "/dashboard/settings/page",
   people: "/dashboard/people",
+  /** What their AI asked them for, by the id of what it asked. */
+  pictures: "/dashboard/pictures",
   team: "/dashboard/settings/team",
 } as const;
 

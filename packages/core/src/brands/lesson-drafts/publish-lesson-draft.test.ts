@@ -1,0 +1,228 @@
+import { type Product, db, eq, foundRow, tables } from "@zoonk/db";
+import { productFixture } from "@zoonk/testing/fixtures/products";
+import sharp from "sharp";
+import { describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { companyWorld } from "../../_test-utils/company-world";
+import { attachShots, storedFiles } from "../attachments/_test-utils/attachment-files";
+import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
+import { type LessonDraft } from "./draft-contract";
+import { getLessonDraft } from "./get-lesson-draft";
+import { listPageLessons } from "./list-page-lessons";
+import { publishLessonDraft } from "./publish-lesson-draft";
+import { saveLessonDraft } from "./save-lesson-draft";
+import { startLessonDraft } from "./start-lesson-draft";
+
+vi.mock("@vercel/blob");
+
+function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): LessonDraft {
+  return {
+    action: { label: "Open Invoices", url: "example.com/invoices" },
+    kind: "howTo",
+    language: "en",
+    problemId: null,
+    productId: product.id,
+    screens: pictureIds.map((pictureId, index) => ({
+      alt: "",
+      frame: index === 0 ? { height: 0.5, width: 0.5, x: 0.5, y: 0.25 } : null,
+      id: crypto.randomUUID(),
+      pictureId,
+      ring: index === 0 ? { height: 0.1, width: 0.1, x: 0.75, y: 0.5 } : null,
+      text: `Press **Send**, ${String(index + 1)}.`,
+      type: "picture",
+    })),
+    title: "Send an invoice",
+  };
+}
+
+/** A company with a lesson ready to publish, its first picture cropped. */
+async function madeLesson() {
+  const { organizationId, owner } = await companyWorld();
+  await signInAs(owner);
+
+  const product = await productFixture({ organizationId });
+  const pictureIds = await attachShots(organizationId, 2);
+  const id = crypto.randomUUID();
+  const draft = toDraft(product, pictureIds);
+  await startLessonDraft({ input: { draft, id }, organizationId });
+  return { draft, id, organizationId, pictureIds };
+}
+
+async function published(made: Awaited<ReturnType<typeof madeLesson>>) {
+  const answer = await publishLessonDraft(made);
+
+  if (answer.status !== "published" || !answer.lessonId) {
+    throw new Error(`Expected a lesson, got ${JSON.stringify(answer)}`);
+  }
+
+  return { batchId: answer.batchId, lessonId: answer.lessonId };
+}
+
+async function readDraft(place: { id: string; organizationId: string }): Promise<LessonDraft> {
+  const answer = await getLessonDraft(place);
+
+  if (answer.status !== "ready" || !answer.lesson.draft) {
+    throw new Error("Expected a lesson someone can edit");
+  }
+
+  return answer.lesson.draft;
+}
+
+/** Two pictures nobody described, between the draft's own. */
+function withWhich(draft: LessonDraft, pictureIds: readonly string[]): LessonDraft {
+  const [first, ...rest] = draft.screens;
+
+  const which: LessonDraft["screens"][number] = {
+    id: crypto.randomUUID(),
+    options: pictureIds.map((pictureId, index) => ({
+      alt: "",
+      id: crypto.randomUUID(),
+      isCorrect: index === 0,
+      pictureId,
+      text: index === 0 ? "With a day on it" : "Without one",
+    })),
+    question: "Which gets paid sooner?",
+    reveal: "Without a day, it waits.",
+    type: "which",
+  };
+
+  return { ...draft, screens: [...(first ? [first] : []), which, ...rest] };
+}
+
+describe(publishLessonDraft, () => {
+  it("puts the lesson on the page once, and never what was cropped out of a picture", async () => {
+    const made = await madeLesson();
+    const { id, organizationId, pictureIds } = made;
+
+    const [one, other] = await Promise.all([publishLessonDraft(made), publishLessonDraft(made)]);
+    const lessonId = [one, other].flatMap((answer) => answer.lessonId ?? [])[0] ?? "";
+
+    await expect(listPageLessons({ organizationId })).resolves.toMatchObject({
+      drafts: [],
+      lessons: expect.arrayContaining([
+        expect.objectContaining({ id: lessonId, title: "Send an invoice" }),
+      ]),
+    });
+
+    await expect(getLessonDraft({ id, organizationId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    const [screen] = await db.query.steps.findMany({
+      orderBy: { position: "asc" },
+      where: { lessonId },
+      with: { mediaAsset: true },
+    });
+
+    const asset = foundRow(screen?.mediaAsset);
+
+    expect(asset).toMatchObject({ height: 400, width: 500 });
+
+    expect(screen?.content).toMatchObject({ ring: { height: 0.2, width: 0.2, x: 0.5, y: 0.5 } });
+
+    expect(screen?.content).not.toHaveProperty("frame");
+
+    await expect(
+      db.query.mediaAssets.findFirst({ where: { id: pictureIds[0] } }),
+    ).resolves.toBeUndefined();
+
+    const shown = storedFiles().get(asset.url);
+
+    await expect(sharp(shown?.bytes).metadata()).resolves.toMatchObject({
+      height: 400,
+      width: 500,
+    });
+  });
+
+  it("changes only what someone changed, keeps who got to each screen, and an undo brings the old words back", async () => {
+    const made = await madeLesson();
+    const { organizationId } = made;
+    const { lessonId } = await published(made);
+    const live = await readDraft({ id: lessonId, organizationId });
+
+    const readReached = async () => {
+      const [found] = await countLessonNumbers({
+        days: NUMBERS_DAYS,
+        lessonId,
+        now: new Date(),
+        organizationId,
+      });
+
+      return found?.screens.map(({ reached }) => reached);
+    };
+
+    const seen = await db.query.steps.findFirst({
+      orderBy: { position: "asc" },
+      where: { lessonId, retiredAt: { isNull: true } },
+    });
+
+    await db
+      .insert(tables.brandScreenDays)
+      .values({ day: new Date(), reached: 3, stepId: foundRow(seen).id });
+
+    const draft: LessonDraft = {
+      ...live,
+      screens: live.screens.map((screen, index) =>
+        index === 0 && screen.type === "picture"
+          ? { ...screen, text: "Press **Send** now." }
+          : screen,
+      ),
+      title: "Send your first invoice",
+    };
+
+    await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
+    const { batchId } = await published({ ...made, id: lessonId });
+
+    await expect(readReached()).resolves.toStrictEqual([3, 0]);
+
+    await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(draft);
+
+    await undoBrandChanges({ input: { batchId }, organizationId });
+
+    await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(live);
+  });
+
+  it("puts two pictures to tell apart on the page, and reads them back as they were", async () => {
+    const made = await madeLesson();
+    const { id, organizationId } = made;
+    const draft = withWhich(made.draft, await attachShots(organizationId, 2));
+
+    await saveLessonDraft({ input: { draft, id, was: made.draft }, organizationId });
+    const { lessonId } = await published(made);
+    const live = await readDraft({ id: lessonId, organizationId });
+
+    expect(live.screens[1]).toStrictEqual(draft.screens[1]);
+  });
+
+  it("keeps a draft a colleague wrote in after the press, and never publishes half a lesson", async () => {
+    const made = await madeLesson();
+    const { draft, id, organizationId } = made;
+
+    await saveLessonDraft({
+      input: { draft: { ...draft, title: " " }, id, was: draft },
+      organizationId,
+    });
+
+    await expect(publishLessonDraft(made)).resolves.toStrictEqual({ status: "invalid" });
+    await expect(readDraft(made)).resolves.toMatchObject({ title: " " });
+  });
+
+  it("says so when the live lesson changed under the same words", async () => {
+    const made = await madeLesson();
+    const { organizationId } = made;
+    const { lessonId } = await published(made);
+    const live = await readDraft({ id: lessonId, organizationId });
+
+    await saveLessonDraft({
+      input: { draft: { ...live, title: "Mine" }, id: lessonId, was: live },
+      organizationId,
+    });
+
+    await db.update(tables.lessons).set({ title: "Theirs" }).where(eq(tables.lessons.id, lessonId));
+
+    await expect(publishLessonDraft({ id: lessonId, organizationId })).resolves.toStrictEqual({
+      status: "changed",
+    });
+  });
+});

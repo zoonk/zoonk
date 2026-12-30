@@ -55,7 +55,7 @@ export const pageCourseOrder = orderHandler({
       position,
     }));
   },
-  rules: `Course placeIds from get_academy, in their new order, all ideas or all one product's how-to courses. ${TRADE} The first idea leads the page. ${EVERY_LANGUAGE}`,
+  rules: `Course placeIds from get_page_lessons, in their new order, all ideas or all one product's how-to courses. ${TRADE} The first idea leads the page. ${EVERY_LANGUAGE}`,
 });
 
 export const pageTopicOrder = orderHandler({
@@ -73,7 +73,7 @@ export const pageTopicOrder = orderHandler({
 
     return topics.map(({ id, position }) => ({ id, list: "topics", position }));
   },
-  rules: `Topic ids from get_academy, in their new order. ${TRADE} ${EVERY_LANGUAGE}`,
+  rules: `Topic ids from get_page_lessons, in their new order. ${TRADE} ${EVERY_LANGUAGE}`,
 });
 
 export const pageProductOrder = orderHandler({

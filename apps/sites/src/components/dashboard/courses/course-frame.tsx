@@ -16,7 +16,7 @@ export function CourseFrame(props: FrameProps) {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/courses", label: t("Courses") }}
+      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
       className="gap-10"
       measure="column"
       {...props}

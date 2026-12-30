@@ -4,6 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import {
   BufferSource,
   BufferTarget,
+  type EncodedPacket,
   EncodedPacketSink,
   EncodedVideoPacketSource,
   Input,
@@ -38,18 +39,56 @@ function isClipCodec(codec: string | null): codec is ClipCodec {
   return codec !== null && Object.hasOwn(FORMATS, codec);
 }
 
+/** Ten seconds at 240 frames a second. */
+const MAX_FRAMES = 2400;
+
+type Frames = { packets: EncodedPacket[]; status: "read" } | { status: "clipTooLong" };
+
+/**
+ * Stops at the first frame past what a clip may hold: a crafted file can point thousands of frames
+ * at the same bytes, so its own size doesn't bound what they open to.
+ */
+async function readFrames(track: InputVideoTrack): Promise<Frames> {
+  const packets: EncodedPacket[] = [];
+  let bytes = 0;
+
+  for await (const packet of new EncodedPacketSink(track).packets()) {
+    bytes += packet.byteLength;
+    packets.push(packet);
+
+    const [first = packet] = packets;
+    const playedMs = (packet.timestamp - first.timestamp) * MS_PER_SECOND;
+
+    if (
+      packets.length > MAX_FRAMES ||
+      bytes > ATTACHMENT_LIMITS.clipBytes ||
+      playedMs > ATTACHMENT_LIMITS.clipMs
+    ) {
+      return { status: "clipTooLong" };
+    }
+  }
+
+  return { packets, status: "read" };
+}
+
 /** The frames as they were sent, in a new file with no sound and nothing the camera wrote. */
 async function copyFrames({
   codec,
+  packets,
   track,
 }: {
   codec: ClipCodec;
+  packets: readonly EncodedPacket[];
   track: InputVideoTrack;
 }): Promise<{ bytes: Buffer; durationMs: number } | null> {
   const [decoderConfig, rotation] = await Promise.all([
     track.getDecoderConfig(),
     track.getRotation(),
   ]);
+
+  if (packets.length === 0 || !decoderConfig) {
+    return null;
+  }
 
   const format =
     FORMATS[codec].ending === "mp4"
@@ -61,13 +100,8 @@ async function copyFrames({
   output.addVideoTrack(frames, { rotation });
   await output.start();
 
-  const packets = await Array.fromAsync(new EncodedPacketSink(track).packets());
   const starts = Math.min(...packets.map(({ timestamp }) => timestamp));
   const ends = Math.max(...packets.map(({ duration, timestamp }) => timestamp + duration));
-
-  if (packets.length === 0 || !decoderConfig) {
-    return null;
-  }
 
   for (const packet of packets) {
     // oxlint-disable-next-line no-await-in-loop -- Frames go in the order they're decoded in.
@@ -84,7 +118,7 @@ async function copyFrames({
     : null;
 }
 
-async function readClip(input: Input): Promise<CleanClip | null> {
+async function readClip(input: Input): Promise<CleanClip | { status: "clipTooLong" } | null> {
   const track = await input.getPrimaryVideoTrack();
   const codec = track ? await track.getCodec() : null;
 
@@ -92,8 +126,14 @@ async function readClip(input: Input): Promise<CleanClip | null> {
     return null;
   }
 
+  const frames = await readFrames(track);
+
+  if (frames.status !== "read") {
+    return frames;
+  }
+
   const [copied, height, width] = await Promise.all([
-    copyFrames({ codec, track }),
+    copyFrames({ codec, packets: frames.packets, track }),
     track.getDisplayHeight(),
     track.getDisplayWidth(),
   ]);
@@ -104,12 +144,16 @@ async function readClip(input: Input): Promise<CleanClip | null> {
 export async function cleanClip(
   bytes: Uint8Array,
 ): Promise<CleanClip | { status: "clipTooLong" | "clipUnreadable" }> {
+  if (bytes.byteLength > ATTACHMENT_LIMITS.clipBytes) {
+    return { status: "clipTooLong" };
+  }
+
   using input = new Input({ formats: [MP4, WEBM], source: new BufferSource(bytes) });
   // oxlint-disable-next-line zoonk/no-silent-catch -- The person hears that this file can't be used.
   const { data: clip } = await safeAsync(() => readClip(input));
 
-  if (!clip || bytes.byteLength > ATTACHMENT_LIMITS.clipBytes) {
-    return { status: "clipUnreadable" };
+  if (!clip || "status" in clip) {
+    return clip ?? { status: "clipUnreadable" };
   }
 
   return clip.durationMs > ATTACHMENT_LIMITS.clipMs ? { status: "clipTooLong" } : clip;

@@ -13,8 +13,6 @@ import {
   getBrandActor,
 } from "../_utils/brand-actor";
 import { getPersonName, toNamedPerson } from "../_utils/person-name";
-import { isInSetup } from "../_utils/setup";
-import { findBrandSubscription } from "../sites/subscription";
 import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
@@ -25,8 +23,8 @@ import {
   readChangedWords,
 } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
+import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import { loadReviewNames } from "./_utils/review-names";
-import { needsPlan } from "./_utils/submit-changes";
 import { getBrandReviewUrl } from "./review-url";
 
 const PAGE_SIZE = 30;
@@ -170,7 +168,13 @@ export async function listBrandChanges({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, clients, subscription, inSetup] = await Promise.all([
+  const batches = firsts.map(({ batchId, id }) => ({
+    batch: read.filter((fix) => fix.batchId === batchId),
+    batchId,
+    id,
+  }));
+
+  const [names, clients, paidOnly] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -178,12 +182,10 @@ export async function listBrandChanges({
       viewer: actor,
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
-    findBrandSubscription({ organizationId: company }),
-    isInSetup(company),
+    Promise.all(batches.map(({ batch }) => lacksPlan(actor, toFixes(batch)))),
   ]);
 
-  const changes = firsts.flatMap(({ batchId, id }) => {
-    const batch = read.filter((fix) => fix.batchId === batchId);
+  const changes = batches.flatMap(({ batch, batchId, id }, index) => {
     const [first] = batch;
 
     if (!first) {
@@ -200,7 +202,7 @@ export async function listBrandChanges({
         canUndo:
           !isStaff &&
           canGoBack(stored) &&
-          (subscription !== null || !needsPlan(stored, { inSetup })) &&
+          paidOnly[index] === false &&
           batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),

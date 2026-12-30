@@ -54,7 +54,7 @@ export function useCourseEdits(saved: BrandCourseDetail) {
       message: deleted[model],
       onPublished: () => {
         if (model === "Course") {
-          router.push("/dashboard/courses");
+          router.push("/dashboard/lessons");
         }
       },
       onStart: () => show(without(course, id)),

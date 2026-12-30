@@ -20,6 +20,7 @@ function validateEdit({
   original,
   kind,
   language,
+  namesSources,
   path,
   picture,
   problems,
@@ -30,6 +31,7 @@ function validateEdit({
   original?: Screen["content"];
   kind: Screen["kind"];
   language: string | null;
+  namesSources: boolean;
   path: string;
   picture?: boolean;
   problems: string[];
@@ -40,6 +42,7 @@ function validateEdit({
     content,
     kind,
     language,
+    namesSources,
     tables,
   });
 
@@ -70,6 +73,8 @@ type Context = {
   byCompany: boolean;
   entry: Entry;
   language: string | null;
+  /** Its charts say who counted, since the company answers for its own page. */
+  namesSources: boolean;
   screen: Screen;
   original?: Screen;
   numeric: boolean;
@@ -89,7 +94,7 @@ function setSummary({
   original,
   path,
   problems,
-}: Omit<Context, "byCompany" | "language" | "numeric" | "tables" | "vocabulary">) {
+}: Omit<Context, "byCompany" | "language" | "namesSources" | "numeric" | "tables" | "vocabulary">) {
   if (screen.kind === "summary" && list.ideas) {
     screen.content = { ideas: map.ideas.map(({ text }) => ({ text })) };
   }
@@ -118,7 +123,7 @@ function setSpokenContent({
   vocabulary,
   path,
   problems,
-}: Omit<Context, "byCompany" | "language" | "map" | "numeric" | "tables">) {
+}: Omit<Context, "byCompany" | "language" | "map" | "namesSources" | "numeric" | "tables">) {
   if (
     screen.kind !== "spokenAnswer" ||
     !screen.sentenceId ||
@@ -165,6 +170,7 @@ export function setContent({
   byCompany,
   entry,
   language,
+  namesSources,
   screen,
   original,
   numeric,
@@ -186,12 +192,13 @@ export function setContent({
   setSpokenContent({ entry, list, original, path, problems, screen, vocabulary });
   setSummary({ entry, list, map, original, path, problems, screen });
 
-  if (entry.content || entry.picture || !original) {
+  if (entry.attachment || entry.content || entry.picture || !original) {
     screen.content = validateEdit({
       byCompany,
       content: screen.content,
       kind: screen.kind,
       language,
+      namesSources,
       original: original?.content,
       path: `${path}.content`,
       picture: Boolean(entry.picture),

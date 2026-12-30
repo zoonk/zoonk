@@ -26,8 +26,12 @@ const statusSchema = z
 
 const NO_CHANGES = { message: "Nothing of yours has that batchId.", status: "notFound" } as const;
 
-/** The runner checked the person, company and plan first, so what's left is about the request. */
+/** The runner checked the person and their company first, so what's left is about the request. */
 function toRefusal(result: { message?: string; status: string }): CapabilityRefusal {
+  if (result.status === "subscriptionNeeded") {
+    return { status: "subscriptionNeeded" };
+  }
+
   if (result.status === "tooManyWaiting") {
     return { status: "tooManyWaiting" };
   }
@@ -62,6 +66,7 @@ export const checkChanges = defineCapability({
   input: brandChangesSchema,
   method: "POST",
   name: "check_changes",
+  open: true,
   output: z.object({
     fixes: z.array(
       z.object({
@@ -102,11 +107,12 @@ export const checkChanges = defineCapability({
 export const proposeChanges = defineCapability({
   command: "changes propose",
   description:
-    "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
   effect: "propose",
   input: brandChangesSchema,
   method: "POST",
   name: "propose_changes",
+  open: true,
   output: proposedSchema,
   path: "/changes",
   role: "member",
@@ -124,6 +130,7 @@ export const undoChanges = defineCapability({
   input: z.strictObject({ batchId: batchIdSchema, ...brandUndoFields }),
   method: "POST",
   name: "undo_changes",
+  open: true,
   output: proposedSchema,
   path: "/changes/{batchId}/undo",
   role: "member",
@@ -142,6 +149,7 @@ export const withdrawChanges = defineCapability({
   input: z.strictObject({ batchId: batchIdSchema }),
   method: "POST",
   name: "withdraw_changes",
+  open: true,
   output: z.object({ statuses: z.array(statusSchema), withdrawn: z.int() }),
   path: "/changes/{batchId}/withdraw",
   role: "member",

@@ -42,6 +42,7 @@ const createdSchema = z.strictObject({
   description: z.string().optional(),
   does: z.array(z.string()).optional(),
   employment: z.string().nullish(),
+  kind: z.string().optional(),
   language: z.string().optional(),
   lessons: z.array(lessonSchema).optional(),
   name: z.string().optional(),
@@ -97,15 +98,23 @@ function toOutline(
   };
 }
 
+/** A lesson on the page is one thing to whoever reads it: its name, who it's for and its screens. */
+function readPageLesson({ chapters = [], kind }: z.infer<typeof createdSchema>) {
+  const [lesson, another] = kind ? chapters.flatMap(({ lessons }) => lessons) : [];
+  return another ? null : (lesson?.written ?? null);
+}
+
 /** Everything added, who can open it included: the approver has nothing else to read it in. */
 export function createdItems(created: unknown, names: ReviewNames): ReviewItem[] {
   const row = createdSchema.parse(created);
+  const pageLesson = readPageLesson(row);
 
   const fields: [ReviewPart, string | null | undefined][] = [
     ["course", row.courseId && names.titles.get(row.courseId)],
     ["chapter", row.chapterId && names.titles.get(row.chapterId)],
-    ["audience", row.audience],
-    ["description", row.description],
+    ["kind", row.kind],
+    ["audience", row.kind ? null : row.audience],
+    ["description", row.kind ? null : row.description],
     ["customersKnow", row.customersKnow],
     ["applicantsKnow", row.applicantsKnow],
     ["canDo", row.canDo],
@@ -141,7 +150,9 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
       after ? [{ after, before: null, kind: "field", part }] : [],
     ),
     ...toLists(row, names),
-    ...(row.chapters ?? []).map((chapter) => toOutline(chapter, names)),
+    ...(pageLesson
+      ? lessonScreenItems(pageLesson, names)
+      : (row.chapters ?? []).map((chapter) => toOutline(chapter, names))),
     ...(row.lessons
       ? [{ ...toOutline({ lessons: row.lessons, title: "" }, names), title: null }]
       : []),
