@@ -996,6 +996,32 @@ describe(writeLanguageLessonDraft, () => {
     });
   });
 
+  it("never opens on hello for someone who already talks, whose chapter is written alone", async () => {
+    await aiOrganizationFixture();
+
+    const [course, chapter, skill] = await Promise.all([
+      courseFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+      skillFixture({ cefrLevel: "A2", language: "pt" }),
+    ]);
+
+    await db
+      .update(tables.chapters)
+      .set({ homeCourseId: course.id })
+      .where(eq(tables.chapters.id, chapter.id))
+      .returning();
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
+    ]);
+
+    await expect(writeInChapter(chapter.id, 0, uniqueDraft())).resolves.toMatchObject({
+      firstLesson: null,
+      level: "A2",
+    });
+  });
+
   it("doesn't teach words the unit's earlier lessons taught", async () => {
     await aiOrganizationFixture();
     const key = crypto.randomUUID();
