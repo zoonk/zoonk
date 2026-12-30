@@ -6,7 +6,7 @@ import { type StageWithStops } from "@zoonk/core/view-models/learn/learn-contrac
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
-import { StageLesson, StageLessons } from "../_components/stage-lessons";
+import { StageLesson, StageLessonSkeleton, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { type StopOpen } from "../_components/stop-row";
 import { canStartStop, getStopKind } from "../session/set-stops";
@@ -95,15 +95,14 @@ function CloserLesson({ closer }: { closer: StageCloser }) {
   );
 }
 
+const LOADING_LESSONS = ["one", "two", "three"];
+
 /** A stage's lessons on their way: as many as a stage usually has, each in the room it takes. */
-export function StageRowsSkeleton() {
+export function StageRowsSkeleton({ className }: { className?: string }) {
   return (
-    <StageLessons aria-hidden="true">
-      {["one", "two", "three"].map((row) => (
-        <li className="flex h-12 items-center gap-3" key={row}>
-          <Skeleton className="size-8 rounded-lg" />
-          <Skeleton className="h-3 w-40 rounded-sm" />
-        </li>
+    <StageLessons aria-hidden="true" className={className} count={LOADING_LESSONS.length}>
+      {LOADING_LESSONS.map((lesson) => (
+        <StageLessonSkeleton key={lesson} />
       ))}
     </StageLessons>
   );
@@ -127,7 +126,7 @@ export function StageRows({ except, stage }: { except?: string; stage: StageWith
   }
 
   return (
-    <StageLessons>
+    <StageLessons count={ordered.length + (closer ? 1 : 0)}>
       {ordered.map((stop) => (
         <StageLesson
           done={isLearned(stop)}

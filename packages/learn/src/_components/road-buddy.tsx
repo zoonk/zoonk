@@ -11,8 +11,8 @@ import { type RoadPlaces } from "./road-places";
 import { type RoadCenter, type RoadReach, getPlaceClass } from "./road-widths";
 
 /**
- * The learner's buddy where they are on the road, with how much of the goal is done beside it: ahead
- * of it, or behind where the page's edge can be near: at the flag, and while an earlier stage is open.
+ * The learner's buddy where they are on the road, saying how much of the goal is done: ahead of it,
+ * or behind where the page's edge can be near, at the flag and while an earlier stage is open.
  */
 export function RoadBuddy({
   arrives,
@@ -56,14 +56,16 @@ export function RoadBuddy({
           reaction={arrives ? { act: "hop" } : undefined}
         />
         {progress && progress.total > 0 && (
-          // Level with its face, over the glow around a fight or a call that's next.
+          // A chat's bubble, its small corner toward who says it, over the glow around what's next.
           <GoalPercentText
-            className="absolute leading-none"
+            className="bg-success/15 absolute leading-none"
             progress={progress}
             style={{
-              bottom: "2.125em",
-              fontSize: "1.125em",
-              [isPercentBehind ? "insetInlineEnd" : "insetInlineStart"]: "1.625em",
+              [isPercentBehind ? "insetInlineEnd" : "insetInlineStart"]: "2em",
+              borderRadius: isPercentBehind ? "1em 1em 0.25em" : "1em 1em 1em 0.25em",
+              bottom: "2.5em",
+              fontSize: "0.875em",
+              padding: "0.5em 0.75em",
             }}
           />
         )}

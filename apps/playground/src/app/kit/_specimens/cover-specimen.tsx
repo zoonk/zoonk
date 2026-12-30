@@ -7,6 +7,7 @@ import {
   CoverBody,
   CoverLine,
   CoverProgress,
+  CoverShelf,
   type CoverSubject,
   CoverTitle,
 } from "@zoonk/learn/_components/cover";
@@ -165,14 +166,14 @@ export function CoverSpecimen({ state }: { state: string }) {
           stages={getStages(FULL)}
           total={FULL.total}
         />
-        <div className="mt-6 w-full" lang={LANGUAGES[state]}>
+        <CoverShelf className="mt-6" lang={LANGUAGES[state]}>
           <Shown shot={shot} />
-          <StageLessons className="mt-4 lg:mt-6">
+          <StageLessons count={lessons.length}>
             {lessons.map((lesson) => (
               <StageLesson open={{ href: "#lesson" }} key={lesson.title} {...lesson} />
             ))}
           </StageLessons>
-        </div>
+        </CoverShelf>
       </div>
     </LearnProvider>
   );
