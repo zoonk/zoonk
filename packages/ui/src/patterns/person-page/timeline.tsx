@@ -130,7 +130,7 @@ export function TimelineRole({
   children?: React.ReactNode;
   className?: string;
   confirmed?: string;
-  /** What ends the row where it opens the job, on one's own page. */
+  /** What ends the place's line where the row opens the job, on one's own page. */
   end?: React.ReactNode;
   line: string | null;
   place: { brand: PersonBrand | null; kind: Kind; name: string };
@@ -158,35 +158,31 @@ export function TimelineRole({
 
   return (
     <li className={cn("relative isolate", PERSON_WORDS_CLASS, className)} data-slot="timeline-role">
-      <div className="flex gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <Title
-            className="text-base font-medium tracking-tight wrap-break-word"
-            data-slot="timeline-title"
+      <Title
+        className="text-base font-medium tracking-tight wrap-break-word"
+        data-slot="timeline-title"
+      >
+        {renderTitle ? renderTitle(heading) : heading}
+      </Title>
+      <div className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 text-sm">
+        <span className="flex min-w-0 flex-1 basis-36">
+          {renderPlace ? renderPlace(place) : place}
+        </span>
+        {years && (
+          <span
+            className="ms-auto whitespace-nowrap tabular-nums sm:absolute sm:inset-s-0 sm:top-0 sm:leading-6"
+            data-slot="timeline-years"
           >
-            {renderTitle ? renderTitle(heading) : heading}
-          </Title>
-          <div className="text-muted-foreground flex flex-wrap gap-x-4 text-sm">
-            <span className="flex min-w-0 flex-1 basis-36">
-              {renderPlace ? renderPlace(place) : place}
-            </span>
-            {years && (
-              <span
-                className="ms-auto whitespace-nowrap tabular-nums sm:absolute sm:inset-s-0 sm:top-0 sm:leading-6"
-                data-slot="timeline-years"
-              >
-                {years}
-              </span>
-            )}
-          </div>
-          {line && (
-            <p className="text-muted-foreground max-w-xl pt-1.5 text-sm text-pretty whitespace-pre-line">
-              {line}
-            </p>
-          )}
-        </div>
-        {end}
+            {years}
+          </span>
+        )}
+        {end && <span className="flex h-5">{end}</span>}
       </div>
+      {line && (
+        <p className="text-muted-foreground max-w-xl pt-2 text-sm text-pretty whitespace-pre-line">
+          {line}
+        </p>
+      )}
       {children}
     </li>
   );
