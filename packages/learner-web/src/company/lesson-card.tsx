@@ -12,7 +12,7 @@ import {
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
-import { PROFILE_CARD_LINK_CLASS } from "./course-card";
+import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "./course-card";
 import { useFinishedLessons } from "./finished-lessons";
 import { getCourseHref } from "./lesson-href";
 
@@ -116,10 +116,7 @@ export function LessonCard(card: CardProps) {
           widths={CARD_WIDTHS}
         />
       )}
-      <CardWords
-        {...card}
-        titleClassName="text-reading leading-snug font-semibold tracking-tight"
-      />
+      <CardWords {...card} titleClassName={PROFILE_CARD_TITLE_CLASS} />
     </Link>
   );
 }

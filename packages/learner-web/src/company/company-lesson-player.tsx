@@ -26,6 +26,7 @@ import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Activity, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
+import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { keepFinishedLesson } from "./finished-lessons";
 import { getLessonHref } from "./lesson-href";
@@ -75,7 +76,7 @@ function NextLink({
   };
 
   return next ? (
-    <LearnLink {...look} href={getLessonHref({ ...next, home })} replace>
+    <Link {...look} href={getLessonHref({ ...next, home })} prefetch replace>
       <TaskActionLabel>
         {t({
           description:
@@ -84,7 +85,7 @@ function NextLink({
           values: { title: next.title },
         })}
       </TaskActionLabel>
-    </LearnLink>
+    </Link>
   ) : (
     <ReturnLink {...look} href={home || "/"}>
       <TaskActionLabel>

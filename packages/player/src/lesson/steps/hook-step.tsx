@@ -85,7 +85,7 @@ function HookGuess({
               {chip}
               <ScreenSupport>
                 <LessonStepPicture asks priority step={step} />
-                <LessonVisual compact visual={step.content.visual} />
+                <LessonVisual compact isPlain={isPageLesson} visual={step.content.visual} />
                 <LessonContext>{data ?? undefined}</LessonContext>
               </ScreenSupport>
             </PlayerChoiceScenePrompt>

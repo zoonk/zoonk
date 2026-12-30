@@ -37,19 +37,22 @@ function Picture({
 
 function Explanation({ step: { content, image } }: { step: StepOf<"explanation"> }) {
   const { action, compare, frame, ring, text, title, visual } = content;
+  const heading = title ?? ((visual ?? compare) ? text : null);
 
   return (
     <>
-      {title && (
+      {heading && (
         <h2 className="text-section">
-          <LessonRichText text={title} />
+          <LessonRichText text={heading} />
         </h2>
       )}
       <Picture frame={frame} image={image} ring={ring} />
-      <LessonVisual visual={visual} />
-      <p>
-        <LessonRichText text={text} />
-      </p>
+      <LessonVisual isPlain visual={visual} />
+      {heading !== text && (
+        <p>
+          <LessonRichText text={text} />
+        </p>
+      )}
       {compare && (
         <dl>
           {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
@@ -88,7 +91,7 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
         <LessonRichText text={content.question} />
       </h2>
       <Picture image={image} />
-      <LessonVisual visual={content.visual} />
+      <LessonVisual isPlain visual={content.visual} />
       <ul className="list-disc ps-5">
         {content.options.map(({ id, isCorrect, text }) => (
           <li className={isCorrect ? "font-semibold" : undefined} key={id}>

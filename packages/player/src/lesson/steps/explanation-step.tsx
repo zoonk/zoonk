@@ -1,6 +1,7 @@
 "use client";
 
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { GrammarTipSteps } from "@zoonk/learn/language/grammar-tip/grammar-tip-steps";
 import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
@@ -17,6 +18,7 @@ import { WaysCompared } from "../_components/ways-compared";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
 import { ProductBarAction } from "../controls/product-bar-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
 import { FigureBody } from "./figure-body";
@@ -36,6 +38,9 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
   const hasPicture = useHasStepPicture(step);
+  const { isPageLesson } = useLessonPlayerConfig();
+  // Over bars or ways compared, a company's one line is what they say.
+  const isOneLine = isPageLesson && !content.title && Boolean(content.visual ?? content.compare);
   const ideaId = useId();
   const spoken = useSpokenText();
   const highlighter = useTermHighlighter();
@@ -51,11 +56,11 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
             {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
-            {content.tip ? (
-              <GrammarTipSteps tip={content.tip} />
-            ) : (
+            {content.tip && <GrammarTipSteps tip={content.tip} />}
+            {isOneLine && <QuestionTitle text={content.text} />}
+            {!content.tip && !isOneLine && (
               <MarkedText
-                className={cn(LESSON_BODY_CLASS, highlighter)}
+                className={cn(LESSON_BODY_CLASS, !isPageLesson && highlighter)}
                 marks={marks}
                 text={content.text}
               />
@@ -80,7 +85,7 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
               priority
               step={step}
             />
-            <LessonVisual visual={content.visual} />
+            <LessonVisual isPlain={isPageLesson} visual={content.visual} />
           </>
         )}
         {explored && (

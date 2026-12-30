@@ -57,7 +57,7 @@ export function CoursePicture({
 export const PROFILE_CARD_LINK_CLASS =
   "group focus-visible:ring-ring/50 press ring-offset-background flex rounded-xl ring-offset-4 outline-none [--press-scale:0.99] focus-visible:ring-[3px]";
 
-const PROFILE_CARD_TITLE_CLASS =
+export const PROFILE_CARD_TITLE_CLASS =
   "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
 
 /** One of Zoonk's own courses about a product: beside its picture on a phone, under it on a computer. */
@@ -75,6 +75,7 @@ export function CourseCard({
   home: string;
 }) {
   const t = useExtracted();
+  const href: string = `${home}/c/${slug}`;
 
   const facts = [
     group,
@@ -83,7 +84,7 @@ export function CourseCard({
   ].filter(Boolean);
 
   return (
-    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={`${home}/c/${slug}`}>
+    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={href}>
       <CoursePicture className={COURSE_PICTURE_CLASS} color={color} imageUrl={imageUrl} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>{title}</span>
