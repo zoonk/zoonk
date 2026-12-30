@@ -62,27 +62,35 @@ export function findHandles<TPaint>({
   return new Set(handles.map(([id]) => id));
 }
 
+type Looked<TPaint> = { isPage: PagePaint<TPaint>; touchable: ReadonlySet<string> };
+
+/** A box as white as the page that can be touched later on: a card around a value, or a place. */
+function isTouchedBox<TPaint>(
+  shape: Paintable<TPaint>,
+  { isPage, touchable }: Looked<TPaint>,
+): shape is BoxOf<TPaint> {
+  return (
+    shape.kind === "box" && !shape.dash && isPage(shape.fill) && touchable.has(getOwner(shape.id))
+  );
+}
+
+export function isPlace<TPaint>(shape: Paintable<TPaint>, looked: Looked<TPaint>): boolean {
+  return isTouchedBox(shape, looked) && shape.height > TALLEST_CARD;
+}
+
 /**
  * A drawing where it's only looked at: without its handles, and without the card around a value
  * that's set later on, which stays as plain words, so nobody takes either for something that answers.
  */
 export function toPlain<TPaint, TShape extends Paintable<TPaint>>({
-  isPage,
   shapes,
-  touchable,
-}: {
-  isPage: PagePaint<TPaint>;
-  shapes: readonly TShape[];
-  touchable: ReadonlySet<string>;
-}): TShape[] {
-  const handles = findHandles({ isPage, shapes, touchable });
+  ...looked
+}: Looked<TPaint> & { shapes: readonly TShape[] }): TShape[] {
+  const handles = findHandles({ ...looked, shapes });
 
-  const isCard = (shape: Paintable<TPaint>) =>
-    shape.kind === "box" &&
-    !shape.dash &&
-    shape.height <= TALLEST_CARD &&
-    isPage(shape.fill) &&
-    touchable.has(getOwner(shape.id));
-
-  return shapes.filter((shape) => !handles.has(getOwner(shape.id)) && !isCard(shape));
+  return shapes.filter(
+    (shape) =>
+      !handles.has(getOwner(shape.id)) &&
+      (!isTouchedBox(shape, looked) || shape.height > TALLEST_CARD),
+  );
 }

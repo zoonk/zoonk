@@ -46,15 +46,21 @@ export function edgesOf(shape: DrawingShape): Edges {
 const HEX = 16;
 const FULL = 255;
 
-/** Whether a color of the book is the page's own. */
-export function pageColorOf({ colors }: Pick<DrawingBook, "colors">) {
-  return (index: number | undefined): boolean => {
-    const channels = colors[index ?? -1]?.day?.match(/[\da-f]{2}/gu) ?? [];
-    const levels = channels.map((channel) => Number.parseInt(channel, HEX));
-    const [red = 0, green = 0, blue = 0, opacity = 0] = levels;
+/** A color of the book by day: its three channels, and how much of it shows from 0 to 1. */
+export function dayColorOf(
+  { colors }: Pick<DrawingBook, "colors">,
+  index: number | undefined,
+): readonly [number, number, number, number] {
+  const channels = colors[index ?? -1]?.day?.match(/[\da-f]{2}/gu) ?? [];
+  const levels = channels.map((channel) => Number.parseInt(channel, HEX));
+  const [red = 0, green = 0, blue = 0, opacity = 0] = levels;
 
-    return isPageWhite([red, green, blue, opacity / FULL]);
-  };
+  return [red, green, blue, opacity / FULL];
+}
+
+/** Whether a color of the book is the page's own. */
+export function pageColorOf(book: Pick<DrawingBook, "colors">) {
+  return (index: number | undefined): boolean => isPageWhite(dayColorOf(book, index));
 }
 
 export function shapesOf(book: DrawingBook, picture: number): DrawingShape[] {
