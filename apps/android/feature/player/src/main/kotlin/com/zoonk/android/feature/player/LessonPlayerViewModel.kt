@@ -315,6 +315,7 @@ class LessonPlayerViewModel(
 
     /** The start didn't get through. The lesson plays on, and the next answer or Continue sends it again. */
     private var startFailed = false
+    private var picturesFollowed: Job? = null
     private val checksAwaitingRun = mutableListOf<Job>()
     private var admittedRunId: UUID? = null
     private var clock: LessonClock? = null
@@ -739,8 +740,8 @@ class LessonPlayerViewModel(
      * under its next round: the resumed run puts its retry straight on screen, and that retry starts over.
      */
     private fun keepWork(state: LessonPlayerState) {
-        // Until a run starts it holds none of the saved work, so what's saved waits for the run that restores it.
-        if (state.run !is LessonRun.Started) return
+        // Until a run starts or fails to, it holds none of the saved work, which either brings back.
+        if (state.run !is LessonRun.Started && !startFailed) return
         val checked = state.results.keys
         val touched = state.answers.keys.filterTo(mutableSetOf()) { state.steps[it]?.answersOnTouch == true }
         saved[ROUNDS] = HashMap(state.rounds + checked.associateWith { state.round(it) + 1 })
@@ -1291,7 +1292,7 @@ class LessonPlayerViewModel(
                         mutableState.value = state
                         leaveOutUnanswerable(opening = true)
                         if (hasHeld) sendUnsent()
-                        work.launch { followLatePictures() }
+                        followPictures()
                     }
 
                     StartOutcome.SetupRequired -> {
@@ -1316,6 +1317,7 @@ class LessonPlayerViewModel(
         startFailed = true
         hasUnsent = unsaved.values.any { it.isNotEmpty() }
         mutableState.update { it?.withSavedWork() }
+        followPictures()
     }
 
     private fun restartFailed() {
@@ -1423,6 +1425,10 @@ class LessonPlayerViewModel(
             if (sessions.current != owner) return
             store.lesson(lessonId).refresh()
         }
+    }
+
+    private fun followPictures() {
+        if (picturesFollowed?.isActive != true) picturesFollowed = work.launch { followLatePictures() }
     }
 
     private suspend fun followLatePictures() {

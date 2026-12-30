@@ -74,7 +74,12 @@ export function usePractice({ stepId, reopened }: Props) {
     signal?: AbortSignal,
   ) {
     if (!runId) {
-      actions.retryStart();
+      if (practiceAction === "defer") {
+        actions.deferPractice?.(stepId);
+      } else {
+        actions.retryStart();
+      }
+
       return;
     }
 

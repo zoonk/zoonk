@@ -80,7 +80,8 @@ function useCompletionSave({
 }: Pick<ActionsInput, "adapters" | "dispatch" | "state"> &
   Pick<ReturnType<typeof useLessonRun>, "closeClock" | "ensureRun" | "flushUnsaved" | "startRun">) {
   const saveCompletion = useEffectEvent(async () => {
-    const [allSaved, run] = await Promise.all([flushUnsaved(), ensureRun()]);
+    const run = await ensureRun();
+    const allSaved = run !== null && (await flushUnsaved());
 
     const skippedWritingStepIds = state.skippedWritingStepIds.filter(
       (id) => !state.openerIds.includes(id),
