@@ -31,25 +31,14 @@ struct MonthChoice: View {
 private struct RoleDateField: View {
   let title: Text
   @Binding var date: RoleDate
-  var ongoing = false
-  @ScaledMetric private var rowHeight = 36.0
   var body: some View {
     Section {
-      Group {
-        if ongoing {
-          Text(
-            "Now", tableName: "People",
-            comment: "In the place of a job's end, while somebody still has it."
-          ).foregroundStyle(.mutedForeground)
-        } else {
-          AccessibilityStack(spacing: 10) {
-            MonthChoice(month: $date.month)
-            TextField(text: $date.year) {
-              Text("Year", tableName: "People", comment: "A four-digit year.")
-            }.keyboardType(.numberPad)
-          }
-        }
-      }.frame(minHeight: rowHeight)
+      AccessibilityStack(spacing: 10) {
+        MonthChoice(month: $date.month)
+        TextField(text: $date.year) {
+          Text("Year", tableName: "People", comment: "A four-digit year.")
+        }.keyboardType(.numberPad)
+      }
     } header: {
       title
     }
@@ -142,9 +131,10 @@ struct RoleEditor: View {
       company
       RoleDateField(
         title: Text("Start date", tableName: "People", comment: "When you started."), date: $start)
-      RoleDateField(
-        title: Text("End date", tableName: "People", comment: "When you finished."), date: $end,
-        ongoing: current)
+      if !current {
+        RoleDateField(
+          title: Text("End date", tableName: "People", comment: "When you finished."), date: $end)
+      }
       if reversed {
         Text(
           "This ends before it starts.", tableName: "People", comment: "Invalid dates for a job."

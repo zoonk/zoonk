@@ -566,9 +566,6 @@
     },
     "Job title" : {
       "comment" : "[own-job] The field for the title of a job somebody has or had."
-    },
-    "Now" : {
-      "comment" : "In the place of a job's end, while somebody still has it."
     }
   },
   "version" : "1.0"
