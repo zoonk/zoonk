@@ -1,0 +1,111 @@
+import { type Page } from "@playwright/test";
+import { db, tables } from "@zoonk/db";
+import { openBlobs } from "@zoonk/e2e/open-blobs";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { siteAccount } from "./site-account";
+import { expect, test } from "./test";
+
+const TITLE = "Send an invoice";
+const FIRST = "In two minutes you’ll have this.";
+const LAST = "Sent. You’ll know when it’s paid.";
+
+const line = (page: Page) => page.locator("[data-line-field]");
+
+/** Three pictures of a screen, each unlike the others. */
+async function takePictures(page: Page) {
+  const pictures: { buffer: Buffer; mimeType: string; name: string }[] = [];
+
+  for (const height of [700, 640, 580]) {
+    pictures.push({
+      // oxlint-disable-next-line no-await-in-loop -- One page shows one thing at a time.
+      buffer: await page.screenshot({ clip: { height, width: 900, x: 0, y: 0 } }),
+      mimeType: "image/png",
+      name: `${String(height)}.png`,
+    });
+  }
+
+  return pictures;
+}
+
+test("makes a lesson from three pictures, tries it, and a visitor takes it", async ({
+  browser,
+  context,
+  page,
+  visitSite,
+}) => {
+  const [account, { organization }] = await Promise.all([siteAccount(), brandSiteFixture()]);
+  const host = `${organization.slug}.zoonk.app`;
+
+  await Promise.all([
+    openBlobs(context),
+    db
+      .insert(tables.members)
+      .values({ organizationId: organization.id, role: "owner", userId: account.userId }),
+  ]);
+
+  const origin = await visitSite({ cookie: account.cookies, host });
+  await page.goto(`${origin}/dashboard/lessons`);
+  await page.getByRole("link", { name: "New lesson" }).click();
+  await page.getByRole("button", { name: /Do something with it/u }).click();
+  await page.getByRole("textbox", { name: "Name of the lesson" }).fill(TITLE);
+  await page.keyboard.press("Enter");
+
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles(await takePictures(page));
+
+  await page.waitForURL(/\/dashboard\/lessons\/[0-9a-f-]{36}$/u);
+
+  await line(page).click();
+  await page.keyboard.type(FIRST);
+  await page.keyboard.press("Enter");
+
+  await page.getByRole("button", { name: "Ring what they press" }).click();
+  await line(page).click();
+  await page.keyboard.type("Press Send.");
+  await page.keyboard.press("Enter");
+
+  await expect(line(page)).toHaveText("");
+
+  await page.keyboard.type(LAST);
+  await page.keyboard.press("Enter");
+
+  await page.getByRole("textbox", { name: "Button" }).fill("Open Invoices");
+  await page.getByRole("textbox", { name: "Opens" }).fill("example.com/invoices");
+  await page.getByRole("button", { name: "Try it" }).click();
+
+  await expect(page.getByText(FIRST)).toBeVisible();
+
+  await page.goBack();
+  await page.reload();
+  await page.getByRole("button", { name: /Where it leads/u }).click();
+  await page.getByRole("button", { name: "Publish" }).click();
+
+  const open = page.getByRole("link", { name: "See it" });
+
+  await expect(open).toBeVisible();
+
+  const visitor = await browser.newContext();
+  await openBlobs(visitor);
+  const lesson = await visitor.newPage();
+  await lesson.goto(`${origin}${await open.getAttribute("href")}`);
+
+  await expect(lesson.getByText(FIRST)).toBeVisible();
+  await expect(lesson.getByRole("img").first()).toBeVisible();
+
+  await lesson.keyboard.press("Enter");
+
+  await expect(lesson.getByText("Press Send.")).toBeVisible();
+
+  await lesson.keyboard.press("Enter");
+
+  await expect(lesson.getByText(LAST)).toBeVisible();
+
+  await expect(lesson.getByRole("link", { name: "Open Invoices" })).toHaveAttribute(
+    "href",
+    /^https:\/\/example\.com\/invoices/u,
+  );
+
+  await visitor.close();
+});
