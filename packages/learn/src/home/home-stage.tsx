@@ -16,6 +16,40 @@ import { canStartStop, getStopKind } from "../session/set-stops";
 import { usePageNames } from "../shell/use-page-names";
 import { useHome } from "./home-context";
 
+const HEADING_CLASS = "flex items-baseline justify-between gap-3";
+
+const HEADING_NAME_CLASS =
+  "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold wrap-anywhere lg:text-xl lg:tracking-tight";
+
+const ALL_STAGES_CLASS = "relative flex shrink-0 items-center text-xs font-medium lg:text-sm";
+
+function AllStagesWords() {
+  const { stages } = usePageNames();
+
+  return (
+    <>
+      {stages}
+      <RowChevron />
+    </>
+  );
+}
+
+/** The heading before the stage is known: its name on the way, and the words every plan shows. */
+export function StageHeadingSkeleton() {
+  return (
+    <div className={HEADING_CLASS} data-slot="stage-heading">
+      <span className={cn(HEADING_NAME_CLASS, "gap-x-0")}>
+        {/* An empty line of the name's own text, so the words beside it sit where they will. */}
+        {"\u200B"}
+        <Skeleton className="h-4 w-40 rounded-sm" />
+      </span>
+      <span className={ALL_STAGES_CLASS}>
+        <AllStagesWords />
+      </span>
+    </div>
+  );
+}
+
 /** What the page is about, and the way to every stage. */
 export function StageHeading({
   hasStages,
@@ -28,21 +62,22 @@ export function StageHeading({
   title: string;
 }) {
   const routes = useLearnRoutes();
-  const { stages } = usePageNames();
 
   return (
-    <div className="flex items-baseline justify-between gap-3" data-slot="stage-heading">
-      <h1 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold wrap-anywhere lg:text-xl lg:tracking-tight">
+    <div className={HEADING_CLASS} data-slot="stage-heading">
+      <h1 className={HEADING_NAME_CLASS}>
         {title}
         {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
       </h1>
       {hasStages && (
         <LearnLink
-          className="hit-area press group/busy focus-visible:ring-ring/50 relative flex shrink-0 items-center rounded-md text-xs font-medium outline-none focus-visible:ring-[3px] lg:text-sm"
+          className={cn(
+            ALL_STAGES_CLASS,
+            "hit-area press group/busy focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-[3px]",
+          )}
           href={routes.stages}
         >
-          {stages}
-          <RowChevron />
+          <AllStagesWords />
         </LearnLink>
       )}
     </div>
