@@ -281,6 +281,9 @@ struct LessonCompletionView: View {
       title
         .typeStyle(.heroTitle)
         .accessibilityAddTraits(.isHeader)
+        .announcesAlert(
+          completion.status == .failed
+            ? String(localized: "Your lesson isn’t saved yet", table: "Player") : nil)
     }
 
     switch completion.status {
@@ -290,7 +293,7 @@ struct LessonCompletionView: View {
       ProgressView()
     case .failed:
       SaveFailureNotice(
-        failures: completion.saveFailures,
+        failures: completion.saveFailures, firstMessage: nil,
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()

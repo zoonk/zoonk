@@ -208,6 +208,9 @@ private sealed interface CheckOutcome {
 private sealed interface StartOutcome {
     data object SetupRequired : StartOutcome
 
+    /** It didn't get through, so the lesson plays on. */
+    data object Failed : StartOutcome
+
     data class Started(
         val run: LibraryLessonRun,
     ) : StartOutcome
@@ -309,6 +312,9 @@ class LessonPlayerViewModel(
     private var owner = sessions.current
     private var work = openScope()
     private var starting: Job? = null
+
+    /** The start didn't get through. The lesson plays on, and the next answer or Continue sends it again. */
+    private var startFailed = false
     private val checksAwaitingRun = mutableListOf<Job>()
     private var admittedRunId: UUID? = null
     private var clock: LessonClock? = null
@@ -416,6 +422,7 @@ class LessonPlayerViewModel(
 
         work.cancel()
         work = openScope()
+        startFailed = false
         if (owner != session) {
             activated = false
             firstAnswer = null
@@ -1060,6 +1067,7 @@ class LessonPlayerViewModel(
      */
     fun check() {
         activate()
+        restartFailed()
         val state = mutableState.value ?: return
         val step = state.currentStep ?: return
         val answer = state.answers[step.id] ?: return
@@ -1232,7 +1240,7 @@ class LessonPlayerViewModel(
             }
 
             is MutationResult.Failed -> {
-                dispatch(LessonAction.RunRefused(LessonRefusal.Failed))
+                failStart()
             }
 
             MutationResult.Obsolete -> {
@@ -1246,6 +1254,7 @@ class LessonPlayerViewModel(
         if (!activated) return
         val opened = lesson ?: return
         val asked = visit.number
+        startFailed = false
         mutableState.update { state -> state?.takeUnless { it.run is LessonRun.Refused } ?: state?.copy(run = LessonRun.Idle) }
         starting =
             work.launch {
@@ -1290,6 +1299,10 @@ class LessonPlayerViewModel(
                         openElsewhere.send(asked, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Learn)
                     }
 
+                    StartOutcome.Failed -> {
+                        failStart()
+                    }
+
                     is StartOutcome.Refused -> {
                         val current = mutableState.value ?: openingState(opened, now())
                         mutableState.value = reduce(current, LessonAction.RunRefused(outcome.refusal), now())
@@ -1298,9 +1311,20 @@ class LessonPlayerViewModel(
             }
     }
 
+    /** Only an answer that couldn't be saved says so; what the learner had before Android closed the app shows without the run. */
+    private fun failStart() {
+        startFailed = true
+        hasUnsent = unsaved.values.any { it.isNotEmpty() }
+        mutableState.update { it?.withSavedWork() }
+    }
+
+    private fun restartFailed() {
+        if (startFailed) retryStart()
+    }
+
     /** Null when the session that opened the lesson isn't current anymore. */
     private suspend fun start(runId: String?): StartOutcome? {
-        val shows = if (runId == null) ShownFailure.LessonNotOpened else ShownFailure.ChangeNotSaved
+        val shows = if (runId == null) ShownFailure.AnswersNotSent else ShownFailure.ChangeNotSaved
         val result =
             cache.request(shows = shows) { session ->
                 if (session != owner) return@request null
@@ -1321,7 +1345,7 @@ class LessonPlayerViewModel(
             }
 
             is MutationResult.Failed -> {
-                StartOutcome.Refused(LessonRefusal.Failed)
+                StartOutcome.Failed
             }
 
             MutationResult.Obsolete -> {
@@ -1358,10 +1382,17 @@ class LessonPlayerViewModel(
             state = reduce(state, LessonAction.SkipSkill(DaySkill.Writing, opening = true), started)
         }
 
-        // After the server's answers rebuild the run, what the learner did and hadn't checked comes back on the screens the
-        // run has no answer for, under the round it was saved in, when Android closed the app in the background; what they
-        // entered on this visit stays. A screen the run answered moves past its saved round, so its canvas draws that
-        // answer instead of the work saved there.
+        return state.withFirstAnswer(started).withSavedWork()
+    }
+
+    /**
+     * After the server's answers rebuild the run, what the learner did and hadn't checked comes back on the screens the run
+     * has no answer for, under the round it was saved in, when Android closed the app in the background; what they entered
+     * on this visit stays. A screen the run answered moves past its saved round, so its canvas draws that answer instead of
+     * the work saved there.
+     */
+    private fun LessonPlayerState.withSavedWork(): LessonPlayerState {
+        val resumed = this
         val rounds = saved.get<Map<String, Int>>(ROUNDS).orEmpty().filterKeys { it !in workedHere }
         val revealed = saved.get<Map<String, Int>>(REVEALED).orEmpty()
         val answers =
@@ -1371,7 +1402,6 @@ class LessonPlayerViewModel(
                 .mapValues { (_, json) ->
                     ApiJson.decodeFromString(LessonAnswer.serializer(), json)
                 }.filterKeys { it !in workedHere }
-        val resumed = state.withFirstAnswer(started)
         val unanswered = { id: String -> id !in resumed.results && id in resumed.steps && id !in resumed.revealed }
         val shown = revealed.filterKeys(unanswered)
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
@@ -1518,7 +1548,7 @@ class LessonPlayerViewModel(
 
     fun resendUnsaved() {
         sendClock()
-        if (admittedRunId == null) return
+        if (admittedRunId == null) return restartFailed()
         if (unsaved.isNotEmpty() && resending?.isActive != true) work.launch { sendUnsent() }
     }
 
@@ -1641,6 +1671,7 @@ class LessonPlayerViewModel(
 
     private suspend fun awaitRun(): Boolean {
         if (!activated) return false
+        restartFailed()
         starting?.join()
         return sessions.current == owner && mutableState.value?.run is LessonRun.Started
     }

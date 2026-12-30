@@ -59,6 +59,9 @@ final class LessonPlayerStore {
   private var acted = false
   private var workedHere: Set<String> = []
   private var starting: Task<Void, Never>?
+  /// The start didn't get through. The lesson plays on, and the next answer or Continue sends it
+  /// again.
+  private var startFailed = false
   private(set) var isVisible = true
   private var hasLeft = false
   private var clock: (input: Components.Schemas.LessonClockInput, send: ClockSend)?
@@ -377,6 +380,7 @@ final class LessonPlayerStore {
 
     starting?.cancel()
     starting = nil
+    startFailed = false
     if identity == self.identity, case .refused = state?.run, !refresh {
       state?.retryRun()
       beginStart()
@@ -689,7 +693,7 @@ final class LessonPlayerStore {
       return false
     case .failed:
       self.stopOpening = nil
-      state?.refuseRun(.failed)
+      failStart()
       return false
     case .obsolete:
       self.stopOpening = nil
@@ -697,8 +701,22 @@ final class LessonPlayerStore {
     }
   }
 
+  /// Only an answer that couldn't be saved says so.
+  private func failStart() {
+    startFailed = true
+    sendFailed = !held.isEmpty
+  }
+
+  private func restartFailed() {
+    guard startFailed else { return }
+    startFailed = false
+    starting = nil
+    beginStart()
+  }
+
   func ensureRun() async -> Bool {
     activate()
+    restartFailed()
     await starting?.value
     return state?.runId != nil && !Task.isCancelled
   }
@@ -791,6 +809,7 @@ final class LessonPlayerStore {
     case .setupRequired:
       screen = .setupRequired(startsForGoalID ?? goalID)
       return
+    case .failure(.failed): failStart()
     case .failure(let refusal): self.state?.refuseRun(refusal)
     }
     guard var state = self.state else { return }
@@ -1636,6 +1655,7 @@ final class LessonPlayerStore {
   /// since, and each save sends the screens that stopped again, including one whose send was out
   /// when the save came and then failed.
   func sendUnsaved() {
+    restartFailed()
     sendClock()
     placeSaves?.send()
     for stepId in Set(held.map(\.stepId)) {
