@@ -15,7 +15,13 @@ import { useHome } from "./home-context";
 import { HEADING_CLASS } from "./home-layout";
 
 const HEADING_NAME_CLASS =
-  "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold wrap-anywhere lg:text-xl lg:tracking-tight";
+  "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold lg:text-xl lg:tracking-tight";
+
+/** With large text, "All stages" goes under a name whose longest word doesn't fit beside it. */
+const HEADING_NAME_STYLE: React.CSSProperties = {
+  flex: "1 1 min-content",
+  overflowWrap: "break-word",
+};
 
 /** The heading before the stage is known: its name on the way, and the words every plan shows. */
 export function StageHeadingSkeleton() {
@@ -45,8 +51,8 @@ export function StageHeading({
   title: string;
 }) {
   return (
-    <div className={HEADING_CLASS} data-slot="stage-heading">
-      <h1 className={HEADING_NAME_CLASS}>
+    <div className={cn(HEADING_CLASS, "flex-wrap")} data-slot="stage-heading">
+      <h1 className={HEADING_NAME_CLASS} style={HEADING_NAME_STYLE}>
         {title}
         {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
       </h1>
