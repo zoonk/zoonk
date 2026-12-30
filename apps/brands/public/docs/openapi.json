@@ -1474,7 +1474,7 @@
     },
     "/companies/{company}/courses": {
       "get": {
-        "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+        "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
         "operationId": "list_courses",
         "security": [
           {
@@ -1483,7 +1483,7 @@
             ]
           }
         ],
-        "summary": "Courses",
+        "summary": "Lessons and courses",
         "parameters": [
           {
             "in": "path",
@@ -1518,7 +1518,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Courses",
+            "description": "Lessons and courses",
             "content": {
               "application/json": {
                 "schema": {
@@ -1550,6 +1550,21 @@
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "why",
+                                  "howTo"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it"
                           },
                           "language": {
                             "type": "string"
@@ -1593,6 +1608,7 @@
                           "audience",
                           "description",
                           "id",
+                          "kind",
                           "language",
                           "productId",
                           "title",
@@ -1732,6 +1748,21 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "why",
+                            "howTo"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it"
+                    },
                     "language": {
                       "type": "string"
                     },
@@ -1819,6 +1850,7 @@
                     "audience",
                     "description",
                     "id",
+                    "kind",
                     "language",
                     "productId",
                     "title",

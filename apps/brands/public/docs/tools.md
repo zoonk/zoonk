@@ -12,7 +12,7 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | Your products | `list_products` | `brand products` | `GET /products` |
 | What customers struggle with, most common first | `list_problems` | `brand problems` | `GET /problems` |
 | One problem, and what people wrote about it | `get_problem` | `brand problem` | `GET /problems/{problemId}` |
-| Your courses, and how many people started each | `list_courses` | `brand courses` | `GET /courses` |
+| Your lessons and courses | `list_courses` | `brand courses` | `GET /courses` |
 | One course's chapters and lessons | `get_course` | `brand course` | `GET /courses/{courseId}` |
 | One lesson's screens | `get_lesson` | `brand lesson` | `GET /lessons/{lessonId}` |
 | One lesson's practice questions | `list_lesson_questions` | `brand lesson questions` | `GET /lessons/{lessonId}/questions` |

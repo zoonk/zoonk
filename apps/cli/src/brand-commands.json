@@ -111,7 +111,7 @@
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+    "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
     "file": false,
     "method": "GET",
     "options": [
@@ -128,7 +128,7 @@
       }
     ],
     "path": "/courses",
-    "summary": "Your courses, and how many people started each"
+    "summary": "Your lessons and courses"
   },
   {
     "arguments": [

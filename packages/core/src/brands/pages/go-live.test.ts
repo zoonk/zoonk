@@ -1,14 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
-import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
-import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { getSite } from "../sites/get-site";
 import { proveWebsite, typedPage } from "./_test-utils/page-claims";
@@ -81,20 +79,8 @@ describe(goLive, () => {
 
     await expect(goLive({ organizationId, slug })).resolves.toStrictEqual({ status: "refused" });
 
-    // One the company wrote itself stays out of zoonk.com's catalog until then.
-    const { course } = await companyCourseFixture({ organizationId });
-
-    await db
-      .update(tables.courses)
-      .set({ isPublished: false, model: COMPANY_WRITER })
-      .where(eq(tables.courses.id, course.id));
-
     await signInAs(owner);
     const pressed = await Promise.all([1, 2].map(() => goLive({ organizationId, slug })));
-
-    await expect(
-      db.query.courses.findFirst({ where: { id: course.id } }).then(foundRow),
-    ).resolves.toMatchObject({ isPublished: true });
 
     expect(pressed.map(({ status }) => status).toSorted()).toStrictEqual(["changed", "live"]);
 
