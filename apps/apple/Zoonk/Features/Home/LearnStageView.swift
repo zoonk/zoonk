@@ -44,7 +44,10 @@ extension Components.Schemas.StageCloser {
 }
 
 extension Components.Schemas.Road {
-  func drawing(buddy: BuddyLook, title: String, days: String? = nil) -> StudyRoad {
+  func drawing(
+    buddy: BuddyLook, title: String, days: String? = nil,
+    progress: Components.Schemas.GoalNumber? = nil
+  ) -> StudyRoad {
     var marks = [StudyRoad.Mark]()
     var here = current.map { StudyRoad.Place.stage($0.number) } ?? .flag
     for stage in stages {
@@ -60,6 +63,7 @@ extension Components.Schemas.Road {
     marks.append(.init(id: .flag, title: title))
     return StudyRoad(
       marks: marks, current: here, buddy: buddy, days: days,
+      percent: progress.flatMap { $0.total > 0 ? $0.words : nil },
       continues: stages.last?.number != total)
   }
 }
@@ -94,7 +98,8 @@ struct LearnStageView<Cover: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       if let road {
         StageRoad(
-          road: road.drawing(buddy: buddy, title: view.goal.displayName, days: days),
+          road: road.drawing(
+            buddy: buddy, title: view.goal.displayName, days: days, progress: view.progress?.value1),
           selected: selection?.number
         ) { place in
           switch place {

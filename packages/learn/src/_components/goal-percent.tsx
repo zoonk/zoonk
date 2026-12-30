@@ -8,8 +8,8 @@ import { ProgressRing } from "./progress-ring";
 
 const RING_STROKE = 15;
 
-/** The goal's one number, as a ring and a percent: its lessons done, or its language level's. */
-export function GoalPercent({
+/** The goal's one number, in words: its lessons done, or its language level's. */
+export function GoalPercentText({
   className,
   progress: { level, value },
 }: {
@@ -21,13 +21,9 @@ export function GoalPercent({
 
   return (
     <span
-      className={cn(
-        "text-success-text flex shrink-0 items-center gap-1 font-semibold tabular-nums",
-        className,
-      )}
+      className={cn("text-success-text font-semibold whitespace-nowrap tabular-nums", className)}
       data-slot="goal-percent"
     >
-      <ProgressRing className="size-3.5" share={value} strokeWidth={RING_STROKE} />
       <span aria-hidden="true">
         {level
           ? t({
@@ -52,6 +48,16 @@ export function GoalPercent({
               values: { percent },
             })}
       </span>
+    </span>
+  );
+}
+
+/** The number where no road draws it: with a ring. */
+export function GoalPercent({ className, progress }: { className?: string; progress: GoalNumber }) {
+  return (
+    <span className={cn("text-success-text flex shrink-0 items-center gap-1", className)}>
+      <ProgressRing className="size-3.5" share={progress.value} strokeWidth={RING_STROKE} />
+      <GoalPercentText progress={progress} />
     </span>
   );
 }

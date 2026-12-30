@@ -30,6 +30,8 @@ struct StudyRoad {
   let current: Place
   let buddy: BuddyLook
   var days: String?
+  /// How much of the goal is done, where the screen doesn't say it itself.
+  var percent: String?
   var continues = false
 }
 
@@ -116,6 +118,18 @@ struct StageRoad: View {
           )
           .frame(width: 0, height: 0, alignment: .bottom)
           .position(x: x, y: axis - layout.above)
+
+          if let percent = road.percent {
+            // Level with the buddy's face: ahead of it, or behind once it's at the flag.
+            let isBehind = road.current == .flag
+            Text(verbatim: percent)
+              .typeStyle(.snugReading.weight(.semibold).monospacedDigit())
+              .foregroundStyle(Color.successText)
+              .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+              .fixedSize()
+              .frame(width: 0, alignment: isBehind ? .trailing : .leading)
+              .position(x: x + (isBehind ? -30 : 30), y: axis - layout.above - 48)
+          }
         }
       }
       .frame(width: layout.width, height: proxy.size.height, alignment: .topLeading)

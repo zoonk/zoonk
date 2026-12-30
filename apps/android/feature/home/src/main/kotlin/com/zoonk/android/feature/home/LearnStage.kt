@@ -116,6 +116,7 @@ internal fun LearnStage(
                 onMark = actions.navigate,
                 onGoal = all,
                 selectedStage = picked?.stage?.number,
+                progress = day.progress,
             )
         }
         Column(Modifier.pageItem()) {

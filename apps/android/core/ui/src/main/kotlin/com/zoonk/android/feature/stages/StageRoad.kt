@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -63,6 +64,10 @@ import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.GoalNumber
+
+/** From the middle of the buddy to the number beside it. */
+private val BUDDY_SIDE = 30.dp
 
 enum class RoadCloser { Trickster, Call }
 
@@ -93,8 +98,9 @@ fun StageRoad(
     onGoal: () -> Unit,
     modifier: Modifier = Modifier,
     selectedStage: Long? = null,
+    progress: GoalNumber? = null,
 ) {
-    RoadStrip(road, buddy, modifier, selectedStage, onMark, onGoal)
+    RoadStrip(road, buddy, modifier, selectedStage, onMark, onGoal, progress = progress)
 }
 
 internal class RoadLayout(
@@ -195,6 +201,7 @@ internal fun RoadStrip(
     onMark: ((AppRoute) -> Unit)? = null,
     onGoal: (() -> Unit)? = null,
     fromStage: Long? = null,
+    progress: GoalNumber? = null,
     jump: () -> Float = { 1f },
 ) {
     val story = fromStage != null
@@ -296,6 +303,29 @@ internal fun RoadStrip(
                             expression = BuddyExpression.Happy,
                             reaction = if (story && layout.finished < 0) ActReaction(BuddyAct.Hop) else null,
                         )
+                    }
+                    if (progress != null && progress.total > 0) {
+                        // Level with the buddy's face: ahead of it, or behind once it's at the flag.
+                        val behind = layout.atGoal
+                        val start = if (behind) 0.dp else layout.here + BUDDY_SIDE
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .offset(start, -below - (if (layout.onRoad || behind) 0.dp else feet) - 36.dp)
+                                .width(if (behind) layout.here - BUDDY_SIDE else width - start),
+                            contentAlignment = if (behind) Alignment.CenterEnd else Alignment.CenterStart,
+                        ) {
+                            Text(
+                                progress.words(),
+                                maxLines = 1,
+                                softWrap = false,
+                                style =
+                                    MaterialTheme.typography.titleMedium
+                                        .copy(fontWeight = FontWeight.SemiBold)
+                                        .withTabularFigures(),
+                                color = colors.tertiary,
+                            )
+                        }
                     }
                 }
             }
