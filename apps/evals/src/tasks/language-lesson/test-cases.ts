@@ -991,6 +991,93 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
+      "The learner and her neighbor are only now meeting, so nobody says a name before it's asked and given: his first line is “Buongiorno.”, never “Buongiorno, Anna.”, and she never calls him Matteo until he has said who he is. Then the talk goes on as two people's would: he gives his name and asks how she is, she answers and asks back, he has to go and she says goodbye.",
+    id: "pt-it-first-lesson-asks-a-name",
+    userInput: {
+      chapterLines: [
+        "Buongiorno, Matteo",
+        "Sono Anna",
+        "Buongiorno, sono Anna",
+        "Arrivederci, Matteo",
+        "Buongiorno, sono Anna",
+        "Arrivederci, Matteo",
+      ],
+      chapterWording: [
+        {
+          pronunciation: "buon-DJÓR-no",
+          romanization: null,
+          text: "Buongiorno",
+          translation: "Bom dia",
+        },
+        { pronunciation: "SÔ-no", romanization: null, text: "sono", translation: "sou" },
+        {
+          pronunciation: "ar-ri-ve-DÊR-tchi",
+          romanization: null,
+          text: "Arrivederci",
+          translation: "Até logo",
+        },
+        {
+          explanation: "Use esta saudação ao encontrar Matteo durante o dia.",
+          romanization: null,
+          text: "Buongiorno, Matteo",
+          translation: "Bom dia, Matteo",
+        },
+        {
+          explanation: "Para se apresentar, coloque seu nome depois de “sono”.",
+          romanization: null,
+          text: "Sono Anna",
+          translation: "Sou Anna",
+        },
+        {
+          explanation:
+            "Ao conhecer alguém, você pode cumprimentar a pessoa e dizer seu nome em seguida.",
+          romanization: null,
+          text: "Buongiorno, sono Anna",
+          translation: "Bom dia, sou Anna",
+        },
+        {
+          explanation: "Use esta despedida quando Matteo estiver indo embora.",
+          romanization: null,
+          text: "Arrivederci, Matteo",
+          translation: "Até logo, Matteo",
+        },
+        {
+          explanation: "Depois da saudação, “sono” vem antes do seu nome.",
+          romanization: null,
+          text: "Buongiorno, sono Anna",
+          translation: "Bom dia, sou Anna",
+        },
+        {
+          explanation: "Esta despedida também serve para alguém que você acabou de conhecer.",
+          romanization: null,
+          text: "Arrivederci, Matteo",
+          translation: "Até logo, Matteo",
+        },
+      ],
+      chapterWords: ["Buongiorno", "sono", "Arrivederci"],
+      chaptersBefore: 0,
+      firstLesson: 2,
+      knownWords: [],
+      lastWords: ["Buongiorno", "sono", "Arrivederci"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Perguntar o nome de alguém e como está.",
+      lessonDescription:
+        "Perguntar o nome da outra pessoa e como ela está ajuda a continuar a conversa.",
+      lessonTitle: "Perguntar o nome de alguém e como está",
+      level: "A1–A2",
+      targetLanguage: "it",
+      theirLines: ["Arrivederci, Anna.", "Buongiorno, sono Matteo.", "Devo andare. Arrivederci."],
+      unitCanDos: [
+        "Cumprimentar alguém, dizer seu nome e se despedir",
+        "Perguntar o nome de alguém e como está",
+        "Pedir algo com educação, agradecer e pedir desculpas",
+        "Dizer que não entendeu e pedir para repetir",
+      ],
+      unitTitle: "Conhecer alguém pela primeira vez",
+    },
+  },
+  {
+    expectations:
       "Every line the other person says is as short as the learner's own (16 beats at most), leaving included, with one untaught phrase of 9 beats at most (never そろそろ しつれいします). No new phrase takes more than 10 beats: nice to meet you is はじめまして, whoever says it, and never よろしく おねがいします. Text in English says what to say, in whole natural sentences (“Say you're glad to meet him”), never “acknowledge” or “return the courtesy”, nor with a word missing (“Say you're glad to meet”). The romanization is all in small letters, names too.",
     id: "en-ja-first-lesson-short-to-hear",
     userInput: {
