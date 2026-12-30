@@ -3,6 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type SkillTest, type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { getString } from "@zoonk/utils/json";
 import { countWords } from "@zoonk/utils/string";
 import { connectedTalkSeconds } from "../language/conversations/_utils/live-call-money";
 import { unchanged } from "../learner/_utils/write-learner-change";
@@ -26,9 +27,9 @@ export async function submitSkillTestText(
       return unchanged(INVALID);
     }
 
-    // A save landing late never replaces what's being graded.
+    // A save landing late never replaces what's being graded, and only the same words were saved.
     if (state.stage !== "writing" || isBeingGraded(state.writing?.answer)) {
-      return unchanged(READY);
+      return unchanged(getString(state.writing?.answer, "text") === text ? READY : INVALID);
     }
 
     const { dueAt, level, pausedAt } = state.sitting;

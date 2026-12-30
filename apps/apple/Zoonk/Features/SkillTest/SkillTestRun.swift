@@ -19,16 +19,20 @@ extension SkillSitting {
   }
 }
 
+/// What reached the server too late to count.
+private enum LostPart { case answer, text }
+
 struct SkillTestRun: View {
   @Environment(SkillTestStore.self) private var store
   @Environment(AppRouter.self) private var router
   @Environment(\.scenePhase) private var scene
   @State private var test: SkillSitting
   @State private var deadline: Date?
-  @State private var request = VisitRequest<SkillSitting>()
-  @State private var saving = VisitRequest<SkillSitting>()
+  @State private var request = VisitRequest<SkillSent>()
+  @State private var saving = VisitRequest<SkillSent>()
   @State private var failure: SkillAction?
   @State private var failureCount = 0
+  @State private var lost: LostPart?
   @State private var draft: PracticeAnswer?
   @State private var text: String
   @State private var textFailed = false
@@ -50,6 +54,9 @@ struct SkillTestRun: View {
     _test = State(initialValue: initial)
     _deadline = State(initialValue: initial.deadline)
     _text = State(initialValue: initial.unsentText ?? initial.writing?.text ?? "")
+    if initial.stage == .finish, initial.unsentText?.pageWords.isEmpty == false {
+      _lost = State(initialValue: .text)
+    }
   }
 
   private var stopped: Bool { test.stage == .paused }
@@ -59,7 +66,7 @@ struct SkillTestRun: View {
   private var expired: Bool { (deadline?.timeIntervalSinceNow ?? 1) <= 0 }
   /// Words no save took yet: nothing is graded, or called saved, before they go.
   private var owed: String? {
-    test.unsentText.flatMap { $0.pageWords.isEmpty ? nil : $0 }
+    lost == .text ? nil : test.unsentText.flatMap { $0.pageWords.isEmpty ? nil : $0 }
   }
   private var item: String? { test.next?.value1.itemId }
   private var feedback: FeedbackContext {
@@ -202,9 +209,9 @@ struct SkillTestRun: View {
           } else {
             Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
           }
-          if owed == nil {
-            Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(
-              .mutedForeground)
+          // Opened once the time was up, all it knows is what this phone never sent.
+          if lost != nil || (owed == nil && initial.stage != .finish) {
+            savedLine.foregroundStyle(.mutedForeground)
           }
         }
       }.frame(maxWidth: 600, alignment: .leading).scenePadding()
@@ -219,6 +226,22 @@ struct SkillTestRun: View {
       ) {
         send(stopped ? .resume : .finish)
       }
+    }
+  }
+
+  private var savedLine: Text {
+    switch lost {
+    case .answer:
+      Text(
+        "Your last answer wasn’t saved.", tableName: "SkillTest",
+        comment: "Under “Time’s up”: the last answer in a test arrived after its time ended.")
+    case .text:
+      Text(
+        "Your last changes weren’t saved.", tableName: "SkillTest",
+        comment:
+          "Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved."
+      )
+    case nil: Text("Your answers are saved.", tableName: "SkillTest")
     }
   }
 
@@ -332,7 +355,11 @@ struct SkillTestRun: View {
     if case .text(_, done: true) = failure, let failure {
       send(failure)
     } else if !locked {
-      send(expired ? owed.map { .text($0, done: true) } ?? .read : .read)
+      if expired, let owed {
+        send(.text(owed, done: true))
+      } else if !expired || !asking {
+        send(.read)
+      }
     }
   }
 
@@ -340,11 +367,11 @@ struct SkillTestRun: View {
     guard !locked, test.stage == .writing, let unsent = test.unsentText else { return }
     saving.run {
       await store.send(.text(unsent, done: false), id: test.id)
-    } then: { next in
-      textFailed = next == nil
-      if let next {
-        test.forgetText(unsent)
-        apply(next)
+    } then: { sent in
+      textFailed = sent == nil
+      if let sent {
+        if sent.isSaved { test.forgetText(unsent) }
+        apply(sent.sitting)
       }
     }
   }
@@ -360,6 +387,7 @@ struct SkillTestRun: View {
       sendingPass = false
     }
     if let writing = next.writing { text = next.unsentText ?? writing.text }
+    if next.result != nil, let unsent = next.unsentText { next.forgetText(unsent) }
     test = next
   }
 
@@ -379,30 +407,38 @@ struct SkillTestRun: View {
     if case .talk = action { unheard = false }
     request.run {
       await store.send(action, id: id)
-    } then: { next in
-      guard let next else {
+    } then: { sent in
+      guard let sent else {
         if case .read = action { return }
         fail(action)
         return
       }
+      let next = sent.sitting
       // The server's clock hadn't ended yet, so it still counts the words.
       if case .text(_, done: true) = action, expired, next.stage == .writing {
         fail(action)
         return
       }
       failureCount = 0
-      if case .text(let sent, _) = action {
+      if case .text(let words, _) = action {
         textFailed = false
-        if next.stage == .writing, let words = next.writing?.words {
-          overcount = max(0, WordCount.count(sent) - words + 1)
-        } else {
-          test.forgetText(sent)
+        if next.stage == .writing, let needed = next.writing?.words {
+          overcount = max(0, WordCount.count(words) - needed + 1)
+        } else if sent.isSaved {
+          test.forgetText(words)
+        }
+      }
+      if !sent.isSaved {
+        switch action {
+        case .answer where next.stage == .finish: lost = .answer
+        case .text where next.stage == .finish || next.stage == .speaking: lost = .text
+        default: break
         }
       }
       apply(next)
       checking = false
       switch action {
-      case .answer where next.stage == .finish && !expired: send(.finish)
+      case .answer where sent.isSaved && next.stage == .finish && !expired: send(.finish)
       case .talk:
         silent = next.stage == .speaking
         if next.stage == .finish { send(.finish) }

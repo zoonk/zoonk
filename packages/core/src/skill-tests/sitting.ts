@@ -132,11 +132,11 @@ export async function getSkillTest(id: string) {
 
 export async function answerSkillTest(id: string, input: Input): Promise<Saved> {
   return changeSitting(id, async (tx, state) => {
-    if (state.byItem.has(input.itemId) || state.stage === "finish" || state.stage === "finished") {
+    if (state.byItem.has(input.itemId)) {
       return unchanged({ status: "ready" });
     }
 
-    if (state.next?.id !== input.itemId) {
+    if (state.stage !== "question" || state.next?.id !== input.itemId) {
       return unchanged({ status: "invalidItem" });
     }
 

@@ -53,7 +53,7 @@ final class SkillTestTests: XCTestCase {
       clients: .test(RefusingServer(refused: "submitSkillTestTalk", json: speaking)),
       cache: AppCache(session: .preview(account: .planTestAccount)))
     let next = await store.send(.talk, id: "a")
-    XCTAssertEqual(next?.stage, .speaking)
+    XCTAssertEqual(next?.sitting.stage, .speaking)
   }
 
   private func sitting(stage: String, due: String) async throws -> SkillSitting {

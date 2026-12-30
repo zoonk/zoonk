@@ -1,13 +1,26 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { deviceStorage } from "../_utils/device-storage";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storage";
 import { useOffline } from "../_utils/use-connection";
 
 const SAVE_AFTER_MS = 1500;
 
 function draftKey(id: string) {
   return `zoonk-skill-test-text-${id}`;
+}
+
+function readTextDraft(id: string) {
+  return deviceStorage.get(draftKey(id));
+}
+
+/** The words this device has that no save took. */
+export function useKeptText(id: string) {
+  return useSyncExternalStore(
+    subscribeToDeviceStorage,
+    () => readTextDraft(id),
+    () => null,
+  );
 }
 
 /** What was sent never opens again. */
@@ -34,7 +47,7 @@ export function useTextDraft({
   const latest = useRef(saved);
 
   const restore = useEffectEvent(() => {
-    const onDevice = deviceStorage.get(draftKey(id));
+    const onDevice = readTextDraft(id);
 
     if (onDevice !== null && onDevice !== latest.current) {
       latest.current = onDevice;

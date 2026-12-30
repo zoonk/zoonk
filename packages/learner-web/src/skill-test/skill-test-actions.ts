@@ -7,7 +7,7 @@ import {
   skillTestTextSchema,
 } from "@zoonk/core/skill-tests/skill-test-contract";
 import { submitSkillTestTalk, submitSkillTestText } from "@zoonk/core/skill-tests/submissions";
-import { type SkillTestView } from "@zoonk/learn/skill-test/skill-test-types";
+import { type SkillTestSaved, type SkillTestView } from "@zoonk/learn/skill-test/skill-test-types";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
@@ -25,7 +25,7 @@ function readSaved(id: string, { status }: { status: string }): Promise<SkillTes
   return status === "ready" || status === "invalidItem" ? readSitting(id) : Promise.resolve(null);
 }
 
-/** Saves one part of a sitting and answers with what's next, or null when it wasn't taken. */
+/** Saves one part of a sitting and answers with what's next, or null when it didn't go through. */
 async function save<Input>({
   action,
   id,
@@ -38,7 +38,7 @@ async function save<Input>({
   input: unknown;
   schema: z.ZodType<Input>;
   write: (id: string, input: Input) => Promise<{ status: string }>;
-}): Promise<SkillTestView | null> {
+}): Promise<SkillTestSaved | null> {
   const parsed = schema.safeParse(input);
 
   if (!isUuid(id) || !parsed.success) {
@@ -46,7 +46,9 @@ async function save<Input>({
     return null;
   }
 
-  return readSaved(id, await write(id, parsed.data));
+  const saved = await write(id, parsed.data);
+  const view = await readSaved(id, saved);
+  return view && { isSaved: saved.status === "ready", view };
 }
 
 export async function readSkillTestAction(id: Unchecked<string>): Promise<SkillTestView | null> {
@@ -56,7 +58,7 @@ export async function readSkillTestAction(id: Unchecked<string>): Promise<SkillT
 export async function answerSkillTestAction(
   id: Unchecked<string>,
   input: unknown,
-): Promise<SkillTestView | null> {
+): Promise<SkillTestSaved | null> {
   return save({
     action: "answerSkillTestAction",
     id,
@@ -69,7 +71,7 @@ export async function answerSkillTestAction(
 export async function saveSkillTestTextAction(
   id: Unchecked<string>,
   input: unknown,
-): Promise<SkillTestView | null> {
+): Promise<SkillTestSaved | null> {
   return save({
     action: "saveSkillTestTextAction",
     id,

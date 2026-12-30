@@ -90,6 +90,13 @@ enum SkillAction {
   case text(String, done: Bool)
 }
 
+/// Where the sitting stands after a send. `isSaved` is false for what the server wouldn't take, such
+/// as what reached it too late.
+struct SkillSent {
+  let sitting: SkillSitting
+  var isSaved = true
+}
+
 extension APIClientFactory {
   func skillTestOptions(_ choice: SkillChoice, token: String) async throws -> SkillOptions {
     try await perform(token: token) { client in
@@ -229,17 +236,19 @@ extension SkillSitting {
     guard identity == cache.session.authenticatedSession else { throw CancellationError() }
   }
 
-  func send(_ action: SkillAction, id: String) async -> SkillSitting? {
+  func send(_ action: SkillAction, id: String) async -> SkillSent? {
     let domains: Set<DataDomain>
     if case .finish = action {
       domains = [.certificates, .myPage, .publicPages, .pageMission]
     } else {
       domains = []
     }
-    let result: MutationResult<SkillSitting> = await saves.save { [self] in
+    let result: MutationResult<SkillSent> = await saves.save { [self] in
       await cache.mutate(invalidating: domains) { [clients] session in
         let token = session.bearerToken
-        if case .read = action { return try await clients.skillTest(id, token: token) }
+        if case .read = action {
+          return SkillSent(sitting: try await clients.skillTest(id, token: token))
+        }
         if case .finish = action {
           let client = clients.makeStreamingClient(token: token)
           let answer = try await client.finishSkillTest(path: .init(skillTestId: id))
@@ -250,12 +259,14 @@ extension SkillSitting {
             guard cache.session.authenticatedSession == session else { throw CancellationError() }
             next = try await clients.skillTest(id, token: token)
           }
-          return next
+          return SkillSent(sitting: next)
         }
         do {
-          return try await clients.saveSkillTest(action, id: id, token: token)
+          return SkillSent(
+            sitting: try await clients.saveSkillTest(action, id: id, token: token))
         } catch is OutOfStep {
-          return try await clients.skillTest(id, token: token)
+          return SkillSent(
+            sitting: try await clients.skillTest(id, token: token), isSaved: false)
         }
       }
     }

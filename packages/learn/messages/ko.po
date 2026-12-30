@@ -12756,6 +12756,18 @@ msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
 msgstr "{count, plural, other {남은 영역}}"
 
+#. Under “Time’s up”: the last answer in a test arrived after its time ended.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "xmjb_A"
+msgid "Your last answer wasn’t saved."
+msgstr "마지막 답이 저장되지 않았어요."
+
+#. Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "rULINR"
+msgid "Your last changes weren’t saved."
+msgstr "마지막으로 수정한 내용이 저장되지 않았어요."
+
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "MtGSwA"

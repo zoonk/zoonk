@@ -12756,6 +12756,18 @@ msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
 msgstr "{count, plural, one {skill to go} other {skills to go}}"
 
+#. Under “Time’s up”: the last answer in a test arrived after its time ended.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "xmjb_A"
+msgid "Your last answer wasn’t saved."
+msgstr "Your last answer wasn’t saved."
+
+#. Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "rULINR"
+msgid "Your last changes weren’t saved."
+msgstr "Your last changes weren’t saved."
+
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "MtGSwA"

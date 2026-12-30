@@ -7,15 +7,16 @@ import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step
 import { ClockFace } from "../_components/task-clock";
 import { TaskFrame } from "../shell/task-frame";
 import { useSkillTestProgress } from "./skill-test-frame";
-import { type SkillTestView } from "./skill-test-types";
+import { type SentPart, type SkillTestView } from "./skill-test-types";
 
 /** The clock ran out, here or while they were away: the result waits for what they sent last. */
 export function SkillTestTimeUp({
   busy,
   exitHref,
   failures,
-  isSaved,
+  isOwed,
   isTimeUp,
+  lastSaved,
   onFinish,
   onRetry,
   view,
@@ -23,15 +24,31 @@ export function SkillTestTimeUp({
   busy: boolean;
   exitHref: string;
   failures: number;
-  /** False until the server has what they sent last. */
-  isSaved: boolean;
+  /** The server hasn't answered yet for what they sent last. */
+  isOwed: boolean;
   /** False when everything was answered in time and only the result is left to open. */
   isTimeUp: boolean;
+  /** Whether what they did last counts: the part that came too late, or null when it's not known. */
+  lastSaved: SentPart | "saved" | null;
   onFinish: () => void;
   onRetry: () => void;
   view: SkillTestView;
 }) {
   const t = useExtracted();
+
+  const lines = {
+    answer: t({
+      description: "Under “Time’s up”: the last answer in a test arrived after its time ended.",
+      message: "Your last answer wasn’t saved.",
+    }),
+    saved: t("Your answers are saved."),
+    text: t({
+      description:
+        "Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved.",
+      message: "Your last changes weren’t saved.",
+    }),
+  };
+
   const progress = useSkillTestProgress(view, { isComplete: !isTimeUp });
 
   return (
@@ -45,7 +62,7 @@ export function SkillTestTimeUp({
             <QuestionMainAction
               action="seeResult"
               busy={busy}
-              disabled={!isSaved}
+              disabled={isOwed}
               onPress={onFinish}
             />
           </QuestionActions>
@@ -64,7 +81,7 @@ export function SkillTestTimeUp({
                   message: "That’s everything",
                 })}
           </StepTitle>
-          {isSaved && <StepDetail>{t("Your answers are saved.")}</StepDetail>}
+          {lastSaved && <StepDetail>{lines[lastSaved]}</StepDetail>}
         </StepHeader>
       </StepCard>
     </TaskFrame>

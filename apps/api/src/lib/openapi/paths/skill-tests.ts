@@ -95,7 +95,8 @@ export const skillTestPaths = {
   },
   [`${sitting}/answers`]: {
     post: {
-      description: "Saves the next answer once. A repeated answer returns current progress.",
+      description:
+        "Saves the next answer once. A repeated answer returns current progress. A new one that arrives after the time ran out isn't saved: 422.",
       operationId: "answerSkillTest",
       requestBody: jsonBody(skillTestAnswerSchema),
       requestParams,
@@ -106,7 +107,7 @@ export const skillTestPaths = {
   [`${sitting}/texts`]: {
     post: {
       description:
-        "Saves the learner's text, replacing the last save, until `isDone` hands it in. No verdict.",
+        "Saves the learner's text, replacing the last save, until `isDone` hands it in. No verdict. Words that arrive after that, or after the time ran out, aren't saved: 422.",
       operationId: "submitSkillTestText",
       requestBody: jsonBody(skillTestTextSchema),
       requestParams,

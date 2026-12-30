@@ -13,9 +13,14 @@ export type SkillTestOption = SkillTestOptions["options"][number];
 
 export type SkillTestAnswer = { answer: StudyQuestionAnswer; durationMs: number; itemId: string };
 
+/** `isSaved` is false for what the server wouldn't take, such as what reached it too late. */
+export type SkillTestSaved = { isSaved: boolean; view: SkillTestView };
+
+export type SentPart = "answer" | "text";
+
 /** Every action answers with the sitting after it, or null when it didn't go through. */
 export type SkillTestActions = {
-  answer: (answer: SkillTestAnswer) => Promise<SkillTestView | null>;
+  answer: (answer: SkillTestAnswer) => Promise<SkillTestSaved | null>;
   call: CallConnectionActions;
   finish: () => Promise<SkillTestView | null>;
   read: () => Promise<SkillTestView | null>;
@@ -25,7 +30,7 @@ export type SkillTestActions = {
   saveText: (text: string) => Promise<boolean>;
   /** Hands in the call, which our server heard for itself. */
   sendTalk: () => Promise<SkillTestView | null>;
-  sendText: (text: string) => Promise<SkillTestView | null>;
+  sendText: (text: string) => Promise<SkillTestSaved | null>;
 };
 
 export type SkillTestPerson = { image: string | null; name: string };
