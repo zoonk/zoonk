@@ -3,7 +3,6 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
-import { type ProductAction } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ReactNode, createContext, use } from "react";
@@ -94,8 +93,8 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
-  /** The host's own button into the product, which it counts. Without it, a plain link. */
-  productAction?: (action: ProductAction) => ReactNode;
+  /** Someone pressed the button into the company's product. */
+  onProductOpen?: () => void;
   /** Beside that button: the company's next lesson. */
   productNext?: ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
@@ -112,6 +111,8 @@ type LessonPlayerConfig = {
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
   exampleLines: ExampleLines;
+  /** On a company's page, for someone who may have no account: only its screens, with no menu, side panel or note on what counts. */
+  isPageLesson: boolean;
   deferred?: { step: PlayableLibraryStep; stepIndex: number; runId: string; dismiss: () => void };
   lesson: Pick<
     PlayableLibraryLesson,

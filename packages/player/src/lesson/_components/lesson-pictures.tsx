@@ -31,14 +31,14 @@ import {
   pictureKey,
 } from "../_utils/lesson-pictures";
 import { getRingName } from "../_utils/ring-name";
-import { useLessonPlayer } from "../lesson-player-context";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import {
   type LessonPlayerAdapters,
   type PlayableLibraryStep,
   type PlayableStepImage,
 } from "../lesson-player-types";
 import { type LessonPictureFrame, LessonStepImage, PICTURE_FRAME_CLASS } from "./lesson-step-image";
-import { ProductPicture } from "./product-picture";
+import { ProductPicture, UpcomingProductPicture } from "./product-picture";
 
 const POLL_MS = 4000;
 
@@ -206,6 +206,16 @@ function getProductParts(step: PlayableLibraryStep) {
   return { frame, ring, ringName: getRingName(text) };
 }
 
+/** Every picture on a company's page is one of its product. A learner's own lesson has one here and there. */
+function useIsProductPicture() {
+  const { isPageLesson } = useLessonPlayerConfig();
+
+  return (
+    image: PlayableStepImage,
+    { frame, ring }: Pick<ReturnType<typeof getProductParts>, "frame" | "ring">,
+  ): boolean => isPageLesson || Boolean(image.clip ?? frame ?? ring);
+}
+
 function StepImage({
   frame,
   image,
@@ -218,9 +228,10 @@ function StepImage({
   step: PlayableLibraryStep;
 }) {
   const { actions } = useLessonPlayer();
+  const isProduct = useIsProductPicture();
   const { ringName = null, ...parts } = getProductParts(step);
 
-  return image.clip || parts.frame || parts.ring ? (
+  return isProduct(image, parts) ? (
     <ProductPicture
       {...parts}
       image={image}
@@ -299,23 +310,34 @@ function getFrame({ asks, hero }: { asks: boolean; hero: boolean }): LessonPictu
 
 export function UpcomingPictures({ steps }: { steps: readonly PlayableLibraryStep[] }) {
   const { drawn } = use(LessonPicturesContext);
+  const isProduct = useIsProductPicture();
 
-  const images = steps.flatMap((step) => {
+  const pictures = steps.flatMap((step) => {
     const image = ("image" in step ? step.image : null) ?? drawn[step.id];
     const options = "optionPictures" in step ? Object.values(step.optionPictures ?? {}) : [];
+    const parts = getProductParts(step);
 
-    return [...(image ? [image] : []), ...options];
+    return [
+      ...(image ? [{ frame: parts.frame, image, isProduct: isProduct(image, parts) }] : []),
+      ...options.map((option) => ({ frame: undefined, image: option, isProduct: false })),
+    ];
   });
 
-  if (images.length === 0) {
+  if (pictures.length === 0) {
     return null;
   }
 
   return (
     <Activity mode="hidden">
-      {images.map((image) => (
-        <LessonStepImage image={{ ...image, alt: "" }} key={image.id} loading="eager" />
-      ))}
+      {pictures.map(({ frame, image, isProduct: isCompany }, index) =>
+        isCompany ? (
+          // Two screens of a lesson can show parts of one picture.
+          // oxlint-disable-next-line react/no-array-index-key -- They have no state and never move.
+          <UpcomingProductPicture frame={frame} image={image} key={`${image.id}:${index}`} />
+        ) : (
+          <LessonStepImage image={{ ...image, alt: "" }} key={image.id} loading="eager" />
+        ),
+      )}
     </Activity>
   );
 }

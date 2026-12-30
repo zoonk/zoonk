@@ -109,6 +109,43 @@ function Clip({
   );
 }
 
+function Still({
+  alt,
+  frame,
+  image,
+  ...props
+}: Pick<React.ComponentProps<typeof Image>, "className" | "loading" | "preload"> & {
+  alt: string;
+  frame: PictureArea;
+  image: PlayableStepImage;
+}) {
+  const { height, width } = getSize(image);
+
+  return (
+    <Image
+      {...props}
+      alt={alt}
+      height={height}
+      sizes={getSizes(frame)}
+      src={toUrl(image.url)}
+      style={placePicture(frame)}
+      unoptimized={getPrivateBlobPathname(image.url) !== null}
+      width={width}
+    />
+  );
+}
+
+/** The picture of a screen still to come, asked for at the size it shows there, so it's ready when it does. */
+export function UpcomingProductPicture({
+  frame = WHOLE_PICTURE,
+  image,
+}: {
+  frame?: PictureArea;
+  image: PlayableStepImage;
+}) {
+  return <Still alt="" frame={frame} image={image} loading="eager" />;
+}
+
 /**
  * A real picture of a product: the part of it that matters, still or moving, and the one thing to
  * press on it. Pressing it goes on, as it would in the product.
@@ -131,7 +168,6 @@ export function ProductPicture({
 }) {
   const t = useExtracted();
   const { height, width } = getSize(image);
-  const style = placePicture(frame);
 
   return (
     <div
@@ -144,18 +180,14 @@ export function ProductPicture({
       style={pictureBoxStyle({ height: height * frame.height, width: width * frame.width })}
     >
       {image.clip ? (
-        <Clip clip={image.clip} image={image} style={style} />
+        <Clip clip={image.clip} image={image} style={placePicture(frame)} />
       ) : (
-        <Image
+        <Still
           alt={image.alt}
           className="absolute max-w-none"
-          height={height}
+          frame={frame}
+          image={image}
           preload={priority}
-          sizes={getSizes(frame)}
-          src={toUrl(image.url)}
-          style={style}
-          unoptimized={getPrivateBlobPathname(image.url) !== null}
-          width={width}
         />
       )}
       {ring && (

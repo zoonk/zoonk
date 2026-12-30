@@ -35,6 +35,7 @@ function HookGuess({
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
   const showsPicture = useShowsAskedPicture(step);
+  const { isPageLesson } = useLessonPlayerConfig();
 
   if (step.content.variant !== "guess") {
     return null;
@@ -53,7 +54,7 @@ function HookGuess({
     selectedId,
   };
 
-  const chip = (
+  const chip = !isPageLesson && (
     <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
       {t({
         description:

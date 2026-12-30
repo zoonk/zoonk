@@ -257,10 +257,10 @@ export function LessonPlayerShell() {
  * same in every lesson.
  */
 function useDotPaper(): boolean {
-  const { lesson } = useLessonPlayerConfig();
+  const { isPageLesson, lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
 
-  if (state.run.status === "refused" || state.phase === "completed") {
+  if (isPageLesson || state.run.status === "refused" || state.phase === "completed") {
     return false;
   }
 
@@ -276,7 +276,7 @@ function useDotPaper(): boolean {
 
 function LessonPlayerFrame() {
   const t = useExtracted();
-  const { adapters, slots } = useLessonPlayerConfig();
+  const { adapters, isPageLesson, slots } = useLessonPlayerConfig();
   const { actions, screen, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -291,7 +291,7 @@ function LessonPlayerFrame() {
   const isPlaying = getPlayStep(screen) !== null && screen.practice?.view === "exercise";
 
   const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd || isPlaying
+    isPageLesson || state.run.status === "refused" || hostDrawsEnd || isPlaying
       ? undefined
       : getTaskAsideRootProps();
 

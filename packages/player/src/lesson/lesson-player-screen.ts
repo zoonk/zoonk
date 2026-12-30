@@ -168,6 +168,11 @@ function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | nu
     return false;
   }
 
+  // It ends on a button into the company's product, so there's nothing after it to turn to.
+  if (step.kind === "explanation" && step.content.action) {
+    return false;
+  }
+
   return (
     state.phase === "feedback" ||
     (state.phase === "playing" && isReadStep(step) && !awaitsDrawnPlay(state, step))
