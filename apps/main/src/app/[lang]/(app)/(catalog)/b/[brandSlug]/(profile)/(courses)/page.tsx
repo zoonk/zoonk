@@ -19,20 +19,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getExtracted();
 
   return getBrandMetadata({
-    describe: (brand) => ({
-      description:
-        brand.line ??
-        t(
-          "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
-          { brand: brand.name },
-        ),
-      isIndexed: brand.allCourses.length > 0 || brand.line !== null,
-      title: t({
-        description: "A search result's title for a brand's page. {brand} is its name.",
-        message: "Learn to use {brand}",
-        values: { brand: brand.name },
-      }),
-    }),
+    describe: (brand) => {
+      const isOnlyWorkplace =
+        !brand.isClaimed && brand.allCourses.length === 0 && brand.products.length === 0;
+
+      return {
+        description:
+          brand.line ??
+          t(
+            "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
+            { brand: brand.name },
+          ),
+        isIndexed: !isOnlyWorkplace && (brand.allCourses.length > 0 || brand.line !== null),
+        title: isOnlyWorkplace
+          ? brand.name
+          : t({
+              description: "A search result's title for a brand's page. {brand} is its name.",
+              message: "Learn to use {brand}",
+              values: { brand: brand.name },
+            }),
+      };
+    },
     params,
   });
 }
