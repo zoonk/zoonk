@@ -3,7 +3,7 @@ import { type ContentFixUnit, type Filter, db } from "@zoonk/db";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
-import { type BrandActor } from "../../_utils/brand-actor";
+import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { readScreenTexts } from "./screen-lines";
 
@@ -48,6 +48,20 @@ async function loadTopicNames({
   return topics.flatMap(({ id, words }) => words.map(({ name }): [string, string] => [id, name]));
 }
 
+/** An AI is never told a visitor's words as if they were the company's. */
+function findProblemNames({
+  own,
+  viewer: { clientId },
+}: {
+  own: Filter<"brandProblems">;
+  viewer: Pick<BrandActor, "clientId">;
+}) {
+  return db.query.brandProblems.findMany({
+    columns: { id: true, title: true },
+    where: { ...own, ...(clientId !== DASHBOARD_CLIENT && { fromVisitor: false }) },
+  });
+}
+
 /** Every name and picture the changes refer to, read among the company's own rows only. */
 export async function loadReviewNames({
   changes,
@@ -58,7 +72,7 @@ export async function loadReviewNames({
   changes: readonly StoredChange[];
   organizationId: string;
   units: readonly { unit: ContentFixUnit; unitId: string }[];
-  viewer: Pick<BrandActor, "seesTeam">;
+  viewer: Pick<BrandActor, "clientId" | "seesTeam">;
 }): Promise<ReviewNames> {
   const ids = [
     ...new Set([
@@ -98,7 +112,7 @@ export async function loadReviewNames({
     db.query.products.findMany({ columns: { id: true, name: true }, where: own }),
     db.query.brandDocuments.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.brandOpenings.findMany({ columns: { id: true, title: true }, where: own }),
-    db.query.brandProblems.findMany({ columns: { id: true, title: true }, where: own }),
+    findProblemNames({ own, viewer }),
     db.query.steps.findMany({
       columns: { content: true, id: true, mediaAssetId: true, position: true },
       where: {

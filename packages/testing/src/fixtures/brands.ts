@@ -176,7 +176,6 @@ export async function brandSiteFixture({
     db
       .insert(tables.brandProblems)
       .values({
-        answerable: true,
         courseId: answer.course.id,
         identityKey: normalizeString(PROBLEM),
         language: "en",

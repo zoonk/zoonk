@@ -63,7 +63,7 @@ describe("a problem a visitor brought", () => {
     const own = { organizationId, problemId: problem.id };
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
-      problem: { course: { id, isOnPage: false }, summary: problem.summary },
+      problem: { lesson: { courseId: id, isOnPage: false }, summary: problem.summary },
     });
 
     const change = await show();
@@ -87,7 +87,7 @@ describe("a problem a visitor brought", () => {
     await expect(look()).resolves.toStrictEqual({ courses: [words.title], lesson: true });
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
-      problem: { course: { isOnPage: true } },
+      problem: { lesson: { isOnPage: true } },
     });
 
     await undoBrandChanges({ input: { batchId }, organizationId });

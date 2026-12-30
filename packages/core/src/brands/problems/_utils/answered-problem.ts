@@ -3,13 +3,3 @@ import { type Filter } from "@zoonk/db";
 export const OFFERED_PRODUCT = {
   product: { archivedAt: { isNull: true } },
 } satisfies Filter<"brandProblemProducts">;
-
-/**
- * A problem the company still helps with: its lessons are up, and of the products that solve it at
- * least one is still offered.
- */
-export const ANSWERED_PROBLEM = {
-  NOT: { course: { archivedAt: { isNotNull: true } } },
-  OR: [{ products: false }, { products: OFFERED_PRODUCT }],
-  answerable: true,
-} satisfies Filter<"brandProblems">;

@@ -5,26 +5,20 @@ import {
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { BookOpenIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 
-export function ProblemCourse({ course }: { course: NonNullable<BrandProblemDetail["course"]> }) {
-  const t = useExtracted();
-
+/** The lesson that answers what people asked. */
+export function ProblemLesson({ lesson }: { lesson: NonNullable<BrandProblemDetail["lesson"]> }) {
   return (
     <ListGroup>
-      <ListRowLink href={`/dashboard/courses/${course.id}`}>
+      <ListRowLink href={`/dashboard/courses/${lesson.courseId}`}>
         <ListRowIcon>
           <BookOpenIcon aria-hidden="true" />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle>{course.title}</ListRowTitle>
+          <ListRowTitle>{lesson.title}</ListRowTitle>
         </ListRowContent>
-        {!course.isReady && (
-          <ListRowTrailing className="font-sans">{t("Being written")}</ListRowTrailing>
-        )}
       </ListRowLink>
     </ListGroup>
   );

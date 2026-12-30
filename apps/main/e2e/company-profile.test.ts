@@ -1,9 +1,11 @@
+import { db, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { expect, test } from "./fixtures";
 
 test("a visitor plays a company's lesson from its page on zoonk.com, and is back on the page after", async ({
@@ -76,6 +78,35 @@ test("someone follows a company and one of its products, and finds both first on
 
   await expect(followed).toHaveCount(0);
   await expect(page.getByText("“no such brand” isn’t here yet.")).toBeVisible();
+});
+
+test("a new lesson of a company someone follows opens from their list, ready to play", async ({
+  authenticatedPage: page,
+  withProgressUser,
+}) => {
+  const name = `Moss Lamps ${uniqueTag()}`;
+  const { organization, product } = await brandSiteFixture({ name });
+
+  await Promise.all([
+    db
+      .insert(tables.follows)
+      .values({
+        followedAt: new Date(Date.now() - MS_PER_DAY),
+        organizationId: organization.id,
+        userId: withProgressUser.id,
+      }),
+    pageCourseFixture({
+      organizationId: organization.id,
+      productId: product.id,
+      title: "Turn on a lamp",
+    }),
+  ]);
+
+  await page.goto("/brands");
+  await page.getByRole("link", { name: /Turn on a lamp/u }).click();
+  await page.waitForURL(`**/b/${organization.slug}/lessons/*`);
+
+  await expect(page.getByRole("button", { exact: true, name: RINGED })).toBeVisible();
 });
 
 test("a visitor opens each part of a company nobody claimed, and learns whose courses they are", async ({

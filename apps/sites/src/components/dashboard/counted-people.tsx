@@ -1,24 +1,17 @@
-import { type NeededHelp } from "@zoonk/core/brands/people/list-brand-people";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { BarList } from "@zoonk/ui/components/bar-list";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted, useFormatter } from "next-intl";
-import { useRoughNumber } from "./rough-count";
 import { SubscribeInvite } from "./subscribe-invite";
 
-/** People as a company that doesn't subscribe reads them: how many, and what they need. */
+/** People as a company that doesn't subscribe reads them: how many. */
 export function CountedPeople({
   isOwner,
-  problems,
   recentLearners,
 }: {
   isOwner: boolean;
-  problems: NeededHelp[];
   recentLearners: number;
 }) {
   const t = useExtracted();
   const format = useFormatter();
-  const toNumber = useRoughNumber();
 
   return (
     <div className="max-w-column flex flex-col gap-9">
@@ -31,19 +24,6 @@ export function CountedPeople({
           )}
         </span>
       </div>
-      {problems.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("What they need help with")}</PageSectionTitle>
-          <BarList
-            rows={problems.map((problem) => ({
-              display: toNumber(problem.people),
-              key: problem.id,
-              name: problem.title,
-              value: problem.people,
-            }))}
-          />
-        </PageSection>
-      )}
       <SubscribeInvite isOwner={isOwner} />
     </div>
   );
