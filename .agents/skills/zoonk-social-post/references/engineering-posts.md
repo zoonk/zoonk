@@ -21,9 +21,9 @@ Leave out a part only when there's nothing true to put in it.
 ## Where it goes
 
 - **X in English and Threads in Portuguese,** never both languages on one. Not LinkedIn or Instagram.
-- **As long as the explanation needs.** X has no limit to write for; the Threads app stops a message at 500 characters.
-- **A thread when the story has steps,** one step per message. Each message makes sense alone, since people see one without the others.
-- **One picture per message,** horizontal, from the [card tool](../../zoonk-video/references/numbers-cards.md): the chart on the message with the result, a code card on the ones that show the cause, the fix or a check. No vertical version.
+- **On X, one post,** as long as the explanation needs, with every picture attached in the story's order. It takes up to 20.
+- **On Threads, a thread,** since the app stops a message at 500 characters: one step per message, each with its own picture and each making sense alone, since people see one without the others.
+- **One picture per step,** horizontal, from the [card tool](../../zoonk-video/references/numbers-cards.md): a chart for the result, a code card for the cause, the fix or a check. No vertical version.
 - **Code goes in the text too,** when the reader would copy it: a few plain lines with an empty line around them. The code card is what makes it look like code, since X has no code block and prints backticks as they are. The monospace letters a generator makes (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜) are other characters, so code pasted from them doesn't run.
 - **No link in the text,** to the repository, the pull request or zoonk.com. The pictures carry zoonk.com beside the logo.
 

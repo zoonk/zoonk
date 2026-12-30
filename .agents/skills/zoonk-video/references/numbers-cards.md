@@ -1,6 +1,6 @@
 # Cards
 
-The pictures of an [engineering post](../../zoonk-social-post/references/engineering-posts.md), one for each message of its thread. All are 1600×900. Copy a sample to start one, outside the repo:
+The pictures of an [engineering post](../../zoonk-social-post/references/engineering-posts.md), one for each step of its story. All are 1600×900. Copy a sample to start one, outside the repo:
 
 - **A numbers card** shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. [`next-16-5.js`](../numbers/next-16-5.js) is the Next.js 16.5 upgrade.
 - **A code card** shows a few lines: the cause, the fix, or a check's output. [`pipefail.js`](../numbers/pipefail.js) is a pipe that hides a failing test.
@@ -21,7 +21,7 @@ A moment in the app is a [social picture](../../zoonk-social-post/references/pic
 
 1. **Measure or run it first.** For a chart: same code on both sides, the two versions alternated so machine load hits both alike, several runs each and the median. Keep the raw runs: the card's numbers must come from them. A code card shows code you ran ([prove it](../../zoonk-social-post/references/engineering-posts.md#prove-it-before-you-write-it)).
 2. **Write the data file:** `name`, `unit`, `digits`, `rows` (`key`, `before`, `after`) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `series` (the two legend labels), `stats` as `{ value, what }` written as they print in that language, `foot`). A code card has `code` in its `copy` instead of `chart`, `rows` and `series`. Bar values print in each language's format on their own. A row that starts at 0 has no percent change, and the render refuses it.
-3. **Render** every card of the thread, in every language:
+3. **Render** every card of the post, in every language it goes out in:
 
 ```sh
 node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> --card <another> --out <dir>   # <dir>/<lang>/<name>.png

@@ -1,6 +1,6 @@
 ---
 name: zoonk-social-post
-description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagram), a launch thread, a carousel, post copy or post images, a profile's cover or bio, or to review or update one.
+description: Use when asked for a Zoonk social media post (X, LinkedIn, Instagram), a launch post, a thread, a carousel, post copy or post images, a profile's cover or bio, or to review or update one.
 ---
 
 # Social posts
