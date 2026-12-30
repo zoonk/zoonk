@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import { openScreen } from "../still-capture.mts";
-import { SCALE, captureLayouts } from "./capture-layouts.mts";
+import { SCALE, captureLayouts, findMoment } from "./capture-layouts.mts";
 
 const examples = {
   duel: "duel",
@@ -82,6 +82,17 @@ export async function captureDemos({
       if (name === "review") {
         const clip = await answers(page, "[data-slot=mock-review-entry]:visible");
         await screenshot({ clip, path: join(out, "phone.review.png") });
+      } else if (name === "win") {
+        const moment = await findMoment(page);
+
+        if (!moment) {
+          throw new Error("Missing the won fight");
+        }
+
+        await screenshot({
+          clip: { ...moment, width: 360, x: 0 },
+          path: join(out, "phone.win.png"),
+        });
       } else {
         await screenshot({ path: join(out, `${name}.png`) });
       }

@@ -1,15 +1,21 @@
 "use client";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
+import { DemoPlan } from "@/components/demo/demo-plan";
 import { CAST, getCastName } from "@/lib/public/cast";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { Stage } from "@zoonk/learn/_components/stage";
 import { GoalBox } from "@zoonk/learn/onboarding/entry/goal-box";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { RevealBody } from "@zoonk/learn/onboarding/steps/reveal-body";
+import { StageEndScreen } from "@zoonk/learn/session/story/story-stage-end";
 import { Buddy } from "@zoonk/ui/components/buddy";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoDuel } from "../../../../demo/demo-duel";
@@ -28,6 +34,7 @@ type Props = {
   duel: DemoDuelStory;
   result: DemoMockStory;
   examples: StoreExamples;
+  learn: GoalLearnView;
   call: LanguageConversationView;
   locale: SupportedLocale;
   plans: Plan[];
@@ -41,6 +48,27 @@ function Field({ words }: { words: string }) {
     <div className="p-4">
       <GoalBox defaultValue={words} goal={goal} />
     </div>
+  );
+}
+
+/** The stage before the learner's own, just finished, and how much of the goal that makes. */
+function FinishedStage({ learn: { goal, progress, road } }: { learn: GoalLearnView }) {
+  if (!road?.current || !progress) {
+    throw new Error("The Learn example has no stage on a road");
+  }
+
+  return (
+    <Stage>
+      <StageEndScreen
+        arrives={false}
+        buddy={null}
+        end={{
+          goal: { ...goal, after: progress.value, before: 0, level: null },
+          number: road.current.number - 1,
+          road,
+        }}
+      />
+    </Stage>
   );
 }
 
@@ -95,6 +123,7 @@ function Subject({
   duel,
   call,
   examples,
+  learn,
   locale,
   plans,
   review,
@@ -122,6 +151,18 @@ function Subject({
           }}
         />
       </OnboardingFrame>
+    );
+  }
+
+  if (scene === "stage") {
+    return <FinishedStage learn={learn} />;
+  }
+
+  if (scene === "next") {
+    return (
+      <div className={cn("px-(--page-gutter)", FRAME_GUTTER_CLASS)}>
+        <DemoPlan learn={learn} />
+      </div>
     );
   }
 

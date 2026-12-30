@@ -77,12 +77,22 @@ function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number)
     );
   }
 
+  if (scene === "progress") {
+    const [stage, next] = [screen("stage", scene), screen("next", scene)];
+    const width = Math.min(366, (spanHeight - y - 28) / (stage.ratio + next.ratio));
+    const left = (402 - width) / 2;
+
+    return stage.draw(left, y, width) + next.draw(left, y + width * stage.ratio + 14, width);
+  }
+
   if (scene === "duel") {
-    const width = Math.min((spanHeight - y - 12) * 0.445, 321);
+    const win = screen("phone", "win");
+    const width = Math.min((spanHeight - y - 28) / (1.014 + win.ratio), 350);
+    const left = (402 - width) / 2;
 
     return (
-      piece("duel", (402 - width) / 2, y, width, 0, 20, [52, 365]) +
-      piece("win", (402 - width) / 2, y + width * 1.04, width, 0, 20, [158, 416])
+      piece("duel", left, y, width, 0, 20, [52, 365]) +
+      win.draw(left, y + width * 1.014 + 14, width)
     );
   }
 
