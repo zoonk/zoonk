@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { drawBrandCoursePicture } from "@zoonk/ai/tasks/brands/brand-course-picture";
 import { describeCoursePictures } from "@zoonk/ai/tasks/brands/describe-course-pictures";
 import { describeProduct } from "@zoonk/ai/tasks/brands/describe-product";
@@ -7,8 +8,10 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TEST_IMAGE } from "../../images/_test-utils/image-results";
@@ -160,5 +163,43 @@ describe(brandWordsWorkflow, () => {
     expect(products).toMatchObject([
       { uses: [{ topicId: brandTopics[0]?.id }], wordsOwedAt: null },
     ]);
+  });
+
+  it("puts what it writes and draws on a paying company's bill, and on Zoonk's for the rest", async () => {
+    const [paying, free] = await Promise.all([oldPage(), oldPage()]);
+    const now = Date.now();
+    const payers: (string | undefined)[] = [];
+
+    await subscriptionFixture({
+      periodEnd: new Date(now + 20 * MS_PER_DAY),
+      periodStart: new Date(now - 10 * MS_PER_DAY),
+      plan: "company",
+      referenceId: paying,
+      stripeSubscriptionId: `sub_${paying}`,
+    });
+
+    vi.mocked(describeProduct).mockImplementation(async () => {
+      payers.push(getCurrentHold());
+
+      return taskResult({
+        uses: [],
+        words: { en: { about: "It works on a phone.", line: "An app for invoices." } },
+      });
+    });
+
+    vi.mocked(describeCoursePictures).mockImplementation(async () => {
+      payers.push(getCurrentHold());
+      return taskResult({ pictures: ["a dented bell"] });
+    });
+
+    await brandWordsWorkflow(paying);
+    const hold = await db.query.brandHolds.findFirst({ where: { organizationId: paying } });
+
+    expect(hold?.settledAt).toStrictEqual(expect.any(Date));
+    expect(payers.splice(0)).toStrictEqual([hold?.id, hold?.id]);
+
+    await brandWordsWorkflow(free);
+
+    expect(payers).toStrictEqual([undefined, undefined]);
   });
 });
