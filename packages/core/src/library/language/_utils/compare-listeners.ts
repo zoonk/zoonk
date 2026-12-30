@@ -15,12 +15,11 @@ export function pickTranscript(listeners: readonly Listener[]): string {
 }
 
 /**
- * Two listeners who weren't told the line both heard it turned around, however each wrote it, so
- * something else was said and no word of it is forgiven.
+ * Nobody heard the line itself, and one listener, who wasn't told it, heard it turned around: in an
+ * accent the others often can't make out the "not". No word of it is forgiven then.
  */
 export function findChanged(listeners: readonly Listener[]): Listener | undefined {
-  const [first, second] = listeners.filter((listener) => listener.changesLine);
-  return second && first;
+  return listeners.find((listener) => listener.changesLine);
 }
 
 /**
