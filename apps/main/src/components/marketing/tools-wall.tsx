@@ -33,7 +33,7 @@ export async function ToolsGroup() {
       </WallPoster>
       <WallPoster name={tools["study-plan"]} slug="study-plan" span={4} tone="blue">
         <Piece
-          alt={t("The first lessons of a plan to become a data analyst.")}
+          alt={t("The next lesson in a plan to become a data analyst.")}
           at={[48, 165, 290, 3]}
           name="planCareer"
           phone={[30, 165, 290, 3]}

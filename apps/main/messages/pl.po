@@ -3505,9 +3505,9 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Zaloguj się, a twój plan będzie dostępny na telefonie, tablecie i komputerze."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mxze1S"
-msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
-msgstr "Dzisiejsze lekcje hiszpańskiego w planie nauki, a następna gotowa do otwarcia."
+msgctxt "marketing.mq5vIv"
+msgid "The next Spanish lesson in a study plan, with its picture."
+msgstr "Kolejna lekcja hiszpańskiego w planie nauki, wraz z ilustracją."
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
@@ -3582,9 +3582,9 @@ msgid "Know what to study today."
 msgstr "Wiedz, czego uczyć się dziś."
 
 #: src/components/marketing/features-wall.tsx
-msgctxt "marketing.G6ez7a"
-msgid "Today’s lessons in an exam prep plan."
-msgstr "Dzisiejsze lekcje w planie przygotowań do egzaminu."
+msgctxt "marketing.OKClq4"
+msgid "The next lesson in an exam prep plan."
+msgstr "Kolejna lekcja w planie przygotowań do egzaminu."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/language-learning.tsx
@@ -4895,9 +4895,9 @@ msgid "Once ten are waiting, your plan asks them again, never more than ten a da
 msgstr "Gdy zbierze się dziesięć błędów do powtórki, plan będzie do nich wracać, najwyżej do dziesięciu dziennie, żeby sprawdzić, czy poprawka się utrwaliła."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5sfU1Q"
-msgid "A study plan, with mistakes from earlier days to practice beside the next lessons."
-msgstr "Plan nauki z błędami z wcześniejszych dni do powtórki obok kolejnych lekcji."
+msgctxt "marketing.k4j0I7"
+msgid "A stage of a study plan, with ten mistakes to practice under its next lesson."
+msgstr "Etap planu nauki, a pod kolejną lekcją dziesięć błędów do przećwiczenia."
 
 #. On the Mistake review page: a mock exam's mistakes come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/mistake-review.tsx
@@ -5499,9 +5499,9 @@ msgstr "Opowiedz nam o swoim celu, a przygotujemy plan nauki z krótkimi lekc
 
 #: src/components/marketing/pages/short-lessons.tsx
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.xcUqtH"
-msgid "Today’s lessons in a study plan, the next one ready to open."
-msgstr "Dzisiejsze lekcje w planie nauki, następna gotowa do otwarcia."
+msgctxt "marketing.ocGvSH"
+msgid "The next lesson in a study plan, with its picture."
+msgstr "Kolejna lekcja w planie nauki, wraz z ilustracją."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.PYSwDb"
@@ -5638,9 +5638,9 @@ msgid "Get it right and it comes back later each time. Miss it and it comes back
 msgstr "Jeśli odpowiesz dobrze, pytanie wróci później, a potem za każdym razem jeszcze później. Jeśli odpowiesz źle, wróci szybciej."
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.y4GBgO"
-msgid "Today’s lessons in a study plan, with a short review in among them."
-msgstr "Dzisiejsze lekcje w planie nauki, z krótką powtórką wśród nich."
+msgctxt "marketing.DtlVZ0"
+msgid "A study plan with a short review up next."
+msgstr "Plan nauki z krótką powtórką jako następnym krokiem."
 
 #. On the Spaced review page: words and grammar of a language come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/spaced-review.tsx
@@ -5692,9 +5692,9 @@ msgstr "Powtórki: zapamiętuj to, czego się uczysz | Zoonk"
 
 #. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.3Rl5UI"
-msgid "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it."
-msgstr "Plan do {goal}: postęp na drodze do celu, następna lekcja z ilustracją, gotowa do rozpoczęcia, i kolejne lekcje."
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "Plan na cel {goal}: droga z ponumerowanymi etapami i kolejna lekcja z ilustracją."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5725,9 +5725,9 @@ msgid "Your plan comes in short stages of a few lessons, so the end of the next 
 msgstr "Plan składa się z krótkich etapów po kilka lekcji, więc do końca kolejnego etapu nigdy nie jest daleko. Nic nie jest zablokowane, a pominięta lekcja czeka, by dodać ją z powrotem."
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.Tzj9MF"
-msgid "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped."
-msgstr "Plan w ponumerowanych etapach ułożonych w jednej linii: pierwsze ukończone, Spryciarz po kilku z nich, kolejne dalej, a także pominięte lekcje."
+msgctxt "marketing.f-aKv0"
+msgid "A plan in numbered stages down one line: three done and the Trickster beaten, the one the learner is on, then the next one and the goal’s flag."
+msgstr "Plan z ponumerowanymi etapami w jednej linii: trzy ukończone etapy i pokonany Spryciarz, obecny etap, kolejny etap i flaga celu."
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5892,11 +5892,11 @@ msgctxt "marketing.Q4nkTL"
 msgid "A question from the Trickster: what the double-slit experiment shows about light, with three answers."
 msgstr "Pytanie od Spryciarza: co doświadczenie z dwiema szczelinami pokazuje o świetle? Do wyboru są trzy odpowiedzi."
 
-#. On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
+#. On the Trickster page: someone who beats the rival has learned what the lessons taught (“if you win, it means you’ve learned it”). <em> marks the second part, what winning means, on its own line.
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.isuHbn"
-msgid "Win, and the <em>stage is yours.</em>"
-msgstr "Wygrywasz, a <em>etap jest twój.</em>"
+msgctxt "marketing.p2AmvW"
+msgid "Win, and <em>you’ve learned it.</em>"
+msgstr "Wygraj, a <em>już to umiesz.</em>"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.WxksY-"
@@ -5904,9 +5904,9 @@ msgid "Lose, and nothing is locked. Your plan goes on, and you can try again whe
 msgstr "Przegrana niczego nie blokuje. Plan toczy się dalej, a ty możesz spróbować ponownie, kiedy zechcesz."
 
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.6inAjt"
-msgid "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned."
-msgstr "Spryciarz pokonany: etap planu ukończony, a na nim lekcje i zdobyta Moc Umysłu."
+msgctxt "marketing.9T3Bjx"
+msgid "The Trickster beaten, with the right answers and the Brain Power it earned."
+msgstr "Pokonany Spryciarz, poprawne odpowiedzi i zdobyta Moc Umysłu."
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.xIthBF"
@@ -6041,9 +6041,9 @@ msgid "What we understood from {file}: the goal, the file it came from, and butt
 msgstr "Co odczytaliśmy z pliku {file}: cel, plik, z którego pochodzi, oraz przyciski do poprawienia czegoś lub potwierdzenia."
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.rNucmD"
-msgid "Today’s lessons in the plan made from that biology chapter."
-msgstr "Dzisiejsze lekcje w planie na podstawie tego rozdziału biologii."
+msgctxt "marketing.uMDBPt"
+msgid "The next lesson in the plan made from that biology chapter."
+msgstr "Kolejna lekcja w planie utworzonym na podstawie tego rozdziału z biologii."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.PVlWIu"
@@ -6386,7 +6386,7 @@ msgctxt "marketing.yY_mZT"
 msgid "A short lesson’s question: is light a wave or a particle?"
 msgstr "Pytanie z krótkiej lekcji: czy światło jest falą, czy cząstką?"
 
-#. On the Any subject page, over today's lessons in a plan. <em> marks the part on its own line.
+#. On the Any subject page, over the next lesson in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.DRMwHb"
 msgid "Then a whole course, <em>bit by bit.</em>"
@@ -6398,9 +6398,9 @@ msgid "Tell us what you want to understand, and your plan starts from scratch."
 msgstr "Powiedz nam, co chcesz zrozumieć, a twój plan powstanie od podstaw."
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.W7CWW1"
-msgid "Today’s lessons in a plan about quantum physics, the next one ready to start."
-msgstr "Dzisiejsze lekcje w planie nauki fizyki kwantowej, z kolejną gotową do rozpoczęcia."
+msgctxt "marketing.emxOPS"
+msgid "The next lesson in a plan about quantum physics."
+msgstr "Kolejna lekcja w planie o fizyce kwantowej."
 
 #. On the Any subject page, over a chat with the personal tutor. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -6448,9 +6448,9 @@ msgstr "zostać kierownikiem projektu"
 
 #: src/components/marketing/solutions/career-change.tsx
 #: src/components/marketing/tools-wall.tsx
-msgctxt "marketing.cXw8Th"
-msgid "The first lessons of a plan to become a data analyst."
-msgstr "Pierwsze lekcje w planie nauki na analityka danych."
+msgctxt "marketing.lCWYV5"
+msgid "The next lesson in a plan to become a data analyst."
+msgstr "Kolejna lekcja w planie na karierę analityka danych."
 
 #. The Career change page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
@@ -6632,7 +6632,7 @@ msgctxt "marketing.bfEXz9"
 msgid "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free."
 msgstr "Powiedz Zoonkowi, jaki egzamin zdajesz. Ułoży plan nauki obejmujący cały materiał, zacznie od najważniejszych zagadnień, wróci do twoich błędów i zaplanuje egzaminy próbne tak, by przebiegały jak prawdziwy. Zacznij za darmo."
 
-#. On the Exam prep page, over today's lessons in an exam's study plan. <em> marks the part on its own line.
+#. On the Exam prep page, over the next lesson in an exam's study plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.zsmlej"
 msgid "Everything on your exam, <em>in order.</em>"
@@ -6644,9 +6644,9 @@ msgid "We read your exam’s official documents and turn every subject into shor
 msgstr "Czytamy oficjalne dokumenty egzaminu i zamieniamy każdy przedmiot w krótkie lekcje, zaczynając od tego, co liczy się najbardziej."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.ixSmKo"
-msgid "Today’s lessons in a study plan for {exam}."
-msgstr "Dzisiejsze lekcje w planie nauki do egzaminu {exam}."
+msgctxt "marketing.LuEaln"
+msgid "The next lesson in a study plan for {exam}."
+msgstr "Kolejna lekcja w planie nauki do egzaminu {exam}."
 
 #. On the Exam prep page, over a lesson the learner tries and a question like the exam's. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -6692,9 +6692,9 @@ msgid "Exam prep: a study plan for everything on your exam | Zoonk"
 msgstr "Przygotowanie do egzaminu: plan nauki obejmujący cały materiał | Zoonk"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.jnQfxN"
-msgid "Today’s lessons in a plan about a restaurant’s costs and prices."
-msgstr "Dzisiejsze lekcje w planie o kosztach i cenach w restauracji."
+msgctxt "marketing.eLRmLO"
+msgid "The next lesson in a plan about a restaurant’s costs and prices."
+msgstr "Kolejna lekcja w planie o kosztach i cenach w restauracji."
 
 #. The Grow your business page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -6734,7 +6734,7 @@ msgctxt "marketing.fKUckC"
 msgid "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free."
 msgstr "Powiedz Zoonkowi, jaki jest twój następny krok, na przykład zdobycie pierwszych klientów albo dotarcie do większej liczby osób. Ułoży plan krótkich lekcji o tym, co trzeba zrobić. Zacznij za darmo."
 
-#. On the Grow your business page, over today's lessons in a plan. <em> marks the part on its own line.
+#. On the Grow your business page, over the next lesson in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.cyHKQw"
 msgid "Your next step, <em>a few lessons at a time.</em>"
@@ -6746,9 +6746,9 @@ msgid "Tell us the step you’re on, like your first customers. Your plan gives 
 msgstr "Powiedz nam, na jakim jesteś etapie, na przykład czy masz już pierwszych klientów. Twój plan zawiera kilka krótkich lekcji o tym, co trzeba zrobić."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ohk9Tm"
-msgid "Today’s lessons in a plan to find a business’s first customers."
-msgstr "Dzisiejsze lekcje z planu na znalezienie pierwszych klientów firmy."
+msgctxt "marketing.nji8_e"
+msgid "The next lesson in a plan to find a business’s first customers."
+msgstr "Kolejna lekcja w planie zdobywania pierwszych klientów dla firmy."
 
 #. On the Grow your business page, over a chat with the personal tutor. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -6943,7 +6943,7 @@ msgctxt "marketing.N1y0Dt"
 msgid "What we understood from a student’s biology chapter."
 msgstr "Co udało nam się zrozumieć z rozdziału biologii ucznia."
 
-#. On the School and college page, over today's lessons in a plan. <em> marks the part on its own line.
+#. On the School and college page, over the next lesson in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.uEiLZG"
 msgid "A few lessons <em>at a time.</em>"
@@ -6955,9 +6955,9 @@ msgid "Each one takes a few minutes, so studying fits between classes."
 msgstr "Każda zajmuje kilka minut, więc nauka mieści się między zajęciami."
 
 #: src/components/marketing/solutions/school-and-college.tsx
-msgctxt "marketing.opRO4L"
-msgid "Today’s lessons in a plan for a linear algebra exam."
-msgstr "Dzisiejsze lekcje w planie przygotowań do egzaminu z algebry liniowej."
+msgctxt "marketing.MBkA33"
+msgid "The next lesson in a plan for a linear algebra exam."
+msgstr "Kolejna lekcja w planie przygotowań do egzaminu z algebry liniowej."
 
 #. On the School and college page, over a practice exam's review. <em> marks the part on its own line.
 #: src/components/marketing/solutions/school-and-college.tsx

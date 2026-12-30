@@ -29,20 +29,23 @@ type DemoStageEnd = "call" | "trickster";
 /** The mock whose result the exam page shows ("Mock exam 2"). */
 const MOCK_NUMBER = 2;
 
-/** A long task that comes before the lessons: a mock or an essay. */
-type DemoLongTask = "essay" | "mock";
+/** Lessons in the stage the day's mistakes wait under: few, so their row is near its next lesson. */
+const LESSONS_OVER_MISTAKES = 2;
+
+/** What comes before the lessons once it's due. */
+type DemoDueTask = "essay" | "mock" | "review";
 
 /** What closes the stage after its lessons, or comes before them. */
-type DemoSetEnd = "call" | DemoLongTask;
+type DemoSetEnd = "call" | DemoDueTask;
 
-function isLongTask(end: DemoSetEnd | undefined): end is DemoLongTask {
-  return end === "essay" || end === "mock";
+function isDueTask(end: DemoSetEnd | undefined): end is DemoDueTask {
+  return end === "essay" || end === "mock" || end === "review";
 }
 
 /**
  * The Learn every platform's tests draw (core's `learn.json`, a learner partway through a stage),
  * with this example's lessons in it: the first done, the second next, the third after it. `end`
- * puts a mock or an essay first, as Learn does once one is due, or finishes the lessons, with the
+ * puts a mock, an essay or a review first, as Learn does once one is due, or finishes the lessons, with the
  * unit's call next. `stageEnd` is what closes a group: a language plan's ends with a call. `mistakes` offers the
  * day's ten mistakes under the stage.
  */
@@ -70,7 +73,7 @@ export function toLearn(
   }
 
   const stops = stage.stops
-    .slice(0, lessons.titles.length)
+    .slice(0, mistakes ? LESSONS_OVER_MISTAKES : lessons.titles.length)
     .map((stop, index) => ({
       ...stop,
       line: stop.key === base.next?.key ? line : null,
@@ -86,8 +89,8 @@ export function toLearn(
   }));
 
   const findNext = (): GoalStop | null => {
-    if (isLongTask(end)) {
-      return longTaskStop(end, mockQuestions);
+    if (isDueTask(end)) {
+      return dueTaskStop(end, mockQuestions);
     }
 
     return end === "call"
@@ -108,17 +111,17 @@ export function toLearn(
   };
 }
 
-function toPicture(name: string | undefined): GoalStop["picture"] {
+export function toPicture(name: string | undefined): GoalStop["picture"] {
   return name
     ? { smallUrl: `/lesson-icons/${name}-96.webp`, url: `/lesson-icons/${name}-256.webp` }
     : null;
 }
 
 /**
- * Learn's long task as core's fixtures serve it: a mock of the exam's whole paper, numbered as the
- * page's own mock result and with the questions it counts, or an essay.
+ * What's due as core's fixtures serve it. A mock is of the exam's whole paper, numbered as the page's
+ * own mock result and with the questions it counts.
  */
-function longTaskStop(kind: DemoLongTask, questions = 0): GoalStop {
+function dueTaskStop(kind: DemoDueTask, questions = 0): GoalStop {
   const { next } = learnViewSchema.parse(fixtures[`${kind}-next`]);
 
   if (!next) {

@@ -3505,9 +3505,9 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "ログインすれば、スマホでもタブレットでもパソコンでも学習計画を利用できます。"
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mxze1S"
-msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
-msgstr "学習計画にある今日のスペイン語レッスン。次のレッスンもすぐに始められます。"
+msgctxt "marketing.mq5vIv"
+msgid "The next Spanish lesson in a study plan, with its picture."
+msgstr "イラスト付きの、学習計画の次のスペイン語レッスン"
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
@@ -3582,9 +3582,9 @@ msgid "Know what to study today."
 msgstr "今日何を学ぶかがわかる。"
 
 #: src/components/marketing/features-wall.tsx
-msgctxt "marketing.G6ez7a"
-msgid "Today’s lessons in an exam prep plan."
-msgstr "試験対策の学習計画にある今日のレッスン。"
+msgctxt "marketing.OKClq4"
+msgid "The next lesson in an exam prep plan."
+msgstr "試験対策の学習計画の次のレッスン"
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/language-learning.tsx
@@ -4895,9 +4895,9 @@ msgid "Once ten are waiting, your plan asks them again, never more than ten a da
 msgstr "10問たまると、学習計画で再び出題されます。1日に最大10問までなので、克服できたか確認できます。"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5sfU1Q"
-msgid "A study plan, with mistakes from earlier days to practice beside the next lessons."
-msgstr "学習計画で、前の日のミスを次のレッスンと一緒に復習できます。"
+msgctxt "marketing.k4j0I7"
+msgid "A stage of a study plan, with ten mistakes to practice under its next lesson."
+msgstr "学習計画の1フェーズ。次のレッスンの下に、練習するミスが10個あります"
 
 #. On the Mistake review page: a mock exam's mistakes come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/mistake-review.tsx
@@ -5499,9 +5499,9 @@ msgstr "目標を教えると、短いレッスンを少しずつ進める学習
 
 #: src/components/marketing/pages/short-lessons.tsx
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.xcUqtH"
-msgid "Today’s lessons in a study plan, the next one ready to open."
-msgstr "学習計画の今日のレッスン。次のレッスンをすぐ始められます。"
+msgctxt "marketing.ocGvSH"
+msgid "The next lesson in a study plan, with its picture."
+msgstr "イラスト付きの、学習計画の次のレッスン"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.PYSwDb"
@@ -5638,9 +5638,9 @@ msgid "Get it right and it comes back later each time. Miss it and it comes back
 msgstr "正解すると、そのたびに次の復習までの間隔が長くなります。間違えると、より早く復習します。"
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.y4GBgO"
-msgid "Today’s lessons in a study plan, with a short review in among them."
-msgstr "学習計画の今日のレッスン。短い復習も含まれています。"
+msgctxt "marketing.DtlVZ0"
+msgid "A study plan with a short review up next."
+msgstr "次に短い復習がある学習計画"
 
 #. On the Spaced review page: words and grammar of a language come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/spaced-review.tsx
@@ -5692,9 +5692,9 @@ msgstr "間隔を空けた復習で、学んだことを覚えておく | Zoonk"
 
 #. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.3Rl5UI"
-msgid "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it."
-msgstr "{goal}の学習計画で、どこまで進んだか、次のレッスンの画像、すぐに始められる状態、そしてその後のレッスンを示しています。"
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "{goal}の学習計画。番号付きのフェーズが並ぶ道と、イラスト付きの次のレッスン"
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5725,9 +5725,9 @@ msgid "Your plan comes in short stages of a few lessons, so the end of the next 
 msgstr "学習計画は数レッスンずつの短いフェーズに分かれているので、次のフェーズの終わりもすぐです。ロックされるものはなく、スキップしたレッスンはいつでも追加し直せます。"
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.Tzj9MF"
-msgid "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped."
-msgstr "番号付きのフェーズが一列に並ぶ学習計画で、最初のフェーズは完了し、いくつか進むとトリックスターが登場し、その先に次のフェーズとスキップしたレッスンがあります。"
+msgctxt "marketing.f-aKv0"
+msgid "A plan in numbered stages down one line: three done and the Trickster beaten, the one the learner is on, then the next one and the goal’s flag."
+msgstr "番号付きのフェーズが一列に並ぶ学習計画。完了した3フェーズと、トリックスターに勝ったフェーズ、今いるフェーズ、その次のフェーズ、目標の旗"
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5892,11 +5892,11 @@ msgctxt "marketing.Q4nkTL"
 msgid "A question from the Trickster: what the double-slit experiment shows about light, with three answers."
 msgstr "トリックスターからの問題：二重スリット実験が光について示すこと。答えは3つ。"
 
-#. On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
+#. On the Trickster page: someone who beats the rival has learned what the lessons taught (“if you win, it means you’ve learned it”). <em> marks the second part, what winning means, on its own line.
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.isuHbn"
-msgid "Win, and the <em>stage is yours.</em>"
-msgstr "勝てば、<em>フェーズを完了。</em>"
+msgctxt "marketing.p2AmvW"
+msgid "Win, and <em>you’ve learned it.</em>"
+msgstr "勝てば、<em>学んだ証です。</em>"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.WxksY-"
@@ -5904,9 +5904,9 @@ msgid "Lose, and nothing is locked. Your plan goes on, and you can try again whe
 msgstr "負けても、何もロックされません。学習計画はそのまま続き、好きなときに再挑戦できます。"
 
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.6inAjt"
-msgid "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned."
-msgstr "トリックスターに勝利。フェーズが完了し、レッスンと獲得した脳力が表示されています。"
+msgctxt "marketing.9T3Bjx"
+msgid "The Trickster beaten, with the right answers and the Brain Power it earned."
+msgstr "トリックスターに勝利し、正解と獲得した脳力が表示されています"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.xIthBF"
@@ -6041,9 +6041,9 @@ msgid "What we understood from {file}: the goal, the file it came from, and butt
 msgstr "{file}から読み取った内容：目標、元のファイル、修正や確定のためのボタン。"
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.rNucmD"
-msgid "Today’s lessons in the plan made from that biology chapter."
-msgstr "生物の章から作った学習計画の今日のレッスン"
+msgctxt "marketing.uMDBPt"
+msgid "The next lesson in the plan made from that biology chapter."
+msgstr "その生物学の章から作った学習計画の次のレッスン"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.PVlWIu"
@@ -6386,7 +6386,7 @@ msgctxt "marketing.yY_mZT"
 msgid "A short lesson’s question: is light a wave or a particle?"
 msgstr "短いレッスンの問題：光は波でしょうか、それとも粒子でしょうか？"
 
-#. On the Any subject page, over today's lessons in a plan. <em> marks the part on its own line.
+#. On the Any subject page, over the next lesson in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.DRMwHb"
 msgid "Then a whole course, <em>bit by bit.</em>"
@@ -6398,9 +6398,9 @@ msgid "Tell us what you want to understand, and your plan starts from scratch."
 msgstr "知りたいことを教えるだけで、学習計画を一から作成できます。"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.W7CWW1"
-msgid "Today’s lessons in a plan about quantum physics, the next one ready to start."
-msgstr "量子物理学の学習計画にある今日のレッスンと、次に始められるレッスン"
+msgctxt "marketing.emxOPS"
+msgid "The next lesson in a plan about quantum physics."
+msgstr "量子物理学の学習計画の次のレッスン"
 
 #. On the Any subject page, over a chat with the personal tutor. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -6448,9 +6448,9 @@ msgstr "プロジェクトマネージャーになる"
 
 #: src/components/marketing/solutions/career-change.tsx
 #: src/components/marketing/tools-wall.tsx
-msgctxt "marketing.cXw8Th"
-msgid "The first lessons of a plan to become a data analyst."
-msgstr "データアナリストを目指す学習計画の最初のレッスン"
+msgctxt "marketing.lCWYV5"
+msgid "The next lesson in a plan to become a data analyst."
+msgstr "データアナリストになるための計画の次のレッスン"
 
 #. The Career change page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
@@ -6632,7 +6632,7 @@ msgctxt "marketing.bfEXz9"
 msgid "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free."
 msgstr "受けたい試験をZoonkに伝えると、試験範囲を学習計画にまとめ、重要な内容から順に学べます。間違えた問題は再び出題され、模試は本番と同じ時間配分で取り組めます。無料で始められます。"
 
-#. On the Exam prep page, over today's lessons in an exam's study plan. <em> marks the part on its own line.
+#. On the Exam prep page, over the next lesson in an exam's study plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.zsmlej"
 msgid "Everything on your exam, <em>in order.</em>"
@@ -6644,9 +6644,9 @@ msgid "We read your exam’s official documents and turn every subject into shor
 msgstr "試験の公式資料を読み、各科目を短いレッスンにまとめて、重要な内容から学べるようにします。"
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.ixSmKo"
-msgid "Today’s lessons in a study plan for {exam}."
-msgstr "{exam}の学習計画にある今日のレッスン。"
+msgctxt "marketing.LuEaln"
+msgid "The next lesson in a study plan for {exam}."
+msgstr "{exam}の学習計画の次のレッスン"
 
 #. On the Exam prep page, over a lesson the learner tries and a question like the exam's. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -6692,9 +6692,9 @@ msgid "Exam prep: a study plan for everything on your exam | Zoonk"
 msgstr "試験対策：試験範囲を学べる学習計画 | Zoonk"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.jnQfxN"
-msgid "Today’s lessons in a plan about a restaurant’s costs and prices."
-msgstr "飲食店のコストと価格を扱う学習計画の今日のレッスン。"
+msgctxt "marketing.eLRmLO"
+msgid "The next lesson in a plan about a restaurant’s costs and prices."
+msgstr "飲食店のコストと価格について学ぶ計画の次のレッスン"
 
 #. The Grow your business page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -6734,7 +6734,7 @@ msgctxt "marketing.fKUckC"
 msgid "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free."
 msgstr "次の一歩をZoonkに伝えましょう。初めてのお客さんを得ることや、もっと多くの人に知ってもらうことなど、その一歩に必要なことを短いレッスンで学べる計画を作ります。無料で始められます。"
 
-#. On the Grow your business page, over today's lessons in a plan. <em> marks the part on its own line.
+#. On the Grow your business page, over the next lesson in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.cyHKQw"
 msgid "Your next step, <em>a few lessons at a time.</em>"
@@ -6746,9 +6746,9 @@ msgid "Tell us the step you’re on, like your first customers. Your plan gives 
 msgstr "最初のお客さんを迎えるなど、今どの段階かを教えてください。必要なことを短いレッスンで少しずつ学べる学習計画を作ります。"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ohk9Tm"
-msgid "Today’s lessons in a plan to find a business’s first customers."
-msgstr "事業で最初のお客さんを見つけるための学習計画にある、今日のレッスン。"
+msgctxt "marketing.nji8_e"
+msgid "The next lesson in a plan to find a business’s first customers."
+msgstr "企業が最初のお客さまを見つけるための計画の次のレッスン"
 
 #. On the Grow your business page, over a chat with the personal tutor. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -6943,7 +6943,7 @@ msgctxt "marketing.N1y0Dt"
 msgid "What we understood from a student’s biology chapter."
 msgstr "生徒の生物の教科書から読み取った内容。"
 
-#. On the School and college page, over today's lessons in a plan. <em> marks the part on its own line.
+#. On the School and college page, over the next lesson in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.uEiLZG"
 msgid "A few lessons <em>at a time.</em>"
@@ -6955,9 +6955,9 @@ msgid "Each one takes a few minutes, so studying fits between classes."
 msgstr "どのレッスンも数分で終わるので、授業の合間に学べます。"
 
 #: src/components/marketing/solutions/school-and-college.tsx
-msgctxt "marketing.opRO4L"
-msgid "Today’s lessons in a plan for a linear algebra exam."
-msgstr "線形代数の試験に向けた学習計画の、今日のレッスン。"
+msgctxt "marketing.MBkA33"
+msgid "The next lesson in a plan for a linear algebra exam."
+msgstr "線形代数の試験対策計画の次のレッスン"
 
 #. On the School and college page, over a practice exam's review. <em> marks the part on its own line.
 #: src/components/marketing/solutions/school-and-college.tsx

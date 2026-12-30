@@ -42,6 +42,7 @@ const screens = [
   "plan-mistakes",
   "plan-mock",
   "plan-path",
+  "plan-review",
   "plan-school-and-college",
   "reminders",
   "review-question",

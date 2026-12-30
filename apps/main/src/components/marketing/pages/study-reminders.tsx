@@ -71,7 +71,7 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
         scene: (
           <Scene height={820} phone={540}>
             <Piece
-              alt={t("Today’s lessons in a study plan, the next one ready to open.")}
+              alt={t("The next lesson in a study plan, with its picture.")}
               at={[10, 110, 440, 3]}
               name="planSchool"
               phone={[14, 30, 312, 2]}

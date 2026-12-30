@@ -103,8 +103,8 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
       {
         headline: t.rich({
           description:
-            "On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.",
-          message: "Win, and the <em>stage is yours.</em>",
+            "On the Trickster page: someone who beats the rival has learned what the lessons taught (“if you win, it means you’ve learned it”). <em> marks the second part, what winning means, on its own line.",
+          message: "Win, and <em>you’ve learned it.</em>",
           values: { em },
         }),
         id: "win",
@@ -114,9 +114,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
         scene: (
           <Scene height={820} phone={540}>
             <Piece
-              alt={t(
-                "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned.",
-              )}
+              alt={t("The Trickster beaten, with the right answers and the Brain Power it earned.")}
               at={[80, 100, 440, 2]}
               name="duelWon"
               phone={[30, 30, 330, 2]}

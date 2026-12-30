@@ -17,7 +17,7 @@ async function describePlan(goal: string) {
     description:
       "Describes a picture of the app for screen readers: the lesson that comes next in a study plan.",
     message:
-      "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it.",
+      "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture.",
     values: { goal },
   });
 }
@@ -28,7 +28,7 @@ async function NextLessonScene({ goal }: { goal: string }) {
       <Cast at={[-30, 40, 270, -9]} layer={1} name="zu-happy" phone={[4, 0, 150, -8]} />
       <Piece
         alt={await describePlan(goal)}
-        at={[60, 190, 540, 3]}
+        at={[60, 170, 520, 3]}
         eager
         layer={3}
         name="planExam"
@@ -66,7 +66,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["language-learning"])}
                 at={[32, 235, 323, -3]}
                 name="planLanguage"
-                phone={[25, 195, 300, -3]}
+                phone={[25, 208, 300, -3]}
               />
             </Poster>
             <Poster
@@ -81,7 +81,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["career-change"])}
                 at={[32, 235, 323, 2]}
                 name="planCareer"
-                phone={[25, 195, 300, 2]}
+                phone={[25, 208, 300, 2]}
               />
             </Poster>
             <Poster
@@ -96,7 +96,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["grow-your-business"])}
                 at={[32, 235, 323, -2]}
                 name="planBusiness"
-                phone={[25, 195, 300, -2]}
+                phone={[25, 208, 300, -2]}
               />
             </Poster>
           </PosterWall>
@@ -152,7 +152,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
           <Scene height={820} phone={540}>
             <Piece
               alt={t(
-                "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped.",
+                "A plan in numbered stages down one line: three done and the Trickster beaten, the one the learner is on, then the next one and the goal’s flag.",
               )}
               at={[10, 110, 440, -3]}
               name="planPath"

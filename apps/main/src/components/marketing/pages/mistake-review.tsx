@@ -79,16 +79,16 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
           "Once ten are waiting, your plan asks them again, never more than ten a day, so you know the fix stuck.",
         ),
         scene: (
-          <Scene height={820} phone={560}>
+          <Scene height={820} phone={590}>
             <Piece
               alt={t(
-                "A study plan, with mistakes from earlier days to practice beside the next lessons.",
+                "A stage of a study plan, with ten mistakes to practice under its next lesson.",
               )}
               at={[10, 110, 440, 3]}
               name="planMistakes"
               phone={[14, 30, 312, 2]}
             />
-            <Cast at={[440, 430, 260, 7]} layer={4} name="beep-wow" phone={[246, 410, 140, 7]} />
+            <Cast at={[440, 430, 260, 7]} layer={4} name="beep-wow" phone={[246, 450, 140, 7]} />
           </Scene>
         ),
         tone: "sky",

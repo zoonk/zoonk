@@ -48,7 +48,7 @@ export async function PlanGroup() {
       >
         <Cast at={[170, 260, 210, -4]} layer={1} name="zu-happy" phone={null} />
         <Piece
-          alt={t("Today’s lessons in an exam prep plan.")}
+          alt={t("The next lesson in an exam prep plan.")}
           at={[350, 46, 310, 3]}
           name="planExam"
           phone={[30, 160, 290, 2]}

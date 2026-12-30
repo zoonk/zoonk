@@ -96,14 +96,14 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         id: "plan",
         lead: t("Mock exams come up between your lessons, so you see where you stand as you go."),
         scene: (
-          <Scene height={740} phone={400}>
+          <Scene height={820} phone={540}>
             <Piece
               alt={t("An exam plan, partway through a stage, with a mock exam up next.")}
-              at={[20, 140, 500, 3]}
+              at={[20, 110, 440, 3]}
               name="planMock"
-              phone={[20, 40, 350, 3]}
+              phone={[14, 30, 312, 2]}
             />
-            <Prop at={[360, 390, 260, 8]} layer={4} name="history" phone={[230, 215, 150, 8]} />
+            <Prop at={[400, 500, 250, 8]} layer={4} name="history" phone={[238, 390, 150, 8]} />
           </Scene>
         ),
         tone: "peach",

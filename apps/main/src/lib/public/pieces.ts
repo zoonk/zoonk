@@ -29,7 +29,8 @@ const ABOVE_BUTTON = 640;
 /** A lesson told on a drawing, on a phone short enough to keep what came out near it. */
 const drawn = (screen: string) => ({ height: 704, screen });
 const stage = (screen: string) => ({ screen, through: LESSON_STAGE });
-const plan = (screen: string) => ({ screen });
+/** Learn down to the line under its next lesson, the height its scenes are laid out for. */
+const plan = (screen: string) => ({ screen, through: "[data-slot=cover-line] > *" });
 
 /**
  * Screens from the studio's demo pages (`/demo/<screen>`).
@@ -85,10 +86,14 @@ export const SCREEN_PIECES = {
   planExam: plan("plan-exam-0"),
   planLanguage: plan("plan-language-learning"),
   planMaterial: plan("plan-material"),
-  planMistakes: plan("plan-mistakes"),
+  planMistakes: {
+    part: "[data-slot=stage-heading], [data-slot=home-list]",
+    screen: "plan-mistakes",
+  },
   planMock: plan("plan-mock"),
-  planPath: plan("plan-path"),
+  planPath: { screen: "plan-path" },
   planPhysics: plan("plan-learn-anything"),
+  planReview: plan("plan-review"),
   planSchool: plan("plan-school-and-college"),
   reminders: { screen: "reminders" },
   testOut: { cut: ABOVE_BUTTON, screen: "test-out" },

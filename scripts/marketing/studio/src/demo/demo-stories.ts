@@ -6,6 +6,7 @@ import { type LanguageConversationView } from "@zoonk/core/language/conversation
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
+import { type StageRow } from "@zoonk/learn/stages/stage-rows";
 import { getCallStory, getSpeakingTaskStory } from "./demo-call-story";
 import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
@@ -20,7 +21,7 @@ import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
 import { getCallPlan, getCostsPlan, getExamPlan, getMaterialPlan } from "./demo-other-plans";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
-import { type DemoPlanPathStory, getPlanPathStory } from "./demo-plan-path-story";
+import { getPathStages } from "./demo-plan-path-story";
 import { getSolutionPlan, toLearn } from "./demo-plan-story";
 import {
   type DemoLevelStory,
@@ -61,7 +62,7 @@ export type DemoStory =
   | { kind: "mock"; mock: DemoMockStory }
   | { kind: "notebook"; notebook: DemoNotebookStory }
   | { kind: "plan"; learn: GoalLearnView }
-  | { kind: "planPath"; path: DemoPlanPathStory }
+  | { kind: "planPath"; stages: StageRow[] }
   | { kind: "reminders"; reminder: StudyReminderView }
   | { kind: "testOut"; testOut: DemoTestOutStory }
   | { kind: "tutor"; tutor: DemoTutorStory }
@@ -177,7 +178,11 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
       learn: toLearn(plan, { end: "mock", mockQuestions: mock.result.total }),
     };
   },
-  "plan-path": async () => ({ kind: "planPath", path: await getPlanPathStory() }),
+  "plan-path": async () => ({ kind: "planPath", stages: await getPathStages() }),
+  "plan-review": async () => ({
+    kind: "plan",
+    learn: toLearn(await getExamPlan("exam"), { end: "review" }),
+  }),
   "plan-school-and-college": async () => ({
     kind: "plan",
     learn: toLearn(await getSolutionPlan("school-and-college")),

@@ -173,7 +173,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the Any subject page, over today's lessons in a plan. <em> marks the part on its own line.",
+            "On the Any subject page, over the next lesson in a plan. <em> marks the part on its own line.",
           message: "Then a whole course, <em>bit by bit.</em>",
           values: { em },
         }),
@@ -181,9 +181,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
         scene: (
           <Scene height={820} phone={560}>
             <Piece
-              alt={t(
-                "Today’s lessons in a plan about quantum physics, the next one ready to start.",
-              )}
+              alt={t("The next lesson in a plan about quantum physics.")}
               at={[0, 110, 440, -3]}
               name="planPhysics"
               phone={[30, 30, 320, -2]}

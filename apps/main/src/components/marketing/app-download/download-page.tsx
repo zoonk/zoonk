@@ -109,7 +109,7 @@ async function EveryScreenIdea() {
       scene={
         <Scene height={800} phone={500}>
           <Piece
-            alt={t("Today’s Spanish lessons in a study plan, the next one ready to open.")}
+            alt={t("The next Spanish lesson in a study plan, with its picture.")}
             at={[-10, 170, 440, -3]}
             name="planLanguage"
             phone={[14, 40, 280, -3]}

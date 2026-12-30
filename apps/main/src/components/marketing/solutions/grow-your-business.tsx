@@ -38,7 +38,7 @@ async function BusinessHero() {
           <Prop eager at={[238, 200, 195, 4]} name="economics" phone={[144, 112, 110, 4]} />
           <Piece
             eager
-            alt={t("Today’s lessons in a plan about a restaurant’s costs and prices.")}
+            alt={t("The next lesson in a plan about a restaurant’s costs and prices.")}
             at={[212, 380, 240]}
             layer={4}
             name="planMistakes"
@@ -130,7 +130,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the Grow your business page, over today's lessons in a plan. <em> marks the part on its own line.",
+            "On the Grow your business page, over the next lesson in a plan. <em> marks the part on its own line.",
           message: "Your next step, <em>a few lessons at a time.</em>",
           values: { em },
         }),
@@ -140,7 +140,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         scene: (
           <Scene height={820} phone={560}>
             <Piece
-              alt={t("Today’s lessons in a plan to find a business’s first customers.")}
+              alt={t("The next lesson in a plan to find a business’s first customers.")}
               at={[180, 110, 440, 3]}
               name="planBusiness"
               phone={[40, 30, 320, 2]}

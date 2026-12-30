@@ -68,7 +68,7 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
     case "plan":
       return <DemoPlan learn={story.learn} />;
     case "planPath":
-      return <DemoPlanPath goal={story.path.goal} plan={story.path.plan} />;
+      return <DemoPlanPath stages={story.stages} />;
     case "reminders":
       return <DemoReminders reminder={story.reminder} />;
     case "testOut":
