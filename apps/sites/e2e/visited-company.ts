@@ -41,6 +41,7 @@ export async function addCourse(
       .insert(tables.courses)
       .values({
         brandTopicId: topicId,
+        description: line,
         language: "en",
         normalizedTitle: title.toLowerCase(),
         organizationId,
@@ -58,8 +59,6 @@ export async function addCourse(
       hiddenAt,
       kind: "why",
       language: "en",
-      line,
-      plan: [{ does: null, title: "Find the loose wire" }],
       position: 0,
       productId: product.id,
     });

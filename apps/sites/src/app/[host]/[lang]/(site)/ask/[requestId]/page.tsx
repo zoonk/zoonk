@@ -1,4 +1,4 @@
-import { getCompanySite, readSitePage } from "@/lib/site";
+import { getCompanySite } from "@/lib/site";
 import { getBrandRequest } from "@zoonk/core/brands/problems/get-brand-request";
 import { RequestArriving, RequestClient } from "@zoonk/learner-web/company/request-client";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
@@ -19,10 +19,7 @@ async function Request({ params }: Pick<Props, "params">) {
     getAppLocale(),
   ]);
 
-  const [result, { page }] = await Promise.all([
-    getBrandRequest({ requestId }),
-    readSitePage(site),
-  ]);
+  const result = await getBrandRequest({ requestId });
 
   if (result.status !== "ready") {
     return <TaskNotFound />;
@@ -31,7 +28,7 @@ async function Request({ params }: Pick<Props, "params">) {
   return (
     <RequestClient
       companySlug={site.slug}
-      example={page?.example ? `${page.example}…` : ""}
+      example=""
       initialRequest={result.request}
       zoonkUrl={getMainPageUrl({ locale, path: "" })}
     />

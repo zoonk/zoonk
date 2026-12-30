@@ -18,7 +18,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -51,8 +51,6 @@ import { sources } from "./sources";
 export const brandSites = pgTable(
   "brand_sites",
   {
-    /** When its owners were emailed that the first courses are written, before it went live. */
-    academyMailedAt: timestamp("academy_mailed_at", { precision: 3 }),
     claimProof: brandClaimProof("claim_proof"),
     claimedAt: timestamp("claimed_at", { precision: 3 }),
     /** `#rrggbb`. */
@@ -95,6 +93,7 @@ export const brandSites = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ academyMailedAt: timestamp("academy_mailed_at", { precision: 3 }) }),
   },
   (t) => [
     foreignKey({
@@ -110,22 +109,19 @@ export const brandSites = pgTable(
 );
 export type BrandSite = typeof brandSites.$inferSelect;
 
-/**
- * `example` finishes the box's label, "I want to", and is empty until the academy is written.
- */
+/** A company's page in one language. */
 export const brandPages = pgTable(
   "brand_pages",
   {
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Set by the company's own edit, which nothing Zoonk writes later replaces. */
     editedAt: timestamp("edited_at", { precision: 3 }),
-    example: text().notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
-    /** Says what the company offers, under its academy's name. Null until the academy's run writes it. */
+    /** Says what the company offers, from its website's own words until it writes its own. */
     line: text(),
     model: text(),
     organizationId: uuid("organization_id").notNull(),
@@ -136,6 +132,7 @@ export const brandPages = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ example: text() }),
   },
   (t) => [
     foreignKey({
@@ -290,7 +287,6 @@ export const brandProblems = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Its words are a visitor's own, as they sent them. */
     fromVisitor: boolean("from_visitor").default(false).notNull(),
-    generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -301,10 +297,7 @@ export const brandProblems = pgTable(
      * so emptying this undoes the merge.
      */
     mergedIntoId: uuid("merged_into_id"),
-    model: text(),
     organizationId: uuid("organization_id").notNull(),
-    promptVersion: text("prompt_version"),
-    runId: text("run_id"),
     summary: text().notNull(),
     /** Support tickets the company imported about it. */
     ticketCount: integer("ticket_count").default(0).notNull(),
@@ -316,6 +309,12 @@ export const brandProblems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({
+      generatedAt: timestamp("generated_at", { precision: 3 }),
+      model: text(),
+      promptVersion: text("prompt_version"),
+      runId: text("run_id"),
+    }),
   },
   (t) => [
     foreignKey({
@@ -1044,8 +1043,6 @@ export const brandTopicWords = pgTable(
 export const academyCourses = pgTable(
   "academy_courses",
   {
-    /** The customers' question it was written from. Null for one nobody asked. */
-    askedId: uuid("asked_id"),
     courseId: uuid("course_id").primaryKey(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Taken off the page by the company, which can put it back. */
@@ -1053,14 +1050,8 @@ export const academyCourses = pgTable(
     kind: academyCourseKind(),
     /** The course's own language. */
     language: varchar({ length: 10 }).notNull(),
-    /** The first useful thing it teaches, given away on its card. */
-    line: text().notNull(),
     /** The same course in the page's main language. Null for that one, the only one with a place. */
     originalId: uuid("original_id"),
-    /** Times someone was asked for a picture it lacks, so one that keeps failing stops costing. */
-    pictureAttempts: smallint("picture_attempts").default(0).notNull(),
-    /** The lessons it promises, as `academyPlanSchema` in core. Starting the course writes these. */
-    plan: jsonb().notNull(),
     position: smallint(),
     productId: uuid("product_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
@@ -1068,15 +1059,14 @@ export const academyCourses = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({
+      askedId: uuid("asked_id"),
+      line: text(),
+      pictureAttempts: smallint("picture_attempts").default(0).notNull(),
+      plan: jsonb(),
+    }),
   },
   (t) => [
-    foreignKey({
-      columns: [t.askedId],
-      foreignColumns: [brandProblems.id],
-      name: "academy_courses_asked_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
     foreignKey({
       columns: [t.courseId],
       foreignColumns: [courses.id],
@@ -1098,17 +1088,13 @@ export const academyCourses = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
-    index("academy_courses_asked_id_idx").on(t.askedId),
     uniqueIndex("academy_courses_original_id_language_key").on(t.originalId, t.language),
     index("academy_courses_product_id_idx").on(t.productId),
   ],
 );
 export type AcademyCourse = typeof academyCourses.$inferSelect;
 
-/**
- * One product's courses are written once in a language, however often the product is taken and
- * undone. `pending` is work still owed, which the daily sweep starts when nothing else did.
- */
+/** Unused. */
 export const academyWrites = pgTable(
   "academy_writes",
   {
@@ -1134,4 +1120,3 @@ export const academyWrites = pgTable(
       .onDelete("cascade"),
   ],
 );
-export type AcademyWrite = typeof academyWrites.$inferSelect;

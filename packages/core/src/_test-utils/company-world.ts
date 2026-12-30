@@ -164,7 +164,6 @@ export async function companyWorld() {
     db
       .insert(tables.brandPages)
       .values({
-        example: "receber dos clientes em dia",
         language: "pt",
         line: "Faturas para quem trabalha por conta própria.",
         organizationId,

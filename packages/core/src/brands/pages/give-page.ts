@@ -19,6 +19,7 @@ import { lockTeam } from "../team/lock-team";
 import { bringSetupBack, deleteSetup, putSetupAway } from "../team/setup-content";
 import { deleteTeamContent, moveTeamContent } from "../team/team-content";
 import { dropTeamWebsites } from "../websites/drop-proofs";
+import { openClaimedPage } from "./open-page";
 
 /** Whoever ran the page before, what they lost with it, and where the rest is kept. */
 export type FormerTeam = {
@@ -291,15 +292,12 @@ export async function giveBrandPage(
     await tx
       .update(tables.brandSites)
       // Its new owners are written to about their own setup.
-      .set({
-        academyMailedAt: null,
-        claimProof: proof,
-        claimedAt: new Date(),
-        setupRemindedAt: null,
-      })
+      .set({ claimProof: proof, claimedAt: new Date(), setupRemindedAt: null })
       .where(eq(tables.brandSites.organizationId, organizationId))
       .returning({ id: tables.brandSites.id }),
   );
+
+  await openClaimedPage(tx, organizationId);
 
   return former;
 }

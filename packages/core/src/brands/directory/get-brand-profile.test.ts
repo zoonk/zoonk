@@ -3,11 +3,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { brandFixture, brandTopicFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
-import {
-  PROMISED,
-  academyCompany,
-  academyCourseFixture,
-} from "../problems/_test-utils/academy-course";
+import { academyCompany, academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { getBrandProfile } from "./get-brand-profile";
 
 const language = "en";
@@ -65,8 +61,8 @@ describe(getBrandProfile, () => {
           byZoonk: false,
           id: course.id,
           isHowTo: false,
-          lessonCount: PROMISED.length,
-          lessons: PROMISED,
+          lessonCount: 0,
+          lessons: [],
           product: { id: product.id, name: product.name, slug: product.slug },
           topicId: topic.id,
         },

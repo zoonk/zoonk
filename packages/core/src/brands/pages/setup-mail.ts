@@ -2,14 +2,11 @@ import "server-only";
 import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import { LISTED_COURSE } from "../academy/listed-course";
 import { SETUP_PATH } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 
 export type SetupMail = {
   company: string;
-  /** `ready`: its courses are written. `waiting`: a day later, it still isn't live. */
-  kind: "ready" | "waiting";
   /** The company's main language, which its owners read. */
   locale: string;
   organizationId: string;
@@ -18,32 +15,21 @@ export type SetupMail = {
   url: string;
 };
 
-const IN_SETUP = {
-  claimedAt: { isNotNull: true },
-  removedAt: { isNull: true },
-  state: { in: ["draft", "found"] },
-} satisfies Filter<"brandSites">;
-
-const UNSENT = {
-  ready: { academyMailedAt: { isNull: true } },
-  waiting: { setupRemindedAt: { isNull: true } },
-} satisfies Record<SetupMail["kind"], Filter<"brandSites">>;
-
-function sentAt(kind: SetupMail["kind"], at: Date | null) {
-  return kind === "ready" ? { academyMailedAt: at } : { setupRemindedAt: at };
-}
+const UNSENT = { setupRemindedAt: { isNull: true } } satisfies Filter<"brandSites">;
 
 /**
- * Takes the mail before it's sent, so however many runs look, each company gets one of a kind. Who
- * gets it is read first: a run cut off in between leaves it for the next one.
+ * Internal workflow bridge for the daily sweep: companies that took their page a day ago and aren't
+ * live yet, each once. Taken before it's sent, so however many runs look, nobody gets two; who gets
+ * it is read first, so a run cut off in between leaves it for the next one.
  */
-async function claimMail({
-  kind,
-  now,
-  where,
-}: Pick<SetupMail, "kind"> & { now: Date; where: Filter<"brandSites"> }): Promise<SetupMail[]> {
+export async function claimWaitingMail(now = new Date()): Promise<SetupMail[]> {
   const owed = await db.query.brandSites.findMany({
-    where: { AND: [IN_SETUP, UNSENT[kind], where] },
+    where: {
+      ...UNSENT,
+      claimedAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
+      removedAt: { isNull: true },
+      state: "draft",
+    },
     with: {
       organization: {
         columns: { name: true, slug: true },
@@ -60,8 +46,8 @@ async function claimMail({
 
   const claimed = await db
     .update(tables.brandSites)
-    .set(sentAt(kind, now))
-    .where(matching.brandSites({ ...UNSENT[kind], id: { in: owed.map((site) => site.id) } }))
+    .set({ setupRemindedAt: now })
+    .where(matching.brandSites({ ...UNSENT, id: { in: owed.map((site) => site.id) } }))
     .returning({ id: tables.brandSites.id });
 
   const mine = new Set(claimed.map((site) => site.id));
@@ -70,7 +56,6 @@ async function claimMail({
     .filter((site) => mine.has(site.id))
     .map(({ languages, organization: { members, name, slug }, organizationId }) => ({
       company: name,
-      kind,
       locale: languages[0] ?? DEFAULT_LOCALE,
       organizationId,
       owners: members.map(({ user }) => user.email),
@@ -78,43 +63,12 @@ async function claimMail({
     }));
 }
 
-/**
- * Internal workflow bridge. An academy with courses to look over, for its owners: one that was just
- * written, or for the daily sweep any whose mail nobody got.
- */
-export function claimReadyMail(organizationId?: string, now = new Date()): Promise<SetupMail[]> {
-  return claimMail({
-    kind: "ready",
-    now,
-    where: {
-      organization: { courses: { academyCourse: LISTED_COURSE } },
-      ...(organizationId && { organizationId }),
-      state: "draft",
-    },
-  });
-}
-
-/** Internal workflow bridge for the daily sweep: companies left halfway, a day after their last step. */
-export function claimWaitingMail(now = new Date()): Promise<SetupMail[]> {
-  const before = new Date(now.getTime() - MS_PER_DAY);
-
-  return claimMail({
-    kind: "waiting",
-    now,
-    where: {
-      OR: [{ academyMailedAt: { isNull: true } }, { academyMailedAt: { lt: before } }],
-      claimedAt: { lt: before },
-    },
-  });
-}
-
 /** Internal workflow bridge. A mail nobody received is sent another time. */
 export async function returnSetupMail({
-  kind,
   organizationId,
-}: Pick<SetupMail, "kind" | "organizationId">): Promise<void> {
+}: Pick<SetupMail, "organizationId">): Promise<void> {
   await db
     .update(tables.brandSites)
-    .set(sentAt(kind, null))
+    .set({ setupRemindedAt: null })
     .where(eq(tables.brandSites.organizationId, organizationId));
 }

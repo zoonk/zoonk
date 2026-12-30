@@ -2,10 +2,6 @@ import { isUuid } from "@zoonk/utils/uuid";
 
 // New API operations stay closed until their core capability respects the site session.
 const operations = new Map<string, string>([
-  ["brand-requests/:id/generations", "POST"],
-  ["brand-requests/:id/goals", "POST"],
-  ["brand-requests/:id", "GET"],
-  ["brands/:brandSlug/requests", "POST"],
   ["call-page", "GET,POST"],
   ["catalog/categories", "GET"],
   ["catalog/lessons/:id", "GET"],

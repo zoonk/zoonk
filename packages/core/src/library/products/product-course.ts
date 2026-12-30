@@ -2,7 +2,6 @@ import "server-only";
 import { type ContentAudience, type Course, db, foundRow, sameAs, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
-import { oweProductWords, oweTopics } from "../../brands/words/owe-words";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { pickCurrentRelease } from "./current-release";
@@ -114,8 +113,6 @@ export async function findOrCreateProductCourse({
         .returning(),
     );
 
-    await oweTopics(tx, organizationId);
-    await oweProductWords(tx, { id: productId });
     return { course, created: true };
   });
 }

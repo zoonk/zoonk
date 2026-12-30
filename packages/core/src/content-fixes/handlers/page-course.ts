@@ -18,7 +18,6 @@ type PageCourse = {
   organizationId: string;
   problemId?: string;
   productId: string;
-  title: string;
 };
 
 /** Why a lesson can't be what answers this problem. */
@@ -92,13 +91,13 @@ export function describeLesson(screens: readonly { content?: Record<string, unkn
 /** Puts a course on the company's page, last of its kind, as the answer to what someone asked. */
 export async function placeOnPage(
   tx: TransactionClient,
-  { id: courseId, kind, language, organizationId, problemId, productId, title }: PageCourse,
+  { id: courseId, kind, language, organizationId, problemId, productId }: PageCourse,
 ): Promise<void> {
   const last = await findLastPlace(tx, { kind, organizationId });
 
   await tx
     .insert(tables.academyCourses)
-    .values({ courseId, kind, language, line: title, plan: [], position: last + 1, productId });
+    .values({ courseId, kind, language, position: last + 1, productId });
 
   if (problemId) {
     foundRow(

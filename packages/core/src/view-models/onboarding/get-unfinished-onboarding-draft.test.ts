@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -43,28 +42,20 @@ describe(getUnfinishedOnboardingDraft, () => {
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
 
-  it("offers back what someone asked a company and never started, on that company's site alone", async () => {
+  it("never offers a goal back on a company's site, nor what someone once asked a company", async () => {
     const [user, brand] = await Promise.all([userFixture(), brandFixture()]);
+    const asked = { prompt: "get paid sooner", userId: user.id };
 
-    const asked = await onboardingDraftFixture({
-      organizationId: brand.id,
-      prompt: "get paid sooner",
-      status: "understood",
-      understanding: {
-        fileLine: null,
-        isPersonal: false,
-        need: { summary: "Invoices are paid late.", title: "Get paid sooner" },
-        products: [{ line: "Reminds customers", productId: randomUUID() }],
-        status: "helps",
-      },
-      userId: user.id,
-    });
+    await onboardingDraftFixture({ ...asked, organizationId: brand.id, status: "understood" });
+    mockGuestSession(user.id);
+
+    await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
+
+    const own = await onboardingDraftFixture(asked);
+
+    await expect(getUnfinishedOnboardingDraft()).resolves.toMatchObject({ draftId: own.id });
 
     mockSiteSession({ organizationId: brand.id, userId: user.id });
-
-    await expect(getUnfinishedOnboardingDraft()).resolves.toMatchObject({ draftId: asked.id });
-
-    mockGuestSession(user.id);
 
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });

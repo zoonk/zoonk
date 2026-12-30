@@ -1,13 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
-import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
-import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { getSite } from "../sites/get-site";
 import { proveWebsite, typedPage } from "./_test-utils/page-claims";
 import { checkName, companyAddress, suggestAddress } from "./address";
@@ -24,7 +22,7 @@ const judge = vi.hoisted(() =>
 
 vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({ checkBrandAddress: judge }));
 
-/** Someone's website, typed after another page took a name like it, with its academy written. */
+/** Someone's website, typed after another page took a name like it, with its page made. */
 async function typedWebsite(website: string) {
   const page = await requestBrandPage({ locale: "en", website });
 
@@ -42,11 +40,9 @@ async function typedWebsite(website: string) {
   return { address: page.slug, organizationId, previewKey: page.previewKey };
 }
 
-/** Its owner proved the website, so its academy waits for them to go live. */
+/** Its owner proved the website, so its page waits for them to go live, with no lesson on it. */
 async function claimedPage(page: { organizationId: string }) {
-  const { organizationId } = page;
-  const [owner, product] = await Promise.all([userFixture(), productFixture({ organizationId })]);
-  await academyCourseFixture({ organizationId, productId: product.id });
+  const owner = await userFixture();
 
   await expect(proveWebsite(page, owner)).resolves.toStrictEqual({ status: "claimed" });
 
@@ -59,7 +55,7 @@ describe(goLive, () => {
     judge.mockReset().mockResolvedValue({ data: { verdict: "fits" } });
   });
 
-  it("opens an academy to everyone at the address its owner picked, once", async () => {
+  it("opens a page to everyone, before it has a lesson, at the address its owner picked, once", async () => {
     const page = await typedPage();
     const { organizationId, slug } = page;
     const owner = await claimedPage(page);
@@ -89,20 +85,6 @@ describe(goLive, () => {
       organizationId,
       state: "ready",
     });
-  });
-
-  it("shows nothing before there's a course to open", async () => {
-    const page = await typedPage();
-    const { organizationId, slug } = page;
-    await claimedPage(page);
-
-    await db
-      .update(tables.academyCourses)
-      .set({ hiddenAt: new Date() })
-      .where(matching.academyCourses({ course: { organizationId } }));
-
-    await expect(goLive({ organizationId, slug })).resolves.toStrictEqual({ status: "changed" });
-    await expect(getSite(`${page.address}.zoonk.app`)).resolves.toBeNull();
   });
 
   it("gives a page the address its company picks, and never one that reads as someone else's", async () => {

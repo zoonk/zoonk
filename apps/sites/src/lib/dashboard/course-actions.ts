@@ -1,8 +1,11 @@
 "use server";
 
 import { type NewCoursePart, addCoursePart } from "@zoonk/core/brands/courses/add-course-part";
+import {
+  type TeamCourseAsk,
+  requestTeamCourse,
+} from "@zoonk/core/brands/courses/request-team-course";
 import { startTeamCourse } from "@zoonk/core/brands/courses/start-team-course";
-import { type CourseAsk, requestCourse } from "@zoonk/core/brands/problems/request-course";
 import { answerTimeZoneSchema } from "@zoonk/core/learner/contract";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -10,8 +13,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { showChange } from "./show-change";
 
-export async function requestCourseAction(ask: Unchecked<CourseAsk>) {
-  const answer = await requestCourse({ ask });
+export async function requestTeamCourseAction(ask: Unchecked<TeamCourseAsk>) {
+  const answer = await requestTeamCourse({ ask });
 
   if (answer.status === "ready") {
     showChange();

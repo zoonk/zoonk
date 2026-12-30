@@ -101,7 +101,7 @@ export const preparePayForApplicants = defineCapability({
 export const preparePageLanguage = defineCapability({
   command: "page language",
   description:
-    "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+    "Prepares the company's page in one more language, for about a cent: Zoonk translates the line under its name, its products' lines and its topics, never a lesson. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
   effect: "propose",
   input: z.strictObject({
     language: z.enum(SUPPORTED_LOCALES).meta({ description: "Such as es for Spanish" }),

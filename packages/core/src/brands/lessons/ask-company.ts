@@ -1,13 +1,13 @@
 import "server-only";
-import { db, sql, tables } from "@zoonk/db";
-import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { db, foundRow, sql, tables } from "@zoonk/db";
 import { getBrandProfile } from "../directory/get-brand-profile";
+import { getProblemKey } from "../problems/problem-key";
 import { type CompanyAskInput } from "./contract";
 
 const SPACES_AND_CONTROLS = /[\s\p{Cc}\p{Cf}]+/gu;
 
 /** Apart from every problem's own key, so a visitor's words are never taken for one of those. */
-const toAskKey = (words: string) => `visitor:${getProblemIdentityKey(words)}`;
+const toAskKey = (words: string) => `visitor:${getProblemKey(words)}`;
 
 /**
  * Sends a company what a visitor of its page looked for and didn't find, in their words. The same
@@ -20,7 +20,7 @@ export async function askCompany({
 }: {
   brandSlug: string;
   input: CompanyAskInput;
-}): Promise<{ status: "notFound" | "sent" }> {
+}): Promise<{ askId: string; status: "sent" } | { status: "notFound" }> {
   const brand = await getBrandProfile({ brandSlug, language });
 
   if (!brand?.isClaimed) {
@@ -30,7 +30,7 @@ export async function askCompany({
   const { brandProblems } = tables;
   const asked = words.replaceAll(SPACES_AND_CONTROLS, " ").trim();
 
-  await db
+  const { id: askId } = await db
     .insert(brandProblems)
     .values({
       answerable: false,
@@ -45,7 +45,9 @@ export async function askCompany({
     .onConflictDoUpdate({
       set: { askCount: sql`${brandProblems.askCount} + 1` },
       target: [brandProblems.organizationId, brandProblems.language, brandProblems.identityKey],
-    });
+    })
+    .returning({ id: brandProblems.id })
+    .then(foundRow);
 
-  return { status: "sent" };
+  return { askId, status: "sent" };
 }

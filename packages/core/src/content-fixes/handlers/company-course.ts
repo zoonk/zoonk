@@ -272,7 +272,6 @@ export const courseCreate = createHandler({
         organizationId,
         problemId,
         productId: row.productId,
-        title,
       });
     }
   },

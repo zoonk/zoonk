@@ -1,7 +1,6 @@
 import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { io } from "next/cache";
-import { findReadyPractice } from "../brands/problems/first-stop-practice";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { goalsOf } from "../learner/_utils/learner-scope";
 import {
@@ -84,9 +83,8 @@ async function findNextReadyLesson({ lessonId, organizationId, userId }: Waiting
 async function findReadyAlternative(waiting: Waiting): Promise<ReadyAlternative | null> {
   const { organizationId, userId } = waiting;
 
-  const [lesson, practice, dueSkills] = await Promise.all([
+  const [lesson, dueSkills] = await Promise.all([
     findNextReadyLesson(waiting),
-    findReadyPractice(waiting),
     db.$count(
       tables.learnerSkills,
       matching.learnerSkills({
@@ -99,10 +97,6 @@ async function findReadyAlternative(waiting: Waiting): Promise<ReadyAlternative 
 
   if (lesson) {
     return lesson;
-  }
-
-  if (practice) {
-    return { kind: "lesson", ...practice };
   }
 
   return dueSkills > 0 ? { dueSkills, kind: "review" } : null;

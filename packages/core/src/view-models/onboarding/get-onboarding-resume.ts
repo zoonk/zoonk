@@ -45,7 +45,7 @@ export async function getOnboardingResume(): Promise<OnboardingResumeResult> {
   const userId = session.user.id;
 
   const [draft, goals] = await Promise.all([
-    findResumeDraft(userId, session.site?.organizationId),
+    session.site ? null : findResumeDraft(userId),
     db.query.goals.findMany({
       columns: { id: true, kind: true, planRevealedAt: true, status: true, title: true },
       orderBy: { createdAt: "desc" },
