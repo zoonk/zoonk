@@ -298,7 +298,7 @@ export function BottomBarFrame({
 
   return (
     <div
-      className={cn(className, shown && TONE_CLASS[shown])}
+      className={cn("bottom-bar", className, shown && TONE_CLASS[shown])}
       data-slot="bottom-bar"
       data-tone={shown}
       ref={mergeRefs(bar, ref)}

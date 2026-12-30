@@ -29,12 +29,12 @@ const ALL = "all";
 
 /** Picking a kind hides the rows of the others with these rules alone, so it needs no script. */
 const ONLY_PICKED_CLASS = cn(
-  "has-[input[value=do]:checked]:[&_li:not([data-kind=do])]:hidden",
-  "has-[input[value=listen]:checked]:[&_li:not([data-kind=listen])]:hidden",
-  "has-[input[value=play]:checked]:[&_li:not([data-kind=play])]:hidden",
-  "has-[input[value=read]:checked]:[&_li:not([data-kind=read])]:hidden",
-  "has-[input[value=use]:checked]:[&_li:not([data-kind=use])]:hidden",
-  "has-[input[value=watch]:checked]:[&_li:not([data-kind=watch])]:hidden",
+  "has-[input[value=do]:checked]:[&_[data-kind]:not([data-kind=do])]:hidden",
+  "has-[input[value=listen]:checked]:[&_[data-kind]:not([data-kind=listen])]:hidden",
+  "has-[input[value=play]:checked]:[&_[data-kind]:not([data-kind=play])]:hidden",
+  "has-[input[value=read]:checked]:[&_[data-kind]:not([data-kind=read])]:hidden",
+  "has-[input[value=use]:checked]:[&_[data-kind]:not([data-kind=use])]:hidden",
+  "has-[input[value=watch]:checked]:[&_[data-kind]:not([data-kind=watch])]:hidden",
 );
 
 const KIND_CLASS =

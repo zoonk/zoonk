@@ -39,7 +39,7 @@ export function QuestionPages({
       <div className="question-reading" key={readingKey}>
         {lead}
         {recap}
-        {source && <div data-slot="question-source">{source}</div>}
+        {source && <div className="question-source">{source}</div>}
       </div>
       <div className="question-turn">
         {support && question}
