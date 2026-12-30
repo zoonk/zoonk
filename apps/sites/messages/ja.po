@@ -789,13 +789,13 @@ msgid "{count, plural, one {# ticket} other {# tickets}}"
 msgstr "{count, plural, other {#件}}"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "u719Gs"
-msgid "asked about {count, plural, one {# time} other {# times}}"
+msgctxt "L8WM60"
+msgid "about {count, plural, one {# time} other {# times}}"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "A8P-4U"
-msgid "asked {count, plural, one {# time} other {# times}}"
+msgctxt "lIEwYT"
+msgid "{count, plural, one {# time} other {# times}}"
 msgstr ""
 
 #: src/components/dashboard/billing/bill-alert.tsx

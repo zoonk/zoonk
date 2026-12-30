@@ -36,6 +36,6 @@ export function useAskedLabel(asked: Asked): string {
   }
 
   return isRough
-    ? t("asked about {count, plural, one {# time} other {# times}}", { count })
-    : t("asked {count, plural, one {# time} other {# times}}", { count });
+    ? t("about {count, plural, one {# time} other {# times}}", { count })
+    : t("{count, plural, one {# time} other {# times}}", { count });
 }
