@@ -16,9 +16,9 @@ struct MovedChapters: View {
     let named = titles.prefix(Self.chaptersNamed).map {
       MovedChapterRow(move: move, content: .chapter($0))
     }
-    let hidden = titles.count - named.count
+    let rest = Array(titles.dropFirst(named.count))
 
-    return hidden > 0 ? named + [MovedChapterRow(move: move, content: .more(hidden))] : named
+    return rest.isEmpty ? named : named + [MovedChapterRow(move: move, content: .more(rest))]
   }
 
   var body: some View {
@@ -41,36 +41,40 @@ private struct MovedChapterRow: View {
   enum Content {
     case chapter(String)
     /// The chapters the rows above leave out.
-    case more(Int)
+    case more([String])
   }
 
   let move: Move
   let content: Content
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
-      switch content {
-      case .chapter(let title):
-        mark
-          .frame(width: MarkColumnMetrics.width)
-          .markColumn()
-        Text(verbatim: title)
-      case .more(let count):
-        mark.markColumn().hidden()
-        Text(
-          "\(count) more chapters", tableName: "Plan",
+    switch content {
+    case .chapter(let title): chapter(title)
+    case .more(let titles):
+      QuietDisclosure(
+        label: Text(
+          "\(titles.count) more chapters", tableName: "Plan",
           comment: "Shows the stage's chapters left out around the next one")
+      ) {
+        ForEach(titles, id: \.self) { title in
+          RowDivider()
+          chapter(title)
+        }
       }
     }
-    .typeStyle(isNextChapter ? .body.weight(.medium) : .body)
-    .foregroundStyle(isNextChapter ? Color(.foreground) : Color(.mutedForeground))
-    .padding(.vertical, 8)
-    .accessibilityElement(children: .combine)
   }
 
-  private var isNextChapter: Bool {
-    if case .chapter = content { return move == .next }
-    return false
+  private func chapter(_ title: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
+      mark
+        .frame(width: MarkColumnMetrics.width)
+        .markColumn()
+      Text(verbatim: title)
+    }
+    .typeStyle(move == .next ? .body.weight(.medium) : .body)
+    .foregroundStyle(move == .next ? Color(.foreground) : Color(.mutedForeground))
+    .padding(.vertical, 8)
+    .accessibilityElement(children: .combine)
   }
 
   @ViewBuilder
