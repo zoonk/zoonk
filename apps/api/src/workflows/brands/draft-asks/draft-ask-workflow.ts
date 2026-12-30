@@ -1,7 +1,7 @@
 import { type DraftAskProblem } from "@zoonk/db/enums";
 import { settleHoldStep } from "../steps/hold-steps";
 import {
-  deleteAskedRecordingStep,
+  deleteAskedFramesStep,
   draftAskedLanguageStep,
   draftAskedPageStep,
   failDraftAskStep,
@@ -72,7 +72,7 @@ export async function draftAskWorkflow({ askId }: { askId: string }): Promise<vo
     throw error;
   } finally {
     await Promise.all([
-      kind === "recording" ? deleteAskedRecordingStep(askId) : null,
+      kind === "recording" ? deleteAskedFramesStep(askId) : null,
       holdId ? settleHoldStep(holdId) : null,
     ]);
   }

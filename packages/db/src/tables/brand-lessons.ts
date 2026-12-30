@@ -204,6 +204,8 @@ export const brandDraftAsks = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** What it became, in `brand_lesson_drafts`. */
     draftId: uuid("draft_id"),
+    /** Pictures of a recording's moments, in private storage. Null once they were read. */
+    framesUrl: text("frames_url"),
     /** Made on the device of whoever pressed, so a press whose answer got lost asks once. */
     id: uuid().primaryKey(),
     /** Core's `draftAskInputSchema`: what to read and where the lesson goes. */
@@ -213,10 +215,8 @@ export const brandDraftAsks = pgTable(
     kind: draftAskKind().notNull(),
     organizationId: uuid("organization_id").notNull(),
     problem: draftAskProblem(),
-    /** The recording's small copy, in private storage. Null once it was read. */
-    recordingUrl: text("recording_url"),
     state: draftAskState().default("reading").notNull(),
-    /** What the model found, until the draft holds it. It can say anything the recording did. */
+    /** What the model found, until the draft holds it. It can say anything a recording showed. */
     steps: jsonb(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()

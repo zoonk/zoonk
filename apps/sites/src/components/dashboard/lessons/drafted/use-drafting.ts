@@ -2,12 +2,13 @@
 
 import {
   askForDraftAction,
-  createRecordingUploadAction,
+  createFramesUploadAction,
   finishRecordedDraftAction,
   getDraftAskAction,
 } from "@/lib/dashboard/draft-ask-actions";
 import { type DraftAsk, type DraftAskInput } from "@zoonk/core/brands/draft-asks/contract";
-import { toSmallCopy } from "@zoonk/editor/recording/small-copy";
+import { packFrames } from "@zoonk/core/brands/draft-asks/recording-frames";
+import { takeFrames } from "@zoonk/editor/recording/take-frames";
 import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
@@ -29,12 +30,12 @@ export type DraftingProblem =
 export type Drafting =
   | { phase: "idle" }
   | { phase: "failed"; problem: DraftingProblem }
-  /** `share` is how much of the recording is ready to go out, from 0 to 1. */
-  | { phase: "sending"; share: number }
+  /** `share` is how much of the recording this device went through, from 0 to 1. */
+  | { phase: "looking"; share: number }
   | { phase: "reading" }
   | { phase: "cutting"; total: number };
 
-type Place = Omit<Extract<DraftAskInput, { kind: "recording" }>, "kind" | "recording">;
+type Place = Omit<Extract<DraftAskInput, { kind: "recording" }>, "frames" | "kind">;
 
 /** What asking can answer besides yes. */
 function toRefusal(status = "failed"): DraftingProblem {
@@ -43,15 +44,17 @@ function toRefusal(status = "failed"): DraftingProblem {
     : "broke";
 }
 
-async function sendCopy(copy: Blob): Promise<{ pathname: string } | { problem: DraftingProblem }> {
-  const answer = await createRecordingUploadAction({ contentType: copy.type });
+async function sendFrames(
+  frames: Blob,
+): Promise<{ pathname: string } | { problem: DraftingProblem }> {
+  const answer = await createFramesUploadAction();
 
   if (answer.status !== "ready") {
     return { problem: toRefusal(answer.status) };
   }
 
   const { headers, pathname, url } = answer.upload;
-  const stored = await fetch(url, { body: copy, headers, method: "PUT" });
+  const stored = await fetch(url, { body: frames, headers, method: "PUT" });
   return stored.ok ? { pathname } : { problem: "broke" };
 }
 
@@ -78,7 +81,7 @@ export function useDrafting() {
 
   const open = (draftId: string) => router.replace(`/dashboard/lessons/${draftId}`);
 
-  /** `press` tells one press from another, for a recording whose copy goes to a new place each time. */
+  /** `press` tells one press from another, for a recording whose pictures go to a new place each time. */
   async function ask(input: DraftAskInput, press = JSON.stringify(input)) {
     const { current } = unanswered;
     const id = current?.press === press ? current.id : crypto.randomUUID();
@@ -152,22 +155,22 @@ export function useDrafting() {
 
   async function sendRecording(file: File, place: Place) {
     recording.current = file;
-    setState({ phase: "sending", share: 0 });
+    setState({ phase: "looking", share: 0 });
 
-    const { data: small } = await safeAsync(() =>
-      toSmallCopy({ file, onProgress: (share) => setState({ phase: "sending", share }) }),
+    const { data: taken } = await safeAsync(() =>
+      takeFrames({ file, onProgress: (share) => setState({ phase: "looking", share }) }),
     );
 
-    if (small?.status !== "ready") {
-      fail(small?.status === "tooLong" ? "tooLong" : "video");
+    if (taken?.status !== "ready") {
+      fail(taken?.status === "tooLong" ? "tooLong" : "video");
       return;
     }
 
-    const { data: sent } = await safeAsync(() => sendCopy(small.copy));
+    const { data: sent } = await safeAsync(() => sendFrames(packFrames(taken.recording)));
 
     if (sent && "pathname" in sent) {
       await ask(
-        { ...place, kind: "recording", recording: sent.pathname },
+        { ...place, frames: sent.pathname, kind: "recording" },
         JSON.stringify([place, file.name, file.size, file.lastModified]),
       );
     } else {

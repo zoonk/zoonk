@@ -1,9 +1,9 @@
 /** What a company pays for its page, in US cents. */
 export const BRAND_PRICES = {
   /** An estimate of the AI that drafts a lesson from a help page. */
-  draftFromPageAi: 5,
+  draftFromPageAi: 10,
   /** The same from a recording. */
-  draftFromRecordingAi: 10,
+  draftFromRecordingAi: 20,
   /** The same for a lesson in another language. */
   draftInLanguageAi: 1,
   finishedLesson: 10,

@@ -12,49 +12,30 @@ import { withTeamLocked } from "../team/lock-team";
 import { type Admission, admitAsk } from "./_utils/admit-ask";
 import { findAsk } from "./_utils/draft-ask-row";
 import { findOpenLanguages } from "./_utils/open-languages";
-import {
-  type DraftAskInput,
-  RECORDING_FILES,
-  RECORDING_LIMITS,
-  draftAskSchema,
-  recordingUploadSchema,
-} from "./contract";
+import { type DraftAskInput, RECORDING_LIMITS, draftAskSchema } from "./contract";
 import { toHelpPageUrl } from "./read-help-page";
+import { FRAMES_CONTENT_TYPE } from "./recording-frames";
 
 type Request = { input: unknown; organizationId?: string };
 
-/** A place for a recording's small copy, which goes straight to our private storage for a day. */
-export async function createRecordingUpload({
-  input,
-  organizationId: asked,
-}: Request): Promise<
-  BrandRefusal | { status: "invalid" | "limited" } | { status: "ready"; upload: PrivateUpload }
-> {
+/** A place for a recording's pictures, which go straight to our private storage for a day. */
+export async function createFramesUpload(
+  asked?: string,
+): Promise<BrandRefusal | { status: "limited" } | { status: "ready"; upload: PrivateUpload }> {
   const actor = await getBrandActor({ organizationId: asked, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  const parsed = recordingUploadSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return { status: "invalid" };
-  }
-
   if (!(await claimAttachmentFile(actor.organizationId))) {
     return { status: "limited" };
   }
 
-  const { contentType } = parsed.data;
-
   const upload = await createPrivateUpload({
-    contentTypes: [contentType],
+    contentTypes: [FRAMES_CONTENT_TYPE],
     maxBytes: RECORDING_LIMITS.bytes,
-    pathname: getSourceUploadPathname({
-      fileName: `recording.${RECORDING_FILES[contentType]}`,
-      userId: actor.organizationId,
-    }),
+    pathname: getSourceUploadPathname({ fileName: "frames.json", userId: actor.organizationId }),
   });
 
   return { status: "ready", upload };
@@ -102,7 +83,7 @@ async function readInput(
   }
 
   if (input.kind === "recording") {
-    const isSent = await isSentFile({ organizationId, pathname: input.recording });
+    const isSent = await isSentFile({ organizationId, pathname: input.frames });
     return isSent ? input : null;
   }
 
@@ -156,12 +137,12 @@ export async function askForDraft({
       .insert(tables.brandDraftAsks)
       .values({
         askedById: userId,
+        framesUrl: input.kind === "recording" ? input.frames : null,
         id,
         input,
         isFree: admission.isFree,
         kind: input.kind,
         organizationId,
-        recordingUrl: input.kind === "recording" ? input.recording : null,
       });
 
     await oweFollowUps({

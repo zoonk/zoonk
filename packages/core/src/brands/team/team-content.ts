@@ -286,7 +286,7 @@ export async function deleteTeamContent(
   return {
     files: [
       ...documents.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),
-      ...asks.flatMap(({ recordingUrl }) => recordingUrl ?? []),
+      ...asks.flatMap(({ framesUrl }) => framesUrl ?? []),
       ...attachments.flatMap(({ clipUrl, url }) => [url, clipUrl ?? []].flat()),
     ],
     tags,

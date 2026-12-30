@@ -1,5 +1,5 @@
 import {
-  deleteAskedRecording,
+  deleteAskedFrames,
   draftAskedLanguage,
   draftAskedPage,
   failDraftAsk,
@@ -58,8 +58,8 @@ export async function failDraftAskStep(input: Parameters<typeof failDraftAsk>[0]
   await failDraftAsk(input);
 }
 
-export async function deleteAskedRecordingStep(askId: string) {
+export async function deleteAskedFramesStep(askId: string) {
   "use step";
 
-  await deleteAskedRecording(askId);
+  await deleteAskedFrames(askId);
 }

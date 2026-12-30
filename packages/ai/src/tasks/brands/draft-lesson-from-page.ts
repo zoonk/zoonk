@@ -19,12 +19,12 @@ import {
 } from "./drafted-lesson";
 
 /**
- * The model that found every step and control in two real recordings, the same job on stills. It has
- * no fallback, since no other maker's was tried on it.
+ * On three real tasks from two help pages, Opus and Terra passed every check, and Opus's lines said
+ * what people wouldn't guess. Luna's rings missed their controls, and Haiku taught another task.
  */
-const defaultModel = "google/gemini-4-neon";
-const defaultReasoning: Reasoning = "medium";
-const fallbackModels = [] as const;
+const defaultModel = "anthropic/claude-opus-5.6";
+const defaultReasoning: Reasoning = "low";
+const fallbackModels = [{ model: "openai/gpt-6.1-terra", reasoning: "none" }] as const;
 
 const schema = z.object({
   button: z.string(),
@@ -54,6 +54,8 @@ export type DraftLessonFromPageParams = {
   page: string;
   pictures: readonly { data: Uint8Array; mediaType: string }[];
   product: string;
+  /** What someone at the company says people will be able to do, or blank. */
+  task: string;
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
@@ -97,14 +99,25 @@ export async function draftLessonFromPage({
   pictures,
   product,
   reasoning = defaultReasoning,
+  task,
   useFallback = true,
 }: DraftLessonFromPageParams) {
   if (pictures.length === 0) {
     throw new NoStepsFoundError("The page has no pictures");
   }
 
-  const systemPrompt = fillDraftPrompt({ language, template: promptTemplate });
-  const userPrompt = formatUntrustedInput({ COMPANY: company, PAGE: page, PRODUCT: product });
+  const systemPrompt = fillDraftPrompt({
+    language,
+    template: promptTemplate,
+    variants: { task: task !== "" },
+  });
+
+  const userPrompt = formatUntrustedInput({
+    COMPANY: company,
+    PAGE: page,
+    PRODUCT: product,
+    ...(task && { TASK: task }),
+  });
 
   const { provenance, result } = await runObjectTask({
     analytics,

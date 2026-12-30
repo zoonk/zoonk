@@ -22,7 +22,7 @@ import { toAskWork } from "./_utils/ask-cost";
 import { type AskRow, findAsk } from "./_utils/draft-ask-row";
 import { listLines, withLines } from "./_utils/draft-lines";
 import { findProductWords } from "./_utils/find-product-words";
-import { readRecordingSeconds } from "./_utils/read-recording";
+import { openFrames } from "./_utils/open-frames";
 import { type RecordedSteps } from "./_utils/recorded-steps";
 import { saveAskedDraft } from "./_utils/save-asked-draft";
 import { toDraft } from "./_utils/to-draft";
@@ -103,15 +103,12 @@ export async function readAskedRecording({
   holdId: string | null;
 }): Promise<Failure | { status: "read" }> {
   const { ask, input } = await getAsk(askId, "recording");
-  const { organizationId, recordingUrl } = ask;
+  const { organizationId, framesUrl } = ask;
 
-  const recording = recordingUrl
-    ? await readSentFile({ organizationId, pathname: recordingUrl })
-    : null;
+  const sent = framesUrl ? await readSentFile({ organizationId, pathname: framesUrl }) : null;
+  const opened = sent && (await openFrames(sent));
 
-  const seconds = recording && (await readRecordingSeconds(recording));
-
-  if (!recording || !seconds) {
+  if (!opened) {
     return fail("unreadable");
   }
 
@@ -120,14 +117,11 @@ export async function readAskedRecording({
   const { data, error } = await safeAsync(() =>
     draftLessonFromRecording({
       analytics: toAnalytics(ask, holdId),
+      ...opened,
       company,
       language: input.language,
       product,
-      recording: {
-        data: recording,
-        mediaType: recordingUrl?.endsWith(".webm") ? "video/webm" : "video/mp4",
-      },
-      seconds,
+      task: input.title.trim(),
     }),
   );
 
@@ -139,7 +133,7 @@ export async function readAskedRecording({
     throw error;
   }
 
-  const steps: RecordedSteps = { ...data.data, seconds };
+  const steps: RecordedSteps = { ...data.data, seconds: opened.seconds };
 
   await db
     .update(tables.brandDraftAsks)
@@ -230,6 +224,7 @@ export async function draftAskedPage({
       page: text,
       pictures,
       product,
+      task: input.title.trim(),
     }),
   );
 
@@ -334,18 +329,18 @@ export async function failDraftAsk({
   }
 }
 
-/** The small copy was only for the model to watch. */
-export async function deleteAskedRecording(askId: string): Promise<void> {
+/** The pictures of a recording were only for the model to look at. */
+export async function deleteAskedFrames(askId: string): Promise<void> {
   const ask = await findAsk({ id: askId });
 
-  if (!ask?.recordingUrl) {
+  if (!ask?.framesUrl) {
     return;
   }
 
-  await deleteSentFile(ask.recordingUrl);
+  await deleteSentFile(ask.framesUrl);
 
   await db
     .update(tables.brandDraftAsks)
-    .set({ recordingUrl: null })
+    .set({ framesUrl: null })
     .where(matching.brandDraftAsks({ id: askId }));
 }

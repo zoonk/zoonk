@@ -132,6 +132,7 @@
     "./brands/draft-asks/drop-draft-ask": "./src/brands/draft-asks/drop-draft-ask.ts",
     "./brands/draft-asks/finish-recorded-draft": "./src/brands/draft-asks/finish-recorded-draft.ts",
     "./brands/draft-asks/get-draft-asks": "./src/brands/draft-asks/get-draft-asks.ts",
+    "./brands/draft-asks/recording-frames": "./src/brands/draft-asks/recording-frames.ts",
     "./brands/draft-asks/tidy-draft-asks": "./src/brands/draft-asks/tidy-draft-asks.ts",
     "./brands/following/company-sharing": "./src/brands/following/company-sharing.ts",
     "./brands/following/follow": "./src/brands/following/follow.ts",

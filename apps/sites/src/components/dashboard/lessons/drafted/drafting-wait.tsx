@@ -28,13 +28,13 @@ export function DraftingWait({
 
   const names = {
     cutting: t("Taking the pictures"),
+    looking: t({
+      description: "While a device goes through the video someone chose.",
+      message: "Going through your video",
+    }),
     reading: t({
       description: "While our AI looks for the steps in a recording or a help page.",
       message: "Finding the steps",
-    }),
-    sending: t({
-      description: "While a recording goes from someone's device to ours.",
-      message: "Sending your video",
     }),
   };
 
@@ -72,7 +72,7 @@ export function DraftingWait({
             aria-label={names[state.phase]}
             locale={locale}
             value={
-              state.phase === "sending"
+              state.phase === "looking"
                 ? state.share * WHOLE
                 : (stills.length / Math.max(1, state.total)) * WHOLE
             }

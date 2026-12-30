@@ -2241,22 +2241,22 @@ msgctxt "CcfDwi"
 msgid "Taking the pictures"
 msgstr "Taking the pictures"
 
+#. While a device goes through the video someone chose.
+#: src/components/dashboard/lessons/drafted/drafting-wait.tsx
+msgctxt "d7X14c"
+msgid "Going through your video"
+msgstr "Going through your video"
+
 #. While our AI looks for the steps in a recording or a help page.
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "hAnfxB"
 msgid "Finding the steps"
 msgstr "Finding the steps"
 
-#. While a recording goes from someone's device to ours.
-#: src/components/dashboard/lessons/drafted/drafting-wait.tsx
-msgctxt "HMdldZ"
-msgid "Sending your video"
-msgstr "Sending your video"
-
 #: src/components/dashboard/lessons/drafted/film-it.tsx
-msgctxt "C4lQEJ"
-msgid "We watch a small copy, then delete it."
-msgstr "We watch a small copy, then delete it."
+msgctxt "h1cPcf"
+msgid "We get still pictures from it, never the video."
+msgstr "We get still pictures from it, never the video."
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"

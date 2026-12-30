@@ -22,7 +22,7 @@
     "./preview/lesson-preview": "./src/preview/lesson-preview.tsx",
     "./preview/try-lesson": "./src/preview/try-lesson.tsx",
     "./recording/record-screen": "./src/recording/record-screen.ts",
-    "./recording/small-copy": "./src/recording/small-copy.ts",
+    "./recording/take-frames": "./src/recording/take-frames.ts",
     "./recording/take-still": "./src/recording/take-still.ts"
   },
   "scripts": {

@@ -8,16 +8,15 @@ const MAX_PATHNAME = 500;
 const MAX_TITLE = 200;
 
 export const RECORDING_LIMITS = {
-  /** What's sent is a small copy, so this is far past three minutes of one. */
-  bytes: 20_971_520,
+  /** Three times what the pictures of the longest recording take. */
+  bytes: 15_728_640,
+  /** What our AI looks at of one, however long it is, so its price has an end. */
+  frames: 90,
   seconds: 180,
 } as const;
 
-export const RECORDING_FILES = { "video/mp4": "mp4", "video/webm": "webm" } as const;
-
-const recordingContentTypeSchema = z.enum(["video/mp4", "video/webm"]);
-
-export const recordingUploadSchema = z.strictObject({ contentType: recordingContentTypeSchema });
+/** How large a picture of a moment is: enough to read a button on a phone's screen or a computer's. */
+export const FRAME_EDGES = { long: 1100, short: 480 } as const;
 
 const language = z.string().min(2).max(MAX_LANGUAGE);
 
@@ -32,9 +31,9 @@ const place = {
 export const draftAskInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...place,
+    /** Where its pictures were sent. */
+    frames: z.string().min(1).max(MAX_PATHNAME),
     kind: z.literal("recording"),
-    /** Where the small copy was sent. */
-    recording: z.string().min(1).max(MAX_PATHNAME),
   }),
   z.strictObject({ ...place, kind: z.literal("page"), url: z.string().min(1).max(MAX_ADDRESS) }),
   z.strictObject({ kind: z.literal("language"), language, lessonId: uuidSchema() }),

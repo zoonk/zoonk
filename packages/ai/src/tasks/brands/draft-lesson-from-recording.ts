@@ -20,15 +20,12 @@ import {
 } from "./drafted-lesson";
 
 /**
- * Only Google's and Meta's models watch a recording. Neon found 16 of 16 steps of two real ones, with
- * every control it marked in its place. It has no fallback, since no other maker's was tried on them.
+ * On four real recordings, Opus, Terra and Sonnet all marked the right controls from a picture a
+ * second. Opus kept the steps people wouldn't guess and wrote the lines that needed the least fixing.
  */
-const defaultModel = "google/gemini-4-neon";
-const defaultReasoning: Reasoning = "medium";
-const fallbackModels = [] as const;
-
-/** One picture a second, what it takes unasked, misses what a press on a screen changes at once. */
-const FRAMES_PER_SECOND = 2;
+const defaultModel = "anthropic/claude-opus-5.6";
+const defaultReasoning: Reasoning = "low";
+const fallbackModels = [{ model: "openai/gpt-6.1-terra", reasoning: "none" }] as const;
 
 /** The longest clip a lesson's screen plays, and the shortest that shows a movement. */
 const CLIP_SECONDS = { max: 10, min: 1 } as const;
@@ -70,8 +67,11 @@ export type DraftLessonFromRecordingParams = {
   /** The language the lesson is written in. */
   language: string;
   product: string;
-  recording: { data: Uint8Array; mediaType: string };
+  /** What the recording shows at each of these seconds, in order. */
+  frames: readonly { data: Uint8Array; mediaType: string; second: number }[];
   seconds: number;
+  /** What someone at the company says people will be able to do, or blank. */
+  task: string;
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
@@ -89,16 +89,24 @@ function toClip({
   return { end: to, start: from };
 }
 
-/** Every moment is in the recording and in order, and a clip's picture is one of its own. */
+/** The moment of the picture the model means, so what's cut is what it saw. */
+function toNearest(second: number, seen: readonly number[]): number {
+  return seen.reduce(
+    (nearest, one) => (Math.abs(one - second) < Math.abs(nearest - second) ? one : nearest),
+    seen[0] ?? 0,
+  );
+}
+
+/** Every moment is one it saw, in order, and a clip's picture is one of its own. */
 function toRecordedLesson({
   answer: { area, button, result, steps, title },
   seconds,
+  seen,
 }: {
   answer: Answer;
   seconds: number;
+  seen: readonly number[];
 }): RecordedLesson {
-  const within = (second: number) => Math.min(Math.max(0, second), seconds);
-
   const screens = takeSteps(steps.toSorted((a, b) => a.start - b.start)).map(
     ({ end, line, moves, press, shows, start, still }): RecordedScreen => {
       const clip = moves ? toClip({ end, seconds, start }) : null;
@@ -108,7 +116,7 @@ function toRecordedLesson({
         line: tidyLine(line),
         press: clip ? null : tidyPress(press),
         shows: tidyHeading(shows),
-        still: clip ? Math.min(Math.max(still, clip.start), clip.end) : within(still),
+        still: clip ? Math.min(Math.max(still, clip.start), clip.end) : toNearest(still, seen),
       };
     },
   );
@@ -122,7 +130,7 @@ function toRecordedLesson({
         line: tidyLine(result.line),
         press: null,
         shows: tidyHeading(result.shows),
-        still: within(result.still),
+        still: toNearest(result.still, seen),
       },
       ...screens,
     ],
@@ -134,30 +142,33 @@ function toRecordedLesson({
 export async function draftLessonFromRecording({
   analytics,
   company,
+  frames,
   language,
   model = defaultModel,
   product,
   reasoning = defaultReasoning,
-  recording,
   seconds,
+  task,
   useFallback = true,
 }: DraftLessonFromRecordingParams) {
-  const systemPrompt = fillDraftPrompt({ language, template: promptTemplate });
+  const systemPrompt = fillDraftPrompt({
+    language,
+    template: promptTemplate,
+    variants: { task: task !== "" },
+  });
 
   const userPrompt = formatUntrustedInput({
     COMPANY: company,
     PRODUCT: product,
     SECONDS: seconds.toFixed(1),
+    ...(task && { TASK: task }),
   });
 
   const { provenance, result } = await runObjectTask({
     analytics,
     assertUsable: assertHasSteps,
     fallbackModels,
-    file: {
-      ...recording,
-      providerOptions: { google: { videoMetadata: { fps: FRAMES_PER_SECOND } } },
-    },
+    files: frames.map(({ second, ...frame }) => ({ ...frame, label: `[${second} s]` })),
     model,
     reasoning,
     schema,
@@ -169,7 +180,11 @@ export async function draftLessonFromRecording({
   });
 
   return {
-    data: toRecordedLesson({ answer: result.output, seconds }),
+    data: toRecordedLesson({
+      answer: result.output,
+      seconds,
+      seen: frames.map(({ second }) => second),
+    }),
     provenance,
     systemPrompt,
     usage: result.usage,

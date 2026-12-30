@@ -15,11 +15,11 @@ const FULL = 49;
 
 function recordingOf(organizationId: string) {
   return {
+    frames: getSourceUploadPathname({ fileName: "frames.json", userId: organizationId }),
     kind: "recording" as const,
     language: "en",
     problemId: null,
     productId: null,
-    recording: getSourceUploadPathname({ fileName: "recording.mp4", userId: organizationId }),
     title: "",
   };
 }
@@ -80,7 +80,7 @@ describe(askForDraft, () => {
 
     await db
       .insert(tables.brandDocuments)
-      .values({ organizationId, origin: "upload", title: "Handbook", url: input.recording });
+      .values({ organizationId, origin: "upload", title: "Handbook", url: input.frames });
 
     await expect(
       askForDraft({ input: { id: crypto.randomUUID(), input }, organizationId }),
@@ -106,8 +106,8 @@ describe(askForDraft, () => {
           id: crypto.randomUUID(),
           input: {
             ...recordingOf(ours),
+            frames: undefined,
             kind: "page",
-            recording: undefined,
             url: "https://127.0.0.1/",
           },
         },

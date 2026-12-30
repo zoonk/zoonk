@@ -1,5 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { type Reasoning } from "@zoonk/ai/provider-options";
@@ -16,12 +19,47 @@ const RECORDINGS = path.join(process.cwd(), "data", "recordings");
 const isDuring = (screen: RecordedScreen, [from, to]: readonly [number, number]) =>
   screen.still >= from && screen.still <= to;
 
+const runFfmpeg = promisify(execFile);
+
+/** The pictures the browser takes from a recording, one a second. */
+async function readFrames(file: string) {
+  const folder = await mkdtemp(path.join(tmpdir(), "eval-frames-"));
+
+  try {
+    await runFfmpeg("ffmpeg", [
+      "-v",
+      "error",
+      "-i",
+      file,
+      "-vf",
+      "select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.99)'",
+      "-fps_mode",
+      "passthrough",
+      "-q:v",
+      "4",
+      path.join(folder, "%03d.jpg"),
+    ]);
+
+    const names = (await readdir(folder)).toSorted();
+
+    return await Promise.all(
+      names.map(async (name, second) => ({
+        data: new Uint8Array(await readFile(path.join(folder, name))),
+        mediaType: "image/jpeg",
+        second,
+      })),
+    );
+  } finally {
+    await rm(folder, { force: true, recursive: true });
+  }
+}
+
 async function generate({
   recordingFile,
   ...input
 }: RecordingCaseInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
-  const data = new Uint8Array(await readFile(path.join(RECORDINGS, recordingFile)));
-  return draftLessonFromRecording({ ...input, recording: { data, mediaType: "video/mp4" } });
+  const frames = await readFrames(path.join(RECORDINGS, recordingFile));
+  return draftLessonFromRecording({ ...input, frames });
 }
 
 const checkRecording: TaskCodeChecks<RecordingExpected> = ({ output, testCase }) => {

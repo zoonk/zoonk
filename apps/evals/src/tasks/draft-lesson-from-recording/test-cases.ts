@@ -7,7 +7,7 @@ type Seconds = readonly [from: number, to: number];
 /** `during` is when its picture shows it. */
 type RecordedStep = ExpectedStep & { during: Seconds; moves?: true };
 
-export type RecordingCaseInput = Omit<DraftLessonFromRecordingParams, "recording"> & {
+export type RecordingCaseInput = Omit<DraftLessonFromRecordingParams, "frames"> & {
   recordingFile: string;
 };
 
@@ -43,6 +43,7 @@ export const TEST_CASES: TestCase<RecordingExpected, RecordingCaseInput>[] = [
       product: "Terragramme",
       recordingFile: "fold.mp4",
       seconds: 76,
+      task: "Fold a Terragramme",
     },
   },
   {
@@ -63,7 +64,7 @@ export const TEST_CASES: TestCase<RecordingExpected, RecordingCaseInput>[] = [
           press: [0, 0.805, 0.24, 0.08],
         },
         {
-          during: [22, 24.9],
+          during: [22, 25],
           name: "Which kind of add-on to choose",
           press: [0.31, 0.665, 0.69, 0.075],
         },
@@ -77,13 +78,14 @@ export const TEST_CASES: TestCase<RecordingExpected, RecordingCaseInput>[] = [
       product: "Kodi",
       recordingFile: "kodi.mp4",
       seconds: 74,
+      task: "Install a video add-on",
     },
   },
   {
     expected: {
       obvious: [{ during: [27, 29.9], name: "Revisão" }],
       result: [
-        [24, 26.9],
+        [24, 27],
         [30, 33],
       ],
       screens: { max: 7, min: 4 },
@@ -101,6 +103,7 @@ export const TEST_CASES: TestCase<RecordingExpected, RecordingCaseInput>[] = [
       product: "Zoonk",
       recordingFile: "call-pt.mp4",
       seconds: 33,
+      task: "Conversar com alguém em inglês",
     },
   },
   {
@@ -110,7 +113,7 @@ export const TEST_CASES: TestCase<RecordingExpected, RecordingCaseInput>[] = [
       screens: { max: 6, min: 3 },
       steps: [
         { during: [3, 8.9], name: "Where the questions they missed are" },
-        { during: [9, 14.9], name: "Answer it again" },
+        { during: [9, 17.9], name: "Answer it again" },
       ],
     },
     id: "en-fix-mistake",
@@ -120,6 +123,7 @@ export const TEST_CASES: TestCase<RecordingExpected, RecordingCaseInput>[] = [
       product: "Zoonk",
       recordingFile: "mistake-en.mp4",
       seconds: 21,
+      task: "Fix a mistake for good",
     },
   },
 ];

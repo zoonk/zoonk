@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "9a47b2be-9ac9-47e1-9203-ad4d747182d0",
+  "id": "b551cd68-31e3-435a-bca0-6ac187031688",
   "prevIds": [
     "d62392ee-5c14-4a37-ad73-204b79edb782",
     "ab19ac40-ee48-43e8-87c8-c527a65d69c0",
@@ -292,6 +292,22 @@
       "row": {
         "schema": "public",
         "table": "brand_draft_asks",
+        "name": "frames_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_draft_asks",
         "name": "id",
         "type": "uuid",
         "typeSchema": null,
@@ -375,22 +391,6 @@
         "name": "problem",
         "type": "DraftAskProblem",
         "typeSchema": "public",
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "brand_draft_asks",
-        "name": "recording_url",
-        "type": "text",
-        "typeSchema": null,
         "notNull": false,
         "dimensions": 0,
         "default": null,

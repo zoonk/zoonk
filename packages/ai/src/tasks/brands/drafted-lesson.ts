@@ -4,6 +4,7 @@ import { repairMarkdown, toPlainLine } from "@zoonk/utils/text-repairs";
 import { z } from "zod";
 import { getRegister } from "../_utils/country-packs";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import linesPrompt from "./company-lesson-lines.prompt.md";
 
 /** A result and nine steps, the most screens a company's lesson has. */
@@ -47,14 +48,16 @@ export function assertHasSteps({ steps }: { steps: readonly unknown[] }): void {
 export function fillDraftPrompt({
   language,
   template,
+  variants,
 }: {
   language: string;
   template: string;
+  variants: Readonly<Record<string, boolean>>;
 }): string {
   return fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: undefined,
-    template: `${template.trimEnd()}\n\n${linesPrompt}`,
+    template: `${selectPromptVariants({ template, variants }).trimEnd()}\n\n${linesPrompt}`,
   }).replaceAll("{{REGISTER}}", () =>
     getRegister({ locale: getContentLocale(language) ?? DEFAULT_LOCALE, variety: null }),
   );

@@ -35,6 +35,7 @@ export const TEST_CASES: TestCase<PageExpected, PageCaseInput>[] = [
       pageFolder: "kdenlive-en",
       pictureCount: 17,
       product: "Kdenlive",
+      task: "Make your first video",
     },
   },
   {
@@ -51,6 +52,26 @@ export const TEST_CASES: TestCase<PageExpected, PageCaseInput>[] = [
       pageFolder: "nextcloud-pt",
       pictureCount: 10,
       product: "Nextcloud",
+      task: "Compartilhar um arquivo com um link",
+    },
+  },
+  {
+    expected: {
+      leavesOut: [3, 4, 5, 8, 9, 10],
+      screens: { max: 5, min: 2 },
+      steps: [
+        { name: "Onde fica Others with access", pictures: [6] },
+        { name: "Quem compartilhou, nos três pontos", pictures: [7] },
+      ],
+    },
+    id: "pt-who-has-access",
+    userInput: {
+      company: "Nextcloud",
+      language: "pt",
+      pageFolder: "nextcloud-pt",
+      pictureCount: 10,
+      product: "Nextcloud",
+      task: "Ver quem tem acesso a um arquivo",
     },
   },
 ];

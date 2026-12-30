@@ -57,11 +57,6 @@ vi.mock(
   }),
 );
 
-// The fixture isn't a video, and nothing here decodes one.
-vi.mock("../../../../../../packages/core/src/brands/draft-asks/_utils/read-recording", () => ({
-  readRecordingSeconds: vi.fn(async () => 30),
-}));
-
 vi.mock("@zoonk/ai/tasks/brands/draft-lesson-from-recording", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   draftLessonFromRecording: vi.fn(),
@@ -83,12 +78,12 @@ async function ask(kind: DraftAskKind, toInput: (organizationId: string) => Draf
       .insert(tables.brandDraftAsks)
       .values({
         askedById: owner.id,
+        framesUrl: input.kind === "recording" ? input.frames : null,
         id: randomUUID(),
         input,
         isFree: true,
         kind,
         organizationId: organization.id,
-        recordingUrl: input.kind === "recording" ? input.recording : null,
       })
       .returning(),
   );
@@ -97,14 +92,30 @@ async function ask(kind: DraftAskKind, toInput: (organizationId: string) => Draf
 }
 
 async function askRecording() {
+  const frame = await sharp({
+    create: { background: "#446", channels: 3, height: 480, width: 854 },
+  })
+    .jpeg()
+    .toBuffer();
+
+  const recording = {
+    frames: [0, 1, 2, 3, 4].map((second) => ({ jpeg: frame.toString("base64"), second })),
+    seconds: 5,
+  };
+
   const asked = await ask("recording", (organizationId) => {
-    const recording = `sources/${organizationId}/${randomUUID()}.mp4`;
-    files.set(recording, { bytes: new Uint8Array([1]), contentType: "video/mp4" });
-    return { ...PLACE, kind: "recording", recording };
+    const frames = `sources/${organizationId}/${randomUUID()}.json`;
+
+    files.set(frames, {
+      bytes: new TextEncoder().encode(JSON.stringify(recording)),
+      contentType: "application/json",
+    });
+
+    return { ...PLACE, frames, kind: "recording" };
   });
 
-  const { recordingUrl } = await read(asked.id);
-  return { ...asked, recording: recordingUrl ?? "" };
+  const { framesUrl } = await read(asked.id);
+  return { ...asked, frames: framesUrl ?? "" };
 }
 
 const read = (id: string) =>
@@ -120,8 +131,8 @@ beforeEach(() => {
 });
 
 describe("a lesson our AI drafts for a company", () => {
-  it("keeps a recording's steps for the device that has it, and deletes the copy", async () => {
-    const { id, recording } = await askRecording();
+  it("keeps a recording's steps for the device that has it, and deletes its pictures", async () => {
+    const { frames, id } = await askRecording();
     const screen = { clip: null, line: "Open **Drafts**.", press: null, shows: "A menu", still: 4 };
 
     vi.mocked(draftLessonFromRecording).mockResolvedValue(
@@ -130,25 +141,25 @@ describe("a lesson our AI drafts for a company", () => {
 
     await expect(run(id)).resolves.toMatchObject({
       draftId: null,
-      recordingUrl: null,
+      framesUrl: null,
       state: "cutting",
-      steps: { screens: [screen], seconds: 30 },
+      steps: { screens: [screen], seconds: 5 },
     });
 
-    expect(files.has(recording)).toBeFalsy();
+    expect(files.has(frames)).toBeFalsy();
   });
 
-  it("deletes the copy of a recording that shows nothing, and says so", async () => {
-    const { id, recording } = await askRecording();
+  it("deletes the pictures of a recording that shows nothing, and says so", async () => {
+    const { frames, id } = await askRecording();
     vi.mocked(draftLessonFromRecording).mockRejectedValue(new NoStepsFoundError("Nothing"));
 
     await expect(run(id)).resolves.toMatchObject({
+      framesUrl: null,
       problem: "noSteps",
-      recordingUrl: null,
       state: "failed",
     });
 
-    expect(files.has(recording)).toBeFalsy();
+    expect(files.has(frames)).toBeFalsy();
   });
 
   it("makes a draft of a help page's own pictures", async () => {
