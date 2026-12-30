@@ -67,7 +67,7 @@ function listKnownProblems({ language, organizationId }: ProblemScope) {
     limit: MAX_KNOWN_PROBLEMS,
     // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
     orderBy: { onboardingDrafts: "desc(count)", id: "asc" },
-    where: { language, organizationId },
+    where: { fromVisitor: false, language, organizationId },
     with: { products: { columns: { productId: true } } },
   });
 }

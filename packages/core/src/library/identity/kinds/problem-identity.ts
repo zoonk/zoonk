@@ -11,14 +11,17 @@ export function getProblemIdentityKey(title: string): string {
   return normalizeString(title);
 }
 
-/** No text index: one company's problems in one language are few, and its unique key finds them. */
+/**
+ * No text index: one company's problems in one language are few, and its unique key finds them. A
+ * visitor's own words are for the company to read, never for a model.
+ */
 function toProblemDocument({
   language,
   organizationId,
 }: Pick<ProblemIdentityRequest, "language" | "organizationId">) {
   return {
     alias: sql`bp`,
-    indexed: sql`bp.organization_id = ${organizationId}::uuid AND bp.language = ${language}`,
+    indexed: sql`bp.organization_id = ${organizationId}::uuid AND bp.language = ${language} AND NOT bp.from_visitor`,
     language: sql`bp.language`,
     parts: sql`ARRAY[bp.title, bp.identity_key, bp.summary]`,
     table: sql`brand_problems`,
@@ -32,7 +35,12 @@ async function findExactProblem({
 }: ProblemIdentityRequest): Promise<string | null> {
   const problem = await db.query.brandProblems.findFirst({
     columns: { id: true },
-    where: { identityKey: getProblemIdentityKey(title), language, organizationId },
+    where: {
+      fromVisitor: false,
+      identityKey: getProblemIdentityKey(title),
+      language,
+      organizationId,
+    },
   });
 
   return problem?.id ?? null;

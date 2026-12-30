@@ -84,7 +84,7 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
       columns: { id: true, identityKey: true, title: true },
       limit: MATCH_LIMIT,
       orderBy: (row) => [desc(row.ticketCount), asc(row.id)],
-      where: { language, organizationId },
+      where: { fromVisitor: false, language, organizationId },
     });
 
     return { importId, language, problems, status: "ready" as const };
