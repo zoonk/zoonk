@@ -11,7 +11,7 @@ import {
   getQuickCheckQueue,
   isQuestionStep,
 } from "./lesson-steps";
-import { comesBack } from "./missed-steps";
+import { comesBack, returnsAs } from "./missed-steps";
 import { omitKeys } from "./records";
 
 function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlayerState {
@@ -34,6 +34,13 @@ function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlay
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },
     selfCorrected: state.selfCorrected.filter((id) => !ids.includes(id)),
   };
+}
+
+/** The missed screens still waiting to be asked again. */
+function getReturnsAhead(state: LessonPlayerState) {
+  return state.retried
+    .filter((id) => state.queue.lastIndexOf(id) > state.position)
+    .map((id) => state.steps[id]);
 }
 
 function isLaterCopy(state: LessonPlayerState, position: number): boolean {
@@ -291,7 +298,8 @@ export function resolveCheck(
     !state.quickCheck &&
     step &&
     comesBack({ answer: state.answers[stepId], step, targetLanguage: state.targetLanguage }) &&
-    ![...state.retried, ...state.unavailableStepIds].includes(stepId);
+    ![...state.retried, ...state.unavailableStepIds].includes(stepId) &&
+    !returnsAs(step, getReturnsAhead(state));
 
   return {
     ...state,

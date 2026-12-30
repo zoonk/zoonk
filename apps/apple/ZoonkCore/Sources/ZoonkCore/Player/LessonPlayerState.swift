@@ -968,6 +968,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       wasMissed && quickCheck == nil
       && step.comesBack(answer: answers[stepId], targetLanguage: targetLanguage)
       && !retried.contains(stepId) && !unavailableStepIds.contains(stepId)
+      && !returnsAhead.contains { $0.returnsAs(step) }
 
     if isFirst {
       recordFirstVerdict(stepId, isCorrect: result.isCorrect, attemptId: result.attemptId)
@@ -1613,11 +1614,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private func owedReturns(in queue: [String], by known: [LessonRunAnswer]) -> [String] {
     queue.reduce(into: [String]()) { owed, id in
       let answers = known.filter { $0.stepId == id }
-      if steps[id]?.owesReturn(answers, targetLanguage: targetLanguage) == true, !owed.contains(id)
-      {
-        owed.append(id)
-      }
+      guard let step = steps[id], step.owesReturn(answers, targetLanguage: targetLanguage),
+        !owed.contains(where: { $0 == id || steps[$0]?.returnsAs(step) == true })
+      else { return }
+      owed.append(id)
     }
+  }
+
+  /// The missed screens still waiting to be asked again.
+  private var returnsAhead: [LessonStep] {
+    retried.filter { (queue.lastIndex(of: $0) ?? -1) > position }.compactMap { steps[$0] }
   }
 
   /// Tiles the learner missed and left before putting them right.
@@ -1915,6 +1921,25 @@ extension LessonStep {
       return false
     }
     return awaitsReturn(tries) && comesBack(answer: first.answer, targetLanguage: targetLanguage)
+  }
+
+  /// A line missed both built and said would come back as one question asked twice in a row.
+  func returnsAs(_ other: LessonStep) -> Bool {
+    returnedQuestion != nil && returnedQuestion == other.returnedQuestion
+  }
+
+  /// What a missed line asks when it comes back: one said from memory is built, and one read is
+  /// heard.
+  private var returnedQuestion: String? {
+    switch content {
+    case .spokenAnswer(let spoken, let listening?):
+      listening.sentence.map { "\(spoken.fromMemory == nil ? "heard" : "built"): \($0.sentence)" }
+    case .language(let exercise, _) where exercise.kind == .reading:
+      exercise.sentence.map { "built: \($0.sentence)" }
+    case .language(let exercise, _) where exercise.kind == .listening:
+      exercise.sentence.map { "heard: \($0.sentence)" }
+    default: nil
+    }
   }
 
   /// Whether a right answer settled this screen, so the server records no more on it.

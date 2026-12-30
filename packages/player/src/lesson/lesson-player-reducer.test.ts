@@ -6,6 +6,7 @@ import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activi
 import { describe, expect, it } from "vitest";
 import { recordLessonScenarios } from "./_test-utils/lesson-scenarios";
 import {
+  builtStep,
   checkStep,
   explanationStep,
   fillBlankStep,
@@ -1070,6 +1071,34 @@ describe(lessonPlayerReducer, () => {
 
     expect([cleared.missedTry, cleared.answers.order]).toStrictEqual([null, undefined]);
     expect(getLessonScreen(cleared).primary).toMatchObject({ action: "check", disabled: true });
+  });
+
+  it("asks a line missed both built and said once at the end, in a resumed lesson too", () => {
+    const said: PlayableLibraryStep = { ...heardInsteadStep("said"), fromMemory: { tiles: [] } };
+    const steps = [builtStep("built"), said, checkStep("quiz")];
+    const answer: LessonPlayerAnswer = { arrangedWords: ["The", "cloud"], kind: "reading" };
+    const start = { hasMap: false, id: "lesson", steps, targetLanguage: "de" };
+
+    const missed = playOn(scenarios.open(start), [
+      { answer, stepId: "built", type: "selectAnswer" },
+      verdict("built", false),
+      { type: "tryAgain" },
+      verdict("built", true),
+      { type: "continue" },
+      verdict("said", false),
+    ]);
+
+    expect(missed.queue).toStrictEqual(["built", "said", "quiz", "built"]);
+
+    const tries = [
+      { answer, isCorrect: false, stepId: "built" },
+      { answer, isCorrect: true, stepId: "built" },
+      { answer: null, isCorrect: false, stepId: "said" },
+    ].map((given) => ({ ...given, answeredAt: ANSWERED_AT, result: stepResult(given.isCorrect) }));
+
+    const resumed = scenarios.act(scenarios.open(start), runStarted({ answers: tries, held: [] }));
+
+    expect(resumed.queue).toStrictEqual(missed.queue);
   });
 
   it("brings each missed line of a language lesson back once at its end, one said from memory as tiles", () => {

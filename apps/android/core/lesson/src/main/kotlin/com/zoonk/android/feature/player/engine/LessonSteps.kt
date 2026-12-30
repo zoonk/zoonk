@@ -164,6 +164,37 @@ private fun LessonStep.comesBack(
 
 fun LessonPlayerState.comesBack(stepId: String): Boolean = steps[stepId]?.comesBack(answers[stepId], targetLanguage) == true
 
+/** What a missed line asks when it comes back: one said from memory is built, and one read is heard. */
+private val LessonStep.returnedQuestion: Pair<StepKind, String>?
+    get() {
+        val (kind, exercise) =
+            when (val content = content) {
+                is StepContent.SpokenAnswer -> {
+                    (if (content.fromMemory == null) StepKind.Listening else StepKind.Reading) to content.listening
+                }
+
+                is StepContent.Language -> {
+                    content.kind to content.exercise
+                }
+
+                else -> {
+                    return null
+                }
+            }
+        if (kind != StepKind.Listening && kind != StepKind.Reading) return null
+        return exercise?.toExercise()?.sentence?.let { kind to it.sentence }
+    }
+
+/** A line missed both built and said would come back as one question asked twice in a row. */
+fun LessonStep.returnsAsAny(others: List<LessonStep>): Boolean {
+    val asked = returnedQuestion ?: return false
+    return others.any { it.returnedQuestion == asked }
+}
+
+/** The missed screens still waiting to be asked again. */
+internal val LessonPlayerState.returnsAhead: List<LessonStep>
+    get() = retried.filter { queue.lastIndexOf(it) > position }.mapNotNull(steps::get)
+
 /** Whether a missed screen hasn't been asked again since, from its answers, oldest first. Tiles are first put right in place. */
 private fun LessonStep.awaitsReturn(tries: List<RunAnswer>): Boolean {
     val first = tries.firstOrNull() ?: return false
