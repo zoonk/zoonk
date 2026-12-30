@@ -6,6 +6,8 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { BookOpenIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../../_components/enter-button";
+import { HeldLessonLine } from "../../_components/held-lesson-line";
+import { LimitLogInLink, LimitMainLink } from "../../_components/help-limit-notice";
 import { StatusRegion } from "../../_components/status-region";
 import { useFormatDuration } from "../../_utils/time-format";
 import { usePressGuard } from "../../_utils/use-press-guard";
@@ -53,6 +55,12 @@ function useTimeLeft(): (minutes: number | null) => string {
   };
 }
 
+function isLessonNext(
+  wait: SetupWait,
+): wait is Extract<SetupWait, { kind: "held" | "lessonReady" }> {
+  return wait.kind === "held" || wait.kind === "lessonReady";
+}
+
 /** The goal's way to its plan as it stands: what's done, what's being written, what follows. */
 function useWaitSteps({
   goalKind,
@@ -80,21 +88,20 @@ function useWaitSteps({
     title: reading ? noticeTitle : t("Writing lesson 1"),
   };
 
-  const written: GuideStepRow =
-    wait.kind === "lessonReady"
-      ? {
-          detail: t("Lesson 1"),
-          icon: PlayIcon,
-          key: "lesson",
-          state: "current",
-          title: wait.lesson.title,
-        }
-      : {
-          icon: BookOpenIcon,
-          key: "lesson",
-          state: guide.lesson.state === "done" ? "done" : "todo",
-          title: guide.lesson.title ?? t("Lesson 1"),
-        };
+  const written: GuideStepRow = isLessonNext(wait)
+    ? {
+        detail: wait.lesson && t("Lesson 1"),
+        icon: PlayIcon,
+        key: "lesson",
+        state: "current",
+        title: wait.lesson?.title ?? t("Lesson 1"),
+      }
+    : {
+        icon: BookOpenIcon,
+        key: "lesson",
+        state: guide.lesson.state === "done" ? "done" : "todo",
+        title: guide.lesson.title ?? t("Lesson 1"),
+      };
 
   const lesson = wait.kind === "lesson" ? writing : written;
 
@@ -139,10 +146,12 @@ function useWaitSteps({
   ];
 }
 
-function useBuddyLine(wait: SetupWait): string | null {
+function useBuddyLine(wait: SetupWait): React.ReactNode {
   const t = useExtracted();
 
   switch (wait.kind) {
+    case "held":
+      return <HeldLessonLine limit={wait.limit} />;
     case "lesson":
       return t("Only your first lesson takes a while.");
     case "lessonReady":
@@ -177,6 +186,15 @@ function PlanWaitAction({
     return <OnboardingPrimaryButton onClick={onSeePlan}>{t("See plan")}</OnboardingPrimaryButton>;
   }
 
+  if (wait.kind === "held") {
+    return (
+      <>
+        <LimitLogInLink limit={wait.limit} />
+        <LimitMainLink limit={wait.limit} />
+      </>
+    );
+  }
+
   return <PlayLessonNowButton />;
 }
 
@@ -193,18 +211,20 @@ function useReadyAnnouncement(wait: SetupWait): string | null {
 /**
  * Lesson 1 being written, then the plan: the goal's steps with the one being written filling, and
  * a lesson that's ready to play meanwhile. Nothing moves on by itself: lesson 1 ready waits for
- * Start, and a plan ready for See plan.
+ * Start, and a plan ready for See plan. A lesson 1 that a limit holds is next with the way on, since
+ * no wait ends in it.
  */
 export function PlanWait({ wait, ...props }: PlanWaitProps) {
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });
   const isReady = wait.kind === "lessonReady" || wait.kind === "planReady";
+  const isWaiting = !isReady && wait.kind !== "held";
   const announcement = useReadyAnnouncement(wait);
   const line = useBuddyLine(wait);
   const steps = useWaitSteps({ ...props, wait });
   const { lessonHref, onSeePlan, subject } = props;
 
-  useOnboardingWait(isReadingNotice(wait) ? "examNotice" : "planWait", !isReady);
+  useOnboardingWait(isReadingNotice(wait) ? "examNotice" : "planWait", isWaiting);
 
   return (
     <OnboardingColumn

@@ -22,6 +22,7 @@ import {
 import { countLessonsToWrite } from "../library/language/chapter-lesson-order";
 import { isSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { findViewerLesson } from "./_utils/viewer-lesson";
+import { movableGuestLesson } from "./guest-lesson-ask";
 
 /** generating follows the existing stream; start requires a caller-started run. setAside must never restart generation. */
 export type LessonGenerationRequest =
@@ -113,13 +114,7 @@ async function releaseUnstartedGuestLesson({
 }): Promise<void> {
   await transaction.execute(sql`
     UPDATE usage_records SET released_at = NOW(), target_id = id
-    WHERE user_id = ${userId}::uuid AND kind = 'lesson_start' AND generated
-      AND counted_at IS NULL AND released_at IS NULL AND target_id <> ${lessonId}::uuid
-      AND NOT EXISTS (
-        SELECT 1 FROM usage_records AS released
-        WHERE released.user_id = ${userId}::uuid AND released.kind = 'lesson_start'
-          AND released.generated AND released.released_at IS NOT NULL
-      )
+    WHERE ${movableGuestLesson({ lessonId, userId })}
   `);
 }
 

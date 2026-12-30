@@ -92465,7 +92465,7 @@
               "stopped",
               "writing"
             ],
-            "description": "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
+            "description": "`stopped` when the lesson failed, was set aside or is a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
           },
           "title": {
             "type": "string"
@@ -106313,9 +106313,13 @@
           "lesson": {
             "type": "object",
             "properties": {
+              "hold": {
+                "description": "The cap holding lesson 1 before the learner starts it, known before the lesson is. For a guest it also covers a lesson nobody has written that they can't have written: their one new lesson is used (`limit` 1), or the day's AI budget for guests is spent (`period` `day`). Null once it's theirs to start and once the plan was shown",
+                "$ref": "#/components/schemas/StudyNextHold"
+              },
               "preparationMinutes": {
                 "nullable": true,
-                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
@@ -106329,7 +106333,7 @@
                   "stopped",
                   "writing"
                 ],
-                "description": "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it"
+                "description": "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it"
               },
               "title": {
                 "nullable": true,
@@ -106338,6 +106342,7 @@
               }
             },
             "required": [
+              "hold",
               "preparationMinutes",
               "state",
               "title"

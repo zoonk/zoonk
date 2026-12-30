@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { studyNextHoldSchema } from "../../sessions/next-hold-contract";
 
 const GUIDE_STEPS = ["goal", "personalize", "lesson", "plan"] as const;
 const GUIDE_STEP_STATES = ["done", "current", "later", "todo"] as const;
@@ -26,19 +27,23 @@ export const onboardingGuideSchema = z
       }),
     lesson: z
       .object({
+        hold: studyNextHoldSchema.meta({
+          description:
+            "The cap holding lesson 1 before the learner starts it, known before the lesson is. For a guest it also covers a lesson nobody has written that they can't have written: their one new lesson is used (`limit` 1), or the day's AI budget for guests is spent (`period` `day`). Null once it's theirs to start and once the plan was shown",
+        }),
         preparationMinutes: z
           .int()
           .positive()
           .nullable()
           .meta({
             description:
-              "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+              "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
           }),
         state: z
           .enum(GUIDE_LESSON_STATES)
           .meta({
             description:
-              "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it",
+              "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it",
           }),
         title: z
           .string()

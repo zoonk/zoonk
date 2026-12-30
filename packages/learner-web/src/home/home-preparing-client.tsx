@@ -20,16 +20,20 @@ import { retryGenerationAction } from "../onboarding/onboarding-actions";
 export function HomePreparingClient({
   firstLesson,
   goalId,
+  hold,
   readyLessons,
   ...preparing
-}: Pick<ComponentProps<typeof HomePreparing>, "banner" | "goalKind"> & {
-  firstLesson: FirstLessonRead["firstLesson"];
-  goalId: string;
-  readyLessons: ReadyLessonsPage;
-}) {
+}: Pick<ComponentProps<typeof HomePreparing>, "banner" | "goalKind"> &
+  Pick<FirstLessonRead, "firstLesson" | "goalId" | "hold"> & { readyLessons: ReadyLessonsPage }) {
   const router = useRouter();
   const refresh = () => router.refresh();
-  const [read, setRead] = useState<FirstLessonRead>({ firstLesson, generationId: null, goalId });
+
+  const [read, setRead] = useState<FirstLessonRead>({
+    firstLesson,
+    generationId: null,
+    goalId,
+    hold,
+  });
 
   const generation = useWorkflowRun({
     generationId: null,
@@ -55,6 +59,7 @@ export function HomePreparingClient({
         {...preparing}
         firstLesson={lesson.firstLesson}
         lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
+        lessonLimit={lesson.limit}
         onRefresh={refresh}
         run={lesson.run ?? generation}
       />

@@ -535,6 +535,11 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "完了：{percent}"
 
+#: src/_components/held-lesson-line.tsx
+msgctxt "IP60sy"
+msgid "Keep going with a free account. Everything you learned comes with you."
+msgstr "無料アカウントで続けましょう。学んだことはすべて引き継がれます。"
+
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
 #: src/writing/writing-rewrite.tsx
@@ -5058,6 +5063,7 @@ msgstr "フェーズ{number, number}に戻る"
 #: src/home/home-preparing.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/setup-strip.tsx
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "レッスン1"
@@ -12172,11 +12178,6 @@ msgstr "先に次のレッスンを受ける"
 msgctxt "c8Gg2P"
 msgid "Writing your test"
 msgstr "テストを作成しています"
-
-#: src/session/next-stop-words.tsx
-msgctxt "IP60sy"
-msgid "Keep going with a free account. Everything you learned comes with you."
-msgstr "無料アカウントで続けましょう。学んだことはすべて引き継がれます。"
 
 #: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"

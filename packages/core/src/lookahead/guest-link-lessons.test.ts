@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
@@ -17,20 +18,37 @@ describe("a guest's lessons after they make an account", () => {
     registerServerSinks();
   });
 
-  it("asks for the next lessons of the goal the guest planned, so lesson 2 is written by the time it's started", async () => {
-    const [guestId, accountId] = await Promise.all([learner(true), learner(false)]);
-    const goal = await goalFixture({ userId: guestId });
+  it.each([
+    ["the next lessons of the goal the guest planned", "completed"],
+    ["a lesson 1 the guest was refused, without waiting for its plan", "pending"],
+  ] as const)("asks for %s, so it's written by the time it's started", async (_, contentStatus) => {
+    const [guestId, accountId, lesson] = await Promise.all([
+      learner(true),
+      learner(false),
+      libraryLessonFixture({ contentStatus }),
+    ]);
+
+    const goal = await goalFixture({
+      openingLessonId: lesson.id,
+      planRevealedAt: null,
+      userId: guestId,
+    });
+
     await planFixture({ goalId: goal.id });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(listOwed(accountId)).resolves.toStrictEqual([
-      {
-        input: { goalId: goal.id, lessonsAskedAt: expect.any(Number) },
-        key: goal.id,
-        kind: "prepareGoalLessons",
-      },
-    ]);
+    const next = {
+      input: { goalId: goal.id, lessonsAskedAt: expect.any(Number) },
+      key: goal.id,
+      kind: "prepareGoalLessons",
+    };
+
+    const first = { input: { lessonId: lesson.id }, key: lesson.id, kind: "writeLesson" };
+
+    await expect(listOwed(accountId)).resolves.toStrictEqual(
+      contentStatus === "pending" ? [next, first] : [next],
+    );
   });
 
   it("leaves the account's own goals alone", async () => {

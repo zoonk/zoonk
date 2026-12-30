@@ -5,6 +5,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
+import { type LessonLimit } from "../_components/help-limit-notice";
 import { Page, PageTitle } from "../_components/page";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
@@ -15,7 +16,7 @@ import { getRunStop } from "../onboarding/steps/wait-run";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { LessonOneReadyStatus } from "../wait/wait-strip";
 import { AllStagesLink } from "./all-stages-link";
-import { CoverFrame } from "./home-cover";
+import { CoverFrame, HeldCover } from "./home-cover";
 import { HEADING_CLASS, HOME_COLUMN_CLASS } from "./home-layout";
 
 function LessonOneCover({ href, lesson }: { href: string | null; lesson: GenerationFirstLesson }) {
@@ -39,12 +40,16 @@ function LessonOneCover({ href, lesson }: { href: string | null; lesson: Generat
   );
 }
 
-/** A plan still being made: its first lesson is the cover, with the wait under it until it can start. */
+/**
+ * A plan still being made: its first lesson is the cover, with the wait under it until it can start.
+ * One a limit holds has nothing to wait for, so its cover says the way on.
+ */
 export function HomePreparing({
   banner = null,
   firstLesson,
   goalKind,
   lessonHref,
+  lessonLimit,
   onRefresh,
   run,
 }: {
@@ -52,6 +57,7 @@ export function HomePreparing({
   firstLesson: GenerationFirstLesson | null;
   goalKind: GoalView["kind"];
   lessonHref: (lessonId: string) => string;
+  lessonLimit: LessonLimit | null;
   onRefresh: () => void;
   run: GenerationRun;
 }) {
@@ -59,12 +65,23 @@ export function HomePreparing({
 
   useRefreshUntilShown({ refresh: onRefresh, status: run.status });
 
-  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run) });
+  const wait = getSetupWait({
+    firstLesson,
+    limit: lessonLimit,
+    plan: NO_PLAN,
+    stop: getRunStop(run),
+  });
 
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });
   const isReady = wait.kind === "lessonReady";
+  const isHeld = wait.kind === "held";
   const lesson = isReady ? wait.lesson : firstLesson;
+
+  const name = t({
+    description: "Over the first lesson of a plan still being made.",
+    message: "Lesson 1",
+  });
 
   return (
     <Page className="gap-0" data-slot="home-preparing">
@@ -74,15 +91,21 @@ export function HomePreparing({
       <div className={HOME_COLUMN_CLASS} {...pressGuard}>
         <div className={HEADING_CLASS}>
           <PageTitle className={lesson ? "text-base font-semibold lg:text-xl" : "sr-only"}>
-            {t({
-              description: "Over the first lesson of a plan still being made.",
-              message: "Lesson 1",
-            })}
+            {name}
           </PageTitle>
           {goalKind !== "explain" && <AllStagesLink className="ms-auto" />}
         </div>
-        {lesson && <LessonOneCover href={isReady ? lessonHref(lesson.id) : null} lesson={lesson} />}
-        {!isReady && (
+        {isHeld && (
+          <HeldCover
+            limit={wait.limit}
+            subject={{ held: true, kind: "lesson", picture: lesson?.picture ?? null }}
+            title={lesson?.title ?? name}
+          />
+        )}
+        {!isHeld && lesson && (
+          <LessonOneCover href={isReady ? lessonHref(lesson.id) : null} lesson={lesson} />
+        )}
+        {!isHeld && !isReady && (
           <SetupStrip
             arrives={opened !== wait.kind}
             goalKind={goalKind}
@@ -93,7 +116,7 @@ export function HomePreparing({
         )}
       </div>
 
-      {!isReady && (
+      {!isHeld && !isReady && (
         <BottomBar>
           <BottomBarActions>
             <PlayLessonNowButton />
