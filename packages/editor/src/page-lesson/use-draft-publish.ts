@@ -45,7 +45,8 @@ export function useDraftPublish({
     const gone: { lessonId?: string } = {};
 
     publish({
-      message: isNew ? t("It’s on your page") : t("The lesson is updated"),
+      // A new lesson opens on where it is and how to share it.
+      message: isNew ? undefined : t("The lesson is updated"),
       onPublished: () => {
         onPublished({ isNew, lessonId: gone.lessonId ?? id });
 
@@ -54,11 +55,7 @@ export function useDraftPublish({
         }
       },
       // What's live has the old words again, and so does the page.
-      onUndone: () => {
-        if (!isNew) {
-          void flush(true);
-        }
-      },
+      onUndone: () => void flush(true),
       save: async () => {
         if (!(await flush())) {
           return { status: "invalid" };

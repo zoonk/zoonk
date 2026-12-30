@@ -15,9 +15,12 @@ export type WrittenScreen = (Explanation | Guess) & {
   pictureId: string | null;
 };
 
+/** A page's words are one line each, however someone typed or pasted them. */
+export const toLine = (text: string) => text.trim().replaceAll(/\s+/gu, " ");
+
 /** Nobody drew it, so `prompt` only tells one picture from another. */
 function toImage({ alt, line, pictureId }: { alt: string; line: string; pictureId: string }) {
-  return { alt: alt.trim() || withoutBold(line).trim() || pictureId, prompt: pictureId };
+  return { alt: toLine(alt) || toLine(withoutBold(line)) || pictureId, prompt: pictureId };
 }
 
 function writePicture(
@@ -32,7 +35,7 @@ function writePicture(
         ...(frame && { frame }),
         ...(ring && { ring }),
       }),
-      text: text.trim(),
+      text: toLine(text),
     },
     kind: "explanation",
   };
@@ -43,16 +46,16 @@ function writeBars({ bars, source, text }: ScreenOf<"bars">, language: string): 
 
   return {
     content: {
-      text: text.trim(),
+      text: toLine(text),
       visual: {
         axisStart: null,
-        categories: bars.map(({ name }) => name.trim()),
+        categories: bars.map(({ name }) => toLine(name)),
         categoryLabel: "",
         chart: "bar",
         kind: "chart",
         series: [{ name: "", values: values.map((read) => read?.number ?? 0) }],
-        source: source.trim(),
-        title: withoutBold(text).trim(),
+        source: toLine(source),
+        title: toLine(withoutBold(text)),
         unit: values[0]?.unit || null,
         valueLabel: "",
       },
@@ -62,9 +65,9 @@ function writeBars({ bars, source, text }: ScreenOf<"bars">, language: string): 
 }
 
 const toWay = ({ goodFor, name, stopsAt }: ScreenOf<"compare">["ours"]) => ({
-  goodFor: goodFor.trim(),
-  name: name.trim(),
-  stopsAt: stopsAt.trim(),
+  goodFor: toLine(goodFor),
+  name: toLine(name),
+  stopsAt: toLine(stopsAt),
 });
 
 function writeGuess(screen: ScreenOf<"try"> | ScreenOf<"which">): Guess {
@@ -77,10 +80,10 @@ function writeGuess(screen: ScreenOf<"try"> | ScreenOf<"which">): Guess {
           option.pictureId && {
             picture: toImage({ ...option, line: option.text, pictureId: option.pictureId }),
           }),
-        text: option.text.trim(),
+        text: toLine(option.text),
       })),
-      question: screen.question.trim(),
-      reveal: screen.reveal.trim(),
+      question: toLine(screen.question),
+      reveal: toLine(screen.reveal),
       variant: "guess",
     },
     kind: "hook",
@@ -100,7 +103,7 @@ function writeScreen(
       return {
         content: {
           compare: { others: screen.others.map((way) => toWay(way)), ours: toWay(screen.ours) },
-          text: screen.text.trim(),
+          text: toLine(screen.text),
         },
         kind: "explanation",
       };
@@ -115,7 +118,7 @@ function writeScreen(
 /** What a draft without problems says, screen by screen. */
 export function toWrittenScreens({ action, language, screens }: LessonDraft): WrittenScreen[] {
   const url = toActionUrl(action.url);
-  const button = url ? { label: action.label.trim(), url } : undefined;
+  const button = url ? { label: toLine(action.label), url } : undefined;
 
   return screens.map((screen, index) => ({
     ...writeScreen(screen, { action: index === screens.length - 1 ? button : undefined, language }),

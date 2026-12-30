@@ -12,8 +12,8 @@ export const SHORT_SIDE = 360;
 /** Wide enough for an icon beside its word, too narrow for the next button. */
 const GAP = { x: 14, y: 5 };
 const AROUND = { x: 24, y: 12 };
-const PADDING = 5;
-const LEAST = 26;
+const PADDING = 8;
+const LEAST = 32;
 /** Thinner is a line between two things, not one of them. */
 const LINE = 5;
 

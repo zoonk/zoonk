@@ -8,7 +8,7 @@ import {
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
+import { Textarea } from "@zoonk/ui/components/textarea";
 import { CheckIcon, MinusIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { newOtherWay } from "./new-screen";
@@ -37,10 +37,11 @@ function WayField({
     <div className="flex items-start gap-2.5">
       {icon && <span className="h-control flex shrink-0 items-center">{icon}</span>}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Input
+        <Textarea
           aria-invalid={problem ? true : undefined}
           aria-label={label}
           autoComplete="off"
+          className="min-h-control"
           maxLength={maxLength}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}

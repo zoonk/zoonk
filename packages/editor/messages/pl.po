@@ -1365,11 +1365,6 @@ msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
 msgstr ""
 
-#: src/page-lesson/use-draft-publish.ts
-msgctxt "gOpVNW"
-msgid "It’s on your page"
-msgstr ""
-
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
 msgid "Taken out"

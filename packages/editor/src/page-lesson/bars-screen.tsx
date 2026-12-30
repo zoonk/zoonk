@@ -11,6 +11,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { Textarea } from "@zoonk/ui/components/textarea";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { TextField } from "../changes/text-field";
@@ -47,12 +48,12 @@ export function BarsScreen({
 
           return (
             <li className="flex flex-col gap-2" key={id}>
-              <div className="flex items-center gap-2">
-                <Input
+              <div className="flex items-start gap-2">
+                <Textarea
                   aria-invalid={tell(`bars.${id}.name`) ? true : undefined}
                   aria-label={t("Name of bar {place}", { place })}
                   autoComplete="off"
-                  className="min-w-0 flex-1"
+                  className="min-h-control min-w-0 flex-1"
                   lang={language}
                   maxLength={MAX_NAME}
                   onChange={(event) => edit(id, { name: event.target.value })}

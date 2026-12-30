@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { type LessonDraft } from "../draft-contract";
-import { type WrittenScreen, toWrittenScreens } from "../to-screens";
+import { type WrittenScreen, toLine, toWrittenScreens } from "../to-screens";
 import { type PageLesson } from "./find-page-lesson";
 
 type LiveStep = PageLesson["steps"][number];
@@ -97,7 +97,7 @@ export function toNewLesson(draft: LessonDraft): object {
       lessons: [{ screens: toWrittenScreens(draft).map((row) => toEntry(row)) }],
       ...(problemId && { problemId }),
       ...(productId && { productId }),
-      title: title.trim(),
+      title: toLine(title),
     },
     model: "Course",
   };
@@ -112,7 +112,7 @@ export function toLessonEdits({
   lesson: PageLesson;
 }): object[] {
   const { course, draft: live, id, steps, version } = lesson;
-  const title = draft.title.trim();
+  const title = toLine(draft.title);
   const written = toWrittenScreens(draft);
   const before = live ? toWrittenScreens(live) : [];
 

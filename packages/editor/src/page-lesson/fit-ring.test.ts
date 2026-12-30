@@ -49,20 +49,20 @@ describe(fitRing, () => {
       "a button, wherever on it someone presses",
       60,
       720,
-      { bottom: 745, left: 15, right: 345, top: 695 },
+      { bottom: 748, left: 12, right: 348, top: 692 },
     ],
-    ["a button by its words", 180, 720, { bottom: 745, left: 15, right: 345, top: 695 }],
+    ["a button by its words", 180, 720, { bottom: 748, left: 12, right: 348, top: 692 }],
     [
       "a row by its icon and words, not the row under it",
       100,
       166,
-      { bottom: 179, left: 15, right: 155, top: 153 },
+      { bottom: 182, left: 12, right: 158, top: 150 },
     ],
     [
       "the row right over the line someone pressed",
       100,
       186,
-      { bottom: 179, left: 15, right: 155, top: 153 },
+      { bottom: 182, left: 12, right: 158, top: 150 },
     ],
   ])("rings %s", (_what, x, y, ring) => {
     expect(press(screen, x, y)).toStrictEqual(ring);
