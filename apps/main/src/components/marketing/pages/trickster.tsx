@@ -103,8 +103,8 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
       {
         headline: t.rich({
           description:
-            "On the Trickster page: someone who beats the rival has learned what the lessons taught (“if you win, it means you’ve learned it”). <em> marks the second part, what winning means, on its own line.",
-          message: "Win, and <em>you’ve learned it.</em>",
+            "On the Trickster page: whoever beats the rival has learned what the lessons taught, so “you’ve got it” means “you’ve learned it”. <em> marks the second part, what winning means, on its own line.",
+          message: "Win, and <em>you’ve got it.</em>",
           values: { em },
         }),
         id: "win",
