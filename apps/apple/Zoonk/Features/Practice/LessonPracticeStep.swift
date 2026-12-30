@@ -3,7 +3,10 @@ import SwiftUI
 /// Main's `LessonPracticeStep`: a lesson's question played outside its lesson, by the mistakes
 /// notebook or a day's block, with the lesson's own screen, controls and verdict. What's around it
 /// sends the answer, keeps the result and moves on.
-struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: View {
+///
+/// Its parts are `AnyView` because Swift's optimizer all but hangs on a generic view that holds a
+/// `LessonPlayerState`, which only a release build shows.
+struct LessonPracticeStep: View {
   /// How the answer went out, and what came back beside the lesson's own result.
   struct Sending {
     var failures = 0
@@ -28,6 +31,11 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
   /// The question as VoiceOver says it when the screen opens.
   var prompt: String? = nil
   var notes: AnyView? = nil
+  var lead: AnyView? = nil
+  var hints: AnyView? = nil
+  /// The quieter answer beside the main action.
+  var second: AnyView? = nil
+  var ask: AnyView? = nil
   @Binding var speechChecking: Bool
   var waitForRun: @MainActor () async -> Bool = { true }
   var studySessionId: @MainActor () -> String? = { nil }
@@ -38,11 +46,6 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
   let check: @MainActor () -> Void
   let next: () -> Void
-  @ViewBuilder let lead: Lead
-  @ViewBuilder let hints: Hints
-  /// The quieter answer beside the main action.
-  @ViewBuilder let second: Second
-  @ViewBuilder let ask: Ask
 
   @Environment(\.lessonAudio) private var audio
   @Environment(\.activityRenderers) private var activityRenderers

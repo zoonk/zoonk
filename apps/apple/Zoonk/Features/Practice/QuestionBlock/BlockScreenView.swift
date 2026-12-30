@@ -75,11 +75,7 @@ struct BlockScreenView: View {
       },
       check: { Task { await send(state.currentAnswer) } },
       next: onDone
-    ) {
-    } hints: {
-    } second: {
-    } ask: {
-    }
+    )
     .environment(\.spokenAnswerRecording, blockRecording)
     .trackQuestionTime($shownAt)
   }
