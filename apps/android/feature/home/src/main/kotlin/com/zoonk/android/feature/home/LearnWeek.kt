@@ -42,7 +42,7 @@ internal fun LearnWeekRow(
     opened: MutableState<Boolean>,
     full: Boolean = false,
 ) {
-    val studied = remember(week) { StudiedWeek(week.days.map { StudiedDay(it.date, it.studied) }, week.today) }
+    val studied = remember(week) { week.studiedWeek() }
     SheetRow(
         title = daysThisWeek(studied),
         row = { open -> if (full) WeekSection(studied, Modifier, open) else WeekRow(studied, modifier, open) },

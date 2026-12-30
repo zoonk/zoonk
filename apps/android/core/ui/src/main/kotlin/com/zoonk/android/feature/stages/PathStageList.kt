@@ -336,9 +336,10 @@ private fun StageChapters(
 
 /** Main's `ChapterRow`: where the learner is, highlighted with its cells; ahead, how many lessons; an exam's subject as its chip. */
 @Composable
-private fun PathChapterRow(
+fun PathChapterRow(
     chapter: PathChapter,
     links: PathListLinks?,
+    indent: Dp = ROWS_INDENT,
 ) {
     val current = chapter.state == PathChapter.State.CURRENT
     val done = chapter.state == PathChapter.State.DONE
@@ -364,12 +365,12 @@ private fun PathChapterRow(
             expanded = open.takeIf { known },
             chevron = false,
             highlighted = current,
-            indent = ROWS_INDENT,
+            indent = indent,
             supporting = notReadyLine?.let { { Text(it) } },
             leading = { PathChapterMark(chapter, current) },
             meta = chapterValue(chapter),
         )
-        if (known && open) FoldedNames(chapter.skills, ROWS_INDENT)
+        if (known && open) FoldedNames(chapter.skills, indent)
     }
 }
 

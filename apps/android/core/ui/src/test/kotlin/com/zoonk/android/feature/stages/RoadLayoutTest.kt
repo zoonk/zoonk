@@ -1,13 +1,42 @@
 package com.zoonk.android.feature.stages
 
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.api.models.RoadCurrent
+import com.zoonk.api.models.RoadStage
+import com.zoonk.api.models.StageCloser
+import com.zoonk.api.models.StageState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class RoadLayoutTest {
     @Test
-    fun theBuddyStandsBeforeACloserAndAtTheFinalFlag() {
+    fun onlyTheNextCallInAllStagesReturnsToStartItOnLearn() {
+        val id = UUID(0, 1)
+        val call = StageCloser(StageCloser.Kind.CALL, id, StageCloser.State.CURRENT, "call")
+        val fight = StageCloser(StageCloser.Kind.TRICKSTER, id, StageCloser.State.DONE, "fight")
+        val road =
+            com.zoonk.api.models
+                .Road(
+                    RoadCurrent(42, 2),
+                    listOf(RoadStage(fight, 41, 1, StageState.DONE, "Light"), RoadStage(call, 42, 2, StageState.DONE, "Color")),
+                    2,
+                ).toRoad("Photography")
+
+        assertEquals(3, road.current)
+        assertEquals(listOf(AppRoute.Stage(41), AppRoute.Challenge(id.toString()), AppRoute.Learn, null), road.marks.map { it.route })
+        assertEquals(road.marks[1].route, fight.inStages())
+        assertEquals(AppRoute.Learn, call.inStages())
+        StageCloser.State.entries.filter { it != StageCloser.State.CURRENT }.forEach {
+            assertNull(call.copy(state = it).inStages())
+        }
+    }
+
+    @Test
+    fun theBuddyStandsBeforeACloserThenBesideTheFlag() {
         val marks = listOf(RoadMark(3, "Light"), RoadMark(3, "Call", RoadCloser.Call))
         val road = Road(marks, current = 1, goal = "Photography", reachesGoal = true)
         val closer = RoadLayout(road, 640.dp, null, false)
@@ -15,7 +44,10 @@ class RoadLayoutTest {
 
         assertEquals(320.dp, closer.here)
         assertEquals(closer.here - closer.x(0), closer.x(1) - closer.here)
-        assertEquals(finished.flag, finished.here)
+        assertTrue(finished.flag - finished.here in 24.dp..32.dp)
+        val landing = RoadLayout(road.copy(current = marks.size), 390.dp, null, false, fromStage = 3)
+        assertTrue(landing.travel > 0.dp)
+        assertTrue(landing.flag - landing.here in 36.dp..48.dp)
     }
 
     @Test

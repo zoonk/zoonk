@@ -40,7 +40,6 @@ import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
-import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.theme.balanced
@@ -60,7 +59,6 @@ fun UploadRequestNotice(
     request: ResearchUploadRequest?,
     store: OnboardingStore,
     visit: Int,
-    layout: SuggestionLayout,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
     onAnswering: () -> Unit = {},
@@ -93,10 +91,10 @@ fun UploadRequestNotice(
     Suggestion(
         label = stringResource(R.string.research_upload_label),
         summary = if (answered) thanks else hint ?: copy.title,
-        layout = layout,
+        layout = SuggestionLayout.Row,
         mark = SuggestionMark.Symbol(R.drawable.ic_document_search),
         answered = answered,
-        lineAction = if (answered) null else ({ SuggestionOpen(stringResource(R.string.research_upload_open)) }),
+        lineAction = null,
     ) {
         if (answered) {
             SuggestionResult(thanks)
@@ -200,16 +198,13 @@ private fun SuggestionContentScope.UploadBox(
 
 /** A change to a source the goal follows, such as a new notice. */
 @Composable
-fun SourceChangeNotice(
-    message: String,
-    layout: SuggestionLayout,
-) {
+fun SourceChangeNotice(message: String) {
     val label = stringResource(R.string.research_change_label)
 
     Suggestion(
         label = label,
         summary = message,
-        layout = layout,
+        layout = SuggestionLayout.Row,
         mark = SuggestionMark.Symbol(R.drawable.ic_history),
         lineAction = null,
     ) {

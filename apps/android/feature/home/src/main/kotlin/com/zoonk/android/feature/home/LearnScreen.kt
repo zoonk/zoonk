@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -99,13 +100,9 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.SuggestionActions
-import com.zoonk.android.ui.components.SuggestionCard
-import com.zoonk.android.ui.components.SuggestionDescription
-import com.zoonk.android.ui.components.SuggestionHeader
-import com.zoonk.android.ui.components.SuggestionMainAction
-import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
@@ -472,18 +469,13 @@ internal fun UnfinishedGoal(
 
     val words = draft.prompt.labelCased(currentLocale())
 
-    SuggestionCard(
-        mark = SuggestionMark.Symbol(R.drawable.ic_edit),
-        card = {
-            SuggestionHeader(words, maxLines = 2)
-            SuggestionDescription(stringResource(R.string.learn_unfinished_setup))
-            SuggestionActions {
-                SuggestionMainAction(
-                    stringResource(R.string.learn_continue_draft),
-                    { navigate(AppRoute.StartGoal(draftId = draft.draftId.toString())) },
-                )
-            }
-        },
+    ListRow(
+        headline = { Text(words, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        supporting = listRowDescription(stringResource(R.string.learn_unfinished_setup)),
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        leading = { RowPicture { PlaceMark(R.drawable.ic_edit) } },
+        leadingIsGlyph = false,
+        onClick = { navigate(AppRoute.StartGoal(draftId = draft.draftId.toString())) },
     )
 }
 

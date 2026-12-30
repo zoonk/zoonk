@@ -203,6 +203,27 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun eachPracticeToolReturnsToPractice() {
+        navigator.select(AppTab.Practice)
+        for (tool in listOf(AppRoute.Mistakes, AppRoute.MockChooser, AppRoute.Speaking(), AppRoute.Lessons(), AppRoute.MindMaps())) {
+            navigator.open(tool)
+            assertEquals(tool, navigator.currentRoute)
+            assertTrue(navigator.back())
+            assertEquals(AppRoute.Practice, navigator.currentRoute)
+        }
+    }
+
+    @Test
+    fun switchingGoalsDropsThePickedStageAndItsOldPlan() {
+        navigator.open(AppRoute.Plan())
+        navigator.open(AppRoute.Stage(710))
+        navigator.activeGoalChanged()
+
+        assertEquals(AppRoute.Learn, navigator.currentRoute)
+        assertFalse(navigator.back())
+    }
+
+    @Test
     fun anotherGoalLeavesOnlyThePageOnScreen() {
         navigator.open(AppRoute.Exam())
         navigator.select(AppTab.Practice)

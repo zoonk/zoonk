@@ -21,29 +21,15 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.PlanSkipped
 import com.zoonk.api.models.PlanSkippedRow
 
-/**
- * Main's `PlanSkipped`: the Plan's last row, what the learner skipped and what a test found they know, each with Add back,
- * which brings exactly that row back to its place on the path.
- */
 @Composable
 internal fun PlanSkippedSection(
     skipped: PlanSkipped,
     edits: PlanEdits,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        ListDivider()
-        ListRow(
-            headline = { SkippedTitle(stringResource(R.string.plan_skipped_fold)) },
-            onClick = { open = !open },
-            expanded = open,
-            meta = if (skipped.lessons > 0) ({ Text(lessonCount(skipped.lessons.toInt())) }) else null,
-        )
-        if (open) {
-            skipped.rows.forEach { row ->
-                ListDivider()
-                SkippedItem(row, edits)
-            }
+        skipped.rows.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            SkippedItem(row, edits)
         }
     }
 }
@@ -96,12 +82,11 @@ private fun SkippedLine(
         onClick = onClick,
         expanded = expanded,
         indent = if (indent) ROWS_INDENT else 0.dp,
-        meta = value?.let { { Text(it) } },
         supporting =
             if (edits.addBackFailure == key) {
                 { Text(stringResource(R.string.learn_save_failed), color = MaterialTheme.colorScheme.error) }
             } else {
-                null
+                value?.let { { Text(it) } }
             },
         trailing = {
             OutlinedButton(onClick = { edits.addBack(key) }, busy = busy, enabled = !busy, size = ButtonSize.Small) {

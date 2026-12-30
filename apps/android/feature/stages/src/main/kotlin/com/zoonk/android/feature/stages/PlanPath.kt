@@ -25,27 +25,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.markSize
 
-/**
- * Main's `PathSection`: the plan as one run of numbered stages ending at the goal's flag. Its rows say what it is, so it has
- * no visible title.
- */
-@Composable
-internal fun PathSection(
-    page: PlanPageState,
-    links: PlanLinks,
-    alphabet: (@Composable () -> Unit)? = null,
-) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        alphabet?.invoke()
-        PathStageList(
-            page.plan.stages,
-            links,
-            Modifier.bleed(LIST_ITEM_INSET),
-            finish = page.goal.displayName,
-        )
-    }
-}
-
 /** Main's `PendingRedoSection`: the lessons the learner asked to study again. */
 @Composable
 internal fun PendingRedoSection(page: PlanPageState) {

@@ -106,22 +106,20 @@ fun StageEnd(
         }
     }
     StageTitle(stringResource(R.string.story_stage_complete, stage))
-    StageLabel { GoalShare(road.goal, before, after, exam) { count.value } }
+    gainedPercent(before, after)?.let { gain ->
+        StageLabel { GoalShare(road.goal, gain, exam) { count.value } }
+    }
 }
 
 @Composable
 private fun GoalShare(
     goal: String,
-    before: Double,
-    after: Double,
+    gain: GainedPercent,
     exam: Boolean,
     progress: () -> Float,
 ) {
     val locale = currentLocale()
-    val digits = if (steps(before, 100) == steps(after, 100)) 1 else 0
-    val scale = if (digits == 1) 1000 else 100
-    val start = steps(before, scale)
-    val end = steps(after, scale)
+    val (start, end, scale, digits) = gain
     val value by remember(start, end, progress) {
         derivedStateOf { start + ((end - start) * progress()).roundToInt() }
     }
@@ -144,6 +142,28 @@ private fun GoalShare(
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
     )
+}
+
+internal data class GainedPercent(
+    val start: Int,
+    val end: Int,
+    val scale: Int,
+    val digits: Int,
+)
+
+internal fun gainedPercent(
+    before: Double,
+    after: Double,
+): GainedPercent? {
+    if (after < 0.01 || after <= before) return null
+    var scale = 100
+    for (digits in 0..2) {
+        val start = steps(before, scale)
+        val end = steps(after, scale)
+        if (start < end) return GainedPercent(start, end, scale, digits)
+        scale *= 10
+    }
+    return null
 }
 
 private fun steps(

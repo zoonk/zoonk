@@ -246,7 +246,8 @@ fun LearnGoalPage(
             LearnAsideState(
                 buddy = buddy,
                 buddyName = buddyName,
-                notice = { layout, onDismissed ->
+                unfinished = { if (onboarding != null) UnfinishedGoal(onboarding, navigator::open) },
+                notice = { onDismissed ->
                     LearnNotice(
                         LearnNoticeState(
                             read,
@@ -256,10 +257,8 @@ fun LearnGoalPage(
                             onboarding,
                             ticks,
                         ),
-                        layout,
                         onDismissed = onDismissed,
                     )
-                    if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },
                 pronunciation = language?.value?.pronunciation,
                 sheets = sheets,
@@ -293,7 +292,7 @@ fun LearnGoalPage(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = list,
-                horizontalAlignment = if (beside) Alignment.Start else Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally,
                 contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
             ) {
                 if (picked != null && stage == null) {

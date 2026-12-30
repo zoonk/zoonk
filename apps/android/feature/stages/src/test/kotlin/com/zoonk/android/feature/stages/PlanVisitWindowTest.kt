@@ -32,6 +32,8 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.GoalNumber
+import com.zoonk.api.models.GoalStages
 import com.zoonk.api.models.Plan
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -121,6 +123,9 @@ class PlanVisitWindowTest {
         val summary = learnerSummary(kind = "exam", title = "ENEM")
         val page = PlanPageState(summary.goals.first(), plan, summary)
         PlanVisitTest.app = AppContainer.preview(application)
+        PlanVisitTest.app.home.stages[page.goal.id].replace(
+            GoalStages(page.goal.id, GoalNumber(1, 1, 1.0, null), emptyList(), emptyList()),
+        )
         PlanVisitTest.page = page
         PlanVisitTest.viewModel =
             PlanViewModel(store, page.goal.id, PlanNavigationModel(GoalSwitch { true }))
@@ -159,7 +164,7 @@ class PlanVisitTestActivity : ComponentActivity() {
                             navigator,
                             PlanVisitTest.viewModel,
                             PlanVisitTest.farTopics,
-                            focus = PLAN_DETAILS,
+                            focus = null,
                         )
                         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
                     }

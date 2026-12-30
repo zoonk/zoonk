@@ -1,19 +1,16 @@
 package com.zoonk.android.feature.language
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.Suggestion
-import com.zoonk.android.ui.components.SuggestionAction
-import com.zoonk.android.ui.components.SuggestionActions
-import com.zoonk.android.ui.components.SuggestionDescription
-import com.zoonk.android.ui.components.SuggestionHeader
-import com.zoonk.android.ui.components.SuggestionLayout
-import com.zoonk.android.ui.components.SuggestionMark
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.RowPicture
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LanguageTodayPronunciation
 import java.util.UUID
 
@@ -22,7 +19,6 @@ import java.util.UUID
 fun LanguagePracticeNotice(
     goalId: UUID,
     pronunciation: LanguageTodayPronunciation?,
-    layout: SuggestionLayout,
     open: (AppRoute) -> Unit,
 ) {
     if (pronunciation == null) {
@@ -30,28 +26,11 @@ fun LanguagePracticeNotice(
     }
 
     val title = pluralStringResource(R.plurals.language_say_again, pronunciation.count.toInt(), pronunciation.count.toInt())
-    val description = formatList(pronunciation.words, currentLocale())
-    val action = stringResource(R.string.language_say_them)
-    val onOpen = { open(AppRoute.Pronunciation(goalId.toString())) }
-
-    Suggestion(
-        label = title,
-        summary = title,
-        layout = layout,
-        mark = SuggestionMark.Symbol(R.drawable.ic_mic),
-        lineAction = { SuggestionAction(action, onOpen, secondary = true) },
-    ) {
-        SuggestionHeader(title)
-        SuggestionDescription(description)
-        SuggestionActions {
-            SuggestionAction(
-                action,
-                {
-                    close()
-                    onOpen()
-                },
-                secondary = true,
-            )
-        }
-    }
+    ListRow(
+        headline = { Text(title) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        leadingIsGlyph = false,
+        leading = { RowPicture { PlaceMark(R.drawable.ic_mic) } },
+        onClick = { open(AppRoute.Pronunciation(goalId.toString())) },
+    )
 }

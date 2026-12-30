@@ -35,6 +35,8 @@ import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GoalNumber
+import com.zoonk.api.models.GoalStages
 import com.zoonk.api.models.OwnedCertificate
 import com.zoonk.api.models.PlanCertificates
 import kotlinx.coroutines.CompletableDeferred
@@ -165,6 +167,9 @@ class PlanCertificateClaimWindowTest {
         PlanClaimTest.visible = true
         claims = HeldClaims(held, ownedCertificate(CODE, title = "ENEM", locked = true, shownAt = shownAt))
         PlanClaimTest.app = AppContainer.preview(application, account = account(ANA), certificatesApi = claims)
+        PlanClaimTest.app.home.stages[page.goal.id].replace(
+            GoalStages(page.goal.id, GoalNumber(1, 1, 1.0, null), emptyList(), emptyList()),
+        )
         PlanClaimTest.page = page
         PlanClaimTest.viewModel =
             PlanViewModel(
@@ -248,7 +253,7 @@ class PlanClaimTestActivity : ComponentActivity() {
                         PlanClaimTest.navigator,
                         PlanClaimTest.viewModel,
                         PlanClaimTest.farTopics,
-                        focus = PLAN_DETAILS,
+                        focus = null,
                     )
                 }
             }
