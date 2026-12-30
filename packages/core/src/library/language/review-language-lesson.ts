@@ -17,6 +17,7 @@ import {
   listLearnerNameProblems,
   listNameProblems,
   listRomanizationProblems,
+  listStartsOverProblems,
   listUnseenQuestionProblems,
   listUnshownLines,
   listUnusedWordProblems,
@@ -117,6 +118,8 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ...listTheirLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listRepeatedTurnProblems(lesson),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),
+    ...listStartsOverProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listBrokenSceneProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
     ...listBrokenSceneProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
 }

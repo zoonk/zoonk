@@ -16,7 +16,7 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 - `LESSON_NUMBER`: this is one of the five lessons that open the course, for someone who has never met {{TARGET_LANGUAGE}}. 1 is the first screen of it they ever see.
 {{/first}}
 {{#teaches}}
-- `LAST_LESSON_WORDS`: what the lesson just before this one in the chapter taught, or `none`. A word met once is forgotten by tomorrow, so they come back in this lesson's lines, all but one that has no place in this scene ("I'm Ana", to someone who already knows her).
+- `LAST_LESSON_WORDS`: what the lesson just before this one in the chapter taught, or `none`. This lesson goes on from that one, and a word met once is forgotten by tomorrow, so they come back in the lines the learner makes here, all but one that has no place in this scene ("I'm Ana", to someone who already knows her).
 - `CHAPTER_WORDS`: what the chapter's earlier lessons taught, or `none`. At least 3 of them come back too, the ones that fit. Never teach any of these again unless this meaning has a different reading, nor another way to say what one of them says ("muchas gracias" after "gracias"): a learner who can already say it gets nothing from the card, so a line uses it as it was taught. A piece of a longer one ("감사합니다" after "잘 지내요. 감사합니다") has a card only when `LESSON_CAN_DO` is about it.
 {{/teaches}}
 {{#scene}}
@@ -214,7 +214,7 @@ Every line the learner makes is what one person would really say in one breath, 
 {{#teaches}}
 {{^opening}}
 
-They also bring words back, which is how the learner keeps them: what `LAST_LESSON_WORDS` has a place for here is in a line, a reply or something the other person says, and so are some older ones from `CHAPTER_WORDS`.
+They also bring words back, which is how the learner keeps them: what `LAST_LESSON_WORDS` has a place for here is in a line or a reply the learner makes, and so are some older ones from `CHAPTER_WORDS`.
 {{/opening}}
 {{/teaches}}
 {{/picksWrongOptions}}
@@ -373,10 +373,10 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 
 {{#teaches}}
 {{#first}}
-{{#opening}}Two turns: the other person says hello and who they are, and the learner answers with `keyLine`; then the other person has to go ("I have to go. Goodbye, Ana"), the cue says they've talked for a while first ("You talk a while, then he has to go. Say goodbye", written in {{LEARNER_LANGUAGE}}), and the learner says goodbye.{{/opening}}{{^opening}}Two turns taken from the exchange, or three when the second would leave a question unanswered. In the first, the learner uses what this lesson teaches. Then the other person answers whatever the learner asked and goes on to something the learner already has the phrase for: they never ask for help or offer something nobody taught an answer to. The learner closes with a line of this lesson or an earlier one, never with a question. When that's the goodbye, the other person has just said they have to go ("Fine, thank you. I have to go"). When all they've done so far is give their names, as in Japanese, where nobody asks how a person they've just met is, the cue of that turn says it's later ("Later, he has to go. Say goodbye", written in {{LEARNER_LANGUAGE}}) and what they say has no name of their own in it. Nobody asks a question and leaves.{{/opening}} They open, the learner replies, they react, the learner closes or answers back, and it reads as one real little chat, with no line said twice and nobody greeted twice. The learner's replies are lines this lesson or an earlier one has shown. The first time the learner needs their name, the cue gives it ("You're Ana. Say hello and your name.", written in {{LEARNER_LANGUAGE}}).
+{{#opening}}Two turns: the other person says hello and who they are, and the learner answers with `keyLine`; then the other person has to go ("I have to go. Goodbye, Ana"), the cue says they've talked for a while first ("You talk a while, then he has to go. Say goodbye", written in {{LEARNER_LANGUAGE}}), and the learner says goodbye.{{/opening}}{{^opening}}Two turns taken from the exchange, or three when the second would leave a question unanswered. When the last lesson taught a question or what to say to an offer, there are three, and the first goes on from it: the other person asks or offers that ("Hello, Ana. How are you?"), and the learner says what that lesson taught, or what this one teaches when it's about not understanding. Otherwise the learner uses what this lesson teaches from the first. Then the other person answers whatever the learner asked and goes on to something the learner already has the phrase for: they never ask for help or offer something nobody taught an answer to. The learner closes with a line of this lesson or an earlier one, never with a question. When that's the goodbye, the other person has just said they have to go ("Fine, thank you. I have to go"). When all they've done so far is give their names, as in Japanese, where nobody asks how a person they've just met is, the cue of that turn says it's later ("Later, he has to go. Say goodbye", written in {{LEARNER_LANGUAGE}}) and what they say has no name of their own in it. Nobody asks a question and leaves.{{/opening}} They open, the learner replies, they react, the learner closes or answers back, and it reads as one real little chat, with no line said twice and nobody greeted twice. The learner's replies are lines this lesson or an earlier one has shown. The first time the learner needs their name, the cue gives it ("You're Ana. Say hello and your name.", written in {{LEARNER_LANGUAGE}}).
 {{/first}}
 {{^first}}
-Three turns that play the scene with the new words and older ones, where something changes on the way: the wrong thing arrives, a time doesn't work, a question the learner didn't expect. It isn't the turn in `answer` over again.
+Three turns that play the scene with the new words and the last lesson's, where something changes on the way: the wrong thing arrives, a time doesn't work, a question the learner didn't expect. It isn't the turn in `answer` over again.
 {{/first}}
 {{/teaches}}
 {{#scene}}

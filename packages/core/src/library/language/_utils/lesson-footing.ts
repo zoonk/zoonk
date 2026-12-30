@@ -110,6 +110,22 @@ function listMadeLines(content: LanguageLessonContent): string[] {
   ];
 }
 
+export function listStartsOverProblems({ content, inputs }: FootingParams): string[] {
+  const { picksWrongOptions, scene } = readStageRules(inputs);
+  const { lastWords = [], targetLanguage: language } = inputs;
+  const lines = listMadeLines(content);
+
+  const comesBack = lastWords.some((word) =>
+    lines.some((line) => usesWord({ language, line, word })),
+  );
+
+  return !picksWrongOptions || scene || lastWords.length === 0 || comesBack
+    ? []
+    : [
+        `The learner says nothing the last lesson taught (“${lastWords.join("”, “")}”). Fix: in \`conversation\`, have the other person say something they answer with one of these.`,
+      ];
+}
+
 /** A word in no line the learner makes is one they only looked at, and nothing brings it back. */
 export function listUnusedWordProblems({ content, inputs }: FootingParams): string[] {
   const lines = listMadeLines(content);
