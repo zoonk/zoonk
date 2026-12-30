@@ -2,13 +2,13 @@ import { z } from "zod";
 import { EXAMPLES, LONG_DESCRIPTION, SHORT_DESCRIPTION, TITLE } from "./listing.ts";
 import { MCP_URL } from "./mcp-url.ts";
 
-/** What OpenAI's reviewers try. Halden Bikes is the invented company their login opens. */
+/** What OpenAI's reviewers try on Zoonk Demo, which `zoonk staff write-demo-company` writes. */
 const WORKS = [
   {
     description: "Say what customers struggle with",
     expected_behavior:
       "Lists the problems people brought, the most common first, with how many people brought each and which have no lesson yet. The first is a chain that slips.",
-    prompt: "What have Halden Bikes customers struggled with this year?",
+    prompt: "What did our customers struggle with this month?",
     tools_triggered: "get_company, list_problems",
   },
   {
@@ -30,13 +30,14 @@ const WORKS = [
   {
     description: "Check what waits",
     expected_behavior:
-      "Lists the changes that wait for approval, with the link to each. Never says one is published.",
+      "Lists the change suggested in the test before, with its link, and says it waits for approval. Never says it is published.",
     prompt: "Which suggested changes are still waiting for approval?",
     tools_triggered: "list_changes",
   },
   {
     description: "Take a suggestion back",
-    expected_behavior: "Takes back the newest waiting change and says the course stays as it was.",
+    expected_behavior:
+      "Takes back the change suggested before and says the course stays as it was.",
     prompt: "Take back the newest change you suggested.",
     tools_triggered: "list_changes, withdraw_changes",
   },

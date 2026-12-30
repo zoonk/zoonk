@@ -22,4 +22,4 @@ The directories where people find the plugin keep their own copy or watch the re
 - **Grok's terminal** installs the commit its catalog names, so a new version needs a pull request to `xai-org/plugin-marketplace` with the new `sha`.
 - **Claude** follows the repository by itself.
 - **What people read about us there** is `apps/brands/src/plugin/listing.ts`. After changing it, change the forms that have no file: Claude's connector, Grok, Muse and Antigravity.
-- A login for reviewers never goes in these files or in the repository: only in a directory's private field.
+- **Reviewers sign in to Zoonk Demo,** a private company only the app stores' review account belongs to. `pnpm zoonk staff write-demo-company --apply` writes it or starts it over: run it before each submission, so what the last reviewer changed is gone and its customers' questions are recent. Their login never goes in these files or in the repository, only in a directory's private field.

@@ -72,6 +72,13 @@ Release repairs
                                            size it from the graph you name, the one that replaced
                                            it. A graph sharing no situation leaves it unverified.
 
+Demo company
+  staff write-demo-company [--apply]       Whether the private company that AI tools' reviewers
+                                           sign in to is there ("exists"). With --apply, write it,
+                                           or start it over: what a reviewer changed goes, and its
+                                           customers' questions are recent again. Run it before
+                                           each submission. Spends nothing.
+
 Lessons to try
   staff write-sample-openings              Per app language, the openings the lessons to try would
                                            show once written, and those still to write with what

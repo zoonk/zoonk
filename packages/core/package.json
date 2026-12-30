@@ -1238,6 +1238,7 @@
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",
     "./staff/users": "./src/staff/users.ts",
+    "./staff/write-demo-company": "./src/staff/write-demo-company.ts",
     "./staff/write-sample-openings": "./src/staff/write-sample-openings.ts",
     "./stops/ahead-questions": "./src/stops/ahead-questions.ts",
     "./stops/defer-mock": "./src/stops/defer-mock.ts",

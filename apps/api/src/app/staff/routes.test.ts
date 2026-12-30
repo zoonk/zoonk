@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as writeDemoCompany } from "./demo-company/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as repairLanguageCourses } from "./language-course-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
@@ -33,6 +34,10 @@ const exampleMap = {
 
 const routes = [
   { call: () => getModels(), path: "/staff/models" },
+  {
+    call: () => writeDemoCompany(staffRequest({ body: {}, path: "/staff/demo-company" })),
+    path: "/staff/demo-company",
+  },
   {
     call: () =>
       repairExamReading(
