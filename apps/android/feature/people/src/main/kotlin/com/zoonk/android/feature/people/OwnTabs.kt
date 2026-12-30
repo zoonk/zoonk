@@ -61,7 +61,8 @@ internal fun LazyGridScope.ownExperience(
         add = { isSchool -> AddButton(if (isSchool) R.string.people_add_school else R.string.people_add_job) { add(isSchool) } },
     ) { place, role, wordsStart ->
         OwnRole(role, place, wordsStart) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
-        RolePictures(role.projects, Modifier.padding(start = wordsStart)) {
+        // Its words end with room to press, so its pictures end with as much.
+        RolePictures(role.projects, Modifier.padding(start = wordsStart, bottom = PRESS_ROOM)) {
             navigate(AppRoute.PersonProject(page.username, it.id.toString()))
         }
     }
