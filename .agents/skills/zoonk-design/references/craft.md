@@ -217,7 +217,7 @@ Geist for words, Geist Mono for data, a math face only in a formula. Weights are
 
 ### T4. Numbers line up
 
-Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face in a lesson table, whose number columns also hold words ("R$10 off"); both with tabular figures.
+Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face where a column also holds words (a lesson table's "R$10 off", a person's "2023 – now"); both with tabular figures.
 
 - **Check.** A column's values end together (ink rights within 1px). A sentence in mono, or a phrase in two faces, is a finding.
 - **Usual break.** A percentage column ragged on the right.

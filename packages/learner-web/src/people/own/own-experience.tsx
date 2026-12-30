@@ -1,17 +1,15 @@
 "use client";
 
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
-import { Button } from "@zoonk/ui/components/button";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Timeline, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
-import { BriefcaseIcon, GraduationCapIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { RolePictures } from "../role-pictures";
 import { useEducationName } from "../use-education-name";
 import { useRoleWords } from "../use-role-words";
-import { AddTile } from "./own-list";
+import { AddButton } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { roleSheet } from "./own-sheets";
 import { type EditedRole } from "./role-sheet";
@@ -36,7 +34,10 @@ function OwnRole({
   role: Place["roles"][number];
 }) {
   const { home } = useOwnPage();
-  const getWords = useRoleWords();
+  const words = useRoleWords()({ company: place.name, role });
+
+  // Two jobs with one title are told apart by where and when.
+  const name = [words.title, words.confirmed ?? place.name, words.years].filter(Boolean).join(", ");
 
   return (
     <TimelineRole
@@ -44,28 +45,20 @@ function OwnRole({
       end={<RowChevron />}
       place={place}
       renderTitle={(title) => (
-        <button {...roleSheet.opener} className={OPEN_JOB_CLASS} onClick={onOpen} type="button">
+        <button
+          {...roleSheet.opener}
+          aria-label={name}
+          className={OPEN_JOB_CLASS}
+          onClick={onOpen}
+          type="button"
+        >
           {title}
         </button>
       )}
-      {...getWords({ company: place.name, role })}
+      {...words}
     >
       <RolePictures home={home} projects={role.projects} />
     </TimelineRole>
-  );
-}
-
-/** Adds one more under the jobs or schools that are there. */
-function AddButton({ onClick, title }: { onClick: () => void; title: string }) {
-  return (
-    <Button
-      {...roleSheet.opener}
-      icon={<PlusIcon aria-hidden="true" />}
-      onClick={onClick}
-      variant="outline"
-    >
-      {title}
-    </Button>
   );
 }
 
@@ -76,45 +69,41 @@ export function OwnExperience() {
   const [edited, setEdited] = useState<EditedRole | null>(null);
   roleSheet.useLoadAfterPage();
 
-  const addJob = {
-    onClick: () => setEdited({ kind: "work", place: null, role: null }),
-    title: t({
-      description: "Over the fields of a job somebody has or had, on their own page.",
-      message: "Add your work",
-    }),
-  };
-
-  const addSchool = {
-    onClick: () => setEdited({ kind: "school", place: null, role: null }),
-    title: t({
-      description: "Over the fields of a school or course, on one's own page.",
-      message: "Add a school",
-    }),
-  };
+  const add = (kind: EditedRole["kind"]) => setEdited({ kind, place: null, role: null });
 
   return (
     <div className="max-w-form w-full">
-      {page.experience.length > 0 ? (
-        <Timeline
-          add={{ school: <AddButton {...addSchool} />, work: <AddButton {...addJob} /> }}
-          education={education}
-          places={page.experience}
-        >
-          {({ place, role }) => (
-            <OwnRole
-              key={role.id}
-              onOpen={() => setEdited({ kind: place.kind, place, role })}
-              place={place}
-              role={role}
-            />
-          )}
-        </Timeline>
-      ) : (
-        <div className="flex flex-col gap-5">
-          <AddTile {...roleSheet.opener} {...addJob} icon={BriefcaseIcon} />
-          <AddTile {...roleSheet.opener} {...addSchool} icon={GraduationCapIcon} />
-        </div>
-      )}
+      <Timeline
+        add={{
+          school: (
+            <AddButton {...roleSheet.opener} onClick={() => add("school")}>
+              {t({
+                description: "Over the fields of a school or course, on one's own page.",
+                message: "Add a school",
+              })}
+            </AddButton>
+          ),
+          work: (
+            <AddButton {...roleSheet.opener} onClick={() => add("work")}>
+              {t({
+                description: "Over the fields of a job somebody has or had, on their own page.",
+                message: "Add your work",
+              })}
+            </AddButton>
+          ),
+        }}
+        education={education}
+        places={page.experience}
+      >
+        {({ place, role }) => (
+          <OwnRole
+            key={role.id}
+            onOpen={() => setEdited({ kind: place.kind, place, role })}
+            place={place}
+            role={role}
+          />
+        )}
+      </Timeline>
       {edited && (
         <roleSheet.Sheet
           edited={edited}

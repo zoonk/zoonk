@@ -6,31 +6,21 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { RowPlus } from "@zoonk/ui/components/row-chevron";
-import { type LucideIcon, PlusIcon } from "lucide-react";
+import { Button } from "@zoonk/ui/components/button";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The first of something, large while a tab holds nothing else. */
-export function AddTile({
-  icon: Icon,
-  title,
-  ...props
-}: Omit<React.ComponentProps<"button">, "children" | "className" | "type"> & {
-  icon: LucideIcon;
-  title: string;
-}) {
+/** Adds one more, or the first. */
+export function AddButton(
+  props: Omit<React.ComponentProps<typeof Button>, "className" | "icon" | "variant">,
+) {
   return (
-    <button
-      className="group press focus-visible:ring-ring/50 flex w-full items-center gap-4 rounded-xl text-left outline-none [--press-scale:0.99] focus-visible:ring-[3px] sm:gap-5"
-      type="button"
+    <Button
+      className="self-start"
+      icon={<PlusIcon aria-hidden="true" />}
+      variant="outline"
       {...props}
-    >
-      <span className="border-input text-muted-foreground group-hover:bg-muted/50 flex size-12 shrink-0 items-center justify-center rounded-[22%] border border-dashed transition-colors sm:size-14">
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
-      <span className="flex-1 text-base font-semibold tracking-tight sm:text-lg">{title}</span>
-      <RowPlus />
-    </button>
+    />
   );
 }
 

@@ -3034,7 +3034,7 @@ msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
 msgstr "Nauczyć się robić coś podobnego do „{title}”"
 
-#. The years of a job someone still has. {year} is when it started.
+#. The years of a job someone still has, in a column 12 characters wide. {year} is when it started.
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"
