@@ -130,7 +130,7 @@ internal fun AllStages(
             Text(
                 page.goal.displayName,
                 Modifier.weight(1f, fill = false),
-                maxLines = 1,
+                maxLines = if (isLargeText()) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -243,19 +243,26 @@ private fun StageList(
                     if (showsFar) lines(rows.subList(far, rows.size))
                 }
                 item(key = "goal", contentType = "goal") {
+                    val name = page.goal.displayName
+                    // The top bar already names the goal, so all its flag says is an exam's day.
                     ListRow(
                         modifier = Modifier.stageTrack(width, first = rows.isEmpty(), last = true, reached = here == null),
-                        headline = { Text(page.goal.displayName) },
+                        headline = {
+                            page.plan.examDate?.let { exam ->
+                                Text(if (exam.date == null) stringResource(R.string.plan_add_exam_date) else examDateValue(exam))
+                            }
+                        },
                         leadingIsGlyph = false,
                         leading = {
                             Box(Modifier.size(width).background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
-                                Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(20.dp))
+                                Icon(
+                                    painterResource(R.drawable.ic_flag),
+                                    name,
+                                    Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
                             }
                         },
-                        meta =
-                            page.plan.examDate?.let { exam ->
-                                { Text(if (exam.date == null) stringResource(R.string.plan_add_exam_date) else examDateValue(exam)) }
-                            },
                         chevron = false,
                         onClick = examDate,
                     )

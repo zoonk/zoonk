@@ -2,12 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { Fragment, useState, useTransition } from "react";
-import {
-  ListRowBody,
-  ListRowContent,
-  ListRowTitle,
-  ListRowTrailing,
-} from "../_components/list-group";
+import { ListRowContent, ListRowTitle } from "../_components/list-group";
 import { PlanBuddyProposals } from "../plan/buddy-proposals";
 import { usePlanScreen } from "../plan/plan-context";
 import { ExamDateValue } from "../plan/plan-exam-date";
@@ -42,30 +37,31 @@ function PlanNotes() {
   );
 }
 
-/** The goal by its flag, and an exam's day, which opens the sheet that sets it. */
+/**
+ * The goal's flag. The top bar already names the goal, so all it says is an exam's day, which opens
+ * the sheet that sets it.
+ */
 function GoalEnd({ isReached, onOpenDate }: { isReached: boolean; onOpenDate: () => void }) {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
   const { examDate } = plan;
 
-  const name = (
-    <ListRowContent>
-      <ListRowTitle>{goal.displayName}</ListRowTitle>
-    </ListRowContent>
-  );
-
   if (!examDate) {
-    return <StageListEnd isReached={isReached}>{name}</StageListEnd>;
+    return (
+      <StageListEnd isReached={isReached}>
+        <span className="sr-only">{goal.displayName}</span>
+      </StageListEnd>
+    );
   }
 
   return (
     <StageListEnd isReached={isReached} onPress={onOpenDate}>
-      <ListRowBody>
-        {name}
-        <ListRowTrailing className="font-sans">
+      <ListRowContent>
+        <ListRowTitle>
+          <span className="sr-only">{`${goal.displayName}, `}</span>
           {examDate.date ? <ExamDateValue examDate={examDate} /> : t("Add exam date")}
-        </ListRowTrailing>
-      </ListRowBody>
+        </ListRowTitle>
+      </ListRowContent>
     </StageListEnd>
   );
 }

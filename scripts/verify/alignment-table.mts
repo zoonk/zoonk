@@ -138,13 +138,10 @@ const PIECES: Piece[] = [
     relations: ["label-start", "mark-axis", "end-edge", "line", "helper"],
     web: {
       group: "[data-slot=stage-list]",
-      // A stage's picture ends its row, and the goal's date the last one.
-      parts: {
-        ...LIST_PARTS,
-        end: "[data-slot=lesson-icon], [data-slot=lesson-icon-drawing], [data-state=finish] [data-slot=list-row-trailing]",
-        value: "li:not([data-state=finish]) [data-slot=list-row-trailing]",
-      },
-      rows: ":scope > li[data-state] > *",
+      // A stage's picture ends its row.
+      parts: { ...LIST_PARTS, end: "[data-slot=lesson-icon], [data-slot=lesson-icon-drawing]" },
+      // The goal's flag stands alone, without words, unless an exam's day is beside it.
+      rows: ":scope > li[data-state]:has([data-slot=list-row-title]) > *",
     },
   },
   // A top bar's buttons and text links that are actions share one type. The back link is its own

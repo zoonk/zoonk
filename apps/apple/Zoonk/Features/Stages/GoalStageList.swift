@@ -171,6 +171,7 @@ struct GoalStageList<Notes: View>: View {
     .rowInsets(.all, 0)
   }
 
+  /// The top bar already names the goal, so all its flag says is an exam's day.
   private func flag(reached: Bool, date: Text?) -> some View {
     HStack(spacing: 16) {
       Image(systemName: "flag")
@@ -178,16 +179,12 @@ struct GoalStageList<Notes: View>: View {
         .frame(width: size, height: size)
         .background(.boxBackground, in: .circle)
         .layoutPart(.mark)
-      AccessibilityStack(spacing: 6) {
-        Text(goalName).typeStyle(.rowTitle).layoutPart(.label, text: Text(goalName))
-          .frame(maxWidth: .infinity, alignment: .leading)
-        if let date {
-          date.typeStyle(.note).foregroundStyle(.mutedForeground).layoutPart(.value, text: date)
-        }
+      if let date {
+        date.typeStyle(.rowTitle).layoutPart(.label, text: date)
       }
     }
     .multilineTextAlignment(.leading)
-    .frame(minHeight: 56)
+    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
     .background(alignment: .leading) {
       VStack(spacing: 0) {
         Rectangle().fill(reached ? Color.success : .surface3)
@@ -196,7 +193,9 @@ struct GoalStageList<Notes: View>: View {
     }
     .contentShape(.rect)
     .layoutRow(.stageList)
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(goalName))
+    .accessibilityValue(date ?? Text(verbatim: ""))
   }
 }
 
