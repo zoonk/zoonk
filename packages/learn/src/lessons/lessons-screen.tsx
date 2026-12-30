@@ -18,7 +18,6 @@ import {
   CompletedLessonsView,
   type CompletedList,
   GroupTabs,
-  showView,
   useGroupsTitle,
 } from "../completed-lessons/completed-lessons-view";
 import { useLearnRoutes } from "../learn-context";
@@ -28,6 +27,7 @@ import {
   type SaveLesson,
   useLessonSaves,
 } from "../saved-lessons/use-lesson-saves";
+import { showView } from "../shell/app-history";
 import { LearnPageBar } from "../shell/learn-bar";
 
 export type LessonsTab = "completed" | "saved";

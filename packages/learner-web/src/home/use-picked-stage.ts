@@ -2,6 +2,7 @@
 
 import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
 import { useStepOpenFailedToast } from "@zoonk/learn/_components/step-open-failed";
+import { showView } from "@zoonk/learn/shell/app-history";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -96,7 +97,7 @@ export function usePickedStage({
       return;
     }
 
-    globalThis.history.replaceState(null, "", globalThis.location.pathname);
+    showView(getStageHref(null), "replace");
     openFailed();
   });
 
@@ -132,7 +133,5 @@ export function usePickedStage({
 
 /** Another stage is the same page at another address, so the tab's Back returns to this one. */
 export function openStage(stageId: number | null) {
-  const { pathname } = globalThis.location;
-  const [, query = ""] = getStageHref(stageId).split("?");
-  globalThis.history.pushState(null, "", query ? `${pathname}?${query}` : pathname);
+  showView(getStageHref(stageId));
 }
