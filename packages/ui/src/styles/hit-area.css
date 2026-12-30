@@ -20,16 +20,23 @@
 
 /*
  * For small links closer together than that, such as icons in a row or facts on lines that wrap: a
- * press between two opens the nearest, since each one's own box, and half the room to the next, lies
- * over its neighbors' reach. They sit at least 16px apart side by side and 6px from line to line.
+ * press between two opens the nearest. Each reaches back halfway to the one before it and on until
+ * it has its room, and the next one lies over the rest. Its own box lies over the line below. They
+ * sit 16 to 20px apart side by side and at least 6px from line to line.
  */
 @utility hit-area-nearest {
   @apply hit-area;
 
+  &::before {
+    left: -9px;
+    width: calc(100% + 18px);
+    translate: 0 -50%;
+  }
+
   &::after {
     content: "";
     position: absolute;
-    inset: -3px -8px;
+    inset: -3px 0;
     z-index: 1;
   }
 }

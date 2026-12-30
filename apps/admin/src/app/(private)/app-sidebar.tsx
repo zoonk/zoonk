@@ -77,7 +77,10 @@ function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: 
           >
             <Link
               aria-current={current ? "page" : undefined}
-              className={cn(SIDEBAR_ITEM_CLASS, "snap-start before:hidden lg:h-7.5")}
+              className={cn(
+                SIDEBAR_ITEM_CLASS,
+                "hit-area-nearest snap-start after:inset-0 lg:h-7.5 pointer-coarse:h-11",
+              )}
               data-slot="sidebar-item"
               href={url}
               onNavigate={onNavigate}
