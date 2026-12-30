@@ -281,7 +281,7 @@ describe("what's public", () => {
 
   it("shows a photo, a contact and a test only once each was chosen", async () => {
     const { id: userId, username } = await personFixture({
-      profile: { contact: "lena@harbor.example" },
+      profile: { contact: "lena@harbor.example", showsPhoto: false },
     });
 
     const testedAt = new Date("2026-11-20T10:00:00Z");
