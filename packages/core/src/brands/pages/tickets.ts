@@ -11,6 +11,7 @@ import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { countOnceToday } from "../_utils/daily-count";
 import { holdBoundedCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
+import { FOR_OUR_MODELS } from "../problems/_utils/for-our-models";
 import { hasPersonalDetails } from "../problems/_utils/personal-details";
 import { withTeamLocked } from "../team/lock-team";
 import { type Ticket, ticketSubjects, typedQuestions } from "./ticket-subjects";
@@ -84,7 +85,7 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
       columns: { id: true, identityKey: true, title: true },
       limit: MATCH_LIMIT,
       orderBy: (row) => [desc(row.ticketCount), asc(row.id)],
-      where: { fromVisitor: false, language, organizationId },
+      where: { ...FOR_OUR_MODELS, language, organizationId },
     });
 
     return { importId, language, problems, status: "ready" as const };

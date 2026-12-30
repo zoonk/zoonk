@@ -3,6 +3,7 @@ import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-
 import { db, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { LISTED_COURSE } from "../../../brands/academy/listed-course";
+import { FOR_OUR_MODELS } from "../../../brands/problems/_utils/for-our-models";
 import { type IdentityKindSearch, type ProblemIdentityRequest } from "../_utils/identity-requests";
 import { COURSE_DOCUMENT } from "../_utils/search-documents";
 import { type IndexedDocument, type TextSearch, findRankedIds } from "../_utils/text-search-sql";
@@ -12,8 +13,8 @@ export function getProblemIdentityKey(title: string): string {
 }
 
 /**
- * No text index: one company's problems in one language are few, and its unique key finds them. A
- * visitor's own words are for the company to read, never for a model.
+ * No text index: one company's problems in one language are few, and its unique key finds them.
+ * `NOT bp.from_visitor` is `FOR_OUR_MODELS`.
  */
 function toProblemDocument({
   language,
@@ -36,7 +37,7 @@ async function findExactProblem({
   const problem = await db.query.brandProblems.findFirst({
     columns: { id: true },
     where: {
-      fromVisitor: false,
+      ...FOR_OUR_MODELS,
       identityKey: getProblemIdentityKey(title),
       language,
       organizationId,

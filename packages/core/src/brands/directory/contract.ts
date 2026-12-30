@@ -37,12 +37,19 @@ const brandNewsSchema = z
       .nullable()
       .meta({
         description:
-          "The course that teaches it, which its row opens, or null for a job, and for a release no course teaches yet, whose row opens the brand",
+          "The course that teaches it, which its row opens, or null for a job, for a lesson of the brand's own, and for a release no course teaches yet, whose row opens the brand",
       }),
     courseSlug: z
       .string()
       .nullable()
       .meta({ description: "Its course's address, under the brand's `slug`" }),
+    lessonSlug: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "The address of the lesson it's about, one the brand made about its product, at `/lessons/{lessonSlug}` under the brand's `slug`. Null when it isn't one",
+      }),
     openingSlug: z
       .string()
       .nullable()
@@ -238,7 +245,7 @@ export const followedBrandSchema = brandSummarySchema
       }),
     news: brandNewsSchema
       .nullable()
-      .meta({ description: "The brand's newest course, release or job" }),
+      .meta({ description: "The brand's newest lesson, course, release or job" }),
     productNames: productNamesSchema,
   })
   .meta({ id: "FollowedBrand" });

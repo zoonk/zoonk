@@ -3,14 +3,17 @@ import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { countFinishedLessons } from "./_utils/finished-lessons";
+import { type PageFinish, countFinishedLessons, listPageFinishes } from "./_utils/finished-lessons";
 import { namedPeople, sharedRequests, toSharedAccount } from "./_utils/named-people";
 import { type PersonLearning, listLearning } from "./_utils/person-learning";
 
+export type { PageFinish } from "./_utils/finished-lessons";
 export type { PersonLearning } from "./_utils/person-learning";
 
 export type BrandPersonDetail = {
   email: string;
+  /** What they finished on the company's page, the newest first. */
+  finished: PageFinish[];
   /** They only follow the company, so it sees nothing they learn. */
   followsOnly: boolean;
   id: string;
@@ -62,12 +65,13 @@ export async function getBrandPerson({
 
   const { organizationId: company, userId } = row;
 
-  const [asked, learning, lessons] = await Promise.all([
+  const [asked, finished, learning, lessons] = await Promise.all([
     db.query.onboardingDrafts.findFirst({
       columns: { prompt: true },
       orderBy: { createdAt: "desc" },
       where: { ...sharedRequests(company), prompt: { ne: "" }, userId },
     }),
+    listPageFinishes({ organizationId: company, userId }),
     listLearning({ organizationId: company, userId }),
     countFinishedLessons({ organizationId: company, userIds: [userId] }),
   ]);
@@ -75,6 +79,7 @@ export async function getBrandPerson({
   return {
     person: {
       ...toSharedAccount(row),
+      finished,
       followsOnly: row.consentedAt === null,
       id: userId,
       joinedAt: since.toISOString(),

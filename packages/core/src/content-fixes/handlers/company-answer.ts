@@ -53,8 +53,9 @@ export async function offerCourse(
     ? foundRow(
         await tx
           .update(tables.brandProblems)
-          // Others are told this problem when they bring it, so in words the company wrote.
-          .set({ ...answers, summary: description, title })
+          // Others are told this problem when they bring it, so in words the company wrote. A visitor's
+          // own stay as they sent them, for the team to see what it answered.
+          .set({ ...answers, ...(!same.fromVisitor && { summary: description, title }) })
           .where(eq(tables.brandProblems.id, same.id))
           .returning(),
       )

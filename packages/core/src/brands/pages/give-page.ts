@@ -142,8 +142,8 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
 type Kept = { hiddenId: string; organizationId: string };
 
 /**
- * People agreed with the team they knew and followed its page and products, so the next one counts who
- * learns there and names nobody.
+ * People agreed with the team they knew, followed its page and products and finished its lessons, so
+ * the next one counts who learns there and names nobody.
  */
 async function putAgreementsAway(
   tx: TransactionClient,
@@ -169,12 +169,27 @@ async function putAgreementsAway(
     .update(tables.follows)
     .set({ handoverId: handover.id })
     .where(matching.follows(followsOf(organizationId)));
+
+  await moveFinishes(tx, { from: organizationId, to: hiddenId });
+}
+
+/** Who finished what on the page goes with the team they agreed to show it to. */
+async function moveFinishes(
+  tx: TransactionClient,
+  { from, to }: { from: string; to: string },
+): Promise<void> {
+  await tx
+    .update(tables.brandFinishes)
+    .set({ organizationId: to })
+    .where(eq(tables.brandFinishes.organizationId, from));
 }
 
 async function bringAgreementsBack(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<void> {
+  await moveFinishes(tx, { from: hiddenId, to: organizationId });
+
   await tx.execute(sql`
     INSERT INTO brand_people
       (organization_id, user_id, consented_at, follow_agreed_at)
@@ -240,6 +255,8 @@ export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
     .where(matching.brandHandoverAgreements({ handover: { hiddenId } }));
 
   await tx.delete(tables.follows).where(matching.follows({ handover: { hiddenId } }));
+
+  await tx.delete(tables.brandFinishes).where(eq(tables.brandFinishes.organizationId, hiddenId));
 
   foundRow(
     await tx

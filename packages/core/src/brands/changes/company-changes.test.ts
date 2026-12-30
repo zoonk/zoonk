@@ -180,7 +180,7 @@ describe("what an approver reads", () => {
             changes,
             organizationId: world.organizationId,
             units: [{ unit: unit.kind, unitId: unit.id }],
-            viewer: { seesTeam: true },
+            viewer: { clientId: "dashboard", seesTeam: true },
           });
 
           const items = changes.flatMap((row) => toReviewItems(row, names));

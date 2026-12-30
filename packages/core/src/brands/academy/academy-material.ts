@@ -57,7 +57,7 @@ function readQuestions(organizationId: string) {
   return db
     .execute<Pick<AskedProblem, "id" | "title">>(sql`
     SELECT id, title FROM (${askedProblems(organizationId)}) asked
-    WHERE tickets > 0
+    WHERE tickets > 0 AND NOT "fromVisitor"
     ORDER BY tickets DESC, id
     LIMIT ${MAX_QUESTIONS}
   `)

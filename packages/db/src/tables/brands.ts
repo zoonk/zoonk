@@ -288,7 +288,10 @@ export const brandProblems = pgTable(
     /** Times visitors sent it to the company in the same words. Nobody who did is kept. */
     askCount: integer("ask_count").default(0).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    /** Its words are a visitor's own, as they sent them. */
+    /**
+     * Its words are a visitor's own, as they sent them: for the company's team alone, never for a model
+     * of ours. A read whose words reach a prompt starts from `FOR_OUR_MODELS` in core.
+     */
     fromVisitor: boolean("from_visitor").default(false).notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
@@ -816,7 +819,7 @@ export type BrandHold = typeof brandHolds.$inferSelect;
 
 /**
  * One line of a company's bill, never changed once written, so it never says whose work it was.
- * `sourceKey` is the AI call's run, or the hold of a first finish.
+ * `sourceKey` is the AI call's run, the hold of a first finish, or made up for one on the page.
  */
 export const brandCharges = pgTable(
   "brand_charges",

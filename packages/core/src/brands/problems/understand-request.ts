@@ -7,6 +7,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { listCompanyProducts } from "../products/list-company-products";
 import { pickProducts } from "../products/pick-products";
 import { OFFERED_PRODUCT } from "./_utils/answered-problem";
+import { FOR_OUR_MODELS } from "./_utils/for-our-models";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
@@ -67,7 +68,7 @@ function listKnownProblems({ language, organizationId }: ProblemScope) {
     limit: MAX_KNOWN_PROBLEMS,
     // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
     orderBy: { onboardingDrafts: "desc(count)", id: "asc" },
-    where: { fromVisitor: false, language, organizationId },
+    where: { ...FOR_OUR_MODELS, language, organizationId },
     with: { products: { columns: { productId: true } } },
   });
 }

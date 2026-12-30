@@ -22,6 +22,7 @@ async function askedProblem({
       .insert(tables.brandProblems)
       .values({
         answerable: false,
+        askCount: 1,
         identityKey: randomUUID(),
         language,
         organizationId,
@@ -46,12 +47,8 @@ function merge({ id, into, organizationId }: Company & { id: string; into: strin
 }
 
 function countsOf(list: Awaited<ReturnType<typeof listBrandProblems>>) {
-  const problems =
-    list.status === "ready" ? [...list.waiting.problems, ...list.answered.problems] : [];
-
-  return Object.fromEntries(
-    problems.map(({ people, tickets, title }) => [title, [people, tickets]]),
-  );
+  const problems = list.status === "ready" ? list.problems : [];
+  return Object.fromEntries(problems.map(({ asks, tickets, title }) => [title, [asks, tickets]]));
 }
 
 describe("two problems that are the same one", () => {
@@ -66,8 +63,6 @@ describe("two problems that are the same one", () => {
       throw new Error("Expected three problems");
     }
 
-    // The same person brought two of them, and is one person once they count together.
-    await goalFixture({ brandProblemId: second.id, organizationId, userId: first.user.id });
     await signInAs(owner);
 
     await merge({ id: first.id, into: second.id, organizationId });

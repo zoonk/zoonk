@@ -1,5 +1,6 @@
 import { type Filter } from "@zoonk/db";
 import { LISTED_COURSE } from "../../academy/listed-course";
+import { FOR_OUR_MODELS } from "./for-our-models";
 
 export const OFFERED_PRODUCT = {
   product: { archivedAt: { isNull: true } },
@@ -7,9 +8,10 @@ export const OFFERED_PRODUCT = {
 
 /**
  * A problem the company still helps with: its lessons are up, and of the products that solve it at
- * least one is still offered.
+ * least one is still offered. Its words go to our writer.
  */
 export const ANSWERED_PROBLEM = {
+  ...FOR_OUR_MODELS,
   NOT: { course: { archivedAt: { isNotNull: true } } },
   OR: [{ products: false }, { products: OFFERED_PRODUCT }],
   answerable: true,
