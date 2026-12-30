@@ -221,12 +221,6 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Panel"
 
-#: src/app/[host]/[lang]/dashboard/numbers/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-msgctxt "YL6Hqs"
-msgid "Numbers"
-msgstr ""
-
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "WJuGNe"
 msgid "Your academy is live"
@@ -2107,37 +2101,14 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Curso"
 
-#: src/components/dashboard/lesson-numbers.tsx
+#: src/components/dashboard/lesson-screens-chart.tsx
 msgctxt "opJ3mJ"
 msgid "Screen {number}"
 msgstr ""
 
-#: src/components/dashboard/lesson-numbers.tsx
+#: src/components/dashboard/lesson-screens-chart.tsx
 msgctxt "PDmJA_"
 msgid "How many got to each screen of “{title}”"
-msgstr ""
-
-#. How many times people opened a lesson.
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "Rh-mxB"
-msgid "{count, plural, other {# opened}}"
-msgstr ""
-
-#. How many times people got to the end of a lesson.
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "gr4HmL"
-msgid "{count, plural, other {# finished}}"
-msgstr ""
-
-#. How many times people pressed the button at a lesson's end, which opens the company's product.
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "iY_n1x"
-msgid "{count, plural, other {# went to your product}}"
-msgstr ""
-
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "Rfvi9_"
-msgid "Last 30 days"
 msgstr ""
 
 #: src/components/dashboard/list-pages.tsx
@@ -2170,7 +2141,6 @@ msgid "Previous page"
 msgstr "Página anterior"
 
 #: src/components/dashboard/make-lesson.tsx
-#: src/components/dashboard/no-numbers.tsx
 msgctxt "yHNala"
 msgid "Make a lesson"
 msgstr ""
@@ -2228,11 +2198,6 @@ msgstr "También cuenta"
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Más"
-
-#: src/components/dashboard/no-numbers.tsx
-msgctxt "MEKtYl"
-msgid "How far people get in your lessons shows here"
-msgstr ""
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
