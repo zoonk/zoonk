@@ -9,7 +9,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startTransition, useOptimistic } from "react";
-import { HomeCardPicture, type HomePictureCourse } from "./home-card-pictures";
+import { HomeCardPicture } from "./home-card-pictures";
 
 function useCardWords(): Record<HomeCard, { href: string; title: string }> {
   const t = useExtracted();
@@ -24,7 +24,7 @@ function useCardWords(): Record<HomeCard, { href: string; title: string }> {
       }),
     },
     jobs: { href: "/dashboard/jobs", title: t("Help people prepare for your jobs") },
-    lessons: { href: "/dashboard/lessons", title: t("Change any lesson") },
+    lessons: { href: "/dashboard/lessons/new", title: t("Make your first lesson") },
     problems: {
       href: "/dashboard/problems",
       title: t({
@@ -37,14 +37,8 @@ function useCardWords(): Record<HomeCard, { href: string; title: string }> {
   };
 }
 
-/** What else the company can do, each drawn from its own academy, until it does it or puts it away. */
-export function HomeCards({
-  cards: saved,
-  courses,
-}: {
-  cards: readonly HomeCard[];
-  courses: readonly HomePictureCourse[];
-}) {
+/** What else the company can do, each drawn as it looks, until it does it or puts it away. */
+export function HomeCards({ cards: saved }: { cards: readonly HomeCard[] }) {
   const t = useExtracted();
   const words = useCardWords();
 
@@ -75,7 +69,7 @@ export function HomeCards({
                 className="focus-visible:ring-ring/50 press flex flex-col gap-3 rounded-2xl outline-none [--press-scale:0.99] focus-visible:ring-[3px]"
                 href={href}
               >
-                <HomeCardPicture card={card} courses={courses} />
+                <HomeCardPicture card={card} />
                 <span className="pe-10 text-lg leading-snug font-semibold tracking-tight text-balance">
                   {title}
                 </span>

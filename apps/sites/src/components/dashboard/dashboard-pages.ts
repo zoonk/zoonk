@@ -29,7 +29,11 @@ export function useDashboardPages(): DashboardPage[] {
     {
       href: "/dashboard/problems",
       icon: MessageCircleQuestionIcon,
-      label: t("Questions"),
+      label: t({
+        description:
+          "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+        message: "Questions",
+      }),
       tab: true,
     },
     { href: "/dashboard/lessons", icon: BookOpenIcon, label: t("Lessons"), tab: true },

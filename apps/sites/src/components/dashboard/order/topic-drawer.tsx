@@ -1,18 +1,16 @@
 "use client";
 
 import { publishChangeAction, publishPagePartAction } from "@/lib/dashboard/change-actions";
-import { type BrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
+import { type TeamTopic } from "@zoonk/core/brands/academy/team-topics";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { normalizeString } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
+import { PartDrawer } from "../courses/part-drawer";
+import { type SheetState } from "../courses/use-sheets";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
-import { PartDrawer } from "./part-drawer";
-import { type SheetState } from "./use-sheets";
-
-type Topic = BrandAcademy["topics"][number];
 
 /** A topic's name in one language, for one the page has or a new one. */
 export function TopicDrawer({
@@ -23,8 +21,8 @@ export function TopicDrawer({
 }: {
   language: string;
   sheet: SheetState;
-  topic?: Topic;
-  topics: readonly Topic[];
+  topic?: TeamTopic;
+  topics: readonly TeamTopic[];
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();

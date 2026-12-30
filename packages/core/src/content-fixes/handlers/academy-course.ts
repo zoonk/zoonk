@@ -1,8 +1,6 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
-import { placeCourse, placeProblem } from "../../brands/academy/place-course";
-import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
@@ -10,15 +8,11 @@ import { renameOnlyLesson } from "./page-course";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
-const NOT_ON_PAGE = "This course was never on the page. Put it there with show first.";
+
+const NOT_ON_PAGE =
+  "This course was never on the page. A lesson there is made for it: describe_changes says how, with guide howTo or why.";
 
 const wordFields = {
-  line: z
-    .string()
-    .trim()
-    .min(1)
-    .max(PAGE_LIMITS.line)
-    .meta({ description: "The first useful thing it teaches, given away under its title" }),
   title: outlineTitle,
   topicId: idSchema
     .nullable()
@@ -59,7 +53,7 @@ export const academyCourseSet = sharedRowHandler({
     return (
       course && {
         problem: course.academyCourse ? undefined : NOT_ON_PAGE,
-        row: { line: course.description, title: course.title, topicId: course.brandTopicId },
+        row: { title: course.title, topicId: course.brandTopicId },
         unit: { id, kind: "course" },
       }
     );
@@ -67,24 +61,27 @@ export const academyCourseSet = sharedRowHandler({
   model: MODEL,
   named: ({ topicId }) => topicId,
   rules:
-    "A course on the company's page, by its course id: its title and the line under it, in its own language, and the topic it's on, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its lessons change with Chapter and Lesson.",
+    "A lesson on the company's page, by its course id: its title, in its own language, and the topic it's on, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
   table: "courses",
   validate: async (row, next, { db, id }) =>
     changesField({ next, row }, "topicId")
       ? topicProblem(db, { id, topicId: wordFields.topicId.parse(next.topicId ?? null) })
       : null,
   write: async (tx, id, values) => {
-    const { line, title, topicId } = z.object(wordFields).partial().parse(values);
+    const { title, topicId } = z.object(wordFields).partial().parse(values);
 
     foundRow(
       await tx
         .update(tables.courses)
         .set({
-          ...(title && { normalizedTitle: normalizeString(title), title }),
-          ...(line && { description: line }),
-          ...(topicId !== undefined && { brandTopicId: topicId }),
           // No model's anymore, as for any part people wrote.
-          ...((line || title) && { model: null, promptVersion: null }),
+          ...(title && {
+            model: null,
+            normalizedTitle: normalizeString(title),
+            promptVersion: null,
+            title,
+          }),
+          ...(topicId !== undefined && { brandTopicId: topicId }),
         })
         .where(eq(tables.courses.id, id))
         .returning({ id: tables.courses.id }),
@@ -113,23 +110,17 @@ async function resolveShown<Operation extends Op>(
     return refuse(`No course with id ${id}.`);
   }
 
-  const { academyCourse: place, organizationId } = course;
+  const { academyCourse: place } = course;
 
-  if (place?.originalId) {
+  if (!place) {
+    return refuse(NOT_ON_PAGE);
+  }
+
+  if (place.originalId) {
     return refuse(`This is a translation. Name the course it comes from: ${place.originalId}.`);
   }
 
-  if (!place) {
-    const isTheirs = course.visibility === "public" && course.userId === null;
-
-    const problem = isTheirs
-      ? await placeProblem(db, { ...course, organizationId })
-      : "Only your team can open this course.";
-
-    if (op === "hide" || problem) {
-      return refuse(problem ?? NOT_ON_PAGE);
-    }
-  } else if ((place.hiddenAt !== null) === (op === "hide")) {
+  if ((place.hiddenAt !== null) === (op === "hide")) {
     return refuse(op === "hide" ? "It's hidden already." : "It's on the page already.");
   }
 
@@ -139,23 +130,13 @@ async function resolveShown<Operation extends Op>(
 function shownHandler<Operation extends Op>(op: Operation, rules: string) {
   return defineFixHandler<typeof MODEL, { id: string }, Shown<Operation>>({
     apply: async (tx, { id }, { now }) => {
-      const course = foundRow(
-        await tx.query.courses.findFirst({ where: { id }, with: { academyCourse: true } }),
+      foundRow(
+        await tx
+          .update(tables.academyCourses)
+          .set({ hiddenAt: op === "hide" ? now : null })
+          .where(eq(tables.academyCourses.courseId, id))
+          .returning({ courseId: tables.academyCourses.courseId }),
       );
-
-      if (course.academyCourse) {
-        const hiddenAt = op === "hide" ? now : null;
-
-        foundRow(
-          await tx
-            .update(tables.academyCourses)
-            .set({ hiddenAt })
-            .where(eq(tables.academyCourses.courseId, id))
-            .returning({ courseId: tables.academyCourses.courseId }),
-        );
-      } else if (course.organizationId) {
-        await placeCourse(tx, { ...course, organizationId: course.organizationId });
-      }
     },
     audience: "company",
     model: MODEL,
@@ -180,7 +161,4 @@ export const academyCourseHide = shownHandler(
   "It leaves the page in every language, and people who started it keep it.",
 );
 
-export const academyCourseShow = shownHandler(
-  "show",
-  "A hidden course goes back to its place. One of your public courses that was never on the page, such as the answer to a customer's problem, goes last, on no topic.",
-);
+export const academyCourseShow = shownHandler("show", "A hidden lesson goes back to its place.");

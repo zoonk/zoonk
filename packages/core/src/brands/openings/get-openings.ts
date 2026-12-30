@@ -191,7 +191,6 @@ export async function getBrandOpening({
     language: pickSiteLanguage({ language, languages }),
     lines,
     openingId: opening.id,
-    organizationId,
   });
 
   // A line added since the last translation keeps the whole job in the company's own words.

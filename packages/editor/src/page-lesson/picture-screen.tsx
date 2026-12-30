@@ -44,7 +44,7 @@ function Tools({
         </Button>
         <Button
           aria-label={t({
-            description: "Keeps the part of the picture someone picked.",
+            description: "[button] Keeps the part of the picture someone picked.",
             message: "Done",
           })}
           onClick={() => {

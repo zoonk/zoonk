@@ -12,7 +12,6 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ShowOnPageBar } from "../show-on-page";
 import { AddPart, type PartPlace } from "./add-part";
 import { ChapterMapDrawer } from "./chapter-map";
 import { CourseActions } from "./course-actions";
@@ -250,12 +249,10 @@ export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
     );
   }
 
-  const teamBar = canEdit && <StudyCourseBar courseId={id} />;
-
   return (
     <CourseFrame
       actions={actions}
-      bar={isReady && (teamOnly ? teamBar : <ShowOnPageBar courseId={id} />)}
+      bar={isReady && teamOnly && canEdit && <StudyCourseBar courseId={id} />}
       title={title}
     >
       {teamOnly && <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>}

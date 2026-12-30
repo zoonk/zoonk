@@ -7,6 +7,8 @@ import { type ProductParts, readProductParts } from "../directory/_utils/product
 import { listCompanyCourses } from "../lessons/company-courses";
 import { listCompanyProducts } from "../products/list-company-products";
 
+export type { PageParts } from "../directory/_utils/page-parts";
+
 type Place = { language: string; organizationId: string };
 
 /** What a company offers, in its page's order, each with the line its page says in this language. */

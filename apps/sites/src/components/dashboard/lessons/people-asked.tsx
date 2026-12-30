@@ -53,7 +53,11 @@ export function PeopleAsked({ problems }: { problems: readonly AskedProblem[] })
       <PageSection>
         <PageSectionTitle>
           <LearnLink className="soft-link hit-area relative" href="/dashboard/problems">
-            {t("Questions")}
+            {t({
+              description:
+                "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+              message: "Questions",
+            })}
           </LearnLink>
         </PageSectionTitle>
         <ListGroup>

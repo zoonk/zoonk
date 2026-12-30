@@ -2,27 +2,27 @@ import "server-only";
 import { db, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type TeamCourse, readTeamAcademy } from "../../academy/read-team-academy";
+import { type PlacedCourse, readPageOrder } from "../../lessons/page-order";
 import { siteUrl } from "../../sites/site-url";
 import { defineCapability } from "../define-capability";
 
-const courseSchema = z.object({
+const lessonSchema = z.object({
   id: uuidSchema().meta({
-    description: "The AcademyCourse id to change its title or line, and what get_course takes",
+    description: "The AcademyCourse id to change its title, and what get_course takes",
   }),
-  line: z.string(),
   placeId: uuidSchema().meta({
     description:
-      "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows",
+      "The id hide, show, setCourses and a change of topicId take: the lesson in the page's main language, whose place every language follows",
   }),
   title: z.string(),
+  topicId: uuidSchema().nullable().meta({ description: "The one of `topics` it's on" }),
   url: z.url().meta({ description: "Its address, which never changes" }),
 });
 
-export const getAcademyPage = defineCapability({
+export const getPageLessons = defineCapability({
   command: "page lessons",
   description:
-    "The lessons on the company's page, in its order: why its products are worth it, by topic, then how to use each product, and the ones the company hid. Each is a course here, with one lesson as a rule. Read it before changing their order, topic, name or whether they show.",
+    "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
   effect: "read",
   input: z.strictObject({
     language: z
@@ -33,21 +33,21 @@ export const getAcademyPage = defineCapability({
   name: "get_page_lessons",
   open: true,
   output: z.object({
-    hidden: z.array(courseSchema),
-    howTo: z.array(
-      z.object({ courses: z.array(courseSchema), product: z.string(), productId: uuidSchema() }),
-    ),
+    hidden: z.array(lessonSchema),
     language: z.string(),
-    noTopic: z.array(courseSchema).meta({ description: "Ideas on no topic yet" }),
     pageId: uuidSchema()
       .nullable()
-      .meta({
-        description:
-          "The BrandPage id setCourses and setTopics take. Ideas are one list, whichever topic each is on",
+      .meta({ description: "The BrandPage id setCourses and setTopics take" }),
+    products: z.array(
+      z.object({
+        howTo: z.array(lessonSchema),
+        id: uuidSchema(),
+        name: z.string(),
+        why: z.array(lessonSchema),
       }),
+    ),
     topics: z.array(
       z.object({
-        courses: z.array(courseSchema),
         id: uuidSchema().meta({ description: "The BrandTopic id, to change its name" }),
         name: z
           .string()
@@ -74,33 +74,32 @@ export const getAcademyPage = defineCapability({
       return { message: `The page is in ${languages.join(", ")}.`, status: "invalid" };
     }
 
-    const [{ hidden, howTo, loose, topics }, page] = await Promise.all([
-      readTeamAcademy({ language, organizationId }),
+    const [{ hidden, products, topics }, page] = await Promise.all([
+      readPageOrder({ language, organizationId }),
       db.query.brandPages.findFirst({ columns: { id: true }, where: { language, organizationId } }),
     ]);
 
-    const toCourse = ({ id, line, placeId, slug: address, title }: TeamCourse) => ({
-      id,
-      line,
-      placeId,
-      title,
-      url: siteUrl({ path: `/lessons/${address}`, slug }),
-    });
-
-    const toCourses = (courses: readonly TeamCourse[]) => courses.map((course) => toCourse(course));
+    const toLessons = (courses: readonly PlacedCourse[]) =>
+      courses.map(({ id, placeId, slug: address, title, topicId }) => ({
+        id,
+        placeId,
+        title,
+        topicId,
+        url: siteUrl({ path: `/lessons/${address}`, slug }),
+      }));
 
     return {
       data: {
-        hidden: toCourses(hidden),
-        howTo: howTo.map(({ courses, product }) => ({
-          courses: toCourses(courses),
-          product: product.name,
-          productId: product.id,
-        })),
+        hidden: toLessons(hidden),
         language,
-        noTopic: toCourses(loose),
         pageId: page?.id ?? null,
-        topics: topics.map(({ courses, id, name }) => ({ courses: toCourses(courses), id, name })),
+        products: products.map(({ howTo, product, why }) => ({
+          howTo: toLessons(howTo),
+          id: product.id,
+          name: product.name,
+          why: toLessons(why),
+        })),
+        topics: topics.map(({ id, name }) => ({ id, name })),
       },
       status: "ok",
     };

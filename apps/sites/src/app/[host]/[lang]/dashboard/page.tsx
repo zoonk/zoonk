@@ -8,7 +8,7 @@ import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishes } from "@/components/dashboard/weekly-finishes";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getMainLanguage } from "@/lib/site";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { listCompanyCourses } from "@zoonk/core/brands/lessons/company-courses";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
@@ -45,23 +45,18 @@ async function HomeContent() {
 
   const place = { language: getMainLanguage(site), organizationId: company.id };
 
-  const [t, { courses }] = await Promise.all([getExtracted(), getAcademy(place)]);
+  const [t, [lesson]] = await Promise.all([getExtracted(), listCompanyCourses(place)]);
 
   if (isNew) {
     return (
       <HomeFrame title={t("Your page is live")}>
-        <FreshHome
-          address={company.address}
-          color={company.color}
-          course={courses[0]}
-          title={company.name}
-        />
+        <FreshHome company={company} lesson={lesson} />
         {topProblem && (
           <div className="max-w-column">
             <TopProblem problem={topProblem} />
           </div>
         )}
-        <HomeCards cards={cards} courses={courses} />
+        <HomeCards cards={cards} />
       </HomeFrame>
     );
   }
@@ -75,7 +70,7 @@ async function HomeContent() {
         <WeeklyFinishes weeks={weeks} />
         {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
       </div>
-      <HomeCards cards={cards} courses={courses} />
+      <HomeCards cards={cards} />
     </HomeFrame>
   );
 }

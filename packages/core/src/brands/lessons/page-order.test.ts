@@ -1,15 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { db, eq, tables } from "@zoonk/db";
+import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
-import { getAcademyCourse } from "./get-academy";
-import { getBrandAcademy } from "./get-brand-academy";
-import { placeCourse } from "./place-course";
-import { readTeamAcademy } from "./read-team-academy";
+import { findCompanyCourse } from "./company-courses";
+import { getPageOrder } from "./page-order";
 
 /** Someone on the team, in a company that doesn't pay unless `paid`. */
 async function team({ paid = false }: { paid?: boolean } = {}) {
@@ -48,33 +46,41 @@ function own({ organizationId, page }: CompanyWorld) {
     });
 
   const show = async () => {
-    const answer = await getBrandAcademy({ organizationId });
+    const answer = await getPageOrder({ organizationId });
 
     if (answer.status !== "ready") {
-      throw new Error(`Expected the page's courses, got ${answer.status}`);
+      throw new Error(`Expected the page's lessons, got ${answer.status}`);
     }
 
+    const { hidden, products, topics } = answer.order;
+    const why = products.flatMap((lessons) => lessons.why);
+
+    const titlesOn = (topic: string | null) =>
+      why.filter(({ topicId }) => topicId === topic).map(({ title }) => title);
+
     return {
-      hidden: answer.hidden.map(({ title }) => title),
-      loose: answer.loose.map(({ title }) => title),
-      topics: answer.topics.map(({ courses }) => courses.map(({ title }) => title)),
+      hidden: hidden.map(({ title }) => title),
+      loose: titlesOn(null),
+      topics: topics.map(({ id }) => titlesOn(id)),
     };
   };
 
   return { change, reorder, show, undo };
 }
 
-/** Puts another course the company has on its page, last. */
-async function place({
+/** Puts another lesson at the end of the page. */
+async function addLast({
   organizationId,
   product,
   title,
 }: Pick<CompanyWorld, "organizationId" | "product"> & { title: string }) {
-  const course = await courseFixture({ isPublished: false, organizationId, title });
-
-  await db.transaction((tx) =>
-    placeCourse(tx, { ...course, organizationId, productId: product.id }),
-  );
+  const { course } = await pageCourseFixture({
+    kind: "why",
+    organizationId,
+    position: 9,
+    productId: product.id,
+    title,
+  });
 
   return course;
 }
@@ -106,7 +112,7 @@ describe("a company putting its page right", () => {
     const { academy, change, organizationId, product, reorder, show } = await team();
     const { hidden, last, lead } = academy.courses;
 
-    await place({ organizationId, product, title: "New" });
+    await addLast({ organizationId, product, title: "New" });
 
     await change(hide(lead.id));
 
@@ -188,19 +194,14 @@ describe("a company putting its page right", () => {
   });
 
   it("reorders courses that took one place at once", async () => {
-    const { organizationId, page, product } = await team();
+    const { organizationId, page, product, show } = await team();
 
-    const [one, other] = [
-      await place({ organizationId, product, title: "One" }),
-      await place({ organizationId, product, title: "Other" }),
-    ];
+    const [one, other] = await Promise.all([
+      addLast({ organizationId, product, title: "One" }),
+      addLast({ organizationId, product, title: "Other" }),
+    ]);
 
-    await db
-      .update(tables.academyCourses)
-      .set({ position: 9 })
-      .where(matching.academyCourses({ courseId: { in: [one.id, other.id] } }));
-
-    const { ideas } = await readTeamAcademy({ language: "en", organizationId });
+    const seen = [one.id, other.id].toSorted();
 
     await expect(
       publishEdits({
@@ -209,16 +210,16 @@ describe("a company putting its page right", () => {
           {
             id: page.id,
             model: "BrandPage",
-            setCourses: ideas.toReversed(),
-            was: { setCourses: ideas },
+            setCourses: seen.toReversed(),
+            was: { setCourses: seen },
           },
         ],
         organizationId,
       }),
     ).resolves.toMatchObject({ status: "published" });
 
-    await expect(readTeamAcademy({ language: "en", organizationId })).resolves.toMatchObject({
-      ideas: ideas.toReversed(),
+    await expect(show()).resolves.toMatchObject({
+      loose: seen[0] === one.id ? ["Other", "One"] : ["One", "Other"],
     });
   });
 
@@ -235,19 +236,14 @@ describe("a company putting its page right", () => {
     await expect(show()).resolves.toStrictEqual(before);
   });
 
-  it("keeps a course's address when its words change, and a colleague's words too", async () => {
+  it("keeps a lesson's address when its title changes, and a colleague's title too", async () => {
     const { academy, organizationId } = await team();
     const { id, slug } = academy.courses.lead;
 
     const reword = (title: string) =>
       publishEdits({
         edits: [
-          {
-            id,
-            model: "AcademyCourse",
-            set: { line: `${title} first.`, title },
-            was: { line: "Ask for a deposit, in one line.", title: "Ask for a deposit" },
-          },
+          { id, model: "AcademyCourse", set: { title }, was: { title: "Ask for a deposit" } },
         ],
         organizationId,
       });
@@ -255,9 +251,9 @@ describe("a company putting its page right", () => {
     await expect(reword("Get half up front")).resolves.toMatchObject({ status: "published" });
     await expect(reword("Take a deposit")).resolves.toMatchObject({ status: "changed" });
 
-    await expect(getAcademyCourse({ language: "en", organizationId, slug })).resolves.toMatchObject(
-      { line: "Get half up front first.", slug, title: "Get half up front" },
-    );
+    await expect(
+      findCompanyCourse({ language: "en", organizationId, slug }),
+    ).resolves.toMatchObject({ course: { slug, title: "Get half up front" } });
   });
 
   it("puts a topic back with its courses, but not one moved to another since", async () => {
@@ -348,37 +344,11 @@ describe("a company putting its page right", () => {
     });
   });
 
-  it("puts a course it already wrote last, on no topic, and never the team's own", async () => {
-    const { change, courseId, organizationId, show, undo } = await team();
-
-    await db
-      .update(tables.courses)
-      .set({ visibility: "private" })
-      .where(eq(tables.courses.id, courseId));
+  it("never puts a course there that wasn't made for it", async () => {
+    const { change, courseId, show } = await team();
+    const before = await show();
 
     await expect(change(display(courseId))).resolves.toMatchObject({ status: "invalid" });
-
-    const { title } = foundRow(
-      await db
-        .update(tables.courses)
-        .set({ visibility: "public" })
-        .where(eq(tables.courses.id, courseId))
-        .returning(),
-    );
-
-    const shown = await change(display(courseId));
-
-    await expect(show()).resolves.toMatchObject({
-      loose: [title],
-      topics: [["Ask for a deposit", "Say no kindly"], ["Close the month"]],
-    });
-
-    await undo(shown);
-
-    await expect(show()).resolves.toMatchObject({ hidden: ["Raise your price", title] });
-
-    await expect(
-      db.$count(tables.academyCourses, matching.academyCourses({ course: { organizationId } })),
-    ).resolves.toBe(5);
+    await expect(show()).resolves.toStrictEqual(before);
   });
 });

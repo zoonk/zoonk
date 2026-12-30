@@ -8,8 +8,8 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyAcademy } from "../../_test-utils/company-academy";
-import { getAcademy } from "../academy/get-academy";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { listCompanyCourses } from "../lessons/company-courses";
 import { listCompanyProducts } from "../products/list-company-products";
 import { readBrandSite } from "./read-brand-site";
 import { findProductsAgain, readSiteAgain, swapProducts } from "./remake-page";
@@ -219,9 +219,9 @@ describe("making a page again", () => {
     await expect(readSiteAgain(run)).resolves.toBeNull();
     await expect(look()).resolves.toStrictEqual(before);
 
-    const { courses } = await getAcademy({ language: "en", organizationId });
-
-    expect(courses).not.toHaveLength(0);
+    await expect(listCompanyCourses({ language: "en", organizationId })).resolves.not.toHaveLength(
+      0,
+    );
   });
 
   it("makes nothing of a website that became one we don't make pages for", async () => {

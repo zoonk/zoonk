@@ -2,18 +2,14 @@
 
 import { countCharacters } from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { BoldIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { TheirChange } from "../changes/their-change";
+import { BoldButton } from "../lesson/bold-button";
 import { useBoldField } from "../lesson/use-bold-field";
+import { TheirWords, type Theirs } from "./their-words";
 
 const NEAR_LIMIT = 25;
-
-export type Theirs = { forget: () => void; words: string } | undefined;
 
 /** The one line of a screen, as it reads there. Bold is a press on the words, never a mark. */
 export function LineField({
@@ -40,7 +36,6 @@ export function LineField({
   tools?: React.ReactNode;
   value: string;
 }) {
-  const t = useExtracted();
   const id = useId();
   const left = PAGE_LESSON_LIMITS.line - countCharacters(value);
 
@@ -58,18 +53,7 @@ export function LineField({
           {label}
         </span>
         <div className="flex shrink-0 items-center gap-1">
-          <Button
-            aria-label={t({ description: "Makes the selected words bold.", message: "Bold" })}
-            aria-pressed={isBold}
-            className="aria-pressed:bg-muted"
-            onClick={toggle}
-            // Keeps what's selected in the line.
-            onMouseDown={(event) => event.preventDefault()}
-            size="icon"
-            variant="ghost"
-          >
-            <BoldIcon aria-hidden="true" />
-          </Button>
+          <BoldButton isBold={isBold} onClick={toggle} size="icon" variant="ghost" />
           {tools}
         </div>
       </div>
@@ -119,15 +103,7 @@ export function LineField({
           {problem}
         </p>
       )}
-      {theirs && (
-        <TheirChange
-          onTake={() => {
-            onChange(theirs.words);
-            theirs.forget();
-          }}
-          words={withoutBold(theirs.words)}
-        />
-      )}
+      <TheirWords onTake={onChange} theirs={theirs} />
     </div>
   );
 }

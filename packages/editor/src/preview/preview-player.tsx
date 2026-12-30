@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/brands/courses/lesson-preview";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
+import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
@@ -22,7 +23,6 @@ import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { ReturnLink } from "./return-link";
 
 export type CheckPreviewAnswer = (answer: PreviewAnswer) => Promise<PreviewCheck>;
 

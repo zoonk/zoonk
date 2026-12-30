@@ -1,4 +1,4 @@
-import { OtherCourses } from "@/components/dashboard/courses/other-courses";
+import { TeamCourses } from "@/components/dashboard/courses/team-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { LessonLegend, LessonRow } from "@/components/dashboard/lessons/lesson-row";
 import { NoLessons } from "@/components/dashboard/lessons/no-lessons";
@@ -7,7 +7,7 @@ import { PeopleAsked } from "@/components/dashboard/lessons/people-asked";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
-import { listBrandCourses } from "@zoonk/core/brands/courses/list-brand-courses";
+import { listTeamCourses } from "@zoonk/core/brands/courses/list-team-courses";
 import { listPageLessons } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -24,11 +24,11 @@ const ASKED_SHOWN = 5;
 async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
 
-  const [t, { drafts, lessons, page }, { problems }, others] = await Promise.all([
+  const [t, { drafts, lessons, page }, { problems }, team] = await Promise.all([
     getExtracted(),
     listPageLessons({ language: toSearchText(query.language) }).then(readyOrMissing),
     listBrandProblems({ waiting: true }).then(readyOrMissing),
-    listBrandCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
+    listTeamCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
   ]);
 
   const rows = [...lessons, ...drafts];
@@ -56,11 +56,11 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
         </div>
       )}
       <PeopleAsked problems={problems.slice(0, ASKED_SHOWN)} />
-      <OtherCourses courses={others.courses} />
+      <TeamCourses courses={team.courses} />
       <ListPages
         label={t("Pages of courses")}
-        page={others.page}
-        pages={others.pages}
+        page={team.page}
+        pages={team.pages}
         toHref={(number) => `/dashboard/lessons?language=${page.language}&page=${number}`}
       />
     </>

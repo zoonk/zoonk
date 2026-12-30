@@ -41,7 +41,7 @@ export const pageCourseOrder = orderHandler({
       .set({ position })
       .where(eq(tables.academyCourses.courseId, id)),
   problem:
-    "Name each course once, all from one list: the page's ideas, or one product's how-to courses.",
+    "Name each lesson once, all from one list: one product's why lessons, or its howTo lessons.",
   read: async (db, { organizationId }) => {
     const courses = await db.query.academyCourses.findMany({
       columns: { courseId: true, kind: true, position: true, productId: true },
@@ -51,11 +51,11 @@ export const pageCourseOrder = orderHandler({
 
     return courses.map(({ courseId, kind, position, productId }) => ({
       id: courseId,
-      list: kind === "howTo" ? `howTo:${productId}` : "ideas",
+      list: `${kind}:${productId}`,
       position,
     }));
   },
-  rules: `Course placeIds from get_page_lessons, in their new order, all ideas or all one product's how-to courses. ${TRADE} The first idea leads the page. ${EVERY_LANGUAGE}`,
+  rules: `placeIds from get_page_lessons, in their new order: one product's why lessons, or its howTo lessons. ${TRADE} The first lesson of the first product leads the page. ${EVERY_LANGUAGE}`,
 });
 
 export const pageTopicOrder = orderHandler({

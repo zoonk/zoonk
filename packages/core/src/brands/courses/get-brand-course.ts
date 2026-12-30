@@ -39,7 +39,6 @@ export type BrandCourseDetail = {
   onPage: {
     imageUrl: string | null;
     isHidden: boolean;
-    line: string;
     /** What hiding and showing it name: the course in the page's main language. */
     placeId: string;
     /** The same course in each language of the page, the main one first. */
@@ -75,16 +74,14 @@ async function readOnPage(courseId: string): Promise<BrandCourseDetail["onPage"]
       OR: [{ courseId: placeId }, { originalId: placeId }],
       course: { archivedAt: { isNull: true } },
     },
-    with: { course: { columns: { description: true, imageUrl: true } } },
+    with: { course: { columns: { imageUrl: true } } },
   });
 
   const original = versions.find((version) => version.courseId === placeId);
-  const own = versions.find((version) => version.courseId === courseId);
 
   return {
     imageUrl: original?.course.imageUrl ?? null,
     isHidden: Boolean(original?.hiddenAt),
-    line: own?.course.description ?? "",
     placeId,
     versions: versions.map(({ courseId: id, language }) => ({ id, language })),
   };

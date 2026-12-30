@@ -16,7 +16,7 @@ const FIXED_THROUGH: Record<string, string> = {
   CourseChapter: "Course setChapters",
   LessonDrawing: "Lesson setDrawing",
   LessonSkill: "Lesson setSkills",
-  OpeningLineSkill: "OpeningLine setCourses",
+  OpeningLine: "BrandOpening set",
   OpeningLineWord: "BrandOpening set",
   OpeningProduct: "BrandOpening set",
   SkillPrerequisite: "Skill setPrerequisites",
@@ -132,6 +132,7 @@ const NOT_FIXED: Record<string, string> = {
   OauthResource: SIGN_IN,
   OnboardingDraft: ONE_LEARNERS,
   OnboardingMissions: ONE_LEARNERS,
+  OpeningLineSkill: "Which skills a job's line asks for, matched again when its lessons change.",
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
   PageCheck: PERSON_OWN,
