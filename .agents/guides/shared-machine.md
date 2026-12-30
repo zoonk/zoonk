@@ -28,6 +28,7 @@ Worktrees share the primary checkout's Turbo cache, and Vercel Remote Cache adds
 Every worktree fills the disk with its own builds and database copies.
 
 - `pnpm worktree:setup` triggers a background sweep (`pnpm worktree:sweep` runs one now, `--dry-run` only lists, `~/.cache/zoonk/sweep.log` records each run). It deletes build output nothing touched for two hours in other worktrees, `/tmp` and `~/zoonk-review`, unless a process runs in that app's folder: a server or a build there keeps it, an agent's session at the worktree's root doesn't, so start a build from its app's folder. It also shuts down idle simulators and emulators no session has claimed. Week-old pictures, recordings, app builds and test results in `~/zoonk-review` go too, unless their folder holds a `.keep` file or git checkout. Notes, data and source stay.
+- Every checkout shares Gradle's caches in `~/.gradle`, and `pnpm worktree:setup` has Gradle drop what no build used for two days ([gradle-caches.mts](../../scripts/worktree/gradle-caches.mts)). An init script of yours there that sets `caches` wins.
 - `pnpm pr:prove` keeps each checkout's base side as a worktree in `~/.cache/zoonk/prove-base/`, reused by its next run. The sweep removes its idle builds, and the whole checkout once the checkout it served is gone; `pnpm pr:prove --clean` removes it at once.
 - `/tmp` and the harness's scratchpad are emptied on reboot: keep briefs, reports and evidence a run depends on in `~/zoonk-review` or another folder outside the repository.
 
