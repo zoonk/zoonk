@@ -70,12 +70,16 @@ describe(chapterCoversWorkflow, () => {
   it.each([
     { company: unpaidCompany, isGuest: false, who: "a company without a plan" },
     // Less than one new lesson, which any work needs room for.
-    { company: () => payingCompany({ limit: 0.01 }), isGuest: false, who: "a company at its limit" },
+    {
+      company: () => payingCompany({ limit: 0.01 }),
+      isGuest: false,
+      who: "a company at its limit",
+    },
     { company: payingCompany, isGuest: true, who: "a paying company's guest" },
   ])("writes them at Zoonk's cost for $who", async ({ company, isGuest }) => {
     const { organizationId } = await company();
     const { chapterId, lessonId } = await chapterOf(organizationId);
-    const guest = isGuest ? await userFixture({ isAnonymous: true }) : null;
+    const guest = isGuest ? await userFixture() : null;
 
     await expect(writeCovers(chapterId, guest?.id)).resolves.toBe("written");
     await expect(readLine(lessonId)).resolves.toStrictEqual({ coverLine: LINE });
