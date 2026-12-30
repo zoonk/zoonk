@@ -164,15 +164,15 @@
 }
 
 /*
- * Everything inside a `forced-fill` control takes its ink and shows its fill, over any color of its
- * own. Outside one the properties are unset, and `revert-layer` leaves each element as if this layer
- * weren't here, which only holds while nothing else is in it.
+ * Everything inside a `forced-fill` control takes its ink and shows its fill. A later layer than the
+ * classes', so outside one `revert-layer` gives each element back the colors its classes set. A rule
+ * outside every layer beats this one: it names `--forced-ink` before its own color.
  */
 @layer forced-ink {
   @media (forced-colors: active) {
     :not([class*="forced-fill"]) {
-      background-color: var(--forced-fill, revert-layer) !important;
-      color: var(--forced-ink, revert-layer) !important;
+      background-color: var(--forced-fill, revert-layer);
+      color: var(--forced-ink, revert-layer);
     }
   }
 }
