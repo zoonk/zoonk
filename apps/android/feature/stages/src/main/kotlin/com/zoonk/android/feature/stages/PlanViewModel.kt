@@ -1,0 +1,526 @@
+package com.zoonk.android.feature.stages
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.zoonk.android.app.shell.GoalSwitch
+import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Visit
+import com.zoonk.android.data.VisitOutcome
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.language.ReadingScriptStore
+import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.session.keepGoing
+import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangeDecisionInput
+import com.zoonk.api.models.PathPlanChangePreview
+import com.zoonk.api.models.Plan
+import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.ReadingScript
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** What a write did that the screen acts on: an archived goal, which leaves the Plan. */
+data class PlanArchive(
+    val visit: Int,
+    val goalRevision: Long,
+)
+
+/** A place that saves plan edits: each waits and fails on its own, as each of main's `usePlanChange` does. */
+enum class PlanPart {
+    Aim,
+    LanguageFocus,
+    Region,
+    Script,
+    Country,
+    Rebuild,
+    Audience,
+    AudienceRebuild,
+    Date,
+    ExamChoices,
+    Bases,
+    Activities,
+    Writing,
+    Review,
+    Mocks,
+    Steering,
+    FullCourse,
+    Focus,
+}
+
+/** [Started] stays: the new goal becomes the active one, which the Plan then shows. */
+enum class NextLevelStart { Idle, Starting, Started, Failed }
+
+data class RenameDialog(
+    val saving: Boolean = false,
+    val failed: Boolean = false,
+)
+
+data class EditorChange(
+    val change: PlanChange,
+    val undone: Boolean = change.status == PlanChange.Status.UNDONE,
+    val undoing: Boolean = false,
+    val undoFailed: Boolean = false,
+    /** The plan said no: this change can't be undone any more, which trying again won't change. */
+    val undoRefused: Boolean = false,
+) {
+    val canUndo: Boolean get() = change.canUndo && !undoRefused
+}
+
+class PlanViewModel(
+    private val store: PlanStore,
+    private val goalId: UUID,
+    private val navigation: PlanNavigationModel,
+    private val scripts: ReadingScriptStore? = null,
+) : ViewModel() {
+    private val saving = MutableStateFlow(false)
+    private val savingParts = MutableStateFlow(emptySet<PlanPart>())
+    private val askedOperations = MutableStateFlow(emptyMap<PlanPart, List<PlanOp>>())
+    private val trackedChanges = MutableStateFlow(emptyMap<UUID, EditorChange>())
+    private val editorChangeIds = MutableStateFlow(emptySet<UUID>())
+    private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PathChangeResult?>())
+    private val sheetRefusalsState = MutableStateFlow(emptySet<UUID>())
+    private val renameDialog = MutableStateFlow<RenameDialog?>(null)
+
+    /** Counts the editor's openings, so a change saved in one doesn't show its answer in the next. */
+    private var openings = 0
+
+    val isSaving: StateFlow<Boolean> = saving.asStateFlow()
+
+    /** This visit to the Plan: what its writes lead to shows only on it. */
+    val visit = Visit()
+
+    private val resumeFailed = visit.outcome<ResumeFailure>()
+
+    /** Why the bar's Resume didn't save on this visit, said over the bar until the next try. */
+    val resumeFailure: ResumeFailure? get() = resumeFailed.value
+
+    /** What the editor's and the slot's saves and searches lead to, while the visit that asked lasts. */
+    internal val outcomes = PlanOutcomes(visit)
+
+    val pending: StateFlow<Set<PlanPart>> = savingParts.asStateFlow()
+
+    /** What each saving part asked for, shown over the plan meanwhile: a tap shows at once and survives turning the device. */
+    val asked: StateFlow<Map<PlanPart, List<PlanOp>>> = askedOperations.asStateFlow()
+
+    val failed: Set<PlanPart> get() = outcomes.failedParts.value.orEmpty()
+
+    /** Every change made here, so a sheet or the slot keeps its own, with its Undo, after a newer one or the editor reopening. */
+    val changes: StateFlow<Map<UUID, EditorChange>> = trackedChanges.asStateFlow()
+
+    /**
+     * What each sheet opening's save answered (null: it didn't save), kept here so the sheet showing
+     * that opening finds it, after turning the device too, and an earlier opening's never reaches it.
+     */
+    val sheetAnswers: StateFlow<Map<UUID, PathChangeResult?>> = sheetAnswersState.asStateFlow()
+
+    /** Sheet openings whose save the plan refused because it changed while they were open; the plan shown is read again first. */
+    val sheetRefusals: StateFlow<Set<UUID>> = sheetRefusalsState.asStateFlow()
+
+    /** The change this opening of the editor made last, which it shows with Undo; answers can arrive out of order. */
+    val latest: StateFlow<EditorChange?> =
+        combine(trackedChanges, editorChangeIds) { all, ids -> ids.mapNotNull(all::get).maxByOrNull { it.change.createdAt } }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The suggestion slot's state, kept here so a save's answer, with its Undo, survives turning the device. */
+    internal val slotState = SlotState(visit = visit)
+
+    private var nextLevelStart by mutableStateOf(NextLevelStart.Idle)
+
+    private val nextLevelFailure = visit.outcome<Unit>()
+
+    /** Failed only on the visit that asked. */
+    val nextLevel: NextLevelStart get() = if (nextLevelFailure.value != null) NextLevelStart.Failed else nextLevelStart
+
+    val rename: StateFlow<RenameDialog?> = renameDialog.asStateFlow()
+
+    fun openRename() {
+        renameDialog.value = RenameDialog()
+    }
+
+    fun closeRename() {
+        if (renameDialog.value?.saving != true) renameDialog.value = null
+    }
+
+    fun rename(displayName: String) {
+        if (renameDialog.value?.saving != false) return
+        renameDialog.value = RenameDialog(saving = true)
+        viewModelScope.launch {
+            renameDialog.value =
+                when (store.rename(goalId, displayName)) {
+                    is MutationResult.Failed -> RenameDialog(failed = true)
+                    is MutationResult.Done, MutationResult.Obsolete -> null
+                }
+        }
+    }
+
+    fun setStatus(status: LearnerSummaryGoal.Status) {
+        if (saving.value) return
+        saving.value = true
+        val resuming = status == LearnerSummaryGoal.Status.ACTIVE
+        if (resuming) resumeFailed.clear()
+        val started = visit.number
+        val navigationStarted = navigation.begin()
+        viewModelScope.launch {
+            when (val result = store.setStatus(goalId, status)) {
+                is MutationResult.Done -> {
+                    if (status == LearnerSummaryGoal.Status.ARCHIVED) navigation.archived(navigationStarted)
+                }
+
+                is MutationResult.Failed -> {
+                    if (resuming) {
+                        resumeFailed.send(
+                            started,
+                            if (result.status ==
+                                TOO_MANY_REQUESTS
+                            ) {
+                                ResumeFailure.GoalLimit
+                            } else {
+                                ResumeFailure.Failed
+                            },
+                        )
+                    } else {
+                        outcomes.saveFailed.send(started, Unit)
+                    }
+                }
+
+                MutationResult.Obsolete -> {}
+            }
+            saving.value = false
+        }
+    }
+
+    /** A language goal's country: the plan stays as it is, so its picker closes once the server has it. */
+    fun setRegion(region: String?) =
+        saveGoal(PlanPart.Region, outcomes.varietyPicker, outcomes.regionSaved) { store.setRegion(goalId, region) }
+
+    /** The letters the goal's language is read in, chosen in place in the editor. */
+    fun setReadingScript(
+        language: String,
+        script: ReadingScript,
+    ) {
+        val store = scripts ?: return
+        saveGoal(PlanPart.Script, outcomes.editor, saved = null) { store.set(language, script) }
+    }
+
+    /** A learn goal's content country: the plan stays until its rebuild saves the new one; its question closes once the server has it. */
+    fun setContentCountry(country: String) =
+        saveGoal(PlanPart.Country, outcomes.countryPicker, outcomes.countrySaved) { store.setContentCountry(goalId, country) }
+
+    fun setAudience(audience: String) =
+        saveGoal(PlanPart.Audience, outcomes.editor, outcomes.audienceSaved) { store.setAudience(goalId, audience) }
+
+    fun retryAudienceRebuild() = saveGoal(PlanPart.AudienceRebuild, outcomes.editor, saved = null) { store.retryGoalRebuild(goalId) }
+
+    /** Writes the goal's new lessons again after they stopped; a retry that doesn't start says so in a snackbar. */
+    fun retryRebuild() = saveGoal(PlanPart.Rebuild, visit, saved = null, failed = outcomes.saveFailed) { store.retryGoalRebuild(goalId) }
+
+    /**
+     * What [write] did shows only on the visit of what asked ([asker]: the editor opening for a picker, the Plan for a
+     * retry), its success and its failure alike, noted when it's asked.
+     */
+    private fun saveGoal(
+        part: PlanPart,
+        asker: Visit,
+        saved: VisitOutcome<Unit>?,
+        failed: VisitOutcome<Unit>? = null,
+        write: suspend () -> MutationResult<Unit>,
+    ) {
+        if (part in savingParts.value) return
+        savingParts.update { it + part }
+        retried(part)
+        val asked = asker.number
+        val editorOpened = outcomes.editor.number
+        viewModelScope.launch {
+            when (write()) {
+                is MutationResult.Done -> {
+                    saved?.send(asked, Unit)
+                }
+
+                is MutationResult.Failed -> {
+                    if (asked == asker.number) markFailed(part, editorOpened)
+                    failed?.send(asked, Unit)
+                }
+
+                MutationResult.Obsolete -> {}
+            }
+            savingParts.update { it - part }
+        }
+    }
+
+    /**
+     * The part takes no other tap until the plan shown has the change. [asker] gets what it did, or
+     * that it didn't save or the plan couldn't be read again, as main's page couldn't be.
+     */
+    internal fun change(
+        part: PlanPart,
+        operations: List<PlanOp>,
+        asker: PlanAsker? = null,
+    ) = save(part, operations, asker, visit.number) { store.change(goalId, operations) }
+
+    internal fun chooseExamOption(
+        group: String,
+        subjects: List<String>,
+        asker: PlanAsker? = null,
+    ) = save(PlanPart.ExamChoices, listOf(PlanOp.ExamChoice(group, subjects)), asker, visit.number) {
+        store.chooseExamOption(goalId, group, subjects)
+    }
+
+    private val basesAdviceState = MutableStateFlow<BasesAdviceAsk?>(null)
+
+    /** The one recommendation request out from this screen: another plan's ask, a save or an undo cancels it. */
+    private var basesAdviceJob: Job? = null
+
+    /** Read it with [recommendedFor]: it's the plan revision it was asked of. */
+    val basesAdvice: StateFlow<BasesAdviceAsk?> = basesAdviceState.asStateFlow()
+
+    /**
+     * Main's `useBasesAdviceStore`: the tap that opens the prerequisites sheet asks. The server plans the
+     * whole goal to answer, so a reopen while the plan and day are the same keeps the answer, or waits for
+     * the one still out, however long; one that never came is asked for on the next opening.
+     */
+    fun askBasesAdvice(plan: Plan) {
+        val revision = planAdviceRevision(plan)
+        val asked = basesAdviceState.value?.takeIf { it.revision == revision }
+        if (asked != null && asked.status != BasesAdviceAsk.Status.Unanswered) return
+        val pending = BasesAdviceAsk(revision, BasesAdviceAsk.Status.Pending)
+        basesAdviceJob?.cancel()
+        basesAdviceState.value = pending
+        basesAdviceJob =
+            viewModelScope.launch {
+                val advice = (store.basesAdvice(goalId) as? MutationResult.Done)?.value
+                val recommended = advice?.recommended?.takeIf { advice.ready }?.let { PathBase.Choice.valueOf(it.name) }
+                val status = if (recommended != null) BasesAdviceAsk.Status.Answered else BasesAdviceAsk.Status.Unanswered
+                basesAdviceState.compareAndSet(pending, pending.copy(status = status, recommended = recommended))
+            }
+    }
+
+    private fun dropBasesAdvice() {
+        basesAdviceJob?.cancel()
+        basesAdviceState.value = null
+    }
+
+    /** Null when it couldn't be asked. */
+    suspend fun preview(operations: List<PlanOp>): PathPlanChangePreview? =
+        (store.preview(goalId, operations) as? MutationResult.Done)?.value
+
+    /**
+     * [write] saves [operations], which show as asked for until the plan shown has them; it answers null while it waits
+     * on a run. What it did shows only on the visit that [started] it.
+     */
+    private fun save(
+        part: PlanPart,
+        operations: List<PlanOp>,
+        asker: PlanAsker?,
+        started: Int,
+        write: suspend () -> MutationResult<PathChangeResult>?,
+    ) {
+        if (part in savingParts.value) return
+        val opening = openings
+        val opened = outcomes.editor.number
+        savingParts.update { it + part }
+        retried(part)
+        askedOperations.update { it + (part to operations) }
+        viewModelScope.launch {
+            val result = write()
+            if (result == null) {
+                askedOperations.update { it - part }
+                savingParts.update { it - part }
+                return@launch
+            }
+            val saved = (result as? MutationResult.Done)?.value
+            val refused = result is MutationResult.Failed && result.code == PlanStore.PLAN_CHANGE_INVALID
+            // The recommendation was the plan's before this change, even when the plan can't be read again.
+            if (saved != null) dropBasesAdvice()
+            val shown = if (saved != null) store.awaitWritesShown(goalId) else null
+            if (refused) store.readAgain(goalId)
+            val sameOpening = opening == openings
+            if (saved != null && shown == PlanShown.Current) {
+                if (saved.status == PathChangeResult.Status.APPLIED) saved.change?.let { report(it.asPlanChange(), editor = sameOpening) }
+                answer(asker, started, opened, saved)
+            } else if (result is MutationResult.Failed || shown == PlanShown.Stale) {
+                if (sameOpening) markFailed(part, opened)
+                if (refused && sameOpening && started == visit.number && asker is PlanAsker.Sheet) {
+                    sheetRefusalsState.update { it + asker.opening }
+                }
+                answer(asker, started, opened, null)
+            }
+            askedOperations.update { it - part }
+            savingParts.update { it - part }
+        }
+    }
+
+    fun decideProposal(
+        change: PlanChange,
+        decision: PathPlanChangeDecisionInput.Status,
+    ) {
+        val decisions = outcomes.proposals
+        val started = visit.number
+        if (decisions.value?.get(change.id)?.deciding == true) return
+
+        fun show(state: ProposalDecision) = decisions.send(started, decisions.value.orEmpty() + (change.id to state))
+
+        show(ProposalDecision(change, deciding = true))
+        viewModelScope.launch {
+            val result = store.decideChange(goalId, change, decision)
+            val saved = (result as? MutationResult.Done)?.value
+            if (saved != null) dropBasesAdvice()
+            show(
+                ProposalDecision(
+                    change = saved ?: change,
+                    failed = result is MutationResult.Failed,
+                    repriced = decision == PathPlanChangeDecisionInput.Status.APPLIED && saved?.status == PlanChange.Status.PROPOSED,
+                ),
+            )
+        }
+    }
+
+    var addingBack by mutableStateOf(emptySet<String>())
+        private set
+
+    private val addBackFailed = visit.outcome<String>()
+
+    val addBackFailure: String? get() = addBackFailed.value
+
+    /** Main's `addBack`: exactly that row back to its place on the path; it stays busy until the plan shows it gone. */
+    fun addBack(key: String) {
+        if (key in addingBack) return
+        val started = visit.number
+        addingBack = addingBack + key
+        addBackFailed.clear()
+        viewModelScope.launch {
+            val result = store.addBack(goalId, key)
+            if (result is MutationResult.Done) store.awaitWritesShown(goalId)
+            addingBack = addingBack - key
+            if (result is MutationResult.Failed) addBackFailed.send(started, key)
+        }
+    }
+
+    fun undo(change: PlanChange) {
+        if (trackedChanges.value[change.id]?.undoing == true) return
+        trackedChanges.update { all ->
+            all + (change.id to (all[change.id] ?: EditorChange(change)).copy(undoing = true, undoFailed = false))
+        }
+        viewModelScope.launch {
+            val result = store.undo(goalId, change.id)
+            if (result is MutationResult.Done) dropBasesAdvice()
+            val shown = if (result is MutationResult.Done) store.awaitWritesShown(goalId) else null
+            val refused = result is MutationResult.Failed && result.status == HTTP_CONFLICT
+            update(change.id) {
+                copy(
+                    undone = undone || shown == PlanShown.Current,
+                    undoing = false,
+                    undoFailed = !refused && (result is MutationResult.Failed || shown == PlanShown.Stale),
+                    undoRefused = refused,
+                )
+            }
+        }
+    }
+
+    /**
+     * What the save [asker] asked for does once [result] (null: it didn't save) is in; a visit that ended shows nothing of
+     * it, nor does an editor opening that closed since [opened].
+     */
+    private fun answer(
+        asker: PlanAsker?,
+        started: Int,
+        opened: Int,
+        result: PathChangeResult?,
+    ) {
+        val applied = result?.takeIf { it.status == PathChangeResult.Status.APPLIED }
+        if (started != visit.number) return
+        when (asker) {
+            null -> {}
+
+            PlanAsker.SaysFailure -> {
+                if (result == null) outcomes.saveFailed.send(started, Unit)
+            }
+
+            is PlanAsker.Sheet -> {
+                sheetAnswersState.update { it + (asker.opening to result) }
+            }
+
+            is PlanAsker.SuggestedChoice -> {
+                applied?.change?.let { slotState.result = SlotResult(asker.item, it.asPlanChange()) }
+            }
+        }
+    }
+
+    private fun report(
+        change: PlanChange,
+        editor: Boolean,
+    ) {
+        trackedChanges.update { it + (change.id to EditorChange(change)) }
+        if (editor) editorChangeIds.update { it + change.id }
+    }
+
+    private fun update(
+        id: UUID,
+        transform: EditorChange.() -> EditorChange,
+    ) = trackedChanges.update { all -> all[id]?.let { all + (id to it.transform()) } ?: all }
+
+    /** Main's "Keep going": a course's next level is a new goal, a language's a higher aim. */
+    fun keepGoing(offer: NextLevel) {
+        if (nextLevelStart == NextLevelStart.Starting || nextLevelStart == NextLevelStart.Started) return
+        nextLevelStart = NextLevelStart.Starting
+        nextLevelFailure.clear()
+        val started = visit.number
+        viewModelScope.launch {
+            val saved = store.keepGoing(offer)
+            nextLevelStart = if (saved && offer is NextLevel.Level) NextLevelStart.Started else NextLevelStart.Idle
+            if (!saved) nextLevelFailure.send(started, Unit)
+        }
+    }
+
+    private fun markFailed(
+        part: PlanPart,
+        editorOpened: Int,
+    ) = outcomes.failedParts.send(editorOpened, failed + part)
+
+    private fun retried(part: PlanPart) {
+        outcomes.failedParts.value?.let { outcomes.failedParts.send(outcomes.editor.number, it - part) }
+    }
+
+    /** The editor opens without the change it showed last time, as main's does. */
+    fun forgetLatest() {
+        openings++
+        editorChangeIds.value = emptySet()
+        sheetAnswersState.value = emptyMap()
+        sheetRefusalsState.value = emptySet()
+        outcomes.failedParts.clear()
+    }
+
+    private companion object {
+        const val TOO_MANY_REQUESTS = 429
+    }
+}
+
+class PlanNavigationModel(
+    private val goals: GoalSwitch,
+) : ViewModel() {
+    val visit = Visit()
+    val event = visit.outcome<PlanArchive>()
+
+    fun begin() = PlanArchive(visit.number, goals.revision)
+
+    fun isCurrent(archive: PlanArchive) = archive.goalRevision == goals.revision
+
+    fun archived(started: PlanArchive) {
+        if (isCurrent(started)) event.send(started.visit, started)
+    }
+}
+
+/** The API refuses an undo it can no longer make with a conflict. */
+private const val HTTP_CONFLICT = 409

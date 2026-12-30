@@ -558,7 +558,7 @@ private struct MistakeEntryView: View {
     if lesson.failed.contains(mistake.id) {
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn’t open this step. Try again.", table: "Today",
+          "We couldn’t open this step. Try again.", table: "Home",
           comment: "Under a step of the day, or a mission, that didn't open")
       )
       .typeStyle(.note)

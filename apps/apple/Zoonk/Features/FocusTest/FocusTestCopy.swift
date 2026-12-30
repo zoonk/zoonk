@@ -55,7 +55,7 @@ enum FocusTestCopy {
 
   static let start = LocalizedStringResource("Start the test", table: "FocusTest")
 
-  /// The test's actions, from its own table wherever they show, Today included, so each language
+  /// The test's actions, from its own table wherever they show, Learn included, so each language
   /// words them one way.
   static let continueLabel = LocalizedStringResource(
     "Continue", table: "FocusTest", comment: "Goes on from a Focus test screen")

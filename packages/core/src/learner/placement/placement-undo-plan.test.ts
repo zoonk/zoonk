@@ -23,7 +23,7 @@ async function readLessons(goalId: string) {
       where: { goalId },
       with: {
         items: {
-          columns: { lessonId: true, skillId: true, stage: true, status: true },
+          columns: { lessonId: true, skillId: true, status: true },
           orderBy: { position: "asc" },
           where: { kind: "lesson" },
         },
@@ -146,9 +146,9 @@ describe("placement Undo restores the plan", () => {
 
     await refreshTestedOutPlan({ goalId: goal.id, userId: user.id });
 
-    await expect(loadPlanSnapshot(finished.completion.changeId)).resolves.toMatchObject({
-      state: { graph: before.graph },
-    });
+    await expect(
+      loadPlanSnapshot({ changeId: finished.completion.changeId, lastStage: 0 }),
+    ).resolves.toMatchObject({ state: { graph: before.graph } });
 
     await expect(
       decidePathChange({

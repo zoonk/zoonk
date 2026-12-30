@@ -88,6 +88,7 @@ import { languageLessonTipTask } from "./language-lesson-tip/task";
 import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
 import { lessonBriefTask } from "./lesson-brief/task";
+import { lessonCoversTask } from "./lesson-covers/task";
 import { lessonDiagramTask } from "./lesson-diagram/task";
 import { lessonFixTask } from "./lesson-fix/task";
 import { lessonIconTask } from "./lesson-icon/task";
@@ -275,6 +276,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeDrawnLessonTask,
       writeToolLessonTask,
       skillLessonOrderTask,
+      lessonCoversTask,
       lessonSpecTask,
       pictureNeedTask,
       lessonWriterTask,

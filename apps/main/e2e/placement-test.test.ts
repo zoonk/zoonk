@@ -82,6 +82,11 @@ async function finishTest(page: Page) {
   await expect(result).toBeVisible();
 }
 
+async function openTest(page: Page) {
+  await page.getByRole("button", { name: "Plan options" }).click();
+  await page.getByRole("menuitem", { name: /Test what you know/u }).click();
+}
+
 test.describe("Testing what you know from the plan", () => {
   test("a test finds where the learner starts, skips the lessons before it, and Undo restores them", async ({
     noProgressUser,
@@ -90,7 +95,7 @@ test.describe("Testing what you know from the plan", () => {
     const goal = await createLearnGoal(noProgressUser.id);
 
     await page.goto("/plan");
-    await page.getByRole("link", { name: /Test what you know/u }).click();
+    await openTest(page);
 
     await expect(page.getByRole("heading", { name: "Skip what you already know" })).toBeVisible();
     await expect(page.getByText(/^Up to \d+ questions$/u)).toBeVisible();
@@ -109,7 +114,9 @@ test.describe("Testing what you know from the plan", () => {
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
 
-    await expect(page.getByRole("link", { name: /Test what you know/u })).toBeVisible();
+    await page.getByRole("button", { name: "Plan options" }).click();
+
+    await expect(page.getByRole("menuitem", { name: /Test what you know/u })).toBeVisible();
     expect(await skippedLessons(goal.id)).toBe(0);
   });
 
@@ -120,7 +127,7 @@ test.describe("Testing what you know from the plan", () => {
     await createLearnGoal(noProgressUser.id);
 
     await page.goto("/plan");
-    await page.getByRole("link", { name: /Test what you know/u }).click();
+    await openTest(page);
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await atQuestion(page, 1);
 
@@ -135,7 +142,7 @@ test.describe("Testing what you know from the plan", () => {
     await expect(page).toHaveURL(/\/plan$/u);
 
     await holdActionAnswer(page, "/placement-test", {
-      start: () => page.getByRole("link", { name: /Test what you know/u }).click(),
+      start: () => openTest(page),
       whileHeld: async () => {
         // The question kept from the last visit stays on screen, but it can't be answered until
         // this visit has read where the test is.
@@ -270,7 +277,7 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   ).toBeVisible();
 });
 
-test("Leave opens Today while an onboarding answer is still on its way", async ({
+test("Leave opens Learn while an onboarding answer is still on its way", async ({
   authenticatedPage: page,
   withProgressUser,
 }) => {
@@ -294,7 +301,7 @@ test("Leave opens Today while an onboarding answer is still on its way", async (
 
       await leave.click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
       await expect(skip).toBeHidden();
     },
   });

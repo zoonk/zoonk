@@ -1,22 +1,22 @@
 "use client";
 
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
-import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { type ExamActions, type ExamHrefs, ExamScreen } from "@zoonk/learn/exam/exam-screen";
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { MockEntryButton, getMockEntryTarget } from "@zoonk/learn/mock/mock-entry";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
 import { callHref } from "../lib/language/call-href";
-import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
-import { changePlanAction } from "../plan/journey-actions";
+import { EXAM_MOCK_HREFS } from "../lib/mocks/mock-entry-hrefs";
+import { changePlanAction } from "../plan/plan-actions";
 import { reportExamResultAction } from "./exam-actions";
 
 export function ExamScreenClient({
   exam,
   mocks,
-}: {
-  exam: ExamView;
+  preparation,
+  syllabus,
+}: Pick<React.ComponentProps<typeof ExamScreen>, "exam" | "preparation" | "syllabus"> & {
   mocks: MockOptionsView | null;
 }) {
   const { goalId } = exam;
@@ -36,15 +36,17 @@ export function ExamScreenClient({
     back: "/plan",
     callTask: (task) => callHref({ from: "exam", source: { goalId, kind: "examSpeaking", task } }),
     examTask: (conversationId) => `/conversation/${conversationId}?from=exam`,
-    mock: (blockId) => `/mock/${blockId}`,
+    mock: EXAM_MOCK_HREFS.mock,
+    newMock: EXAM_MOCK_HREFS.choose,
     speakingMock: callHref({ from: "exam", source: { goalId, kind: "speakingMock" } }),
+    subject: (key) => `/plan/${encodeURIComponent(key)}?from=exam`,
   };
 
   const runningId = exam.runningMocks[0]?.id ?? null;
 
   const mockAction =
-    mocks && getMockEntryTarget({ hrefs: MOCK_ENTRY_HREFS, runningId, view: mocks }) ? (
-      <MockEntryButton hrefs={MOCK_ENTRY_HREFS} runningId={runningId} view={mocks} />
+    mocks && getMockEntryTarget({ hrefs: EXAM_MOCK_HREFS, runningId, view: mocks }) ? (
+      <MockEntryButton hrefs={EXAM_MOCK_HREFS} runningId={runningId} view={mocks} />
     ) : null;
 
   return (
@@ -55,6 +57,8 @@ export function ExamScreenClient({
       mockAction={mockAction}
       opensAt={searchParams.get("section") === "speaking" ? "speaking" : null}
       openSpeakingTask={searchParams.get("task")}
+      preparation={preparation}
+      syllabus={syllabus}
     />
   );
 }

@@ -20,7 +20,7 @@ import { getToday } from "../today/get-today";
 import { getPlanTabPathView } from "./get-plan-view";
 
 describe(getPlanTabPathView, () => {
-  it("shows the first active goal when none was picked yet, as Today does", async () => {
+  it("shows the first active goal when none was picked yet, as Learn does", async () => {
     const user = await userFixture();
 
     const [paused, active] = await Promise.all([
@@ -52,7 +52,7 @@ describe(getPlanTabPathView, () => {
     await expect(getLearnerSummary()).resolves.toMatchObject({ activeGoalId: null, goals: [] });
   });
 
-  it("keeps a paused goal reachable from Today, Plan and the switcher after archive", async () => {
+  it("keeps a paused goal reachable from Learn, All stages and the switcher after archive", async () => {
     const user = await userFixture();
     mockAccountSession({ user });
     const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });
@@ -169,9 +169,9 @@ describe(getPlanTabPathView, () => {
                   title: "Read a fraction as a division",
                   writing: false,
                 },
-                { skills: [], state: "current", title: "Add vectors", writing: true },
               ],
             },
+            { chapters: [{ skills: [], state: "current", title: "Add vectors", writing: true }] },
           ],
         },
       },

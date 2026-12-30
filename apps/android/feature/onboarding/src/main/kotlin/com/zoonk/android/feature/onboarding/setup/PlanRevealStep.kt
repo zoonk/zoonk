@@ -13,7 +13,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.WaitNotice
 import com.zoonk.android.feature.wait.WaitStop

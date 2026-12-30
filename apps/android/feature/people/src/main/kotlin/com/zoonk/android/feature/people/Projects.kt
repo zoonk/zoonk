@@ -79,7 +79,6 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OwnProject
 import com.zoonk.api.models.PersonSummary
 import com.zoonk.api.models.ProfileProject
-import com.zoonk.api.models.Today
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -167,7 +166,7 @@ internal fun PersonProjectScreen(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { resource.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { project ->
         val line = project.line
         val goal =

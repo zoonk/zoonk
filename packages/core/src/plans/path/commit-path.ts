@@ -24,6 +24,7 @@ import { type ComputedPath } from "./compute-path";
 import { loadStartedItems } from "./load-path-inputs";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
+import { closeMovedCalls } from "./settle-closers";
 
 async function maintainChanges({
   context,
@@ -194,6 +195,11 @@ export async function commitPath({
 
     await writePathMetadata({ computed, context: { ...context, plan }, tx });
     await savePathItems({ context, items: computed.built.items, tx });
+
+    if (context.goal.kind === "language") {
+      await closeMovedCalls(tx, { goalId: context.goal.id });
+    }
+
     await maintainChanges({ context, keepsOpenUndo, tx });
 
     const settings = { after: computed.state.settings, before: context.state.settings };

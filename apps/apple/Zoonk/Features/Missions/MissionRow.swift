@@ -55,42 +55,42 @@ extension StudyMission {
     switch kind {
     case .review:
       String(
-        localized: "reviewMission", defaultValue: "Review", table: "Today",
+        localized: "reviewMission", defaultValue: "Review", table: "Home",
         comment: "[mission] Mission: do the day's review")
     case .somethingNew:
-      String(localized: "Do a new lesson", table: "Today", comment: "Mission: a new lesson")
+      String(localized: "Do a new lesson", table: "Home", comment: "Mission: a new lesson")
     case .finishChapter:
       detail?.chapterTitle.map {
-        String(localized: "Finish “\($0)”", table: "Today", comment: "Mission: finish a chapter")
+        String(localized: "Finish “\($0)”", table: "Home", comment: "Mission: finish a stage")
       }
-        ?? String(localized: "Finish the chapter", table: "Today", comment: "Mission")
+        ?? String(localized: "Finish the stage", table: "Home", comment: "Mission")
     case .challenge:
       detail?.rematch == true
         ? String(
-          localized: "Rematch the Trickster", table: "Today", comment: "Mission: a rematch")
+          localized: "Rematch the Trickster", table: "Home", comment: "Mission: a rematch")
         : String(
-          localized: "Beat the Trickster", table: "Today",
+          localized: "Beat the Trickster", table: "Home",
           comment: "[label] Name of the mission to beat the Trickster.")
     case .mock:
-      String(localized: "Take the mock exam", table: "Today", comment: "Mission: a mock exam")
+      String(localized: "Take the mock exam", table: "Home", comment: "Mission: a mock exam")
     case .essay:
-      String(localized: "Practice writing", table: "Today", comment: "Mission: write an essay")
+      String(localized: "Practice writing", table: "Home", comment: "Mission: write an essay")
     case .practice:
-      String(localized: "Practice", table: "Today", comment: "[action] Mission: practice")
+      String(localized: "Practice", table: "Home", comment: "[action] Mission: practice")
     case .pronunciation:
       String(
-        localized: "Practice pronunciation", table: "Today", comment: "Mission: pronunciation")
+        localized: "Practice pronunciation", table: "Home", comment: "Mission: pronunciation")
     case .call:
-      String(localized: "Have a call", table: "Today", comment: "Mission: a practice call")
+      String(localized: "Have a call", table: "Home", comment: "Mission: a practice call")
     case .askBuddy:
       String(
-        localized: "Ask \(buddy) something", table: "Today", comment: "Mission: ask the buddy")
+        localized: "Ask \(buddy) something", table: "Home", comment: "Mission: ask the buddy")
     case .weakSpot:
       detail?.areaTitle.map {
         String(
-          localized: "Practice \($0)", table: "Today",
+          localized: "Practice \($0)", table: "Home",
           comment: "[mission] Mission: practice an area")
-      } ?? String(localized: "Practice", table: "Today", comment: "[action] Mission: practice")
+      } ?? String(localized: "Practice", table: "Home", comment: "[action] Mission: practice")
     case .practiceMistakes:
       String(
         localized: "Practice \(detail?.count ?? 0) mistakes", table: "Practice",
@@ -126,7 +126,7 @@ struct MissionRow: View {
     .accessibilityElement(children: .combine)
     .accessibilityValue(
       mission.isDone
-        ? Text("Done", tableName: "Today", comment: "[completion-status] A mission that's done")
+        ? Text("Done", tableName: "Home", comment: "[completion-status] A mission that's done")
         : Text(""))
 
     if let open, opensSomewhere {
@@ -153,7 +153,7 @@ struct MissionRow: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn’t open this step. Try again.", table: "Today",
+            "We couldn’t open this step. Try again.", table: "Home",
             comment: "Under a step of the day, or a mission, that didn't open")
         )
         .layoutPart(.note)

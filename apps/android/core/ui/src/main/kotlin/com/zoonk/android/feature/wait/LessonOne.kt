@@ -65,7 +65,7 @@ fun rememberLessonOne(
     return LessonOne(lesson, lost ?: run.stop(onRetry))
 }
 
-/** Lesson 1 of a goal set up elsewhere, as Today and a tried lesson's ending wait on it: they follow its run themselves. */
+/** Lesson 1 of a goal set up elsewhere, as Learn and a tried lesson's ending wait on it: they follow its run themselves. */
 @Composable
 fun rememberFollowedLessonOne(
     store: OnboardingStore,

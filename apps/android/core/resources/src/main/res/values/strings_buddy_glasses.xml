@@ -18,14 +18,11 @@
     <!-- Glasses with tinted lenses that flip up above the clear ones. -->
     <string name="buddy_glasses_flip_up">Flip-up</string>
     <string name="buddy_glasses_earn_round">Comes with your buddy</string>
-    <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
-    <string name="buddy_glasses_earn_star">Beat your first stage</string>
-    <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
-    <string name="buddy_glasses_earn_aviator">Beat 5 stages</string>
+    <string name="buddy_glasses_earn_star">Beat the Trickster or reach a call</string>
+    <string name="buddy_glasses_earn_aviator">Beat the Trickster or reach a call 5 times</string>
     <string name="buddy_glasses_earn_cat_eye">Study on 7 different days</string>
     <string name="buddy_glasses_earn_retro">Finish 50 reviews</string>
-    <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
-    <string name="buddy_glasses_earn_monocle">Beat your plan’s last stage</string>
+    <string name="buddy_glasses_earn_monocle">Finish your plan</string>
     <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
     <string name="buddy_glasses_earn_diamond">Ask %1$s your first question</string>
     <string name="buddy_glasses_earn_heart">Finish your first call</string>

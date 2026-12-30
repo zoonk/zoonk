@@ -1,11 +1,9 @@
 "use client";
 
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
-import { useQuestionCount, useStopTitle } from "../_components/stop-copy";
+import { useStopAbout, useStopFacts, useStopTitle } from "../_components/stop-copy";
 import { StopRow, StopRows } from "../_components/stop-row";
-import { useFormatDuration } from "../_utils/time-format";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
 import { ReviewIntro } from "./review-intro";
@@ -72,20 +70,6 @@ function useAlternativeAction() {
   };
 }
 
-/** How long a stop takes and how many questions it asks, once they're known. */
-function useStopFacts() {
-  const formatDuration = useFormatDuration();
-  const questionCount = useQuestionCount();
-
-  return function stopFacts({ kind, minutes, questions }: GoalStop): string | null {
-    return (
-      [minutes && formatDuration(minutes), questions && questionCount(questions, kind)]
-        .filter(Boolean)
-        .join(FACT_SEPARATOR) || null
-    );
-  };
-}
-
 /** A practice goes by what it's on, which its mark can't say; any other stop by its own name. */
 function getShownTitle({
   next,
@@ -133,6 +117,7 @@ export function UpNext({
     stop: GoalStop;
   }) {
   const title = useStopTitle();
+  const about = useStopAbout();
   const stopFacts = useStopFacts();
   const alternativeAction = useAlternativeAction();
   const starts = getStopStarts({ start: actions.start, stop });
@@ -170,9 +155,9 @@ export function UpNext({
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,
-        // A lesson says what it teaches on the row that led here and on its first screen.
-        line: stop.kind === "lesson" ? null : stop.summary,
+        line: about(stop),
         minutes: stop.minutes,
+        picture: stop.picture,
         skip: stop.canSkip ? actions.skip?.bind(null, stop) : undefined,
         ...starts,
         started: stop.status === "active",

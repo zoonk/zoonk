@@ -24,7 +24,7 @@ export const weeklyRecapInputSchema = z
 
 export type WeeklyRecapInput = z.infer<typeof weeklyRecapInputSchema>;
 
-/** What Today's week draws of `GET /me/weekly-recap`. */
+/** What Learn's week draws of `GET /me/weekly-recap`. */
 export const weekSummarySchema = z.object({
   badges: z.array(z.unknown()),
   buddyAte: z.object({ fixes: z.int(), newIdeas: z.int(), reviews: z.int() }),

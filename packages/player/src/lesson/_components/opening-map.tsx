@@ -1,6 +1,7 @@
 "use client";
 
 import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
+import { LessonIconImage } from "@zoonk/learn/_components/lesson-icon";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -19,7 +20,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { LessonIconImage } from "./lesson-icon";
 
 type MapIdea = LessonMap["ideas"][number];
 

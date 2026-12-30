@@ -4,6 +4,7 @@ enum BuddyAct: CaseIterable, Hashable, Sendable {
   case blink
   case cheer
   case glance
+  case hop
   case proud
   case smile
   case surprise
@@ -13,6 +14,7 @@ enum BuddyAct: CaseIterable, Hashable, Sendable {
     case .blink: Self.blinkAct
     case .cheer: Self.cheerAct
     case .glance: Self.glanceAct
+    case .hop: Self.hopAct
     case .proud: Self.proudAct
     case .smile: Self.smileAct
     case .surprise: Self.surpriseAct
@@ -303,6 +305,169 @@ enum BuddyAct: CaseIterable, Hashable, Sendable {
           ActKey(at: 5, rotate: 0),
           ActKey(at: 11, ease: .swing, rotate: 4),
           ActKey(at: 17, ease: .follow, rotate: -1),
+        ],
+        settle: .follow),
+    ])
+
+  private static let hopAct = CharacterAct<BuddyExpression>(
+    frames: 32,
+    tracks: [
+      ActTrack(
+        part: .pupilLeft,
+        keys: [
+          ActKey(at: 2, ease: .out, translate: [2.6, 0.4]),
+          ActKey(at: 14, translate: [2.6, 0.4]),
+          ActKey(at: 18, ease: .out, translate: [0, 0]),
+        ]),
+      ActTrack(
+        part: .pupilRight,
+        keys: [
+          ActKey(at: 2, ease: .out, translate: [2.6, 0.4]),
+          ActKey(at: 14, translate: [2.6, 0.4]),
+          ActKey(at: 18, ease: .out, translate: [0, 0]),
+        ]),
+      ActTrack(
+        part: .eyeLeft,
+        keys: [
+          ActKey(at: 16, scale: [1, 1]),
+          ActKey(at: 18, ease: .accelerate, scale: [1, 0.1]),
+          ActKey(at: 19, scale: [1, 0.1]),
+          ActKey(at: 22, ease: .out, scale: [1, 1]),
+        ]),
+      ActTrack(
+        part: .eyeRight,
+        keys: [
+          ActKey(at: 16, scale: [1, 1]),
+          ActKey(at: 18, ease: .accelerate, scale: [1, 0.1]),
+          ActKey(at: 19, scale: [1, 0.1]),
+          ActKey(at: 22, ease: .out, scale: [1, 1]),
+        ]),
+      ActTrack(
+        part: .lidLeft,
+        keys: [
+          ActKey(at: 17.6, ease: .hold, opacity: 1),
+          ActKey(at: 19.4, ease: .hold, opacity: 0),
+        ],
+        rest: .hidden),
+      ActTrack(
+        part: .lidRight,
+        keys: [
+          ActKey(at: 17.6, ease: .hold, opacity: 1),
+          ActKey(at: 19.4, ease: .hold, opacity: 0),
+        ],
+        rest: .hidden),
+      ActTrack(
+        part: .body,
+        keys: [
+          ActKey(at: 4, ease: .swing, scale: [1.09, 0.85]),
+          ActKey(at: 5, translate: [0, 0]),
+          ActKey(at: 6, ease: .accelerate, scale: [0.94, 1.1]),
+          ActKey(at: 10, ease: .out, scale: [1, 1], translate: [0, -34]),
+          ActKey(at: 14, ease: .accelerate, scale: [0.95, 1.07]),
+          ActKey(at: 15, ease: .accelerate, translate: [0, 0]),
+          ActKey(at: 17, ease: .out, scale: [1.1, 0.86]),
+          ActKey(at: 21, ease: .swing, scale: [0.98, 1.03]),
+        ],
+        settle: .spring),
+      ActTrack(
+        part: .feet,
+        keys: [
+          ActKey(at: 5.5, translate: [0, 0]),
+          ActKey(at: 10, ease: .out, translate: [0, -31]),
+          ActKey(at: 15, ease: .accelerate, translate: [0, 0]),
+        ]),
+      ActTrack(
+        part: .shadow,
+        keys: [
+          ActKey(at: 4, ease: .swing, scale: [1.08, 1]),
+          ActKey(at: 10, ease: .out, scale: [0.62, 0.8]),
+          ActKey(at: 15, ease: .accelerate, scale: [1.06, 1]),
+          ActKey(at: 17, ease: .out, scale: [1.12, 1]),
+        ],
+        settle: .spring),
+      ActTrack(
+        part: .armLeft,
+        keys: [
+          ActKey(at: 4, ease: .swing, rotate: -10),
+          ActKey(at: 9, ease: .out, rotate: 62),
+          ActKey(at: 15, ease: .swing, rotate: 40),
+          ActKey(at: 19, ease: .out, rotate: -8),
+        ],
+        settle: .swing),
+      ActTrack(
+        part: .armRight,
+        keys: [
+          ActKey(at: 5, ease: .swing, rotate: 9),
+          ActKey(at: 10, ease: .out, rotate: -54),
+          ActKey(at: 16, ease: .swing, rotate: -34),
+          ActKey(at: 20, ease: .out, rotate: 7),
+        ],
+        settle: .swing),
+      ActTrack(
+        part: .head,
+        keys: [
+          ActKey(at: 4, ease: .swing, rotate: 4),
+          ActKey(at: 10, ease: .swing, rotate: -4),
+          ActKey(at: 17, ease: .swing, rotate: 3),
+        ],
+        settle: .swing),
+      ActTrack(
+        part: .antennaLeft,
+        keys: [
+          ActKey(at: 4, ease: .swing, rotate: 7),
+          ActKey(at: 8, ease: .out, rotate: -18),
+          ActKey(at: 15, ease: .swing, rotate: 12),
+          ActKey(at: 19, ease: .out, rotate: -10),
+        ],
+        settle: .follow),
+      ActTrack(
+        part: .antennaRight,
+        keys: [
+          ActKey(at: 5, ease: .swing, rotate: -4),
+          ActKey(at: 9, ease: .out, rotate: -12),
+          ActKey(at: 16, ease: .swing, rotate: 6),
+          ActKey(at: 20, ease: .out, rotate: 9),
+        ],
+        settle: .follow),
+      ActTrack(
+        part: .antenna,
+        keys: [
+          ActKey(at: 4, ease: .swing, rotate: 5),
+          ActKey(at: 9, ease: .out, rotate: -15),
+          ActKey(at: 16, ease: .swing, rotate: 8),
+        ],
+        settle: .follow),
+      ActTrack(
+        part: .folds,
+        keys: [
+          ActKey(at: 4, ease: .swing, translate: [0, 2]),
+          ActKey(at: 9, ease: .out, translate: [-1.6, 2.6]),
+          ActKey(at: 16, ease: .swing, translate: [0, -3]),
+          ActKey(at: 20, ease: .out, translate: [0, 1.4]),
+        ],
+        settle: .follow),
+      ActTrack(
+        part: .tentacleLeft,
+        keys: [
+          ActKey(at: 4, ease: .swing, rotate: 9),
+          ActKey(at: 9, ease: .out, rotate: -7),
+          ActKey(at: 17, ease: .out, rotate: 11),
+        ],
+        settle: .follow),
+      ActTrack(
+        part: .tentacleMiddle,
+        keys: [
+          ActKey(at: 5, ease: .swing, rotate: -4),
+          ActKey(at: 10, ease: .out, rotate: 7),
+          ActKey(at: 18, ease: .out, rotate: -4),
+        ],
+        settle: .follow),
+      ActTrack(
+        part: .tentacleRight,
+        keys: [
+          ActKey(at: 5, ease: .swing, rotate: -8),
+          ActKey(at: 11, ease: .out, rotate: 9),
+          ActKey(at: 18, ease: .out, rotate: -9),
         ],
         settle: .follow),
     ])

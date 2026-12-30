@@ -93,7 +93,7 @@ test("Finish later waits for both answers and resumes after them", async ({
     release.resolve(null);
   }
 
-  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page).toHaveURL(/\/learn$/u);
 
   await expect(readQuestions(noProgressUser.id)).resolves.toStrictEqual([
     { outcome: "declined", question: "work" },
@@ -248,7 +248,7 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   await more.click();
   await page.getByRole("menuitem", { name: "Finish later" }).click();
 
-  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page).toHaveURL(/\/learn$/u);
 
   await expect(readQuestions(noProgressUser.id)).resolves.toStrictEqual([
     { outcome: "declined", question: "learningSupport" },
@@ -314,7 +314,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Finish later" }).click();
 
-  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page).toHaveURL(/\/learn$/u);
 
   await page.unroute(answersOf(goal.id));
   await page.goto(`/start/${goal.id}`);

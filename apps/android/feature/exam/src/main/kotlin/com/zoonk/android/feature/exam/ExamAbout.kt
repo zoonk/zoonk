@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.linked
 import com.zoonk.android.feature.goalcontent.sourceHost
-import com.zoonk.android.feature.plan.formatPlanDate
+import com.zoonk.android.feature.stages.formatPlanDate
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider

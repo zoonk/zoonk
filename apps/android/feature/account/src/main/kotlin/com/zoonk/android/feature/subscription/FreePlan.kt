@@ -64,7 +64,7 @@ internal fun freePlanRows(
         {
             when (viewer) {
                 PlanViewer.Visitor -> {
-                    StartFree(stringResource(R.string.subscription_start_free)) { navigator.showRoot(AppTab.Today) }
+                    StartFree(stringResource(R.string.subscription_start_free)) { navigator.showRoot(AppTab.Learn) }
                 }
 
                 PlanViewer.Guest -> {

@@ -83,7 +83,7 @@ export function SkillTestClient({
 
   const learn = (goalId: string | null) => {
     if (goalId && goalId === currentGoalId) {
-      router.push("/today");
+      router.push("/learn");
       return;
     }
 

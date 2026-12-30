@@ -27,7 +27,7 @@ import { MissionsBeat } from "./story-missions";
 import { NextLevelScreen } from "./story-next-level";
 import { OnboardingMissionScreen } from "./story-onboarding-mission";
 import { SetDoneScreen } from "./story-set-done";
-import { StageWonScreen } from "./story-stage-won";
+import { StageEndScreen } from "./story-stage-end";
 import { WeekScreen } from "./story-week";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
@@ -183,7 +183,7 @@ function NextLevelBeat({ arrives, beat }: { arrives: boolean; beat: Beat<"nextLe
   return (
     <NextLevelScreen
       arrives={arrives}
-      courseHref={(course) => host?.courseHref?.(course) ?? routes.today}
+      courseHref={(course) => host?.courseHref?.(course) ?? routes.learn}
       offer={beat.offer}
     />
   );
@@ -231,7 +231,6 @@ export function BeatScreen({
             answered: beat.answered,
             badge: beat.badgeId !== null,
             brainPower: beat.brainPower,
-            completes: beat.completes,
             correct: beat.correct,
             outcome: beat.outcome,
             passMark: beat.passMark,
@@ -264,9 +263,11 @@ export function BeatScreen({
         />
       );
     case "block":
-      return <SetDoneScreen arrives={arrives} beat={beat} />;
-    case "stageWon":
-      return <StageWonScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
+      return beat.stage ? (
+        <StageEndScreen arrives={arrives} buddy={facts.buddy} end={beat.stage} />
+      ) : (
+        <SetDoneScreen arrives={arrives} beat={beat} />
+      );
     case "nextLevel":
       return <NextLevelBeat arrives={arrives} beat={beat} />;
     default:

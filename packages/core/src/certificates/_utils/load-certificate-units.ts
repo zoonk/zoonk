@@ -6,6 +6,7 @@ import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
 import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
+import { readStageIds } from "../../plans/path/saved-stage-ids";
 import { listPlayedLessons } from "../../playing/_utils/list-played-lessons";
 import {
   type CertifiableItem,
@@ -27,12 +28,13 @@ export type UnitGoal = Pick<
 >;
 
 export const UNIT_PLAN_SELECT = {
-  columns: { createdAt: true, graph: true, settings: true },
+  columns: { createdAt: true, graph: true, inputsKey: true, lastStage: true, settings: true },
   with: {
     items: {
       columns: {
         chapterId: true,
         completedAt: true,
+        facts: true,
         id: true,
         kind: true,
         lessonId: true,
@@ -40,6 +42,7 @@ export const UNIT_PLAN_SELECT = {
         minutes: true,
         skillId: true,
         stage: true,
+        stageId: true,
         status: true,
       },
       orderBy: { position: "asc" },
@@ -47,9 +50,18 @@ export const UNIT_PLAN_SELECT = {
   },
 } as const;
 
-export type UnitPlan = Pick<Plan, keyof typeof UNIT_PLAN_SELECT.columns> & {
-  items: readonly Pick<PlanItem, keyof typeof UNIT_PLAN_SELECT.with.items.columns>[];
+type UnitPlanRow = Pick<Plan, keyof typeof UNIT_PLAN_SELECT.columns> & {
+  items: Pick<PlanItem, keyof typeof UNIT_PLAN_SELECT.with.items.columns>[];
 };
+
+export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "settings"> & {
+  items: readonly Omit<UnitPlanRow["items"][number], "stage">[];
+};
+
+/** A plan selected with `UNIT_PLAN_SELECT`, its lessons in the stages they're in. */
+export function toUnitPlan<Row extends UnitPlanRow>(plan: Row) {
+  return { ...plan, items: readStageIds(plan) };
+}
 
 /** A level counts only the chapters this learner can see, so another learner's private chapter in a shared level never blocks it. */
 async function loadPrimaryCourse(client: TransactionClient, goal: UnitGoal) {

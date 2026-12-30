@@ -21,7 +21,7 @@ function useSectionPlace({ hub, parents }: SectionPlaces) {
 }
 
 /**
- * The section's first page goes back to Today and a page inside one of its pages to that page; any
+ * The section's first page goes back to Learn and a page inside one of its pages to that page; any
  * other is one of the pages its tabs lead between, and goes back to the first under `md`.
  */
 export function SectionBarFrame({ end, ...places }: SectionPlaces & { end?: React.ReactNode }) {
@@ -29,7 +29,7 @@ export function SectionBarFrame({ end, ...places }: SectionPlaces & { end?: Reac
   const { hub } = places;
 
   if (place.kind === "hub") {
-    return <LearnSectionBar back={{ href: "/today" }} end={end} root />;
+    return <LearnSectionBar back={{ href: "/learn" }} end={end} root />;
   }
 
   if (place.kind === "inside") {

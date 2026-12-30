@@ -224,6 +224,15 @@ test("counts actions whose controls disappeared as skipped", async () => {
   assert.equal(report.actionsSkipped, 1);
 });
 
+test("walks the first links of a long list, and every other control", async () => {
+  const rows = Array.from({ length: 30 }, (_, row) => `<li><a href="/${row}">Row ${row}</a></li>`);
+  const { target } = fixture(`<ol>${rows.join("")}</ol><button>Adjust plan</button>`);
+
+  const report = await walkStates(target, { path: "/", viewport: "phone" });
+  assert.equal(report.actionsTried, 13);
+  assert.equal(report.actionsSkipped, 18);
+});
+
 test("undoes a tab switch in its own list without pressing an active tab twice", async () => {
   const { state, target } = fixture(`
     <div role="tablist">

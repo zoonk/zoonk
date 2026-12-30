@@ -6,7 +6,8 @@ import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
 import { countLessonProgress } from "../../../plans/_utils/work-progress";
 import { loadPathItems } from "../../../plans/path/path-items";
-import { isPathLesson, listPathStages } from "../../../plans/path/path-stages";
+import { isPathLesson } from "../../../plans/path/path-stages";
+import { listStages } from "../../../plans/path/stages";
 import { type PlacementRecord, type PlacementResult } from "./placement-attempt-record";
 
 export function readPlacementChange({
@@ -65,7 +66,7 @@ async function readPlacementCourse(
     course: { done: known + studied - skipped, lessons: total, skipped },
     nextLesson: next?.lessonId ? await readLessonTitles(next.lessonId, database) : null,
     stage:
-      listPathStages(items).find(({ items: rows }) => rows.some((item) => item === next))?.number ??
+      listStages(items).find(({ lessons: own }) => own.some((item) => item === next))?.number ??
       null,
   };
 }

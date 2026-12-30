@@ -299,7 +299,7 @@ private struct GoalStartFlow: View {
           .barName(title)
         }
       }
-      // Today's box sent the words with the tap that opened this screen.
+      // Learn's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {
           send(goal)

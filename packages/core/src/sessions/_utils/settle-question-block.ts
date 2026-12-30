@@ -135,7 +135,6 @@ function toFinishStory({
       opening.kind === "done"
         ? { ...opening, stage: finish?.stage ?? null }
         : { ...opening, completes: finish?.completes ?? null },
-    ...(finish?.stageWon && { stageWon: finish.stageWon }),
   };
 }
 
@@ -217,7 +216,7 @@ async function settleLockedQuestionBlock(
 
   const { progress } = credit;
 
-  // Saved before the finished block and stage are read, whose totals sum their stops' rewards.
+  // Saved before the finished stage is read, whose total sums its stops' rewards.
   foundRow(
     await tx
       .update(tables.studySessionBlocks)

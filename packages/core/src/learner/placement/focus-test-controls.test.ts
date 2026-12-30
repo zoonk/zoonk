@@ -11,7 +11,7 @@ const SUBJECTS = [
 ];
 
 describe(updateFocusTest, () => {
-  it("stops Today's suggestion of the test once, and answers the test as it stands", async () => {
+  it("stops Learn's suggestion of the test once, and answers the test as it stands", async () => {
     const { goal } = await examTestGoalFixture({ goal: PLAN_SHOWN, subjects: SUBJECTS });
     const dismiss = () => updateFocusTest({ goalId: goal.id, input: { suggestion: "dismissed" } });
 

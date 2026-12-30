@@ -572,6 +572,6 @@ internal fun rememberCallLauncher(
 @Composable
 internal fun NotFound(exits: ConversationExits) {
     TaskScaffold(onClose = exits::close) { padding ->
-        NotFoundMessage(onGoHome = { exits.open(AppRoute.Today) }, Modifier.padding(padding))
+        NotFoundMessage(onGoHome = { exits.open(AppRoute.Learn) }, Modifier.padding(padding))
     }
 }

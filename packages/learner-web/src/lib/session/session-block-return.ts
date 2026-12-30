@@ -10,7 +10,7 @@ export function getSessionBlockReturn({
   const fromSession = query[STUDY_SESSION_PARAM] === sessionId;
 
   return {
-    continueHref: fromSession ? "/session" : "/today",
+    continueHref: fromSession ? "/session" : "/learn",
     /** Kept when the screen hands over to another, such as a checkpoint to its mock. */
     query: fromSession ? { [STUDY_SESSION_PARAM]: sessionId } : {},
     /** The same, for a link's string href. */

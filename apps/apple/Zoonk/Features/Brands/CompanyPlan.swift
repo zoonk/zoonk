@@ -56,7 +56,7 @@ final class CompanyPlanStart {
       switch ended {
       case .success(.started):
         consent = nil
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       case .success(.consentNeeded) where !agreed:
         consent = plan
       // An answer that still asks after the person agreed can't be accepted here.

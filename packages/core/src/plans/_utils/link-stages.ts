@@ -2,9 +2,7 @@ import "server-only";
 import { type GoalKind, asc, db } from "@zoonk/db";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { mixSubjects } from "../path/chapter-order";
-import { cutLevel } from "../path/cut-level";
-import { type CutPathStage } from "../path/keep-stages";
-import { runsOf } from "../path/lesson-blocks";
+import { cutVisits, runsOf } from "../path/cut-visits";
 import { orderStageChapters } from "../path/order-stage-chapters";
 import { type PlanGraph, parsePlanSettings } from "../path/plan-state";
 import { keepTeachingOrder } from "../path/skill-order";
@@ -33,8 +31,7 @@ function toTopic(slices: readonly TopicLesson[]): LinkTopic[] {
     : [];
 }
 
-function toLinkStage(stage: CutPathStage<TopicLesson>): LinkStage {
-  const slices = stage.blocks.flatMap((block) => block.items);
+function toLinkStage(slices: readonly TopicLesson[]): LinkStage {
   const topics = runsOf(slices, (slice) => slice.skillId).flatMap((run) => toTopic(run));
   return { lessons: topics.reduce((sum, topic) => sum + topic.lessons, 0), topics };
 }
@@ -98,8 +95,8 @@ async function orderTopics({
 }
 
 /**
- * A shared plan's public topics cut into the stages a newcomer's plan starts with: blocks of up to
- * four lessons of one topic, three blocks a stage, as the plan's own path is cut.
+ * A shared plan's public topics cut into the stages a newcomer's plan starts with, as the plan's own path
+ * is cut.
  */
 export async function cutLinkStages({
   graph,
@@ -120,5 +117,6 @@ export async function cutLinkStages({
     status: "todo",
   }));
 
-  return cutLevel(await orderTopics({ graph, items, kind })).map((stage) => toLinkStage(stage));
+  const ordered = await orderTopics({ graph, items, kind });
+  return cutVisits(ordered, { opens: true }).map((stage) => toLinkStage(stage));
 }

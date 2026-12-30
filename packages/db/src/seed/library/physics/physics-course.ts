@@ -1,4 +1,5 @@
 import { t } from "../../_utils/localize";
+import { physicsCovers } from "../covers/physics-covers";
 import { type SeedCourse } from "../types";
 import { atomLightChallengeItems } from "./atom-light-challenge-items";
 import { classicalChapters, quantumChapters } from "./deep-chapters";
@@ -16,6 +17,7 @@ import { physicsReviewItems } from "./review-items";
 export const physicsCourse: SeedCourse = {
   category: "science",
   chapters: [...overviewChapters, ...mathChapters, ...classicalChapters, ...quantumChapters],
+  covers: physicsCovers,
   description: t(
     "From the math physics uses to the atom, light and entanglement, one short lesson at a time.",
     "Da matemática que a física usa ao átomo, à luz e ao emaranhamento, uma lição curta de cada vez.",

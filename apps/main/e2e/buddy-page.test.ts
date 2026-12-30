@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Locator } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
@@ -38,6 +38,14 @@ async function applyAndUndo(card: Locator, changeId: string) {
   await expect(card).toHaveAccessibleName("Pause your daily review?");
   await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
   await expect.poll(() => readChangeStatus(changeId)).toBe("proposed");
+}
+
+async function visitLearnAndReturn(page: Page) {
+  await page.getByRole("link", { exact: true, name: "Learn" }).first().click();
+
+  await expect(page).toHaveURL(/\/learn$/u);
+
+  await page.goBack();
 }
 
 const MS_PER_HOUR = 3_600_000;
@@ -182,11 +190,7 @@ test.describe("Buddy tab", () => {
       await expect(failure).toBeVisible();
 
       await page.unroute("**/plan");
-      await page.getByRole("link", { exact: true, name: "Today" }).first().click();
-
-      await expect(page).toHaveURL(/\/today$/u);
-
-      await page.goBack();
+      await visitLearnAndReturn(page);
 
       await expect(card).toBeVisible();
       await expect(failure).toHaveCount(0);
@@ -225,11 +229,7 @@ test.describe("Buddy tab", () => {
 
       await page.goto(`/buddy/${chat.id}`);
       await expectHydrated(page.getByRole("textbox", { name: "Message Otto" }));
-      await page.getByRole("link", { exact: true, name: "Plan" }).first().click();
-
-      await expect(page).toHaveURL(/\/plan$/u);
-
-      await page.goBack();
+      await visitLearnAndReturn(page);
       const menu = page.getByRole("button", { exact: true, name: "Otto" });
       await menu.click();
       await page.getByRole("menuitem", { name: "Delete conversation" }).click();
@@ -242,7 +242,7 @@ test.describe("Buddy tab", () => {
 
       await page.goForward();
 
-      await expect(page).toHaveURL(/\/plan$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       await page.goBack();
 
@@ -336,7 +336,7 @@ test.describe("Buddy tab", () => {
       });
 
       await stubBuddy({ answers: [{ answer: "Light spreads like a wave." }], page });
-      await page.goto("/today");
+      await page.goto("/learn");
       await page.getByRole("link", { name: /^Otto/u }).first().click();
 
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
@@ -406,7 +406,7 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a question still on its way when the learner leaves for Today and comes back leaves the next new conversation blank", async ({
+  test("a question still on its way when the learner leaves for Learn and comes back leaves the next new conversation blank", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -452,9 +452,9 @@ test.describe("Buddy tab", () => {
       await composer.press("Enter");
       await sent;
 
-      await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+      await tabs.getByRole("link", { exact: true, name: "Learn" }).click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       save(null);
 
@@ -528,9 +528,9 @@ test.describe("Buddy tab", () => {
       await composer.press("Enter");
       await sent;
 
-      await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+      await tabs.getByRole("link", { exact: true, name: "Learn" }).click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       release(null);
 

@@ -116,7 +116,7 @@ async function settlePlayedSet(
     userId,
   });
 
-  // Saved before the finished block and stage are read, whose totals sum their stops' rewards.
+  // Saved before the finished stage is read, whose total sums its stops' rewards.
   foundRow(
     await tx
       .update(tables.studySessionBlocks)
@@ -152,7 +152,6 @@ async function settlePlayedSet(
       opening: { ...opening, stage: finish?.stage ?? null },
       ...(finish?.finishedBlock && { finishedBlock: finish.finishedBlock }),
       ...(finish?.finishedGoalId && { finishedGoalId: finish.finishedGoalId }),
-      ...(finish?.stageWon && { stageWon: finish.stageWon }),
     },
     timing,
   };

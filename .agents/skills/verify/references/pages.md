@@ -6,10 +6,10 @@
 
 | Where                      | Command                                                                        |
 | -------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm start`               | `pnpm verify:pages --email <persona>@zoonk.test /today /plan`                  |
-| Speed work on `pnpm start` | `pnpm verify:pages --email <persona>@zoonk.test --throttle --nav /today /plan` |
+| `pnpm start`               | `pnpm verify:pages --email <persona>@zoonk.test /learn /plan`                  |
+| Speed work on `pnpm start` | `pnpm verify:pages --email <persona>@zoonk.test --throttle --nav /learn /plan` |
 | A page anyone can open     | Leave out `--email`                                                            |
-| Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /today`  |
+| Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /learn`  |
 | Fixing one failure         | Add `--viewports phone,laptop --schemes light --failures`                      |
 | The whole public site      | `pnpm verify:widths`                                                           |
 
@@ -21,7 +21,7 @@
 
 ### On GitHub
 
-When the report says the machine was busy, measure on a runner of its own: `gh workflow run measure-pages.yml --ref <pushed branch> -f paths="/today /plan" -f email=<persona>@zoonk.test` (`-f app=api`, `-f app=admin` or `-f app=sites` for those apps). It seeds the learners, builds and measures `main` (`-f base=<ref>` picks another, `-f base=none` skips it), then builds and measures the branch with `main`'s run as its `--baseline`. `-f email=none` measures signed out, `-f flags=none` every default viewport and scheme, and custom flags replace `--viewports phone,laptop --schemes light` (`-f flags="--throttle --nav"`). The run's summary has both reports and `gh run download <run id>` saves them with their screenshots. It fails only when it couldn't measure the branch; its CPU is slower than a laptop's, so read its timings against `main`'s, not against the lines.
+When the report says the machine was busy, measure on a runner of its own: `gh workflow run measure-pages.yml --ref <pushed branch> -f paths="/learn /plan" -f email=<persona>@zoonk.test` (`-f app=api`, `-f app=admin` or `-f app=sites` for those apps). It seeds the learners, builds and measures `main` (`-f base=<ref>` picks another, `-f base=none` skips it), then builds and measures the branch with `main`'s run as its `--baseline`. `-f email=none` measures signed out, `-f flags=none` every default viewport and scheme, and custom flags replace `--viewports phone,laptop --schemes light` (`-f flags="--throttle --nav"`). The run's summary has both reports and `gh run download <run id>` saves them with their screenshots. It fails only when it couldn't measure the branch; its CPU is slower than a laptop's, so read its timings against `main`'s, not against the lines.
 
 ## Read a result
 

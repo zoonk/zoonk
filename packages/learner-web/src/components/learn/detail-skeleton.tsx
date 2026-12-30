@@ -12,7 +12,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { JourneyPageBar } from "./journey-page-bar";
+import { StagesPageBar } from "./stages-page-bar";
 
 /**
  * The bar, title and a loading cue: everything under a detail page's title takes the room the
@@ -37,7 +37,7 @@ export async function DetailSkeleton({
 
   const column = (
     <div aria-busy="true" className="flex flex-col">
-      {bar ?? <JourneyPageBar />}
+      {bar ?? <StagesPageBar />}
       <div
         className={cn(
           PAGE_COLUMN_CLASS,

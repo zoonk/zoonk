@@ -51,10 +51,10 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.levelTitle
 import com.zoonk.android.feature.onboarding.levelWords
-import com.zoonk.android.feature.plan.ExamOptionChecks
-import com.zoonk.android.feature.plan.ExamPickLimit
-import com.zoonk.android.feature.plan.UnavailableChoice
-import com.zoonk.android.feature.plan.examChoiceQuestion
+import com.zoonk.android.feature.stages.ExamOptionChecks
+import com.zoonk.android.feature.stages.ExamPickLimit
+import com.zoonk.android.feature.stages.UnavailableChoice
+import com.zoonk.android.feature.stages.examChoiceQuestion
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.characters.customBuddyName
@@ -621,7 +621,7 @@ internal fun goalZone(timeZone: String?): ZoneId = timeZone?.let { runCatching {
 
 /** From tomorrow to ten years ahead, the deadlines core accepts. */
 internal fun targetDateBounds(today: LocalDate): ClosedRange<LocalDate> =
-    today.plusDays(1)..today.plusDays(com.zoonk.android.feature.plan.MAX_PLAN_DAYS)
+    today.plusDays(1)..today.plusDays(com.zoonk.android.feature.stages.MAX_PLAN_DAYS)
 
 @Composable
 internal fun TargetDatePicker(

@@ -79,12 +79,13 @@ test.describe("Placement and the plan", () => {
 
     await page.keyboard.press("Escape");
 
-    await expect(page.getByRole("heading", { name: "Study tools" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
+    await expect(page.getByText("Study tools", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Study tools" })).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Mission done" })).toBeHidden();
   });
 
   test("placement survives a refresh, welcomes 'I don't know yet' and ends on where the learner starts, then the plan", async ({
@@ -135,7 +136,7 @@ test.describe("Placement and the plan", () => {
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     const [attempts, saved] = await Promise.all([
       db.$count(

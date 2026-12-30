@@ -91,7 +91,7 @@ struct FocusTest: Decodable, Equatable, Sendable {
     let rows: [Row]
     let state: State
     /// For `proposed`.
-    let proposal: TodayView.PlanChange?
+    let proposal: LearnView.PlanChange?
   }
 
   struct Row: Decodable, Equatable, Identifiable, Sendable {

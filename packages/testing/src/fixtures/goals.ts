@@ -30,7 +30,7 @@ const SETUP_ANSWERED = [
   "schedule",
 ];
 
-/** A goal past its setup with its plan seen, as every goal on Today and the Plan is; pass `answered` in `details` for one mid-setup and `planRevealedAt: null` for one whose reveal is ahead. */
+/** A goal past its setup with its plan seen, as every goal on Learn and All stages is; pass `answered` in `details` for one mid-setup and `planRevealedAt: null` for one whose reveal is ahead. */
 export async function goalFixture({
   details,
   title = "Learn test subjects",
@@ -90,7 +90,7 @@ export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: Pla
   const plan = foundRow(
     await db
       .insert(tables.plans)
-      .values({ inputsKey: "stages:fixture", ...attrs })
+      .values({ inputsKey: "stages:2:fixture", ...attrs })
       .returning(),
   );
 
@@ -109,16 +109,24 @@ export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: Pla
 }
 
 /** Tests that add several items in parallel should pass positions. */
-export async function planItemFixture(
-  attrs: FixtureAttrs<PlanItem, "facts"> & Pick<PlanItem, "planId">,
-) {
+export async function planItemFixture({
+  stage = 1,
+  ...attrs
+}: FixtureAttrs<PlanItem, "facts"> & Pick<PlanItem, "planId">) {
   const position =
     attrs.position ??
     (await db.$count(tables.planItems, eq(tables.planItems.planId, attrs.planId)));
 
   return db
     .insert(tables.planItems)
-    .values({ kind: "lesson", stage: 1, titleSnapshot: "Test plan item", ...attrs, position })
+    .values({
+      kind: "lesson",
+      stage,
+      stageId: stage,
+      titleSnapshot: "Test plan item",
+      ...attrs,
+      position,
+    })
     .returning()
     .then(foundRow);
 }
@@ -169,6 +177,7 @@ export async function studiedLessonsFixture({
             planId: plan.id,
             position,
             stage: 0,
+            stageId: 0,
             status: "done" as const,
             titleSnapshot: lesson.title,
           })),

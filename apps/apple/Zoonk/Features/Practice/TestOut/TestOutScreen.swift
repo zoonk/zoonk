@@ -50,7 +50,7 @@ struct TestOutScreen: View {
   private var content: some View {
     switch visit.load {
     case .loading where summary.summary.value != nil && goalId == nil:
-      PracticeRedirect { hooks.navigate(.today) }
+      PracticeRedirect { hooks.navigate(.learn) }
     case .loading:
       PageLoading()
     case .failed(let error):

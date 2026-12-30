@@ -1,0 +1,188 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5fa4325c-3004-4d95-acb0-8b5ae82bb3a5",
+  "prevIds": ["1661f93e-db74-41c9-b369-55b30dd0a264"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "plan_items", "stage_id"],
+      "writes": [
+        "s|col|public.plan_items.stage_id",
+        "n|col|public.plan_items.stage_id",
+        "e|col|public.plan_items.stage_id"
+      ],
+      "reads": ["n|tbl|public.plan_items", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_lessons", "cover_line"],
+      "writes": [
+        "s|col|public.library_lessons.cover_line",
+        "n|col|public.library_lessons.cover_line",
+        "e|col|public.library_lessons.cover_line"
+      ],
+      "reads": ["n|tbl|public.library_lessons", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_lessons", "icon_id"],
+      "writes": [
+        "s|col|public.library_lessons.icon_id",
+        "n|col|public.library_lessons.icon_id",
+        "e|col|public.library_lessons.icon_id"
+      ],
+      "reads": ["n|tbl|public.library_lessons", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_lessons", "set_title"],
+      "writes": [
+        "s|col|public.library_lessons.set_title",
+        "n|col|public.library_lessons.set_title",
+        "e|col|public.library_lessons.set_title"
+      ],
+      "reads": ["n|tbl|public.library_lessons", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "library_lessons", "library_lessons_icon_id_idx"],
+      "writes": [
+        "s|idx|public.library_lessons_icon_id_idx",
+        "n|idx|public.library_lessons_icon_id_idx",
+        "e|idx|public.library_lessons_icon_id_idx",
+        "n|rel|public.library_lessons_icon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|col|public.library_lessons.icon_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "library_lessons"],
+      "writes": [
+        "s|fk|public.library_lessons.library_lessons_icon_id_fkey",
+        "n|fk|public.library_lessons.library_lessons_icon_id_fkey",
+        "e|fk|public.library_lessons.library_lessons_icon_id_fkey",
+        "n|con|public.library_lessons.library_lessons_icon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|tbl|public.lesson_icons",
+        "n|sch|public",
+        "n|col|public.library_lessons.icon_id",
+        "n|col|public.lesson_icons.id",
+        "e|uniqueness|public.lesson_icons.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "stage_id",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "cover_line",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "icon_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "set_title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "library_lessons_icon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "icon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "(icon_id IS NOT NULL)",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "library_lessons_icon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["icon_id"],
+        "schemaTo": "public",
+        "tableTo": "lesson_icons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

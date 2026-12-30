@@ -9,6 +9,7 @@ import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { MissionSheetRow } from "./mission-sheet-row";
 import { type OnboardingMissionLinks, getCurrentMission } from "./onboarding-mission-links";
+import { useMissionName } from "./onboarding-mission-name";
 import { useStepName } from "./onboarding-mission-words";
 
 const missionsSheet = createOnDemand(() => import("./onboarding-missions-sheet"));
@@ -22,7 +23,7 @@ export function OnboardingMissionsRow({
   links: OnboardingMissionLinks;
   missions: OnboardingMissionsView;
 }) {
-  const t = useExtracted();
+  const missionName = useMissionName();
   const stepName = useStepName(buddy);
   const current = getCurrentMission(missions);
 
@@ -32,11 +33,11 @@ export function OnboardingMissionsRow({
 
   return (
     <MissionSheetRow
-      art={<BuddyArt buddy={buddy} className="size-3" view="face" />}
+      art={<BuddyArt buddy={buddy} className="size-full" view="face" />}
       done={current.done}
       next={missions.next && stepName(missions.next.step)}
       sheet={missionsSheet}
-      title={t("Missions")}
+      title={missionName(current.key)}
       total={current.total}
     >
       {({ OnboardingMissionsSheet }, sheet) => (

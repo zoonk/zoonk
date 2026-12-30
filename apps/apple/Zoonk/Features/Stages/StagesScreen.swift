@@ -1,0 +1,597 @@
+import SwiftUI
+
+struct StagesScreen: View {
+  nonisolated static let title = LocalizedStringResource(
+    "All stages", table: "Plan", comment: "All stages in a learning goal")
+
+  let chapters: Bool
+
+  var body: some View {
+    ShownGoalPage { goal in
+      GoalPlanView(goal: goal, chapters: chapters)
+    }
+    .hostsRevealStart()
+    .onAppear { UsageAnalytics.track(.stagesViewed) }
+    .navigationTitle(Text(Self.title))
+    .navigationBarTitleDisplayMode(.inline)
+  }
+}
+
+private struct GoalPlanView: View {
+  @Environment(LearnStore.self) private var home
+  @Environment(\.isCoveredByTask) private var isCovered
+  @Environment(\.scenePhase) private var scenePhase
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var store
+  @Environment(\.revealStart) private var revealStart
+
+  let goal: LearnerGoal
+  let chapters: Bool
+
+  var body: some View {
+    let plan = store.plan(goalId: goal.id)
+    let syllabus = store.syllabus(goalId: goal.id)
+    let stages = home.stages(goalID: goal.id)
+    let standing = store.standing(goalId: goal.id)
+
+    Group {
+      if goal.isSettingUp || revealStart?.keepsReveal == true {
+        PlanSetupLeft(goal: goal)
+          .modifier(GoalOptionsToolbar(goal: goal))
+      } else if goal.kind == .language {
+        content(plan: plan, stages: stages)
+          .loads(
+            plan, stages, syllabus, store.languageStanding(goalId: goal.id),
+            store.languageUnits(goalId: goal.id))
+      } else {
+        content(plan: plan, stages: stages)
+          .loads(plan, stages, syllabus, standing)
+      }
+    }
+    .task(id: goal.rebuild) {
+      await learner.followRebuild(goalID: goal.id)
+    }
+  }
+
+  private func refresh(
+    _ plan: Resource<PlanRead>, _ stages: Resource<Components.Schemas.GoalStages>
+  ) async {
+    async let updatePlan: Void = plan.refresh()
+    async let updateStages: Void = stages.refresh()
+    _ = await (updatePlan, updateStages)
+  }
+
+  @ViewBuilder
+  private func content(plan: Resource<PlanRead>, stages: Resource<Components.Schemas.GoalStages>)
+    -> some View
+  {
+    switch plan.state {
+    case .loaded(let read) where read.plan.ready:
+      let following = !isCovered && scenePhase == .active && read.plan.nextChapter?.writing == true
+      PlanContent(goal: goal, plan: read.plan, chapters: chapters)
+        .task(id: following) {
+          guard following else { return }
+          while !Task.isCancelled {
+            do {
+              try await Task.sleep(for: .seconds(10))
+            } catch {
+              return
+            }
+            await refresh(plan, stages)
+          }
+        }
+    case .loaded, .empty, .failed(.notFound):
+      PlanBuildingView(goal: goal) {
+        await refresh(plan, stages)
+      }
+      .lonePage()
+      .modifier(GoalOptionsToolbar(goal: goal))
+    case .failed:
+      PageLoadFailure {
+        Label {
+          Text(
+            "Couldn’t load your plan", tableName: "Plan",
+            comment: "Title shown when the plan failed to load")
+        } icon: {
+          Image(systemName: "wifi.exclamationmark")
+        }
+      } description: {
+        Text(
+          "Check your connection and try again.", tableName: "Plan",
+          comment: "Explains a failed load of the plan")
+      } retry: {
+        await refresh(plan, stages)
+      }
+    case .idle, .loading:
+      PageLoading()
+    }
+  }
+}
+
+/// Main's `daysLeftText`: the days left to a date, one way on every screen. An estimated date's
+/// count is marked "~60 days left" and read "About 60 days left", and never says the day is here.
+func daysLeftText(_ days: Int, estimated: Bool) -> (shown: String, spoken: String) {
+  guard estimated else {
+    let line =
+      days == 0
+      ? String(
+        localized: "The day is here", table: "Plan", locale: .appLanguage,
+        comment: "A goal whose target date is today")
+      : String(
+        localized: "\(days) days left", table: "Plan",
+        locale: .appLanguage, comment: "How many days are left until the goal's date")
+    return (line, line)
+  }
+
+  guard days > 0 else {
+    let line = String(localized: "Day not set yet", table: "Plan", locale: .appLanguage)
+    return (line, line)
+  }
+
+  return (
+    String(
+      localized: "~\(days) days left", table: "Plan",
+      locale: .appLanguage, comment: "About how many days are left until the goal's estimated date"),
+    String(
+      localized: "About \(days) days left", table: "Plan",
+      locale: .appLanguage, comment: "\"~60 days left\" read aloud: about how many days are left")
+  )
+}
+
+/// Main's planless stages for a goal in setup: a test left halfway leads back to it, a ready plan
+/// shows its reveal as Learn does, and otherwise the goal's name over the line its plan will fill,
+/// with the way back to setup. Never an error or a wait, whatever its build's lookup says. Paused,
+/// the bar resumes it.
+private struct PlanSetupLeft: View {
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(AppRouter.self) private var router
+  @Environment(\.revealStart) private var revealStart
+
+  let goal: LearnerGoal
+
+  var body: some View {
+    let setup = onboarding.onboarding(goalID: goal.id)
+
+    Group {
+      if goal.status != .paused, let test = setup.value?.returningTest {
+        testLeft(test)
+      } else if goal.status == .active, let view = setup.value, showsReveal(view) {
+        PlanStep(view: view, offersTailor: view.canTailor)
+      } else {
+        inSetup
+      }
+    }
+    .loads(setup, refreshable: false)
+  }
+
+  private func showsReveal(_ view: GoalOnboarding) -> Bool {
+    revealStart?.keepsReveal == true
+      || (view.planReadiness.ready && !view.planRevealed && view.required.isEmpty)
+  }
+
+  /// Main's `JourneyInSetup`.
+  @ViewBuilder private var inSetup: some View {
+    if goal.status == .paused {
+      setupLine.resumeGoalBar()
+    } else {
+      setupLine.bottomBar {
+        Button {
+          router.open(.goalSetup(goalId: goal.id))
+        } label: {
+          Text(PlanBuildingView.continueSetup)
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    }
+  }
+
+  private var setupLine: some View {
+    ZoonkList {
+      Section {
+        VStack(alignment: .leading, spacing: 24) {
+          // Capped at a phone's width, so on a wide screen the line stays by the title's edge.
+          ComingPlanLine()
+            .frame(maxWidth: 384, alignment: .leading)
+
+          Text(verbatim: goal.displayName)
+            .typeStyle(.section)
+            .accessibilityAddTraits(.isHeader)
+        }
+      }
+      .listRowSeparator(.hidden)
+    }
+  }
+
+  private func testLeft(_ test: OnboardingTestStep) -> some View {
+    EmptyPage(title: StagesScreen.title) {
+      EmptyMessage(
+        title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
+        systemImage: "list.bullet.clipboard")
+    }
+    .bottomBar {
+      Button {
+        router.open(.goalSetup(goalId: goal.id))
+      } label: {
+        Text(test.resultReady ? TestCopy.seeResult : TestCopy.continueSetup)
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
+  }
+}
+
+private struct PlanContent: View {
+  @Environment(\.tabBarPlacement) private var tabBarPlacement
+  @Environment(\.topTabsWidth) private var topTabsWidth
+  @State private var barWidth: CGFloat = 0
+  @Environment(LearnStore.self) private var home
+  @State private var selected: String?
+  @Environment(AppRouter.self) private var router
+  @Environment(CertificatesStore.self) private var certificates
+  @Environment(PlanStore.self) private var store
+  @State private var adjusting: AdjustPlanSheet.Section?
+  /// Sign-up opens once the editor closed, since one sheet can't open under another.
+  @State private var signsUpNext = false
+  @State private var sheet: PlanSheet?
+  @Environment(TutorStore.self) private var tutor
+  @State private var decisions = TutorPlanDecisions()
+  @State private var buddyAnswers: [Components.Schemas.PlanChange] = []
+  @State private var slotAnswer: PlanSlotAnswer?
+  @State private var slotChecks = PlanSlotChecks()
+  @State private var alphabetSkip = VisitRequest<Bool>()
+  @State private var addBack = PlanAddBack()
+  @State private var testedOutUndo = VisitRequest<TestedOutUndo>()
+  @State private var rebuildRetry = VisitRequest<Bool>()
+  /// The new plan arrived while the learner watched; gone on the next visit.
+  @State private var rebuildReady = false
+
+  let goal: LearnerGoal
+  let plan: GoalPlan
+  let chapters: Bool
+  @State private var openedChapters = false
+
+  var body: some View {
+    OpeningClock(availableAt: plan.examDate?.overAt) { now in
+      page(at: now)
+    }
+  }
+
+  private func page(at now: Date) -> some View {
+    let syllabus = store.syllabus(goalId: goal.id).value
+    let structure = syllabus.flatMap { $0.hasSubjectPages ? $0 : nil }
+    let context: PlanContext = {
+      var context = PlanContext(
+        goal: goal, plan: plan, adjust: { adjusting = $0 },
+        show: { sheet = $0 }, claimCertificate: claimCertificate, showClaim: show,
+        slotChecks: slotChecks, alphabetSkip: alphabetSkip, addBack: addBack)
+      let openingContext = context
+      context.slotOpening = {
+        SuggestionOpening(
+          item: openingContext.suggestions(in: store).shown, editing: adjusting != nil)
+      }
+      return context
+    }()
+    let opening = context.slotOpening?()
+
+    return path(context: context, structure: structure)
+      .lonePage()
+      .resumeGoalBar(isShown: goal.status == .paused)
+      .examOverBar(
+        goal: goal,
+        isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
+      )
+      .announcesStatus(rebuildStatus)
+      .onChange(of: goal.rebuild) { old, new in
+        rebuildReady = old == .preparing && new == .none
+      }
+      .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { barWidth = $0 }
+      .toolbar(removing: tabBarPlacement == .topBar ? .title : nil)
+      .toolbar {
+        if tabBarPlacement == .topBar {
+          ToolbarItem(placement: .topBarLeading) {
+            goalName
+              .frame(width: max(84, (barWidth - topTabsWidth) / 2 - 94), alignment: .leading)
+          }
+          .sharedBackgroundVisibility(.hidden)
+        } else {
+          ToolbarItem(placement: .principal) {
+            goalName
+              .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
+          }
+        }
+      }
+      .modifier(PlanToolbar(context: context))
+      .onAppear {
+        if chapters, !openedChapters, !plan.stages.isEmpty {
+          openedChapters = true
+          sheet = .chapters
+        }
+      }
+      .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
+      .onChange(of: plan.skipped.rows.isEmpty) {
+        if plan.skipped.rows.isEmpty, sheet == .skipped { sheet = nil }
+      }
+      .presentsSheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
+        AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
+          signsUpNext = true
+          adjusting = nil
+        }
+        .zoonkSheet()
+      }
+      .onChange(of: opening) { slotChecks.leave(except: opening) }
+      // An exam's course can finish before its plan does.
+      .loads(
+        plan.state == .finished || goal.kind == .exam ? [store.planEnd(goalId: goal.id)] : [],
+        refreshable: false
+      )
+      .onVisitEnd {
+        slotAnswer?.editor.cancel()
+        slotAnswer = nil
+        decisions.leave()
+        buddyAnswers = []
+        alphabetSkip.leave()
+        addBack.request.leave()
+        rebuildRetry.leave()
+        testedOutUndo.leave()
+        slotChecks.leave()
+      }
+  }
+
+  private func path(context: PlanContext, structure: GoalSyllabus?) -> some View {
+    let list = home.stages(goalID: goal.id).value
+    let current = list?.stages.first(where: \.isCurrent)
+    return ScrollViewReader { scroll in
+      ZoonkList {
+        if let product = plan.productCourses?.first(where: { $0.courseId == plan.course?.courseId })
+        {
+          Text(product.release.label()).typeStyle(.note)
+        }
+        stages(context, structure)
+        structureSections(context: context, structure: structure)
+      }
+      .onChange(of: current?.id, initial: true) { _, id in
+        if let id, selected == nil {
+          scroll.scrollTo(id, anchor: .center)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private func notes(_ context: PlanContext) -> some View {
+    rebuildNotice
+    planChanges
+    PlanSuggestionSection(context: context, answer: $slotAnswer)
+    PlanPendingRedoSection(plan: plan)
+    PlanAudienceRow(context: context)
+  }
+
+  private struct TestedOutUndo {
+    let id: String
+    let outcome: TestedOutChangeCard.Undo
+  }
+
+  @ViewBuilder private var planChanges: some View {
+    let remaining = (plan.buddyProposals ?? []).filter { proposal in
+      !buddyAnswers.contains { $0.id == proposal.id }
+    }
+    ForEach(buddyAnswers + remaining, id: \.id) { change in
+      TutorPlanChangeCard(change: change, lessonId: nil, decisions: decisions) { decision in
+        await tutor.decide(change, goalId: goal.id, decision: decision).map { saved in
+          buddyAnswers.removeAll { $0.id == saved.id }
+          buddyAnswers.append(saved)
+        }
+      }
+    }
+    if let change = plan.changes.first(where: { $0.kind == "testedOut" }),
+      change.canUndo || change.status == "undone"
+    {
+      TestedOutChangeCard(
+        change: change,
+        undo: testedOutUndo.outcome.flatMap { $0.id == change.id ? $0.outcome : nil },
+        isSaving: testedOutUndo.isRunning
+      ) {
+        testedOutUndo.run {
+          switch await store.undo(goalId: goal.id, changeId: change.id) {
+          case .done(let saved):
+            TestedOutUndo(id: change.id, outcome: saved == nil ? .refused : .restored)
+          case .failed: TestedOutUndo(id: change.id, outcome: .failed)
+          case .obsolete: nil
+          }
+        }
+      }
+      .id(change.id)
+    }
+  }
+
+  @ViewBuilder private var rebuildNotice: some View {
+    if goal.rebuild != .none {
+      PlanRebuildNotice(goalID: goal.id, rebuild: goal.rebuild, retry: rebuildRetry)
+    } else if rebuildReady {
+      Section {
+        Text(
+          "Your new plan is ready.", tableName: "Plan"
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+      }
+    }
+  }
+
+  private func signUpAfterAdjusting() {
+    if signsUpNext {
+      signsUpNext = false
+      router.present(.signIn)
+    }
+  }
+
+  private var rebuildStatus: String? {
+    if let words = goal.rebuild.words {
+      return String(localized: words.title)
+    }
+
+    return rebuildReady ? String(localized: "Your new plan is ready.", table: "Plan") : nil
+  }
+
+  @ViewBuilder private func stages(_ context: PlanContext, _ structure: GoalSyllabus?) -> some View
+  {
+    let read = home.stages(goalID: goal.id)
+    switch read.state {
+    case .loaded(let list):
+      Section {
+        GoalStageList(
+          goalName: goal.displayName, list: list, subjects: structure?.subjects ?? [],
+          examDate: plan.examDate,
+          openDate: { sheet = .examDate }, open: openStage, selected: $selected
+        ) {
+          notes(context)
+        }
+        .onChange(of: list.subjects) {
+          if !list.subjects.contains(where: { $0.name == selected }) { selected = nil }
+        }
+      }
+    case .failed:
+      GoalLoadFailure { await read.refresh() }
+      notes(context)
+    case .loading, .idle: ProgressView()
+    case .empty: notes(context)
+    }
+  }
+
+  private func openStage(_ row: Components.Schemas.GoalStageRow, closer: Bool) {
+    if closer {
+      if let challenge = row.closer?.value1.challenge {
+        router.open(challenge)
+      } else if row.closer?.value1.state == .current {
+        router.showStage(nil)
+      }
+    } else {
+      router.showStage(row.state == .current ? nil : row.id)
+    }
+  }
+
+  private var goalName: some View {
+    HStack(spacing: 6) {
+      Text(goal.displayName).typeStyle(.rowTitle.weight(.semibold)).lineLimit(2)
+        .multilineTextAlignment(.center)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityShowsLargeContentViewer { Text(goal.displayName) }
+      if let progress = home.stages(goalID: goal.id).value?.progress {
+        Button {
+          sheet = .standing(progress.value)
+        } label: {
+          GoalShare(progress: progress).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+      }
+    }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+  }
+
+  /// The claim opens what it wrote: the new certificate, or Certificates for several. They count
+  /// as seen from here, so the next task's story doesn't award them again.
+  private func claimCertificate() async -> PlanClaim? {
+    switch await certificates.claim(goalID: goal.id) {
+    case .done(let claimed) where !claimed.isEmpty:
+      let unshown = claimed.filter { !$0.wasShown }.map(\.facts)
+      let opened = unshown.isEmpty ? claimed.map(\.facts) : unshown
+      certificates.closeMoments(unshown.map(\.code))
+
+      if let only = opened.first, opened.count == 1 {
+        return .certificate(code: only.code)
+      } else {
+        return .certificates
+      }
+    case .done, .failed: return nil
+    case .obsolete: return .unchanged
+    }
+  }
+
+  private func show(_ claim: PlanClaim) {
+    switch claim {
+    case .certificate(let code): sheet = .certificate(code: code)
+    case .certificates: router.present(.account(.certificates))
+    case .unchanged: break
+    }
+  }
+
+  @ViewBuilder
+  private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
+    ForEach(context.plan.productCourses ?? [], id: \.courseId) { product in
+      OptionalChapters(chapters: product.chapters)
+    }
+
+    if let structure, goal.kind != .exam {
+      PlanSyllabusSection(
+        goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
+    }
+  }
+}
+
+private struct OptionalChapters: View {
+  let chapters: [GoalPlan.ProductCourse.Chapter]
+  @State private var showsAll = false
+
+  var body: some View {
+    if let first = chapters.first {
+      PageSection {
+        row(first)
+        if chapters.count > 1 {
+          QuietFoldButton(
+            label: Text("\(chapters.count - 1) more chapters", tableName: "Plan"),
+            isOpen: $showsAll)
+          if showsAll {
+            ForEach(chapters.dropFirst(), id: \.chapterId) { chapter in
+              row(chapter)
+            }
+          }
+        }
+      } header: {
+        EmptyView()
+      }
+    }
+  }
+
+  private func row(_ chapter: GoalPlan.ProductCourse.Chapter) -> some View {
+    PageLink(route: .chapter(chapterId: chapter.chapterId)) {
+      ListRow(chapter.title) {
+        Image(systemName: "book")
+      }
+    }
+  }
+}
+
+/// What claiming the plan's certificates earned, for the Plan to show.
+enum PlanClaim {
+  case certificate(code: String)
+  case certificates
+  case unchanged
+}
+
+@MainActor
+struct PlanContext {
+  let goal: LearnerGoal
+  let plan: GoalPlan
+  var adjust: (AdjustPlanSheet.Section) -> Void
+  var show: (PlanSheet) -> Void
+  /// Nil when it didn't save; `showClaim` shows what it earned.
+  var claimCertificate: () async -> PlanClaim? = { nil }
+  var showClaim: (PlanClaim) -> Void = { _ in }
+  /// The screen's, above its panes.
+  var slotChecks = PlanSlotChecks()
+  var slotOpening: (() -> SuggestionOpening)?
+  /// A language plan's "I can already read it"; true once the alphabet is skipped.
+  var alphabetSkip = VisitRequest<Bool>()
+  /// "Add back" on the skipped rows.
+  var addBack = PlanAddBack()
+}
+
+/// One opening of the Plan's suggestion: whatever changes a field (paged past, a refresh
+/// that shows another, another goal, the editor opened) ends what the opening asked for. Nothing
+/// else does: the rest of the plan can change under it.
+struct SuggestionOpening: Equatable {
+  /// The suggestion shown.
+  let item: PlanSlotItem?
+  /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
+  let editing: Bool
+}

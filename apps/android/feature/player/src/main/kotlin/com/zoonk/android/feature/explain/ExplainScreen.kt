@@ -201,13 +201,13 @@ private fun explainExits(navigator: AppNavigator) =
         }
     }
 
-/** Main's: a learner with a plan goes back to Today; one without starts a goal. */
+/** Main's: a learner with a plan goes back to Learn; one without starts a goal. */
 private fun finish(
     explanation: Explanation,
     navigator: AppNavigator,
 ) {
     navigator.closeTask()
-    if (explanation.hasStudyGoal) navigator.showRoot(AppTab.Today) else navigator.open(AppRoute.StartGoal())
+    if (explanation.hasStudyGoal) navigator.showRoot(AppTab.Learn) else navigator.open(AppRoute.StartGoal())
 }
 
 /** Only fills the words in: reading them waits for the learner's tap there. */

@@ -106,7 +106,7 @@ export function openQuestionBlock({
         questions: [question],
         trueFalseLabels: "trueFalse",
       }}
-      exitHref="/today"
+      exitHref="/learn"
     />,
   );
 
@@ -133,7 +133,7 @@ export function openScreenBlock({
           questions,
           trueFalseLabels: "trueFalse",
         }}
-        exitHref="/today"
+        exitHref="/learn"
         renderScreen={(props) => <BlockScreen {...props} actions={actions} runCode={vi.fn()} />}
       />
     </SpeechPlayerProvider>,

@@ -1,7 +1,7 @@
 "use client";
 
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
-import { type LessonLimit, useLiveLimit } from "../_components/help-limit-notice";
+import { type LessonLimit, toLessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
@@ -10,18 +10,6 @@ import { useWrittenWhileWaiting } from "./next-stop-wait";
 import { type LessonReadiness } from "./session-types";
 import { useLessonReadiness } from "./use-lesson-readiness";
 
-function toLessonLimit(availability: HeldStart | null): LessonLimit | null {
-  if (!availability) {
-    return null;
-  }
-
-  const { availableAt, period, tier } = availability.limit;
-
-  return period === "rolling30Days"
-    ? { availableAt, period, status: "limitReached", tier }
-    : { status: "limitReached", tier };
-}
-
 function getLimit({
   availability,
   refused,
@@ -29,7 +17,10 @@ function getLimit({
   availability: HeldStart | null;
   refused: LessonNotWritten | null;
 }): LessonLimit | null {
-  return (refused?.status === "refused" ? refused.limit : null) ?? toLessonLimit(availability);
+  return (
+    (refused?.status === "refused" ? refused.limit : null) ??
+    (availability && toLessonLimit(availability))
+  );
 }
 
 /**

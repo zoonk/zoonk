@@ -153,17 +153,16 @@ struct ShellGate<Content: View>: View {
     // Main's: the way on is the page's main action, in its bar.
     .bottomBar {
       Button {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } label: {
         Text(
           "New goal", tableName: "Navigation",
-          comment: "Opens Today, where the learner starts a goal")
+          comment: "Opens Learn, where the learner starts a goal")
       }
       .buttonStyle(.mainAction)
     }
   }
 
-  /// The box, and under it the Plan's "More" with what needs no goal.
   private func goalBox(_ title: LocalizedStringResource) -> some View {
     ZoonkList {
       Section {
@@ -171,9 +170,6 @@ struct ShellGate<Content: View>: View {
       }
 
       GoalStartEntry(part: .box, goal: $goal)
-
-      // Only the Plan starts a goal here; on a phone it leads to Mind maps too, as main's does.
-      PlanNoGoalMoreSection()
     }
     .lonePage()
   }
@@ -305,11 +301,11 @@ struct SignInGate: View {
       switch ask {
       case .logIn:
         Button {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         } label: {
           Text(
             "Build my plan", tableName: "Navigation",
-            comment: "Opens Today, where someone without an account starts a goal")
+            comment: "Opens Learn, where someone without an account starts a goal")
         }
         .quietAction()
         logIn.buttonStyle(.mainAction).keyboardShortcut(.defaultAction)

@@ -6,8 +6,9 @@ import { countFinishedMocksBefore } from "../exams/mocks/_utils/mock-number";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { addDays, toIsoDate } from "../plans/path/plan-date";
+import { listStageRows } from "../plans/path/stages";
 import { getMockTurnId } from "../plans/path/study-operations";
-import { findCurrentBlock, listBlockItems } from "./_utils/current-block";
+import { findCurrentBlock } from "./_utils/current-block";
 import { canDeferTurn, readDatedMockKey, withTurn } from "./_utils/dated-mocks";
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { canDeferMock, loadMockPaper } from "./_utils/long-task-size";
@@ -25,7 +26,7 @@ type Result =
 
 function findStopBefore(facts: PathFacts): string | null {
   const current = findCurrentBlock(facts);
-  return current.kind === "longTask" ? (listBlockItems(current.block).at(-1)?.key ?? null) : null;
+  return current.kind === "longTask" ? (listStageRows(current.stage).at(-1)?.key ?? null) : null;
 }
 
 async function movePaper(

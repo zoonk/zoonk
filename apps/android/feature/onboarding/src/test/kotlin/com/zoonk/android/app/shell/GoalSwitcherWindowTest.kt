@@ -23,8 +23,8 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.activeGoals
-import com.zoonk.android.feature.plan.ActiveGoalsMenu
-import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.stages.ActiveGoalsMenu
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -202,7 +202,7 @@ class GoalSwitcherWindowTest {
             scenario.recreate()
             scenario.onActivity { it.compose() }
             rule.waitForIdle()
-            assertEquals(AppRoute.Today, GoalSwitcherWindow.navigator.currentRoute)
+            assertEquals(AppRoute.Learn, GoalSwitcherWindow.navigator.currentRoute)
         } finally {
             scenario.close()
             scope.cancel()

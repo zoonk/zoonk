@@ -171,12 +171,12 @@ export const languageUnitViewSchema = z
           minutes: z.int().min(0),
           plan: z
             .enum(["planned", "notPlanned"])
-            .meta({ description: "Whether the lesson counts in the Plan's unit row." }),
+            .meta({ description: "Whether the lesson counts in All stages' unit row." }),
           state: z
             .enum(["done", "next", "upcoming"])
             .meta({
               description:
-                "`next`: the one to open next, always a `planned` one: the lesson Today opens next when it's in this unit, else the plan's next",
+                "`next`: the one to open next, always a `planned` one: the lesson Learn opens next when it's in this unit, else the plan's next",
             }),
           title: z.string(),
           written: z

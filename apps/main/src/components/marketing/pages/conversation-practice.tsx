@@ -113,7 +113,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         scene: (
           <Scene height={820} phone={540}>
             <Piece
-              alt={t("Today’s language lessons, with a practice call after them.")}
+              alt={t("A language plan at its practice call, after the lessons that lead to it.")}
               at={[20, 110, 440, -3]}
               name="planCall"
               phone={[14, 30, 312, -2]}

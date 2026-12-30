@@ -107,7 +107,7 @@ describe("a path projected from a plan saved before stages", () => {
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "unchanged" });
   });
 
-  it("cuts a known topic's one row into blocks and keeps every lesson of it", async () => {
+  it("cuts a known topic's one row into stages and keeps every lesson of it", async () => {
     const { id: userId } = await userFixture();
 
     const library = await planLibraryFixture({
@@ -152,7 +152,7 @@ describe("a path projected from a plan saved before stages", () => {
 
     const topic = await readTopic();
 
-    expect(topic.map((item) => item.lessons)).toStrictEqual([4, 3, 3]);
+    expect(topic.map((item) => item.lessons)).toStrictEqual([2, 4, 4]);
     expect(topic[0]?.id).toBe(old.id);
 
     const [first] = library.lessons;

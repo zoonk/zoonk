@@ -1,5 +1,6 @@
 import { pt } from "../../_utils/localize";
 import { bankOption } from "../content";
+import { englishCovers } from "../covers/english-covers";
 import { type SeedCourse, type SeedItem } from "../types";
 import { englishLevelTest } from "./english-level-test";
 import { englishSkills } from "./english-skills";
@@ -89,6 +90,7 @@ const englishItems: SeedItem[] = [
 export const englishCourse: SeedCourse = {
   category: "languages",
   chapters: englishUnits,
+  covers: englishCovers,
   description: pt(
     "Inglês para situações reais, do aeroporto ao aluguel, com dicas de pronúncia para quem fala português.",
   ),

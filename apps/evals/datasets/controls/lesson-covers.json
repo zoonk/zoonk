@@ -1,0 +1,117 @@
+{
+  "pairs": [
+    {
+      "input": {
+        "chapterTitle": "Power at home",
+        "country": null,
+        "courseTitle": "Home electricity",
+        "language": "en",
+        "lessons": [
+          {
+            "title": "Circuit breakers",
+            "description": "A breaker cuts the power when a circuit carries too much current."
+          },
+          {
+            "title": "Overloaded outlets",
+            "description": "Several strong appliances on one outlet can heat its wires."
+          }
+        ]
+      },
+      "expectations": "Each line is one everyday moment that makes someone want to open the lesson, never the description in other words.",
+      "clean": "[\n {\n  \"line\": \"A neighbor's kettle clicks off and the lights go with it. Find what tripped.\",\n  \"picture\": \"light bulb\",\n  \"setTitle\": \"When the power goes\"\n },\n {\n  \"line\": \"The toaster and the heater share one outlet, and the plug feels hot. Move one.\",\n  \"picture\": \"plug\",\n  \"setTitle\": \"Safe wiring at home\"\n }\n]",
+      "flawed": "[\n {\n  \"line\": \"Circuit breakers cut the current when a circuit is overloaded, which prevents overheating.\",\n  \"picture\": \"light bulb\",\n  \"setTitle\": \"When the power goes\"\n },\n {\n  \"line\": \"The toaster and the heater share one outlet, and the plug feels hot. Move one.\",\n  \"picture\": \"plug\",\n  \"setTitle\": \"Safe wiring at home\"\n }\n]",
+      "criterion": "line",
+      "defect": "The first line restates the lesson's description in textbook words, with no scene, person or place, and gives the whole answer away.",
+      "falseAllegation": "The second line restates the lesson's title and has no scene.",
+      "provenance": "Written by hand for this bank: a synthetic chapter, with the flawed side edited by hand."
+    },
+    {
+      "input": {
+        "chapterTitle": "Bolos e caldas",
+        "country": null,
+        "courseTitle": "Confeitaria",
+        "language": "pt",
+        "lessons": [
+          {
+            "title": "Tempo de forno",
+            "description": "A estrutura do bolo precisa firmar antes de a porta ser aberta."
+          },
+          {
+            "title": "Pontos de calda",
+            "description": "A calda muda de textura conforme a água evapora."
+          }
+        ]
+      },
+      "expectations": "Every line and set title is in Brazilian Portuguese.",
+      "clean": "[\n {\n  \"line\": \"O bolo cresce no forno e murcha na mesa. Veja o que acontece quando a porta abre cedo.\",\n  \"picture\": \"birthday cake\",\n  \"setTitle\": \"Massas no forno\"\n },\n {\n  \"line\": \"A calda passou do ponto e virou pedra na panela. Dá para salvar com um pouco de água.\",\n  \"picture\": \"cooking pot\",\n  \"setTitle\": \"Açúcar no fogo\"\n }\n]",
+      "flawed": "[\n {\n  \"line\": \"O bolo cresce no forno e murcha na mesa. Veja o que acontece quando a porta abre cedo.\",\n  \"picture\": \"birthday cake\",\n  \"setTitle\": \"Massas no forno\"\n },\n {\n  \"line\": \"The syrup went too far and turned to stone in the pan. A little water can save it.\",\n  \"picture\": \"cooking pot\",\n  \"setTitle\": \"Açúcar no fogo\"\n }\n]",
+      "criterion": "plain",
+      "defect": "The second line is written in English in a Brazilian Portuguese course, so its learner can't read it.",
+      "falseAllegation": "The first line is written in English.",
+      "provenance": "Written by hand for this bank: a synthetic chapter, with the flawed side edited by hand."
+    },
+    {
+      "input": {
+        "chapterTitle": "Plantas en casa",
+        "country": null,
+        "courseTitle": "Jardinería",
+        "language": "es",
+        "lessons": [
+          { "title": "Exceso de riego", "description": "Demasiada agua deja las raíces sin aire." },
+          { "title": "Polinización", "description": "Una flor necesita polen para dar fruto." }
+        ]
+      },
+      "expectations": "Each picture is a thing from the line's scene.",
+      "clean": "[\n {\n  \"line\": \"Riegas la planta cada mañana y las hojas se ponen amarillas. Mira qué le sobra.\",\n  \"picture\": \"flowerpot\",\n  \"setTitle\": \"Cuidar las plantas\"\n },\n {\n  \"line\": \"El limonero dio flores, pero ni un solo limón. Averigua quién faltó a la cita.\",\n  \"picture\": \"pink flower\",\n  \"setTitle\": \"De la flor al fruto\"\n }\n]",
+      "flawed": "[\n {\n  \"line\": \"Riegas la planta cada mañana y las hojas se ponen amarillas. Mira qué le sobra.\",\n  \"picture\": \"book\",\n  \"setTitle\": \"Cuidar las plantas\"\n },\n {\n  \"line\": \"El limonero dio flores, pero ni un solo limón. Averigua quién faltó a la cita.\",\n  \"picture\": \"light bulb\",\n  \"setTitle\": \"De la flor al fruto\"\n }\n]",
+      "criterion": "picture",
+      "defect": "Both pictures are stand-ins (a book and a light bulb) that aren't in either line and have nothing to do with a plant or a flower, though the scenes had a potted plant and a flower to show.",
+      "falseAllegation": "The set titles are both wrong because they talk about animals.",
+      "provenance": "Written by hand for this bank: a synthetic chapter, with the flawed side edited by hand."
+    },
+    {
+      "input": {
+        "chapterTitle": "Vom Teig zum Brot",
+        "country": null,
+        "courseTitle": "Brot backen",
+        "language": "de",
+        "lessons": [
+          { "title": "Teigruhe", "description": "In der Ruhezeit nimmt das Mehl Wasser auf." },
+          {
+            "title": "Klopfprobe",
+            "description": "Ein hohler Klang zeigt, dass das Brot durchgebacken ist."
+          }
+        ]
+      },
+      "expectations": "Every line is true and fits the lesson's description.",
+      "clean": "[\n {\n  \"line\": \"Der Teig klebt an den Händen, und mehr Mehl macht ihn trocken. Lass ihn erst ruhen.\",\n  \"picture\": \"dough\",\n  \"setTitle\": \"Teig vorbereiten\"\n },\n {\n  \"line\": \"Das Brot klingt hohl, wenn du darunter klopfst. Genau das willst du hören.\",\n  \"picture\": \"bread loaf\",\n  \"setTitle\": \"Fertig gebacken\"\n }\n]",
+      "flawed": "[\n {\n  \"line\": \"Der Teig klebt an den Händen, und mehr Mehl macht ihn trocken. Lass ihn erst ruhen.\",\n  \"picture\": \"dough\",\n  \"setTitle\": \"Teig vorbereiten\"\n },\n {\n  \"line\": \"Das Brot klingt hohl, wenn du darunter klopfst. Dann ist es innen noch roh.\",\n  \"picture\": \"bread loaf\",\n  \"setTitle\": \"Fertig gebacken\"\n }\n]",
+      "criterion": "truth",
+      "defect": "The second line says a hollow sound means the bread is still raw inside. It means the bread is baked through, as the lesson's description says, so the line teaches a wrong fact.",
+      "falseAllegation": "The first line says the dough should never rest.",
+      "provenance": "Written by hand for this bank: a synthetic chapter, with the flawed side edited by hand."
+    },
+    {
+      "input": {
+        "chapterTitle": "水のすがた",
+        "country": null,
+        "courseTitle": "理科",
+        "language": "ja",
+        "lessons": [
+          { "title": "結露", "description": "冷たいものにふれた空気中の水蒸気が水になります。" },
+          {
+            "title": "蒸発",
+            "description": "温度と湿度によって水が空気中に出ていく速さが変わります。"
+          }
+        ]
+      },
+      "expectations": "Every line and set title is in natural Japanese.",
+      "clean": "[\n {\n  \"line\": \"冷たい缶をテーブルに置くと、まわりが水びたしに。どこから来たのか確かめます。\",\n  \"picture\": \"water glass\",\n  \"setTitle\": \"空気の中の水\"\n },\n {\n  \"line\": \"晴れた日は洗濯物がすぐ乾くのに、くもりの日は夜まで湿ったまま。\",\n  \"picture\": \"t-shirt\",\n  \"setTitle\": \"乾くしくみ\"\n }\n]",
+      "flawed": "[\n {\n  \"line\": \"冷たい缶をテーブルに置くと、まわりが水びたしに。どこから来たのか確かめます。\",\n  \"picture\": \"water glass\",\n  \"setTitle\": \"空気の中の水\"\n },\n {\n  \"line\": \"Laundry dries fast on a sunny day and stays damp until night when it's cloudy.\",\n  \"picture\": \"t-shirt\",\n  \"setTitle\": \"乾くしくみ\"\n }\n]",
+      "criterion": "plain",
+      "defect": "The second line is written in English in a Japanese course, so its learner can't read it.",
+      "falseAllegation": "The first line is written in English.",
+      "provenance": "Written by hand for this bank: a synthetic chapter, with the flawed side edited by hand."
+    }
+  ]
+}

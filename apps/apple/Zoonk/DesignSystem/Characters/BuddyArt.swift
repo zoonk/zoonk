@@ -25,7 +25,7 @@ struct BuddyArt: CharacterArt {
     }
   }
 
-  var overflow: CGFloat { crop == .face ? 0 : 0.25 }
+  var overflow: CGFloat { crop == .face ? 0 : crop == .ink ? 0.5 : 0.25 }
 
   /// Main's body outline. The glow and glasses can draw past it without moving the figure.
   private static func ink(kind: BuddyKind, stage: BuddyStage) -> CGRect {

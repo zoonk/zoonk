@@ -13,7 +13,7 @@ class AppNavigatorTest {
     private val navigator =
         AppNavigator(
             stacks = AppTab.entries.associateWith { NavBackStack<NavKey>(it.root) },
-            selected = mutableStateOf(AppTab.Today),
+            selected = mutableStateOf(AppTab.Learn),
             tasks = NavBackStack(),
             openWebPage = { webPages += it },
         )
@@ -23,13 +23,13 @@ class AppNavigatorTest {
     @Test
     fun pagesStackOnTheCurrentTabAndTabsKeepTheirStacks() {
         navigator.open(AppRoute.Mistakes)
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Subject("biology"))
         navigator.open(AppRoute.Chapter("chapter-1"))
-        navigator.select(AppTab.Today)
+        navigator.select(AppTab.Learn)
 
-        assertEquals(listOf(AppRoute.Today, AppRoute.Mistakes), stack(AppTab.Today))
-        assertEquals(listOf(AppRoute.Plan(), AppRoute.Subject("biology"), AppRoute.Chapter("chapter-1")), stack(AppTab.Plan))
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Mistakes), stack(AppTab.Learn))
+        assertEquals(listOf(AppRoute.Practice, AppRoute.Subject("biology"), AppRoute.Chapter("chapter-1")), stack(AppTab.Practice))
         assertEquals(AppRoute.Mistakes, navigator.currentRoute)
     }
 
@@ -40,7 +40,7 @@ class AppNavigatorTest {
         navigator.open(AppRoute.Chapter("chapter-1"))
         navigator.open(AppRoute.Chapter("chapter-1"))
 
-        assertEquals(listOf(AppRoute.Today, AppRoute.Chapter("chapter-1")), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Chapter("chapter-1")), stack(AppTab.Learn))
     }
 
     @Test
@@ -49,7 +49,7 @@ class AppNavigatorTest {
         navigator.open(AppRoute.SkillTest(skillTestId = "test-1"))
         navigator.open(AppRoute.Person(tab = PersonTab.Skills))
 
-        assertEquals(listOf(AppRoute.Today, AppRoute.Person(tab = PersonTab.Skills)), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Person(tab = PersonTab.Skills)), stack(AppTab.Learn))
         assertFalse(navigator.isTaskOpen)
     }
 
@@ -59,13 +59,13 @@ class AppNavigatorTest {
         navigator.open(AppRoute.Conversation("conversation-1"))
         navigator.open(AppRoute.Speaking(task = "2"))
 
-        assertEquals(listOf(AppRoute.Today, AppRoute.Speaking(task = "2")), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Speaking(task = "2")), stack(AppTab.Learn))
         assertFalse(navigator.isTaskOpen)
     }
 
     @Test
     fun backPopsTasksThenPagesThenGoesHomeThenLeaves() {
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Subject("biology"))
         navigator.open(AppRoute.Session())
         navigator.open(AppRoute.Lesson("lesson-1"))
@@ -75,9 +75,9 @@ class AppNavigatorTest {
         assertTrue(navigator.back())
         assertEquals(AppRoute.Subject("biology"), navigator.currentRoute)
         assertTrue(navigator.back())
-        assertEquals(AppRoute.Plan(), navigator.currentRoute)
+        assertEquals(AppRoute.Practice, navigator.currentRoute)
         assertTrue(navigator.back())
-        assertEquals(AppTab.Today, navigator.selectedTab)
+        assertEquals(AppTab.Learn, navigator.selectedTab)
         assertFalse(navigator.back())
     }
 
@@ -93,7 +93,7 @@ class AppNavigatorTest {
         navigator.open(AppRoute.Subject("biology"))
 
         assertFalse(navigator.isTaskOpen)
-        assertEquals(listOf(AppRoute.Today, AppRoute.Chapter("chapter-1"), AppRoute.Subject("biology")), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Chapter("chapter-1"), AppRoute.Subject("biology")), stack(AppTab.Learn))
     }
 
     @Test
@@ -108,7 +108,7 @@ class AppNavigatorTest {
 
     @Test
     fun sectionsCloseAsAWholeToWhereTheyOpened() {
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Chapter("chapter-1"))
         navigator.open(AppRoute.Settings)
         navigator.open(AppRoute.Profile)
@@ -118,7 +118,7 @@ class AppNavigatorTest {
         assertEquals(AppRoute.Profile, navigator.currentRoute)
 
         navigator.closeSection()
-        assertEquals(listOf(AppRoute.Plan(), AppRoute.Chapter("chapter-1")), stack(AppTab.Plan))
+        assertEquals(listOf(AppRoute.Practice, AppRoute.Chapter("chapter-1")), stack(AppTab.Practice))
     }
 
     @Test
@@ -129,20 +129,20 @@ class AppNavigatorTest {
         navigator.open(AppRoute.StatsLevel)
         navigator.closeSection()
 
-        assertEquals(listOf(AppRoute.Today, AppRoute.Settings, AppRoute.Subscription), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Settings, AppRoute.Subscription), stack(AppTab.Learn))
 
         navigator.closeSection()
-        assertEquals(listOf(AppRoute.Today), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn), stack(AppTab.Learn))
 
         navigator.closeSection()
-        assertEquals(listOf(AppRoute.Today), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn), stack(AppTab.Learn))
     }
 
     @Test
     fun openingATabRouteShowsItsRootWithItsParameters() {
         navigator.select(AppTab.Buddy)
         navigator.open(AppRoute.Buddy(ask = "What is inertia?"))
-        navigator.select(AppTab.Today)
+        navigator.select(AppTab.Learn)
         navigator.open(AppRoute.Lesson("lesson-1"))
         navigator.open(AppRoute.Buddy(ask = "Why?"))
 
@@ -156,22 +156,22 @@ class AppNavigatorTest {
 
     @Test
     fun linksOpenPagesOnAFreshStackOfTheirTab() {
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Subject("biology"))
         navigator.select(AppTab.Buddy)
         navigator.openLink(AppRoute.Chapter("chapter-1"))
 
-        assertEquals(AppTab.Plan, navigator.selectedTab)
-        assertEquals(listOf(AppRoute.Plan(), AppRoute.Chapter("chapter-1")), stack(AppTab.Plan))
+        assertEquals(AppTab.Learn, navigator.selectedTab)
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Chapter("chapter-1")), stack(AppTab.Learn))
 
         navigator.openLink(AppRoute.Settings)
-        assertEquals(AppTab.Today, navigator.selectedTab)
-        assertEquals(listOf(AppRoute.Today, AppRoute.Settings), stack(AppTab.Today))
+        assertEquals(AppTab.Learn, navigator.selectedTab)
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Settings), stack(AppTab.Learn))
     }
 
     @Test
     fun linksOpenTasksOverWhereTheLearnerIs() {
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Subject("biology"))
         navigator.openLink(AppRoute.PlanLink("plan-1"))
 
@@ -186,40 +186,70 @@ class AppNavigatorTest {
         navigator.open(AppRoute.Privacy)
 
         assertEquals(listOf(AppRoute.Privacy), webPages)
-        assertEquals(listOf(AppRoute.Today), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn), stack(AppTab.Learn))
     }
 
     @Test
     fun popToRootsDropsEveryPageAndTask() {
         navigator.open(AppRoute.Mistakes)
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Exam())
         navigator.open(AppRoute.Mock("block-1"))
         navigator.popToRoots()
 
         assertFalse(navigator.isTaskOpen)
         AppTab.entries.forEach { tab -> assertEquals(listOf(tab.root), stack(tab)) }
-        assertEquals(AppTab.Plan, navigator.selectedTab)
+        assertEquals(AppTab.Practice, navigator.selectedTab)
+    }
+
+    @Test
+    fun eachPracticeToolReturnsToPractice() {
+        navigator.select(AppTab.Practice)
+        for (tool in listOf(AppRoute.Mistakes, AppRoute.MockChooser, AppRoute.Speaking(), AppRoute.Lessons(), AppRoute.MindMaps())) {
+            navigator.open(tool)
+            assertEquals(tool, navigator.currentRoute)
+            assertTrue(navigator.back())
+            assertEquals(AppRoute.Practice, navigator.currentRoute)
+        }
+    }
+
+    @Test
+    fun returningToLearnStartsAtTheNextLessonInsteadOfTheStagePickedFromThePlan() {
+        navigator.open(AppRoute.Plan())
+        navigator.open(AppRoute.Stage(710))
+        navigator.select(AppTab.Practice)
+        navigator.select(AppTab.Learn)
+        assertEquals(listOf(AppRoute.Learn), stack(AppTab.Learn))
+    }
+
+    @Test
+    fun switchingGoalsDropsThePickedStageAndItsOldPlan() {
+        navigator.open(AppRoute.Plan())
+        navigator.open(AppRoute.Stage(710))
+        navigator.activeGoalChanged()
+
+        assertEquals(AppRoute.Learn, navigator.currentRoute)
+        assertFalse(navigator.back())
     }
 
     @Test
     fun anotherGoalLeavesOnlyThePageOnScreen() {
         navigator.open(AppRoute.Exam())
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Catalog())
         navigator.activeGoalChanged()
 
-        assertEquals(listOf(AppRoute.Today), stack(AppTab.Today))
+        assertEquals(listOf(AppRoute.Learn), stack(AppTab.Learn))
         assertEquals(AppRoute.Catalog(), navigator.currentRoute)
 
-        navigator.select(AppTab.Today)
-        navigator.select(AppTab.Plan)
-        assertEquals(AppRoute.Plan(), navigator.currentRoute)
+        navigator.select(AppTab.Learn)
+        navigator.select(AppTab.Practice)
+        assertEquals(AppRoute.Practice, navigator.currentRoute)
 
         // A page opened since is this goal's to keep.
         navigator.open(AppRoute.Catalog())
-        navigator.select(AppTab.Today)
-        navigator.select(AppTab.Plan)
+        navigator.select(AppTab.Learn)
+        navigator.select(AppTab.Practice)
         assertEquals(AppRoute.Catalog(), navigator.currentRoute)
     }
 

@@ -12,7 +12,7 @@ struct SearchScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
   @Environment(SessionStore.self) private var session
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.openURL) private var openURL
   @ScaledMetric(relativeTo: .body) private var markColumn = MarkColumnMetrics.width
@@ -296,7 +296,7 @@ struct SearchScreen: View {
     case .feedback:
       isFeedbackPresented = true
     case .startStop(let request):
-      continuing.open(request, today: today, router: router)
+      continuing.open(request, home: home, router: router)
     case .switchGoal(let goalID):
       goalSwitch.start(goalID, learner: learner, router: router)
     }

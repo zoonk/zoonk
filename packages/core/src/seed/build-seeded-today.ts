@@ -1,8 +1,9 @@
 import "server-only";
 import { type Goal, db, foundRow, matching, tables } from "@zoonk/db";
 import { type SeededToday } from "@zoonk/db/seed";
+import { listStageRows } from "../plans/path/stages";
 import { readBlockPayload } from "../sessions/block-payload";
-import { findCurrentBlock, listBlockItems } from "../stops/_utils/current-block";
+import { findCurrentBlock } from "../stops/_utils/current-block";
 import { loadNewDayMissions } from "../stops/_utils/day-record";
 import { type PathFacts, loadPathFacts } from "../stops/_utils/path-facts";
 import { planStopBlock } from "../stops/_utils/stop-blocks";
@@ -14,7 +15,7 @@ async function planToday({ facts, goal, now }: { facts: PathFacts; goal: Goal; n
 
   const todo =
     current.kind === "lessons"
-      ? listBlockItems(current.block).filter((item) => item.status === "todo")
+      ? listStageRows(current.stage).filter((item) => item.status === "todo")
       : [];
 
   const plans = await Promise.all(
@@ -32,7 +33,7 @@ async function planToday({ facts, goal, now }: { facts: PathFacts; goal: Goal; n
 }
 
 /**
- * Seed tooling only. Today's record holds what the persona started of the block at hand: the stops
+ * Seed tooling only. Today's record holds what the persona started of the stage at hand: the stops
  * it finished and the one it's in. Nothing it hasn't started is saved, as for a learner.
  */
 export async function buildSeededToday({

@@ -27,7 +27,7 @@ class MainActivityTest {
 
     private fun link(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url))
 
-    /** These run signed out, where Today is a visitor's welcome and the frame has no tabs. */
+    /** These run signed out, where Learn is a visitor's welcome and the frame has no tabs. */
     private fun assertTodayShown() {
         rule.onNodeWithText(appString(R.string.onboarding_visitor_title)).assertIsDisplayed()
     }

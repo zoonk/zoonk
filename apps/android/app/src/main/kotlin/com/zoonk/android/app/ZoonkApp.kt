@@ -1,5 +1,6 @@
 package com.zoonk.android.app
 
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -86,6 +87,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -182,14 +185,14 @@ fun ZoonkApp(
     var shown by rememberSaveable(stateSaver = ShownLearner.Saver) { mutableStateOf(ShownLearner()) }
 
     // As main reloads its tabs when someone signs in: another learner's screens aren't theirs. Logging out closes the
-    // learner's screens there and then, on Today, a visitor's home in a frame with no tabs; an ended session keeps them
+    // learner's screens there and then, on Learn, a visitor's home in a frame with no tabs; an ended session keeps them
     // under its gate for the same learner's return.
     LaunchedEffect(session) {
         val current = session
         if (current is SessionState.SignedIn && shown.startsAnother(current)) navigator.popToRoots(keeping = AppRoute.Login)
         if (current is SessionState.SignedOut && !current.sessionEnded && shown.accountId != null) {
             navigator.popToRoots()
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         }
         shown = shown.after(current)
     }
@@ -198,6 +201,10 @@ fun ZoonkApp(
 
     LaunchedEffect(navigator) { for (missions in app.missionMoments.finished) navigator.celebrate(missions) }
 
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true && navigator.currentRoute is AppRoute.Stage) navigator.open(AppRoute.Learn)
+    }
     LaunchedEffect(link) {
         if (link != null) {
             navigator.openLink(link)
@@ -588,8 +595,8 @@ private fun navigationSuiteInsets(navigationSuiteType: NavigationSuiteType): Win
     }
 
 /**
- * As main's sidebar does, the drawer marks a Study place's page with the place, not its tab, and
- * starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
+ * As main's sidebar does, the drawer lists what Practice holds in the tab's place, marks the one
+ * shown, and starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
  * and is never the current tab. A visitor's drawer lists the catalog and the prices instead of a
  * learner's pages.
  */
@@ -686,7 +693,7 @@ private fun AppNavigationSuite(
                     if (visitor) {
                         DrawerVisitorLinks(navigator)
                     } else {
-                        AppTab.entries.forEach { tab ->
+                        AppTab.entries.filter { it != AppTab.Practice }.forEach { tab ->
                             val isSelected = tab == markedTab && shownPlace == null
                             DrawerItem(
                                 label = tab.title(buddy),
@@ -732,14 +739,14 @@ private fun DrawerVisitorLinks(navigator: AppNavigator) {
     }
 }
 
-/** Main's sidebar's Study and Statistics groups. */
+/** Main's sidebar's groups: what Practice holds, under its name, and Statistics. */
 @Composable
 private fun DrawerLearnerPlaces(
     navigator: AppNavigator,
     summary: LearnerSummary?,
     shownPlace: StudyPlace?,
 ) {
-    DrawerHeading(stringResource(R.string.navigation_study))
+    DrawerHeading(stringResource(R.string.navigation_practice))
 
     StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
         val isSelected = place == shownPlace

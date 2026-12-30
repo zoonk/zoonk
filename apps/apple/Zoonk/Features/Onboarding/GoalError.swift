@@ -223,7 +223,7 @@ struct GoalLimitNoticeSection: View {
       Section {
         SubscribeGate(title: gate.title, line: gate.line) {
           Button {
-            router.showRoot(of: .plan)
+            router.showStages()
           } label: {
             Text(
               "See plan", tableName: "Onboarding",
@@ -268,7 +268,7 @@ struct GoalLimitGate {
         "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
     )
     line = Text(
-      "Pause one in your Plan, or subscribe to study more at once.", tableName: "Onboarding",
+      "Pause one in All stages, or subscribe to study more at once.", tableName: "Onboarding",
       comment: "Pausing a goal keeps its progress")
     said = String(localized: limit.message)
   }
@@ -283,7 +283,7 @@ struct GoalLimitActions: View {
   var body: some View {
     if limit == .activeGoals {
       Button {
-        router.showRoot(of: .plan)
+        router.showStages()
       } label: {
         Text(
           "See plan", tableName: "Onboarding",

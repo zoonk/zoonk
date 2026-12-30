@@ -26,7 +26,7 @@ export function TabSkeleton() {
 export function ProfileSkeleton() {
   return (
     <div aria-busy="true" className="contents">
-      <LearnPageBar back={{ href: "/today" }} />
+      <LearnPageBar back={{ href: "/learn" }} />
       <Page className="gap-6">
         <ProfileHeader
           facts={<Skeleton className="h-4 w-40 rounded-sm" />}

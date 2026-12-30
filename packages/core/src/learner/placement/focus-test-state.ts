@@ -50,7 +50,7 @@ const recordSchema = z.object({
   focusChoiceAtStart: z.string().nullable().optional(),
   sitting: sittingSchema.nullable().default(null),
   startedAt: z.iso.datetime().nullable().default(null),
-  /** What the plan's row, Today and the time question show, kept so they never load the answers. */
+  /** What the plan's row, Learn and the time question show, kept so they never load the answers. */
   summary: summarySchema.nullable().default(null),
 });
 

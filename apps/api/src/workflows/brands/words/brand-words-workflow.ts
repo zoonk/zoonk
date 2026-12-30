@@ -4,6 +4,7 @@ import { deliverCourseContent } from "../../_shared/course-content-notification"
 import { waitForRunToken } from "../../_shared/run-token";
 import { settle, settleEach } from "../../_shared/workflow-report";
 import { drawCoursePictureStep } from "../academy/steps";
+import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import {
   describePicturesStep,
   describeProductWordsStep,
@@ -18,7 +19,10 @@ import {
   translateProductWordsStep,
 } from "./steps";
 
-type Run = { organizationId: string; runId: string };
+/** Set aside for one run: what each product is, in each language, and a picture or two. */
+const WORDS_MICROS = 300_000;
+
+type Run = { holdId: string | null; organizationId: string; runId: string };
 
 async function findLinks(organizationId: string): Promise<void> {
   try {
@@ -29,18 +33,23 @@ async function findLinks(organizationId: string): Promise<void> {
   }
 }
 
-async function writeProduct({ owedAt, productId, runId }: OwedProduct & { runId: string }) {
+async function writeProduct({
+  holdId,
+  owedAt,
+  productId,
+  runId,
+}: OwedProduct & Pick<Run, "holdId" | "runId">) {
   const work = await findProductWorkStep(productId);
 
   if (work?.kind === "describe") {
-    await deliverCourseContent(describeProductWordsStep({ productId, runId }));
+    await deliverCourseContent(describeProductWordsStep({ holdId, productId, runId }));
   }
 
   if (work?.kind === "translate") {
     await Promise.all(
       work.languages.map((language) =>
         deliverCourseContent(
-          translateProductWordsStep({ from: work.from, language, productId, runId }),
+          translateProductWordsStep({ from: work.from, holdId, language, productId, runId }),
         ),
       ),
     );
@@ -50,12 +59,12 @@ async function writeProduct({ owedAt, productId, runId }: OwedProduct & { runId:
 }
 
 /** A product's uses say which topics teach them, so its courses go on topics first. */
-async function writeWords({ organizationId, runId }: Run): Promise<void> {
+async function writeWords({ holdId, organizationId, runId }: Run): Promise<void> {
   const owedAt = await takeTopicWorkStep(organizationId);
 
   if (owedAt) {
     await settle("brandTopics", [
-      deliverCourseContent(organizeTopicsStep({ organizationId, owedAt, runId })),
+      deliverCourseContent(organizeTopicsStep({ holdId, organizationId, owedAt, runId })),
     ]);
   }
 
@@ -63,26 +72,25 @@ async function writeWords({ organizationId, runId }: Run): Promise<void> {
 
   await settleEach(
     Object.fromEntries(
-      products.map((product) => [product.productId, writeProduct({ ...product, runId })]),
+      products.map((product) => [product.productId, writeProduct({ ...product, holdId, runId })]),
     ),
   );
 }
 
-/** Zoonk pays, as for the page's words, so no picture carries a company's hold. */
-async function drawPictures({ organizationId, runId }: Run): Promise<void> {
+async function drawPictures({ holdId, organizationId, runId }: Run): Promise<void> {
   const courseIds = await takePicturesStep(organizationId);
 
   if (courseIds.length === 0) {
     return;
   }
 
-  const courses = await describePicturesStep({ courseIds, organizationId, runId });
+  const courses = await describePicturesStep({ courseIds, holdId, organizationId, runId });
 
   await settleEach(
     Object.fromEntries(
       courses.map((course) => [
         `picture ${course.courseId}`,
-        deliverCourseContent(drawCoursePictureStep({ course, holdId: null, runId })),
+        deliverCourseContent(drawCoursePictureStep({ course, holdId, runId })),
       ]),
     ),
   );
@@ -90,8 +98,9 @@ async function drawPictures({ organizationId, runId }: Run): Promise<void> {
 
 /**
  * Gives a brand's page what it lacks: the topics its courses are on, a picture on each course's card,
- * what each product is and what people do with it, and its links. Zoonk pays for it, as for making the page. Runs for
- * one brand take turns, so a later one finds what the first already wrote.
+ * what each product is and what people do with it, and its links. A company with a live plan pays for
+ * it, and Zoonk for the rest. Runs for one brand take turns, so a later one finds what the first
+ * already wrote.
  */
 export async function brandWordsWorkflow(organizationId: string): Promise<void> {
   "use workflow";
@@ -99,9 +108,23 @@ export async function brandWordsWorkflow(organizationId: string): Promise<void> 
   const { workflowRunId: runId } = getWorkflowMetadata();
   await waitForRunToken(`brand-words:${organizationId}`);
 
-  await settleEach({
-    links: findLinks(organizationId),
-    pictures: drawPictures({ organizationId, runId }),
-    words: writeWords({ organizationId, runId }),
+  const holdId = await holdPageWorkStep({
+    costMicros: WORDS_MICROS,
+    id: `words:${runId}`,
+    organizationId,
   });
+
+  const run = { holdId, organizationId, runId };
+
+  try {
+    await settleEach({
+      links: findLinks(organizationId),
+      pictures: drawPictures(run),
+      words: writeWords(run),
+    });
+  } finally {
+    if (holdId) {
+      await settleHoldStep(holdId);
+    }
+  }
 }

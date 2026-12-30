@@ -20,6 +20,7 @@ import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { SEEDED_COURSES_CREATED_AT, writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
+import { writeLessonPictures } from "./library/write-lesson-pictures";
 
 export { writeSeedCompany } from "./company/write-company";
 export { type PastCheckpoint, type SeededPast } from "./learners/write-past-sessions";
@@ -51,9 +52,12 @@ export async function writeSeedLibrary(db: TransactionClient): Promise<Date> {
     await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
   );
 
+  // Courses share pictures, so they all go before the courses, which are written side by side.
+  const pictureIds = await writeLessonPictures({ courses: LIBRARY_COURSES, db });
+
   await Promise.all(
     LIBRARY_COURSES.map((course) =>
-      writeLibraryCourse({ course, db, organizationId: organization.id }),
+      writeLibraryCourse({ course, db, organizationId: organization.id, pictureIds }),
     ),
   );
 

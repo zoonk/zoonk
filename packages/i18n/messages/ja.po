@@ -34,12 +34,17 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "学習計画では、選んだ科目の基礎をスキップします。残りの科目は、短いテストでどこから学ぶかを決めます。"
 
+#. Read aloud for an exam's confirmed date, such as "Exam day: March 14, 2027".
+msgctxt "-ibRMj"
+msgid "Exam day: {arg1}"
+msgstr "試験日：{arg1}"
+
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
 msgid "Not yet"
 msgstr "まだできません"
 
-#. Today for a finished goal
+#. Learn for a finished goal
 msgctxt "0-iixm"
 msgid "You finished your {arg1} goal"
 msgstr "目標「{arg1}」を達成しました"
@@ -47,6 +52,11 @@ msgstr "目標「{arg1}」を達成しました"
 msgctxt "01vSyL"
 msgid "more **later today**"
 msgstr "**今日の後ほど**に追加"
+
+#. Mission
+msgctxt "04rjmx"
+msgid "Finish the stage"
+msgstr "フェーズを完了する"
 
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
@@ -329,6 +339,11 @@ msgctxt "4eKZ5I"
 msgid "Purchase linked to another account"
 msgstr "購入情報は別のアカウントに関連付けられています"
 
+#. Read aloud for an exam's date that isn't confirmed yet, such as "Exam day: about March 14, 2027".
+msgctxt "4kpEa_"
+msgid "Exam day: about {arg1}"
+msgstr "試験日：約{arg1}"
+
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1}日学習（過去{arg2}か月）"
@@ -584,11 +599,6 @@ msgctxt "8wq5UZ"
 msgid "In {arg1} days"
 msgstr "あと{arg1}日"
 
-#. Days the learner studied before the exam, in "… done."
-msgctxt "8xDbiG"
-msgid "{count, plural, one {# day of study} other {# days of study}}"
-msgstr "{count, plural, other {#日間の学習}}"
-
 #. Not an exam goal
 msgctxt "90jr5D"
 msgid "No mock exams for this goal"
@@ -690,11 +700,6 @@ msgstr "今日の模試に進む"
 msgctxt "A5RcZT"
 msgid "{count, plural, one {In {arg1} sentence} other {In {arg1} sentences}}"
 msgstr "{count, plural, other {{arg1}文で要約}}"
-
-#. Under a plan revealed before its exam's official documents were read
-msgctxt "A7pdgR"
-msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
-msgstr "公式資料の読み取りが終わるまでは、この試験の通常の構成に沿った学習計画です。資料の内容に応じて計画を変える必要があれば、「今日」画面で変更するかどうかを選べます。"
 
 #. A goal whose target date is today
 msgctxt "AOl4BN"
@@ -799,7 +804,7 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "現在、新しいマインドマップはこれ以上作成できません。"
 
-#. After the learner dismissed Today's suggestion of the Focus test
+#. After the learner dismissed Learn's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
 msgstr "学習計画から重点診断を受けられます。"
@@ -892,6 +897,11 @@ msgstr "入力、{arg2}行中{arg1}行を読み込みました"
 msgctxt "F1OvsA"
 msgid "No mind maps yet"
 msgstr "マインドマップはまだありません"
+
+#. [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.
+msgctxt "F3tSLn"
+msgid ", skipped"
+msgstr "（スキップ）"
 
 msgctxt "F5lSeB"
 msgid "Choose a call"
@@ -1010,11 +1020,6 @@ msgstr "試験の半分"
 msgctxt "I2fLzl"
 msgid "from {arg1} ({arg2}) to {arg3} ({arg4})"
 msgstr "{arg1}（{arg2}）から{arg3}（{arg4}）まで"
-
-#. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
-msgctxt "IDUCC0"
-msgid "{arg1} of study and {arg2} done."
-msgstr "{arg1}の学習と{arg2}を終えました。"
 
 #. A free learner asked for as many quick explanations as allowed today
 msgctxt "IEs3UW"
@@ -1162,6 +1167,11 @@ msgstr "回答は保存されています。質問に答え終わるまでに学
 msgctxt "KaBSk2"
 msgid "Not quite: {arg1}"
 msgstr "少し違います：{arg1}"
+
+#. The last, quiet row of a list of lessons: %1$s names what the lessons after these teach.
+msgctxt "Kd5yQk"
+msgid "Then: {arg1}"
+msgstr "次は：{arg1}"
 
 #. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
 msgctxt "KiVjR7"
@@ -1563,6 +1573,10 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, other {まず{arg1}レッスンを作成するため、数分かかります。}}"
 
+msgctxt "S5Tldn"
+msgid "Go to the stage’s next lesson"
+msgstr "フェーズの次のレッスンへ進む"
+
 msgctxt "SAvbTe"
 msgid "Account deleted"
 msgstr "アカウントを削除しました"
@@ -1793,11 +1807,6 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "見直し：回答はもう変更できません。"
 
-#. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
-msgctxt "VbiBi3"
-msgid "To study again"
-msgstr "もう一度学習する"
-
 #. Sends push reminders to this device instead of the one chosen before
 #. Push reminders go to another of the learner's devices; this one can take over.
 msgctxt "VbmyoC"
@@ -1838,10 +1847,6 @@ msgstr "{arg1}："
 msgctxt "Wah6a6"
 msgid "Day"
 msgstr "日付"
-
-msgctxt "Wg-MWl"
-msgid "Go to the chapter’s next lesson"
-msgstr "章の次のレッスンに進む"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1924,20 +1929,10 @@ msgctxt "YIxNLD"
 msgid "Try restoring again in a moment."
 msgstr "少し待ってから、もう一度復元してみてください。"
 
-#. What the learner did before the exam: days of study, mock exams or both
-msgctxt "YPhK8J"
-msgid "{arg1} done."
-msgstr "{arg1}を終えました。"
-
 #. Under a test: what passing it gives, where %1$s is a drawn check mark.
 msgctxt "YQztiS"
 msgid "Pass for a {arg1} on your page"
 msgstr "ページに合格{arg1}を表示"
-
-#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and about how many days until its likely date
-msgctxt "YU4V2Y"
-msgid "{arg1} in ~{arg2} days"
-msgstr "{arg1}まであと約{arg2}日"
 
 #. A block that moves today's missions
 msgctxt "YimScf"
@@ -2017,11 +2012,6 @@ msgstr "楽譜を表示できませんでした。"
 msgctxt "ZuKWtr"
 msgid "Certificate"
 msgstr "証明書"
-
-#. Today failed to load
-msgctxt "Zw3GLd"
-msgid "Today didn’t load"
-msgstr "今日の学習を読み込めませんでした"
 
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
@@ -2187,6 +2177,10 @@ msgstr "写真を追加しています…"
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "トリックスターに挑戦する"
+
+msgctxt "bYh-QP"
+msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
+msgstr "アーカイブした目標は「学ぶ」と「すべてのフェーズ」に表示されなくなります。学んだ内容は進捗に残ります。"
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
@@ -2456,11 +2450,6 @@ msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "使えるフレーズ集"
 
-#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
-msgctxt "fOa1WF"
-msgid "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
-msgstr "{count, plural, other {フェーズ{arg1}、{arg3}レッスン中{arg2}レッスン完了}}"
-
 #. How to say a sentence when the microphone is off
 msgctxt "fP0OvU"
 msgid "Allow the microphone in Settings."
@@ -2575,6 +2564,11 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 末尾は読まれません}}"
 
+#. Learn failed to load
+msgctxt "hZQV4m"
+msgid "Learn didn’t load"
+msgstr "「学ぶ」を読み込めませんでした"
+
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -2628,6 +2622,11 @@ msgstr "チャットを開きます"
 msgctxt "ihMAbH"
 msgid "username"
 msgstr "ユーザー名"
+
+#. Under a plan revealed before its exam's official documents were read
+msgctxt "isPMID"
+msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn."
+msgstr "公式の要項を確認している間、この学習計画は試験の一般的な構成に沿っています。要項の内容によって学習計画が変わる場合は、「学ぶ」で変更するかどうかを決められます。"
 
 #. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
 msgctxt "j-5DYg"
@@ -2890,6 +2889,10 @@ msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 msgstr "{count, plural, other {今日のミッションは{arg1}件完了、全{arg2}件}}"
 
+msgctxt "qRQtMA"
+msgid "{count, plural, one {{arg1} lesson done} other {{arg1} lessons done}}"
+msgstr "{count, plural, other {{arg1}レッスン完了}}"
+
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
 msgid "We couldn’t put the lessons back. Try again."
@@ -3133,11 +3136,6 @@ msgstr "{count, plural, other {タスクが#件残っているため、このパ
 msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "実際の試験に沿った学習計画にするため、公式ガイドをアップロードしてください。"
-
-#. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
-msgctxt "v1zYPT"
-msgid "{arg1}, to study again"
-msgstr "{arg1}にもう一度学習する"
 
 #. The purple belt's color, under it on the belt rack
 msgctxt "v2Hdvd"
@@ -3452,11 +3450,6 @@ msgstr "この学習計画を読み込めませんでした"
 msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"
 msgstr "正解：{arg1}"
-
-#. Mock exams the learner took before the exam, in "… done."
-msgctxt "zXdqzO"
-msgid "{count, plural, one {# mock exam} other {# mock exams}}"
-msgstr "{count, plural, other {#回の模試}}"
 
 #. Follows "3 chapters done, " in one sentence.
 msgctxt "zhiTed"

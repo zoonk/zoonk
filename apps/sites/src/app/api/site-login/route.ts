@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     return new Response(null, { status: 404 });
   }
 
-  const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next")) ?? "/today";
+  const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next")) ?? "/learn";
   // Next names its own server here in development, not the address the person is on.
   const authority = request.headers.get("host") ?? request.nextUrl.host;
   const origin = `${request.nextUrl.protocol}//${authority}`;

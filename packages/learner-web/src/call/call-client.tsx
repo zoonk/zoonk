@@ -117,7 +117,7 @@ export function CallClient({
     );
   }
 
-  const exitHref = from === "unit" ? `/content/units/${source.chapterId}` : `/${from ?? "today"}`;
+  const exitHref = from === "unit" ? `/content/units/${source.chapterId}` : `/${from ?? "learn"}`;
 
   return (
     <CallPreview

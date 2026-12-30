@@ -238,7 +238,7 @@ private fun NotYet(
     val learn: () -> Unit = {
         when {
             first != null -> navigator.open(AppRoute.Lesson(first.toString()))
-            result.goalId != null && result.goalId == summary.value?.activeGoalId -> navigator.showRoot(AppTab.Today)
+            result.goalId != null && result.goalId == summary.value?.activeGoalId -> navigator.showRoot(AppTab.Learn)
             else -> sender.send(goal, locale.language)
         }
     }

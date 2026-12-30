@@ -39,7 +39,7 @@ describe("language in links", () => {
       }),
     );
 
-    expect(response.headers.get("location")).toBe("https://www.zoonk.com/en/today?goal=1");
+    expect(response.headers.get("location")).toBe("https://www.zoonk.com/en/learn?goal=1");
   });
 });
 

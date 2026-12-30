@@ -1,6 +1,6 @@
 import "server-only";
 import { readGoalNext, readStudyZone } from "../learner/facts/goal-next";
-import { getOwnedGoal } from "../learner/get-owned-goal";
+import { getActiveGoal } from "../learner/get-owned-goal";
 import { type GoalNextResult } from "./goal-next-contract";
 
 /** What comes next in the signed-in learner's goal. It makes no write. */
@@ -13,18 +13,13 @@ export async function getGoalNext({
 }): Promise<GoalNextResult> {
   "use cache: private";
 
-  const owned = await getOwnedGoal(goalId);
+  const active = await getActiveGoal(goalId);
 
-  if (owned.status !== "ready") {
-    return owned;
+  if (active.status !== "ready") {
+    return active;
   }
 
-  const { goal, userId } = owned;
-
-  if (goal.status !== "active") {
-    return { status: "goalNotActive" };
-  }
-
+  const { userId } = active;
   const next = await readGoalNext(userId, goalId, await readStudyZone(userId, goalId, timeZone));
 
   return next ? { next, status: "ready" } : { status: "planNotReady" };

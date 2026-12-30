@@ -508,7 +508,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     const done = page.getByRole("link", { name: /^Done/u });
 
-    await expect.element(done).toHaveAttribute("href", "/today");
+    await expect.element(done).toHaveAttribute("href", "/learn");
     expect(finish).not.toHaveBeenCalled();
   });
 
@@ -536,7 +536,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await expect
       .element(page.getByRole("link", { name: /^Done/u }))
-      .toHaveAttribute("href", "/today");
+      .toHaveAttribute("href", "/learn");
 
     expect(finish).not.toHaveBeenCalled();
   });

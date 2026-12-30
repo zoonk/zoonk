@@ -56,7 +56,7 @@ export const SCENARIOS: Scenario[] = [
     proof: "Your path",
     proofWithin: SHEET_FRAME.web,
     reach: [{ click: "Your path" }],
-    screen: "/today",
+    screen: "/learn",
     sizes: [{ size: "phone" }],
   },
   {
@@ -161,18 +161,15 @@ export const SCENARIOS: Scenario[] = [
     sizes: PHONE_AND_LAPTOP,
   },
   {
-    anchors: [PINNED_ACTION],
-    evidence: [
-      '[data-slot=today-path-stage] :text("0 of ")',
-      "[data-slot=today-set] [data-slot=stop-row][aria-current=step]",
-    ],
-    id: "today.start",
+    anchors: [],
+    evidence: ["[data-slot=road]", "[data-slot=cover-picture][data-kind=lesson]"],
+    id: "learn.start",
     // Lucas's first set is written in the seed; Maya's waits on lessons only AI outlines.
     prerequisites: { persona: { flags: ["--day", "1", "--locale", "en"], name: "lucas" } },
     proof: "Start",
-    proofWithin: "[data-slot=bottom-bar]",
+    proofWithin: "[data-slot=cover-actions]",
     reach: [],
-    screen: "/today",
+    screen: "/learn",
     sizes: [...PHONE_AND_LAPTOP, LAPTOP_TEXT_2X],
   },
   {

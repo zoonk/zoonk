@@ -1,6 +1,6 @@
 import { type CourseLevel } from "../../index";
 import { type Localized } from "../_utils/localize";
-import { type SeedLesson, type SeedSkill, type SeedStep } from "./types";
+import { type SeedCover, type SeedLesson, type SeedSkill, type SeedStep } from "./types";
 
 type SkillText = Pick<SeedSkill, "description" | "example" | "name" | "useCase">;
 
@@ -20,6 +20,10 @@ export function outlineLesson(
   minutes = 4,
 ): SeedLesson {
   return { description: text.description, key, minutes, skills, title: text.title };
+}
+
+export function cover(picture: string, line: Localized, setTitle: Localized): SeedCover {
+  return { line, picture, setTitle };
 }
 
 export function option(id: string, text: Localized, reason: Localized, isCorrect = false) {

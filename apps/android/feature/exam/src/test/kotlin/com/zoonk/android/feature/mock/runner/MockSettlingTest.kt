@@ -122,7 +122,7 @@ class MockSettlingTest {
             assertEquals(11, rereads)
         }
 
-    // Fails: the phone keeps reading a settled mock, and Today and the plan still show what they showed before the mock.
+    // Fails: the phone keeps reading a settled mock, and Learn and the plan still show what they showed before the mock.
     @Test
     fun readingStopsOnceSettledAndWhatItMovedIsReadAgain() =
         settlingTest {

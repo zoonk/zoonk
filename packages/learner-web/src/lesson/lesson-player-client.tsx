@@ -127,7 +127,7 @@ function LessonPlayerVisit({
           const setupGoalId = startsForGoalId ?? lessonGoalId;
 
           router.replace(
-            destination === "setup" && setupGoalId ? getGoalSetupHref(setupGoalId) : "/today",
+            destination === "setup" && setupGoalId ? getGoalSetupHref(setupGoalId) : "/learn",
           );
         },
         opening,

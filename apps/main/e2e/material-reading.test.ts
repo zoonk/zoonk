@@ -768,17 +768,10 @@ test.describe("Material that's read after it's added", () => {
 });
 
 async function openUploads(page: Page) {
-  await page.goto("/today");
-  const field = page.getByRole("textbox", { name: "Your material" });
-  const open = page.getByRole("button", { exact: true, name: "Upload" });
+  await page.goto("/learn");
+  await page.getByRole("button", { exact: true, name: "Upload" }).click();
 
-  await expect(field.or(open).first()).toBeVisible();
-
-  if (!(await field.isVisible())) {
-    await open.click();
-  }
-
-  return field;
+  return page.getByRole("textbox", { name: "Your material" });
 }
 
 /** The upload and the answer are faked, so the card follows a seeded source; its reads are real. */
@@ -797,7 +790,7 @@ async function attachAs(page: Page, source: { id: string; readStatus: string }) 
   return answers;
 }
 
-test.describe("Today's upload request with material that's read after it's added", () => {
+test.describe("Learn's upload request with material that's read after it's added", () => {
   test("a PDF for an existing goal shows the rolling upload limit", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
       await db
@@ -820,26 +813,6 @@ test.describe("Today's upload request with material that's read after it's added
 
       await expect(page.getByRole("button", { exact: true, name: "Send" })).toBeEnabled();
       await expect(page.getByText("You’ve used your uploads")).toBeVisible();
-    });
-  });
-
-  test("keeps notes typed before the page's code arrives and sends them", async ({ browser }) => {
-    await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
-      await db
-        .update(tables.goals)
-        .set({ researchUploadReason: "noOfficialSource" })
-        .where(eq(tables.goals.id, user.goalId));
-
-      const notes = await addUpload({ readState: "read", userId: user.id });
-      const answers = await attachAs(page, { id: notes.id, readStatus: "readable" });
-      const release = await holdScripts(page);
-
-      await page.goto("/today", { waitUntil: "domcontentloaded" });
-      await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
-      await release();
-      await page.getByRole("button", { exact: true, name: "Send" }).click();
-
-      await expect.poll(() => answers.length).toBe(1);
     });
   });
 

@@ -42,7 +42,7 @@ struct NotFoundView: View {
       .lonePage()
       .bottomBar {
         if !router.tasks.isEmpty {
-          today
+          home
         }
       }
     } else {
@@ -66,16 +66,14 @@ struct NotFoundView: View {
       .frame(maxWidth: 384, alignment: .leading)
     }
     .lonePage()
-    .bottomBar { today }
+    .bottomBar { home }
   }
 
-  private var today: some View {
+  private var home: some View {
     Button {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     } label: {
-      Text(
-        "Today", tableName: "Navigation",
-        comment: "Opens Today from a link that leads to something that doesn't exist")
+      Text(AppTab.learn.title)
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

@@ -21,7 +21,7 @@ export async function getSpeakingMetadata(): Promise<Metadata> {
 async function SpeakingBar() {
   const t = await getExtracted();
 
-  return <LearnPageBar back={{ href: "/today" }} root title={t("Speaking")} />;
+  return <LearnPageBar back={{ href: "/practice" }} root title={t("Speaking")} />;
 }
 
 async function Title() {

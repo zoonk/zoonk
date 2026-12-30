@@ -69,9 +69,9 @@ describe(listTaughtSkills, () => {
   ];
 
   const items = [
-    { skillId: "atoms", stage: 1 },
-    { skillId: "light", stage: 2 },
-    { skillId: "spin", stage: 3 },
+    { skillId: "atoms", stageId: 1 },
+    { skillId: "light", stageId: 2 },
+    { skillId: "spin", stageId: 3 },
   ].map((item, index) => ({
     ...item,
     chapterId: null,
@@ -81,8 +81,8 @@ describe(listTaughtSkills, () => {
     lessons: null,
   }));
 
-  const taughtBy = (stage: number, skillIds: string[]) =>
-    listTaughtSkills({ graphSkills, items, skillIds, stage });
+  const taughtBy = (stageId: number, skillIds: string[]) =>
+    listTaughtSkills({ graphSkills, items, skillIds, stageId });
 
   it("never asks what only a later stage teaches, unless that's all there is", () => {
     expect(taughtBy(1, ["atoms", "light"])).toStrictEqual(["atoms"]);

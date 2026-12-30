@@ -30,7 +30,7 @@ private struct MockChooserContent: View {
   private func followDestination() {
     switch options.freshState {
     case .empty, .failed(.notFound):
-      if isChooserShown { router.showRoot(of: .today) }
+      if isChooserShown { router.showRoot(of: .learn) }
     case .loaded(let view):
       if let running = view.running {
         leave(for: .mock(blockId: running.id))
@@ -252,7 +252,7 @@ private struct MockChooser: View {
         .keyboardShortcut(.defaultAction)
     } else if let pickedChoice {
       Button {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } label: {
         Text(WritingLabels.choiceAction(pickedChoice))
       }
@@ -260,7 +260,7 @@ private struct MockChooser: View {
       .keyboardShortcut(.defaultAction)
     } else if isPreparing {
       Button {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } label: {
         Text(MockPreparing.keepStudying)
       }

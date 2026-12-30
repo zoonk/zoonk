@@ -6,7 +6,7 @@ import { cacheTag } from "next/cache";
 import { readRevealedPlan } from "../lib/goals/revealed-plan";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 
-/** What Today and Plan show before the plan does. Kept with each tab's prefetch; goal and profile writes expire it. */
+/** What Learn and All stages show before the plan does. Kept with each tab's prefetch; goal and profile writes expire it. */
 export async function loadGoalSetup(goalId: string) {
   "use cache: private";
 

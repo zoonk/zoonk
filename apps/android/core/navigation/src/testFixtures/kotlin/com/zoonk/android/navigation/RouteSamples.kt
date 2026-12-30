@@ -2,7 +2,9 @@ package com.zoonk.android.navigation
 
 val routeSamples: List<AppRoute> =
     listOf(
-        AppRoute.Today,
+        AppRoute.Learn,
+        AppRoute.Practice,
+        AppRoute.Stage(710),
         AppRoute.Plan(),
         AppRoute.Buddy(),
         AppRoute.Subject("biology"),

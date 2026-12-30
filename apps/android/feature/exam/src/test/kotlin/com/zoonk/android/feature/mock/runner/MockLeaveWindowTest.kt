@@ -68,7 +68,7 @@ class MockLeaveWindowTest {
         rule.waitForIdle()
 
         assertFalse(MockLeaveTest.navigator.isTaskOpen)
-        assertEquals(AppRoute.Today, MockLeaveTest.navigator.currentRoute)
+        assertEquals(AppRoute.Learn, MockLeaveTest.navigator.currentRoute)
     }
 
     @Test

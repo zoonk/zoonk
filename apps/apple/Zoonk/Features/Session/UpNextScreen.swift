@@ -5,7 +5,7 @@ struct UpNextScreen: View {
   @Environment(ExamStore.self) private var exam
   @Environment(PlanStore.self) private var plans
   @Environment(StudySessionStore.self) private var store
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.scenePhase) private var scenePhase
 
   let goalID: String
@@ -58,11 +58,11 @@ struct UpNextScreen: View {
         }
       } else {
         PageLoading()
-          .onAppear { router.openStudy(.today) }
+          .onAppear { router.openStudy(.learn) }
       }
     }
     // Its free lessons left say whether the next one is held, as the task before it just changed.
-    .loads(today.today, refreshable: false)
+    .loads(home.learn, refreshable: false)
     .onVisitEnd {
       starting.leave()
       moving.leave()
@@ -103,7 +103,7 @@ struct UpNextScreen: View {
       stop.canSkip && !starting.isRunning && !moving.isRunning
         ? .next(StopPlace(stop, goalID: goalID), stop, skipped: skipped) : nil,
       showsOptions: false,
-      label: Text("More options for \(stop.displayTitle)", tableName: "Today")
+      label: Text("More options for \(stop.displayTitle)", tableName: "Home")
     ) {
       EmptyView()
     }
@@ -401,7 +401,7 @@ struct UpNextScreen: View {
       } else if readiness == .setAside {
         Button {
           onLeave?()
-          router.openStudy(.today)
+          router.openStudy(.learn)
         } label: {
           Text("Continue", tableName: "Session", comment: "Opens the session's next block")
         }
@@ -419,9 +419,9 @@ struct UpNextScreen: View {
     }
 
     // Back on the path, the lesson comes next again.
-    return SkipUndo.note(today: today, plans: plans, undo: undoSkip) {
-      await today.today.refresh()
-      if let next = today.view?.next { draw(next) }
+    return SkipUndo.note(home: home, plans: plans, undo: undoSkip) {
+      await home.learn.refresh()
+      if let next = home.view?.sessionNext { draw(next) }
     }
   }
 
@@ -432,7 +432,7 @@ struct UpNextScreen: View {
   }
 
   private func writing(_ stop: GoalStop) -> StopWriting? {
-    today.writing(StopPlace(goalID: goalID, stopKey: stop.key))
+    home.writing(StopPlace(goalID: goalID, stopKey: stop.key))
       ?? (stop.paper?.requested == true ? .writing(.mock, run: nil) : nil)
   }
 
@@ -470,7 +470,7 @@ struct UpNextScreen: View {
     starting.outcome = nil
     let request = StopPlace(stop, goalID: goalID)
     moving.run {
-      switch await today.deferMock(request, day: day) {
+      switch await home.deferMock(request, day: day) {
       case .done(let next):
         guard !Task.isCancelled else { return nil }
         draw(next)
@@ -491,7 +491,7 @@ struct UpNextScreen: View {
     startingKey = stop.key
 
     starting.run {
-      switch await today.start(request, afterWriting: afterWriting) {
+      switch await home.start(request, afterWriting: afterWriting) {
       case .done(let destination):
         guard !Task.isCancelled else { return nil }
         follow(destination, shown: shown)
@@ -533,7 +533,7 @@ struct UpNextScreen: View {
       came = (from: read, next: next)
     } else {
       onLeave?()
-      router.openStudy(.today)
+      router.openStudy(.learn)
     }
   }
 

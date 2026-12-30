@@ -6,6 +6,7 @@ import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useWantLabel } from "@zoonk/learn/company/want-label";
 import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { useSendProblem } from "@zoonk/learner-web/company/use-problem-box";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
@@ -51,6 +52,7 @@ const NO_RESULTS: SiteSearchResults = { courses: [], lessons: [], products: [] }
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
   const t = useExtracted();
+  const names = usePageNames();
   const hasPlan = useHasPlan();
   const signedIn = useLearnerSummary().status === "ready";
 
@@ -61,8 +63,9 @@ function useOwnPages(): Item[] {
   const pages = [
     ...(hasPlan
       ? ([
-          { label: t("Today"), menu: "today" },
-          { label: t("Plan"), menu: "journey" },
+          { label: names.learn, menu: "learn" },
+          { label: names.practice, menu: "practice" },
+          { label: names.stages, menu: "stages" },
         ] as const)
       : []),
     { label: t("Mistakes notebook"), menu: "mistakes" },

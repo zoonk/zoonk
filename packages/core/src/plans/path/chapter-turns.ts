@@ -22,7 +22,7 @@ type Exam = {
   }[];
 };
 
-/** A learn goal made of subjects that don't build on each other: a block of each in turn. */
+/** A learn goal made of subjects that don't build on each other: a set of lessons of each in turn. */
 type Mixed = {
   kind: "mixed";
   skills: readonly { focused: boolean; reduced: boolean; skillId: string; subject: string }[];
@@ -31,7 +31,7 @@ type Mixed = {
 export type ChapterOrder =
   | Exam
   | Mixed
-  /** `plays`: an instrument's path, whose stages end with a piece to play instead of a fight. */
+  /** `plays`: an instrument's path, whose stages each end with a set to play instead of a fight. */
   | { kind: "learn" | "explain" | "language"; plays?: boolean };
 
 export function chapterKey(item: Pick<ChapterLesson, "chapterId" | "skillId" | "key">) {
@@ -125,7 +125,7 @@ function mixedTurn({ skills }: Mixed) {
       area: skill?.subject ?? "",
       extra: false,
       focused: skill?.focused ?? false,
-      // A skipped block takes its subject's turn, or skipping a subject would bring it back sooner.
+      // A skipped set takes its subject's turn, or skipping a subject would bring it back sooner.
       size: Number(items.some((item) => item.status !== "testedOut")),
       weight: getSteerFactor(skill ?? {}),
     };

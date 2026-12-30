@@ -6,7 +6,7 @@ import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { useRouter } from "../i18n/navigation";
 import { getChooseFocusHref } from "../lib/focus-test/focus-test-href";
 import { WorkflowRunFollower } from "../lib/workflow/workflow-run-follower";
-import { answerPlanChangeAction } from "../plan/journey-actions";
+import { answerPlanChangeAction } from "../plan/plan-actions";
 import { getFocusTestActions } from "./focus-test-client-actions";
 
 export function FocusTestClient({

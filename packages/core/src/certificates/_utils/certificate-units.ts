@@ -3,6 +3,7 @@ import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { type PlanScope, isHalfStudied, measureStudied } from "../../plans/_utils/half-studied";
 import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
+import { listCoveredLessons } from "../../plans/path/stages";
 
 const LEVEL_ORDER = Object.values(COURSE_LEVELS);
 
@@ -10,7 +11,7 @@ export const COURSE_GOALS: ReadonlySet<Goal["kind"]> = new Set(["learn", "exam"]
 
 export type CertifiableItem = Pick<
   PlanItem,
-  "completedAt" | "kind" | "lessonId" | "lessons" | "minutes" | "skillId" | "stage" | "status"
+  "completedAt" | "kind" | "lessonId" | "lessons" | "minutes" | "skillId" | "stageId" | "status"
 > & {
   /** The chapter a learn item counts in: its own, or its lesson's home chapter. */
   chapterId: string | null;
@@ -77,29 +78,29 @@ function isHalfOfSkillsStudied({
 }
 
 /**
- * Every lesson studied or known, at least half of its skills' lessons studied, and the fights of
- * their stages won, or left out by a test that found the stage known. A skipped lesson and a lost
- * fight aren't done, and a stage whose fight isn't on the path has no result to count, except on a
+ * Every lesson studied or known, at least half of its skills' lessons studied, and the fights that
+ * ask about them won, or left out by a test that found it all known. A skipped lesson and a lost
+ * fight aren't done, and lessons no fight asks about have no result to count, except on a
  * path without fights, such as an instrument's, which its lessons alone certify. An exam's
  * mocks and reviews rehearse the exam rather than teach, so they never count.
  */
 function isUnitDone({
+  asked,
   fights,
   halfStudied,
   hasFights,
   learn,
 }: {
+  asked: ReadonlySet<CertifiableItem>;
   fights: readonly CertifiableItem[];
   halfStudied: boolean;
   hasFights: boolean;
   learn: readonly CertifiableItem[];
 }): boolean {
-  const fought = new Set(fights.map((item) => item.stage));
-
   return (
     learn.length > 0 &&
     halfStudied &&
-    (!hasFights || learn.every((item) => item.stage === null || fought.has(item.stage))) &&
+    (!hasFights || learn.every((item) => item.stageId === null || asked.has(item))) &&
     [...learn, ...fights].every((item) => isWorkFinished(item.status))
   );
 }
@@ -150,9 +151,10 @@ export function listCertificateUnits({
   skillLevels,
 }: {
   goal: Pick<Goal, "id" | "kind">;
-  /** Whether the path's stages end in a fight. */
+  /** Whether the path has fights. */
   hasFights?: boolean;
   heldKeys: ReadonlySet<string>;
+  /** In path order. */
   items: readonly CertifiableItem[];
   levelChapters: readonly LevelChapter[];
   levelCourseId: string | null;
@@ -167,6 +169,8 @@ export function listCertificateUnits({
 
   const learn = items.filter((item) => LEARN_KINDS.has(item.kind));
   const fights = items.filter((item) => item.kind === "boss");
+  const covered = listCoveredLessons(items).filter(({ closer }) => closer.kind === "boss");
+  const asked = new Set(covered.flatMap(({ lessons }) => lessons));
 
   const levelUnits = levelCourseId
     ? LEVEL_ORDER.flatMap((level) => {
@@ -176,13 +180,16 @@ export function listCertificateUnits({
           return [];
         }
 
-        const stages = new Set(unitLearn.map((item) => item.stage));
-        const unitFights = fights.filter((item) => stages.has(item.stage));
+        const unitFights = covered.flatMap(({ closer, lessons }) =>
+          lessons.some((item) => item.level === level) ? [closer] : [],
+        );
+
         const chapterIds = listChapterIds(unitLearn);
 
         const finished =
           holdsWholeLevel({ chapterIds, level, levelChapters, planCreatedAt }) &&
           isUnitDone({
+            asked,
             fights: unitFights,
             halfStudied: isHalfOfSkillsStudied({
               learn,
@@ -209,7 +216,7 @@ export function listCertificateUnits({
       })
     : [];
 
-  const covered = new Set(
+  const certified = new Set(
     levelUnits.flatMap((unit) => (unit.finished || heldKeys.has(unit.key) ? unit.courseLevel : [])),
   );
 
@@ -217,8 +224,9 @@ export function listCertificateUnits({
     chapterIds: listChapterIds(learn),
     courseLevel: null,
     finished:
-      learn.some((item) => isStudied(item) && (!item.level || !covered.has(item.level))) &&
+      learn.some((item) => isStudied(item) && (!item.level || !certified.has(item.level))) &&
       isUnitDone({
+        asked,
         fights,
         halfStudied: isHalfOfSkillsStudied({
           learn,

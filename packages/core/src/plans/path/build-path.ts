@@ -14,6 +14,7 @@ import { joinSettled } from "./join-settled";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
+import { isRetiredCheckpoint } from "./saved-stage-ids";
 import { putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
@@ -56,21 +57,13 @@ type Teaching = {
   roundOf: (item: PathItem) => number;
 };
 
-/**
- * A saved checkpoint with neither fact is an older plan's weekly challenge, which has no place on
- * the path.
- */
-function isRetired({ facts, kind }: Pick<PathItem, "facts" | "kind">): boolean {
-  return kind === "checkpoint" && !facts?.unitCall && !facts?.firstLessonKey;
-}
-
 export function readPathItem(item: ExistingPlanItem): PathItem | null {
-  const { chapterId, completedAt, id, kind, lessonId, skillId, stage, status } = item;
+  const { chapterId, completedAt, id, kind, lessonId, skillId, stageId, status } = item;
   const saved = readPlanItemFacts(item.facts);
   const facts = isStandIn(item) ? { ...saved, offset: saved?.offset ?? 0 } : saved;
-  const identity = { chapterId, facts, id, kind, lessonId, skillId, stage };
+  const identity = { chapterId, facts, id, kind, lessonId, skillId, stageId };
 
-  return isRetired(identity)
+  return isRetiredCheckpoint(identity)
     ? null
     : {
         ...identity,
@@ -98,7 +91,7 @@ function newItem(completedAt: Date | null) {
     facts: null,
     id: null,
     lessons: null,
-    stage: null,
+    stageId: null,
     status: completedAt ? ("done" as const) : ("todo" as const),
   };
 }
@@ -128,7 +121,7 @@ function toItem({
     lessonId,
     lessons: (finished ? previous.lessons : unit.lessons) ?? null,
     skillId,
-    stage: previous.stage,
+    stageId: previous.stageId,
     status: previous.status,
     title,
   };
@@ -336,7 +329,7 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     coursePlaces: input.coursePlaces,
     lastStage: input.lastStage,
     // Only a company's plan ends inside its course: it's one short path to one need.
-    oneStage: Boolean(input.graph.courseOutline?.endChapterId),
+    oneFight: Boolean(input.graph.courseOutline?.endChapterId),
     releasesStages: input.moving !== undefined || input.settlesStart,
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
     startedItemIds: listHoldingItems(input),

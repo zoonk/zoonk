@@ -5,7 +5,7 @@ import { cacheTag } from "next/cache";
 import { type z } from "zod";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { addDays, fromIsoDate, getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
-import { type weekSchema } from "../../view-models/today/today-contract";
+import { type weekSchema } from "../../view-models/goal-day-contract";
 import { loadStudiedDays } from "./studied-days";
 
 type LearnerWeek = z.infer<typeof weekSchema>;

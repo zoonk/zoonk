@@ -65,7 +65,7 @@ struct PlanLinkScreen: View {
     }
     .onChange(of: resource.value?.owner?.goalId) { _, ownGoal in
       if ownGoal != nil {
-        router.showRoot(of: .plan)
+        router.showStages()
       }
     }
   }
@@ -260,7 +260,7 @@ struct PlanLinkScreen: View {
         if started.isNew {
           goalID = started.goalID
         } else {
-          router.showRoot(of: .plan)
+          router.showStages()
         }
       } catch is CancellationError {
       } catch {

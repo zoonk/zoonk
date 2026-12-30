@@ -1,3 +1,4 @@
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { type StepStreamMessage } from "@zoonk/core/workflows/steps";
 
 export type GenerationStepState = "completed" | "started";
@@ -10,7 +11,10 @@ export type GenerationFailure = "connection" | "generation" | "notStarted";
 
 export type GenerationFirstLesson = {
   id: string;
+  /** What makes someone want to open it, in a sentence. */
+  line?: string | null;
   minutes: number;
+  picture?: LessonIcon | null;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };

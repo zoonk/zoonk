@@ -145,7 +145,7 @@ function StepScreen({
   run,
   step,
   subject,
-  toToday,
+  toLearn,
   view,
 }: {
   actions: OnboardingActions;
@@ -168,7 +168,7 @@ function StepScreen({
   run: GenerationRun | null;
   step: OnboardingStep;
   subject: string;
-  toToday: () => void;
+  toLearn: () => void;
   view: OnboardingView;
 }) {
   const props = { onAnswer, pending };
@@ -228,7 +228,7 @@ function StepScreen({
           planRevealed={view.planRevealed}
           run={run}
           subject={subject}
-          toToday={toToday}
+          toLearn={toLearn}
         />
       );
     }

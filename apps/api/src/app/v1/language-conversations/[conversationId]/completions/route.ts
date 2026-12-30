@@ -34,11 +34,11 @@ async function completeConversation(
     ...result.conversation,
     ceremony: result.ceremony,
     certificates: result.certificates,
-    finishedBlock: result.finishedBlock,
+    finishedBlock: null,
     missionMoment: result.missionMoment,
     onboardingMissions: result.onboardingMissions,
     reached: result.reached,
-    stageWon: result.stageWon,
+    stageWon: null,
     week: result.week,
   });
 }

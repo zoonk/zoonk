@@ -76,7 +76,7 @@ describe("contract descriptions", () => {
     "Display name",
     "What learners call it, when that differs from `name`",
     "Opens the sitting `focusTest.offer` describes",
-    "A language goal's noticed pattern or words to say again, from its Today view",
+    "A language goal's noticed pattern or words to say again, from its Learn view",
     "Name of the exam, as its notice writes it",
     "The exam's date and name",
     "The course's level or label",

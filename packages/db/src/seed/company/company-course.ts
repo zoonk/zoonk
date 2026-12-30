@@ -1,5 +1,6 @@
 import { en } from "../_utils/localize";
 import { outlineLesson, skill, withPractice } from "../library/content";
+import { companyCovers } from "../library/covers/company-covers";
 import { type SeedCourse } from "../library/types";
 
 export const PAID_ON_TIME = {
@@ -85,6 +86,7 @@ export const paidOnTimeCourse: SeedCourse = {
       title: en("Get paid on time"),
     },
   ],
+  covers: companyCovers,
   description: en("Send invoices people pay by the day they’re due."),
   format: "core",
   items: [],

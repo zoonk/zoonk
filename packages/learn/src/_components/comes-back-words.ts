@@ -214,7 +214,7 @@ export function useComesBackLine(limit: HelpLimit, mentionSubscription = true): 
   };
 }
 
-function useLimitSentence() {
+export function useLimitSentence() {
   const t = useExtracted("limits");
 
   return ({ line, title }: LimitWords): string => {

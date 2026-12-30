@@ -1,5 +1,5 @@
+import { LessonIconImage } from "@zoonk/learn/_components/lesson-icon";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LessonIconImage } from "../_components/lesson-icon";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 
 /** An icon the lesson's screens name. While it isn't drawn its room stays empty. */

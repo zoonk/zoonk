@@ -53,6 +53,15 @@ export function useOpenMissionBlock() {
   );
 }
 
+/** Where a step about the plan is done; a chapter's test starts from the chapter it's on. */
+const PLAN_STEP_HREFS = {
+  chapterTest: "/plan?focus=chapters",
+  goal: "/plan",
+  mockChooser: MOCK_ENTRY_HREFS.choose,
+  plan: "/plan",
+  upload: "/plan",
+} as const;
+
 /** Where an onboarding step is done: the goal's own page for it, or the app's. */
 function getStepTarget({
   opens,
@@ -91,7 +100,7 @@ function getStepTarget({
     case "goal":
     case "plan":
     case "upload": {
-      const href = opens.kind === "mockChooser" ? MOCK_ENTRY_HREFS.choose : "/plan";
+      const href = PLAN_STEP_HREFS[opens.kind];
 
       if (opens.goalId === goalId) {
         return href;

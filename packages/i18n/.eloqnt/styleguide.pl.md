@@ -24,7 +24,6 @@
 - “goal” (the learner's goal): “cel”
 - “plan” (study plan): “plan”; subscription plan: “pakiet”
 - “Free” (subscription name): “Free”, as in “pakiet Free”; a “free account”: “bezpłatne konto”
-- “Today” (the tab and the page): “Dziś”
 - a language plan's “unit”: “dział”, never “rozdział”, which is a chapter
 - “Quick explanation”: “Szybkie wyjaśnienie”
 - “the big day” (the exam date): “wielki dzień”
@@ -86,7 +85,6 @@
 - “the Trickster”: “Spryciarz”
 - “Broken” / “Held” (shield): “Rozbita” / “Wytrzymała”
 - “Stage” (the plan’s numbered part, “Stage 2”): “etap” (“Etap 2”)
-- “Beat” a stage of the plan, as in a game: “zaliczyć” (“Zalicz 5 etapów”), never “ukończyć”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “egzamin próbny”
 - “Fading” (needs review): “Do powtórki”
 - “Overview” (a course level): “Przegląd”

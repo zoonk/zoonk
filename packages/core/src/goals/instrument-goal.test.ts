@@ -5,13 +5,16 @@ import { describe, expect, it, vi } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getCourseCacheTag } from "../cache/tags";
 import { searchCourses } from "../courses/search-courses";
+import { iconNamed } from "../library/icons/_test-utils/icon-named";
 import {
   publishInstrumentCourse,
   updateInstrumentCourses,
 } from "../library/instruments/publish-instrument-course";
+import { findChaptersOwingCovers } from "../library/lessons/owed-covers";
 import { setUpPlanInSteps } from "../plans/_test-utils/set-up-plan";
 import { PlanConflictError } from "../plans/plan-conflict";
 import * as refresh from "../plans/refresh-goal-path";
+import { getGoalStages } from "../view-models/learn/get-goal-stages";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getUnfinishedOnboardingDraft } from "../view-models/onboarding/get-unfinished-onboarding-draft";
@@ -79,6 +82,26 @@ describe("a goal to play an instrument", () => {
 
     expect(closers.length).toBeGreaterThan(0);
     expect(new Set(closers.map((item) => item.kind))).toStrictEqual(new Set(["practice"]));
+  });
+
+  it("names its stages and pictures its lessons without owing a model for either", async () => {
+    await Promise.all(["violin", "stack", "sustained note"].map((name) => iconNamed(name)));
+
+    const { goal } = await startInstrumentGoal({ instrument: "violin", language: "es" });
+    const result = await getGoalStages({ goalId: goal.id });
+    const stages = result.status === "ready" ? result.stages.stages.slice(0, 3) : [];
+
+    expect(stages.map(({ picture, title }) => [title, picture?.url])).toStrictEqual([
+      ["Primeros sonidos", expect.stringContaining("violin")],
+      ["De las notas a la melodía", expect.stringContaining("stack")],
+      ["Primeras melodías", expect.stringContaining("sustained%20note")],
+    ]);
+
+    const items = await listPathLessons(goal.id);
+
+    await expect(
+      findChaptersOwingCovers(items.flatMap((item) => item.lessonId ?? [])),
+    ).resolves.toStrictEqual([]);
   });
 
   it("starts later for a learner who plays already, and further back again when they correct it", async () => {

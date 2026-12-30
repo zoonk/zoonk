@@ -1,6 +1,7 @@
 "use client";
 
 import { type LearnerSummaryPlaces } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { Belt } from "@zoonk/ui/components/belt";
 import { SidebarSection } from "@zoonk/ui/components/sidebar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -110,11 +111,11 @@ function LearnerSectionsView({
   levelIcon: ReactNode;
   places?: LearnerSummaryPlaces;
 }) {
-  const t = useExtracted();
+  const { practice } = usePageNames();
 
   return (
     <>
-      <SidebarSection aria-label={t("Study")} label={t("Study")}>
+      <SidebarSection aria-label={practice} label={practice}>
         <StudyLinksView places={places} />
       </SidebarSection>
       <StatsLinks levelIcon={levelIcon} />

@@ -23,6 +23,40 @@ import { isPathProposal } from "./path-operations";
 import { type PlanState } from "./plan-state";
 import { getMockTurnId } from "./study-operations";
 
+/**
+ * Puts back the items the change took out, each after the one it followed. A stage that's still on
+ * the path keeps the id it has there.
+ */
+function putBackItems({
+  live,
+  snapshot,
+}: {
+  live: readonly ContextPlanItem[];
+  snapshot: PlanSnapshot;
+}): ContextPlanItem[] {
+  const stageIds = new Map(live.map((item) => [item.id, item.stageId]));
+
+  const moved = new Map(
+    snapshot.items.flatMap(({ id, stageId }) => {
+      const now = stageIds.get(id);
+      return now && stageId ? [[stageId, now] as const] : [];
+    }),
+  );
+
+  return snapshot.items.reduce<ContextPlanItem[]>(
+    (items, item, index) => {
+      if (stageIds.has(item.id)) {
+        return items;
+      }
+
+      const before = items.findIndex(({ id }) => id === snapshot.items[index - 1]?.id);
+      const stageId = moved.get(item.stageId ?? 0) ?? item.stageId;
+      return items.toSpliced(before + 1, 0, { ...item, stageId });
+    },
+    [...live],
+  );
+}
+
 function restorePathStatuses({
   context,
   payload,
@@ -35,20 +69,12 @@ function restorePathStatuses({
   const saved = new Map(snapshot.items.map((item) => [item.id, item]));
   const learned = new Set(payload.planItemIds);
 
-  const restored = new Map(
-    context.items.map((item) => {
-      const prior = item.status === "done" ? undefined : saved.get(item.id);
-      return [item.id, prior ? { ...prior, position: item.position, stage: item.stage } : item];
-    }),
-  );
-
-  snapshot.items.forEach((item) => {
-    if (!restored.has(item.id)) {
-      restored.set(item.id, item);
-    }
+  const live = context.items.map((item) => {
+    const prior = item.status === "done" ? undefined : saved.get(item.id);
+    return prior ? { ...prior, position: item.position, stageId: item.stageId } : item;
   });
 
-  return [...restored.values()].map((item) =>
+  return putBackItems({ live, snapshot }).map((item) =>
     item.status === "testedOut" && learned.has(item.id)
       ? { ...item, completedAt: null, status: "todo" }
       : item,
@@ -142,7 +168,10 @@ export async function undoPathChange({
   change: PlanChange;
   context: PlanContext;
 }) {
-  const snapshot = await loadPlanSnapshot(change.id);
+  const snapshot = await loadPlanSnapshot({
+    changeId: change.id,
+    lastStage: context.plan.lastStage,
+  });
 
   if (!snapshot || !(await canRestore(snapshot))) {
     return false;

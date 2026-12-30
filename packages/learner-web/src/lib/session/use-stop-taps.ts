@@ -12,9 +12,10 @@ import { useExtracted } from "next-intl";
 import { useCallback } from "react";
 import { useLearnerSite } from "../../components/learn/learner-site";
 import { useRouter } from "../../i18n/navigation";
-import { addBackToPlanAction } from "../../plan/journey-actions";
+import { addBackToPlanAction } from "../../plan/plan-actions";
 import { noteAppWrite } from "../http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "../mocks/mock-entry-hrefs";
+import { getFightHref } from "./fight-href";
 import { type StopWait } from "./session-stop-param";
 import {
   type StopStartOutcome,
@@ -69,7 +70,7 @@ export function useStartStop({
       case "writing":
         // His intro waits for his questions itself and opens the fight on its one Start.
         if (fightId && outcome.kind === "questions") {
-          router.push(`/challenge/${fightId}`);
+          router.push(getFightHref(fightId));
           return true;
         }
 
@@ -157,7 +158,7 @@ function earnedSomething({ beats }: CompletionStory): boolean {
   );
 }
 
-/** A skipped lesson leaves the path for the Plan's "Skipped", so one tap brings a slip back. */
+/** A skipped lesson leaves the path for All stages' "Skipped", so one tap brings a slip back. */
 function useOfferUndo() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();
@@ -246,7 +247,7 @@ export function useOpenStop(learner?: string): OpenStop {
   return useCallback((tapped) => startStop(tapped), [startStop]);
 }
 
-/** Every tap a goal's stops take on Today: start a stop, skip one, or ask for what's next. */
+/** Every tap a goal's stops take on Learn: start a stop, skip one, or ask for what's next. */
 export function useStopTaps({
   goalId,
   learner,

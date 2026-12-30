@@ -147,7 +147,7 @@ struct SkillTestEnd: View {
         if let lesson = result.topics.compactMap(\.lessonId).first {
           router.open(.lesson(lessonId: lesson))
         } else if let goal = result.goalId, learner.summary.value?.activeGoalID == goal {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         } else {
           let skill: String
           if case .language(let language) = test.target.choice {

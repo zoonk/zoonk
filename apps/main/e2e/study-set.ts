@@ -150,9 +150,16 @@ type StudySetOptions = {
   written?: boolean;
 };
 
-/** One stage: three chapters' lessons, then its fight. */
+/** A stage for each of three chapters, then their fight. */
 async function writePath({ planId, rows }: { planId: string; rows: readonly LessonRow[] }) {
-  const items = [...rows, { kind: "boss" as const, titleSnapshot: "" }];
+  const chapterIds = [...new Set(rows.map(({ chapterId }) => chapterId))];
+  const facts = { firstLessonKey: `lesson:${rows.at(-1)?.lessonId}` };
+
+  const items = [
+    ...rows.map((row) => ({ ...row, stage: chapterIds.indexOf(row.chapterId) + 1 })),
+    { facts, kind: "boss" as const, stage: chapterIds.length, titleSnapshot: "" },
+  ];
+
   await Promise.all(items.map((item, position) => planItemFixture({ ...item, planId, position })));
 }
 
@@ -186,7 +193,7 @@ export async function createStudySet({
           chapters.map(({ lessons, skill }) => ({ ...skill, lessons: lessons.length })),
         ),
       },
-      inputsKey: legacy ? "path:e2e" : "stages:e2e",
+      inputsKey: legacy ? "path:e2e" : "stages:2:e2e",
       ...(legacyStart && {
         generatedAt: legacyStart,
         settings: {
@@ -228,10 +235,15 @@ export async function createStudySet({
   return { chapters, goal, lesson, plan, user };
 }
 
-export function findTodayStart(page: Page) {
-  const name = /^(?:Start|Continue)$/u;
+export function findLearnStart(page: Page) {
+  const name = /^(?:Start|Continue|Fight)$/u;
   const main = page.getByRole("main");
   return main.getByRole("button", { name }).or(main.getByRole("link", { name }));
+}
+
+/** What Learn puts first: the lesson, mock or fight its one button starts. */
+export function findLearnCover(page: Page, name: RegExp | string) {
+  return page.getByRole("main").getByRole("heading", { level: 2, name });
 }
 
 /** A daily review under way with every question answered: only Finish is left. */

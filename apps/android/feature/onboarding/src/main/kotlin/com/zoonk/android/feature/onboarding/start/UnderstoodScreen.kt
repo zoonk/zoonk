@@ -59,9 +59,9 @@ import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.TargetDatePicker
 import com.zoonk.android.feature.onboarding.setup.goalZone
 import com.zoonk.android.feature.onboarding.setup.targetDateBounds
-import com.zoonk.android.feature.plan.ReadingScriptList
-import com.zoonk.android.feature.plan.Variety
-import com.zoonk.android.feature.plan.VarietySheet
+import com.zoonk.android.feature.stages.ReadingScriptList
+import com.zoonk.android.feature.stages.Variety
+import com.zoonk.android.feature.stages.VarietySheet
 import com.zoonk.android.feature.subscription.CreateAccountGate
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.SubscribeGate
@@ -491,7 +491,7 @@ private fun FactRow(
         )
     }
     if (editing && editor == EditorKind.Focus) {
-        com.zoonk.android.feature.plan.LanguageFocusSheet(
+        com.zoonk.android.feature.stages.LanguageFocusSheet(
             value = editValue,
             callsRequirePlus = callsRequirePlus,
             onDismiss = { onEdit(false) },
@@ -507,7 +507,7 @@ private fun FactRow(
         InstrumentSheet(instruments, editValue, onDismiss = { onEdit(false) }, onPick = save, pending = saving, failed = failed)
     }
     if (editing && languageAim != null) {
-        com.zoonk.android.feature.plan.LanguageAimSheet(
+        com.zoonk.android.feature.stages.LanguageAimSheet(
             languageAim.aim?.value,
             languageAim.choices,
             onDismiss = { onEdit(false) },

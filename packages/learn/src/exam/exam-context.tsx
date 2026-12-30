@@ -16,6 +16,8 @@ export type ExamHrefs = {
   speakingMock: string;
   examTask: (conversationId: string) => string;
   mock: (blockId: string) => string;
+  newMock: string;
+  subject: (key: string) => string;
 };
 
 type ExamScreenValue = {

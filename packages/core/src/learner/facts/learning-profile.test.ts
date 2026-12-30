@@ -9,7 +9,7 @@ import { mockSession, mockSessionFailure } from "../../_test-utils/mock-session"
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getActiveGoalId, getTestGoal } from "../../goals/get-active-goal-id";
-import { getActiveGoalPractice, getActiveGoalSettings } from "../../goals/get-active-goal-settings";
+import { getActiveGoalSettings } from "../../goals/get-active-goal-settings";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { loadMemoryExport } from "../../memory/_utils/memory-export";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
@@ -105,8 +105,6 @@ describe("learning profile request facts", () => {
     await expect(readActiveGoal({ site: null, user: owner })).resolves.toBeNull();
     await expect(getActiveGoalSettings()).resolves.toBeNull();
     await expect(getTestGoal(selected.id)).resolves.toBeNull();
-
-    await expect(getActiveGoalPractice(selected.id)).resolves.toStrictEqual({ lessons: false });
 
     const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 

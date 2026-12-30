@@ -72,9 +72,9 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
             .files(
                 material,
                 kotlin(
-                    "src/com/zoonk/android/feature/plan/Cards.kt",
+                    "src/com/zoonk/android/feature/stages/Cards.kt",
                     """
-                package com.zoonk.android.feature.plan
+                package com.zoonk.android.feature.stages
                 fun PlanCard() = androidx.compose.material3.OutlinedCard {}
                 """,
                 ).indented(),

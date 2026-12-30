@@ -1,5 +1,5 @@
 import { CEFR_LEVELS, type CefrLevel, MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
-import { type DayMeterPart } from "../../today/day-segments";
+import { type DayMeterPart } from "../../_components/day-segments";
 
 const BAND_COUNT = CEFR_LEVELS.length;
 

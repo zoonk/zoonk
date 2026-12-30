@@ -9,7 +9,7 @@ import { type PlacementLoad, loadPlacementState } from "./load-placement-state";
 import { saveTestSummary } from "./test-sitting";
 
 /**
- * A new plan's first summary, so the plan's row, its reveal and Today can offer the test before
+ * A new plan's first summary, so the plan's row, its reveal and Learn can offer the test before
  * the learner touches it. Workflow bridge: the goal comes from the run that built its plan.
  */
 export async function startFocusTestSummary(goalId: string): Promise<void> {

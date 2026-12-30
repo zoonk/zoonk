@@ -228,6 +228,12 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         use: "`KindMark` conversation and essay.",
       },
       { meaning: "A mind map.", name: "kind-mind-map", use: "`KindMark` mind map." },
+      {
+        avoid: "A number, a word or a button: violet there is Brain Power's.",
+        meaning: "The Trickster himself, where he's the one thing a part of the screen is about.",
+        name: "trickster",
+        use: "The ground behind him on a cover and on Up next, and his halo on the road on his turn.",
+      },
     ],
   },
   {

@@ -8,7 +8,7 @@ import { useTransition } from "react";
 
 /**
  * How the host opens a feature: a page by its address, or a stop of the goal's path, started as
- * Today starts it, which resolves to false when it couldn't open. Opening never starts AI work.
+ * Learn starts it, which resolves to false when it couldn't open. Opening never starts AI work.
  */
 export type CollectionLinks = {
   hrefOf: (opens: Exclude<CollectionOpens, { kind: "stop" }>) => string;
@@ -17,7 +17,7 @@ export type CollectionLinks = {
 
 type CollectionOpen = { href: string } | { open: () => void; pending: boolean };
 
-/** The feature's own door: its page, or the stop opened the way Today's row opens it. */
+/** The feature's own door: its page, or the stop opened the way Learn's row opens it. */
 export function useCollectionOpen({
   links,
   opens,

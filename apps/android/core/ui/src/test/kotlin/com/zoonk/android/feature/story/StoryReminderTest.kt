@@ -21,9 +21,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
+import com.zoonk.android.feature.home.StudiedDay
+import com.zoonk.android.feature.home.StudiedWeek
 import com.zoonk.android.feature.reminders.StudyReminderStore
-import com.zoonk.android.feature.today.StudiedDay
-import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers

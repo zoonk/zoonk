@@ -1223,7 +1223,7 @@ class LessonPlayerViewModel(
         if (sessions.current != owner || visit.number != started) return false
         when (result) {
             is MutationResult.Done -> {
-                val route = (result.value as? StopStart.Open)?.route ?: AppRoute.Today
+                val route = (result.value as? StopStart.Open)?.route ?: AppRoute.Learn
                 if (route is AppRoute.Lesson && route.lessonId == lessonId && route.sessionId != null) {
                     studySessionId = route.sessionId
                     return true
@@ -1287,7 +1287,7 @@ class LessonPlayerViewModel(
 
                     StartOutcome.SetupRequired -> {
                         val goalId = startsForGoalId ?: activeGoalId()
-                        openElsewhere.send(asked, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Today)
+                        openElsewhere.send(asked, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Learn)
                     }
 
                     is StartOutcome.Refused -> {

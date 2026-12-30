@@ -24,14 +24,14 @@ import { LessonPlayerClient } from "./lesson-player-client";
 export type WaitingGoal = FirstLessonRead & {
   kind: GoalView["kind"];
   name: string;
-  /** Opened from Today showing the goal's wait, which the lesson leads back to. */
-  today: boolean;
+  /** Opened from Learn showing the goal's wait, which the lesson leads back to. */
+  home: boolean;
 };
 
 type EndingSlots = NonNullable<ComponentProps<typeof LessonPlayerClient>["endingSlots"]>;
 
 function getPlace(goal: WaitingGoal): GoalPlace {
-  return { goalId: goal.goalId, today: goal.today };
+  return { goalId: goal.goalId, home: goal.home };
 }
 
 function OwnLesson({

@@ -185,17 +185,13 @@ function planLongTask(input: StopInput & { longTask: CurrentLongTask }): Promise
 }
 
 function planPathStop(input: StopInput & { stop: PathStop }): Promise<StopBlockPlan> {
-  const { item, stage } = input.stop;
+  const { group, item } = input.stop;
 
   switch (item.kind) {
     case "practice":
       return planPlayStop(input);
     case "boss":
-      return planFight({
-        ...input,
-        item,
-        lessons: stage.items.filter((row) => row.kind === "lesson"),
-      });
+      return planFight({ ...input, item, lessons: group.stages.flatMap((stage) => stage.lessons) });
     case "checkpoint":
       return planUnitCall({ goal: input.goal, item });
     case "chapter":

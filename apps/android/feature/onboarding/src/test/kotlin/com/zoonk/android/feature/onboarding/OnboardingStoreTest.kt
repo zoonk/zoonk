@@ -11,7 +11,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier

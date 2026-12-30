@@ -48,7 +48,8 @@ import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.toGoalCreateInput
-import com.zoonk.android.feature.plan.goalCountdown
+import com.zoonk.android.feature.stages.GoalShareMark
+import com.zoonk.android.feature.stages.goalCountdown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -61,8 +62,11 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.goalSpokenName
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.GoalNumber
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearnerSummaryWaitingGoal
 import kotlinx.coroutines.launch
@@ -159,8 +163,8 @@ fun GoalSwitcher(
     }
 
     if (showsStartRow(followed = followed.size, waiting = learner.waitingGoals.size, explanations = explanations.size)) {
-        // Today's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
-        if (navigator.currentRoute == AppRoute.Today) return
+        // Learn's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
+        if (navigator.currentRoute == AppRoute.Learn) return
         TextButton(onClick = { navigator.open(AppRoute.StartGoal()) }) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text = stringResource(R.string.goal_switcher_start_goal), modifier = Modifier.padding(start = 8.dp))
@@ -168,6 +172,7 @@ fun GoalSwitcher(
         return
     }
 
+    val progress = learner.progress?.takeIf { selected != null && selected.id == learner.activeGoalId }
     val unselected =
         if (followed.isNotEmpty() || learner.waitingGoals.isNotEmpty()) {
             R.string.goal_switcher_your_goals
@@ -182,15 +187,16 @@ fun GoalSwitcher(
             )
         } ?: stringResource(unselected)
 
+    val spoken = listOfNotNull(description, progress?.let { formatPercent(it.value, currentLocale()) }).joinToString(", ")
     Box {
         // The button keeps its role and click action; only the words it reads are replaced.
         TextButton(
             onClick = { expanded = true },
             edge = ButtonEdge.Start,
-            modifier = Modifier.semantics { contentDescription = description },
+            modifier = Modifier.semantics { contentDescription = spoken },
         ) {
             Row(Modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
-                SwitcherTitle(selected, unselected)
+                SwitcherTitle(selected, unselected, progress)
             }
         }
 
@@ -225,7 +231,7 @@ private fun waitingGoalAllowance(app: AppContainer): LoadState<AllowanceResponse
 }
 
 /**
- * With no goal to follow or start, the switcher is the plain "New goal" row. One quick explanation is on Today
+ * With no goal to follow or start, the switcher is the plain "New goal" row. One quick explanation is on Learn
  * already; two or more keep the menu, so the older ones stay in reach.
  */
 internal fun showsStartRow(
@@ -238,6 +244,7 @@ internal fun showsStartRow(
 private fun RowScope.SwitcherTitle(
     selected: LearnerSummaryGoal?,
     @StringRes unselected: Int,
+    progress: GoalNumber?,
 ) {
     if (selected != null) GoalMark(selected.displayName, selected.languageFlag, selected.company?.mark)
     Text(
@@ -248,6 +255,7 @@ private fun RowScope.SwitcherTitle(
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
     )
+    progress?.let { GoalShareMark(it) }
     Icon(
         painterResource(R.drawable.ic_expand_more),
         contentDescription = null,
