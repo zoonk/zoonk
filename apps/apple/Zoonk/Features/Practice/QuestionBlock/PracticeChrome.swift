@@ -641,7 +641,8 @@ struct PracticeSaveError: View {
 
 struct SaveFailureNotice<Line: View>: View {
   let failures: Int
-  let firstMessage: LocalizedStringResource
+  /// Nil when the title over it already says so.
+  let firstMessage: LocalizedStringResource?
   let onReport: () -> Void
   @ViewBuilder var line: (LocalizedStringResource) -> Line
 
@@ -649,11 +650,13 @@ struct SaveFailureNotice<Line: View>: View {
     let online = DeviceConnection.shared.online
     let isRepeated = online && failures > 1
     VStack(alignment: .leading, spacing: 4) {
-      line(
-        isRepeated
-          ? LocalizedStringResource(
-            "Still not going through. You can come back later.", table: "Practice")
-          : online ? firstMessage : LocalizedStringResource("Connection lost", table: "Onboarding"))
+      if let message = isRepeated
+        ? LocalizedStringResource(
+          "Still not going through. You can come back later.", table: "Practice")
+        : online ? firstMessage : LocalizedStringResource("Connection lost", table: "Onboarding")
+      {
+        line(message)
+      }
 
       if isRepeated {
         ReportProblemItem(action: onReport)
@@ -675,7 +678,7 @@ extension SaveFailureNotice {
 
 extension SaveFailureNotice where Line == FailureLine {
   init(
-    failures: Int, firstMessage: LocalizedStringResource = Self.answersKept,
+    failures: Int, firstMessage: LocalizedStringResource? = Self.answersKept,
     onReport: @escaping () -> Void
   ) {
     self.init(failures: failures, firstMessage: firstMessage, onReport: onReport) {
@@ -702,10 +705,13 @@ struct PracticeCloseButton: View {
 struct PracticeResultTitle: View {
   let title: LocalizedStringResource
   var detail: LocalizedStringResource?
+  /// The title says what failed, so VoiceOver reads it out as it shows.
+  var isAlert = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).typeStyle(.heroTitle)
+        .announcesAlert(isAlert ? String(localized: title) : nil)
       if let detail {
         Text(detail).foregroundStyle(.mutedForeground)
       }

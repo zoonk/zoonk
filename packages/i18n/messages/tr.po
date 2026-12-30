@@ -1402,10 +1402,6 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "Daha fazlası **yarın**"
 
-msgctxt "OUSaRf"
-msgid "Nothing you did was lost."
-msgstr "Yaptıkların kaybolmadı."
-
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -2587,6 +2583,10 @@ msgstr "Bu derse başla"
 msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "Sarı"
+
+msgctxt "hju1Ur"
+msgid "We couldn’t open this lesson"
+msgstr "Bu dersi açamadık"
 
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"

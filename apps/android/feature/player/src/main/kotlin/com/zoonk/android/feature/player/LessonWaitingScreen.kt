@@ -135,9 +135,7 @@ fun LessonWaitingScreen(
             else -> run.awaited
         }
     val refused =
-        (current as? LessonWriting.Refused)?.refusal?.takeIf {
-            it == LessonRefusal.NotFound || it == LessonRefusal.Failed
-        }
+        (current as? LessonWriting.Refused)?.refusal?.takeIf { it == LessonRefusal.NotFound }
 
     if (refused != null) {
         LessonFrame(

@@ -100,14 +100,6 @@ fun LessonAccessScreen(
                 stringResource(R.string.player_not_found_description),
             )
         }
-
-        LessonRefusal.Failed -> {
-            AccessLayout(
-                R.drawable.ic_error,
-                stringResource(R.string.player_start_failed_title),
-                stringResource(R.string.player_start_failed_description),
-            )
-        }
     }
 }
 
@@ -122,10 +114,6 @@ fun lessonAccessBar(
             // ✕ already leaves, so a lesson that isn't there offers the way on.
             LessonRefusal.NotFound -> {
                 R.string.not_found_go_home to { exits.replace(AppRoute.Learn) }
-            }
-
-            LessonRefusal.Failed -> {
-                R.string.player_try_again to onRetry
             }
 
             is LessonRefusal.Limited -> {
@@ -298,6 +286,7 @@ fun LessonCompletionView(
                             failures = completion.saveFailures,
                             textStyle = MaterialTheme.typography.bodyLarge,
                             onReport = onReportSaveFailure,
+                            firstFailureMessage = null,
                         )
                     }
 
