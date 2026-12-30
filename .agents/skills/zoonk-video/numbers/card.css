@@ -246,8 +246,16 @@ footer {
   color: var(--soft);
 }
 .brand {
+  display: flex;
   flex: none;
+  align-items: center;
+  gap: 14px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+.brand svg {
   width: 32px;
   height: 32px;
-  color: var(--text);
 }

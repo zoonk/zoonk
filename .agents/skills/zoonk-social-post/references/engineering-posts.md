@@ -25,7 +25,7 @@ Leave out a part only when there's nothing true to put in it.
 - **A thread when the story has steps,** one step per message. Each message makes sense alone, since people see one without the others.
 - **One picture per message,** horizontal, from the [card tool](../../zoonk-video/references/numbers-cards.md): the chart on the message with the result, a code card on the ones that show the cause, the fix or a check. No vertical version.
 - **Code goes in the text too,** when the reader would copy it: a few plain lines with an empty line around them. The code card is what makes it look like code, since X has no code block and prints backticks as they are. The monospace letters a generator makes (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜) are other characters, so code pasted from them doesn't run.
-- **No link,** to the repository, the pull request or zoonk.com.
+- **No link in the text,** to the repository, the pull request or zoonk.com. The pictures carry zoonk.com beside the logo.
 
 ## Prove it before you write it
 
