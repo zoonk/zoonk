@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     alternates: getLocalizedAlternates({ href: "/brands", language }),
     description: t(
-      "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it.",
+      "Find the brands you use and follow them. Their short lessons show what each product does and how to use it.",
     ),
     openGraph: getPageShareCardImage({ alt: title, href: "/brands", locale: language }),
     robots: { follow: true, index: true },

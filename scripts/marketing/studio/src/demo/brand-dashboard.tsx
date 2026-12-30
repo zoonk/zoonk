@@ -3,268 +3,96 @@
 import {
   ListGroup,
   ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
+  ListRowDescription,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import {
-  PageHeader,
-  PageHeaderContent,
-  PageSection,
-  PageSectionTitle,
-  PageTitle,
-} from "@zoonk/learn/_components/page";
-import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
-import { Button } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
-import { FileTextIcon, GitBranchIcon, GlobeIcon, type LucideIcon, PlusIcon } from "lucide-react";
+import { PageTitle } from "@zoonk/learn/_components/page";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { BackLink } from "@zoonk/ui/components/page-top";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
-import { CourseBox, DashboardFrame, Face } from "./brand-frame";
+import { DashboardFrame } from "./brand-frame";
+import { photo } from "./product-drawing";
 
-function Head({ children, end }: { children: ReactNode; end?: ReactNode }) {
+/** What visitors sent the booking app, the ones no lesson answers yet in blue. */
+export function QuestionsPage() {
+  const t = useExtracted("brandDemo");
+
+  const questions = [
+    { asks: 38, lesson: null, words: t("Stop people booking at the last minute") },
+    { asks: 31, lesson: t("Remind everyone the day before"), words: t("Send a reminder by text") },
+    { asks: 22, lesson: t("Ask for a deposit"), words: t("Take payment before a call") },
+    { asks: 17, lesson: null, words: t("Connect two calendars") },
+    { asks: 9, lesson: null, words: t("Share meetings across a team") },
+  ];
+
+  const most = Math.max(...questions.map(({ asks }) => asks));
+
   return (
-    <PageHeader>
-      <PageHeaderContent>
-        <PageTitle>{children}</PageTitle>
-      </PageHeaderContent>
-      {end}
-    </PageHeader>
-  );
-}
-
-function Row({
-  children,
-  end,
-  icon: Icon,
-}: {
-  children: ReactNode;
-  end: ReactNode;
-  icon?: LucideIcon;
-}) {
-  return (
-    <ListRowLink href="#">
-      {Icon && (
-        <ListRowIcon>
-          <Icon aria-hidden="true" />
-        </ListRowIcon>
-      )}
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing>{end}</ListRowTrailing>
-    </ListRowLink>
-  );
-}
-
-type Problem = { name: string; people: number };
-
-function ProblemGroup({
-  answered,
-  most,
-  problems,
-  title,
-}: {
-  answered: boolean;
-  most: number;
-  problems: Problem[];
-  title: string;
-}) {
-  return (
-    <PageSection>
-      <PageSectionTitle>{title}</PageSectionTitle>
+    <DashboardFrame current="questions">
+      <PageTitle>{t("Questions")}</PageTitle>
       <ListGroup>
-        {problems.map(({ name, people }) => (
-          <ListRowLink href="#" key={name}>
+        {questions.map(({ asks, lesson, words }) => (
+          <ListRowLink href="#" key={words}>
             <ListRowContent>
-              <ListRowTitle>{name}</ListRowTitle>
+              <ListRowTitle>{words}</ListRowTitle>
+              {lesson && (
+                <ListRowDescription className="flex items-center gap-1.5">
+                  <CheckIcon aria-hidden="true" className="text-success size-3.5 shrink-0" />
+                  <span className="truncate">{lesson}</span>
+                </ListRowDescription>
+              )}
             </ListRowContent>
-            <span className="flex w-20 items-center self-center">
-              <span
-                className={cn("h-2 rounded-full", answered ? "bg-foreground/15" : "bg-success")}
-                style={{ width: `${(people / most) * 100}%` }}
+            <Meter as="span" className="h-2 w-20 shrink-0 self-center bg-transparent">
+              <MeterFill
+                as="span"
+                className={lesson ? "bg-foreground/15" : "bg-success"}
+                share={asks / most}
               />
-            </span>
-            <ListRowTrailing className="w-6 justify-end">{people}</ListRowTrailing>
+            </Meter>
+            <ListRowTrailing className="min-w-8 justify-end">{asks}</ListRowTrailing>
           </ListRowLink>
         ))}
       </ListGroup>
-    </PageSection>
-  );
-}
-
-export function ProblemsPage() {
-  const t = useExtracted("brandDemo");
-  const abroad = { name: t("Guests abroad see no free times"), people: 47 };
-
-  return (
-    <DashboardFrame current="problems">
-      <Head>{t("Problems")}</Head>
-      <ProblemGroup
-        answered={false}
-        most={abroad.people}
-        problems={[abroad, { name: t("Book a room with the meeting"), people: 17 }]}
-        title={t({
-          description: "Over problems a company's customers have that no lesson answers yet.",
-          message: "Needs a lesson",
-        })}
-      />
-      <ProblemGroup
-        answered
-        most={abroad.people}
-        problems={[
-          { name: t("Share meetings across a team"), people: 38 },
-          { name: t("Stop people booking at the last minute"), people: 31 },
-          { name: t("Take payment before a call"), people: 22 },
-          { name: t("Send a reminder by text"), people: 9 },
-        ]}
-        title={t({
-          description: "Over problems a company's customers have that a lesson already answers.",
-          message: "Has a lesson",
-        })}
-      />
     </DashboardFrame>
   );
 }
 
-const PEOPLE = [
-  { email: "ana@souza.example", lessons: 11, name: "Ana Souza" },
-  { email: "hana@kim.example", lessons: 6, name: "Hana Kim" },
-  { email: "joao@teixeira.example", lessons: 14, name: "João Teixeira" },
-  { email: "lena@fischer.example", lessons: 3, name: "Lena Fischer" },
-  { email: "omar@haddad.example", lessons: 8, name: "Omar Haddad" },
-  { email: "priya@nair.example", lessons: 5, name: "Priya Nair" },
-  { email: "tom@becker.example", lessons: 2, name: "Tom Becker" },
-];
-
-export function PeoplePage() {
-  const t = useExtracted("brandDemo");
-  const people = t("People");
-
-  return (
-    <DashboardFrame current="people">
-      <Head
-        end={
-          <Button size="bar" variant="outline">
-            {t({ description: "Downloads the list of people.", message: "Export" })}
-          </Button>
-        }
-      >
-        {people}
-      </Head>
-      <PageTabsGroup>
-        <PageTabs label={people}>
-          <PageTab count={1204} current href="#">
-            {t("Everyone")}
-          </PageTab>
-          <PageTab count={318} current={false} href="#">
-            {t({
-              description: "People who follow a company to hear what's new.",
-              message: "Following",
-            })}
-          </PageTab>
-        </PageTabs>
-        <ListGroup>
-          {PEOPLE.map(({ email, lessons, name }) => (
-            <ListRowLink href="#" key={email}>
-              <ListRowLeading>
-                <Face name={name} />
-              </ListRowLeading>
-              <span className="grid min-w-0 flex-1 py-3 text-sm">
-                <span className="truncate font-medium">{name}</span>
-                <span className="text-muted-foreground truncate">{email}</span>
-              </span>
-              <ListRowTrailing>
-                {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
-              </ListRowTrailing>
-            </ListRowLink>
-          ))}
-        </ListGroup>
-      </PageTabsGroup>
-    </DashboardFrame>
-  );
-}
-
-const DOCS = {
-  code: "yourapp/examples",
-  help: { name: "yourapp.com/docs", pages: 214 },
-  news: { name: "yourapp.com/news", pages: 1 },
-  playbook: { pages: 32 },
-};
-
-export function DocsPage() {
-  const t = useExtracted("brandDemo");
-
-  const pages = (count: number) => t("{count, plural, one {# page} other {# pages}}", { count });
-
-  return (
-    <DashboardFrame current="more">
-      <Head
-        end={
-          <Button size="bar" variant="outline">
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Add")}
-          </Button>
-        }
-      >
-        {t({ description: "A company's documents.", message: "Docs" })}
-      </Head>
-      <ListGroup>
-        <Row end={pages(DOCS.help.pages)} icon={GlobeIcon}>
-          {DOCS.help.name}
-        </Row>
-        <Row end={pages(DOCS.news.pages)} icon={GlobeIcon}>
-          {DOCS.news.name}
-        </Row>
-        <Row end={pages(DOCS.playbook.pages)} icon={FileTextIcon}>
-          {t({ description: "A document's file name.", message: "Support playbook.pdf" })}
-        </Row>
-        <Row
-          end={t({
-            description: "Only the company's team sees this document.",
-            message: "Private",
-          })}
-          icon={GitBranchIcon}
-        >
-          {DOCS.code}
-        </Row>
-      </ListGroup>
-    </DashboardFrame>
-  );
-}
-
-export function NewCoursePage() {
+/** The roastery's video of an iced coffee, while its steps are found. */
+export function FilmPage() {
   const t = useExtracted("brandDemo");
 
   return (
-    <DashboardFrame current="courses">
-      <Head>{t("New course")}</Head>
-      <CourseBox
-        example={t({
-          description: "Finishes “People will be able to”, as an example of a course to ask for.",
-          message: "schedule meetings across time zones…",
-        })}
-        label={t({
-          description:
-            "Starts the sentence a company finishes to ask for a course: “People will be able to schedule meetings across time zones”.",
-          message: "People will be able to",
-        })}
-        submit={t({ description: "Starts writing a new course.", message: "Write it" })}
-      />
-      <PageSection>
-        <PageSectionTitle>
+    <DashboardFrame company="roastery" current="lessons" isTask>
+      <div className="flex flex-col items-start gap-5">
+        <BackLink aria-label={t("New lesson")} href="#">
+          {t("New lesson")}
+        </BackLink>
+        <PageTitle>
           {t({
-            description: "Over things a company's customers ask for, each finishing the sentence.",
-            message: "People keep asking to",
+            description: "Makes a lesson out of one video of somebody doing the task.",
+            message: "Film it once",
           })}
-        </PageSectionTitle>
-        <ListGroup>
-          <Row end={47}>{t("Let guests abroad book me")}</Row>
-          <Row end={17}>{t("Connect two calendars")}</Row>
-        </ListGroup>
-      </PageSection>
+        </PageTitle>
+      </div>
+      <div className="-mt-3 flex flex-col gap-5">
+        {/* oxlint-disable-next-line next/no-img-element -- A photo served as its own file. */}
+        <img
+          alt=""
+          className="aspect-3/2 w-full rounded-xl border object-cover"
+          src={photo("iced-coffee").url}
+        />
+        <p className="flex items-center gap-2.5 text-base font-medium">
+          <Spinner aria-hidden="true" />
+          {t({
+            description: "While AI watches a company's video to find the steps in it.",
+            message: "Finding the steps",
+          })}
+        </p>
+      </div>
     </DashboardFrame>
   );
 }
