@@ -220,9 +220,7 @@ export const publicPersonSchema = personSummarySchema
         description:
           "A `mailto:` or `https:` address to reach them. Null when they gave none, and without an own address",
       }),
-    experience: z
-      .array(profilePlaceSchema)
-      .meta({ description: "The latest first. A place they came back to is there again" }),
+    experience: z.array(profilePlaceSchema).meta({ description: "The latest first" }),
     interests: z.array(profileInterestSchema),
     isSearchable: z
       .boolean()

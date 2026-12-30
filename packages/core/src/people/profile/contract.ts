@@ -131,9 +131,7 @@ export const ownPageSchema = z
       .string()
       .nullable()
       .meta({ description: "The generation that's reading their CV. Null when none is" }),
-    experience: z
-      .array(ownPlaceSchema)
-      .meta({ description: "The latest first. A place they came back to is there again" }),
+    experience: z.array(ownPlaceSchema).meta({ description: "The latest first" }),
     interests: z.array(ownInterestSchema),
     isReviewAsked: z
       .boolean()

@@ -279,7 +279,7 @@ describe("what's public", () => {
     );
   });
 
-  it("keeps jobs in one line of time when someone came back to a company", async () => {
+  it("keeps every job at one company together, even after they left and came back", async () => {
     const { id: userId, username } = await personFixture();
 
     const at = (placeName: string, startedYear: number, endedYear: number | null) =>
@@ -297,9 +297,8 @@ describe("what's public", () => {
     expect(
       person?.experience.map(({ name, roles }) => [name, roles.map((role) => role.started?.year)]),
     ).toStrictEqual([
-      ["Harbor Machines", [2020]],
+      ["Harbor Machines", [2020, 2012, 2010]],
       ["Tide Works", [2015]],
-      ["Harbor Machines", [2012, 2010]],
     ]);
   });
 
