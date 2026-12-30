@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +68,11 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalNumber
 
 /** From the middle of the buddy to the number beside it. */
-private val BUDDY_SIDE = 30.dp
+private val BUDDY_SIDE = 28.dp
+
+/** The buddy's bubble, whose small corner is on the side it stands. */
+private val SAID_AHEAD = RoundedCornerShape(14.dp, 14.dp, 14.dp, 4.dp)
+private val SAID_BEHIND = RoundedCornerShape(14.dp, 14.dp, 4.dp, 14.dp)
 
 enum class RoadCloser { Trickster, Call }
 
@@ -305,26 +310,29 @@ internal fun RoadStrip(
                         )
                     }
                     if (progress != null && progress.total > 0) {
-                        // Level with the buddy's face: ahead of it, or behind where the page's edge can be near, at the
-                        // flag and while an earlier stage is open.
+                        // The buddy says it: ahead of it, or behind where the page's edge can be near, at the flag and
+                        // while an earlier stage is open. The small corner is toward who says it.
                         val behind = layout.atGoal || layout.selected in 0 until road.current
                         val start = if (behind) 0.dp else layout.here + BUDDY_SIDE
                         Box(
                             Modifier
                                 .align(Alignment.BottomStart)
-                                .offset(start, -below - (if (layout.onRoad || layout.atGoal) 0.dp else feet) - 36.dp)
+                                .offset(start, -below - (if (layout.onRoad || layout.atGoal) 0.dp else feet) - 35.dp)
                                 .width(if (behind) layout.here - BUDDY_SIDE else width - start),
                             contentAlignment = if (behind) Alignment.CenterEnd else Alignment.CenterStart,
                         ) {
                             Text(
                                 progress.words(),
+                                Modifier
+                                    .background(colors.tertiary.copy(alpha = 0.15f), if (behind) SAID_BEHIND else SAID_AHEAD)
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
                                 maxLines = 1,
                                 softWrap = false,
                                 style =
-                                    MaterialTheme.typography.titleMedium
+                                    MaterialTheme.typography.titleSmall
                                         .copy(fontWeight = FontWeight.SemiBold)
                                         .withTabularFigures(),
-                                color = colors.tertiary,
+                                color = colors.onTertiaryContainer,
                             )
                         }
                     }
