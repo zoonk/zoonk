@@ -9,6 +9,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   brandFixture,
   brandTopicFixture,
+  productFixture,
   productUseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
