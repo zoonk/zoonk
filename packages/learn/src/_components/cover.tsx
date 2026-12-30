@@ -155,7 +155,7 @@ export function CoverPicture({
   return (
     <span
       className={cn(
-        "relative grid place-items-center overflow-hidden",
+        "relative flex items-center justify-center overflow-hidden",
         getTint(subject),
         className,
       )}
