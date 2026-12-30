@@ -126,6 +126,9 @@ export function toOwnFileUrl({ baseUrl, url }: { baseUrl: string; url: string })
 /** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
 const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
 
+/** Keys whose values are pictures with their size, stored at `url`. */
+const FILE_KEYS = new Set(["clip", "cover", "image"]);
+
 function rewriteFileObject(
   value: Record<string, unknown>,
   toUrl: (url: string) => string,
@@ -136,7 +139,7 @@ function rewriteFileObject(
         return [key, toUrl(entry)];
       }
 
-      if (key === "image" && isPlainObject(entry) && typeof entry.url === "string") {
+      if (FILE_KEYS.has(key) && isPlainObject(entry) && typeof entry.url === "string") {
         return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
       }
 

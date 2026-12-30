@@ -8,11 +8,14 @@ import {
   brandSummarySchema as coreSummarySchema,
   sharedCompanySchema,
 } from "@zoonk/core/brands/directory/contract";
+import { companyCourseSchema } from "@zoonk/core/brands/lessons/company-course";
+import { nextCompanyLessonSchema } from "@zoonk/core/brands/lessons/contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
 import { planAgreedSchema } from "@zoonk/core/brands/problems/brand-request-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { paginationSchema } from "./common";
+import { playableLessonSchema } from "./library-lessons";
 import { brandPathParamsSchema } from "./paths";
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -219,6 +222,33 @@ export const brandCoursePathParamsSchema = brandPathParamsSchema
       .meta({ description: "The course's `slug`, in any language it's written in" }),
   })
   .meta({ id: "BrandCoursePathParams" });
+
+export const companyLessonPathParamsSchema = brandCoursePathParamsSchema
+  .extend({
+    place: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .meta({
+        description: "The lesson's place in its course, from 1",
+        param: { style: "simple" },
+      }),
+  })
+  .meta({ id: "CompanyLessonPathParams" });
+
+export const lessonVisitPathParamsSchema = brandPathParamsSchema
+  .extend({ lessonId: uuidSchema().meta({ description: "A lesson on the company's page" }) })
+  .meta({ id: "LessonVisitPathParams" });
+
+export const companyLessonSchema = z
+  .object({
+    brand: brandSummarySchema,
+    course: companyCourseSchema,
+    lesson: playableLessonSchema,
+    next: nextCompanyLessonSchema.nullable(),
+    place: z.int().min(1).meta({ description: "Its place in its course, from 1" }),
+  })
+  .meta({ id: "CompanyLesson" });
 
 export const academyCoursePathParamsSchema = brandPathParamsSchema
   .extend({ courseId: uuidSchema().meta({ description: "A course on the company's page" }) })

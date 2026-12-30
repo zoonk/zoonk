@@ -33,8 +33,10 @@ import {
 } from "../schemas/responses";
 import { PUBLIC_SECURITY } from "../security";
 import { brandPlanSchema } from "./brand-requests";
+import { companyLessonPaths } from "./company-lessons";
 
 export const brandPaths = {
+  ...companyLessonPaths,
   "/brands": {
     get: {
       description:

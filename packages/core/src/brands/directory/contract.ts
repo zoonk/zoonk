@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { brandCourseProductSchema, companyCourseSchema } from "../lessons/company-course";
 
 export const brandSummarySchema = z
   .object({
@@ -55,10 +56,6 @@ const brandNewsSchema = z
   .meta({ id: "BrandNews" });
 
 export type BrandNews = z.infer<typeof brandNewsSchema>;
-
-const brandCourseProductSchema = z
-  .object({ id: uuidSchema(), name: z.string(), slug: z.string() })
-  .meta({ description: "What the course is about", id: "BrandCourseProduct" });
 
 export const brandCourseSchema = z
   .object({
@@ -136,6 +133,12 @@ export const brandProfileSchema = brandSummarySchema
         description:
           "Every course on its page in the language asked for, in the page's order: the ones that help with what customers want to do, then the ones on how to use each product, then Zoonk's own, newest first",
       }),
+    companyCourses: z
+      .array(companyCourseSchema)
+      .meta({
+        description:
+          "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it. `allCourses` never has them",
+      }),
     hasJobs: z.boolean().meta({ description: "The company takes applications for a job now" }),
     links: z
       .array(z.string())
@@ -201,6 +204,9 @@ export const brandProductSchema = brandProductSummarySchema
       .nullable()
       .meta({ description: "A short text on what it is, or null until it's written" }),
     brand: brandSummarySchema,
+    companyCourses: z
+      .array(companyCourseSchema)
+      .meta({ description: "What the company teaches about this product, in its page's order" }),
     courses: z
       .array(brandCourseSchema)
       .meta({ description: "The brand's courses about this product, in its page's order" }),

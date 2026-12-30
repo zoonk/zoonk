@@ -43,7 +43,7 @@ export async function readProductParts({
   productSlug,
 }: {
   language: string;
-  page: Pick<PageParts, "allCourses" | "products">;
+  page: Pick<PageParts, "allCourses" | "companyCourses" | "products">;
   productSlug: string;
 }): Promise<ProductParts | null> {
   const listed = page.products.find(({ slug }) => slug === productSlug);
@@ -84,6 +84,7 @@ export async function readProductParts({
   return {
     ...listed,
     about: words[0]?.about ?? null,
+    companyCourses: page.companyCourses.filter(({ product }) => product.id === listed.id),
     courses,
     helpUrl: docsSource?.url ?? null,
     howTo: courses.filter(({ isHowTo }) => isHowTo).map(({ id }) => id),
