@@ -12,10 +12,10 @@ const NEW_LESSONS = 20;
 const LESSONS = { max: 3000, min: 100, start: 500, step: 100 };
 
 /**
- * An amount the slider changes, in the room its longest one takes: that one is in the same cell,
- * unseen, so the row wraps the same way at every value and the page under it stays still.
+ * What the slider changes, in the room its longest value takes: that one is in the same cell,
+ * unseen, so the text wraps the same way at every value and nothing moves under the finger.
  */
-function Held({ children, longest }: { children: string; longest: string }) {
+function Held({ children, longest }: { children: React.ReactNode; longest: React.ReactNode }) {
   return (
     <span className="brands-held">
       <span>{children}</span>
@@ -39,21 +39,21 @@ export function BillCard() {
       values: { price: price(cents) },
     });
 
-  const finished = t({
-    description:
-      "Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.",
-    message: "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}",
-    values: {
-      amount: new Intl.NumberFormat(getFormattingLocale(locale)).format(lessons),
-      count: lessons,
-    },
-  });
+  const finished = (count: number) =>
+    t({
+      description:
+        "Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.",
+      message: "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}",
+      values: { amount: new Intl.NumberFormat(getFormattingLocale(locale)).format(count), count },
+    });
 
   return (
     <div className="st-card st-plan">
       <div className="st-pn">
         <h2>
-          <BigQuantity>{finished}</BigQuantity>
+          <Held longest={<BigQuantity>{finished(LESSONS.max)}</BigQuantity>}>
+            <BigQuantity>{finished(lessons)}</BigQuantity>
+          </Held>
         </h2>
       </div>
       <input
@@ -61,7 +61,7 @@ export function BillCard() {
           description: "Names the slider that changes an example month's bill, for screen readers.",
           message: "Lessons finished in a month",
         })}
-        aria-valuetext={finished}
+        aria-valuetext={finished(lessons)}
         className="st-range"
         max={LESSONS.max}
         min={LESSONS.min}
