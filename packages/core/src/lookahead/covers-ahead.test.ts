@@ -1,10 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { describe, expect, it } from "vitest";
-import { payingCompany } from "../_test-utils/company-learner";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { holdChapterCovers } from "../brands/billing/hold-chapter-covers";
 import { PATH_NOW, pathGoalFixture } from "../stops/_test-utils/path-goal";
 import { listCoversAhead } from "./covers-ahead";
 
@@ -27,32 +23,6 @@ describe(listCoversAhead, () => {
       chapterIds: chapterIds.slice(0, 1),
       guestId: user.id,
       userId: user.id,
-    });
-  });
-});
-
-async function companyChapter(organizationId: string): Promise<string> {
-  const chapter = await libraryChapterFixture({ organizationId });
-  return chapter.id;
-}
-
-describe(holdChapterCovers, () => {
-  it("has a company pay for its own chapter's covers, and wait while its limit is full", async () => {
-    const [company, full] = await Promise.all([payingCompany(), payingCompany({ limit: 49 })]);
-
-    const [own, waiting] = await Promise.all(
-      [company, full].map(({ organizationId }) => companyChapter(organizationId)),
-    );
-
-    const ask = { guestId: null, runId: randomUUID() };
-
-    await expect(holdChapterCovers({ ...ask, chapterId: own ?? "" })).resolves.toStrictEqual({
-      holdId: expect.any(String),
-      status: "ready",
-    });
-
-    await expect(holdChapterCovers({ ...ask, chapterId: waiting ?? "" })).resolves.toStrictEqual({
-      status: "waiting",
     });
   });
 });

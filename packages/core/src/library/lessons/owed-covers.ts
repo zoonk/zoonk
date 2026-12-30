@@ -1,9 +1,6 @@
 import "server-only";
 import { type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 
-/** One chapter's call, measured on real chapters and rounded up. */
-export const CHAPTER_COVERS_MICROS = 40_000;
-
 /** Every try claims one, a step's retries included, so two runs' tries end a failure no retry fixes. */
 export const MAX_COVER_ATTEMPTS = 8;
 
@@ -57,7 +54,10 @@ export async function oweRewordedCover(
   }
 }
 
-/** For a person's change to what the lesson is: its chapters get their tries back too. */
+/**
+ * For Zoonk's own change to what the lesson is: its chapters get their tries back too. Never for a
+ * company's, which is free to make and would have Zoonk pay for a cover each time.
+ */
 export async function oweLessonCover(tx: TransactionClient, lessonId: string): Promise<void> {
   await dropLessonCover(tx, lessonId);
 

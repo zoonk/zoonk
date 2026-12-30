@@ -4,7 +4,10 @@ import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
 import { db, sql } from "@zoonk/db";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
-import { CHAPTER_COVERS_MICROS, MAX_COVER_ATTEMPTS, OWES_COVER } from "./owed-covers";
+import { MAX_COVER_ATTEMPTS, OWES_COVER } from "./owed-covers";
+
+/** One chapter's call, measured on real chapters and rounded up. */
+const CHAPTER_COVERS_MICROS = 40_000;
 
 /** Null when nothing is owed, the tries ran out, or the guest has to sign up first. */
 async function claimAttempt({
@@ -169,7 +172,8 @@ export async function draftChapterCovers({
 
 /**
  * Internal workflow bridge, the second step. A lesson renamed meanwhile still owes its cover, and so
- * does the whole chapter when staff changed one of its lessons, which starts its tries over. Raw, so
+ * does the whole chapter when staff changed one of its lessons, which starts its tries over. A try
+ * that left one out still counts, so renaming a lesson each time never keeps Zoonk paying. Raw, so
  * `updatedAt` stays: it tells clients the lesson itself changed.
  */
 export async function saveChapterCovers({
@@ -178,16 +182,17 @@ export async function saveChapterCovers({
   covers,
 }: ChapterCovers): Promise<"changed" | "written"> {
   return db.transaction(async (tx) => {
-    const { rowCount } = await tx.execute<never>(sql`
-      UPDATE library_chapters SET cover_attempts = 0
+    const { rowCount: isCurrent } = await tx.execute<never>(sql`
+      SELECT 1 FROM library_chapters
       WHERE id = ${chapterId}::uuid AND cover_attempts = ${attempt}
+      FOR NO KEY UPDATE
     `);
 
-    if (!rowCount) {
+    if (!isCurrent) {
       return "changed";
     }
 
-    await tx.execute<never>(sql`
+    const { rowCount: saved } = await tx.execute<never>(sql`
       UPDATE library_lessons lesson
       SET cover_line = cover.line, icon_id = cover."iconId", set_title = cover."setTitle"
       FROM jsonb_to_recordset(${JSON.stringify(covers)}::jsonb)
@@ -195,6 +200,12 @@ export async function saveChapterCovers({
       WHERE lesson.id = cover."lessonId" AND lesson.title = cover.title
         AND lesson.cover_line IS NULL
     `);
+
+    if (saved === covers.length) {
+      await tx.execute<never>(sql`
+        UPDATE library_chapters SET cover_attempts = 0 WHERE id = ${chapterId}::uuid
+      `);
+    }
 
     return "written";
   });

@@ -63,7 +63,6 @@
     "./brands/billing/handle-company-event": "./src/brands/billing/handle-company-event.ts",
     "./brands/billing/hold-answer-work": "./src/brands/billing/hold-answer-work.ts",
     "./brands/billing/hold-approved-rewrite": "./src/brands/billing/hold-approved-rewrite.ts",
-    "./brands/billing/hold-chapter-covers": "./src/brands/billing/hold-chapter-covers.ts",
     "./brands/billing/hold-company-work": "./src/brands/billing/hold-company-work.ts",
     "./brands/billing/hold-fix-media": "./src/brands/billing/hold-fix-media.ts",
     "./brands/billing/hold-lesson-upkeep": "./src/brands/billing/hold-lesson-upkeep.ts",
