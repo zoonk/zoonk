@@ -1,6 +1,6 @@
 ---
 name: zoonk-video
-description: Use when asked for a Zoonk launch, product, feature or promo film with music, a new cut or language of one, a new film style, or a numbers card, or to update one.
+description: Use when asked for a Zoonk launch, product, feature or promo film with music, a new cut or language of one, a new film style, or a chart or code card for an engineering post, or to update one.
 ---
 
 # Zoonk films
@@ -24,7 +24,7 @@ A new cut, language or fix of an existing film keeps its style, so there's nothi
 ## Then
 
 - **A film:** follow [making a film](references/films.md).
-- **A numbers card:** one measured result as a before-and-after chart. It has its own look, so skip the question and follow [numbers cards](references/numbers-cards.md).
+- **A card for an engineering post:** one measured result as a before-and-after chart, or a few lines of code. It has its own look, so skip the question and follow [cards](references/numbers-cards.md).
 
 Post images, carousels and short silent clips come from the [social pictures](../zoonk-social-post/references/pictures.md).
 
