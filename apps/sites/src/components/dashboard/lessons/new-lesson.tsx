@@ -4,6 +4,7 @@ import { startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
 import { type LessonDraft, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { PicturePlace } from "@zoonk/editor/page-lesson/pick-picture";
+import { useFilesOnPage } from "@zoonk/editor/page-lesson/use-files-on-page";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -182,6 +183,7 @@ function PicturesStep({
   onFiles: (files: File[]) => void;
 }) {
   const t = useExtracted();
+  useFilesOnPage((files) => !busy && onFiles(files));
 
   return (
     <div className="flex flex-col gap-6">
