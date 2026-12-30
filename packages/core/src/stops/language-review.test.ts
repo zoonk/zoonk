@@ -121,6 +121,42 @@ function pickOption({
   };
 }
 
+/** A Review whose first screens are a line to write that no model has checks left for today. */
+async function reviewNobodyCanCheck({ screens: count }: { screens: number }) {
+  const { goal, lessons } = await studiedLanguage(LESSONS);
+  const { userId } = goal;
+  const { ids, screens } = await openedNextBlock(goal.id);
+
+  const { id: stepId } = foundRow(
+    await db.query.steps.findFirst({
+      where: { kind: "typedAnswer", lessonId: pick(lessons, 0).id },
+    }),
+  );
+
+  const written = must((await loadLessonScreens({ stepIds: [stepId], userId })).get(stepId));
+  const unchecked = screens.slice(0, count).map(({ itemId }) => ({ ...written, itemId }));
+  const rest = screens.slice(count);
+
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }),
+  );
+
+  await Promise.all([
+    db
+      .update(tables.studySessionBlocks)
+      .set({ payload: { ...readBlockPayload(block), screens: [...unchecked, ...rest] } })
+      .where(eq(tables.studySessionBlocks.id, ids.blockId)),
+    db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: stepId, userId }))),
+  ]);
+
+  const send = (itemId: string, answer: LessonStepAnswer) =>
+    answerBlockScreen({ ...ids, input: { answer, durationMs: 4000, itemId, timeZone: PATH_ZONE } });
+
+  return { goal, ids, rest, send, unchecked };
+}
+
 describe("a language Review", () => {
   it("plays ten screens that bring words back, and asks ten questions in an app that can't show them", async () => {
     freezeClock(PATH_NOW);
@@ -217,41 +253,9 @@ describe("a language Review", () => {
 
   it("saves nothing for an answer nobody could check, and goes on to the end", async () => {
     freezeClock(PATH_NOW);
-    const { goal, lessons } = await studiedLanguage(LESSONS);
+    const { goal, ids, rest, send, unchecked } = await reviewNobodyCanCheck({ screens: 1 });
     const { userId } = goal;
-    const { ids, screens } = await openedNextBlock(goal.id);
-
-    const { id: stepId } = foundRow(
-      await db.query.steps.findFirst({
-        where: { kind: "typedAnswer", lessonId: pick(lessons, 0).id },
-      }),
-    );
-
-    // Which screens a Review picks is up to chance, so this one gets a line to write.
-    const [first, ...rest] = screens;
-    const { itemId } = must(first);
-
-    const written = must((await loadLessonScreens({ stepIds: [stepId], userId })).get(stepId));
-
-    const block = foundRow(
-      await db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }),
-    );
-
-    await db
-      .update(tables.studySessionBlocks)
-      .set({ payload: { ...readBlockPayload(block), screens: [{ ...written, itemId }, ...rest] } })
-      .where(eq(tables.studySessionBlocks.id, ids.blockId));
-
-    // The day's model grades of this screen are used up, so only a listed answer can be checked.
-    await db
-      .insert(tables.modelGrades)
-      .values(Array.from({ length: 5 }, () => ({ questionId: stepId, userId })));
-
-    const send = (screenItemId: string, answer: LessonStepAnswer) =>
-      answerBlockScreen({
-        ...ids,
-        input: { answer, durationMs: 4000, itemId: screenItemId, timeZone: PATH_ZONE },
-      });
+    const { itemId } = must(unchecked[0]);
 
     const words = () =>
       db.query.learnerWords.findMany({ orderBy: { id: "asc" }, where: { userId } });
@@ -273,6 +277,28 @@ describe("a language Review", () => {
 
     await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
       completion: { correct: 9, total: 9 },
+    });
+  });
+
+  it("ends without a verdict or a reward when nobody could check any of its answers", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, ids, send, unchecked } = await reviewNobodyCanCheck({ screens: 10 });
+
+    for (const { itemId } of unchecked) {
+      // oxlint-disable-next-line no-await-in-loop -- One answer at a time, as a learner gives them.
+      await expect(
+        send(itemId, { kind: "typedAnswer", text: "Something else entirely" }),
+      ).resolves.toMatchObject({ result: { checked: false } });
+    }
+
+    await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
+      completion: { brainPower: 0, correct: 0, total: 0 },
+      status: "ready",
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: expect.stringMatching(/^lesson:/u),
+      review: null,
     });
   });
 
