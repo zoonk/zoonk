@@ -28,7 +28,7 @@ export function CoursesIdea() {
               message:
                 "A booking app’s academy, opening on a course about clients who don’t show up.",
             })}
-            at={[-20, 90, 310, -5]}
+            at={[0, 90, 310, -5]}
             cut={520}
             name="booking"
             phone={[14, 20, 205, -5]}
@@ -39,7 +39,7 @@ export function CoursesIdea() {
               message:
                 "A robot maker’s academy, opening on a course about running a machine all night.",
             })}
-            at={[300, 190, 310, 4]}
+            at={[320, 190, 310, 4]}
             cut={540}
             layer={3}
             name="robots"

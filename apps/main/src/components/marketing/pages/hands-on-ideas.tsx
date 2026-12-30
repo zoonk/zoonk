@@ -137,7 +137,7 @@ export async function getWritingIdea(): Promise<ToolIdea> {
           phone={[28, 30, 320, 2]}
         />
         <Prop
-          at={[400, -10, 220, 8]}
+          at={[-70, 330, 220, -8]}
           layer={1}
           name="creative-writing"
           phone={[262, -52, 124, 8]}
