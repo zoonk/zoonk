@@ -6,6 +6,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { resolveCourseRoute } from "../catalog/resolve-catalog-route";
+import { listSitemapBrands } from "./brands";
 import { listSitemapCourses } from "./courses";
 import { listSitemapLibraryChapters } from "./library-chapters";
 import { listSitemapLibraryLessons } from "./library-lessons";
@@ -32,6 +33,22 @@ async function homeChapter() {
   return { chapter, course, org };
 }
 
+/** What a company gets when somebody adds it to their work: a page with one line on it. */
+async function addAsWorkplace(organizationId: string) {
+  await Promise.all([
+    db
+      .insert(tables.brandLookups)
+      .values({ key: organizationId, organizationId, runId: organizationId }),
+    db
+      .insert(tables.brandPages)
+      .values({ example: "", language: "pt", line: "Faz barcos.", organizationId }),
+  ]);
+}
+
+async function listedBrands() {
+  return listAllPages({ list: listSitemapBrands, resource: "brands" });
+}
+
 async function listedLessons() {
   return listAllPages({ list: listSitemapLibraryLessons, resource: "library-lessons" });
 }
@@ -55,7 +72,10 @@ describe("a company whose page was taken down", () => {
       ].map(({ org, removedAt }) => ({ organizationId: org.id, previewKey: org.id, removedAt })),
     );
 
-    const [courses, chapters, lessons, page, openPage] = await Promise.all([
+    await Promise.all([removed, open].map(({ org }) => addAsWorkplace(org.id)));
+
+    const [brands, courses, chapters, lessons, page, openPage] = await Promise.all([
+      listedBrands(),
       listAllPages({ list: listSitemapCourses, resource: "courses" }),
       listedChapters(),
       listedLessons(),
@@ -65,20 +85,33 @@ describe("a company whose page was taken down", () => {
     ]);
 
     const slugs = [
+      ...brands.map(({ slug }) => slug),
       ...courses.map(({ courseSlug }) => courseSlug),
       ...chapters.map(({ chapterSlug }) => chapterSlug),
       ...lessons.map(({ lessonSlug }) => lessonSlug),
     ];
 
     expect(slugs).toStrictEqual(
-      expect.arrayContaining([open.course.slug, open.chapter.slug, kept?.slug]),
+      expect.arrayContaining([open.org.slug, open.course.slug, open.chapter.slug, kept?.slug]),
     );
 
+    expect(slugs).not.toContain(removed.org.slug);
     expect(slugs).not.toContain(removed.course.slug);
     expect(slugs).not.toContain(removed.chapter.slug);
     expect(slugs).not.toContain(lesson?.slug);
     expect(page).toMatchObject({ isListed: false, kind: "library" });
     expect(openPage).toMatchObject({ isListed: true, kind: "library" });
+  });
+});
+
+describe(listSitemapBrands, () => {
+  it("lists a company with nothing to learn yet, so a search for its name finds it", async () => {
+    const { id, slug } = await organizationFixture({ kind: "brand" });
+    await addAsWorkplace(id);
+
+    const brands = await listedBrands();
+
+    expect(brands.filter((brand) => brand.slug === slug)).toStrictEqual([{ language: "pt", slug }]);
   });
 });
 
