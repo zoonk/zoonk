@@ -121,25 +121,22 @@ fun ProductMark(
     size: Dp = companyMarkSize(),
 ) {
     val colors = MaterialTheme.colorScheme
-    val tile =
-        Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * CORNER_SHARE))
-            .background(colors.surfaceContainerHigh)
-            .clearAndSetSemantics {}
+    val shape = RoundedCornerShape(size * CORNER_SHARE)
+    val tile = Modifier.size(size).clip(shape).clearAndSetSemantics {}
     var pictureFailed by remember(image) { mutableStateOf(false) }
 
     if (image != null && !pictureFailed) {
         AsyncImage(
             model = image,
             contentDescription = null,
-            modifier = tile,
+            // So a picture on white still has the tile's shape on a white page.
+            modifier = tile.background(Color.White).border(1.dp, colors.onSurface.copy(alpha = EDGE_ALPHA), shape),
             contentScale = ContentScale.Crop,
             onError = { pictureFailed = true },
         )
         return
     }
-    MarkLetters(markLetter(name), size, LETTERS_SHARE, colors.onSurface, tile)
+    MarkLetters(markLetter(name), size, LETTERS_SHARE, colors.onSurface, tile.background(colors.surfaceContainerHigh))
 }
 
 @Composable

@@ -88,7 +88,7 @@ async function readLines(periodId: string): Promise<Line[]> {
 }
 
 function describe(line: Line): string {
-  return line.kind === "ai" ? "AI usage" : `Finished lessons (${line.count})`;
+  return line.kind === "ai" ? "AI usage" : `Completed lessons (${line.count})`;
 }
 
 type Bill = {

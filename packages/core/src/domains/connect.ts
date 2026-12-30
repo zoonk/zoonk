@@ -9,8 +9,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { z } from "zod";
-import { customHostname } from "../brands/pages/address";
+import { OWN_DOMAIN, customAddress } from "../brands/pages/address";
 import { hasTxt } from "../brands/pages/proofs";
 import { toRegistrableDomain } from "../library/products/registrable-domain";
 import { domainProof } from "./lifecycle";
@@ -19,15 +18,40 @@ import { inspectDomain } from "./vercel";
 
 const TOKEN_BYTES = 32;
 
-export const domainNameSchema = z.string().transform(customHostname).pipe(z.string());
+/** `invalid`: nobody, or not them, can have it. `taken`: somebody proved it's theirs. `full`: they have one already. */
+type AddedDomain = "added" | "full" | "invalid" | "taken" | "unpaid";
 
-/** `taken`: somebody proved it's theirs. `full`: they have one already. */
-type AddedDomain = "added" | "full" | "taken" | "unpaid";
+/** The address someone typed, when it's one they can have: only Zoonk's own company has one on its website. */
+async function readHostname(
+  tx: TransactionClient,
+  { hostname, owner }: { hostname: string; owner: DomainOwner },
+): Promise<string | null> {
+  const address = customAddress(hostname);
+
+  if (address?.domain !== OWN_DOMAIN) {
+    return address?.hostname ?? null;
+  }
+
+  const zoonk =
+    "organizationId" in owner &&
+    (await tx.query.organizations.findFirst({
+      columns: { id: true },
+      where: { domain: OWN_DOMAIN, id: owner.organizationId },
+    }));
+
+  return zoonk ? address.hostname : null;
+}
 
 export async function addDomain(
   tx: TransactionClient,
-  { hostname, owner }: { hostname: string; owner: DomainOwner },
+  { hostname: typed, owner }: { hostname: string; owner: DomainOwner },
 ): Promise<AddedDomain> {
+  const hostname = await readHostname(tx, { hostname: typed, owner });
+
+  if (!hostname) {
+    return "invalid";
+  }
+
   const row = { organizationId: null, userId: null, ...owner };
 
   const [isPaid, own, proved] = await Promise.all([
