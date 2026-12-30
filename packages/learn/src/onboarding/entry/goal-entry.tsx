@@ -64,9 +64,9 @@ export function GoalEntry({
       bar={!section && <GoalEntrySubmit busy={sending} hasMaterial={hasMaterial} form={formId} />}
       className={cn(section && "gap-4")}
     >
-      {section ? (
-        <PageSectionTitle className={host.titleClassName}>{t("Start a goal")}</PageSectionTitle>
-      ) : (
+      {section && host.keepsTitle && <PageSectionTitle>{t("Start a goal")}</PageSectionTitle>}
+
+      {!section && (
         <OnboardingHeading>
           <OnboardingTitle>{t("What do you want to learn?")}</OnboardingTitle>
           {fromSharedPlan && (

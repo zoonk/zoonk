@@ -156,7 +156,7 @@ async function FirstGoal({
         </>
       }
       initialDraft={draft}
-      keepsTitle={explanation !== null || pageMission !== null}
+      keepsTitle={explanation !== null}
       needsAccount={needsAccount}
       planId={null}
       readyLessons={readyLessons}
