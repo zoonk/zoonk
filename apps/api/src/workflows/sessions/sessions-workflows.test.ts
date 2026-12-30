@@ -129,6 +129,7 @@ describe(sessionPreparationWorkflow, () => {
           lessonId: lesson.id,
           planId: plan.id,
           position: index,
+          stageId: index < 2 ? 1 : 2,
         }),
       ),
     );
