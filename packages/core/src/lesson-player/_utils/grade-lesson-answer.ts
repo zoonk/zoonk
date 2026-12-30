@@ -123,8 +123,8 @@ function gradeByCode(input: CodeGrade): LessonAnswerVerdict | null {
 }
 
 /**
- * A line built from its screen's own tiles that no listed answer matches, where that list can't say
- * it's wrong: a conversation reply has none, and any other line's may not be written yet.
+ * A line built from its screen's own tiles that no listed answer matches. It can still be right: a
+ * conversation reply has no list, and any other line's never has every order people say.
  */
 function readUnlistedLine({
   answer,
@@ -138,9 +138,8 @@ function readUnlistedLine({
   }
 
   const { exercise } = step;
-  const isListed = answer.kind !== "reply" && !exercise.sentence?.ordersPending;
 
-  if (isListed || !isBuiltFromTiles({ answer, exercise })) {
+  if (!isBuiltFromTiles({ answer, exercise })) {
     return null;
   }
 

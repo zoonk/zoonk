@@ -349,18 +349,17 @@ public enum LessonGrading {
       let key = arrangementKey(words, joiner: joiner)
       let isLessonOrder = key == arrangementKey(expected, joiner: joiner)
       let otherOrders = isListening ? sentence.otherTranslationOrders : sentence.otherSentenceOrders
-      let isCorrect =
-        isLessonOrder || otherOrders.contains { arrangementKey($0, joiner: joiner) == key }
 
-      // A reply no listed order matches may still be right where it was sent, which only the
-      // server judges.
-      if !isCorrect && (sentence.ordersPending || exercise.kind == .reply) {
+      // A line no listed order matches may still be right, which only the server judges.
+      guard
+        isLessonOrder || otherOrders.contains(where: { arrangementKey($0, joiner: joiner) == key })
+      else {
         return nil
       }
 
       // Right in another order, the verdict still shows the lesson's own version.
       return LocalGrade(
-        isCorrect: isCorrect,
+        isCorrect: true,
         answerText: words.joined(separator: exercise.kind == .reply && joiner.isEmpty ? "" : " "),
         correctAnswer: isLessonOrder ? nil : isListening ? sentence.translation : sentence.sentence,
         feedback: sentence.explanation)

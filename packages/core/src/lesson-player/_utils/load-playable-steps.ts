@@ -158,8 +158,6 @@ async function loadExerciseResources({
       distractors: link.distractors,
       explanation: link.explanation,
       id: link.sentence.id,
-      // Even once writing it was given up on: no list says which other orders are wrong.
-      ordersPending: link.ordersOwedAt !== null,
       otherSentenceOrders: link.otherSentenceOrders,
       otherTranslationOrders: link.otherTranslationOrders,
       romanization: link.sentence.romanization,
