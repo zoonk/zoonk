@@ -11,6 +11,7 @@ import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
 import { practicePlace } from "./_utils/lesson-place";
 import {
   type ExplainingStep,
+  endsInProduct,
   getExplanationsAfter,
   getQuickCheckQueue,
   isQuestionStep,
@@ -164,12 +165,7 @@ function getPrimaryAction(
 }
 
 function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
-  if (!step || state.run.status === "refused") {
-    return false;
-  }
-
-  // It ends on a button into the company's product, so there's nothing after it to turn to.
-  if (step.kind === "explanation" && step.content.action) {
+  if (!step || state.run.status === "refused" || endsInProduct(step)) {
     return false;
   }
 

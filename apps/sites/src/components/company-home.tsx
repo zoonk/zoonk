@@ -14,7 +14,9 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
   return (
     <CompanyPageMain>
-      <CompanyPageTitle end={<SocialLinks className="shrink-0" links={profile.links} />}>
+      <CompanyPageTitle
+        end={<SocialLinks className="shrink-0 max-lg:hidden" links={profile.links} />}
+      >
         {page?.line ?? name}
       </CompanyPageTitle>
       <CompanyLessons
@@ -27,6 +29,8 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
         topics={profile.topics}
         website={website}
       />
+      {/* A phone's first screen belongs to the product, so where else the company is comes last. */}
+      <SocialLinks className="pt-10 lg:hidden" links={profile.links} />
     </CompanyPageMain>
   );
 }

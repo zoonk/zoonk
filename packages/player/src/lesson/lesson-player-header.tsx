@@ -169,7 +169,7 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
             <LessonClose />
           </TaskHeaderSide>
 
-          <TaskHeaderMiddle className="w-[min(58vw,22rem)] flex-col">
+          <TaskHeaderMiddle className="w-[min(58vw,22rem)] flex-col **:data-[slot=task-header-segments]:pb-0">
             <TaskHeaderTitle spoken title={lesson.title} />
             {state.phase !== "completed" && <LessonProgress />}
           </TaskHeaderMiddle>

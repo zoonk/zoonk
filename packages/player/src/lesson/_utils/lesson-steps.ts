@@ -143,3 +143,8 @@ export function getQuickCheckQueue({
   const checks = queue.filter((id) => steps[id]?.kind === "check" && firstVerdicts[id] !== true);
   return [...new Set(checks)];
 }
+
+/** A company's lesson ends on a button into its product, so there's no screen after it to turn to. */
+export function endsInProduct(step: PlayableLibraryStep | null): boolean {
+  return step?.kind === "explanation" && step.content.action !== undefined;
+}
