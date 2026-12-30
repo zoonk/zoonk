@@ -114,6 +114,7 @@ test.describe("Learning tabs frame", () => {
 
     await expect(page.locator("html[data-same-page]")).toBeAttached();
 
+    await page.unrouteAll({ behavior: "ignoreErrors" });
     await page.context().close();
   });
 
