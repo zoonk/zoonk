@@ -3,6 +3,7 @@ package com.zoonk.android.feature.home
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -124,7 +126,19 @@ internal fun PageMissionRow(
         onClick = open,
         leadingIsGlyph = false,
         leading = {
-            MissionRowRing(done, mission.steps.size, besideLessons) { size -> PersonPhoto(offer.name, offer.photo, size) }
+            MissionRowRing(done, mission.steps.size, besideLessons) { size ->
+                // Initials don't read at this size.
+                if (offer.photo == null) {
+                    Icon(
+                        painterResource(R.drawable.ic_person),
+                        contentDescription = null,
+                        modifier = Modifier.size(size * 0.75f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    PersonPhoto(offer.name, offer.photo, size)
+                }
+            }
         },
         supporting = next?.let { { Text(it.label()) } },
         meta = { DoneOfTotal(done, mission.steps.size) },

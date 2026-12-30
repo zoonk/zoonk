@@ -47,13 +47,15 @@ struct PageMissionRow: View {
         }
       ) {
         MissionsRing(done: mission.done, total: mission.steps.count, lineWidth: size / 16) {
-          // Initials don't read at this size.
-          if session.account?.user.image == nil {
-            Image(systemName: "person.fill").resizable().scaledToFit()
-              .foregroundStyle(.mutedForeground).frame(width: size * 0.5, height: size * 0.5)
-          } else {
-            AccountAvatar(user: session.account?.user, size: size * 0.8)
-          }
+          Group {
+            // Initials don't read at this size.
+            if session.account?.user.image == nil {
+              Image(systemName: "person").resizable().scaledToFit().fontWeight(.medium)
+                .foregroundStyle(.mutedForeground).frame(width: size * 0.44, height: size * 0.44)
+            } else {
+              AccountAvatar(user: session.account?.user, size: size * 0.75)
+            }
+          }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }.frame(width: size, height: size).accessibilityHidden(true)
       } value: {
         Text("\(mission.done) of \(mission.steps.count)", tableName: "DesignSystem")
