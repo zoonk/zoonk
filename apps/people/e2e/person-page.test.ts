@@ -63,6 +63,28 @@ test("a page opens on experience, and each tab opens from what was loaded ahead"
   await expect(page.getByRole("link", { name: /A boat in two halves/u })).toBeVisible();
 });
 
+test("the words around a page are in the visitor's language, or else its owner's", async ({
+  request,
+}) => {
+  const read = async (language: string) => {
+    const page = await request.get(urlOf(NORA, "/skills"), {
+      headers: { "accept-language": language },
+    });
+
+    return page.text();
+  };
+
+  const [portuguese, japanese, unknown] = await Promise.all([
+    read("pt-BR,pt;q=0.9,en;q=0.8"),
+    read("zh-CN,zh;q=0.9,ja;q=0.8"),
+    read("nl"),
+  ]);
+
+  expect(portuguese).toContain("<title>Habilidades · Nora Lindqvist</title>");
+  expect(japanese).toContain("<title>スキル · Nora Lindqvist</title>");
+  expect(unknown).toContain("<title>Skills · Nora Lindqvist</title>");
+});
+
 test("a project opens from its picture and leads to the others", async ({ page }) => {
   const boat = await findBoat();
   await openWithPrefetched(page, boat);

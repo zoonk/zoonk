@@ -1,8 +1,8 @@
-import { readThisAddress } from "@/lib/read-address";
+import { OWN_LANGUAGE } from "@/lib/language";
+import { readLanguage } from "@/lib/read-address";
 import { UNLISTED_ADDRESS } from "@/lib/unlisted";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import "../globals.css";
+import "../../globals.css";
 
 /**
  * The folder is `[address]`, never `[host]`: Vercel's router puts the request's own host in place of
@@ -14,15 +14,12 @@ import "../globals.css";
 export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
-  return [{ address: UNLISTED_ADDRESS }];
+  return [{ address: UNLISTED_ADDRESS, lang: OWN_LANGUAGE }];
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/[address]">) {
-  const found = await readThisAddress();
-  const language = found?.status === "here" ? found.person.language : DEFAULT_LOCALE;
-
+export default async function RootLayout({ children }: LayoutProps<"/[address]/[lang]">) {
   return (
-    <html className={FONT_VARIABLES} lang={language}>
+    <html className={FONT_VARIABLES} lang={await readLanguage()}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

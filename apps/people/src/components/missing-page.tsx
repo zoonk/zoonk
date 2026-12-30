@@ -36,7 +36,9 @@ export async function MissingPage() {
     <>
       {found?.status === "here" ? (
         <PersonFrame current={null} person={found.person}>
-          <h1 className="text-headline pt-5 pb-6 lg:pt-14">{t("Page not found")}</h1>
+          <h1 className="pt-5 pb-6 text-2xl font-semibold tracking-tight lg:pt-10">
+            {t("Page not found")}
+          </h1>
           <PhoneTabs current={null} person={found.person} />
         </PersonFrame>
       ) : (
