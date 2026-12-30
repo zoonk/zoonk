@@ -1,5 +1,5 @@
 // A pipe that hides a failing test. Copy this file to start a card that shows code.
-// Mark parts with <span class="bad|good|quiet">, and write < as &lt; in the code.
+// Mark parts with <span class="bad|good|quiet">, and write & as &amp; and < as &lt; in the code.
 window.NUMBERS = {
   name: "pipefail",
   copy: {

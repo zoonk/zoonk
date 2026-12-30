@@ -64,6 +64,10 @@ try {
   await browser.close();
 }
 
+const files = shots.map(({ file, lang }) => join(lang, file));
+const repeated = files.filter((file, index) => files.indexOf(file) !== index);
+failures.push(...repeated.map((file) => `${file} is drawn twice: give each card its own name`));
+
 if (failures.length > 0) {
   throw new Error(`Nothing saved:\n${failures.join("\n")}`);
 }

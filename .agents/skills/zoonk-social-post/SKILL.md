@@ -38,7 +38,7 @@ media/<yyyy-mm>-<campaign>/  the pictures, stored once, and a README: what it an
 
 Its `AGENTS.md` has the rules for a posts file; read it before writing one. The two that shape every post: each text goes in its own `text` code block, so it copies in one click, and pictures are links with their alt text beside them, never embedded, since embedded ones push the texts apart.
 
-The media is drawn again from the Zoonk commit its README names, so a post the studio can't draw yet is added there first.
+The media is drawn again from the Zoonk commit its README names, so a product picture the studio can't draw yet is added there first. An engineering post's cards keep their data files beside them, with the script that proves the post.
 
 ## Never
 

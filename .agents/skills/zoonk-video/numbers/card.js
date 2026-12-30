@@ -86,6 +86,9 @@ function drawChart(card, data, copy) {
 function draw(data) {
   const copy = data.copy[lang];
   if (!copy) throw new Error(`${data.name} has no copy for "${lang}"`);
+  if (Boolean(data.rows) === Boolean(copy.code)) {
+    throw new Error(`${data.name} (${lang}) needs either rows for a chart or code for a panel`);
+  }
   const card = document.getElementById("card");
   card.dataset.scheme = scheme;
 

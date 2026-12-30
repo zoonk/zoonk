@@ -10,7 +10,7 @@ What each platform needs, with where each claim comes from. Studies here are obs
 
 ## X
 
-- **No length limit to write for:** everyone can publish long posts ([Engadget](https://www.engadget.com/2356544/x-free-users-long-form-articles/)). A launch still travels best in a sentence or so, with no hashtags; an explanation takes the room it needs.
+- **Write at the length the content needs,** never to 280 characters: a launch travels best in a sentence or so, with no hashtags, and an explanation takes the room it needs.
 - **Launches carry a product video.**
 - **The link goes in the post.** X says it doesn't penalize them ([Axios](https://www.axios.com/newsletters/axios-media-trends-a6e42ba0-ae85-11f0-87d6-3dbac628b68f)), but they can get less engagement ([Buffer](https://buffer.com/resources/links-on-x/)), so measure clicks as well as views.
 - **Formats:** text gets the most engagement, then video, then images ([Buffer](https://buffer.com/resources/links-on-x/)). A thread of replies, one feature or one step each, keeps the lead post short.

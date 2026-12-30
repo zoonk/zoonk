@@ -42,7 +42,7 @@ Keep the script beside the pictures, so the next person can run it.
 
 ## The tone
 
-A developer telling another what they found. Two of ours:
+A developer telling another what they found. One of ours, short because it has one step:
 
 > Every time we uploaded our Android app, a robot asked our AI to write it a study plan.
 >
@@ -52,18 +52,13 @@ A developer telling another what they found. Two of ours:
 >
 > If a button in your app calls AI, check whether Google's robot is pressing it too.
 
-> Dá para achar um índice que falta no banco com 50 linhas na tabela, no seu notebook.
+> Toda vez que a gente subia uma versão nova do app Android, um robô pedia um plano de estudos para a nossa IA.
 >
-> Parece impossível. Com pouco dado tudo é rápido, e o Postgres nem usa os índices que existem.
+> O robô é do Google. Ele abre cada versão e sai tocando nas telas atrás de travamentos. Repetimos o passeio num emulador: 142 chamadas de IA para um aluno que não existe.
 >
-> Nossa checagem pede para ele evitar ler tabelas inteiras e então mostrar o plano. Se mesmo assim ele quer ler tudo para filtrar, não existe índice que ajude.
+> Agora ele recebe a cópia de um plano pronto. No mesmo teste, foram 4.
 >
-> BEGIN;
-> SET LOCAL enable_seqscan = off;
-> EXPLAIN (GENERIC_PLAN) SELECT ...;
-> ROLLBACK;
->
-> Procure "Seq Scan" com "Filter". Precisa do Postgres 16 ou mais novo.
+> Se algum botão do seu app chama IA, veja se o robô do Google também não está apertando.
 
 - **Use the technical name** when there is one: O(n²), ISR, `React.lazy`, p90. Describing a known thing in everyday words ("measure them", "pages nobody came back to") sounds like an ad for it. Explain only what's ours or what few developers know.
 - **Plain verbs, stated flatly:** "we reduced", "made", "switched from X to Y". No number saved for a punchline, no line about how it felt.
