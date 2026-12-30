@@ -327,7 +327,20 @@ async function openLesson({
   return completeLessonContentStep({ lessonId, workflowRunId });
 }
 
+/** Planning it can split it into several lessons or rename it, whether its writing then ends well. */
 async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
+  const { analytics, planGoalId } = run.input;
+
+  try {
+    return await publishLesson(run);
+  } finally {
+    if (planGoalId) {
+      await startGoalCovers({ goalId: planGoalId, platform: analytics?.platform });
+    }
+  }
+}
+
+async function publishLesson(run: LessonRun): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 
@@ -342,11 +355,6 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
   if (isLanguage) {
     await startLanguageLessonRuns({ analytics, lessonId });
     await writeLessonAfter(orderIn(run.input));
-  }
-
-  // Planning it can split it into several lessons or rename it.
-  if (run.input.planGoalId) {
-    await startGoalCovers({ goalId: run.input.planGoalId, platform: analytics?.platform });
   }
 
   if (check && (check.review || check.cite)) {
