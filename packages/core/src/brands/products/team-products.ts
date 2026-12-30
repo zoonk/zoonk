@@ -11,7 +11,13 @@ import { listOwnWebsites } from "../websites/own-websites";
  * Every name the company's products answer to, ones it removed included, since no two share one.
  * `gone` left with a website that isn't connected anymore, so only that website brings it back.
  */
-export type ProductName = { id: string; keys: string[]; state: "gone" | "listed" | "removed" };
+export type ProductName = {
+  id: string;
+  imageUrl: string | null;
+  keys: string[];
+  name: string;
+  state: "gone" | "listed" | "removed";
+};
 
 async function listProductNames(organizationId: string): Promise<ProductName[]> {
   const [products, { websites }] = await Promise.all([
@@ -20,6 +26,8 @@ async function listProductNames(organizationId: string): Promise<ProductName[]> 
         aliases: true,
         archivedAt: true,
         id: true,
+        imageUrl: true,
+        name: true,
         normalizedName: true,
         websiteDocumentId: true,
       },
@@ -29,12 +37,13 @@ async function listProductNames(organizationId: string): Promise<ProductName[]> 
     listOwnWebsites(organizationId),
   ]);
 
-  return products.map(({ aliases, archivedAt, id, normalizedName, websiteDocumentId }) => {
+  return products.map(({ aliases, archivedAt, normalizedName, websiteDocumentId, ...product }) => {
     const canReturn =
       websiteDocumentId === null || websites.some((website) => website.id === websiteDocumentId);
 
     const left = canReturn ? "removed" : "gone";
-    return { id, keys: [normalizedName, ...aliases], state: archivedAt ? left : "listed" };
+    const keys = [normalizedName, ...aliases];
+    return { ...product, keys, state: archivedAt ? left : "listed" };
   });
 }
 

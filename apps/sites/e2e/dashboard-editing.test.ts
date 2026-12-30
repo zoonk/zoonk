@@ -145,10 +145,7 @@ test("keeps what someone typed in a sheet that closes under them, until it's pub
   await expect(title).toHaveValue("");
 });
 
-test("adds a product by hand, and brings it back by its name once it's removed", async ({
-  page,
-  visitSite,
-}) => {
+test("adds a product by hand, and puts it back once it's removed", async ({ page, visitSite }) => {
   const { cookie, host, organization } = await ownCompany();
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/products`);
@@ -187,11 +184,10 @@ test("adds a product by hand, and brings it back by its name once it's removed",
   await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible();
   await expect(receipts).toBeHidden();
 
-  await add.click();
-  await name.fill("papertrail receipts");
-  await sheet.getByRole("button", { name: "Put back" }).click();
+  await page.getByRole("button", { name: "Removed products" }).click();
+  await page.getByRole("button", { name: "Put “Papertrail Receipts” back" }).click();
 
-  await expect(title).toBeVisible();
+  await expect(receipts).toBeVisible();
 });
 
 test("adds a job from another posting's list, a line each, with the place typed as its row is pressed", async ({

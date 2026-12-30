@@ -208,15 +208,13 @@ export async function companyWorld() {
     stepId: worked.id,
   });
 
-  const [website, page, secondProduct, removedProduct, productPicture, openingLine] =
-    await Promise.all([
-      secondWebsite(site.organization),
-      companyAcademy({ organizationId, productId: site.product.id }),
-      productFixture({ name: "Papertrail Quotes", organizationId }),
-      productFixture({ archivedAt: new Date(), name: "Papertrail Stamps", organizationId }),
-      mediaAssetFixture({ organizationId }),
-      db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
-    ]);
+  const [website, page, secondProduct, removedProduct, openingLine] = await Promise.all([
+    secondWebsite(site.organization),
+    companyAcademy({ organizationId, productId: site.product.id }),
+    productFixture({ name: "Papertrail Quotes", organizationId }),
+    productFixture({ archivedAt: new Date(), name: "Papertrail Stamps", organizationId }),
+    db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
+  ]);
 
   // The one course of the page someone started, so it has lessons.
   await courseChapterFixture({
@@ -237,6 +235,7 @@ export async function companyWorld() {
     document,
     drawing,
     lessonId: first.lesson.id,
+    lessonPicture: asset,
     opening,
     openingLine,
     organizationId,
@@ -244,7 +243,6 @@ export async function companyWorld() {
     otherChapterLessonId,
     otherLessonId: second.lesson.id,
     otherProblem,
-    productPicture,
     removedProduct,
     screens: { check, explanation, hook, worked },
     secondProduct,

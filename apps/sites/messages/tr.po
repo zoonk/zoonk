@@ -2371,9 +2371,9 @@ msgid "You already have a product with this name."
 msgstr "Bu adda bir ürünün zaten var."
 
 #: src/components/dashboard/products/add-product.tsx
-msgctxt "2GS0a7"
-msgid "It’s back on your page"
-msgstr "Sayfana geri eklendi"
+msgctxt "DKnSvV"
+msgid "You removed this product. Put it back under “Removed products”."
+msgstr "Bu ürünü kaldırdın. “Kaldırılan ürünler” bölümünden geri ekle."
 
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/use-drawer.tsx
@@ -2381,21 +2381,10 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Eklendi"
 
-#. Brings a product a company removed back to its page.
-#: src/components/dashboard/products/add-product.tsx
-msgctxt "CHKb7F"
-msgid "Put back"
-msgstr "Geri ekle"
-
 #: src/components/dashboard/products/add-product.tsx
 msgctxt "q_w9sM"
 msgid "New product"
 msgstr "Yeni ürün"
-
-#: src/components/dashboard/products/add-product.tsx
-msgctxt "Y7DVUr"
-msgid "You removed this one before."
-msgstr "Bunu daha önce kaldırmıştın."
 
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-screen.tsx
@@ -2407,16 +2396,6 @@ msgstr "Adının altındaki satır"
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "Henüz ürün yok"
-
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "83hYP9"
-msgid "We find them on your website."
-msgstr "Ürünleri web sitende buluyoruz."
-
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "zUzlZG"
-msgid "Add a website"
-msgstr "Web sitesi ekle"
 
 #. Picks another picture for a product.
 #: src/components/dashboard/products/product-picture.tsx
@@ -2466,6 +2445,28 @@ msgstr "{count, plural, =0 {Kaldırıldı} one {Kursuyla birlikte kaldırıldı}
 msgctxt "LKD6fB"
 msgid "Remove product"
 msgstr "Ürünü kaldır"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "7FQT5H"
+msgid "Put “{title}” back"
+msgstr "“{title}” ürününü geri ekle"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "2GS0a7"
+msgid "It’s back on your page"
+msgstr "Sayfana geri eklendi"
+
+#. Brings a product a company removed back to its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "CHKb7F"
+msgid "Put back"
+msgstr "Geri ekle"
+
+#. Title of the folded list of products a company took off its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "wFHr-a"
+msgid "Removed products"
+msgstr "Kaldırılan ürünler"
 
 #. Which topic's courses show beside something people do with a product, on its page.
 #: src/components/dashboard/products/use-drawer.tsx

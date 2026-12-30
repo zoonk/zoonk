@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@zoonk/learner-web/lib/goals/shrink-photo";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -36,7 +37,10 @@ export function PictureField({
 }) {
   const t = useExtracted();
 
-  function pick(file: File) {
+  /** A phone's photo is often larger than that, and nobody should have to shrink it themselves. */
+  async function pick(picked: File) {
+    const file = picked.size > MAX_BYTES ? await shrinkPhoto(picked) : picked;
+
     if (file.size > MAX_BYTES) {
       showErrorToast(t("That picture is over 4 MB. Choose a smaller one."));
     } else {
@@ -56,7 +60,7 @@ export function PictureField({
             event.target.value = "";
 
             if (file) {
-              pick(file);
+              void pick(file);
             }
           }}
         >

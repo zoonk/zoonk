@@ -2371,9 +2371,9 @@ msgid "You already have a product with this name."
 msgstr "Du hast bereits ein Produkt mit diesem Namen."
 
 #: src/components/dashboard/products/add-product.tsx
-msgctxt "2GS0a7"
-msgid "It’s back on your page"
-msgstr "Es ist wieder auf deiner Seite"
+msgctxt "DKnSvV"
+msgid "You removed this product. Put it back under “Removed products”."
+msgstr "Du hast dieses Produkt entfernt. Füge es unter „Entfernte Produkte“ wieder hinzu."
 
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/use-drawer.tsx
@@ -2381,21 +2381,10 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Hinzugefügt"
 
-#. Brings a product a company removed back to its page.
-#: src/components/dashboard/products/add-product.tsx
-msgctxt "CHKb7F"
-msgid "Put back"
-msgstr "Wiederherstellen"
-
 #: src/components/dashboard/products/add-product.tsx
 msgctxt "q_w9sM"
 msgid "New product"
 msgstr "Neues Produkt"
-
-#: src/components/dashboard/products/add-product.tsx
-msgctxt "Y7DVUr"
-msgid "You removed this one before."
-msgstr "Du hast dieses Produkt schon einmal entfernt."
 
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-screen.tsx
@@ -2407,16 +2396,6 @@ msgstr "Zeile unter dem Namen"
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "Noch keine Produkte"
-
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "83hYP9"
-msgid "We find them on your website."
-msgstr "Wir finden sie auf deiner Website."
-
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "zUzlZG"
-msgid "Add a website"
-msgstr "Website hinzufügen"
 
 #. Picks another picture for a product.
 #: src/components/dashboard/products/product-picture.tsx
@@ -2466,6 +2445,28 @@ msgstr "{count, plural, =0 {Entfernt} one {Entfernt, samt Kurs} other {Entfernt,
 msgctxt "LKD6fB"
 msgid "Remove product"
 msgstr "Produkt entfernen"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "7FQT5H"
+msgid "Put “{title}” back"
+msgstr "„{title}“ wieder hinzufügen"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "2GS0a7"
+msgid "It’s back on your page"
+msgstr "Es ist wieder auf deiner Seite"
+
+#. Brings a product a company removed back to its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "CHKb7F"
+msgid "Put back"
+msgstr "Wiederherstellen"
+
+#. Title of the folded list of products a company took off its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "wFHr-a"
+msgid "Removed products"
+msgstr "Entfernte Produkte"
 
 #. Which topic's courses show beside something people do with a product, on its page.
 #: src/components/dashboard/products/use-drawer.tsx

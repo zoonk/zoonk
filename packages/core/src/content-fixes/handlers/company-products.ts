@@ -2,6 +2,7 @@ import { type Product, type TransactionClient, eq, foundRow, tables } from "@zoo
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
+import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { findWebsiteOf, listOwnWebsites } from "../../brands/websites/own-websites";
 import { toNameKey, whereProductNamed } from "../../library/products/product-keys";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
@@ -9,7 +10,6 @@ import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
 import { firstLine, newProductWords, writeProductWords } from "./product-words";
 
-const MAX_NAME = 120;
 const MAX_DESCRIPTION = 600;
 const MAX_ALREADY_KNOW = 600;
 
@@ -154,7 +154,7 @@ const productFields = z
   .strictObject({
     customersKnow: customersKnowSchema.default(null),
     description: z.string().trim().min(1).max(MAX_DESCRIPTION).optional(),
-    name: z.string().trim().min(1).max(MAX_NAME),
+    name: z.string().trim().min(1).max(PAGE_LIMITS.productName),
     website: webUrlSchema
       .optional()
       .meta({ description: "The product's own page. Your main website when left out" }),

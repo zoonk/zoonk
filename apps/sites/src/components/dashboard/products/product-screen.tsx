@@ -127,7 +127,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
               id: "itemName",
               message: "Name",
             })}
-            maxLength={PAGE_LIMITS.label}
+            maxLength={PAGE_LIMITS.productName}
             onChange={(name) => edit({ name })}
             problem={named && nameProblem}
             theirs={toTheirs("name")}

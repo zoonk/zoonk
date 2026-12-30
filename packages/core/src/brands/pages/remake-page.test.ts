@@ -119,6 +119,16 @@ async function findAgain(run: Run) {
   return found;
 }
 
+/** Signs in someone at the company, about to change the product its website named. */
+async function editAs({
+  organizationId,
+  owner,
+}: Pick<Awaited<ReturnType<typeof oldPage>>, "organizationId" | "owner">) {
+  await signInAs(owner);
+  const where = { name: "Papertrail", organizationId };
+  return foundRow(await db.query.products.findFirst({ where })).id;
+}
+
 describe("making a page again", () => {
   it("puts what's sold in the place of features, and keeps what the company made or hid", async () => {
     const { domain, look, organizationId, own, run } = await oldPage();
@@ -168,11 +178,7 @@ describe("making a page again", () => {
 
     await expect(look()).resolves.toMatchObject({ products: ["Papertrail", own.name] });
 
-    const { id } = foundRow(
-      await db.query.products.findFirst({ where: { name: "Papertrail", organizationId } }),
-    );
-
-    await signInAs(owner);
+    const id = await editAs({ organizationId, owner });
 
     await publishBrandChanges({
       input: { fixes: [{ changes: [{ archive: true, id, model: "Product" }] }] },
@@ -182,6 +188,40 @@ describe("making a page again", () => {
     await swapProducts({ ...run, found, language: "en" });
 
     await expect(look()).resolves.toMatchObject({ products: [own.name] });
+  });
+
+  it("keeps what the company added by hand or renamed, which its website calls something else", async () => {
+    const { domain, look, own, owner, run, organizationId } = await oldPage();
+    mockSite(domain);
+    const found = await findAgain(run);
+    await swapProducts({ ...run, found, language: "en" });
+
+    const id = await editAs({ organizationId, owner });
+
+    await publishBrandChanges({
+      input: {
+        fixes: [
+          { changes: [{ id, model: "Product", set: { name: "Papertrail Billing" } }] },
+          {
+            changes: [
+              {
+                create: { name: "Receipts", words: { en: { line: "A photo is enough." } } },
+                model: "Product",
+              },
+            ],
+          },
+        ],
+      },
+      organizationId,
+    });
+
+    await swapProducts({ ...run, found, language: "en" });
+
+    const { products } = await look();
+
+    expect(products.toSorted()).toStrictEqual(
+      ["Papertrail Billing", "Receipts", own.name].toSorted(),
+    );
   });
 
   it("keeps a topic the company named, with its courses", async () => {

@@ -127,10 +127,13 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ["payPeriod", row.payPeriod],
     ["postedOn", row.postedOn],
     ["closesOn", row.closesOn],
-    ...Object.values(row.words ?? {}).flatMap(({ about, line }): [ReviewPart, string | null][] => [
-      ["line", line],
-      ["description", about],
-    ]),
+    ...Object.entries(row.words ?? {}).flatMap(
+      ([language, { about, line }]): [ReviewPart, string | null][] => [
+        ["language", language],
+        ["line", line],
+        ["description", about],
+      ],
+    ),
   ];
 
   return [

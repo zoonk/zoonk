@@ -237,10 +237,10 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     model: "Product",
     set: { name: "Papertrail Billing", website: product.website.replace(/\/?$/u, "/billing") },
   }),
-  "Product setPicture": ({ product, productPicture }) => ({
+  "Product setPicture": ({ lessonPicture, product }) => ({
     id: product.id,
     model: "Product",
-    setPicture: productPicture.id,
+    setPicture: lessonPicture.id,
   }),
   "Skill set": ({ skillId }) => ({ id: skillId, model: "Skill", set: { name: "Kind reminders" } }),
   "Step detachPicture": ({ screens }) => ({

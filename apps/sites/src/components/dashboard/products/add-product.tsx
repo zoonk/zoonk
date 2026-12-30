@@ -17,7 +17,6 @@ import { findProductNamed, isProductName } from "./product-named";
 
 type Adds = Pick<TeamProducts, "language" | "names">;
 
-/** One the company removed comes back by its name, with its page and its courses. */
 function AddProductForm({ language, names, sheet }: Adds & { sheet: SheetState }) {
   const t = useExtracted();
   const router = useRouter();
@@ -26,13 +25,12 @@ function AddProductForm({ language, names, sheet }: Adds & { sheet: SheetState }
   const { id, line, name } = draft;
 
   const named = findProductNamed({ name, names });
-  const removed = named?.state === "removed" ? named : null;
-  const isReady = removed ?? (!named && isProductName(name) && line.trim() !== "");
+  const isReady = !named && isProductName(name) && line.trim() !== "";
 
   const problems = {
     gone: t("It left with its website. Add that website again to get it back."),
     listed: t("You already have a product with this name."),
-    removed: undefined,
+    removed: t("You removed this product. Put it back under “Removed products”."),
   };
 
   function send() {
@@ -40,16 +38,15 @@ function AddProductForm({ language, names, sheet }: Adds & { sheet: SheetState }
       return;
     }
 
-    const change = removed
-      ? { id: removed.id, model: "Product" as const, restore: true as const }
-      : { create: { name, words: { [language]: { line } } }, id, model: "Product" };
+    const change = { create: { name, words: { [language]: { line } } }, id, model: "Product" };
 
     publish({
-      message: removed ? t("It’s back on your page") : t({ message: "Added" }),
+      message: t({ message: "Added" }),
       onPublished: () => {
         sheet.onDone();
-        router.push(`/dashboard/products/${change.id}`);
+        router.push(`/dashboard/products/${id}`);
       },
+      onUndone: () => router.replace("/dashboard/products"),
       save: (keyOf) => publishChangeAction(change, keyOf(change)),
     });
   }
@@ -59,12 +56,7 @@ function AddProductForm({ language, names, sheet }: Adds & { sheet: SheetState }
       busy={publishing}
       footer={
         <EnterButton busy={publishing} disabled={!isReady} size="lg" type="submit">
-          {removed
-            ? t({
-                description: "Brings a product a company removed back to its page.",
-                message: "Put back",
-              })
-            : t({ description: "Adds a product to a company's page.", message: "Add" })}
+          {t({ description: "Adds a product to a company's page.", message: "Add" })}
         </EnterButton>
       }
       onSubmit={send}
@@ -73,27 +65,26 @@ function AddProductForm({ language, names, sheet }: Adds & { sheet: SheetState }
     >
       <TextField
         label={t({ description: "[item-name] A product's name.", id: "itemName", message: "Name" })}
-        maxLength={PAGE_LIMITS.label}
+        maxLength={PAGE_LIMITS.productName}
         onChange={(typed) => setDraft({ ...draft, name: typed })}
         problem={named && problems[named.state]}
         value={name}
       />
-      {removed ? (
-        <p className="text-muted-foreground text-sm">{t("You removed this one before.")}</p>
-      ) : (
-        <TextField
-          isLong
-          label={t("Line under its name")}
-          maxLength={PAGE_LIMITS.line}
-          onChange={(typed) => setDraft({ ...draft, line: typed })}
-          value={line}
-        />
-      )}
+      <TextField
+        isLong
+        label={t("Line under its name")}
+        maxLength={PAGE_LIMITS.line}
+        onChange={(typed) => setDraft({ ...draft, line: typed })}
+        value={line}
+      />
     </PartDrawer>
   );
 }
 
-export function AddProduct(adds: Adds) {
+export function AddProduct({
+  variant = "outline",
+  ...adds
+}: Adds & Pick<React.ComponentProps<typeof Button>, "variant">) {
   const t = useExtracted();
   const { open, sheets } = useSheets();
 
@@ -103,7 +94,7 @@ export function AddProduct(adds: Adds) {
         aria-haspopup="dialog"
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => open({})}
-        variant="outline"
+        variant={variant}
       >
         {t({ description: "Adds a product to a company's page.", message: "Add" })}
       </Button>
