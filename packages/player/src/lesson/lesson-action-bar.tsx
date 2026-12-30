@@ -115,9 +115,13 @@ function isSolved(state: LessonPlayerState, step: LessonScreen["step"]) {
 function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
-  const { showWritingAlternatives = true } = useLessonPlayerConfig();
+  const { showWritingAlternatives = true, slots } = useLessonPlayerConfig();
   const { step } = screen;
   const take = state.failedTake;
+
+  if (step?.kind === "explanation" && step.content.action) {
+    return slots.productNext;
+  }
 
   if (take && take.stepId === step?.id) {
     return (

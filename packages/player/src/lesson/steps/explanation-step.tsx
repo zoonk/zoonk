@@ -13,7 +13,9 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
+import { WaysCompared } from "../_components/ways-compared";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
+import { ProductBarAction } from "../controls/product-bar-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
 import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
@@ -89,6 +91,8 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             <ActivityExplore content={explored} labelId={ideaId} score={step.score} />
           </>
         )}
+        {content.compare && <WaysCompared compare={content.compare} />}
+        <ProductBarAction content={content} />
         {content.exampleLineSlot && (
           <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
         )}

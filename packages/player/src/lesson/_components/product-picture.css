@@ -1,0 +1,35 @@
+/* A light edge on both sides, since it lies on any picture: a dark app, a photo of a workbench. */
+.product-ring {
+  border: 3px solid var(--viz-accent);
+  box-shadow:
+    0 0 0 2px var(--background),
+    inset 0 0 0 1px var(--background);
+}
+
+.product-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--viz-accent) 30%, transparent);
+  animation: product-ring 1.8s 0.6s ease-out 3 both;
+}
+
+@keyframes product-ring {
+  from {
+    opacity: 1;
+    scale: 0.94;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-ring::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}

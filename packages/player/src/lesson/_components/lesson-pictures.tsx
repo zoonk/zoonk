@@ -30,12 +30,15 @@ import {
   getWaitingKeys,
   pictureKey,
 } from "../_utils/lesson-pictures";
+import { getRingName } from "../_utils/ring-name";
+import { useLessonPlayer } from "../lesson-player-context";
 import {
   type LessonPlayerAdapters,
   type PlayableLibraryStep,
   type PlayableStepImage,
 } from "../lesson-player-types";
 import { type LessonPictureFrame, LessonStepImage, PICTURE_FRAME_CLASS } from "./lesson-step-image";
+import { ProductPicture } from "./product-picture";
 
 const POLL_MS = 4000;
 
@@ -193,6 +196,43 @@ function PictureFrame({ children, className }: { children: React.ReactNode; clas
   );
 }
 
+/** What a screen says about its picture, for one that shows a product being used. */
+function getProductParts(step: PlayableLibraryStep) {
+  if (step.kind !== "explanation") {
+    return {};
+  }
+
+  const { frame, ring, text } = step.content;
+  return { frame, ring, ringName: getRingName(text) };
+}
+
+function StepImage({
+  frame,
+  image,
+  priority,
+  step,
+}: {
+  frame: LessonPictureFrame;
+  image: PlayableStepImage;
+  priority: boolean;
+  step: PlayableLibraryStep;
+}) {
+  const { actions } = useLessonPlayer();
+  const { ringName = null, ...parts } = getProductParts(step);
+
+  return image.clip || parts.frame || parts.ring ? (
+    <ProductPicture
+      {...parts}
+      image={image}
+      onPress={actions.continue}
+      priority={priority}
+      ringName={ringName}
+    />
+  ) : (
+    <LessonStepImage frame={frame} image={image} priority={priority} />
+  );
+}
+
 export function LessonStepPicture({
   asks = false,
   className,
@@ -213,7 +253,7 @@ export function LessonStepPicture({
   if (image) {
     return (
       <PictureFrame className={className}>
-        <LessonStepImage frame={frame} image={image} priority={priority} />
+        <StepImage frame={frame} image={image} priority={priority} step={step} />
       </PictureFrame>
     );
   }

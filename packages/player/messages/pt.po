@@ -1449,6 +1449,7 @@ msgstr "Pular"
 
 #: src/activities/play/play-bar.tsx
 #: src/components/prompt-audio-button.tsx
+#: src/lesson/_components/product-picture.tsx
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Pausar"
@@ -2109,6 +2110,29 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "O que você vai aprender nesta aula"
 
+#. [play-clip] Starts a short silent video
+#: src/lesson/_components/product-picture.tsx
+msgctxt "J3ca41"
+msgid "Play"
+msgstr ""
+
+#: src/lesson/_components/product-picture.tsx
+msgctxt "Jh5_wi"
+msgid "Press here to go on"
+msgstr ""
+
+#. Read by screen readers before what one way of doing something does well.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "6_o_hX"
+msgid "Good for:"
+msgstr ""
+
+#. Read by screen readers before where one way of doing something falls short.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "GB09c-"
+msgid "Stops at:"
+msgstr ""
+
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "practiceMistakesAction"
@@ -2293,6 +2317,13 @@ msgstr "Mapa da aula"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
+
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
+#: src/lesson/controls/product-bar-action.tsx
+#: src/mind-maps/mind-map-reader.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Próximo"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
@@ -2695,12 +2726,6 @@ msgstr "Ainda não há mapas para estudar aqui."
 msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "Mapa anterior"
-
-#. [navigation-action] Advance to the next question, screen, map, or suggestion.
-#: src/mind-maps/mind-map-reader.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "Próximo"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "F7hTXT"

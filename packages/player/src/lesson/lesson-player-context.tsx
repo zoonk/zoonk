@@ -3,6 +3,7 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
+import { type ProductAction } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ReactNode, createContext, use } from "react";
@@ -93,6 +94,10 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  /** The host's own button into the product, which it counts. Without it, a plain link. */
+  productAction?: (action: ProductAction) => ReactNode;
+  /** Beside that button: the company's next lesson. */
+  productNext?: ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
   seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;

@@ -174,6 +174,7 @@ function PictureOptionContent({
 
 export function LessonPictureOptions({
   result,
+  isGuess = false,
   isLocked,
   onSelect,
   options,
@@ -181,6 +182,7 @@ export function LessonPictureOptions({
   step,
 }: {
   result: { checked: boolean; isCorrect: boolean } | undefined;
+  isGuess?: boolean;
   isLocked: boolean;
   onSelect: (optionId: string | null) => void;
   options: readonly PictureOption[];
@@ -194,6 +196,7 @@ export function LessonPictureOptions({
       <PlayerChoiceSceneOptions
         columns={columns}
         isChecked={result?.checked === true}
+        isGuess={isGuess}
         pickedCorrect={result?.isCorrect}
         isLocked={isLocked}
         layout="grid"

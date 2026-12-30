@@ -1,0 +1,32 @@
+import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
+
+type Place = { height: string; left: string; top: string; width: string };
+
+export const WHOLE_PICTURE: PictureArea = { height: 1, width: 1, x: 0, y: 0 };
+
+/** To a hundredth of a percent, finer than any screen draws. */
+const PRECISION = 10_000;
+
+function percent(share: number): string {
+  return `${String(Math.round(share * PRECISION) / (PRECISION / 100))}%`;
+}
+
+/** Where the whole picture goes so that `frame` fills the box it's cut to. */
+export function placePicture(frame: PictureArea): Place {
+  return {
+    height: percent(1 / frame.height),
+    left: percent(-frame.x / frame.width),
+    top: percent(-frame.y / frame.height),
+    width: percent(1 / frame.width),
+  };
+}
+
+/** Where a part of the picture sits in the box `frame` fills. */
+export function placeInFrame({ area, frame }: { area: PictureArea; frame: PictureArea }): Place {
+  return {
+    height: percent(area.height / frame.height),
+    left: percent((area.x - frame.x) / frame.width),
+    top: percent((area.y - frame.y) / frame.height),
+    width: percent(area.width / frame.width),
+  };
+}
