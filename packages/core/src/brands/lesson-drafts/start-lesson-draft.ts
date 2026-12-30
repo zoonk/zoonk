@@ -1,5 +1,5 @@
 import "server-only";
-import { db, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
@@ -38,7 +38,17 @@ export async function startLessonDraft({
       return "started" as const;
     }
 
-    if (!(await hasDraftRoom({ id, organizationId }, tx))) {
+    // The device picks the id, and one a lesson or a course has would pass for that one.
+    const isTaken = await Promise.all([
+      tx.$count(tables.lessons, eq(tables.lessons.id, id)),
+      tx.$count(tables.courses, eq(tables.courses.id, id)),
+    ]);
+
+    if (isTaken.some((count) => count > 0)) {
+      return "invalid" as const;
+    }
+
+    if (!(await hasDraftRoom({ organizationId }, tx))) {
       return "subscriptionNeeded" as const;
     }
 

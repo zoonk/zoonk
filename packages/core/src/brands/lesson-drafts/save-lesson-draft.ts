@@ -9,6 +9,7 @@ import { findPageLesson } from "./_utils/find-page-lesson";
 import {
   type DraftPicture,
   type LessonDraft,
+  lessonDraftSchema,
   listPictureIds,
   saveLessonDraftSchema,
 } from "./draft-contract";
@@ -87,7 +88,14 @@ export async function saveLessonDraft({
 
     // What it is and what it's in never change once it's made.
     const { kind, language } = current.draft;
-    const draft = { ...merged.draft, kind, language };
+    const joined = lessonDraftSchema.safeParse({ ...merged.draft, kind, language });
+
+    // Two people's screens together can be more than a draft holds.
+    if (!joined.success) {
+      return { status: "invalid" as const };
+    }
+
+    const draft = joined.data;
 
     if (current.isNew) {
       const { draft: live, id: draftId, lessonId } = current;

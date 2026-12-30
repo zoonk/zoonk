@@ -3,11 +3,11 @@ import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { findBrandSubscription } from "../../sites/subscription";
 
 /**
- * Whether a company may work on this lesson. One that doesn't pay makes one, which it goes on
- * changing for free.
+ * Whether a company may work on a lesson: a new one, or the one `id` names. One that doesn't pay
+ * makes one, which it goes on changing for free.
  */
 export async function hasDraftRoom(
-  { id, organizationId }: { id: string; organizationId: string },
+  { id, organizationId }: { id?: string; organizationId: string },
   client: TransactionClient = db,
 ): Promise<boolean> {
   if (await findBrandSubscription({ db: client, organizationId })) {
@@ -18,7 +18,7 @@ export async function hasDraftRoom(
     client.$count(
       tables.brandLessonDrafts,
       matching.brandLessonDrafts({
-        NOT: { OR: [{ id }, { lessonId: id }] },
+        ...(id && { NOT: { OR: [{ id }, { lessonId: id }] } }),
         lessonId: { isNull: true },
         organizationId,
       }),
@@ -37,7 +37,7 @@ export async function hasDraftRoom(
             },
           },
         },
-        id: { ne: id },
+        ...(id && { id: { ne: id } }),
       }),
     ),
   ]);
