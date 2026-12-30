@@ -189,8 +189,10 @@ function readAnswer({
 
 /** Only the client's streamed input takes a picture, in its place among the words. */
 function toInput(prompt: readonly SeatPart[]): { args: string[]; input: string } {
-  if (!prompt.some((part) => isPicture(part))) {
-    return { args: [], input: prompt.join("") };
+  const words = prompt.filter((part) => typeof part === "string");
+
+  if (words.length === prompt.length) {
+    return { args: [], input: words.join("") };
   }
 
   const content = prompt.map((part) =>

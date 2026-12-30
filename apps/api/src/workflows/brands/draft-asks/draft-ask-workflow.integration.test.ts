@@ -126,11 +126,11 @@ async function run(id: string) {
   return read(id);
 }
 
-beforeEach(() => {
-  vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
-});
-
 describe("a lesson our AI drafts for a company", () => {
+  beforeEach(() => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+  });
+
   it("keeps a recording's steps for the device that has it, and deletes its pictures", async () => {
     const { frames, id } = await askRecording();
     const screen = { clip: null, line: "Open **Drafts**.", press: null, shows: "A menu", still: 4 };
