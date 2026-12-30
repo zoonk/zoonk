@@ -10,7 +10,7 @@ import { QuestionActions, QuestionBack, QuestionMainAction } from "../_component
 import { ChangeSaveError } from "../_components/save-error";
 import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
-import { usePressGuard } from "../_utils/use-press-guard";
+import { type PressGuard, usePressGuard } from "../_utils/use-press-guard";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useReadyLessons } from "../ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
@@ -65,6 +65,7 @@ function StartButton({
   focus,
   kind,
   onStart,
+  pressGuard,
   started,
 }: {
   busy: boolean;
@@ -73,6 +74,7 @@ function StartButton({
   focus: boolean;
   kind: LearnKind;
   onStart: () => void;
+  pressGuard: PressGuard;
   started: boolean;
 }) {
   const label = useStartLabel({ failed, kind, started });
@@ -86,6 +88,7 @@ function StartButton({
       enter="host"
       onPress={onStart}
       ref={ref}
+      {...pressGuard}
     >
       {label}
     </QuestionMainAction>
@@ -147,6 +150,7 @@ function MainPlace({
   kind,
   limit,
   offersLessons,
+  pressGuard,
   start,
   started,
   state,
@@ -156,6 +160,7 @@ function MainPlace({
   kind: LearnKind;
   limit: LessonLimit | null;
   offersLessons: boolean;
+  pressGuard: PressGuard;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
@@ -184,6 +189,7 @@ function MainPlace({
       focus={focus}
       kind={kind}
       onStart={start.run}
+      pressGuard={pressGuard}
       started={started}
     />
   );
@@ -217,34 +223,35 @@ export function NextStopActionBar({
   const skips = state === "failed" && skip && !limit;
 
   const offersLessons = useReadyLessons() !== null && waits;
-  const pressGuard = usePressGuard(state, { arrives: true });
+  // A disabled Start takes no press, so only another button in its place can have one on its way.
+  const offersMeanwhile = state === "waiting" && (offersLessons || alternative !== null);
+  const pressGuard = usePressGuard(String(offersMeanwhile), { arrives: true });
   const hasNote = start.failed || start.wait !== "none";
 
   return (
-    <div className="contents" {...pressGuard}>
-      <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
-        <QuestionActions
-          back={story?.back && <QuestionBack onClick={story.back} />}
-          secondary={
-            limit ? (
-              <LimitLogInLink limit={limit} />
-            ) : (
-              skips && <SkipAction disabled={start.busy} skip={skip} />
-            )
-          }
-        >
-          <MainPlace
-            alternative={alternative}
-            focus={written}
-            kind={kind}
-            limit={limit}
-            offersLessons={offersLessons}
-            start={start}
-            started={started}
-            state={state}
-          />
-        </QuestionActions>
-      </TaskActionBar>
-    </div>
+    <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
+      <QuestionActions
+        back={story?.back && <QuestionBack onClick={story.back} />}
+        secondary={
+          limit ? (
+            <LimitLogInLink limit={limit} />
+          ) : (
+            skips && <SkipAction disabled={start.busy} skip={skip} {...pressGuard} />
+          )
+        }
+      >
+        <MainPlace
+          alternative={alternative}
+          focus={written}
+          kind={kind}
+          limit={limit}
+          offersLessons={offersLessons}
+          pressGuard={pressGuard}
+          start={start}
+          started={started}
+          state={state}
+        />
+      </QuestionActions>
+    </TaskActionBar>
   );
 }

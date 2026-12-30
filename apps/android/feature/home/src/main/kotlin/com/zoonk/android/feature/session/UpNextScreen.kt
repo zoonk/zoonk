@@ -210,7 +210,6 @@ internal fun UpNextScreen(
         }
         val written = ready && viewModel.writtenWhileWaiting == stop.key
         val startFocus = remember { FocusRequester() }
-        val startGuard = rememberPressGuard(ready, arrives = true)
         val moveFocus = rememberMoveFocus()
         var screenFocused by remember { mutableStateOf(false) }
         val opening = rememberWaitState(viewModel.starting != null)
@@ -219,6 +218,9 @@ internal fun UpNextScreen(
                 !ready && !failed && it.key != stop.key &&
                     (it.status == StopStatus.Todo || it.status == StopStatus.Active)
             }
+
+        // A disabled Start takes no press, so only another button in its place can have one on its way.
+        val startGuard = rememberPressGuard(lessons != null || alternative != null, arrives = true)
 
         LaunchedEffect(stop.key, waiting || failed) {
             if (stop.kind != StopKind.Lesson) return@LaunchedEffect
@@ -259,7 +261,8 @@ internal fun UpNextScreen(
                         }
                         if (failed && stop.canSkip) {
                             OutlinedButton(
-                                onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                onClick = startGuard.guarded { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                modifier = Modifier.pressGuard(startGuard),
                                 enabled = !busy,
                             ) {
                                 Text(stringResource(R.string.learn_skip))
