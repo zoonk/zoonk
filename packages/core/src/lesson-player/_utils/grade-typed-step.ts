@@ -3,6 +3,7 @@ import { type TypedAnswerGrade } from "@zoonk/ai/tasks/grading/grade-typed-answe
 import { matchPracticedAnswer } from "@zoonk/ai/tasks/grading/practiced-answer-match";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { db } from "@zoonk/db";
+import { isLineToWrite } from "../../language/words/line-recall";
 import {
   type TypedGrading,
   findSharedGrade,
@@ -132,11 +133,23 @@ function toTypedGrading({ answer, content, lesson }: TypedAnswer): TypedGrading 
   };
 }
 
+/** A right line from memory needs no word more. A longer text is worth a teacher's. */
+function isRightLine({
+  content,
+  grade,
+  lesson,
+}: Pick<TypedAnswer, "content" | "lesson"> & { grade: TypedAnswerGrade }): boolean {
+  return grade.isCorrect && lesson.targetLanguage !== null && isLineToWrite(content.sampleAnswer);
+}
+
 function toTypedVerdict({
   answer,
   content,
   grade,
-}: Pick<TypedAnswer, "answer" | "content"> & { grade: TypedAnswerGrade }): LessonAnswerVerdict {
+  lesson,
+}: TypedAnswer & { grade: TypedAnswerGrade }): LessonAnswerVerdict {
+  const feedback = isRightLine({ content, grade, lesson }) ? null : grade.feedback;
+
   return {
     answerText: answer,
     checked: true,
@@ -144,7 +157,7 @@ function toTypedVerdict({
     corrections: grade.corrections,
     expected: null,
     // Only the lesson knows what in its case decides the answer, so its reason comes first.
-    feedback: content.reason ?? grade.feedback,
+    feedback: content.reason ?? feedback,
     isCorrect: grade.isCorrect,
     keyPoints: grade.keyPoints,
     score: grade.score,

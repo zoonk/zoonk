@@ -1340,6 +1340,41 @@ describe(checkLessonStep, () => {
     ).resolves.toBe(capped);
   });
 
+  it.each([
+    ["no note under a right line", "Mi scusi, Matteo.", null],
+    [
+      "a teacher's note under a longer text",
+      "Buongiorno, scrivo per chiedere se la stanza è ancora libera.",
+      "You say why you're writing.",
+    ],
+  ])("shows a language learner %s they typed", async (_, sampleAnswer, feedback) => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [
+        {
+          content: { basis: null, keyPoints: ["Fits"], question: "Write it", sampleAnswer },
+          kind: "typedAnswer",
+        },
+      ],
+    });
+
+    await db
+      .update(tables.lessons)
+      .set({ targetLanguage: "it" })
+      .where(eq(tables.lessons.id, lesson.id));
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "You say why you're writing.", isCorrect: true, score: 1 }),
+    );
+
+    await expect(
+      check({
+        answer: { kind: "typedAnswer", text: "Chiedo scusa davvero" },
+        runId: run.id,
+        stepId: stepOfKind(steps, "typedAnswer").id,
+      }),
+    ).resolves.toMatchObject({ result: { checked: true, feedback, isCorrect: true } });
+  });
+
   it("past a few graded answers to a screen today, still takes an accepted answer and shows the rest as not checked", async () => {
     const { run, steps, user } = await setupRun();
     const stepId = stepOfKind(steps, "typedAnswer").id;
