@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
-import { readStageIds } from "../../plans/path/saved-stage-ids";
 
 export function loadSavedPlan(goalId: string, client: TransactionClient = db) {
   return client.query.plans
@@ -15,7 +14,7 @@ export function loadSavedPlan(goalId: string, client: TransactionClient = db) {
         },
       },
     })
-    .then((plan) => (plan ? { ...plan, items: readStageIds(plan) } : null));
+    .then((row) => row ?? null);
 }
 
 export type SavedPlan = NonNullable<Awaited<ReturnType<typeof loadSavedPlan>>>;

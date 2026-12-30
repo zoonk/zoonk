@@ -243,6 +243,7 @@ export function NextStopScreen({
           started={stop.started}
           state={barState}
           story={story}
+          waits={shown.showsWait}
           written={shown.written}
         />
       }

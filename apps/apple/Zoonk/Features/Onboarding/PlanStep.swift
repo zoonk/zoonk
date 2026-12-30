@@ -300,7 +300,9 @@ private struct PlanWaitView: View {
   /// A press made before what came up could be seen was for what was there.
   private func press<Value>(_ action: @escaping (Value) -> Void) -> (Value) -> Void {
     { value in
-      if let arrivedAt, flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? false {
+      if let arrivedAt,
+        flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? SecondTap.cameUnseen(at: arrivedAt)
+      {
         return
       }
       action(value)

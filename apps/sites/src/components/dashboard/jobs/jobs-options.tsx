@@ -58,14 +58,14 @@ function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }
         ? t({
             description:
               "Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.",
-            message: "{lesson} for each finished lesson. {ai} for each new one.",
+            message: "{lesson} for each completed lesson. {ai} for each new one.",
             values: prices,
           })
         : t({
             description:
               "The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.",
             message:
-              "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on.",
+              "{lesson} for each completed lesson. {ai} for each new one. Only an owner can turn it back on.",
             values: prices,
           });
     }

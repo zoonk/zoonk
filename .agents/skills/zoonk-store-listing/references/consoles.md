@@ -24,7 +24,7 @@ One agent edits a listing, in all its languages: a save overwrites the others wi
 
 Uploads can finish out of order and Play can deduplicate assets. Check the selected thumbnails against the numbered files before choosing **Save as draft**.
 
-**Save as draft** keeps changes inside the listing, where nothing can send them. Once a listing is right in every language, choose **Next** to its **Review** page, answer the AI question with **Don't label assets** (our pictures are app screens and drawings our code makes, never an image model's) and choose **Save**. The changes then wait in **Publishing overview**, and the owner decides when they go to review. No app release is needed.
+**Save as draft** keeps changes inside the listing, where nothing can send them. Once a listing is right in every language, choose **Next** to its **Review** page, answer the AI question with **Don't label assets** (our pictures are app screens and drawings our code makes, never an image model's) and choose **Save**. The changes then wait in **Publishing overview** until the owner has them sent for review. No app release is needed, but approving one ([apps-submit.yml](../../../../.github/workflows/apps-submit.yml)) sends everything waiting there along with the app, so save only what's true of that version.
 
 ## Verify what stayed saved
 

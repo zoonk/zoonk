@@ -124,12 +124,12 @@ async function writeEarlierPlan({
       .where(eq(tables.lessons.id, withdrawn.lessonId))
       .returning()
       .then(foundRow),
-    ...rows.map((row, position) => planItemFixture({ ...row, planId, position, stage: null })),
+    ...rows.map((row, position) => planItemFixture({ ...row, planId, position, stageId: null })),
     planItemFixture({
       kind: "boss",
       planId,
       position: rows.length,
-      stage: null,
+      stageId: null,
       titleSnapshot: "Everyday maths",
     }),
   ]);
@@ -156,8 +156,8 @@ async function writePath({ planId, rows }: { planId: string; rows: readonly Less
   const facts = { firstLessonKey: `lesson:${rows.at(-1)?.lessonId}` };
 
   const items = [
-    ...rows.map((row) => ({ ...row, stage: chapterIds.indexOf(row.chapterId) + 1 })),
-    { facts, kind: "boss" as const, stage: chapterIds.length, titleSnapshot: "" },
+    ...rows.map((row) => ({ ...row, stageId: chapterIds.indexOf(row.chapterId) + 1 })),
+    { facts, kind: "boss" as const, stageId: chapterIds.length, titleSnapshot: "" },
   ];
 
   await Promise.all(items.map((item, position) => planItemFixture({ ...item, planId, position })));

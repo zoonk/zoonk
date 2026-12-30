@@ -38,9 +38,15 @@ export function ProfileHeader({
       )}
     >
       {mark && <div className="sm:row-span-2">{mark}</div>}
-      <h1 className="text-title flex min-w-0 items-center gap-2">
-        <span className="min-w-0 wrap-anywhere">{name}</span>
-        {isVerified && <VerifiedMark />}
+      <h1 className="text-title min-w-0 wrap-anywhere">
+        {name}
+        {isVerified && (
+          <>
+            {/* Joined to the last word, so the check never starts a line alone. */}
+            {"\u00A0"}
+            <VerifiedMark className="inline-block -translate-y-0.75 align-middle" />
+          </>
+        )}
       </h1>
       {(headline || line || facts) && (
         <div

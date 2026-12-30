@@ -94,6 +94,8 @@ export type ReviewItem =
     }
   /** What our AI explained for answers people typed goes, and nobody at the company reads their words. */
   | { kind: "forgotten" }
+  /** The picture beside a product's name, by its address. */
+  | { after: string | null; before: string | null; kind: "picture" }
   /** Something changes that no other line shows, so nobody approves it without knowing. */
   | { kind: "unseen" }
   /** The course starts teaching a release, with the chapter it adds about what's new. */

@@ -139,6 +139,7 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
       message: "They’re already on the team",
     }),
     alreadySubscribed: t("You’re already subscribed"),
+    domainTaken: t("Another page already uses this address."),
     gone: t("There’s nothing left to approve here"),
     languageAdded: t("Your page is already in this language"),
     lastOwner: t("Make someone else an owner first"),

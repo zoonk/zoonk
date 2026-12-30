@@ -364,7 +364,7 @@ describe(checkPublishedLesson, () => {
       lesson: writtenWrong(),
       prepare: (lessonId) =>
         Promise.all([
-          planItemFixture({ lessonId, planId: plan.id, position: 0, stage: 1 }),
+          planItemFixture({ lessonId, planId: plan.id, position: 0, stageId: 1 }),
           learnerSourceFixture({
             goalId: goal.id,
             origin: "research",
@@ -689,7 +689,7 @@ describe(citePublishedLesson, () => {
       ownerId: user.id,
       prepare: (lessonId) =>
         Promise.all([
-          planItemFixture({ lessonId, planId: plan.id, position: 0, stage: 1 }),
+          planItemFixture({ lessonId, planId: plan.id, position: 0, stageId: 1 }),
           learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id }),
         ]),
     });
@@ -744,7 +744,7 @@ describe(setAsidePublishedLesson, () => {
       lessonId: lesson.id,
       planId: plan.id,
       position: 0,
-      stage: 1,
+      stageId: 1,
     });
 
     const heldBackDrafts = [

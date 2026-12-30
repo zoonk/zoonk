@@ -138,7 +138,7 @@ fun GoalSetupScreen(
             app.onboarding,
             app.plans,
             navigator,
-            tries = rememberGoalTries(app, route.goalId, navigator::open),
+            tries = rememberGoalTries(app, route.goalId),
             prepareLearn = { app.home.learn.refresh() },
             stops = app.goalStops,
             onReportPlacement = placementReport::open,

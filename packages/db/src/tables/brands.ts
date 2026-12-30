@@ -18,7 +18,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -136,7 +136,6 @@ export const brandPages = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ productLines: jsonb("product_lines").default([]).notNull() }),
   },
   (t) => [
     foreignKey({
@@ -202,50 +201,6 @@ export const brandClaimDisputes = pgTable(
 );
 export type BrandClaimDispute = typeof brandClaimDisputes.$inferSelect;
 
-/** Unused. Its rows moved to `site_domains`. */
-export const brandDomains = pgTable(
-  "brand_domains",
-  {
-    /** The value of the TXT record that proves the address is the company's. */
-    challenge: text().notNull(),
-    checkedAt: timestamp("checked_at", { precision: 3 }),
-    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    failingSince: timestamp("failing_since", { precision: 3 }),
-    /** Lowercase, without a port. */
-    hostname: text().notNull(),
-    id: uuid()
-      .default(sql`uuidv7()`)
-      .primaryKey(),
-    organizationId: uuid("organization_id").notNull(),
-    /** The company proved this exact name. Reserve it through provider setup and detachment. */
-    provedAt: timestamp("proved_at", { precision: 3 }),
-    removeOwedAt: timestamp("remove_owed_at", { precision: 3 }),
-    updatedAt: timestamp("updated_at", { precision: 3 })
-      .defaultNow()
-      .$defaultFn(appNow)
-      .notNull()
-      .$onUpdate(appNow),
-    /** Live now, only while the address routes to this site. */
-    verifiedAt: timestamp("verified_at", { precision: 3 }),
-  },
-  (t) => [
-    foreignKey({
-      columns: [t.organizationId],
-      foreignColumns: [organizations.id],
-      name: "brand_domains_organization_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-    uniqueIndex("brand_domains_organization_id_key").on(t.organizationId),
-    uniqueIndex("brand_domains_proved_hostname_key")
-      .on(t.hostname)
-      .where(sql`(proved_at IS NOT NULL)`),
-    uniqueIndex("brand_domains_verified_hostname_key")
-      .on(t.hostname)
-      .where(sql`(verified_at IS NOT NULL)`),
-  ],
-);
-
 /**
  * A name before `.zoonk.app` that a company's page had before the one in `Organization.slug`. It still
  * opens the page, and no other company can ever have it.
@@ -293,10 +248,6 @@ export const brandPeople = pgTable(
       .notNull()
       .$onUpdate(appNow),
     userId: uuid("user_id").notNull(),
-    ...unused({
-      followedAt: timestamp("followed_at", { precision: 3 }),
-      newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
-    }),
   },
   (t) => [
     primaryKey({ columns: [t.organizationId, t.userId], name: "brand_people_pkey" }),
@@ -485,7 +436,6 @@ export const brandOpenings = pgTable(
       .notNull()
       .$onUpdate(appNow),
     workMode: openingWorkMode("work_mode"),
-    ...unused({ asks: jsonb().default([]).notNull() }),
   },
   (t) => [
     foreignKey({
@@ -1012,10 +962,6 @@ export const brandHandoverAgreements = pgTable(
     followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
     handoverId: uuid("handover_id").notNull(),
     userId: uuid("user_id").notNull(),
-    ...unused({
-      followedAt: timestamp("followed_at", { precision: 3 }),
-      newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
-    }),
   },
   (t) => [
     primaryKey({ columns: [t.handoverId, t.userId], name: "brand_handover_agreements_pkey" }),
@@ -1037,54 +983,6 @@ export const brandHandoverAgreements = pgTable(
   ],
 );
 export type BrandHandoverAgreement = typeof brandHandoverAgreements.$inferSelect;
-
-/** Unused. */
-export const academyShelves = pgTable(
-  "academy_shelves",
-  {
-    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    id: uuid()
-      .default(sql`uuidv7()`)
-      .primaryKey(),
-    organizationId: uuid("organization_id").notNull(),
-    position: smallint().notNull(),
-    updatedAt: timestamp("updated_at", { precision: 3 })
-      .defaultNow()
-      .$defaultFn(appNow)
-      .notNull()
-      .$onUpdate(appNow),
-  },
-  (t) => [
-    foreignKey({
-      columns: [t.organizationId],
-      foreignColumns: [organizations.id],
-      name: "academy_shelves_organization_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-    index("academy_shelves_organization_id_position_idx").on(t.organizationId, t.position),
-  ],
-);
-
-/** Unused. */
-export const academyShelfTitles = pgTable(
-  "academy_shelf_titles",
-  {
-    language: varchar({ length: 10 }).notNull(),
-    shelfId: uuid("shelf_id").notNull(),
-    title: text().notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.shelfId, t.language], name: "academy_shelf_titles_pkey" }),
-    foreignKey({
-      columns: [t.shelfId],
-      foreignColumns: [academyShelves.id],
-      name: "academy_shelf_titles_shelf_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-  ],
-);
 
 /** What a brand's customers want to do, which its page groups courses by. */
 export const brandTopics = pgTable(
@@ -1166,7 +1064,6 @@ export const academyCourses = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ shelfId: uuid("shelf_id") }),
   },
   (t) => [
     foreignKey({

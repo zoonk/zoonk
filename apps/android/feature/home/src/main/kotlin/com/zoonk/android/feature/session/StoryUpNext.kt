@@ -28,7 +28,7 @@ fun StoryUpNext(
         skips,
         navigator,
         app.snackbars,
-        lessonsFor = { goal, lesson -> rememberFirstLessonTries(app, goal, lesson, navigator::open) },
+        lessonsFor = { goal, lesson -> rememberFirstLessonTries(app, goal, lesson) },
         onClose = input.end.onClose,
         story = input.end,
         extra = input.extra.takeIf { came == null },

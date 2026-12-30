@@ -132,7 +132,7 @@ describe(listGoalPreparation, () => {
 
     await db
       .delete(tables.planItems)
-      .where(matching.planItems({ plan: { goalId: goal.id }, stage: 0 }));
+      .where(matching.planItems({ plan: { goalId: goal.id }, stageId: 0 }));
 
     await studiedLessonsFixture({ completedAt: PATH_NOW, count: 13, goalId: goal.id });
 

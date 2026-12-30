@@ -14,8 +14,8 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
+import { LazyReadyLessons } from "../components/learn/lazy-ready-lessons";
 import { LearnerProvider } from "../components/learn/learner-provider";
-import { ReadyLessons } from "../components/learn/ready-lessons";
 import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -167,7 +167,7 @@ async function NextView({
 
   return (
     <SessionMain>
-      <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
+      <LazyReadyLessons firstPage={readyLessons} key={goalId} origin={{ goalId }}>
         <LazySessionNext
           {...facts}
           {...(wait && { generationId: typeof generation === "string" ? generation : null })}
@@ -180,7 +180,7 @@ async function NextView({
           storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
           wait={wait}
         />
-      </ReadyLessons>
+      </LazyReadyLessons>
     </SessionMain>
   );
 }

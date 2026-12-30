@@ -39,7 +39,7 @@ function workingArea(req: Request, { screen }: Parts) {
     return screen(wide ? "spread" : variant, `${name}.${market}`);
   }
 
-  return screen(variant, scene);
+  return screen(variant, scene === "progress" ? `stage.${scene}` : scene);
 }
 
 type Area = { height: number; short: boolean; top: number; space: number };
@@ -116,8 +116,10 @@ function pair(
 
   if (scene === "result") {
     last = screen("tablet", "review");
+  } else if (scene === "progress") {
+    last = screen("tablet", `next.${scene}`);
   } else if (scene === "duel") {
-    last = screen("tablet", "win", [38, 210]);
+    last = screen("tablet", "win");
   }
 
   if (short) {
@@ -134,7 +136,11 @@ function pair(
   const gap = space - span * (first.ratio + last.ratio) - 16;
   const start = top + gap * 0.7;
   const size = Math.min(426, gap * 0.83);
-  const art = size > 90 ? buddy("cheer", 360 - size / 2, start - size * 0.83, size) : "";
+
+  const art =
+    size > 90 && scene !== "progress"
+      ? buddy("cheer", 360 - size / 2, start - size * 0.83, size)
+      : "";
 
   return (
     art +
@@ -203,7 +209,7 @@ function content(req: Request, parts: Parts, area: Area) {
 
   const main = workingArea(req, parts);
 
-  return ["result", "feedback"].includes(scene) ||
+  return ["result", "feedback", "progress"].includes(scene) ||
     (scene === "duel" && ["ipad", "tablet-7"].includes(req.canvas.id))
     ? pair(scene, main, parts, area)
     : single(req, main, parts, area);

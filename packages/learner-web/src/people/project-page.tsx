@@ -14,6 +14,7 @@ import { ProjectPicture } from "@zoonk/ui/patterns/person-page/project-picture";
 import { getLinkName } from "@zoonk/ui/patterns/person-page/social-links";
 import { ArrowUpRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { VerifiedMark } from "../profile/verified-mark";
 import { LearnThis } from "./learn-this";
 import { getPersonHref } from "./person-href";
 import { PersonLink } from "./person-link";
@@ -64,6 +65,30 @@ function ProjectLink({ link }: { link: NonNullable<ShownProject["link"]> }) {
   );
 }
 
+function MadeBy({
+  home,
+  person: { isVerified, name, now, photoUrl },
+}: {
+  home: string;
+  person: PublicProject["person"];
+}) {
+  return (
+    <PersonLink
+      className="focus-visible:ring-ring/50 hit-area relative flex items-center gap-3 self-start rounded-xl outline-none focus-visible:ring-[3px]"
+      href={home}
+    >
+      <PersonPhoto className="size-9" name={name} photo={photoUrl} />
+      <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 text-sm font-semibold tracking-tight wrap-anywhere">{name}</span>
+          {isVerified && <VerifiedMark className="size-4" />}
+        </span>
+        {now && <span className="text-muted-foreground text-xs">{now.title}</span>}
+      </span>
+    </PersonLink>
+  );
+}
+
 /** Something somebody made: its picture, what it was, what it took and whose it is. */
 export function ProjectDetails({
   by,
@@ -100,18 +125,7 @@ export function ProjectDetails({
           {link && <ProjectLink link={link} />}
         </div>
         {skills.length > 0 && <ProjectSkills home={home} skills={skills} />}
-        {by && (
-          <PersonLink
-            className="focus-visible:ring-ring/50 hit-area relative flex items-center gap-3 self-start rounded-xl outline-none focus-visible:ring-[3px]"
-            href={home}
-          >
-            <PersonPhoto className="size-9" name={by.name} photo={by.photoUrl} />
-            <span className="flex min-w-0 flex-col">
-              <span className="text-sm font-semibold tracking-tight wrap-anywhere">{by.name}</span>
-              {by.now && <span className="text-muted-foreground text-xs">{by.now.title}</span>}
-            </span>
-          </PersonLink>
-        )}
+        {by && <MadeBy home={home} person={by} />}
       </div>
     </div>
   );

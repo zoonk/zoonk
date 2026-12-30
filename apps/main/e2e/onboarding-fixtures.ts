@@ -221,7 +221,7 @@ export async function mapGoalSkills({ goalId }: { goalId: string }) {
         planId: plan.id,
         position,
         skillId: skill.id,
-        stage: (roundOf[position] ?? 0) + 1,
+        stageId: (roundOf[position] ?? 0) + 1,
         titleSnapshot: `Lesson ${position + 1}`,
       }),
     ),

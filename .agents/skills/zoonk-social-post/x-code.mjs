@@ -1,10 +1,15 @@
 /**
  * X shows no code formatting, so code in a post uses Unicode's monospace letters and digits.
- * Write the draft with Markdown backticks, inline or fenced, and this prints it ready to paste:
+ * Write the draft with Markdown backticks, inline or fenced, and this prints it ready to paste.
+ * A draft over the length an engineering post allows prints nothing and fails.
  *
- *   node .agents/skills/zoonk-social-post/x-code.mjs <draft>
+ *   node .agents/skills/zoonk-social-post/x-code.mjs <draft>           # for X
+ *   node .agents/skills/zoonk-social-post/x-code.mjs --plain <draft>   # for Threads, code as typed
  */
 import { readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+
+const MAX_CHARACTERS = 400;
 
 const RANGES = [
   { first: "A", last: "Z", monospace: 0x1d670 },
@@ -21,11 +26,27 @@ function toMonospace(code) {
   });
 }
 
-const draft = readFileSync(process.argv[2], "utf8");
-
-process.stdout.write(
-  draft.replaceAll(
+function formatCode(draft, format) {
+  return draft.replaceAll(
     /```[a-z]*\n(?<block>[\s\S]*?)\n```|`(?<inline>[^`\n]+)`/gu,
-    (_match, block, inline) => toMonospace(block ?? inline),
-  ),
-);
+    (_match, block, inline) => format(block ?? inline),
+  );
+}
+
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { plain: { default: false, type: "boolean" } },
+});
+
+const draft = readFileSync(positionals[0], "utf8").trim();
+const plain = formatCode(draft, (code) => code);
+const { length } = [...plain];
+
+if (length > MAX_CHARACTERS) {
+  console.error(
+    `This post has ${length} characters and the most is ${MAX_CHARACTERS}. Take a fact out, or move it to a picture: .agents/skills/zoonk-social-post/references/engineering-posts.md`,
+  );
+  process.exit(1);
+}
+
+console.log(values.plain ? plain : formatCode(draft, toMonospace));

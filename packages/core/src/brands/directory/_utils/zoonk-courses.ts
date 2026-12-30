@@ -1,18 +1,24 @@
-import { type Filter, desc, sql, tables } from "@zoonk/db";
-import { COMPANY_WRITER } from "../../../library/courses/whole-course";
+import { type Filter, desc, getOpenCourseWhere, sql, tables } from "@zoonk/db";
+import { NOT_BY_COMPANY } from "../../../library/courses/whole-course";
 import { type BrandCourse } from "../contract";
-import { getProductCourseWhere } from "../product-course";
+import { ABOUT_A_PRODUCT, getProductCourseWhere } from "../product-course";
 
 const MAX_COURSES = 24;
 
-/** The courses Zoonk wrote about a brand's products, which are in its catalog and not the company's. */
+/** The courses Zoonk wrote about a brand's products, and not the company. */
+const WRITTEN_BY_ZOONK = {
+  ...ABOUT_A_PRODUCT,
+  ...NOT_BY_COMPANY,
+  academyCourse: false,
+  productId: { isNotNull: true },
+} satisfies Filter<"courses">;
+
+/** The ones people can open, some before their details are written and the catalog lists them. */
+export const OPEN_ZOONK_COURSE = getOpenCourseWhere({ ...WRITTEN_BY_ZOONK, visibility: "public" });
+
+/** The ones in Zoonk's catalog. */
 export function getZoonkCourseWhere(language?: string): Filter<"courses"> {
-  return {
-    AND: [getProductCourseWhere(language)],
-    OR: [{ model: { isNull: true } }, { model: { ne: COMPANY_WRITER } }],
-    academyCourse: false,
-    productId: { isNotNull: true },
-  };
+  return { ...WRITTEN_BY_ZOONK, AND: [getProductCourseWhere(language)] };
 }
 
 /** Null while one of its chapters has no lesson yet, so nobody reads a count that grows. */

@@ -158,6 +158,7 @@ private fun PersonHeader(
         mark = { PersonPhoto(person.name, person.photoUrl, it) },
         line = person.line,
         headline = person.now?.let { now -> { PersonHeadline(now, onBrand = { navigate(AppRoute.Brand(it)) }) } },
+        isVerified = person.isVerified,
         wideMark = WIDE_PHOTO,
         facts =
             if (place == null && belt == null && site == null && links.isEmpty()) {

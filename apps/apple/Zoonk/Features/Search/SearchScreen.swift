@@ -156,7 +156,7 @@ struct SearchScreen: View {
   private var catalogSection: some View {
     if let text, let found = people.list(.search(text)).value, !found.people.isEmpty {
       Section {
-        PersonRows(rows: found.people)
+        PersonRows(rows: found.people, showsVerified: false)
       } header: {
         SearchGroupLabel(
           title: Text("People", tableName: "People", comment: "People found by name."))

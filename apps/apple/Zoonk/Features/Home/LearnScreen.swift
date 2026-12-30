@@ -350,7 +350,7 @@ private struct LearnSetupWait: View {
 
   @Environment(AppRouter.self) private var router
   @State private var openedReady: Bool?
-  @State private var arrivedAt: Date?
+  @State private var arrivedAt: ContinuousClock.Instant?
 
   var body: some View {
     let limit = view.lessonLimit()
@@ -433,10 +433,7 @@ private struct LearnSetupWait: View {
 
   /// A press made before "Start lesson 1" could be seen was meant for what was there.
   private func start(_ lesson: GenerationWait.FirstLesson) {
-    if let arrivedAt, Date.now.timeIntervalSince(arrivedAt) < 0.4 {
-      return
-    }
-
+    guard !SecondTap.cameUnseen(at: arrivedAt) else { return }
     router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
   }
 }

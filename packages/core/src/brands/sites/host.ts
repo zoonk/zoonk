@@ -27,10 +27,16 @@ export function hostnameOf(authority: string) {
     : null;
 }
 
+/** Zoonk's own company has a page like any other, which may open at `learn.zoonk.com`. */
+function isZoonkSite(host: string) {
+  const [name = "", ...rest] = host.split(".");
+  return rest.join(".") === "zoonk.com" && isSiteSlug(name);
+}
+
 /** Locally our apps are `main.<checkout folder>.localhost`; a company is one name, `acme.localhost`. */
 export function isPlatformHost(host: string) {
   return (
-    /(?:^|\.)zoonk\.(?:com|dev)$/u.test(host) ||
+    (/(?:^|\.)zoonk\.(?:com|dev)$/u.test(host) && !isZoonkSite(host)) ||
     (isLocalhostSupported() &&
       (host === "localhost" || host === "127.0.0.1" || /\..+\.localhost$/u.test(host))) ||
     (process.env.VERCEL_ENV !== "production" && host.endsWith("-zoonk.vercel.app"))

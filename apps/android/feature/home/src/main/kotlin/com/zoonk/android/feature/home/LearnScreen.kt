@@ -159,7 +159,7 @@ fun LearnScreen(
         if (same && app.goalSwitch.pending.value == null) navigator.open(tapped.route)
     }
 
-    CompositionLocalProvider(LocalTryLessons provides rememberEntryTries(app, navigator::open)) {
+    CompositionLocalProvider(LocalTryLessons provides rememberEntryTries(app)) {
         TabRootScaffold { padding ->
             when (shownAccess) {
                 LearnerAccess.Visitor -> {
@@ -684,7 +684,7 @@ private fun LearnPreparing(
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
     val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
-    val lessons = rememberGoalTries(app, goalId, navigator::open)
+    val lessons = rememberGoalTries(app, goalId)
     val lesson = ready?.lesson ?: lessonOne.lesson
     val title = lesson?.title
     val waits = ready == null && wait !is SetupWait.Held
