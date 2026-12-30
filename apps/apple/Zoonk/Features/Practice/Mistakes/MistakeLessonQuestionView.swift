@@ -102,6 +102,7 @@ struct MistakeLessonQuestionView: View {
         failures: failures, isDone: grade != nil, isNotSure: sentDontKnow, dispute: dispute,
         save: grade?.notebookMark, retry: { Task { await send(retry: true) } }),
       screen: "mistake-practice", prompt: entry.missedQuestion, notes: notes.map { AnyView($0) },
+      lead: lead, hints: hints, second: secondAnswer, ask: ask,
       speechChecking: Binding {
         speechChecking
       } set: { busy in
@@ -114,33 +115,7 @@ struct MistakeLessonQuestionView: View {
         run: run, onStale: onStale, questionStartedAt: shownAt),
       onPracticeGraded: { show(MistakePracticeGrade($0)) },
       resolveSpoken: resolveSpoken, check: check, next: goOn
-    ) {
-      if !entry.drill.isIdeaFirst {
-        DrillNoteView(drill: entry.drill)
-      }
-    } hints: {
-      if grade == nil {
-        PracticeHints(state: state, next: { state.nextHint() }) {
-          state.usedHint(on: replay.step.id)
-          state.select(.activity(.solution), for: replay.step.id)
-          check()
-        }
-      }
-    } second: {
-      secondAnswer
-    } ask: {
-      if entry.tutorAvailable {
-        TutorAskButton(
-          scope: .step(
-            lessonId: replay.lessonId, stepId: replay.step.id,
-            stepNumber: replay.step.position + 1,
-            answer: tutorAnswer,
-            suggestions: [], mistakeId: entry.mistakeId),
-          quote: entry.missedQuestion
-        )
-        .tutorAskIcon()
-      }
-    }
+    )
     .onChange(of: work.fields) { state.editPractice(work: work.fields) }
     .onChange(of: state.drafts[replay.step.id]) { _, draft in
       if let draft, state.phase == .playing {
@@ -150,20 +125,54 @@ struct MistakeLessonQuestionView: View {
     .trackQuestionTime($shownAt)
   }
 
-  @ViewBuilder
-  private var secondAnswer: some View {
+  private var lead: AnyView? {
+    entry.drill.isIdeaFirst ? nil : AnyView(DrillNoteView(drill: entry.drill))
+  }
+
+  private var hints: AnyView? {
+    guard grade == nil else { return nil }
+
+    return AnyView(
+      PracticeHints(state: state, next: { state.nextHint() }) {
+        state.usedHint(on: replay.step.id)
+        state.select(.activity(.solution), for: replay.step.id)
+        check()
+      })
+  }
+
+  private var ask: AnyView? {
+    guard entry.tutorAvailable else { return nil }
+
+    return AnyView(
+      TutorAskButton(
+        scope: .step(
+          lessonId: replay.lessonId, stepId: replay.step.id,
+          stepNumber: replay.step.position + 1,
+          answer: tutorAnswer,
+          suggestions: [], mistakeId: entry.mistakeId),
+        quote: entry.missedQuestion
+      )
+      .tutorAskIcon())
+  }
+
+  private var secondAnswer: AnyView? {
     if grade?.answerId != nil, case .activity(let content) = replay.step.content,
       content.practice != nil
     {
-      PracticeRetryButton {
-        state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
-        work = ActivityWork(template: content.template, fields: [:])
-        grade = nil
-        attemptId = UUID().uuidString.lowercased()
-        sentDuration = nil
-        failures = 0
-      }
-    } else if grade == nil, replay.step.practice == nil {
+      return AnyView(
+        PracticeRetryButton {
+          state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
+          work = ActivityWork(template: content.template, fields: [:])
+          grade = nil
+          attemptId = UUID().uuidString.lowercased()
+          sentDuration = nil
+          failures = 0
+        })
+    }
+
+    guard grade == nil, replay.step.practice == nil else { return nil }
+
+    return AnyView(
       PracticeNotSureButton(
         drill: entry.drill,
         freeResponse: [.typedAnswer, .spokenAnswer, .fillBlank].contains(replay.step.kind)
@@ -172,8 +181,7 @@ struct MistakeLessonQuestionView: View {
         isDisabled: speechChecking || state.phase != .playing
       ) {
         Task { await send(dontKnow: true) }
-      }
-    }
+      })
   }
 
   private var mode: SpokenAnswerMode? {
