@@ -77,8 +77,11 @@ import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
 
 @Composable
-internal fun AllStagesLink(onClick: () -> Unit) {
-    TextButton(onClick = onClick, edge = ButtonEdge.End, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
+internal fun AllStagesLink(
+    onClick: () -> Unit,
+    edge: ButtonEdge = ButtonEdge.End,
+) {
+    TextButton(onClick = onClick, edge = edge, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
         Text(stringResource(R.string.navigation_plan))
     }
 }

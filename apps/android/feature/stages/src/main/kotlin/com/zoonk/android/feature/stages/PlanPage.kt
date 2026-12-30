@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -496,16 +495,9 @@ private fun PlanNotes(
             ?.takeIf { it.canUndo || it.status == PlanChange.Status.UNDONE }
     val suggestion = hasSlotItem(page, edits, slot, slotState)
     val redos = !page.plan.pendingRedos.isNullOrEmpty()
-    if (!page.isPaused && rebuild == null && proposals.isEmpty() && testedOut == null && !suggestion && !redos) return
+    if (rebuild == null && proposals.isEmpty() && testedOut == null && !suggestion && !redos) return
 
     Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (page.isPaused) {
-            Text(
-                stringResource(R.string.learn_paused_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         rebuild?.let { PlanRebuildNotice(it, edits.isPending(PlanPart.Rebuild), edits.retryRebuild, edits.createAccount) }
         proposals.forEach { proposal ->
             key(proposal.id) {

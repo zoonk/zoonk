@@ -8,7 +8,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.TitleBuddy
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
@@ -38,11 +38,8 @@ internal fun LearnPageHeader(
 ) {
     Column {
         buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
-        if (allStages == null) {
-            PageTitleRow(title)
-        } else {
-            PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) { AllStagesLink(allStages) }
-        }
+        PageTitleRow(title)
+        allStages?.let { AllStagesLink(it, edge = ButtonEdge.Start) }
     }
 }
 

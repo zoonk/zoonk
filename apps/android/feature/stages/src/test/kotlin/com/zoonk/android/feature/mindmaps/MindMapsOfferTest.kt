@@ -160,7 +160,7 @@ class MindMapsOfferTest {
 
         waitFor(appString(R.string.limit_mind_maps_used))
         compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
-        compose.onNodeWithText("More", substring = true).assertDoesNotExist()
+        compose.onNodeWithText(appString(R.string.limit_more_later_today), substring = true).assertDoesNotExist()
         compose.onAllNodesWithText(appString(R.string.mindmaps_create)).assertCountEquals(0)
 
         allowed = true
