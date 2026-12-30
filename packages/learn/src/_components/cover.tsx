@@ -184,7 +184,7 @@ export function CoverLine({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "text-muted-foreground mt-1 min-h-[2lh] text-sm leading-relaxed text-pretty @max-[17rem]/cover:order-last @max-[17rem]/cover:mt-4 @max-[17rem]/cover:min-h-0 @min-[32rem]/cover:mt-2 @min-[32rem]/cover:text-base @min-[32rem]/cover:leading-relaxed",
+        "text-muted-foreground mt-1 min-h-[2lh] text-sm leading-relaxed text-pretty @max-[17rem]/cover:order-last @max-[17rem]/cover:mt-4 @max-[17rem]/cover:min-h-0 @min-[32rem]/cover:mt-2 @min-[32rem]/cover:text-base",
         className,
       )}
       data-slot="cover-line"

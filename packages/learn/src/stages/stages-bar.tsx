@@ -20,16 +20,7 @@ function StagesNumber({
 }) {
   const [open, setOpen] = useState(false);
 
-  const percent = (
-    <GoalPercent
-      className="text-sm"
-      progress={progress}
-      // On a small phone the ring gives its room to the goal's name.
-      ringClassName={
-        progress.level ? "@max-[23rem]/page-bar:hidden" : "@max-[22rem]/page-bar:hidden"
-      }
-    />
-  );
+  const percent = <GoalPercent className="text-sm" progress={progress} />;
 
   if (!standing) {
     return percent;

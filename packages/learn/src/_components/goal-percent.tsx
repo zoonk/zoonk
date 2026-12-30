@@ -12,11 +12,9 @@ const RING_STROKE = 15;
 export function GoalPercent({
   className,
   progress: { level, value },
-  ringClassName,
 }: {
   className?: string;
   progress: GoalNumber;
-  ringClassName?: string;
 }) {
   const t = useExtracted();
   const percent = useFormatProgressShare()(value);
@@ -29,11 +27,7 @@ export function GoalPercent({
       )}
       data-slot="goal-percent"
     >
-      <ProgressRing
-        className={cn("size-3.5", ringClassName)}
-        share={value}
-        strokeWidth={RING_STROKE}
-      />
+      <ProgressRing className="size-3.5" share={value} strokeWidth={RING_STROKE} />
       <span aria-hidden="true">
         {level
           ? t({
