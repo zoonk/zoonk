@@ -1,6 +1,7 @@
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { AllStagesLink } from "./all-stages-link";
 
 /**
  * The learner's buddy over a title: asleep while a goal is paused, awake on a return with no goal,
@@ -39,12 +40,15 @@ export function HomeAtRest({
   banner = null,
   bottomBar,
   buddy,
+  hasStages = false,
   sleeping,
   title,
 }: {
   banner?: React.ReactNode;
   bottomBar: React.ReactNode;
   buddy: LearnBuddy | null;
+  /** Leads to the goal's stages, where it can be renamed or archived without resuming it. */
+  hasStages?: boolean;
   sleeping?: boolean;
   title: string;
 }) {
@@ -52,6 +56,7 @@ export function HomeAtRest({
     <Page className="gap-5" data-slot="home-at-rest">
       {banner}
       <HomePageHeader art={<TitleBuddy buddy={buddy} sleeping={sleeping} />} title={title} />
+      {hasStages && <AllStagesLink className="self-start" />}
       {bottomBar}
     </Page>
   );

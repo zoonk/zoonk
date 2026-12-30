@@ -6,8 +6,10 @@ import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { emSquare } from "./em-square";
 import { FLAG_FROM, RoadLine, getFlagPosition, getPosition } from "./road-line";
 import { RoadMark } from "./road-mark";
+import { LARGE_DISC_SIZE } from "./road-marks";
 import { type RoadPlace, type RoadPlaces, type RoadStage, getRoadPlaces } from "./road-places";
 import { ROAD_CENTER_CLASS, type RoadCenter, getDotsClass, getPlaceClass } from "./road-widths";
 
@@ -16,18 +18,49 @@ export type { RoadPlace, RoadStage } from "./road-places";
 /** The road is drawn in `em`, so each size only sets its own; both shrink with a very narrow screen. */
 const SIZE = {
   page: {
-    buddy: "[--buddy-height:5.25em]",
     center: "fifths",
-    road: "[--road-beside:2em] [--road-gutter:var(--page-gutter,1rem)] h-[8.25em] text-[length:min(1rem,4.6vw)]",
+    className: "",
+    style: {
+      "--buddy-height": "5.25em",
+      "--road-beside": "2em",
+      "--road-gutter": "var(--page-gutter, 1rem)",
+      fontSize: "min(1rem, 4.6vw)",
+      height: "8.25em",
+    },
   },
   story: {
-    buddy: "[--buddy-height:7em]",
     center: "center",
-    road: "[--road-beside:2.375em] [--road-gutter:1em] h-[10.5em] text-[length:min(1.25rem,5.1vw)] lg:text-[length:1.5rem] [@media(height<36em)]:h-[8.5em] [@media(height<36em)]:text-[length:min(0.875rem,5.1vw)]",
+    className:
+      "h-[10.5em] text-[length:min(1.25rem,5.1vw)] lg:text-2xl [@media(height<36em)]:h-[8.5em] [@media(height<36em)]:text-[length:min(0.875rem,5.1vw)]",
+    style: {
+      "--buddy-height": "7em",
+      "--road-beside": "2.375em",
+      "--road-gutter": "1em",
+      // To the screen's edges, past the story's own margin.
+      width: "calc(100% + 2 * min(6vw, 1.5rem))",
+    },
   },
-} as const satisfies Record<string, { buddy: string; center: RoadCenter; road: string }>;
+} satisfies Record<
+  string,
+  { center: RoadCenter; className: string; style: CSSPropertiesWithVariables }
+>;
 
-const TRAVELS = "animate-travel [--travel-x:var(--road-step)]";
+const STEP: CSSPropertiesWithVariables = {
+  "--road-step":
+    "min(4.25em, calc((100cqw - var(--road-center) - 5em - var(--road-gutter)) / var(--road-ahead)))",
+};
+
+const DOT_SIZES = ["0.4375em", "0.3125em", "0.25em"];
+
+const FLAG_SIZE = 1.375;
+
+/** The marks fade out where the road runs on, and come into view from behind the dots. */
+function getMarksMask({ fadesEnd, fadesStart }: { fadesEnd: boolean; fadesStart: boolean }) {
+  const start = fadesStart ? "transparent 0.875em, #000 1.1em" : "#000 0";
+  const end = fadesEnd ? "#000 calc(100% - 4.75em), transparent calc(100% - 4.5em)" : "#000 100%";
+
+  return fadesStart || fadesEnd ? `linear-gradient(to right, ${start}, ${end})` : undefined;
+}
 
 function RoadEnd({
   arrives,
@@ -54,14 +87,19 @@ function RoadEnd({
       <span
         aria-hidden="true"
         className={cn(
-          "bg-background *:bg-foreground/20 absolute inset-y-0 my-auto h-[0.5em] items-center gap-[0.4375em] ps-[0.1875em] *:rounded-full",
+          "bg-background *:bg-foreground/20 absolute inset-y-0 my-auto items-center *:rounded-full",
           getDotsClass({ center, flag }),
         )}
-        style={{ insetInlineEnd: "calc(var(--road-gutter) + 1.8125em)" }}
+        style={{
+          gap: "0.4375em",
+          height: "0.5em",
+          insetInlineEnd: "calc(var(--road-gutter) + 1.8125em)",
+          paddingInlineStart: "0.1875em",
+        }}
       >
-        <span className="size-[0.4375em]" />
-        <span className="size-[0.3125em]" />
-        <span className="size-[0.25em]" />
+        {DOT_SIZES.map((size) => (
+          <span key={size} style={{ height: size, width: size }} />
+        ))}
       </span>
       <span
         className={cn(
@@ -70,12 +108,17 @@ function RoadEnd({
         )}
         style={flagStyle}
       >
-        <FlagIcon aria-hidden="true" className="size-[1.375em]" />
+        <FlagIcon aria-hidden="true" style={emSquare(FLAG_SIZE)} />
       </span>
       {daysLeft !== undefined && (
         <span
-          className="absolute inset-e-(--road-gutter) top-[calc(50%+1.1em)] text-[0.75em] leading-none font-semibold tabular-nums"
+          className="absolute leading-none font-semibold tabular-nums"
           data-slot="road-days"
+          style={{
+            fontSize: "0.75em",
+            insetInlineEnd: "var(--road-gutter)",
+            top: "calc(50% + 1.1em)",
+          }}
         >
           {t("{count, plural, one {# day} other {# days}}", { count: daysLeft })}
         </span>
@@ -88,17 +131,21 @@ function RoadBuddy({
   arrives,
   buddy,
   center,
-  size,
   stands,
 }: {
   arrives: boolean;
   buddy: LearnBuddy | null;
   center: RoadCenter;
-  size: keyof typeof SIZE;
   stands: NonNullable<RoadPlaces["buddy"]>;
 }) {
   const shown = getPlaceClass({ center, offset: stands.offset });
   const isOnRoad = stands.on !== "stage";
+
+  const style: CSSPropertiesWithVariables = {
+    "--travel-y": isOnRoad ? "-1.225em" : "0.25em",
+    bottom: isOnRoad ? "1.9em" : "3.375em",
+    insetInlineStart: getPosition(stands.offset),
+  };
 
   return (
     shown && (
@@ -106,15 +153,12 @@ function RoadBuddy({
         className={cn(
           "pointer-events-none absolute z-2 w-0 justify-center",
           shown,
-          isOnRoad ? "bottom-[1.9em]" : "bottom-[3.375em]",
           arrives && "animate-travel",
-          arrives && (isOnRoad ? "[--travel-y:-1.225em]" : "[--travel-y:0.25em]"),
         )}
-        style={{ insetInlineStart: getPosition(stands.offset) }}
+        style={style}
       >
         <BuddyArt
           buddy={buddy}
-          className={SIZE[size].buddy}
           expression="happy"
           fit="ink"
           reaction={arrives ? { act: "hop" } : undefined}
@@ -187,7 +231,7 @@ export function Road({
       shown && (
         <RoadMark
           arrives={moves || (arrives && isLanded)}
-          className={cn(shown, moves && !(isOnRoad && offset > 0) && TRAVELS)}
+          className={shown}
           href={hrefFor?.(place) ?? null}
           isLanded={isLanded}
           isPicture={isPicture}
@@ -196,6 +240,7 @@ export function Road({
           onNear={onNear}
           onOpen={onOpen}
           place={place}
+          travels={moves && !(isOnRoad && offset > 0)}
         />
       )
     );
@@ -209,38 +254,26 @@ export function Road({
       aria-label={isPicture ? undefined : t("Stages")}
       className={cn(
         "@container/road relative w-full shrink-0 overflow-x-clip",
-        SIZE[size].road,
+        SIZE[size].className,
         className,
       )}
       data-slot="road"
+      style={SIZE[size].style}
     >
-      <div
-        className={cn(
-          "absolute inset-0 [--road-step:min(4.25em,calc((100cqw-var(--road-center)-5em-var(--road-gutter))/var(--road-ahead)))]",
-          ROAD_CENTER_CLASS[center],
-        )}
-      >
+      <div className={cn("absolute inset-0", ROAD_CENTER_CLASS[center])} style={STEP}>
         <RoadLine arrives={moves} places={places} />
         <ol
+          className="absolute inset-x-0 bottom-0 h-[4em]"
           ref={ref}
-          className={cn(
-            "absolute inset-x-0 bottom-0 h-[4em]",
-            isPicture && "mask-l-from-[calc(100%-1.1em)] mask-l-to-[calc(100%-0.875em)]",
-            // What comes into view slides out from behind the dots.
-            moves && !isOnRoad && "mask-r-from-[calc(100%-4.75em)] mask-r-to-[calc(100%-4.5em)]",
-          )}
+          style={{
+            maskImage: getMarksMask({ fadesEnd: moves && !isOnRoad, fadesStart: isPicture }),
+          }}
         >
           {marks}
         </ol>
         <RoadEnd arrives={moves} center={center} daysLeft={daysLeft} places={places} />
         {places.buddy && (
-          <RoadBuddy
-            arrives={moves}
-            buddy={buddy}
-            center={center}
-            size={size}
-            stands={places.buddy}
-          />
+          <RoadBuddy arrives={moves} buddy={buddy} center={center} stands={places.buddy} />
         )}
       </div>
     </Frame>
@@ -254,10 +287,11 @@ export function RoadSkeleton({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn(
         "@container/road relative w-full shrink-0 overflow-x-clip",
-        SIZE.page.road,
+        SIZE.page.className,
         className,
       )}
       data-slot="road-skeleton"
+      style={SIZE.page.style}
     >
       <div className={cn("absolute inset-0", ROAD_CENTER_CLASS[SIZE.page.center])}>
         <span className="absolute inset-x-0 bottom-0 grid h-[4em] items-center">
@@ -267,7 +301,7 @@ export function RoadSkeleton({ className }: { className?: string }) {
           className="absolute bottom-0 grid h-[4em] w-0 place-items-center justify-center"
           style={{ insetInlineStart: "var(--road-center)" }}
         >
-          <span className="bg-surface-3 size-[2.75em] rounded-full" />
+          <span className="bg-surface-3 rounded-full" style={emSquare(LARGE_DISC_SIZE)} />
         </span>
       </div>
     </div>

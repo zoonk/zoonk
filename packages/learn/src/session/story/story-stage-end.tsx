@@ -10,6 +10,17 @@ import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type GainedPercent, getGainedPercent, toShare } from "./gained-percent";
 
+function useFormatSteps(digits: GainedPercent["digits"]) {
+  const format = useFormatter();
+
+  return (steps: number) =>
+    format.number(toShare({ digits, steps }), {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+      style: "percent",
+    });
+}
+
 function GoalPercent({
   arrives,
   delayMs,
@@ -19,15 +30,8 @@ function GoalPercent({
   delayMs: number;
   gained: GainedPercent;
 }) {
-  const format = useFormatter();
-  const { digits, from, to } = gained;
-
-  const formatSteps = (steps: number) =>
-    format.number(toShare({ digits, steps }), {
-      maximumFractionDigits: digits,
-      minimumFractionDigits: digits,
-      style: "percent",
-    });
+  const { from, to } = gained;
+  const formatSteps = useFormatSteps(gained.digits);
 
   return (
     <span className="text-success-text text-2xl leading-none font-semibold tabular-nums lg:text-3xl">
@@ -48,47 +52,52 @@ function drawPercent(props: React.ComponentProps<typeof GoalPercent>) {
 
 type StageEnd = NonNullable<Extract<StoryBeat, { kind: "block" }>["stage"]>;
 
-/**
- * How much of the goal is done, once that's something to show. An exam's percent says what it's a
- * percent of, or it would read as a score.
- */
-function GoalShare({
-  arrives,
-  delayMs,
+/** An exam's percent says what it's a percent of, or it would read as a score. */
+function GainedShare({
+  gained,
   goal,
+  ...count
 }: {
   arrives: boolean;
   delayMs: number;
+  gained: GainedPercent;
   goal: StageEnd["goal"];
 }) {
   const t = useExtracted();
-  const gained = getGainedPercent({ from: goal.before, to: goal.after });
-
-  if (!gained) {
-    return null;
-  }
+  const formatSteps = useFormatSteps(gained.digits);
 
   const values = {
     goal: goal.level ?? goal.displayName,
-    percent: drawPercent({ arrives, delayMs, gained }),
+    percent: drawPercent({ ...count, gained }),
+    share: formatSteps(gained.to),
   };
 
-  const words =
-    goal.kind === "exam"
-      ? t.rich({
-          description:
-            "Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. <percent></percent> is the number, drawn large.",
-          message: "<percent></percent> of {goal} studied",
-          values,
-        })
-      : t.rich({
-          description:
-            "Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.",
-          message: "<percent></percent> of {goal}",
-          values,
-        });
+  return goal.kind === "exam"
+    ? t.rich({
+        description:
+          "Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. {share} is the number, drawn large.",
+        message: "<percent>{share}</percent> of {goal} studied",
+        values,
+      })
+    : t.rich({
+        description:
+          "Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography done” or “26% of A1 done”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.",
+        message: "<percent>{share}</percent> of {goal} done",
+        values,
+      });
+}
 
-  return <StageLabel className="flex-wrap items-baseline gap-x-2">{words}</StageLabel>;
+/** How much of the goal is done, once that's something to show. */
+function GoalShare({ goal, ...count }: Omit<React.ComponentProps<typeof GainedShare>, "gained">) {
+  const gained = getGainedPercent({ from: goal.before, to: goal.after });
+
+  return (
+    gained && (
+      <StageLabel className="flex-wrap items-baseline gap-x-2">
+        <GainedShare gained={gained} goal={goal} {...count} />
+      </StageLabel>
+    )
+  );
 }
 
 /** The stage's own id, when it was finished ahead of the one the learner is at. */
@@ -121,7 +130,6 @@ export function StageEndScreen({
         <Road
           arrives={arrives}
           buddy={buddy}
-          className="w-[calc(100%+2*min(6vw,1.5rem))]"
           landed={landed}
           size="story"
           stages={toRoadStages(road)}

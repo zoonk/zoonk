@@ -3372,10 +3372,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "購入を復元する"
 
-msgctxt "xr4thd"
-msgid "{arg1} of {arg2} studied"
-msgstr "{arg2}のうち{arg1}を学習"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"

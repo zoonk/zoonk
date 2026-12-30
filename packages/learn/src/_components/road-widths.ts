@@ -15,20 +15,18 @@ const FROM = {
   em60: "hidden @min-[60em]/road:grid",
   em68: "hidden @min-[68em]/road:grid",
   em76: "hidden @min-[76em]/road:grid",
-  em84: "hidden @min-[84em]/road:grid",
-  em92: "hidden @min-[92em]/road:grid",
 } as const;
 
 const ALWAYS = "grid";
-const WIDE = [FROM.em44, FROM.em52, FROM.em60, FROM.em68, FROM.em76, FROM.em84];
+const WIDE = [FROM.em44, FROM.em52, FROM.em60, FROM.em68, FROM.em76];
 
 const PLACES = {
   center: {
-    ahead: [ALWAYS, FROM.em26, FROM.em33, ...WIDE, FROM.em92],
+    ahead: [ALWAYS, FROM.em26, FROM.em33, ...WIDE],
     behind: [ALWAYS, ALWAYS, FROM.em26, FROM.em33, ...WIDE],
   },
   fifths: {
-    ahead: [ALWAYS, FROM.em21, FROM.em28, ...WIDE, FROM.em92],
+    ahead: [ALWAYS, FROM.em21, FROM.em28, ...WIDE],
     behind: [ALWAYS, FROM.em21, FROM.em34, FROM.em40, ...WIDE],
   },
 };
@@ -36,7 +34,7 @@ const PLACES = {
 export type RoadCenter = keyof typeof PLACES;
 
 const WIDE_COUNT_CLASS =
-  "@min-[44em]/road:[--road-ahead:4] @min-[52em]/road:[--road-ahead:5] @min-[60em]/road:[--road-ahead:6] @min-[68em]/road:[--road-ahead:7] @min-[76em]/road:[--road-ahead:8] @min-[84em]/road:[--road-ahead:9] @min-[92em]/road:[--road-ahead:10]";
+  "@min-[44em]/road:[--road-ahead:4] @min-[52em]/road:[--road-ahead:5] @min-[60em]/road:[--road-ahead:6] @min-[68em]/road:[--road-ahead:7] @min-[76em]/road:[--road-ahead:8]";
 
 /** `fifths` puts the center at two fifths of a phone's width; a wide road is centered either way. */
 export const ROAD_CENTER_CLASS = {
@@ -56,8 +54,6 @@ const DOTS_CLASS: Readonly<Record<string, string>> = {
   [FROM.em60]: "flex @min-[60em]/road:hidden",
   [FROM.em68]: "flex @min-[68em]/road:hidden",
   [FROM.em76]: "flex @min-[76em]/road:hidden",
-  [FROM.em84]: "flex @min-[84em]/road:hidden",
-  [FROM.em92]: "flex @min-[92em]/road:hidden",
 };
 
 /** The class that shows a place where there's room for it, or null when no road is that wide. */

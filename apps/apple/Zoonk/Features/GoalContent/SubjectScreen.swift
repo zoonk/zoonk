@@ -389,7 +389,9 @@ private struct SubjectContent: View {
         }
       } header: {
         SectionTitle(
-          Text("Chapters", tableName: "Plan", comment: "[course-chapters] Section of a subject's chapters"))
+          Text(
+            "Chapters", tableName: "Plan",
+            comment: "[course-chapters] Section of a subject's chapters"))
       }
       .sectionSpacing(detailSectionGap)
     }

@@ -3,36 +3,19 @@
 import { type StageCloser } from "@zoonk/core/plans/stage-contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type StageWithStops } from "@zoonk/core/view-models/learn/learn-contract";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
 import { StageLesson, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { type StopOpen } from "../_components/stop-row";
-import { useLearnRoutes } from "../learn-context";
-import { LearnLink } from "../learn-link";
 import { canStartStop, getStopKind } from "../session/set-stops";
-import { usePageNames } from "../shell/use-page-names";
+import { ALL_STAGES_CLASS, AllStagesLink, AllStagesWords } from "./all-stages-link";
 import { useHome } from "./home-context";
-
-const HEADING_CLASS = "flex items-baseline justify-between gap-3";
+import { HEADING_CLASS } from "./home-layout";
 
 const HEADING_NAME_CLASS =
   "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold wrap-anywhere lg:text-xl lg:tracking-tight";
-
-const ALL_STAGES_CLASS = "relative flex shrink-0 items-center text-xs font-medium lg:text-sm";
-
-function AllStagesWords() {
-  const { stages } = usePageNames();
-
-  return (
-    <>
-      {stages}
-      <RowChevron />
-    </>
-  );
-}
 
 /** The heading before the stage is known: its name on the way, and the words every plan shows. */
 export function StageHeadingSkeleton() {
@@ -61,25 +44,13 @@ export function StageHeading({
   subject?: string | null;
   title: string;
 }) {
-  const routes = useLearnRoutes();
-
   return (
     <div className={HEADING_CLASS} data-slot="stage-heading">
       <h1 className={HEADING_NAME_CLASS}>
         {title}
         {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
       </h1>
-      {hasStages && (
-        <LearnLink
-          className={cn(
-            ALL_STAGES_CLASS,
-            "hit-area press group/busy focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-[3px]",
-          )}
-          href={routes.stages}
-        >
-          <AllStagesWords />
-        </LearnLink>
-      )}
+      {hasStages && <AllStagesLink />}
     </div>
   );
 }

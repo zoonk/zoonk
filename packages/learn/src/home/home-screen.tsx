@@ -131,9 +131,13 @@ function useFocusOnReturn({ currentId, pickedId }: { currentId?: number; pickedI
     if (pickedId === undefined && isReturning.current) {
       isReturning.current = false;
 
-      marks.current
-        ?.querySelector<HTMLElement>(`[data-stage="${currentId}"] a`)
-        ?.focus({ preventScroll: true });
+      // A finished goal has no current stage: the buddy is past the last one.
+      const mark =
+        currentId === undefined
+          ? ":nth-last-child(1 of [data-stage])"
+          : `[data-stage="${currentId}"]`;
+
+      marks.current?.querySelector<HTMLElement>(`${mark} a`)?.focus({ preventScroll: true });
     }
   }, [currentId, pickedId]);
 
