@@ -31,7 +31,7 @@ export function LanguageSwitches({
   enabled,
   written,
 }: {
-  asked: { language: string; people: number }[];
+  asked: { language: string; times: number }[];
   /** The first is the main one. */
   enabled: string[];
   /** The languages the page's words are ready in. */
@@ -60,7 +60,7 @@ export function LanguageSwitches({
   }
 
   const count = (language: string) =>
-    asked.find((entry) => entry.language === language)?.people ?? 0;
+    asked.find((entry) => entry.language === language)?.times ?? 0;
 
   // Never by what's on, so a row stays under the finger that switches it.
   const listed = SUPPORTED_LOCALES.toSorted(
@@ -76,16 +76,16 @@ export function LanguageSwitches({
       return t("Being written");
     }
 
-    const people = count(language);
+    const times = count(language);
 
     const asks =
-      people > 0 &&
+      times > 0 &&
       t({
         description:
-          "Beside a language in a company's settings: how many people asked for help on its page in that language.",
+          "Beside a language in a company's settings: how many questions its page's visitors sent in that language.",
         message:
-          "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}",
-        values: { people },
+          "{times, plural, one {# question in this language} other {# questions in this language}}",
+        values: { times },
       });
 
     const costs = pays && !written.includes(language) && price(BRAND_PRICES.newPageLanguageAi);

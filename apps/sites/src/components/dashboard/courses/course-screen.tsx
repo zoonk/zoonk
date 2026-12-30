@@ -211,7 +211,7 @@ export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
 
   const content = (
     <>
-      <OutlineState id={id} outline={outline} problemId={course.problemId} teamOnly={teamOnly} />
+      <OutlineState id={id} outline={outline} teamOnly={teamOnly} />
       {isReady &&
         chapters.map((chapter) => (
           <ChapterSection

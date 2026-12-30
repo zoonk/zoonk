@@ -179,7 +179,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandHolds: {
-    drafts: r.many.onboardingDrafts({ from: r.brandHolds.id, to: r.onboardingDrafts.brandHoldId }),
     period: r.one.brandPeriods({
       from: r.brandHolds.periodId,
       optional: false,
@@ -989,7 +988,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   onboardingDrafts: {
-    brandHold: r.one.brandHolds({ from: r.onboardingDrafts.brandHoldId, to: r.brandHolds.id }),
     brandProblem: r.one.brandProblems({
       from: r.onboardingDrafts.brandProblemId,
       to: r.brandProblems.id,

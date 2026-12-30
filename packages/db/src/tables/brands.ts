@@ -287,7 +287,6 @@ export const brandProblems = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Its words are a visitor's own, as they sent them. */
     fromVisitor: boolean("from_visitor").default(false).notNull(),
-    generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -298,10 +297,7 @@ export const brandProblems = pgTable(
      * so emptying this undoes the merge.
      */
     mergedIntoId: uuid("merged_into_id"),
-    model: text(),
     organizationId: uuid("organization_id").notNull(),
-    promptVersion: text("prompt_version"),
-    runId: text("run_id"),
     summary: text().notNull(),
     /** Support tickets the company imported about it. */
     ticketCount: integer("ticket_count").default(0).notNull(),
@@ -313,6 +309,12 @@ export const brandProblems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({
+      generatedAt: timestamp("generated_at", { precision: 3 }),
+      model: text(),
+      promptVersion: text("prompt_version"),
+      runId: text("run_id"),
+    }),
   },
   (t) => [
     foreignKey({
@@ -1048,11 +1050,8 @@ export const academyCourses = pgTable(
     kind: academyCourseKind(),
     /** The course's own language. */
     language: varchar({ length: 10 }).notNull(),
-    line: text().default("").notNull(),
     /** The same course in the page's main language. Null for that one, the only one with a place. */
     originalId: uuid("original_id"),
-    /** The lessons it promises, as `academyPlanSchema` in core. Empty for one that has its lessons. */
-    plan: jsonb().default([]).notNull(),
     position: smallint(),
     productId: uuid("product_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
@@ -1062,7 +1061,9 @@ export const academyCourses = pgTable(
       .$onUpdate(appNow),
     ...unused({
       askedId: uuid("asked_id"),
+      line: text(),
       pictureAttempts: smallint("picture_attempts").default(0).notNull(),
+      plan: jsonb(),
     }),
   },
   (t) => [

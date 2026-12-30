@@ -63,7 +63,7 @@ async function HomeContent() {
         />
         {topProblem && (
           <div className="max-w-column">
-            <TopProblem canWrite={subscribed} problem={topProblem} />
+            <TopProblem problem={topProblem} />
           </div>
         )}
         <HomeCards cards={cards} courses={courses} />
@@ -75,7 +75,7 @@ async function HomeContent() {
     <HomeFrame title={t("Home")}>
       <div className="max-w-column flex flex-col gap-10">
         <BillAlert />
-        {topProblem && <TopProblem canWrite={subscribed} problem={topProblem} />}
+        {topProblem && <TopProblem problem={topProblem} />}
         <WaitingRow />
         <WeeklyFinishers weeks={weeks} />
         {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}

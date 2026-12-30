@@ -1310,6 +1310,7 @@ msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr "Plik lub link"
 
+#. Beside the box: only the company's own people can open the new course.
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
@@ -1615,11 +1616,6 @@ msgstr "Wykorzystano miesięczny limit. Zwiększ go, aby przygotować nowy kurs.
 msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "Oczekuje zmiana"
-
-#: src/components/dashboard/courses/write-course-button.tsx
-msgctxt "r-HwFl"
-msgid "Write a course"
-msgstr "Przygotuj kurs"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"

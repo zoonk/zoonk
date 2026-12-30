@@ -2,11 +2,9 @@ import { type RegisteredTask } from "@/lib/types";
 import { activityHintTask } from "./activity-hint/task";
 import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
-import { answerBrandProblemTask } from "./answer-brand-problem/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
 import { backgroundPlacementTask } from "./background-placement/task";
-import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
@@ -103,7 +101,6 @@ import { levelTestConfirmationsTask } from "./level-test-confirmations/task";
 import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
-import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { matchClipReadingTask } from "./match-clip-reading/task";
 import { matchOpeningSkillsTask } from "./match-opening-skills/task";
 import { memberCoverageTask } from "./member-coverage/task";
@@ -155,16 +152,13 @@ import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateBrandPageTask } from "./translate-brand-page/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { translateJobPostingTask } from "./translate-job-posting/task";
-import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { unsafePromptTask } from "./unsafe-prompt/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
-import { writeAcademyLessonsTask } from "./write-academy-lessons/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
 import { writeDrawnLessonTask } from "./write-drawn-lesson/task";
-import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
@@ -181,11 +175,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       ownMaterialTask,
       unsafePromptTask,
       brandPageKindTask,
-      understandBrandNeedTask,
-      matchBrandProblemsTask,
-      answerBrandProblemTask,
-      brandFirstStopTask,
-      writeFirstStopPracticeTask,
       brandSiteKindTask,
       checkBrandAddressTask,
       describeBrandTask,
@@ -194,7 +183,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       findOnBrandSiteTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
-      writeAcademyLessonsTask,
       writeBrandCultureTask,
       writeOpeningPathTask,
       writeTeamPathTask,

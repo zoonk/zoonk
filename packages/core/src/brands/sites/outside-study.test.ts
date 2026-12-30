@@ -45,7 +45,6 @@ import { listCurrentUserSavedLessons } from "../../saved-lessons/list-saved-less
 import { saveLesson } from "../../saved-lessons/save-lesson";
 import { getLearnerSession, getSession } from "../../users/get-session";
 import { getStartMaterial, saveStartMaterial } from "../../view-models/onboarding/start-material";
-import { startBrandRequest } from "../problems/start-brand-request";
 
 // On a company's site the account's own session doesn't exist, so the two are mocked apart.
 vi.mock(import("../../users/get-session"), () => ({
@@ -90,7 +89,7 @@ async function learnerOfBoth() {
       .values({ consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId }),
   ]);
 
-  return { answer, goal, organizationId, personal, slug: organization.slug, user: owner };
+  return { answer, goal, organizationId, personal, user: owner };
 }
 
 /** A private file they attached on zoonk.com, waiting in its start box. */
@@ -155,7 +154,7 @@ async function readAccount() {
 
 describe("A company's site and what someone does outside it", () => {
   it("never lists, opens, asks about or takes a file they attached on zoonk.com", async () => {
-    const { organizationId, slug, user } = await learnerOfBoth();
+    const { organizationId, user } = await learnerOfBoth();
     const payslip = await payslipOf(user.id);
 
     visit(user, organizationId);
@@ -170,13 +169,6 @@ describe("A company's site and what someone does outside it", () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     expect(get).not.toHaveBeenCalled();
-
-    await expect(
-      startBrandRequest({
-        brandSlug: slug,
-        input: { language: "en", sourceIds: [payslip.id], words: "Nobody pays on time" },
-      }),
-    ).resolves.toStrictEqual({ sourceIds: [payslip.id], status: "materialUnavailable" });
 
     await expect(saveStartMaterial({ revision: null, sourceIds: [] })).resolves.toStrictEqual({
       status: "unauthorized",
@@ -213,24 +205,6 @@ describe("A company's site and what someone does outside it", () => {
     answerFromFile();
 
     await expect(askAbout(given)).resolves.toMatchObject({ status: "answered" });
-  });
-
-  it("opens a zoonk.com file once they give it to the company's page themselves", async () => {
-    const { organizationId, slug, user } = await learnerOfBoth();
-    const payslip = await payslipOf(user.id);
-
-    visit(user);
-
-    await expect(
-      startBrandRequest({
-        brandSlug: slug,
-        input: { language: "en", sourceIds: [payslip.id], words: "Nobody pays on time" },
-      }),
-    ).resolves.toMatchObject({ status: "reading" });
-
-    visit(user, organizationId);
-
-    await expect(getSource({ sourceId: payslip.id })).resolves.toMatchObject({ id: payslip.id });
   });
 
   it("answers about a lesson as if they had never opened it on zoonk.com", async () => {

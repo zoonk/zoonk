@@ -9,10 +9,11 @@ export async function getUnfinishedOnboardingDraft(): Promise<ResumeDraft | null
 
   const session = await getLearnerSession();
 
-  if (!session) {
+  // A goal is described on zoonk.com, so a company's own site never has one to go back to.
+  if (!session || session.site) {
     return null;
   }
 
   cacheTag(getGoalsCacheTag(session.user.id), getOnboardingDraftsCacheTag(session.user.id));
-  return findResumeDraft(session.user.id, session.site?.organizationId);
+  return findResumeDraft(session.user.id);
 }
