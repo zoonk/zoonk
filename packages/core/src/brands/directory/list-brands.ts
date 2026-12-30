@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
+import { type Filter, asc, db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
@@ -9,18 +9,20 @@ import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
 import { productsIn, toListedProduct } from "./_utils/listed-products";
 import { getPageLine, pageFactsIn } from "./_utils/page-line";
-import { getZoonkCourseWhere } from "./_utils/zoonk-courses";
+import { OPEN_ZOONK_COURSE } from "./_utils/zoonk-courses";
 import { getBrandWords } from "./brand-words";
 import { type BrandProductSummary, type BrandSummary } from "./contract";
 
 export type PublicBrand = BrandSummary & {
-  isListed: boolean;
   productNames: string[];
   products: BrandProductSummary[];
 };
 
-/** A private draft or a page taken down stays hidden even when a job points to it. */
-export function getPublicBrandWhere(language?: string) {
+/**
+ * The same in every language. A private draft or a page taken down stays hidden even when a job points
+ * to it.
+ */
+export function getPublicBrandWhere() {
   return {
     AND: [
       {
@@ -30,7 +32,7 @@ export function getPublicBrandWhere(language?: string) {
         OR: [
           { brandSite: { claimedAt: { isNotNull: true } } },
           { brandLookups: true },
-          { courses: getZoonkCourseWhere(language) },
+          { courses: OPEN_ZOONK_COURSE },
         ],
       },
     ],
@@ -40,7 +42,6 @@ export function getPublicBrandWhere(language?: string) {
 }
 
 export function toSummary({
-  isListed: _isListed,
   productNames: _productNames,
   products: _products,
   ...brand
@@ -61,11 +62,10 @@ async function readBrands({
 }): Promise<PublicBrand[]> {
   const brands = await db.query.organizations.findMany({
     orderBy: (row) => [asc(row.name), asc(row.id)],
-    where: { AND: [getPublicBrandWhere(language), which] },
+    where: { AND: [getPublicBrandWhere(), which] },
     with: {
       ...pageFactsIn(language),
       brandSite: { columns: { claimedAt: true, color: true, state: true } },
-      courses: { columns: { id: true }, limit: 1, where: getListedCourseWhere({ language }) },
       products: productsIn(language),
     },
   });
@@ -86,10 +86,6 @@ async function readBrands({
         domain: brand.domain,
         id: brand.id,
         isClaimed: isClaimed(brand),
-        isListed:
-          products.length > 0 ||
-          brand.courses.length > 0 ||
-          (isClaimed(brand) && brand.brandOpenings.length > 0),
         isVerified: brand.domain !== null && subscribed.has(brand.id),
         line: getPageLine({ page: brand.brandPages[0], products }),
         logo: brand.logo,
@@ -136,17 +132,11 @@ export async function readBrandsOf({
     : [];
 }
 
-export async function listBrands({ language }: { language: string }) {
-  return searchBrands({ language });
-}
-
 export async function searchBrands({ language, query }: { language: string; query?: string }) {
   const brands = await listPublicBrands({ language });
   const words = normalizeString(query ?? "");
 
-  return words
-    ? brands.filter((brand) => getBrandWords(brand).includes(words))
-    : brands.filter((brand) => brand.isListed);
+  return words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
 }
 
 type FoundProduct = BrandProductSummary & { brand: Pick<BrandSummary, "name" | "slug"> };

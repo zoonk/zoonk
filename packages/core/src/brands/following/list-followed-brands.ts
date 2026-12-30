@@ -11,7 +11,12 @@ import {
   type FollowedBrand,
   type FollowedProduct,
 } from "../directory/contract";
-import { type PublicBrand, listBrands, readBrandsOf, toSummary } from "../directory/list-brands";
+import {
+  type PublicBrand,
+  listPublicBrands,
+  readBrandsOf,
+  toSummary,
+} from "../directory/list-brands";
 import { LIVE_FOLLOW } from "./_utils/follows-of";
 import { findNewestNews } from "./_utils/newest-news";
 
@@ -52,7 +57,7 @@ function withNews<Row extends { id: string }>({
     );
 }
 
-const toRow = ({ isListed: _isListed, products: _products, ...brand }: PublicBrand) => brand;
+const toRow = ({ products: _products, ...brand }: PublicBrand) => brand;
 
 /**
  * The brands and products someone follows, the newest news first, then the other brands they could
@@ -80,7 +85,7 @@ export async function listFollowedBrands({
       columns: { consentedAt: true, followAgreedAt: true, organizationId: true },
       where: { userId },
     }),
-    listBrands({ language }),
+    listPublicBrands({ language }),
     getRequestInstant(),
   ]);
 

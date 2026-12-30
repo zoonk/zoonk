@@ -13,6 +13,7 @@ import {
   productUseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
@@ -21,6 +22,7 @@ import { findBrandLinks, giveUpOnLinks } from "./find-links";
 import { organizeTopics, takeTopicWork } from "./organize-topics";
 import { oweProductWords, oweTopics } from "./owe-words";
 import { listBrandsOwedWords, settleProduct, takePictures, takeProducts } from "./owed-words";
+import { listPageLanguages } from "./page-languages";
 import {
   describeProductWords,
   findProductWork,
@@ -93,6 +95,27 @@ async function organize(organizationId: string) {
 }
 
 describe("Putting a page's courses on topics", () => {
+  it("files Zoonk's own course before its details are written", async () => {
+    const { id } = await brandFixture();
+    await db.transaction((tx) => oweTopics(tx, id));
+    const product = await productFixture({ organizationId: id });
+
+    const course = await courseFixture({
+      description: null,
+      isPublished: true,
+      organizationId: id,
+      productId: product.id,
+    });
+
+    organizer([{ courses: [0], existing: null, names: { en: "First steps" } }]);
+
+    await expect(organize(id)).resolves.toBe(true);
+
+    await expect(topicOf(course.id)).resolves.toMatchObject({
+      words: [{ language: "en", name: "First steps" }],
+    });
+  });
+
   it("files what's on none, keeps the company's own names, and does it once", async () => {
     const { organizationId, place } = await company({ site: { languages: ["en", "pt"] } });
     const kept = await brandTopicFixture({ organizationId, words: { en: "Getting paid" } });
@@ -451,6 +474,14 @@ async function zoonkBrand() {
 
   return id;
 }
+
+describe(listPageLanguages, () => {
+  it("reads a brand no company set up in every language of the app", async () => {
+    const { id } = await brandFixture();
+
+    await expect(listPageLanguages(id)).resolves.toStrictEqual([...SUPPORTED_LOCALES]);
+  });
+});
 
 describe(listBrandsOwedWords, () => {
   it("lists a page people can open, claimed or not, until nothing's owed", async () => {
