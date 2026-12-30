@@ -1171,8 +1171,12 @@ export function readAlignment({
       (element, index): { fill: CaptureElement; passing: boolean }[] => {
         const column = columnOf(element);
 
-        // The bottom bar reaches the frame by design.
-        if (!column || !shown(element) || element.closest("[data-slot=bottom-bar]")) {
+        // The bottom bar and a road reach the frame by design.
+        if (
+          !column ||
+          !shown(element) ||
+          element.closest("[data-slot=bottom-bar], [data-slot=road]")
+        ) {
           return [];
         }
 
