@@ -25,6 +25,9 @@ export const BLOG_URL = "https://blog.zoonk.com";
 export const SITE_URL = "https://www.zoonk.com";
 export const BRANDS_URL = "https://brands.zoonk.com";
 
+/** Where a company's AI sends a team with no plan: OpenAI's directory forbids linking to a page that starts a subscription. */
+export const BRANDS_PRICING_URL = `${BRANDS_URL}/pricing`;
+
 /** Where a company's team signs in without naming their page. */
 export const BRAND_LOGIN_URL = "https://www.zoonk.app/login";
 

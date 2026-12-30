@@ -1,5 +1,6 @@
 import { httpStatus } from "@/lib/api-errors";
 import { type RunRefusal } from "@zoonk/core/brands/capabilities/run-capability";
+import { BRANDS_PRICING_URL } from "@zoonk/utils/url";
 
 export type ToolRefusal = {
   code: string;
@@ -36,9 +37,9 @@ export function describeRefusal(refusal: RunRefusal): ToolRefusal {
   if (refusal.status === "subscriptionNeeded") {
     return {
       code: "PLAN_REQUIRED",
-      message: `This company's page has no active plan, which this needs. An owner can see it at ${refusal.billingUrl}`,
+      message: `This company's page has no active plan, which this needs. What a plan includes is at ${BRANDS_PRICING_URL}`,
       status: httpStatus.paymentRequired,
-      url: refusal.billingUrl,
+      url: BRANDS_PRICING_URL,
     };
   }
 

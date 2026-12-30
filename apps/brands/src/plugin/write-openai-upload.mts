@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { MCP_URL } from "./mcp-url.ts";
@@ -22,19 +22,22 @@ const [files, toolsGuide, authServer] = await Promise.all([
   fetch(metadata).then(async (response) => readAuthServer(await response.json())),
 ]);
 
-const folder = await mkdtemp(join(tmpdir(), "zoonk-plugin-"));
+const upload = getOpenAIUpload({ authServer, files, toolsGuide, video });
+const temporary = await mkdtemp(join(tmpdir(), "zoonk-plugin-"));
+const folder = join(temporary, "plugin");
 
-await Promise.all(
-  Object.entries(getOpenAIUpload({ authServer, files, toolsGuide, video })).map(
-    async ([path, text]) => {
+try {
+  await Promise.all(
+    Object.entries(upload).map(async ([path, text]) => {
       await mkdir(dirname(join(folder, path)), { recursive: true });
       await writeFile(join(folder, path), text);
-    },
-  ),
-);
+    }),
+  );
 
-await rm(zip, { force: true });
-execFileSync("zip", ["-qr", zip, "."], { cwd: folder });
-await rm(folder, { recursive: true });
+  execFileSync("zip", ["-qr", "../plugin.zip", "."], { cwd: folder });
+  await copyFile(join(temporary, "plugin.zip"), zip);
+} finally {
+  await rm(temporary, { recursive: true });
+}
 
 process.stdout.write(`${zip}\n`);

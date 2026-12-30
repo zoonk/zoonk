@@ -37,6 +37,7 @@ import {
   resumeBrandChanges,
 } from "../changes/decide-brand-changes";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { CUSTOMER_TEXT_KEY, CUSTOMER_TEXT_NOTICE } from "./_utils/customer-text";
 import { type BrandCapability } from "./define-capability";
 import { BRAND_CAPABILITIES } from "./registry";
@@ -430,6 +431,8 @@ describe("every capability", () => {
         BRAND_CAPABILITIES.map(({ name, open }) => [name, open ? "ok" : "subscriptionNeeded"]),
       ),
     );
+
+    expect(JSON.stringify(answers)).not.toContain(DASHBOARD_PATHS.billing);
   });
 });
 
