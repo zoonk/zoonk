@@ -123,7 +123,7 @@ class PlanVisitWindowTest {
         val summary = learnerSummary(kind = "exam", title = "ENEM")
         val page = PlanPageState(summary.goals.first(), plan, summary)
         PlanVisitTest.app = AppContainer.preview(application)
-        PlanVisitTest.app.home.stages[page.goal.id].replace(
+        PlanVisitTest.app.plans.stages[page.goal.id].replace(
             GoalStages(page.goal.id, GoalNumber(1, 1, 1.0, null), emptyList(), emptyList()),
         )
         PlanVisitTest.page = page

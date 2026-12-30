@@ -20,6 +20,7 @@ import com.zoonk.api.models.ExamChoiceInput
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalProgress
+import com.zoonk.api.models.GoalStages
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OwnLevelChangeInput
@@ -74,6 +75,11 @@ interface PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
     ): Plan
+
+    suspend fun stages(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): GoalStages
 
     suspend fun planChanged(
         session: AuthenticatedSession,
@@ -207,6 +213,11 @@ class LivePlanApi(
         session: AuthenticatedSession,
         goalId: UUID,
     ) = perform { api.clients(session).plans.getGoalPlan(goalId) }
+
+    override suspend fun stages(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ) = perform { api.clients(session).goalPath.getGoalStages(goalId) }
 
     override suspend fun planChanged(
         session: AuthenticatedSession,
@@ -377,6 +388,9 @@ class PlanStore(
         cache.keyed(Audience.SignedIn, PLAN_DOMAINS) { session, goalId ->
             session?.let { read(it, goalId) }
         }
+
+    val stages: KeyedResources<UUID, GoalStages> =
+        cache.keyed(Audience.SignedIn, emptySet()) { session, goalId -> session?.let { api.stages(it, goalId) } }
 
     val syllabus: KeyedResources<UUID, PathSyllabus> =
         cache.keyed(Audience.SignedIn, READ_DOMAINS) { session, goalId -> session?.let { api.syllabus(it, goalId) } }
@@ -612,7 +626,12 @@ class PlanStore(
     private suspend fun read(
         session: AuthenticatedSession,
         goalId: UUID,
-    ): PlanRead = PlanRead(api.plan(session, goalId).known(), now() - CLOCK_MARGIN, writes[goalId] ?: 0)
+    ): PlanRead {
+        val plan = api.plan(session, goalId).known()
+        // The plan read can move stages. Read the line after it, never in parallel with it.
+        stages.invalidate { it == goalId }
+        return PlanRead(plan, now() - CLOCK_MARGIN, writes[goalId] ?: 0)
+    }
 
     companion object {
         val PLAN_DOMAINS = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSubscription)

@@ -32,11 +32,6 @@ class FakeLearnApi(
         timeZone: String,
     ): com.zoonk.api.models.PickedStage = error("Not used")
 
-    override suspend fun stages(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): com.zoonk.api.models.GoalStages = error("Not used")
-
     override suspend fun learn(
         session: AuthenticatedSession,
         timeZone: String,

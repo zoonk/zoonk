@@ -21,7 +21,6 @@ import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.GoalMission
-import com.zoonk.api.models.GoalStages
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.Learn
 import com.zoonk.api.models.LearnCover
@@ -92,11 +91,6 @@ interface LearnApi {
         timeZone: String,
     ): PickedStage
 
-    suspend fun stages(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): GoalStages
-
     /** The day in the device's [timeZone], which the goal follows. */
     suspend fun learn(
         session: AuthenticatedSession,
@@ -148,11 +142,6 @@ class LearnStore(
     val practice =
         cache.keyed<UUID?, Practice>(Audience.SignedIn, DOMAINS + DataDomain.SavedLessons + DataDomain.SavedMindMaps) { session, goalId ->
             session?.let { api.practice(it, goalId) }
-        }
-
-    val stages =
-        cache.keyed<UUID, GoalStages>(Audience.SignedIn, DOMAINS) { session, goalId ->
-            session?.let { api.stages(it, goalId) }
         }
 
     val picked =

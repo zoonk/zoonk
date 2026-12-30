@@ -97,7 +97,7 @@ internal fun AllStages(
     adjust: (() -> Unit)?,
     examDate: (() -> Unit)?,
 ) {
-    val resource = app.home.stages[page.goal.id]
+    val resource = app.plans.stages[page.goal.id]
     val read by resource.collectShown()
     val scope = rememberCoroutineScope()
     val stages = read.value
@@ -192,9 +192,11 @@ private fun StageList(
                 items(rows, key = { it.id }, contentType = { "stage" }) { stage ->
                     val show = { open(if (stage == here) AppRoute.Learn else AppRoute.Stage(stage.id)) }
                     val reached = here == null || stage.number <= here.number
-                    if (stage == here && selected == null) Column(Modifier.padding(horizontal = LIST_ITEM_INSET)) { notes() }
+                    val atCloser = stage.closer?.state == StageCloser.State.CURRENT
+                    if (stage == rows.getOrNull(opening) && !atCloser) StageNotes(width, notes)
                     StageLine(stage, null, width, stage == rows.first(), reached, selected == null, show)
                     stage.closer?.let { closer ->
+                        if (atCloser) StageNotes(width, notes)
                         StageLine(
                             stage,
                             closer,
@@ -216,12 +218,15 @@ private fun StageList(
                                 Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(20.dp))
                             }
                         },
-                        meta = page.plan.examDate?.let { { Text(examDateValue(it)) } },
+                        meta =
+                            page.plan.examDate?.let { exam ->
+                                { Text(if (exam.date == null) stringResource(R.string.plan_add_exam_date) else examDateValue(exam)) }
+                            },
                         chevron = false,
                         onClick = examDate,
                     )
                 }
-                if (here == null && selected == null) {
+                if (opening == rows.size) {
                     item(key = "notes") { Column(Modifier.padding(horizontal = LIST_ITEM_INSET)) { notes() } }
                 }
                 barNoteInPage(noteRoom)
@@ -229,6 +234,18 @@ private fun StageList(
             bar(noteRoom)
         }
     }
+}
+
+@Composable
+private fun StageNotes(
+    width: Dp,
+    notes: @Composable () -> Unit,
+) {
+    Column(
+        Modifier
+            .stageTrack(width, first = false, reached = true)
+            .padding(start = LIST_ITEM_INSET + width + 12.dp, end = LIST_ITEM_INSET),
+    ) { notes() }
 }
 
 @Composable

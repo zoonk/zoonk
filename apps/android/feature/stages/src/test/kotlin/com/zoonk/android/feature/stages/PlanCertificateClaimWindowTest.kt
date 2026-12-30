@@ -167,7 +167,7 @@ class PlanCertificateClaimWindowTest {
         PlanClaimTest.visible = true
         claims = HeldClaims(held, ownedCertificate(CODE, title = "ENEM", locked = true, shownAt = shownAt))
         PlanClaimTest.app = AppContainer.preview(application, account = account(ANA), certificatesApi = claims)
-        PlanClaimTest.app.home.stages[page.goal.id].replace(
+        PlanClaimTest.app.plans.stages[page.goal.id].replace(
             GoalStages(page.goal.id, GoalNumber(1, 1, 1.0, null), emptyList(), emptyList()),
         )
         PlanClaimTest.page = page

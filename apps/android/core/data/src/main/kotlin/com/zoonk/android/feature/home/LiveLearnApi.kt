@@ -30,14 +30,6 @@ class LiveLearnApi(
         timeZone: String,
     ): com.zoonk.api.models.PickedStage = perform { api.clients(session).goalPath.getGoalStage(goalId, stageId, timeZone) }
 
-    override suspend fun stages(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): com.zoonk.api.models.GoalStages =
-        perform {
-            api.clients(session).goalPath.getGoalStages(goalId)
-        }
-
     override suspend fun learn(
         session: AuthenticatedSession,
         timeZone: String,

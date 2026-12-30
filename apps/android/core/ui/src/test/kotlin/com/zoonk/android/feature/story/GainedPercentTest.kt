@@ -8,6 +8,8 @@ class GainedPercentTest {
     @Test
     fun smallGainsStayVisibleWithoutCallingAnUnfinishedGoalDone() {
         assertNull(gainedPercent(0.0, 0.0003))
+        assertEquals(GainedPercent(38, 38, 100, 0), gainedPercent(0.3824, 0.3824))
+        assertEquals(GainedPercent(38, 38, 100, 0), gainedPercent(0.3824, 0.382401))
         assertEquals(GainedPercent(0, 1, 100, 0), gainedPercent(0.0, 0.01))
         assertEquals(GainedPercent(38, 41, 100, 0), gainedPercent(0.38, 0.41))
         assertEquals(GainedPercent(142, 144, 1000, 1), gainedPercent(0.142, 0.144))

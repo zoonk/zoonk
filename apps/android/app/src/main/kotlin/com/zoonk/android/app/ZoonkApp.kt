@@ -1,5 +1,6 @@
 package com.zoonk.android.app
 
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -86,6 +87,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -198,6 +201,10 @@ fun ZoonkApp(
 
     LaunchedEffect(navigator) { for (missions in app.missionMoments.finished) navigator.celebrate(missions) }
 
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true && navigator.currentRoute is AppRoute.Stage) navigator.open(AppRoute.Learn)
+    }
     LaunchedEffect(link) {
         if (link != null) {
             navigator.openLink(link)

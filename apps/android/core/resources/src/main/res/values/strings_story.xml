@@ -57,7 +57,9 @@
     <string name="story_road_call" tools:ignore="PluralsCandidate">Call, after Stage %1$d</string>
     <string name="story_road_trickster" tools:ignore="PluralsCandidate">The Trickster, after Stage %1$d</string>
     <string name="story_fight">Fight</string>
+    <!-- [stage-progress] %1$s is the percent of the exam content studied, %2$s the exam name. -->
     <string name="story_exam_share">%1$s of %2$s studied</string>
+    <!-- [stage-progress] %1$s is the percent completed, %2$s the goal name or level. -->
     <string name="story_goal_share">%1$s of %2$s</string>
     <plurals name="story_goal_lessons_done">
         <item quantity="one">%1$s lesson done</item>

@@ -2,7 +2,9 @@ package com.zoonk.android.feature.stages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -483,13 +485,29 @@ private fun PlanNotes(
     slotState: SlotState,
     rebuild: RebuildNotice?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val decisions =
+        edits.outcomes.proposals.value
+            .orEmpty()
+    val proposals = (decisions.values.map { it.change } + page.plan.buddyProposals.orEmpty()).distinctBy { it.id }
+    val testedOut =
+        page.plan.changes
+            .firstOrNull { it.kind == "testedOut" }
+            ?.asPlanChange()
+            ?.takeIf { it.canUndo || it.status == PlanChange.Status.UNDONE }
+    val suggestion = hasSlotItem(page, edits, slot, slotState)
+    val redos = !page.plan.pendingRedos.isNullOrEmpty()
+    if (!page.isPaused && rebuild == null && proposals.isEmpty() && testedOut == null && !suggestion && !redos) return
+
+    Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (page.isPaused) {
+            Text(
+                stringResource(R.string.learn_paused_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         rebuild?.let { PlanRebuildNotice(it, edits.isPending(PlanPart.Rebuild), edits.retryRebuild, edits.createAccount) }
-        val decisions =
-            edits.outcomes.proposals.value
-                .orEmpty()
-        val answers = decisions.values.map { it.change }
-        (answers + page.plan.buddyProposals.orEmpty()).distinctBy { it.id }.forEach { proposal ->
+        proposals.forEach { proposal ->
             key(proposal.id) {
                 val state = decisions[proposal.id]
                 TutorPlanChange(
@@ -503,11 +521,7 @@ private fun PlanNotes(
                 )
             }
         }
-        val testedOut =
-            page.plan.changes
-                .firstOrNull { it.kind == "testedOut" }
-                ?.asPlanChange()
-        if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
+        if (testedOut != null) {
             key(testedOut.id) {
                 val state = edits.changes[testedOut.id]
                 TestedOutChangeCard(
@@ -521,11 +535,11 @@ private fun PlanNotes(
             }
         }
 
-        if (hasSlotItem(page, edits, slot, slotState)) {
+        if (suggestion) {
             val picks = page.plan.examChoices.associate { choice -> choice.group to rememberExamChoicePicks(choice) }
             PlanSuggestionSlot(page, edits, links, SuggestionLayout.Line, slot, slotState, picks)
         }
-        if (!page.plan.pendingRedos.isNullOrEmpty()) PendingRedoSection(page)
+        if (redos) PendingRedoSection(page)
     }
 }
 

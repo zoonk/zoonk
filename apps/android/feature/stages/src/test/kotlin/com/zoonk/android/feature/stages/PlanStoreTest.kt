@@ -39,6 +39,9 @@ class PlanStoreTest {
             val resource = store.plan[goalId]
 
             resource.load()
+            val stages = store.stages[goalId]
+            val screen = launch { stages.shown.collect {} }
+            advanceUntilIdle()
             val first = resource.state.value.value
             now += 10.minutes
             store.refreshIfChanged(goalId)
@@ -46,10 +49,14 @@ class PlanStoreTest {
             assertEquals(1, api.plans)
             assertEquals(listOf(Instant.parse("2026-10-28T11:59:00Z")), api.askedSince)
             assertSame(first, resource.state.value.value)
+            assertEquals(1, api.stageReads)
 
             api.changed = true
             store.refreshIfChanged(goalId)
+            advanceUntilIdle()
+            screen.cancel()
             assertEquals(2, api.plans)
+            assertEquals(2, api.stageReads)
         }
 
     @Test

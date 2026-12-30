@@ -6,6 +6,8 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.api.models.GoalContentCountry
+import com.zoonk.api.models.GoalNumber
+import com.zoonk.api.models.GoalStages
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBasesAdvice
 import com.zoonk.api.models.PathChangeResult
@@ -31,6 +33,7 @@ fun PlanStore(
 
 class FakePlanApi : PlanApi {
     var plans = 0
+    var stageReads = 0
     var changed = false
     var statusFailure: ApiException? = null
 
@@ -98,6 +101,14 @@ class FakePlanApi : PlanApi {
         planFailure?.let { throw it }
         plans++
         return shownPlan
+    }
+
+    override suspend fun stages(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): GoalStages {
+        stageReads++
+        return GoalStages(goalId, GoalNumber(1, 1, 1.0, null), emptyList(), emptyList())
     }
 
     override suspend fun planChanged(

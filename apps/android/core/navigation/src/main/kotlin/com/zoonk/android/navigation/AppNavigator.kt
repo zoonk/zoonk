@@ -214,7 +214,7 @@ class AppNavigator(
     }
 
     private fun leaveFor(tab: AppTab) {
-        if (tab != selectedTab && selectedTab == earlierGoalTab.value) {
+        if (tab != selectedTab && (selectedTab == earlierGoalTab.value || currentStack.last() is AppRoute.Stage)) {
             popTo(currentStack, size = 1)
             earlierGoalTab.value = null
         }

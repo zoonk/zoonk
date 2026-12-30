@@ -201,6 +201,9 @@ private fun GoalPlan(
     val read = state.value
     val viewModel = planViewModel(app, goal.id)
 
+    WhileShown(true, goal.id) {
+        if (resource.state.value.value != null && !resource.isRefreshing.value) app.plans.refreshIfChanged(goal.id)
+    }
     // One visit to this goal's Plan, whichever of its states shows: switching between them is the same visit.
     VisitOf(viewModel.visit)
     PlanEvents(viewModel, app.snackbars)
@@ -259,7 +262,7 @@ private fun ReadyPlan(
             pulled = true
             scope.launch {
                 resource.refresh()
-                app.home.stages[goal.id].refresh()
+                app.plans.stages[goal.id].load()
                 pulled = false
             }
         },

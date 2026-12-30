@@ -214,6 +214,15 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun returningToLearnStartsAtTheNextLessonInsteadOfTheStagePickedFromThePlan() {
+        navigator.open(AppRoute.Plan())
+        navigator.open(AppRoute.Stage(710))
+        navigator.select(AppTab.Practice)
+        navigator.select(AppTab.Learn)
+        assertEquals(listOf(AppRoute.Learn), stack(AppTab.Learn))
+    }
+
+    @Test
     fun switchingGoalsDropsThePickedStageAndItsOldPlan() {
         navigator.open(AppRoute.Plan())
         navigator.open(AppRoute.Stage(710))

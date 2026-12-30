@@ -41,7 +41,6 @@ import com.zoonk.android.feature.session.isLong
 import com.zoonk.android.feature.session.learnKind
 import com.zoonk.android.feature.session.rememberWaitState
 import com.zoonk.android.feature.session.startLabel
-import com.zoonk.android.feature.session.stopKindName
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.session.toPathStop
@@ -417,7 +416,7 @@ private fun CloserRow(
     val tap = LearnTap.Stop(stop.key)
     ListRow(
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        headline = { Text(stop.title ?: stopKindName(stop.kind)) },
+        headline = { Text(stopTitle(stop)) },
         leading = {
             if (stop.kind == StopKind.Trickster) {
                 Trickster(Modifier.size(32.dp), face = true)

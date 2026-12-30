@@ -155,15 +155,15 @@ internal fun gainedPercent(
     before: Double,
     after: Double,
 ): GainedPercent? {
-    if (after < 0.01 || after <= before) return null
+    if (after < 0.01) return null
     var scale = 100
     for (digits in 0..2) {
         val start = steps(before, scale)
         val end = steps(after, scale)
-        if (start < end) return GainedPercent(start, end, scale, digits)
+        if (start != end) return GainedPercent(start, end, scale, digits)
         scale *= 10
     }
-    return null
+    return GainedPercent(steps(before, 100), steps(after, 100), 100, 0)
 }
 
 private fun steps(
