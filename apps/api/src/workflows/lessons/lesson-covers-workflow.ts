@@ -4,10 +4,8 @@ import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { startOnce } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { settleHoldStep } from "../brands/steps/hold-steps";
 import {
   draftChapterCoversStep,
-  holdChapterCoversStep,
   listCoversAheadStep,
   saveChapterCoversStep,
 } from "./steps/lesson-covers-steps";
@@ -22,10 +20,11 @@ function getChapterCoversToken(chapterId: string): string {
   return `chapter-covers:${chapterId}`;
 }
 
-type ChapterCoversResult = "changed" | "skipped" | "waiting" | "written";
+type ChapterCoversResult = "changed" | "skipped" | "written";
 
 /**
- * Writes the covers one chapter's lessons miss, holding its token through `startOnce`.
+ * Writes the covers one chapter's lessons miss, holding its token through `startOnce`. Zoonk pays
+ * for them, a company's own lessons included.
  *
  * @public Tests run it whole.
  */
@@ -37,28 +36,9 @@ export async function chapterCoversWorkflow({
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  const payer = await holdChapterCoversStep({ chapterId, guestId, runId: workflowRunId });
+  const covers = await draftChapterCoversStep({ analytics, chapterId, guestId, workflowRunId });
 
-  if (payer.status === "waiting") {
-    return "waiting";
-  }
-
-  const { holdId } = payer;
-
-  try {
-    const covers = await draftChapterCoversStep({
-      analytics: { ...analytics, ...(holdId && { holdId }) },
-      chapterId,
-      guestId,
-      workflowRunId,
-    });
-
-    return covers ? await saveChapterCoversStep(covers) : "skipped";
-  } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
-  }
+  return covers ? saveChapterCoversStep(covers) : "skipped";
 }
 
 type GoalCoversInput = { goalId: string; platform?: AnalyticsPlatform | null };

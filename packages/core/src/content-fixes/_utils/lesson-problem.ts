@@ -32,6 +32,13 @@ export function findLessonPart(changes: readonly StoredChange[]): LessonPart | n
     : null;
 }
 
+const UNWRITTEN = {
+  company:
+    "This lesson isn't written yet: until it's published, only its title, description and canDo can change, or all its screens at once.",
+  staff:
+    "This lesson isn't written yet: until it's published, a fix may set only its title, description, canDo and cover, or the plan of a lesson that was set aside.",
+} as const satisfies Record<FixScope["kind"], string>;
+
 export async function lessonProblem(
   db: TransactionClient,
   {
@@ -80,7 +87,7 @@ export async function lessonProblem(
   const unwritten = lesson.contentStatus !== "completed" && !(part === "plan" && lesson.setAsideAt);
 
   if (unwritten && part !== "cover" && part !== "outline") {
-    return "This lesson isn't written yet: until it's published, a fix may set only its title, description, canDo and cover, or the plan of a lesson that was set aside.";
+    return UNWRITTEN[scope.kind];
   }
 
   const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";

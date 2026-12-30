@@ -5,7 +5,7 @@ import { type Json } from "../_utils/resolved-change";
 export const COVER_FIELDS = ["coverLine", "iconId", "setTitle"] as const;
 
 export const COVER_RULES =
-  "The cover is coverLine (the one line learners read before opening it), iconId (its picture, a drawn LessonIcon) and setTitle (the name of a stage that starts with it). A new title or description without a coverLine has the whole cover written again, and so does coverLine: null. iconId: null shows its drawing's picture, and setTitle: null its chapter's title.";
+  "The cover is coverLine (the one line learners read before opening it), iconId (its picture, a drawn LessonIcon) and setTitle (the name of a stage that starts with it). A new title or description without a coverLine has the whole cover written again, and so does coverLine: null. iconId: null shows its drawing's picture, and setTitle: null its chapter's title. A lesson that isn't written yet takes these too.";
 
 const FIELD_NAMES: ReadonlySet<string> = new Set(COVER_FIELDS);
 
