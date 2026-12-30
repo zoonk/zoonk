@@ -148,6 +148,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "plan",
     learn: toLearn(await getSolutionPlan("career-change")),
   }),
+  "plan-costs": async () => ({ kind: "plan", learn: toLearn(await getCostsPlan()) }),
   "plan-essay": async () => ({
     kind: "plan",
     learn: toLearn(await getExamPlan("essay"), { end: "essay" }),

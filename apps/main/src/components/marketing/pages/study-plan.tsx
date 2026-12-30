@@ -66,7 +66,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["language-learning"])}
                 at={[32, 235, 323, -3]}
                 name="planLanguage"
-                phone={[25, 208, 300, -3]}
+                phone={[44, 158, 262, -3]}
               />
             </Poster>
             <Poster
@@ -81,7 +81,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["career-change"])}
                 at={[32, 235, 323, 2]}
                 name="planCareer"
-                phone={[25, 208, 300, 2]}
+                phone={[44, 158, 262, 2]}
               />
             </Poster>
             <Poster
@@ -96,7 +96,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["grow-your-business"])}
                 at={[32, 235, 323, -2]}
                 name="planBusiness"
-                phone={[25, 208, 300, -2]}
+                phone={[44, 158, 262, -2]}
               />
             </Poster>
           </PosterWall>

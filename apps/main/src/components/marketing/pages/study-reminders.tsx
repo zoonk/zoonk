@@ -69,14 +69,14 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
           "The email opens the lesson you’re on. On a day you’ve already studied, it doesn’t come.",
         ),
         scene: (
-          <Scene height={820} phone={540}>
+          <Scene height={820} phone={570}>
             <Piece
-              alt={t("The next lesson in a study plan, with its picture.")}
+              alt={t("A few lessons of a study plan, the next one ready to start.")}
               at={[10, 110, 440, 3]}
-              name="planSchool"
+              name="stageSchool"
               phone={[14, 30, 312, 2]}
             />
-            <Cast at={[440, 430, 260, 7]} layer={4} name="zu-cheer" phone={[246, 410, 140, 7]} />
+            <Cast at={[440, 430, 260, 7]} layer={4} name="zu-cheer" phone={[246, 440, 140, 7]} />
           </Scene>
         ),
         tone: "peach",

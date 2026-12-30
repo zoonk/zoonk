@@ -33,6 +33,7 @@ const screens = [
   "notebook",
   "plan-call",
   "plan-career-change",
+  "plan-costs",
   "plan-essay",
   "plan-exam-0",
   "plan-grow-your-business",

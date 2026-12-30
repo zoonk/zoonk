@@ -165,14 +165,14 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         lead: t("Tell us your goal and get a study plan of short lessons, a few at a time."),
         link: { name: names["study-plan"].name, slug: "study-plan" },
         scene: (
-          <Scene height={820} phone={540}>
+          <Scene height={820} phone={570}>
             <Piece
-              alt={t("The next lesson in a study plan, with its picture.")}
+              alt={t("A few lessons of a study plan, the next one ready to start.")}
               at={[20, 110, 440, -3]}
-              name="planCareer"
+              name="stageSchool"
               phone={[14, 30, 312, -2]}
             />
-            <Cast at={[420, 540, 220, 7]} layer={4} name="zu-happy" phone={[246, 410, 140, 7]} />
+            <Cast at={[445, 560, 215, 7]} layer={4} name="zu-happy" phone={[246, 440, 140, 7]} />
           </Scene>
         ),
         tone: "blue",

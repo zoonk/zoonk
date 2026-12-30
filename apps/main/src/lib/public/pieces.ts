@@ -29,8 +29,13 @@ const ABOVE_BUTTON = 640;
 /** A lesson told on a drawing, on a phone short enough to keep what came out near it. */
 const drawn = (screen: string) => ({ height: 704, screen });
 const stage = (screen: string) => ({ screen, through: LESSON_STAGE });
-/** Learn down to the line under its next lesson, the height its scenes are laid out for. */
+/** Learn's road and its next lesson down to its line, the height its scenes are laid out for. */
 const plan = (screen: string) => ({ screen, through: "[data-slot=cover-line] > *" });
+/** Learn under the road: its stage's few lessons, the next one first. */
+const stageLessons = (screen: string) => ({
+  part: "[data-slot=stage-heading], [data-slot=stage-lessons]",
+  screen,
+});
 
 /**
  * Screens from the studio's demo pages (`/demo/<screen>`).
@@ -87,15 +92,17 @@ export const SCREEN_PIECES = {
   planLanguage: plan("plan-language-learning"),
   planMaterial: plan("plan-material"),
   planMistakes: {
-    part: "[data-slot=stage-heading], [data-slot=home-list]",
+    part: "[data-slot=stage-lessons], [data-slot=home-list]",
     screen: "plan-mistakes",
   },
   planMock: plan("plan-mock"),
   planPath: { screen: "plan-path" },
-  planPhysics: plan("plan-learn-anything"),
   planReview: plan("plan-review"),
-  planSchool: plan("plan-school-and-college"),
   reminders: { screen: "reminders" },
+  stageBusiness: stageLessons("plan-grow-your-business"),
+  stageCosts: stageLessons("plan-costs"),
+  stagePhysics: stageLessons("plan-learn-anything"),
+  stageSchool: stageLessons("plan-school-and-college"),
   testOut: { cut: ABOVE_BUTTON, screen: "test-out" },
   tutorAnother: { screen: "tutor-another" },
   tutorCustomers: { screen: "tutor-customers" },

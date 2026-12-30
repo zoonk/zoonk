@@ -29,9 +29,6 @@ type DemoStageEnd = "call" | "trickster";
 /** The mock whose result the exam page shows ("Mock exam 2"). */
 const MOCK_NUMBER = 2;
 
-/** Lessons in the stage the day's mistakes wait under: few, so their row is near its next lesson. */
-const LESSONS_OVER_MISTAKES = 2;
-
 /** What comes before the lessons once it's due. */
 type DemoDueTask = "essay" | "mock" | "review";
 
@@ -73,7 +70,7 @@ export function toLearn(
   }
 
   const stops = stage.stops
-    .slice(0, mistakes ? LESSONS_OVER_MISTAKES : lessons.titles.length)
+    .slice(0, lessons.titles.length)
     .map((stop, index) => ({
       ...stop,
       line: stop.key === base.next?.key ? line : null,

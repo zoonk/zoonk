@@ -116,11 +116,11 @@ async function EveryScreenIdea() {
           />
           <Piece
             alt={t("A practice call in Spanish on a phone.")}
-            at={[330, 90, 270, 5]}
+            at={[316, 90, 270, 5]}
             device="iphone"
             layer={3}
             name="call"
-            phone={[210, 110, 164, 5]}
+            phone={[210, 96, 164, 5]}
           />
           <Cast at={[425, 590, 190, 6]} layer={4} name="zu-happy" phone={[262, 392, 112, 6]} />
         </Scene>
