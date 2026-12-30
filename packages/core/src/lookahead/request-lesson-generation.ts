@@ -22,7 +22,7 @@ import {
 import { countLessonsToWrite } from "../library/language/chapter-lesson-order";
 import { isSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { findViewerLesson } from "./_utils/viewer-lesson";
-import { movableGuestLesson } from "./guest-lesson-ask";
+import { movableGuestLesson } from "./lesson-ask";
 
 /** generating follows the existing stream; start requires a caller-started run. setAside must never restart generation. */
 export type LessonGenerationRequest =

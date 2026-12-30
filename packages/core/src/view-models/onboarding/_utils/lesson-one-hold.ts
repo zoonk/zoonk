@@ -3,7 +3,7 @@ import { type Goal, db } from "@zoonk/db";
 import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
-import { readGuestLessonAsk } from "../../../lookahead/guest-lesson-ask";
+import { readGuestLessonAsk } from "../../../lookahead/lesson-ask";
 import { type HeldStart } from "../../../sessions/next-hold-contract";
 import { loadLessonHolds } from "../../../stops/_utils/next-hold";
 import { type OnboardingFirstLesson } from "../onboarding-contract";

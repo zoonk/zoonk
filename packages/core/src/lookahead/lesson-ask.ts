@@ -36,8 +36,8 @@ export function movableGuestLesson({
 
 type GuestLesson = { lessonId: string | null; organizationId: string | null; userId: string };
 
-/** Who was already let write it: this guest, or another learner whose run they join. */
-async function findAdmitted({ lessonId, userId }: GuestLesson) {
+/** Who was already let write it: this learner, or another whose run they join. */
+async function findAdmitted({ lessonId, userId }: Pick<GuestLesson, "lessonId" | "userId">) {
   if (!lessonId) {
     return { isBeingWritten: false, isOwn: false };
   }
@@ -102,6 +102,15 @@ async function decide({
   return decision.status === "allowed" && asks && !fitsGuestSpend({ costMicros, spentMicros })
     ? { status: "signUpRequired" }
     : decision;
+}
+
+/** GET-only: nobody was let write it, neither this learner nor another. */
+export async function isLessonUnasked(input: {
+  lessonId: string;
+  userId: string;
+}): Promise<boolean> {
+  const { isBeingWritten, isOwn } = await findAdmitted(input);
+  return !isBeingWritten && !isOwn;
 }
 
 /** What the day's AI budgets refuse, theirs or the one all guests share, reads as a day's cap. */

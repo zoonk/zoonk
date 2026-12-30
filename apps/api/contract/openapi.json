@@ -92465,7 +92465,7 @@
               "stopped",
               "writing"
             ],
-            "description": "`stopped` when the lesson failed, was set aside or is a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
+            "description": "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
           },
           "title": {
             "type": "string"

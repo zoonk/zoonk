@@ -32,13 +32,14 @@ async function readLessonOne(goalId: string) {
     : null;
 }
 
-async function guestGoalFixture() {
+async function waitingGoalFixture({ guest: isGuest = true } = {}) {
   const [guest, lesson] = await Promise.all([
-    signInLearner({ guest: true }),
+    signInLearner({ guest: isGuest }),
     libraryLessonFixture(),
   ]);
 
   const goal = await goalFixture({
+    generationRunId: "goal-run",
     openingLessonId: lesson.id,
     planRevealedAt: null,
     userId: guest.id,
@@ -72,7 +73,7 @@ describe("a guest's lesson 1", () => {
           }),
     ],
   ])("is held instead of being called written when %s", async (_, useUp) => {
-    const { goal, guest, lesson } = await guestGoalFixture();
+    const { goal, guest, lesson } = await waitingGoalFixture();
     await useUp(guest.id);
 
     await expect(
@@ -87,7 +88,7 @@ describe("a guest's lesson 1", () => {
   });
 
   it("is never held once it's written for them as their fifth, nor when their goal moves to another", async () => {
-    const { goal, guest, lesson } = await guestGoalFixture();
+    const { goal, guest, lesson } = await waitingGoalFixture();
     await usageRecordsFixture({ count: 4, userId: guest.id });
 
     const written = { hold: null, status: "writing" };
@@ -108,14 +109,33 @@ describe("a guest's lesson 1", () => {
     await expect(ask(moved.id)).resolves.toMatchObject({ status: "start" });
   });
 
-  it("leads to the plan, whose start asks for it, once a refusal passed and nobody asked again", async () => {
-    const { goal } = await guestGoalFixture();
+  it.each([
+    ["a guest whose refusal passed", true],
+    ["the account a guest logged in to, refused writing it ahead", false],
+  ])("leads %s to the plan, whose start asks for it, once nothing else will", async (_, guest) => {
+    const { goal } = await waitingGoalFixture({ guest });
+    const plan = await builtPlanFixture({ goalId: goal.id });
 
-    await expect(readLessonOne(goal.id)).resolves.toMatchObject({ status: "writing" });
+    const readWhile = async (preparing: { asked: boolean; running: boolean }) => {
+      vi.stubGlobal("zoonkOutlineRunReader", async () => preparing.running);
 
-    await builtPlanFixture({ goalId: goal.id });
+      await db
+        .update(tables.plans)
+        .set({ lessonsAskedAt: preparing.asked ? new Date() : null })
+        .where(eq(tables.plans.id, plan.id));
 
-    await expect(readLessonOne(goal.id)).resolves.toMatchObject({ hold: null, status: "stopped" });
+      return readLessonOne(goal.id);
+    };
+
+    const written = { hold: null, status: "writing" };
+
+    await expect(readWhile({ asked: false, running: true })).resolves.toMatchObject(written);
+    await expect(readWhile({ asked: true, running: false })).resolves.toMatchObject(written);
+
+    await expect(readWhile({ asked: false, running: false })).resolves.toMatchObject({
+      hold: null,
+      status: "stopped",
+    });
   });
 });
 

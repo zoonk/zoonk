@@ -1,10 +1,13 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
+import { getRequestInstant } from "../learner/facts/request-instant";
 import { hasFinishedLesson } from "../lesson-player/_utils/lesson-runs";
 import { loadLessonCovers } from "../library/lessons/lesson-covers";
 import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
-import { readGuestLessonAsk } from "../lookahead/guest-lesson-ask";
+import { isLessonUnasked, readGuestLessonAsk } from "../lookahead/lesson-ask";
+import { readOutlineRun } from "../lookahead/outline-run";
 import { readPlanReadiness } from "../plans/_utils/plan-readiness";
 import { getLearnerSession } from "../users/get-session";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
@@ -32,36 +35,65 @@ function getOpeningStatus({
 
 type OpenedGoal = Pick<
   Goal,
-  "id" | "openingLessonId" | "openingStartedAt" | "organizationId" | "planRevealedAt" | "userId"
+  | "generationRunId"
+  | "id"
+  | "openingLessonId"
+  | "openingStartedAt"
+  | "organizationId"
+  | "planRevealedAt"
+  | "userId"
 >;
 
+/** An ask claims the lesson or is refused within seconds. */
+const ASK_SETTLES_MS = MS_PER_MINUTE;
+
 /**
- * A guest's lesson 1 that nobody was let write. A refusal can pass by itself, as the day's budget
- * does, and then only the learner's own start asks again: the plan, once made, leads to it.
+ * Whether lesson 1 can still be asked for without the learner: by the goal's own run, which starts
+ * right after the goal and writes an account's without a claim once it saves the plan, or by an ask
+ * on its way.
  */
-async function isRefusedToGuest({
-  goal,
-  lessonId,
-}: {
-  goal: OpenedGoal;
-  lessonId: string;
-}): Promise<boolean> {
+async function isStillPrepared({
+  generationRunId: runId,
+  id: goalId,
+  userId,
+}: OpenedGoal): Promise<boolean> {
+  const [readiness, plan, now] = await Promise.all([
+    readPlanReadiness({ goalId, userId }),
+    db.query.plans.findFirst({ columns: { lessonsAskedAt: true }, where: { goalId } }),
+    getRequestInstant(),
+  ]);
+
+  const lessonsAskedAt = plan?.lessonsAskedAt?.getTime() ?? null;
+  const justAsked = lessonsAskedAt !== null && lessonsAskedAt > now.getTime() - ASK_SETTLES_MS;
+
+  return (
+    !runId ||
+    !readiness?.ready ||
+    justAsked ||
+    readOutlineRun({ courseId: null, goalId, lessonsAskedAt, runId })
+  );
+}
+
+/**
+ * A pending lesson 1 that isn't coming. A guest's own ask says so at once. Anyone's can also be lost:
+ * refused ahead to the account a guest logs in to, or by a day's budget that has passed since. Then
+ * only the learner's own start asks again, so the plan leads to it once nothing prepares it anymore.
+ */
+async function isNobodyWriting(goal: OpenedGoal, lessonId: string): Promise<boolean> {
   const session = await getLearnerSession();
 
-  if (!session?.user.isAnonymous || goal.planRevealedAt) {
+  if (!session || goal.planRevealedAt) {
     return false;
   }
 
-  const { id: goalId, userId } = goal;
+  const { userId } = goal;
   const organizationId = session.site?.organizationId ?? goal.organizationId;
-  const { hold, unasked } = await readGuestLessonAsk(userId, organizationId, lessonId, false);
 
-  if (!unasked || hold) {
-    return unasked;
-  }
+  const { hold, unasked } = session.user.isAnonymous
+    ? await readGuestLessonAsk(userId, organizationId, lessonId, false)
+    : { hold: null, unasked: await isLessonUnasked({ lessonId, userId }) };
 
-  const plan = await readPlanReadiness({ goalId, userId });
-  return plan?.ready ?? false;
+  return unasked && (hold !== null || !(await isStillPrepared(goal)));
 }
 
 /** Internal: authorize the goal first. */
@@ -96,8 +128,7 @@ export async function readGoalOpening(
     return { firstLesson: null, started: false };
   }
 
-  const refused =
-    lesson.contentStatus === "pending" && (await isRefusedToGuest({ goal, lessonId }));
+  const lost = lesson.contentStatus === "pending" && (await isNobodyWriting(goal, lessonId));
 
   return {
     firstLesson: {
@@ -107,7 +138,7 @@ export async function readGoalOpening(
       picture: cover.picture,
       status: getOpeningStatus({
         finished,
-        stopped: refused || lesson.contentStatus === "failed" || lesson.setAsideAt !== null,
+        stopped: lost || lesson.contentStatus === "failed" || lesson.setAsideAt !== null,
         written: lesson.contentStatus === "completed",
       }),
       title: await inLearnerScript(cover.title, {
