@@ -85,7 +85,7 @@ export async function savePagePicture({
     return { status: "unreadable" };
   }
 
-  const result = await putPicture({ ...place, ...picture, change, name });
+  const result = await putPicture({ ...place, ...picture, change, isChosen: true, name });
 
   if (isRefusedUsage(result)) {
     return result;
@@ -112,7 +112,14 @@ export async function removePagePicture(target: PictureTarget): Promise<OwnPageW
 
   const place = { target, userId: owner.userId };
   const change = toPictureChange({ ...place, input: null });
-  const removed = await replacePicture({ ...place, change, isChecked: false, url: null });
+
+  const removed = await replacePicture({
+    ...place,
+    change,
+    isChecked: false,
+    isChosen: false,
+    url: null,
+  });
 
   if (removed.status !== "put") {
     return { status: "notFound" };

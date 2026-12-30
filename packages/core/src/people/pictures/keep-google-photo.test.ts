@@ -87,6 +87,22 @@ describe("the photo someone's Google account came with", () => {
     await expect(readPhoto(refused.username)).resolves.toBeNull();
   });
 
+  it("stays off when its owner turns it off while the page is being published", async () => {
+    const person = await googlePerson({ isPublic: false });
+
+    const answer = await checkPagePicture({
+      image: { data: new Uint8Array(), mediaType: "image/png" },
+    });
+
+    vi.mocked(checkPagePicture).mockImplementationOnce(async () => {
+      await saveOwnPageDetails({ showsPhoto: false });
+      return answer;
+    });
+
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
+    await expect(readPhoto(person.username)).resolves.toBeNull();
+  });
+
   it("waits for its owner's switch on a page that's public already", async () => {
     const person = await googlePerson({ isPublic: true });
 

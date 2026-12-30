@@ -53,7 +53,7 @@ export async function keepGooglePhoto(userId: string): Promise<KeptPhoto> {
     return { status: "unreadable" };
   }
 
-  const result = await putPicture({ ...place, ...picture, change, name });
+  const result = await putPicture({ ...place, ...picture, change, isChosen: false, name });
 
   if (isRefusedUsage(result) || result.status === "pictureRefused") {
     return result;

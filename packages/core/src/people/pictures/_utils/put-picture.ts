@@ -76,10 +76,17 @@ type Replaced = { status: "gone" } | { status: "overtaken" } | { hadOne: boolean
 export async function replacePicture({
   change,
   isChecked,
+  isChosen,
   target,
   url,
   userId,
-}: Place & { change: PageChange; isChecked: boolean; url: string | null }): Promise<Replaced> {
+}: Place & {
+  change: PageChange;
+  isChecked: boolean;
+  /** They picked it just now. One their account came with leaves the photo's switch as they set it. */
+  isChosen: boolean;
+  url: string | null;
+}): Promise<Replaced> {
   return db.transaction(async (tx): Promise<Replaced> => {
     await lockLearner(tx, { userId });
 
@@ -103,7 +110,7 @@ export async function replacePicture({
     if (target.kind === "photo") {
       await tx.update(tables.users).set({ image: url }).where(eq(tables.users.id, userId));
 
-      if (url && !profile?.publishedAt) {
+      if (url && isChosen && !profile?.publishedAt) {
         await showNewPhoto({ tx, userId });
       }
     } else {
@@ -141,6 +148,7 @@ type Prepared = Place & {
   change: PageChange;
   /** Its two sizes: one for the check and one to keep. */
   forCheck: Buffer;
+  isChosen: boolean;
   name: string;
   stored: Buffer;
 };
@@ -172,6 +180,7 @@ async function checkPicture({
 
 async function storePicture({
   change,
+  isChosen,
   name,
   stored,
   target,
@@ -183,7 +192,7 @@ async function storePicture({
     throw error;
   }
 
-  const replaced = await replacePicture({ change, isChecked: true, target, url, userId });
+  const replaced = await replacePicture({ change, isChecked: true, isChosen, target, url, userId });
 
   if (replaced.status !== "put") {
     await owePictureRemoval(db, { pictures: [url], userId });
