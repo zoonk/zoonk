@@ -400,7 +400,8 @@ private fun ColumnScope.SetupStep(
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, view.guide),
+        LocalSetupWait provides
+            SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, lessonOne.limit, view.guide),
         LocalOnboardingAnnounce provides announce,
         LocalRequired provides (frame == SetupFrame.Required && vm.isRequired(step, view)),
     ) {

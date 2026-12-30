@@ -14,6 +14,8 @@ import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.feature.guide.GuideSteps
 import com.zoonk.android.feature.onboarding.guide.LessonWriting
 import com.zoonk.android.feature.onboarding.guide.guideSteps
+import com.zoonk.android.feature.session.LessonLimitAction
+import com.zoonk.android.feature.session.heldLessonLine
 import com.zoonk.android.feature.wait.Announced
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.SetupWait
@@ -29,7 +31,9 @@ import com.zoonk.android.feature.wait.rememberMinutesLeft
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.feature.wait.seconds
 import com.zoonk.android.feature.wait.startedAt
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.api.models.OnboardingGuide
@@ -46,6 +50,8 @@ internal data class SetupWaitContext(
     val lessons: TryLessons? = null,
     /** Lesson 1's own stop: its run's, or its reads' lost connection, whose Reconnect only reads again. */
     val lessonStop: WaitStop? = null,
+    /** What holds lesson 1, so no wait ends in it. */
+    val lessonLimit: Limit.Reached? = null,
     /** The goal's way to its plan, which the wait shows with the step it's on. */
     val guide: OnboardingGuide? = null,
 )
@@ -56,7 +62,8 @@ internal val LocalWaitBeside = compositionLocalOf { false }
 /**
  * Main's `PlanWait`, the setup's last screen until the plan shows (11, 13): the goal's name, the buddy's line and the way
  * to the plan with the step it's on, lesson 1's ringed as it's written. Its one action is "Play a lesson now" while lesson
- * 1 is written, "Start lesson 1" once it's ready, "See plan" once the plan is. Nothing moves on by itself.
+ * 1 is written, "Start lesson 1" once it's ready, "See plan" once the plan is. Nothing moves on by itself. A lesson 1 that
+ * a limit holds is next with the way on, since no wait ends in it.
  */
 @Composable
 internal fun ColumnScope.PlanWait(
@@ -65,13 +72,14 @@ internal fun ColumnScope.PlanWait(
     notice: WaitNotice?,
     subject: String,
     onSeePlan: () -> Unit,
+    navigate: (AppRoute) -> Unit,
 ) {
     val context = LocalSetupWait.current
     val opened = rememberSaveable { wait.key }
     val ready = wait is SetupWait.LessonReady || wait == SetupWait.PlanReady
     val guard = rememberPressGuard(wait.key, arrives = true)
     val reading = notice?.takeIf { wait.readingNotice }
-    if (!ready) TrackVisibleWait(if (reading != null) "examNotice" else "planWait", "curriculum", context.goalId)
+    if (!ready && wait !is SetupWait.Held) TrackVisibleWait(if (reading != null) "examNotice" else "planWait", "curriculum", context.goalId)
     val arrived =
         when {
             wait.key == opened -> null
@@ -86,6 +94,7 @@ internal fun ColumnScope.PlanWait(
                 subject,
                 why =
                     when (wait) {
+                        is SetupWait.Held -> heldLessonLine(wait.limit)
                         is SetupWait.LessonReady -> stringResource(R.string.onboarding_guide_why_ready)
                         is SetupWait.Plan -> stringResource(R.string.onboarding_guide_why_plan)
                         SetupWait.PlanReady -> stringResource(R.string.onboarding_lesson_one_why_plan)
@@ -112,6 +121,10 @@ internal fun ColumnScope.PlanWait(
                         }
                     }
 
+                    wait is SetupWait.Held -> {
+                        LessonLimitAction(wait.limit, main, navigate)
+                    }
+
                     context.lessons != null -> {
                         PlayLessonNow(context.lessons, main)
                     }
@@ -128,6 +141,13 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
         to: OnboardingGuideStepsInner.State,
     ) = steps.map { if (it.key == key) it.copy(state = to) else it }
     return when (wait) {
+        is SetupWait.Held -> {
+            copy(
+                steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT),
+                lesson = lesson.copy(title = wait.lesson?.title ?: lesson.title),
+            )
+        }
+
         is SetupWait.LessonReady -> {
             copy(
                 steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT),

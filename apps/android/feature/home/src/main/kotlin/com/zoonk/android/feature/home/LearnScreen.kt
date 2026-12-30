@@ -66,6 +66,10 @@ import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.session.Cover
+import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.HeldLessonCover
+import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.startLabel
 import com.zoonk.android.feature.stages.ActiveGoalsMenu
@@ -357,8 +361,6 @@ private fun FirstGoal(
         padding = padding,
         goal = goal,
         explanation = explanation,
-        // Main names the box where other sections stand beside it, or where the goal menu doesn't start a goal.
-        titled = explanation != null || summary?.waitingGoals?.isNotEmpty() == true,
         guest = summary?.identity?.isAnonymous == true,
         isSending = sender.isSending,
         error = sender.error,
@@ -397,7 +399,6 @@ internal fun FirstGoalPage(
     padding: PaddingValues,
     goal: TextFieldState,
     explanation: LearnerSummaryGoal?,
-    titled: Boolean,
     guest: Boolean,
     isSending: Boolean,
     error: GoalError?,
@@ -416,7 +417,8 @@ internal fun FirstGoalPage(
             page()
             unfinished()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (titled) {
+                // A titled section above it, so the box's title keeps them apart.
+                if (explanation != null) {
                     SectionHeader(title = stringResource(R.string.learn_start_goal))
                 }
                 GoalBox(
@@ -676,47 +678,40 @@ private fun LearnPreparing(
     val goalId = onboarding.goal.id.toString()
     val followed = rememberFollowedLessonOne(app.onboarding, goalId, onboarding, GenerationKind.FirstLesson)
     val lessonOne = followed.lessonOne
-    val wait = setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop)
+    val wait =
+        setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, limit = lessonOne.limit)
     val opened = rememberSaveable(goalId) { wait.key }
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
     val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
     val lessons = rememberGoalTries(app, goalId, navigator::open)
-    if (ready != null) {
-        LearnPage(padding) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { AllStagesLink(allStages) }
-            val lesson = ready.lesson
-            val cover =
-                com.zoonk.android.feature.session.Cover(
-                    lesson.title.orEmpty(),
-                    lesson.line.orEmpty(),
-                    LearnKind.Lesson,
-                    lesson.picture,
-                )
-            com.zoonk.android.feature.session
-                .LearnCover(
-                    cover,
-                    com.zoonk.android.feature.session.CoverAction(
-                        cover.startLabel(),
-                        guard.guarded {
-                            start(lesson.id)
-                        },
-                    ),
-                )
-        }
-        return
-    }
+    val lesson = ready?.lesson ?: lessonOne.lesson
+    val title = lesson?.title
+    val waits = ready == null && wait !is SetupWait.Held
     LearnPage(
         padding,
-        bottomBar = {
-            TaskActions { main ->
-                PlayLessonNow(lessons, main)
-            }
-        },
+        bottomBar =
+            if (waits) {
+                {
+                    TaskActions { main ->
+                        PlayLessonNow(lessons, main)
+                    }
+                }
+            } else {
+                null
+            },
     ) {
-        LearnPageHeader(stringResource(R.string.learn_title), allStages = allStages)
-        LessonOneReadyStatus(false) {
-            SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+        val name = stringResource(R.string.wait_lesson_one)
+        LearnHeading(name.takeIf { title != null || !waits }, allStages)
+        val cover = Cover(title ?: name, lesson?.line.orEmpty(), LearnKind.Lesson, lesson?.picture)
+        when {
+            wait is SetupWait.Held -> HeldLessonCover(cover, wait.limit, navigator::open)
+            title != null -> LearnCover(cover, ready?.let { CoverAction(cover.startLabel(), guard.guarded { start(it.lesson.id) }) })
+        }
+        if (waits) {
+            LessonOneReadyStatus(false) {
+                SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+            }
         }
     }
 }

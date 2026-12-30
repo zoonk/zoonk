@@ -3,6 +3,7 @@ package com.zoonk.android.feature.wait
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,8 @@ class WaitingGoal(
     val needsSetup: Boolean,
     val wait: SetupWait,
     val run: GenerationRun,
+    /** Reads the goal again, for a lesson that may have been the learner's last. */
+    val reread: suspend () -> Unit,
 )
 
 /** Read while the learner is on what shows it, following its run until lesson 1 is ready; null for a goal not theirs. */
@@ -53,8 +56,15 @@ fun rememberWaitingGoal(
                     view.goal.displayName,
                     view.goal.kind,
                     view.required.isNotEmpty(),
-                    setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop),
+                    setupWait(
+                        lessonOne.lesson,
+                        planReady = false,
+                        readingNotice = false,
+                        stop = lessonOne.stop,
+                        limit = lessonOne.limit,
+                    ),
                     followed.run,
+                    reread = { app.onboarding.onboardings[goalId].refresh() },
                 ),
             )
         }
@@ -69,10 +79,11 @@ fun rememberWaitingGoal(
     }
 }
 
-/** Main's `OwnLesson` at a tried lesson's end: the goal's chip over its lesson 1, ready or still written. */
+/** Main's `OwnLesson` at a tried lesson's end: the goal's chip over its lesson 1, ready, still written or held. */
 @Composable
 fun WaitingGoalLesson(goal: WaitingGoal) {
     val opened = rememberSaveable { goal.wait.key }
+    LaunchedEffect(goal.goalId) { goal.reread() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(goal.name)
         SetupStrip(goal.wait, goal.kind, goal.run, arrives = goal.wait.key != opened)
