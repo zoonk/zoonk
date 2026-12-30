@@ -6,6 +6,7 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { attachShots, storedFiles } from "../attachments/_test-utils/attachment-files";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { type LessonDraft } from "./draft-contract";
 import { getLessonDraft } from "./get-lesson-draft";
 import { listPageLessons } from "./list-page-lessons";
@@ -113,11 +114,31 @@ describe(publishLessonDraft, () => {
     });
   });
 
-  it("changes only what someone changed, and an undo brings the old words back", async () => {
+  it("changes only what someone changed, keeps who got to each screen, and an undo brings the old words back", async () => {
     const made = await madeLesson();
     const { organizationId } = made;
     const { lessonId } = await published(made);
     const live = await readDraft({ id: lessonId, organizationId });
+
+    const readReached = async () => {
+      const [found] = await countLessonNumbers({
+        days: NUMBERS_DAYS,
+        lessonId,
+        now: new Date(),
+        organizationId,
+      });
+
+      return found?.screens.map(({ reached }) => reached);
+    };
+
+    const seen = await db.query.steps.findFirst({
+      orderBy: { position: "asc" },
+      where: { lessonId, retiredAt: { isNull: true } },
+    });
+
+    await db
+      .insert(tables.brandScreenDays)
+      .values({ day: new Date(), reached: 3, stepId: foundRow(seen).id });
 
     const draft: LessonDraft = {
       ...live,
@@ -131,6 +152,8 @@ describe(publishLessonDraft, () => {
 
     await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
     const { batchId } = await published({ ...made, id: lessonId });
+
+    await expect(readReached()).resolves.toStrictEqual([3, 0]);
 
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(draft);
 

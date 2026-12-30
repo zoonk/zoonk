@@ -119,4 +119,3 @@ export function usePictures({
 }
 
 export type LessonPictures = ReturnType<typeof usePictures>;
-export type ShownPicture = ReturnType<LessonPictures["at"]>;

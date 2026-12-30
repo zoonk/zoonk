@@ -37,6 +37,8 @@ function Shown({
     <video
       autoPlay
       className="absolute max-w-none"
+      // A ring is fitted to its pixels, which a browser reads only of a file its address shares.
+      crossOrigin="anonymous"
       loop
       muted
       playsInline
@@ -52,6 +54,7 @@ function Shown({
     <img
       alt=""
       className="absolute max-w-none"
+      crossOrigin="anonymous"
       draggable={false}
       ref={(element) => {
         mediaRef.current = element;

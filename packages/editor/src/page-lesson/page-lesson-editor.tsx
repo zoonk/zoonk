@@ -2,6 +2,7 @@
 
 import { type LessonDraft } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
+import { isSameDraft } from "@zoonk/core/brands/lesson-drafts/merge-draft";
 import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { FieldError } from "@zoonk/ui/components/field";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -197,7 +198,7 @@ function Bar({
   const [isTried, setIsTried] = useState(() => tabStorage.get(triedKey) !== null);
   const [isLeaving, setIsLeaving] = useState(false);
   const isNew = course === null;
-  const isChanged = isEdited || draft !== started.draft;
+  const isChanged = isEdited || !isSameDraft(draft, started.draft);
 
   async function tryIt() {
     setIsLeaving(true);

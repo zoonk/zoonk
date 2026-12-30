@@ -37,7 +37,7 @@ const screen = draw([
   { bottom: 172, left: 20, right: 32, shade: 60, top: 160 },
   { bottom: 172, left: 44, right: 150, shade: 60, top: 160 },
   { bottom: 172, left: 300, right: 340, shade: 60, top: 160 },
-  { bottom: 187, left: 0, right: 360, shade: 230, top: 186 },
+  { bottom: 187, left: 20, right: 340, shade: 230, top: 186 },
   { bottom: 212, left: 20, right: 150, shade: 60, top: 200 },
   BUTTON,
   { bottom: 726, left: 150, right: 210, shade: 255, top: 714 },

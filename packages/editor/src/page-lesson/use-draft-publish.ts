@@ -46,7 +46,19 @@ export function useDraftPublish({
 
     publish({
       message: isNew ? t("It’s on your page") : t("The lesson is updated"),
-      onPublished: () => onPublished({ isNew, lessonId: gone.lessonId ?? id }),
+      onPublished: () => {
+        onPublished({ isNew, lessonId: gone.lessonId ?? id });
+
+        if (!isNew) {
+          void flush(true);
+        }
+      },
+      // What's live has the old words again, and so does the page.
+      onUndone: () => {
+        if (!isNew) {
+          void flush(true);
+        }
+      },
       save: async () => {
         if (!(await flush())) {
           return { status: "invalid" };

@@ -14,6 +14,8 @@ const GAP = { x: 14, y: 5 };
 const AROUND = { x: 24, y: 12 };
 const PADDING = 5;
 const LEAST = 26;
+/** Thinner is a line between two things, not one of them. */
+const LINE = 5;
 
 /** Text's soft edges and a photo's grain stay under it, and a pale border doesn't. */
 const DIFFERENCE = 10;
@@ -198,6 +200,7 @@ function fitAt(pixels: Pixels, at: Point): PictureArea | null {
 
   if (
     (countInk(words) === 0 && found === words) ||
+    Math.min(size.height, size.width) < LINE ||
     size.height > height * MOST.height ||
     size.width > width * MOST.width
   ) {

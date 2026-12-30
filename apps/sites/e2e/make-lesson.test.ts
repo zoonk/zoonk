@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { db, tables } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { openBlobs } from "@zoonk/e2e/open-blobs";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { siteAccount } from "./site-account";
@@ -94,6 +95,8 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
 
   await expect(player(lesson).getByText(FIRST)).toBeVisible();
   await expect(player(lesson).getByRole("img").first()).toBeVisible();
+
+  await expectHydrated(player(lesson));
 
   await lesson.keyboard.press("Enter");
 

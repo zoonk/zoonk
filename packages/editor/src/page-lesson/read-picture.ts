@@ -8,7 +8,6 @@ const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
 
 /** Named one by one, so an iPhone hands over a JPEG instead of its own format. */
 export const PICTURE_TYPES = [...IMAGE_CONTENT_TYPES, ...VIDEO_TYPES].join(",");
-export const STILL_TYPES = IMAGE_CONTENT_TYPES.join(",");
 
 /** What a lesson draws at most, twice as sharp. */
 const MAX_EDGE = 2400;

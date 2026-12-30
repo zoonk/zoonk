@@ -13,7 +13,7 @@ import {
   listPictureIds,
   saveLessonDraftSchema,
 } from "./draft-contract";
-import { type TheirWords, mergeDraft } from "./merge-draft";
+import { type TheirWords, isSameDraft, mergeDraft } from "./merge-draft";
 
 export type SaveDraftAnswer =
   | BrandRefusal
@@ -96,6 +96,12 @@ export async function saveLessonDraft({
     }
 
     const draft = joined.data;
+    const answer = { draft, status: "saved" as const, theirs: merged.theirs };
+
+    // A device asks what a colleague wrote with nothing new of its own.
+    if (isSameDraft(draft, current.draft)) {
+      return answer;
+    }
 
     if (current.isNew) {
       const { draft: live, id: draftId, lessonId } = current;
@@ -110,7 +116,7 @@ export async function saveLessonDraft({
         .where(eq(tables.brandLessonDrafts.id, current.id));
     }
 
-    return { draft, status: "saved" as const, theirs: merged.theirs };
+    return answer;
   });
 
   if (saved.status !== "saved") {
