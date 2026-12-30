@@ -180,7 +180,11 @@ describe("a block that plays its questions on lesson screens", () => {
     await goOn();
     await page.getByRole("button", { name: "Show the sentence" }).click();
 
+    const sounds = page.getByRole("button", { name: /^(?:Play|Pause) pronunciation/u });
+
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
+    // Beside the line, and in the bar.
+    await expect.element(sounds.nth(1)).toBeVisible();
 
     await recordTake();
 

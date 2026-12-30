@@ -1,9 +1,11 @@
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import { ScreenBlock } from "@zoonk/learn/session/question-block/screen-block";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
 import { BlockScreen, type BlockScreenActions } from "../lesson/block-screen";
 import { renderLearnScreen } from "./learn-screen";
+import { speechClips } from "./speech-clips";
 
 type Props = ComponentProps<typeof QuestionBlock>;
 type Detail = Props["detail"];
@@ -122,17 +124,19 @@ export function openScreenBlock({
   const finish = vi.fn<Props["actions"]["finish"]>(() => Promise.withResolvers<never>().promise);
 
   renderLearnScreen(
-    <ScreenBlock
-      actions={{ answer: vi.fn(), continueSession: vi.fn(), finish, refresh: vi.fn() }}
-      detail={{
-        block: { ...BLOCK, questions: questions.length },
-        hints: true,
-        questions,
-        trueFalseLabels: "trueFalse",
-      }}
-      exitHref="/today"
-      renderScreen={(props) => <BlockScreen {...props} actions={actions} runCode={vi.fn()} />}
-    />,
+    <SpeechPlayerProvider voice={speechClips()}>
+      <ScreenBlock
+        actions={{ answer: vi.fn(), continueSession: vi.fn(), finish, refresh: vi.fn() }}
+        detail={{
+          block: { ...BLOCK, questions: questions.length },
+          hints: true,
+          questions,
+          trueFalseLabels: "trueFalse",
+        }}
+        exitHref="/today"
+        renderScreen={(props) => <BlockScreen {...props} actions={actions} runCode={vi.fn()} />}
+      />
+    </SpeechPlayerProvider>,
   );
 
   return { finish };

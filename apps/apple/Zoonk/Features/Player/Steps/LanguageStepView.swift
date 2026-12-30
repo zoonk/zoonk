@@ -116,6 +116,8 @@ struct LessonAudioButton: View {
 
   /// A button's hit region is its label's shape, so the sizes go on the label.
   private struct Fit: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
     let style: Style
     let isPlaying: Bool
 
@@ -127,6 +129,7 @@ struct LessonAudioButton: View {
         content
           .imageScale(.large)
           .foregroundStyle(isPlaying ? Color(.foreground) : .mutedForeground)
+          .opacity(isEnabled ? 1 : 0.5)
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(.rect)
       }
