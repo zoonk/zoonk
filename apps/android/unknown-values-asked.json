@@ -478,6 +478,7 @@
     "ProfileQuestionView.id",
     "PronunciationRoundResult.reached.level.color",
     "ScriptChoice.code",
+    "SkillTestQuestion.screen.level",
     "SkillTestResult.skills",
     "SourceReusePolicy.pastQuestions",
     "SpeakingPaper.exam",
