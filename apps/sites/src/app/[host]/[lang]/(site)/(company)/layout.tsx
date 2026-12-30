@@ -1,5 +1,5 @@
 import { FirstShape } from "@/components/first-shape";
-import { SendOn } from "@/components/send-on";
+import { OpenPlan } from "@/components/open-plan";
 import { SitePageFrame } from "@/components/site-page";
 import { UnclaimedState } from "@/components/unclaimed-state";
 import { opensPlan } from "@/lib/open-plan";
@@ -14,12 +14,7 @@ async function CompanyFrame({ children }: { children: React.ReactNode }) {
   }
 
   if (await opensPlan(site)) {
-    return (
-      <>
-        <SendOn href="/today" />
-        <FirstShape />
-      </>
-    );
+    return <OpenPlan />;
   }
 
   return <SitePageFrame site={site}>{children}</SitePageFrame>;

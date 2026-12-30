@@ -1,9 +1,10 @@
 import { KeepGoingButton } from "@/components/keep-going-button";
-import { SendOn } from "@/components/send-on";
 import { getCompanySite } from "@/lib/site";
 import { getCompanyPause } from "@zoonk/core/brands/billing/get-company-pause";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { LessonsBack } from "@zoonk/learner-web/company/lessons-back";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { Fact, FactList, StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { type Metadata } from "next";
@@ -22,7 +23,7 @@ async function Paused() {
   ]);
 
   if (!pause) {
-    return <SendOn href="/today" />;
+    return redirect({ href: "/today", locale: await getAppLocale() });
   }
 
   const { backAt, lessonsLeft } = pause;
