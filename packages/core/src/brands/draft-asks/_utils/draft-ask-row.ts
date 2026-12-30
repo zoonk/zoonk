@@ -37,6 +37,7 @@ export function toDraftAsk({
   createdAt,
   draftId,
   id,
+  input,
   kind,
   problem,
   state,
@@ -54,5 +55,6 @@ export function toDraftAsk({
     problem,
     seconds: steps?.seconds ?? null,
     state,
+    title: (input.kind === "language" ? "" : input.title.trim()) || (steps?.title ?? ""),
   };
 }

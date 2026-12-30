@@ -21,6 +21,7 @@ export type DraftingProblem =
   | NonNullable<DraftAsk["problem"]>
   | "limitReached"
   | "limited"
+  | "slow"
   | "subscriptionNeeded"
   | "tooLong"
   | "video";
@@ -62,6 +63,8 @@ export function useDrafting() {
   const [stills, setStills] = useState<string[]>([]);
   const recording = useRef<File | null>(null);
   const urls = useRef<string[]>([]);
+  /** The press whose answer hasn't come, so the same press again is that one and is paid for once. */
+  const unanswered = useRef<{ id: string; press: string } | null>(null);
 
   useEffect(() => {
     const { current } = urls;
@@ -75,10 +78,17 @@ export function useDrafting() {
 
   const open = (draftId: string) => router.replace(`/dashboard/lessons/${draftId}`);
 
-  async function ask(input: DraftAskInput) {
-    const id = crypto.randomUUID();
+  /** `press` tells one press from another, for a recording whose copy goes to a new place each time. */
+  async function ask(input: DraftAskInput, press = JSON.stringify(input)) {
+    const { current } = unanswered;
+    const id = current?.press === press ? current.id : crypto.randomUUID();
+    unanswered.current = { id, press };
     setState({ phase: "reading" });
     const { data } = await safeAsync(() => noteAppWrite(askForDraftAction({ id, input })));
+
+    if (data) {
+      unanswered.current = null;
+    }
 
     if (data?.status === "asked") {
       setAskId(id);
@@ -117,7 +127,7 @@ export function useDrafting() {
     }
   }
 
-  usePoll({
+  const poll = usePoll({
     active: askId !== null,
     intervalMs: CHECK_MS,
     onPoll: async () => {
@@ -156,19 +166,27 @@ export function useDrafting() {
     const { data: sent } = await safeAsync(() => sendCopy(small.copy));
 
     if (sent && "pathname" in sent) {
-      await ask({ ...place, kind: "recording", recording: sent.pathname });
+      await ask(
+        { ...place, kind: "recording", recording: sent.pathname },
+        JSON.stringify([place, file.name, file.size, file.lastModified]),
+      );
     } else {
       fail(sent?.problem ?? "broke");
     }
   }
 
+  const isLost = poll.status === "failed" || poll.status === "timedOut";
+
   return {
     ask: (input: DraftAskInput) => void ask(input),
     /** For steps found earlier, whose recording was chosen again. */
     cutAgain: (found: Pick<DraftAsk, "cuts" | "id">, file: File) => void cut(found, file),
-    reset: () => setState({ phase: "idle" }),
+    reset: () => {
+      setAskId(null);
+      setState({ phase: "idle" });
+    },
     sendRecording: (file: File, place: Place) => void sendRecording(file, place),
-    state,
+    state: isLost ? ({ phase: "failed", problem: "slow" } as const) : state,
     stills,
   };
 }

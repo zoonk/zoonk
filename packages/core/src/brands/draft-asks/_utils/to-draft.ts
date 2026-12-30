@@ -49,15 +49,20 @@ export function toDraft({
     language: place.language,
     problemId: place.problemId,
     productId: place.productId,
-    screens: screens.map(({ line, pictureId, press, shows }) => ({
-      alt: shows,
-      frame: toFrame(area, press),
-      id: crypto.randomUUID(),
-      pictureId,
-      ring: press,
-      text: line,
-      type: "picture",
-    })),
+    screens: screens.map(({ line, pictureId, press, shows }, index) => {
+      // The first screen shows what they'll have at the end, so there's nothing to press on it.
+      const ring = index === 0 ? null : press;
+
+      return {
+        alt: shows,
+        frame: toFrame(area, ring),
+        id: crypto.randomUUID(),
+        pictureId,
+        ring,
+        text: line,
+        type: "picture",
+      };
+    }),
     title: place.title.trim() || title,
   };
 }

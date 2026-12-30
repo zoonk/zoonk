@@ -21,6 +21,7 @@ export function DraftingProblemLine({
       from === "page"
         ? t("None of that page’s pictures show how to do it. Film it once instead.")
         : t("We couldn’t see anything being done. Film your product in use, start to finish."),
+    slow: t("This is taking a while. Your draft will be in Lessons."),
     subscriptionNeeded: t("Subscribe to write and change lessons."),
     tooLong: t("That’s over 3 minutes. Film just one thing."),
     unreadable:

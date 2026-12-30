@@ -1,6 +1,6 @@
 import { OtherCourses } from "@/components/dashboard/courses/other-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
-import { WaitingRecordings } from "@/components/dashboard/lessons/drafted/waiting-recordings";
+import { OpenDraftAsks } from "@/components/dashboard/lessons/drafted/open-draft-asks";
 import { LessonLegend, LessonRow } from "@/components/dashboard/lessons/lesson-row";
 import { NoLessons } from "@/components/dashboard/lessons/no-lessons";
 import { PageMenu } from "@/components/dashboard/lessons/page-menu";
@@ -46,7 +46,7 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
           language: code,
         }))}
       />
-      <WaitingRecordings asks={asks} />
+      <OpenDraftAsks asks={asks} />
       {rows.length === 0 ? (
         <NoLessons />
       ) : (

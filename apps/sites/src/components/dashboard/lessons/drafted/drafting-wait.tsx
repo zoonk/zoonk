@@ -11,10 +11,13 @@ const NO_STILLS: readonly string[] = [];
 
 /** What's happening to what they sent, and each picture of their lesson as it's taken. */
 export function DraftingWait({
+  address,
   state,
   stills = NO_STILLS,
   video,
 }: {
+  /** The help page being read. */
+  address?: string;
   state: Exclude<Drafting, { phase: "failed" | "idle" }>;
   stills?: readonly string[];
   /** What they filmed, on this device. */
@@ -53,7 +56,7 @@ export function DraftingWait({
           {stills.map((url) => (
             <li key={url}>
               {/* oxlint-disable-next-line nextjs/no-img-element -- A picture this browser just made has nothing to optimize. */}
-              <img alt="" className="bg-muted/40 h-28 rounded-lg border" src={url} />
+              <img alt="" className="bg-muted/40 h-16 rounded-lg border" src={url} />
             </li>
           ))}
         </ul>
@@ -63,6 +66,7 @@ export function DraftingWait({
           {state.phase === "reading" && <Spinner aria-hidden="true" className="size-4" />}
           {names[state.phase]}
         </span>
+        {address && <span className="text-muted-foreground text-sm break-all">{address}</span>}
         {state.phase !== "reading" && (
           <ProgressRoot
             aria-label={names[state.phase]}

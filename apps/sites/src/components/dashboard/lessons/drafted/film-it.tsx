@@ -73,6 +73,9 @@ export function FilmIt({ isFree, place }: { isFree: boolean; place: DraftPlace }
       </div>
       <BottomBar>
         <BottomBarActions>
+          <Button onClick={() => pick(null)} variant="outline">
+            {t("Another video")}
+          </Button>
           <EnterButton disabled={isTooLong} onClick={() => sendRecording(file, place)}>
             {t({
               description:
@@ -81,9 +84,6 @@ export function FilmIt({ isFree, place }: { isFree: boolean; place: DraftPlace }
               values: { price },
             })}
           </EnterButton>
-          <Button onClick={() => pick(null)} variant="outline">
-            {t("Film it again")}
-          </Button>
         </BottomBarActions>
       </BottomBar>
     </>

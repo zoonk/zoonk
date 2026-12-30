@@ -178,7 +178,10 @@ describe("a lesson our AI drafts for a company", () => {
     vi.mocked(draftLessonFromPage).mockResolvedValue(
       taskResult({
         button: "Share it",
-        screens: [{ line: "Press **Share**.", picture: 0, press, shows: "The menu" }],
+        screens: [
+          { line: "A folder anyone can open.", picture: 0, press, shows: "A shared folder" },
+          { line: "Press **Share**.", picture: 0, press, shows: "The menu" },
+        ],
         title: "Share a folder",
       }),
     );
@@ -200,7 +203,10 @@ describe("a lesson our AI drafts for a company", () => {
       db.query.brandLessonDrafts.findFirst({ where: { id: draftId ?? "" } }),
     ).resolves.toMatchObject({
       draft: {
-        screens: [{ pictureId: attachment?.id, ring: press, text: "Press **Share**." }],
+        screens: [
+          { pictureId: attachment?.id, ring: null, text: "A folder anyone can open." },
+          { pictureId: attachment?.id, ring: press, text: "Press **Share**." },
+        ],
         title: "Share a folder",
       },
       lessonId: null,

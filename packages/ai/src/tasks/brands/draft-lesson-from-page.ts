@@ -28,7 +28,7 @@ const fallbackModels = [] as const;
 
 const schema = z.object({
   button: z.string(),
-  result: z.object({ line: z.string(), picture: z.int(), shows: z.string() }).nullable(),
+  result: z.object({ line: z.string(), picture: z.int(), shows: z.string() }),
   steps: z.array(
     z.object({
       line: z.string(),
@@ -71,7 +71,7 @@ export function toPageLesson({
   const isSent = ({ picture }: { picture: number }) => picture >= 1 && picture <= pictures;
 
   const screens = [
-    ...(result && isSent(result) ? [{ ...result, press: null }] : []),
+    ...(isSent(result) ? [{ ...result, press: null }] : []),
     ...takeSteps(steps.filter((step) => isSent(step))),
   ];
 

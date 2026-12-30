@@ -63,6 +63,8 @@ export type DraftAsk = {
   /** How long the recording was, to tell it from another one. */
   seconds: number | null;
   state: DraftAskState;
+  /** What the lesson will be called: the person's own name for it, or ours. */
+  title: string;
 };
 
 const MOST_CUTS = 10;

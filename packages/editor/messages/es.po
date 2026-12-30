@@ -1048,6 +1048,13 @@ msgctxt "WkVf8_"
 msgid "Add another way"
 msgstr ""
 
+#. Over the words of the button a lesson ends with.
+#: src/page-lesson/end-picture.tsx
+#: src/page-lesson/end-screen.tsx
+msgctxt "lessonButton"
+msgid "Button"
+msgstr ""
+
 #. Over the address a button opens.
 #: src/page-lesson/end-screen.tsx
 msgctxt "mBXwAK"
@@ -1065,12 +1072,6 @@ msgctxt "WAbq5n"
 msgid "This opens"
 msgstr ""
 
-#. Over the words of the button a lesson ends with.
-#: src/page-lesson/end-screen.tsx
-msgctxt "lessonButton"
-msgid "Button"
-msgstr ""
-
 #. Example of the button a lesson on sending an invoice ends with.
 #: src/page-lesson/end-screen.tsx
 msgctxt "OLJUt-"
@@ -1086,6 +1087,11 @@ msgstr ""
 #: src/page-lesson/length-note.tsx
 msgctxt "Tk4UTJ"
 msgid "Most people stop after {count} screens. Is there one they’d know without?"
+msgstr ""
+
+#: src/page-lesson/lesson-end.tsx
+msgctxt "fSjW7w"
+msgid "Where does it lead?"
 msgstr ""
 
 #: src/page-lesson/lesson-strip.tsx
@@ -1128,11 +1134,6 @@ msgid "Next"
 msgstr ""
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "fSjW7w"
-msgid "Where does it lead?"
-msgstr ""
-
-#: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J2x_rs"
 msgid "Add photos, screenshots or clips"
 msgstr ""
@@ -1169,6 +1170,11 @@ msgctxt "IHE6Tr"
 msgid "Ring"
 msgstr ""
 
+#: src/page-lesson/picture-canvas.tsx
+msgctxt "iIi4o9"
+msgid "Press what they press"
+msgstr ""
+
 #: src/page-lesson/picture-problem.tsx
 msgctxt "nLzgjh"
 msgid "This picture didn’t get through."
@@ -1199,11 +1205,6 @@ msgstr ""
 #: src/page-lesson/picture-screen.tsx
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
-msgstr ""
-
-#: src/page-lesson/picture-screen.tsx
-msgctxt "iIi4o9"
-msgid "Press what they press"
 msgstr ""
 
 #: src/page-lesson/picture-screen.tsx

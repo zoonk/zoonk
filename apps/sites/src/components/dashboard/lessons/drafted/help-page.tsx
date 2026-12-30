@@ -8,7 +8,7 @@ import { Field } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { isApplyAddress, toWebAddress } from "../../jobs/web-address";
+import { isApplyAddress, toShownAddress, toWebAddress } from "../../jobs/web-address";
 import { useDraftPrice } from "./draft-price";
 import { DraftingProblemLine } from "./drafting-problem";
 import { DraftingWait } from "./drafting-wait";
@@ -30,7 +30,7 @@ export function HelpPage({
   const [url, setUrl] = useState("");
 
   if (state.phase !== "idle" && state.phase !== "failed") {
-    return <DraftingWait state={state} />;
+    return <DraftingWait address={toShownAddress(url)} state={state} />;
   }
 
   const problem = state.phase === "failed" ? state.problem : null;

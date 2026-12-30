@@ -2,10 +2,12 @@
 
 import { dropDraftAskAction } from "@/lib/dashboard/draft-ask-actions";
 import { type DraftAsk } from "@zoonk/core/brands/draft-asks/contract";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { XIcon } from "lucide-react";
@@ -17,6 +19,7 @@ import { useDrafting } from "./use-drafting";
 
 /** How far apart two readings of one video's length can be. */
 const SAME_SECONDS = 1.5;
+const CHECK_MS = 5000;
 
 function readSeconds(file: File): Promise<number> {
   return new Promise((resolve) => {
@@ -77,8 +80,9 @@ function WaitingRecording({ ask }: { ask: DraftAsk }) {
         <p className="text-base font-medium">
           {t({
             description:
-              "Above a button to choose a video again: our AI already found the steps in it, and only that person's device has the video.",
-            message: "The steps are ready. Their pictures are in your video.",
+              "Above a button to choose a video again: our AI found the steps in it, and only that person's device has the pictures. {title} is a lesson's name.",
+            message: "“{title}” needs its video again",
+            values: { title: ask.title },
           })}
         </p>
         <Button
@@ -108,11 +112,11 @@ function WaitingRecording({ ask }: { ask: DraftAsk }) {
           event.target.value = "";
         }}
       >
-        {t("Choose the same video")}
+        {t("Choose the video")}
       </FileButton>
       {isOther && (
         <p className="text-destructive text-sm">
-          {t("That’s another video. Choose the one you sent.")}
+          {t("That’s another video. Choose the one you filmed.")}
         </p>
       )}
       {state.phase === "failed" && <DraftingProblemLine from="recording" problem={state.problem} />}
@@ -120,11 +124,47 @@ function WaitingRecording({ ask }: { ask: DraftAsk }) {
   );
 }
 
-/** Drafts whose page was closed before their pictures were taken, which only the video has. */
-export function WaitingRecordings({ asks }: { asks: readonly DraftAsk[] }) {
+/** One our AI is still on. The page draws again until it's a draft in the list. */
+function BeingDrafted({ asks }: { asks: readonly DraftAsk[] }) {
+  const t = useExtracted();
+  const router = useRouter();
+
+  usePoll({ active: true, intervalMs: CHECK_MS, onPoll: () => router.refresh(), startNow: false });
+
+  return (
+    <ul className="flex flex-col gap-3">
+      {asks.map(({ id, title }) => (
+        <li className="flex items-center gap-3" key={id}>
+          <Spinner aria-hidden="true" className="size-4 shrink-0" />
+          <span className="text-sm">
+            {title
+              ? t({
+                  description: "While our AI makes the draft of a lesson. {title} is its name.",
+                  message: "Drafting “{title}”",
+                  values: { title },
+                })
+              : t({
+                  description: "While our AI makes the draft of a lesson nobody named yet.",
+                  message: "Drafting a lesson",
+                })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Drafts whose page was closed before they were done: still being read, or without their pictures. */
+export function OpenDraftAsks({ asks }: { asks: readonly DraftAsk[] }) {
+  const reading = asks.filter(({ state }) => state === "reading");
   const waiting = asks.filter(({ state }) => state === "cutting");
 
-  return waiting.length === 0
-    ? null
-    : waiting.map((ask) => <WaitingRecording ask={ask} key={ask.id} />);
+  return (
+    <>
+      {reading.length > 0 && <BeingDrafted asks={reading} />}
+      {waiting.map((ask) => (
+        <WaitingRecording ask={ask} key={ask.id} />
+      ))}
+    </>
+  );
 }

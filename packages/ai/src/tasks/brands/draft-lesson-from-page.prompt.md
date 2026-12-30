@@ -8,11 +8,11 @@ Find the one task the page is about, then choose the steps that earn a screen (b
 
 - A step is one picture and what someone does or sees on it. `picture` is its number. The words on the page tell you what happens there, and the picture has to show it.
 - Leave out a step no picture shows, and a picture that shows no step: a logo, a person, a banner, an icon, an advertisement, a picture of another product.
-- Use a picture once, unless two presses in a row happen on it.
+- Use a picture for one step, unless two presses in a row happen on it.
 - A company's own words are the best source for what things are called. Its long explanations stay on its page.
 
 `press` is where the thing they press sits on that picture: `x`, `y`, `width` and `height` as shares of the whole picture, from 0 to 1, from its top left corner, tight around that one control. Null when they press nothing there, and when you can't see it on the picture.
 
-`result` is the picture that shows the finished result, with its own `line`: the first screen, so people see what they'll have by the end. Null when no picture shows it.
+`result` is the picture that shows the finished result, or comes closest to it, with its own `line`: the first screen, so people see what they'll have by the end. Its line says what that is, never what to press. It can be a picture a step uses too.
 
 When no picture shows a step, return no `steps`.

@@ -984,7 +984,7 @@ msgstr "아직 열려 있어요. 학습자에게는 각자의 Zoonk 요금제가
 #: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
-#: src/components/dashboard/lessons/drafted/waiting-recordings.tsx
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
@@ -2205,6 +2205,11 @@ msgid "We couldn’t see anything being done. Film your product in use, start to
 msgstr ""
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "COwTtB"
+msgid "This is taking a while. Your draft will be in Lessons."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "ClTZmv"
@@ -2253,16 +2258,16 @@ msgctxt "C4lQEJ"
 msgid "We watch a small copy, then delete it."
 msgstr ""
 
+#: src/components/dashboard/lessons/drafted/film-it.tsx
+msgctxt "FXmN3g"
+msgid "Another video"
+msgstr ""
+
 #. Has our AI make the draft of a lesson. {price} is an estimate, such as “About $0.10”, or “Free”.
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "IJR_w_"
 msgid "Make a draft · {price}"
-msgstr ""
-
-#: src/components/dashboard/lessons/drafted/film-it.tsx
-msgctxt "mr48HJ"
-msgid "Film it again"
 msgstr ""
 
 #: src/components/dashboard/lessons/drafted/help-page.tsx
@@ -2288,6 +2293,40 @@ msgctxt "suOmE2"
 msgid "The words change. What’s inside your pictures stays as it is. {price}"
 msgstr ""
 
+#. Above a button to choose a video again: our AI found the steps in it, and only that person's device has the pictures. {title} is a lesson's name.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "XCYbxj"
+msgid "“{title}” needs its video again"
+msgstr ""
+
+#. Gives up on a draft that waits for its video.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "Ah3B7w"
+msgid "Give up on this draft"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "Du5_Sz"
+msgid "Choose the video"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "0mWGXd"
+msgid "That’s another video. Choose the one you filmed."
+msgstr ""
+
+#. While our AI makes the draft of a lesson. {title} is its name.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "Q21Ymp"
+msgid "Drafting “{title}”"
+msgstr ""
+
+#. While our AI makes the draft of a lesson nobody named yet.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "DJeIqb"
+msgid "Drafting a lesson"
+msgstr ""
+
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
@@ -2311,28 +2350,6 @@ msgstr ""
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "pyoBYv"
 msgid "Choose a video"
-msgstr ""
-
-#. Above a button to choose a video again: our AI already found the steps in it, and only that person's device has the video.
-#: src/components/dashboard/lessons/drafted/waiting-recordings.tsx
-msgctxt "eZlUk3"
-msgid "The steps are ready. Their pictures are in your video."
-msgstr ""
-
-#. Gives up on a draft that waits for its video.
-#: src/components/dashboard/lessons/drafted/waiting-recordings.tsx
-msgctxt "Ah3B7w"
-msgid "Give up on this draft"
-msgstr ""
-
-#: src/components/dashboard/lessons/drafted/waiting-recordings.tsx
-msgctxt "dBiz75"
-msgid "Choose the same video"
-msgstr ""
-
-#: src/components/dashboard/lessons/drafted/waiting-recordings.tsx
-msgctxt "ORWsiI"
-msgid "That’s another video. Choose the one you sent."
 msgstr ""
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
