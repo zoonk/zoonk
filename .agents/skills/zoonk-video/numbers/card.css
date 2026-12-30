@@ -1,4 +1,8 @@
-/* A card: a before-and-after chart or a panel of code, up to three numbers beside it, the method under it. */
+/*
+ * A card: a before-and-after chart or a panel of code, up to three numbers under it, then the method.
+ * X shows a post's pictures as a row and crops any wider than about 1.18:1, so a card is 8:7. Its side margins
+ * are the part a square crop would take.
+ */
 @font-face {
   font-family: "Geist";
   src: url(../../../../packages/player/src/_test-utils/fonts/geist-latin.woff2) format("woff2");
@@ -30,11 +34,12 @@ body {
   position: relative;
   overflow: hidden;
   width: 1600px;
-  height: 900px;
+  height: 1400px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
-  padding: 72px 88px 64px;
-  background: radial-gradient(900px 600px at 18% 0%, var(--glow), transparent 70%), var(--page);
+  padding: 104px 104px 88px;
+  background: radial-gradient(1000px 800px at 18% 0%, var(--glow), transparent 70%), var(--page);
   color: var(--text);
   font-family: "Geist", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -51,7 +56,7 @@ body {
   font-family: "GeistMono", ui-monospace, monospace;
 }
 .kicker {
-  font-size: 22px;
+  font-size: 34px;
   font-weight: 500;
   line-height: 1;
   color: var(--soft);
@@ -61,8 +66,8 @@ body {
   font-weight: 500;
 }
 h1 {
-  margin-top: 20px;
-  font-size: 64px;
+  margin-top: 28px;
+  font-size: 92px;
   font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.035em;
@@ -73,29 +78,25 @@ h1 .line {
 }
 .body {
   display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 72px;
-  margin-top: 52px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  row-gap: 28px;
+  margin: 52px 0 56px;
   min-height: 0;
 }
-#card.no-stats .body {
-  grid-template-columns: 1fr;
-}
-#card.no-stats .stats {
-  display: none;
-}
 #card.has-code .chart,
-#card:not(.has-code) .code {
+#card:not(.has-code) .code,
+#card.no-stats .stats {
   display: none;
 }
 .code {
   align-content: center;
-  padding: 36px 40px;
+  padding: 40px 48px;
   border: 1px solid var(--tile-rule);
-  border-radius: 20px;
+  border-radius: 28px;
   background: var(--panel);
-  font-size: 32px;
-  line-height: 1.5;
+  font-size: var(--code-size);
+  line-height: 1.6;
   tab-size: 2;
 }
 .code .bad {
@@ -107,23 +108,26 @@ h1 .line {
 .code .quiet {
   color: var(--soft);
 }
+.chart {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
 .chart-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  height: 28px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .chart-title {
-  font-size: 22px;
+  font-size: 34px;
   font-weight: 500;
   color: var(--soft);
 }
 .legend {
   display: flex;
-  gap: 22px;
-  font-size: 18px;
+  gap: 32px;
+  font-size: 28px;
   line-height: 1;
   color: var(--soft);
   white-space: nowrap;
@@ -131,40 +135,44 @@ h1 .line {
 .legend span {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 .swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+.rows {
+  display: grid;
+  grid-auto-rows: 1fr;
 }
 .row {
   display: grid;
-  grid-template-columns: var(--label-width, 112px) 1fr var(--delta-width, 92px);
+  grid-template-columns: var(--label-width, 160px) 1fr var(--delta-width, 130px);
   align-items: center;
-  column-gap: 20px;
-  padding: 13px 0;
+  column-gap: 32px;
+  padding: 8px 0;
   border-top: 1px solid var(--rule);
 }
 .label {
-  font-size: 24px;
+  font-size: 38px;
   font-weight: 500;
   white-space: nowrap;
 }
 .bars {
   display: grid;
-  row-gap: 5px;
+  row-gap: 8px;
 }
 .bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 18px;
+  gap: 16px;
+  height: 30px;
 }
 .fill {
   flex: none;
   height: 100%;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 6px 6px 0;
 }
 .before .fill,
 .swatch.before {
@@ -175,7 +183,7 @@ h1 .line {
   background: var(--text);
 }
 .val {
-  font-size: 17px;
+  font-size: 28px;
   line-height: 1;
   white-space: nowrap;
   color: var(--soft);
@@ -184,7 +192,7 @@ h1 .line {
   color: var(--text);
 }
 .delta {
-  font-size: 30px;
+  font-size: 48px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -193,41 +201,26 @@ h1 .line {
 }
 .stats {
   display: grid;
-  grid-auto-rows: min-content;
-  row-gap: 34px;
-  /* The first number's line meets the first row's. */
-  padding-top: 50px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: 28px;
 }
 .stat {
-  border-top: 1px solid var(--rule);
-  padding-top: 18px;
-}
-/* Beside code, each number is a box, and the boxes end where the panel does. */
-#card.has-code .body {
-  column-gap: 20px;
-  align-content: start;
-}
-#card.has-code .stats {
-  grid-auto-rows: 1fr;
-  row-gap: 20px;
-  padding-top: 0;
-}
-#card.has-code .stat {
-  padding: 26px 32px;
+  padding: 30px 36px;
   border: 1px solid var(--tile-rule);
-  border-radius: 20px;
+  border-radius: 28px;
   background: var(--panel);
 }
 .num {
-  font-size: 56px;
+  font-size: 80px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 .what {
-  margin-top: 10px;
-  font-size: 21px;
+  margin-top: 12px;
+  font-size: 32px;
   line-height: 1.3;
   color: var(--soft);
   text-wrap: balance;
@@ -236,12 +229,13 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: end;
-  gap: 32px;
+  gap: 48px;
 }
 .foot {
-  font-size: 16px;
+  font-size: 24px;
   line-height: 1.45;
   color: var(--quiet);
+  text-wrap: balance;
 }
 .foot code {
   font: inherit;
@@ -251,13 +245,13 @@ footer {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 14px;
-  font-size: 24px;
+  gap: 18px;
+  font-size: 36px;
   font-weight: 500;
   line-height: 1;
   color: var(--text);
 }
 .brand svg {
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
 }

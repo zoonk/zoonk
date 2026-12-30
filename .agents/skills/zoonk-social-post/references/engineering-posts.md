@@ -23,7 +23,7 @@ Leave out a part only when there's nothing true to put in it.
 - **X in English and Threads in Portuguese,** never both languages on one. Not LinkedIn or Instagram.
 - **On X, one post,** as long as the explanation needs, with every picture attached in the story's order. It takes up to 20 photos, or one video.
 - **On Threads, a thread,** since the app stops a message at 500 characters: one step per message, each with its own media and each making sense alone, since people see one without the others.
-- **Media that shows the point,** always horizontal, one for each step that has something to show:
+- **Media that shows the point,** one for each step that has something to show. A picture is 8:7, a little wider than tall, screenshots included: X shows a post's pictures as a row and crops any wider than about 1.18:1, so a 16:9 one loses its sides. A video goes alone in its post and stays 16:9:
   - Something that moves, or that a person uses, such as a new feature: a silent clip of the real thing, 5 to 20 seconds, starting on the interesting moment ([capturing videos](../../zoonk-commit/references/capture.md)).
   - A small change on a screen: screenshots, before and after when there is a before, cropped to the part that matters.
   - A number: a chart from the [card tool](../../zoonk-video/references/numbers-cards.md).

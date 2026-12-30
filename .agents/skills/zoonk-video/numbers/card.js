@@ -4,6 +4,7 @@
 // or anything that reaches past the card's margins. render.mjs refuses a card with any.
 const LOCALES = { en: "en-US", pt: "pt-BR" };
 const MINUS = "−";
+const CODE_SIZES = [46, 44, 42, 40, 38, 36, 34];
 
 const params = new URLSearchParams(location.search);
 const lang = params.get("lang") ?? "en";
@@ -67,8 +68,8 @@ function drawChart(card, data, copy) {
     )
     .join("");
 
-  card.style.setProperty("--label-width", widest(card.querySelectorAll(".label"), 112));
-  card.style.setProperty("--delta-width", widest(card.querySelectorAll(".delta"), 92));
+  card.style.setProperty("--label-width", widest(card.querySelectorAll(".label"), 160));
+  card.style.setProperty("--delta-width", widest(card.querySelectorAll(".delta"), 130));
 
   // Every bar shares one track: the row's bar area less room for the widest value, so a longer
   // value label never shrinks its own bar.
@@ -80,6 +81,21 @@ function drawChart(card, data, copy) {
     // A tiny value still shows a mark, so only a real zero has no bar.
     fill.style.width = `${Math.max((amount / max) * track, amount > 0 ? 2 : 0)}px`;
   }
+}
+
+/** The largest size at which the longest line of code fits inside the panel's padding. */
+function fitCode(card) {
+  const code = card.querySelector(".code");
+  const { paddingLeft, paddingRight } = getComputedStyle(code);
+  const room = code.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  const line = document.createRange();
+  line.selectNodeContents(code);
+  const size = CODE_SIZES.find((pixels) => {
+    card.style.setProperty("--code-size", `${pixels}px`);
+    return line.getBoundingClientRect().width <= room;
+  });
+  if (!size)
+    throw new Error("The longest line of code is too long to read in a feed: shorten or wrap it");
 }
 
 function draw(data) {
@@ -105,6 +121,8 @@ function draw(data) {
 
   if (data.rows) {
     drawChart(card, data, copy);
+  } else {
+    fitCode(card);
   }
 }
 

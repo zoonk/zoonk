@@ -3,7 +3,7 @@
  *
  *   node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> [--card <another>] --out <folder> [--langs en,pt]
  *
- * Writes `<out>/<lang>/<name>.png` at 1600×900, drawn at 2x and reduced, with a 400 px copy
+ * Writes `<out>/<lang>/<name>.png` at 1600×1400, drawn at 2x and reduced, with a 400 px copy
  * in `<out>/check/`. A card whose words overflow saves nothing.
  */
 import { mkdir } from "node:fs/promises";
@@ -14,7 +14,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
 
-const [WIDTH, HEIGHT] = [1600, 900];
+const [WIDTH, HEIGHT] = [1600, 1400];
 const CHECK_WIDTH = 400;
 
 const { values } = parseArgs({
