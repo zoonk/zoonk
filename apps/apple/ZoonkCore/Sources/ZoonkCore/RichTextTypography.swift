@@ -34,6 +34,11 @@ public enum RichTextTypography {
         {
           value = value.replacing(/([0-9])[ \t]+$/) { "\($0.output.1)\u{00A0}" }
         }
+        if after.inlinePresentationIntent?.contains(.code) != true,
+          String(text[after.range].characters).prefixMatch(of: startsWithAmount) != nil
+        {
+          value = value.replacing(/([=≈])[ \t]+$/) { "\($0.output.1)\u{00A0}" }
+        }
       }
       result += AttributedString(value, attributes: run.attributes)
     }
@@ -44,12 +49,15 @@ public enum RichTextTypography {
       return text
     }
 
-    return groupingLongNumbers(text, locale: locale)
+    let together =
+      text
       .replacing(digitGroups) { $0.output.replacing(" ", with: "\u{00A0}") }
       .replacing(numberThenWord) { "\($0.output.1)\u{00A0}" }
       .replacing(baseThenNumber) { "\($0.output.1)\u{00A0}" }
       .replacing(equalsThenNumber) { "\($0.output.1)\u{00A0}" }
       .replacing(calculation) { keepingCalculationWhole(String($0.output)) }
+
+    return groupingLongNumbers(together, locale: locale)
       .replacing(currencyThenNumber) { match in
         let sign = String(match.output.1)
         return sign + (ActivityNumberFormat.moneySignGap(sign, locale: locale) ?? "\u{00A0}")
@@ -133,20 +141,35 @@ public enum RichTextTypography {
   nonisolated(unsafe) private static let equalsThenNumber =
     /([=≈])[ \t]+(?=[−\-]?(?:\p{Lu}{0,2}\p{Sc}[ \u{00A0}]?)?[0-9])/
 
-  /// Numbers and the operations between them: "150 − 200", "80 × R$ 20", "(3 + 4) ÷ 2".
+  /// Numbers and the operations between them: "150 − 200", "80 × R$ 20", "20 € − 5 €",
+  /// "50円 × 3", "5x + 7", "(3 + 4) ÷ 2".
   nonisolated(unsafe) private static let calculation =
-    /[0-9][0-9\p{No}⁻.,\/%]*\)*(?:[ \u{00A0}][−–+×÷·:\/\-] [(−%\-]*(?:\p{Lu}{0,2}\p{Sc}[ \u{00A0}]?)?[0-9][0-9\p{No}⁻.,\/%]*\)*)+/
+    /[0-9][0-9\p{No}⁻.,\/%]*(?:\p{L}(?!\p{L})\p{No}*)?(?:\u{00A0}[%\p{Sc}])?\)*(?:[ \u{00A0}][−–+×÷·:\/\-] [(−%\-]*(?:\p{Lu}{0,2}\p{Sc}[ \u{00A0}]?)?[0-9][0-9\p{No}⁻.,\/%]*(?:\p{L}(?!\p{L})\p{No}*)?(?:\u{00A0}[%\p{Sc}])?\)*)*/
+
+  /// A line can break after a hyphen or an en dash even before a no-break space, so a word joiner
+  /// holds them.
+  nonisolated(unsafe) private static let dashBeforeGap = /([–\-])\u{00A0}/
 
   /// A longer calculation breaks at its operations: whole, large text could make it wider than a
   /// phone.
   private static let longestWholeCalculation = 20
 
   private static func keepingCalculationWhole(_ calculation: String) -> String {
-    calculation.count > longestWholeCalculation
-      ? calculation : calculation.replacing(" ", with: "\u{00A0}")
+    guard calculation.count <= longestWholeCalculation else {
+      return calculation
+    }
+
+    return
+      calculation
+      .replacing(" ", with: "\u{00A0}")
+      .replacing(dashBeforeGap) { "\($0.output.1)\u{2060}\u{00A0}" }
   }
 
   nonisolated(unsafe) private static let startsWithWord = /^[\p{L}%°]/
 
-  nonisolated(unsafe) private static let currencyThenNumber = /(\p{Lu}{0,2}\p{Sc}) (?=[0-9])/
+  nonisolated(unsafe) private static let startsWithAmount =
+    /^[−\-]?(?:\p{Lu}{0,2}\p{Sc}[ \u{00A0}]?)?[0-9]/
+
+  nonisolated(unsafe) private static let currencyThenNumber =
+    /(\p{Lu}{0,2}\p{Sc})[ \u{00A0}](?=[0-9])/
 }

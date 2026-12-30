@@ -8,6 +8,7 @@ import java.util.Currency
 import java.util.Locale
 
 private const val NBSP = "\u00A0"
+private const val WORD_JOINER = "\u2060"
 
 /**
  * A whole number of five digits or more written without grouping ("350000"), not part of a
@@ -30,18 +31,25 @@ private val NUMBER_THEN_WORD = Regex("(?<=[0-9])[ \t]+(?=[\\p{L}\\p{Sc}%°])")
 private val SHORT_MATH_GAP =
     Regex("(?<=[₀-₉])[ \t]+(?=[0-9(−-])|(?<=[=≈])[ \t]+(?=[−-]?(?:\\p{Lu}{0,2}\\p{Sc}[ \\u00A0]?)?[0-9])")
 
-/** Numbers and the operations between them: "150 − 200", "80 × R$ 20", "(3 + 4) ÷ 2". */
+/** "200", "25 %", "20 €", "50円" or "5x". */
+private const val NUMBER = "[0-9][0-9\\p{No}⁻.,/%]*(?:\\p{L}(?!\\p{L})\\p{No}*)?(?:\\u00A0[%\\p{Sc}])?\\)*"
+
+/** Numbers and the operations between them: "150 − 200", "80 × R$ 20", "20 € − 5 €", "(3 + 4) ÷ 2". */
 private val CALCULATION =
-    Regex(
-        "[0-9][0-9\\p{No}⁻.,/%]*\\)*" +
-            "(?:[ \\u00A0][−–+×÷·:/-] [(−%-]*(?:\\p{Lu}{0,2}\\p{Sc}[ \\u00A0]?)?[0-9][0-9\\p{No}⁻.,/%]*\\)*)+",
-    )
+    Regex("$NUMBER(?:[ \\u00A0][−–+×÷·:/-] [(−%-]*(?:\\p{Lu}{0,2}\\p{Sc}[ \\u00A0]?)?$NUMBER)*")
+
+/** A line can break after a hyphen or an en dash even before a no-break space. */
+private val DASH_BEFORE_GAP = Regex("[–-](?=\\u00A0)")
 
 /** A longer calculation breaks at its operations: whole, large text could make it wider than a phone. */
 private const val LONGEST_WHOLE_CALCULATION = 20
 
 private fun keepCalculationWhole(calculation: String) =
-    if (calculation.length > LONGEST_WHOLE_CALCULATION) calculation else calculation.replace(" ", NBSP)
+    if (calculation.length > LONGEST_WHOLE_CALCULATION) {
+        calculation
+    } else {
+        calculation.replace(" ", NBSP).replace(DASH_BEFORE_GAP) { it.value + WORD_JOINER }
+    }
 
 /** A sign and its amount, apart by a space or by the no-break space a question's text already keeps them with. */
 private val CURRENCY_THEN_NUMBER = Regex("(\\p{Lu}{0,2}\\p{Sc})[ \\u00A0](?=[0-9])")
