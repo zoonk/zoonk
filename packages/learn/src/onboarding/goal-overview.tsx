@@ -54,9 +54,7 @@ function useSentence({ guide, kind }: { guide: OnboardingGuide; kind: GoalView["
   if (!guide.steps.some((step) => step.key === "personalize")) {
     return guide.lesson.state === "ready"
       ? t("Try your first lesson to see how it works.")
-      : t(
-          "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-        );
+      : t("Only your first lesson takes a while.");
   }
 
   switch (kind) {

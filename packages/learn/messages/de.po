@@ -9558,9 +9558,9 @@ msgstr "Probier deine erste Lektion aus, um zu sehen, wie es funktioniert."
 
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "HgA9pO"
-msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
-msgstr "Nur deine erste Lektion dauert eine Weile. Während du lernst, bereite ich schon die nächsten Lektionen vor."
+msgctxt "Yu_NZA"
+msgid "Only your first lesson takes a while."
+msgstr "Nur deine erste Lektion dauert eine Weile."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"

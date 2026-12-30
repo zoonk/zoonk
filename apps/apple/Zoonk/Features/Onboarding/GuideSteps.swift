@@ -321,8 +321,8 @@ enum OnboardingCopy {
 
   static var lessonOneTakesAWhile: LocalizedStringResource {
     LocalizedStringResource(
-      "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-      table: "Onboarding", comment: "The buddy while the learner's first lesson is written")
+      "Only your first lesson takes a while.", table: "Onboarding",
+      comment: "The buddy while the learner's first lesson is written")
   }
 
   static var tryLessonOne: LocalizedStringResource {

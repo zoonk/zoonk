@@ -144,9 +144,7 @@ function useBuddyLine(wait: SetupWait): string | null {
 
   switch (wait.kind) {
     case "lesson":
-      return t(
-        "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-      );
+      return t("Only your first lesson takes a while.");
     case "lessonReady":
       return t("Try your first lesson to see how it works.");
     case "plan":
