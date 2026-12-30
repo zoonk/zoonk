@@ -1715,7 +1715,7 @@ msgstr "Matematica"
 #: src/demo/demo-mock.ts
 msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
-msgstr "Simulazione d’esame 2"
+msgstr "Simulazione 2"
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-other-plans.ts

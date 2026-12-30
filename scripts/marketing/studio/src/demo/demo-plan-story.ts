@@ -26,6 +26,9 @@ export type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 /** What ends the stage: its fight or a language unit's call. */
 type DemoStageEnd = "call" | "trickster";
 
+/** The mock whose result the exam page shows ("Mock exam 2"). */
+const MOCK_NUMBER = 2;
+
 /** A long task that comes before the lessons: a mock or an essay. */
 type DemoLongTask = "essay" | "mock";
 
@@ -112,8 +115,8 @@ function toPicture(name: string | undefined): GoalStop["picture"] {
 }
 
 /**
- * Learn's long task as core's fixtures serve it: a mock of the exam's whole paper, with the questions
- * the page's own mock result counts, or an essay.
+ * Learn's long task as core's fixtures serve it: a mock of the exam's whole paper, numbered as the
+ * page's own mock result and with the questions it counts, or an essay.
  */
 function longTaskStop(kind: DemoLongTask, questions = 0): GoalStop {
   const { next } = learnViewSchema.parse(fixtures[`${kind}-next`]);
@@ -122,7 +125,9 @@ function longTaskStop(kind: DemoLongTask, questions = 0): GoalStop {
     throw new Error(`The ${kind}-next fixture has nothing next`);
   }
 
-  return kind === "mock" ? { ...next, minutes: null, questions: questions || null } : next;
+  return kind === "mock"
+    ? { ...next, minutes: null, number: MOCK_NUMBER, questions: questions || null, title: null }
+    : next;
 }
 
 /** Each solution's example goal and the lessons its plan opens on, as examples in the page's language. */
