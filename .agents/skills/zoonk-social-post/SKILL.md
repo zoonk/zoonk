@@ -11,6 +11,8 @@ Read [voice](references/voice.md) before drafting and [platforms](references/pla
 
 A post about something we found, fixed or made faster in our own code speaks to other developers, not learners. It has its own story, proof, accounts and pictures: write it as [engineering posts](references/engineering-posts.md) says, and use the workflow below from step 7. To find them in a day of work, start from [what to share](references/daily-finds.md).
 
+A post or video about how Zoonk differs from other ways of studying, made only when the owner asks, follows [comparisons](references/comparisons.md) too.
+
 A profile's cover, bio and other fields follow [profiles](references/profiles.md) instead of the workflow below.
 
 ## Workflow
@@ -43,7 +45,7 @@ The media is drawn again from the Zoonk commit its README names, so a product pi
 ## Never
 
 - Engagement bait: "comment X and I'll send you", polls asking for a reaction, "you won't believe", countdowns, giveaways.
-- Criticism of other tools or apps, by name or by hint.
+- Criticism of other tools or apps, by name or by hint. When the owner asks for a comparison, follow [comparisons](references/comparisons.md).
 - A personal fact, quote or feeling the owner hasn't said, or a number neither the app nor a measurement shows.
 - An example goal most people won't recognize, such as a niche exam.
 - A whole phone screen, small text carried over from one, or a second idea in the same picture.
