@@ -5,6 +5,8 @@ const STEP = 150;
 const FIRST = 14;
 /** The second copy stands half a step on, so the copies never line up in columns. */
 const PLACES = [FIRST, FIRST + STEP / 2];
+/** The card's padding and the width its words may take. */
+const WORDS_END = 2 + 32;
 const FADE = 5;
 /** A narrower card has room for a copy or two, which look like smudges. */
 const LEAST_WIDTH = 60;
@@ -12,7 +14,7 @@ const LEAST_WIDTH = 60;
 /** It comes in after the words and is gone before the picture. */
 const STYLE: React.CSSProperties = {
   maskComposite: "intersect",
-  maskImage: `linear-gradient(to right, transparent 30rem, #000 42rem), linear-gradient(to left, transparent ${COVER_ART_WIDTH}rem, #000 ${COVER_ART_WIDTH + FADE}rem)`,
+  maskImage: `linear-gradient(to right, transparent ${WORDS_END}rem, #000 ${WORDS_END + FADE}rem), linear-gradient(to left, transparent ${COVER_ART_WIDTH}rem, #000 ${COVER_ART_WIDTH + FADE}rem)`,
   opacity: 0.18,
   width: `clamp(0px, (100% - ${LEAST_WIDTH}rem) * 9999, 100%)`,
 };
