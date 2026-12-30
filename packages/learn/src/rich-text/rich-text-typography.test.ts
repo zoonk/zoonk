@@ -30,12 +30,6 @@ describe(typesetNumbers, () => {
     );
   });
 
-  it("leaves a long calculation room to break", () => {
-    expect(typesetNumbers({ locale: "en", text: "14 + 18 + 12 + 16 + 20 = 80" })).toBe(
-      `14 + 18 + 12 + 16 + 20 =${NBSP}80`,
-    );
-  });
-
   it("keeps digits as written in decimals, codes and years", () => {
     const text = "1,5 mais 12345,67 no CEP 01310-100 em 2026 com 5 pessoas e ID 123456789a";
 

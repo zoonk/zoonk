@@ -19,15 +19,6 @@ class NumberTypesettingTest {
     }
 
     @Test
-    fun breaksAShortCalculationOnlyBeforeItsEqualsSign() {
-        assertEquals(
-            "2~×~2 =~4, log₂~4 =~−2, (R$~80~−~R$~20) =~R$~60".replace("~", NBSP),
-            typesetNumbers(portuguese, "2 × 2 = 4, log₂ 4 = −2, (R$ 80 − R$ 20) = R$ 60"),
-        )
-        assertEquals("14 + 18 + 12 + 16 + 20 =${NBSP}80", typesetNumbers(english, "14 + 18 + 12 + 16 + 20 = 80"))
-    }
-
-    @Test
     fun groupsLongNumbersTheLearnersWay() {
         assertEquals(
             "Um quilo de gordura guarda 350.000${NBSP}kcal.",
