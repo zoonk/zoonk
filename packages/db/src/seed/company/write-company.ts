@@ -222,12 +222,10 @@ async function writePage(db: TransactionClient, organizationId: string): Promise
 async function writeProblem({
   organizationId,
   db,
-  now,
   productId,
 }: {
   organizationId: string;
   db: TransactionClient;
-  now: Date;
   productId: string;
 }): Promise<void> {
   const id = companyId("problem");
@@ -388,7 +386,7 @@ export async function writeSeedCompany(
     writeTeam(db, organizationId),
     writeSubscription({ db, now, organizationId }),
     writePage(db, organizationId),
-    writeProblem({ db, now, organizationId, productId }),
+    writeProblem({ db, organizationId, productId }),
     writeOpening(db, { now, organizationId }),
     writeSeedPeople(db, { companyId: organizationId, now }),
   ]);
