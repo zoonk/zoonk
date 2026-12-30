@@ -21,12 +21,16 @@ export function setPictureRequest({
   problems: string[];
   screen: Screen;
 }) {
-  if (!entry.picture) {
-    return;
+  const ways = [entry.attachment, entry.mediaAssetId, entry.picture];
+
+  if (ways.filter((way) => way !== undefined).length > 1) {
+    problems.push(
+      `${path}: a screen shows one picture. Send only one of attachment, mediaAssetId and picture.`,
+    );
   }
 
-  if (entry.mediaAssetId !== undefined) {
-    problems.push(`${path}.picture: request a new picture or link an existing mediaAssetId.`);
+  if (!entry.picture) {
+    return;
   }
 
   screen.content = { ...screen.content, image: entry.picture };
@@ -68,8 +72,20 @@ export function validatePicture({
 
   const previousOptions = original ? getOptionPictureRequests(original) : [];
 
+  const attachedOptions = new Set(
+    screen.optionPictures
+      .filter(
+        (row) =>
+          !original?.optionPictures.some(
+            (old) => old.optionId === row.optionId && old.mediaAssetId === row.mediaAssetId,
+          ),
+      )
+      .map(({ optionId }) => optionId),
+  );
+
   for (const option of getOptionPictureRequests(screen)) {
     if (
+      !attachedOptions.has(option.optionId) &&
       !previousOptions.some(
         (old) => old.optionId === option.optionId && old.prompt === option.prompt,
       )
@@ -121,7 +137,10 @@ function checkOneDrawing({
   };
 
   const shown = screens.filter(
-    (screen) => getPictureKey(screen) && (drawn(screen) || screen.mediaAssetId),
+    (screen) =>
+      getPictureKey(screen) &&
+      (drawn(screen) || screen.mediaAssetId) &&
+      !list.screens[screen.position]?.attachment,
   );
 
   const groups = [...Map.groupBy(shown, (screen) => getPictureKey(screen)).values()].filter(

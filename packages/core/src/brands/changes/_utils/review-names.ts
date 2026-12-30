@@ -7,7 +7,12 @@ import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { readScreenTexts } from "./screen-lines";
 
-export type ReviewPicture = { alt: string | null; url: string };
+export type ReviewPicture = {
+  alt: string | null;
+  /** The same picture moving. */
+  clipUrl: string | null;
+  url: string;
+};
 
 export type ReviewNames = {
   /** What the screen or the question says that an answer, an explanation or a drawing sits beside, by either's id. */
@@ -60,6 +65,34 @@ async function loadPageNames({
   ];
 }
 
+/** Pictures by id: the ones lessons show, and the company's own that no lesson shows yet. */
+async function loadPictures({
+  ids,
+  organizationId,
+}: {
+  ids: readonly string[];
+  organizationId: string;
+}): Promise<Map<string, ReviewPicture>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+
+  const id = { in: [...ids] };
+
+  const [sent, live] = await Promise.all([
+    db.query.brandAttachments.findMany({ where: { id, organizationId } }),
+    db.query.mediaAssets.findMany({
+      columns: { alt: true, clipUrl: true, id: true, url: true },
+      where: { id },
+    }),
+  ]);
+
+  return new Map([
+    ...sent.map((row) => [row.id, { alt: null, clipUrl: row.clipUrl, url: row.url }] as const),
+    ...live.map(({ id: pictureId, ...picture }) => [pictureId, picture] as const),
+  ]);
+}
+
 /** Every name and picture the changes refer to, read among the company's own rows only. */
 export async function loadReviewNames({
   changes,
@@ -95,7 +128,6 @@ export async function loadReviewNames({
     openings,
     problems,
     steps,
-    pictures,
     items,
     sources,
     skills,
@@ -129,7 +161,6 @@ export async function loadReviewNames({
         tutorFigures: { columns: { id: true }, where },
       },
     }),
-    db.query.mediaAssets.findMany({ columns: { alt: true, id: true, url: true }, where }),
     db.query.items.findMany({
       columns: { content: true, id: true },
       where: { OR: [where, { answerExplanations: where }], organizationId },
@@ -162,15 +193,10 @@ export async function loadReviewNames({
     loadPageNames({ ids, organizationId }),
   ]);
 
-  const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
-
-  const shown =
-    stepPictures.length > 0
-      ? await db.query.mediaAssets.findMany({
-          columns: { alt: true, id: true, url: true },
-          where: { id: { in: [...stepPictures] } },
-        })
-      : [];
+  const pictures = await loadPictures({
+    ids: [...ids, ...steps.flatMap((step) => step.mediaAssetId ?? [])],
+    organizationId,
+  });
 
   const beside = steps.flatMap((step) => {
     const [opening] = readScreenTexts(step.content);
@@ -198,7 +224,7 @@ export async function loadReviewNames({
         return line ? [[id, line]] : [];
       }),
     ),
-    pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
+    pictures,
     questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(
       steps.map(({ id, mediaAssetId, position }) => [id, { mediaAssetId, position }]),

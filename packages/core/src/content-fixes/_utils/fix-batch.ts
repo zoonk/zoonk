@@ -175,7 +175,7 @@ export async function storeBatch<Refused = never>({
   scope,
 }: {
   /** Runs first in the same transaction; anything it returns is answered instead of storing. */
-  admit?: (tx: TransactionClient) => Promise<Refused | null>;
+  admit?: (tx: TransactionClient, batchId: string) => Promise<Refused | null>;
   batch: readonly PreparedProposal[];
   /** The media waits for someone on the company's team to ask for it (`makeProposedMedia`). */
   needsYes?: boolean;
@@ -189,7 +189,7 @@ export async function storeBatch<Refused = never>({
   const now = new Date();
 
   return db.transaction(async (tx) => {
-    const refused = await admit?.(tx);
+    const refused = await admit?.(tx, batchId);
 
     if (refused) {
       return refused;
