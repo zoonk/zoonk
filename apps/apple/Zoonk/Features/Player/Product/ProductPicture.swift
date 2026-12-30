@@ -5,7 +5,6 @@ import SwiftUI
 /// `aspectRatio` says the shape of.
 struct ProductPicture: View {
   @Environment(\.imageLoader) private var images
-  @Environment(\.displayScale) private var displayScale
   @Environment(SessionStore.self) private var session: SessionStore?
 
   let image: LessonStepImage
@@ -38,13 +37,13 @@ struct ProductPicture: View {
       .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
       .background(.muted)
       .clipShape(shape)
-      .overlay { shape.strokeBorder(.border, lineWidth: 1 / displayScale) }
+      .overlay { shape.strokeBorder(.border) }
       .overlayPreferenceValue(ClipControlKey.self, alignment: .bottomTrailing) { control in
         if let control { ClipControlButton(control: control) }
       }
 
       if let ring {
-        let place = frame.place(of: ring, in: proxy.size)
+        let place = frame.ringPlace(around: ring, in: proxy.size)
 
         ProductRing(name: ringName, isInView: isInView, press: press)
           .frame(width: place.width, height: place.height)
@@ -148,20 +147,22 @@ private struct ProductRing: View {
 
   @ViewBuilder private func halo(_ shape: RoundedRectangle) -> some View {
     if reduceMotion {
-      shape.inset(by: -10).fill(Color.vizAccent.opacity(0.18))
+      Self.ring(shape, width: 10).opacity(0.6)
     } else {
       Color.clear
         .keyframeAnimator(initialValue: 0.0, trigger: arrivals) { content, progress in
           let isPulsing = isInView && progress > 0 && progress < Self.pulses
           let part = 1 - pow(1 - progress.truncatingRemainder(dividingBy: 1), 2)
-          content.overlay {
-            shape.inset(by: -14 * part)
-              .fill(Color.vizAccent.opacity(isPulsing ? 0.35 * (1 - part) : 0))
-          }
+          content.overlay { Self.ring(shape, width: 14 * part).opacity(isPulsing ? 1 - part : 0) }
         } keyframes: { _ in
           LinearKeyframe(0, duration: Self.wait)
           LinearKeyframe(Self.pulses, duration: Self.pulses * Self.pulse)
         }
     }
+  }
+
+  /// Outside the button, so what's on it stays clear.
+  private nonisolated static func ring(_ shape: RoundedRectangle, width: Double) -> some View {
+    shape.inset(by: -width / 2).stroke(Color.vizAccent.opacity(0.3), lineWidth: width)
   }
 }

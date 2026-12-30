@@ -30,7 +30,9 @@ struct CompanyLessonScreen: View {
           PageLoading()
         }
       }
-      .barName(Text(verbatim: lesson.value?.title ?? ""))
+      .background(Color(.background).ignoresSafeArea())
+      .navigationTitle(Text(verbatim: lesson.value?.title ?? ""))
+      .toolbarTitleDisplayMode(.inline)
       .closesTask()
     }
     .loads(lesson, refreshable: false)
@@ -50,6 +52,7 @@ private struct CompanyLessonPlayer: View {
   @State private var visibleAnswer: String?
   /// Counts what was pressed on a picture, for the tap the hand feels.
   @State private var presses = 0
+  @State private var barHeight: CGFloat = 0
 
   let openNext: (CompanyLessonPlace) -> Void
 
@@ -69,37 +72,25 @@ private struct CompanyLessonPlayer: View {
         primaryShare: 0.5, stacked: isStacked,
         window: CGSize(width: windowWidth, height: windowHeight))
 
-      ScrollView(.horizontal) {
-        LazyHStack(alignment: .top, spacing: 0) {
-          ForEach(0..<play.screenCount, id: \.self) { index in
-            CompanyLessonPage(
-              play: play, step: play.step(at: index), isInView: index == play.index, panes: panes,
-              height: proxy.size.height
-            ) {
-              presses += 1
-              play.goOn()
-            }
-            .safeAreaPadding(.trailing, panes == nil ? space.lonePageInset : 0)
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .accessibilityHidden(index != play.index)
+      if let panes {
+        // The bar stands under the words, so the picture has the window's height.
+        screens(in: proxy, height: proxy.size.height, panes: panes)
+          .overlay(alignment: .trailing) {
+            Color.clear
+              .bottomBar(band: band) { actions }
+              .paneSplit(true)
+              .safeAreaPadding(.leading, panes.gap)
+              .frame(width: proxy.size.width - panes.primary)
           }
+      } else {
+        GeometryReader { room in
+          screens(
+            in: proxy, height: room.size.height, panes: nil, lonePageInset: space.lonePageInset)
         }
-        .scrollTargetLayout()
+        .bottomBar(band: band) { actions }
       }
-      .scrollTargetBehavior(.paging)
-      .scrollIndicators(.hidden)
-      .scrollPosition(
-        id: Binding {
-          play.index
-        } set: {
-          if let index = $0 { play.show(index) }
-        }, anchor: .center
-      )
-      .environment(\.lessonScreenHeight, windowHeight)
-      .environment(\.lessonPageHeight, proxy.size.height)
-      .environment(\.contentLocale, formattingLocale(lesson.course.language))
-      .preference(key: PaneSplitKey.self, value: panes != nil)
     }
+    .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
     .onPreferenceChange(VisibleRightAnswer.self) { visibleAnswer = $0 }
     .taskProgressInBar(
       TaskSegments(
@@ -107,7 +98,6 @@ private struct CompanyLessonPlayer: View {
         label: Text("Lesson progress", tableName: "Player"),
         value: Text(Double(play.index) / Double(lesson.steps.count), format: .share()))
     )
-    .bottomBar(band: band) { actions }
     .sensoryFeedback(.impact(weight: .light), trigger: presses)
     .sensoryFeedback(.selection, trigger: play.step.flatMap(play.pick(on:))) { _, pick in
       pick != nil
@@ -120,7 +110,50 @@ private struct CompanyLessonPlayer: View {
       if phase != .active { play.leave() }
     }
     .onDisappear { play.leave() }
-    .task { await prepareWhatFollows() }
+    .task(id: play.index) { await prepareWhatFollows() }
+  }
+
+  /// Its screens in a row, as wide as the window, so one never shows beside another.
+  private func screens(
+    in window: GeometryProxy, height: CGFloat, panes: PaneSpace.Panes?, lonePageInset: CGFloat = 0
+  ) -> some View {
+    let sides = window.safeAreaInsets
+
+    return ScrollView(.horizontal) {
+      LazyHStack(alignment: .top, spacing: 0) {
+        ForEach(0..<play.screenCount, id: \.self) { index in
+          CompanyLessonPage(
+            play: play, step: play.step(at: index), isInView: index == play.index, panes: panes,
+            height: height, barHeight: panes == nil ? 0 : barHeight
+          ) {
+            presses += 1
+            play.goOn()
+          }
+          .padding(.trailing, lonePageInset)
+          .frame(width: window.size.width, height: height)
+          .padding(.leading, sides.leading)
+          .padding(.trailing, sides.trailing)
+          .accessibilityHidden(index != play.index)
+        }
+      }
+      .scrollTargetLayout()
+    }
+    .scrollTargetBehavior(.paging)
+    .scrollIndicators(.hidden)
+    // Nothing goes under the bar, so it draws no line over the picture.
+    .scrollEdgeEffectHidden(true, for: .top)
+    .scrollPosition(
+      id: Binding {
+        play.index
+      } set: {
+        if let index = $0 { play.show(index) }
+      }, anchor: .center
+    )
+    .ignoresSafeArea(.container, edges: .horizontal)
+    .environment(\.lessonScreenHeight, windowHeight)
+    .environment(\.lessonPageHeight, height)
+    .environment(\.contentLocale, formattingLocale(lesson.course.language))
+    .preference(key: PaneSplitKey.self, value: panes != nil)
   }
 
   private var shown: ShownVerdict? {
@@ -133,9 +166,16 @@ private struct CompanyLessonPlayer: View {
     shown.map { shown in
       BarBand(tone: shown.tone, arrives: true) {
         LessonBarVerdict(
-          shown: shown, language: lesson.course.language, visibleAnswer: visibleAnswer)
+          shown: shown, language: lesson.course.language,
+          visibleAnswer: visibleAnswer ?? pictureAnswer(shown))
       }
     }
+  }
+
+  /// The right picture has its name on it.
+  private func pictureAnswer(_ shown: ShownVerdict) -> String? {
+    guard case .hook(let hook) = shown.step.content else { return nil }
+    return hook.options?.first { $0.isCorrect && $0.picture != nil }?.text
   }
 
   @ViewBuilder private var actions: some View {
@@ -232,10 +272,13 @@ private struct CompanyLessonPlayer: View {
     AccessibilityNotification.Announcement(words).post()
   }
 
-  /// This lesson's own pictures, then the next lesson with its first ones, so nothing waits.
+  /// The next two screens' pictures, and near the end the next lesson with its own first ones, so
+  /// nothing waits. All of them at once would push each other out of the cache.
   private func prepareWhatFollows() async {
-    await load(picturesOf: lesson.steps)
-    guard let next = lesson.next, !Task.isCancelled else { return }
+    await load(picturesOf: lesson.steps.dropFirst(play.index).prefix(3).map(\.self))
+    guard play.index >= lesson.steps.count - 2, let next = lesson.next, !Task.isCancelled else {
+      return
+    }
     let following = store.lesson(at: next.at)
     await following.prepare()
     await load(picturesOf: following.value?.steps.prefix(2).map(\.self) ?? [])

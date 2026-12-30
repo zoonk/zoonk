@@ -4,7 +4,6 @@ import SwiftUI
 struct LessonCover: View {
   static let aspectRatio = 1.5
 
-  @Environment(\.displayScale) private var displayScale
   @Environment(\.imageLoader) private var images
 
   let cover: CompanyCourse.Cover
@@ -22,7 +21,7 @@ struct LessonCover: View {
         }
       }
       .clipShape(shape)
-      .overlay { shape.strokeBorder(.border, lineWidth: 1 / displayScale) }
+      .overlay { shape.strokeBorder(.border) }
       .accessibilityHidden(true)
   }
 

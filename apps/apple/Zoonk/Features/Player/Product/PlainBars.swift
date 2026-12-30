@@ -35,7 +35,7 @@ struct PlainBars: View {
             .foregroundStyle(Color(.foreground))
 
             Meter(
-              value: row.1, total: max(whole, 1),
+              value: row.1, total: whole > 0 ? whole : 1,
               fill: row.1 == largest ? .vizAccent : Color.mutedForeground.opacity(0.45), height: 10
             )
             .accessibilityHidden(true)

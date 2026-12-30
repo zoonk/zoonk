@@ -18,6 +18,14 @@ struct PicturePlaceTests {
     #expect(abs(place.height - 50) < 0.01)
   }
 
+  @Test func aRingAroundATinyIconLeavesTheIconClear() {
+    let icon = PictureArea(x: 0.5, y: 0.5, width: 0.02, height: 0.3)
+    let ring = PictureArea.whole.ringPlace(around: icon, in: CGSize(width: 400, height: 800))
+
+    #expect(abs(ring.width - 36) < 0.01 && abs(ring.midX - 204) < 0.01)
+    #expect(abs(ring.height - 240) < 0.01 && abs(ring.midY - 520) < 0.01)
+  }
+
   @Test func aCardShowsTheTopOfATallScreenAndTheMiddleOfAWideOne() {
     let tall = PictureArea.whole.cropped(to: 1.5, of: screen)
     #expect(tall.y == 0 && tall.width == 1)

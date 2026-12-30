@@ -22,13 +22,15 @@ struct CompanyLessonCard: View {
     CompanyLessonPlace(brandSlug: brandSlug, courseSlug: course.slug)
   }
 
+  private var series: AppRoute { .companyCourse(slug: course.slug, brandSlug: brandSlug) }
+
   var body: some View {
     Group {
-      if course.isSeries {
-        PageLink(route: .companyCourse(slug: course.slug, brandSlug: brandSlug)) { card }
+      if course.isSeries, size == .row {
+        PageLink(route: series) { card }
       } else {
         Button {
-          router.open(.companyLesson(first))
+          router.open(course.isSeries ? series : .companyLesson(first))
         } label: {
           card.contentShape(.rect)
         }

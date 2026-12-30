@@ -96,23 +96,27 @@ struct AskSection: View {
 
   var body: some View {
     Section {
-      FormField(title: nil, isFocused: isFocused) {
+      // One row, so the button comes up over the keyboard with its field.
+      VStack(alignment: .leading, spacing: 12) {
         LabeledTextField(
-          text: $ask.words, prompt: brand.kind == .company ? BrandWords.wanted : nil,
+          text: $ask.words, prompt: brand.kind == .company ? BrandWords.wanted : Text(verbatim: ""),
           axis: .vertical
         ) { title }
         .typeStyle(.body)
         .lineLimit(1...5)
         .focused($isFocused)
+        .fieldBorder(isFocused: isFocused)
+
+        if brand.kind == .company {
+          SendToCompany(ask: ask, brand: brand, words: ask.words)
+        } else {
+          StartOnZoonk(words: ask.words)
+        }
       }
+      .modifier(RevealFocusedField(isFocused: isFocused, anchor: .bottom))
+      .rowInsets(.top, 0)
       .countsAsUnsentWork(!ask.words.isEmpty && ask.outcome(of: ask.words) != .sent)
       .listRowSeparator(.hidden)
-
-      if brand.kind == .company {
-        SendToCompany(ask: ask, brand: brand, words: ask.words)
-      } else {
-        StartOnZoonk(words: ask.words)
-      }
     } header: {
       SectionTitle(title, role: .section)
     }

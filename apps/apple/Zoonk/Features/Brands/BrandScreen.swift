@@ -34,7 +34,6 @@ struct BrandScreen: View {
 private struct BrandPage: View {
   @Environment(BrandsStore.self) private var store
   @Environment(\.dynamicTypeSize) private var typeSize
-  @Environment(\.openURL) private var openURL
   @State private var words = ""
   @State private var ask = CompanyAsk()
   @State private var people = CompanyPeopleVisit()
@@ -48,11 +47,8 @@ private struct BrandPage: View {
   private var typed: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   /// Where someone goes when the company teaches nothing yet.
-  private var website: (url: URL, name: String)? {
-    guard tab == .lessons, finder.isEmpty, !profile.products.isEmpty, let domain = brand.domain,
-      let url = URL(string: "https://\(domain)")
-    else { return nil }
-    return (url, domain)
+  private var website: String? {
+    tab == .lessons && finder.isEmpty && !profile.products.isEmpty ? brand.domain : nil
   }
 
   init(profile: BrandProfile, tab: BrandTab, topic: String?) {
@@ -125,20 +121,7 @@ private struct BrandPage: View {
       case .people: CompanyPeople(visit: people, brand: brand)
       }
     }
-    .bottomBar {
-      if let website {
-        Button {
-          openURL(website.url)
-        } label: {
-          Text(
-            "Visit \(website.name)", tableName: "Brands",
-            comment:
-              "The main button on the page of a company that teaches nothing yet: opens its own website. The value is like “acme.com”."
-          )
-        }
-        .buttonStyle(.mainAction)
-      }
-    }
+    .modifier(WebsiteBar(website: website))
     .onVisitEnd {
       people.next.leave()
       ask.leave()
@@ -220,6 +203,32 @@ private struct BrandPage: View {
   }
 }
 
+private struct WebsiteBar: ViewModifier {
+  @Environment(\.openURL) private var openURL
+
+  let website: String?
+
+  func body(content: Content) -> some View {
+    // A bar with nothing in it would still draw its line over the tab bar.
+    if let website, let url = URL(string: "https://\(website)") {
+      content.bottomBar {
+        Button {
+          openURL(url)
+        } label: {
+          Text(
+            "Visit \(website)", tableName: "Brands",
+            comment:
+              "The main button on the page of a company that teaches nothing yet: opens its own website. The value is like “acme.com”."
+          )
+        }
+        .buttonStyle(.mainAction)
+      }
+    } else {
+      content
+    }
+  }
+}
+
 /// Narrows a long page's lessons to what someone types.
 private struct BrandFinderField: View {
   @Binding var words: String
@@ -239,6 +248,8 @@ private struct BrandFinderField: View {
     .fieldBorder(isFocused: isFocused)
     .contentShape(.rect)
     .onTapGesture { isFocused = true }
+    // Typing brings the field up, so what it finds shows over the keyboard.
+    .modifier(RevealFocusedField(isFocused: isFocused, anchor: .top))
     .listRowSeparator(.hidden)
   }
 }

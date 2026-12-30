@@ -459,6 +459,7 @@
     "ChallengeGeneration.status",
     "ChapterResource.level",
     "Checkpoint.trueFalseLabels",
+    "CompanyCourse.kind",
     "CompletedLanguageConversation.finishedBlock.kind",
     "CompletedLanguageConversation.stageWon.kind",
     "CourseChapter.level",

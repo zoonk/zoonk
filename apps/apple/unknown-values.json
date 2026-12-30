@@ -17,6 +17,7 @@
   "ChapterResource.generationStatus",
   "CollectionGlasses.glasses",
   "CollectionOpens",
+  "CompanyLesson.lesson.level",
   "CompletedLanguageConversation.kind",
   "CompletedLanguageConversation.level",
   "CompletedLanguageConversation.stageWon.by",

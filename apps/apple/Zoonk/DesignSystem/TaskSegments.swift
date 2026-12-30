@@ -68,7 +68,8 @@ extension View {
   }
 
   /// A company's lesson shows no title, so its segments take the bar's middle too and leave the page
-  /// to its picture.
+  /// to its picture. The screen still names itself with `navigationTitle`, whose place they take:
+  /// `barName(_:)` would take them out with the title.
   func taskProgressInBar(_ segments: TaskSegments?) -> some View {
     modifier(
       ProgressInBar(
@@ -87,7 +88,9 @@ private struct ProgressInBar<Progress: View>: ViewModifier {
         ToolbarItem(placement: .principal) { progress }
       }
     } else {
-      content.modifier(TaskProgressBar(progress: progress))
+      content
+        .toolbar(removing: progress == nil ? nil : .title)
+        .modifier(TaskProgressBar(progress: progress))
     }
   }
 }

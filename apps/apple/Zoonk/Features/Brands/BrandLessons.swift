@@ -32,7 +32,7 @@ struct BrandLessonList: View {
 
       if !whys.isEmpty {
         Section {
-          ForEach(whys) { card($0, isLead: $0.id == lead?.id) }
+          ForEach(whys) { card($0, isLead: $0.id == lead?.id, opens: $0.id == whys.first?.id) }
         } header: {
           if parts.count > 1 { productTitle(part.name) }
         }
@@ -40,7 +40,7 @@ struct BrandLessonList: View {
 
       if !howTos.isEmpty {
         Section {
-          ForEach(howTos) { card($0, isLead: $0.id == lead?.id) }
+          ForEach(howTos) { card($0, isLead: $0.id == lead?.id, opens: $0.id == howTos.first?.id) }
         } header: {
           if parts.count > 1, whys.isEmpty { productTitle(part.name).padding(.bottom, 8) }
           SectionTitle(
@@ -73,8 +73,10 @@ struct BrandLessonList: View {
     SectionTitle(Text(verbatim: name), role: .section)
   }
 
-  private func card(_ lesson: CompanyCourse, isLead: Bool) -> some View {
+  /// `opens` its section, right under a title whose own gap is all the room it needs.
+  private func card(_ lesson: CompanyCourse, isLead: Bool, opens: Bool) -> some View {
     CompanyLessonCard(course: lesson, brandSlug: brand.slug, size: isLead ? .lead : .row)
+      .rowInsets(.top, opens ? 4 : rowPadding)
   }
 }
 

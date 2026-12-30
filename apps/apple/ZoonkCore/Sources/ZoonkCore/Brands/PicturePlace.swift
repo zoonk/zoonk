@@ -14,6 +14,17 @@ extension PictureArea {
       width: area.width * picture.width, height: area.height * picture.height)
   }
 
+  /// Where a ring around another part goes: around a tiny icon it stays centered on it and never
+  /// draws over it.
+  public func ringPlace(around area: PictureArea, in box: CGSize) -> CGRect {
+    let place = place(of: area, in: box)
+    return place.insetBy(
+      dx: min(0, (place.width - Self.smallestRing) / 2),
+      dy: min(0, (place.height - Self.smallestRing) / 2))
+  }
+
+  private static let smallestRing = 36.0
+
   /// This part's width over its height, in a picture of `size` pixels.
   public func aspectRatio(of size: CGSize) -> Double {
     (width * size.width) / (height * size.height)

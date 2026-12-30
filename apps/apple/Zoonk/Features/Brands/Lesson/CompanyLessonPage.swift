@@ -4,6 +4,7 @@ import SwiftUI
 /// bars, ways compared or a guess. A wide or open screen has the two side by side.
 struct CompanyLessonPage: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.stacksContent) private var isStacked
 
   let play: CompanyLessonPlay
   /// Nil on the screen after the last one, which says it's done.
@@ -11,6 +12,8 @@ struct CompanyLessonPage: View {
   let isInView: Bool
   let panes: PaneSpace.Panes?
   let height: CGFloat
+  /// The bar's, where it stands over the trailing pane alone.
+  let barHeight: CGFloat
   /// Pressing the ringed part of the picture.
   let press: () -> Void
 
@@ -24,13 +27,15 @@ struct CompanyLessonPage: View {
           .frame(width: panes.primary)
         scroll { if picture == nil { shown(room: height) } else { words } }
           .safeAreaPadding(.leading, panes.gap)
+          .safeAreaPadding(.bottom, barHeight)
           .frame(maxWidth: .infinity)
       }
       .paneSplit(true)
     } else if let picture {
       scroll {
         PictureOverLine(
-          ratio: picture.aspectRatio, room: height - 2 * Self.margin, gap: Self.gap
+          ratio: picture.aspectRatio, room: height - 2 * Self.margin, gap: Self.gap,
+          keepsWidth: isStacked
         ) {
           picture
           words
@@ -163,12 +168,13 @@ extension ExplanationContent {
   fileprivate var hasFigure: Bool { visual != nil || compare != nil }
 }
 
-/// The picture takes all the room its line leaves, and never less than half of it: at the largest text
-/// the page scrolls instead of shrinking what it shows.
+/// The picture takes all the room its line leaves, and never less than half of it. With `keepsWidth`,
+/// for someone whose text is large, it's as wide as the page, which scrolls.
 private struct PictureOverLine: Layout {
   let ratio: Double
   let room: CGFloat
   let gap: CGFloat
+  let keepsWidth: Bool
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? 0
@@ -204,7 +210,8 @@ private struct PictureOverLine: Layout {
   }
 
   private func picture(width: CGFloat, line: CGFloat) -> CGSize {
-    let height = min(max(room - line - gap, room / 2), width / ratio)
+    let height =
+      keepsWidth ? width / ratio : min(max(room - line - gap, room / 2), width / ratio)
     return CGSize(width: height * ratio, height: height)
   }
 }
