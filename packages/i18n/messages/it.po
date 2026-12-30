@@ -1276,6 +1276,11 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Continuando, accetti i nostri {arg1} e la nostra {arg2}."
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
+msgctxt "LzFY7s"
+msgid "What you ask {arg1} for"
+msgstr "Per cosa chiedi aiuto a {arg1}"
+
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"

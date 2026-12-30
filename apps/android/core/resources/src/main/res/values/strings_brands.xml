@@ -112,8 +112,6 @@
     <string name="brands_continue_to_unnamed">Continue to %1$s</string>
     <!-- Over the list of what a company sees about someone who learns with it. %1$s is its name. -->
     <string name="brands_company_sees">What %1$s sees</string>
-    <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->
-    <string name="brands_sees_asks">What you ask %1$s for</string>
     <!-- In the list of what a company sees about someone: which of its jobs they're getting ready for. -->
     <string name="brands_sees_jobs">The jobs you prepare for</string>
     <string name="brands_sees_progress">Your progress here</string>

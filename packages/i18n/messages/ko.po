@@ -1276,6 +1276,11 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "계속하면 {arg1} 및 {arg2}에 동의하게 돼요."
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
+msgctxt "LzFY7s"
+msgid "What you ask {arg1} for"
+msgstr "{arg1}에 요청한 내용"
+
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
