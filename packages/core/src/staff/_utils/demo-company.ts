@@ -1,6 +1,3 @@
-/** An id of its own, so a tool someone connected goes on working after the demo is written again. */
-export const DEMO_COMPANY_ID = "01a2f000-0000-7000-8000-0000000000d0";
-
 export const DEMO_COMPANY = {
   description: "A made-up bike shop with made-up customers, for trying Zoonk for Brands.",
   name: "Zoonk Demo",
@@ -14,12 +11,13 @@ export const DEMO_PAGE = {
   line: "A made-up bike shop, for trying Zoonk for Brands.",
 };
 
+/** Learners' courses find a product by its whole name, whoever makes it, so nobody else may share it. */
 export const DEMO_PRODUCT = {
   about: "Pedals, chains, cables and brake pads for city bikes.",
   description: "Spare parts for city bikes: pedals, chains, cables and brake pads.",
   line: "Parts to fix your bike at home.",
-  name: "Bike parts",
-  slug: "bike-parts",
+  name: "Zoonk Demo bike parts",
+  slug: "zoonk-demo-bike-parts",
 };
 
 /** Nobody can own a mailbox at example.com, so no one signs in as these people or gets their mail. */

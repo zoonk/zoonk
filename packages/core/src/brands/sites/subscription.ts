@@ -3,7 +3,7 @@ import { type Filter, type TransactionClient, db } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { io } from "next/cache";
 
-/** A company pays through Stripe; a plan we give, as the demo's, is `zoonk`. A failed renewal keeps its access for a week from the start of the unpaid period. */
+/** A failed renewal keeps its access for a week from the start of the unpaid period. */
 function liveSubscriptionWhere(now: Date): Filter<"subscriptions"> {
   return {
     OR: [
@@ -11,7 +11,7 @@ function liveSubscriptionWhere(now: Date): Filter<"subscriptions"> {
       { periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now }, status: "past_due" },
     ],
     endedAt: { isNull: true },
-    provider: { in: ["stripe", "zoonk"] },
+    provider: "stripe",
   };
 }
 

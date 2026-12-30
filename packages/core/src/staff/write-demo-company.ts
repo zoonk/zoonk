@@ -1,14 +1,16 @@
 import "server-only";
-import { type TransactionClient, db, eq, foundRow, inArray, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, inArray, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { normalizeString } from "@zoonk/utils/string";
+import { DEMO_COMPANY_ID } from "../brands/_utils/demo-company";
 import { publishForOwner } from "../brands/changes/publish-brand-changes";
 import { sitePageTags } from "../brands/sites/get-site";
+import { MAX_ATTEMPTS } from "../brands/words/owed-words";
 import { revalidateCourseContent } from "../cache/revalidate-course-content";
 import { getProblemIdentityKey } from "../library/identity/kinds/problem-identity";
+import { toNameKey } from "../library/products/product-keys";
+import { deleteUploadedBlob } from "../library/sources/upload-blob";
 import {
   DEMO_COMPANY,
-  DEMO_COMPANY_ID,
   DEMO_COURSE,
   DEMO_LANGUAGE,
   DEMO_PAGE,
@@ -33,20 +35,26 @@ function findReviewer() {
     : undefined;
 }
 
-async function removeDemo(tx: TransactionClient): Promise<void> {
+/** Returns the files reviewers uploaded, which stay in storage until someone deletes them. */
+async function removeDemo(tx: TransactionClient): Promise<string[]> {
   const emails = DEMO_PROBLEMS.flatMap(({ asked }) => asked.map(({ email }) => email));
 
-  // Neither these nor its plan go with the company by themselves.
+  const uploads = await tx.query.brandDocuments.findMany({
+    columns: { replacementUrl: true, url: true },
+    where: { organizationId: DEMO_COMPANY_ID, origin: "upload" },
+  });
+
+  // These don't go with the company by themselves.
   await tx
     .delete(tables.contentFixes)
     .where(eq(tables.contentFixes.organizationId, DEMO_COMPANY_ID));
 
-  await tx
-    .delete(tables.subscriptions)
-    .where(eq(tables.subscriptions.referenceId, DEMO_COMPANY_ID));
-
   await tx.delete(tables.users).where(inArray(tables.users.email, emails));
   await tx.delete(tables.organizations).where(eq(tables.organizations.id, DEMO_COMPANY_ID));
+
+  return uploads.flatMap(({ replacementUrl, url }) =>
+    [url, replacementUrl].filter((pathname) => pathname !== null),
+  );
 }
 
 /** With no website it has no domain either, and going live takes one, so nobody can make it public. */
@@ -84,17 +92,6 @@ async function writeCompany(
 
   await tx.insert(tables.members).values({ organizationId, role: "owner", userId: reviewerId });
 
-  // Without a price for our AI, no work of the company's is ever admitted.
-  await tx
-    .insert(tables.subscriptions)
-    .values({
-      plan: "company",
-      provider: "zoonk",
-      providerSubscriptionId: "demo-company",
-      referenceId: organizationId,
-      status: "active",
-    });
-
   const { about, line, ...product } = DEMO_PRODUCT;
 
   const { id: productId } = foundRow(
@@ -103,7 +100,7 @@ async function writeCompany(
       .values({
         ...product,
         ...WRITTEN_BY_HAND,
-        normalizedName: normalizeString(product.name).replaceAll(" ", ""),
+        normalizedName: toNameKey(product.name),
         organizationId,
         position: 0,
         website: "https://zoonk-demo.example.com",
@@ -187,6 +184,27 @@ async function writeCustomers(tx: TransactionClient, now: Date): Promise<string>
   return foundRow(problems.slice(-1)).id;
 }
 
+/** A course on a page is owed a topic, a picture and a look at the rest, all by a model. The demo needs none. */
+async function settleOwedAI(reviewerId: string): Promise<void> {
+  const organizationId = DEMO_COMPANY_ID;
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(tables.organizations)
+      .set({ topicsOwedAt: null })
+      .where(eq(tables.organizations.id, organizationId));
+
+    await tx
+      .update(tables.academyCourses)
+      .set({ pictureAttempts: MAX_ATTEMPTS })
+      .where(matching.academyCourses({ course: { organizationId } }));
+
+    await tx
+      .delete(tables.followUps)
+      .where(matching.followUps({ kind: "writeAcademy", userId: reviewerId }));
+  });
+}
+
 /**
  * The private company an AI tool's reviewers sign in to, with the login the app stores have. It
  * belongs to that account alone and never goes live. Writing it again starts it over: what a
@@ -223,20 +241,24 @@ export async function writeDemoCompany({ apply }: { apply: boolean }): Promise<D
 
   const now = new Date();
 
-  const { problemId, productId } = await db.transaction(async (tx) => {
-    await removeDemo(tx);
+  const { problemId, productId, uploads } = await db.transaction(async (tx) => {
+    const files = await removeDemo(tx);
     const product = await writeCompany(tx, { now, reviewerId: reviewer.id });
-    return { problemId: await writeCustomers(tx, now), productId: product };
+    return { problemId: await writeCustomers(tx, now), productId: product, uploads: files };
   });
+
+  await Promise.all(uploads.map((pathname) => deleteUploadedBlob(pathname)));
 
   const course = await publishForOwner({
     input: {
       fixes: [{ changes: [{ create: { ...DEMO_COURSE, problemId, productId }, model: "Course" }] }],
       reason: "The demo's course",
     },
+    isFree: true,
     organizationId: DEMO_COMPANY_ID,
   });
 
+  await settleOwedAI(reviewer.id);
   revalidateCourseContent(sitePageTags(DEMO_COMPANY_ID));
 
   const isWritten =

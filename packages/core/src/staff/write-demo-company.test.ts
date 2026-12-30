@@ -5,12 +5,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../_test-utils/brand-member";
 import { connectTool } from "../_test-utils/brand-tool";
+import { DEMO_COMPANY_ID } from "../brands/_utils/demo-company";
 import { BRAND_CAPABILITIES } from "../brands/capabilities/registry";
 import { runBrandCapability } from "../brands/capabilities/run-capability";
 import { searchBrands } from "../brands/directory/list-brands";
 import { goLive } from "../brands/pages/go-live";
+import { listBrandsOwedWords } from "../brands/words/owed-words";
 import { signInCli } from "./_test-utils/sign-in-cli";
-import { DEMO_COMPANY, DEMO_COMPANY_ID } from "./_utils/demo-company";
+import { DEMO_COMPANY } from "./_utils/demo-company";
 import { writeDemoCompany } from "./write-demo-company";
 
 async function reviewerFixture() {
@@ -74,17 +76,19 @@ describe(writeDemoCompany, () => {
 
     await expect(writeAsStaff()).resolves.toStrictEqual({ status: "written" });
 
-    const [waiting, courses, page, held] = await Promise.all([
+    const [waiting, courses, page, owed, sweep] = await Promise.all([
       db.$count(
         tables.contentFixes,
         matching.contentFixes({ organizationId: DEMO_COMPANY_ID, status: "proposed" }),
       ),
       db.$count(tables.courses, eq(tables.courses.organizationId, DEMO_COMPANY_ID)),
       db.query.brandSites.findFirst({ where: { organizationId: real.organization.id } }),
-      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, DEMO_COMPANY_ID)),
+      db.$count(tables.followUps, eq(tables.followUps.userId, reviewer.id)),
+      listBrandsOwedWords(),
     ]);
 
-    expect({ courses, held, waiting }).toStrictEqual({ courses: 1, held: 0, waiting: 0 });
+    expect({ courses, owed, waiting }).toStrictEqual({ courses: 1, owed: 0, waiting: 0 });
+    expect(sweep).not.toContain(DEMO_COMPANY_ID);
     expect(page).toStrictEqual(real.site);
   });
 });

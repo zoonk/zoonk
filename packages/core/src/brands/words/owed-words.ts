@@ -8,7 +8,7 @@ import { PRODUCT_ORDER } from "../products/product-order";
 import { findBrandSubscription } from "../sites/subscription";
 
 /** After this many runs a flaw no retry fixes stops costing a call a day. */
-const MAX_ATTEMPTS = 3;
+export const MAX_ATTEMPTS = 3;
 /** Brands a daily sweep starts, so the pages from before topics are written over some weeks. */
 const BRANDS_PER_SWEEP = 25;
 /** Products one run writes about. A brand with more goes on the next day. */

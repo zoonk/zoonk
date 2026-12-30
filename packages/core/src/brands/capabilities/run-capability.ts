@@ -4,6 +4,7 @@ import { db, getAddressWhere } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal, getBrandToolActor } from "../_utils/brand-actor";
+import { isDemoCompany } from "../_utils/demo-company";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
@@ -55,7 +56,12 @@ export async function runBrandCapability({
 
   const { slug, userId } = actor;
 
-  if (!open && !(await findBrandSubscription({ organizationId: actor.organizationId }))) {
+  const isCovered =
+    open ||
+    isDemoCompany(actor.organizationId) ||
+    (await findBrandSubscription({ organizationId: actor.organizationId }));
+
+  if (!isCovered) {
     return { status: "subscriptionNeeded" };
   }
 
