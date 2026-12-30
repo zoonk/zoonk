@@ -402,7 +402,9 @@ private fun ColumnScope.SetupStep(
         LocalPlanStart provides planStart,
         LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, view.guide),
         LocalOnboardingAnnounce provides announce,
-        LocalRequired provides (frame == SetupFrame.Required && vm.isRequired(step, view)),
+        // The exam's job is required, yet a learner may not know it, so its question keeps its second answer.
+        LocalRequired provides
+            (frame == SetupFrame.Required && step != PathOnboardingStep.TARGET && vm.isRequired(step, view)),
     ) {
         val questions = rememberSaveableStateHolder()
         when {

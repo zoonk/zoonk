@@ -53,10 +53,20 @@ async function wordSubmittedSubjects({
 }
 
 /** Answering a question that shapes the plan takes back putting them off for lesson 1. */
-function getAnswerData(answer: GoalAnswerInput) {
+function getAnswerData({
+  answer,
+  details,
+  kind,
+}: {
+  answer: GoalAnswerInput;
+  details: Record<string, unknown>;
+  kind: Goal["kind"];
+}) {
   return {
     ...getCountryAnswerData(answer),
-    ...(isPlanQuestion(answer.question) && { questionsLaterAt: null }),
+    ...(isPlanQuestion({ goal: { details, kind }, step: answer.question }) && {
+      questionsLaterAt: null,
+    }),
   };
 }
 
@@ -151,7 +161,7 @@ export async function saveAnswerInputs({
       const goalChanged = await saveAnswerGoal({
         current,
         data: {
-          ...getAnswerData(answer),
+          ...getAnswerData({ answer, details, kind: current.kind }),
           details: answeredDetails,
           ...(targetDate !== undefined && {
             targetDate: targetDate ? fromIsoDate(targetDate) : null,

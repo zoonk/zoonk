@@ -252,15 +252,16 @@ describe("onboarding an exam with a choice", () => {
     expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
   });
 
-  it("takes the specialty when the position the learner types is its name", async () => {
+  it("takes the specialty when the position the learner types is its name, and the new one when they correct it", async () => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
       examTarget: "position",
     });
 
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { question: "target", target: "Desenvolvimento de Sistemas" },
-    });
+    const answer = (target: string) =>
+      answerPathOnboardingQuestion({ goalId: goal.id, input: { question: "target", target } });
+
+    await answer("Auditoria");
+    await answer("Desenvolvimento de Sistemas");
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
       { group: SPECIALTY, subjects: [SOFTWARE] },

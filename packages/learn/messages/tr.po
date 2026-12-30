@@ -1018,6 +1018,7 @@ msgstr "Önceki ekrana dön"
 #: src/_components/question-actions.tsx
 #: src/_components/verdict-bar.tsx
 #: src/onboarding/steps/date-step.tsx
+#: src/onboarding/steps/question-steps.tsx
 msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "Henüz bilmiyorum"
@@ -9786,6 +9787,11 @@ msgid "This tells me where your lessons should start."
 msgstr "Bu, derslerine nereden başlamam gerektiğini gösterir."
 
 #: src/onboarding/steps/question-steps.tsx
+msgctxt "fNCdIV"
+msgid "This tells me what your plan should aim for."
+msgstr ""
+
+#: src/onboarding/steps/question-steps.tsx
 #: src/onboarding/use-step-label.ts
 msgctxt "m-5-7M"
 msgid "Your target"
@@ -9806,6 +9812,11 @@ msgstr "Hangi bölümü hedefliyorsun ve kaç puan almak istiyorsun?"
 msgctxt "U6qGuO"
 msgid "Position"
 msgstr "Kadro"
+
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "8-DHYl"
+msgid "Each position has its own exam, so I need yours to build your plan."
+msgstr ""
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"

@@ -104,7 +104,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
+          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`, and its `target` when the exam is for a job), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
       }),
     examChoices: z
       .array(examChoiceViewSchema)
@@ -212,7 +212,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them",
+          "The steps ahead that lesson 1 and the plan wait for: an exam's country, its job (`target`), a choice that makes up the whole exam, a date that has passed. They have no skip, except the job, for a learner who doesn't know it yet",
       }),
     steps: z
       .array(onboardingStepSchema)
