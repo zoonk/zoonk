@@ -82,11 +82,16 @@ describe(withOneSpelling, () => {
   it.each([
     ["th", { romanization: "maa", text: "มา" }, { romanization: "máa", text: "ม้า" }],
     ["hi", { romanization: "kam", text: "कम" }, { romanization: "kām", text: "काम" }],
-  ])("keeps two words told apart by a mark or a long vowel (%s)", (language, chapter, other) => {
-    expect(spell({ chapter, language, lines: [other] })).toStrictEqual([
-      `${other.text} (${other.romanization})`,
-    ]);
-  });
+    ["he", { romanization: "sham", text: "שָׁם" }, { romanization: "sam", text: "שָׂם" }],
+    ["he", { romanization: "sham", text: "שם" }, { romanization: "sam", text: "שם" }],
+  ])(
+    "keeps two words told apart by a mark, a dot or a long vowel (%s)",
+    (language, chapter, other) => {
+      expect(spell({ chapter, language, lines: [other] })).toStrictEqual([
+        `${other.text} (${other.romanization})`,
+      ]);
+    },
+  );
 
   it("spells a word one way wherever its mark is written", () => {
     expect(

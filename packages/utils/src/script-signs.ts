@@ -2,12 +2,8 @@ import { toGraphemes } from "./graphemes";
 import { getBaseLanguage, getScript } from "./languages";
 import { countReadingLessons } from "./reading-lessons";
 import { WORD_SCRIPTS, codeOf, listBasicSigns, listCharacters } from "./script-sign-sets";
+import { KATAKANA, OPEN_ENDED_SIGNS, countUntilKatakana, getSignShare } from "./script-sign-shares";
 
-const MAX_SIGNS = 10;
-/** What a word that needs many signs still leaves for each lesson to come. */
-const MIN_SIGNS = 3;
-/** Where lessons go on past the basic set, each teaches a middling number. */
-const OPEN_ENDED_SIGNS = 8;
 /** A word learned whole asks for more than a letter does. */
 const MAX_WHOLE_WORDS = 6;
 
@@ -16,8 +12,9 @@ const MARK = /\p{M}/u;
 const SIGN = /[\p{L}\p{M}ー]/u;
 const HAN = /[\p{Script=Han}々]+/gu;
 /** Short vowels Arabic and Hebrew readers do without, and Arabic's stretched line. */
-const UNWRITTEN = /[\u0591-\u05C7]|[\u064B-\u0652]|\u0640|\u0670/gu;
-const KATAKANA = /[\p{Script=Katakana}ー]/u;
+const SHORT_VOWELS = /[\u0591-\u05BB\u05BD-\u05C0\u05C3-\u05C7]|[\u064B-\u0652]|\u0640|\u0670/gu;
+/** The dots that tell two sounds of one Hebrew letter apart (שׁ and שׂ, בּ and ב), unwritten too. */
+const HEBREW_DOTS = /[\u05BC\u05C1\u05C2]/gu;
 const LATIN = /\p{Script=Latin}/u;
 
 /**
@@ -111,9 +108,9 @@ function takeApart({ script, text }: { script: string; text: string }): string {
     : text.normalize("NFC");
 }
 
-/** A text as its readers write it, with or without the marks that spell Arabic's short vowels. */
+/** A text without the marks that spell its short vowels, in Arabic and Hebrew. */
 export function withoutShortVowels(text: string): string {
-  return text.normalize("NFC").replaceAll(UNWRITTEN, "");
+  return text.normalize("NFC").replaceAll(SHORT_VOWELS, "");
 }
 
 /**
@@ -124,7 +121,7 @@ export function withoutShortVowels(text: string): string {
  */
 export function listSigns({ language, text }: { language: string; text: string }): string[] {
   const script = getScript(language);
-  const written = withoutShortVowels(text.toLowerCase());
+  const written = withoutShortVowels(text.toLowerCase()).replaceAll(HEBREW_DOTS, "");
 
   if (WORD_SCRIPTS.has(script)) {
     return [...new Set(written.match(HAN))];
@@ -206,37 +203,6 @@ function listOpenSigns({
     : ordered;
 }
 
-/**
- * A lesson's share of the signs no other lesson teaches: how many, how far a word may take it past
- * them, and where in the script's order it starts, past what the unwritten ones before it teach.
- */
-function getShare({
-  left,
-  lesson,
-  lessons,
-  others,
-}: {
-  left: number;
-  lesson: number;
-  lessons: number;
-  others: readonly number[];
-}): { limit: number; size: number; start: number } {
-  const unwrittenBefore = lesson - 1 - others.filter((other) => other < lesson).length;
-
-  if (!Number.isFinite(lessons)) {
-    return { limit: MAX_SIGNS, size: OPEN_ENDED_SIGNS, start: unwrittenBefore * OPEN_ENDED_SIGNS };
-  }
-
-  const lessonsLeft = Math.max(1, lessons - others.length);
-  const size = Math.ceil(left / lessonsLeft);
-
-  return {
-    limit: Math.max(size, Math.min(MAX_SIGNS, left - (lessonsLeft - 1) * MIN_SIGNS)),
-    size,
-    start: Math.floor((unwrittenBefore * left) / lessonsLeft),
-  };
-}
-
 function isReadable({
   known,
   language,
@@ -256,10 +222,9 @@ export function countBasicSignLessons(pair: {
   targetLanguage: string;
 }): number {
   const basic = listBasicSigns(pair.targetLanguage) ?? [];
-  const katakana = basic.filter((sign) => KATAKANA.test(sign)).length;
+  const before = countUntilKatakana(basic);
 
-  // Katakana starts in a lesson of its own, however few signs are left for the one before.
-  const lessons = [basic.length - katakana, katakana].reduce(
+  const lessons = [before, basic.length - before].reduce(
     (total, signs) => total + Math.ceil(signs / OPEN_ENDED_SIGNS),
     0,
   );
@@ -306,8 +271,8 @@ export function pickReadingSigns({
   const taken = new Set(listTaught((other) => other !== lesson));
   const left = (basic ?? []).filter((sign) => !taken.has(sign));
 
-  const { limit, size, start } = getShare({
-    left: left.length,
+  const { limit, size, start } = getSignShare({
+    left,
     lesson,
     lessons: countReadingLessons({ readerLanguage: learnerLanguage, targetLanguage: language }),
     others: [...picks.keys()].filter((other) => other !== lesson),
