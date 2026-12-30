@@ -42,9 +42,9 @@ internal class CompanyLessonViewModel(
     var position by handle.saveable(key = "position") { mutableIntStateOf(0) }
         private set
 
-    private var picks by handle.saveable(key = "picks") { mutableStateOf(LinkedHashMap<String, String>()) }
+    private var picks by handle.saveable(key = "picks") { mutableStateOf(emptyMap<String, String>()) }
 
-    private var answered by handle.saveable(key = "answered") { mutableStateOf(ArrayList<String>()) }
+    private var answered by handle.saveable(key = "answered") { mutableStateOf(emptyList<String>()) }
 
     /** Null past the last screen, where the lesson is over. */
     val step: LessonStep? get() = lesson.steps.getOrNull(position)
@@ -81,7 +81,7 @@ internal class CompanyLessonViewModel(
     fun pick(optionId: String?) {
         val id = step?.id?.takeUnless { showsAnswer } ?: return
         visit.open()
-        picks = LinkedHashMap(picks).apply { if (optionId == null) remove(id) else put(id, optionId) }
+        picks = if (optionId == null) picks - id else picks + (id to optionId)
     }
 
     fun goOn() {
@@ -89,7 +89,7 @@ internal class CompanyLessonViewModel(
         visit.open()
         when (move) {
             LessonMove.SeeAnswer -> {
-                answered = ArrayList(answered + shown.id)
+                answered = answered + shown.id
             }
 
             LessonMove.Continue, LessonMove.PassRing -> {
