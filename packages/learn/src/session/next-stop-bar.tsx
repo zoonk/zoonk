@@ -10,7 +10,10 @@ import { QuestionActions, QuestionBack, QuestionMainAction } from "../_component
 import { ChangeSaveError } from "../_components/save-error";
 import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
+import { usePressGuard } from "../_utils/use-press-guard";
 import { useSlowWait } from "../_utils/use-slow-wait";
+import { useReadyLessons } from "../ready-lessons/ready-lessons-context";
+import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { type StoryEnd } from "./story/story";
 import { SkipAction } from "./study-block-skip-menu";
@@ -134,14 +137,16 @@ function BarNote({
 }
 
 /**
- * What the bar's main place holds: the cap's way on, Start, or the wait's own step. A wait with no
- * step keeps Start in its place, disabled, so the screen holds still as the stop gets ready.
+ * What the bar's main place holds: the cap's way on, Start, or the wait's own step: another stop, or
+ * a lesson to play meanwhile. A wait with no step keeps Start in its place, disabled, so the screen
+ * holds still as the stop gets ready.
  */
 function MainPlace({
   alternative,
   focus,
   kind,
   limit,
+  offersLessons,
   start,
   started,
   state,
@@ -150,6 +155,7 @@ function MainPlace({
   focus: boolean;
   kind: LearnKind;
   limit: LessonLimit | null;
+  offersLessons: boolean;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
@@ -164,6 +170,10 @@ function MainPlace({
         {alternative.action}
       </EnterButton>
     );
+  }
+
+  if (offersLessons) {
+    return <PlayLessonNowButton />;
   }
 
   return (
@@ -189,6 +199,7 @@ export function NextStopActionBar({
   started,
   state,
   story,
+  waits,
   written,
 }: {
   alternative: NextStopAlternative | null;
@@ -199,34 +210,41 @@ export function NextStopActionBar({
   started: boolean;
   state: "failed" | "ready" | "waiting";
   story: StoryEnd | null;
+  /** The stop is being written, rather than held or refused. */
+  waits: boolean;
   written: boolean;
 }) {
   const skips = state === "failed" && skip && !limit;
 
+  const offersLessons = useReadyLessons() !== null && waits;
+  const pressGuard = usePressGuard(state, { arrives: true });
   const hasNote = start.failed || start.wait !== "none";
 
   return (
-    <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
-      <QuestionActions
-        back={story?.back && <QuestionBack onClick={story.back} />}
-        secondary={
-          limit ? (
-            <LimitLogInLink limit={limit} />
-          ) : (
-            skips && <SkipAction disabled={start.busy} skip={skip} />
-          )
-        }
-      >
-        <MainPlace
-          alternative={alternative}
-          focus={written}
-          kind={kind}
-          limit={limit}
-          start={start}
-          started={started}
-          state={state}
-        />
-      </QuestionActions>
-    </TaskActionBar>
+    <div className="contents" {...pressGuard}>
+      <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
+        <QuestionActions
+          back={story?.back && <QuestionBack onClick={story.back} />}
+          secondary={
+            limit ? (
+              <LimitLogInLink limit={limit} />
+            ) : (
+              skips && <SkipAction disabled={start.busy} skip={skip} />
+            )
+          }
+        >
+          <MainPlace
+            alternative={alternative}
+            focus={written}
+            kind={kind}
+            limit={limit}
+            offersLessons={offersLessons}
+            start={start}
+            started={started}
+            state={state}
+          />
+        </QuestionActions>
+      </TaskActionBar>
+    </div>
   );
 }

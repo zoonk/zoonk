@@ -38,6 +38,8 @@ import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -208,6 +210,7 @@ internal fun UpNextScreen(
         }
         val written = ready && viewModel.writtenWhileWaiting == stop.key
         val startFocus = remember { FocusRequester() }
+        val startGuard = rememberPressGuard(ready, arrives = true)
         val moveFocus = rememberMoveFocus()
         var screenFocused by remember { mutableStateOf(false) }
         val opening = rememberWaitState(viewModel.starting != null)
@@ -239,7 +242,7 @@ internal fun UpNextScreen(
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus },
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
-            // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
+            // A wait with no step of its own and no lesson to play keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar = {
                 TaskActionBar {
                     if (viewModel.failed) {
@@ -263,19 +266,23 @@ internal fun UpNextScreen(
                             }
                         }
                         if (limit == null && alternative == null && !ready && !failed) {
-                            Button(
-                                onClick = {},
-                                modifier = main,
-                                enabled = false,
-                            ) { Text(stringResource(R.string.session_next_start)) }
+                            if (lessons != null) {
+                                PlayLessonNow(lessons, main)
+                            } else {
+                                Button(
+                                    onClick = {},
+                                    modifier = main,
+                                    enabled = false,
+                                ) { Text(stringResource(R.string.session_next_start)) }
+                            }
                         }
                         if (ready || failed) {
                             LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                             val open = { start(stop) }
                             Button(
                                 busy = viewModel.starting == stop.key,
-                                onClick = open,
-                                modifier = main.focusMoveTarget(startFocus),
+                                onClick = startGuard.guarded(open),
+                                modifier = main.focusMoveTarget(startFocus).pressGuard(startGuard),
                                 enabled = !busy,
                             ) {
                                 val label =
@@ -405,7 +412,6 @@ internal fun UpNextScreen(
                                 )
                             }
                         }
-                        lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
                         if (ready && extra != null) {
                             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
                         }

@@ -308,7 +308,7 @@ private const val SEARCH_DELAY_MILLIS = 300L
 
 /**
  * Main's `listFirstLessonReadyLessons`: the ready lessons only while the goal's own lesson 1 ([lessonId]) is written. A
- * tried one counts for that goal, and its end leads back.
+ * tried one counts for that goal, and its end leads back. None where no lesson is ready in the learner's language.
  */
 @Composable
 fun rememberFirstLessonTries(
@@ -324,5 +324,7 @@ fun rememberFirstLessonTries(
                 .value.value
         }
     if (goalId == null || lessonId == null || setup?.firstLesson?.id?.toString() != lessonId) return null
+    val first by app.readyLessons[ReadyLessonsKey(currentLocale().language, goalId = goalId)].collectShown()
+    if (first.value?.lessons?.isEmpty() == true) return null
     return rememberGoalTries(app, goalId, open)
 }

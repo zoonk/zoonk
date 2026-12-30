@@ -133,9 +133,12 @@ struct UpNextScreen: View {
         writing: limit == nil ? shownWriting(stop, readiness: readiness) : nil)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
-    } actions: {
-      actions(stop, readiness: readiness, isHeld: held != nil, limit: limit)
-        .disabled(moving.isRunning)
+    } actions: { offersLessons in
+      actions(
+        stop, readiness: readiness, isHeld: held != nil, limit: limit,
+        offersLessons: offersLessons
+      )
+      .disabled(moving.isRunning)
     }
   }
 
@@ -367,9 +370,10 @@ struct UpNextScreen: View {
     table: "Session", comment: "A lesson its quality checks set aside")
 
   @ViewBuilder
-  private func actions(_ stop: GoalStop, readiness: StopReadiness, isHeld: Bool, limit: HelpLimit?)
-    -> some View
-  {
+  private func actions(
+    _ stop: GoalStop, readiness: StopReadiness, isHeld: Bool, limit: HelpLimit?,
+    offersLessons: Bool
+  ) -> some View {
     if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
       UpNextActions(
         stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed
@@ -396,6 +400,8 @@ struct UpNextScreen: View {
           Text("Review now", tableName: "Session", comment: "Starts the day's review instead")
         }
         .buttonStyle(.mainAction)
+      } else if readiness == .writing, !isHeld, offersLessons {
+        PlayLessonNowButton(goalID: goalID)
       } else if readiness == .writing, !isHeld {
         UpNextActions(stop: stop, isWaiting: true) {}
       } else if readiness == .setAside {
@@ -629,7 +635,7 @@ private struct StopSteps {
 }
 
 /// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
-/// written, "Play a lesson now" in the bar.
+/// written, "Play a lesson now" in the bar, where Start comes once it's ready.
 private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let goalID: String?
@@ -640,9 +646,11 @@ private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
   let note: BarNote?
   @ViewBuilder let tile: () -> Tile
   @ViewBuilder let upNext: () -> UpNext
-  @ViewBuilder let actions: () -> Actions
+  /// Told whether the wait has lessons that are ready to play.
+  @ViewBuilder let actions: (_ offersLessons: Bool) -> Actions
 
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(ReadyLessonsStore.self) private var readyLessons
 
   var body: some View {
     // One column as main's; at a hinge the stop's tile takes the page before it, its words the other.
@@ -676,8 +684,11 @@ private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
   }
 
   private var offersLessons: Bool {
-    guard let lessonID else { return false }
-    return firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
+    guard let goalID, let lessonID,
+      firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
+    else { return false }
+
+    return readyLessons.lessons(ReadyLessonsQuery(goalID: goalID)).state != .empty
   }
 
   @ViewBuilder private var bar: some View {
@@ -689,11 +700,7 @@ private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
       .buttonSizing(.flexible)
       .keyboardShortcut(.defaultAction)
     } else {
-      actions()
-
-      if let goalID, offersLessons {
-        PlayLessonNowButton(goalID: goalID)
-      }
+      actions(offersLessons)
     }
   }
 }
