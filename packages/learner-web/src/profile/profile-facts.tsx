@@ -25,7 +25,7 @@ export function ProfileLink({
   );
 }
 
-/** A company's pages on the networks we have a mark for. */
+/** One we have no mark for would be a second globe, beside the company's website, that says nothing. */
 export function CompanyLinks({ links, ...props }: React.ComponentProps<typeof SocialLinks>) {
   const marked = links.filter((link) => getSocialNetwork(link));
   return marked.length > 0 && <SocialLinks {...props} links={marked} />;

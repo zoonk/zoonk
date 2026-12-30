@@ -68,7 +68,8 @@ struct ProfileFacts<Content: View>: View {
   }
 }
 
-/// A fact's mark close to its words, or above them once large text needs the whole line.
+/// In a list row the system draws a label's mark bigger, and further from its words, than the social
+/// icons beside it.
 struct FactLabelStyle: LabelStyle {
   func makeBody(configuration: Configuration) -> some View {
     AccessibilityStack(spacing: 6) {
