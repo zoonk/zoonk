@@ -54,7 +54,7 @@ function isMockDue({
     return false;
   }
 
-  return cadence === "weekly" || isFinalStretch(daysToExam)
+  return cadence === "weekly" || (isFinalStretch(daysToExam) && studied >= FIRST_MOCK_AFTER)
     ? !mocks.some((record) => record.thisWeek)
     : isPastMark({
         every: LESSONS_BETWEEN_MOCKS,
@@ -83,11 +83,11 @@ function isEssayDue({
 }
 
 /**
- * The long task that comes before a goal's next block: the first mock after 15 studied lessons and
- * one every 30 after it, then once a calendar week in the exam's last 30 days, and never in its
- * last 3. A learner can ask for one a week (`weekly`) or none (`off`). Never before the first lesson
- * and never two in a row: a mock wins a tie, and the essay it took the place of comes after the next
- * block.
+ * The long task that comes before a goal's next block: the first mock after 15 studied lessons,
+ * however close the exam is, and one every 30 after it, once a calendar week in the exam's last 30
+ * days and never in its last 3. A learner can ask for one a week (`weekly`) or none (`off`). Never
+ * before the first lesson and never two in a row: a mock wins a tie, and the essay it took the place
+ * of comes after the next block.
  */
 export function getDueLongTask({
   daysToExam,

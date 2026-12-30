@@ -47,12 +47,13 @@ describe(getDueLongTask, () => {
     expect(due({ mockCadence: "off", mocksAllowed: false, studied: 15 })).toBeNull();
   });
 
-  it("offers one mock a calendar week in the exam's last 30 days", () => {
-    const final = { daysToExam: 30, studied: 9 };
+  it("offers one mock a calendar week in the exam's last 30 days, once 15 lessons are studied", () => {
+    const final = { daysToExam: 30, studied: 18 };
 
-    expect(due({ daysToExam: 30, studied: 3 })).toBe("mock");
-    expect(due({ ...final, records: [record("mock", 6, { thisWeek: true })] })).toBeNull();
-    expect(due({ ...final, records: [record("mock", 6)] })).toBe("mock");
+    expect(due({ daysToExam: 12, studied: 14 })).toBeNull();
+    expect(due({ daysToExam: 12, studied: 15 })).toBe("mock");
+    expect(due({ ...final, records: [record("mock", 15, { thisWeek: true })] })).toBeNull();
+    expect(due({ ...final, records: [record("mock", 15)] })).toBe("mock");
   });
 
   it("never comes first, in the exam's last 3 days, or after it", () => {
@@ -64,7 +65,7 @@ describe(getDueLongTask, () => {
 
   it("gives a learner without mock exams the all-topic test in the same places", () => {
     expect(due({ mocksAllowed: false, studied: 15 })).toBe("test");
-    expect(due({ daysToExam: 10, mocksAllowed: false, studied: 6 })).toBe("test");
+    expect(due({ daysToExam: 10, mocksAllowed: false, studied: 6 })).toBeNull();
     expect(due({ mocksAllowed: false, records: [record("test", 15)], studied: 18 })).toBeNull();
   });
 
