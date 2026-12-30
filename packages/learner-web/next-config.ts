@@ -24,10 +24,7 @@ const isThrowawayBuild = isE2E && Boolean(process.env.CI);
 const e2eAliases: NonNullable<NonNullable<NextConfig["turbopack"]>["resolveAlias"]> = isE2E
   ? {
       // Only the server keeps files; a page sends one to the address the server gives it.
-      "@vercel/blob": {
-        browser: "@vercel/blob",
-        default: "../../packages/e2e/src/blob-store.ts",
-      },
+      "@vercel/blob": { browser: "@vercel/blob", default: "../../packages/e2e/src/blob-store.ts" },
       "@zoonk/ai/tasks/language/assess-pronunciation":
         "../../packages/e2e/src/pronunciation-grader.ts",
       "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":

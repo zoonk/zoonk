@@ -14,6 +14,10 @@ const [PUBLIC_HOST] = PUBLIC_IMAGE_HOSTS;
 /** Where a page's browser sends an upload, which only a test answers. */
 export const UPLOAD_ORIGIN = `https://${PRIVATE_HOST}`;
 
+if (process.env.NEXT_RUNTIME && process.env.E2E_TESTING !== "true") {
+  throw new Error("The folder in place of Vercel Blob is restricted to E2E builds.");
+}
+
 type Access = "private" | "public";
 type Body = Blob | Uint8Array | string;
 

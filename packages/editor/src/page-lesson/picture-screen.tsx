@@ -156,15 +156,11 @@ export function PictureScreen({
           onRing={(ring) => onChange({ ring })}
           picture={picture}
           ring={screen.ring}
+          teaches={teaches}
           tools={
             <Tools framing={framing} onChange={onChange} onFraming={setFraming} screen={screen} />
           }
         />
-        {teaches && !framing && (
-          <p className="bg-foreground text-background pointer-events-none absolute bottom-3 rounded-lg px-3 py-1.5 text-sm font-medium">
-            {t("Press what they press")}
-          </p>
-        )}
       </div>
       {refused && (
         <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />

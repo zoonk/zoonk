@@ -50,6 +50,7 @@ export function PictureCanvas({
   onRing,
   picture,
   ring,
+  teaches,
   tools,
 }: {
   frame: PictureArea | null;
@@ -59,6 +60,8 @@ export function PictureCanvas({
   onRing: (area: PictureArea | null) => void;
   picture: DraftPicture;
   ring: PictureArea | null;
+  /** Says how a ring is put there, for someone who never did. */
+  teaches: boolean;
   tools: React.ReactNode;
 }) {
   const t = useExtracted();
@@ -126,6 +129,11 @@ export function PictureCanvas({
               onRemove={() => onRing(null)}
             />
           )
+        )}
+        {teaches && !framing && (
+          <p className="bg-foreground text-background pointer-events-none absolute inset-x-3 bottom-3 rounded-lg px-3 py-1.5 text-center text-sm font-medium text-balance">
+            {t("Press what they press")}
+          </p>
         )}
       </div>
       <div className="flex flex-col gap-2">{tools}</div>

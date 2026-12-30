@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { AddMenu } from "./add-menu";
 import { ClipDrawer } from "./clip-drawer";
+import { EndPicture } from "./end-picture";
 import { EndScreen } from "./end-screen";
 import { LengthNote } from "./length-note";
 import { END, LessonStrip } from "./lesson-strip";
@@ -16,12 +17,11 @@ import { MakerBar } from "./maker-bar";
 import { type AddedKind, newScreen, placeScreens } from "./new-screen";
 import { type PageLessonActions, PageLessonActionsContext } from "./page-lesson-actions";
 import { PicturePlace } from "./pick-picture";
-import { listMedia } from "./read-picture";
 import { ScreenEditor } from "./screen-editor";
 import { ScreenMenu } from "./screen-menu";
 import { TitleField } from "./title-field";
 import { type Published, useDraftPublish } from "./use-draft-publish";
-import { putPicture, useLessonFiles, usePastedFiles } from "./use-lesson-files";
+import { putPicture, useLessonFiles, useFilesOnPage } from "./use-lesson-files";
 import { usePlace, useScreenMoves } from "./use-lesson-place";
 import { usePictures } from "./use-pictures";
 import { useTell } from "./use-problems";
@@ -70,7 +70,7 @@ function useMaker({
 
   const takeFirst = useEffectEvent(() => takeHere(takeFiles?.() ?? []));
   useEffect(() => takeFirst(), []);
-  usePastedFiles(takeHere);
+  useFilesOnPage(takeHere);
 
   return {
     add: (type: AddedKind) => {
@@ -179,13 +179,23 @@ function LessonEnd({ maker }: { maker: MakerState }) {
   const t = useExtracted();
 
   const {
+    pictures,
     publish: { isAsked, problems },
     written: { draft, edit, theirsAt },
   } = maker;
 
+  const last = draft.screens.at(-1);
+
   return (
-    <div className="max-w-column flex w-full flex-col gap-6">
+    <div className="max-w-column flex w-full flex-col gap-5">
       <h2 className="text-section">{t("Where does it lead?")}</h2>
+      {last?.type === "picture" && (
+        <EndPicture
+          frame={last.frame}
+          label={draft.action.label}
+          picture={pictures.at(last.id, last.pictureId).picture}
+        />
+      )}
       <EndScreen
         action={draft.action}
         onChange={(action) => edit({ action })}
@@ -258,47 +268,41 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   const goOn = () => place.go(screens[place.index + 1]?.id ?? END);
 
   return (
-    <div
-      className="flex flex-1 flex-col gap-4 sm:gap-5"
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={(event) => {
-        event.preventDefault();
-        takeHere(listMedia(event.dataTransfer.files));
-      }}
-      ref={box}
-    >
-      <TitleField
-        disabled={!canEdit}
-        language={language}
-        onChange={(title) => edit({ title })}
-        problem={tell("title")}
-        theirs={theirsAt("title")}
-        value={draft.title}
-      />
-      <fieldset className="contents" disabled={!canEdit || publishing}>
-        {screens.length > 0 && <Strip maker={maker} />}
-        {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
-        <LengthNote kind={draft.kind} screens={screens.length} />
-        {screens.length === 0 && (
-          <PicturePlace multiple onFiles={takeHere} title={t("Add photos, screenshots or clips")}>
-            {draft.kind === "howTo"
-              ? t("Skip the obvious taps. Show what people wouldn’t guess.")
-              : t("In the order you’d tell it")}
-          </PicturePlace>
-        )}
-        <CurrentScreen
-          maker={maker}
-          onEnter={() => {
-            goOn();
-
-            // The next one is drawn by then, so someone types line after line.
-            requestAnimationFrame(() =>
-              box.current?.querySelector<HTMLElement>("[data-line-field], input")?.focus(),
-            );
-          }}
+    <>
+      <div className="flex flex-col gap-4 sm:gap-5" ref={box}>
+        <TitleField
+          disabled={!canEdit}
+          language={language}
+          onChange={(title) => edit({ title })}
+          problem={tell("title")}
+          theirs={theirsAt("title")}
+          value={draft.title}
         />
-        {screens.length > 0 && !screen && <LessonEnd maker={maker} />}
-      </fieldset>
+        <fieldset className="contents" disabled={!canEdit || publishing}>
+          {screens.length > 0 && <Strip maker={maker} />}
+          {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
+          <LengthNote kind={draft.kind} screens={screens.length} />
+          {screens.length === 0 && (
+            <PicturePlace multiple onFiles={takeHere} title={t("Add photos, screenshots or clips")}>
+              {draft.kind === "howTo"
+                ? t("Skip the obvious taps. Show what people wouldn’t guess.")
+                : t("In the order you’d tell it")}
+            </PicturePlace>
+          )}
+          <CurrentScreen
+            maker={maker}
+            onEnter={() => {
+              goOn();
+
+              // The next one is drawn by then, so someone types line after line.
+              requestAnimationFrame(() =>
+                box.current?.querySelector<HTMLElement>("[data-line-field], input")?.focus(),
+              );
+            }}
+          />
+          {screens.length > 0 && !screen && <LessonEnd maker={maker} />}
+        </fieldset>
+      </div>
       {canEdit && screens.length > 0 && (
         <Bar
           lesson={props.lesson}
@@ -316,7 +320,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           onCut={files.video.onCut}
         />
       )}
-    </div>
+    </>
   );
 }
 
