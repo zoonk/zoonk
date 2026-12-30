@@ -13,8 +13,8 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { brandMemberFixture } from "../../../_test-utils/brand-member";
-import { answerInSteps, mockAnswer } from "../../problems/_test-utils/company-requests";
-import { createAnswerCourse } from "../../problems/answer-course";
+import { mockTeamPath, writeInSteps } from "../../written-courses/_test-utils/write-in-steps";
+import { createWrittenCourse } from "../../written-courses/written-course";
 
 export const FILE = "sources/team/playbook.pdf";
 export const SECRET = "Loaner bikes over 900 euros need two initials on the green slip.";
@@ -49,14 +49,11 @@ export async function teamCourse() {
   const target = { id: crypto.randomUUID(), kind: "team" } as const;
 
   await db.transaction((tx) =>
-    createAnswerCourse({
-      asked: {
+    createWrittenCourse({
+      brief: {
         language: "en",
         need: { summary: "Lend a bike", title: "Lend a bike" },
         organizationId,
-        ownerId: null,
-        products: [],
-        provenance: null,
         teamId: organizationId,
       },
       target,
@@ -64,8 +61,8 @@ export async function teamCourse() {
     }),
   );
 
-  mockAnswer(2);
-  const answer = await answerInSteps(target);
+  mockTeamPath(2);
+  const answer = await writeInSteps(target);
   return { answer, organizationId, owner, teammate };
 }
 

@@ -23,50 +23,6 @@ export async function visitedCompany({ name, site }: { name: string; site?: Part
   };
 }
 
-/** A course on the company's page, with its lessons named and none written. */
-export async function addCourse(
-  {
-    organizationId,
-    product,
-  }: Pick<Awaited<ReturnType<typeof visitedCompany>>, "organizationId" | "product">,
-  {
-    hiddenAt = null,
-    line = "A loose wire flickers, not the bulb.",
-    title = "Hang a lamp that never flickers",
-    topicId,
-  }: { hiddenAt?: Date | null; line?: string; title?: string; topicId?: string } = {},
-) {
-  const course = foundRow(
-    await db
-      .insert(tables.courses)
-      .values({
-        brandTopicId: topicId,
-        language: "en",
-        normalizedTitle: title.toLowerCase(),
-        organizationId,
-        slug: `lamp-${randomUUID()}`,
-        title,
-        visibility: "public",
-      })
-      .returning(),
-  );
-
-  await db
-    .insert(tables.academyCourses)
-    .values({
-      courseId: course.id,
-      hiddenAt,
-      kind: "why",
-      language: "en",
-      line,
-      plan: [{ does: null, title: "Find the loose wire" }],
-      position: 0,
-      productId: product.id,
-    });
-
-  return course;
-}
-
 /** The company pays for its page, so it can have an address of its own. */
 export function subscribeCompany(organizationId: string, periodEnd?: Date) {
   return subscriptionFixture({

@@ -38,7 +38,9 @@ function writePicture(
   };
 }
 
-function writeBars({ bars, source, text, unit }: ScreenOf<"bars">, language: string): Explanation {
+function writeBars({ bars, text }: ScreenOf<"bars">, language: string): Explanation {
+  const values = bars.map(({ value }) => readBarValue({ language, value }));
+
   return {
     content: {
       text: text.trim(),
@@ -48,12 +50,10 @@ function writeBars({ bars, source, text, unit }: ScreenOf<"bars">, language: str
         categoryLabel: "",
         chart: "bar",
         kind: "chart",
-        series: [
-          { name: "", values: bars.map(({ value }) => readBarValue({ language, value }) ?? 0) },
-        ],
-        source: source.trim(),
+        series: [{ name: "", values: values.map((read) => read?.number ?? 0) }],
+        source: null,
         title: withoutBold(text).trim(),
-        unit: unit.trim() || null,
+        unit: values[0]?.unit || null,
         valueLabel: "",
       },
     },

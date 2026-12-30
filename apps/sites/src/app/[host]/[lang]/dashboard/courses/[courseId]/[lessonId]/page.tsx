@@ -36,7 +36,7 @@ async function Lesson({ params }: Props) {
           lesson={lesson}
         />
       }
-      back={{ href: courseHref, label: lesson.course?.title ?? t("Courses") }}
+      back={{ href: courseHref, label: lesson.course?.title ?? t("Lessons") }}
       subtitle={
         isUnwritten &&
         !isBeingWritten &&
@@ -64,7 +64,7 @@ async function LessonSkeleton() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/courses", label: t("Courses") }}
+      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
       title={<PendingTitle />}
     >
       <RowsSkeleton />

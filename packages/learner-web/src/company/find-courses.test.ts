@@ -1,4 +1,3 @@
-import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { describe, expect, it } from "vitest";
 import { findCourses, indexCourses, listCourseTopics } from "./find-courses";
@@ -9,20 +8,18 @@ const TOPICS = [
   { id: "languages", name: "Languages" },
 ];
 
-function course(values: Partial<BrandCourse> & Pick<BrandCourse, "title">): BrandCourse {
-  return {
-    byZoonk: false,
-    id: values.title,
-    imageUrl: null,
-    isHowTo: false,
-    lessonCount: values.lessons?.length ?? 0,
-    lessons: [],
-    line: "",
-    product: { id: "app", name: "Lumen", slug: "lumen" },
-    slug: values.title,
-    topicId: null,
-    ...values,
-  };
+function course({
+  lessons = [],
+  line = "",
+  title,
+  topicId = null,
+}: {
+  lessons?: string[];
+  line?: string;
+  title: string;
+  topicId?: string | null;
+}) {
+  return { about: [line, "Lumen", ...lessons], id: title, title, topicId };
 }
 
 const COURSES = [
@@ -42,7 +39,7 @@ const COURSES = [
     title: "Set your price without copying a competitor",
     topicId: "business",
   }),
-  course({ isHowTo: true, line: "Leave out what you know.", title: "Turn your goal into a plan" }),
+  course({ line: "Leave out what you know.", title: "Turn your goal into a plan" }),
   course({
     line: "Learn it inside a sentence.",
     title: "Words you’ll never say",
@@ -160,22 +157,20 @@ describe(findCourses, () => {
 });
 
 describe(listCourseTopics, () => {
-  it("starts with how to use the products and leaves out a topic with no course", () => {
+  it("leaves out a topic with no course", () => {
     expect(
       listCourseTopics({
         courses: COURSES,
-        startName: "Start here",
         topics: [...TOPICS, { id: "empty", name: "Empty" }],
       }).map(({ slug }) => slug),
-    ).toStrictEqual(["start", "business", "exams", "languages"]);
+    ).toStrictEqual(["business", "exams", "languages"]);
   });
 
-  it.each([[["Start", "Exams!", "Exams"]], [["Start 2", "Start 3", "Start"]]])(
+  it.each([[["Exams", "Exams!", "Exams"]], [["Exams 2", "Exams 3", "Exams"]]])(
     "gives topics that read alike addresses of their own: %j",
     (names) => {
       const slugs = listCourseTopics({
         courses: COURSES,
-        startName: "Start here",
         topics: TOPICS.map(({ id }, place) => ({ id, name: names[place] ?? "" })),
       }).map(({ slug }) => slug);
 

@@ -6,6 +6,7 @@ import { STEP_CONTRACT_VERSION } from "../../../library/steps/contract/step-cont
 import { toOriginId } from "../../_utils/origin-id";
 import { redrawTableReads } from "../screen-content";
 import { fillAddedContent, prepareAdded } from "./added";
+import { setAttachments } from "./attachments";
 import { checkBasis, remapBasis } from "./basis";
 import { setContent } from "./content";
 import { mapIdeas, remapMarks } from "./ideas";
@@ -110,6 +111,7 @@ function screenWasEdited({
     (screen.wordId !== null && changedWordIds.includes(screen.wordId)) ||
     (screen.sentenceId !== null && changedSentenceIds.includes(screen.sentenceId)) ||
     screen.mediaAssetId !== base.mediaAssetId ||
+    !isDeepStrictEqual(screen.optionPictures, base.optionPictures) ||
     screen.sourceId !== base.sourceId ||
     screen.sourcePage !== base.sourcePage
   );
@@ -188,6 +190,7 @@ export function buildScreens({
       });
     }
 
+    setAttachments({ entry, screen });
     setPictureRequest({ entry, path, problems, screen });
     const item = base.itemId ? lesson.items.get(base.itemId) : undefined;
     const rewritesNumeric = byCompany && letGoOfNumeric({ entry, item, original, screen });

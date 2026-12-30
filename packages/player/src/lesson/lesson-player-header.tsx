@@ -140,7 +140,7 @@ function LessonProgress() {
 
 /** `saves` is null where the lesson can't be saved. */
 export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
-  const { lesson, slots } = useLessonPlayerConfig();
+  const { isPageLesson, lesson, slots } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const end = useCompletionProps();
   const tune = getTuneTitle({ screen, state });
@@ -156,6 +156,23 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
           <TaskHeaderSide align="start">
             <LessonClose />
           </TaskHeaderSide>
+        </TaskHeaderBar>
+      </TaskHeader>
+    );
+  }
+
+  if (isPageLesson) {
+    return (
+      <TaskHeader data-slot="lesson-player-header">
+        <TaskHeaderBar>
+          <TaskHeaderSide align="start">
+            <LessonClose />
+          </TaskHeaderSide>
+
+          <TaskHeaderMiddle className="w-[min(58vw,22rem)] flex-col **:data-[slot=task-header-segments]:pb-0">
+            <TaskHeaderTitle spoken title={lesson.title} />
+            {state.phase !== "completed" && <LessonProgress />}
+          </TaskHeaderMiddle>
         </TaskHeaderBar>
       </TaskHeader>
     );

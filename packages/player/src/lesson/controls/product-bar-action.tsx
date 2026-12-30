@@ -12,9 +12,10 @@ import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context
 /** As wide as the bar's own main action. */
 const MAIN_ACTION_CLASS = "min-h-11 grow lg:min-w-40 lg:shrink-0 lg:grow-0";
 
+/** A page opens beside the lesson; a phone number or an email address opens no page at all. */
 function OutsideLink({ children, ...props }: EnterLinkHostProps & { id?: string }) {
   return (
-    <a {...props} rel="noopener" target="_blank">
+    <a {...props} rel="noopener" target={props.href.startsWith("https:") ? "_blank" : undefined}>
       {children}
     </a>
   );
@@ -36,17 +37,16 @@ export function ProductBarAction({
   if (action) {
     return (
       <MainActionInBar>
-        {slots.productAction?.(action) ?? (
-          <EnterLink
-            className={MAIN_ACTION_CLASS}
-            href={action.url}
-            id={LESSON_PRIMARY_ID}
-            link={OutsideLink}
-            size="xl"
-          >
-            <TaskActionLabel>{action.label}</TaskActionLabel>
-          </EnterLink>
-        )}
+        <EnterLink
+          className={MAIN_ACTION_CLASS}
+          href={action.url}
+          id={LESSON_PRIMARY_ID}
+          link={OutsideLink}
+          onClick={slots.onProductOpen}
+          size="xl"
+        >
+          <TaskActionLabel>{action.label}</TaskActionLabel>
+        </EnterLink>
       </MainActionInBar>
     );
   }

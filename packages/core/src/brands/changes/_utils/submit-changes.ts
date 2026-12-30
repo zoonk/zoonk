@@ -13,8 +13,10 @@ import {
 import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
+import { listAttached } from "../../../content-fixes/_utils/written-screens";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
+import { holdAttachments } from "../../attachments/_utils/hold-attachments";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
@@ -331,8 +333,10 @@ export async function submitChanges<Refused = never>(
 
   const byHand = actor.clientId === DASHBOARD_CLIENT;
 
-  const stored = await storeBatch<{ batchId: string } | { status: "tooManyWaiting" }>({
-    admit: async (tx) => {
+  const attached = listAttached(prepared.fixes.flatMap(({ fix }) => fix.changes));
+
+  const stored = await storeBatch<{ batchId: string } | SubmitRefusal>({
+    admit: async (tx, newBatchId) => {
       await tx.execute(
         sql`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`,
       );
@@ -343,7 +347,22 @@ export async function submitChanges<Refused = never>(
         return { batchId };
       }
 
-      return !byHand && (await hasTooManyWaiting(tx, actor)) ? { status: "tooManyWaiting" } : null;
+      if (!byHand && (await hasTooManyWaiting(tx, actor))) {
+        return { status: "tooManyWaiting" };
+      }
+
+      const isHeld = await holdAttachments(tx, {
+        batchId: newBatchId,
+        ids: [...new Set(attached.map(({ id }) => id))],
+        organizationId: actor.organizationId,
+      });
+
+      return isHeld
+        ? null
+        : {
+            message: "Another change took one of its pictures first. Attach it again.",
+            status: "invalid",
+          };
     },
     batch: prepared.fixes,
     needsYes: !byHand,

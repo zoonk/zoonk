@@ -186,7 +186,7 @@ export function setContent({
   setSpokenContent({ entry, list, original, path, problems, screen, vocabulary });
   setSummary({ entry, list, map, original, path, problems, screen });
 
-  if (entry.content || entry.picture || !original) {
+  if (entry.attachment || entry.content || entry.picture || !original) {
     screen.content = validateEdit({
       byCompany,
       content: screen.content,

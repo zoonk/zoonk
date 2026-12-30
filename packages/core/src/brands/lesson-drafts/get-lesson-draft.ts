@@ -14,7 +14,15 @@ export type EditedPageLesson = {
   /** The company has room to work on it: a plan, or this is its one free lesson. */
   canEdit: boolean;
   /** Null for one that isn't on the page yet. */
-  course: { id: string; isHidden: boolean; isSeries: boolean; slug: string; title: string } | null;
+  course: {
+    id: string;
+    isHidden: boolean;
+    isSeries: boolean;
+    /** What hiding and showing it name. */
+    placeId: string;
+    slug: string;
+    title: string;
+  } | null;
   /** Null for a lesson on the page that holds something this editor has no place for. */
   draft: LessonDraft | null;
   history: LessonChange[];

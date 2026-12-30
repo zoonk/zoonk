@@ -456,7 +456,7 @@ describe("writing a company's academy", () => {
 
     const profile = await getBrandProfile({ brandSlug, language: "en" });
 
-    expect(profile?.allCourses.map(({ byZoonk }) => byZoonk)).toStrictEqual([false]);
+    expect(profile?.allCourses).toStrictEqual([]);
 
     await expect(
       db.$count(tables.courses, matching.courses({ id: written[0]?.id ?? "", isPublished: true })),

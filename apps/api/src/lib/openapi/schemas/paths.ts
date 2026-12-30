@@ -52,7 +52,7 @@ export const brandPathParamsSchema = z
 
 export const brandRequestPathParamsSchema = z
   .object({
-    requestId: uuidSchema().meta({ description: "What a person brought to a company's page" }),
+    requestId: uuidSchema().meta({ description: "What a person sent a company from its page" }),
   })
   .meta({ id: "BrandRequestPathParams" });
 

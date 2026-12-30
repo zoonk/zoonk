@@ -69,7 +69,7 @@ export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer"
   );
 }
 
-/** A page's title, and what ends its row on a computer and follows it on a phone. */
+/** A page's title, and what ends its row on a computer. */
 export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-7">

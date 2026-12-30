@@ -8,8 +8,8 @@ import { getWorkflowMetadata } from "workflow";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { closeStepStream } from "../_shared/stream-status";
 import { settle } from "../_shared/workflow-report";
-import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { findHoldStep } from "../brands/steps/hold-steps";
+import { waitForGoalCourse } from "../brands/written-courses/start-writing";
 import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { startExamPages } from "../pages/start-exam-pages";
 import { updateCoursesBehind } from "../products/product-releases";
@@ -17,7 +17,6 @@ import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { prepareAhead, startPairLevelTest } from "./goal-ahead";
 import { isBuiltBeforeResearch, waitForContentCountry } from "./goal-content-inputs";
-import { type FirstStop, openWithFirstStop } from "./goal-first-stop";
 import { type LikelyLessons, followPlanStart } from "./goal-lookahead";
 import { outlinePlanAhead } from "./goal-outlines";
 import { preparePlanPlacement } from "./goal-placement-items";
@@ -120,12 +119,10 @@ async function finishInstrumentPlan(goalId: string): Promise<GoalContentResult> 
 
 async function prepareExistingPlan({
   context,
-  firstStop,
   inputs,
   researchId,
 }: {
   context: GoalRunContext;
-  firstStop: FirstStop;
   inputs: GoalCurriculumInputs;
   researchId?: string | null;
 }): Promise<GoalContentResult> {
@@ -148,13 +145,7 @@ async function prepareExistingPlan({
   await goalProgressStep({ entityId: goalId, status: "started", step: "prepareFirstLessons" });
 
   const [[{ firstLesson, started }]] = await Promise.all([
-    prepareAhead({
-      context,
-      inputs,
-      opened: firstStop.opened,
-      rebuild: false,
-      reportedLessonId: null,
-    }),
+    prepareAhead({ context, inputs, rebuild: false, reportedLessonId: null }),
     preparePlanPlacement({ context, goalId }),
     startPairLevelTest({ context, goal: inputs.goal }),
   ]);
@@ -163,7 +154,6 @@ async function prepareExistingPlan({
 
   await Promise.all([
     firstLesson.then(() => closeStepStream()),
-    firstStop.finished,
     followPlanStart({ context, inputs, started }),
     reconcileRestartedResearch({ context, inputs, researchId }),
   ]);
@@ -285,22 +275,20 @@ async function loadInitialCurriculum({
   };
 
   const context = { analytics, workflowRunId };
-  // Written while the plan's own lessons are still being named, since it waits for none of them.
-  const firstStop = openWithFirstStop({ context, inputs: initial });
 
   if (input.rebuild || !initial.startedCourse || initial.hasPlanGraph) {
-    return { context, firstStop, initial };
+    return { context, initial };
   }
 
   try {
     if (initial.fromCompany) {
-      await waitForGoalAnswer({ analytics, goalId });
+      await waitForGoalCourse({ analytics, goalId });
     }
 
     await prepareCourseGoalPlanStep({ goalId: input.goalId, platform: input.platform ?? null });
     await updateCoursesBehind([initial.startedCourse.id]);
     const prepared = await loadGoalCurriculumStep(goalId);
-    return prepared ? { context, firstStop, initial: prepared } : null;
+    return prepared ? { context, initial: prepared } : null;
   } catch (error) {
     await reportBuildFailure({ context, goalId });
     throw error;
@@ -331,19 +319,14 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
     return reportMissingGoal(goalId);
   }
 
-  const { context, firstStop, initial } = loaded;
+  const { context, initial } = loaded;
 
   if (initial.isInstrumentPlan) {
     return finishInstrumentPlan(goalId);
   }
 
   if (initial.hasPlanGraph && !input.rebuild) {
-    return prepareExistingPlan({
-      context,
-      firstStop,
-      inputs: initial,
-      researchId: input.researchId,
-    });
+    return prepareExistingPlan({ context, inputs: initial, researchId: input.researchId });
   }
 
   // The first build is still running, and reads the new source when it gets to the graph.

@@ -28,10 +28,13 @@ function readPicked(field: HTMLElement, language: string): string {
  * someone types; `value` keeps the lesson's own format.
  */
 export function useBoldField({
+  focuses = true,
   language,
   onChange,
   value,
 }: {
+  /** Whether text from outside puts the keyboard there, as it does in a line someone just opened. */
+  focuses?: boolean;
   language: string;
   onChange: (text: string) => void;
   value: string;
@@ -48,10 +51,13 @@ export function useBoldField({
     if (field && drawn.current !== value) {
       drawParts(field, toBoldParts(value));
       drawn.current = value;
-      field.focus();
-      select(field, AT_END);
+
+      if (focuses || document.activeElement === field) {
+        field.focus();
+        select(field, AT_END);
+      }
     }
-  }, [value]);
+  }, [focuses, value]);
 
   useEffect(() => {
     function read() {

@@ -2,12 +2,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { type BrandSummary } from "../directory/contract";
+import { MAX_ASK_WORDS } from "./ask-limits";
 import { type CompanyCourse, companyCourseSchema } from "./company-course";
 
 const MAX_LANGUAGE_LENGTH = 10;
-
-/** One question or wish, as someone types it. */
-export const MAX_ASK_WORDS = 300;
 
 /** The most screens a company's lesson has. */
 export const MAX_COMPANY_SCREENS = 10;

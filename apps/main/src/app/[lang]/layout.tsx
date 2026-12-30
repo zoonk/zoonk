@@ -75,6 +75,7 @@ export const instant = {
         lessonId: "sample",
         lessonSlug: "sample",
         planId: "sample",
+        place: "sample",
         planItemId: "sample",
         projectId: "sample",
         question: "sample",

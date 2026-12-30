@@ -1,6 +1,6 @@
 "use client";
 
-import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
+import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
 import {
   LearnerSiteProvider,
   useLearnerSite,
@@ -14,7 +14,7 @@ export function CompanyScreen({
   company,
 }: {
   children: React.ReactNode;
-  company: BrandRequestView["company"];
+  company: Pick<BrandProfile, "color" | "logo" | "name" | "slug">;
 }) {
   const site = useLearnerSite();
 

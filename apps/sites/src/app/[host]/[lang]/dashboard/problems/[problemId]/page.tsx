@@ -1,5 +1,4 @@
 import { countAsks } from "@/components/dashboard/asked-count";
-import { WriteCourseBar } from "@/components/dashboard/courses/write-course-button";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { MergeProblem } from "@/components/dashboard/merge/merge-problem";
 import { MergedProblems } from "@/components/dashboard/merge/merged-problems";
@@ -21,19 +20,9 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/problems/[problemId]">;
 
-/** The one next step: write its course, then put it on the page, where every visitor finds it. */
-function ProblemBar({
-  canWrite,
-  problem: { course, id },
-}: {
-  canWrite: boolean;
-  problem: BrandProblemDetail;
-}) {
-  if (!course) {
-    return canWrite && <WriteCourseBar problemId={id} />;
-  }
-
-  return course.isReady && !course.isOnPage && <ShowOnPageBar courseId={course.id} />;
+/** The one next step: put the course that answers it on the page, where every visitor finds it. */
+function ProblemBar({ course }: Pick<BrandProblemDetail, "course">) {
+  return course?.isReady && !course.isOnPage && <ShowOnPageBar courseId={course.id} />;
 }
 
 async function Problem({ params, searchParams }: Props) {
@@ -54,7 +43,7 @@ async function Problem({ params, searchParams }: Props) {
     <DashboardChildPage
       actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
       back={{ href: "/dashboard/problems", label: t("Problems") }}
-      bar={isOwn && <ProblemBar canWrite={subscribed} problem={problem} />}
+      bar={isOwn && <ProblemBar course={problem.course} />}
       measure="column"
       title={problem.title}
     >

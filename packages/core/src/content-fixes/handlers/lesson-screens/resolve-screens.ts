@@ -3,6 +3,7 @@ import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type ContentFixEffect } from "../../contract";
 import { type ContentFixMediaNeed } from "../../media-schema";
+import { resolveAttached } from "./attachments";
 import { buildScreens } from "./build";
 import { companyScreenProblems } from "./company-rules";
 import { checkProposedMedia } from "./media";
@@ -90,6 +91,15 @@ export async function resolveScreenList(
   const ideas = readSavedLessonMap(summary)?.ideas ?? [];
   const pending = await checkProposedMedia(db, { ideas, lesson, list, problems, scope, screens });
 
+  const attached = await resolveAttached(db, {
+    allocated: allocated?.attached,
+    before: before.screens,
+    problems,
+    scope,
+    screens,
+    teamOnly,
+  });
+
   const written: Written = {
     after: { screens, sentences: vocabulary.sentences, summary, version, words: vocabulary.words },
     effects: distractorEffects({ list, ...vocabulary }),
@@ -100,11 +110,12 @@ export async function resolveScreenList(
     newItems,
     op: "setScreens",
     proposal: list,
+    ...(attached.length > 0 && { attached }),
     ...said,
     ...taken,
   };
 
-  await checkScreenReferences(db, { ...written, before, problems, scope, teamOnly });
+  await checkScreenReferences(db, { ...written, before, list, problems, scope, teamOnly });
 
   return { problems, written };
 }
