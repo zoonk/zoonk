@@ -133,14 +133,13 @@ export const getCompany = defineCapability({
 export const getPage = defineCapability({
   command: "page",
   description:
-    "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+    "The words on the company's page, one entry per language: the line under its name. Its courses and topics are in get_academy, and what it says of each product in list_products.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_page",
   output: z.object({
     pages: z.array(
       z.object({
-        example: z.string(),
         id: uuidSchema().meta({
           description:
             "The BrandPage id, which also puts its courses, topics and products in order",
@@ -163,12 +162,7 @@ export const getPage = defineCapability({
 
     return {
       data: {
-        pages: pages.map((page) => ({
-          example: page.example,
-          id: page.id,
-          language: page.language,
-          line: page.line,
-        })),
+        pages: pages.map((page) => ({ id: page.id, language: page.language, line: page.line })),
       },
       status: "ok",
     };

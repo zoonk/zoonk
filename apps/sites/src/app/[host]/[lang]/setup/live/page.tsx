@@ -6,7 +6,7 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Suspense } from "react";
 
-/** Only an owner shows the academy to everyone, and only once it's written. */
+/** Only an owner shows the page to everyone. */
 async function Live() {
   const [site, address] = await Promise.all([getTeamSite(), suggestSiteAddress()]);
 

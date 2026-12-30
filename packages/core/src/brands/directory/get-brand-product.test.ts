@@ -3,7 +3,6 @@ import {
   brandTopicFixture,
   productFixture,
   productReleaseFixture,
-  productUseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
 import { daysAgo } from "../../_test-utils/days-ago";
@@ -13,7 +12,7 @@ import { getBrandProduct } from "./get-brand-product";
 const language = "en";
 
 describe(getBrandProduct, () => {
-  it("shows what people do with a product beside the courses about it on that topic", async () => {
+  it("shows the courses about a product, never another's, and its releases once they're out", async () => {
     const { brandSlug, course, organizationId, product } = await academyCompany();
 
     const [topic, other] = await Promise.all([
@@ -35,17 +34,6 @@ describe(getBrandProduct, () => {
         .update(tables.courses)
         .set({ brandTopicId: topic.id })
         .where(eq(tables.courses.id, course.id)),
-      db
-        .update(tables.productWords)
-        .set({ about: "It keeps the chain quiet." })
-        .where(eq(tables.productWords.productId, product.id)),
-      productUseFixture({ position: 1, productId: product.id, title: "Ride quietly" }),
-      productUseFixture({
-        line: "Before it skips.",
-        productId: product.id,
-        title: "Fix a chain",
-        topicId: topic.id,
-      }),
       productReleaseFixture({ name: "Spring", productId: product.id, releasedAt: daysAgo(2) }),
       productReleaseFixture({ name: "Next", productId: product.id, releasedAt: daysAgo(-9) }),
     ]);
@@ -53,16 +41,11 @@ describe(getBrandProduct, () => {
     await expect(
       getBrandProduct({ brandSlug, language, productSlug: product.slug }),
     ).resolves.toMatchObject({
-      about: "It keeps the chain quiet.",
       brand: { id: organizationId, isClaimed: true },
       courses: [{ id: course.id }, { id: guide.id }],
       howTo: [guide.id],
       line: "Sends an invoice in a minute.",
       updates: [{ courseId: null, courseSlug: null, title: expect.stringContaining("Spring") }],
-      uses: [
-        { courseIds: [course.id], line: "Before it skips.", title: "Fix a chain" },
-        { courseIds: [], line: null, title: "Ride quietly" },
-      ],
       website: product.website,
     });
   });

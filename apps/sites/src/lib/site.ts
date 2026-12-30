@@ -1,6 +1,5 @@
 import "server-only";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
@@ -33,35 +32,21 @@ export function getMainLanguage(site: Pick<LiveSite, "languages">): SupportedLoc
   return getSiteLanguages(site)[0] ?? "en";
 }
 
-/** Whether there's an academy to open: everyone's, or, before it goes live, its own team's. */
+/** Whether there's a page to open: everyone's, or, before it goes live, its own team's. */
 export function hasAcademy({ state }: Pick<LiveSite, "state">): boolean {
   return state === "draft" || state === "ready";
 }
 
-/** Whether its first courses are still to come, so there's nothing to look over yet. */
-async function isEmptyAcademy(site: LiveSite): Promise<boolean> {
-  if (!hasAcademy(site)) {
-    return true;
-  }
-
-  const { courses } = await getAcademy({
-    language: getMainLanguage(site),
-    organizationId: site.organizationId,
-  });
-
-  return courses.length === 0;
-}
-
 /**
  * The company whose site this is; an address no company has isn't found. Before one goes live, its
- * team opens its academy here as customers will. While it's empty they go on to where it's being set
- * up, where anyone else gets a way to log in.
+ * team opens its page here as customers will. Until there's one they go on to where it's being set up,
+ * where anyone else gets a way to log in.
  */
 export async function getCompanySite(): Promise<LiveSite> {
   const site = await getVisitedSite();
 
   const isWaiting = site
-    ? isPrivateSite(site) && (await isEmptyAcademy(site))
+    ? isPrivateSite(site) && !hasAcademy(site)
     : (await getRequestTeamSite()) !== null;
 
   if (isWaiting) {

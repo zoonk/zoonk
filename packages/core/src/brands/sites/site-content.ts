@@ -28,12 +28,7 @@ export async function getSiteProfile({ language, organizationId }: Place) {
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const [parts, { writing }] = await Promise.all([
-    readPageParts({ from: { company: true, zoonk: false }, language, organizationId }),
-    getAcademy({ language, organizationId }),
-  ]);
-
-  return { ...parts, writing };
+  return readPageParts({ from: { company: true, zoonk: false }, language, organizationId });
 }
 
 /** One product of the company's own page, on the same rule. */

@@ -245,6 +245,7 @@ test("drags a course to the top of another topic and hides another, with the key
           .insert(tables.courses)
           .values({
             brandTopicId: position === alone ? null : topic.id,
+            description: `${title}, in one line.`,
             language: "en",
             normalizedTitle: title,
             organizationId,
@@ -261,8 +262,6 @@ test("drags a course to the top of another topic and hides another, with the key
           courseId: course.id,
           kind: "why",
           language: "en",
-          line: `${title}, in one line.`,
-          plan: [{ does: null, title: "Start" }],
           position,
           productId: product.id,
         });

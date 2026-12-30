@@ -4,7 +4,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { brandFixture, productFixture, productUseFixture } from "@zoonk/testing/fixtures/products";
+import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { expect, test } from "./fixtures";
 
 const PHOTO = {
@@ -57,7 +57,6 @@ test("someone follows a company and one of its products, and finds both first on
 }) => {
   const name = `Alder Bikes ${uniqueTag()}`;
   const { organization, product } = await brandSiteFixture({ name });
-  await productUseFixture({ productId: product.id, title: "Fix a flat on the road" });
 
   await page.goto(`/b/${organization.slug}`);
   const followCompany = page.getByRole("button", { name: `Follow ${name}` });
@@ -68,8 +67,6 @@ test("someone follows a company and one of its products, and finds both first on
 
   await page.getByRole("link", { exact: true, name: "Products" }).click();
   await page.getByRole("link", { name: product.name }).click();
-
-  await expect(page.getByRole("heading", { name: "Fix a flat on the road" })).toBeVisible();
 
   await page.getByRole("button", { name: `Follow ${product.name}` }).click();
 

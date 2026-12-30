@@ -39,7 +39,7 @@ export async function listOwedBrandPages(now = new Date()) {
       AND (
         (site.state = 'reading' AND enabled.place = 1)
         OR (
-          site.state = 'ready'
+          site.state IN ('draft', 'ready')
           AND site.claimed_at IS NOT NULL
           AND site.updated_at > ${turnedOnAfter}
           AND NOT EXISTS (

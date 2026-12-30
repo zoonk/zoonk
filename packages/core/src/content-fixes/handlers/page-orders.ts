@@ -93,29 +93,3 @@ export const pageProductOrder = orderHandler({
   },
   rules: `Product ids, in their new order. ${TRADE} ${EVERY_LANGUAGE}`,
 });
-
-export const productUseOrder = orderHandler({
-  model: "Product",
-  op: "setUses",
-  owner: async (db, id) => {
-    const product = await db.query.products.findFirst({
-      columns: { organizationId: true },
-      where: { id },
-    });
-
-    return product && { ...product, unit: { id, kind: "product" } };
-  },
-  place: (tx, { id, position }) =>
-    tx.update(tables.productUses).set({ position }).where(eq(tables.productUses.id, id)),
-  problem: "Name each of this product's uses once.",
-  read: async (db, { id: productId }) => {
-    const uses = await db.query.productUses.findMany({
-      orderBy: (row) => [asc(row.position), asc(row.id)],
-      where: { productId },
-    });
-
-    return uses.map(({ id, position }) => ({ id, list: "uses", position }));
-  },
-  rules: `ProductUse ids from list_products, in their new order. ${TRADE}`,
-  table: "products",
-});

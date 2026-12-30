@@ -128,10 +128,9 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ["postedOn", row.postedOn],
     ["closesOn", row.closesOn],
     ...Object.entries(row.words ?? {}).flatMap(
-      ([language, { about, line }]): [ReviewPart, string | null][] => [
+      ([language, { line }]): [ReviewPart, string | null][] => [
         ["language", language],
         ["line", line],
-        ["description", about],
       ],
     ),
   ];

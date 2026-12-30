@@ -1,6 +1,5 @@
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";
 
@@ -92,17 +91,11 @@ export const COURSE_PICTURE_CLASS =
 
 const FIRST_COURSES = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
 
-/** The room of the first courses, under what's being made while they're awaited. */
-export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
+/** The room of the first courses. */
+function CompanyPageCoursesRoom() {
   return (
     <div className="flex flex-col gap-6">
-      {children ? (
-        <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
-          {children}
-        </ol>
-      ) : (
-        <Skeleton className="h-control w-full rounded-lg lg:w-92" />
-      )}
+      <Skeleton className="h-control w-full rounded-lg lg:w-92" />
       <div aria-hidden="true" className={COURSE_GRID_CLASS}>
         {FIRST_COURSES.map((course) => (
           <div className={cn("flex", COURSE_CARD_CLASS)} key={course}>
@@ -115,30 +108,6 @@ export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
         ))}
       </div>
     </div>
-  );
-}
-
-/** One thing the page gets, with where it stands: `mark` once it's there, a spinner while it's made. */
-export function CompanyPageStep({
-  children,
-  current = false,
-  mark,
-}: {
-  children: ReactNode;
-  current?: boolean;
-  mark?: ReactNode;
-}) {
-  const waiting = current ? (
-    <Spinner aria-hidden="true" className="size-5" />
-  ) : (
-    <span aria-hidden="true" className="bg-foreground/20 size-2 rounded-full" />
-  );
-
-  return (
-    <li aria-current={current ? "step" : undefined} className="flex min-w-0 items-center gap-3">
-      <span className="flex size-5 shrink-0 items-center justify-center">{mark ?? waiting}</span>
-      <span className={cn("truncate", !current && "text-muted-foreground")}>{children}</span>
-    </li>
   );
 }
 

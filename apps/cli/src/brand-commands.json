@@ -12,7 +12,7 @@
   {
     "arguments": [],
     "command": "page",
-    "description": "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+    "description": "The words on the company's page, one entry per language: the line under its name. Its courses and topics are in get_academy, and what it says of each product in list_products.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -38,7 +38,7 @@
   {
     "arguments": [],
     "command": "products",
-    "description": "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
+    "description": "The company's products in its page's order, with the ids other tools take and what the page says of each.",
     "file": false,
     "method": "GET",
     "options": [
@@ -430,7 +430,7 @@
   {
     "arguments": [],
     "command": "page language",
-    "description": "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+    "description": "Prepares the company's page in one more language, for about a cent: Zoonk translates the line under its name, its products' lines and its topics, never a lesson. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
     "file": false,
     "method": "POST",
     "options": [

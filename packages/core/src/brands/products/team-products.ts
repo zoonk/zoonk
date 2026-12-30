@@ -1,10 +1,9 @@
 import "server-only";
-import { asc, db, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { LISTED_COURSE } from "../academy/listed-course";
-import { type TeamTopic, listTeamTopics } from "../academy/team-topics";
 import { listOwnWebsites } from "../websites/own-websites";
 
 /**
@@ -91,40 +90,20 @@ export async function listTeamProducts({
   };
 }
 
-type ProductWords = { about: string | null; line: string };
-type UseWords = { line: string | null; title: string };
-
-const toSaid = (row: ProductWords | undefined): ProductWords | null =>
-  row ? { about: row.about, line: row.line } : null;
-
-const toWords = (row: UseWords | undefined): UseWords | null =>
-  row ? { line: row.line, title: row.title } : null;
-
-export type TeamProductUse = {
-  /** What another of the page's languages says, until it's written in this one. */
-  elsewhere: UseWords | null;
-  id: string;
-  topicId: string | null;
-  words: UseWords | null;
-};
-
 export type TeamProduct = Place & {
   /** How many courses on the page are about it, which leave with it. */
   courseCount: number;
   names: ProductName[];
   product: {
     /** What its page says in another of its languages, until it's written in this one. */
-    elsewhere: ProductWords | null;
+    elsewhere: string | null;
     id: string;
     imageUrl: string | null;
+    /** The line under its name in this language, or null until it's written. */
+    line: string | null;
     name: string;
     slug: string;
-    /** What its page says of it in this language, or null until it's written. */
-    words: ProductWords | null;
   };
-  topics: TeamTopic[];
-  /** What people do with it, in its page's order. */
-  uses: TeamProductUse[];
 };
 
 /** One product's page as its team changes it, in one of the page's languages. */
@@ -154,16 +133,7 @@ export async function getTeamProduct({
     ? await db.query.products.findFirst({
         columns: { id: true, imageUrl: true, name: true, slug: true },
         where: { archivedAt: { isNull: true }, id: productId, organizationId },
-        with: {
-          uses: {
-            orderBy: (row) => [asc(row.position), asc(row.id)],
-            with: { words: { orderBy: { language: "asc" } } },
-          },
-          words: {
-            columns: { about: true, language: true, line: true },
-            orderBy: { language: "asc" },
-          },
-        },
+        with: { words: { columns: { language: true, line: true }, orderBy: { language: "asc" } } },
       })
     : undefined;
 
@@ -171,10 +141,10 @@ export async function getTeamProduct({
     return { status: "notFound" };
   }
 
-  const { uses, words, ...product } = found;
-  const said = words.find((row) => row.language === language);
+  const { words, ...product } = found;
+  const line = words.find((row) => row.language === language)?.line ?? null;
 
-  const [courseCount, names, topics] = await Promise.all([
+  const [courseCount, names] = await Promise.all([
     db.$count(
       tables.academyCourses,
       matching.academyCourses({
@@ -182,7 +152,6 @@ export async function getTeamProduct({
       }),
     ),
     listProductNames(organizationId),
-    listTeamTopics({ language, organizationId }),
   ]);
 
   return {
@@ -191,12 +160,7 @@ export async function getTeamProduct({
     languages,
     names,
     pageId,
-    product: { ...product, elsewhere: said ? null : toSaid(words[0]), words: toSaid(said) },
+    product: { ...product, elsewhere: line ? null : (words[0]?.line ?? null), line },
     status: "ready",
-    topics,
-    uses: uses.map(({ id, topicId, words: written }) => {
-      const own = toWords(written.find((row) => row.language === language));
-      return { elsewhere: own ? null : toWords(written[0]), id, topicId, words: own };
-    }),
   };
 }
