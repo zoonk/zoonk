@@ -4,7 +4,7 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
 import { toProvenanceData } from "../_utils/library-rows";
-import { oweRewordedCover } from "../lessons/owed-covers";
+import { findDrawnIcons } from "../icons/drawn-icons";
 import { instrumentIdentityKey } from "./contract";
 import {
   type InstrumentChapter,
@@ -12,12 +12,12 @@ import {
   type InstrumentLesson,
 } from "./instrument-course-content";
 import { instrumentProvenance } from "./instrument-provenance";
+import { placeRows } from "./place-rows";
 import { type InstrumentId } from "./play-contract";
-import { saveRows, withSlugs } from "./save-rows";
+import { INSTRUMENT_LEVEL, saveRows, withSlugs } from "./save-rows";
 import { saveSteps } from "./save-steps";
 
 const LESSON_MINUTES = 5;
-const LEVEL = "beginner" as const;
 
 export type InstrumentCourseKey = { instrument: InstrumentId; language: SupportedLocale };
 
@@ -117,7 +117,7 @@ async function saveChapters(
             homeCourseId: courseId,
             identityKey: instrumentIdentityKey({ instrument, key: chapter.key }),
             language,
-            level: LEVEL,
+            level: INSTRUMENT_LEVEL,
             outlineStatus: "completed" as const,
             slug: chapter.slug,
           })),
@@ -163,7 +163,7 @@ async function saveSkills(
             ...written(lesson),
             identityKey: instrumentIdentityKey({ instrument, key: lesson.key }),
             language,
-            level: LEVEL,
+            level: INSTRUMENT_LEVEL,
           })),
         )
         .returning(),
@@ -191,14 +191,21 @@ async function saveLessons(
   tx: TransactionClient,
   { instrument, language, lessons }: InstrumentCourseKey & { lessons: HomedLesson[] },
 ) {
-  const written = ({ canDo, homeChapterId, title, version }: HomedLesson) => ({
+  const icons = await findDrawnIcons(
+    lessons.flatMap(({ pictures }) => pictures),
+    tx,
+  );
+
+  const written = ({ canDo, homeChapterId, pictures, setTitle, title, version }: HomedLesson) => ({
     ...named(title),
     ...toProvenanceData(instrumentProvenance({ instrument, version })),
     canDo,
     contentStatus: "completed" as const,
     description: canDo,
     homeChapterId,
+    iconId: pictures.flatMap((name) => icons.get(name) ?? [])[0] ?? null,
     setAsideAt: null,
+    setTitle,
     specStatus: "completed" as const,
   });
 
@@ -222,7 +229,7 @@ async function saveLessons(
             estimatedMinutes: LESSON_MINUTES,
             identityKey: instrumentIdentityKey({ instrument, key: lesson.key }),
             language,
-            level: LEVEL,
+            level: INSTRUMENT_LEVEL,
             slug: lesson.slug,
           })),
         )
@@ -243,14 +250,13 @@ async function saveLessons(
         unchanged.add(lesson.key);
       }
 
-      await oweRewordedCover(tx, { ...written(lesson), id: row.id });
-
-      await tx
-        .update(tables.lessons)
-        .set(written(lesson))
-        .where(eq(tables.lessons.id, row.id))
-        .returning({ id: tables.lessons.id })
-        .then(foundRow);
+      foundRow(
+        await tx
+          .update(tables.lessons)
+          .set(written(lesson))
+          .where(eq(tables.lessons.id, row.id))
+          .returning({ id: tables.lessons.id }),
+      );
     },
   });
 
@@ -258,69 +264,6 @@ async function saveLessons(
 }
 
 export type SavedLesson = Awaited<ReturnType<typeof saveLessons>>[number];
-
-async function placeRows(
-  tx: TransactionClient,
-  {
-    chapters,
-    courseId,
-    lessons,
-    skillIds,
-  }: {
-    chapters: Awaited<ReturnType<typeof saveChapters>>;
-    courseId: string;
-    lessons: readonly SavedLesson[];
-    skillIds: ReadonlyMap<string, string>;
-  },
-) {
-  const tags = lessons.flatMap((lesson) => {
-    const skillId = skillIds.get(lesson.key);
-    return skillId ? [{ chapterId: lesson.homeChapterId, lessonId: lesson.id, skillId }] : [];
-  });
-
-  await tx.delete(tables.courseChapters).where(eq(tables.courseChapters.courseId, courseId));
-
-  if (chapters.length > 0) {
-    await tx
-      .insert(tables.courseChapters)
-      .values(
-        chapters.map(({ id }, position) => ({ chapterId: id, courseId, level: LEVEL, position })),
-      );
-  }
-
-  const chapterIds = chapters.map((chapter) => chapter.id);
-
-  await tx
-    .delete(tables.chapterLessons)
-    .where(matching.chapterLessons({ chapterId: { in: [...chapterIds] } }));
-
-  const rows = chapterIds.flatMap((chapterId) =>
-    lessons
-      .filter((lesson) => lesson.homeChapterId === chapterId)
-      .map((lesson, position) => ({ chapterId, lessonId: lesson.id, position })),
-  );
-
-  if (rows.length > 0) {
-    await tx.insert(tables.chapterLessons).values(rows);
-  }
-
-  if (tags.length > 0) {
-    await tx
-      .insert(tables.lessonSkills)
-      .values(tags.map(({ lessonId, skillId }) => ({ lessonId, skillId })))
-      .onConflictDoNothing();
-  }
-
-  await tx
-    .delete(tables.chapterSkills)
-    .where(matching.chapterSkills({ chapterId: { in: [...chapterIds] } }));
-
-  if (tags.length > 0) {
-    await tx
-      .insert(tables.chapterSkills)
-      .values(tags.map(({ chapterId, skillId }) => ({ chapterId, skillId })));
-  }
-}
 
 /** The caller holds the course home's lock and the locks of the plans that read these rows. */
 export async function saveInstrumentCourse(

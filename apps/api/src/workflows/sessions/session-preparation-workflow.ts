@@ -238,17 +238,13 @@ export async function sessionPreparationWorkflow(
   const { lessonsAskedAt } = request;
   const decision = await decidePreparationStep(request);
 
-  if (decision.status === "skipped" || decision.status === "nothingToWrite") {
+  if (decision.status === "skipped") {
     if (lessonsAskedAt) {
       await endLessonsAskStep({
         askedAt: lessonsAskedAt,
         goalId: request.goalId,
         startedCourseIds: [],
       });
-    }
-
-    if (decision.status === "nothingToWrite") {
-      await startGoalCovers({ goalId: decision.goalId, platform });
     }
 
     return { status: "skipped" };

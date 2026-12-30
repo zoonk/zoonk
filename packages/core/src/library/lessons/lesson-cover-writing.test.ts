@@ -4,7 +4,7 @@ import {
   normalizeLessonCovers,
 } from "@zoonk/ai/tasks/lessons/_utils/normalize-lesson-covers";
 import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
-import { type GenerationStatus, db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -17,6 +17,7 @@ import { useIsolatedBudgetDay } from "../../_test-utils/isolated-budget-day";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../../entitlements/limits";
+import { iconNamed } from "../icons/_test-utils/icon-named";
 import { type ChapterCovers, draftChapterCovers, saveChapterCovers } from "./lesson-cover-writing";
 import { loadLessonCovers } from "./lesson-covers";
 import { findChaptersOwingCovers, oweLessonCover } from "./owed-covers";
@@ -24,21 +25,6 @@ import { findChaptersOwingCovers, oweLessonCover } from "./owed-covers";
 vi.mock("@zoonk/ai/tasks/lessons/lesson-covers", () => ({ generateLessonCovers: vi.fn() }));
 
 const WRITTEN_AT = new Date("2026-01-01T00:00:00Z");
-
-async function iconNamed(name: string, status: GenerationStatus = "completed") {
-  await db
-    .insert(tables.lessonIcons)
-    .values({
-      name,
-      runId: "test",
-      smallUrl: `https://example.test/${name}-96.webp`,
-      status,
-      styleVersion: 1,
-      tags: [],
-      url: `https://example.test/${name}-256.webp`,
-    })
-    .onConflictDoUpdate({ set: { status }, target: tables.lessonIcons.name });
-}
 
 function answerWith(pictures: string[][]) {
   vi.mocked(generateLessonCovers).mockImplementation(async (params) => {

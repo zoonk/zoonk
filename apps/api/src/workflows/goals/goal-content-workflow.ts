@@ -106,22 +106,16 @@ async function reconcileRestartedResearch({
   await reconcileStoredPlan({ context, curriculum, inputs, researchId, scope });
 }
 
-async function finishReadyPlan({ goalId, platform }: GoalContentInput): Promise<GoalContentResult> {
+/** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
+async function finishInstrumentPlan(goalId: string): Promise<GoalContentResult> {
+  await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
+
   await goalProgressStep(
     { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
     { last: true },
   );
 
-  await startGoalCovers({ goalId, platform });
-
   return { goalId, speculativeLessonIds: [], status: "ready" };
-}
-
-/** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
-async function finishInstrumentPlan(input: GoalContentInput): Promise<GoalContentResult> {
-  const { goalId } = input;
-  await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
-  return finishReadyPlan(input);
 }
 
 async function prepareExistingPlan({
@@ -140,9 +134,14 @@ async function prepareExistingPlan({
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
 
   if (await isPlanPreparedStep(goalId)) {
-    const ready = await finishReadyPlan({ goalId, platform: context.analytics.platform });
+    await goalProgressStep(
+      { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
+      { last: true },
+    );
+
+    await startGoalCovers({ goalId, platform: context.analytics.platform });
     await reconcileRestartedResearch({ context, inputs, researchId });
-    return ready;
+    return { goalId, speculativeLessonIds: [], status: "ready" };
   }
 
   await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId });
@@ -335,7 +334,7 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
   const { context, firstStop, initial } = loaded;
 
   if (initial.isInstrumentPlan) {
-    return finishInstrumentPlan(input);
+    return finishInstrumentPlan(goalId);
   }
 
   if (initial.hasPlanGraph && !input.rebuild) {

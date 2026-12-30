@@ -4,6 +4,7 @@ import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
 import { db, sql } from "@zoonk/db";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
+import { findDrawnIcons } from "../icons/drawn-icons";
 import { MAX_COVER_ATTEMPTS, OWES_COVER } from "./owed-covers";
 
 /** One chapter's call, measured on real chapters and rounded up. */
@@ -82,15 +83,6 @@ async function readChapter(chapterId: string) {
   return chapter && { ...chapter, lessons };
 }
 
-async function readDrawnPictures(): Promise<Map<string, string>> {
-  const icons = await db.query.lessonIcons.findMany({
-    columns: { id: true, name: true },
-    where: { name: { in: [...LIBRARY_PICTURES] }, status: "completed" },
-  });
-
-  return new Map(icons.map((icon) => [icon.name, icon.id]));
-}
-
 export type ChapterCovers = {
   attempt: number;
   chapterId: string;
@@ -126,7 +118,10 @@ export async function draftChapterCovers({
     return null;
   }
 
-  const [chapter, drawn] = await Promise.all([readChapter(chapterId), readDrawnPictures()]);
+  const [chapter, drawn] = await Promise.all([
+    readChapter(chapterId),
+    findDrawnIcons(LIBRARY_PICTURES),
+  ]);
 
   if (!chapter?.lessons.some((lesson) => lesson.owed)) {
     return null;
