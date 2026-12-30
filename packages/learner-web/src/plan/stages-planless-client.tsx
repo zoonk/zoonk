@@ -35,7 +35,7 @@ export function PlanRevealClient({
   goalTitle,
   reveal,
 }: PlanlessGoal & {
-  reveal: Omit<React.ComponentProps<typeof LazyGoalReveal>, "header" | "titled" | "toToday">;
+  reveal: Omit<React.ComponentProps<typeof LazyGoalReveal>, "header" | "titled" | "toLearn">;
 }) {
   const router = useRouter();
   const status = useGoalStatus({ goalId, status: goalStatus });
@@ -45,7 +45,7 @@ export function PlanRevealClient({
       {...reveal}
       header={<PlanlessHeader goalStatus={status} goalTitle={goalTitle} />}
       titled
-      toToday={() => router.push("/learn")}
+      toLearn={() => router.push("/learn")}
     />
   );
 }

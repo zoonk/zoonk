@@ -26,7 +26,7 @@ export function GoalReveal({
   questionsLeft,
   readyLessons,
   titled,
-  toToday,
+  toLearn,
   userId,
 }: {
   goal: PlanRevealProps["goal"];
@@ -37,7 +37,7 @@ export function GoalReveal({
   readyLessons: ReadyLessonsPage;
   /** The header holds the page's title. */
   titled?: boolean;
-  toToday: () => void;
+  toLearn: () => void;
   userId: string;
 }) {
   const router = useRouter();
@@ -49,7 +49,7 @@ export function GoalReveal({
   const openStop: OpenStop = async (stop) => {
     if (!(await startStop(stop))) {
       openFailed();
-      toToday();
+      toLearn();
     }
 
     return true;
@@ -71,7 +71,7 @@ export function GoalReveal({
             openStop={openStop}
             run={null}
             subject={goal.displayName}
-            toToday={toToday}
+            toLearn={toLearn}
           />
         </ReadyLessons>
       </OnboardingFrame>

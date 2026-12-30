@@ -155,7 +155,7 @@ export function SessionNextClient({
     redirect({ href: SESSION_EXIT_HREF, locale });
   }
 
-  const toToday = () => {
+  const toLearn = () => {
     router.replace(SESSION_EXIT_HREF);
     return Promise.resolve(true);
   };
@@ -176,7 +176,7 @@ export function SessionNextClient({
       buddy={buddy}
       exitHref={SESSION_EXIT_HREF}
       live={handed !== null}
-      onDone={toToday}
+      onDone={toLearn}
       renderEnd={upNext}
     />
   );

@@ -149,13 +149,13 @@ function useStart({
   goalId,
   markRevealed,
   openStop,
-  toToday,
+  toLearn,
 }: {
   first: FirstSet | null;
   goalId: string;
   markRevealed: () => Promise<boolean>;
   openStop: OpenStop;
-  toToday: () => void;
+  toLearn: () => void;
 }) {
   const starting = useRef(false);
   const [pending, startTransition] = useTransition();
@@ -173,7 +173,7 @@ function useStart({
     }
 
     if (!first) {
-      toToday();
+      toLearn();
       return "opened";
     }
 
@@ -218,7 +218,7 @@ export function RevealBody({
   onTailor,
   openStop,
   revealed,
-  toToday,
+  toLearn,
 }: {
   goalId: string;
   goalName: string;
@@ -226,7 +226,7 @@ export function RevealBody({
   onTailor?: () => void;
   openStop: OpenStop;
   revealed: RevealedPlan;
-  toToday: () => void;
+  toLearn: () => void;
 }) {
   const t = useExtracted();
   const pathTitleId = useId();
@@ -242,7 +242,7 @@ export function RevealBody({
     goalId,
     markRevealed,
     openStop,
-    toToday,
+    toLearn,
   });
 
   return (

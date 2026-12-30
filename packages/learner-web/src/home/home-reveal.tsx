@@ -6,10 +6,10 @@ import { useRouter } from "../i18n/navigation";
 export function HomeReveal({
   banner,
   ...props
-}: Omit<React.ComponentProps<typeof LazyGoalReveal>, "header" | "titled" | "toToday"> & {
+}: Omit<React.ComponentProps<typeof LazyGoalReveal>, "header" | "titled" | "toLearn"> & {
   banner: React.ReactNode;
 }) {
   const router = useRouter();
 
-  return <LazyGoalReveal {...props} header={banner} toToday={() => router.refresh()} />;
+  return <LazyGoalReveal {...props} header={banner} toLearn={() => router.refresh()} />;
 }

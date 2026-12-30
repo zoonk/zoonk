@@ -288,5 +288,5 @@ export type OnboardingNavigation = {
   toStart: () => void;
   toGoal: (goalId: string, opens: GoalOpens, card?: ConfirmedCard) => void;
   toTailor: (goalId: string) => void;
-  toToday: () => void;
+  toLearn: () => void;
 };

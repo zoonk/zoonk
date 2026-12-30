@@ -88,8 +88,8 @@ export function useOnboardingNavigation({
       router.push(href);
       router.refresh();
     },
+    toLearn: () => router.push("/learn"),
     toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
     toTailor: (goalId) => router.push(getTailorHref(goalId)),
-    toToday: () => router.push("/learn"),
   };
 }

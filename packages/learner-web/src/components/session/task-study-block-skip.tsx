@@ -19,8 +19,8 @@ export function TaskStudyBlockSkip({
 }) {
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();
-  const toToday = useCallback(() => router.replace("/learn"), [router]);
-  const skipStop = useSkipStop({ onNext: toToday, surface: "task" });
+  const toLearn = useCallback(() => router.replace("/learn"), [router]);
+  const skipStop = useSkipStop({ onNext: toLearn, surface: "task" });
 
   return (
     <StudyBlockSkipContext
