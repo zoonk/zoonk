@@ -58,9 +58,11 @@ async function LanguageHero() {
           </p>
           <Piece
             eager
-            alt={t(
-              "A practice call with a landlord about a flat, and the learner’s turn to speak.",
-            )}
+            alt={t({
+              description: "The landlord in the picture is a woman, Emma or Lucía.",
+              message:
+                "A practice call with a landlord about a flat, and the learner’s turn to speak.",
+            })}
             at={[205, 60, 415, 3]}
             layer={3}
             name="call"

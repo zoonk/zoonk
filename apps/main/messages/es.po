@@ -4393,10 +4393,11 @@ msgctxt "marketing.3NQ7JK"
 msgid "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free."
 msgstr "Habla en voz alta con un personaje en situaciones que vivirás y recibe comentarios sobre lo que dijiste. Empieza gratis."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7umC1q"
 msgid "A practice call about renting a flat, with the landlord’s name and the situation."
-msgstr "Una llamada de práctica sobre rentar un departamento, con el nombre del propietario y la situación."
+msgstr "Una llamada de práctica sobre rentar un departamento, con el nombre de la arrendadora y la situación."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.wPtulJ"
@@ -6293,11 +6294,12 @@ msgctxt "marketing.QrixiC"
 msgid "The words for the situations you’ll be in, and someone to say them to first."
 msgstr "Las palabras para las situaciones que vivirás y alguien con quien practicarlas antes."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.CI9J48"
 msgid "A practice call with a landlord about a flat, and the learner’s turn to speak."
-msgstr "Una llamada de práctica con el propietario sobre un departamento, y el turno del estudiante para hablar."
+msgstr "Una llamada de práctica con una arrendadora sobre un departamento, en la que es el turno de hablar de quien aprende."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing._p78yx"
