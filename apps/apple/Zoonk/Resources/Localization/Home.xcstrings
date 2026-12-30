@@ -440,9 +440,6 @@
     "Your lessons" : {
       "comment" : "Opens the learner’s lessons"
     },
-    "Your next lessons, reviews and practice for your goal." : {
-      "comment" : "What Learn is for, above the way to log back in after a session ended"
-    },
     "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
       "comment" : "Why a class's material is asked for"
     },
@@ -519,9 +516,6 @@
     },
     "Your next lessons" : {
       "comment" : "Title over the button that gets the next lessons written"
-    },
-    "Say it" : {
-      "comment" : "Opens the word to say aloud again; \"it\" is the word"
     }
   },
   "version" : "1.0"
