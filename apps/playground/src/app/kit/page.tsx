@@ -23,7 +23,7 @@ function KitNav({ current, device }: Pick<KitSelection, "device"> & { current: s
             <Link
               aria-current={piece.id === current ? "page" : undefined}
               className={cn(
-                "hover:bg-muted hit-area relative -mx-2.5 block rounded-lg px-2.5 py-1.25 text-sm max-lg:py-3",
+                "hover:bg-muted -mx-2.5 block rounded-lg px-2.5 py-2 text-sm max-lg:py-3",
                 piece.id === current && "bg-muted",
               )}
               href={kitHref({ device, piece: piece.id })}
