@@ -106,7 +106,6 @@ async function gradeTake({
 }) {
   const { match, transcript } = await hearSpokenSentence({
     audio,
-    check: "thorough",
     expected: sentence.sentence,
     language: review.language,
     learnerLanguage: review.userLanguage,
@@ -310,7 +309,6 @@ export async function answerPronunciationReview({
   return inLearnerScript(toReviewResult(result.result), {
     fresh: true,
     language: review.language,
-    learnerText: ["heard"],
     userId,
   });
 }

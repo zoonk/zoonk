@@ -13,6 +13,8 @@ export type GuideStepRow = {
   detail?: React.ReactNode;
   icon: LucideIcon;
   key: string;
+  /** Its wait is past the usual time: the ring turns, since one almost full says almost done. */
+  moving?: boolean;
   /** For a current step being written: how much of its wait went by, between 0 and 1. */
   share?: number;
   state: GuideStepState;
@@ -22,7 +24,12 @@ export type GuideStepRow = {
 const CURRENT_TONE =
   "bg-success/10 text-success-text ring-success ring-2 ring-inset shadow-[0_0_0_6px_color-mix(in_oklab,var(--success)_15%,transparent)]";
 
-function StepMark({ icon: Icon, share, state }: Pick<GuideStepRow, "icon" | "share" | "state">) {
+function StepMark({
+  icon: Icon,
+  moving,
+  share,
+  state,
+}: Pick<GuideStepRow, "icon" | "moving" | "share" | "state">) {
   if (state === "done") {
     return (
       <span className="bg-success text-background flex size-7 items-center justify-center rounded-full">
@@ -41,7 +48,7 @@ function StepMark({ icon: Icon, share, state }: Pick<GuideStepRow, "icon" | "sha
 
   if (state === "current" && share !== undefined) {
     return (
-      <ProgressRing className="bg-background size-11" share={share}>
+      <ProgressRing className="bg-background size-11" moving={moving} share={share}>
         <Icon className="text-success-text size-5" />
       </ProgressRing>
     );
@@ -62,7 +69,7 @@ function StepMark({ icon: Icon, share, state }: Pick<GuideStepRow, "icon" | "sha
   );
 }
 
-function GuideStep({ detail, icon, share, state, title }: GuideStepRow) {
+function GuideStep({ detail, icon, moving, share, state, title }: GuideStepRow) {
   const passed = state === "done" || state === "later";
 
   return (
@@ -73,7 +80,7 @@ function GuideStep({ detail, icon, share, state, title }: GuideStepRow) {
       data-state={state}
     >
       <span aria-hidden="true" className="bg-background relative flex justify-center">
-        <StepMark icon={icon} share={share} state={state} />
+        <StepMark icon={icon} moving={moving} share={share} state={state} />
       </span>
 
       <span className="flex min-w-0 flex-col gap-0.5 py-1">

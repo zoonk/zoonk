@@ -6,8 +6,8 @@ import { toWords } from "@/lib/format";
  */
 const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "activity-hint": "Hints at the next move on a code exercise",
-  "alphabet-lesson": "Writes the first lesson of a new alphabet",
-  "alphabet-lesson-fix": "Fixes what a reviewer flagged in an alphabet lesson",
+  "alphabet-lesson": "Writes a lesson on reading a new script",
+  "alphabet-lesson-fix": "Fixes what a reviewer flagged in a reading lesson",
   "answer-brand-problem":
     "Writes the lessons that solve a customer's need with a company's products",
   "answer-from-material": "Answers a question from the learner's own material",
@@ -19,6 +19,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "brand-page-kind": "Tells a brand's own product pages from other sites'",
   "brand-site-kind": "Tells whose website it is before a page is made in its name",
   "call-goodbye": "Hears when both sides of a practice call said goodbye",
+  "changes-line": "Hears when a line said out loud came out as its opposite or another number",
   "changing-facts": "Spots goals that depend on facts that change",
   "check-academy-lines": "Checks the line on each of a company's courses is true",
   "check-brand-address": "Tells whether a page address reads as someone else's name",
@@ -147,6 +148,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "read-written-grading": "Reads how an exam marks each written task",
   "research-plan": "Names the exam and where its notice is published",
   "rewrite-lesson-line": "Rewrites a line of a company's lesson as its team asked",
+  "romanize-speech": "Writes how something a learner said sounds, in Latin letters",
   "search-brand-site": "Searches a company's website",
   "sketch-feedback": "Checks the taught shapes in a drawing",
   "skill-graph": "Turns a goal into its skills and their order",

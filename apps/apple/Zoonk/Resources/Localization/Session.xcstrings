@@ -634,6 +634,12 @@
     },
     "%@ of your goal" : {
       "comment" : "At a stage’s end, the share of the goal completed, such as “43% of your goal”. The percentage is drawn large."
+    },
+    "Easier round" : {
+      "comment" : "The name of a study step: a short review a learner asked for after saying their lessons are too hard."
+    },
+    "Easier round complete" : {
+      "comment" : "The end of the short, easier review a learner asked for after saying their lessons are too hard."
     }
   },
   "version" : "1.0"

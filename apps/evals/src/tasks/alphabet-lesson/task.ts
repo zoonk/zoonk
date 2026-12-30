@@ -13,7 +13,7 @@ export const alphabetLessonTask: Task<GenerateAlphabetLessonParams, AlphabetLess
   codeChecks: checkAlphabetLessonOutput,
   criteria: [...ALPHABET_LESSON_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
-    "Write the first alphabet lesson for a non-Latin script: the letters, their sounds for the learner's language, real forms and a short intro (code checks)",
+    "Write a reading lesson for a script the learner can't read: a card for each sign code picked from the chapter's words, its sound for the learner's language, real forms and a short intro (code checks)",
   generate: generateAlphabetLesson,
   id: "alphabet-lesson",
   name: "Alphabet lesson",

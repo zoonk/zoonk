@@ -1,6 +1,6 @@
 import "server-only";
 import { inSessionReadingScript } from "../language/reading-script/_utils/learner-script";
-import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
+import { getStoredPublicLessons } from "../library/lessons/get-public-library-lesson";
 import { getCatalogCourse } from "./_utils/catalog-course";
 
 /**
@@ -24,10 +24,10 @@ export async function getCatalogLesson({
     placement.chapter.lessons.some((lesson) => lesson.id === lessonId),
   );
 
-  return placed
-    ? inSessionReadingScript(
-        await getPublicLibraryLesson({ lessonId }),
-        catalog.course.targetLanguage,
-      )
-    : null;
+  if (!placed) {
+    return null;
+  }
+
+  const lessons = await getStoredPublicLessons([lessonId]);
+  return inSessionReadingScript(lessons.get(lessonId) ?? null, catalog.course.targetLanguage);
 }

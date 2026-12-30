@@ -194,8 +194,14 @@ async function writeLessonVocabulary(context: CourseContext, lesson: SeedLesson,
   await db.transaction(async (tx) => {
     await tx.delete(tables.lessonWords).where(eq(tables.lessonWords.lessonId, lessonId));
     await tx.delete(tables.lessonSentences).where(eq(tables.lessonSentences.lessonId, lessonId));
-    await tx.insert(tables.lessonWords).values(words);
-    await tx.insert(tables.lessonSentences).values(sentences);
+
+    if (words.length > 0) {
+      await tx.insert(tables.lessonWords).values(words);
+    }
+
+    if (sentences.length > 0) {
+      await tx.insert(tables.lessonSentences).values(sentences);
+    }
   }, SEED_TRANSACTION);
 }
 

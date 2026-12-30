@@ -45,9 +45,12 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var marks: [Mark]?
     var mistakesFixed: Int?
     var stage: LessonStage?
+    /// The review was one the learner asked for when lessons felt too hard.
+    var easier: Bool?
 
     private enum CodingKeys: String, CodingKey {
-      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage
+      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage,
+        easier
     }
 
     /// A lesson that moved its stage on shows the stage; any other task, what it was.
@@ -315,6 +318,7 @@ extension StoryBeat.Done {
       .compactMap(StoryBeat.Mark.init)
     mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
     stage = try fields.decodeIfPresent(StoryBeat.LessonStage.self, forKey: .stage)
+    easier = try fields.decodeIfPresent(Bool.self, forKey: .easier)
   }
 }
 

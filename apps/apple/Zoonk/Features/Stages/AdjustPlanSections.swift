@@ -86,6 +86,7 @@ private struct PlanExamChoiceSection: View {
       } label: {
         Text("Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
       }
+      // main-action-in-page -- One question among the plan editor's, saved by itself.
       .buttonStyle(.mainAction)
       .controlSize(.large)
       .disabled(!picks.canSave(over: choice.subjects))

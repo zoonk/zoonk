@@ -1,7 +1,9 @@
 "use client";
 
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { type OwnMindMapScreen } from "@zoonk/learn/mind-maps/own-mind-map-screen";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
@@ -15,7 +17,6 @@ import {
   makeMindMapAction,
   retryMindMapAction,
 } from "@zoonk/learner-web/lib/mind-maps/make-mind-map-action";
-import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
@@ -212,7 +213,11 @@ export function MapMaker({
  * which the box can't hold. A file that's gone from their library leaves the box, its words in it,
  * to add the file again.
  */
-export function MapRetry({ mapId, words }: { mapId: string; words: string | null }) {
+export function MapRetry({
+  children,
+  mapId,
+  words,
+}: React.ComponentProps<React.ComponentProps<typeof OwnMindMapScreen>["retry"]>) {
   const t = useExtracted();
   const tMaker = useExtracted("mindMapMaker");
   const { answer, refusal, setRefusal, unansweredRef } = useMapAnswer<string>();
@@ -220,16 +225,19 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
   const [missing, setMissing] = useState(false);
 
   if (missing) {
-    return (
-      <>
-        <p className="text-muted-foreground" role="alert">
-          {tMaker(
-            "The file this map came from isn’t in your library anymore. Add it again to make the map.",
-          )}
-        </p>
-        <MapMaker defaultWords={words} />
-      </>
-    );
+    return children({
+      action: null,
+      result: (
+        <>
+          <p className="text-muted-foreground" role="alert">
+            {tMaker(
+              "The file this map came from isn’t in your library anymore. Add it again to make the map.",
+            )}
+          </p>
+          <MapMaker defaultWords={words} />
+        </>
+      ),
+    });
   }
 
   const retry = () =>
@@ -245,12 +253,12 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
       answer(outcome, () => setMissing(true));
     });
 
-  return (
-    <div className="flex flex-col items-start gap-3" data-slot="map-retry">
-      <Button busy={pending} onClick={retry}>
+  return children({
+    action: (
+      <EnterButton busy={pending} onClick={retry} size="lg">
         {t("Try again")}
-      </Button>
-      {refusal && <RefusalLine refusal={refusal} standalone={false} />}
-    </div>
-  );
+      </EnterButton>
+    ),
+    result: refusal && <RefusalLine refusal={refusal} standalone={false} />,
+  });
 }

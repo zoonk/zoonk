@@ -155,7 +155,6 @@ private struct PlanSetupLeft: View {
     Group {
       if goal.status != .paused, let test = setup.value?.returningTest {
         testLeft(test)
-          .lonePage()
       } else if goal.status == .active, let view = setup.value, showsReveal(view) {
         PlanStep(view: view, offersTailor: view.canTailor)
       } else {
@@ -205,12 +204,10 @@ private struct PlanSetupLeft: View {
   }
 
   private func testLeft(_ test: OnboardingTestStep) -> some View {
-    StateMessage {
-      Label {
-        Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume)
-      } icon: {
-        Image(systemName: "list.bullet.clipboard")
-      }
+    EmptyPage(title: StagesScreen.title) {
+      EmptyMessage(
+        title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
+        systemImage: "list.bullet.clipboard")
     }
     .bottomBar {
       Button {

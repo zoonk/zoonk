@@ -16,11 +16,11 @@ import {
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
-import { CourseLevel, MistakeCause, MistakeStatus } from "@zoonk/db";
+import { MistakeCause, MistakeStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { paginationSchema } from "./common";
-import { playableStepSchema } from "./library-lessons";
+import { lessonReplaySchema } from "./lesson-replay";
 import { mistakeDrillSchema } from "./mistake-drill";
 import { studyBlockQuestionSchema } from "./study-block-question";
 
@@ -36,14 +36,6 @@ const mistakeStatusSchema = z.enum(MistakeStatus).meta({ id: "MistakeStatus" });
 const lessonReferenceSchema = z.object({ id: uuidSchema(), title: z.string() });
 
 export const mistakeLessonSchema = lessonReferenceSchema.meta({ id: "MistakeLesson" });
-
-export const lessonReplaySchema = z.object({
-  language: z.string(),
-  lessonId: uuidSchema(),
-  level: z.enum(CourseLevel),
-  step: playableStepSchema,
-  targetLanguage: z.string().nullable(),
-});
 
 const mistakeSchema = z
   .object({

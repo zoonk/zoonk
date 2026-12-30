@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { loadSavedPlan } from "../../learner/facts/saved-plan";
 import { listCloserChanges } from "./closer-changes";
-import { loadStartedItemIds } from "./load-path-inputs";
+import { loadStartedItems } from "./load-path-inputs";
 import { loadPathItems } from "./path-items";
 import { hasSavedPath } from "./path-key";
 
@@ -36,7 +36,7 @@ export async function settleClosers(
   }
 
   const items = (await loadPathItems({ client: tx, goalId, saved })) ?? [];
-  const startedItemIds = new Set(await loadStartedItemIds(tx, goalId));
+  const startedItemIds = new Set((await loadStartedItems(tx, goalId)).keys());
   const { knownIds, moved, spentIds } = listCloserChanges({ items, startedItemIds });
 
   if (spentIds.length > 0) {

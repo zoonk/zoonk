@@ -536,9 +536,9 @@ msgid "We couldn’t find this map"
 msgstr "Non abbiamo trovato questa mappa"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "VrVzoC"
-msgid "Each chapter’s ideas on one map, to review how they connect."
-msgstr "I concetti di ogni capitolo in una mappa, per ripassare come si collegano."
+msgctxt "5AlwIX"
+msgid "Mind maps of any topic or your own notes, and of each chapter you study."
+msgstr "Mappe mentali su qualsiasi argomento o sui tuoi appunti, e su ogni capitolo che studi."
 
 #: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
 msgctxt "aw3guc"
@@ -1084,12 +1084,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "Compariranno dopo la tua prima lezione."
 
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "Inizia una lezione"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1425,6 +1419,11 @@ msgstr "La tua cintura, l’Energia, i giorni di studio, le risposte corrette e 
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Giorni di studio"
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "Inizia una lezione"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
@@ -1766,14 +1765,14 @@ msgid "You’ll use it on zoonk.com to approve changes."
 msgstr "Userai questa passkey su zoonk.com per approvare le modifiche."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.gvrTnc"
-msgid "Confirm with passkey"
-msgstr "Conferma con passkey"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
 msgstr "Annulla"
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.gvrTnc"
+msgid "Confirm with passkey"
+msgstr "Conferma con passkey"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1982,16 +1981,16 @@ msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "Approva le modifiche"
 
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "l7LrIx"
-msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "Hai raggiunto il limite mensile. Le immagini aspettano che venga aumentato."
-
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Fine"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Hai raggiunto il limite mensile. Le immagini aspettano che venga aumentato."
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2033,6 +2032,16 @@ msgstr "Inizia dal tuo livello."
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "Quale azienda?"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "Accedi con l’account che usi su {brand}"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "Hai effettuato l’accesso a Zoonk come {email}."
 
 #: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
@@ -2283,14 +2292,14 @@ msgid "Go to the home page"
 msgstr "Vai alla pagina iniziale"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
-msgctxt "join.P6PLpi"
-msgid "Join"
-msgstr "Unisciti"
-
-#: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
 msgstr "Non ha funzionato. Ricarica questa pagina e riprova."
+
+#: src/app/[lang]/join/[invitationId]/join-button.tsx
+msgctxt "join.P6PLpi"
+msgid "Join"
+msgstr "Unisciti"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
@@ -2306,11 +2315,6 @@ msgstr "Questo invito non è per questo account"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "Hai effettuato l’accesso come {email}. L’invito potrebbe essere per un altro indirizzo email oppure potrebbe essere scaduto."
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "Usa un altro account"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"
@@ -3482,9 +3486,11 @@ msgid "A lesson on sound waves in the iPhone app, with two waves that cancel out
 msgstr "Una lezione sulle onde sonore nell’app per iPhone, con due onde che si annullano."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.RRgO4I"
-msgid "A piano lesson in the Android app, just answered right."
-msgstr "Una lezione di pianoforte nell’app per Android, appena completata correttamente."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr "Una lezione sugli strati della Terra: abbina ogni numero nell’immagine al nome corrispondente."
 
 #. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
 #: src/components/marketing/app-download/download-page.tsx
@@ -3505,9 +3511,12 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Accedi e ritrova il tuo piano sul telefono, sul tablet e sul computer."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.PNfTCk"
-msgid "A practice call in Spanish on a phone."
-msgstr "Una conversazione di allenamento in spagnolo sul telefono."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/conversation-practice.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.D55qtO"
+msgid "A practice call in progress: both sides of the conversation so far."
+msgstr "Una conversazione di allenamento in corso: fin qui, entrambi i lati della conversazione."
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.AgVBGg"
@@ -3610,12 +3619,6 @@ msgid "Lessons you’ll actually finish."
 msgstr "Lezioni che finirai davvero."
 
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dxRYMT"
-msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr "Una lezione sugli strati della Terra: abbina ogni numero nell’immagine al nome corrispondente."
-
-#: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
 msgstr "Il tutor personale risponde a una domanda sull’esercizio mostrato sullo schermo."
@@ -3667,13 +3670,6 @@ msgstr "Una richiesta registrata, con l’ultima domanda sottolineata e spiegata
 msgctxt "marketing.vdLuVP"
 msgid "A question in a timed mock exam, with its clock at the top."
 msgstr "Una domanda di una simulazione d’esame a tempo, con il timer in alto."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/conversation-practice.tsx
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.D55qtO"
-msgid "A practice call in progress: both sides of the conversation so far."
-msgstr "Una conversazione di allenamento in corso: fin qui, entrambi i lati della conversazione."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -4397,10 +4393,11 @@ msgctxt "marketing.3NQ7JK"
 msgid "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free."
 msgstr "Parla ad alta voce con un personaggio nelle situazioni che vivrai e ricevi commenti su quello che hai detto. Inizia gratis."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7umC1q"
 msgid "A practice call about renting a flat, with the landlord’s name and the situation."
-msgstr "Una conversazione di allenamento sull’affitto di un appartamento, con il nome del proprietario e la situazione."
+msgstr "Una conversazione di allenamento sull’affitto di un appartamento, con il nome della proprietaria e la situazione."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.wPtulJ"
@@ -6286,11 +6283,12 @@ msgctxt "marketing.QrixiC"
 msgid "The words for the situations you’ll be in, and someone to say them to first."
 msgstr "Le parole per le situazioni che vivrai e qualcuno con cui provarle prima."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.CI9J48"
 msgid "A practice call with a landlord about a flat, and the learner’s turn to speak."
-msgstr "Una conversazione di allenamento con il proprietario di un appartamento, e il turno di parola di chi impara."
+msgstr "Una conversazione di allenamento con una proprietaria di casa su un appartamento, con il turno di chi studia per parlare."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing._p78yx"
@@ -7069,16 +7067,6 @@ msgid "Code from the email"
 msgstr "Codice ricevuto via email"
 
 #: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.gdlGkp"
-msgid "Send a new code"
-msgstr "Invia un nuovo codice"
-
-#: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.q5Xl0M"
-msgid "Verify"
-msgstr "Verifica"
-
-#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "Invia di nuovo"
@@ -7087,6 +7075,16 @@ msgstr "Invia di nuovo"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "Annulla"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.gdlGkp"
+msgid "Send a new code"
+msgstr "Invia un nuovo codice"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.q5Xl0M"
+msgid "Verify"
+msgstr "Verifica"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.4TJvmu"

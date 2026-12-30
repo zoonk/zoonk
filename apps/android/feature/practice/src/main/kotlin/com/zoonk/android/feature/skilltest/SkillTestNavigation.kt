@@ -5,9 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.feature.people.OwnPageGate
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.GateAsk
+import com.zoonk.android.navigation.SignInGate
 import com.zoonk.android.ui.scaffold.TaskScaffold
 
 fun EntryProviderScope<NavKey>.skillTestEntries(
@@ -20,4 +21,7 @@ fun EntryProviderScope<NavKey>.skillTestEntries(
 
 @Composable
 internal fun SkillTestLogIn(navigator: AppNavigator) =
-    TaskScaffold(onClose = navigator::closeTask, lonePage = true) { padding -> OwnPageGate(navigator, padding) }
+    TaskScaffold(
+        onClose = navigator::closeTask,
+        lonePage = true,
+    ) { padding -> SignInGate(GateAsk.CreateAccount, navigator, padding, page = null) }

@@ -207,6 +207,7 @@ fun OwnMindMapScreen(
                         navigator::open,
                     ) { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) }
                 },
+                retryAction = if (maker.materialMissing(map.id)) null else ({ MapRetryAction(maker, map) }),
                 understand = { title ->
                     UnderstandBox(title, goalWords, sender, navigator)
                 },
@@ -260,6 +261,8 @@ internal fun OwnMindMapPage(
     actions: OwnMapActions,
     maker: @Composable (Modifier) -> Unit,
     retry: @Composable () -> Unit = {},
+    /** Sends a failed map's request again, in the page's bar. */
+    retryAction: (@Composable () -> Unit)? = null,
     understand: @Composable (title: String) -> Unit = {},
 ) {
     var zoomed by rememberSaveable { mutableStateOf(false) }
@@ -282,6 +285,7 @@ internal fun OwnMindMapPage(
         // A request that made no map says why in the page, not over it.
         title = { if (made) LessonTitle(title) },
         actions = { if (listed) MapMenu(map, actions, onDelete = { deleting = true }) },
+        bottomBar = retryAction.takeIf { listed && !made },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             BeforeFold { beforeFold ->

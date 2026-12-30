@@ -8,6 +8,9 @@ import { tapAnswerSchema } from "../../sessions/tap-answer-contract";
 import { answerTimeZoneSchema, itemAnswerInputSchema } from "../contract";
 import { type OwnLevel } from "./placement-steps";
 
+/** The level only a language goal takes: past greetings and set phrases, before B1. */
+const CONVERSATIONAL = "conversational";
+
 export const ownLevelSchema = z
   .enum(["none", "basic", "intermediate", "advanced"])
   .meta({
@@ -15,6 +18,17 @@ export const ownLevelSchema = z
       "The learner's own level (nothing yet, basic, intermediate or advanced): where placement starts",
     id: "OwnLevel",
   }) satisfies z.ZodType<OwnLevel>;
+
+/** What a learner can say about their level. Every reading but a language's start takes `OwnLevel`. */
+export const statedLevelSchema = z
+  .enum(["none", "basic", CONVERSATIONAL, "intermediate", "advanced"])
+  .meta({
+    description:
+      "The level the learner says they have. `conversational` is for a language only: they get through a simple conversation, so their plan starts past greetings and set phrases",
+    id: "StatedLevel",
+  });
+
+export type StatedLevel = z.infer<typeof statedLevelSchema>;
 
 export const placementLengthSchema = z
   .enum(["quick", "wholeCourse"])
@@ -148,7 +162,11 @@ function fromCefrLevel(label: unknown): OwnLevel | null {
     : (CEFR_OWN_LEVELS.find((step) => score >= step.from)?.level ?? null);
 }
 
-/** Request level overrides the stored goal level, including a measured language level. */
+/**
+ * Request level overrides the stored goal level, including a measured language level. A language
+ * learner who holds a simple conversation (`conversational`) is `basic` everywhere but in where their
+ * plan starts (`loadLanguageStart`).
+ */
 export function getOwnLevel({
   goal,
   level,
@@ -161,6 +179,11 @@ export function getOwnLevel({
   }
 
   const stored = isJsonObject(goal.details) ? goal.details.level : null;
+
+  if (stored === CONVERSATIONAL) {
+    return "basic";
+  }
+
   const parsed = ownLevelSchema.safeParse(stored);
 
   return parsed.success ? parsed.data : fromCefrLevel(stored);

@@ -395,6 +395,32 @@
     <string name="plan_audience_general_detail">Lessons explain the field’s terms as they come up</string>
     <string name="plan_ask_remove_extras">Take exam strategy out of your plan?</string>
     <string name="plan_ask_change">Change your plan?</string>
+    <!-- Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard -->
+    <string name="plan_ask_chapters_easier">Easier chapters first?</string>
+    <!-- Over a list of the chapters a plan change puts first and the ones that wait -->
+    <string name="plan_ask_chapters_next">Change what comes next?</string>
+    <!-- Over the chapters a plan change moves to later in the course -->
+    <string name="plan_ask_chapters_later">Leave this for later?</string>
+    <!-- Over the chapters a plan change takes out of the learner's plan -->
+    <string name="plan_ask_chapters_out">Take this out of your plan?</string>
+    <!-- Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new. -->
+    <string name="plan_ask_easy_round">An easier round first?</string>
+    <!-- Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard -->
+    <string name="plan_change_chapters_easier">Easier chapters come first now.</string>
+    <!-- Over a list of the chapters a plan change put first and the ones that wait -->
+    <string name="plan_change_chapters_next">What comes next has changed.</string>
+    <!-- Over the chapters a plan change moved to later in the course -->
+    <string name="plan_change_chapters_later">This comes later now.</string>
+    <!-- Over the chapters a plan change took out of the learner's plan -->
+    <string name="plan_change_chapters_out">This is out of your plan.</string>
+    <!-- After a learner asked for easier lessons: a round over what they already met now comes before anything new. -->
+    <string name="plan_change_easy_round">An easier round comes first.</string>
+    <!-- Screen reader label of a chapter a plan change puts first -->
+    <string name="plan_chapter_next">Comes next</string>
+    <!-- Screen reader label of a chapter a plan change puts after others -->
+    <string name="plan_chapter_later">Comes later</string>
+    <!-- Screen reader label of a chapter a plan change takes out -->
+    <string name="plan_chapter_out">Leaves your plan</string>
     <string name="plan_change_after_official_date">That’s after the official exam date, %1$s.</string>
     <string name="plan_change_official_date">The official exam date is %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->

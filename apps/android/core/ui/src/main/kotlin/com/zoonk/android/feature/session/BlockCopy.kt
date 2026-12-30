@@ -69,6 +69,10 @@ fun blockTitle(block: StudyBlock): String {
             }
         }
 
+        block.easier == true -> {
+            stringResource(R.string.session_stop_easier_round)
+        }
+
         block.kind == StudyBlock.Kind.REVIEW -> {
             stringResource(R.string.session_block_review)
         }

@@ -1,4 +1,3 @@
-import { isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type PlayableActivityStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import {
@@ -54,11 +53,6 @@ export function finishDrawnPlay(state: LessonPlayerState, stepId: string): Lesso
   return state.drawnDone.includes(stepId)
     ? state
     : { ...state, drawnDone: [...state.drawnDone, stepId] };
-}
-
-/** The learner has already put a drawn board right, so nothing asks it again. */
-export function comesBackAfterMiss(step: PlayableLibraryStep): boolean {
-  return isRetryStep(step) && !isDrawnBoard(step);
 }
 
 /** A drawn board's score: how many situations went to their place on the first tap. */

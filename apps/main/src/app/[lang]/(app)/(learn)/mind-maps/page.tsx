@@ -36,7 +36,7 @@ async function MindMapsBody() {
     return (
       <LearnNoGoal
         bar={<LearnPageBar back={{ href: "/practice" }} root title={t("Mind maps")} />}
-        description={t("Each chapter’s ideas on one map, to review how they connect.")}
+        description={t("Mind maps of any topic or your own notes, and of each chapter you study.")}
         next="/mind-maps"
         title={t("Mind maps")}
       />

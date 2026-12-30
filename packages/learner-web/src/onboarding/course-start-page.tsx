@@ -239,6 +239,7 @@ async function CourseStartContent({ params, searchParams }: Props) {
     course: {
       id: course.id,
       instrument: course.instrument,
+      isLanguage: course.format === "language",
       quickTestMinutes: course.quickTestMinutes,
       title: course.title,
     },

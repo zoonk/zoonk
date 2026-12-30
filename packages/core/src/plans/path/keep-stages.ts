@@ -228,6 +228,7 @@ function leadStage({
 
 /** The path in order, in what stays put and what's cut again around it. */
 export function keepStages<Item extends ChapterLesson>({
+  ahead = new Set(),
   groups,
   items,
   opening = null,
@@ -235,6 +236,8 @@ export function keepStages<Item extends ChapterLesson>({
   prerequisites,
   studiedSkillIds,
 }: {
+  /** The topics the learner asked for next: they wait for nothing. */
+  ahead?: ReadonlySet<string>;
   groups: readonly SavedGroup[];
   items: readonly Slice<Item>[];
   /** The goal's lesson 1 while it leads: it waits for nothing. */
@@ -271,12 +274,38 @@ export function keepStages<Item extends ChapterLesson>({
     group: (item) => turns.get(item.key) ?? item.key,
     items: arranged,
     order: { kind: "learn" },
-    placed: new Set([...kept, ...(opening === null ? [] : [opening])]),
+    placed: new Set([
+      ...kept,
+      ...arranged.flatMap((item) => (ahead.has(item.skillId ?? "") ? [item.key] : [])),
+      ...(opening === null ? [] : [opening]),
+    ]),
     prerequisites,
     studiedSkillIds,
   });
 
   return collectSections({ ordered, places });
+}
+
+/**
+ * A topic saved in slices can hold several units once it's written, and a stage teaches one. The
+ * lessons a stage was saved with stay together, with the first of those units.
+ */
+function splitWritten<Item extends ChapterLesson>({
+  items,
+  stage,
+}: {
+  items: readonly Slice<Item>[];
+  stage: SavedStage;
+}): Slice<Item>[][] {
+  const saved = new Set(stage.items.map((item) => item.key));
+  const joined = joinSlices(items);
+  const first = joined.find((item) => !saved.has(item.key));
+
+  return runsOf(joined, (item) =>
+    saved.has(item.key) || (first && chapterKey(item) === chapterKey(first))
+      ? null
+      : chapterKey(item),
+  );
 }
 
 function collectSections<Item extends ChapterLesson>({
@@ -305,9 +334,8 @@ function collectSections<Item extends ChapterLesson>({
       stages: runsOf(rows, (item) => places.get(item.key)?.stage).flatMap((own) => {
         const stage = own[0] && places.get(own[0].key)?.stage;
 
-        // A topic saved in slices can hold several units once it's written, and a stage teaches one.
         return stage
-          ? runsOf(joinSlices(own), chapterKey).map((unit, index) => ({
+          ? splitWritten({ items: own, stage }).map((unit, index) => ({
               id: index === 0 ? stage.id : null,
               items: unit,
             }))

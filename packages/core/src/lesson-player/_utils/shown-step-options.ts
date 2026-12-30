@@ -5,6 +5,7 @@ import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
 import { showChoices, showLessonChoices } from "../../sessions/_utils/choice-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
+import { toBuildingStep } from "../grade-step-answer";
 import {
   type PlayableActivityStep,
   type PlayableLanguageStep,
@@ -120,9 +121,20 @@ function showScreen({ lesson, opener = false, seed, step }: Showing) {
   }
 
   if (step.kind === "spokenAnswer" && step.listening) {
+    const { fromMemory, listening } = step;
+
+    const building =
+      fromMemory && toBuildingStep({ listening, step, tiles: fromMemory.tiles }).exercise;
+
     return {
       ...step,
-      listening: showExercise({ exercise: step.listening, lesson, seed: `${seed}:listening` }),
+      ...(building && {
+        fromMemory: {
+          tiles: showExercise({ exercise: building, lesson, seed: `${seed}:building` })
+            .wordBankOptions,
+        },
+      }),
+      listening: showExercise({ exercise: listening, lesson, seed: `${seed}:listening` }),
     };
   }
 

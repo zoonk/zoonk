@@ -18,12 +18,14 @@ type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean
 export function LevelStep({
   initialLevel = null,
   instrument = null,
+  isLanguage,
   onAnswer,
   pending,
   testMinutes,
 }: StepProps & {
   initialLevel?: LevelChoice | null;
   instrument?: PlayedInstrument;
+  isLanguage: boolean;
   testMinutes: number;
 }) {
   const t = useExtracted();
@@ -41,6 +43,7 @@ export function LevelStep({
     >
       <LevelChoiceList
         instrument={instrument}
+        isLanguage={isLanguage}
         onChange={setLevel}
         readOnly={pending}
         testMinutes={testMinutes}

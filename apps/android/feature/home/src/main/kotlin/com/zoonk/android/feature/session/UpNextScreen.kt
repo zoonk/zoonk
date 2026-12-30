@@ -366,8 +366,10 @@ internal fun UpNextScreen(
                                 InlineFailure(stringResource(R.string.learn_save_failed), Modifier.padding(top = 8.dp))
                             }
                         }
-                        // An instrument's Review is a set to play, which no question explains.
-                        if (ready && stop.kind == StopKind.Review && stop.questions != null) ReviewIntro(Modifier.padding(top = 24.dp))
+                        // An instrument's Review is a set to play, and an easier round isn't timed by what fades.
+                        if (ready && stop.kind == StopKind.Review && stop.questions != null && !stop.easier) {
+                            ReviewIntro(Modifier.padding(top = 24.dp))
+                        }
                         if (written && stop.kind == StopKind.Lesson) {
                             Text(
                                 stringResource(R.string.session_next_lesson_ready),

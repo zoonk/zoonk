@@ -15,11 +15,7 @@ function reviewLesson({ lesson, writer, ...options }: LanguageLessonCheckInput &
     ...writer,
     ...options,
     lessonDescription: lesson.description,
-    screens: listLanguageReviewScreens({
-      content: lesson,
-      learnerLanguage: writer.learnerLanguage,
-      targetLanguage: writer.targetLanguage,
-    }),
+    screens: listLanguageReviewScreens({ content: lesson, place: writer }),
     writerModel: "openai/gpt-6.1-terra",
   });
 }

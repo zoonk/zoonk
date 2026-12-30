@@ -46,7 +46,10 @@ export type LessonPlayerLessonInput = PlayableLibraryLesson & Partial<ReaderScri
 
 export type LessonPlayerAnswer = LessonStepAnswer | { kind: "hook"; optionId: string };
 
-export type SpokenAnswerHeard = Pick<SpokenAnswerGrade, "transcript" | "words" | "wordsToPractice">;
+export type SpokenAnswerHeard = Pick<
+  SpokenAnswerGrade,
+  "transcript" | "transcriptRomanization" | "words" | "wordsToPractice"
+>;
 
 export type LessonStepResult = LessonStepCheckResult & {
   answerText: string | null;
@@ -214,7 +217,11 @@ export type LessonPlayerAdapters = {
     audio: Blob;
     durationMs: number;
     micStartupMs?: number;
+    /** Only for a screen of an earlier lesson that opens this one. */
+    runId?: string;
     stepId: string;
+    /** Whether a line to say from memory was shown first; absent for any other line. */
+    usedHelp?: boolean;
   }) => Promise<SpokenAnswerOutcome>;
   hint?: (input: ActivityHintInput & { stepId: string }) => Promise<ActivityHintOutcome>;
   runCode?: RunCode;

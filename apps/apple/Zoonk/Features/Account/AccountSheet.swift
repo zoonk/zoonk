@@ -239,7 +239,10 @@ struct AccountSheet: View {
     return self.destination(destination, isBeside: isBeside)
       // Inline like the hub: a page the sheet opens at can't take it from a hub shown before it.
       .toolbarTitleDisplayMode(.inline)
-      .navigationBarBackButtonHidden(isBeside && isSection)
+      // A deleted account leaves nothing to go back to: its page has Done.
+      .navigationBarBackButtonHidden(
+        isBeside && isSection || destination.isDeletion && session.account == nil
+      )
       .toolbar {
         if isBeside, isSection {
           ToolbarItem(placement: .topBarTrailing) {

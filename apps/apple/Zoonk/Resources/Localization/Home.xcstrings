@@ -519,6 +519,9 @@
     },
     "Your next lessons" : {
       "comment" : "Title over the button that gets the next lessons written"
+    },
+    "Say it" : {
+      "comment" : "Opens the word to say aloud again; \"it\" is the word"
     }
   },
   "version" : "1.0"

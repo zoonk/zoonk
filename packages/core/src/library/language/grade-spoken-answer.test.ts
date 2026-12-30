@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
@@ -32,6 +33,7 @@ import { appliedFixFixture } from "../../content-fixes/_test-utils/applied-fix";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import * as languageEvidence from "../../language/levels/record-language-evidence";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
+import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { moveOnFromHeldTakes } from "../../spoken-takes/_test-utils/move-on";
 import { gradeSpokenAnswer } from "./grade-spoken-answer";
@@ -40,6 +42,10 @@ import { matchSpokenAnswer } from "./spoken-answer-match";
 vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript", () => ({
   transcribeWithAzureSpeech: vi.fn(async () => null),
 }));
+
+const { started } = vi.hoisted(() => ({ started: [] as unknown[] }));
+
+vi.mock("@vercel/functions", () => ({ waitUntil: (work: unknown) => started.push(work) }));
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u;
 
@@ -68,10 +74,11 @@ function withShrunkTimestamps(recording: Uint8Array): Uint8Array {
 
 const FIELDS = { durationMs: 2400, timeZone: "America/Sao_Paulo" };
 
-/** Unless a test says otherwise, the recording judge hears what the transcript says. */
+/** Unless a test says otherwise, the recording judge hears what the transcript says, after the tips. */
 function judgeAgreesWithTranscript() {
   vi.mocked(assessPronunciation).mockImplementation(
     async ({ expectedText, language, transcriberHeard }) => {
+      await Promise.all(started);
       const heard = transcriberHeard ?? "";
       const { words } = matchSpokenAnswer({ expected: expectedText, heard, language });
 
@@ -84,20 +91,22 @@ function judgeAgreesWithTranscript() {
 
 const queuedTranscripts: string[] = [];
 
-/** What the no-speech check hears; any text means someone spoke. */
-let noSpeechCheckHears: string;
+/** What the second transcriber hears, when it isn't what the default one does. */
+let secondHears: string | null;
 
 function mockTranscript(text: string) {
   queuedTranscripts.push(text);
 }
 
-/** The default transcriber writes the queued transcripts in order; the no-speech check hears speech. */
+/** The default transcriber writes the queued transcripts in order, and the second hears the same. */
 function transcribeQueued() {
   queuedTranscripts.length = 0;
-  noSpeechCheckHears = "mm";
+  secondHears = null;
+  let heard: string | undefined;
 
   vi.mocked(transcribeSpeech).mockImplementation(async ({ model }) => {
-    const text = model === NO_SPEECH_CHECK_MODEL ? noSpeechCheckHears : queuedTranscripts.shift();
+    heard = model === NO_SPEECH_CHECK_MODEL ? heard : queuedTranscripts.shift();
+    const text = model === NO_SPEECH_CHECK_MODEL ? (secondHears ?? heard) : heard;
 
     if (text === undefined) {
       throw new Error("No transcript queued");
@@ -379,7 +388,11 @@ describe(gradeSpokenAnswer, () => {
     mockGuestSession(guest.id);
     mockTranscript("How much is the rent");
 
-    const result = await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
+    const result = await gradeSpokenAnswer({
+      audio: AUDIO,
+      fields: { ...FIELDS, usedHelp: true },
+      stepId: step.id,
+    });
 
     expect(result.status).toBe("graded");
 
@@ -402,7 +415,7 @@ describe(gradeSpokenAnswer, () => {
     );
 
     expect(attempt).toMatchObject({
-      answer: { kind: "spoken", transcript: "How much is the rent" },
+      answer: { kind: "spoken", transcript: "How much is the rent", usedHelp: true },
       durationMs: 2400,
       evidence: "guided",
       isCorrect: true,
@@ -517,6 +530,8 @@ describe(gradeSpokenAnswer, () => {
     const [step, user] = await Promise.all([createSpokenStep(), userFixture()]);
     mockSession(user.id);
 
+    secondHears = "How much is the tent?";
+
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(
       new Error("Language code 'ga' is not recognized."),
     );
@@ -550,9 +565,9 @@ describe(gradeSpokenAnswer, () => {
     const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
     const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(new Error("OpenAI is down"));
-    vi.mocked(assessPronunciation).mockRejectedValue(new Error("Gemini is down"));
+    secondHears = "";
 
-    await expect(send()).rejects.toThrow("Gemini is down");
+    await expect(send()).rejects.toThrow("Nobody could listen");
     await expect(db.$count(tables.attempts, eq(tables.attempts.stepId, step.id))).resolves.toBe(0);
 
     const usage = foundRow(
@@ -600,9 +615,7 @@ describe(gradeSpokenAnswer, () => {
 
     expect(first).toMatchObject({
       grade: {
-        wordsToPractice: [
-          { heard: "tent", takeClip: { endMs: 1000, startMs: 800 }, text: "rent?" },
-        ],
+        wordsToPractice: [{ heard: "tent", takeClip: { endMs: 1000, startMs: 800 }, text: "rent" }],
       },
     });
 
@@ -630,7 +643,7 @@ describe(gradeSpokenAnswer, () => {
         content: {
           language: "en",
           prompt: "Pergunte onde fica o cais.",
-          targetText: `Where is the ${word} and the train?`,
+          targetText: `Where is the ${word} and the bus?`,
         },
         kind: "spokenAnswer",
         lessonId: lesson.id,
@@ -659,61 +672,63 @@ describe(gradeSpokenAnswer, () => {
     ]);
 
     mockSession(learner.id);
-    mockTranscript("Where is the key and the rain?");
-    mockExplanation('Ouvimos "key" e "rain".');
+    // Each keeps about half of its word, too little to be that word misheard.
+    const saidWord = word.slice(Math.floor(word.length * 0.45));
+    mockTranscript(`Where is the ${saidWord} and the rubs?`);
 
     const result = await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
 
     expect(result.status === "graded" && result.grade.wordsToPractice).toStrictEqual([
       {
         audioUrl: `https://audio.test/${word}.mp3`,
-        heard: "key",
+        heard: saidWord,
         respelling: "kii",
+        romanization: null,
         status: "different",
         text: word,
         tip: "Soa como a letra K dita em inglês.",
       },
       {
         audioUrl: null,
-        heard: "rain",
+        heard: "rubs",
         respelling: null,
+        romanization: null,
         status: "different",
-        text: "train?",
+        text: "bus",
         tip: null,
       },
     ]);
 
-    expect(vi.mocked(explainSpokenAnswer).mock.calls.at(-1)?.[0]).toMatchObject({
-      words: [
-        { expected: word, heard: "key", respelling: "kii" },
-        { expected: "train?", heard: "rain" },
-      ],
-    });
+    expect(explainSpokenAnswer).not.toHaveBeenCalled();
   });
 
-  it("shares tips only across matching verdicts, keeping each recording's own evidence on retry", async () => {
+  it("shows a tip only for the close words the judge heard wrong", async () => {
     const step = await createSpokenStep();
-    const transcript = "How much is a Hent?";
+    const transcript = "How much is thee Hent?";
 
     const words = matchSpokenAnswer({
       expected: TARGET_TEXT,
       heard: transcript,
       language: "en",
-    }).words;
+    }).words.map((word) => ({ ...word, issue: null }));
 
-    const agreed = words.map((word) => ({ ...word, issue: null }));
     const correct = { heard: null, issue: null, status: "correct" as const, text: "the" };
-    const rentOnly = agreed.with(3, correct);
-    const rent = { issue: null, status: "different" as const, text: "rent?" };
 
-    async function take(verdict: typeof agreed, explanation?: string) {
+    vi.mocked(explainSpokenAnswer).mockImplementation(async ({ words: [word] }) =>
+      taskResult({ explanation: `Treine ${word?.expected}` }),
+    );
+
+    async function take(verdict: typeof words) {
       await signInLearner();
       mockTranscript(transcript);
-      judgeHears({ transcript, words: verdict });
 
-      if (explanation) {
-        mockExplanation(explanation);
-      }
+      vi.mocked(assessPronunciation).mockImplementation(async () => {
+        await Promise.all(started);
+
+        return { data: { transcript, words: verdict } } as Awaited<
+          ReturnType<typeof assessPronunciation>
+        >;
+      });
 
       const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
       const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
@@ -724,33 +739,89 @@ describe(gradeSpokenAnswer, () => {
       return result;
     }
 
-    const both = await take(agreed, "Treine the e rent.");
-    const one = await take(rentOnly, "Treine rent.");
-    const other = await take(rentOnly.with(4, { ...rent, heard: "Hand" }), "Ouvimos Hand.");
-    const same = await take(rentOnly.with(4, { ...rent, heard: "HENT" }));
+    const both = await take(words);
+    const rentOnly = await take(words.with(3, correct));
 
-    const missed = await take(
-      rentOnly.with(4, { ...rent, heard: null, status: "missed" }),
-      "Faltou rent.",
+    expect(both).toMatchObject({ grade: { explanation: "Treine the Treine rent" } });
+    expect(rentOnly).toMatchObject({ grade: { explanation: "Treine rent" } });
+
+    expect(explainSpokenAnswer).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes another phrase with the same meaning said from memory, whether they were taught it or not", async () => {
+    const [organization, lesson] = await Promise.all([
+      organizationFixture(),
+      libraryLessonFixture({ language: "en", targetLanguage: "sr" }),
+    ]);
+
+    const [asked, taught] = await Promise.all(
+      ["Хвала вам", "Добро, хвала. А Ви?"].map((sentence) =>
+        sentenceFixture({ organizationId: organization.id, sentence, targetLanguage: "sr" }),
+      ),
     );
 
-    expect(both).toMatchObject({ grade: { explanation: "Treine the e rent." } });
-    expect(one).toMatchObject({ grade: { explanation: "Treine rent." } });
-    expect(other).toMatchObject({ grade: { explanation: "Ouvimos Hand." } });
+    const provenance = { model: "test", promptVersion: "test", runId: crypto.randomUUID() };
 
-    expect(same).toMatchObject({
-      grade: { explanation: "Treine rent.", wordsToPractice: [{ heard: "HENT" }] },
+    await db.insert(tables.lessonSentences).values(
+      [
+        { sentence: asked, translation: "Thank you" },
+        { sentence: taught, translation: "Fine, thank you. And you?" },
+      ].flatMap(({ sentence, translation }, position) =>
+        sentence
+          ? [
+              {
+                explanation: "",
+                lessonId: lesson.id,
+                position,
+                sentenceId: sentence.id,
+                translation,
+                ...provenance,
+              },
+            ]
+          : [],
+      ),
+    );
+
+    const step = await libraryStepFixture({
+      content: {
+        language: "sr",
+        prompt: "Thank you",
+        targetText: "Хвала вам",
+        translation: "Thank you",
+      },
+      kind: "spokenAnswer",
+      lessonId: lesson.id,
+      sentenceId: asked?.id,
     });
 
-    expect(missed).toMatchObject({
-      grade: { explanation: "Faltou rent.", wordsToPractice: [{ heard: null }] },
-    });
-
-    expect(explainSpokenAnswer).toHaveBeenCalledTimes(4);
+    await signInLearner();
+    mockTranscript("Hvala.");
 
     await expect(
-      db.$count(tables.answerExplanations, eq(tables.answerExplanations.stepId, step.id)),
-    ).resolves.toBe(4);
+      gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
+    ).resolves.toMatchObject({ grade: { isCorrect: true, transcript: "Hvala." } });
+
+    mockTranscript("Захваљујем.");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "", isCorrect: true, score: 1 }),
+    );
+
+    await expect(
+      gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
+    ).resolves.toMatchObject({ grade: { isCorrect: true, score: 1, wordsToPractice: [] } });
+
+    mockTranscript("Dobar vam.");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "", isCorrect: false, score: 0 }),
+    );
+
+    await expect(
+      gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
+    ).resolves.toMatchObject({
+      grade: { explanation: null, isCorrect: false, wordsToPractice: [] },
+    });
   });
 
   it("explains a mistake once and reuses it for the next learner who says the same thing", async () => {
@@ -790,7 +861,7 @@ describe(gradeSpokenAnswer, () => {
       expectedSentence: TARGET_TEXT,
       learnerLanguage: "pt",
       targetLanguage: "en",
-      words: [{ expected: "rent?", heard: "hent" }],
+      words: [{ expected: "rent", heard: "hent" }],
     });
 
     for (const result of [first, second]) {
@@ -799,7 +870,7 @@ describe(gradeSpokenAnswer, () => {
           explanation: 'Ouvimos "hent". Comece "rent" com a língua curvada para trás.',
           isCorrect: false,
           score: 0.8,
-          wordsToPractice: [expect.objectContaining({ heard: "hent", text: "rent?" })],
+          wordsToPractice: [expect.objectContaining({ heard: "hent", text: "rent" })],
         },
         status: "graded",
       });
@@ -834,7 +905,7 @@ describe(gradeSpokenAnswer, () => {
   it("still grades the answer when the explanation can't be written", async () => {
     const [step, user] = await Promise.all([createSpokenStep(), userFixture()]);
     mockSession(user.id);
-    mockTranscript("How much is the hand?");
+    mockTranscript("How much is the hent?");
     vi.mocked(explainSpokenAnswer).mockRejectedValueOnce(new Error("provider down"));
     const flush = runDeferredWork();
 
@@ -864,7 +935,7 @@ describe(gradeSpokenAnswer, () => {
     const [step, user] = await Promise.all([createSpokenStep(), userFixture()]);
     mockSession(user.id);
     mockTranscript("");
-    noSpeechCheckHears = "";
+    secondHears = "";
 
     await expect(
       gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id }),

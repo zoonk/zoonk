@@ -53,7 +53,8 @@ enum PlanChangeEffect {
   }
 }
 
-/// Main's `PlanEffectDiff`: the lessons a change adds and takes out, and the topics they're from.
+/// Main's `PlanEffectDiff`: the chapters a change moves, or the lessons it adds and takes out and
+/// the topics they're from.
 /// `summary` false where the screen's own words already count the lessons. `repriced` says the
 /// learner accepted other numbers: the ones under it are today's, to answer again.
 struct PlanEffectDiff: View {
@@ -63,10 +64,10 @@ struct PlanEffectDiff: View {
   var title: String?
 
   var body: some View {
-    let moves = effect?.movesLessons == true && effect?.audience == nil
+    let moves = effect?.movesLessons == true && effect?.audience == nil && effect?.chapters == nil
     let topics = effect?.topics ?? []
 
-    if repriced || effect?.audience != nil || moves {
+    if repriced || effect?.audience != nil || moves || effect?.chapters != nil {
       VStack(alignment: .leading, spacing: 4) {
         if repriced {
           Group {
@@ -88,6 +89,10 @@ struct PlanEffectDiff: View {
         if let audience = effect?.audience {
           Text(PlanChangeEffect.audienceText(audience))
             .typeStyle(.note)
+        }
+
+        if let chapters = effect?.chapters {
+          MovedChapters(chapters: chapters)
         }
 
         if moves, let effect {

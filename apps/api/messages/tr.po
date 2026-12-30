@@ -41,25 +41,25 @@ msgid "Step {current, number} of {total, number}"
 msgstr "Adım {current, number} / {total, number}"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool}; sayfanı, kurslarını ve müşterilerin sorduğu soruları, seninle paylaştıkları ad ve e-posta adresleriyle birlikte okuyabilir. Düzenleme önerileri sunabilir; ekibin onaylayana kadar hiçbir şey değişmez."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "Hangi şirket?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "wdrFbL"
-msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool}; sayfanı, kurslarını ve müşterilerin sorduğu soruları, seninle paylaştıkları ad ve e-posta adresleriyle birlikte okuyabilir. Düzenleme önerileri sunabilir; ekibin onaylayana kadar hiçbir şey değişmez."
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "İptal et"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
 msgid "Connect"
 msgstr "Bağlan"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "İptal et"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"

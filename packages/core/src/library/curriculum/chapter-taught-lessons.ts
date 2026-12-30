@@ -5,6 +5,7 @@ import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
 import { type QuestionBank, getBankChapterFilter } from "../items/question-bank";
+import { isReadingLesson } from "../language/reading/reading-lesson-identity";
 
 const LEVEL_RANK = new Map(Object.values(CourseLevel).map((level, index) => [level, index]));
 
@@ -64,7 +65,11 @@ export async function loadChapterTaughtLessons({
             columns: { position: true },
             orderBy: { position: "asc" },
             where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
-            with: { lesson: { columns: { estimatedMinutes: true, id: true, title: true } } },
+            with: {
+              lesson: {
+                columns: { estimatedMinutes: true, id: true, identityKey: true, title: true },
+              },
+            },
           },
         },
       },
@@ -93,6 +98,7 @@ export async function loadChapterTaughtLessons({
       lessonId: entry.lesson.id,
       minutes: entry.lesson.estimatedMinutes,
       order: getCourseOrder({ lessonPosition: entry.position, placement }),
+      ...(isReadingLesson(entry.lesson) && { reading: true as const }),
       skillIds: [row.skillId],
       title: entry.lesson.title,
     }));

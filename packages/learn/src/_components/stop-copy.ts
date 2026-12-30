@@ -8,7 +8,7 @@ import { useExamQuestionCount } from "../exam/use-exam-question-count";
 import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 
 type NamedStop = Pick<GoalStop, "kind" | "number" | "title"> &
-  Partial<Pick<GoalStop, "characterName">>;
+  Partial<Pick<GoalStop, "characterName" | "easier">>;
 
 /**
  * What a stop is called wherever it's drawn: its own title, else what the learner does in it. Its
@@ -19,9 +19,17 @@ export function useStopTitle() {
   const tStop = useExtracted("stepKinds");
   const unitCallName = useUnitCallName();
 
-  return ({ characterName, kind, number, title }: NamedStop): string => {
+  return ({ characterName, easier, kind, number, title }: NamedStop): string => {
     if (title) {
       return title;
+    }
+
+    if (easier) {
+      return tStop({
+        description:
+          "The name of a study step: a short review a learner asked for after saying their lessons are too hard.",
+        message: "Easier round",
+      });
     }
 
     if (kind === "call" && characterName) {

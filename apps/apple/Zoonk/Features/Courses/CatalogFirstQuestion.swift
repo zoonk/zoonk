@@ -63,6 +63,7 @@ struct CatalogFirstQuestion: View {
         if secondary {
           continueLesson.buttonStyle(.outline)
         } else {
+          // main-action-in-page -- A public lesson's page, whose bar shows once this scrolled away.
           continueLesson.buttonStyle(.mainAction)
         }
       } else {

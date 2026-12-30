@@ -15,7 +15,6 @@ import { type ProgressCelebration } from "../../sessions/progress-celebration";
 import { getLearnerSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { trackCallCanDos } from "../units/can-do-events";
-import { conversationLearnerText } from "./_utils/conversation-script";
 import { finishConversationDay } from "./_utils/finish-conversation-day";
 import {
   type LanguageConversationCompletionInput,
@@ -124,12 +123,7 @@ async function runCompleteLanguageConversation({
     return { status: "notFound" };
   }
 
-  const reader = {
-    fresh: true,
-    language: owned.row.targetLanguage,
-    learnerText: conversationLearnerText,
-    userId,
-  };
+  const reader = { fresh: true, language: owned.row.targetLanguage, userId };
 
   if (owned.row.status === "completed") {
     return inLearnerScript(await finishConversationDay({ conversationId, input, learner }), reader);

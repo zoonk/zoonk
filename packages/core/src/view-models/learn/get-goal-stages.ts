@@ -10,7 +10,7 @@ import { readActiveSubscription } from "../../learner/facts/subscription";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { measureLessons, readGoalNumber } from "../../plans/_utils/goal-number";
 import { groupBySubject, loadStageCards, toStageRows } from "../../plans/_utils/stage-view";
-import { loadStartedItemIds } from "../../plans/path/load-path-inputs";
+import { loadStartedItems } from "../../plans/path/load-path-inputs";
 import { readPathItems } from "../../plans/path/path-items";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { listNumberedStages, listStages } from "../../plans/path/stages";
@@ -40,7 +40,7 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
     readSavedPlan(userId, goalId),
     readPathItems(userId, goalId),
     hasUnitCalls({ goalKind: goal.kind, readSubscription: readActiveSubscription, userId }),
-    loadStartedItemIds(db, goalId),
+    loadStartedItems(db, goalId),
   ]);
 
   if (!plan || !saved?.length) {
@@ -48,7 +48,7 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
   }
 
   const graph = parsePlanGraph(plan.graph);
-  const startedItemIds = new Set(started);
+  const startedItemIds = new Set(started.keys());
   const { items } = leaveOutCalls({ calls, items: saved, startedItemIds });
   const stages = listStages(items);
 

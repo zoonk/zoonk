@@ -14,7 +14,7 @@ describe(cleanLanguageLesson, () => {
         sameLanguage: false,
         targetLanguage: "en",
       }),
-    ).toStrictEqual({
+    ).toMatchObject({
       ...draft,
       tip: {
         ...draft.tip,
@@ -26,9 +26,32 @@ describe(cleanLanguageLesson, () => {
     });
   });
 
+  it("never leaves two words glued by a dash in one tile, and keeps the dash Russian needs", () => {
+    const content = languageLessonDraft();
+    const [first, second] = content.sentences;
+
+    const cleaned = cleanLanguageLesson({
+      content: {
+        ...content,
+        sentences: [
+          { ...first!, translation: "Hot tea—I'll have it here" },
+          { ...second!, sentence: "Это — чай" },
+        ],
+      },
+      knownWords: [],
+      sameLanguage: false,
+      targetLanguage: "ru",
+    });
+
+    expect(cleaned.sentences).toMatchObject([
+      { translation: "Hot tea, I'll have it here" },
+      { sentence: "Это — чай" },
+    ]);
+  });
+
   it("repairs a translation before publication and holds back a word with raw HTML", () => {
     const content = languageLessonDraft();
-    const inputs = { learnerLanguage: "pt", targetLanguage: "en", writerInput: {} };
+    const inputs = { learnerLanguage: "pt", targetLanguage: "en", writerInput: { level: "B1" } };
     const [first] = content.words;
 
     if (!first) {
@@ -46,31 +69,6 @@ describe(cleanLanguageLesson, () => {
     first.word = "<b>deposit</b>";
 
     expect(cleanWrittenLanguageLesson({ content, inputs })).toBeNull();
-  });
-
-  it("joins a recap's phrase to its meaning with a colon, never the comma other dashes become", () => {
-    const { summary } = cleanLanguageLesson({
-      content: languageLessonDraft({
-        summary: [
-          "“Is that right?” — pergunte se você entendeu.",
-          "'It's next to the bank' — diga que fica ao lado do banco.",
-          "`Is that right?` — pergunte se você entendeu.",
-          "“Could you…?” — mesmo entre amigos — soa educado.",
-          "“Actually” corrige: em “Monday—actually, Tuesday”, o dia é terça.",
-        ],
-      }),
-      knownWords: [],
-      sameLanguage: false,
-      targetLanguage: "en",
-    });
-
-    expect(summary).toStrictEqual([
-      "“Is that right?”: pergunte se você entendeu.",
-      "'It's next to the bank': diga que fica ao lado do banco.",
-      "`Is that right?`: pergunte se você entendeu.",
-      "“Could you…?” — mesmo entre amigos — soa educado.",
-      "“Actually” corrige: em “Monday—actually, Tuesday”, o dia é terça.",
-    ]);
   });
 
   it("drops wrong options that are right: the word itself, another new word, or a word of the sentence", () => {
@@ -98,6 +96,34 @@ describe(cleanLanguageLesson, () => {
     expect(cleaned.words[0]?.distractors).toStrictEqual(["income"]);
     expect(cleaned.sentences[0]?.distractors).toStrictEqual(["cost"]);
     expect(cleaned.sentences[0]?.translationDistractors).toStrictEqual(["renda"]);
+  });
+
+  it("gives a sound tip once, and only beside the respelling it explains", () => {
+    const draft = languageLessonDraft();
+    const [first, second] = draft.words;
+    const tip = "Termine com a boca bem aberta.";
+
+    const clean = (words: typeof draft.words) =>
+      cleanLanguageLesson({
+        content: { ...draft, words },
+        knownWords: [],
+        sameLanguage: false,
+        targetLanguage: "en",
+      }).words.map((word) => word.tip);
+
+    expect(
+      clean([
+        { ...first!, tip },
+        { ...second!, tip },
+      ]),
+    ).toStrictEqual([tip, null]);
+
+    expect(
+      clean([
+        { ...first!, pronunciation: null, tip },
+        { ...second!, tip },
+      ]),
+    ).toStrictEqual([null, tip]);
   });
 
   it("doesn't teach a word the unit already taught, or the same word twice", () => {
@@ -154,7 +180,7 @@ describe(cleanLanguageLesson, () => {
   it("drops practice without exactly one blank or whose wrong options are all the answer", () => {
     const [practice] = languageLessonDraft().practice;
 
-    const cleaned = cleanLanguageLesson({
+    const cleaned = cleanWrittenLanguageLesson({
       content: languageLessonDraft({
         practice: [
           { ...practice!, template: "How much is the rent?" },
@@ -163,12 +189,11 @@ describe(cleanLanguageLesson, () => {
           practice!,
         ],
       }),
-      knownWords: [],
-      sameLanguage: false,
-      targetLanguage: "en",
+      inputs: { learnerLanguage: "pt", targetLanguage: "en", writerInput: { level: "B1" } },
     });
 
-    expect(cleaned.practice).toStrictEqual([practice]);
+    expect(cleaned?.practice).toMatchObject([practice!]);
+    expect(cleaned?.practice).toHaveLength(1);
   });
 
   it("in the learner's own language, drops a word defined by itself", () => {
@@ -245,10 +270,10 @@ describe(cleanLanguageLesson, () => {
       targetLanguage: "en",
     });
 
-    expect(cleaned.tip.steps).toHaveLength(3);
-    expect(cleaned.tip.steps[0]?.marks).toStrictEqual(["How much is", "the rent?"]);
+    expect(cleaned.tip?.steps).toHaveLength(3);
+    expect(cleaned.tip?.steps[0]?.marks).toStrictEqual(["How much is", "the rent?"]);
 
-    expect(cleaned.tip.steps.map((step) => step.mistake)).toStrictEqual([
+    expect(cleaned.tip?.steps.map((step) => step.mistake)).toStrictEqual([
       "How much are the rent?",
       null,
       null,

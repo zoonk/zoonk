@@ -43,6 +43,7 @@ struct LessonStageView: View {
   private struct ShownPrompt: Equatable {
     let stepId: String
     let url: URL?
+    let line: URL?
   }
 
   private static let turnId = "turn"
@@ -178,12 +179,15 @@ struct LessonStageView: View {
     if let step = state.currentStep {
       let spokenMode = step.spokenAnswerMode(
         canSpeak: recording.input != nil, cantTalk: store.cantTalkToday,
-        cantListen: store.cantListenToday,
+        cantListen: store.cantListenToday, comesBack: state.isSecondTry,
         answer: state.currentAnswer,
         heard: state.currentResult?.heard)
       let prompt = ShownPrompt(
         stepId: step.id,
-        url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
+        url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday),
+        line: step.lineAudio(
+          spokenMode: spokenMode,
+          isShown: state.currentResult != nil || state.helped.contains(step.id)))
       let reply = ReplyLine(step: step, language: store.lesson?.targetLanguage)
       let shown = ShownVerdict(state)
       let sound = step.drawnBoard == nil ? state.countedVerdict(step.id) : nil
@@ -292,11 +296,13 @@ struct LessonStageView: View {
               .id(Self.screenId)
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
-                let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
+                let result = state.currentResult, let heard = result.heard, !result.isCorrect,
+                !result.isDisputed
               {
                 LessonSpokenWordsView(
-                  heard: heard, language: content.language,
-                  transcript: state.currentResult?.answerText,
+                  heard: heard, language: content.language, line: content.targetText,
+                  needsSound: content.romanization != nil,
+                  transcript: result.answerText,
                   take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
@@ -372,7 +378,8 @@ struct LessonStageView: View {
               ?? (shown == nil ? nil : store.spokenDisputes[step.id]?.barNote),
             band: band(shown, step: step, explains: explains)
           ) {
-            LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
+            LessonActionBar(
+              store: store, state: state, step: step, promptAudio: prompt.url ?? prompt.line)
           }
           .transformEnvironment(\.windowWidth) { width in
             if isPanelBeside, let pages { width = pages.primary }
@@ -408,7 +415,6 @@ struct LessonStageView: View {
         .preference(key: PaneSplitKey.self, value: spread != nil || isPanelBeside)
         .environment(\.passageBeside, spread?.passageBeside == true)
         .onPreferenceChange(VisibleRightAnswer.self) { visibleRightAnswer = $0 }
-        .environment(\.isLessonStepChecked, isChecked)
         .environment(\.answerArrives, !state.reviewing)
         .environment(
           \.lessonScreenHeight,
@@ -454,7 +460,9 @@ struct LessonStageView: View {
           : nil
       )
       .onChange(of: prompt, initial: true) { _, shown in
-        store.promptAudio.enter(prompt: shown.url, audio: audio)
+        store.promptAudio.enter(
+          prompt: shown.url, line: shown.line,
+          isSaid: shown.line != nil && state.currentResult != nil, audio: audio)
         if let reply {
           store.promptAudio.arrive(
             reply,
@@ -655,6 +663,7 @@ struct LessonActionBar: View {
 
       if let promptAudio {
         LessonAudioButton(url: promptAudio, style: .bar)
+          .disabled(recordInBar?.isRecording == true)
       } else if state.phase == .playing, let toolInBar, toolInBar.hasSound {
         ToolSoundButton(listen: toolInBar.listened)
       }

@@ -1489,6 +1489,16 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Accepter"
 
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "Impossible de te déconnecter. Réessaie."
+
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.xULGyE"
+msgid "Use another account"
+msgstr "Utiliser un autre compte"
+
 #: src/components/use-load-failed.ts
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
@@ -1689,11 +1699,6 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continuer"
 
-#: src/home/home-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Tes prochaines leçons, révisions et entraînements pour atteindre ton objectif."
-
 #: src/home/home-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
@@ -1847,12 +1852,12 @@ msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "Commence gratuitement, sans compte."
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, one {# chapitre} other {# chapitres}} · {lessons, plural, one {# leçon} other {# leçons}}"
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "Cr5XrH"
 msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
 msgstr "{count, plural, one {et # chapitre de plus} other {et # chapitres de plus}}"

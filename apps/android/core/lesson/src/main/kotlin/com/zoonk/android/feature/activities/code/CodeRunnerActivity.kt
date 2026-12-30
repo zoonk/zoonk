@@ -76,12 +76,12 @@ import com.zoonk.api.models.ActivityHintRequestWork
 import com.zoonk.api.models.ActivityHintRequestWorkCode
 import com.zoonk.api.models.ActivityHintRequestWorkCodeEditsInner
 import com.zoonk.api.models.ActivityHintRequestWorkCodeRun
-import com.zoonk.api.models.TutorActivityCodeRunnerFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFields
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeRunnerValue as CodeRunnerContent
-import com.zoonk.api.models.TutorActivityCodeRunnerFieldsMistakesInner as CodeRunnerMistake
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFieldsMistakesInner as CodeRunnerMistake
 
 val codeRunnerRenderer =
     ActivityRenderer(
@@ -389,7 +389,7 @@ private fun runWords(
 /** The program, with the lines the learner changes as fields. */
 @Composable
 private fun ProgramEditor(
-    fields: TutorActivityCodeRunnerFields,
+    fields: PlayableLibraryStepActivityContentCodeRunnerFields,
     language: ProgramLanguage,
     program: String,
     errorLine: Int?,

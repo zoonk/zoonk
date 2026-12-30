@@ -109,7 +109,7 @@ function BottomBarActions({
     <div
       className={cn(
         "bar-actions flex w-full flex-wrap items-center gap-2 lg:justify-end @max-[12rem]/bottom-bar:gap-[4px]",
-        "has-[>[data-slot=bottom-bar-ask]:only-child]:justify-end [&>[data-slot=bottom-bar-ask]:only-child>*]:grow-0",
+        "has-[>[data-slot=bottom-bar-ask]:only-child]:justify-end [&>[data-slot=bottom-bar-ask]:first-child>*]:grow-0",
         className,
       )}
       data-slot="bottom-bar-actions"
@@ -122,7 +122,7 @@ function BottomBarActions({
         </div>
       )}
       {secondary && (
-        <div className="contents" data-slot="bottom-bar-secondary">
+        <div className="bar-secondary contents" data-slot="bottom-bar-secondary">
           {secondary}
         </div>
       )}

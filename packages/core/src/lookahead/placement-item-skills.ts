@@ -46,7 +46,7 @@ export type PlacementItemSkill = ItemWritingSkill & {
   usedSituations: string[];
 };
 
-type PickingGoal = Pick<Goal, "details"> & {
+type PickingGoal = Pick<Goal, "details" | "kind"> & {
   examBlueprint: LearnerExamBlueprint | null;
   plan: { graph: unknown; settings: unknown } | null;
 };
@@ -62,7 +62,8 @@ async function readPickedSkillIds({
   nonObjectiveSkillIds: ReadonlySet<string>;
   skillIds?: string[];
 }): Promise<string[]> {
-  if (forPlacement && goal && !wantsPlacementQuestions(goal)) {
+  // A language's level test asks from its pair's own bank.
+  if (forPlacement && goal && (goal.kind === "language" || !wantsPlacementQuestions(goal))) {
     return [];
   }
 

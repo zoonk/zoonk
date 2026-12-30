@@ -35,6 +35,9 @@ internal class SentAnswer(
     val durationMs: Long,
 )
 
+/** What reached the server too late to count. */
+internal enum class LostPart { Answer, Text }
+
 internal enum class SittingPart { Opening, Question, Writing, Talk, Pause, Result }
 
 /**
@@ -115,6 +118,13 @@ internal class SkillTestViewModel(
     /** The answer or the text they last sent hasn't been taken yet, so nothing is graded without it. */
     val owesAnswer get() = unsent != null || owesText
 
+    var lost by mutableStateOf<LostPart?>(null)
+        private set
+
+    /** Opened once the time was up, all it knows is what this device never sent. */
+    var openedOver by mutableStateOf(false)
+        private set
+
     private var unsaved = false
 
     /** Which edit the text is at, so only the save that has its last one lets go of what this device keeps. */
@@ -127,7 +137,7 @@ internal class SkillTestViewModel(
     /** The time is up, or everything is in, and nothing on screen goes on. A call is heard out, whatever the clock says. */
     val waitsForResult
         get() =
-            sitting?.stage == SkillTest.Stage.FINISH || isTimeUp ||
+            sitting?.stage == SkillTest.Stage.FINISH || (isTimeUp && sitting?.stage != SkillTest.Stage.PAUSED) ||
                 (isOver && sitting?.stage == SkillTest.Stage.SPEAKING && !isTalking)
 
     val visit = Visit()
@@ -177,6 +187,11 @@ internal class SkillTestViewModel(
         if (before?.result == null && next.result != null) isNews = before != null
         // The call that stopped the clock is still on screen, to be made again.
         sitting = next.copy(conversation = next.conversation ?: before?.conversation)
+        if (before == null && next.stage == SkillTest.Stage.FINISH) {
+            openedOver = true
+            if (!draft?.value?.first().isNullOrBlank()) lost = LostPart.Text
+        }
+        if (next.result != null) draft?.remove()
         if (before == null || before.dueAt != next.dueAt) setClock(next)
         if (next.next?.itemId != before?.next?.itemId) {
             questionClock.restart()
@@ -258,7 +273,8 @@ internal class SkillTestViewModel(
         val sent = unsent ?: return
         begin(SittingPart.Question)
         val answered = store.answer(id, sent.itemId, sent.answer, sent.durationMs)
-        val isLast = (answered as? SittingAnswer.Read)?.sitting?.stage == SkillTest.Stage.FINISH && !isOver
+        if (answered.isTooLate) lost = LostPart.Answer
+        val isLast = (answered as? SittingAnswer.Read)?.sitting?.stage == SkillTest.Stage.FINISH && !answered.isTooLate && !isOver
         val finished = if (isLast) finishSitting() as? SittingAnswer.Read else null
         done(keep(finished ?: answered))
     }
@@ -324,11 +340,11 @@ internal class SkillTestViewModel(
         saving?.cancel()
         owesText = true
         begin(SittingPart.Writing)
-        val isTaken = keep(store.handInText(id, words)) && sitting?.stage != SkillTest.Stage.WRITING
-        if (isTaken) {
-            owesText = false
-            settleText()
-        }
+        val answer = store.handInText(id, words)
+        val isTaken = keep(answer) && sitting?.stage != SkillTest.Stage.WRITING
+        if (isTaken) owesText = false
+        if (answer.isTooLate || (answer.isRefused && sitting?.stage == SkillTest.Stage.SPEAKING)) lost = LostPart.Text
+        if ((answer as? SittingAnswer.Read)?.isSaved == true) settleText()
         done(isTaken)
     }
 
@@ -372,7 +388,11 @@ internal class SkillTestViewModel(
     /** What's owed goes first: a read would only say the time is up. */
     fun onReturn() {
         if (sitting == null || isTalking || busy != null || sitting?.result != null) return
-        if (isTimeUp && owesAnswer) retry() else readAgain()
+        val isAsking = sitting?.stage == SkillTest.Stage.QUESTION || sitting?.stage == SkillTest.Stage.WRITING
+        when {
+            isTimeUp && owesAnswer -> retry()
+            isTimeUp || !isAsking || deadline.let { it == null || now() < it } -> readAgain()
+        }
     }
 
     fun resume() {
@@ -438,6 +458,11 @@ internal class SkillTestViewModel(
             if (isShown) shown.send(started, Unit) else notShown.send(started, Unit)
         }
     }
+
+    private val SittingAnswer.isRefused get() = this is SittingAnswer.Read && !isSaved
+
+    private val SittingAnswer.isTooLate
+        get() = this is SittingAnswer.Read && !isSaved && sitting.stage == SkillTest.Stage.FINISH
 
     private companion object {
         val SAVE_AFTER = 1.5.seconds

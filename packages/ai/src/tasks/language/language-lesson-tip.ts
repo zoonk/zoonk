@@ -1,15 +1,15 @@
 import "server-only";
+import { completeTip } from "./complete-language-lesson";
 import {
   type LanguageLessonParams,
   type PublishedLanguageLesson,
-  formatLanguageLessonInputs,
   getSystemPrompt,
   runLanguageLessonTask,
 } from "./language-lesson";
+import { formatLanguageLessonInputs } from "./language-lesson-inputs";
 import {
   type LanguageLessonTip,
   buildTipOnlySchema,
-  completeTip,
   readLessonShape,
 } from "./language-lesson-schema";
 import tipPrompt from "./language-lesson-tip.prompt.md";

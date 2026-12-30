@@ -135,6 +135,11 @@ msgctxt "0xaxwl"
 msgid "answered"
 msgstr "답안 작성 완료"
 
+#. What Learn is for, above the way to log back in after a session ended
+msgctxt "10sowU"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "목표에 맞는 다음 레슨과 복습, 연습이에요."
+
 #. Over a missed idea's lesson, before its questions come back.
 msgctxt "19FYER"
 msgid "{count, plural, one {# question to redo} other {# questions to redo}}"
@@ -907,11 +912,6 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "대화 선택하기"
 
-#. What the plan shows, under its title until it can open
-msgctxt "FFbfwY"
-msgid "What you’ll study to reach your goal, and what it covers."
-msgstr "목표를 이루기 위해 배울 내용과 그 범위예요."
-
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1227,10 +1227,6 @@ msgstr "막힐 때마다 도와주는 AI 공부 짝꿍"
 msgctxt "LcGVaq"
 msgid "{count, plural, one {{arg1} question} other {{arg1} questions}}"
 msgstr "{count, plural, other {{arg1}개 문제}}"
-
-msgctxt "Lf6o_0"
-msgid "Speaking practice"
-msgstr "말하기 연습"
 
 #. A minimum this mock couldn't check; the argument is like '60 points'
 msgctxt "Lh42u7"
@@ -2479,10 +2475,6 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "“{arg1}”에 대해"
 
-msgctxt "flt2fw"
-msgid "An extra mock exam"
-msgstr "추가 모의고사"
-
 #. No hints on the test.
 msgctxt "fmRTHk"
 msgid "Hints"
@@ -2605,6 +2597,11 @@ msgstr "노란띠"
 msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
 msgstr "구매 내역을 확인하지 못했어요"
+
+#. Opens the word to say aloud again; "it" is the word
+msgctxt "i2o4w_"
+msgid "Say it"
+msgstr "소리 내어 말하기"
 
 #. Read by TalkBack on the top bar's goal button; %1$s is the goal's title.
 msgctxt "i8M5cY"
@@ -3179,11 +3176,6 @@ msgstr "그림을 열어 확대해 볼 수 있어요."
 msgctxt "vTQ1bR"
 msgid "{count, plural, one {# mission done} other {# missions done}}"
 msgstr "{count, plural, other {미션 #개 완료}}"
-
-#. What the mind maps page shows, under its title until it can open
-msgctxt "vbxemZ"
-msgid "Mind maps of any topic or your own notes, and of each chapter you study."
-msgstr "어떤 주제나 내 자료, 공부하는 각 챕터의 마인드맵을 만들 수 있어요."
 
 #. A mock exam's size when the exam's official guide doesn't state it
 #. %2$s is a duration, such as "4 hr".

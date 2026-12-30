@@ -84,6 +84,8 @@ import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.GateAsk
+import com.zoonk.android.navigation.GatePage
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.SignInGate
 import com.zoonk.android.ui.ActOn
@@ -170,7 +172,12 @@ fun LearnScreen(
                 }
 
                 LearnerAccess.SessionEnded -> {
-                    SignInGate(ended = true, navigator, padding)
+                    SignInGate(
+                        ask = GateAsk.LogInAgain,
+                        navigator,
+                        padding,
+                        page = GatePage(R.string.learn_title),
+                    )
                 }
 
                 LearnerAccess.Unavailable -> {

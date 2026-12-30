@@ -593,13 +593,13 @@
  * under it comes from the title's type role, never from the page.
  */
 [data-slot="page-top-bar"] {
-  --edge-under: 1.875rem;
+  --edge-under: var(--page-title-size, 1.875rem);
+}
 
-  [data-slot="page-top"]:has([data-title="headline"]) & {
-    --edge-under: 2.125rem;
+[data-slot="page-top"]:has([data-title="headline"]) {
+  --page-title-size: 2.125rem;
 
-    @media (width >= 40rem) {
-      --edge-under: 3rem;
-    }
+  @media (width >= 40rem) {
+    --page-title-size: 3rem;
   }
 }

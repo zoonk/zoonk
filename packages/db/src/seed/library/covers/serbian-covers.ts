@@ -3,15 +3,30 @@ import { cover } from "../content";
 import { type SeedCovers } from "../types";
 
 export const serbianCovers: SeedCovers = {
+  "ask-a-name": cover(
+    "name tag",
+    en("You've said who you are. Now find out who lives across the hall."),
+    en("Names and how you are"),
+  ),
+  "didnt-understand": cover(
+    "radio",
+    en("Marko talks fast, and you caught one word. Get him to say it again, slower."),
+    en("When you miss a word"),
+  ),
   "hello-and-thanks": cover(
-    "bread loaf",
-    en("The baker greets you and hands you the bread. Say something back."),
-    en("Your first greetings"),
+    "suitcase",
+    en("Your suitcase is heavy, there's no elevator, and Marko holds out a hand."),
+    en("Small favors"),
   ),
   "introduce-yourself": cover(
-    "dinner table",
-    en("Someone at the table asks who you are, and everyone stops eating to hear it."),
-    en("Who you are"),
+    "apartment building",
+    en("Your new neighbor opens the door as you walk by. Say something before it closes."),
+    en("Your first hello"),
+  ),
+  "meeting-someone-new": cover(
+    "coffee cup",
+    en("The whole conversation, from hello to goodbye, with nobody to help you."),
+    en("A first conversation"),
   ),
   "where-is-it": cover(
     "bus",

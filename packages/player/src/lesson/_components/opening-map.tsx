@@ -57,7 +57,7 @@ function OpeningMapIdea({
           {number}
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle>{idea.label ?? position}</ListRowTitle>
+          <ListRowTitle>{idea.label ? keepSpacedMarks(idea.label) : position}</ListRowTitle>
           {idea.label && <span className="sr-only">{position}</span>}
         </ListRowContent>
         {idea.icon && (

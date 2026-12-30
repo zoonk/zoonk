@@ -46,7 +46,7 @@ const BLOCK: StudyBlockDetail["block"] = {
 };
 
 function detailWith(questions: ReturnType<typeof question>[]): StudyBlockDetail {
-  return { block: BLOCK, hints: true, questions, sayIt: null, trueFalseLabels: "trueFalse" };
+  return { block: BLOCK, hints: true, questions, trueFalseLabels: "trueFalse" };
 }
 
 const feedback: StudyAnswerFeedback = {
@@ -83,27 +83,12 @@ describe(createQuestionBlockState, () => {
 
     expect(state.phase).toStrictEqual({ kind: "finishReady" });
   });
-
-  it("resumes at the say-it once the questions before it are answered", () => {
-    const detail = detailWith([question("a", { blank: false, isCorrect: true })]);
-
-    expect(createQuestionBlockState(detail, { answered: false, index: 1 })).toMatchObject({
-      index: 1,
-      phase: { kind: "answering" },
-    });
-
-    expect(createQuestionBlockState(detail, { answered: true, index: 1 }).phase).toStrictEqual({
-      kind: "finishReady",
-    });
-  });
 });
 
 describe(questionBlockReducer, () => {
-  const reduce = questionBlockReducer(2);
-
-  const start: QuestionBlockState = createQuestionBlockState(
-    detailWith([question("a"), question("b")]),
-  );
+  const detail = detailWith([question("a"), question("b")]);
+  const reduce = questionBlockReducer(detail);
+  const start: QuestionBlockState = createQuestionBlockState(detail);
 
   it("shows the grade after an answer", () => {
     const checking = reduce(start, {
@@ -137,20 +122,15 @@ describe(questionBlockReducer, () => {
     expect(end).toMatchObject({ index: 2, phase: { kind: "finishing" } });
   });
 
-  it("goes on from the say-it with its answer, to the end when it's last", () => {
-    const detail = detailWith([question("a")]);
-    const slot = { answered: false, index: 1 };
-    const atSayIt = reduce(createQuestionBlockState(detail, slot), { type: "next" });
+  it("goes past what was answered before when an earlier question is open again", () => {
+    const answered = { blank: false, isCorrect: true };
+    const reopened = detailWith([question("a"), question("b", answered), question("c")]);
 
-    expect(atSayIt).toMatchObject({ index: 1, phase: { kind: "answering" } });
-
-    const said = reduce(atSayIt, { isCorrect: false, type: "saidIt" });
-
-    expect(said).toMatchObject({
-      index: 2,
-      phase: { kind: "finishing" },
-      saidIt: { isCorrect: false },
+    const next = questionBlockReducer(reopened)(createQuestionBlockState(reopened), {
+      type: "next",
     });
+
+    expect(next).toMatchObject({ index: 2, phase: { kind: "answering" } });
   });
 
   it("keeps the question open when an answer couldn't be saved, to send again as it was first sent", () => {

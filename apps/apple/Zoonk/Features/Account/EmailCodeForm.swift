@@ -79,12 +79,14 @@ struct EmailCodeForm<Recovery: View>: View {
     VStack(spacing: 8) {
       if entry.code.needsNewCode {
         resendButton
+          // main-action-in-page -- Sign-in's steps keep Continue under their field.
           .buttonStyle(.mainAction)
           .keyboardShortcut(.defaultAction)
       } else {
         BusyButton(isBusy: entry.isVerifying, action: entry.submit) {
           submitLabel
         }
+        // main-action-in-page -- Sign-in's steps keep Continue under their field.
         .buttonStyle(.mainAction)
         .disabled(entry.isResending || (!entry.isVerifying && !entry.code.canSubmit))
         .keyboardShortcut(.defaultAction)

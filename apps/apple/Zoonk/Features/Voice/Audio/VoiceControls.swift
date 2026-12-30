@@ -79,6 +79,12 @@ final class RecordInBar {
   var note: BarNote? {
     line?.note
   }
+
+  /// The microphone is on or coming on, so a sound now would be in the take.
+  var isRecording: Bool {
+    guard let recorder else { return false }
+    return recorder.status == .acquiring || recorder.isRecording
+  }
 }
 
 enum RecordNote: Equatable {

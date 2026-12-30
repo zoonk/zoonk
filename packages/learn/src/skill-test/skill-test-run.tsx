@@ -10,11 +10,13 @@ import { SkillTestTimeUp } from "./skill-test-finish";
 import { SkillTestPaused } from "./skill-test-paused";
 import { SkillTestQuestion } from "./skill-test-question";
 import {
+  type SentPart,
   type SkillTestActions,
   type SkillTestPerson,
+  type SkillTestSaved,
   type SkillTestView,
 } from "./skill-test-types";
-import { forgetTextDraft } from "./use-text-draft";
+import { forgetTextDraft, useKeptText } from "./use-text-draft";
 
 /** The questions come first, so what's after them loads after the page and is in before they end. */
 const endScreen = createOnDemand(() => import("./skill-test-end"));
@@ -60,7 +62,17 @@ function toDeadline({ dueAt, now }: SkillTestView) {
 }
 
 /** The answer or the words sent last, until the server takes them: nothing is graded without them. */
-type Owed = { isSending: boolean; send: () => Promise<SkillTestView | null> };
+type Owed = { isSending: boolean; part: SentPart; send: () => Promise<SkillTestSaved | null> };
+
+/** Refused for good: a text once another was handed in or the time ran out, an answer only then. */
+function isRefused(part: SentPart, saved: SkillTestSaved | null) {
+  if (!saved || saved.isSaved) {
+    return false;
+  }
+
+  const { stage } = saved.view;
+  return stage === "finish" || (part === "text" && stage === "speaking");
+}
 
 function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial: SkillTestView }) {
   const [view, setView] = useState(initial);
@@ -72,6 +84,8 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   const [finishing, setFinishing] = useState(false);
   const [failures, setFailures] = useState(0);
   const [owed, setOwed] = useState<Owed | null>(null);
+  const [lost, setLost] = useState<SentPart | null>(null);
+  const keptText = useKeptText(initial.id);
   const isOver = useTimeLeft({ deadline }) === 0;
 
   /** False when it didn't go through. */
@@ -84,20 +98,33 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
         setDeadline(toDeadline(next));
         setIsTimeUp(false);
       }
+
+      if (next.result) {
+        forgetTextDraft(next.id);
+      }
     }
 
     return next !== null;
   };
 
-  const handIn = async (send: Owed["send"]) => {
-    setOwed({ isSending: true, send });
-    const next = await quietly(send());
+  const handIn = async ({ part, send }: Pick<Owed, "part" | "send">) => {
+    setOwed({ isSending: true, part, send });
+    const saved = await quietly(send());
+    const next = saved?.view ?? null;
     // Still on the text: the server's clock hadn't run out, so it counted too few words.
     const isTaken = keep(next) && !(view.stage === "writing" && next?.stage === "writing");
-    setOwed(isTaken ? null : { isSending: false, send });
+    setOwed(isTaken ? null : { isSending: false, part, send });
+    setLost(isTaken && isRefused(part, saved) ? part : null);
     setFailures((count) => (isTaken ? 0 : count + 1));
+
+    if (part === "text" && saved?.isSaved) {
+      forgetTextDraft(view.id);
+    }
+
     return isTaken;
   };
+
+  const sendText = (text: string) => handIn({ part: "text", send: () => actions.sendText(text) });
 
   const finish = async () => {
     setFinishing(true);
@@ -132,15 +159,22 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
 
   const readAgain = () => void quietly(actions.read()).then(keep);
 
+  // Opened once the time was up, all it knows is what this device never sent.
+  const fromDevice = keptText?.trim() ? ("text" as const) : null;
+  const fromServer = owed === null ? ("saved" as const) : null;
+  const opened = initial.stage === "finish" ? fromDevice : fromServer;
+
   useOnReturn(() => {
     if (isTalking || finishing || owed?.isSending || view.result) {
       return;
     }
 
+    const isExpired = deadline !== null && Date.now() >= deadline;
+
     // A read would only say the time is up.
     if (isTimeUp && owed) {
-      void handIn(owed.send);
-    } else {
+      void handIn(owed);
+    } else if (isTimeUp || !isExpired || (view.stage !== "question" && view.stage !== "writing")) {
       readAgain();
     }
   });
@@ -148,10 +182,14 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   return {
     /** The last answer opens the result with it, on the button that sent it. */
     answer: (answer: Parameters<SkillTestActions["answer"]>[0]) =>
-      handIn(async () => {
-        const next = await actions.answer(answer);
-        const isLast = next?.stage === "finish" && !isOver;
-        return isLast ? ((await quietly(finishSitting(actions))) ?? next) : next;
+      handIn({
+        part: "answer",
+        send: async () => {
+          const saved = await actions.answer(answer);
+          const isLast = saved?.isSaved && saved.view.stage === "finish" && !isOver;
+          const finished = isLast ? await quietly(finishSitting(actions)) : null;
+          return finished ? { isSaved: true, view: finished } : saved;
+        },
       }),
     deadline,
     endTalk: async (wasLive: boolean) => {
@@ -166,6 +204,7 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     isSilent,
     isTalking,
     isTimeUp,
+    lastSaved: lost ?? opened,
     onOver: () => setIsTimeUp(true),
     onTalk: () => {
       setIsSilent(false);
@@ -175,20 +214,14 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     readAgain,
     resume: async () => keep(await quietly(actions.resume())),
     retryFinish: () => void (hasTalked ? sendTalk() : finish()),
-    retryTimeUp: () => void (owed ? handIn(owed.send) : finish()),
-    sendText: async (text: string) => {
-      const isTaken = await handIn(() => actions.sendText(text));
-
-      if (isTaken) {
-        forgetTextDraft(view.id);
-      }
-
-      return isTaken;
-    },
+    retryTimeUp: () => void (owed ? handIn(owed) : finish()),
+    sendText,
     view,
     /** The time is up and nothing on screen still has something to send. */
     waitsForResult:
-      view.stage === "finish" || isTimeUp || (isOver && view.stage === "speaking" && !isTalking),
+      view.stage === "finish" ||
+      (isTimeUp && view.stage !== "paused") ||
+      (isOver && view.stage === "speaking" && !isTalking),
   };
 }
 
@@ -258,8 +291,9 @@ export function SkillTestRun({
         busy={finishing || test.owed?.isSending === true}
         exitHref={exitHref}
         failures={failures}
-        isSaved={test.owed === null}
+        isOwed={test.owed !== null}
         isTimeUp={isOver}
+        lastSaved={test.lastSaved}
         onFinish={() => void test.finish()}
         onRetry={test.retryTimeUp}
         view={view}

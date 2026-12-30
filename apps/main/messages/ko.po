@@ -536,9 +536,9 @@ msgid "We couldn’t find this map"
 msgstr "이 마인드맵을 찾을 수 없어요"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "VrVzoC"
-msgid "Each chapter’s ideas on one map, to review how they connect."
-msgstr "각 챕터의 내용을 한 장의 마인드맵으로 보며 서로 어떻게 연결되는지 복습할 수 있어요."
+msgctxt "5AlwIX"
+msgid "Mind maps of any topic or your own notes, and of each chapter you study."
+msgstr "어떤 주제나 내 자료, 공부하는 각 챕터의 마인드맵을 만들 수 있어요."
 
 #: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
 msgctxt "aw3guc"
@@ -1084,12 +1084,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "첫 레슨을 마치면 볼 수 있어요."
 
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "레슨 시작하기"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1425,6 +1419,11 @@ msgstr "띠, 두뇌력, 공부한 날, 정답 수와 가장 잘 공부하는 시
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "학습한 날"
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "레슨 시작하기"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
@@ -1766,14 +1765,14 @@ msgid "You’ll use it on zoonk.com to approve changes."
 msgstr "zoonk.com에서 변경 사항을 승인할 때 사용해요."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.gvrTnc"
-msgid "Confirm with passkey"
-msgstr "패스키로 확인"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
 msgstr "취소"
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.gvrTnc"
+msgid "Confirm with passkey"
+msgstr "패스키로 확인"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1982,16 +1981,16 @@ msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "변경 사항 승인"
 
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "l7LrIx"
-msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "월간 한도에 도달했어요. 한도를 올릴 때까지 이미지를 만들지 않아요."
-
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "완료"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "월간 한도에 도달했어요. 한도를 올릴 때까지 이미지를 만들지 않아요."
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2033,6 +2032,16 @@ msgstr "내 수준에서 시작해 보세요."
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "어느 기업인가요?"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "{brand}에서 사용하는 계정으로 로그인하세요"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "{email} 계정으로 Zoonk에 로그인되어 있어요."
 
 #: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
@@ -2283,14 +2292,14 @@ msgid "Go to the home page"
 msgstr "홈으로 가기"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
-msgctxt "join.P6PLpi"
-msgid "Join"
-msgstr "참여하기"
-
-#: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
 msgstr "잘되지 않았어요. 이 페이지를 새로고침하고 다시 시도해 보세요."
+
+#: src/app/[lang]/join/[invitationId]/join-button.tsx
+msgctxt "join.P6PLpi"
+msgid "Join"
+msgstr "참여하기"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
@@ -2306,11 +2315,6 @@ msgstr "이 계정으로는 초대를 받을 수 없어요"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "{email}(으)로 로그인되어 있어요. 다른 이메일로 보낸 초대이거나 만료되었을 수 있어요."
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "다른 계정 사용하기"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"
@@ -3482,9 +3486,11 @@ msgid "A lesson on sound waves in the iPhone app, with two waves that cancel out
 msgstr "iPhone 앱의 음파 레슨. 두 파동이 서로 상쇄돼요."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.RRgO4I"
-msgid "A piano lesson in the Android app, just answered right."
-msgstr "Android 앱에서 피아노 레슨 문제를 막 맞힌 모습."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr "지구의 층을 배우는 레슨: 그림의 숫자와 이름을 연결해 보세요."
 
 #. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
 #: src/components/marketing/app-download/download-page.tsx
@@ -3505,9 +3511,12 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "로그인하면 휴대폰, 태블릿, 컴퓨터에서 내 계획을 볼 수 있어요."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.PNfTCk"
-msgid "A practice call in Spanish on a phone."
-msgstr "휴대폰으로 스페인어 말하기 연습 대화를 하는 모습."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/conversation-practice.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.D55qtO"
+msgid "A practice call in progress: both sides of the conversation so far."
+msgstr "진행 중인 대화 연습: 지금까지 나눈 대화가 양쪽 모두 표시돼요."
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.AgVBGg"
@@ -3610,12 +3619,6 @@ msgid "Lessons you’ll actually finish."
 msgstr "끝까지 마칠 수 있는 레슨."
 
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dxRYMT"
-msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr "지구의 층을 배우는 레슨: 그림의 숫자와 이름을 연결해 보세요."
-
-#: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
 msgstr "개인 튜터가 화면에 나온 연습 문제에 답하는 모습."
@@ -3667,13 +3670,6 @@ msgstr "마지막 질문에 밑줄을 긋고 그 효과를 설명한 요청 녹�
 msgctxt "marketing.vdLuVP"
 msgid "A question in a timed mock exam, with its clock at the top."
 msgstr "상단에 시계가 있는 시간 제한 모의고사 문제."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/conversation-practice.tsx
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.D55qtO"
-msgid "A practice call in progress: both sides of the conversation so far."
-msgstr "진행 중인 대화 연습: 지금까지 나눈 대화가 양쪽 모두 표시돼요."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -4397,6 +4393,7 @@ msgctxt "marketing.3NQ7JK"
 msgid "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free."
 msgstr "실제로 겪을 상황에서 등장인물과 소리 내어 말하고, 말한 내용에 대한 피드백을 받아 보세요. 무료로 시작해 보세요."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7umC1q"
 msgid "A practice call about renting a flat, with the landlord’s name and the situation."
@@ -6286,6 +6283,7 @@ msgctxt "marketing.QrixiC"
 msgid "The words for the situations you’ll be in, and someone to say them to first."
 msgstr "앞으로 마주할 상황에 필요한 표현과 먼저 말해 볼 상대."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.CI9J48"
@@ -7069,16 +7067,6 @@ msgid "Code from the email"
 msgstr "이메일로 받은 코드"
 
 #: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.gdlGkp"
-msgid "Send a new code"
-msgstr "새 코드 보내기"
-
-#: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.q5Xl0M"
-msgid "Verify"
-msgstr "인증"
-
-#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "다시 보내기"
@@ -7087,6 +7075,16 @@ msgstr "다시 보내기"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "취소"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.gdlGkp"
+msgid "Send a new code"
+msgstr "새 코드 보내기"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.q5Xl0M"
+msgid "Verify"
+msgstr "인증"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.4TJvmu"

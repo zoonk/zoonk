@@ -211,12 +211,13 @@ private struct MissingPerson: View {
           }
         } description: {
           if request.outcome == false { PageIssueNote(issue: .failed) }
-        } actions: {
+        }
+        .bottomBar {
           BusyButton(isBusy: request.isRunning) {
             request.run { await store.block(name, on: false) }
           } label: {
             Text("Undo", tableName: "People", comment: "Unblock this person.")
-          }.buttonStyle(.outline)
+          }.buttonStyle(.mainAction)
         }
       } else if !session.state.isSignedOut && store.blocked.state == .loading {
         PageLoading()

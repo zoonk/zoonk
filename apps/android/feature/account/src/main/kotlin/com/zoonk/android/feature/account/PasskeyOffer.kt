@@ -1,14 +1,21 @@
 package com.zoonk.android.feature.account
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -18,12 +25,12 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.R
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.Visit
-import com.zoonk.android.navigation.CenteredMessage
 import com.zoonk.android.ui.HostSheets
 import com.zoonk.android.ui.SheetWindow
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import kotlinx.coroutines.Job
@@ -119,14 +126,20 @@ internal fun PasskeyOffer(signUp: SignUpViewModel) {
     VisitOf(signUp.visit)
     HostSheets(signUp.window)
 
-    CenteredMessage(
-        icon = R.drawable.ic_scan_face,
-        title = stringResource(R.string.account_passkey_offer_title),
-        description = stringResource(R.string.account_passkey_offer_description),
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        iconSize = 48.dp,
-        iconTint = MaterialTheme.colorScheme.onSurface,
-    )
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_scan_face), contentDescription = null, modifier = Modifier.size(48.dp))
+        StepTitle(stringResource(R.string.account_passkey_offer_title), textAlign = TextAlign.Center)
+        Text(
+            text = stringResource(R.string.account_passkey_offer_description),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 /** [PasskeyOffer]'s two ways on, for the task's bottom bar. */

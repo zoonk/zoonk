@@ -12,7 +12,9 @@ import { loadSkippedActivities } from "../language/activities/skipped-activities
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
+import { withTaughtWordings } from "../language/words/taught-wordings";
 import { toLearnerScope } from "../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../learner/facts/learning-profile";
 import {
@@ -269,11 +271,14 @@ export async function getPlayableLibraryLesson({
   if (cached.result.status !== "ready") {
     return session
       ? inLearnerScript(cached.result, { language: cached.targetLanguage, userId: session.user.id })
-      : cached.result;
+      : inDefaultScript(cached.result, cached.targetLanguage);
   }
 
   if (!session) {
-    return { lesson: toOutline(cached.result.lesson), status: "sessionRequired" };
+    return {
+      lesson: inDefaultScript(toOutline(cached.result.lesson), cached.targetLanguage),
+      status: "sessionRequired",
+    };
   }
 
   const learner = toLearnerScope(session);
@@ -293,13 +298,19 @@ export async function getPlayableLibraryLesson({
     readReadingScripts(userId),
   ]);
 
-  const figures = await appliedFigures({
-    learner,
-    lessonId,
-    stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
-  });
-
-  const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
+  const [figures, steps] = await Promise.all([
+    appliedFigures({
+      learner,
+      lessonId,
+      stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
+    }),
+    withTaughtWordings({
+      languages: lesson,
+      lessonIds: [lesson.id],
+      steps: filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps }),
+      userId,
+    }),
+  ]);
 
   const reader = getReaderScriptView({
     language: lesson.targetLanguage,

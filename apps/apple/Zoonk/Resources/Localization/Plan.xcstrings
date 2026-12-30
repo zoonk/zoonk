@@ -2217,6 +2217,45 @@
     },
     "More stages" : {
       "comment" : "A row on the list of a plan's numbered stages: shows and hides the ones far ahead"
+    },
+    "Change what comes next?" : {
+      "comment" : "Over a list of the chapters a plan change puts first and the ones that wait"
+    },
+    "Comes later" : {
+      "comment" : "Screen reader label of a chapter a plan change puts after others"
+    },
+    "Comes next" : {
+      "comment" : "Screen reader label of a chapter a plan change puts first"
+    },
+    "Leave this for later?" : {
+      "comment" : "Over the chapters a plan change moves to later in the course"
+    },
+    "Leaves your plan" : {
+      "comment" : "Screen reader label of a chapter a plan change takes out"
+    },
+    "Take this out of your plan?" : {
+      "comment" : "Over the chapters a plan change takes out of the learner's plan"
+    },
+    "This comes later now." : {
+      "comment" : "Over the chapters a plan change moved to later in the course"
+    },
+    "This is out of your plan." : {
+      "comment" : "Over the chapters a plan change took out of the learner's plan"
+    },
+    "What comes next has changed." : {
+      "comment" : "Over a list of the chapters a plan change put first and the ones that wait"
+    },
+    "An easier round comes first." : {
+      "comment" : "After a learner asked for easier lessons: a round over what they already met now comes before anything new."
+    },
+    "An easier round first?" : {
+      "comment" : "Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new."
+    },
+    "Easier chapters come first now." : {
+      "comment" : "Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard"
+    },
+    "Easier chapters first?" : {
+      "comment" : "Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard"
     }
   },
   "version" : "1.0"

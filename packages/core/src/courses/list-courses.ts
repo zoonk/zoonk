@@ -4,6 +4,7 @@ import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { MAIN_SUBJECT } from "./_utils/saved-subjects";
 import { getCoursePromise } from "./course-landing-page";
 
@@ -109,11 +110,16 @@ async function findCourses(page: Parameters<typeof findCourseCards>[0]) {
 
   return courses
     .filter((course) => hasBrandOrganization(course))
-    .map(({ landingPage, ...course }) => ({
-      ...course,
-      audienceTwin: twins.has(getTwinKey(course)),
-      promise: getCoursePromise({ description: course.description, landingPage }),
-    }));
+    .map(({ landingPage, ...course }) =>
+      inDefaultScript(
+        {
+          ...course,
+          audienceTwin: twins.has(getTwinKey(course)),
+          promise: getCoursePromise({ description: course.description, landingPage }),
+        },
+        course.targetLanguage,
+      ),
+    );
 }
 
 export type CourseWithOrg = Awaited<ReturnType<typeof findCourses>>[number];

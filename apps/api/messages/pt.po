@@ -41,25 +41,25 @@ msgid "Step {current, number} of {total, number}"
 msgstr "Passo {current, number} de {total, number}"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool} pode ler sua página, seus cursos e as perguntas dos clientes, incluindo os nomes e e-mails que eles compartilham com você. Também pode sugerir mudanças, que só entram em vigor depois que sua equipe aprovar."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "Qual empresa?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "wdrFbL"
-msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool} pode ler sua página, seus cursos e as perguntas dos clientes, incluindo os nomes e e-mails que eles compartilham com você. Também pode sugerir mudanças, que só entram em vigor depois que sua equipe aprovar."
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancelar"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
 msgid "Connect"
 msgstr "Conectar"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancelar"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"

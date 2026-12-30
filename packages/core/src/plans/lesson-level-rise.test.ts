@@ -2,6 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { uniqueLanguage } from "../_test-utils/unique-language";
 import { addSkillEvidence } from "../language/levels/record-language-evidence";
 import { LEVEL_WINDOW_ANSWERS } from "../sessions/_utils/level-window";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -30,7 +31,7 @@ async function setup(details: Record<string, unknown>) {
     ],
   });
 
-  const pair = { language: "en", targetLanguage: `x${crypto.randomUUID().slice(0, 8)}` };
+  const pair = { language: "en", targetLanguage: uniqueLanguage() };
 
   const { goal, plan } = await unplannedGoalFixture({
     ...pair,

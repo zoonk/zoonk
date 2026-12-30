@@ -1,8 +1,10 @@
-import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
+import { type ChapterMoves, moveChapters } from "./chapter-moves";
+import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
 import { type Slice } from "./cut-visits";
+import { type OpenStage, fillOpenStage } from "./fill-open-stage";
 import { type CutStage, type PathSection, cutLevels, keepStages } from "./keep-stages";
-import { type SavedStop, listOpeningChapters } from "./opening-chapters";
-import { orderStageChapters } from "./order-stage-chapters";
+import { type SavedStop } from "./opening-chapters";
+import { orderFromFirst } from "./order-from-first";
 import {
   type CutCloser,
   type CutGroup,
@@ -25,69 +27,25 @@ type StageInput<Item> = {
   oneFight?: boolean;
   /** The goal's lesson 1, which the learner may already be playing: it opens the path. */
   openingKey?: string | null;
+  openStage?: OpenStage | null;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
   order: ChapterOrder;
   maxStage?: number;
+  /** The chapters the learner moved, which wait for nothing they build on. */
+  chapterMoves?: ChapterMoves;
+  coursePlaces?: ReadonlyMap<string, number>;
   studiedSkillIds?: ReadonlySet<string>;
 };
 
-function listOpening<Item extends ChapterLesson>({
-  first,
-  items,
-  order,
-  saved: { fixed, stops },
-}: Pick<StageInput<Item>, "items" | "order"> & {
-  first: Item | undefined;
-  saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
-}) {
-  if (first) {
-    return [{ key: chapterKey(first), round: first.round }];
-  }
-
-  // Turns between subjects come out the same however far the learner is; following the chapters
-  // they began would change whose turn is next.
-  return order.kind === "mixed" ? [] : listOpeningChapters({ items, kept: fixed, saved: stops });
-}
-
-function orderFromFirst<Item extends ChapterLesson>({
-  first,
-  items,
-  order,
-  prerequisites,
-  saved,
-  studiedSkillIds,
-}: Pick<StageInput<Item>, "items" | "order" | "prerequisites" | "studiedSkillIds"> & {
-  first: Item | undefined;
-  saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
-}): Item[] {
-  const opening = listOpening({ first, items, order, saved });
-  const rest = items.filter((item) => item !== first);
-  const input = { opening, order, prerequisites, studiedSkillIds };
-
-  if (!first) {
-    return orderStageChapters({ ...input, items });
-  }
-
-  if (order.kind !== "mixed") {
-    return [first, ...orderStageChapters({ ...input, items: rest })];
-  }
-
-  // It counts in its subject's first set, so the next subject comes right after that set.
-  const path = orderStageChapters({
-    ...input,
-    items: [first, ...rest],
-    placed: new Set([first.key]),
-  });
-
-  return [first, ...path.filter((item) => item !== first)];
-}
-
 function buildSections<Item extends ChapterLesson>({
+  chapterMoves,
+  coursePlaces,
   groups,
   items,
   oneFight = false,
   openingKey,
+  openStage = null,
   order,
   prerequisites,
   saved,
@@ -97,26 +55,36 @@ function buildSections<Item extends ChapterLesson>({
   const fixed = new Set(begun.flatMap((group) => group.stages.map((stage) => stage.id)));
   const first = items.find((item) => item.key === openingKey);
 
-  const ordered = orderFromFirst({
-    first,
-    items,
-    order,
-    prerequisites,
-    saved: { fixed, stops: saved },
-    studiedSkillIds,
+  const { ahead, items: ordered } = moveChapters({
+    chapterMoves,
+    items: orderFromFirst({
+      coursePlaces,
+      first,
+      items,
+      order,
+      prerequisites,
+      saved: { fixed, stops: saved },
+      studiedSkillIds,
+    }),
+    started: new Set(saved.flatMap((stop) => (stop.started ? [stop.key] : []))),
   });
 
   // A company's lessons can come after someone started the first, so its few stages are cut again.
-  return oneFight || begun.length === 0
-    ? [{ group: null, stages: cutLevels(ordered, { opens: true }) }]
-    : keepStages({
-        groups,
-        items: ordered,
-        opening: first?.key ?? null,
-        prerequisites,
-        saved,
-        studiedSkillIds,
-      });
+  if (oneFight || begun.length === 0) {
+    return [{ group: null, stages: cutLevels(ordered, { opens: true }) }];
+  }
+
+  const sections = keepStages({
+    ahead,
+    groups,
+    items: ordered,
+    opening: ahead.size > 0 ? null : (first?.key ?? null),
+    prerequisites,
+    saved,
+    studiedSkillIds,
+  });
+
+  return openStage ? fillOpenStage({ openStage, sections }) : sections;
 }
 
 /**

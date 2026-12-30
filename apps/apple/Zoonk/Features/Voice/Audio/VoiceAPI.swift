@@ -15,8 +15,10 @@ struct VoiceAPI: Sendable {
     studySessionId: String?,
     recording: VoiceRecording,
     token: String,
+    openedRunId: String? = nil,
+    usedHelp: Bool? = nil,
     mistake: SpokenMistakeTarget? = nil,
-    sayItBlockId: String? = nil
+    blockId: String? = nil
   ) async throws -> Refusable<Components.Schemas.SpokenAnswerGrade> {
     try await clients.perform(token: token) { client in
       var parts: [Components.Schemas.SpokenAnswerRequest] = [
@@ -33,6 +35,14 @@ struct VoiceAPI: Sendable {
 
       if let micStartupMs = recording.micStartupMs {
         parts.append(.micStartupMs(.init(payload: .init(body: HTTPBody(String(micStartupMs))))))
+      }
+
+      if let openedRunId {
+        parts.append(.runId(.init(payload: .init(body: HTTPBody(openedRunId)))))
+      }
+
+      if let usedHelp {
+        parts.append(.usedHelp(.init(payload: .init(body: HTTPBody(String(usedHelp))))))
       }
 
       if let mistake {
@@ -61,9 +71,9 @@ struct VoiceAPI: Sendable {
         }
       }
 
-      // A practice or review block's say-it, graded once for its block.
-      if mistake == nil, let sayItBlockId {
-        parts.append(.blockId(.init(payload: .init(body: HTTPBody(sayItBlockId)))))
+      // A question of a block played on its lesson screen.
+      if mistake == nil, let blockId {
+        parts.append(.blockId(.init(payload: .init(body: HTTPBody(blockId)))))
       }
 
       let output = try await client.createSpokenAnswer(

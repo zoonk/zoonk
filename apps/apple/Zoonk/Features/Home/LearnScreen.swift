@@ -26,13 +26,7 @@ struct LearnScreen: View {
     case .signedOut(sessionEnded: true):
       // The plan is still in the account, so this leads back to it instead of a first goal built
       // again as a guest.
-      SignInGate(sessionEnded: true)
-        .described(
-          by: LocalizedStringResource(
-            "Your next lessons, reviews and practice for your goal.", table: "Home",
-            comment: "What Learn is for, above the way to log back in after a session ended")
-        )
-        .lonePage()
+      SignInGate(ask: .logInAgain, page: .init(LearnTitle.learn))
     case .signedOut(sessionEnded: false):
       // Signed out, Learn is the app's front door, as main's home page is the web's.
       LearnStartGoal(isVisitor: true)
@@ -384,6 +378,7 @@ private struct LearnSetupWait: View {
             } label: {
               Text("Start", tableName: "Session")
             }
+            // main-action-in-page -- The next lesson starts from under its picture.
             .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
           }
         }.listRowSeparator(.hidden)
@@ -431,14 +426,12 @@ private struct LearnGoalPaused: View {
 
   var body: some View {
     if goal.status == .completed {
-      StateMessage {
-        Label {
-          Text(
+      EmptyPage(title: LearnTitle.learn) {
+        EmptyMessage(
+          title: Text(
             "You finished your \(goal.displayName) goal", tableName: "Home",
-            comment: "Learn for a finished goal")
-        } icon: {
-          Image(systemName: "flag.checkered")
-        }
+            comment: "Learn for a finished goal"),
+          systemImage: "flag.checkered")
       }
       .bottomBar {
         newGoal(prominent: true)

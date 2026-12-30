@@ -37,6 +37,7 @@ import com.zoonk.api.models.WrittenProjection
  * still missing otherwise, then what a part under its own minimum needs. Never 0, never the objective's percent copied.
  */
 @Composable
+@Suppress("MainActionInPage") // The way to fill the section it ends.
 internal fun WrittenProjectionScore(
     projection: WrittenProjection,
     estimatesScore: Boolean,

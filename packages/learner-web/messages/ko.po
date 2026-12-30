@@ -1489,6 +1489,16 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "동의"
 
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "로그아웃하지 못했어요. 다시 시도해 보세요."
+
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.xULGyE"
+msgid "Use another account"
+msgstr "다른 계정 사용하기"
+
 #: src/components/use-load-failed.ts
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
@@ -1689,11 +1699,6 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
 
-#: src/home/home-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "목표에 맞는 다음 레슨과 복습, 연습이에요."
-
 #: src/home/home-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
@@ -1847,12 +1852,12 @@ msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "계정 없이 무료로 시작해 보세요."
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "Cr5XrH"
 msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
 msgstr "{count, plural, other {외 챕터 #개}}"

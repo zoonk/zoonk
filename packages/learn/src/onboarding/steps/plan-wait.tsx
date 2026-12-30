@@ -41,12 +41,15 @@ type PlanWaitProps = {
   wait: SetupWait;
 };
 
-function useTimeLeft(): (minutes: number | null) => string | null {
+/** Past the usual time no number would be true, so the wait says that instead of nothing. */
+function useTimeLeft(): (minutes: number | null) => string {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
 
   return function timeLeft(minutes) {
-    return minutes === null ? null : t("About {time} left", { time: formatDuration(minutes) });
+    return minutes === null
+      ? t("This is taking longer than usual.")
+      : t("About {time} left", { time: formatDuration(minutes) });
   };
 }
 
@@ -61,15 +64,17 @@ function useWaitSteps({
   const t = useExtracted();
   const timeLeft = useTimeLeft();
   const noticeTitle = useNoticeTitle(notice?.lastNotice ?? false);
-  const lessonWait = useLessonOneWait({ goalKind, run });
+  const { preparationMinutes } = guide.lesson;
+  const lessonWait = useLessonOneWait({ goalKind, preparationMinutes, run });
   const planWait = useRunWait({ kind: "curriculum", run: run ?? WAITING_RUN });
   const reading = isReadingNotice(wait);
-  const later = guide.questionsLater;
+  const personalize = guide.steps.find((step) => step.key === "personalize")?.state;
 
   const writing: GuideStepRow = {
     detail: timeLeft(lessonWait.minutes),
     icon: BookOpenIcon,
     key: "lesson",
+    moving: lessonWait.minutes === null,
     share: Math.min(lessonWait.value / 100, MOST_SHARE),
     state: "current",
     title: reading ? noticeTitle : t("Writing lesson 1"),
@@ -99,6 +104,7 @@ function useWaitSteps({
           detail: timeLeft(planWait.minutes),
           icon: MapIcon,
           key: "plan",
+          moving: planWait.minutes === null,
           share: Math.min(planWait.value / 100, MOST_SHARE),
           state: "current",
           title: reading ? noticeTitle : t("Building your plan"),
@@ -110,13 +116,12 @@ function useWaitSteps({
           title: t("See your plan"),
         };
 
-  return [
-    { icon: TargetIcon, key: "goal", state: "done", title: t("Set a goal") },
-    {
-      icon: SlidersHorizontalIcon,
-      key: "personalize",
-      state: later ? "later" : "done",
-      title: later
+  const questions: GuideStepRow = {
+    icon: SlidersHorizontalIcon,
+    key: "personalize",
+    state: personalize === "later" ? "later" : "done",
+    title:
+      personalize === "later"
         ? t("Questions for later")
         : t({
             description:
@@ -124,7 +129,11 @@ function useWaitSteps({
             id: "personalizeStep",
             message: "Personalize",
           }),
-    },
+  };
+
+  return [
+    { icon: TargetIcon, key: "goal", state: "done", title: t("Set a goal") },
+    ...(personalize ? [questions] : []),
     lesson,
     plan,
   ];
@@ -135,9 +144,7 @@ function useBuddyLine(wait: SetupWait): string | null {
 
   switch (wait.kind) {
     case "lesson":
-      return t(
-        "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-      );
+      return t("Only your first lesson takes a while.");
     case "lessonReady":
       return t("Try your first lesson to see how it works.");
     case "plan":

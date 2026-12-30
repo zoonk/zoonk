@@ -289,8 +289,9 @@ struct UpNextActions: View {
 }
 
 extension GoalStop {
-  /// An instrument's Review is a set to play, which has no questions to explain.
-  var explainsReviews: Bool { kind == .review && questions != nil }
+  /// An instrument's Review is a set to play, which has no questions to explain, and an easier round
+  /// isn't timed by what fades.
+  var explainsReviews: Bool { kind == .review && questions != nil && easier != true }
 
   var lineStop: StopsLine.Stop {
     switch status {

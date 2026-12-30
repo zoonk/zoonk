@@ -21,13 +21,14 @@ import {
   SENSITIVITY_SCREEN,
   SUBJECT_HEAD_SCREEN,
 } from "../lesson-question/screen-contexts";
+import { type ExpectedPlanChange } from "./scorer";
 import {
   type GoalTutorInput,
   type GoalTutorLookUpStandIn,
   type GoalTutorPlanChangeStandIn,
 } from "./task";
 
-type GoalTutorCase = TestCase<unknown, GoalTutorInput>;
+export type GoalTutorCase = TestCase<ExpectedPlanChange, GoalTutorInput>;
 
 const SHARED_EXPECTATIONS = `
 EVALUATION CRITERIA:
@@ -62,7 +63,7 @@ MAJOR-ERROR CAPS:
 `;
 
 /** An open block as production builds it: its lessons in order. */
-function lessonBlock({
+export function lessonBlock({
   date,
   done = 0,
   minutes,
@@ -356,7 +357,7 @@ const UX_PLAN = {
   version: 1,
 } satisfies PlanScopeContext;
 
-const INTERVIEW_PLAN = {
+export const INTERVIEW_PLAN = {
   challenges: [],
   course: null,
   exam: null,
@@ -542,11 +543,12 @@ const ENEM_TARGET = {
   goal: { ...ENEM_PLAN.goal, target: "750 · Medicina, UFMG" },
 } satisfies PlanScopeContext;
 
-function goalCase({
+export function goalCase({
   addressForm,
   appTools,
   context,
   expectations,
+  expected,
   id,
   lookUps,
   memory = [],
@@ -560,6 +562,7 @@ function goalCase({
   lookUps?: GoalTutorLookUpStandIn;
   context: PlanScopeContext;
   expectations: string;
+  expected?: ExpectedPlanChange;
   id: string;
   memory?: string[];
   planChange?: GoalTutorPlanChangeStandIn;
@@ -569,6 +572,7 @@ function goalCase({
 }): GoalTutorCase {
   return {
     expectations: `${expectations}\n${SHARED_EXPECTATIONS}${getAppNamesExpectation(context.language)}`,
+    expected,
     id,
     userInput: {
       addressForm,

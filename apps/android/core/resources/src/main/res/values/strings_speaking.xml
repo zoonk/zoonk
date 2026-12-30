@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="speaking_title">Speaking practice</string>
     <string name="speaking_section">Speaking</string>
     <string name="speaking_gate">Speaking practice needs a subscription</string>
     <string name="speaking_official_format">Official format</string>

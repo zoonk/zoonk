@@ -68,8 +68,9 @@ public struct ScreenTextRewrites: Sendable {
         wordsToPractice: heard.wordsToPractice.map {
           SpokenHeard.PracticeWord(
             text: lessonWords($0.text), audioUrl: $0.audioUrl, respelling: $0.respelling,
-            tip: $0.tip, takeClip: $0.takeClip)
-        })
+            romanization: $0.romanization, tip: $0.tip, takeClip: $0.takeClip)
+        },
+        transcriptRomanization: heard.transcriptRomanization)
     }
     return rewritten
   }

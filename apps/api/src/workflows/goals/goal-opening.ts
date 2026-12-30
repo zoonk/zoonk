@@ -27,7 +27,7 @@ import {
   type OpeningLessonRequest,
   findGoalOpeningStep,
   findReusableGoalOpeningStep,
-  hasGoalLanguageBandStep,
+  opensGoalOnPlanStep,
   readSavedGoalOpeningStep,
   readStartedGoalOpeningStep,
   requestOpeningLessonStep,
@@ -101,8 +101,7 @@ async function pickOpeningStart({
     return named;
   }
 
-  // A learner who finished the band's first chapter starts where their plan does.
-  if (kind === "language" && (await hasGoalLanguageBandStep(goalId))) {
+  if (kind === "language" && (await opensGoalOnPlanStep(goalId))) {
     return null;
   }
 

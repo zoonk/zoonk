@@ -166,16 +166,7 @@ async function FirstGoal({
 
 /** The plan is still in the account, so this leads back to it instead of a first goal built again as a guest. */
 async function SessionEnded() {
-  const [t, title] = await Promise.all([getExtracted(), getPageName()]);
-
-  return (
-    <AuthGatePage
-      description={t("Your next lessons, reviews and practice for your goal.")}
-      ended
-      next="/learn"
-      title={title}
-    />
-  );
+  return <AuthGatePage ended next="/learn" title={await getPageName()} />;
 }
 
 /**

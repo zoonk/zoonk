@@ -168,6 +168,15 @@ data class LessonPlayerState(
     val drawnWork: Map<String, DrawnWork> = emptyMap(),
     val notebook: Boolean = false,
     val original: LessonPlayerState? = null,
+    /**
+     * The screens of earlier lessons this one opens with. The learner plays them like any other, and they count for nothing
+     * here: no score, streak, place or progress.
+     */
+    val openerIds: Set<String> = emptySet(),
+    /** Null outside a language lesson, whose missed lines come back at its end. */
+    val targetLanguage: String? = null,
+    /** The screens whose first miss the learner was given back to put right, until the screen starts over. */
+    val selfCorrected: Set<String> = emptySet(),
 ) {
     val currentStep: LessonStep? get() = queue.getOrNull(position)?.let(steps::get)
 
@@ -176,9 +185,12 @@ data class LessonPlayerState(
             lessonId: String,
             steps: List<LessonStep>,
             now: Long,
+            openers: List<LessonStep> = emptyList(),
+            targetLanguage: String? = null,
         ): LessonPlayerState {
-            val byId = steps.associateBy(LessonStep::id)
-            val queue = steps.filterNot { it.kind == StepKind.Map }.map(LessonStep::id)
+            val played = openers + steps
+            val byId = played.associateBy(LessonStep::id)
+            val queue = played.filterNot { it.kind == StepKind.Map }.map(LessonStep::id)
             val isEmpty = queue.isEmpty()
 
             return LessonPlayerState(
@@ -188,6 +200,8 @@ data class LessonPlayerState(
                 phase = if (isEmpty) LessonPhase.Completed else LessonPhase.Playing,
                 completion = if (isEmpty) LessonCompletion(CompletionStatus.Ready) else null,
                 stepStartedAt = now,
+                openerIds = openers.map(LessonStep::id).toSet(),
+                targetLanguage = targetLanguage,
             )
         }
     }

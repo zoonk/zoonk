@@ -5,6 +5,10 @@ import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calend
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { isNextOutlinePending } from "../../lookahead/_utils/next-outline";
@@ -16,6 +20,7 @@ import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-cont
 import { type CurrentBlock, findCurrentBlock, findFollowingStage } from "./current-block";
 import { loadDailyMistakes } from "./daily-mistakes";
 import { type DailyReview } from "./daily-review";
+import { isEasyRoundKey } from "./easy-round";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
 import { loadDayReview, placeReview } from "./review-stop";
@@ -123,6 +128,15 @@ export async function loadExamLine({
   };
 }
 
+/** `fresh`, since a write's answer and a worker read what's next too. */
+function inGoalScript<T>(value: T, { targetLanguage, kind, userId }: Goal): Promise<T> {
+  return inLearnerScript(value, {
+    fresh: true,
+    language: getGoalContentLanguage({ kind, targetLanguage }),
+    userId,
+  });
+}
+
 type StudyBlock = Extract<CurrentBlock, { kind: "lessons" | "longTask" }>;
 
 type DatedMock = GoalStop | null;
@@ -138,9 +152,10 @@ export type PathAgenda =
     };
 
 /**
- * What's under way goes on first; otherwise the mock the learner dated, then the day's Review once
- * it's due, before the rest. The day's mistakes never lead, a run under way included: they're
- * offered beside what's next.
+ * What's under way goes on first, except that a learner who asked for an easier round has just said
+ * the open lesson is too hard, so the round comes before it; otherwise the mock the learner dated,
+ * then the day's Review once it's due, before the rest. The day's mistakes never lead, a run under
+ * way included: they're offered beside what's next.
  */
 function pickNextKey({
   datedMock,
@@ -156,8 +171,11 @@ function pickNextKey({
   const shown = [datedMock, ...stops, review].filter((stop) => stop !== null);
   const active = shown.find((stop) => stop.status === "active");
   const due = [datedMock, review?.status === "todo" ? review : null];
+  const easier = review && isEasyRoundKey(review.key) ? review : null;
 
-  return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
+  return (
+    (easier ?? active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null
+  );
 }
 
 export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> {
@@ -167,21 +185,27 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
   const mistakes = loadDailyMistakes({ ...context, readPlan: readReviewPlan });
 
   if (current.kind === "finished" || current.kind === "preparing") {
-    const [datedMock, shown] = await Promise.all([dated, mistakes]);
+    const [datedMock, shown] = await inGoalScript(
+      await Promise.all([dated, mistakes]),
+      context.goal,
+    );
 
     return current.kind === "finished"
       ? { datedMock, mistakes: shown, status: "finished" }
       : { current, datedMock, mistakes: shown, status: "preparing" };
   }
 
-  const [stops, datedMock, shown, dayReview] = await Promise.all([
-    current.kind === "longTask"
-      ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
-      : toPathStops({ ...context, ...current }),
-    dated,
-    mistakes,
-    loadDayReview({ ...context, longTask: current.kind === "longTask" }),
-  ]);
+  const [stops, datedMock, shown, dayReview] = await inGoalScript(
+    await Promise.all([
+      current.kind === "longTask"
+        ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
+        : toPathStops({ ...context, ...current }),
+      dated,
+      mistakes,
+      loadDayReview({ ...context, longTask: current.kind === "longTask" }),
+    ]),
+    context.goal,
+  );
 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
   const review = dayReview && placeReview({ nextIndex, review: dayReview, stops });
@@ -214,7 +238,7 @@ export async function loadReturningStop(context: NextContext): Promise<GoalStop 
   return stop && toReturningStop({ ...context, stop });
 }
 
-export async function completeGoalNext(
+async function toGoalNext(
   context: NextContext,
   pendingAgenda: PathAgenda | Promise<PathAgenda>,
 ): Promise<GoalNext> {
@@ -283,6 +307,13 @@ export async function completeGoalNext(
     stage,
     status: "study",
   };
+}
+
+export async function completeGoalNext(
+  context: NextContext,
+  pendingAgenda: PathAgenda | Promise<PathAgenda>,
+): Promise<GoalNext> {
+  return inGoalScript(await toGoalNext(context, pendingAgenda), context.goal);
 }
 
 /** What comes next in a goal, from facts already loaded. It writes nothing. */

@@ -1229,7 +1229,17 @@ struct LessonGuestGateView: View {
                 reports: nil)
             }
           }
-        } actions: {
+        }
+        .bottomBar {
+          if guestStart.start == nil || starting.outcome == false {
+            Button {
+              routes.signIn()
+            } label: {
+              Text("Log in", tableName: "Player")
+            }
+            .quietAction()
+          }
+
           if guestStart.start != nil {
             BusyButton(isBusy: starting.isRunning) {
               start()
@@ -1241,14 +1251,7 @@ struct LessonGuestGateView: View {
               }
             }
             .buttonStyle(.mainAction)
-          }
-          if guestStart.start == nil || starting.outcome == false {
-            Button {
-              routes.signIn()
-            } label: {
-              Text("Log in", tableName: "Player")
-            }
-            .buttonStyle(.outline)
+            .keyboardShortcut(.defaultAction)
           }
         }
       }

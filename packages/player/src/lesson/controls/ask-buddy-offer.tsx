@@ -4,7 +4,7 @@ import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useTutorBuddy } from "../../questions/tutor-buddy";
+import { useTutorBuddy } from "../../questions/tutor-buddy-context";
 import { getLessonFocusTarget } from "../_utils/lesson-focus";
 import { type ExplainingStep } from "../_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";

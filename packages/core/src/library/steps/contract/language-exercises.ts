@@ -31,7 +31,14 @@ export const replyContentSchema = z
 const exerciseImageSchema = z.object({ prompt: z.string(), url: z.string().optional() }).strict();
 
 const multipleChoiceOptionSchema = z
-  .object({ feedback: z.string(), id: z.string(), isCorrect: z.boolean(), text: z.string() })
+  .object({
+    feedback: z.string(),
+    id: z.string(),
+    isCorrect: z.boolean(),
+    /** How the text is read, for a learner who can't read its script yet. */
+    romanization: z.string().optional(),
+    text: z.string(),
+  })
   .strict();
 
 export const multipleChoiceContentSchema = z

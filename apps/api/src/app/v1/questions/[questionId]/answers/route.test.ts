@@ -206,6 +206,7 @@ const SKIP_WRITING = {
   aim: null,
   areas: ["Redação"],
   bias: null,
+  chapters: null,
   date: null,
   days: null,
   focus: null,

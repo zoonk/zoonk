@@ -10,6 +10,7 @@ import {
   getUserProgressCacheTag,
 } from "../../cache/tags";
 import { finishExplanations } from "../../goals/_utils/finish-explanations";
+import { learnLessonWords } from "../../language/words/learn-lesson-words";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { oweLessonFigures } from "../../lesson-questions/figures/claim-figures";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
@@ -90,6 +91,7 @@ type FinishLessonRunInput = {
   run: LearningEvent;
   deferredStepIds: string[];
   skippedWritingStepIds: string[];
+  stepIds: readonly string[];
   tally: LessonRunTally;
   teachingSkillIds: readonly string[];
   timeZone: string;
@@ -106,6 +108,7 @@ export async function finishLessonRun({
   run,
   deferredStepIds,
   skippedWritingStepIds,
+  stepIds,
   tally,
   teachingSkillIds,
   timeZone,
@@ -175,6 +178,8 @@ export async function finishLessonRun({
       tx,
       userId,
     });
+
+    await learnLessonWords(tx, { learnedAt: completedAt, stepIds, timeZone, userId });
 
     await recordSkippedWritingSteps({
       deferredStepIds,

@@ -180,9 +180,6 @@
     "We couldn’t switch goals. Try again." : {
       "comment" : "Switching to another goal in the goal switcher didn't go through"
     },
-    "What you’ll study to reach your goal, and what it covers." : {
-      "comment" : "What the plan shows, under its title until it can open"
-    },
     "While you study" : {
       "comment" : "Group of keyboard shortcuts that work in lessons, practice and mock exams"
     },
@@ -223,6 +220,30 @@
     },
     "Practice" : {
       "comment" : "[noun] Tab of things the learner can practice"
+    },
+    "What you’ll study until your goal, and what it covers." : {
+      "comment" : "What the plan shows, under its title until it can open"
+    },
+    "Create a free account" : {
+      "comment" : "Opens sign-up, for someone studying without an account"
+    },
+    "Create an account to use this page" : {
+      "comment" : "Title on a page that needs an account, for someone studying without one"
+    },
+    "Find your level and skip what you know" : {
+      "comment" : "What a language level test is for, under its title until it can open"
+    },
+    "Quick questions that find where your study time should go" : {
+      "comment" : "What the Focus test is, under its title until it can open"
+    },
+    "Skip lessons you already know" : {
+      "comment" : "What a placement test is for, under its title until it can open"
+    },
+    "Your lessons in order, a few at a time." : {
+      "comment" : "What a new goal's setup makes, under its title until it can open"
+    },
+    "Your plan and progress come with you." : {
+      "comment" : "Under the title: what a guest had before keeps going once they create an account"
     }
   },
   "version" : "1.0"

@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, desc, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 import { type ClaimEvent } from "./skill-claims";
 
 const MAX_ANSWERS = 2000;
@@ -31,7 +31,7 @@ export async function loadAnswerEvents({
     where: {
       AND: [
         { RAW: (row) => jsonAt(row.answer, ["courseSearch"]).isNull() },
-        NOT_MISTAKE_PRACTICE,
+        ANSWERED_IN_PLACE,
         { mockExamId: { isNull: true } },
       ],
       fromLesson: false,

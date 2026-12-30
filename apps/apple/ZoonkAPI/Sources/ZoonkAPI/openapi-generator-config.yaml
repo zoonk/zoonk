@@ -120,7 +120,7 @@ filter:
     - createStepHint
     - createStudyAnswer
     - createStudyBlockCompletion
-    - createStudySayItAnswer
+    - createStudyScreenAnswer
     - createSubjectQuestion
     - createUpload
     - createUploadToken

@@ -3,9 +3,8 @@ import { type Goal, asc, db, sameAs } from "@zoonk/db";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
-import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { loadLessonReplays } from "../../mistakes/mistake-replay";
+import { loadLessonScreens } from "../../mistakes/load-lesson-screens";
 import { type PathItem } from "../../plans/path/path-item";
 import { type LessonQuestion } from "../../sessions/block-payload";
 import {
@@ -18,12 +17,27 @@ import { type PathFacts } from "./path-facts";
 /** Enough lessons to fill a Review with room to vary it. */
 const REVIEWED_LESSONS = 6;
 
+/** A lesson the learner has open, which only taught them the screens they've been past. */
+export type ReachedScreens = { lessonId: string; stepIds: ReadonlySet<string> };
+
+export function isScreenMet({
+  reached,
+  step,
+}: {
+  reached: ReachedScreens | null;
+  step: { id: string; lessonId: string };
+}): boolean {
+  return step.lessonId !== reached?.lessonId || reached.stepIds.has(step.id);
+}
+
 async function loadTaughtSteps({
   goal: { language, targetLanguage, userId },
   lessonIds,
+  reached,
 }: {
   goal: Goal;
   lessonIds: readonly string[];
+  reached: ReachedScreens | null;
 }): Promise<TaughtStep[]> {
   const steps = await db.query.steps.findMany({
     columns: { id: true, lessonId: true },
@@ -36,17 +50,12 @@ async function loadTaughtSteps({
     },
   });
 
-  const rows = await findPlayableStepRows({ stepIds: steps.map((step) => step.id), userId });
-  const replays = await loadLessonReplays(rows);
+  const met = steps.filter((step) => isScreenMet({ reached, step }));
+  const screens = await loadLessonScreens({ stepIds: met.map((step) => step.id), userId });
 
-  const taught = steps.flatMap(({ id, lessonId }) => {
-    const step = replays.get(id)?.[0]?.step;
-    const lesson = rows.find((row) => row.id === id)?.lesson;
-
-    const skillId = getAnswerSkillId({
-      lessonSkillIds: lesson?.skills.map((skill) => skill.skillId) ?? [],
-      stepSkillId: step?.skillId ?? null,
-    });
+  const taught = met.flatMap(({ id, lessonId }) => {
+    const { lesson, skillId } = screens.get(id) ?? {};
+    const step = lesson?.step;
 
     return step && "exercise" in step && skillId ? [{ language, lessonId, skillId, step }] : [];
   });
@@ -84,6 +93,35 @@ function listReviewedLessons({
 }
 
 /**
+ * Lessons' own screens as choices, written by no one. `seed` decides which come first, so asking
+ * about the same lessons again brings others.
+ */
+export async function loadLessonQuestions({
+  count,
+  exceptWordIds = new Set(),
+  goal,
+  lessonIds,
+  reached = null,
+  seed,
+}: {
+  count: number;
+  exceptWordIds?: ReadonlySet<string>;
+  goal: Goal;
+  lessonIds: readonly string[];
+  /** Set when one of the lessons isn't finished. */
+  reached?: ReachedScreens | null;
+  seed: string;
+}): Promise<LessonQuestion[]> {
+  const written = writeLanguageQuestions(
+    await loadTaughtSteps({ goal, lessonIds, reached }),
+  ).filter(({ wordId }) => !wordId || !exceptWordIds.has(wordId));
+
+  return pickLanguageQuestions({ count, questions: seededShuffle(written, seed) }).map(
+    ({ question }) => question,
+  );
+}
+
+/**
  * A language Review's questions, made of what the learner's finished lessons taught and written by
  * no one: their own sentences, blanks, words and letters as choices. The day decides which of a
  * lesson's come first, so the next Review of the same lesson asks others.
@@ -109,12 +147,11 @@ export async function loadLanguageReview({
     return [];
   }
 
-  const written = writeLanguageQuestions(await loadTaughtSteps({ goal, lessonIds })).filter(
-    ({ wordId }) => !wordId || !exceptWordIds.has(wordId),
-  );
-
-  return pickLanguageQuestions({
+  return loadLessonQuestions({
     count,
-    questions: seededShuffle(written, `${goal.id}:${facts.today.toISOString()}`),
-  }).map(({ question }) => question);
+    exceptWordIds,
+    goal,
+    lessonIds,
+    seed: `${goal.id}:${facts.today.toISOString()}`,
+  });
 }

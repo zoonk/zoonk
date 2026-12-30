@@ -6,6 +6,7 @@ import { SkillTestRun } from "@zoonk/learn/skill-test/skill-test-run";
 import {
   type SkillTestActions,
   type SkillTestPerson,
+  type SkillTestSaved,
   type SkillTestView,
 } from "@zoonk/learn/skill-test/skill-test-types";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
@@ -54,10 +55,15 @@ export function SkillTestClient({
       return view;
     };
 
+    const keepSaved = (saved: SkillTestSaved | null) => {
+      keepCall(saved?.view ?? null);
+      return saved;
+    };
+
     keepCall(initial);
 
     return {
-      answer: async (answer) => keepCall(await answerSkillTestAction(id, answer)),
+      answer: async (answer) => keepSaved(await answerSkillTestAction(id, answer)),
       call: {
         connect: () =>
           connectConversationAction({ conversationId: call.current?.id ?? "", locale }),
@@ -68,9 +74,10 @@ export function SkillTestClient({
       read: async () => keepCall(await readSkillTestAction(id)),
       resume: async () => keepCall(await resumeSkillTestAction(id)),
       saveText: async (text) =>
-        (await saveSkillTestTextAction(id, { isDone: false, text })) !== null,
+        (await saveSkillTestTextAction(id, { isDone: false, text }))?.isSaved === true,
       sendTalk: async () => keepCall(await sendSkillTestTalkAction(id)),
-      sendText: async (text) => keepCall(await saveSkillTestTextAction(id, { isDone: true, text })),
+      sendText: async (text) =>
+        keepSaved(await saveSkillTestTextAction(id, { isDone: true, text })),
     };
   }, [id, initial, locale]);
 

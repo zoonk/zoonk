@@ -65,7 +65,7 @@ function PageTopRow({
   return (
     <div
       className={cn(
-        "@container/page-bar flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2",
+        "page-top-row @container/page-bar flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2",
         className,
       )}
     >

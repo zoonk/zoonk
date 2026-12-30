@@ -1,6 +1,6 @@
 import { type Filter, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { NOT_MISTAKE_PRACTICE } from "../../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../../mistakes/practice-answer";
 
 const STANDALONE_ANSWER_FILTER = {
   fromLesson: false,
@@ -9,7 +9,7 @@ const STANDALONE_ANSWER_FILTER = {
 } satisfies Filter<"attempts">;
 
 export const COVERAGE_ANSWER_FILTER = {
-  ...NOT_MISTAKE_PRACTICE,
+  ...ANSWERED_IN_PLACE,
   OR: [{ isPlacement: true }, STANDALONE_ANSWER_FILTER],
   mockExamId: { isNull: true },
 } satisfies Filter<"attempts">;

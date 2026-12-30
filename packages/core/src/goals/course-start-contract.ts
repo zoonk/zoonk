@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { ownLevelSchema } from "../learner/placement/placement-contract";
+import { statedLevelSchema } from "../learner/placement/placement-contract";
 import { goalCreateInputSchema, goalDraftSchema } from "./goal-contract";
 
 export const coursePathStartInputSchema = goalCreateInputSchema
@@ -15,7 +15,7 @@ export const coursePathStartInputSchema = goalCreateInputSchema
         description:
           "The language the learner studies in. When omitted, the course’s language is used",
       }),
-    level: ownLevelSchema
+    level: statedLevelSchema
       .nullable()
       .optional()
       .meta({

@@ -136,16 +136,19 @@ struct PlanBasesView: View {
           if let refusal = editor.refusal {
             Text(refusal)
           }
-
-          BusyButton(isBusy: editor.isSaving) {
-            saving = Task { await save(changed) }
-          } label: {
-            Text("Save", tableName: "Plan", comment: "Saves the prerequisites' choices")
-          }
-          .buttonStyle(.mainAction)
-          .controlSize(.large)
-          .disabled(!preview.canSave && !editor.isSaving)
         }
+      }
+    }
+    .bottomBar {
+      if !changed.isEmpty {
+        BusyButton(isBusy: editor.isSaving) {
+          saving = Task { await save(changed) }
+        } label: {
+          Text("Save", tableName: "Plan", comment: "Saves the prerequisites' choices")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+        .disabled(!preview.canSave && !editor.isSaving)
       }
     }
     .navigationTitle(

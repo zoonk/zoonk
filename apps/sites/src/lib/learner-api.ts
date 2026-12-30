@@ -163,7 +163,7 @@ const operations = new Map<string, string>([
   ["study-sessions/:id/blocks/:id/answers", "POST"],
   ["study-sessions/:id/blocks/:id/completions", "GET,POST"],
   ["study-sessions/:id/blocks/:id", "GET"],
-  ["study-sessions/:id/blocks/:id/say-it-answers", "POST"],
+  ["study-sessions/:id/blocks/:id/screen-answers", "POST"],
   ["teaching-changes/:id/decisions", "POST"],
   ["today", "GET"],
   ["uploads", "POST"],

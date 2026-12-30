@@ -324,7 +324,13 @@ export function rememberPlace(
 ): LessonPlayerState {
   const step = getCurrentStep(state);
 
-  if (!step || state.quickCheck || before.quickCheck || state.phase === "completed") {
+  if (
+    !step ||
+    state.quickCheck ||
+    before.quickCheck ||
+    state.phase === "completed" ||
+    state.openerIds.includes(step.id)
+  ) {
     return state;
   }
 

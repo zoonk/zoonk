@@ -16,8 +16,8 @@ import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking
 import { getLevelStanding, getSpeakingEstimate } from "../../exam-speaking/speaking-standing";
 import { toExamTaskView } from "../../exam-speaking/speaking-views";
 import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
+import { type CallScenario } from "../call-scenario-contract";
 import {
-  type CallScenario,
   type ConversationFeedback,
   type ConversationFeedbackView,
   type LanguageConversationView,

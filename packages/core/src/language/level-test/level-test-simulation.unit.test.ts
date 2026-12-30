@@ -1,7 +1,7 @@
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
-import { getCefrHours, getLanguageStartBand, getStartHours } from "../aims/language-aims";
+import { getLanguageStart, getPlanningStart, getStartHours } from "../aims/language-aims";
 import { getLevelTestEnd } from "./_utils/level-test-end";
 import { getLevelTestPlanningStart } from "./_utils/level-test-planning-start";
 import { getLevelTestStart } from "./_utils/level-test-start-score";
@@ -185,9 +185,7 @@ describe("matched-model level test", () => {
       (start) => runTest({ responds: (level) => level <= start, start }).planningStart,
     );
 
-    expect(starts).toStrictEqual(
-      scores.map((score) => getBand(getLanguageStartBand(getCefrHours(score)))),
-    );
+    expect(starts).toStrictEqual(scores.map((score) => getPlanningStart(score)));
   });
 
   it("keeps both levels on a missed or deferred check and grants no skip", () => {
@@ -240,8 +238,7 @@ describe("matched-model level test", () => {
 
         const trueBand = Math.floor(listening / 2);
 
-        const skipBand =
-          getBand(getLanguageStartBand(getStartHours(stated ? report : null) ?? 0)) / 2;
+        const skipBand = getBand(getLanguageStart(getStartHours(stated ? report : null) ?? 0)) / 2;
 
         const startError = (result.planningStart ?? -1) / 2 - trueBand;
 

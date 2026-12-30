@@ -23,30 +23,23 @@ import { citedSourceSelect, toItemCitation } from "../library/sources/source-cit
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
 import { getLearnerSession } from "../users/get-session";
 import { readBlockItems } from "./_utils/block-items";
+import { showBlockScreens } from "./_utils/block-screens";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
 import { practiceSetView } from "./_utils/practice-sets";
 import { toSessionQuestion } from "./_utils/session-items";
-import { type StudyBlockView, toSayItLessonView, toStudyBlockView } from "./_utils/session-view";
+import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { OWN_WORDS_KEY } from "./_utils/word-board";
 import { getBlueprintWritingTasks } from "./_utils/writing-block-tasks";
 import {
   type BlockPayload,
-  type SayItLesson,
   getBlockItemIds,
   getBlockOrder,
   getSavedQuestionIds,
   readBlockPayload,
-  readSayItLesson,
 } from "./block-payload";
 import { type StudyBlockQuestion } from "./study-block-question";
-
-type StudyBlockSayIt = {
-  answered: { isCorrect: boolean } | null;
-  lesson: SayItLesson;
-  replacesItemIds: string[];
-};
 
 type StudyBlockDetail = {
   /** Includes verdicts whose question content was removed. */
@@ -57,7 +50,6 @@ type StudyBlockDetail = {
   /** The set an instrument course's block plays in place of questions. */
   play?: PlayScore;
   questions: StudyBlockQuestion[];
-  sayIt: StudyBlockSayIt | null;
   trueFalseLabels: TrueFalseLabels;
 };
 
@@ -121,64 +113,6 @@ export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResul
   return block ? getStudyBlock({ blockId, sessionId: block.sessionId }) : { status: "notFound" };
 }
 
-async function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {
-  const id = payload.sayIt?.attemptId;
-
-  const answer = id
-    ? await db.query.attempts.findFirst({ columns: { isCorrect: true }, where: { id, userId } })
-    : null;
-
-  return answer ?? null;
-}
-
-function toSayItView({
-  answered,
-  payload,
-  questions,
-}: {
-  answered: { isCorrect: boolean } | null;
-  payload: BlockPayload;
-  questions: readonly StudyBlockQuestion[];
-}): StudyBlockSayIt | null {
-  const { sayIt } = payload;
-
-  if (
-    !sayIt ||
-    (!answered &&
-      questions.some(
-        (question) => question.answered && sayIt.replacesItemIds.includes(question.itemId),
-      ))
-  ) {
-    return null;
-  }
-
-  const replacesItemIds = sayIt.replacesItemIds.filter((itemId) =>
-    questions.some((question) => question.itemId === itemId),
-  );
-
-  if (replacesItemIds.length === 0 && !answered) {
-    return null;
-  }
-
-  return { answered, lesson: toSayItLessonView(readSayItLesson(sayIt)), replacesItemIds };
-}
-
-function coverSayItAnswers({
-  answered,
-  payload,
-  sayItAnswer,
-}: {
-  answered: Map<string, { blank: boolean; isCorrect: boolean }>;
-  payload: BlockPayload;
-  sayItAnswer: { isCorrect: boolean } | null;
-}) {
-  if (sayItAnswer && payload.sayIt) {
-    for (const itemId of payload.sayIt.replacesItemIds) {
-      answered.set(itemId, { blank: false, isCorrect: sayItAnswer.isCorrect });
-    }
-  }
-}
-
 export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "ready" }>) {
   const blockId = owned.block.id;
   const sessionId = owned.session.id;
@@ -194,47 +128,42 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
       ? loadLearnerBlueprint({ examBlueprintId: blueprintId, language })
       : undefined;
 
-  const [
-    rows,
-    storedAnswers,
-    drillLessons,
-    structure,
-    blueprint,
-    blockedTestOutChapters,
-    sayItAnswer,
-  ] = await Promise.all([
-    db.query.items.findMany({
-      where: { ...itemsReadableBy(owned.userId), id: { in: [...storedItemIds] } },
-      with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with, source: citedSourceSelect },
-    }),
-    db.query.attempts.findMany({
-      columns: { answer: true, id: true, isCorrect: true, itemId: true },
-      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
-      where: {
-        OR: getAnswerTargets(storedPayload, storedItemIds),
-        fromLesson: false,
-        studySessionId: sessionId,
-        userId: owned.userId,
-      },
-    }),
-    loadDrillLessons(storedPayload.drills.map((drill) => drill.lessonId)),
-    owned.session.goal ? loadExamStructure(owned.session.goal, { blueprint: blueprintRead }) : null,
-    blueprintRead,
-    owned.session.goalId && storedPayload.chapterId && owned.block.kind === "learn"
-      ? loadBlockedTestOutChapters({
-          chapterIds: [storedPayload.chapterId],
-          goalId: owned.session.goalId,
-          known: {
-            goal: owned.session.goal,
-            source: readSavedPlan(owned.userId, owned.session.goalId),
-          },
-          now,
-          timeZone: getAnswerTimeZone({ goal: owned.session.goal }),
+  const [rows, storedAnswers, drillLessons, structure, blueprint, blockedTestOutChapters, screens] =
+    await Promise.all([
+      db.query.items.findMany({
+        where: { ...itemsReadableBy(owned.userId), id: { in: [...storedItemIds] } },
+        with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with, source: citedSourceSelect },
+      }),
+      db.query.attempts.findMany({
+        columns: { answer: true, id: true, isCorrect: true, itemId: true },
+        orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
+        where: {
+          OR: getAnswerTargets(storedPayload, storedItemIds),
+          fromLesson: false,
+          studySessionId: sessionId,
           userId: owned.userId,
-        })
-      : new Set<string>(),
-    loadSayItAnswer({ payload: storedPayload, userId: owned.userId }),
-  ]);
+        },
+      }),
+      loadDrillLessons(storedPayload.drills.map((drill) => drill.lessonId)),
+      owned.session.goal
+        ? loadExamStructure(owned.session.goal, { blueprint: blueprintRead })
+        : null,
+      blueprintRead,
+      owned.session.goalId && storedPayload.chapterId && owned.block.kind === "learn"
+        ? loadBlockedTestOutChapters({
+            chapterIds: [storedPayload.chapterId],
+            goalId: owned.session.goalId,
+            known: {
+              goal: owned.session.goal,
+              source: readSavedPlan(owned.userId, owned.session.goalId),
+            },
+            now,
+            timeZone: getAnswerTimeZone({ goal: owned.session.goal }),
+            userId: owned.userId,
+          })
+        : new Set<string>(),
+      showBlockScreens({ blockId, payload: storedPayload, userId: owned.userId }),
+    ]);
 
   const { block } = owned;
   const payload = readBlockPayload(block);
@@ -249,8 +178,6 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
         : [],
     ),
   );
-
-  coverSayItAnswers({ answered, payload, sayItAnswer });
 
   const items = readBlockItems({ answered, payload, rows });
 
@@ -292,6 +219,7 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
             drill: drill ? toDrillView({ drill, lessons: drillLessons }) : null,
             mistakeId: drill?.mistakeId ?? null,
             quoted: row ? isQuotedItem(row.content) : false,
+            ...(screens.has(itemId) && { screen: screens.get(itemId) }),
             set: practiceSetView({
               itemId,
               members: rows,
@@ -325,7 +253,6 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
     hints: owned.block.kind !== "checkpoint",
     play: (payload.play && scorePlay(payload.play)) ?? undefined,
     questions,
-    sayIt: toSayItView({ answered: sayItAnswer, payload, questions }),
     // Before blueprint linking, the notice's first-pass formats remain authoritative.
     trueFalseLabels: getTrueFalseLabels(
       structure ?? readNoticeFormats(owned.session.goal?.details),

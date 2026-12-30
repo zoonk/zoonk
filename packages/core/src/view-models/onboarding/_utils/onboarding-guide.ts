@@ -1,20 +1,30 @@
 import { type Goal, type GoalKind } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { type ExamChoiceView } from "../../../exams/choices/exam-choice-contract";
 import { guideQuestionGroup } from "../guide-questions";
 import { type OnboardingStep, type OnboardingView } from "../onboarding-contract";
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
-import { isPlanRevealOwed } from "../onboarding-steps";
+import { hasPersonalized, isPlanRevealOwed } from "../onboarding-steps";
 
-/** Production medians from confirming a goal to starting its first lesson. */
-const PREPARATION_MINUTES = { language: 1, learn: 2 } as const;
+/**
+ * From confirming a goal to starting a first lesson nobody has written. A language's takes 70 to 95
+ * seconds, with its chapter when its level has none.
+ */
+const PREPARATION_MINUTES = 2;
 const EXAM_PREPARATION_MINUTES = { noticeRead: 3, noticeUnread: 4 } as const;
+
+/** Lesson 1 after its plan's topics and chapters, measured on courses nobody had written. */
+const PLAN_FIRST_MINUTES = 4;
 
 export function getPreparationMinutes({
   examBlueprintId,
   kind,
+  waitsForPlan = false,
 }: {
   examBlueprintId?: string | null;
   kind: GoalKind;
+  /** Lesson 1 is the plan's own, in a course nobody has outlined (`opensOnUnwrittenPlan`). */
+  waitsForPlan?: boolean;
 }): number | null {
   switch (kind) {
     case "exam":
@@ -23,7 +33,7 @@ export function getPreparationMinutes({
         : EXAM_PREPARATION_MINUTES.noticeUnread;
     case "language":
     case "learn":
-      return PREPARATION_MINUTES[kind];
+      return waitsForPlan ? PLAN_FIRST_MINUTES : PREPARATION_MINUTES;
     case "explain":
       return null;
     default:
@@ -69,42 +79,63 @@ function readGoalAnswers({
   return pickedCountry ? [pickedCountry, ...versions] : versions;
 }
 
+/**
+ * Whether the learner answered, took or skipped anything optional of this goal's. About you isn't
+ * asked of a language goal, so what an earlier goal answered says nothing there.
+ */
+function isPersonalized({
+  goal: { details, kind },
+  profile,
+}: {
+  goal: Pick<Goal, "details" | "kind">;
+  profile: OnboardingView["profile"];
+}): boolean {
+  return (
+    hasPersonalized(isJsonObject(details) ? details : {}) ||
+    (kind !== "language" && profile.questions.some((question) => question.status !== null))
+  );
+}
+
 export function readGuide({
   earlierGoals,
   firstLesson,
   goal,
   pickedCountry,
   plannedSteps,
+  profile,
   required,
   testMinutes,
+  waitsForPlan,
   choices,
 }: {
   choices: readonly ExamChoiceView[];
   earlierGoals: number;
   firstLesson: OnboardingView["firstLesson"];
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "planRevealedAt" | "questionsLaterAt">;
+  goal: Pick<Goal, "details" | "examBlueprintId" | "kind" | "planRevealedAt" | "questionsLaterAt">;
   /** The country the learner chose when asked, an exam's required question. */
   pickedCountry: { name: string } | null;
   plannedSteps: readonly OnboardingStep[];
+  profile: OnboardingView["profile"];
   required: readonly OnboardingStep[];
   testMinutes: number | null;
+  waitsForPlan: boolean;
 }): OnboardingGuide {
   const counts = countGuideQuestions({ required, steps: plannedSteps });
   const writing = !firstLesson || firstLesson.status === "writing";
 
   return toOnboardingGuide({
     ...counts,
+    answered: isPersonalized({ goal, profile }),
     firstGoal: earlierGoals === 0,
     goalAnswers: readGoalAnswers({
       choices,
       pickedCountry: goal.kind === "exam" ? (pickedCountry?.name ?? null) : null,
     }),
     lesson: {
-      preparationMinutes: writing ? getPreparationMinutes(goal) : null,
+      preparationMinutes: writing ? getPreparationMinutes({ ...goal, waitsForPlan }) : null,
       state: firstLesson?.status ?? "writing",
       title: firstLesson?.title ?? null,
     },
-    personalized: counts.planQuestions + counts.aboutYouQuestions === 0,
     planRevealed: !isPlanRevealOwed(goal),
     questionsLater: goal.questionsLaterAt !== null,
     requiredLeft: required.length > 0,

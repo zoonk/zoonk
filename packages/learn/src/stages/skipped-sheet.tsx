@@ -14,7 +14,6 @@ import { useExtracted } from "next-intl";
 import {
   LIST_ROW_CLASS,
   ListGroup,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
   ListRowTitle,
@@ -126,7 +125,6 @@ function SkippedItem({ row }: { row: SkippedRow }) {
   return (
     <SkippedLine itemKey={row.key}>
       <SkippedTitle lessons={row.lessons}>{title}</SkippedTitle>
-      <ListRowChevronSpace />
     </SkippedLine>
   );
 }

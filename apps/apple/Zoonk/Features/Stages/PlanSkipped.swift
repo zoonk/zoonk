@@ -114,7 +114,9 @@ private struct SkippedRowView: View {
       .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      DisclosureChevron(foldIsOpen: isOpen, holdsRoom: !hasItems)
+      if hasItems {
+        DisclosureChevron(foldIsOpen: isOpen)
+      }
     }
     .contentShape(.rect)
   }

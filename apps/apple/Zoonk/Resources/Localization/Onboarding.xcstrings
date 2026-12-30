@@ -199,9 +199,7 @@
     "Added to your material: %@" : {
       "comment" : "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”."
     },
-    "Advanced" : {
-
-    },
+    "Advanced" : {},
     "Alphabet" : {
       "comment" : "[script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"
     },
@@ -235,9 +233,7 @@
     "Back" : {
       "comment" : "Goes back to the previous question"
     },
-    "Beginner" : {
-
-    },
+    "Beginner" : {},
     "Being read" : {
       "comment" : "Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read."
     },
@@ -300,9 +296,7 @@
     "Continue" : {
       "comment" : "Asks a goal's required questions, such as an exam's country, before the rest\nOpens the plan's next lesson once its first one is under way\nSaves an onboarding answer\nSends the typed goal, or material to study or ask about"
     },
-    "Continue your test" : {
-
-    },
+    "Continue your test" : {},
     "Country" : {
       "comment" : "Row with the country a goal's lessons are about, such as Portugal"
     },
@@ -342,9 +336,7 @@
     "Edit %@" : {
       "comment" : "Fixes one understood fact; names the fact"
     },
-    "Elementary" : {
-
-    },
+    "Elementary" : {},
     "Enter a competition" : {
       "comment" : "Purpose choice"
     },
@@ -366,9 +358,7 @@
     "Explain it" : {
       "comment" : "Starts a quick explanation of the learner's question"
     },
-    "Finish later" : {
-
-    },
+    "Finish later" : {},
     "Fix something" : {
       "comment" : "Opens the typed words to change and read again"
     },
@@ -405,9 +395,7 @@
     "Getting your first lessons ready" : {
       "comment" : "VoiceOver: the bar of a wait"
     },
-    "Getting your test ready" : {
-
-    },
+    "Getting your test ready" : {},
     "Goal" : {
       "comment" : "Row naming an understood goal"
     },
@@ -423,9 +411,7 @@
         }
       }
     },
-    "Here’s what we understood" : {
-
-    },
+    "Here’s what we understood" : {},
     "How does inflation work?" : {
       "comment" : "Example on the start page: a question explained in a few minutes"
     },
@@ -450,21 +436,13 @@
     "I studied it before" : {
       "comment" : "Level choice"
     },
-    "I want a quick look at the big ideas" : {
-
-    },
+    "I want a quick look at the big ideas" : {},
     "I want to" : {
       "comment" : "The goal box's label, before the learner's words"
     },
-    "I want to get back to the level I had" : {
-
-    },
-    "I want to go deeper, one level at a time" : {
-
-    },
-    "I want to learn what I need for a new role and build a portfolio" : {
-
-    },
+    "I want to get back to the level I had" : {},
+    "I want to go deeper, one level at a time" : {},
+    "I want to learn what I need for a new role and build a portfolio" : {},
     "I’ll use it for examples, money and units in your lessons." : {
       "comment" : "The buddy, under the question of which country the lessons are about"
     },
@@ -486,9 +464,7 @@
     "In your own words" : {
       "comment" : "Box for a language learner's own reason\nBox for the learner's own answer to a question about their goal\nUnder the Something else reason"
     },
-    "Intermediate" : {
-
-    },
+    "Intermediate" : {},
     "Is this your exam date?" : {
       "comment" : "Asks the learner to confirm the exam's day"
     },
@@ -498,9 +474,7 @@
     "Language" : {
       "comment" : "[language-label] Row with the language a goal learns"
     },
-    "Language level test" : {
-
-    },
+    "Language level test" : {},
     "Last cut-off" : {
       "comment" : "Row with the last published cut-off score"
     },
@@ -597,18 +571,14 @@
     "No more quick explanations today. More tomorrow, or subscribe to keep going." : {
       "comment" : "A free learner asked for as many quick explanations as allowed today"
     },
-    "Not booked yet" : {
-
-    },
+    "Not booked yet" : {},
     "Not now" : {
       "comment" : "Goes on without the notes, slides or book the learner's goal names\nLeaves the test taken from the plan, or a lesson's offer to check the level, for now"
     },
     "Not sure, give me a short test" : {
       "comment" : "Level choice"
     },
-    "Not tested yet" : {
-
-    },
+    "Not tested yet" : {},
     "Nothing on it could be read" : {
       "comment" : "Read by screen readers after the name of an attached file, like a blurry photo of notes, where nothing could be read."
     },
@@ -623,9 +593,6 @@
     },
     "Only what’s new or hard" : {
       "comment" : "Level choice detail"
-    },
-    "Only your first lesson takes a while. I’ll get your next lessons ready while you study." : {
-      "comment" : "The buddy while the learner's first lesson is written"
     },
     "Opens your text" : {
       "comment" : "VoiceOver hint on a chip of pasted text in the goal box"
@@ -705,9 +672,7 @@
     "Preparing your level test" : {
       "comment" : "VoiceOver: the bar of a wait"
     },
-    "Proficient" : {
-
-    },
+    "Proficient" : {},
     "Put back in the box" : {
       "comment" : "In the sheet of a pasted text: moves the text back into the goal box's words"
     },
@@ -766,9 +731,7 @@
     "Remove" : {
       "comment" : "[material] On the sheet that shows a pasted text: takes it out of the goal's material."
     },
-    "Remove %@" : {
-
-    },
+    "Remove %@" : {},
     "Remove date" : {
       "comment" : "Clears the goal's date"
     },
@@ -805,12 +768,8 @@
     "Skip listening" : {
       "comment" : "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test."
     },
-    "Skip what I already know" : {
-
-    },
-    "Skip what you already know" : {
-
-    },
+    "Skip what I already know" : {},
+    "Skip what you already know" : {},
     "Something else" : {
       "comment" : "Purpose choice\nThe last choice of a question, which opens a box for the learner's own words"
     },
@@ -854,24 +813,16 @@
     "Start a goal" : {
       "comment" : "Title of the section where a learner types a new goal"
     },
-    "Start at %@" : {
-
-    },
-    "Start at the beginning of the topic" : {
-
-    },
+    "Start at %@" : {},
+    "Start at the beginning of the topic" : {},
     "Start free, no account needed." : {
       "comment" : "Under a course's level choices for a visitor\nUnder the goal box on a visitor's or a guest's Learn"
     },
     "Start here" : {
       "comment" : "Over the first few lessons of a plan that was just made, the first one highlighted."
     },
-    "Start lesson" : {
-
-    },
-    "Start lesson 1" : {
-
-    },
+    "Start lesson" : {},
+    "Start lesson 1" : {},
     "Start over" : {
       "comment" : "Clears this goal's answers and starts again"
     },
@@ -889,9 +840,7 @@
         }
       }
     },
-    "Stop and use my answers" : {
-
-    },
+    "Stop and use my answers" : {},
     "Stop the message" : {
       "comment" : "Stops a listening question's message while it loads or plays"
     },
@@ -901,9 +850,7 @@
     "Tailor my plan" : {
       "comment" : "Opens the setup questions and tests the goal still has, from its revealed plan"
     },
-    "Take a test to skip %@" : {
-
-    },
+    "Take a test to skip %@" : {},
     "Take Photo" : {
       "comment" : "In the goal box's paperclip menu: takes a photo to add as material"
     },
@@ -934,9 +881,7 @@
     "Test out of %@" : {
       "comment" : "A short test of one language level, such as \"Test out of B2\""
     },
-    "Test what you know" : {
-
-    },
+    "Test what you know" : {},
     "That’s all the goals you can study at once" : {
       "comment" : "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
     },
@@ -949,21 +894,15 @@
     "The basics" : {
       "comment" : "Level choice"
     },
-    "The lesson is back in your plan." : {
-
-    },
-    "The lessons are back in your plan." : {
-
-    },
+    "The lesson is back in your plan." : {},
+    "The lessons are back in your plan." : {},
     "The official date comes out in the exam’s notice." : {
       "comment" : "Under an exam date that isn't out yet, from its notice"
     },
     "The official date comes out on the exam’s official calendar." : {
       "comment" : "Under an exam date that isn't out yet"
     },
-    "The official exam date is %@. Use it?" : {
-
-    },
+    "The official exam date is %@. Use it?" : {},
     "The role you want" : {
       "comment" : "Row with the role a career change aims for"
     },
@@ -1071,9 +1010,7 @@
     "Understanding your goal" : {
       "comment" : "Title while a typed goal is read"
     },
-    "Undo" : {
-
-    },
+    "Undo" : {},
     "Up next" : {
       "comment" : "Over the plan's next lessons"
     },
@@ -1100,9 +1037,7 @@
         }
       }
     },
-    "Upper intermediate" : {
-
-    },
+    "Upper intermediate" : {},
     "Use it at work" : {
       "comment" : "Purpose choice"
     },
@@ -1204,15 +1139,9 @@
     "What you know" : {
       "comment" : "Row with what the learner said they already know about their goal's subject, such as \"I know a few things\"."
     },
-    "What you wrote" : {
-
-    },
-    "What’s your goal?" : {
-
-    },
-    "When is your exam?" : {
-
-    },
+    "What you wrote" : {},
+    "What’s your goal?" : {},
+    "When is your exam?" : {},
     "Where" : {
       "comment" : "Row with the school a goal aims for"
     },
@@ -1225,9 +1154,7 @@
     "Which country should your lessons be about?" : {
       "comment" : "Onboarding question for a goal whose content changes from country to country"
     },
-    "Which country’s exam is it?" : {
-
-    },
+    "Which country’s exam is it?" : {},
     "Which course and score are you aiming for?" : {
       "comment" : "Onboarding question for an admission exam"
     },
@@ -1288,18 +1215,14 @@
     "You’re starting goals quickly. Try again in a few minutes." : {
       "comment" : "The learner is starting goals too quickly"
     },
-    "Your %@ level" : {
-
-    },
+    "Your %@ level" : {},
     "Your AI study buddy will guide you through your first lesson and plan." : {
       "comment" : "Under the buddy step"
     },
     "Your answers are kept" : {
       "comment" : "Under Finish later"
     },
-    "Your answers are saved" : {
-
-    },
+    "Your answers are saved" : {},
     "Your answers for this goal are cleared, and you type a goal again." : {
       "comment" : "What starting over does"
     },
@@ -1309,9 +1232,7 @@
     "Your first mission" : {
       "comment" : "Over the steps a new learner takes from their goal to their plan"
     },
-    "Your listening answers set the starting level." : {
-
-    },
+    "Your listening answers set the starting level." : {},
     "Your material" : {
       "comment" : "Header over the material attached to a goal\nSheet to replace material the plan couldn't read\nThe learner's material"
     },
@@ -1327,9 +1248,7 @@
     "Your plan and lessons follow only this material. We couldn’t read the rest." : {
       "comment" : "Under the learner's material on the goal card, when some of it is gone. \"This material\" is what the row lists."
     },
-    "Your plan and lessons follow this material" : {
-
-    },
+    "Your plan and lessons follow this material" : {},
     "Your plan is ready" : {
       "comment" : "Title of the plan's wait once the plan is ready"
     },
@@ -1345,9 +1264,7 @@
     "Your question" : {
       "comment" : "The box for a question about the learner's material"
     },
-    "Your reading answers set the starting level." : {
-
-    },
+    "Your reading answers set the starting level." : {},
     "Your role" : {
       "comment" : "Row with the learner's role at work"
     },
@@ -1357,9 +1274,7 @@
     "Your test is ready" : {
       "comment" : "Title of placement's wait once its questions are ready"
     },
-    "Your test result is ready" : {
-
-    },
+    "Your test result is ready" : {},
     "Your text" : {
       "comment" : "Pasted material without a title"
     },
@@ -1398,6 +1313,21 @@
     },
     "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn." : {
       "comment" : "Under a plan revealed before its exam's official documents were read"
+    },
+    "A few words" : {
+      "comment" : "[spoken-level] An answer to how much of a language the learner already knows: a few of its words, no conversation yet."
+    },
+    "I can have a simple conversation" : {
+      "comment" : "[spoken-level] An answer to how much of a language the learner already knows. More than a few words, less than talking about most things."
+    },
+    "I can talk about most things" : {
+      "comment" : "[spoken-level] An answer to how much of a language the learner already knows."
+    },
+    "I speak it well" : {
+      "comment" : "[spoken-level] An answer to how much of a language the learner already knows: the highest one."
+    },
+    "Only your first lesson takes a while." : {
+      "comment" : "The buddy while the learner's first lesson is written"
     }
   },
   "version" : "1.0"

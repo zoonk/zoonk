@@ -36,10 +36,22 @@ function resumeFrom(
   answers: LessonRunAnswers,
   place?: LessonPlace,
 ): LessonPlayerState {
+  const isOpener = (id: string) => state.openerIds.includes(id);
+
+  // A lesson already under way goes on from its own screens.
+  const isUnderWay =
+    place !== undefined ||
+    state.phase === "completed" ||
+    answers.some((answer) => !isOpener(answer.stepId));
+
+  const steps = Object.values(state.steps);
+
   const fresh = createInitialState({
     hasMap: state.hasMap,
     id: state.lessonId,
-    steps: Object.values(state.steps),
+    openers: isUnderWay ? [] : steps.filter((step) => isOpener(step.id)),
+    steps: steps.filter((step) => !isOpener(step.id)),
+    targetLanguage: state.targetLanguage,
   });
 
   const undo = undoSkip(state);

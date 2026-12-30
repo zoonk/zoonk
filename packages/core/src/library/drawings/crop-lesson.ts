@@ -1,6 +1,7 @@
 import "server-only";
 import { type DrawingParts, cropEndings } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
+import { pictureMarkup } from "./book-picture";
 import { statesOf } from "./check-drawn-lesson";
 import { toLook, toPart } from "./crop-drawing";
 import { type DrawingArea } from "./drawing-contract";
@@ -58,7 +59,7 @@ export async function firstSheet({ book, recorded }: Endings, lesson: DrawnLesso
 
           return {
             label: String(index + 1),
-            markup: onRuler(picture === null ? "" : (recorded.pictures[picture] ?? ""), book),
+            markup: onRuler(picture === null ? "" : pictureMarkup({ book, picture }), book),
           };
         }),
         { columns: 2 },
@@ -73,7 +74,7 @@ export function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson
 
       return {
         label: ids[index],
-        markup: onRuler(picture === null ? "" : (recorded.pictures[picture] ?? ""), book),
+        markup: onRuler(picture === null ? "" : pictureMarkup({ book, picture }), book),
       };
     }),
     { columns: 2 },

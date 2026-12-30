@@ -39,7 +39,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {
     var lesson = try markedLesson()
     lesson.scripts = ReadingScripts(
-      language: "sr", current: nil,
+      language: "sr", current: ReadingScript(rawValue: "Cyrl"),
       choices: [
         Components.Schemas.ScriptChoice(
           code: try XCTUnwrap(ReadingScript(rawValue: "Cyrl")), name: "Cyrillic", sample: "Здраво"),
@@ -1361,6 +1361,59 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(first.screen, .sessionRequired(outline))
     XCTAssertEqual(reopened.screen, .sessionRequired(outline))
     XCTAssertEqual(reads, 1)
+  }
+
+  /// A language lesson opens with the words due today, so an older copy never plays first.
+  func testALanguageLessonReadBeforeItsWordsMovedIsReadAgain() async throws {
+    let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
+    var reads = 0
+    var day = "today"
+    let steps = try dictationLesson().steps
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer, domains: [.learnerModel])
+    { _ in
+      reads += 1
+      return .ready(
+        PlayableLesson(
+          id: "lesson", title: "A lesson", language: "en", targetLanguage: "es", chapterTitle: nil,
+          steps: Array(steps.dropFirst()), openers: reads == 1 ? Array(steps.prefix(1)) : [],
+          readOn: day, summary: nil, tutorSuggestions: []))
+    }
+    await content.load()
+
+    func open() async -> [String] {
+      let store = player(
+        cache: cache, content: content,
+        transport: OpeningStartTransport(holds: false, clockIds: [nil]))
+      await store.load()
+      return store.state?.openerIds ?? []
+    }
+
+    let first = await open()
+    XCTAssertEqual(first, ["dictation"])
+    XCTAssertEqual(reads, 1)
+
+    cache.invalidate([.learnerModel])
+    let afterALesson = await open()
+    XCTAssertEqual(afterALesson, [])
+    XCTAssertEqual(reads, 2)
+
+    day = "yesterday"
+    await content.refresh()
+    day = "today"
+    _ = await open()
+    XCTAssertEqual(reads, 4)
+  }
+
+  func testOnlyAnOpenersRecordingNamesTheRunItOpens() async throws {
+    var lesson = try dictationLesson()
+    lesson.openers = [try XCTUnwrap(checkLesson(["opener"]).steps.first)]
+    let store = openingPlayer(
+      lesson, transport: OpeningStartTransport(holds: false, clockIds: [nil]))
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "opener")
+    XCTAssertEqual(store.openedRun(on: "opener"), "run")
+    XCTAssertNil(store.openedRun(on: "dictation"))
   }
 
   func testGenerationCompletionRefreshesTheCachedOutline() async {

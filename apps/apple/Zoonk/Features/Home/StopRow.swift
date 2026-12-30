@@ -9,12 +9,14 @@ extension GoalStop {
       return UnitCallName(characterName: characterName, scenarioTitle: nil).title
     }
 
-    return Self.name(kind: kind, title: title, number: number)
+    return Self.name(kind: kind, title: title, number: number, isEasier: easier == true)
   }
 
   /// A stop's own title, or the name its kind gives it, a mock's with its number.
-  static func name(kind: Kind, title: String?, number: Int?) -> String {
+  static func name(kind: Kind, title: String?, number: Int?, isEasier: Bool) -> String {
     if let title { return title }
+
+    if isEasier { return easierRoundName }
 
     if kind == .mock, let number {
       return String(
@@ -25,6 +27,14 @@ extension GoalStop {
     }
 
     return kind.name
+  }
+
+  static var easierRoundName: String {
+    String(
+      localized: "Easier round", table: "Session",
+      comment:
+        "The name of a study step: a short review a learner asked for after saying their lessons are too hard."
+    )
   }
 
   var questionCount: String? {

@@ -10,6 +10,7 @@ import {
   getCourseCurriculumCacheTag,
   getLibraryLessonCacheTag,
 } from "../cache/tags";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
@@ -65,16 +66,19 @@ async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLess
 
     return lesson && written.has(lesson.id)
       ? [
-          {
-            course: {
-              id: course.id,
-              languageFlag: course.targetLanguage && getLanguageFlagCode(course.targetLanguage),
-              targetLanguage: course.targetLanguage,
-              title: course.title,
+          inDefaultScript(
+            {
+              course: {
+                id: course.id,
+                languageFlag: course.targetLanguage && getLanguageFlagCode(course.targetLanguage),
+                targetLanguage: course.targetLanguage,
+                title: course.title,
+              },
+              kind: toKind(course),
+              lesson,
             },
-            kind: toKind(course),
-            lesson,
-          },
+            course.targetLanguage,
+          ),
         ]
       : [];
   });

@@ -26,7 +26,8 @@ export type LessonScopeContext = {
   answer: {
     correctAnswer: string | null;
     feedback: string | null;
-    isCorrect: boolean;
+    /** Null when nobody could check it, so it's neither right nor wrong. */
+    isCorrect: boolean | null;
     selectedAnswer: string;
   } | null;
   chapter: { description: string | null; title: string };
@@ -109,6 +110,12 @@ export type ExamFactsContext = {
 export type PlanScopeContext = {
   /** The current stage's fight or call while it's still ahead. */
   challenges: { link: TutorLink | null }[];
+  /**
+   * Only on a language goal: the chapters the learner can move, by title. `ahead` has lessons to
+   * do, in path order; `easier` comes from below the level they started at; `leftOut` they took
+   * out.
+   */
+  chapters?: { ahead: string[]; easier: string[]; leftOut: string[] };
   /** Null when the plan isn't built from a course. */
   course: CourseOutline | null;
   /** Null for other goals and exams without a stored notice. */

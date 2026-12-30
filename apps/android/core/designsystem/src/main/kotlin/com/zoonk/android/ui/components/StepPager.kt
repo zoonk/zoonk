@@ -22,7 +22,7 @@ import com.zoonk.android.R
  * Main's `Steps`: a few steps one at a time, with back (a button and the system's back) and Continue,
  * and the last step's own action in place of Continue, each the bar's main action. The screen shows
  * [StepDots] in its top bar. Back from the first step leaves as the screen does; its button stays, disabled. Continue says
- * [nextLabel] when the next step has a name, and the buddy's [ask] ends the bar.
+ * [nextLabel] when the next step has a name, a step's own [action] is the main one beside the quiet way on [skipLabel] names, and the buddy's [ask] ends the bar.
  */
 @Composable
 fun StepPagerActions(
@@ -31,6 +31,7 @@ fun StepPagerActions(
     ask: (@Composable () -> Unit)? = null,
     nextLabel: String? = null,
     skipLabel: String? = null,
+    action: (@Composable (Modifier) -> Unit)? = null,
     open: (@Composable (Modifier) -> Unit)? = null,
     finalAction: @Composable (main: Modifier) -> Unit,
 ) {
@@ -45,12 +46,13 @@ fun StepPagerActions(
             }
             open(main)
         } else if (onNext != null && skipLabel != null) {
-            OutlinedButton(onClick = onNext, modifier = main) { Text(skipLabel) }
+            OutlinedButton(onClick = onNext, modifier = if (action == null) main else Modifier) { Text(skipLabel) }
         } else if (onNext != null) {
             Button(onClick = onNext, modifier = main) { Text(nextLabel ?: stringResource(R.string.steps_continue)) }
         } else {
-            finalAction(main)
+            finalAction(if (action == null) main else Modifier)
         }
+        action?.invoke(main)
     }
 }
 

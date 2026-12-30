@@ -139,6 +139,7 @@ export function toOutlineParams({
 
   return {
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
+    chaptersBefore: plan.nextPosition,
     country: plan.country,
     courseTitle: plan.courseTitle,
     exams: scope.exams,

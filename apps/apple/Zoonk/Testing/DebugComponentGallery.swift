@@ -894,7 +894,7 @@
               .uppercaseLabel()
               .foregroundStyle(.mutedForeground)
 
-            LessonSpokenWordsView(heard: Self.heard, language: "it")
+            LessonSpokenWordsView(heard: Self.heard, language: "it", line: "Mia sorella dice mia")
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

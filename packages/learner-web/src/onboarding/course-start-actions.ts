@@ -2,8 +2,8 @@
 
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
+import { type StatedLevel } from "@zoonk/core/learner/placement/placement-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit, type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 import { parseFormField } from "@zoonk/utils/form";
 import { httpStatus } from "@zoonk/utils/http-status";
@@ -50,7 +50,7 @@ export async function startCourseAction(
     chapterId?: string | null;
     courseId: string;
     language: string;
-    level?: OnboardingOwnLevel | null;
+    level?: StatedLevel | null;
     timeZone?: string;
   }>,
 ): Promise<CourseStartOutcome> {

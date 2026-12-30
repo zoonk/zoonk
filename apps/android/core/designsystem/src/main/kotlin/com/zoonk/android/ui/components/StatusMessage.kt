@@ -228,6 +228,7 @@ fun MissingPage(
     }
 }
 
+/** Main's `Empty`: what a page with nothing to list yet, or a gate, says right under its title, on the page's edge. */
 @Composable
 fun EmptyState(
     title: String,

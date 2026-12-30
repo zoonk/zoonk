@@ -10,16 +10,21 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.TodayChoice
 import com.zoonk.android.feature.player.TodayChoices
-import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.practice.block.BlockKey
-import com.zoonk.android.feature.practice.block.BlockQuestions
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.BlockScreenAnswerInput
+import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
@@ -35,13 +40,14 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -59,8 +65,11 @@ class QuestionBlockViewModelTest {
     private var status = "active"
     private var answer: () -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) }
     private var finishes = 0
-    private var sayIt: JsonObject? = null
-    private var speak: suspend () -> SpokenAnswerGrade = { error("Not used") }
+    private var screen: JsonObject? = null
+    private val screenAnswers = mutableListOf<BlockScreenAnswerInput>()
+    private var gradeScreen: () -> LessonStepCheckResult = { screenResult(isCorrect = true) }
+    private val takes = mutableListOf<Pair<UUID, Boolean?>>()
+    private var speak: () -> SpokenAnswerGrade = { error("Not used") }
     private var finish: suspend () -> StudyBlockCompletion = {
         finishes++
         throw ApiException(ApiError.Network)
@@ -85,33 +94,62 @@ class QuestionBlockViewModelTest {
                 mapOf(
                     "block" to fixture("study-block", "id" to BLOCK, "status" to status),
                     "hints" to JsonPrimitive(true),
-                    "questions" to JsonArray(listOf(question(FIRST), question(SECOND))),
+                    "questions" to
+                        JsonArray(
+                            listOf(screen?.let { JsonObject(question(FIRST) + ("screen" to it)) } ?: question(FIRST), question(SECOND)),
+                        ),
                     "trueFalseLabels" to JsonPrimitive("trueFalse"),
-                ) + listOfNotNull(sayIt?.let { "sayIt" to it }),
+                ),
             ),
         )
 
-    /** A sentence to say in place of the second question, answered on an earlier visit when [answered] says how. */
-    private fun sayIt(answered: Boolean? = null): JsonObject {
-        val entry = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
-        val step = entry.getValue("step").jsonObject
-        val spoken =
-            JsonObject(
-                mapOf(
-                    "language" to JsonPrimitive("es"),
-                    "prompt" to JsonPrimitive("Ask for the bill."),
-                    "targetText" to JsonPrimitive("La cuenta, por favor."),
-                ),
-            )
-        return JsonObject(
-            mapOf(
-                "answered" to (answered?.let { JsonObject(mapOf("isCorrect" to JsonPrimitive(it))) } ?: JsonNull),
-                "lesson" to
-                    JsonObject(entry + ("step" to JsonObject(step + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to spoken)))),
-                "replacesItemIds" to JsonArray(listOf(JsonPrimitive(SECOND))),
-            ),
-        )
+    /** A line to say in the first question's place: from memory, or in view with only its sound to go by when the learner can't talk. */
+    private fun lineToSay(fromMemory: Boolean): JsonObject {
+        val lesson = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
+        val step = lesson.getValue("step").jsonObject
+        val line =
+            Json
+                .parseToJsonElement(
+                    """
+                {"kind":"spokenAnswer","content":{"language":"es","prompt":"Ask for the bill","targetText":"La cuenta, por favor",
+                 "translation":"The bill, please"},
+                 "listening":{"content":{},"fillBlankOptions":[],"id":"$LINE","kind":"listening","matchColumnsRightItems":[],"position":0,
+                 "readingPromptWords":[],"sentence":{"audioUrl":"https://audio.zoonk.test/bill.mp3","distractors":[],"explanation":null,
+                 "id":"s-1","ordersPending":false,"otherSentenceOrders":[],"otherTranslationOrders":[],"readsItself":true,
+                 "romanization":null,"sentence":"La cuenta, por favor","translation":"The bill, please","translationDistractors":[]},
+                 "sentenceWordOptions":[],"translationOptions":[],"vocabularyOptions":[],"word":null,"wordBankOptions":[]}}
+                """,
+                ).jsonObject
+        val tile = """{"audioUrl":null,"romanization":null,"translation":null,"word":"cuenta"}"""
+        val covered = if (fromMemory) mapOf("fromMemory" to Json.parseToJsonElement("""{"tiles":[$tile]}""")) else emptyMap()
+        return JsonObject(lesson + mapOf("targetLanguage" to JsonPrimitive("es"), "step" to JsonObject(step + line + covered)))
     }
+
+    private fun screenResult(
+        isCorrect: Boolean,
+        checked: Boolean = true,
+    ): LessonStepCheckResult =
+        ApiJson.decodeFromString(
+            """{"checked":$checked,"correctAnswer":null,"corrections":[],"expected":null,"feedback":null,"isCorrect":$isCorrect,"keyPoints":null,
+            "savedMistake":false,"score":null,"spelling":null}""",
+        )
+
+    private fun take(isCorrect: Boolean): SpokenAnswerGrade =
+        ApiJson.decodeFromString(
+            """{"attemptId":"$BLOCK","disputeId":null,"explanation":null,"isCorrect":$isCorrect,"practice":null,"score":0,
+            "transcript":"La cuenta","words":[],"wordsToPractice":[]}""",
+        )
+
+    private suspend fun TestScope.choices(vararg chosen: TodayChoice): TodayChoices {
+        val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
+        drafts.follow { DraftsChange(ANA) }
+        val choices = TodayChoices(drafts)
+        chosen.forEach { choices.set(session.current!!, it, true) }
+        advanceUntilIdle()
+        return choices
+    }
+
+    private val QuestionBlockViewModel.shown get() = requireNotNull(screen.value)
 
     private fun TestScope.viewModel(
         clock: () -> Long = { 0L },
@@ -127,7 +165,14 @@ class QuestionBlockViewModelTest {
                     answer()
                 },
                 finish = { finish() },
-                speak = { speak() },
+                screen = {
+                    screenAnswers += it
+                    gradeScreen()
+                },
+                speak = { recording, usedHelp ->
+                    takes += recording.attemptId to usedHelp
+                    speak()
+                },
             )
         return QuestionBlockViewModel(
             key,
@@ -136,17 +181,6 @@ class QuestionBlockViewModelTest {
             session,
             clock,
         )
-    }
-
-    /** Answers the first question and goes on to what follows it. */
-    private fun TestScope.answerFirst(
-        viewModel: QuestionBlockViewModel,
-        read: BlockQuestions,
-    ) {
-        viewModel.submit(read.questions[0], Answer.Choice(0))
-        advanceUntilIdle()
-        viewModel.next(read.questions)
-        advanceUntilIdle()
     }
 
     private suspend fun TestScope.started(viewModel: QuestionBlockViewModel) =
@@ -323,157 +357,147 @@ class QuestionBlockViewModelTest {
         }
 
     @Test
-    fun aSayItPlaysLastInPlaceOfTheQuestionItReplaces() =
+    fun aScreenIsItsQuestionsOneAnswerAndTheRunGoesOnFromItsPlace() =
         runTest(dispatcher) {
-            sayIt = sayIt()
+            screen = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
+            gradeScreen = { screenResult(isCorrect = false) }
             val viewModel = viewModel()
-            val read = started(viewModel)
+            started(viewModel)
 
-            assertEquals(listOf(FIRST), read.questions.map { it.itemId })
-            answerFirst(viewModel, read)
+            viewModel.selectOnScreen(LessonAnswer.Check("wrong"))
+            viewModel.checkScreen()
+            viewModel.checkScreen()
+            advanceUntilIdle()
 
-            assertEquals(1, viewModel.state.value?.index)
-            assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
+            assertEquals(FIRST, screenAnswers.single().itemId.toString())
+            assertNull(screenAnswers.single().usedHelp)
+            assertEquals(false, viewModel.shown.result?.isCorrect)
             assertEquals(
-                "La cuenta, por favor.",
-                viewModel.sayIt.value?.task?.step?.let {
-                    (it.content as StepContent.SpokenAnswer).content.targetText
-                },
+                Graded(isCorrect = false, blank = false),
+                viewModel.state.value
+                    ?.answers
+                    ?.get(0),
             )
-            assertEquals(0, finishes)
-        }
-
-    @Test
-    fun aWrongSayItStaysWrongWhenTheBlockCantFinish() =
-        runTest(dispatcher) {
-            sayIt = sayIt()
-            speak = {
-                ApiJson.decodeFromString(
-                    """{"attemptId":"$BLOCK","disputeId":null,"explanation":null,"isCorrect":false,"practice":null,"score":0,
-                    "transcript":"La cuenta","words":[],"wordsToPractice":[]}""",
-                )
-            }
-            val viewModel = viewModel()
-            val read = started(viewModel)
-            answerFirst(viewModel, read)
-            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
-
-            viewModel.sayItDone()
-            advanceUntilIdle()
-
-            assertEquals(RunPhase.FinishFailed, viewModel.state.value?.phase)
-            assertEquals(false, viewModel.read.value?.sayItAnswered)
-        }
-
-    @Test
-    fun aLearnerWhoCanNeitherTalkNorListenTodayGetsTheQuestionsASayItReplaces() =
-        runTest(dispatcher) {
-            sayIt = sayIt()
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
-            drafts.follow { DraftsChange(ANA) }
-            val choices = TodayChoices(drafts)
-            choices.set(session.current!!, TodayChoice.CantTalk, true)
-            choices.set(session.current!!, TodayChoice.CantListen, true)
-            advanceUntilIdle()
-            val viewModel = viewModel(choices = choices)
-            val read = started(viewModel)
-
-            assertEquals(listOf(FIRST, SECOND), read.questions.map { it.itemId })
-            assertNull(read.sayIt)
-        }
-
-    @Test
-    fun aRefusedSpokenCheckRestoresQuestionsWhenTheLearnerCannotListen() =
-        runTest(dispatcher) {
-            sayIt = sayIt()
-            speak = {
-                throw ApiException(
-                    ApiError.Unavailable,
-                    "USAGE_LIMIT_REACHED",
-                    402,
-                    JsonObject(mapOf("limit" to JsonObject(mapOf("period" to JsonPrimitive("day"), "tier" to JsonPrimitive("free"))))),
-                )
-            }
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
-            drafts.follow { DraftsChange(ANA) }
-            val choices = TodayChoices(drafts)
-            choices.set(session.current!!, TodayChoice.CantListen, true)
-            advanceUntilIdle()
-            val viewModel = viewModel(choices = choices)
-            val read = started(viewModel)
-            answerFirst(viewModel, read)
-            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
-            advanceUntilIdle()
-
-            assertNull(viewModel.sayIt.value)
-            assertNull(viewModel.read.value?.sayIt)
             assertEquals(
-                listOf(FIRST, SECOND),
-                viewModel.read.value
-                    ?.questions
-                    ?.map { it.itemId },
-            )
-            assertEquals(1, viewModel.state.value?.index)
-            assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
-            assertEquals(
-                true,
-                viewModel.read.value
+                false,
+                viewModel.block.state.value.value
                     ?.questions
                     ?.first()
                     ?.answered
                     ?.isCorrect,
             )
-            viewModel.begin(detail())
-            advanceUntilIdle()
-            assertEquals(
-                true,
-                viewModel.state.value
-                    ?.answers
-                    ?.get(0)
-                    ?.isCorrect,
-            )
+
+            viewModel.screenDone()
+            viewModel.screenDone()
             assertEquals(1, viewModel.state.value?.index)
-            assertEquals(0, finishes)
+            assertNull(viewModel.screen.value)
         }
 
     @Test
-    fun choosingCannotTalkRestoresQuestionsWhenTheLearnerCannotListen() =
+    fun anAnswerNobodyCheckedIsNeitherRightNorWrong() =
         runTest(dispatcher) {
-            sayIt = sayIt()
-            val drafts = DraftStore(folder.newFolder(), backgroundScope, io = dispatcher)
-            drafts.follow { DraftsChange(ANA) }
-            val choices = TodayChoices(drafts)
-            choices.set(session.current!!, TodayChoice.CantListen, true)
-            advanceUntilIdle()
-            val viewModel = viewModel(choices = choices)
-            val read = started(viewModel)
-            answerFirst(viewModel, read)
-            viewModel.setCantTalk(true)
-            advanceUntilIdle()
-            val restored = requireNotNull(viewModel.read.value)
-            val run = requireNotNull(viewModel.state.value)
-
-            assertNull(restored.sayIt)
-            assertEquals(listOf(FIRST, SECOND), restored.questions.map { it.itemId })
-            assertEquals(1, run.index)
-            assertEquals(true, run.answers[0]?.isCorrect)
-        }
-
-    @Test
-    fun aSayItAnsweredOnAnEarlierVisitLeavesTheBlockReadyToFinish() =
-        runTest(dispatcher) {
-            sayIt = sayIt(answered = true)
-            answered = setOf(FIRST)
+            screen = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
+            gradeScreen = { screenResult(isCorrect = false, checked = false) }
             val viewModel = viewModel()
             started(viewModel)
 
-            assertEquals(RunPhase.FinishReady, viewModel.state.value?.phase)
-            assertNull(viewModel.sayIt.value)
+            viewModel.selectOnScreen(LessonAnswer.Check("wrong"))
+            viewModel.checkScreen()
+            advanceUntilIdle()
+
+            val questions = requireNotNull(viewModel.read.value).questions
+            assertEquals(TaskSegment.Done, segments(questions, requireNotNull(viewModel.state.value)).first())
+        }
+
+    @Test
+    fun aScreenThatDidNotSaveKeepsTheAnswerToSendAgainAndOneAnsweredElsewhereGoesOn() =
+        runTest(dispatcher) {
+            screen = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
+            gradeScreen = { throw ApiException(ApiError.Unavailable, "ANSWER_PENDING", status = 503) }
+            val viewModel = viewModel()
+            started(viewModel)
+
+            viewModel.selectOnScreen(LessonAnswer.Check("right"))
+            viewModel.checkScreen()
+            advanceUntilIdle()
+            assertEquals(1, viewModel.shown.failures)
+
+            gradeScreen = { throw ApiException(ApiError.Unavailable, "ALREADY_ANSWERED", status = 409) }
+            answered = setOf(FIRST)
+            viewModel.checkScreen()
+            advanceUntilIdle()
+            assertEquals(screenAnswers[0].answer, screenAnswers[1].answer)
+            assertEquals(1, viewModel.state.value?.index)
+        }
+
+    @Test
+    fun aCoveredLineSaysWhetherItWasLookedAtHoweverItsAnswered() =
+        runTest(dispatcher) {
+            screen = lineToSay(fromMemory = true)
+            speak = { throw ApiException(ApiError.Network) }
+            val viewModel = viewModel()
+            started(viewModel)
+            val recording = VoiceRecording(byteArrayOf(1), 1000)
+
+            viewModel.gradeOnScreen(recording)
+            viewModel.showLine(viewModel.shown.step.id)
+            viewModel.gradeOnScreen(recording)
+            assertEquals(listOf(recording.attemptId to false, recording.attemptId to true), takes)
+
+            viewModel.setCantTalk(true)
+            viewModel.selectOnScreen(LessonAnswer.Reading(listOf("cuenta")))
+            viewModel.checkScreen()
+            advanceUntilIdle()
+            assertEquals(true, screenAnswers.single().usedHelp)
+        }
+
+    @Test
+    fun aLineInViewIsRecordedWithoutSayingItWasShown() =
+        runTest(dispatcher) {
+            screen = lineToSay(fromMemory = false)
+            speak = { take(isCorrect = true) }
+            val viewModel = viewModel()
+            started(viewModel)
+
+            assertEquals(GradeOutcome.Graded(Unit), viewModel.gradeOnScreen(VoiceRecording(byteArrayOf(1), 1000)))
+            assertNull(takes.single().second)
+            assertEquals(true, viewModel.shown.result?.isCorrect)
+        }
+
+    @Test
+    fun aCheckRefusedForItsHelpLimitTurnsTheLineIntoAVersionThatNeedsNone() =
+        runTest(dispatcher) {
+            val limit = Json.parseToJsonElement("""{"limit":{"period":"day","tier":"free"}}""")
+            speak = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
+
+            listOf(true to StepKind.Reading, false to StepKind.Listening).forEach { (fromMemory, kind) ->
+                screen = lineToSay(fromMemory)
+                val viewModel = viewModel()
+                started(viewModel)
+                viewModel.gradeOnScreen(VoiceRecording(byteArrayOf(1), 1000))
+                assertEquals(kind, viewModel.shown.step.kind)
+            }
+        }
+
+    @Test
+    fun aLineTheLearnerCanNeitherSayNorHearTodayIsAskedAsItsQuestion() =
+        runTest(dispatcher) {
+            screen = lineToSay(fromMemory = false)
+            val viewModel = viewModel(choices = choices(TodayChoice.CantTalk, TodayChoice.CantListen))
+            val read = started(viewModel)
+            assertFalse(viewModel.shown.isPlayable(viewModel.cantTalk, viewModel.cantListen))
+
+            viewModel.submit(read.questions[0], Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next(read.questions)
+            assertEquals(FIRST, sent.single().itemId.toString())
+            assertEquals(1, viewModel.state.value?.index)
         }
 
     private companion object {
         const val SESSION = "1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val BLOCK = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+        const val LINE = "5b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val FIRST = "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
         const val SECOND = "4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
     }

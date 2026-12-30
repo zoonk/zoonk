@@ -213,7 +213,7 @@ private fun continueItem(
     val kind = next.kind.toStopKind() ?: return null
     return SearchItem(
         "continue",
-        stopTitle(kind, next.title, next.number?.toInt()),
+        stopTitle(kind, next.title, next.number?.toInt(), next.easier == true),
         SearchAction.Continue(StopRef(goalId, next.key)),
         R.drawable.ic_play_arrow,
         meta = next.minutes?.takeIf { it > 0 }?.let { formatMinutes(it.toInt(), locale) },

@@ -7,6 +7,7 @@ import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { type CurrentLongTask } from "./current-block";
 import { type DailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
+import { type EasyRound, buildEasyRound, toEasyRoundPayload } from "./easy-round";
 import { planEssay } from "./essay-block";
 import { planFight, planUnitCall } from "./fight-block";
 import { loadMockPaper } from "./long-task-size";
@@ -212,6 +213,8 @@ export function planStopBlock({
   target: Exclude<StopTarget, { kind: "changed" | "mistakes" | "review" }>;
 }): Promise<StopBlockPlan> {
   switch (target.kind) {
+    case "easyRound":
+      return planEasyRound({ ...input, round: target.round });
     case "path":
       return planPathStop({ ...input, stop: target });
     case "longTask":
@@ -223,6 +226,29 @@ export function planStopBlock({
     default:
       return target satisfies never;
   }
+}
+
+async function planEasyRound({
+  facts: { items, settings },
+  goal,
+  now,
+  round,
+}: StopInput & { round: EasyRound }): Promise<StopBlockPlan> {
+  const content = await buildEasyRound({ goal, items, now, settings });
+
+  return content
+    ? {
+        block: {
+          canDo: null,
+          estimatedMinutes: getReviewMinutes({ capsules: [], questions: content.questions.length }),
+          kind: "review",
+          lessonId: null,
+          payload: toEasyRoundPayload({ content, round }),
+        },
+        starts: true,
+        status: "ready",
+      }
+    : { status: "gone" };
 }
 
 export function planReviewBlock(review: DailyReview | null): StopBlockPlan {

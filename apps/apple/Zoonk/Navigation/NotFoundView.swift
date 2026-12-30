@@ -36,14 +36,15 @@ struct NotFoundView: View {
             .fieldBorder(minHeight: 48)
           }
           .buttonStyle(.plain)
-
-          if !router.tasks.isEmpty {
-            home
-          }
         }
         .frame(maxWidth: 448)
       }
       .lonePage()
+      .bottomBar {
+        if !router.tasks.isEmpty {
+          home
+        }
+      }
     } else {
       outsideApp
     }
@@ -63,11 +64,9 @@ struct NotFoundView: View {
       }
       .multilineTextAlignment(.leading)
       .frame(maxWidth: 384, alignment: .leading)
-    } actions: {
-      home
-        .padding(.top, 24)
     }
     .lonePage()
+    .bottomBar { home }
   }
 
   private var home: some View {
@@ -77,6 +76,6 @@ struct NotFoundView: View {
       Text(AppTab.learn.title)
     }
     .buttonStyle(.mainAction)
-    .controlSize(.large)
+    .keyboardShortcut(.defaultAction)
   }
 }

@@ -58,6 +58,8 @@ sealed interface StoryBeat {
         val marks: List<AnswerMark>? = null,
         val mistakesFixed: Int = 0,
         val stage: StudyStoryStage? = null,
+        /** The review was one the learner asked for when lessons felt too hard. */
+        val easier: Boolean = false,
     ) : StoryBeat
 
     data class DuelOutcome(
@@ -358,6 +360,7 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
             },
         mistakesFixed = mistakesFixed?.toInt() ?: 0,
         stage = stage,
+        easier = easier == true,
     )
 }
 

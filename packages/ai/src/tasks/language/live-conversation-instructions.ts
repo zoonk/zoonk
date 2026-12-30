@@ -2,7 +2,7 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { type ReadingScript, getStoredScript } from "@zoonk/utils/reading-script";
 import {
-  appendStoredScriptRule,
+  appendTargetLanguageRules,
   getLanguagePromptContext,
   getPromptVarietyName,
 } from "../_utils/prompt-language";
@@ -268,7 +268,7 @@ export function buildLiveConversationInstructions(
   const scriptRule =
     getStoredScript(targetLanguage) === "Cyrl" && params.readingScript === "Latn"
       ? `${call.trimEnd()}\n\n${latinCaptions}`
-      : appendStoredScriptRule({ targetLanguage, template: call });
+      : appendTargetLanguageRules({ targetLanguage, template: call });
 
   const instructions = fillTemplate(scriptRule, {
     LEARNER_LANGUAGE: userLanguageName,

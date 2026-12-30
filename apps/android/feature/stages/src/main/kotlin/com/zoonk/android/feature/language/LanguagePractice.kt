@@ -60,9 +60,9 @@ internal fun alphabetSkip(
 ): AlphabetSkipModel = viewModel(key = "alphabet-skip:$goalId") { AlphabetSkipModel(store) }
 
 /**
- * The alphabet lesson for a script the learner's language doesn't use, above the Plan's path. While
- * the next session still opens with it, "I can already read it" takes it out. [model] is the page's
- * [alphabetSkip], whose visit the page holds above the list the row scrolls in.
+ * The reading lesson the learner is at, for a script their language doesn't use, above the Plan's
+ * path. While the plan still has some to do, "I can already read it" takes them out. [model] is the
+ * page's [alphabetSkip], whose visit the page holds above the list the row scrolls in.
  */
 @Composable
 internal fun AlphabetRow(

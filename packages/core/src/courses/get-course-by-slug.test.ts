@@ -13,6 +13,7 @@ import { withApproval } from "../_test-utils/staff-approval";
 import { revalidateCourseContent } from "../cache/revalidate-course-content";
 import * as courseTags from "../cache/tags";
 import { getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
+import * as defaultScript from "../language/reading-script/in-default-script";
 import { finishCourseOutline } from "../library/curriculum/course-outline-state";
 import * as routeParams from "../navigation/decode-route-param";
 import * as savedSubjects from "./_utils/saved-subjects";
@@ -63,6 +64,7 @@ async function courseCachePlatform() {
     cache,
     imports: {
       "../cache/tags": courseTags,
+      "../language/reading-script/in-default-script": defaultScript,
       "../navigation/decode-route-param": routeParams,
       "./_utils/saved-subjects": savedSubjects,
       "@zoonk/db": database,

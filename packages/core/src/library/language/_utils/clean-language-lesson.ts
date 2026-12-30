@@ -1,73 +1,32 @@
-import { decodeHtmlEntities } from "@zoonk/ai/tasks/_utils/html-entities";
 import {
   type LanguageLessonActivities,
   type LanguageLessonContent,
 } from "@zoonk/ai/tasks/language/language-lesson";
-import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { repairPlainText } from "@zoonk/ai/tasks/language/learner-text";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
-import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
-import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { fillBlankSentence } from "../../../player/contracts/check-answer";
+import {
+  cleanKeyLines,
+  cleanMoments,
+  cleanNames,
+  cleanPassage,
+  cleanRewrites,
+  cleanWriting,
+} from "./clean-lesson-parts";
+import {
+  cleanAlsoRight,
+  cleanOptional,
+  cleanPlainLine,
+  cleanProse,
+  cleanRomanization,
+  cleanText,
+  hasMeaning,
+  withoutWordsOf,
+} from "./clean-lesson-text";
 import { MAX_TIP_STEPS } from "./grammar-tip";
-import { isRomanizationOf, toStoredRomanization } from "./romanization";
 import { cleanMarks } from "./tip-marks";
 import { readingKey } from "./word-reading";
-
-const BLANK = "[BLANK]";
-
-function cleanText(text: string): string {
-  return normalizePunctuation(repairPlainText(text)).trim();
-}
-
-function cleanProse(text: string): string {
-  return normalizePunctuation(decodeHtmlEntities(text)).trim();
-}
-
-function cleanOptional(text: string | null): string | null {
-  const cleaned = text ? cleanText(text) : "";
-  return cleaned || null;
-}
-
-function cleanRomanization({
-  language,
-  romanization,
-  text,
-}: {
-  language: string;
-  romanization: string | null;
-  text: string;
-}): string | null {
-  const cleaned = cleanOptional(romanization);
-  const written = cleaned && isRomanizationOf({ romanization: cleaned, text }) ? cleaned : null;
-  return toStoredRomanization({ language, romanization: written, text });
-}
-
-function toWordKeys(text: string): Set<string> {
-  return new Set(segmentWords(text).map((word) => normalizeDistractorKey(word)));
-}
-
-function withoutWordsOf({ distractors, text }: { distractors: string[]; text: string }): string[] {
-  const keys = toWordKeys(text);
-
-  return sanitizeDistractors({
-    distractors: distractors.map((value) => repairPlainText(value)),
-    input: text,
-  }).filter((distractor) => !keys.has(normalizeDistractorKey(distractor)));
-}
-
-function hasMeaning({
-  sameLanguage,
-  word,
-}: {
-  sameLanguage: boolean;
-  word: LanguageLessonContent["words"][number];
-}): boolean {
-  return (
-    Boolean(word.translation) &&
-    !(sameLanguage && definitionNamesWord({ definition: word.translation, word: word.word }))
-  );
-}
 
 type CleanLessonInput = {
   content: LanguageLessonContent;
@@ -76,6 +35,23 @@ type CleanLessonInput = {
   sameLanguage: boolean;
   targetLanguage: string;
 };
+
+/**
+ * How to make a sound goes with the respelling that shows it, and a lesson says it on one card: the
+ * same "o" ends "buongiorno" and "mi chiamo".
+ */
+function withUsefulTips(cards: LanguageLessonContent["words"]): LanguageLessonContent["words"] {
+  const given = new Set<string>();
+
+  return cards.map((card) => {
+    if (!card.tip || !card.pronunciation || given.has(card.tip)) {
+      return { ...card, tip: null };
+    }
+
+    given.add(card.tip);
+    return card;
+  });
+}
 
 function cleanWords({
   content,
@@ -109,6 +85,7 @@ function cleanWords({
       .map((word) => ({
         ...word,
         translation: cleanText(word.translation),
+        ...(word.use && { use: cleanPlainLine(word.use) }),
         word: cleanText(word.word),
       }))
       .filter((word) => normalizeDistractorKey(word.word)),
@@ -117,15 +94,16 @@ function cleanWords({
 
   const lessonKeys = new Set(words.map((word) => normalizeDistractorKey(word.word)));
 
-  return words.map((word) => ({
+  const cards = words.map((word) => ({
     ...word,
+    ...cleanAlsoRight(word),
     distractors: sanitizeDistractors({
       distractors: word.distractors.map((value) => repairPlainText(value)),
       input: word.word,
       shape: "any",
     }).filter((distractor) => !lessonKeys.has(normalizeDistractorKey(distractor))),
     note: cleanProse(word.note ?? "") || null,
-    pronunciation: cleanText(word.pronunciation),
+    pronunciation: cleanOptional(word.pronunciation),
     romanization: cleanRomanization({
       language: targetLanguage,
       romanization: word.romanization,
@@ -133,12 +111,14 @@ function cleanWords({
     }),
     tip: cleanProse(word.tip ?? "") || null,
   }));
+
+  return withUsefulTips(cards);
 }
 
 function cleanSentence(
   row: Pick<
     LanguageLessonContent["sentences"][number],
-    "sentence" | "translation" | "explanation" | "distractors" | "romanization"
+    "alsoRight" | "sentence" | "translation" | "explanation" | "distractors" | "romanization"
   >,
   language: string,
 ) {
@@ -146,6 +126,7 @@ function cleanSentence(
   const { distractors, romanization } = row;
 
   return {
+    ...cleanAlsoRight(row),
     distractors: withoutWordsOf({ distractors, text: sentence }),
     explanation: cleanProse(row.explanation),
     romanization: cleanRomanization({ language, romanization, text: sentence }),
@@ -171,10 +152,14 @@ function cleanSentences({ content, targetLanguage }: CleanLessonInput) {
     }));
 }
 
-function cleanPractice(content: LanguageLessonContent): LanguageLessonContent["practice"] {
+function cleanPractice({
+  content,
+  targetLanguage,
+}: CleanLessonInput): LanguageLessonContent["practice"] {
   return content.practice
     .map((item) => ({
       ...item,
+      ...cleanAlsoRight(item),
       answer: cleanText(item.answer),
       distractors: sanitizeDistractors({
         distractors: item.distractors.map((value) => repairPlainText(value)),
@@ -183,28 +168,14 @@ function cleanPractice(content: LanguageLessonContent): LanguageLessonContent["p
       }),
       feedback: cleanProse(item.feedback),
       question: cleanOptional(item.question),
+      romanization: cleanRomanization({
+        language: targetLanguage,
+        romanization: item.romanization ?? null,
+        text: fillBlankSentence(cleanText(item.template), [cleanText(item.answer)]),
+      }),
       template: cleanText(item.template),
     }))
-    .filter(
-      (item) =>
-        item.answer &&
-        item.feedback &&
-        item.distractors.length > 0 &&
-        item.template.split(BLANK).length === 2,
-    );
-}
-
-function cleanWriting(content: LanguageLessonContent): LanguageLessonContent["writing"] {
-  const answers = uniqueBy(
-    content.writing.answers.map(cleanText).filter((answer) => normalizeDistractorKey(answer)),
-    (answer) => normalizeDistractorKey(answer),
-  );
-
-  return {
-    answers,
-    keyPoints: content.writing.keyPoints.map(cleanProse).filter(Boolean),
-    prompt: cleanText(content.writing.prompt),
-  };
+    .filter((item) => item.answer && item.feedback && item.template.split("[BLANK]").length === 2);
 }
 
 function cleanPatternTable(
@@ -254,22 +225,18 @@ function cleanConversation(
   );
 }
 
-function cleanPlainLine(text: string): string {
-  return cleanText(text.includes("`") ? toPlainLine(text) : text);
-}
-
-type WrittenTipStep = LanguageLessonContent["tip"]["steps"][number];
+type LessonTip = NonNullable<LanguageLessonContent["tip"]>;
 
 export function cleanLanguageTip({
   tip,
   sameLanguage,
   targetLanguage,
 }: {
-  tip: LanguageLessonContent["tip"];
+  tip: LessonTip;
   sameLanguage: boolean;
   targetLanguage: string;
-}): LanguageLessonContent["tip"] {
-  const steps = tip.steps.map((step): WrittenTipStep => {
+}): LessonTip {
+  const steps = tip.steps.map((step): LessonTip["steps"][number] => {
     const sentence = cleanText(step.sentence);
     const mistake = cleanOptional(step.mistake);
 
@@ -312,26 +279,23 @@ export function cleanLanguageActivities(
   };
 }
 
-const RECAP_PHRASE_DASH = /^(?<phrase>["'`“‘„«»「『][^—]*["'`”’“»«」』])\s*—\s*(?=[^—]*$)/u;
-
-/**
- * A recap line is a quoted phrase and what it means, so a dash between them becomes a colon. The
- * comma that replaces other em dashes would split the phrase from its verb: “Is that right?”, asks…
- */
-function cleanRecapLine(line: string): string {
-  return cleanProse(line).replace(RECAP_PHRASE_DASH, "$<phrase>: ");
-}
-
 export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonContent {
   const { content, sameLanguage, targetLanguage } = input;
 
   return {
     ...cleanLanguageActivities(content, targetLanguage),
+    answer: cleanConversation(content.answer ?? null, targetLanguage),
     description: cleanPlainLine(content.description),
-    practice: cleanPractice(content),
+    keyLine: content.keyLine && cleanText(content.keyLine),
+    keyLines: cleanKeyLines(content),
+    moments: cleanMoments(content),
+    names: cleanNames(content),
+    passage: cleanPassage(content),
+    practice: cleanPractice(input),
+    rewrites: cleanRewrites(content),
+    secondConversation: cleanConversation(content.secondConversation ?? null, targetLanguage),
     sentences: cleanSentences(input),
-    summary: content.summary.map(cleanRecapLine).filter(Boolean),
-    tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
+    tip: content.tip && cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
     words: cleanWords(input),
     writing: cleanWriting(content),
   };

@@ -331,12 +331,9 @@ describe("skill tests", () => {
 
       const next = foundRow(first.questions[0]);
 
-      await answerSkillTest(testId, {
-        answer: { dontKnow: true },
-        durationMs: 100,
-        itemId: next.id,
-      });
+      const late = { answer: { dontKnow: true as const }, durationMs: 100, itemId: next.id };
 
+      await expect(answerSkillTest(testId, late)).resolves.toStrictEqual({ status: "invalidItem" });
       expect((await read(testId)).answered).toBe(0);
 
       await finishSkillTest(testId);

@@ -179,11 +179,14 @@ export function toLongTaskStop({
 
 export function toReviewFields({
   block,
+  easier = false,
   key,
   questions,
   status,
 }: {
   block: Pick<StopBlock, "id" | "sessionId"> | null;
+  /** The round the learner asked for when lessons felt too hard. */
+  easier?: boolean;
   key: string;
   questions: number | null;
   status: GoalStop["status"];
@@ -193,6 +196,7 @@ export function toReviewFields({
     answeredShare: status === "done" ? 1 : 0,
     blockId: block?.id ?? null,
     canSkip: status !== "done",
+    ...(easier && { easier }),
     key,
     kind: "review",
     questions,

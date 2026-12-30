@@ -394,7 +394,7 @@ Each role is drawn by its shared piece, with nothing added around it by the scre
 
 ### R2. The main action is in the bottom bar
 
-An app screen's one main action sits in `BottomBar`, pinned to the screen's bottom on a phone and a computer, where the thumb and Enter's hint are. On a phone and a tablet the buttons fill the content's measure; on a computer the main action sits at the bar's end, one gutter in from its edge, as does the bar's note; what's above it runs to that end or is one column centered in the bar's width. A task's record or check button is its main action. A screen with no main action has no bar; an overlay keeps its own footer. On a [marketing page](marketing-pages.md) the one action sits in the page, and the bar shows it once the page's own has scrolled away.
+An app screen's one main action sits in `BottomBar`, pinned to the screen's bottom on a phone and a computer, where the thumb and Enter's hint are. On a phone and a tablet the buttons fill the content's measure; on a computer the main action sits at the bar's end, one gutter in from its edge, as does the bar's note; what's above it runs to that end or is one column centered in the bar's width. A task's record or check button is its main action. A screen with no main action has no bar; an overlay keeps its own footer. A page outside the app's frame (an invitation, an approval, a missing page) has the bar too, with Cancel [quiet](other-action.md) in it. A part of the page (a section, a field, a card, a box) keeps its own button. On a [marketing page](marketing-pages.md) the one action sits in the page, and the bar shows it once the page's own has scrolled away.
 
 - **Check.** The main action's box is inside the bar, and the bar's bottom is the screen's bottom (or the tab bar's top) before and after scrolling, at 390 and 1440 (`R2 main action pinned`, `R2 primary action in page`). At 1440 it ends one gutter from the bar's end (look at).
 - **Usual break.** The action under the content on one screen, beside the title on the next, at the top on a computer. The action on a narrow column's edge with empty bar beyond it, or in the far corner over a narrow start-edge column.
@@ -500,6 +500,7 @@ Each is one named place where a rule above doesn't hold, by the user's decision.
 - A code's boxes (a sign-in or account code) are 56px tall, a little taller than wide, in two groups of three that together are as wide as the button under them, not field-height squares (Z1).
 - Tables in Admin and evals keep their roomier cells; they aren't tightened to a list row's height (D1).
 - With a fine pointer a control is 36px; the bottom bar and touch keep 44px (Z1, Z3).
+- What's next on Learn (`CoverFrame`, `NextCover`) keeps its button under its picture (R2).
 - A row on Learn that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
 - Where plans are compared (pricing, the subscription page), a plan is named ("Plus"); the action still reads "Subscribe" (R4).
 - A tool's own page fills the tool's button first and "Build my plan" last (D4).

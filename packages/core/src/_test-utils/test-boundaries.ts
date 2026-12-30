@@ -4,6 +4,7 @@ import {
 } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { checkLikeTheKeys } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { vi } from "vitest";
+import { replyGrade } from "../lesson-player/_test-utils/reply-grade";
 import { type getRequestProgressDateContext } from "../progress/get-request-date-context";
 
 export const nextCache = {
@@ -92,9 +93,12 @@ export const boundaries = {
     namesOwnMaterial: vi.fn(async () => ({ ownMaterial: false })),
   },
   "@zoonk/ai/tasks/goals/understand-goal": { understandGoal: vi.fn() },
+  // What was heard is the line, unless a test says it was turned around.
+  "@zoonk/ai/tasks/grading/changes-line": { changesLine: vi.fn(async () => false) },
   "@zoonk/ai/tasks/grading/explain-wrong-answer": { explainWrongAnswer: vi.fn() },
   "@zoonk/ai/tasks/grading/grade-essay": { gradeWritingEvidence: vi.fn() },
-  "@zoonk/ai/tasks/grading/grade-reply": { gradeReply: vi.fn() },
+  // A line its lesson doesn't list is wrong, unless a test's judge says otherwise.
+  "@zoonk/ai/tasks/grading/grade-reply": { gradeReply: vi.fn(async () => replyGrade(false)) },
   "@zoonk/ai/tasks/grading/grade-typed-answer": { gradeTypedAnswer: vi.fn(gradeForReal) },
   "@zoonk/ai/tasks/grading/sketch-feedback": { inspectSketch: vi.fn() },
   "@zoonk/ai/tasks/grading/writing-feedback": { giveWritingFeedback: vi.fn() },
@@ -148,6 +152,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/language-lesson-check": { checkLanguageLesson: vi.fn() },
   "@zoonk/ai/tasks/language/level-test-bank": { generateLevelTestBankPart: vi.fn() },
   "@zoonk/ai/tasks/language/mistake-pattern": { findMistakePattern: vi.fn() },
+  "@zoonk/ai/tasks/language/romanize-speech": { romanizeSpeech: vi.fn() },
   "@zoonk/ai/tasks/language/speaking-mock-scenario": { generateSpeakingMockScenario: vi.fn() },
   "@zoonk/ai/tasks/language/speaking-score": { scoreSpeaking: vi.fn() },
   "@zoonk/ai/tasks/language/transcribe-speech": { transcribeSpeech: vi.fn() },

@@ -29,8 +29,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -48,8 +51,11 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenHeard
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.diffAnswer
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -59,7 +65,7 @@ import com.zoonk.api.models.SpokenPracticeWord
 val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
 
 /**
- * A spoken screen's take as it was heard, under the screen once its verdict shows, in a lesson and in a notebook replay alike;
+ * A spoken screen's missed take as it was heard, under the screen once its verdict shows, in a lesson and in a notebook replay alike;
  * nothing once the learner said they said it right, since the take no longer counts.
  */
 @Composable
@@ -70,11 +76,73 @@ fun HeardWords(
 ) {
     val heard =
         state.results[step.id]
-            ?.takeUnless { it.disputed }
+            ?.takeUnless { it.disputed || it.isCorrect }
             ?.heard
             ?.takeIf { state.phase == LessonPhase.Feedback } ?: return
     val spoken = step.content as? StepContent.SpokenAnswer ?: return
-    SpokenWords(heard, spoken.content.language, take?.takeUnless { state.reviewing })
+    SpokenWords(
+        heard,
+        spoken.content.language,
+        line = spoken.content.targetText,
+        needsSound = spoken.content.romanization != null,
+        take = take?.takeUnless { state.reviewing },
+    )
+}
+
+private fun String.hasOtherScript(): Boolean =
+    codePoints().anyMatch { Character.isLetter(it) && Character.UnicodeScript.of(it) != Character.UnicodeScript.LATIN }
+
+/** Regular, as the line itself is: only what went wrong is marked. */
+@Composable
+private fun heardStyle(language: String) =
+    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal, localeList = LocaleList(language))
+
+/**
+ * What we heard, with its sound under it where the line has its own. Nothing the learner can't read. A [missedLine] with all its
+ * words has nothing marked in it, so what came beside them is marked here.
+ */
+@Composable
+internal fun Transcript(
+    heard: SpokenHeard,
+    language: String,
+    needsSound: Boolean,
+    missedLine: String? = null,
+) {
+    val isUnread = needsSound && heard.transcript.hasOtherScript()
+    if (heard.transcript.isBlank() || (isUnread && heard.transcriptRomanization == null)) return
+    val changes =
+        remember(heard, missedLine) {
+            missedLine
+                ?.takeIf { heard.saysTheLine }
+                ?.let { diffAnswer(heard.transcript, it) }
+        }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.player_what_we_heard),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+        )
+        if (changes == null) {
+            Text(
+                keepWordsWhole(heard.transcript),
+                style = heardStyle(language),
+            )
+        } else {
+            AnswerDiffText(
+                changes,
+                Modifier.clearAndSetSemantics { contentDescription = heard.transcript },
+                heardStyle(language),
+            )
+        }
+        if (isUnread) {
+            Text(
+                heard.transcriptRomanization.orEmpty(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
 }
 
 /**
@@ -85,6 +153,9 @@ fun HeardWords(
 fun SpokenWords(
     heard: SpokenHeard,
     language: String,
+    line: String,
+    /** Whether the learner still reads the line by its sound. */
+    needsSound: Boolean,
     take: VoiceRecording? = null,
 ) {
     val practice = heard.wordsToPractice
@@ -115,14 +186,7 @@ fun SpokenWords(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (heard.transcript.isNotBlank()) {
-            Text(
-                stringResource(R.string.player_what_we_heard),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Text(heard.transcript, style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)))
-        }
+        Transcript(heard, language, needsSound, missedLine = line)
         if (practice.size > 1 || (word != null && replay(word) != null)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 practice.forEachIndexed { index, item ->
@@ -195,11 +259,12 @@ private fun PracticeWord(
             shape = shape,
             border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
         ) {
-            Text(
-                word.text,
-                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-            )
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Text(word.text, style = heardStyle(language))
+                word.romanization?.let {
+                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }
@@ -229,7 +294,7 @@ private fun PracticePanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            SoundsLike(word.text, word.respelling, language, Modifier.padding(end = 8.dp))
+            SoundsLike(word.text, word.respelling, language, Modifier.padding(end = 8.dp), word.romanization)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listen() }
         }
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }

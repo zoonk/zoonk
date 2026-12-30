@@ -17,16 +17,19 @@ function getFinalActions({
   finalAction,
   finalSecondAction,
   isLastHere,
+  isQuiet,
   item,
   quietFinal,
 }: {
   finalAction: React.ReactNode;
   finalSecondAction: React.ReactNode;
   isLastHere: boolean;
+  /** The step has a main action of its own, or still waits for something. */
+  isQuiet: boolean;
   item: StepsItem;
   quietFinal: React.ReactNode;
 }) {
-  if (item.skippable && quietFinal) {
+  if (isQuiet && quietFinal) {
     return { main: quietFinal, second: null };
   }
 
@@ -38,7 +41,7 @@ function getFinalActions({
 /**
  * The server can't know the width, so each arrangement's last-step actions are drawn and CSS shows
  * one (`with-aside:hidden`, `without-aside:hidden`). A step whose own steps are still closed has the
- * action that opens them, with the way on quiet beside it.
+ * action that opens them, and one with an `action` that, with the way on quiet beside it.
  */
 export function StepsBar({
   ask,
@@ -71,9 +74,16 @@ export function StepsBar({
     finalAction,
     finalSecondAction,
     isLastHere,
+    isQuiet: shown.skippable || onOpen !== null,
     item: shown,
-    quietFinal: renderQuietFinal?.(t("Skip")),
+    quietFinal: renderQuietFinal?.(shown.skippable ? t("Skip") : t("Continue")),
   });
+
+  const ownAction = onOpen ? (
+    <TaskMainButton onClick={onOpen}>{shown.inner?.label}</TaskMainButton>
+  ) : (
+    shown.action
+  );
 
   const quietContinue = !isLastHere && (
     <Button className={nextClassName} size="xl" variant="outline" onClick={next}>
@@ -85,7 +95,7 @@ export function StepsBar({
     <QuestionBack disabled={back.disabled} label={t("Back")} onClick={back.onClick} />
   );
 
-  if (onOpen) {
+  if (ownAction) {
     return (
       <TaskActions
         ask={ask}
@@ -93,15 +103,11 @@ export function StepsBar({
         secondary={
           <>
             {quietContinue}
-            {isLastWide && (
-              <WideOnly when={!isLastHere}>
-                {renderQuietFinal?.(t("Continue")) ?? final.main}
-              </WideOnly>
-            )}
+            {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
           </>
         }
       >
-        <TaskMainButton onClick={onOpen}>{shown.inner?.label}</TaskMainButton>
+        {ownAction}
       </TaskActions>
     );
   }
@@ -109,7 +115,6 @@ export function StepsBar({
   return (
     <TaskActions ask={ask} back={backButton} secondary={isLastWide && isLastHere && final.second}>
       {isLastWide && !isLastHere && <WideOnly when>{final.second}</WideOnly>}
-      {shown.action}
       {!isLastHere &&
         (shown.skippable ? (
           quietContinue

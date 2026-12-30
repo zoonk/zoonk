@@ -2,7 +2,7 @@ import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playabl
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { chooseScreenOption, openScreenOptions } from "../_test-utils/screen-options";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import { countPlays } from "../_test-utils/speech-clips";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
@@ -112,11 +112,9 @@ describe("a learner who can't listen now", () => {
 
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
 
-    await openScreenOptions();
+    await chooseScreenOption("I can talk now");
 
-    await expect
-      .element(page.getByRole("menuitem", { name: "I can talk now" }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
   });
 
   it("keeps a spoken step answered by listening quiet when the learner comes back after turning listening off", async () => {

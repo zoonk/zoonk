@@ -84,8 +84,6 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "settleMock":
     case "writeSpeakingPaper":
       return followUp.input.mockId;
-    case "reviewAlphabetLesson":
-      return `${followUp.input.lessonId}:${followUp.input.version}`;
     case "answerResearchUpload":
       return followUp.input.answerId;
     case "checkUploadVisibility":

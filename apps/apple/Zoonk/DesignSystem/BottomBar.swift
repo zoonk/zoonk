@@ -281,8 +281,10 @@ struct MoreBelow: ViewModifier {
   func body(content: Content) -> some View {
     content.onScrollGeometryChange(for: Bool.self) { scroll in
       // A list's container counts the room under the bar and a scroll view's doesn't; what's
-      // visible counts it in both.
-      scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
+      // visible counts it in both. A page's message is measured with no height first, as a scroll
+      // view the system then drops without another report.
+      scroll.containerSize.height > 0
+        && scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
     } action: { _, hasMore in
       report(hasMore)
     }

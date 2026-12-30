@@ -55,6 +55,7 @@ type LessonPlayerClientProps = Omit<LessonPlayerProviderProps["viewer"], "learne
   learnerId: string | null;
   leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
+  openers?: LessonPlayerProviderProps["openers"];
   optionalStepIds?: LessonPlayerProviderProps["optionalStepIds"];
   outline?: boolean;
   place?: LessonPlayerProviderProps["place"];
@@ -92,6 +93,7 @@ function LessonPlayerVisit({
   learnerId,
   leftHanded,
   lesson,
+  openers,
   optionalStepIds,
   outline = false,
   place,
@@ -199,6 +201,7 @@ function LessonPlayerVisit({
       leftHanded={leftHanded}
       lesson={lesson}
       linkComponent={LearningLink}
+      openers={openers}
       optionalStepIds={optionalStepIds}
       outline={outline}
       place={place}

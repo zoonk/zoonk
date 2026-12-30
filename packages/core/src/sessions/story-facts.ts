@@ -31,13 +31,14 @@ export function doneBeat({
   brainPower,
   completionId,
   correct,
+  easier = false,
   netScore = null,
   taskKind,
   total,
 }: Pick<
   Extract<StoryFacts["opening"], { kind: "done" }>,
   "brainPower" | "correct" | "taskKind" | "total"
-> & { completionId: string; netScore?: number | null }): Extract<
+> & { completionId: string; easier?: boolean; netScore?: number | null }): Extract<
   StoryFacts["opening"],
   { kind: "done" }
 > {
@@ -47,6 +48,7 @@ export function doneBeat({
   return {
     brainPower,
     correct: counted ? correct : 0,
+    ...(easier && { easier }),
     id: `done:${completionId}`,
     kind: "done",
     netScore,

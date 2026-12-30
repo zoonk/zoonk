@@ -22,6 +22,11 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
     let from: String
   }
 
+  struct ChapterMove: Decodable, Equatable, Sendable {
+    /// `next`, `later` or `out`.
+    let to: String
+  }
+
   let kind: String
   var activities: [String]?
   /// `off`, `less`, `usual` or `more`.
@@ -33,6 +38,8 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var bias: String?
   var cadence: String?
   var choices: [BaseChoiceEntry]?
+  /// The chapters moved come back from before where the learner started.
+  var easier: Bool?
   var estimated: Bool?
   /// `conversation` or `balanced`.
   var focus: String?
@@ -40,6 +47,7 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var froms: [String]?
   var fullCourse: Bool?
   var group: String?
+  var moves: [ChapterMove]?
   var off: Bool?
   var parts: [Part]?
   var skillIds: [String]?
@@ -183,7 +191,7 @@ enum PlanChangeWords {
   /// Nil when the operation has no question of its own.
   static func question(_ operation: PlanChangeOperation) -> String? {
     areaQuestion(operation) ?? dateQuestion(operation) ?? studyQuestion(operation)
-      ?? lessonsQuestion(operation)
+      ?? lessonsQuestion(operation) ?? PlanChapterWords.question(operation)
   }
 
   private static func subjects(_ operation: PlanChangeOperation) -> String {
@@ -510,8 +518,8 @@ enum PlanChangeWords {
           "Says which options the plan studies for an exam's choice: the choice, like its foreign language, then the options"
       )
     default:
-      return String(
-        localized: "Your plan changed.", table: "Plan", comment: "A plan change, applied")
+      return PlanChapterWords.statement(operation)
+        ?? String(localized: "Your plan changed.", table: "Plan", comment: "A plan change, applied")
     }
   }
 

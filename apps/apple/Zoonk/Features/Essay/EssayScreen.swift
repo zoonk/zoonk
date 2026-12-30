@@ -229,7 +229,7 @@ private struct EssayContent: View {
         beforeSkip: { await writer.flush() }
       )
       .taskTitle(
-        writer.mode == .refused ? nil : Text(WritingLabels.header),
+        writer.mode == .refused || showsResult ? nil : Text(WritingLabels.header),
         name: Text(WritingLabels.header)
       )
       .toolbar(removing: writer.mode == .refused ? .title : nil)
@@ -315,6 +315,9 @@ private struct EssayContent: View {
         closing.leave()
       }
   }
+
+  /// The result's steps draw the title themselves, over their dots.
+  private var showsResult: Bool { writer.mode == .result && writer.latest != nil }
 
   private var reported: FeedbackContext.WrittenScreen? {
     switch writer.mode {
@@ -404,7 +407,7 @@ private struct EssayContent: View {
 
     return ResultSteps(
       page: ResultPage(after: 0, into: nil, returned: essay.isClosed && !gradedHere),
-      steps: walk.steps(),
+      steps: walk.steps(), title: WritingLabels.header,
       note: resultNote
     ) {
       resultActions(answer)

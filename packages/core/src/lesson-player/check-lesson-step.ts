@@ -6,12 +6,14 @@ import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
 import { answeredFrom, finishedSinceAnswer } from "./_utils/answered-before-run";
-import { checkPerformance } from "./_utils/check-performance";
+import { checkOpener } from "./_utils/check-opener";
+import { checkPerformance, needsPerformanceCheck } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
 import { findLessonRun } from "./_utils/lesson-runs";
+import { findOpenerRun } from "./_utils/opener-run";
 import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
 import { needsPrivateCheck } from "./_utils/private-check";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
@@ -37,7 +39,10 @@ export type LessonStepCheckOutcome =
 
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
 
-/** Requires an open lesson run; reuse attemptId to replay its saved verdict. Over-cap or unrecognized code-only answers are not recorded. */
+/**
+ * Requires an open run of the screen's lesson, or of one it opens; reuse attemptId to replay its
+ * saved verdict. Over-cap or unrecognized code-only answers are not recorded.
+ */
 export async function checkLessonStep({
   input,
   stepId,
@@ -54,17 +59,23 @@ export async function checkLessonStep({
   }
 
   const { organizationId, userId } = learner;
+  const { runId } = input;
   const row = isUuid(stepId) && (await findPlayableStepRow({ stepId, userId }));
 
-  const run =
-    row &&
-    (await findLessonRun({ lessonId: row.lessonId, organizationId, runId: input.runId, userId }));
-
-  if (!row || !run) {
+  if (!row) {
     return { status: "notFound" };
   }
 
-  const outcome = await checkRunStep({ input, organizationId, receivedAt, row, run, userId });
+  const run = await findLessonRun({ lessonId: row.lessonId, organizationId, runId, userId });
+  const opened = run ? null : await findOpenerRun({ learner, lesson: row.lesson, runId });
+
+  const outcome = await (opened
+    ? checkOpener({ input, learner, opened, receivedAt, row })
+    : run && checkRunStep({ input, organizationId, receivedAt, row, run, userId }));
+
+  if (!outcome) {
+    return { status: "notFound" };
+  }
 
   // A typed answer's corrections quote the learner's words as they wrote them.
   return outcome.status === "checked"
@@ -88,21 +99,6 @@ type Submission = {
   run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
   userId: string;
 };
-
-function needsPerformanceCheck(
-  input: LessonStepCheckInput,
-  { completed, step }: { completed: unknown; step: PlayableLibraryStep },
-) {
-  return (
-    !completed &&
-    Boolean(
-      input.practiceAction ||
-      input.recording ||
-      (step.kind === "activity" &&
-        (step.content.template === "speak" || step.content.template === "sketch")),
-    )
-  );
-}
 
 function isDrawing(answer: LessonStepAnswer) {
   return (
@@ -232,10 +228,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     receivedAt,
     row,
     run,
-    skillId: getAnswerSkillId({
-      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
-      stepSkillId: row.skillId,
-    }),
+    skillId: getAnswerSkillId(row),
     step,
     timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
     userId,
@@ -288,7 +281,12 @@ async function loadSubmission(submission: Submission) {
     await countLessonTakesMovedPast({ lessonId: row.lessonId, receivedAt, replayed, userId });
   }
 
-  const loaded = await loadStepToCheck({ row, saved });
+  const loaded = await loadStepToCheck({
+    covered: input.answer.kind === "reading",
+    row,
+    saved,
+    userId,
+  });
 
   if ("outcome" in loaded) {
     return loaded.outcome;

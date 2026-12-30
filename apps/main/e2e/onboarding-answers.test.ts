@@ -4,6 +4,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { pressArrived } from "./arrived-action";
 import { expect, test } from "./fixtures";
 import {
   ANSWERED,
@@ -238,6 +239,9 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   // A course whose questions are still being written offers its test all the same.
   await page.getByRole("radio", { name: /^First lesson/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  // Nobody has chosen this plan's first lessons yet, so it's called ready only once they are.
+  await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }));
 
   await expect(planReveal(page)).toBeVisible();
 

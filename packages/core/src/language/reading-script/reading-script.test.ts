@@ -8,10 +8,18 @@ import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fix
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
+import { getPublicLibraryLesson } from "../../library/lessons/get-public-library-lesson";
 import { serbianLessonFixture } from "./_test-utils/serbian-lesson";
 import { setReadingScript } from "./set-reading-script";
 
 const CYRILLIC = /\p{Script=Cyrillic}/u;
+
+async function readUnchosen(lessonId: string) {
+  await signInLearner();
+
+  const result = await getPlayableLibraryLesson({ lessonId });
+  return result?.status === "ready" ? result.lesson : null;
+}
 
 async function readAs({ lessonId, script }: { lessonId: string; script: "Cyrl" | "Latn" }) {
   const user = await signInLearner();
@@ -47,9 +55,9 @@ function findRomanizations(value: unknown): unknown[] {
 }
 
 describe("reading Serbian in Latin", () => {
-  it("serves a Latin reader a lesson with no Cyrillic and no romanization", async () => {
+  it("serves a learner who never chose a script a lesson with no Cyrillic and no romanization", async () => {
     const { lesson } = await serbianLessonFixture();
-    const { lesson: read } = await readAs({ lessonId: lesson.id, script: "Latn" });
+    const read = await readUnchosen(lesson.id);
 
     expect(read).not.toBeNull();
     expect(readText({ ...read, scriptChoices: [] })).not.toMatch(CYRILLIC);
@@ -60,7 +68,7 @@ describe("reading Serbian in Latin", () => {
     expect(JSON.stringify(read?.steps)).toContain("Dobar dan, Ljubljana.");
   });
 
-  it("uses the reader's script for an unwritten lesson outline", async () => {
+  it("shows an outline and a public page in Latin until the reader chooses Cyrillic", async () => {
     const [user, lesson] = await Promise.all([
       userFixture(),
       libraryLessonFixture({
@@ -71,15 +79,20 @@ describe("reading Serbian in Latin", () => {
       }),
     ]);
 
-    mockSession(user.id);
-    await setReadingScript({ input: { readingScript: "Latn" }, language: "sr" });
+    mockSession(null);
+
+    await expect(getPublicLibraryLesson({ lessonId: lesson.id })).resolves.toMatchObject({
+      description: "Practice biti.",
+      title: "Present tense of biti",
+    });
 
     await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toMatchObject({
       lesson: { description: "Practice biti.", title: "Present tense of biti" },
       status: "notGenerated",
     });
 
-    mockSession(null);
+    mockSession(user.id);
+    await setReadingScript({ input: { readingScript: "Cyrl" }, language: "sr" });
 
     await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toMatchObject({
       lesson: { title: "Present tense of бити" },
@@ -153,18 +166,5 @@ describe("reading Serbian in Latin", () => {
     await expect(
       setReadingScript({ input: { readingScript: "Latn" }, language: "ru" }),
     ).resolves.toStrictEqual({ status: "notOffered" });
-  });
-
-  it("saves a first choice of Cyrillic, the default, so it stays the learner's", async () => {
-    const user = await signInLearner();
-
-    await setReadingScript({ input: { readingScript: "Cyrl" }, language: "sr" });
-
-    await expect(
-      db.query.learnerLanguages.findMany({
-        columns: { language: true, readingScript: true },
-        where: { userId: user.id },
-      }),
-    ).resolves.toStrictEqual([{ language: "sr", readingScript: "Cyrl" }]);
   });
 });

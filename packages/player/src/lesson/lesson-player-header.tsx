@@ -22,7 +22,7 @@ import {
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getTuneTitle } from "../activities/play/play-tune";
-import { useTutorBuddy } from "../questions/tutor-buddy";
+import { useTutorBuddy } from "../questions/tutor-buddy-context";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { getHeaderSegments } from "./lesson-header-segments";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";

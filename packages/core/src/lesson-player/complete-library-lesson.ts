@@ -294,6 +294,7 @@ export async function completeLibraryLesson({
     }),
     run,
     skippedWritingStepIds,
+    stepIds: ready.lesson.steps.map((step) => step.id),
     tally,
     teachingSkillIds: ready.lesson.skills.map(({ skillId }) => skillId),
     timeZone,

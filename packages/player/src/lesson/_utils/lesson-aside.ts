@@ -47,7 +47,10 @@ const RECAP_QUESTION_KINDS = new Set<PlayableLibraryStep["kind"]>([
 ]);
 
 export function getLessonRecap(
-  state: Pick<LessonPlayerState, "phase" | "position" | "queue" | "results" | "steps">,
+  state: Pick<
+    LessonPlayerState,
+    "phase" | "position" | "queue" | "results" | "steps" | "targetLanguage"
+  >,
 ): { position: number; step: ExplainingStep } | null {
   const current = state.steps[state.queue[state.position] ?? ""];
 
@@ -62,8 +65,11 @@ export function getLessonRecap(
 
   const isChecked = state.phase === "feedback" && current.id in state.results;
 
-  // Nothing offers help with a try before it's made.
-  if (current.kind === "activity" && isHandsOn(current.content) && !isChecked) {
+  const isTry = current.kind === "activity" && isHandsOn(current.content);
+
+  // Nothing offers help with a try before it's made, and what a language lesson explains is made of
+  // the lines its questions ask the learner to remember.
+  if (!isChecked && (isTry || state.targetLanguage)) {
     return null;
   }
 

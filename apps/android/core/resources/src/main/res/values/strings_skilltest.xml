@@ -88,6 +88,10 @@
     <string name="skilltest_everything">That’s everything</string>
     <!-- Under “Time’s up” or “That’s everything”, in a test. -->
     <string name="skilltest_saved">Your answers are saved.</string>
+    <!-- Under “Time’s up”: the last answer in a test arrived after its time ended. -->
+    <string name="skilltest_answer_lost">Your last answer wasn’t saved.</string>
+    <!-- Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved. -->
+    <string name="skilltest_text_lost">Your last changes weren’t saved.</string>
     <!-- After somebody passed a skill's test: puts it, with its check, on their own page. A button. -->
     <string name="skilltest_show">Show on my page</string>
     <!-- Leaves without doing what a screen offers. A button. -->

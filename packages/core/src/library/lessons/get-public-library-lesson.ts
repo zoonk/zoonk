@@ -3,6 +3,7 @@ import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { inDefaultScript } from "../../language/reading-script/in-default-script";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { type PublicFirstScreen, toPublicFirstScreen } from "./_utils/public-first-screen";
 import { readLessonMap } from "./lesson-map";
@@ -22,6 +23,7 @@ async function getCachedPublicLessons(lessonIds: string[]) {
       language: true,
       slug: true,
       summary: true,
+      targetLanguage: true,
       title: true,
       updatedAt: true,
       visibility: true,
@@ -56,6 +58,7 @@ function toPublicLesson(lesson: CachedLesson) {
     language: lesson.language,
     slug: lesson.slug,
     summary: readLessonMap(lesson.summary),
+    targetLanguage: lesson.targetLanguage,
     title: lesson.title,
     updatedAt: lesson.updatedAt,
   };
@@ -63,8 +66,8 @@ function toPublicLesson(lesson: CachedLesson) {
 
 export type PublicLibraryLesson = ReturnType<typeof toPublicLesson>;
 
-/** By id, in one query: a page that shows several lessons reads them together. */
-export async function getPublicLibraryLessons(
+/** Internal: as stored, for a read that converts for its own reader. */
+export async function getStoredPublicLessons(
   lessonIds: readonly string[],
 ): Promise<Map<string, PublicLibraryLesson>> {
   const ids = lessonIds.filter((lessonId) => isUuid(lessonId));
@@ -76,6 +79,17 @@ export async function getPublicLibraryLessons(
         (lesson) => lesson.visibility === "public" && !isSecondTakeIdentityKey(lesson.identityKey),
       )
       .map((lesson) => [lesson.id, toPublicLesson(lesson)]),
+  );
+}
+
+/** By id, in one query: a page that shows several lessons reads them together. */
+export async function getPublicLibraryLessons(
+  lessonIds: readonly string[],
+): Promise<Map<string, PublicLibraryLesson>> {
+  const lessons = await getStoredPublicLessons(lessonIds);
+
+  return new Map(
+    [...lessons].map(([id, lesson]) => [id, inDefaultScript(lesson, lesson.targetLanguage)]),
   );
 }
 

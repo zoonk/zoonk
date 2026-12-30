@@ -536,9 +536,9 @@ msgid "We couldn’t find this map"
 msgstr "Bu haritayı bulamadık"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "VrVzoC"
-msgid "Each chapter’s ideas on one map, to review how they connect."
-msgstr "Her ünitedeki kavramlar, aralarındaki ilişkileri gözden geçirmen için tek bir haritada."
+msgctxt "5AlwIX"
+msgid "Mind maps of any topic or your own notes, and of each chapter you study."
+msgstr "Her konuda, kendi notlarında ve çalıştığın her ünitede zihin haritaları."
 
 #: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
 msgctxt "aw3guc"
@@ -1084,12 +1084,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "İlk dersinden sonra görünür."
 
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "Bir derse başla"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1425,6 +1419,11 @@ msgstr "Kuşağın, Beyin Gücü’n, çalıştığın günler, doğru cevaplar�
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Çalışılan gün"
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "Bir derse başla"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
@@ -1766,14 +1765,14 @@ msgid "You’ll use it on zoonk.com to approve changes."
 msgstr "Değişiklikleri onaylamak için bunu zoonk.com’da kullanacaksın."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.gvrTnc"
-msgid "Confirm with passkey"
-msgstr "Geçiş anahtarıyla onayla"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.gvrTnc"
+msgid "Confirm with passkey"
+msgstr "Geçiş anahtarıyla onayla"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1982,16 +1981,16 @@ msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "Değişiklikleri onayla"
 
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "l7LrIx"
-msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "Aylık sınırın doldu. Sınır yükseltilene kadar görseller bekleyecek."
-
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Tamam"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Aylık sınırın doldu. Sınır yükseltilene kadar görseller bekleyecek."
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2033,6 +2032,16 @@ msgstr "Seviyene göre öğrenmeye başla."
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "Hangi şirket?"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "{brand} için kullandığın hesapla giriş yap"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "Zoonk’ta {email} olarak oturum açtın."
 
 #: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
@@ -2283,14 +2292,14 @@ msgid "Go to the home page"
 msgstr "Ana sayfaya git"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
-msgctxt "join.P6PLpi"
-msgid "Join"
-msgstr "Katıl"
-
-#: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
 msgstr "Olmadı. Bu sayfayı yeniden yükleyip tekrar dene."
+
+#: src/app/[lang]/join/[invitationId]/join-button.tsx
+msgctxt "join.P6PLpi"
+msgid "Join"
+msgstr "Katıl"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
@@ -2306,11 +2315,6 @@ msgstr "Bu davet bu hesap için değil"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "{email} adresiyle giriş yaptın. Davet başka bir e-posta adresine gönderilmiş ya da süresi dolmuş olabilir."
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "Başka bir hesap kullan"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"
@@ -3482,9 +3486,11 @@ msgid "A lesson on sound waves in the iPhone app, with two waves that cancel out
 msgstr "iPhone uygulamasında ses dalgaları dersi: iki dalga birbirini yok ediyor."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.RRgO4I"
-msgid "A piano lesson in the Android app, just answered right."
-msgstr "Android uygulamasında doğru cevaplanmış bir piyano dersi."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr "Dünya’nın katmanlarıyla ilgili bir ders: görseldeki her sayıyı doğru katman adıyla eşleştir."
 
 #. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
 #: src/components/marketing/app-download/download-page.tsx
@@ -3505,9 +3511,12 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Giriş yap, planın telefonunda, tabletinde ve bilgisayarında seni bekliyor."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.PNfTCk"
-msgid "A practice call in Spanish on a phone."
-msgstr "Telefonda İspanyolca konuşma çalışması."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/conversation-practice.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.D55qtO"
+msgid "A practice call in progress: both sides of the conversation so far."
+msgstr "Devam eden bir konuşma alıştırması: konuşmanın şimdiye kadarki iki tarafı."
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.AgVBGg"
@@ -3610,12 +3619,6 @@ msgid "Lessons you’ll actually finish."
 msgstr "Gerçekten tamamlayacağın dersler."
 
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dxRYMT"
-msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr "Dünya’nın katmanlarıyla ilgili bir ders: görseldeki her sayıyı doğru katman adıyla eşleştir."
-
-#: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
 msgstr "Ekrandaki alıştırmayla ilgili bir soruyu cevaplayan kişisel öğretmen."
@@ -3667,13 +3670,6 @@ msgstr "Son sorusu altı çizili, kaydedilmiş bir rica ve etkisinin açıklamas
 msgctxt "marketing.vdLuVP"
 msgid "A question in a timed mock exam, with its clock at the top."
 msgstr "Üst kısmında saat bulunan süreli bir deneme sınavı sorusu."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/conversation-practice.tsx
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.D55qtO"
-msgid "A practice call in progress: both sides of the conversation so far."
-msgstr "Devam eden bir konuşma alıştırması: konuşmanın şimdiye kadarki iki tarafı."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -4397,6 +4393,7 @@ msgctxt "marketing.3NQ7JK"
 msgid "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free."
 msgstr "Karşılaşacağın durumlarda bir karakterle sesli konuş ve söylediklerinle ilgili geri bildirim al. Ücretsiz başla."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7umC1q"
 msgid "A practice call about renting a flat, with the landlord’s name and the situation."
@@ -6286,6 +6283,7 @@ msgctxt "marketing.QrixiC"
 msgid "The words for the situations you’ll be in, and someone to say them to first."
 msgstr "Karşılaşacağın durumlarda kullanacağın kelimeler ve önce onlarla pratik yapabileceğin biri."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.CI9J48"
@@ -7069,16 +7067,6 @@ msgid "Code from the email"
 msgstr "E-postadaki kod"
 
 #: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.gdlGkp"
-msgid "Send a new code"
-msgstr "Yeni bir kod gönder"
-
-#: src/components/passkeys/passkey-setup.tsx
-msgctxt "passkeys.q5Xl0M"
-msgid "Verify"
-msgstr "Doğrula"
-
-#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "Tekrar gönder"
@@ -7087,6 +7075,16 @@ msgstr "Tekrar gönder"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.gdlGkp"
+msgid "Send a new code"
+msgstr "Yeni bir kod gönder"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.q5Xl0M"
+msgid "Verify"
+msgstr "Doğrula"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.4TJvmu"

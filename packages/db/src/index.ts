@@ -42,6 +42,7 @@ export type {
   LearnerSaying,
   LearnerSkill,
   LearnerSource,
+  LearnerWord,
   LearningEvent,
   Lesson,
   LessonIcon,

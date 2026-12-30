@@ -185,8 +185,11 @@ export function listGroups<Item extends ChapterLesson>({
   }
 
   const groups: CutGroup<Item>[] = [];
+  const open: CutStage<Item>[] = [];
 
-  for (const { group, stages: own } of sections) {
+  for (const [index, { group, stages: own }] of sections.entries()) {
+    const next = sections[index + 1];
+
     if (kind === "practice") {
       const last = own.at(-1);
 
@@ -197,12 +200,24 @@ export function listGroups<Item extends ChapterLesson>({
           stages: [stage],
         })),
       );
+    } else if (
+      group &&
+      !group.closer &&
+      own.length < STAGES_PER_CLOSER &&
+      next &&
+      next.group === null
+    ) {
+      // The next stages join a group that lost what closed it when the learner moved chapters.
+      open.push(...own);
     } else if (group) {
       const isKept = group.closer !== null && isReached(group.closer);
       const closes = isKept || canClose({ groups, kind, open: own });
       groups.push({ closes, saved: group.closer, stages: own });
     } else {
-      for (const level of runsOf(own, ({ items: [first] }) => first?.courseLevel)) {
+      for (const level of runsOf(
+        [...open.splice(0), ...own],
+        ({ items: [first] }) => first?.courseLevel,
+      )) {
         groups.push(...groupStages({ before: groups, kind, stages: level }));
       }
     }

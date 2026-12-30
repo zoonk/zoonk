@@ -1,7 +1,7 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
-import { comesBackAfterMiss, isDrawnDone } from "./drawn-steps";
+import { isDrawnDone } from "./drawn-steps";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { restorePractice } from "./lesson-place";
@@ -11,6 +11,7 @@ import {
   getQuickCheckQueue,
   isQuestionStep,
 } from "./lesson-steps";
+import { comesBack, returnsAs } from "./missed-steps";
 import { omitKeys } from "./records";
 
 function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlayerState {
@@ -31,7 +32,15 @@ function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlay
     results: omitKeys(state.results, ids),
     revealed: omitKeys(state.revealed, ids),
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },
+    selfCorrected: state.selfCorrected.filter((id) => !ids.includes(id)),
   };
+}
+
+/** The missed screens still waiting to be asked again. */
+function getReturnsAhead(state: LessonPlayerState) {
+  return state.retried
+    .filter((id) => state.queue.lastIndexOf(id) > state.position)
+    .map((id) => state.steps[id]);
 }
 
 function isLaterCopy(state: LessonPlayerState, position: number): boolean {
@@ -256,7 +265,7 @@ function getMisses({
   state: LessonPlayerState;
   step: PlayableLibraryStep | undefined;
 }): LessonPlayerState["misses"] {
-  if (!counts || !step) {
+  if (!counts || !step || state.openerIds.includes(step.id)) {
     return state.misses;
   }
 
@@ -281,12 +290,16 @@ export function resolveCheck(
     return offerSelfCorrection({ isFirst, result, state, stepId });
   }
 
+  // Tiles put right in place were still missed.
+  const wasMissed = isMiss || state.selfCorrected.includes(stepId);
+
   const willRetry =
-    isMiss &&
+    wasMissed &&
     !state.quickCheck &&
     step &&
-    comesBackAfterMiss(step) &&
-    ![...state.retried, ...state.unavailableStepIds].includes(stepId);
+    comesBack({ answer: state.answers[stepId], step, targetLanguage: state.targetLanguage }) &&
+    ![...state.retried, ...state.unavailableStepIds].includes(stepId) &&
+    !returnsAs(step, getReturnsAhead(state));
 
   return {
     ...state,

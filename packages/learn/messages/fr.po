@@ -350,7 +350,8 @@ msgstr "{days, plural, one {Encore environ # jour} other {Encore environ # jours
 #: src/questions/test-out-result.tsx
 #: src/session/lesson-moment.tsx
 #: src/session/next-stop-bar.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
+#: src/session/story/late-session-story.tsx
 #: src/session/story/result-story.tsx
 #: src/skill-test/skill-test-call-stopped.tsx
 #: src/stages/stages-planless.tsx
@@ -972,7 +973,7 @@ msgstr "Confirmer"
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
-#: src/session/question-block/block-finish-ready.tsx
+#: src/session/question-block/block-finish.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Terminer"
@@ -1278,6 +1279,12 @@ msgstr "Sauter"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Retour"
+
+#. The name of a study step: a short review a learner asked for after saying their lessons are too hard.
+#: src/_components/stop-copy.ts
+msgctxt "stepKinds.JU86y9"
+msgid "Easier round"
+msgstr "Révision plus facile"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -2972,7 +2979,7 @@ msgstr "Le Farceur a gagné"
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
 #: src/skill-test/skill-test-question.tsx
 #: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-feedback-menu.tsx
@@ -4307,6 +4314,7 @@ msgstr "Ton explication est encore en préparation."
 
 #: src/explain/explain-waiting.tsx
 #: src/mock/mock-frame.tsx
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "Cela prend plus de temps que d’habitude."
@@ -7051,6 +7059,7 @@ msgid "{count, plural, one {# chapter with no map} other {# chapters with no map
 msgstr "{count, plural, one {# chapitre sans carte mentale} other {# chapitres sans carte mentale}}"
 
 #: src/mind-maps/not-made-yet.tsx
+#: src/plan-diff/moved-chapters.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"
 msgid "{count, plural, one {# more chapter} other {# more chapters}}"
@@ -7186,16 +7195,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "Impossible de supprimer cette carte mentale. Réessaie."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "Impossible de créer une carte mentale sur ce sujet"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "Essaie un autre sujet."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "Impossible de créer cette carte mentale"
@@ -7204,6 +7203,16 @@ msgstr "Impossible de créer cette carte mentale"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "Un problème est survenu de notre côté. Réessaie."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "Impossible de créer une carte mentale sur ce sujet"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Essaie un autre sujet."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -8331,14 +8340,14 @@ msgid "It hasn’t been graded yet."
 msgstr "Elle n’a pas encore été évaluée."
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "BtvKCA"
-msgid "Grade it"
-msgstr "Évaluer"
-
-#: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Tu n’as pas répondu."
+
+#: src/mock/mock-result-essays.tsx
+msgctxt "BtvKCA"
+msgid "Grade it"
+msgstr "Évaluer"
 
 #. Opens the feedback on one written answer of a mock exam, one part at a time.
 #: src/mock/mock-result-essays.tsx
@@ -9287,6 +9296,18 @@ msgid "About {time} to prepare"
 msgstr "Environ {time} de préparation"
 
 #: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "L8oQfC"
+msgid "Try your first lesson to see how it works."
+msgstr "Essaie ta première leçon pour voir comment ça marche."
+
+#: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "Yu_NZA"
+msgid "Only your first lesson takes a while."
+msgstr "Seule ta première leçon prend un peu de temps."
+
+#: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
 msgstr "Je suis {name}, et je choisirai des leçons adaptées à ce que tu as besoin de travailler."
@@ -9638,6 +9659,30 @@ msgctxt "auT4A5"
 msgid "Nothing, I’m just starting"
 msgstr "Rien, je débute"
 
+#. [spoken-level] An answer to how much of a language the learner already knows: a few of its words, no conversation yet.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "UTG27r"
+msgid "A few words"
+msgstr "Quelques mots"
+
+#. [spoken-level] An answer to how much of a language the learner already knows. More than a few words, less than talking about most things.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "ROXkF2"
+msgid "I can have a simple conversation"
+msgstr "Je peux tenir une conversation simple"
+
+#. [spoken-level] An answer to how much of a language the learner already knows.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "tpcgmJ"
+msgid "I can talk about most things"
+msgstr "Je peux parler de la plupart des sujets"
+
+#. [spoken-level] An answer to how much of a language the learner already knows: the highest one.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "vBA8NI"
+msgid "I speak it well"
+msgstr "Je le parle bien"
+
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "5PIxsI"
 msgid "Start at the beginning of the topic"
@@ -9707,16 +9752,6 @@ msgstr "Préparation de la leçon 1"
 msgctxt "Rj4KjJ"
 msgid "Questions for later"
 msgstr "Questions pour plus tard"
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "HgA9pO"
-msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
-msgstr "Seule ta première leçon prend un peu de temps. Je préparerai la suite pendant que tu étudies."
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "L8oQfC"
-msgid "Try your first lesson to see how it works."
-msgstr "Essaie ta première leçon pour voir comment ça marche."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "G8fPIa"
@@ -10197,6 +10232,24 @@ msgctxt "v5V1P2"
 msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names} et {count, plural, one {# autre sujet} other {# autres sujets}}"
 
+#. Screen reader label of a chapter a plan change puts first
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "6fSJDV"
+msgid "Comes next"
+msgstr "À suivre"
+
+#. Screen reader label of a chapter a plan change takes out
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "sPaI7M"
+msgid "Leaves your plan"
+msgstr "Retiré de ton plan"
+
+#. Screen reader label of a chapter a plan change puts after others
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "wXqtdz"
+msgid "Comes later"
+msgstr "À venir plus tard"
+
 #: src/plan-diff/plan-effect-diff.tsx
 msgctxt "LQ0aKb"
 msgid "Your plan changed since you saw this. Here’s what it does now."
@@ -10604,6 +10657,66 @@ msgstr "C’est après la date officielle de l’examen, le {date}."
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "La date officielle de l’examen est le {date}."
+
+#. Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2IBQgY"
+msgid "Easier chapters first?"
+msgstr "Les chapitres plus faciles d’abord ?"
+
+#. Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2ALixV"
+msgid "Easier chapters come first now."
+msgstr "Les chapitres plus faciles passent en premier maintenant."
+
+#. Over the chapters a plan change moves to later in the course
+#: src/plan/use-chapter-words.ts
+msgctxt "xwGTOv"
+msgid "Leave this for later?"
+msgstr "Garder ça pour plus tard ?"
+
+#. Over the chapters a plan change moved to later in the course
+#: src/plan/use-chapter-words.ts
+msgctxt "ZNvk4u"
+msgid "This comes later now."
+msgstr "Ce chapitre est maintenant prévu plus tard."
+
+#. Over a list of the chapters a plan change puts first and the ones that wait
+#: src/plan/use-chapter-words.ts
+msgctxt "_-1Edt"
+msgid "Change what comes next?"
+msgstr "Changer ce qui vient ensuite ?"
+
+#. Over a list of the chapters a plan change put first and the ones that wait
+#: src/plan/use-chapter-words.ts
+msgctxt "3euaYO"
+msgid "What comes next has changed."
+msgstr "L’ordre des prochains chapitres a changé."
+
+#. Over the chapters a plan change takes out of the learner's plan
+#: src/plan/use-chapter-words.ts
+msgctxt "g1k3xa"
+msgid "Take this out of your plan?"
+msgstr "Retirer ça de ton plan ?"
+
+#. Over the chapters a plan change took out of the learner's plan
+#: src/plan/use-chapter-words.ts
+msgctxt "rVX5HX"
+msgid "This is out of your plan."
+msgstr "Ça ne fait plus partie de ton plan."
+
+#. Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new.
+#: src/plan/use-chapter-words.ts
+msgctxt "fZnp7F"
+msgid "An easier round first?"
+msgstr "Une révision plus facile d’abord ?"
+
+#. After a learner asked for easier lessons: a round over what they already met now comes before anything new.
+#: src/plan/use-chapter-words.ts
+msgctxt "XATTwy"
+msgid "An easier round comes first."
+msgstr "La révision plus facile vient d’abord."
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -12221,6 +12334,12 @@ msgctxt "_DUim9"
 msgid "Lesson complete"
 msgstr "Leçon terminée"
 
+#. The end of the short, easier review a learner asked for after saying their lessons are too hard.
+#: src/session/story/story-done.tsx
+msgctxt "qooJJd"
+msgid "Easier round complete"
+msgstr "Révision plus facile terminée"
+
 #: src/session/story/story-done.tsx
 msgctxt "dKe_N6"
 msgid "Review complete"
@@ -12702,6 +12821,18 @@ msgstr "{count, plural, one {sujet à apprendre} other {sujets à apprendre}}"
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
 msgstr "{count, plural, one {compétence à valider} other {compétences à valider}}"
+
+#. Under “Time’s up”: the last answer in a test arrived after its time ended.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "xmjb_A"
+msgid "Your last answer wasn’t saved."
+msgstr "Ta dernière réponse n’a pas été enregistrée."
+
+#. Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "rULINR"
+msgid "Your last changes weren’t saved."
+msgstr "Tes dernières modifications n’ont pas été enregistrées."
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

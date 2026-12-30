@@ -276,9 +276,19 @@ export function isSameLanguage({
  * Reads the script from the tag, or the one the language is usually written in. A language written
  * in two scripts (Serbian) gets its usual one, so text it wrote goes by `isWrittenInLatin`.
  */
+export function getScript(language: string): string {
+  return new Intl.Locale(language).maximize().script ?? "Latn";
+}
+
 export function usesNonLatinScript(language: string): boolean {
-  const { script } = new Intl.Locale(language).maximize();
-  return script !== undefined && script !== "Latn";
+  return getScript(language) !== "Latn";
+}
+
+const SCRIPTS_WITHOUT_SPACES = new Set("Hans Hant Jpan Khmr Laoo Mymr Thai Tibt".split(" "));
+
+/** Whether the language runs its words together, as Japanese, Chinese and Thai do. */
+export function isWrittenWithoutSpaces(language: string): boolean {
+  return SCRIPTS_WITHOUT_SPACES.has(getScript(language));
 }
 
 /** Digits, punctuation and marks shared by every script (ー, ʿ) don't count as another script. */

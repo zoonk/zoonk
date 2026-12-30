@@ -9,7 +9,7 @@ import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { pathStageSchema } from "../plans/path-stage-contract";
 import { roadSchema, stageNumberSchema } from "../plans/stage-contract";
-import { stopKindSchema } from "../stops/goal-next-contract";
+import { stopKindSchema } from "../stops/stop-kind-contract";
 import { missionSchema } from "./mission-contract";
 import { MISSION_KINDS } from "./missions/catalog";
 
@@ -43,6 +43,13 @@ const wonStageSchema = z.object(stageWonFields).meta({ id: "StudyStoryWonStage" 
 export const doneBeatSchema = beat.extend({
   brainPower: count,
   correct: count,
+  easier: z
+    .boolean()
+    .optional()
+    .meta({
+      description:
+        "The review was one the learner asked for when lessons felt too hard, as its block's `easier`. Absent otherwise",
+    }),
   kind: z.literal("done"),
   marks: z.array(z.enum(["right", "wrong", "partial", "skipped"])).optional(),
   mistakesFixed: count.optional(),

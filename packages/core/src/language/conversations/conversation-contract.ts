@@ -15,8 +15,10 @@ import {
   examTaskSnapshotSchema,
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
+import { readingScriptSchema } from "../reading-script/reading-script-contract";
 import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
+import { callScenarioSchema } from "./call-scenario-contract";
 import { conversationTurnsSchema } from "./conversation-turn-contract";
 import { MAX_SPOKEN_SECONDS } from "./conversation-turn-limits";
 import { liveCallScriptSchema } from "./live-call-script-contract";
@@ -36,22 +38,6 @@ export const speakingMockExamSchema = z.enum(SPEAKING_MOCK_EXAMS).meta({ id: "Sp
 export type SpeakingMockExam = z.infer<typeof speakingMockExamSchema>;
 
 export type ConversationTurn = z.infer<typeof conversationTurnsSchema>[number];
-
-const hintPairs = z.array(z.object({ meaning: z.string(), phrase: z.string() }));
-
-const callScenarioSchema = z.object({
-  character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
-  hintPairs: z
-    .unknown()
-    .transform((pairs) => hintPairs.safeParse(pairs).data)
-    .optional(),
-  hints: z.array(z.string()),
-  openingLine: z.string(),
-  situation: z.string(),
-  title: z.string(),
-});
-
-export type CallScenario = z.infer<typeof callScenarioSchema>;
 
 export const conversationScenarioSchema = callScenarioSchema.extend({ characterBrief: z.string() });
 
@@ -197,6 +183,13 @@ export const languageConversationViewSchema = z
       .boolean()
       .optional()
       .meta({ description: "A practice call scheduled in a study block" }),
+    readingScript: readingScriptSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "The script the learner reads the call's language in. The words a live call hears arrive in the script its transcriber writes, so the app shows them in this one. Null for a language written one way",
+      }),
     result: z
       .object({
         brainPower: activityBrainPowerSchema,

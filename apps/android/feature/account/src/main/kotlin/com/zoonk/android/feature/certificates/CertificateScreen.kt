@@ -57,6 +57,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DetailRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.NotFoundGoHome
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
@@ -246,9 +247,7 @@ private fun CertificateNotFound(onGoHome: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.zoonkType.lead,
             )
-            OutlinedButton(onClick = onGoHome, modifier = Modifier.padding(top = 24.dp).fillMaxWidth(), size = ButtonSize.Large) {
-                Text(stringResource(R.string.not_found_go_home))
-            }
+            NotFoundGoHome(onGoHome)
         }
     }
 }

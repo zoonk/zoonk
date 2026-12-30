@@ -219,17 +219,16 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "Ton académie est en ligne"
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Accueil"
-
-#: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "Ton académie est en ligne"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -483,15 +482,15 @@ msgid "Add a source"
 msgstr "Ajouter une source"
 
 #: src/app/[host]/[lang]/error.tsx
-msgctxt "moTYVb"
-msgid "This page didn’t load"
-msgstr "Cette page ne s’est pas chargée"
-
-#: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Cette page ne s’est pas chargée"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
@@ -691,7 +690,6 @@ msgid "The page’s owner"
 msgstr "Propriétaire de la page"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Utiliser un autre compte"
@@ -1658,14 +1656,11 @@ msgid "Expand sidebar"
 msgstr "Développer la barre latérale"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "nhM4fA"
-msgid "Log in to manage {company}"
-msgstr "Connecte-toi pour gérer {company}"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "amt8B8"
-msgid "Only the team of {company} can open this page"
-msgstr "Seule l’équipe de {company} peut ouvrir cette page"
+#: src/components/setup/setup-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Se connecter"
 
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
@@ -1674,11 +1669,14 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "Demande à un propriétaire de t’inviter ou utilise le compte avec lequel tu as été invité."
 
 #: src/components/dashboard/dashboard-gate.tsx
-#: src/components/setup/setup-gate.tsx
-#: src/components/site-menu.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Se connecter"
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "Connecte-toi pour gérer {company}"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "Seule l’équipe de {company} peut ouvrir cette page"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -3043,11 +3041,6 @@ msgstr "Nous n’avons trouvé aucune question que les clients répètent dans c
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Voir le problème"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Impossible de te déconnecter. Réessaie."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

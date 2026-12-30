@@ -82,12 +82,7 @@ struct MistakePracticeScreen: View {
       .onChange(of: state.phase) { _, phase in
         if case .checking = phase { alreadyAnswered = nil }
       }
-      .navigationTitle(
-        Text(
-          "Practice mistakes", tableName: "Practice"
-        )
-      )
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text("Practice mistakes", tableName: "Practice"))
       .taskClose { closeButton }
       .questionOptions(reportTarget, skip: skipSource)
     }

@@ -314,7 +314,7 @@ private fun LockedGoalsNote(
 }
 
 @Composable
-@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
+@Suppress("LoudOtherAction", "MainActionInPage") // Its buttons sit in the page, not the bar.
 private fun RewriteWords(
     words: String,
     disabled: Boolean,

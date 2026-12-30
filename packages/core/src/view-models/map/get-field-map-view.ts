@@ -9,6 +9,10 @@ import {
   loadCertificateUnits,
   loadHeldCertificates,
 } from "../../certificates/_utils/load-certificate-units";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { countSkillStates } from "../../learner/mastery-state";
 import { loadPlanCourse } from "../../plans/_utils/plan-course";
@@ -113,7 +117,7 @@ export async function getFieldPathMapView(
 
   const skills = map.areas.flatMap((area) => area.skills);
 
-  return {
+  const view = {
     map: {
       areas: map.areas,
       certificates,
@@ -127,6 +131,12 @@ export async function getFieldPathMapView(
         skills: listFadingSkills({ dayEndRecall: map.dayEndRecall, skills }),
       },
     },
-    status: "ready",
+    status: "ready" as const,
   };
+
+  return inLearnerScript(view, {
+    language: getGoalContentLanguage(goal),
+    learnerText: ["displayName"],
+    userId: goal.userId,
+  });
 }

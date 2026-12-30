@@ -1,11 +1,16 @@
 import "server-only";
-import { type TransactionClient, db, desc } from "@zoonk/db";
+import { type CourseLevel, type TransactionClient, db, desc } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { spelledInAnyCase } from "../../library/language/_utils/any-case";
-import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
+import { readPhrase } from "../../library/language/_utils/read-phrase";
+import { tellingRespelling } from "../../library/language/_utils/telling-respelling";
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
-import { type ExerciseResources, serializeStep } from "../../player/contracts/prepare-lesson-data";
+import {
+  type ExerciseResources,
+  readLineSounds,
+  serializeStep,
+} from "../../player/contracts/prepare-lesson-data";
 import { type PlayableLibraryStep, type PlayableWordHints } from "../playable-lesson";
 import { countAsked } from "./drawn-board";
 import {
@@ -26,12 +31,7 @@ const NO_RESOURCES: LessonPairResources = {
   wordHints: new Map(),
 };
 
-type ExerciseLesson = {
-  id: string;
-  language: string;
-  sentenceOrdersAttempts: number;
-  targetLanguage: string | null;
-};
+type ExerciseLesson = { id: string; language: string; targetLanguage: string | null };
 
 type WordRow = {
   audioUrl: string | null;
@@ -56,7 +56,10 @@ function toWordData({
     audioUrl: word.audioUrl,
     distractors,
     id: word.id,
-    pronunciation: pronunciation ?? word.pronunciations[0]?.pronunciation ?? null,
+    pronunciation: tellingRespelling({
+      respelling: pronunciation ?? word.pronunciations[0]?.pronunciation,
+      word: word.word,
+    }),
     romanization: word.romanization,
     translation,
     word: word.word,
@@ -137,7 +140,14 @@ async function loadExerciseResources({
         tx,
       });
 
-  const words = lessonWords.map((link) => toWordData(link));
+  const lineSounds = readLineSounds(lessonSentences.map(({ sentence }) => sentence));
+
+  const words = lessonWords
+    .map((link) => toWordData(link))
+    .map((word) => ({
+      ...word,
+      romanization: readPhrase({ romanizations: lineSounds, text: word.word }) ?? word.romanization,
+    }));
 
   return {
     distractorWords: targetWords.filter(
@@ -148,8 +158,6 @@ async function loadExerciseResources({
       distractors: link.distractors,
       explanation: link.explanation,
       id: link.sentence.id,
-      ordersPending:
-        link.ordersOwedAt !== null && lesson.sentenceOrdersAttempts < MAX_SENTENCE_ORDERS_ATTEMPTS,
       otherSentenceOrders: link.otherSentenceOrders,
       otherTranslationOrders: link.otherTranslationOrders,
       romanization: link.sentence.romanization,
@@ -251,10 +259,13 @@ export async function loadCompletionScreens(lesson: ExerciseLesson & { steps: Sc
 
 export async function loadPlayableSteps({
   lesson,
+  metBefore,
   rows,
   tx = db,
 }: {
-  lesson: ExerciseLesson;
+  lesson: ExerciseLesson & { level: CourseLevel };
+  /** The screens bring back lines the learner met in a lesson they finished. */
+  metBefore?: boolean;
   rows: PlayableStepRow[];
   tx?: TransactionClient;
 }): Promise<PlayableLibraryStep[]> {
@@ -267,5 +278,12 @@ export async function loadPlayableSteps({
     targetLanguage: lesson.targetLanguage ?? lesson.language,
   };
 
-  return toPlayableSteps({ languages, resources, rows, sameLanguage });
+  return toPlayableSteps({
+    languages,
+    level: lesson.level,
+    metBefore,
+    resources,
+    rows,
+    sameLanguage,
+  });
 }

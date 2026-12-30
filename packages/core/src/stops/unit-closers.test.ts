@@ -4,6 +4,9 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
+import { loadPlanAtToken } from "../plans/_utils/plan-token";
+import { decidePathChange } from "../plans/path/decide-path-change";
+import { applyPathEdit } from "../plans/path/edit-path";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { readBlockPayload } from "../sessions/block-payload";
 import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick, settleItems } from "./_test-utils/path-goal";
@@ -18,7 +21,11 @@ async function studiedUnits({ plus, whole = false }: { plus: boolean; whole?: bo
   const fixture = await pathGoalFixture({
     chapters: whole
       ? [{ lessons: 2, title: "At the café" }]
-      : [...units.map((title) => ({ lessons: 2, title })), { lessons: 8, title: "At the station" }],
+      : [
+          ...units.map((title) => ({ lessons: 2, title })),
+          { lessons: 8, title: "At the station" },
+          { lessons: 2, title: "At the doctor" },
+        ],
     goal: { kind: "language", targetLanguage: "es" },
   });
 
@@ -257,6 +264,41 @@ describe("a language's call", () => {
     await expect(
       startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ status: "changed" });
+  });
+
+  it("lets the chapter the learner asks for go first, and comes back when they undo it", async () => {
+    freezeClock(PATH_NOW);
+    const { callKey, chapters, goal } = await studiedUnits({ plus: true });
+    const asked = pick(chapters, 4);
+
+    const edit = await applyPathEdit({
+      context: foundRow(await loadPlanAtToken(goal.id)),
+      operations: [
+        {
+          kind: "moveChapters",
+          moves: [
+            {
+              skillIds: asked.rows.map(({ skill }) => skill.id),
+              title: asked.chapter.title,
+              to: "next",
+            },
+          ],
+        },
+      ],
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      block: { title: asked.chapter.title },
+      nextKey: `lesson:${pick(asked.rows, 0).lesson.id}`,
+    });
+
+    await decidePathChange({
+      changeId: edit.status === "applied" ? edit.changeId : "",
+      decision: { status: "undone" },
+      goalId: goal.id,
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: callKey });
   });
 
   it("can be passed over, the call under way included", async () => {

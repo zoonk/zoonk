@@ -4,6 +4,8 @@ import { examChoicePickSchema } from "../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../language/activities/language-activities";
 import { deepenTopicOperationSchema } from "./deepen-operation-contract";
 import {
+  addEasyRoundOperationSchema,
+  moveChaptersOperationSchema,
   setAimOperationSchema,
   setLanguageFocusOperationSchema,
 } from "./language-operation-contract";
@@ -276,10 +278,12 @@ const setExamChoiceOperationSchema = examChoicePickSchema.extend({
 });
 
 export const extraOperationSchemas = [
+  addEasyRoundOperationSchema,
   z.strictObject({ audience: z.enum(["general", "practitioner"]), kind: z.literal("setAudience") }),
   addSkillsOperationSchema,
   deepenTopicOperationSchema,
   followNoticeOperationSchema,
+  moveChaptersOperationSchema,
   setNoticeDateOperationSchema,
   setExamChoiceOperationSchema,
 ] as const;

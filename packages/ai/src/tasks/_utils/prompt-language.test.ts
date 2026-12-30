@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  appendStoredScriptRule,
+  appendTargetLanguageRules,
   fillPromptLanguages,
   getPromptLanguageName,
 } from "./prompt-language";
@@ -63,16 +63,16 @@ describe(fillPromptLanguages, () => {
   });
 });
 
-describe(appendStoredScriptRule, () => {
+describe(appendTargetLanguageRules, () => {
   it("adds the rule to write only the stored script for Serbian", () => {
-    const prompt = appendStoredScriptRule({ targetLanguage: "sr", template: "Write a lesson." });
+    const prompt = appendTargetLanguageRules({ targetLanguage: "sr", template: "Write a lesson." });
 
     expect(prompt).toContain("Cyrillic");
     expect(prompt).toContain("Њујорк");
   });
 
   it("leaves a language written in one script as it is", () => {
-    expect(appendStoredScriptRule({ targetLanguage: "ru", template: "Write a lesson." })).toBe(
+    expect(appendTargetLanguageRules({ targetLanguage: "ru", template: "Write a lesson." })).toBe(
       "Write a lesson.",
     );
   });

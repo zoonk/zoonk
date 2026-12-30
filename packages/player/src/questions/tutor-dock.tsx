@@ -25,7 +25,7 @@ import { LessonQuestionNavigationContext } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { type OfferedSuggestion } from "./lesson-question-state";
 import { QuestionThread, TutorWelcome } from "./lesson-question-thread";
-import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy";
+import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy-context";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";
@@ -292,7 +292,7 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         onClick={() => buddy.open(offer)}
         render={
           <Button
-            className="with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+            className="question-ask with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
             data-slot="question-ask"
             size="lg"
             type="button"

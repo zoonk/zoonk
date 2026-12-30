@@ -184,6 +184,8 @@ sealed interface SkillTestOpening {
 sealed interface SittingAnswer {
     data class Read(
         val sitting: SkillTest,
+        /** False for what the server wouldn't take, such as what reached it too late. */
+        val isSaved: Boolean = true,
     ) : SittingAnswer
 
     data object NotFound : SittingAnswer
@@ -268,7 +270,7 @@ class SkillTestStore(
             val asked = ++newest
             keeping.withLock {
                 asked == newest && cache.session.current == session &&
-                    save(id) { api.text(it, id, SkillTestText(isDone = false, text)) } is SittingAnswer.Read
+                    (save(id) { api.text(it, id, SkillTestText(isDone = false, text)) } as? SittingAnswer.Read)?.isSaved == true
             }
         }
 
@@ -296,7 +298,9 @@ class SkillTestStore(
         write: suspend (AuthenticatedSession) -> SkillTest,
     ): SittingAnswer {
         val saved = cache.mutate(invalidating, shows = null) { write(it) }
-        return if (saved is MutationResult.Failed && saved.status == UNPROCESSABLE) read(id) else answered(saved)
+        if (saved !is MutationResult.Failed || saved.status != UNPROCESSABLE) return answered(saved)
+        val now = read(id)
+        return if (now is SittingAnswer.Read) now.copy(isSaved = false) else now
     }
 
     private fun answered(result: MutationResult<SkillTest>): SittingAnswer =

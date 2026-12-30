@@ -190,7 +190,7 @@ export async function PracticeGroup() {
           at={[640, 46, 290, 2]}
           layer={3}
           name="piano"
-          phone={[70, 180, 230, 1]}
+          phone={[84, 180, 208, 1]}
         />
         <Piece
           alt={t("A recorded request with the last question underlined and its effect explained.")}

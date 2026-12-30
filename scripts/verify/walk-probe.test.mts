@@ -371,6 +371,18 @@ function menuClick(event: Event) {
   }
 }
 
+test("takes a task menu left open by its switch to the task, never to the task's header", () => {
+  document.body.innerHTML =
+    '<div data-task-header><button aria-haspopup="menu" data-zoonk-act="menu">Options</button></div><button id="tile">Tile</button>';
+
+  const target = { opener: "switch", returnTo: "menu" };
+  document.querySelector<HTMLElement>("#tile")?.focus();
+  assert.equal(focusReturned(target), true);
+  assert.equal(focusReturned({ opener: "menu" }), true);
+  document.querySelector<HTMLElement>("[data-zoonk-act=menu]")?.focus();
+  assert.equal(focusReturned({ opener: "menu" }), false);
+});
+
 test("returns from a closed drawer’s confirmation to its surviving trigger", () => {
   document.body.innerHTML =
     '<button id="sheet" aria-haspopup="dialog" aria-controls="answers">Sheet</button><div role="dialog" data-slot="drawer-popup" id="answers"><button aria-haspopup="dialog">Hand in</button></div><button id="other">Other</button>';
