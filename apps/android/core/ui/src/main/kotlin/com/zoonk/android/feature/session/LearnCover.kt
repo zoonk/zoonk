@@ -188,6 +188,10 @@ private fun ShelfLayout(
 
 /** The picture's part of the card. */
 private val CARD_ART = 208.dp
+private val CARD_PADDING = 32.dp
+
+/** The most a card's words take. */
+private val CARD_WORDS = 512.dp
 
 /** [note] goes under the actions: what a press couldn't do, or that it's still on its way. */
 @Composable
@@ -206,7 +210,11 @@ fun LearnCover(
             contentAlignment = Alignment.BottomStart,
         ) {
             CoverArt(cover, Modifier.matchParentSize(), progress, size = 160.dp, width = CARD_ART, tilt = STICKER_TILT)
-            Column(Modifier.padding(start = 32.dp, top = 32.dp, end = CARD_ART, bottom = 32.dp).widthIn(max = 512.dp)) {
+            Column(
+                Modifier
+                    .padding(start = CARD_PADDING, top = CARD_PADDING, end = CARD_ART, bottom = CARD_PADDING)
+                    .widthIn(max = CARD_WORDS),
+            ) {
                 CoverWords(cover, isCard = true)
                 Spacer(Modifier.height(20.dp))
                 if (action != null) CoverActions(action, second, least = 192.dp)
@@ -367,10 +375,7 @@ internal fun CoverArt(
 private val PAPER_STEP = 75.dp
 private const val PAPER_TILT = -12f
 
-/** Where a card's words end, how soon after them the paper is whole, and how soon before the picture it's gone. */
-private val WORDS_END = 480.dp
-private val PAPER_IN = 192.dp
-private val PAPER_OUT = 80.dp
+private val PAPER_FADE = 80.dp
 
 /** A narrower card has room for a copy or two, which look like smudges. */
 private val PAPER_LEAST_WIDTH = 960.dp
@@ -411,7 +416,8 @@ private fun CoverPaper(
     Canvas(modifier.graphicsLayer(alpha = 0.18f, compositingStrategy = CompositingStrategy.Offscreen)) {
         if (this.size.width < PAPER_LEAST_WIDTH.toPx()) return@Canvas
         val end = this.size.width - CARD_ART.toPx()
-        val start = WORDS_END.toPx()
+        val start = (CARD_PADDING + CARD_WORDS).toPx()
+        val fade = PAPER_FADE.toPx()
         val step = PAPER_STEP.toPx()
         // Tilted, the rows start before the card's corner and run past the opposite one.
         val rise = sin(Math.toRadians(-PAPER_TILT.toDouble())).toFloat()
@@ -427,10 +433,10 @@ private fun CoverPaper(
         }
         val clear = Color.Transparent
         drawRect(
-            Brush.horizontalGradient(listOf(clear, Color.Black), start, start + PAPER_IN.toPx()),
+            Brush.horizontalGradient(listOf(clear, Color.Black), start, start + fade),
             blendMode = BlendMode.DstIn,
         )
-        drawRect(Brush.horizontalGradient(listOf(Color.Black, clear), end - PAPER_OUT.toPx(), end), blendMode = BlendMode.DstIn)
+        drawRect(Brush.horizontalGradient(listOf(Color.Black, clear), end - fade, end), blendMode = BlendMode.DstIn)
     }
 }
 
