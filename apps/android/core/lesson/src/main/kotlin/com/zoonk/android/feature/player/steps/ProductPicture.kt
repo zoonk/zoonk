@@ -29,7 +29,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -157,8 +156,8 @@ private fun Modifier.ring(): Modifier {
 
     return drawBehind {
         val alpha = HALO_SHARE * if (isStill) STILL_HALO else 1f - grown.value
-        val size = if (isStill) 1f else HALO_FROM + (HALO_TO - HALO_FROM) * grown.value
-        scale(size) { line(accent.copy(alpha = accent.alpha * alpha), HALO, outside = HALO / 2) }
+        val reach = if (isStill) 0.dp else HALO_REACH * grown.value
+        line(accent.copy(alpha = accent.alpha * alpha), HALO, outside = HALO / 2 + reach)
         line(edge, EDGE, outside = EDGE / 2)
         line(accent, LINE, outside = -LINE / 2)
         line(edge, INNER_EDGE, outside = -LINE - INNER_EDGE / 2)
@@ -183,9 +182,8 @@ private val LINE = 3.dp
 private val EDGE = 2.dp
 private val INNER_EDGE = 1.dp
 private val HALO = 10.dp
+private val HALO_REACH = 8.dp
 private const val HALO_SHARE = 0.3f
 private const val STILL_HALO = 0.6f
-private const val HALO_FROM = 0.94f
-private const val HALO_TO = 1.12f
 private const val PULSES = 3
 private const val PULSE_MILLIS = 1800

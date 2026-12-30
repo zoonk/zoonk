@@ -150,7 +150,7 @@ private fun PicturedLine(
             // A phone's screenshot is narrower than a tablet's column, so its line stands under it.
             val align = if (view.isWide) TextAlign.Center else TextAlign.Start
             Layout(
-                contents = listOf(picture, { Line(line, Modifier.fillMaxWidth(), align) }),
+                contents = listOf(picture, { Line(line, textAlign = align) }),
             ) { (pictures, lines), constraints ->
                 val loose = constraints.copy(minWidth = 0, minHeight = 0)
                 val words = lines.single().measure(loose)
@@ -159,7 +159,7 @@ private fun PicturedLine(
                 val shown = pictures.single().measure(loose.copy(maxHeight = left))
                 layout(constraints.maxWidth, shown.height + gap + words.height) {
                     shown.place((constraints.maxWidth - shown.width) / 2, 0)
-                    words.placeRelative(0, shown.height + gap)
+                    words.placeRelative(if (view.isWide) (constraints.maxWidth - words.width) / 2 else 0, shown.height + gap)
                 }
             }
         }
