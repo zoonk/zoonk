@@ -1,30 +1,26 @@
 import SwiftUI
 
-/// What a company offers a plan for on its page: one of its courses, or getting ready for a job.
-enum CompanyPlan: Hashable, Identifiable {
-  var id: Self { self }
-  case course(BrandCourse.ID)
-  case job(slug: String)
-}
-
-/// Starting a plan with a company, and what stopped it. The page that offers it keeps it in `@State`
-/// (`companyPlanStart(_:at:)`).
+/// Starting the plan that gets someone ready for a company's job, and what stopped it. The page that
+/// offers it keeps it in `@State` (`jobPlanStart(_:at:)`).
 @MainActor
 @Observable
-final class CompanyPlanStart {
+final class JobPlanStart {
+  struct Job: Identifiable {
+    let slug: String
+    var id: String { slug }
+  }
+
   enum Stop: Equatable {
     /// The company closed the job meanwhile.
     case closed
     case error(GoalError)
-    /// The company took the course off its page meanwhile.
-    case gone
     /// The company doesn't pay for this, so it takes the person's own subscription.
     case subscribe
   }
 
   fileprivate(set) var stop: Stop?
-  /// The company sees who learns with it, and the person hasn't accepted that yet.
-  fileprivate var consent: CompanyPlan?
+  /// The job whose company sees who prepares for it, which the person hasn't accepted yet.
+  fileprivate var consent: Job?
   private(set) var isStarting = false
   @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -33,7 +29,7 @@ final class CompanyPlanStart {
   }
 
   func start(
-    _ plan: CompanyPlan, at company: Brand, agreed: Bool = false, store: BrandRequestsStore,
+    _ job: String, at company: Brand, agreed: Bool = false, store: JobPlansStore,
     router: AppRouter
   ) {
     guard !isStarting else { return }
@@ -41,10 +37,10 @@ final class CompanyPlanStart {
     isStarting = true
     stop = nil
     task = Task {
-      let ended: Result<BrandPlanStart, any Error>
+      let ended: Result<JobPlanAnswer, any Error>
 
       do {
-        ended = .success(try await store.start(plan, at: company.slug, agreed: agreed))
+        ended = .success(try await store.prepare(for: job, at: company.slug, agreed: agreed))
       } catch {
         ended = .failure(error)
       }
@@ -58,13 +54,10 @@ final class CompanyPlanStart {
         consent = nil
         router.showRoot(of: .learn)
       case .success(.consentNeeded) where !agreed:
-        consent = plan
+        consent = Job(slug: job)
       // An answer that still asks after the person agreed can't be accepted here.
       case .success(.consentNeeded):
         stop = .error(.planFailed)
-      case .success(.courseGone):
-        consent = nil
-        stop = .gone
       case .success(.jobClosed):
         consent = nil
         stop = .closed
@@ -80,10 +73,6 @@ final class CompanyPlanStart {
     }
   }
 
-  /// What a course's bar says over Start: only what stopped it. A course that's gone leaves the page
-  /// with it, so that one shows only where the page couldn't be read again.
-  var courseNote: BarNote? { stop == .gone ? GoalError.planFailed.companyNote : error?.companyNote }
-
   func leave() {
     task?.cancel()
     task = nil
@@ -94,32 +83,32 @@ final class CompanyPlanStart {
 }
 
 extension View {
-  func companyPlanStart(
-    _ start: CompanyPlanStart, at company: Brand?
+  func jobPlanStart(
+    _ start: JobPlanStart, at company: Brand?
   ) -> some View {
-    modifier(CompanyPlanStarting(start: start, company: company))
+    modifier(JobPlanStarting(start: start, company: company))
   }
 }
 
-private struct CompanyPlanStarting: ViewModifier {
+private struct JobPlanStarting: ViewModifier {
   @Environment(AppRouter.self) private var router
-  @Environment(BrandRequestsStore.self) private var store
+  @Environment(JobPlansStore.self) private var store
   @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
-  @Bindable var start: CompanyPlanStart
+  @Bindable var start: JobPlanStart
 
   let company: Brand?
 
   func body(content: Content) -> some View {
     content
       .loads(company.map { [brands.profile(slug: $0.slug)] } ?? [], refreshable: false)
-      .presentsSheet(item: $start.consent) { plan in
+      .presentsSheet(item: $start.consent) { job in
         if let company {
           ContinueToBrandSheet(
             company: company, isStarting: start.isStarting, error: start.error
           ) {
-            start.start(plan, at: company, agreed: true, store: store, router: router)
+            start.start(job.slug, at: company, agreed: true, store: store, router: router)
           }
         }
       }
@@ -131,12 +120,12 @@ private struct CompanyPlanStarting: ViewModifier {
 }
 
 /// The bar's main action: start the plan, or the one thing that has to come first.
-struct CompanyPlanButton: View {
+struct JobPlanButton: View {
   @Environment(AppRouter.self) private var router
-  @Environment(BrandRequestsStore.self) private var store
+  @Environment(JobPlansStore.self) private var store
 
-  let start: CompanyPlanStart
-  let plan: CompanyPlan
+  let start: JobPlanStart
+  let job: String
   let company: Brand
   let title: Text
 
@@ -148,7 +137,7 @@ struct CompanyPlanButton: View {
       CreateAccountButton()
     } else {
       BusyButton(isBusy: start.isStarting) {
-        start.start(plan, at: company, store: store, router: router)
+        start.start(job, at: company, store: store, router: router)
       } label: {
         title
       }
@@ -156,4 +145,17 @@ struct CompanyPlanButton: View {
       .keyboardShortcut(.defaultAction)
     }
   }
+}
+
+extension GoalError {
+  /// What a company's bar says. An account the person doesn't have yet is their next step, which the
+  /// button beside it takes, so it isn't drawn as a failure.
+  @MainActor var companyNote: BarNote {
+    BarNote(
+      message, tone: needsAccount ? .status : .failure, reports: isFailure ? .change : nil)
+  }
+
+  static let planFailed = GoalError(
+    message: LocalizedStringResource("We couldn’t start your plan. Try again.", table: "Brands"),
+    isFailure: true)
 }

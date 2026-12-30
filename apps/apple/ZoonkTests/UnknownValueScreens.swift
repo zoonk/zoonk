@@ -32,9 +32,6 @@ enum UnknownValueScreens {
         NamedJob(named).job.sections.map(\.kind.rawValue)
           == named.opening.sections.filter { $0.kind != .unrecognized }.map(\.kind.rawValue)
       }),
-    "BrandRequest.files.kind": check(
-      BrandRequest.File.self, isNew: { !$0.isPhoto },
-      isLeftOut: { String(localized: $0.label) == "Your file" }),
     "ChallengeWin.kind": check(
       ChallengeWin.self, isNew: { $0.kind == .unrecognized },
       isLeftOut: { win in

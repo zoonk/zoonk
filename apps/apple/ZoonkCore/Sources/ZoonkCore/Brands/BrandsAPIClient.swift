@@ -14,8 +14,14 @@ public protocol BrandsAPIClient: Sendable {
   func product(slug: String, brandSlug: String, language: String) async throws -> BrandProduct
   func knownLines(token: String, openingID: String) async throws -> Set<String>
   func profile(slug: String, language: String) async throws -> BrandProfile
-  /// The course at an address on a company's page, in `language` when it's written in it.
-  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse
+  /// Its address works in any language it's written in, and opens it in `language` when it has it.
+  func lesson(at place: CompanyLessonPlace, language: String) async throws -> CompanyLesson
+  /// `token` for someone with a session: a company can see the name of someone who agreed to it.
+  func count(
+    _ moment: CompanyLessonVisit.Moment, lessonID: String, brandSlug: String, token: String?
+  ) async throws
+  /// Sends the company what a visitor of its page looked for. Nothing says who sent it.
+  func ask(_ words: String, brandSlug: String, language: String) async throws
   /// The jobs a company takes applications for now.
   func jobs(slug: String) async throws -> [BrandJobSummary]
   func job(slug: String, brandSlug: String, language: String) async throws -> BrandJob

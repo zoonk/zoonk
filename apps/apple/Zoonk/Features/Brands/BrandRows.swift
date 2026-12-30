@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A followed brand with its newest thing. Opening it takes its dot away. The course that teaches it
-/// opens only while it's new, so the brand's page, where someone unfollows, stays in reach.
+/// A followed brand with its newest thing. Opening it takes its dot away. What teaches it opens
+/// only while it's new, so the brand's page, where someone unfollows, stays in reach.
 struct FollowedBrandRow: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
@@ -19,6 +19,11 @@ struct FollowedBrandRow: View {
         router.open(.course(courseId: courseID, title: news.title))
       } else if followed.isNew, let slug = followed.news?.openingSlug {
         router.open(.job(slug: slug, brandSlug: followed.brand.slug))
+      } else if followed.isNew, let slug = followed.news?.lessonSlug {
+        router.open(
+          link: .route(
+            .companyLesson(
+              CompanyLessonPlace(brandSlug: followed.brand.slug, courseSlug: slug))))
       } else if let product = followed.product, !followed.isNew {
         router.open(.product(slug: product.slug, brandSlug: followed.brand.slug))
       } else {

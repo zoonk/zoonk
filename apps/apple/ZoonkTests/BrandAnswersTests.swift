@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class BrandAnswersTests: XCTestCase {
   func testOnlyTheRefusalsThisVersionKnowsAskThePersonForSomething() async throws {
-    let known: [(Int, String, BrandPlanStart)] = [
+    let known: [(Int, String, JobPlanAnswer)] = [
       (402, "PLUS_REQUIRED", .subscriptionNeeded), (409, "CONSENT_NEEDED", .consentNeeded),
       (409, "OPENING_CLOSED", .jobClosed),
     ]
@@ -26,18 +26,11 @@ final class BrandAnswersTests: XCTestCase {
     XCTAssertEqual(follow, .agreementNeeded)
   }
 
-  func testACourseTheCompanyTookAwayIsNotAFailedPlan() async throws {
-    let gone = try await startCourse(refused: 404, "NOT_FOUND")
-    XCTAssertEqual(gone, .courseGone)
-
-    let asked = try await startCourse(refused: 409, "CONSENT_NEEDED")
-    XCTAssertEqual(asked, .consentNeeded)
-  }
-
   func testAnAgreementThisVersionCantGiveSaysTheFollowDidntSaveInsteadOfAskingAgain() async throws {
     let store = BrandsStore(
       api: BrandsAPI(clients: refusing(409, "AGREEMENT_NEEDED")), language: "en",
-      cache: AppCache(session: .preview(account: .planTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)),
+      finishedLessons: FinishedCompanyLessons(defaults: ownDefaults()))
     let visit = FollowVisit()
 
     visit.press(.product("bikes"), in: store)
@@ -50,14 +43,9 @@ final class BrandAnswersTests: XCTestCase {
     XCTAssertNil(visit.asking)
   }
 
-  private func prepare(refused status: Int, _ code: String) async throws -> BrandPlanStart {
-    try await BrandRequestsAPI(clients: refusing(status, code)).prepare(
+  private func prepare(refused status: Int, _ code: String) async throws -> JobPlanAnswer {
+    try await JobPlansAPI(clients: refusing(status, code)).prepare(
       for: "mechanic", at: "bikes", agreed: false, token: "t")
-  }
-
-  private func startCourse(refused status: Int, _ code: String) async throws -> BrandPlanStart {
-    try await BrandRequestsAPI(clients: refusing(status, code)).startCourse(
-      "chain", at: "bikes", agreed: false, token: "t")
   }
 
   private func follow(refused status: Int, _ code: String) async throws -> FollowAnswer {
