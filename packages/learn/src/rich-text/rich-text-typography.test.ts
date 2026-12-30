@@ -20,10 +20,20 @@ describe(typesetNumbers, () => {
     );
   });
 
-  it("keeps a logarithm with its number and an equals sign with its result", () => {
+  it("breaks a short calculation only before its equals sign", () => {
     expect(
       typesetNumbers({ locale: "pt", text: "Dois passos: 2 × 2 = 4. Por isso log₂ 4 = −2." }),
-    ).toBe(`Dois passos: 2 × 2${NBSP}=${NBSP}4. Por isso log₂${NBSP}4${NBSP}=${NBSP}−2.`);
+    ).toBe(`Dois passos: 2${NBSP}×${NBSP}2 =${NBSP}4. Por isso log₂${NBSP}4 =${NBSP}−2.`);
+
+    expect(typesetNumbers({ locale: "pt", text: "(R$ 80 − R$ 20) = R$ 60" })).toBe(
+      `(${formatMoney({ currency: "BRL", locale: "pt", value: 80 })}${NBSP}−${NBSP}${formatMoney({ currency: "BRL", locale: "pt", value: 20 })}) =${NBSP}${formatMoney({ currency: "BRL", locale: "pt", value: 60 })}`,
+    );
+  });
+
+  it("leaves a long calculation room to break", () => {
+    expect(typesetNumbers({ locale: "en", text: "14 + 18 + 12 + 16 + 20 = 80" })).toBe(
+      `14 + 18 + 12 + 16 + 20 =${NBSP}80`,
+    );
   });
 
   it("keeps digits as written in decimals, codes and years", () => {

@@ -24,11 +24,24 @@ private val STATE_CODE = Regex(",\\s\\p{Lu}{2},?\\s$")
 private fun isPostalCode(before: String) = POSTAL_LABEL.containsMatchIn(before) || STATE_CODE.containsMatchIn(before)
 
 private val DIGIT_GROUPS = Regex("\\b[1-9][0-9]{0,2}(?: [0-9]{3})+\\b")
-private val NUMBER_THEN_WORD = Regex("(?<=[0-9])[ \t]+(?=[\\p{L}%°])")
+private val NUMBER_THEN_WORD = Regex("(?<=[0-9])[ \t]+(?=[\\p{L}\\p{Sc}%°])")
 
-/** "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle. */
+/** "log₂ 8" and "= −50" read as one thing each. A line may break before the "=", never after it. */
 private val SHORT_MATH_GAP =
-    Regex("(?<=[₀-₉])[ \t]+(?=[0-9(−-])|(?<=[0-9])[ \t]+(?=[=≈])|(?<=[=≈])[ \t]+(?=[−-]?[0-9])")
+    Regex("(?<=[₀-₉])[ \t]+(?=[0-9(−-])|(?<=[=≈])[ \t]+(?=[−-]?(?:\\p{Lu}{0,2}\\p{Sc}[ \\u00A0]?)?[0-9])")
+
+/** Numbers and the operations between them: "150 − 200", "80 × R$ 20", "(3 + 4) ÷ 2". */
+private val CALCULATION =
+    Regex(
+        "[0-9][0-9\\p{No}⁻.,/%]*\\)*" +
+            "(?:[ \\u00A0][−–+×÷·:/-] [(−%-]*(?:\\p{Lu}{0,2}\\p{Sc}[ \\u00A0]?)?[0-9][0-9\\p{No}⁻.,/%]*\\)*)+",
+    )
+
+/** A longer calculation breaks at its operations: whole, large text could make it wider than a phone. */
+private const val LONGEST_WHOLE_CALCULATION = 20
+
+private fun keepCalculationWhole(calculation: String) =
+    if (calculation.length > LONGEST_WHOLE_CALCULATION) calculation else calculation.replace(" ", NBSP)
 
 /** A sign and its amount, apart by a space or by the no-break space a question's text already keeps them with. */
 private val CURRENCY_THEN_NUMBER = Regex("(\\p{Lu}{0,2}\\p{Sc})[ \\u00A0](?=[0-9])")
@@ -91,7 +104,11 @@ internal fun typesetNumbers(
     group: Boolean = true,
 ): String {
     val grouped = text.replace(DIGIT_GROUPS) { it.value.replace(" ", NBSP) }
-    val together = grouped.replace(NUMBER_THEN_WORD, NBSP).replace(SHORT_MATH_GAP, NBSP)
+    val together =
+        grouped
+            .replace(NUMBER_THEN_WORD, NBSP)
+            .replace(SHORT_MATH_GAP, NBSP)
+            .replace(CALCULATION) { keepCalculationWhole(it.value) }
     if (!group) return typesetMoney(locale, together)
 
     val grouping = NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = true }

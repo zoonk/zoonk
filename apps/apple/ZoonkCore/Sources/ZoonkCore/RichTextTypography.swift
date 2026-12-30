@@ -48,8 +48,8 @@ public enum RichTextTypography {
       .replacing(digitGroups) { $0.output.replacing(" ", with: "\u{00A0}") }
       .replacing(numberThenWord) { "\($0.output.1)\u{00A0}" }
       .replacing(baseThenNumber) { "\($0.output.1)\u{00A0}" }
-      .replacing(numberThenEquals) { "\($0.output.1)\u{00A0}" }
       .replacing(equalsThenNumber) { "\($0.output.1)\u{00A0}" }
+      .replacing(calculation) { keepingCalculationWhole(String($0.output)) }
       .replacing(currencyThenNumber) { match in
         let sign = String(match.output.1)
         return sign + (ActivityNumberFormat.moneySignGap(sign, locale: locale) ?? "\u{00A0}")
@@ -126,12 +126,26 @@ public enum RichTextTypography {
   nonisolated(unsafe) private static let partOfNumberOrWord = /[0-9.,\p{L}\/-]/
 
   nonisolated(unsafe) private static let digitGroups = /\b[1-9][0-9]{0,2}(?: [0-9]{3})+\b/
-  nonisolated(unsafe) private static let numberThenWord = /([0-9])[ \t]+(?=[\p{L}%°])/
+  nonisolated(unsafe) private static let numberThenWord = /([0-9])[ \t]+(?=[\p{L}\p{Sc}%°])/
 
-  // "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle.
+  // "log₂ 8" and "= −50" read as one thing each. A line may break before the "=", never after it.
   nonisolated(unsafe) private static let baseThenNumber = /([₀-₉])[ \t]+(?=[0-9(−\-])/
-  nonisolated(unsafe) private static let numberThenEquals = /([0-9])[ \t]+(?=[=≈])/
-  nonisolated(unsafe) private static let equalsThenNumber = /([=≈])[ \t]+(?=[−\-]?[0-9])/
+  nonisolated(unsafe) private static let equalsThenNumber =
+    /([=≈])[ \t]+(?=[−\-]?(?:\p{Lu}{0,2}\p{Sc}[ \u{00A0}]?)?[0-9])/
+
+  /// Numbers and the operations between them: "150 − 200", "80 × R$ 20", "(3 + 4) ÷ 2".
+  nonisolated(unsafe) private static let calculation =
+    /[0-9][0-9\p{No}⁻.,\/%]*\)*(?:[ \u{00A0}][−–+×÷·:\/\-] [(−%\-]*(?:\p{Lu}{0,2}\p{Sc}[ \u{00A0}]?)?[0-9][0-9\p{No}⁻.,\/%]*\)*)+/
+
+  /// A longer calculation breaks at its operations: whole, large text could make it wider than a
+  /// phone.
+  private static let longestWholeCalculation = 20
+
+  private static func keepingCalculationWhole(_ calculation: String) -> String {
+    calculation.count > longestWholeCalculation
+      ? calculation : calculation.replacing(" ", with: "\u{00A0}")
+  }
+
   nonisolated(unsafe) private static let startsWithWord = /^[\p{L}%°]/
 
   nonisolated(unsafe) private static let currencyThenNumber = /(\p{Lu}{0,2}\p{Sc}) (?=[0-9])/

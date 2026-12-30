@@ -21,9 +21,22 @@ function isPostalCode(before: string): boolean {
 
 const DIGIT_GROUPS = /\b[1-9]\d{0,2}(?: \d{3})+\b/gu;
 const NUMBER_THEN_WORD = /(?<=\d)[ \t]+(?=[\p{L}\p{Sc}%°])/gu;
-/** "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle. */
+/** "log₂ 8" and "= −50" read as one thing each. A line may break before the "=", never after it. */
 const SHORT_MATH_GAP =
-  /(?<=[₀-₉])[ \t]+(?=[\d(−-])|(?<=\d)[ \t]+(?=[=≈])|(?<=[=≈])[ \t]+(?=[−-]?\d)/gu;
+  /(?<=[₀-₉])[ \t]+(?=[\d(−-])|(?<=[=≈])[ \t]+(?=[−-]?(?:\p{Lu}{0,2}\p{Sc}[ \u00A0]?)?\d)/gu;
+
+/** Numbers and the operations between them: "150 − 200", "80 × R$ 20", "(3 + 4) ÷ 2". */
+const CALCULATION =
+  /\d[\d\p{No}⁻.,/%]*\)*(?:[ \u00A0][−–+×÷·:/-] [(−%-]*(?:\p{Lu}{0,2}\p{Sc}[ \u00A0]?)?\d[\d\p{No}⁻.,/%]*\)*)+/gu;
+
+/** A longer calculation breaks at its operations: whole, large text could make it wider than a phone. */
+const LONGEST_WHOLE_CALCULATION = 20;
+
+function keepCalculationWhole(calculation: string): string {
+  return calculation.length > LONGEST_WHOLE_CALCULATION
+    ? calculation
+    : calculation.replaceAll(" ", NBSP);
+}
 
 const NUMBER_AT_END = /(?<=\d)[ \t]+$/u;
 const LEADING_SPACE = /^[ \t]+/u;
@@ -114,7 +127,11 @@ export function typesetNumbers({
   text: string;
 }): string {
   const grouped = text.replaceAll(DIGIT_GROUPS, (value) => value.replaceAll(" ", NBSP));
-  const together = grouped.replaceAll(NUMBER_THEN_WORD, NBSP).replaceAll(SHORT_MATH_GAP, NBSP);
+
+  const together = grouped
+    .replaceAll(NUMBER_THEN_WORD, NBSP)
+    .replaceAll(SHORT_MATH_GAP, NBSP)
+    .replaceAll(CALCULATION, keepCalculationWhole);
 
   if (!group) {
     return typesetMoney({ locale, text: together });

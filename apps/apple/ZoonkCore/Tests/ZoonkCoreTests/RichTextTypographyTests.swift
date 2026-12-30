@@ -10,6 +10,17 @@ final class RichTextTypographyTests: XCTestCase {
       "1\u{00A0}200\u{00A0}litros, 12\u{00A0}345\u{00A0}678, 1 20, 2025 300")
   }
 
+  func testBreaksAShortCalculationOnlyBeforeItsEqualsSign() {
+    XCTAssertEqual(
+      RichTextTypography.typesetNumbers(
+        "2 × 2 = 4, log₂ 4 = −2, (R$ 80 − R$ 20) = R$ 60", locale: Locale(identifier: "pt")),
+      "2~×~2 =~4, log₂~4 =~−2, (R$~80~−~R$~20) =~R$~60".replacing("~", with: "\u{00A0}"))
+    XCTAssertEqual(
+      RichTextTypography.typesetNumbers(
+        "14 + 18 + 12 + 16 + 20 = 80", locale: Locale(identifier: "en")),
+      "14 + 18 + 12 + 16 + 20 =\u{00A0}80")
+  }
+
   func testReadsAngleQuotesAsItalicsOutsideCodeAndBold() throws {
     let text = try AttributedString(
       markdown: "On dit « trois quarts » : `« a »`, **« b »** et «",
