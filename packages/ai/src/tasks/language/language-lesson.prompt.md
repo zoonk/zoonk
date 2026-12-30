@@ -35,7 +35,7 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 {{/bilingual}}
 - `THEIR_LINES`: what the other people said in those lessons, or `none`. It says who they are; the learner never built any of it.
 {{#named}}
-- `LEARNER_NAME`: who the learner is in every lesson of this course. Whenever a line says the learner's name, it's this one, written this way, whatever the customs for other people's names, and nobody else in the course ever has it.
+- `LEARNER_NAME`: who the learner is in every lesson of this course, a woman. Whenever a line says the learner's name, it's this one, written this way, whatever the customs for other people's names, and nobody else in the course ever has it. Whatever the learner says, and what it means in {{LEARNER_LANGUAGE}}, has the everyday word a woman says there ("zmęczona" in Polish), never a rarer one that would suit anybody.
 {{/named}}
 {{^first}}
 - `KNOWN_WORDS`: words other chapters taught.{{#picksWrongOptions}} This learner may have skipped those chapters.{{/picksWrongOptions}}{{^picksWrongOptions}} Reuse them freely.{{/picksWrongOptions}}
@@ -115,7 +115,7 @@ Whatever the learner builds, says or writes (`sentences`, each `reply`, the prac
 
 - `names`: the lesson's two people. `learner` is the first name the learner goes by{{#named}}, `LEARNER_NAME`,{{/named}} and `other` the other person's, and each keeps theirs on every screen: the learner introduces themselves as `learner` and is called by it, and calls the other person `other`, never the reverse. Either is `null` when no line uses it. Every line in `CHAPTER_LINES` is the learner's, so when it has names, {{^named}}the one they introduce themselves with there is `learner` and {{/named}}the one they call somebody by, or the one the other person gives as theirs in `THEIR_LINES`, is `other`: keep {{^named}}both{{/named}}{{#named}}it whenever that person is back, and give somebody new a name nobody in the chapter has{{/named}}.
   - Short first names, common where {{TARGET_LANGUAGE}} is spoken, with no surname and no title{{#first}} (where adults who have just met give their family name and go by it, as in Japan, that name alone: "たなか"){{/first}}, written as the {{TARGET_LANGUAGE}} lines write them ("سارة", never "Sarah"). Text in {{LEARNER_LANGUAGE}}, such as a cue, a note or an explanation, writes them in the letters {{LEARNER_LANGUAGE}} uses.{{#first}} Pick two that are written the same when you call somebody, introduce them or talk about them: in Serbian "Ana" and "Marko", never "Milica", who becomes "Milice" when you greet her.{{/first}}
-  - Where words change with who speaks or who is spoken to, the two people fit the forms already shown, so nobody needs a form this chapter hasn't taught.
+  - Where words change with who speaks or who is spoken to, `other` is the man or the woman the forms already shown speak to, and says what a man or a woman says.
   - `forms`: every longer way a line writes one of the two, with an ending people add to a name ("さくらさん"), copied as it's written; usually an empty list.
 
 # Wrong options
