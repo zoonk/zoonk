@@ -2,7 +2,6 @@ package com.zoonk.android.feature.people
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -39,7 +37,6 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Switch
@@ -57,38 +54,35 @@ internal fun LazyGridScope.ownExperience(
     fun add(isSchool: Boolean) = pages.open(PageSheet.Role(PageSheet.newId(), isNew = true, isSchool = isSchool))
     places(
         page.experience.map { it.shown() },
-        pressRoom = PRESS_ROOM,
+        pressRoom = ROLE_ROOM,
         add = { isSchool -> AddButton(if (isSchool) R.string.people_add_school else R.string.people_add_job) { add(isSchool) } },
     ) { place, role, wordsStart ->
         OwnRole(role, place, wordsStart) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
         // Its words end with room to press, so its pictures end with as much.
-        RolePictures(role.projects, Modifier.padding(start = wordsStart, bottom = PRESS_ROOM)) {
+        RolePictures(role.projects, Modifier.padding(start = wordsStart, bottom = ROLE_ROOM).seen(role.isShown)) {
             navigate(AppRoute.PersonProject(page.username, it.id.toString()))
         }
     }
 }
 
-/** A job as others see it, which opens to change it. One they hid is faint. */
+/** A job as others see it, which opens to change it. */
 @Composable
 private fun OwnRole(
     role: ShownRole,
     place: ShownPlace,
     wordsStart: Dp,
     onOpen: () -> Unit,
-) = Row(
+) = RoleWords(
+    role,
+    place,
+    wordsStart,
     Modifier
         .fillMaxWidth()
         .bleed(PRESS_ROOM)
         .clip(RoundedCornerShape(ZoonkRadius.lg))
         .clickable(role = Role.Button, onClick = onOpen)
-        .padding(PRESS_ROOM)
-        .alpha(if (role.isShown) 1f else HIDDEN_ALPHA),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    RoleWords(role, place, wordsStart, Modifier.weight(1f))
-    ListRowChevron()
-}
+        .padding(horizontal = PRESS_ROOM, vertical = ROLE_ROOM),
+)
 
 @Composable
 private fun AddButton(
@@ -229,3 +223,6 @@ private fun AddRow(
         chevron = false,
     )
 }
+
+/** A job of a title alone is still 48dp to press. */
+private val ROLE_ROOM = 12.dp

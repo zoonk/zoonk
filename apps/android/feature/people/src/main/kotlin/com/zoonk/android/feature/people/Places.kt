@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +54,8 @@ import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LetterMark
+import com.zoonk.android.ui.components.ListRowChevron
+import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.companyMarkSize
@@ -107,12 +109,12 @@ internal fun OwnPlace.shown() =
     )
 
 /**
- * Where someone worked, newest first, then where they studied, under a title of its own: in one line of time a degree
- * reads as one more job.
+ * Where someone worked, newest first, each company once over every job they had there. Then where they studied, under a
+ * title of its own: in one line of time a degree reads as one more job.
  */
 internal fun LazyGridScope.places(
     places: List<ShownPlace>,
-    /** What each one has over and under it to press, out of the room between them. */
+    /** What each job has over and under it to press, out of the room between them. */
     pressRoom: Dp = 0.dp,
     /** On one's own page: what adds one more to each part. */
     add: (@Composable (isSchool: Boolean) -> Unit)? = null,
@@ -124,7 +126,7 @@ internal fun LazyGridScope.places(
         wide(key = "add-job") {
             UnderPhoto { wordsStart ->
                 FlowRow(
-                    Modifier.padding(start = wordsStart, top = 24.dp - pressRoom),
+                    Modifier.padding(start = wordsStart, top = 28.dp - pressRoom),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -145,7 +147,7 @@ internal fun LazyGridScope.places(
     timeline(schools, first = 20.dp, pressRoom, role)
     add?.let {
         wide(key = "add-school") {
-            UnderPhoto { wordsStart -> Box(Modifier.padding(start = wordsStart, top = 24.dp - pressRoom)) { it(true) } }
+            UnderPhoto { wordsStart -> Box(Modifier.padding(start = wordsStart, top = 28.dp - pressRoom)) { it(true) } }
         }
     }
 }
@@ -169,9 +171,16 @@ private fun LazyGridScope.timeline(
     span = { _, _ -> GridItemSpan(maxLineSpan) },
     contentType = { _, _ -> "role" },
 ) { index, (place, each) ->
+    val isPressed = pressRoom > 0.dp
+    val over =
+        when {
+            index == 0 -> first - pressRoom
+            place.opensWith(each) -> if (isPressed) 8.dp else 28.dp
+            else -> if (isPressed) 0.dp else 12.dp
+        }
     UnderPhoto { wordsStart ->
         Column(
-            Modifier.padding(top = if (index == 0) first - pressRoom else 20.dp - pressRoom * 2).widthIn(max = FORM_WIDTH),
+            Modifier.padding(top = over).widthIn(max = FORM_WIDTH),
             verticalArrangement = Arrangement.spacedBy(10.dp - pressRoom),
         ) { role(place, each, wordsStart) }
     }
@@ -179,10 +188,14 @@ private fun LazyGridScope.timeline(
 
 internal val ProfileBrand.mark get() = BrandMark(name, logo, color)
 
-/** Where it was: a linked company's own mark, or the first letter of its name, as tall as the line. */
+/** Whether [role] is the first of the jobs there, which the place's name is over. */
+private fun ShownPlace.opensWith(role: ShownRole) = roles.first().id == role.id
+
+/** A linked company's own mark, or the first letter of its name, as tall as the line. */
 @Composable
 private fun PlaceName(
     place: ShownPlace,
+    modifier: Modifier,
     onBrand: ((String) -> Unit)?,
 ) {
     val brand = place.brand
@@ -192,27 +205,34 @@ private fun PlaceName(
         } else {
             Modifier.clip(RoundedCornerShape(ZoonkRadius.sm)).clickable(role = Role.Button) { onBrand(brand.slug) }
         }
-    Row(opens, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val size = companyMarkSize(PLACE_MARK)
-        if (brand == null) {
-            LetterMark(
-                markLetter(place.name),
-                size,
-                PLACE_LETTER_SHARE,
-                MaterialTheme.colorScheme.onSurfaceVariant,
-                MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                Modifier.clip(RoundedCornerShape(size * PLACE_CORNER_SHARE)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            )
-        } else {
-            CompanyMark(brand.mark, size = size)
+    Row(modifier.then(opens), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OnFirstLine(MaterialTheme.typography.bodyMedium) {
+            val size = companyMarkSize(PLACE_MARK)
+            if (brand == null) {
+                LetterMark(
+                    markLetter(place.name),
+                    size,
+                    PLACE_LETTER_SHARE,
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    Modifier.clip(RoundedCornerShape(size * PLACE_CORNER_SHARE)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                )
+            } else {
+                CompanyMark(brand.mark, size = size, isTiny = true)
+            }
         }
-        Text(place.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            place.name,
+            Modifier.semantics { heading() },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
 /**
- * One job or course: its title, then where it was. Its years have the photo's column where there's one ([wordsStart]), so
- * its words start where the person's name does, and end the place's line where there isn't.
+ * One job or course, the first of them there under the place's name. Its years have the photo's column where there's one
+ * ([wordsStart]), so its words start where the person's name does, and end the title's line where there isn't.
  */
 @Composable
 internal fun RoleWords(
@@ -222,45 +242,71 @@ internal fun RoleWords(
     modifier: Modifier = Modifier,
     /** Opens the place's page; null where the whole of it is pressed to change it. */
     onBrand: ((String) -> Unit)? = null,
-) = Row(modifier) {
+) = Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
     val isWide = wordsStart > 0.dp
-    if (isWide) Box(Modifier.width(wordsStart).alignByBaseline()) { Years(role) }
-    Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        RoleTitle(role, place.name)
-        // A long name wraps beside the years. They go under it only when one of its words needs their room.
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
-            Box(Modifier.weight(1f)) { PlaceName(place, onBrand) }
-            if (!isWide) Years(role)
+    if (place.opensWith(role)) {
+        PlaceName(place, Modifier.padding(start = wordsStart).seen(place.roles.any { it.isShown }), onBrand)
+    }
+    Row(Modifier.seen(role.isShown)) {
+        if (isWide) Box(Modifier.width(wordsStart).alignByBaseline()) { Years(role) }
+        // A long title wraps beside the years. They go under it only when one of its words needs their room.
+        FlowRow(
+            Modifier.weight(1f).alignByBaseline(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+        ) {
+            RoleTitle(role, place, Modifier.weight(1f).alignByBaseline())
+            if (!isWide) Years(role, Modifier.alignByBaseline())
+            if (onBrand == null) OnFirstLine(MaterialTheme.typography.titleMedium) { ListRowChevron() }
         }
-        role.line?.let {
-            ReadingText(
-                it,
-                Modifier.padding(top = 6.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    }
+    role.line?.let {
+        ReadingText(
+            it,
+            Modifier.padding(start = wordsStart).seen(role.isShown),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
+/** Faint on one's own page where others don't see it. */
+internal fun Modifier.seen(isShown: Boolean) = alpha(if (isShown) 1f else HIDDEN_ALPHA)
+
 @Composable
-private fun Years(role: ShownRole) {
+private fun Years(
+    role: ShownRole,
+    modifier: Modifier = Modifier,
+) {
     val years = role.years() ?: return
-    Text(years, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+    Text(
+        years,
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+    )
 }
 
 /** The check follows the title's last word, whichever line that's on. */
 @Composable
 private fun RoleTitle(
     role: ShownRole,
-    company: String,
+    place: ShownPlace,
+    modifier: Modifier,
 ) {
     val style = MaterialTheme.typography.titleMedium
     if (!role.isConfirmed) {
-        Text(role.title, Modifier.semantics { heading() }, style = style)
+        Text(
+            role.title,
+            modifier.semantics {
+                heading()
+                // Read out, a later job there is far from the place's name.
+                if (!place.opensWith(role)) contentDescription = "${role.title}, ${place.name}"
+            },
+            style = style,
+        )
         return
     }
-    val confirmed = stringResource(R.string.people_confirmed_by, company)
+    val confirmed = stringResource(R.string.people_confirmed_by, place.name)
     Text(
         buildAnnotatedString {
             append(role.title)
@@ -268,7 +314,7 @@ private fun RoleTitle(
             append(NO_BREAK_SPACE)
             appendInlineContent(CHECK, confirmed)
         },
-        Modifier.semantics { heading() },
+        modifier.semantics { heading() },
         inlineContent =
             mapOf(
                 CHECK to
