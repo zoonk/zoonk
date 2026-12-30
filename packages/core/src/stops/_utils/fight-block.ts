@@ -11,6 +11,7 @@ import {
 } from "../../language/conversations/_utils/unit-scenario";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { type PathItem } from "../../plans/path/path-item";
+import { findClosedStage } from "../../plans/path/stages";
 import { toBlockPayload } from "../../sessions/block-payload";
 import { type StopBlockPlan, type StopInput, getAskedLessonIds } from "./stop-block-plan";
 
@@ -73,8 +74,6 @@ export async function planFight({
   item,
   lessons,
 }: StopInput & { item: PathItem; lessons: readonly PathItem[] }): Promise<StopBlockPlan> {
-  const lastStageId = facts.items.findLast((row) => row.stageId !== null)?.stageId;
-
   const [skillIds, last] = await Promise.all([
     loadFightSkillIds({
       goal,
@@ -95,7 +94,9 @@ export async function planFight({
       lessonId: null,
       payload: toBlockPayload({
         checkpoint: {
-          kind: item.stageId === lastStageId ? "finalBoss" : "boss",
+          kind: findClosedStage({ items: facts.items, key: item.key })?.isLast
+            ? "finalBoss"
+            : "boss",
           mock: false,
           passMark: getPassMark(FIGHT_QUESTIONS),
           rematch: Boolean(last && !last.passed),

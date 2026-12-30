@@ -4,7 +4,9 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { readyChallenge } from "../checkpoints/_test-utils/ready-challenge";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
+import { loadMilestoneCounts } from "../milestones/award-milestones";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { dueSkillFixture, skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
@@ -86,6 +88,27 @@ async function emptyBank(skills: readonly { id: string }[]) {
 }
 
 describe("a fight", () => {
+  it("is the goal's last, as its intro says, once every stage past it is skipped", async () => {
+    freezeClock(PATH_NOW);
+    const { fight, goal, items, stopKey } = await reachedFight();
+
+    const past = items.filter(
+      ({ kind, position }) => kind === "lesson" && position > fight.position,
+    );
+
+    for (const { lessonId } of past) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessonId}` });
+    }
+
+    const { kind } = await readyChallenge(fight.id);
+    const { payload } = await play({ goalId: goal.id, right: true, stopKey });
+
+    expect(past.length).toBeGreaterThan(0);
+    expect([kind, payload.checkpoint?.kind]).toStrictEqual(["finalBoss", "finalBoss"]);
+    await expect(loadMilestoneCounts(goal.userId)).resolves.toMatchObject({ finalStages: 1 });
+  });
+
   it("asks seven questions on what the three stages before it taught, and ends them when it's won", async () => {
     freezeClock(PATH_NOW);
     const { fight, goal, skills, stopKey } = await reachedFight();
