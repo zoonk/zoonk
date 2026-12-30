@@ -54,10 +54,7 @@ export function SocialLinks({
 }) {
   return (
     <ul
-      className={cn(
-        "text-muted-foreground flex flex-wrap items-center gap-x-(--hit-gap-x) gap-y-(--hit-gap-y) [--hit-gap-x:--spacing(5)] [--hit-gap-y:--spacing(2)]",
-        className,
-      )}
+      className={cn("text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2", className)}
       {...props}
     >
       {links.map((link) => (

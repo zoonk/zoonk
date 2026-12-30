@@ -19,9 +19,9 @@
 }
 
 /*
- * For small controls closer together than that, such as icons in a row or links on lines that wrap:
- * a press between two opens the nearest. Each one's own box and half the gap around it lie over its
- * neighbors' reach. What holds them sets its gaps with `--hit-gap-x` and `--hit-gap-y`.
+ * For small links closer together than that, such as icons in a row or facts on lines that wrap: a
+ * press between two opens the nearest, since each one's own box, and half the room to the next, lies
+ * over its neighbors' reach. They sit at least 16px apart side by side and 6px from line to line.
  */
 @utility hit-area-nearest {
   @apply hit-area;
@@ -29,7 +29,7 @@
   &::after {
     content: "";
     position: absolute;
+    inset: -3px -8px;
     z-index: 1;
-    inset: calc(var(--hit-gap-y, 0px) / -2) calc(var(--hit-gap-x, 0px) / -2);
   }
 }

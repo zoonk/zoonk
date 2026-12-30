@@ -7,8 +7,7 @@ export const FACT_LINK_CLASS =
   "hover:text-foreground focus-visible:ring-ring/50 hit-area-nearest relative flex min-w-0 items-center gap-1.5 rounded-sm transition-colors outline-none focus-visible:ring-[3px]";
 
 /** The quiet row under a name, on as many lines as it takes. */
-export const PROFILE_FACTS_CLASS =
-  "flex min-w-0 flex-wrap items-center gap-x-(--hit-gap-x) gap-y-(--hit-gap-y) [--hit-gap-x:--spacing(4)] [--hit-gap-y:--spacing(1.5)]";
+export const PROFILE_FACTS_CLASS = "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5";
 
 /** A page elsewhere, in the row under someone's name. `globe` marks their own website. */
 export function ProfileLink({
