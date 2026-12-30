@@ -2,7 +2,7 @@
 
 import { type DraftPicture } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { type CutClip } from "./cut-clip";
 import { type AttachAnswer, usePageLessonActions } from "./page-lesson-actions";
 import { readPicture } from "./read-picture";
@@ -31,18 +31,6 @@ export function usePictures({
   const [pictures, setPictures] = useState(() => new Map(saved.map((row) => [row.id, row])));
   const [sent, setSent] = useState<ReadonlyMap<string, SentPicture>>(new Map());
   const picked = useRef(new Map<string, Picked>());
-  const urls = useRef<string[]>([]);
-
-  useEffect(() => {
-    const { current } = urls;
-    return () => current.forEach((url) => URL.revokeObjectURL(url));
-  }, []);
-
-  function toUrl(file: Blob): string {
-    const url = URL.createObjectURL(file);
-    urls.current.push(url);
-    return url;
-  }
 
   const setPlace = (place: string, value: SentPicture | null) =>
     setSent((current) => {
@@ -67,11 +55,12 @@ export function usePictures({
       return;
     }
 
+    // Kept until the tab closes: the page comes back as it was after someone tries the lesson.
     const preview = {
-      clip: clip && { durationMs: clip.durationMs, url: toUrl(clip.file) },
+      clip: clip && { durationMs: clip.durationMs, url: URL.createObjectURL(clip.file) },
       height: read.height,
       id: crypto.randomUUID(),
-      url: toUrl(read.file),
+      url: URL.createObjectURL(read.file),
       width: read.width,
     };
 
