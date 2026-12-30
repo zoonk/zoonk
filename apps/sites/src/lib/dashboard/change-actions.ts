@@ -63,12 +63,13 @@ export async function publishEditsAction(edits: Unchecked<SeenEdit[]>) {
   return refreshWhenNew(await publishEdits({ edits }));
 }
 
-/** Adds, archives, hides or shows something, which replaces nobody's words, once for each `requestKey`. */
+/** Adds, archives, brings back, hides or shows something, which replaces nobody's words, once for each `requestKey`. */
 export async function publishChangeAction(
   change: Unchecked<
     | { archive: true; id: string; model: string }
-    | { create: object; model: string }
+    | { create: object; id?: string; model: string }
     | { hide?: true; id: string; model: "AcademyCourse"; show?: true }
+    | { id: string; model: "Product"; restore: true }
   >,
   requestKey: Unchecked<string>,
 ) {

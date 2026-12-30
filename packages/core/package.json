@@ -200,6 +200,7 @@
     "./brands/problems/understand-request": "./src/brands/problems/understand-request.ts",
     "./brands/problems/write-answer": "./src/brands/problems/write-answer.ts",
     "./brands/problems/write-answer-course": "./src/brands/problems/write-answer-course.ts",
+    "./brands/products/add-product-picture": "./src/brands/products/add-product-picture.ts",
     "./brands/products/pick-products": "./src/brands/products/pick-products.ts",
     "./brands/products/team-products": "./src/brands/products/team-products.ts",
     "./brands/sites/companies": "./src/brands/sites/companies.ts",
