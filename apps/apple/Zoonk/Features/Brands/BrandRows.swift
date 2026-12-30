@@ -78,12 +78,13 @@ struct DirectoryCard: View {
 }
 
 struct VerifiedMark: View {
+  static let symbol = Image(systemName: "checkmark.seal.fill")
+  static let label = Text(
+    "Verified", tableName: "Brands",
+    comment: "The check beside a company or a person whose page is verified.")
+
   var body: some View {
-    Image(systemName: "checkmark.seal.fill").foregroundStyle(.success)
-      .accessibilityLabel(
-        Text(
-          "Verified", tableName: "Brands",
-          comment: "The check beside a company or a person whose page is verified."))
+    Self.symbol.foregroundStyle(.success).accessibilityLabel(Self.label)
   }
 }
 

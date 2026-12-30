@@ -64,7 +64,7 @@ struct PersonHeader: View {
         } else {
           avatar.accessibilityHidden(true)
         }
-        VerifiedName(
+        HeroTitle(
           own?.hasName == false ? String(localized: "Your page", table: "People") : name,
           verified: verified)
       }
