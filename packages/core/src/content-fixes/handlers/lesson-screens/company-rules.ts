@@ -139,7 +139,7 @@ export function companyScreenProblems({
     ...list.screens.flatMap((entry, index) =>
       listProblems({ before: lesson.before.screens, entry, path: `screens[${String(index)}]` }),
     ),
-    ...(isWhole && !screens.some((screen) => isAnswerableStep(screen))
+    ...(isWhole && !lesson.page && !screens.some((screen) => isAnswerableStep(screen))
       ? ["screens: nobody learns without answering. Add a check, better one every 2 or 3 screens."]
       : []),
   ];

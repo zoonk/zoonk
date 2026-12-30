@@ -106,6 +106,35 @@ export function SortableRow({
 
 const RowDragContext = createContext<RowDrag | null>(null);
 
+const TILE_LISTENERS: ReadonlySet<string> = new Set(["onPointerDown", "onTouchStart"]);
+
+/**
+ * What a tile of a `strip` spreads on its own button: a mouse and a finger drag it, and a press is
+ * still the button's. A keyboard moves it another way, which its owner gives.
+ */
+export function useTileDrag() {
+  const drag = use(RowDragContext);
+
+  const listeners = Object.entries(drag?.listeners ?? {}).filter(([name]) =>
+    TILE_LISTENERS.has(name),
+  );
+
+  return { isDragging: drag?.isDragging ?? false, listeners: Object.fromEntries(listeners) };
+}
+
+function TileRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
+  return (
+    <li
+      className={cn("shrink-0", drag?.isDragging && "relative z-10")}
+      data-slides={id}
+      ref={drag?.setNodeRef}
+      style={drag?.style}
+    >
+      <RowDragContext value={drag ?? null}>{children}</RowDragContext>
+    </li>
+  );
+}
+
 /** A row with controls of its own, which moves by the `SortableGrip` it holds. */
 function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
   return (
@@ -143,10 +172,14 @@ export function SortableGrip({ label }: { label: string }) {
   );
 }
 
-/** `cards` are pressed anywhere to move; `rows` are a `ListGroup`'s, each with its own grip. */
+/**
+ * `cards` are pressed anywhere to move; `rows` are a `ListGroup`'s, each with its own grip; `strip`
+ * is one line of tiles, each a button that spreads `useTileDrag`.
+ */
 const VARIANTS = {
   cards: { className: "flex flex-col gap-2", row: SortableRow },
   rows: { className: undefined, row: GripRow },
+  strip: { className: "flex w-max gap-2", row: TileRow },
 };
 
 export type SortableListProps = {

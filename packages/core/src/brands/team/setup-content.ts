@@ -58,13 +58,6 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
     .set({ brandTopicId: null })
     .where(matching.courses({ brandTopicId: { isNotNull: true }, organizationId: from }));
 
-  await tx
-    .update(tables.productUses)
-    .set({ topicId: null })
-    .where(
-      matching.productUses({ product: { organizationId: from }, topicId: { isNotNull: true } }),
-    );
-
   // Whoever runs the page next would read, list and ask them.
   const ofCourse = {
     homeCourse: { academyCourse: true, organizationId: to },
@@ -98,7 +91,7 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
 
 /**
  * A page that changes hands before it ever went live, whose team was told that only it saw what's
- * there: what it gave us goes with it, files, other websites and the courses written from them. The
+ * there: what it gave us goes with it, files, other websites and its lessons. The
  * next team starts from what the website itself says.
  */
 export async function putSetupAway(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
@@ -110,10 +103,6 @@ export async function putSetupAway(tx: TransactionClient, { from, to }: Move): P
     .where(eq(tables.brandProblems.organizationId, from));
 
   await tx
-    .delete(tables.academyWrites)
-    .where(matching.academyWrites({ product: { organizationId: from } }));
-
-  await tx
     .update(tables.brandSites)
     .set({ state: "found" })
     .where(matching.brandSites({ organizationId: from, state: "draft" }));
@@ -122,7 +111,7 @@ export async function putSetupAway(tx: TransactionClient, { from, to }: Move): P
 }
 
 /**
- * When staff undo that, its academy is there to look over again. What customers ask isn't kept. A page
+ * When staff undo that, its lessons are there again. What customers ask isn't kept. A page
  * the other team took live stays live, so these courses wait, hidden, for their own team to show them.
  */
 export async function bringSetupBack(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
@@ -130,29 +119,16 @@ export async function bringSetupBack(tx: TransactionClient, { from, to }: Move):
     await tx.query.brandSites.findFirst({ where: { organizationId: to } }),
   );
 
-  const mine = { course: { organizationId: from } } satisfies Filter<"academyCourses">;
-  const courses = await tx.$count(tables.academyCourses, matching.academyCourses(mine));
-
   if (state === "ready") {
     await tx
       .update(tables.academyCourses)
       .set({ hiddenAt: new Date() })
-      .where(matching.academyCourses({ ...mine, hiddenAt: { isNull: true } }));
+      .where(
+        matching.academyCourses({ course: { organizationId: from }, hiddenAt: { isNull: true } }),
+      );
   }
 
-  const tags = await moveMaterial(tx, { from, to });
-
-  if (state === "found" && courses > 0) {
-    foundRow(
-      await tx
-        .update(tables.brandSites)
-        .set({ state: "draft" })
-        .where(eq(tables.brandSites.organizationId, to))
-        .returning({ id: tables.brandSites.id }),
-    );
-  }
-
-  return tags;
+  return moveMaterial(tx, { from, to });
 }
 
 /**

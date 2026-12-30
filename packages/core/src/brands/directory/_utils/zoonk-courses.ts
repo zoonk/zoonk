@@ -1,5 +1,5 @@
 import { type Filter, desc, getOpenCourseWhere, sql, tables } from "@zoonk/db";
-import { COMPANY_WRITER } from "../../../library/courses/whole-course";
+import { NOT_BY_COMPANY } from "../../../library/courses/whole-course";
 import { type BrandCourse } from "../contract";
 import { ABOUT_A_PRODUCT, getProductCourseWhere } from "../product-course";
 
@@ -8,7 +8,7 @@ const MAX_COURSES = 24;
 /** The courses Zoonk wrote about a brand's products, and not the company. */
 const WRITTEN_BY_ZOONK = {
   ...ABOUT_A_PRODUCT,
-  OR: [{ model: { isNull: true } }, { model: { ne: COMPANY_WRITER } }],
+  ...NOT_BY_COMPANY,
   academyCourse: false,
   productId: { isNotNull: true },
 } satisfies Filter<"courses">;
@@ -17,7 +17,7 @@ const WRITTEN_BY_ZOONK = {
 export const OPEN_ZOONK_COURSE = getOpenCourseWhere({ ...WRITTEN_BY_ZOONK, visibility: "public" });
 
 /** The ones in Zoonk's catalog. */
-export function getZoonkCourseWhere(language?: string): Filter<"courses"> {
+function getZoonkCourseWhere(language?: string): Filter<"courses"> {
   return { ...WRITTEN_BY_ZOONK, AND: [getProductCourseWhere(language)] };
 }
 
@@ -80,12 +80,9 @@ export function toZoonkCourse({
   return product && description
     ? [
         {
-          byZoonk: true,
           id,
           imageUrl,
-          isHowTo: false,
           lessonCount,
-          lessons: [],
           line: description,
           product,
           slug,

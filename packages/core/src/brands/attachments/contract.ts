@@ -74,6 +74,7 @@ export type AttachmentProblem =
   | "tooSmall"
   /** Not an MP4 with H.264 nor a WebM with VP8 or VP9. */
   | "clipUnreadable"
+  /** Past 10 seconds, or 8 MB. */
   | "clipTooLong"
   /** The picture isn't the clip's shape, so it isn't one of its frames. */
   | "pictureNotFromClip";

@@ -24,7 +24,7 @@ function useCardWords(): Record<HomeCard, { href: string; title: string }> {
       }),
     },
     jobs: { href: "/dashboard/jobs", title: t("Help people prepare for your jobs") },
-    lessons: { href: "/dashboard/courses", title: t("Change any lesson") },
+    lessons: { href: "/dashboard/lessons", title: t("Change any lesson") },
     problems: {
       href: "/dashboard/problems",
       title: t({
@@ -41,12 +41,9 @@ function useCardWords(): Record<HomeCard, { href: string; title: string }> {
 export function HomeCards({
   cards: saved,
   courses,
-  example,
 }: {
   cards: readonly HomeCard[];
   courses: readonly HomePictureCourse[];
-  /** What someone could bring, as the academy's own box suggests it. */
-  example: string;
 }) {
   const t = useExtracted();
   const words = useCardWords();
@@ -78,7 +75,7 @@ export function HomeCards({
                 className="focus-visible:ring-ring/50 press flex flex-col gap-3 rounded-2xl outline-none [--press-scale:0.99] focus-visible:ring-[3px]"
                 href={href}
               >
-                <HomeCardPicture card={card} courses={courses} example={example} />
+                <HomeCardPicture card={card} courses={courses} />
                 <span className="pe-10 text-lg leading-snug font-semibold tracking-tight text-balance">
                   {title}
                 </span>

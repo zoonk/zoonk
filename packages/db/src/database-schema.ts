@@ -9,7 +9,6 @@ type TableName = keyof typeof relations;
 /** What staff tools call each table, in commands and in stored records. */
 const MODEL_NAMES = {
   academyCourses: "AcademyCourse",
-  academyWrites: "AcademyWrite",
   accessRecords: "AccessRecord",
   accountDeletions: "AccountDeletion",
   accounts: "Account",
@@ -36,6 +35,7 @@ const MODEL_NAMES = {
   brandHandovers: "BrandHandover",
   brandHolds: "BrandHold",
   brandLessonDays: "BrandLessonDay",
+  brandLessonDrafts: "BrandLessonDraft",
   brandLookups: "BrandLookup",
   brandOpenings: "BrandOpening",
   brandPages: "BrandPage",
@@ -148,8 +148,6 @@ const MODEL_NAMES = {
   plans: "Plan",
   postingWork: "PostingWork",
   productReleases: "ProductRelease",
-  productUseWords: "ProductUseWord",
-  productUses: "ProductUse",
   productWords: "ProductWord",
   products: "Product",
   profileAnswers: "ProfileAnswer",

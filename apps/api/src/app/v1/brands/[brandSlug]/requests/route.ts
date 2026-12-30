@@ -1,44 +1,51 @@
 import { accessError, httpStatus, materialUnavailableError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { answerAhead, readBrandRequest } from "@/lib/brand-requests";
-import { usageDecisionError } from "@/lib/lesson-player-errors";
+import { brandRequestInputSchema } from "@/lib/openapi/schemas/brand-requests";
 import { brandPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { brandRequestInputSchema } from "@zoonk/core/brands/problems/brand-request-contract";
-import { startBrandRequest } from "@zoonk/core/brands/problems/start-brand-request";
+import { toStoreRequest } from "@/lib/store-brand-requests";
+import { askCompany } from "@zoonk/core/brands/lessons/ask-company";
+import { MAX_ASK_WORDS } from "@zoonk/core/brands/lessons/ask-limits";
+import { getCompanyAsk } from "@zoonk/core/brands/lessons/get-company-ask";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createBrandRequest(
   request: NextRequest,
   context: RouteContext<"/v1/brands/[brandSlug]/requests">,
 ) {
-  const [input, path] = await Promise.all([
+  const [{ language, sourceIds, words }, { brandSlug }, session] = await Promise.all([
     readBody(request, brandRequestInputSchema),
     readPathParams(context, brandPathParamsSchema),
+    getLearnerSession(),
   ]);
 
-  const result = await startBrandRequest({ brandSlug: path.brandSlug, input });
-
-  switch (result.status) {
-    case "read":
-      await answerAhead(result.request);
-      return NextResponse.json(result.request, { status: httpStatus.created });
-    case "reading":
-      return NextResponse.json(await readBrandRequest(result.request), {
-        status: httpStatus.accepted,
-      });
-    case "notFound":
-    case "unauthorized":
-      return accessError(result.status);
-    case "materialUnavailable":
-      return materialUnavailableError(result.sourceIds);
-    case "limitReached":
-    case "signUpRequired":
-    case "slowDown":
-      return usageDecisionError(result);
-    default:
-      return result satisfies never;
+  if (!session) {
+    return accessError("unauthorized");
   }
+
+  if (!words) {
+    return materialUnavailableError(sourceIds ?? []);
+  }
+
+  const sent = await askCompany({
+    brandSlug,
+    input: { language, words: words.slice(0, MAX_ASK_WORDS) },
+  });
+
+  if (sent.status === "empty") {
+    return materialUnavailableError(sourceIds ?? []);
+  }
+
+  if (sent.status !== "sent") {
+    return accessError(sent.status);
+  }
+
+  const read = await getCompanyAsk({ askId: sent.askId });
+
+  return read.status === "ready"
+    ? NextResponse.json(toStoreRequest(read.ask), { status: httpStatus.created })
+    : accessError(read.status);
 }
 
 export const POST = withApiErrorBoundary("/v1/brands/[brandSlug]/requests", createBrandRequest);

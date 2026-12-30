@@ -1,10 +1,17 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { siteTag } from "../../cache/tags";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
-import { brandSummarySchema } from "../directory/contract";
-import { getBrandProfile } from "../directory/get-brand-profile";
-import { type CompanyCourse } from "./company-course";
+import { type CompanyCourse, type LessonCover } from "./company-course";
 import { findCompanyCourse, listCompanyCourses } from "./company-courses";
 import { type CompanyLesson, type NextCompanyLesson } from "./contract";
+
+export type PageLesson = Omit<CompanyLesson, "brand"> & {
+  /** What the next lesson opens on, for a screen that gets it ready. */
+  nextCover: LessonCover | null;
+  /** The course's address in each language of the page. */
+  slugs: Record<string, string>;
+};
 
 function findNext({
   course,
@@ -14,41 +21,45 @@ function findNext({
   course: CompanyCourse;
   courses: readonly CompanyCourse[];
   place: number;
-}): NextCompanyLesson | null {
+}): { next: NextCompanyLesson | null; nextCover: LessonCover | null } {
   const within = course.lessons[place];
 
   if (within) {
-    return { courseSlug: course.slug, place: place + 1, title: within.title };
+    return {
+      next: { courseSlug: course.slug, place: place + 1, title: within.title },
+      nextCover: null,
+    };
   }
 
   const after = courses[courses.findIndex(({ id }) => id === course.id) + 1];
-  return after ? { courseSlug: after.slug, place: 1, title: after.title } : null;
+
+  return after
+    ? { next: { courseSlug: after.slug, place: 1, title: after.title }, nextCover: after.cover }
+    : { next: null, nextCover: null };
 }
 
 /**
- * A lesson on a company's page, for anyone who opens its address: no account, session or plan.
- * Null when the company has no such lesson on its page now.
+ * A lesson on a company's page, live or not: whoever calls this checks that the reader may open the
+ * page. Playing it takes no account, session or plan. Null when the page has no such lesson now.
  */
 export async function getCompanyLesson({
-  brandSlug,
   courseSlug,
   language,
+  organizationId,
   place,
 }: {
-  brandSlug: string;
   courseSlug: string;
   language: string;
+  organizationId: string;
   place: number;
-}): Promise<(CompanyLesson & { slugs: Record<string, string> }) | null> {
-  const brand = await getBrandProfile({ brandSlug, language });
-
-  if (!brand?.isClaimed) {
-    return null;
-  }
+}): Promise<PageLesson | null> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(organizationId));
 
   const [found, courses] = await Promise.all([
-    findCompanyCourse({ language, organizationId: brand.id, slug: courseSlug }),
-    listCompanyCourses({ language, organizationId: brand.id }),
+    findCompanyCourse({ language, organizationId, slug: courseSlug }),
+    listCompanyCourses({ language, organizationId }),
   ]);
 
   const listed = found?.course.lessons[place - 1];
@@ -61,10 +72,9 @@ export async function getCompanyLesson({
   const { course, slugs } = found;
 
   return {
-    brand: brandSummarySchema.parse(brand),
+    ...findNext({ course, courses, place }),
     course,
     lesson: loaded.result.lesson,
-    next: findNext({ course, courses, place }),
     place,
     slugs,
   };

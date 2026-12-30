@@ -28,8 +28,8 @@ function swapId(change: object, from: string, to: string): object {
   return JSON.parse(JSON.stringify(change).replaceAll(from, to)) as object;
 }
 
-/** The level a chapter sits at, which a company's course never shows. */
-const NOT_READ = ["beginner"];
+/** The level a chapter sits at, and how bars are drawn: neither is anything people read. */
+const NOT_READ = ["beginner", "chart"];
 
 /** An operation says so in its fields or rules when it takes an address. */
 const ADDRESS = /\b(?:applyUrl|url|website)\b/u;
@@ -180,7 +180,7 @@ describe("what an approver reads", () => {
             changes,
             organizationId: world.organizationId,
             units: [{ unit: unit.kind, unitId: unit.id }],
-            viewer: { seesTeam: true },
+            viewer: { clientId: "dashboard", seesTeam: true },
           });
 
           const items = changes.flatMap((row) => toReviewItems(row, names));

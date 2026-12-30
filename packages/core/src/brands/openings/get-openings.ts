@@ -2,7 +2,7 @@ import "server-only";
 import { type BrandOpening, asc, db, getAddressWhere } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { companyNameTag, siteTag } from "../../cache/tags";
-import { pickSiteLanguage } from "../problems/_utils/open-brand-site";
+import { pickSiteLanguage } from "../_utils/site-language";
 import { findBrandSubscription } from "../sites/subscription";
 import { countLineLessons } from "./_utils/line-lessons";
 import { OPENING_SECTIONS } from "./_utils/line-rows";

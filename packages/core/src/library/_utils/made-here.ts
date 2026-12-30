@@ -5,7 +5,7 @@ import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-m
 import { givenTo } from "../sources/own-sources";
 
 /** What the identity key of the practice after a first stop adds to the stop's own. */
-export const PRACTICE_KEY_END = ":practice";
+const PRACTICE_KEY_END = ":practice";
 
 export type ContentKind = "chapter" | "course" | "lesson" | "source";
 

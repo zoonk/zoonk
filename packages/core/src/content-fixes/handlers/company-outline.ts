@@ -1,22 +1,15 @@
-import { type CourseLevel, desc, eq, foundRow, matching, max, tables } from "@zoonk/db";
-import { lockCourseHome } from "@zoonk/db/course-home";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { normalizeString } from "@zoonk/utils/string";
+import { desc, eq, foundRow, max, tables } from "@zoonk/db";
 import { z } from "zod";
-import { askForAcademy } from "../../brands/academy/owe-academy";
-import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
-import { answerProblem, offerCourse } from "./company-answer";
-import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
+import { findPageKind } from "../../brands/lessons/_utils/page-kind";
+import { chapterArchive, lessonArchive } from "./company-content-archive";
 import { createHandler } from "./company-create";
 import {
-  allocateChapters,
+  FIRST_LEVEL,
   allocateLessons,
   chapterFields,
-  chapterRow,
   lessonFields,
   lessonRow,
-  outlineText,
-  outlineTitle,
+  lessonRules,
   rowsNamedInChapter,
   rowsNamedInLesson,
   toChapterFields,
@@ -25,149 +18,10 @@ import {
   toReaders,
   writeLesson,
 } from "./company-outline-fields";
-import { companyProvenance, insertChapters, insertLessons } from "./company-outline-rows";
+import { insertChapters, insertLessons } from "./company-outline-rows";
 import { idSchema } from "./fix-handler";
 import { newRowIds } from "./new-row-ids";
-
-const MAX_CHAPTERS = 20;
-const FIRST_LEVEL: CourseLevel = "beginner";
-
-const courseFields = z.strictObject({
-  audience: z
-    .enum(["public", "team"])
-    .default("public")
-    .meta({ description: "team: only the company's own members can open it" }),
-  chapters: z.array(chapterFields).min(1).max(MAX_CHAPTERS),
-  description: outlineText,
-  language: z.enum(SUPPORTED_LOCALES),
-  problemId: idSchema
-    .optional()
-    .meta({ description: "The problem it answers, from list_problems, when customers brought it" }),
-  productId: idSchema.optional().meta({ description: "The product it teaches" }),
-  title: outlineTitle,
-});
-
-const outlineRules =
-  "Each lesson is { title, description, canDo?, ideas?, screens? }. With screens it's ready once approved, and writing it costs nothing: describe_changes with guide: lesson says how. Without them, Zoonk's AI writes it when the first person reaches it, on the company's bill.";
-
-export const courseCreate = createHandler({
-  example: {
-    chapters: [
-      {
-        description: "Get a bike ready for a first ride.",
-        lessons: [
-          { description: "Set the saddle so your knees don't hurt.", title: "Saddle height" },
-        ],
-        title: "Before you ride",
-      },
-    ],
-    description: "Everything to do before a first ride.",
-    language: "en",
-    title: "Your first ride",
-  },
-  fields: courseFields,
-  model: "Course",
-  named: ({ chapters, ...course }) => [
-    course,
-    chapters.map((chapter) => rowsNamedInChapter(chapter)),
-  ],
-  prepare: async (db, { allocated, fields, scope }) => {
-    const product = fields.productId
-      ? await db.query.products.findFirst({
-          columns: { archivedAt: true },
-          where: { id: fields.productId },
-        })
-      : null;
-
-    if (product?.archivedAt) {
-      return { problem: "That product is archived. Restore it, or leave productId out." };
-    }
-
-    const { audience, language, problemId } = fields;
-
-    if (problemId && audience === "team") {
-      return { problem: "problemId is for a course customers take. Leave it out of a team's." };
-    }
-
-    const taken = problemId ? await answerProblem(db, { language, problemId }) : null;
-
-    if (taken) {
-      return { problem: taken };
-    }
-
-    return toPrepared(
-      await allocateChapters(db, {
-        allocated: allocated?.chapters,
-        chapters: fields.chapters,
-        readers: { language, scope, targetLanguage: null, teamOnly: audience === "team" },
-      }),
-      (chapters) => ({ ...fields, chapters }),
-    );
-  },
-  row: courseFields.extend({ chapters: z.array(chapterRow).min(1) }),
-  rules: `create: { title, description, language, chapters, audience?, problemId?, productId? } adds a course of up to 20 chapters with up to 10 lessons each. People pick it on the company's page by its title, so say what they'll be able to do, as they'd say it: "Get paid on time". ${outlineRules}`,
-  table: "courses",
-  toFields: ({ chapters, ...course }) => ({
-    ...course,
-    chapters: chapters.map((chapter) => toChapterFields(chapter)),
-  }),
-  undo: courseArchive.undoCreate,
-  unit: (id) => ({ id, kind: "course" }),
-  write: async (tx, { id, organizationId, row }, context) => {
-    await lockCourseHome({ homeId: organizationId, transaction: tx });
-    const visibility = row.audience === "team" ? "private" : "public";
-    const { language } = row;
-
-    // Zoonk.com lists it like any other course, so before the academy is live only the company sees it.
-    const isLive =
-      (await tx.$count(
-        tables.brandSites,
-        matching.brandSites({ organizationId, state: "ready" }),
-      )) > 0;
-
-    await tx
-      .insert(tables.courses)
-      .values({
-        ...companyProvenance(context),
-        description: row.description,
-        format: "core",
-        id,
-        isPublished: isLive && visibility === "public",
-        language,
-        normalizedTitle: normalizeString(row.title),
-        organizationId,
-        outlineStatus: "completed",
-        productId: row.productId,
-        slug: await getAvailableCourseSlug(tx, {
-          home: { organizationId },
-          language,
-          title: row.title,
-        }),
-        title: row.title,
-        visibility,
-      });
-
-    await insertChapters(tx, {
-      chapters: row.chapters,
-      context,
-      courseId: id,
-      home: { language, level: FIRST_LEVEL, organizationId, targetLanguage: null, visibility },
-    });
-
-    if (visibility === "public") {
-      const { description, problemId, productId, title } = row;
-
-      await offerCourse(tx, {
-        course: { description, id, language, organizationId, productId, title },
-        problemId,
-      });
-
-      if (context.deciderId) {
-        await askForAcademy(tx, { organizationId, userId: context.deciderId });
-      }
-    }
-  },
-});
+import { roomProblem } from "./page-course";
 
 const newChapterFields = chapterFields.extend({ courseId: idSchema });
 
@@ -177,23 +31,32 @@ export const chapterCreate = createHandler({
   named: ({ courseId, ...chapter }) => [courseId, rowsNamedInChapter(chapter)],
   planRoots: ({ courseId }) => ({ courseIds: [courseId] }),
   prepare: async (db, { allocated, fields, scope }) => {
-    const course = await db.query.courses.findFirst({ where: { id: fields.courseId } });
+    const [course, page] = await Promise.all([
+      db.query.courses.findFirst({ where: { id: fields.courseId } }),
+      findPageKind(db, { id: fields.courseId }),
+    ]);
 
     if (!course || course.archivedAt) {
       return { problem: "That course is archived. Restore it before adding a chapter." };
+    }
+
+    if (page) {
+      return {
+        problem: "A lesson on the page has no chapters. Make another one with Course.create.",
+      };
     }
 
     return toPrepared(
       await allocateLessons(db, {
         allocated: allocated?.lessons,
         lessons: fields.lessons,
-        readers: toReaders(course, scope),
+        readers: toReaders(course, { page: null, scope }),
       }),
       (lessons) => ({ ...fields, lessons }),
     );
   },
   row: newChapterFields.extend({ lessons: z.array(lessonRow).min(1) }),
-  rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it. ${outlineRules}`,
+  rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it. ${lessonRules}`,
   table: "library_chapters",
   toFields: ({ lessons, ...chapter }) => ({
     ...chapter,
@@ -233,24 +96,34 @@ export const lessonCreate = createHandler({
   model: "Lesson",
   named: ({ chapterId, ...lesson }) => [chapterId, rowsNamedInLesson(lesson)],
   planRoots: ({ chapterId }) => ({ chapterIds: [chapterId] }),
-  prepare: async (db, { allocated, fields: { chapterId, ...lesson }, id, scope }) => {
-    const [chapter, [skillId]] = [
+  prepare: async (
+    db,
+    { allocated, fields: { chapterId, ...lesson }, id, organizationId, scope },
+  ) => {
+    const [chapter, [skillId], page] = [
       foundRow(await db.query.chapters.findFirst({ where: { id: chapterId } })),
       allocated ? [allocated.skillId] : await newRowIds(db, 1),
+      await findPageKind(db, { courseChapters: { chapterId } }),
     ];
+
+    const problem = page && allocated ? await roomProblem(db, { adds: 1, organizationId }) : null;
+
+    if (problem) {
+      return { problem };
+    }
 
     return toPrepared(
       await writeLesson(db, {
         allocated: allocated?.written,
         fields: lesson,
         ids: { id, skillId: idSchema.parse(skillId) },
-        readers: toReaders(chapter, scope),
+        readers: toReaders(chapter, { page, scope }),
       }),
       ({ id: _id, ...row }) => ({ chapterId, ...row }),
     );
   },
   row: newLessonRow,
-  rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${outlineRules}`,
+  rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${lessonRules}`,
   table: "library_lessons",
   toFields: ({ chapterId, ...lesson }) => ({ chapterId, ...toLessonFields(lesson) }),
   undo: lessonArchive.undoCreate,

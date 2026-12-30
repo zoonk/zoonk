@@ -32,7 +32,6 @@ export const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Organization: "Brand",
   Product: "Product",
   ProductRelease: "Product release",
-  ProductUse: "Use of a product",
   ProductWord: "Product on the page",
   Sentence: "Sentence",
   SharedGrade: "Saved grade",

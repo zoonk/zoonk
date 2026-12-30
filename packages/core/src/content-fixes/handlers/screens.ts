@@ -8,6 +8,7 @@ import { owedClipsData } from "../../library/lessons/screen-clips";
 import { type DataTables } from "../../library/quality/_utils/table-cells";
 import { normalizeStepContentValue } from "../../library/steps/contract/normalize-step-content";
 import { isRelationKind } from "../../library/steps/contract/step-contract";
+import { type FixScope } from "../_utils/fix-scope";
 import {
   type Json,
   NOT_CURRENT_SCREEN,
@@ -34,6 +35,7 @@ import {
   toSetProposal,
 } from "./fix-handler";
 import { contentOf } from "./item-content";
+import { findLessonPage, pageScreenProblem } from "./page-screen";
 import { prepareScreenContent } from "./screen-content";
 import { redrawScreenReads } from "./screen-reads";
 
@@ -95,12 +97,14 @@ function resolveContent({
   after: sent,
   before,
   id,
+  namesSources,
   step,
   tables: dataTables,
 }: {
   after: Json;
   before: Json;
   id: string;
+  namesSources: boolean;
   step: ScreenRow;
   tables: DataTables;
 }): Resolution<ContentStored> {
@@ -109,6 +113,7 @@ function resolveContent({
     content: toJson(normalizeStepContentValue(sent)),
     kind: step.kind,
     language: step.lesson.targetLanguage,
+    namesSources,
     tables: dataTables,
   });
 
@@ -192,6 +197,7 @@ export async function deleteWrittenFromScreens(
 async function resolveStepContent(
   db: TransactionClient,
   { id, set }: { id: string; set: Record<string, Json> },
+  scope: FixScope,
 ): Promise<Resolution<ContentStored>> {
   const fieldIssue = onlyContent(set);
 
@@ -200,7 +206,7 @@ async function resolveStepContent(
   }
 
   const step = await db.query.steps.findFirst({
-    columns: { ...screenSelect.columns, content: true },
+    columns: { ...screenSelect.columns, content: true, position: true },
     where: { id },
     with: { ...screenSelect.with },
   });
@@ -216,12 +222,17 @@ async function resolveStepContent(
   }
 
   const before = toJson(step.content);
-  const dataTables = await loadLessonDataTables(step.lessonId, db);
+
+  const [dataTables, page] = await Promise.all([
+    loadLessonDataTables(step.lessonId, db),
+    findLessonPage(db, { lessonId: step.lessonId, scope }),
+  ]);
 
   const resolved = resolveContent({
     after: set.content ?? null,
     before,
     id,
+    namesSources: page !== null,
     step,
     tables: dataTables,
   });
@@ -230,10 +241,17 @@ async function resolveStepContent(
     return resolved;
   }
 
+  const content = contentOf(resolved.stored.fields);
+  const broken = page && (await pageScreenProblem(db, { content, page, step }));
+
+  if (broken) {
+    return refuse(broken);
+  }
+
   return {
     ...resolved,
     effects: [...resolved.effects, ...(await writtenFromScreen(db, id))],
-    media: await stepMarksNeed(db, { after: contentOf(resolved.stored.fields), before, id }),
+    media: await stepMarksNeed(db, { after: content, before, id }),
   };
 }
 
@@ -271,8 +289,8 @@ export const stepSet = defineFixHandler({
     rules: SCREEN_RULES,
     schema: z.strictObject({ id: idSchema, model: z.literal("Step"), set: setFieldsSchema }),
   },
-  resolve: (db, proposed) => resolveStepContent(db, proposed),
-  revert: (db, stored) => resolveStepContent(db, toRevertedSet(stored)),
+  resolve: (db, proposed, scope) => resolveStepContent(db, proposed, scope),
+  revert: (db, stored, _context, scope) => resolveStepContent(db, toRevertedSet(stored), scope),
   stored: contentStored,
   table: "library_steps",
   targets: (stored) => fieldTargets(stored),

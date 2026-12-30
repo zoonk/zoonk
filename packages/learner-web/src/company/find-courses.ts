@@ -1,72 +1,43 @@
-import { type BrandCourse, type BrandTopic } from "@zoonk/core/brands/directory/contract";
+import { type BrandTopic } from "@zoonk/core/brands/directory/contract";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { FILLER_WORDS } from "./filler-words";
 
-/** The topic every company has without naming it: how to use what it sells, in order. */
-export const START_TOPIC = "start";
-
-/** Fewer courses than this are all on screen at once, so topics would only be one more thing to read. */
+/** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
 export const COURSES_WITH_TOPICS = 8;
+
+/** What a page's field and topics know of a lesson or a course. */
+type Findable = {
+  /** What else it can be found by: its line, its product, its lessons. */
+  about: readonly string[];
+  id: string;
+  title: string;
+  topicId: string | null;
+};
 
 export type CourseTopic = { id: string; name: string; slug: string };
 
 /** Each topic with the last part of its address, which is its name, numbered where two read alike. */
 export function listCourseTopics({
   courses,
-  startName,
   topics,
 }: {
-  courses: readonly BrandCourse[];
-  startName: string;
+  courses: readonly Findable[];
   topics: readonly BrandTopic[];
 }): CourseTopic[] {
   if (courses.length < COURSES_WITH_TOPICS) {
     return [];
   }
 
-  const hasStart = courses.some(({ isHowTo }) => isHowTo);
-  const taken: string[] = hasStart ? [START_TOPIC] : [];
+  const taken: string[] = [];
 
-  const named = topics
+  return topics
     .filter(({ id }) => courses.some(({ topicId }) => topicId === id))
     .map(({ id, name }) => {
       const slug = pickAvailableSlug({ base: toSlug(name) || id, taken });
       taken.push(slug);
       return { id, name, slug };
     });
-
-  return hasStart ? [{ id: START_TOPIC, name: startName, slug: START_TOPIC }, ...named] : named;
-}
-
-export function listTopicCourses({
-  courses,
-  topicId,
-}: {
-  courses: readonly BrandCourse[];
-  topicId: string | null;
-}): readonly BrandCourse[] {
-  if (topicId === null) {
-    return courses;
-  }
-
-  return courses.filter((course) =>
-    topicId === START_TOPIC ? course.isHowTo : course.topicId === topicId,
-  );
-}
-
-/** The place of each how-to course among its product's. */
-export function numberSteps(courses: readonly BrandCourse[]): ReadonlyMap<string, number> {
-  const byProduct = Map.groupBy(
-    courses.filter(({ isHowTo }) => isHowTo),
-    ({ product }) => product.id,
-  );
-
-  return new Map(
-    [...byProduct.values()].flatMap((steps) =>
-      steps.map(({ id }, index) => [id, index + 1] as const),
-    ),
-  );
 }
 
 /**
@@ -139,19 +110,19 @@ function isSameWord({
   return shared >= shortest && shared >= Math.min(typed.length, written.length) * share;
 }
 
-type IndexedCourse = { course: BrandCourse; title: string[]; words: string[] };
+type Indexed<Course> = { course: Course; title: string[]; words: string[] };
 
 /** Every word a course can be found by: what it's called, says, is about and teaches. */
-export function indexCourses({
+export function indexCourses<Course extends Findable>({
   courses,
   topics,
 }: {
-  courses: readonly BrandCourse[];
+  courses: readonly Course[];
   topics: readonly Pick<BrandTopic, "id" | "name">[];
-}): IndexedCourse[] {
+}): Indexed<Course>[] {
   return courses.map((course) => {
     const topic = topics.find(({ id }) => id === course.topicId)?.name ?? "";
-    const about = [course.title, course.line, topic, course.product.name, ...course.lessons];
+    const about = [course.title, topic, ...course.about];
 
     return { course, title: toWords(course.title), words: [...new Set(toWords(about.join("\n")))] };
   });
@@ -164,16 +135,16 @@ const TITLE_WEIGHT = 2;
  * The courses about what someone typed, the closest first. Each word counts by how few courses have
  * it, so what every course of a page is about still finds them, under one that answers the rest too.
  */
-export function findCourses({
+export function findCourses<Course>({
   index,
   language,
   words,
 }: {
-  index: readonly IndexedCourse[];
+  index: readonly Indexed<Course>[];
   /** The one the page is read in. */
   language: SupportedLocale;
   words: string;
-}): BrandCourse[] {
+}): Course[] {
   const fillers = FILLER_WORDS[language];
   const typed = [...new Set(toTellingWords(words, fillers))];
 

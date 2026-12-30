@@ -98,16 +98,7 @@ function StartHere({ howTo, ...rows }: HowToEdits & Look & Pick<PageCoursesState
  * The page's own courses, as customers find them: how to use each product first, then each topic's,
  * and what's hidden at the end.
  */
-export function PageCourses({
-  children,
-  saved,
-  waiting,
-  ...look
-}: Look & {
-  /** The company's other courses, over the ones it hid. */
-  children?: React.ReactNode;
-  saved: PageCoursesState;
-}) {
+export function PageCourses({ saved, waiting, ...look }: Look & { saved: PageCoursesState }) {
   const t = useExtracted();
   const { language } = look;
 
@@ -126,7 +117,7 @@ export function PageCourses({
           description: "Over a company's courses that aren't on any of its page's topics.",
           message: "No topic",
         })
-      : t("Courses");
+      : t("Lessons");
 
   const names = [
     ...topics.map(({ elsewhere, id, name }) => ({ id, name: name ?? elsewhere ?? "" })),
@@ -220,7 +211,6 @@ export function PageCourses({
       >
         {t("Add a topic")}
       </Button>
-      {children}
       {hidden.length > 0 && (
         <HiddenCourses color={look.color} courses={hidden} language={language} onShow={show} />
       )}

@@ -33,7 +33,12 @@ export function listDrawn(media: unknown): Map<string, ReviewPicture> {
   return new Map(
     readContentFixMedia(media).flatMap(({ need, result }) =>
       need.kind === "picture" && result && result !== "failed" && result.kind === "picture"
-        ? [[need.key, { alt: need.alt ?? null, url: result.url }] as const]
+        ? [
+            [
+              need.key,
+              { alt: need.alt ?? null, clipUrl: null, height: null, url: result.url, width: null },
+            ] as const,
+          ]
         : [],
     ),
   );

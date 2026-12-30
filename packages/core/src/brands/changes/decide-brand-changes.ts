@@ -13,13 +13,9 @@ import { closeProposed } from "../../content-fixes/_utils/close-proposed";
 import { type ContentFixOutcome, readOutcomes } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  getBrandActor,
-  getBrandEditor,
-} from "../_utils/brand-actor";
+import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
+import { lacksPlanForTool, toFixes } from "./_utils/plan-needed";
 import { companyScope } from "./_utils/submit-changes";
 
 type Decided = { fixes: ContentFixOutcome[]; status: "decided" };
@@ -56,7 +52,7 @@ export async function approveBrandChanges({
   organizationId: string;
   reviewed: string;
 }): Promise<BrandRefusal | Decided | PasskeyHold | { status: "changed" | "subscriptionNeeded" }> {
-  const actor = await getBrandEditor({ organizationId, role: "admin" });
+  const actor = await getBrandActor({ organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
@@ -80,6 +76,10 @@ export async function approveBrandChanges({
 
   if (fixes.length !== selected.length || digestReview(actor, fixes) !== reviewed) {
     return { status: "changed" };
+  }
+
+  if (await lacksPlanForTool(actor, toFixes(fixes))) {
+    return { status: "subscriptionNeeded" };
   }
 
   const gate = await passPasskeyGate({
@@ -128,13 +128,23 @@ export async function resumeBrandChanges({
   batchId: string;
   organizationId: string;
 }): Promise<BrandRefusal | Decided | { status: "subscriptionNeeded" }> {
-  const actor = await getBrandEditor({ organizationId, role: "admin" });
+  const actor = await getBrandActor({ organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  return isUuid(batchId) ? applyDecided("resume", actor, batchId) : { status: "notFound" };
+  if (!isUuid(batchId)) {
+    return { status: "notFound" };
+  }
+
+  const approved = await db.query.contentFixes.findMany({
+    where: { ...ofScope(companyScope(actor)), batchId, status: "approved" },
+  });
+
+  return (await lacksPlanForTool(actor, toFixes(approved)))
+    ? { status: "subscriptionNeeded" }
+    : applyDecided("resume", actor, batchId);
 }
 
 async function close({

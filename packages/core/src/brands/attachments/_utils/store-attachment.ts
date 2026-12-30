@@ -51,7 +51,7 @@ function toUrl(file: string): string {
   return toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: file });
 }
 
-function toAttachment({
+export function toAttachment({
   clipUrl,
   durationMs,
   expiresAt,

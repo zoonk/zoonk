@@ -18,22 +18,21 @@ import { normalizeString } from "@zoonk/utils/string";
 import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { countAsks } from "../asked-count";
-import { useRoughNumber } from "../rough-count";
+import { useAskedNumber } from "../asked-count";
 import { usePublish } from "../use-publish";
 
 /** With fewer, everything is in sight at once. */
 const SEARCH_FROM = 8;
 
 function TargetRow({ onPick, target }: { onPick: () => void; target: MergeTarget }) {
-  const toNumber = useRoughNumber();
+  const toNumber = useAskedNumber();
 
   return (
     <ListRowButton onClick={onPick}>
       <ListRowContent>
         <ListRowTitle>{target.title}</ListRowTitle>
       </ListRowContent>
-      <ListRowTrailing>{toNumber(countAsks(target))}</ListRowTrailing>
+      <ListRowTrailing>{toNumber(target)}</ListRowTrailing>
     </ListRowButton>
   );
 }
@@ -61,7 +60,7 @@ function MergeDrawer({
         <DrawerContent className="flex flex-col gap-3 pt-2">
           {targets.length >= SEARCH_FROM && (
             <Input
-              aria-label={t("Search problems")}
+              aria-label={t("Search questions")}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("Search…")}
               type="search"

@@ -1,13 +1,16 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   date,
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
@@ -66,6 +69,8 @@ export type BrandScreenDay = typeof brandScreenDays.$inferSelect;
 export const brandFinishes = pgTable(
   "brand_finishes",
   {
+    /** The company paid for it. One that wasn't when it happened never is. */
+    billed: boolean().default(false).notNull(),
     finishedAt: timestamp("finished_at", { precision: 3 }).notNull(),
     lessonId: uuid("lesson_id").notNull(),
     lessonTitle: text("lesson_title").notNull(),
@@ -143,3 +148,51 @@ export const brandAttachments = pgTable(
   ],
 );
 export type BrandAttachment = typeof brandAttachments.$inferSelect;
+
+/**
+ * A page's lesson as its team is making it, before it's live or over the one that is. Only the team
+ * reads it, and publishing it deletes it.
+ */
+export const brandLessonDrafts = pgTable(
+  "brand_lesson_drafts",
+  {
+    /** Core's `lessonDraftSchema`. It names its pictures by the id of their attachment. */
+    draft: jsonb().notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The lesson it changes. Null for one that isn't on the page yet. */
+    lessonId: uuid("lesson_id"),
+    /** What the lesson said as this was started, to tell what changed there since. */
+    live: jsonb(),
+    organizationId: uuid("organization_id").notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.lessonId],
+      foreignColumns: [lessons.id],
+      name: "brand_lesson_drafts_lesson_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_lesson_drafts_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_lesson_drafts_lesson_id_idx").on(t.lessonId),
+    // A handover puts the last team's draft of a lesson away in a company of its own.
+    uniqueIndex("brand_lesson_drafts_organization_id_lesson_id_key").on(
+      t.organizationId,
+      t.lessonId,
+    ),
+  ],
+);
+export type BrandLessonDraft = typeof brandLessonDrafts.$inferSelect;

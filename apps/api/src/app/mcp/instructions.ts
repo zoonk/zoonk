@@ -1,12 +1,12 @@
 /** What a tool's AI reads before its first call. */
-export const MCP_INSTRUCTIONS = `Zoonk for Brands: a company's academy, with courses on the problems its customers have and on how to use its products. A customer can also type a problem of their own.
+export const MCP_INSTRUCTIONS = `Zoonk for Brands: a company's page, with short lessons made of real pictures of its product. A why lesson shows people who are deciding why it's worth it. A how-to shows people who have it how to do one thing.
 
 Nothing here changes what people see. propose_changes stores a suggestion, and an admin of the company approves it with a passkey.
 
 1. Start with get_company.
-2. Read before you write: list_courses, get_course and get_lesson give the ids and today's words, and describe_changes says what can change and how.
-3. Put everything one request needs in one propose_changes call, with a requestKey, and check_changes first when you're unsure.
-4. Write lessons whole, screens included: describe_changes with guide: lesson says how. Then writing them costs the company nothing. A lesson sent without screens is written by Zoonk's AI, on the company's bill.
+2. To make a lesson, ask describe_changes for guide: howTo or guide: why first. Then do the task in the product yourself, save a picture at each step, attach them and write one line for each. Never write a lesson from the company's website or marketing text.
+3. To change something, read it first: list_courses, get_course and get_lesson give the ids and today's words, and describe_changes says what can change and how. Put everything one request needs in one propose_changes call, with a requestKey, and check_changes first when you're unsure.
+4. attach_picture keeps a picture of this chat or at an https address. With files on a computer, npx zoonk brand upload shot.png does it. When you can reach neither, ask_for_pictures gives the person a page to add them.
 5. Always give the person the approveAt link. Don't say it's published until get_changes says applied.
 6. prepare_monthly_limit, prepare_pay_for_applicants, prepare_page_language and prepare_page_address make a link only this person can open and approve.
 

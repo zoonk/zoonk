@@ -19,7 +19,6 @@ const FIXED_THROUGH: Record<string, string> = {
   OpeningLineSkill: "OpeningLine setCourses",
   OpeningLineWord: "BrandOpening set",
   OpeningProduct: "BrandOpening set",
-  ProductUseWord: "ProductUse set",
   SkillPrerequisite: "Skill setPrerequisites",
   StepOptionPicture: "Step setOptions",
 };
@@ -35,7 +34,6 @@ const BOOKKEEPING = "Generation, grading or operations bookkeeping learners neve
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
-  AcademyWrite: BOOKKEEPING,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
@@ -60,6 +58,7 @@ const NOT_FIXED: Record<string, string> = {
   BrandHandoverPerson: SIGN_IN,
   BrandHold: SIGN_IN,
   BrandLessonDay: BOOKKEEPING,
+  BrandLessonDraft: COMPANY_OWN,
   BrandLookup: "Which brand a name people typed led to; the brand it made is fixed as one.",
   BrandPastAddress: COMPANY_OWN,
   BrandPeriod: SIGN_IN,

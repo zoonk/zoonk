@@ -1,37 +1,10 @@
 "use client";
 
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
 import { useExtracted } from "next-intl";
 import { DashboardChildPage } from "../dashboard-page";
 import { PageLanguages } from "../your-page/page-languages";
 import { CourseWordsBar, CourseWordsForm, useCourseWords } from "./course-words";
-
-/** The lessons the page names, before anyone starts the course and they're written. */
-function PromisedLessons({ language, lessons }: { language: string; lessons: readonly string[] }) {
-  return (
-    <ListGroup as="ol">
-      {lessons.map((lesson, index) => (
-        <li key={lesson}>
-          <ListRow>
-            <ListRowLeading className="text-muted-foreground justify-end font-mono text-xs tabular-nums">
-              {index + 1}
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle lang={language}>{lesson}</ListRowTitle>
-            </ListRowContent>
-          </ListRow>
-        </li>
-      ))}
-    </ListGroup>
-  );
-}
 
 type FrameProps = Pick<
   React.ComponentProps<typeof DashboardChildPage>,
@@ -43,7 +16,7 @@ export function CourseFrame(props: FrameProps) {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/courses", label: t("Courses") }}
+      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
       className="gap-10"
       measure="column"
       {...props}
@@ -82,11 +55,7 @@ export function PageCourseFrame({
         </div>
       }
     >
-      {course.outline === "promised" ? (
-        <PromisedLessons language={language} lessons={course.onPage.lessons} />
-      ) : (
-        children
-      )}
+      {children}
     </CourseFrame>
   );
 }

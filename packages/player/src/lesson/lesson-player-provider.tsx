@@ -45,6 +45,7 @@ export type LessonPlayerProviderProps = {
   /** Only a hook reveals `firstAnswer` immediately; graded screens still require Check. */
   firstAnswer?: LessonPlayerAnswer | string | null;
   goalId?: string | null;
+  isPageLesson?: boolean;
   leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
@@ -80,6 +81,7 @@ export function LessonPlayerProvider({
   children,
   firstAnswer = null,
   goalId = null,
+  isPageLesson = false,
   leftHanded,
   lesson,
   linkComponent,
@@ -203,6 +205,7 @@ export function LessonPlayerProvider({
     buddy: tutor?.buddy,
     deferred,
     exampleLines: exampleLines.lines,
+    isPageLesson,
     lesson: lessonDetails(lesson),
     linkComponent,
     outline,

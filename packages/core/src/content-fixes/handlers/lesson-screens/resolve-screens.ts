@@ -3,9 +3,11 @@ import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type ContentFixEffect } from "../../contract";
 import { type ContentFixMediaNeed } from "../../media-schema";
+import { resolveAttached } from "./attachments";
 import { buildScreens } from "./build";
 import { companyScreenProblems } from "./company-rules";
 import { checkProposedMedia } from "./media";
+import { pageLessonProblems } from "./page-rules";
 import { changedRows, checkScreenReferences } from "./references";
 import { readTakenAnswers, resolveSaidAnswers } from "./said-answers";
 import { type ScreenList, type StoredScreens } from "./schema";
@@ -81,7 +83,10 @@ export async function resolveScreenList(
   });
 
   if (scope.kind === "company") {
-    problems.push(...companyScreenProblems({ lesson, list, screens }));
+    problems.push(
+      ...companyScreenProblems({ lesson, list, screens }),
+      ...(lesson.page ? pageLessonProblems({ list, page: lesson.page, screens }) : []),
+    );
   }
 
   const said = await resolveSaidAnswers(db, { list, problems, scope, screens });
@@ -89,6 +94,15 @@ export async function resolveScreenList(
   const taken = await readTakenAnswers(db, { before, kept });
   const ideas = readSavedLessonMap(summary)?.ideas ?? [];
   const pending = await checkProposedMedia(db, { ideas, lesson, list, problems, scope, screens });
+
+  const attached = await resolveAttached(db, {
+    allocated: allocated?.attached,
+    before: before.screens,
+    problems,
+    scope,
+    screens,
+    teamOnly,
+  });
 
   const written: Written = {
     after: { screens, sentences: vocabulary.sentences, summary, version, words: vocabulary.words },
@@ -100,11 +114,20 @@ export async function resolveScreenList(
     newItems,
     op: "setScreens",
     proposal: list,
+    ...(attached.length > 0 && { attached }),
     ...said,
     ...taken,
   };
 
-  await checkScreenReferences(db, { ...written, before, problems, scope, teamOnly });
+  await checkScreenReferences(db, {
+    ...written,
+    before,
+    list,
+    page: lesson.page,
+    problems,
+    scope,
+    teamOnly,
+  });
 
   return { problems, written };
 }

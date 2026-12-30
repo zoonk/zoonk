@@ -32199,7 +32199,8 @@
     },
     "/brands/{brandSlug}/courses/by-slug/{courseSlug}": {
       "get": {
-        "description": "The course at an address on a company's page, in the language asked for, or in the address's own when it isn't written in that one. A course the company hid and a page nobody has claimed aren't found.",
+        "deprecated": true,
+        "description": "Always not found, which apps built from v2.16.0 answer by opening the company's page. What a company teaches is in its `companyCourses`.",
         "operationId": "getBrandCourse",
         "security": [],
         "summary": "Get a company's course by its address",
@@ -32266,151 +32267,6 @@
           },
           "404": {
             "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/brands/{brandSlug}/courses/{courseId}/goals": {
-      "post": {
-        "description": "Starts the plan that takes one of the courses on a company's page, or opens the one they have: the lessons the page lists, in that order. It becomes their current goal. A course the company hid starts nothing new and keeps the plans it has. It counts against the goal limits.",
-        "operationId": "createBrandCourseGoal",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Start a company's course",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "brandSlug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The company's name in its address"
-            },
-            "required": true,
-            "description": "The company's name in its address"
-          },
-          {
-            "in": "path",
-            "name": "courseId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "A course on the company's page"
-            },
-            "required": true,
-            "description": "A course on the company's page"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AcademyCoursePlanInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The plan already under way",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "The plan it started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -33885,7 +33741,8 @@
     },
     "/brand-requests/{requestId}": {
       "get": {
-        "description": "What a person brought to a company's page, as it stands. Only they can read it, and on a company's own site only the requests made to that company exist.",
+        "deprecated": true,
+        "description": "What someone sent a company from its page, as `beyond`. Apps built from v2.16.0 call it.",
         "operationId": "getBrandRequest",
         "security": [
           {
@@ -33907,10 +33764,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person brought to a company's page"
+              "description": "What a person sent a company from its page"
             },
             "required": true,
-            "description": "What a person brought to a company's page"
+            "description": "What a person sent a company from its page"
           }
         ],
         "responses": {
@@ -33967,277 +33824,10 @@
         }
       }
     },
-    "/brand-requests/{requestId}/generations": {
-      "post": {
-        "description": "Reads a request again after its reading failed, or starts a reading that never started. One still being read is followed instead (202 with its `generationId`), and one already understood needs none (200). Reading a failed one again is one of the person's small AI calls.",
-        "operationId": "createBrandRequestGeneration",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Read a request to a company again",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "requestId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person brought to a company's page"
-            },
-            "required": true,
-            "description": "What a person brought to a company's page"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Already understood",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandRequest"
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "A run is reading it",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandRequest"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/brand-requests/{requestId}/goals": {
-      "post": {
-        "description": "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company. Started on a company's own site it's current only there; started anywhere else it becomes the person's current goal. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
-        "operationId": "createBrandRequestGoal",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Start the plan of a request to a company",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "requestId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person brought to a company's page"
-            },
-            "required": true,
-            "description": "What a person brought to a company's page"
-          }
-        ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BrandPlanInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The plan already under way",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "The plan it started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request isn't one the company can help with, so it has no plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/brands/{brandSlug}/requests": {
       "post": {
-        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed answers only from its own site, opened with its private link; from anywhere else, once taken down, or for another company than the site's, it answers 404. Reading is one of the person's small AI calls. Guests can call it.",
+        "deprecated": true,
+        "description": "Sends a company what someone looked for on its page and didn't find, as POST /brands/{brandSlug}/asks does, and answers `beyond` at once. Apps built from v2.16.0 call it.",
         "operationId": "createBrandRequest",
         "security": [
           {
@@ -34247,7 +33837,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Bring a problem to a company",
+        "summary": "Send a request to a company",
         "tags": [
           "Brands"
         ],
@@ -34276,7 +33866,7 @@
         },
         "responses": {
           "201": {
-            "description": "Understood at once",
+            "description": "Sent",
             "content": {
               "application/json": {
                 "schema": {
@@ -34286,7 +33876,7 @@
             }
           },
           "202": {
-            "description": "Saved; a run is reading it",
+            "description": "Never answered: the apps that call it know it",
             "content": {
               "application/json": {
                 "schema": {
@@ -34315,26 +33905,6 @@
               }
             }
           },
-          "402": {
-            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "Resource not found",
             "content": {
@@ -34346,17 +33916,7 @@
             }
           },
           "422": {
-            "description": "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the person's uploads, listed in `details.sourceIds`. Nothing is saved or charged",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "description": "`MATERIAL_UNAVAILABLE`: files came without words, and no company gets a person's files. They're listed in `details.sourceIds`, and nothing is sent",
             "content": {
               "application/json": {
                 "schema": {
@@ -45707,29 +45267,6 @@
         "additionalProperties": false,
         "description": "What just happened in a lesson. Send each thing once a visit, as it happens"
       },
-      "AcademyCoursePlanInput": {
-        "type": "object",
-        "properties": {
-          "agreed": {
-            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
-            "type": "boolean"
-          },
-          "language": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 10,
-            "description": "The person's app language. One the company doesn't offer gets its main one"
-          },
-          "timeZone": {
-            "type": "string",
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "language"
-        ],
-        "additionalProperties": false
-      },
       "OpeningPlanInput": {
         "type": "object",
         "properties": {
@@ -45763,16 +45300,6 @@
         },
         "additionalProperties": false
       },
-      "BrandPlanInput": {
-        "type": "object",
-        "properties": {
-          "agreed": {
-            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "BrandRequestInput": {
         "type": "object",
         "properties": {
@@ -45780,23 +45307,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 10,
-            "description": "The person's app language. One the company doesn't offer gets its main one"
-          },
-          "problemId": {
-            "description": "A problem the page suggests, understood at once with nothing read",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "description": "The person's app language"
           },
           "replacing": {
-            "description": "The person's earlier request this one corrects. It's removed unless a plan came from it",
+            "description": "Changes nothing: the request these words correct",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "sourceIds": {
-            "description": "The person's own uploads, read with the words. Nobody else can open them",
-            "maxItems": 5,
+            "description": "Never read: the files sent beside the words",
             "type": "array",
             "items": {
               "type": "string",
@@ -45805,10 +45325,12 @@
             }
           },
           "timeZone": {
+            "description": "Changes nothing",
             "type": "string",
             "maxLength": 200
           },
           "words": {
+            "description": "What the person wrote. The company gets its first 300 characters",
             "type": "string",
             "maxLength": 2000
           }
@@ -109382,14 +108904,14 @@
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "Every course on its page in the language asked for, in the page's order: the ones that help with what customers want to do, then the ones on how to use each product, then Zoonk's own, newest first"
+            "description": "Zoonk's own courses about its products, in the language asked for, newest first. What the company teaches is in `companyCourses`"
           },
           "companyCourses": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CompanyCourse"
             },
-            "description": "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it. `allCourses` never has them"
+            "description": "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it"
           },
           "hasJobs": {
             "type": "boolean",
@@ -109414,7 +108936,7 @@
             "items": {
               "$ref": "#/components/schemas/BrandTopic"
             },
-            "description": "What its `allCourses` are grouped by, in the page's order. Only those with a course in the language asked for"
+            "description": "What `companyCourses` and `allCourses` are grouped by, in the page's order. Only those with something in them"
           },
           "url": {
             "nullable": true,
@@ -109455,7 +108977,7 @@
               "additionalProperties": false
             },
             "deprecated": true,
-            "description": "The ones of `allCourses` that are `byZoonk`: apps built from v2.16.0 read it."
+            "description": "The same courses as `allCourses`: apps built from v2.16.0 read it."
           },
           "example": {
             "nullable": true,
@@ -109477,7 +108999,7 @@
               "$ref": "#/components/schemas/BrandShelf"
             },
             "deprecated": true,
-            "description": "The company's own of `allCourses` in one group without a title, how to use each product in its `guides`: apps built from v2.16.0 read it."
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
@@ -109508,38 +109030,22 @@
       "BrandCourse": {
         "type": "object",
         "properties": {
-          "byZoonk": {
-            "type": "boolean",
-            "description": "Zoonk's own course about the product, which opens from the catalog, at `/c/{slug}` under the brand. The others are the company's, at `/courses/{slug}`"
-          },
           "id": {
             "type": "string",
             "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes, unless `byZoonk`"
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "imageUrl": {
             "nullable": true,
             "description": "Null while its picture is being drawn",
             "type": "string"
           },
-          "isHowTo": {
-            "type": "boolean",
-            "description": "It teaches how to use its product. These come one product after another, each product's in the order someone needs them"
-          },
           "lessonCount": {
             "nullable": true,
-            "description": "Null while the lessons of a course `byZoonk` aren't all listed yet",
+            "description": "Null while its lessons aren't all listed yet",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "lessons": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The titles of the lessons it promises, in order. Empty when `byZoonk`, whose catalog page lists them"
           },
           "line": {
             "type": "string",
@@ -109550,7 +109056,7 @@
           },
           "slug": {
             "type": "string",
-            "description": "Its address under the brand, which never changes"
+            "description": "Its address in the catalog, at `/c/{slug}` under the brand"
           },
           "title": {
             "type": "string"
@@ -109561,23 +109067,40 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "byZoonk": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always true: apps built from v2.16.0 read it."
+          },
+          "isHowTo": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always false: apps built from v2.16.0 read it."
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
-          "byZoonk",
           "id",
           "imageUrl",
-          "isHowTo",
           "lessonCount",
-          "lessons",
           "line",
           "product",
           "slug",
           "title",
-          "topicId"
+          "topicId",
+          "byZoonk",
+          "isHowTo",
+          "lessons"
         ],
-        "additionalProperties": false,
-        "description": "A course on a brand's page"
+        "additionalProperties": false
       },
       "BrandProductSummary": {
         "type": "object",
@@ -109680,26 +109203,6 @@
         ],
         "additionalProperties": false
       },
-      "BrandPlan": {
-        "type": "object",
-        "properties": {
-          "generationId": {
-            "nullable": true,
-            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
-            "type": "string"
-          },
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "generationId",
-          "goalId"
-        ],
-        "additionalProperties": false
-      },
       "BrandOpeningList": {
         "type": "object",
         "properties": {
@@ -109768,6 +109271,26 @@
         ],
         "additionalProperties": false,
         "description": "One job, however many places it's in"
+      },
+      "BrandPlan": {
+        "type": "object",
+        "properties": {
+          "generationId": {
+            "nullable": true,
+            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
+            "type": "string"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "generationId",
+          "goalId"
+        ],
+        "additionalProperties": false
       },
       "FollowedBrandList": {
         "type": "object",
@@ -109848,7 +109371,7 @@
           },
           "news": {
             "nullable": true,
-            "description": "The brand's newest course, release or job",
+            "description": "The brand's newest lesson, course, release or job",
             "allOf": [
               {
                 "$ref": "#/components/schemas/BrandNews"
@@ -109894,7 +109417,7 @@
         "properties": {
           "courseId": {
             "nullable": true,
-            "description": "The course that teaches it, which its row opens, or null for a job, and for a release no course teaches yet, whose row opens the brand",
+            "description": "The course that teaches it, which its row opens, or null for a job, for a lesson of the brand's own, and for a release no course teaches yet, whose row opens the brand",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -109902,6 +109425,11 @@
           "courseSlug": {
             "nullable": true,
             "description": "Its course's address, under the brand's `slug`",
+            "type": "string"
+          },
+          "lessonSlug": {
+            "nullable": true,
+            "description": "The address of the lesson it's about, one the brand made about its product, at `/lessons/{lessonSlug}` under the brand's `slug`. Null when it isn't one",
             "type": "string"
           },
           "openingSlug": {
@@ -109921,6 +109449,7 @@
         "required": [
           "courseId",
           "courseSlug",
+          "lessonSlug",
           "openingSlug",
           "publishedAt",
           "title"
@@ -110192,11 +109721,6 @@
           "slug": {
             "type": "string"
           },
-          "about": {
-            "nullable": true,
-            "description": "A short text on what it is, or null until it's written",
-            "type": "string"
-          },
           "brand": {
             "$ref": "#/components/schemas/BrandSummary"
           },
@@ -110212,11 +109736,28 @@
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "The brand's courses about this product, in its page's order"
+            "description": "Zoonk's own courses about this product, newest first"
           },
           "helpUrl": {
             "nullable": true,
             "description": "Its official documentation or help",
+            "type": "string"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUpdate"
+            },
+            "description": "Its releases, newest first"
+          },
+          "website": {
+            "type": "string",
+            "description": "Its own page on the web"
+          },
+          "about": {
+            "nullable": true,
+            "deprecated": true,
+            "description": "Always null: apps built from v2.16.0 read it.",
             "type": "string"
           },
           "howTo": {
@@ -110226,25 +109767,16 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Which of `courses` teach how to use it, in the order to take them"
-          },
-          "updates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUpdate"
-            },
-            "description": "Its releases, newest first"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           },
           "uses": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrandProductUse"
             },
-            "description": "What people do with it"
-          },
-          "website": {
-            "type": "string",
-            "description": "Its own page on the web"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
@@ -110253,15 +109785,15 @@
           "line",
           "name",
           "slug",
-          "about",
           "brand",
           "companyCourses",
           "courses",
           "helpUrl",
-          "howTo",
           "updates",
-          "uses",
-          "website"
+          "website",
+          "about",
+          "howTo",
+          "uses"
         ],
         "additionalProperties": false
       },
@@ -110317,8 +109849,7 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach it, in the page's order. Empty for none"
+            }
           },
           "id": {
             "type": "string",
@@ -110330,8 +109861,7 @@
             "type": "string"
           },
           "title": {
-            "type": "string",
-            "description": "Something people do with the product, such as “Get ready for an exam”"
+            "type": "string"
           }
         },
         "required": [
@@ -110347,7 +109877,7 @@
         "properties": {
           "answer": {
             "nullable": true,
-            "description": "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
+            "description": "Always null",
             "type": "object",
             "properties": {
               "lessons": {
@@ -110375,7 +109905,7 @@
               },
               "domain": {
                 "nullable": true,
-                "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null while nobody has claimed its page.",
+                "description": "The website the company proved is its own, such as `acme.com`",
                 "type": "string"
               },
               "logo": {
@@ -110397,11 +109927,11 @@
               "slug"
             ],
             "additionalProperties": false,
-            "description": "The company the request was brought to"
+            "description": "The company it was sent to"
           },
           "fileLine": {
             "nullable": true,
-            "description": "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
+            "description": "Always null",
             "type": "string"
           },
           "files": {
@@ -110429,16 +109959,16 @@
               ],
               "additionalProperties": false
             },
-            "description": "The files sent, in their order. Their ids go back in `sourceIds` with a corrected request"
+            "description": "Always empty"
           },
           "generationId": {
             "nullable": true,
-            "description": "The run reading the request: stream GET /generations/{generationId}/events for `readGoal`, then `understandingReady`. Null for a suggested problem, which nothing reads, and until a run starts",
+            "description": "Always null",
             "type": "string"
           },
           "goalId": {
             "nullable": true,
-            "description": "The plan this request started, or null before it has one",
+            "description": "Always null",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -110450,11 +109980,11 @@
           },
           "language": {
             "type": "string",
-            "description": "The language it's answered in, always one the company offers"
+            "description": "The language it was sent in"
           },
           "need": {
             "nullable": true,
-            "description": "What the person wants to get done, in general words",
+            "description": "Always null",
             "type": "string"
           },
           "products": {
@@ -110486,23 +110016,18 @@
               ],
               "additionalProperties": false
             },
-            "description": "What the company offers that helps, the most helpful first"
+            "description": "Always empty"
           },
           "status": {
             "type": "string",
             "enum": [
-              "beyond",
-              "failed",
-              "helps",
-              "reading",
-              "unclear",
-              "unsafe"
+              "beyond"
             ],
-            "description": "`helps`: the company can help, and POST /brand-requests/{requestId}/goals starts the plan. `beyond`: nothing it offers helps. `unclear`: what's wanted can't be read from the words and files. `unsafe`: it isn't answered. `failed`: POST /brand-requests/{requestId}/generations reads it again"
+            "description": "Always `beyond`"
           },
           "words": {
             "type": "string",
-            "description": "What the person wrote, as they wrote it"
+            "description": "What the company got"
           }
         },
         "required": [

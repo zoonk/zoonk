@@ -396,10 +396,11 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "열기"
 
+#. A search result's description for the page of a brand with no line of its own. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
-msgctxt "he1P6q"
-msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
-msgstr "{brand}(으)로 하고 싶은 일을 말하면, 그에 맞는 짧은 레슨 계획을 받을 수 있어요. 무료로 시작하세요."
+msgctxt "VHxwP9"
+msgid "Short lessons on {brand}, free to open."
+msgstr ""
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
@@ -415,7 +416,18 @@ msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
 msgstr "{brand}의 채용 정보"
 
+#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
+#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "레슨"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
@@ -458,12 +470,6 @@ msgstr "{brand}의 {job}"
 msgctxt "falxcB"
 msgid "Jobs on {product}"
 msgstr "{product} 제작팀 채용 정보"
-
-#. A tab on a product's page: what it is and what people do with it.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
-msgctxt "g5pX-a"
-msgid "About"
-msgstr "소개"
 
 #. A tab on a product's page: what's new in it.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
@@ -933,14 +939,6 @@ msgstr "포함된 혜택"
 msgctxt "7ZqfhJ"
 msgid "{left, number} of {total, number} left"
 msgstr "전체 {total, number}개 중 {left, number}개 남음"
-
-#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "레슨"
 
 #. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
@@ -1821,10 +1819,11 @@ msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "이 한도로는 페이지 요금만 낼 수 있어서, 새 레슨은 각 학습자의 Zoonk 요금제를 사용해요."
 
+#. Under “Add Spanish to your page?”. The page's own words are the line under its name and what it says of each product; lessons aren't translated.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "웹사이트를 바탕으로 페이지 내용을 만들어요."
+msgctxt "miLZgL"
+msgid "We translate the page’s own words, not its lessons."
+msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
@@ -2054,12 +2053,6 @@ msgstr "{email} 계정으로 Zoonk에 로그인되어 있어요."
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"
-
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-#: src/app/[lang]/continue/page.tsx
-msgctxt "t84KFp"
-msgid "What you ask {brand} for"
-msgstr "{brand}에 요청한 내용"
 
 #. In the list of what a company sees about someone: which of its jobs they're getting ready for.
 #: src/app/[lang]/continue/page.tsx

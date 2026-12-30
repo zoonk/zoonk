@@ -1,149 +1,102 @@
-import { type APIRequestContext } from "@playwright/test";
-import {
-  type BrandRequestView,
-  brandRequestViewSchema,
-} from "@zoonk/core/brands/problems/brand-request-contract";
+import { randomUUID } from "node:crypto";
+import { brandRequestSchema } from "@/lib/openapi/schemas/brand-requests";
+import { request } from "@playwright/test";
 import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { z } from "zod";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
 const baseURL = process.env.E2E_BASE_URL ?? "";
-
-const ACCEPTED = 202;
 const CREATED = 201;
-const RUN_TIMEOUT_MS = 30_000;
 
-const planSchema = z.object({ generationId: z.string().nullable(), goalId: z.string() });
-
-async function waitUntilRead(
-  api: APIRequestContext,
-  requestId: string,
-): Promise<BrandRequestView["status"]> {
-  const read = () =>
-    api
-      .get(`/v1/brand-requests/${requestId}`)
-      .then((response) => readBody({ response, schema: brandRequestViewSchema }))
-      .then((request) => request.status);
-
-  await expect.poll(read, { timeout: RUN_TIMEOUT_MS }).not.toBe("reading");
-
-  return read();
-}
-
-function listPlanTitles(goalId: string) {
-  return db.query.planItems
-    .findMany({
-      columns: { titleSnapshot: true },
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", plan: { goalId } },
-    })
-    .then((items) => items.map((item) => item.titleSnapshot));
-}
-
-test.describe("A company's page", () => {
-  test("takes someone from what they typed and sent to a plan that opens on it", async () => {
-    const [{ organization }, { api, userId }, stranger] = await Promise.all([
+test.describe("What an app in the stores sends a company", () => {
+  test("reaches the company once, and is answered at once as nothing it offers helps", async () => {
+    const [{ organization }, { api, userId }] = await Promise.all([
       brandSiteFixture(),
       createBearerLearner({ baseURL, prefix: "brand-request" }),
-      createBearerLearner({ baseURL, prefix: "brand-stranger" }),
     ]);
 
-    const table = await sourceFixture({
-      extractedText: "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n",
-      kind: "upload",
-      mimeType: "text/csv",
-      ownerId: userId,
-      visibility: "private",
-    });
+    const words = "Keep my shop open on sale day";
+    const path = `/v1/brands/${organization.slug}/requests`;
+    const data = { language: "en", sourceIds: [randomUUID()], timeZone: "UTC", words };
 
-    await learnerSourceFixture({ sourceId: table.id, userId });
-
-    const { id } = await readBody({
-      response: await api.post(`/v1/brands/${organization.slug}/requests`, {
-        data: { language: "en", sourceIds: [table.id], words: "Keep my shop open on sale day" },
-      }),
-      schema: brandRequestViewSchema,
-      status: ACCEPTED,
-    });
-
-    await expect(waitUntilRead(api, id)).resolves.toBe("helps");
-
-    const hidden = await stranger.api.get(`/v1/brand-requests/${id}`);
-
-    expect(hidden.status()).toBe(404);
-
-    const started = await readBody({
-      response: await api.post(`/v1/brand-requests/${id}/goals`),
-      schema: planSchema,
+    const sent = await readBody({
+      response: await api.post(path, { data }),
+      schema: brandRequestSchema,
       status: CREATED,
     });
 
-    await expect
-      .poll(() => listPlanTitles(started.goalId), { timeout: RUN_TIMEOUT_MS })
-      .toStrictEqual([
-        "Where you are now",
-        "See what's going wrong",
-        "Pick where to start",
-        "Make the first change",
-        "Check that it worked",
-      ]);
-
-    const again = await readBody({
-      response: await api.post(`/v1/brand-requests/${id}/goals`),
-      schema: planSchema,
+    expect(sent).toMatchObject({
+      company: { name: organization.name, slug: organization.slug },
+      files: [],
+      generationId: null,
+      products: [],
+      status: "beyond",
+      words,
     });
 
-    expect(again.goalId).toBe(started.goalId);
+    // The iPhone app reads it again before it shows it.
+    const read = await readBody({
+      response: await api.get(`/v1/brand-requests/${sent.id}`),
+      schema: brandRequestSchema,
+    });
+
+    expect(read).toStrictEqual(sent);
+
+    const changed = await readBody({
+      response: await api.post(path, { data: { ...data, replacing: sent.id } }),
+      schema: brandRequestSchema,
+      status: CREATED,
+    });
+
+    expect(changed.id).toBe(sent.id);
+
+    await expect(
+      db.query.brandProblems.findFirst({ where: { id: sent.id } }),
+    ).resolves.toMatchObject({ askCount: 2, fromVisitor: true, title: words });
+
+    await expect(
+      db.query.onboardingDrafts.findFirst({ where: { userId } }),
+    ).resolves.toBeUndefined();
   });
 
-  test("says when nothing it offers helps, and starts no plan", async () => {
-    const [{ organization }, { api }] = await Promise.all([
+  test("goes nowhere without words, a login or a company", async () => {
+    const [{ organization, problem }, { api }, anonymous] = await Promise.all([
       brandSiteFixture(),
-      createBearerLearner({ baseURL, prefix: "brand-beyond" }),
+      createBearerLearner({ baseURL, prefix: "brand-refused" }),
+      request.newContext({ baseURL }),
     ]);
 
-    const { id } = await readBody({
-      response: await api.post(`/v1/brands/${organization.slug}/requests`, {
-        data: { language: "en", words: "Something beyond what they sell" },
+    const path = `/v1/brands/${organization.slug}/requests`;
+    const file = randomUUID();
+
+    const [onlyFile, signedOut, nowhere, theirs] = await Promise.all([
+      api.post(path, { data: { language: "en", sourceIds: [file] } }),
+      anonymous.post(path, { data: { language: "en", words: "Bake bread" } }),
+      api.post(`/v1/brands/${randomUUID()}/requests`, {
+        data: { language: "en", words: "Bake bread" },
       }),
-      schema: brandRequestViewSchema,
-      status: ACCEPTED,
-    });
-
-    await expect(waitUntilRead(api, id)).resolves.toBe("beyond");
-
-    const refused = await api.post(`/v1/brand-requests/${id}/goals`);
-
-    expect(refused.status()).toBe(422);
-  });
-
-  test("opens the tables of a spreadsheet, a document, a CSV and a PDF once it's built", async () => {
-    const [{ organization }, { api }] = await Promise.all([
-      brandSiteFixture(),
-      createBearerLearner({ baseURL, prefix: "brand-files" }),
+      // A company's own list of what it's asked is never read by its ids.
+      api.get(`/v1/brand-requests/${problem.id}`),
     ]);
 
-    const { id } = await readBody({
-      response: await api.post(`/v1/brands/${organization.slug}/requests`, {
-        data: { language: "en", words: "towns.csv towns.docx towns.pdf towns.xlsx" },
+    await anonymous.dispose();
+
+    expect(onlyFile.status()).toBe(422);
+
+    await expect(onlyFile.json()).resolves.toMatchObject({
+      error: { code: "MATERIAL_UNAVAILABLE", details: { sourceIds: [file] } },
+    });
+
+    expect([signedOut, nowhere, theirs].map((response) => response.status())).toStrictEqual([
+      401, 404, 404,
+    ]);
+
+    await expect(
+      db.query.brandProblems.findFirst({
+        where: { fromVisitor: true, organizationId: organization.id },
       }),
-      schema: brandRequestViewSchema,
-      status: ACCEPTED,
-    });
-
-    await expect(waitUntilRead(api, id)).resolves.toBe("beyond");
-
-    const request = await readBody({
-      response: await api.get(`/v1/brand-requests/${id}`),
-      schema: brandRequestViewSchema,
-    });
-
-    const towns = "Town 2010 2022, Harborview 1200 1450, Millbrook 860 910, Stonebridge 430 395";
-
-    expect(request.need).toBe([towns, towns, towns, towns].join("; "));
+    ).resolves.toBeUndefined();
   });
 });
