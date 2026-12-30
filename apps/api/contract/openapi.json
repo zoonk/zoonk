@@ -100539,6 +100539,10 @@
           "isSearchable": {
             "type": "boolean"
           },
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "type": "string"
@@ -100634,6 +100638,7 @@
           "interests",
           "isReviewAsked",
           "isSearchable",
+          "isVerified",
           "line",
           "links",
           "name",
@@ -101507,6 +101512,10 @@
       "PersonSummary": {
         "type": "object",
         "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "description": "What they say about themselves",
@@ -101535,6 +101544,7 @@
           }
         },
         "required": [
+          "isVerified",
           "line",
           "name",
           "now",
@@ -101615,6 +101625,10 @@
       "FollowedPerson": {
         "type": "object",
         "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "description": "What they say about themselves",
@@ -101656,6 +101670,7 @@
           }
         },
         "required": [
+          "isVerified",
           "line",
           "name",
           "now",
@@ -101738,6 +101753,10 @@
       "PublicPerson": {
         "type": "object",
         "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "description": "What they say about themselves",
@@ -101826,6 +101845,7 @@
           }
         },
         "required": [
+          "isVerified",
           "line",
           "name",
           "now",

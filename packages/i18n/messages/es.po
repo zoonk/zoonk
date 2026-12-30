@@ -1441,10 +1441,6 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "más **mañana**"
 
-msgctxt "OUSaRf"
-msgid "Nothing you did was lost."
-msgstr "No se perdió nada de lo que hiciste."
-
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -2635,6 +2631,10 @@ msgstr "Empezar esta lección"
 msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "Amarillo"
+
+msgctxt "hju1Ur"
+msgid "We couldn’t open this lesson"
+msgstr "No pudimos abrir esta lección"
 
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"

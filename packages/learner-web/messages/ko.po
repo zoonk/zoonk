@@ -3069,7 +3069,7 @@ msgctxt "eELVuB"
 msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
 msgstr "오답, 지난 레슨, 마인드맵을 언제든 다시 볼 수 있어요."
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"

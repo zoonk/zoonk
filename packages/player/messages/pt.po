@@ -251,7 +251,6 @@ msgstr "Executando…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2168,16 +2167,6 @@ msgstr "Criar uma conta grátis"
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "Tudo o que você aprendeu continua com você."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "EY8lh9"
-msgid "Nothing was lost. Try again in a moment."
-msgstr "Nada foi perdido. Tente de novo daqui a pouco."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "PW2aYb"
-msgid "We couldn’t open this lesson"
-msgstr "Não conseguimos abrir esta aula"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/tutor-conversation-parts.tsx

@@ -230,7 +230,8 @@ export function usePageSave() {
       showOutcome(outcome, { rows, typed });
 
       if (outcome.status === "saved") {
-        onSaved?.();
+        // Outside a transition, the sheet closes seconds before the page has what it saved.
+        startTransition(() => onSaved?.());
       } else if (outcome.status === "refused") {
         onRefused?.();
       }

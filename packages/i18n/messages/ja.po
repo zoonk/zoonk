@@ -1441,10 +1441,6 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "**明日**に追加"
 
-msgctxt "OUSaRf"
-msgid "Nothing you did was lost."
-msgstr "ここまでの学習内容はすべて残っています。"
-
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -2635,6 +2631,10 @@ msgstr "このレッスンを始める"
 msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "黄帯"
+
+msgctxt "hju1Ur"
+msgid "We couldn’t open this lesson"
+msgstr "このレッスンを開けませんでした"
 
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"

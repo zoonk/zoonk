@@ -59,7 +59,8 @@ private struct VisitorPage: View {
     ProfileColumns(canSplit: !tabs.isEmpty) {
       Section {
         PersonHeader(
-          name: person.name, photo: person.photoUrl, headline: person.now?.value1,
+          name: person.name, verified: person.isVerified, photo: person.photoUrl,
+          headline: person.now?.value1,
           line: person.line, place: person.place, belt: person.belt?.value1,
           links: person.links.map(\.url), site: person.addresses.site?.value1)
         if tabs.count > 1 {

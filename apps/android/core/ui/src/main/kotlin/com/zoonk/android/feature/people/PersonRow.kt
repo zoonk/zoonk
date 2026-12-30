@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.brands.NewMark
 import com.zoonk.android.feature.brands.PictureRow
+import com.zoonk.android.feature.brands.VerifiedMark
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.api.models.FollowedPerson
 import com.zoonk.api.models.PersonSummary
@@ -18,6 +19,7 @@ fun PersonRow(
     person.name,
     person.now?.title ?: person.line,
     mark = { PersonPhoto(person.name, person.photoUrl, companyMarkSize(PERSON_MARK)) },
+    beside = { if (person.isVerified) VerifiedMark() },
     maxLines = 2,
     isAmongOthers = isAmongOthers,
     onClick = onClick,
@@ -33,7 +35,10 @@ fun FollowedPersonRow(
     person.name,
     person.news?.headline() ?: person.now?.title ?: person.line,
     mark = { PersonPhoto(person.name, person.photoUrl, companyMarkSize(PERSON_MARK)) },
-    beside = { if (person.isNew) NewMark() },
+    beside = {
+        if (person.isVerified) VerifiedMark()
+        if (person.isNew) NewMark()
+    },
     maxLines = 2,
     isAmongOthers = isAmongOthers,
     onClick = onClick,

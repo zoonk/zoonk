@@ -590,7 +590,7 @@ private fun PlanNoGoal(
     SentGoalOpens(sender, words, navigator)
     val language = currentLocale().language
     val send = { goal: String -> sender.send(goal, language) }
-    val lessons = rememberEntryTries(app, navigator::open)
+    val lessons = rememberEntryTries(app)
 
     Box(Modifier.padding(padding)) {
         PlanStateColumn(PaddingValues()) {

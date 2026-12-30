@@ -32,6 +32,13 @@ export function useDeferredPractice(lesson: PlayableLibraryLesson) {
   }, [lesson, reviewed]);
 }
 
+/** The run the take goes to. Before one starts, "Try again" sends the lesson's start again. */
+function usePracticeRun(reopened?: string) {
+  const { run } = useLessonPlayer().state;
+  const runId = reopened ?? (run.status === "started" ? run.runId : null);
+  return { runId, startFailed: !runId && run.status === "failed" };
+}
+
 export function usePractice({ stepId, reopened }: Props) {
   const { adapters, practiceTakes } = useLessonPlayerConfig();
   const { state, screen, actions } = useLessonPlayer();
@@ -43,7 +50,7 @@ export function usePractice({ stepId, reopened }: Props) {
   const [hint, setHint] = useState(0);
   const previous = reopened ? returned : state.results[stepId];
   const result = retry ? undefined : previous;
-  const runId = reopened ?? (state.run.status === "started" ? state.run.runId : null);
+  const { runId, startFailed } = usePracticeRun(reopened);
   const returning = Boolean(reopened && !opened);
 
   function settleAdmission(
@@ -67,6 +74,12 @@ export function usePractice({ stepId, reopened }: Props) {
     signal?: AbortSignal,
   ) {
     if (!runId) {
+      if (practiceAction === "defer") {
+        actions.deferPractice?.(stepId);
+      } else {
+        actions.retryStart();
+      }
+
       return;
     }
 
@@ -151,12 +164,15 @@ export function usePractice({ stepId, reopened }: Props) {
 
   const live = recorder.status === "recording";
 
+  const failed = startFailed || status === "failed";
+
   const busy =
-    !result && (status === "preparing" || status === "sending" || recorder.status === "acquiring");
+    !result &&
+    !failed &&
+    (status === "preparing" || status === "sending" || recorder.status === "acquiring");
 
   const unavailable = status === "deferred";
   const silence = status === "noSpeech";
-  const failed = status === "failed";
 
   const canDefer = !busy && !result && !live && !returning && !unavailable;
 
