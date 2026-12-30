@@ -64,29 +64,7 @@ struct ProfileFacts<Content: View>: View {
 
   var body: some View {
     FlowLayout(spacing: 16, rowSpacing: 6) { content }
-      .labelStyle(FactLabelStyle())
       .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
-  }
-}
-
-/// In a list row the system draws a label's mark bigger, and further from its words, than the social
-/// icons beside it.
-struct FactLabelStyle: LabelStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    AccessibilityStack(spacing: 6) {
-      configuration.icon.typeStyle(.reading).accessibilityHidden(true)
-      configuration.title
-    }
-  }
-}
-
-/// A picture as a fact's mark, as big as the system's own.
-struct FactMark: View {
-  let image: Image
-  @ScaledMetric(relativeTo: .callout) private var side = 16.0
-
-  var body: some View {
-    image.resizable().scaledToFit().frame(width: side, height: side)
   }
 }
 
@@ -151,18 +129,30 @@ struct ProfileActions: ToolbarContent {
   }
 }
 
+/// A fact under a name, its icon as large as the social networks' beside it.
+struct ProfileFact<Words: View>: View {
+  let icon: Image
+  @ViewBuilder let words: Words
+  @ScaledMetric(relativeTo: .body) private var side = 16.0
+
+  var body: some View {
+    AccessibilityStack(spacing: 6) {
+      icon.resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
+      words
+    }
+  }
+}
+
 struct ProfileWebsite: View {
   let url: URL
   var label: String?
 
   var body: some View {
     Link(destination: url) {
-      Label {
+      ProfileFact(icon: Image(systemName: "globe")) {
         Text(
           verbatim: label
             ?? (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
-      } icon: {
-        Image(systemName: "globe")
       }
       .contentShape(NearestHitArea())
     }
@@ -173,6 +163,7 @@ struct ProfileWebsite: View {
 /// moves to the next line whole.
 struct SocialLinks: View {
   let links: [URL]
+  @ScaledMetric(relativeTo: .body) private var side = 16.0
 
   var body: some View {
     if !links.isEmpty {
@@ -181,11 +172,9 @@ struct SocialLinks: View {
           let network = Self.network(url)
 
           Link(destination: url) {
-            FactMark(
-              image: network.map { Image("Brands/\($0.lowercased())") }
-                ?? Image(systemName: "globe")
-            )
-            .contentShape(NearestHitArea())
+            (network.map { Image("Brands/\($0.lowercased())") } ?? Image(systemName: "globe"))
+              .resizable().scaledToFit().frame(width: side, height: side)
+              .contentShape(NearestHitArea())
           }
           .accessibilityLabel(Text(verbatim: network ?? url.host() ?? url.absoluteString))
         }

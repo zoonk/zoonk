@@ -85,10 +85,8 @@ struct PersonHeader: View {
       }.typeStyle(.reading)
       ProfileFacts {
         if let own, own.state != ._public {
-          Label {
+          ProfileFact(icon: Image(systemName: "lock")) {
             Text("Only you see this", tableName: "People", comment: "The page is private.")
-          } icon: {
-            Image(systemName: "lock")
           }
         }
         if let place { Text(verbatim: place) }
@@ -105,15 +103,11 @@ struct PersonHeader: View {
           links: links.filter { $0.webAddress != site?.url.webAddress }
             .compactMap(URL.init(string:)))
         if let addresses = own?.addresses {
-          Label {
-            Text(verbatim: addresses.page.label)
-          } icon: {
-            FactMark(image: Image(.zoonkMark))
-          }
+          ProfileFact(icon: Image(.zoonkMark)) { Text(verbatim: addresses.page.label) }
           Button {
             router.open(.ownDomain)
           } label: {
-            Label {
+            ProfileFact(icon: Image(systemName: "globe")) {
               FlowLayout(spacing: 8, rowSpacing: 4) {
                 if let site = addresses.site?.value1 {
                   Text(verbatim: site.label)
@@ -129,8 +123,6 @@ struct PersonHeader: View {
                   ).typeStyle(.meta)
                 }
               }
-            } icon: {
-              Image(systemName: "globe")
             }.contentShape(NearestHitArea())
           }
         }

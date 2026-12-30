@@ -70,12 +70,10 @@ private struct BrandPage: View {
           // One we have no mark for would be a second globe that says nothing.
           SocialLinks(links: profile.links.filter { SocialLinks.network($0) != nil })
           if brand.kind == .zoonk {
-            Label {
+            ProfileFact(icon: Image(.zoonkMark)) {
               Text(
                 "Courses by Zoonk", tableName: "Brands",
                 comment: "The company has no part in these courses.")
-            } icon: {
-              FactMark(image: Image(.zoonkMark))
             }
             if let url = URL(string: "https://brands.zoonk.com") {
               Link(destination: url) {
