@@ -97,7 +97,7 @@ The learner may not know one sign of this script, so they read every {{TARGET_LA
 {{TARGET_LANGUAGE}} is written without spaces. In this lesson, put a single space between words in every {{TARGET_LANGUAGE}} field, `words` included, the way a first textbook does: a word is what a learner picks up as one tile, with its particle or ending on it ("わたしは アンナです", "watashi-wa anna-desu"; "我 叫 安娜", "wǒ jiào ānnà"; "สวัสดี ค่ะ", "sawàtdii khâ"). A short greeting is one word, and a longer phrase has every space its romanization has ("ありがとう ございます", "arigatō gozaimasu").
 {{/spacedOut}}
 {{#kana}}
-Write every line in kana, with no kanji: hiragana, and katakana where the word is normally written in it. Whoever speaks says they're glad to meet somebody with "はじめまして", never "よろしく おねがいします", which is too long to say this early: its second word comes first, on its own, as "please".
+Write every line in the signs the course is teaching the learner to read, kana, with no kanji: hiragana, and katakana where the word is normally written in it.{{#first}} Whoever speaks says they're glad to meet somebody with "はじめまして", never "よろしく おねがいします", which is too long to say this early: its second word comes first, on its own, as "please".{{/first}}
 {{/kana}}
 Text in {{LEARNER_LANGUAGE}} (a note, a tip, an explanation, a cue, a moment, feedback, `use`) never has a sign of this script in it, since nothing there says how it sounds: it quotes a phrase by its romanization ("-san", never "さん"). Never ask, explain or hint anything through the shape of a sign, and never write that something is easy or hard to read.
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
 import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
-import { EARLY_CHAPTERS, FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { db, matching, tables } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
@@ -203,9 +203,9 @@ async function findBandWords(placement: Placement) {
 /** Where the lesson's chapter sits in a beginner course, and its number among the first five lessons. */
 async function findOpening(
   placement: Placement,
-): Promise<{ earlyChapter: boolean; firstLesson: number | null }> {
+): Promise<{ chaptersBefore: number | null; firstLesson: number | null }> {
   if (placement?.chapter?.level !== "beginner") {
-    return { earlyChapter: false, firstLesson: null };
+    return { chaptersBefore: null, firstLesson: null };
   }
 
   const { courseId, level, position } = placement.chapter;
@@ -217,10 +217,7 @@ async function findOpening(
 
   const opensCourse = chaptersBefore === 0 && placement.lessonsBefore < FIRST_LESSONS;
 
-  return {
-    earlyChapter: chaptersBefore < EARLY_CHAPTERS,
-    firstLesson: opensCourse ? placement.lessonsBefore + 1 : null,
-  };
+  return { chaptersBefore, firstLesson: opensCourse ? placement.lessonsBefore + 1 : null };
 }
 
 async function findLesson(lessonId: string) {
@@ -260,10 +257,10 @@ async function toInputs(
     lessonLevels.length > 0
       ? lessonLevels
       : (unit?.goalSkills ?? []).flatMap(({ skill }) => skill.cefrLevel ?? []);
-    knownSpellings: bandWords,
 
   return {
     knownReadings,
+    knownSpellings: bandWords,
     learnerLanguage: lesson.language,
     skillId: lesson.skills[0]?.skillId ?? null,
     targetLanguage: lesson.targetLanguage,

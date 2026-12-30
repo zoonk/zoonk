@@ -1,5 +1,6 @@
 import { getBaseLanguage, isSameLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
 import { getReadingScripts } from "@zoonk/utils/reading-script";
+import { countBasicSignLessons } from "@zoonk/utils/script-signs";
 
 /**
  * What a lesson asks of its learner follows where it sits: the `first` five lessons of a beginner
@@ -8,11 +9,8 @@ import { getReadingScripts } from "@zoonk/utils/reading-script";
 type LanguageLessonStage = "basic" | "first" | "independent" | "proficient";
 
 export type LanguageLessonPlace = {
-  /**
-   * One of the chapters that open a beginner course. Any of them can be a newcomer's first after
-   * the greetings, since learners move chapters.
-   */
-  earlyChapter?: boolean;
+  /** How many chapters of its beginner course come before its own; null outside of one. */
+  chaptersBefore?: number | null;
   /** 1 to 5 for the lessons that open a beginner course; null for every other lesson. */
   firstLesson?: number | null;
   learnerLanguage: string;
@@ -25,8 +23,11 @@ export type LanguageLessonPlace = {
 /** A course opens with its first chapter's five lessons, which assume nothing. */
 export const FIRST_LESSONS = 5;
 
-/** How many chapters open a beginner course. */
-export const EARLY_CHAPTERS = 4;
+/**
+ * How many chapters open a beginner course. Any of them can be a newcomer's first after the
+ * greetings, since learners move chapters.
+ */
+const EARLY_CHAPTERS = 4;
 
 const FIRST_WRITING_LESSON = 3;
 
@@ -101,6 +102,11 @@ export type LanguageLessonStageRules = {
   maxTheirWords: number | null;
   /** The most tiles a line built has, counted without the wrong ones. */
   maxTiles: number;
+  /**
+   * Lines are written in kana, with no kanji, while the course's reading lessons still teach kana.
+   * Chinese and Korean have one way to be written, so theirs always take it.
+   */
+  kana: boolean;
   /** Null above beginner. */
   maxSpoken: SpokenLimits | null;
   /** Code picks every wrong option and extra tile, from what the lesson and its chapter show. */
@@ -163,8 +169,24 @@ function readSpokenLimits({
   };
 }
 
+function writesInKana({
+  chaptersBefore,
+  learnerLanguage,
+  stage,
+  targetLanguage,
+}: Pick<LanguageLessonPlace, "chaptersBefore" | "learnerLanguage" | "targetLanguage"> & {
+  stage: LanguageLessonStage;
+}): boolean {
+  if (getBaseLanguage(targetLanguage) !== "ja") {
+    return false;
+  }
+
+  const kanaChapters = countBasicSignLessons({ readerLanguage: learnerLanguage, targetLanguage });
+  return stage === "first" || (stage === "basic" && (chaptersBefore ?? Infinity) < kanaChapters);
+}
+
 export function readStageRules({
-  earlyChapter = false,
+  chaptersBefore,
   firstLesson,
   learnerLanguage,
   level,
@@ -175,7 +197,8 @@ export function readStageRules({
   const lesson = firstLesson ?? FIRST_LESSONS;
   const picksWrongOptions = stage === "first" || stage === "basic";
   const first = stage === "first";
-  const early = first || (stage === "basic" && earlyChapter);
+  const opens = (chaptersBefore ?? Infinity) < EARLY_CHAPTERS;
+  const early = first || (stage === "basic" && opens);
   const { said, tiles } = firstLesson === 1 ? OPENING_LINE : LINE_LENGTHS[stage];
 
   const romanize =
@@ -184,6 +207,7 @@ export function readStageRules({
   const typesNewScript = romanize && !isSameLanguage({ learnerLanguage, targetLanguage });
 
   return {
+    kana: writesInKana({ chaptersBefore, learnerLanguage, stage, targetLanguage }),
     maxMeaningTiles: picksWrongOptions ? MAX_MEANING_TILES : null,
     maxSaidWords: said,
     maxScreens: MAX_SCREENS[stage],

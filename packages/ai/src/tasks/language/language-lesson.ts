@@ -1,5 +1,5 @@
 import "server-only";
-import { getBaseLanguage, isWrittenWithoutSpaces } from "@zoonk/utils/languages";
+import { isWrittenWithoutSpaces } from "@zoonk/utils/languages";
 import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServedSpeed, type ServiceTier } from "../../provider-options";
@@ -50,7 +50,7 @@ export function getSystemPrompt({
   ...place
 }: Pick<
   LanguageLessonParams,
-  "earlyChapter" | "firstLesson" | "learnerLanguage" | "level" | "scene" | "targetLanguage"
+  "chaptersBefore" | "firstLesson" | "learnerLanguage" | "level" | "scene" | "targetLanguage"
 > & {
   addendum?: string;
   patternTable?: boolean;
@@ -74,7 +74,7 @@ export function getSystemPrompt({
       chats: !wholeLesson || usesTiles,
       first: stage === "first",
       independent: stage === "independent",
-      kana: stage === "first" && getBaseLanguage(targetLanguage) === "ja",
+      kana: shape.kana,
       named: getLearnerName(targetLanguage) !== null,
       opening: place.firstLesson === 1,
       patternTable: patternTable && !wholeLesson,
