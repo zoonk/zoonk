@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.BrandCoursePicture
 import com.zoonk.android.ui.components.EmptyState
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.api.models.BrandProductSummary
 import com.zoonk.api.models.CompanyCourse
 
@@ -132,7 +133,13 @@ private fun LazyGridScope.heading(
     key: String,
     isProduct: Boolean = false,
     title: @Composable () -> String,
-) = wide(key = key) { SectionHeader(title(), Modifier.padding(top = if (isProduct) 40.dp else 32.dp, bottom = 12.dp)) }
+) = wide(key = key) {
+    WholeWordsText(
+        title(),
+        if (isProduct) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+        Modifier.padding(top = if (isProduct) 40.dp else 32.dp, bottom = 12.dp).semantics { heading() },
+    )
+}
 
 private val TOP = 24.dp
 private val AFTER_LEAD = 24.dp

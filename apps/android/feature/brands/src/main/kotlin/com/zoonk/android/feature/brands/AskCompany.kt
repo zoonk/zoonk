@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -39,7 +40,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.BrandProfile
 import kotlinx.coroutines.launch
@@ -120,7 +121,7 @@ private fun WantedForm(
     words: TextFieldState,
     action: @Composable () -> Unit,
 ) = Column(Modifier.widthIn(max = BRAND_COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    SectionHeader(title)
+    WholeWordsText(title, MaterialTheme.typography.titleLarge, Modifier.semantics { heading() })
     OutlinedTextField(
         state = words,
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },

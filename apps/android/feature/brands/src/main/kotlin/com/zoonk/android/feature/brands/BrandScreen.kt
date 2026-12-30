@@ -43,7 +43,6 @@ import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.api.models.BrandOpeningSummary
 import com.zoonk.api.models.BrandProductSummary
@@ -152,11 +151,9 @@ internal fun BrandProfileScreen(
 @Composable
 private fun VisitSite(domain: String) {
     val context = LocalContext.current
-    BottomBar(columnWidth = BRAND_COLUMN_WIDTH) {
-        TaskActions { main ->
-            Button(onClick = { openWebPage(context, "https://$domain") }, modifier = main) {
-                Text(stringResource(R.string.brands_visit, domain))
-            }
+    TaskActions { main ->
+        Button(onClick = { openWebPage(context, "https://$domain") }, modifier = main) {
+            Text(stringResource(R.string.brands_visit, domain))
         }
     }
 }
