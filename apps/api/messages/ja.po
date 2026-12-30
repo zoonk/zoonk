@@ -41,15 +41,15 @@ msgid "Step {current, number} of {total, number}"
 msgstr "ステップ{current, number}（全{total, number}ステップ）"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool}はページやコース、お客さまからの質問と、お客さまが共有した名前やメールアドレスを確認できます。編集案を提案できますが、チームが承認するまで変更は反映されません。"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "どの企業ですか？"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "wdrFbL"
-msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool}はページやコース、お客さまからの質問と、お客さまが共有した名前やメールアドレスを確認できます。編集案を提案できますが、チームが承認するまで変更は反映されません。"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"

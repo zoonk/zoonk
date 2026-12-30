@@ -292,7 +292,7 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         onClick={() => buddy.open(offer)}
         render={
           <Button
-            className="with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+            className="question-ask with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
             data-slot="question-ask"
             size="lg"
             type="button"

@@ -1,17 +1,23 @@
 import { FirstShape } from "@/components/first-shape";
+import { OpenPlan } from "@/components/open-plan";
 import { SitePageFrame } from "@/components/site-page";
 import { UnclaimedState } from "@/components/unclaimed-state";
+import { opensPlan } from "@/lib/open-plan";
 import { getCompanySite, hasAcademy } from "@/lib/site";
 import { Suspense } from "react";
 
 async function CompanyFrame({ children }: { children: React.ReactNode }) {
   const site = await getCompanySite();
 
-  return hasAcademy(site) ? (
-    <SitePageFrame site={site}>{children}</SitePageFrame>
-  ) : (
-    <UnclaimedState site={site} />
-  );
+  if (!hasAcademy(site)) {
+    return <UnclaimedState site={site} />;
+  }
+
+  if (await opensPlan(site)) {
+    return <OpenPlan />;
+  }
+
+  return <SitePageFrame site={site}>{children}</SitePageFrame>;
 }
 
 /** The company's own pages, open to everyone. The bar stays as someone goes between them. */

@@ -94,6 +94,7 @@
     "./components/speech/learner-speech-provider": "./src/components/speech/learner-speech-provider.tsx",
     "./components/usage-data/usage-data-notice": "./src/components/usage-data/usage-data-notice.tsx",
     "./components/usage-data/usage-notice-script": "./src/components/usage-data/usage-notice-script.tsx",
+    "./components/use-another-account": "./src/components/use-another-account.tsx",
     "./conversation/conversation-page": "./src/conversation/conversation-page.tsx",
     "./data/courses/course-href": "./src/data/courses/course-href.ts",
     "./essay/answer-page": "./src/essay/answer-page.tsx",

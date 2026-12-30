@@ -3,6 +3,7 @@ import { AccountContent, AccountFrame } from "@/components/account/account-frame
 import { getMyCompanies } from "@zoonk/core/brands/sites/companies";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { ChevronRightIcon } from "lucide-react";
@@ -62,7 +63,7 @@ async function Companies() {
   return (
     <AccountFrame person={{ name }}>
       <AccountContent>
-        <h1 className="text-title text-balance">{t("Which company?")}</h1>
+        <DecisionHeading title={t("Which company?")} />
         <ul className="flex flex-col gap-2">
           {companies.map(({ color, hostname, id, logo, name: company }) => (
             <li key={id}>

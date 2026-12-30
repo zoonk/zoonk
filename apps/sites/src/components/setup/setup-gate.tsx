@@ -1,11 +1,11 @@
 import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { getExtracted } from "next-intl/server";
-import { UseAnotherAccount } from "../dashboard/use-another-account";
 
 /**
  * What anyone who isn't on the team gets at the address of a company that hasn't gone live: a way to

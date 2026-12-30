@@ -10,7 +10,7 @@ const BILLING = "/dashboard/settings/billing";
 
 /** On a computer an offer that is the page's whole content is centered in its bar's width, as a login gate is. */
 const LONE_OFFER_CLASS =
-  "lg:has-[+[data-slot=bottom-bar]:last-child]:**:data-[slot=empty-header]:items-center lg:has-[+[data-slot=bottom-bar]:last-child]:**:data-[slot=empty]:text-center lg:has-[+[data-slot=bottom-bar]:last-child]:grid lg:has-[+[data-slot=bottom-bar]:last-child]:flex-1 lg:has-[+[data-slot=bottom-bar]:last-child]:place-items-center lg:has-[+[data-slot=bottom-bar]:last-child]:[--page-measure:100%]";
+  "group/offer lg:has-[+[data-slot=bottom-bar]:last-child]:grid lg:has-[+[data-slot=bottom-bar]:last-child]:flex-1 lg:has-[+[data-slot=bottom-bar]:last-child]:place-items-center lg:has-[+[data-slot=bottom-bar]:last-child]:[--page-measure:100%]";
 
 /**
  * What paying adds, where it would be; with `isMain`, subscribing is the page's one way on, in its
@@ -51,8 +51,8 @@ export function SubscribeInvite({
     return (
       <>
         <div className={LONE_OFFER_CLASS}>
-          <Empty className="w-auto">
-            <EmptyHeader>
+          <Empty className="w-auto lg:group-has-[+[data-slot=bottom-bar]:last-child]/offer:text-center">
+            <EmptyHeader className="lg:group-has-[+[data-slot=bottom-bar]:last-child]/offer:items-center">
               <EmptyMedia variant="icon">
                 <LockIcon aria-hidden="true" />
               </EmptyMedia>

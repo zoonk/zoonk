@@ -61,7 +61,7 @@ internal fun runningMock(
 
 internal fun currentSection(
     section: Int = 0,
-    questions: String = "${question(ITEM_ONE, 1, "What is 1 + 1?")},${question(ITEM_TWO, 2, "What is 1 + 2?")}",
+    questions: String = "${question(ITEM_ONE, 1, "What is one plus one?")},${question(ITEM_TWO, 2, "What is one plus two?")}",
     drafts: String = "",
     kind: String = "null",
     questionTotal: Int = if (questions.isEmpty()) 0 else 2,

@@ -690,7 +690,6 @@ msgid "The page’s owner"
 msgstr "Właściciel strony"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Użyj innego konta"
@@ -3042,11 +3041,6 @@ msgstr "W tych zgłoszeniach nie znaleźliśmy pytania, które klienci zadają 
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Zobacz problem"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Nie udało się wylogować. Spróbuj ponownie."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

@@ -690,7 +690,6 @@ msgid "The page’s owner"
 msgstr "페이지 소유자"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "다른 계정 사용하기"
@@ -3042,11 +3041,6 @@ msgstr "이 티켓에서 고객이 반복해서 묻는 질문을 찾지 못했�
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "문제 보기"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "로그아웃하지 못했어요. 다시 시도해 보세요."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

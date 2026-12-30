@@ -31,6 +31,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Approve changes") };
 }
 
+/** Who asks for it and why. A person's picture needs more room under the title than a line does. */
+function Proposal(
+  review: React.ComponentProps<typeof ProposedBy> & React.ComponentProps<typeof ReviewReason>,
+) {
+  return (
+    <div className="flex flex-col gap-3 pt-1 empty:hidden">
+      <ProposedBy {...review} />
+      <ReviewReason {...review} />
+    </div>
+  );
+}
+
 async function Review({ params }: Props) {
   const { batchId } = await params;
   const [review, session] = await Promise.all([getBrandChangeReview({ batchId }), getSession()]);
@@ -66,8 +78,7 @@ async function Review({ params }: Props) {
   const content = (
     <>
       <ApprovalHeading company={company} title={title}>
-        <ProposedBy {...review} />
-        <ReviewReason {...review} />
+        <Proposal {...review} />
       </ApprovalHeading>
       <ReviewedChanges {...review} />
       {canDecide && making && <MakeMedia {...making} />}

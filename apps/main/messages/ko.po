@@ -2040,6 +2040,16 @@ msgid "Which company?"
 msgstr "어느 기업인가요?"
 
 #: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "{brand}에서 사용하는 계정으로 로그인하세요"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "{email} 계정으로 Zoonk에 로그인되어 있어요."
+
+#: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -2311,11 +2321,6 @@ msgstr "이 계정으로는 초대를 받을 수 없어요"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "{email}(으)로 로그인되어 있어요. 다른 이메일로 보낸 초대이거나 만료되었을 수 있어요."
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "다른 계정 사용하기"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"

@@ -2040,6 +2040,16 @@ msgid "Which company?"
 msgstr "どの企業ですか？"
 
 #: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "{brand}で利用しているアカウントでログイン"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "{email}としてZoonkにログインしています。"
+
+#: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -2311,11 +2321,6 @@ msgstr "このアカウント宛ての招待ではありません"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "{email}でログインしています。別のメールアドレス宛ての招待か、有効期限が切れている可能性があります。"
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "別のアカウントを使う"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"

@@ -690,7 +690,6 @@ msgid "The page’s owner"
 msgstr "Propietario de la página"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Usar otra cuenta"
@@ -3042,11 +3041,6 @@ msgstr "No encontramos en estos tickets una pregunta que los clientes repitan."
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Ver problema"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "No pudimos cerrar tu sesión. Inténtalo de nuevo."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

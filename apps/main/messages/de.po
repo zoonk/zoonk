@@ -2040,6 +2040,16 @@ msgid "Which company?"
 msgstr "Um welches Unternehmen geht es?"
 
 #: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "Melde dich mit dem Konto an, das du bei {brand} verwendest"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "Du bist bei Zoonk als {email} angemeldet."
+
+#: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -2311,11 +2321,6 @@ msgstr "Diese Einladung gilt nicht für dieses Konto"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "Du bist als {email} angemeldet. Vielleicht ist die Einladung für eine andere E-Mail-Adresse oder sie ist abgelaufen."
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "Anderes Konto verwenden"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"

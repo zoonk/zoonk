@@ -2,6 +2,7 @@
 
 import { AuthBar } from "@/components/auth-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
@@ -23,21 +24,32 @@ function CompanyOption({ color, id, logo, name }: Company) {
 
 /**
  * The browser posts it by itself, so it works before the page wakes up and may lead to an app.
- * `children` says who's asking and for what.
+ * `mark` says who's asking and `title` for what.
  */
 export function ConnectForm({
-  children,
   companies,
+  mark,
   oauthQuery,
+  title,
   tool,
 }: {
-  children: React.ReactNode;
   companies: Company[];
+  mark: React.ReactNode;
   oauthQuery: string;
+  title: string;
   tool: string;
 }) {
   const t = useExtracted();
   const [first, second] = companies;
+
+  const access = (
+    <p className="text-sm text-balance">
+      {t(
+        "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves.",
+        { tool },
+      )}
+    </p>
+  );
 
   return (
     <form
@@ -47,7 +59,9 @@ export function ConnectForm({
       method="post"
     >
       <div className="my-auto flex w-full max-w-sm flex-col gap-7 pb-10">
-        {children}
+        <DecisionHeading mark={mark} title={title}>
+          {!second && access}
+        </DecisionHeading>
         <input name={QUERY_FIELD} type="hidden" value={oauthQuery} />
         {second ? (
           <RadioGroup
@@ -63,12 +77,7 @@ export function ConnectForm({
         ) : (
           <input name={COMPANY_FIELD} type="hidden" value={first?.id} />
         )}
-        <p className="text-sm text-balance">
-          {t(
-            "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves.",
-            { tool },
-          )}
-        </p>
+        {second && access}
       </div>
       <AuthBar>
         <QuietAction name="answer" type="submit" value="cancel">
