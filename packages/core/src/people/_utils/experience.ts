@@ -75,15 +75,25 @@ export function sortRoles(roles: readonly RoleRow[]): RoleRow[] {
   return roles.toSorted(compareRoles);
 }
 
-/** Every job at one company, or time at one school, under its name once. */
-export function groupByPlace(roles: readonly RoleRow[]): RoleRow[][] {
-  const places = Map.groupBy(sortRoles(roles), (role) =>
-    toLinkedBrand(role)
-      ? `${role.kind}:brand:${role.organizationId}`
-      : `${role.kind}:name:${normalizeString(role.placeName)}`,
-  );
+function getPlaceKey(role: RoleRow): string {
+  return toLinkedBrand(role)
+    ? `${role.kind}:brand:${role.organizationId}`
+    : `${role.kind}:name:${normalizeString(role.placeName)}`;
+}
 
-  return [...places.values()];
+/**
+ * One line of time, with jobs that follow each other at one company under its name once. A company
+ * they came back to is there again, so the years never run backwards.
+ */
+export function groupByPlace(roles: readonly RoleRow[]): RoleRow[][] {
+  const sorted = sortRoles(roles);
+
+  const starts = sorted.flatMap((role, index) => {
+    const later = sorted[index - 1];
+    return later && getPlaceKey(later) === getPlaceKey(role) ? [] : [index];
+  });
+
+  return starts.map((start, index) => sorted.slice(start, starts[index + 1]));
 }
 
 export function toPlace(roles: readonly RoleRow[]) {
