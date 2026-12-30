@@ -336,11 +336,9 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
   process.stdout.write("Every production app now serves this release\n");
 }
 
+/** Lab only: Main built several times from one commit, like a release, with and without turbo's cache. */
 export async function deploy(target: Target): Promise<void> {
-  const [teamSlug, access] = await Promise.all([
-    target === "preview" ? getTeamSlug() : "",
-    target === "preview" ? getPreviewAccess() : null,
-  ]);
+  const [teamSlug, access] = await Promise.all([getTeamSlug(), getPreviewAccess()]);
 
   const urls = {
     adminAppUrl: getAppUrl({ app: "admin", target, teamSlug }),
@@ -350,12 +348,38 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const deployments = await finishAll({
-    failure: `${target} deployment(s) failed`,
-    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
-  });
+  const project = getProject("main");
+  const env = getAppEnv({ access, project, target, urls });
 
-  if (target === "production") {
-    await promote(deployments);
-  }
+  const builds = [1, 2, 3].flatMap(() => [
+    { label: "copy", turbo: "" },
+    { label: "no copy", turbo: "--cache=local:,remote:" },
+  ]);
+
+  await Promise.allSettled(
+    builds.map(async ({ label, turbo }) => {
+      const response = await vercel({
+        body: {
+          build: { env: { ...env, ...getBuildEnv({ saves: false }), LAB_TURBO: turbo } },
+          env,
+          gitSource: {
+            ref: requiredEnv("DEPLOY_REF"),
+            repoId: requiredEnv("GITHUB_REPOSITORY_ID"),
+            sha: requiredEnv("DEPLOY_SHA"),
+            type: "github",
+          },
+          meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: `pack ${label}` },
+          name: project.name,
+          project: project.id,
+        },
+        method: "POST",
+        path: "/v13/deployments",
+        query: { forceNew: "1" },
+      });
+
+      const { id } = z.object({ id: z.string() }).parse(response);
+      process.stdout.write(`LAB ${label} | ${id}\n`);
+      await waitForDeployment({ app: `main ${label}`, id, onDomain: false, target });
+    }),
+  );
 }
