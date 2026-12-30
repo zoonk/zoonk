@@ -503,6 +503,17 @@ describe(hearSpokenSentence, () => {
     expect(assessPronunciation).not.toHaveBeenCalled();
   });
 
+  it("tells how a Japanese line with its words turned around sounds", async () => {
+    transcribe("お願いします、もう一度。");
+    readsAloudAs("onegaishimasu, mōichido");
+    vi.mocked(changesLine).mockResolvedValue(true);
+
+    await expect(hearSpokenSentence(japanese)).resolves.toMatchObject({
+      match: { isCorrect: false },
+      transcriptRomanization: "onegaishimasu, mōichido",
+    });
+  });
+
   it("writes how a missed line sounds from the line itself when it has every word", async () => {
     transcribe("Меня зовут Анна.");
 

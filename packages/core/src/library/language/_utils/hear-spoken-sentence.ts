@@ -188,7 +188,8 @@ class Hearing {
   }
 
   private async withSound(heard: HeardSentence): Promise<HeardSentence> {
-    if (heard.match.words.every((word) => word.status === "correct")) {
+    // Said as it's written, it sounds as the line does; turned around, it doesn't.
+    if (heard.match.isCorrect && heard.match.words.every((word) => word.status === "correct")) {
       return heard;
     }
 
