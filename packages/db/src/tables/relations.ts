@@ -1,7 +1,5 @@
 import { defineRelations } from "drizzle-orm";
-import * as schema from "./index";
-
-const { academyShelfTitles: _shelfTitles, academyShelves: _shelves, ...tables } = schema;
+import * as tables from "./index";
 
 export const relations = defineRelations(tables, (r) => ({
   academyCourses: {

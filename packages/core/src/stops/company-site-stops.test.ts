@@ -264,7 +264,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
   trickster: async () => {
     const { fight, fixture } = await reachedStageEnd();
     await settleBefore({ fixture, position: fight.position });
-    return { fixture, stopKey: `boss:${fight.stage}` };
+    return { fixture, stopKey: `boss:${fight.stageId}` };
   },
 };
 

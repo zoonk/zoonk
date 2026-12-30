@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
 import { brandOpenings, brandProblems } from "./brands";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { courses } from "./courses";
 import {
   contentAudience,
@@ -363,14 +363,9 @@ export const planItems = pgTable(
     position: integer().notNull(),
     skillId: uuid("skill_id"),
     /**
-     * Written for the release before `stage_id`, which reads one stage up to each closer: the `stage_id`
-     * that closer follows. Core reads it only where that release saved the path.
-     */
-    stage: smallint(),
-    /**
      * The stage a lesson is in or a closer follows: up to four lessons of one visit to a chapter. The id
      * never changes or goes to another stage; its number on screen is its place among the stages that
-     * hold a lesson. Null outside a stage. Required once released.
+     * hold a lesson. Null outside a stage.
      */
     stageId: smallint("stage_id"),
     status: planItemStatus()
@@ -382,6 +377,7 @@ export const planItems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ stage: smallint() }),
   },
   (t) => [
     foreignKey({

@@ -144,7 +144,7 @@ export async function examTestGoalFixture({
     ),
     Promise.all(
       skills.map((skill, position) =>
-        planItemFixture({ planId: plan.id, position, skillId: skill.id, stage: 1 }),
+        planItemFixture({ planId: plan.id, position, skillId: skill.id, stageId: 1 }),
       ),
     ),
   ]);

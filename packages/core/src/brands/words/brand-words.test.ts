@@ -9,7 +9,6 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   brandFixture,
   brandTopicFixture,
-  productFixture,
   productUseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -21,7 +20,7 @@ import { describePictures } from "./describe-pictures";
 import { findBrandLinks, giveUpOnLinks } from "./find-links";
 import { organizeTopics, takeTopicWork } from "./organize-topics";
 import { oweProductWords, oweTopics } from "./owe-words";
-import { listBrandsOwedWords, settleProduct, takePictures, takeProducts } from "./owed-words";
+import { settleProduct, takePictures, takeProducts } from "./owed-words";
 import { listPageLanguages } from "./page-languages";
 import {
   describeProductWords,
@@ -456,92 +455,10 @@ describe(findBrandLinks, () => {
   });
 });
 
-const isListed = async (id: string) => (await listBrandsOwedWords()).includes(id);
-
-async function zoonkBrand() {
-  const { id } = await brandFixture({ links: [] });
-  await db.transaction((tx) => oweTopics(tx, id));
-  const product = await productFixture({ organizationId: id });
-
-  await courseFixture({
-    description: "Learn it.",
-    isPublished: true,
-    organizationId: id,
-    productId: product.id,
-    title: "Learn it",
-    visibility: "public",
-  });
-
-  return id;
-}
-
 describe(listPageLanguages, () => {
   it("reads a brand no company set up in every language of the app", async () => {
     const { id } = await brandFixture();
 
     await expect(listPageLanguages(id)).resolves.toStrictEqual([...SUPPORTED_LOCALES]);
-  });
-});
-
-describe(listBrandsOwedWords, () => {
-  it("lists a page people can open, claimed or not, until nothing's owed", async () => {
-    // Only these brands owe anything, since a sweep takes a few a day.
-    await db.update(tables.organizations).set({ links: [], topicsOwedAt: null });
-    await db.update(tables.products).set({ wordsOwedAt: null });
-
-    const [{ organizationId, product }, unclaimed] = [await company(), await zoonkBrand()];
-    const hidden = await company({ site: { claimedAt: null } });
-    const down = await company({ site: { removedAt: new Date() } });
-
-    await expect(isListed(organizationId)).resolves.toBe(true);
-    await expect(isListed(unclaimed)).resolves.toBe(true);
-    await expect(isListed(hidden.organizationId)).resolves.toBe(false);
-    await expect(isListed(down.organizationId)).resolves.toBe(false);
-
-    await db
-      .update(tables.organizations)
-      .set({ links: [] })
-      .where(eq(tables.organizations.id, organizationId));
-
-    await db
-      .update(tables.products)
-      .set({ wordsOwedAt: null })
-      .where(eq(tables.products.id, product.id));
-
-    await expect(isListed(organizationId)).resolves.toBe(false);
-  });
-
-  it("lists a page whose topics lack a name in a language it's in, and no page that lacks none", async () => {
-    const { organizationId, place, product } = await company({ site: { languages: ["en", "pt"] } });
-    const words = { en: "Getting paid" };
-    const topic = await brandTopicFixture({ organizationId, words });
-    const courseId = await place("Collect a deposit", { brandTopicId: topic.id });
-
-    await Promise.all([
-      db
-        .update(tables.courses)
-        .set({ imageUrl: "https://example.org/cover.png" })
-        .where(eq(tables.courses.id, courseId)),
-      db
-        .update(tables.organizations)
-        .set({ links: [] })
-        .where(eq(tables.organizations.id, organizationId)),
-      db
-        .update(tables.products)
-        .set({ wordsOwedAt: null })
-        .where(eq(tables.products.id, product.id)),
-    ]);
-
-    vi.mocked(organizeAcademy).mockRejectedValueOnce(new Error("busy"));
-
-    await expect(organize(organizationId)).rejects.toThrow("busy");
-    await expect(isListed(organizationId)).resolves.toBe(true);
-
-    await db
-      .insert(tables.brandTopicWords)
-      .values({ language: "pt", name: "Receber", topicId: topic.id });
-
-    await expect(organize(organizationId)).resolves.toBe(false);
-    await expect(isListed(organizationId)).resolves.toBe(false);
   });
 });

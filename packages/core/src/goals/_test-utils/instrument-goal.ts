@@ -46,7 +46,7 @@ export async function listPathLessons(goalId: string) {
       id: true,
       kind: true,
       lessonId: true,
-      stage: true,
+      stageId: true,
       status: true,
       titleSnapshot: true,
     },

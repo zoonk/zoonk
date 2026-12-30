@@ -103,7 +103,7 @@ export function checkpointItemFixture({
   position: number;
   stage?: number;
 }) {
-  return planItemFixture({ kind, planId, position, stage, titleSnapshot: `Test ${kind}` });
+  return planItemFixture({ kind, planId, position, stageId: stage, titleSnapshot: `Test ${kind}` });
 }
 
 /** The first stage's two lessons are done, so its fight is next, before a lesson of stage two. */
@@ -115,7 +115,7 @@ export async function reachedFightFixture({ itemsPerSkill }: { itemsPerSkill?: n
   await Promise.all([
     db
       .update(tables.planItems)
-      .set({ position: 5, stage: 2, stageId: 2 })
+      .set({ position: 5, stageId: 2 })
       .where(eq(tables.planItems.id, foundRow(third).id)),
     db
       .update(tables.planItems)
