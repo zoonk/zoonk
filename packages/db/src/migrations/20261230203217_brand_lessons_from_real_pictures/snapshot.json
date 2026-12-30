@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "4caaa55e-ecd9-4752-b6ee-4d27e3769f59",
-  "prevIds": [
-    "cbc15eda-6398-4bb5-9d60-2856822be86d"
-  ],
+  "prevIds": ["cbc15eda-6398-4bb5-9d60-2856822be86d"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_attachments"
-      ],
+      "statementTarget": ["table", "public", "brand_attachments"],
       "writes": [
         "s|tbl|public.brand_attachments",
         "n|tbl|public.brand_attachments",
@@ -22,17 +16,11 @@
         "n|type|public.brand_attachments",
         "n|rel|public.brand_attachments_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_finishes"
-      ],
+      "statementTarget": ["table", "public", "brand_finishes"],
       "writes": [
         "s|tbl|public.brand_finishes",
         "n|tbl|public.brand_finishes",
@@ -41,17 +29,11 @@
         "n|type|public.brand_finishes",
         "n|rel|public.brand_finishes_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_lesson_days"
-      ],
+      "statementTarget": ["table", "public", "brand_lesson_days"],
       "writes": [
         "s|tbl|public.brand_lesson_days",
         "n|tbl|public.brand_lesson_days",
@@ -60,17 +42,11 @@
         "n|type|public.brand_lesson_days",
         "n|rel|public.brand_lesson_days_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_screen_days"
-      ],
+      "statementTarget": ["table", "public", "brand_screen_days"],
       "writes": [
         "s|tbl|public.brand_screen_days",
         "n|tbl|public.brand_screen_days",
@@ -79,63 +55,37 @@
         "n|type|public.brand_screen_days",
         "n|rel|public.brand_screen_days_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "brand_problems",
-        "ask_count"
-      ],
+      "statementTarget": ["column", "public", "brand_problems", "ask_count"],
       "writes": [
         "s|col|public.brand_problems.ask_count",
         "n|col|public.brand_problems.ask_count",
         "e|col|public.brand_problems.ask_count"
       ],
-      "reads": [
-        "n|tbl|public.brand_problems",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "brand_problems",
-        "from_visitor"
-      ],
+      "statementTarget": ["column", "public", "brand_problems", "from_visitor"],
       "writes": [
         "s|col|public.brand_problems.from_visitor",
         "n|col|public.brand_problems.from_visitor",
         "e|col|public.brand_problems.from_visitor"
       ],
-      "reads": [
-        "n|tbl|public.brand_problems",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "media_assets",
-        "clip_url"
-      ],
+      "statementTarget": ["column", "public", "media_assets", "clip_url"],
       "writes": [
         "s|col|public.media_assets.clip_url",
         "n|col|public.media_assets.clip_url",
         "e|col|public.media_assets.clip_url"
       ],
-      "reads": [
-        "n|tbl|public.media_assets",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.media_assets", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -221,11 +171,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_attachments"
-      ],
+      "statementTarget": ["table", "public", "brand_attachments"],
       "writes": [
         "s|fk|public.brand_attachments.brand_attachments_media_asset_id_fkey",
         "n|fk|public.brand_attachments.brand_attachments_media_asset_id_fkey",
@@ -244,11 +190,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_attachments"
-      ],
+      "statementTarget": ["table", "public", "brand_attachments"],
       "writes": [
         "s|fk|public.brand_attachments.brand_attachments_organization_id_fkey",
         "n|fk|public.brand_attachments.brand_attachments_organization_id_fkey",
@@ -267,11 +209,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_attachments"
-      ],
+      "statementTarget": ["table", "public", "brand_attachments"],
       "writes": [
         "s|fk|public.brand_attachments.brand_attachments_uploaded_by_id_fkey",
         "n|fk|public.brand_attachments.brand_attachments_uploaded_by_id_fkey",
@@ -290,11 +228,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_finishes"
-      ],
+      "statementTarget": ["table", "public", "brand_finishes"],
       "writes": [
         "s|fk|public.brand_finishes.brand_finishes_organization_id_fkey",
         "n|fk|public.brand_finishes.brand_finishes_organization_id_fkey",
@@ -313,11 +247,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_finishes"
-      ],
+      "statementTarget": ["table", "public", "brand_finishes"],
       "writes": [
         "s|fk|public.brand_finishes.brand_finishes_user_id_fkey",
         "n|fk|public.brand_finishes.brand_finishes_user_id_fkey",
@@ -336,11 +266,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_lesson_days"
-      ],
+      "statementTarget": ["table", "public", "brand_lesson_days"],
       "writes": [
         "s|fk|public.brand_lesson_days.brand_lesson_days_lesson_id_fkey",
         "n|fk|public.brand_lesson_days.brand_lesson_days_lesson_id_fkey",
@@ -359,11 +285,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_screen_days"
-      ],
+      "statementTarget": ["table", "public", "brand_screen_days"],
       "writes": [
         "s|fk|public.brand_screen_days.brand_screen_days_step_id_fkey",
         "n|fk|public.brand_screen_days.brand_screen_days_step_id_fkey",
@@ -979,14 +901,10 @@
         "table": "brand_attachments",
         "name": "brand_attachments_media_asset_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "media_asset_id"
-        ],
+        "columns": ["media_asset_id"],
         "schemaTo": "public",
         "tableTo": "media_assets",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -999,14 +917,10 @@
         "table": "brand_attachments",
         "name": "brand_attachments_organization_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1019,14 +933,10 @@
         "table": "brand_attachments",
         "name": "brand_attachments_uploaded_by_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "uploaded_by_id"
-        ],
+        "columns": ["uploaded_by_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1039,14 +949,10 @@
         "table": "brand_finishes",
         "name": "brand_finishes_organization_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1059,14 +965,10 @@
         "table": "brand_finishes",
         "name": "brand_finishes_user_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "user_id"
-        ],
+        "columns": ["user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1079,14 +981,10 @@
         "table": "brand_lesson_days",
         "name": "brand_lesson_days_lesson_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "lesson_id"
-        ],
+        "columns": ["lesson_id"],
         "schemaTo": "public",
         "tableTo": "library_lessons",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1099,14 +997,10 @@
         "table": "brand_screen_days",
         "name": "brand_screen_days_step_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "step_id"
-        ],
+        "columns": ["step_id"],
         "schemaTo": "public",
         "tableTo": "library_steps",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1118,10 +1012,7 @@
         "schema": "public",
         "table": "brand_finishes",
         "name": "brand_finishes_pkey",
-        "columns": [
-          "user_id",
-          "lesson_id"
-        ],
+        "columns": ["user_id", "lesson_id"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1132,10 +1023,7 @@
         "schema": "public",
         "table": "brand_lesson_days",
         "name": "brand_lesson_days_pkey",
-        "columns": [
-          "lesson_id",
-          "day"
-        ],
+        "columns": ["lesson_id", "day"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1146,10 +1034,7 @@
         "schema": "public",
         "table": "brand_screen_days",
         "name": "brand_screen_days_pkey",
-        "columns": [
-          "step_id",
-          "day"
-        ],
+        "columns": ["step_id", "day"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1160,9 +1045,7 @@
         "schema": "public",
         "table": "brand_attachments",
         "name": "brand_attachments_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
