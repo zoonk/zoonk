@@ -34,8 +34,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.feature.placementtest.TestOfferCard
-import com.zoonk.android.feature.stages.levelName
 import com.zoonk.android.feature.skilltest.SkillTestQuery
+import com.zoonk.android.feature.stages.levelName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
