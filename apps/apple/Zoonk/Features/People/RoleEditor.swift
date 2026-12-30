@@ -31,14 +31,25 @@ struct MonthChoice: View {
 private struct RoleDateField: View {
   let title: Text
   @Binding var date: RoleDate
+  var ongoing = false
+  @ScaledMetric private var rowHeight = 36.0
   var body: some View {
     Section {
-      AccessibilityStack(spacing: 10) {
-        MonthChoice(month: $date.month)
-        TextField(text: $date.year) {
-          Text("Year", tableName: "People", comment: "A four-digit year.")
-        }.keyboardType(.numberPad)
-      }
+      Group {
+        if ongoing {
+          Text(
+            "Now", tableName: "People",
+            comment: "In the place of a job's end, while somebody still has it."
+          ).foregroundStyle(.mutedForeground)
+        } else {
+          AccessibilityStack(spacing: 10) {
+            MonthChoice(month: $date.month)
+            TextField(text: $date.year) {
+              Text("Year", tableName: "People", comment: "A four-digit year.")
+            }.keyboardType(.numberPad)
+          }
+        }
+      }.frame(minHeight: rowHeight)
     } header: {
       title
     }
@@ -52,7 +63,8 @@ struct RoleEditor: View {
   @State private var title: String
   @State private var place: String
   @State private var line: String
-  @State private var current: Bool
+  @State private var pickedCurrent: Bool?
+  @State private var hadCurrentJob: Bool
   @State private var start: RoleDate
   @State private var end: RoleDate
   @State private var picked: Brand?
@@ -71,13 +83,18 @@ struct RoleEditor: View {
     _title = State(initialValue: role?.title ?? "")
     _place = State(initialValue: role?.placeName ?? "")
     _line = State(initialValue: role?.line ?? "")
-    _current = State(initialValue: role?.isCurrent ?? !school)
+    _pickedCurrent = State(initialValue: role?.isCurrent)
+    _hadCurrentJob = State(
+      initialValue: page.experience.contains { place in
+        place.kind == .work && place.roles.contains(where: \.isCurrent)
+      })
     _start = State(initialValue: RoleDate(role?.started?.value1))
     _end = State(initialValue: RoleDate(role?.ended?.value1))
     _picked = State(initialValue: company?.brand?.value1.mark)
     _organization = State(initialValue: role?.organizationId)
   }
 
+  private var current: Bool { pickedCurrent ?? (!school && !hadCurrentJob) }
   private var reversed: Bool {
     guard !current, let first = start.number, let last = end.number else { return false }
     return first * 12 + (start.selectedMonth ?? 1) > last * 12 + (end.selectedMonth ?? 12)
@@ -125,16 +142,15 @@ struct RoleEditor: View {
       company
       RoleDateField(
         title: Text("Start date", tableName: "People", comment: "When you started."), date: $start)
-      if !current {
-        RoleDateField(
-          title: Text("End date", tableName: "People", comment: "When you finished."), date: $end)
-      }
+      RoleDateField(
+        title: Text("End date", tableName: "People", comment: "When you finished."), date: $end,
+        ongoing: current)
       if reversed {
         Text(
           "This ends before it starts.", tableName: "People", comment: "Invalid dates for a job."
         ).foregroundStyle(.destructiveText)
       }
-      Toggle(isOn: $current) {
+      Toggle(isOn: Binding(get: { current }, set: { pickedCurrent = $0 })) {
         if school {
           Text("I study here now", tableName: "People", comment: "An ongoing education.")
         } else {
