@@ -15,6 +15,7 @@ import {
   listLearnerNameProblems,
   listNameProblems,
   listRomanizationProblems,
+  listStartsOverProblems,
   listUnseenQuestionProblems,
   listUnshownLines,
   listUnusedWordProblems,
@@ -25,7 +26,11 @@ import {
   listLongMeaningProblems,
   listTheirLongLineProblems,
 } from "@zoonk/core/library/language/_utils/lesson-lengths";
-import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
+import {
+  listKanjiProblems,
+  listLessonScriptProblems,
+} from "@zoonk/core/library/language/_utils/lesson-script";
+import { listBrokenSceneProblems } from "@zoonk/core/library/language/_utils/scene-talk";
 import {
   listTaughtAgainProblems,
   listWordingProblems,
@@ -83,9 +88,7 @@ function checkScript({
 /**
  * What production blocks a beginner's lesson over: a line of a first lesson with a form nobody
  * showed, one whose words can't each carry their romanization, and at any level a word taught and
- * never used. An unshown form later in the band, a line too long to hold, whoever says it, a name
- * that changes, a sign with no reading and a phrase that changes its meaning only go to
- * production's fix.
+ * never used. The rest only goes to production's fix.
  */
 function checkFooting({
   input,
@@ -118,6 +121,9 @@ function checkFooting({
     ...listNameProblems(params),
     ...listUnseenQuestionProblems(params),
     ...listBareSignProblems(params),
+    ...listKanjiProblems(params),
+    ...listStartsOverProblems(params),
+    ...listBrokenSceneProblems(params),
     ...listWordingProblems({ content: lesson, place: input }),
     ...listTaughtAgainProblems({ content: lesson, place: input }),
   ];

@@ -120,6 +120,127 @@ const spanishConversation = plantSlip(spanishSlowly, (lesson) => ({
   conversation: SLOW_DOWN,
 }));
 
+function sayInScene(sentence: string, translation: string) {
+  return {
+    alsoRight: [],
+    distractors: [],
+    explanation: "This is polite with an adult you don't know well.",
+    romanization: null,
+    sentence,
+    translation,
+  };
+}
+
+function sceneTurn({
+  cue,
+  reply,
+  them,
+}: {
+  cue: string;
+  reply: [string, string];
+  them: [string, string];
+}) {
+  const [text, translation] = them;
+  return { cue, reply: sayInScene(...reply), them: { romanization: null, text, translation } };
+}
+
+const SCENE_LINES: [string, string][] = [
+  ["Hola, soy Luis", "Hello, I'm Luis"],
+  ["Hola, soy Ana", "Hello, I'm Ana"],
+  ["¿Un café?", "A coffee?"],
+];
+
+const FIRST_SCENE: LanguageLessonCheckInput = {
+  lesson: {
+    conversation: {
+      partner: "Your new neighbor",
+      turns: [
+        sceneTurn({
+          cue: "Say you're fine, thank him and ask back.",
+          reply: ["Bien, gracias. ¿Y usted?", "Fine, thanks. And you?"],
+          them: ["¿Cómo está, Ana?", "How are you, Ana?"],
+        }),
+        sceneTurn({
+          cue: "He offers you some water. Accept it.",
+          reply: ["Sí, por favor", "Yes, please"],
+          them: ["Bien, gracias. ¿Agua?", "Fine, thanks. Water?"],
+        }),
+        sceneTurn({
+          cue: "He hands you the glass. Thank Luis.",
+          reply: ["Gracias, Luis", "Thank you, Luis"],
+          them: ["Aquí tiene", "Here you are"],
+        }),
+      ],
+    },
+    description: "Meet a new neighbor, from hello to goodbye.",
+    keyLines: [
+      { line: "Hola, soy Ana", use: "Say hello and who you are." },
+      { line: "¿Puede repetir?", use: "Ask to hear something again." },
+      { line: "Adiós, Luis", use: "Say goodbye." },
+    ],
+    names: { forms: [], learner: "Ana", other: "Luis" },
+    patternTable: null,
+    practice: [],
+    secondConversation: {
+      partner: "Your new neighbor",
+      turns: [
+        sceneTurn({
+          cue: "You didn't catch that. Ask him to repeat it.",
+          reply: ["¿Puede repetir?", "Can you repeat that?"],
+          them: ["¿Un café?", "A coffee?"],
+        }),
+        sceneTurn({
+          cue: "Now you understand. Accept the coffee.",
+          reply: ["Sí, por favor", "Yes, please"],
+          them: ["¿Un café?", "A coffee?"],
+        }),
+        sceneTurn({
+          cue: "Later, he has to go. Say goodbye to Luis.",
+          reply: ["Adiós, Luis", "Goodbye, Luis"],
+          them: ["Me tengo que ir. Adiós, Ana", "I have to go. Goodbye, Ana"],
+        }),
+      ],
+    },
+    sentences: SCENE_LINES.map(([sentence, translation]) => ({
+      ...sayInScene(sentence, translation),
+      speakingPrompt: null,
+      translationDistractors: [],
+    })),
+    tip: null,
+    words: [],
+    writing: { answers: ["Hola, soy Ana."], keyPoints: ["Says hello"], prompt: "Hello, I'm Ana" },
+  },
+  writer: {
+    chapterLines: [
+      "Hola, soy Ana",
+      "Adiós, Luis",
+      "Bien, gracias. ¿Y usted?",
+      "Sí, por favor",
+      "Gracias, Luis",
+      "¿Puede repetir?",
+    ],
+    chapterWords: [
+      "Hola",
+      "soy",
+      "Adiós",
+      "¿Cómo está?",
+      "Bien, gracias. ¿Y usted?",
+      "Sí, por favor",
+      "Gracias",
+      "¿Puede repetir?",
+    ],
+    firstLesson: 5,
+    learnerLanguage: "en",
+    lessonDescription: "Meet someone from hello to goodbye",
+    lessonTitle: "Meet someone from hello to goodbye",
+    level: "A1–A2",
+    scene: true,
+    targetLanguage: "es",
+    unitCanDos: ["Say hello, your name and goodbye", "Ask someone to repeat what they said"],
+    unitTitle: "Meet someone for the first time",
+  },
+};
+
 function conversationSlip(id: string, patch: Partial<(typeof SLOW_DOWN.turns)[number]>) {
   return slip({
     id: `en-es-conversation-${id}`,
@@ -191,6 +312,50 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
       sentence: "Ahora entiendo. Perdón",
       translation: "Now I understand. Excuse me",
     },
+  }),
+  slip({
+    id: "en-es-conversation-apology-and-thanks-in-one-line",
+    input: plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          cue: "Apologize and thank the clerk.",
+          reply: { ...NOW_I_UNDERSTAND, sentence: "Perdón. Gracias", translation: "Sorry. Thanks" },
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "Perdón. Gracias",
+  }),
+  slip({
+    id: "pt-it-greetings-everyday-word-translated-by-a-rare-one",
+    input: plantSlip(italianGreetings, (lesson) => ({
+      ...lesson,
+      sentences: patchAt(lesson.sentences, 1, {
+        distractors: ["giorno", "prego"],
+        sentence: "Bene, grazie",
+        translation: "Bem, sou grata",
+      }),
+    })),
+    kind: "reading",
+    text: "Bem, sou grata",
+  }),
+  clean("en-es-first-scene-one-talk-clean", FIRST_SCENE),
+  slip({
+    id: "en-es-first-scene-goodbye-in-the-middle",
+    input: plantSlip(FIRST_SCENE, (lesson) => ({
+      ...lesson,
+      conversation: lesson.conversation && {
+        ...lesson.conversation,
+        turns: patchAt(lesson.conversation.turns, 2, {
+          cue: "Say goodbye to Luis.",
+          reply: sayInScene("Adiós, Luis", "Goodbye, Luis"),
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "Say goodbye to Luis.",
   }),
   slip({
     id: "en-es-conversation-answer-turned-into-question",

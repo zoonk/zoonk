@@ -13,7 +13,7 @@ const BAND_EXPECTATIONS: Record<(typeof LEVELS)[number], string> = {
       - C1 and C2: every chapter is a moment a fluent speaker still finds hard, such as reading between the lines, disagreeing tactfully, weighing accounts that don't match or changing register for who's listening. Never everyday errands, a topic to discuss, a kind of text or a point of grammar
   `,
   beginner: `
-      - A1 and A2, from zero: the first chapter is a first meeting in exactly 5 lessons (hello, your name and goodbye; what's your name and how are you; please, thanks and sorry; when you don't follow; the whole meeting)
+      - A1 and A2, from zero: the first chapter is a first meeting in exactly 5 lessons (hello, your name and goodbye; what's your name and how are you; please, thanks and sorry; when you didn't understand; the whole meeting)
       - After it, what a newcomer needs soonest and can do with least. Street names, addresses, spelling out, forms and numbers past ten wait for the fourth chapter or later, and the past and plans come after dealing with today
   `,
   intermediate: `
@@ -23,6 +23,7 @@ const BAND_EXPECTATIONS: Record<(typeof LEVELS)[number], string> = {
 
 const SHARED = `
       - Every chapter is one situation named by what people do in it, and every lesson one part of it named by what they say or do. No chapter or lesson is about letters, sounds, spelling, a tense, a case or a list of words
+      - A title reads as somebody there would say it, whole and natural (“Ask someone's name”, never “Ask a name”)
       - Every chapter ends with one lesson marked \`scene\`: its whole situation from start to finish, with nothing new. It's the only lesson that repeats the others
       - No lesson is about a set of words alike (four greetings, left and right, all the colors): its new words come from one small exchange
       - Each lesson can be learned with 2 or 3 new words or phrases (3 or 4 from B1). A part that needs more is split into two lessons
