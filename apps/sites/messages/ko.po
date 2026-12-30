@@ -193,11 +193,13 @@ msgstr "채용 공고 추가"
 #. Adds a job to a company's jobs.
 #. Adds a website or a file to a company's sources.
 #. Adds a topic to a company's page.
+#. Adds a product to a company's page.
 #. Adds something people do with a product to its page.
 #. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/your-page/links-field.tsx
 #: src/components/setup/add-questions.tsx
@@ -1205,6 +1207,7 @@ msgstr "마인드맵 삭제하기"
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-picture.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
@@ -1244,10 +1247,13 @@ msgid "Column {number, number}"
 msgstr "열 {number, number}"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A product's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -1537,13 +1543,13 @@ msgstr "이름 바꾸기"
 
 #. [company-content] Takes something off a company's page.
 #. [company-content] Takes one line out of a job.
+#. [company-content] Takes the picture beside a name off a company's page.
 #. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
 #: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/picture-field.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/setup/source-sheet.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -1983,14 +1989,14 @@ msgstr "읽을 수 없음"
 
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "8-vGvD"
-msgid "{lesson} for each finished lesson. {ai} for each new one."
+msgctxt "xnbjkv"
+msgid "{lesson} for each completed lesson. {ai} for each new one."
 msgstr "완료한 레슨당 {lesson}, 새 레슨당 {ai}."
 
 #. The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "C7H3yQ"
-msgid "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on."
+msgctxt "drsO5I"
+msgid "{lesson} for each completed lesson. {ai} for each new one. Only an owner can turn it back on."
 msgstr "완료한 레슨당 {lesson}, 새 레슨당 {ai}. 다시 켜기는 소유자만 할 수 있어요."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -2322,6 +2328,21 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "레슨 {total}개 중 {done}개"
 
+#: src/components/dashboard/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
+
+#: src/components/dashboard/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
+
+#: src/components/dashboard/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
+
 #: src/components/dashboard/problem-course.tsx
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "4essyn"
@@ -2338,25 +2359,60 @@ msgctxt "JzQxyB"
 msgid "In their words"
 msgstr "직접 한 말"
 
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "tPTp_L"
+msgid "It left with its website. Add that website again to get it back."
+msgstr "웹사이트와 함께 사라졌어요. 다시 추가하려면 웹사이트를 다시 등록해 주세요."
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "pR9a6p"
+msgid "You already have a product with this name."
+msgstr "이 이름의 제품이 이미 있어요."
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "DKnSvV"
+msgid "You removed this product. Put it back under “Removed products”."
+msgstr "이 제품을 삭제했어요. “삭제한 제품”에서 다시 복원해 주세요."
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "추가됨"
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "q_w9sM"
+msgid "New product"
+msgstr "새 제품"
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "4JthKC"
+msgid "Line under its name"
+msgstr "이름 아래 문구"
+
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "아직 제품이 없어요"
 
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "83hYP9"
-msgid "We find them on your website."
-msgstr "웹사이트에서 제품을 찾아요."
+#. Picks another picture for a product.
+#: src/components/dashboard/products/product-picture.tsx
+msgctxt "wXlR6l"
+msgid "Change picture"
+msgstr "이미지 변경"
 
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "zUzlZG"
-msgid "Add a website"
-msgstr "웹사이트 추가"
+#. Picks a picture for a product.
+#: src/components/dashboard/products/product-picture.tsx
+msgctxt "TeINdz"
+msgid "Add picture"
+msgstr "이미지 추가"
 
 #: src/components/dashboard/products/product-screen.tsx
-msgctxt "4JthKC"
-msgid "Line under its name"
-msgstr "이름 아래 문구"
+msgctxt "wTe0vk"
+msgid "A product you removed has this name."
+msgstr "삭제한 제품 중에 이 이름이 있어요."
 
 #. A short text on a product's page that says what the product is.
 #: src/components/dashboard/products/product-screen.tsx
@@ -2378,6 +2434,40 @@ msgctxt "KGzfLt"
 msgid "Removed"
 msgstr "삭제됨"
 
+#. Once a product left a company's page. {count} is how many courses left with it.
+#: src/components/dashboard/products/remove-product.tsx
+msgctxt "x9Uy0D"
+msgid "{count, plural, =0 {Removed} one {Removed, with its course} other {Removed, with its # courses}}"
+msgstr "{count, plural, =0 {삭제했어요} =1 {코스와 함께 삭제했어요} other {코스 #개와 함께 삭제했어요}}"
+
+#. Takes a product off a company's page. Its picture has a “Remove” of its own.
+#: src/components/dashboard/products/remove-product.tsx
+msgctxt "LKD6fB"
+msgid "Remove product"
+msgstr "제품 삭제"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "7FQT5H"
+msgid "Put “{title}” back"
+msgstr "“{title}” 다시 추가"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "2GS0a7"
+msgid "It’s back on your page"
+msgstr "페이지에 다시 등록됐어요"
+
+#. Brings a product a company removed back to its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "CHKb7F"
+msgid "Put back"
+msgstr "복구"
+
+#. Title of the folded list of products a company took off its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "wFHr-a"
+msgid "Removed products"
+msgstr "삭제한 제품"
+
 #. Which topic's courses show beside something people do with a product, on its page.
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "biF5su"
@@ -2389,11 +2479,6 @@ msgstr "함께 표시할 코스"
 msgctxt "450Fty"
 msgid "None"
 msgstr "없음"
-
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "rIAJlE"
-msgid "Added"
-msgstr "추가됨"
 
 #. Something people do with a product, such as “Get paid on time”.
 #: src/components/dashboard/products/use-drawer.tsx
@@ -3059,6 +3144,11 @@ msgid "You’re already subscribed."
 msgstr "이미 구독 중이에요."
 
 #: src/components/dashboard/use-brand-action.ts
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "다른 페이지에서 이미 이 주소를 사용하고 있어요."
+
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "페이지가 이미 이 언어로 되어 있어요."
@@ -3163,21 +3253,6 @@ msgstr "이미 {network}이 있어요. 먼저 삭제해 주세요."
 msgctxt "ZnD9vP"
 msgid "Add a page on a social network, such as LinkedIn or Instagram."
 msgstr "LinkedIn이나 Instagram 같은 소셜 네트워크 페이지를 추가해 주세요."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
 
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "P3mLup"

@@ -20,7 +20,7 @@ function cleanChapter({
   scene = false,
   ...input
 }: CleanInput & { chapter: unknown; index: number }): OutlineChapter[] {
-  const parsed = toChapterSchema({ reads: readingChapters > 0, scene }).safeParse(chapter);
+  const parsed = toChapterSchema({ readingChapters, scene }).safeParse(chapter);
 
   if (!parsed.success) {
     return [];
