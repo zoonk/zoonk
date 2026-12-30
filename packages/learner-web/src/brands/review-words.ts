@@ -23,11 +23,6 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
         "In a change to a company's page: what its courses are grouped by, such as “Exams”.",
       message: "Topic",
     }),
-    button: t({
-      description:
-        "Over the words of a lesson's last button and the address it opens, in the company's product.",
-      message: "Button",
-    }),
     canDo: t({
       description: "In a change to a course: what someone who finishes it is able to do.",
       message: "What people learn to do",

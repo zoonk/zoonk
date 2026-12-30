@@ -1,7 +1,6 @@
 "use client";
 
-import { countCharacters } from "@zoonk/core/brands/lesson-drafts/draft-problems";
-import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
+import { PAGE_LESSON_LIMITS, countCharacters } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useId } from "react";

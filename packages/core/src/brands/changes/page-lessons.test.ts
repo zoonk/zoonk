@@ -1,4 +1,4 @@
-import { db, foundRow } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ import {
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../content-fixes/handlers/page-course-example";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
+import { listCompanyCourses } from "../lessons/company-courses";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
@@ -202,6 +203,18 @@ describe("a lesson for a company's page", () => {
     await expect(
       propose(theirs, { create: { ...translated, title: "De novo" }, model }),
     ).resolves.not.toMatchObject({ status: "proposed" });
+
+    const { organizationId } = theirs;
+    const languages = { languages: ["en", "pt"] };
+
+    await db
+      .update(tables.brandSites)
+      .set(languages)
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    await expect(listCompanyCourses({ language: "pt", organizationId })).resolves.toMatchObject([
+      { title: "Em português" },
+    ]);
   });
 
   it("is never a quiz, a drawing or words our AI has to finish", async () => {

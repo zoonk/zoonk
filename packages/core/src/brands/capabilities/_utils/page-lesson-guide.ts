@@ -25,8 +25,8 @@ Each is { "kind": "explanation", attachment: { id, alt }, content: { text, frame
 
 - text: one line, ${String(line)} characters at most, shorter is better. No title. It says only what its picture shows, in the product's own words for what's there. **Bold** the one word people look for on the picture. Write it as you'd say it to a friend beside you.
 - alt: what the picture shows, for someone who can't see it.
-- frame: the part of the picture to show: { x, y, width, height }, as shares of the whole picture from its top left corner. Cut out the product's own bars and any empty space, unless the step is about them.
-- ring: the same four numbers, around **the one thing to press**. Take them from the element's own box, divided by the window's width and height. The next picture has to be what that press opened. Never ring something nobody presses: bold is enough.
+- frame: the part of the picture to show: { x, y, width, height }, as shares of the whole picture from its top left corner. Cut out the product's own bars and any empty space, unless the step is about them. Each picture gets its own: a list with two rows needs less than one with six.
+- ring: the same four numbers, around **the one thing to press**. Take them from the element's own box, divided by the window's width and height, **after the screen has stopped moving, right before you save the picture**. Then draw the ring on your picture and look: one that sits beside the button sends people to the wrong place, and check_changes can't see it. The next picture has to be what that press opened. Never ring something nobody presses: bold is enough.
 - The first screen shows the finished result. Its picture is also the lesson's cover.
 - The last screen shows the product too, with content.action: { label, url }: a button of up to ${String(buttonWords)} characters, in words such as "Send an invoice", to the address where someone does exactly this, with what they need already filled in when the product allows it.`;
 
@@ -35,9 +35,11 @@ const CHECK = `## Before you propose
 1. Send it to check_changes, and fix what it says.
 2. Read it as someone who has never seen the product and holds a phone in one hand. On which screen would you close it? Take that one out.
 3. Does each line match its picture, word for word? Is each ring on what its line says to press?
-4. propose_changes, then give the person approveAt. They see every picture and line as visitors will, and nothing is on the page before an admin approves it.
+4. propose_changes, then give the person approveAt. To correct one that still waits, withdraw_changes first: its pictures are free again, with the same ids. They see every picture and line as visitors will, and nothing is on the page before an admin approves it.
 
-To change one later, get_lesson shows its screens and ids. Lesson.setScreens with {id} for each screen that stays, and AcademyCourse.set renames it.`;
+To change one later, get_lesson shows its screens and ids. Lesson.setScreens with {id} for each screen that stays, and AcademyCourse.set renames it.
+
+The same lesson in another language is a Course.create with originalId, the placeId get_page_lessons gives, and the same kind. Take its pictures again with the product in that language when it has it. It stands in the same place, and each visitor sees theirs.`;
 
 const example = (lesson: object) => `## A whole lesson
 

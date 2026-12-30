@@ -43,6 +43,8 @@ export const productActionSchema = z
   .strict()
   .meta({ description: "The way into the company's product, on a lesson's last screen" });
 
+export type ProductAction = z.infer<typeof productActionSchema>;
+
 const waySchema = z
   .object({
     goodFor: optionTextSchema.meta({ description: "What this way does well" }),

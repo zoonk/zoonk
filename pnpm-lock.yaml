@@ -2162,6 +2162,9 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core
+      '@zoonk/learn':
+        specifier: workspace:*
+        version: link:../learn
       '@zoonk/player':
         specifier: workspace:*
         version: link:../player

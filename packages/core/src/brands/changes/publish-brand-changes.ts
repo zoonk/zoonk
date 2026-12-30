@@ -9,7 +9,6 @@ import {
   type BrandRefusal,
   DASHBOARD_CLIENT,
   getBrandActor,
-  getOwnerActor,
 } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
@@ -177,18 +176,6 @@ export async function publishBrandChanges({
     const changes = readChanges(publisher, input);
     return "proposals" in changes ? { ...changes, kept } : changes;
   });
-}
-
-/** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
-export async function publishForOwner({
-  input,
-  organizationId,
-}: {
-  input: unknown;
-  organizationId: string;
-}): Promise<PublishResult> {
-  const actor = await getOwnerActor(organizationId);
-  return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

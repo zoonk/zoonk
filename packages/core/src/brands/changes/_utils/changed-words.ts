@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { toReviewItems } from "./review-items";
@@ -126,7 +127,6 @@ export function readChangeKind(
 
 const FACT_KINDS = {
   alt: "picture",
-  button: "screen",
   drawing: "picture",
   highlight: "highlight",
   source: "source",
@@ -142,8 +142,20 @@ function readScreenKind(
     return change === "added" ? "created" : "removed";
   }
 
-  if (screens.some(({ picture }) => picture.after?.url !== picture.before?.url)) {
+  if (
+    screens.some(({ optionPictures, picture }) =>
+      [picture, ...optionPictures].some(({ after, before }) => after?.url !== before?.url),
+    )
+  ) {
     return "picture";
+  }
+
+  if (
+    screens.some(({ button, figure }) =>
+      [button, figure].some(({ after, before }) => !isDeepStrictEqual(after, before)),
+    )
+  ) {
+    return "screen";
   }
 
   const [fact] = screens.flatMap(({ facts }) => facts);

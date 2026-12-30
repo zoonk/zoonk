@@ -133,12 +133,6 @@ msgctxt "UdtpV7"
 msgid "Topic"
 msgstr "Temat"
 
-#. Over the words of a lesson's last button and the address it opens, in the company's product.
-#: src/brands/review-words.ts
-msgctxt "KP63fg"
-msgid "Button"
-msgstr "Przycisk"
-
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
 msgctxt "Qqur-e"

@@ -23,10 +23,10 @@ export type ReviewNames = {
   beside: ReadonlyMap<string, string>;
   /** The pictures drawn for this change, by the key its screens ask for them with. */
   drawn?: ReadonlyMap<string, ReviewPicture>;
-  /** What a course says under its title on the company's page. */
-  lines: ReadonlyMap<string, string>;
   /** The lesson a practice question is about, by the question's id. */
   lessons: ReadonlyMap<string, string>;
+  /** The chapters, lessons and screens on the company's page, which are shown as its visitors see them. */
+  onPage: ReadonlySet<string>;
   /** What a practice question asks, for a change that only names it. */
   questions: ReadonlyMap<string, unknown>;
   pictures: ReadonlyMap<string, ReviewPicture>;
@@ -100,6 +100,54 @@ async function loadPictures({
   ]);
 }
 
+/** The changed chapters, lessons and screens that are on the company's page, by id. */
+async function findOnPage({
+  ids,
+  organizationId,
+}: {
+  ids: string[];
+  organizationId: string;
+}): Promise<Set<string>> {
+  const changedId = { in: ids };
+  const lessonsChanged = [{ lessonId: changedId }, { lesson: { steps: { id: changedId } } }];
+
+  const changed = {
+    chapter: { OR: [{ id: changedId }, { lessons: { OR: lessonsChanged } }] },
+  } satisfies Filter<"courseChapters">;
+
+  const places = await db.query.courseChapters.findMany({
+    columns: { chapterId: true },
+    where: { ...changed, course: { academyCourse: true, organizationId } },
+    with: {
+      chapter: {
+        columns: {},
+        with: {
+          lessons: {
+            columns: { lessonId: true },
+            where: { OR: lessonsChanged },
+            with: {
+              lesson: {
+                columns: {},
+                with: { steps: { columns: { id: true }, where: { id: changedId } } },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return new Set(
+    places.flatMap(({ chapter, chapterId }) => [
+      chapterId,
+      ...chapter.lessons.flatMap(({ lesson, lessonId }) => [
+        lessonId,
+        ...lesson.steps.map(({ id }) => id),
+      ]),
+    ]),
+  );
+}
+
 /** An AI is never told a visitor's words as if they were the company's. */
 function findProblemNames({
   own,
@@ -153,11 +201,9 @@ export async function loadReviewNames({
     sources,
     skills,
     topicNames,
+    onPage,
   ] = await Promise.all([
-    db.query.courses.findMany({
-      columns: { description: true, id: true, title: true },
-      where: own,
-    }),
+    db.query.courses.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.chapters.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.lessons.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.products.findMany({ columns: { id: true, name: true }, where: own }),
@@ -211,6 +257,7 @@ export async function loadReviewNames({
       with: { lesson: { columns: { title: true } } },
     }),
     loadTopicNames({ ids, organizationId }),
+    findOnPage({ ids, organizationId }),
   ]);
 
   const pictures = await loadPictures({
@@ -238,9 +285,7 @@ export async function loadReviewNames({
     lessons: new Map(
       items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
     ),
-    lines: new Map(
-      courses.flatMap(({ description, id }) => (description ? [[id, description]] : [])),
-    ),
+    onPage,
     pictures,
     questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(

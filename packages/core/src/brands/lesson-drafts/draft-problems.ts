@@ -1,7 +1,6 @@
-import { withoutBold } from "@zoonk/utils/bold-parts";
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { MAX_COMPANY_SCREENS } from "../lessons/contract";
-import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
+import { PAGE_LESSON_LIMITS, countCharacters } from "../lessons/page-lesson-limits";
 import { toActionUrl } from "./action-address";
 import {
   type DraftScreen,
@@ -38,8 +37,6 @@ export type DraftProblem = {
 };
 
 type Found = Omit<DraftProblem, "screenId">;
-
-export const countCharacters = (text: string) => withoutBold(text).trim().length;
 
 function wordsProblem(field: string, text: string, most: number): Found[] {
   const count = countCharacters(text);
