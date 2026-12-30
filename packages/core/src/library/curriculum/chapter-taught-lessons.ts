@@ -112,6 +112,54 @@ export async function loadChapterTaughtLessons({
   );
 }
 
+/**
+ * A language chapter's scene plays everything its lessons taught, so a topic that one of them
+ * teaches brings the whole chapter.
+ */
+export async function loadRestOfChapters({
+  db: client,
+  taught,
+  userId,
+}: {
+  db: TransactionClient;
+  taught: readonly CourseOrderedLesson[];
+  userId: string | null;
+}): Promise<CourseOrderedLesson[]> {
+  const chapters = Map.groupBy(
+    taught.filter((lesson) => lesson.chapterId !== null),
+    (lesson) => lesson.chapterId ?? "",
+  );
+
+  const rows = await client.query.chapterLessons.findMany({
+    columns: { chapterId: true, position: true },
+    where: {
+      chapterId: { in: [...chapters.keys()] },
+      lesson: { ...libraryRowsVisibleTo(userId), setAsideAt: { isNull: true } },
+    },
+    with: {
+      lesson: { columns: { estimatedMinutes: true, id: true, identityKey: true, title: true } },
+    },
+  });
+
+  return rows.flatMap(({ chapterId, lesson, position }) => {
+    const linked = chapters.get(chapterId) ?? [];
+    const [first] = linked;
+
+    return first
+      ? {
+          band: first.band,
+          chapterId,
+          lessonId: lesson.id,
+          minutes: lesson.estimatedMinutes,
+          order: [first.order[0], first.order[1], position] as const,
+          ...(isReadingLesson(lesson) && { reading: true as const }),
+          skillIds: [...new Set(linked.flatMap((row) => row.skillIds))],
+          title: lesson.title,
+        }
+      : [];
+  });
+}
+
 export function mergePlannerLessons({
   chapterTaught,
   taught,

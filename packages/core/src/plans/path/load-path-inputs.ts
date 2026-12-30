@@ -268,15 +268,18 @@ export async function loadPathInputs({
         ...lessonRows.map((lesson) => lesson.lessonId),
       ],
     }),
-    loadSameTitleLinks({
-      client,
-      lessons: [
-        ...items.flatMap(({ lessonId, titleSnapshot }) =>
-          lessonId ? [{ lessonId, title: titleSnapshot }] : [],
-        ),
-        ...lessonRows,
-      ],
-    }),
+    // A language chapter's lessons teach that situation's own lines, whatever another one's are called.
+    goal.kind === "language"
+      ? undefined
+      : loadSameTitleLinks({
+          client,
+          lessons: [
+            ...items.flatMap(({ lessonId, titleSnapshot }) =>
+              lessonId ? [{ lessonId, title: titleSnapshot }] : [],
+            ),
+            ...lessonRows,
+          ],
+        }),
   ]);
 
   const planned = new Set(items.map((item) => item.lessonId));

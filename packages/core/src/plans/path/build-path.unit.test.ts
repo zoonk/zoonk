@@ -50,6 +50,10 @@ function plannerLessons(ids: readonly string[]): BuildPathInput["lessons"] {
   }));
 }
 
+function chapterLesson(lessonId: string, chapterId: string, skillId: string) {
+  return { chapterId, lessonId, minutes: 4, skillIds: [skillId], title: lessonId };
+}
+
 function save({ items }: BuiltPath): ExistingPlanItem[] {
   return items.map(({ key, lessons, title, ...item }, position) => ({
     ...item,
@@ -136,6 +140,32 @@ describe(buildPath, () => {
     const again = buildPath({ ...input, items: reopened, lessons: plannerLessons(["a"]) });
 
     expect(again.items.at(-1)).toMatchObject({ key: "boss:1", status: "todo" });
+  });
+
+  it("keeps a language chapter two topics share together, its last lesson before the next one", () => {
+    const built = buildPath(
+      pathInput({
+        goal: { kind: "language" },
+        graph: {
+          skills: [
+            skill("booking"),
+            skill("pharmacy", { round: 1 }),
+            skill("doctor", { round: 1 }),
+          ],
+        },
+        lessons: [
+          chapterLesson("ask", "phone", "booking"),
+          chapterLesson("confirm", "phone", "booking"),
+          chapterLesson("call", "phone", "doctor"),
+          chapterLesson("headache", "drugstore", "pharmacy"),
+          chapterLesson("relief", "drugstore", "pharmacy"),
+        ],
+        prerequisites: new Map(),
+        startLessonId: "ask",
+      }),
+    );
+
+    expect(listLessons(built)).toStrictEqual(["ask", "confirm", "call", "headache", "relief"]);
   });
 
   it("orders undated exam work by weight and weakness within a round", () => {

@@ -18,6 +18,7 @@ import {
   compareCourseOrder,
   getCourseOrder,
   loadChapterTaughtLessons,
+  loadRestOfChapters,
   mergePlannerLessons,
 } from "../../library/curriculum/chapter-taught-lessons";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
@@ -180,7 +181,10 @@ export async function loadSkillLessons({
     }),
   ]);
 
-  return mergePlannerLessons({ chapterTaught, taught });
+  const rest =
+    goal.kind === "language" ? await loadRestOfChapters({ db: client, taught, userId }) : [];
+
+  return mergePlannerLessons({ chapterTaught: [...chapterTaught, ...rest], taught });
 }
 
 async function withGoalCourse({

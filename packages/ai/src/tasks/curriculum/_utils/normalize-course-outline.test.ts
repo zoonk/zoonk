@@ -64,6 +64,41 @@ describe(normalizeCourseOutline, () => {
     });
   });
 
+  it("keeps a chapter's scene once when its lessons list it too, and a lesson with only its title", () => {
+    const scene = {
+      canDo: "Order a drink",
+      description: "At the counter.",
+      title: "Order a drink",
+    };
+
+    const { chapters } = normalizeCourseOutline({
+      level: "beginner",
+      raw: {
+        chapters: [
+          rawChapter({
+            lessons: [rawLesson({ title: "Ask for a coffee" }), rawLesson(scene)],
+            scene,
+          }),
+          rawChapter({ lessons: [rawLesson({ ...scene, canDo: "Name a drink" })], scene }),
+        ],
+      },
+      requiredSkillKeys: [],
+    });
+
+    expect(
+      chapters.map((chapter) => chapter.lessons.map((lesson) => [lesson.canDo, lesson.scene])),
+    ).toStrictEqual([
+      [
+        ["Calculate a discount", undefined],
+        ["Order a drink", true],
+      ],
+      [
+        ["Name a drink", undefined],
+        ["Order a drink", true],
+      ],
+    ]);
+  });
+
   it("takes em dashes and Markdown marks out of what learners read, and drops unfinished titles", () => {
     const outline = normalizeCourseOutline({
       level: "beginner",

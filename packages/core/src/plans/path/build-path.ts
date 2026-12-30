@@ -11,6 +11,7 @@ import { bringBackMoved, leaveOutChapters, listHeldKeys, readChapterMoves } from
 import { getChapterOrder } from "./chapter-order";
 import { type ChapterOrder } from "./chapter-turns";
 import { joinSettled } from "./join-settled";
+import { createRoundOf } from "./lesson-rounds";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
@@ -127,26 +128,6 @@ function toItem({
   };
 }
 
-function createRoundOf({
-  lessons,
-  rounds,
-  units,
-}: Pick<BuildPathInput, "lessons"> & {
-  rounds: ReadonlyMap<string, number>;
-  units: readonly QueueUnit[];
-}): Teaching["roundOf"] {
-  const unitRounds = new Map(units.map((unit) => [unit.key, unit.round]));
-  const courseRounds = new Map(lessons.map((row) => [row.lessonId, row.courseOrder?.round]));
-  const chapterRounds = new Map(units.map((unit) => [unit.chapterId, unit.round]));
-
-  return (item) =>
-    unitRounds.get(item.key) ??
-    courseRounds.get(item.lessonId ?? "") ??
-    rounds.get(item.skillId ?? "") ??
-    (item.chapterId ? chapterRounds.get(item.chapterId) : undefined) ??
-    0;
-}
-
 function addChosenLessons({
   additions,
   lessons,
@@ -247,7 +228,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
   );
 
-  const roundOf = createRoundOf({ lessons: input.lessons, rounds, units: teach });
+  const roundOf = createRoundOf({ goal: input.goal, lessons: input.lessons, rounds, units: teach });
 
   const toLesson = (item: PathItem): BuiltLesson => {
     const round = roundOf(item);
