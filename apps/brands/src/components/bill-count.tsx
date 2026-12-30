@@ -6,9 +6,10 @@ import { useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { Held } from "./held";
 
-/** A whole number up to 999,999, its zeros in front and the marks between its thousands gone. */
+/** A whole number up to 999,999 in plain digits, Japanese full-width ones (１２３) included. */
 function readCount(value: string): string | null {
   const digits = value
+    .normalize("NFKC")
     .trim()
     .replaceAll(/[.,\s](?=\d{3}(?!\d))/gu, "")
     .replace(/^0+(?=\d)/u, "");
@@ -36,6 +37,12 @@ export function BillCount({
   const [typed, setTyped] = useState<string | null>(null);
   /** The most this line has counted, so a drag after a longer typed number moves nothing. */
   const [most, setMost] = useState(stops.at(-1) ?? count);
+
+  /** Often not the largest: “$3.60” is wider than “$600”. */
+  const longest = [...stops, most]
+    .map((stop) => cost(stop))
+    .toSorted((first, second) => second.length - first.length)[0];
+
   const amount = new Intl.NumberFormat(getFormattingLocale(locale)).format(count);
 
   function type(value: string) {
@@ -68,7 +75,7 @@ export function BillCount({
     <div className="brands-count">
       <div className="brands-count-line" data-markdown="skip">
         <label htmlFor={id}>{name}</label>
-        <Held longest={cost(most)}>{cost(count)}</Held>
+        <Held longest={longest}>{cost(count)}</Held>
       </div>
       <input
         autoComplete="off"
@@ -76,7 +83,17 @@ export function BillCount({
         id={id}
         inputMode="numeric"
         onBlur={() => setTyped(null)}
-        onChange={(event) => type(event.target.value)}
+        onChange={(event) => {
+          const { nativeEvent } = event;
+
+          // Changing the text a Japanese keyboard is still composing would double its digits.
+          if (nativeEvent instanceof InputEvent && nativeEvent.isComposing) {
+            setTyped(event.target.value);
+          } else {
+            type(event.target.value);
+          }
+        }}
+        onCompositionEnd={(event) => type(readCount(event.currentTarget.value) ?? String(count))}
         onFocus={(event) => edit(event.target)}
         // Safari drops the selection when the mouse is let go.
         onMouseUp={(event) => event.preventDefault()}

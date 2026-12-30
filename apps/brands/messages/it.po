@@ -71,11 +71,11 @@ msgctxt "bill.odE1Ih"
 msgid "Completed lessons"
 msgstr "Lezioni completate"
 
-#. On an example bill, over a number people can change: the month's new lessons, which AI writes. “We” is Zoonk: a lesson the company's own AI writes has no such cost.
+#. On an example bill, over a number people can change: the lessons AI wrote this month. “We” is Zoonk: a lesson the company's own AI writes has no such cost.
 #: src/components/bill-card.tsx
-msgctxt "bill.pJBD9T"
-msgid "New lessons we write"
-msgstr "Nuove lezioni che prepariamo"
+msgctxt "bill.3mEakt"
+msgid "Lessons we write"
+msgstr "Lezioni che prepariamo"
 
 #. On an example bill: the company's page itself.
 #: src/components/bill-card.tsx

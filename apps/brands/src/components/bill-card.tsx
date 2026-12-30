@@ -8,7 +8,7 @@ import { useState } from "react";
 import { BillCount } from "./bill-count";
 import { Held } from "./held";
 
-/** Three people three lessons in: 10 completed, and 5 written, since two are always written ahead. */
+/** Fewer written than completed, since a lesson is written once and everyone reuses it. */
 const START = { completed: 10, written: 5 };
 
 /** Ones, then tens and so on, so a small company's months aren't all at a slider's start. */
@@ -63,8 +63,8 @@ export function BillCard() {
           count={written}
           name={t({
             description:
-              "On an example bill, over a number people can change: the month's new lessons, which AI writes. “We” is Zoonk: a lesson the company's own AI writes has no such cost.",
-            message: "New lessons we write",
+              "On an example bill, over a number people can change: the lessons AI wrote this month. “We” is Zoonk: a lesson the company's own AI writes has no such cost.",
+            message: "Lessons we write",
           })}
           onCount={setWritten}
           stops={WRITTEN_STOPS}

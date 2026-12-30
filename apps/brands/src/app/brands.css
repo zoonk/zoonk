@@ -133,16 +133,19 @@
 
 .brands-count-line {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(min-content, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   column-gap: 16px;
   align-items: baseline;
 
+  /* The name wraps beside its cost, which takes a line of its own only when a word wouldn't fit. */
   & label {
+    flex: 1 1 min-content;
     color: var(--st-muted);
   }
 
   & .brands-held {
+    margin-inline-start: auto;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-align: end;
