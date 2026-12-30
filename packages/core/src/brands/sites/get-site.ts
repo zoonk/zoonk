@@ -186,7 +186,7 @@ export async function getSitePage({
   cacheTag(siteTag(organizationId));
 
   const page = await db.query.brandPages.findFirst({
-    columns: { createdAt: true, example: true, line: true },
+    columns: { line: true },
     where: {
       language,
       organization: {
@@ -200,11 +200,5 @@ export async function getSitePage({
     },
   });
 
-  if (!page) {
-    return null;
-  }
-
-  const { createdAt, ...words } = page;
-
-  return { ...words, writtenAt: createdAt.toISOString() };
+  return page ?? null;
 }

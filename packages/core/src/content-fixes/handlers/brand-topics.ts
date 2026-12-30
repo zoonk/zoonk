@@ -135,7 +135,6 @@ const stateSchema = z.object({
   former: z.array(placedSchema).default([]),
   organizationId: idSchema,
   position: z.int(),
-  useIds: z.array(idSchema),
 });
 
 export const brandTopicRemoval = pageRowRemoval({
@@ -145,7 +144,6 @@ export const brandTopicRemoval = pageRowRemoval({
       where: { id },
       with: {
         courses: { columns: { id: true }, orderBy: { id: "asc" } },
-        uses: { columns: { id: true }, orderBy: { id: "asc" } },
         words: { orderBy: { language: "asc" } },
       },
     });
@@ -158,14 +156,13 @@ export const brandTopicRemoval = pageRowRemoval({
           former: [],
           organizationId: topic.organizationId,
           position: topic.position,
-          useIds: topic.uses.map((use) => use.id),
         },
         unit: await toPageUnit(db, topic.organizationId),
       }
     );
   },
   model: MODEL,
-  putBack: async (tx, { fields, id, state: { courseIds, organizationId, position, useIds } }) => {
+  putBack: async (tx, { fields, id, state: { courseIds, organizationId, position } }) => {
     await tx.insert(tables.brandTopics).values({ id, organizationId, position });
 
     await saveNames(tx, { names: fields, topicId: id });
@@ -177,11 +174,6 @@ export const brandTopicRemoval = pageRowRemoval({
       .where(
         matching.courses({ brandTopicId: { isNull: true }, id: { in: courseIds }, organizationId }),
       );
-
-    await tx
-      .update(tables.productUses)
-      .set({ topicId: id })
-      .where(matching.productUses({ id: { in: useIds }, topicId: { isNull: true } }));
   },
   remove: async (tx, { id, state: { courseIds, former, organizationId } }) => {
     // One moved to another topic since stays there.

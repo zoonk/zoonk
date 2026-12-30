@@ -170,7 +170,7 @@ export async function brandSiteFixture({
   const [page, problem] = await Promise.all([
     db
       .insert(tables.brandPages)
-      .values({ example: "get paid by my customers on time", language: "en", organizationId })
+      .values({ language: "en", organizationId })
       .returning()
       .then(foundRow),
     db

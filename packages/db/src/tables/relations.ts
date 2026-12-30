@@ -1,9 +1,15 @@
 import { defineRelations } from "drizzle-orm";
-import * as tables from "./index";
+import * as schema from "./index";
+
+const {
+  academyWrites: _academyWrites,
+  productUseWords: _productUseWords,
+  productUses: _productUses,
+  ...tables
+} = schema;
 
 export const relations = defineRelations(tables, (r) => ({
   academyCourses: {
-    asked: r.one.brandProblems({ from: r.academyCourses.askedId, to: r.brandProblems.id }),
     course: r.one.courses({ from: r.academyCourses.courseId, optional: false, to: r.courses.id }),
     original: r.one.academyCourses({
       from: r.academyCourses.originalId,
@@ -13,13 +19,6 @@ export const relations = defineRelations(tables, (r) => ({
     translations: r.many.academyCourses({
       from: r.academyCourses.courseId,
       to: r.academyCourses.originalId,
-    }),
-  },
-  academyWrites: {
-    product: r.one.products({
-      from: r.academyWrites.productId,
-      optional: false,
-      to: r.products.id,
     }),
   },
   accounts: { user: r.one.users({ from: r.accounts.userId, optional: false, to: r.users.id }) },
@@ -180,7 +179,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandHolds: {
-    drafts: r.many.onboardingDrafts({ from: r.brandHolds.id, to: r.onboardingDrafts.brandHoldId }),
     period: r.one.brandPeriods({
       from: r.brandHolds.periodId,
       optional: false,
@@ -266,10 +264,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandProblems: {
-    academyCourses: r.many.academyCourses({
-      from: r.brandProblems.id,
-      to: r.academyCourses.askedId,
-    }),
     course: r.one.courses({ from: r.brandProblems.courseId, to: r.courses.id }),
     goals: r.many.goals({ from: r.brandProblems.id, to: r.goals.brandProblemId }),
     merged: r.many.brandProblems({ from: r.brandProblems.id, to: r.brandProblems.mergedIntoId }),
@@ -312,7 +306,6 @@ export const relations = defineRelations(tables, (r) => ({
       optional: false,
       to: r.organizations.id,
     }),
-    uses: r.many.productUses({ from: r.brandTopics.id, to: r.productUses.topicId }),
     words: r.many.brandTopicWords({ from: r.brandTopics.id, to: r.brandTopicWords.topicId }),
   },
   certificates: {
@@ -1003,7 +996,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   onboardingDrafts: {
-    brandHold: r.one.brandHolds({ from: r.onboardingDrafts.brandHoldId, to: r.brandHolds.id }),
     brandProblem: r.one.brandProblems({
       from: r.onboardingDrafts.brandProblemId,
       to: r.brandProblems.id,
@@ -1171,18 +1163,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     source: r.one.sources({ from: r.productReleases.sourceId, to: r.sources.id }),
   },
-  productUseWords: {
-    use: r.one.productUses({
-      from: r.productUseWords.useId,
-      optional: false,
-      to: r.productUses.id,
-    }),
-  },
-  productUses: {
-    product: r.one.products({ from: r.productUses.productId, optional: false, to: r.products.id }),
-    topic: r.one.brandTopics({ from: r.productUses.topicId, to: r.brandTopics.id }),
-    words: r.many.productUseWords({ from: r.productUses.id, to: r.productUseWords.useId }),
-  },
   productWords: {
     product: r.one.products({ from: r.productWords.productId, optional: false, to: r.products.id }),
   },
@@ -1195,7 +1175,6 @@ export const relations = defineRelations(tables, (r) => ({
   },
   products: {
     academyCourses: r.many.academyCourses({ from: r.products.id, to: r.academyCourses.productId }),
-    academyWrites: r.many.academyWrites({ from: r.products.id, to: r.academyWrites.productId }),
     brandProblems: r.many.brandProblemProducts({
       from: r.products.id,
       to: r.brandProblemProducts.productId,
@@ -1213,7 +1192,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     releases: r.many.productReleases({ from: r.products.id, to: r.productReleases.productId }),
     releasesSource: r.one.sources({ from: r.products.releasesSourceId, to: r.sources.id }),
-    uses: r.many.productUses({ from: r.products.id, to: r.productUses.productId }),
     websiteDocument: r.one.brandDocuments({
       from: r.products.websiteDocumentId,
       to: r.brandDocuments.id,

@@ -8,7 +8,7 @@ import { LockIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /**
- * Over an academy only its team opens, the courses they try there and the dashboard they change it in:
+ * Over a page only its team opens, the lessons they try there and the dashboard they change it in:
  * the way to the other and, for an owner, to show it to everyone.
  */
 export async function PrivateBar({ over }: { over: "academy" | "frame" }) {
@@ -21,7 +21,7 @@ export async function PrivateBar({ over }: { over: "academy" | "frame" }) {
         <LockIcon aria-hidden="true" className="size-4 shrink-0" />
         {t({
           description:
-            "On a company's academy before it goes live, for its team: nobody else can open it yet.",
+            "On a company's page before it goes live, for its team: nobody else can open it yet.",
           message: "Only you see this",
         })}
       </span>
@@ -33,7 +33,9 @@ export async function PrivateBar({ over }: { over: "academy" | "frame" }) {
           )}
           href={over === "academy" ? "/dashboard/lessons" : "/"}
         >
-          {over === "academy" ? t("Edit") : t("Your academy")}
+          {over === "academy"
+            ? t("Edit")
+            : t({ description: "Opens the company's own public page.", message: "Your page" })}
         </Link>
         {isOwner && (
           <Link
@@ -44,7 +46,7 @@ export async function PrivateBar({ over }: { over: "academy" | "frame" }) {
             href={GO_LIVE_PATH}
           >
             {t({
-              description: "The button that shows a company's academy to everyone.",
+              description: "The button that shows a company's page to everyone.",
               message: "Go live",
             })}
           </Link>

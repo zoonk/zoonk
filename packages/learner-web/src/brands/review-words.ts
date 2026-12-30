@@ -178,11 +178,6 @@ export async function getReviewWords(): Promise<ReviewWords> {
         description: "In a change to a company's page: what its courses are grouped by.",
         message: "Topics",
       }),
-      uses: t({
-        description:
-          "In a change to a product's page: the things people do with it, such as “Get paid on time”.",
-        message: "What people do with it",
-      }),
     },
     merges: { into: t("Counted together with"), out: t("No longer counted together with") },
     mistakes: {

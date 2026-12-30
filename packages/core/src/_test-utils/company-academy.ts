@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
-import { brandTopicFixture, productUseFixture } from "@zoonk/testing/fixtures/products";
+import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 
 type AcademyRow = { hidden?: boolean; position: number; title: string; topicId: string };
 
@@ -23,6 +23,7 @@ export async function companyAcademy({
         .insert(tables.courses)
         .values({
           brandTopicId: topicId,
+          description: `${title}, in one line.`,
           language: "en",
           normalizedTitle: title.toLowerCase(),
           organizationId,
@@ -41,8 +42,6 @@ export async function companyAcademy({
         hiddenAt: hidden ? new Date() : null,
         kind: "why",
         language: "en",
-        line: `${title}, in one line.`,
-        plan: ["Start", "Finish"].map((lesson) => ({ does: null, title: lesson })),
         position,
         productId,
       });
@@ -57,14 +56,5 @@ export async function companyAcademy({
     add({ position: 3, title: "Close the month", topicId: second.id }),
   ]);
 
-  const [chase, remind] = await Promise.all([
-    productUseFixture({ productId, title: "Chase late payers", topicId: first.id }),
-    productUseFixture({ position: 1, productId, title: "Send reminders" }),
-  ]);
-
-  return {
-    courses: { hidden, last, lead, other },
-    topics: { first, second },
-    uses: { first: chase, second: remind },
-  };
+  return { courses: { hidden, last, lead, other }, topics: { first, second } };
 }

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { translateAcademy } from "@zoonk/ai/tasks/brands/translate-academy";
+import { translateBrandPage } from "@zoonk/ai/tasks/brands/translate-brand-page";
 import { db, eq, matching, tables } from "@zoonk/db";
+import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { Response as PageResponse, fetch } from "undici";
@@ -10,7 +11,8 @@ import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { getSitePage } from "../sites/get-site";
 import { listSiteProducts } from "../sites/site-content";
-import { type PageToPublish, assessPage, beginPage, publishPage } from "./generation";
+import { saveFoundCompany } from "./found-company";
+import { assessPage, beginPage } from "./generation";
 import { removeBrandPage, setBrandLanguage } from "./manage";
 import { readBrandSite } from "./read-brand-site";
 import { requestBrandPage } from "./request-page";
@@ -26,7 +28,10 @@ vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready" })),
 }));
 
-async function page(): Promise<PageToPublish> {
+type Found = Parameters<typeof saveFoundCompany>[0];
+
+/** A website staff asked for before its company did, as we read it. */
+async function page(): Promise<Found> {
   const domain = `fern${randomUUID()}.com`;
   const request = await requestBrandPage({ locale: "en", website: domain });
 
@@ -39,13 +44,13 @@ async function page(): Promise<PageToPublish> {
 
   await db
     .update(tables.brandSites)
-    .set({ runId })
+    .set({ prospectedAt: new Date(), runId })
     .where(eq(tables.brandSites.organizationId, organizationId));
 
   return {
+    company: { line: "Gravação de podcasts pelo navegador.", name: "Fern" },
     kind: "business",
     language: "pt",
-    name: "Fern",
     organizationId,
     products: [
       { customersKnow: "They have a microphone.", line: "Grave seu podcast.", name: "Fern Studio" },
@@ -64,7 +69,7 @@ async function page(): Promise<PageToPublish> {
 }
 
 describe("Making a company page", () => {
-  it("puts the page up with its products, owes their courses, and follows it in other languages", async () => {
+  it("puts the page up in its website's words, and translates only those", async () => {
     const first = await page();
     const { organizationId } = first;
 
@@ -72,30 +77,25 @@ describe("Making a company page", () => {
       language: "pt",
     });
 
-    await expect(publishPage(first)).resolves.toBe(true);
+    await expect(saveFoundCompany(first)).resolves.toBe(true);
     // The step that ran again after its page committed.
-    await expect(publishPage(first)).resolves.toBe(true);
+    await expect(saveFoundCompany(first)).resolves.toBe(true);
 
-    const [product] = await db.query.products.findMany({
-      where: { organizationId },
-      with: { academyWrites: true },
-    });
+    const [product] = await db.query.products.findMany({ where: { organizationId } });
 
-    expect(product).toMatchObject({
-      academyWrites: [{ language: "pt", status: "pending" }],
-      customersKnow: "They have a microphone.",
-    });
+    expect(product).toMatchObject({ customersKnow: "They have a microphone." });
 
     await expect(
       db.query.organizations.findFirst({ where: { id: organizationId } }),
     ).resolves.toMatchObject({ links: ["https://x.com/fernstudio"] });
 
-    await expect(getSitePage(first)).resolves.toMatchObject({ example: "", line: null });
+    await expect(getSitePage(first)).resolves.toStrictEqual({ line: first.company.line });
 
     await expect(listSiteProducts(first)).resolves.toMatchObject([
       { id: product?.id, line: "Grave seu podcast." },
     ]);
 
+    const topic = await brandTopicFixture({ organizationId, words: { pt: "Gravar" } });
     const owner = await userFixture();
     await signInAs(owner);
     await db.insert(tables.members).values({ organizationId, role: "owner", userId: owner.id });
@@ -115,12 +115,12 @@ describe("Making a company page", () => {
 
     await expect(beginPage(next)).resolves.toBeNull();
 
-    vi.mocked(translateAcademy).mockImplementation(
+    vi.mocked(translateBrandPage).mockImplementation(
       async ({ lines }) =>
         ({
           data: { lines: lines.map(({ text }) => `EN ${text}`) },
           provenance: first.provenance,
-        }) as unknown as Awaited<ReturnType<typeof translateAcademy>>,
+        }) as unknown as Awaited<ReturnType<typeof translateBrandPage>>,
     );
 
     const translated = await translatePage(next);
@@ -135,21 +135,27 @@ describe("Making a company page", () => {
       { id: product?.id, line: "EN Grave seu podcast." },
     ]);
 
+    await expect(getSitePage(next)).resolves.toStrictEqual({ line: `EN ${first.company.line}` });
+
     await expect(
-      db.$count(
-        tables.academyWrites,
-        matching.academyWrites({ product: { organizationId }, status: "pending" }),
-      ),
-    ).resolves.toBe(2);
+      db.query.brandTopicWords.findMany({
+        columns: { language: true, name: true },
+        orderBy: { language: "asc" },
+        where: { topicId: topic.id },
+      }),
+    ).resolves.toStrictEqual([
+      { language: "en", name: "EN Gravar" },
+      { language: "pt", name: "Gravar" },
+    ]);
 
     await db
       .update(tables.brandPages)
-      .set({ editedAt: new Date(), example: "Edited" })
+      .set({ editedAt: new Date(), line: "Edited" })
       .where(matching.brandPages({ language: "en", organizationId }));
 
     await publishTranslatedPage({ ...next, translated });
 
-    await expect(getSitePage(next)).resolves.toMatchObject({ example: "Edited" });
+    await expect(getSitePage(next)).resolves.toStrictEqual({ line: "Edited" });
 
     await setBrandLanguage({ language: "en", on: false, organizationId });
 
@@ -160,7 +166,7 @@ describe("Making a company page", () => {
   it("puts no page up for a site that names nothing anyone can buy", async () => {
     const empty = await page();
 
-    await expect(publishPage({ ...empty, products: [] })).resolves.toBe(false);
+    await expect(saveFoundCompany({ ...empty, products: [] })).resolves.toBe(false);
 
     await expect(
       db.query.brandSites.findFirst({ where: { organizationId: empty.organizationId } }),
@@ -183,7 +189,7 @@ describe("Making a company page", () => {
       db.query.brandSites.findFirst({ where: { organizationId: scam.organizationId } }),
     ).resolves.toMatchObject({ state: "refused" });
 
-    await expect(publishPage(removed)).resolves.toBe(false);
+    await expect(saveFoundCompany(removed)).resolves.toBe(false);
 
     await expect(
       requestBrandPage({ locale: "en", website: removed.site.domain }),

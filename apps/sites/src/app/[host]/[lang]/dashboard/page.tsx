@@ -6,14 +6,13 @@ import { HomeCards } from "@/components/dashboard/home-cards";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishes } from "@/components/dashboard/weekly-finishes";
-import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getMainLanguage } from "@/lib/site";
 import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { getRequestTeamSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -46,30 +45,23 @@ async function HomeContent() {
 
   const place = { language: getMainLanguage(site), organizationId: company.id };
 
-  const [t, title, { courses }, page] = await Promise.all([
-    getExtracted(),
-    getAcademyName({ company: company.name, locale }),
-    getAcademy(place),
-    getSitePage(place),
-  ]);
-
-  const pictures = { courses, example: page?.example ?? "" };
+  const [t, { courses }] = await Promise.all([getExtracted(), getAcademy(place)]);
 
   if (isNew) {
     return (
-      <HomeFrame title={t("Your academy is live")}>
+      <HomeFrame title={t("Your page is live")}>
         <FreshHome
           address={company.address}
           color={company.color}
           course={courses[0]}
-          title={title}
+          title={company.name}
         />
         {topProblem && (
           <div className="max-w-column">
             <TopProblem problem={topProblem} />
           </div>
         )}
-        <HomeCards cards={cards} {...pictures} />
+        <HomeCards cards={cards} courses={courses} />
       </HomeFrame>
     );
   }
@@ -83,7 +75,7 @@ async function HomeContent() {
         <WeeklyFinishes weeks={weeks} />
         {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
       </div>
-      <HomeCards cards={cards} {...pictures} />
+      <HomeCards cards={cards} courses={courses} />
     </HomeFrame>
   );
 }

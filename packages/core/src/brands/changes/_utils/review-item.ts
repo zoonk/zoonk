@@ -70,8 +70,7 @@ export type ReviewItem =
         | "lessons"
         | "links"
         | "products"
-        | "topics"
-        | "uses";
+        | "topics";
     }
   | {
       change: "added" | "changed" | "removed";

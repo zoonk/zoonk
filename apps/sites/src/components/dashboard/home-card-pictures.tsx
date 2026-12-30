@@ -15,13 +15,19 @@ export type HomePictureCourse = Pick<AcademyCourse, "id" | "imageUrl" | "lessons
 
 const PANEL_CLASS = "bg-background rounded-2xl px-4 py-3.5 text-sm shadow-xs";
 
-function AskedPicture({ example }: { example: string }) {
+function AskedPicture() {
+  const t = useExtracted();
   const label = useWantLabel();
 
   return (
     <p className={cn(PANEL_CLASS, "w-full text-base")}>
       <span className="line-clamp-2 wrap-anywhere">
-        <span className="font-medium">{label}</span> {example}
+        <span className="font-medium">{label}</span>{" "}
+        {t({
+          description:
+            "Ends the sentence “I want to…”, drawn as something a company's customer asks for.",
+          message: "change my delivery address",
+        })}
       </span>
     </p>
   );
@@ -113,17 +119,15 @@ function JobPicture() {
 export function HomeCardPicture({
   card,
   courses,
-  example,
 }: {
   card: HomeCard;
   courses: readonly HomePictureCourse[];
-  example: string;
 }) {
   const pictures: Record<HomeCard, React.ReactNode> = {
     ai: <AiPicture />,
     jobs: <JobPicture />,
     lessons: <LessonPicture courses={courses} />,
-    problems: <AskedPicture example={example} />,
+    problems: <AskedPicture />,
     team: <TeamPicture />,
   };
 

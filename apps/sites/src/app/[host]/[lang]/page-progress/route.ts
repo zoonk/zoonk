@@ -1,20 +1,11 @@
-import { getPageProgress } from "@/lib/page-progress";
 import { getTeamSite } from "@/lib/site";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 
 const NO_STORE = { headers: { "cache-control": "no-store" } };
 
-/**
- * For a browser that waits for a page: whether there's more than it shows.
- */
-export async function GET(
-  _request: Request,
-  { params }: RouteContext<"/[host]/[lang]/page-progress">,
-) {
-  const [live, { lang: language }] = await Promise.all([getRequestSite(), params]);
-  const site = live ?? (await getTeamSite());
+/** For a browser that waits for a company's website to be read: how far its page is. */
+export async function GET() {
+  const site = (await getRequestSite()) ?? (await getTeamSite());
 
-  return site
-    ? new Response(await getPageProgress({ language, site }), NO_STORE)
-    : new Response(null, { status: 404 });
+  return site ? new Response(site.state, NO_STORE) : new Response(null, { status: 404 });
 }

@@ -36,7 +36,10 @@ export async function listChangedPages(documentId: string): Promise<string[]> {
   return sources.map((source) => source.id);
 }
 
-/** The company's own written lessons that read an older text of the page. */
+/**
+ * The company's own written lessons that read an older text of the page. One on its public page shows
+ * the product as someone pictured it, so only a person changes it.
+ */
 function readOlderText({
   contentHash,
   organizationId,
@@ -44,7 +47,7 @@ function readOlderText({
 }: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">) {
   return {
     contentStatus: "completed",
-    homeChapter: { homeCourse: { archivedAt: { isNull: true } } },
+    homeChapter: { homeCourse: { academyCourse: false, archivedAt: { isNull: true } } },
     organizationId,
     setAsideAt: { isNull: true },
     steps: { ...CURRENT_STEPS, sources: { contentHash: { ne: contentHash }, sourceId } },

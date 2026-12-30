@@ -1,0 +1,32 @@
+/* A lesson is played on a screen, and read whole on paper or without scripts. */
+.lesson-played {
+  display: contents;
+}
+
+.lesson-reading {
+  display: none;
+}
+
+@media print {
+  .lesson-played {
+    display: none;
+  }
+
+  .lesson-reading {
+    display: flex;
+  }
+
+  .lesson-reading li {
+    break-inside: avoid;
+  }
+}
+
+@media (scripting: none) {
+  .lesson-played {
+    display: none;
+  }
+
+  .lesson-reading {
+    display: flex;
+  }
+}

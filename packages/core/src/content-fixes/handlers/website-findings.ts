@@ -1,7 +1,6 @@
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
-import { oweAcademy } from "../../brands/academy/owe-academy";
 import {
   type FoundProduct,
   readFindings,
@@ -238,12 +237,6 @@ export const findingsTake = defineFixHandler({
         .where(eq(tables.brandDocuments.id, stored.id))
         .returning({ id: tables.brandDocuments.id }),
     );
-
-    await oweAcademy(tx, {
-      organizationId: stored.organizationId,
-      productIds: stored.products.map(({ id }) => id),
-      userId: context.deciderId,
-    });
   },
   audience: "company",
   model: MODEL,
