@@ -7,6 +7,7 @@ import {
 import { toPlayableLesson } from "@zoonk/core/brands/lesson-drafts/to-playable";
 import { TASK_WRAPPING_ACTION_CLASS, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
+import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -16,7 +17,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { ReturnLink } from "./return-link";
 
 type DraftPlayerProps = {
   draft: LessonDraft;

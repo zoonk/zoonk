@@ -122,35 +122,33 @@ export function useTileDrag() {
   return { isDragging: drag?.isDragging ?? false, listeners: Object.fromEntries(listeners) };
 }
 
-function TileRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
+/** A row that's moved by something in it, which reads how from the context. */
+function HeldRow({
+  children,
+  className,
+  drag,
+  id,
+}: React.ComponentProps<typeof SortableRow> & { className: string | false | undefined }) {
   return (
-    <li
-      className={cn("shrink-0", drag?.isDragging && "relative z-10")}
-      data-slides={id}
-      ref={drag?.setNodeRef}
-      style={drag?.style}
-    >
+    <li className={cn(className)} data-slides={id} ref={drag?.setNodeRef} style={drag?.style}>
       <RowDragContext value={drag ?? null}>{children}</RowDragContext>
     </li>
   );
 }
 
-/** A row with controls of its own, which moves by the `SortableGrip` it holds. */
-function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
+function TileRow(props: React.ComponentProps<typeof SortableRow>) {
   return (
-    <li
-      className={cn(
-        // A little past the row, whose grip hangs over its edge.
-        drag?.isDragging &&
-          "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md",
-      )}
-      data-slides={id}
-      ref={drag?.setNodeRef}
-      style={drag?.style}
-    >
-      <RowDragContext value={drag ?? null}>{children}</RowDragContext>
-    </li>
+    <HeldRow {...props} className={cn("shrink-0", props.drag?.isDragging && "relative z-10")} />
   );
+}
+
+/** Drawn a little past the row, whose grip hangs over its edge. */
+const LIFTED_ROW_CLASS =
+  "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md";
+
+/** A row with controls of its own, which moves by the `SortableGrip` it holds. */
+function GripRow(props: React.ComponentProps<typeof SortableRow>) {
+  return <HeldRow {...props} className={props.drag?.isDragging && LIFTED_ROW_CLASS} />;
 }
 
 /** What a row is dragged by, first in it. */

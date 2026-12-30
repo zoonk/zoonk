@@ -66,7 +66,7 @@ export async function FirstLesson({
           <Link className={buttonVariants({ size: "lg", variant: "ghost" })} href="/">
             {t({
               description:
-                "Skips making a first lesson now, and opens the company's own page, which only its team sees.",
+                "[button] Skips making a first lesson now, and opens the company's own page, which only its team sees.",
               message: "Later",
             })}
           </Link>

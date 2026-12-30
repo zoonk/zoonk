@@ -31,6 +31,30 @@ export function placeInFrame({ area, frame }: { area: PictureArea; frame: Pictur
   };
 }
 
+/** Large enough that a ring goes around the smallest icon instead of over it. */
+const SMALLEST_RING = "2.25rem";
+
+/** Where the ring around a part of the picture goes, on the middle of what it's around. */
+export function placeRing({
+  area,
+  frame,
+}: {
+  area: PictureArea;
+  frame: PictureArea;
+}): Place & { translate: string } {
+  const { height, width } = placeInFrame({ area, frame });
+  const middle = { ...area, x: area.x + area.width / 2, y: area.y + area.height / 2 };
+  const { left, top } = placeInFrame({ area: middle, frame });
+
+  return {
+    height: `max(${height}, ${SMALLEST_RING})`,
+    left,
+    top,
+    translate: "-50% -50%",
+    width: `max(${width}, ${SMALLEST_RING})`,
+  };
+}
+
 /**
  * The most of `frame` that fills a box of another shape: its middle when it's too wide, and its top
  * when it's too tall, since a screen says what it is at its top.

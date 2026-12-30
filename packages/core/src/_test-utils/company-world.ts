@@ -216,13 +216,6 @@ export async function companyWorld() {
       db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
     ]);
 
-  // The one course of the page someone started, so it has lessons.
-  await courseChapterFixture({
-    chapterId: extra.chapter.id,
-    courseId: page.courses.other.id,
-    position: 0,
-  });
-
   return {
     ...site,
     academy: page,

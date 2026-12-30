@@ -33,13 +33,13 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "AcademyCourse set": ({ academy }) => ({
     id: academy.courses.last.id,
     model: "AcademyCourse",
-    set: {
-      line: "Give them a name to call instead.",
-      title: "Turn down a job",
-      topicId: academy.topics.second.id,
-    },
+    set: { title: "Turn down a job", topicId: academy.topics.second.id },
   }),
-  "AcademyCourse show": ({ courseId }) => ({ id: courseId, model: "AcademyCourse", show: true }),
+  "AcademyCourse show": ({ academy }) => ({
+    id: academy.courses.hidden.id,
+    model: "AcademyCourse",
+    show: true,
+  }),
   "AnswerExplanation create": ({ screens }) => ({
     create: { answer: "never", explanation: "They pay once you ask.", stepId: screens.check.id },
     model: "AnswerExplanation",
@@ -204,11 +204,6 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       ),
       version: 1,
     },
-  }),
-  "OpeningLine setCourses": ({ academy, openingLine }) => ({
-    id: openingLine.id,
-    model: "OpeningLine",
-    setCourses: [academy.courses.other.id],
   }),
   "Organization set": ({ organization, organizationId }) => ({
     id: organizationId,

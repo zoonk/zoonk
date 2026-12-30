@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WHOLE_PICTURE, cropToRatio, placeInFrame, placePicture } from "./picture-place";
+import { WHOLE_PICTURE, cropToRatio, placeInFrame, placePicture, placeRing } from "./picture-place";
 
 describe(placePicture, () => {
   it("fills the box with the part the screen shows", () => {
@@ -26,6 +26,20 @@ describe(placeInFrame, () => {
     expect(
       placeInFrame({ area, frame: { height: 0.5, width: 0.5, x: 0.5, y: 0.5 } }),
     ).toStrictEqual({ height: "20%", left: "20%", top: "20%", width: "20%" });
+  });
+});
+
+describe(placeRing, () => {
+  it("stays on the middle of what it's around, however small that is", () => {
+    const area = { height: 0.02, width: 0.04, x: 0.6, y: 0.7 };
+
+    expect(placeRing({ area, frame: { height: 0.5, width: 1, x: 0, y: 0.5 } })).toStrictEqual({
+      height: "max(4%, 2.25rem)",
+      left: "62%",
+      top: "42%",
+      translate: "-50% -50%",
+      width: "max(4%, 2.25rem)",
+    });
   });
 });
 

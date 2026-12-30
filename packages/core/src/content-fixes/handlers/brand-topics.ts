@@ -202,7 +202,7 @@ const newTopicFields = z.strictObject({
   courseIds: z
     .array(idSchema)
     .default([])
-    .meta({ description: "placeIds from get_page_lessons of the ideas to put on it" }),
+    .meta({ description: "placeIds from get_page_lessons of the lessons to put on it" }),
   names,
 });
 
@@ -215,7 +215,7 @@ async function findTaken(
     columns: { brandTopicId: true, id: true },
     orderBy: { id: "asc" },
     where: {
-      academyCourse: { kind: "why", originalId: { isNull: true } },
+      academyCourse: { originalId: { isNull: true } },
       id: { in: [...courseIds] },
       organizationId,
     },
@@ -224,7 +224,7 @@ async function findTaken(
   const missing = courseIds.find((id) => !found.some((course) => course.id === id));
 
   return missing
-    ? { problem: `No course with placeId ${missing} among the page's ideas.` }
+    ? { problem: `No lesson with placeId ${missing} on the page.` }
     : { courses: found.map(({ brandTopicId, id }) => ({ id, topicId: brandTopicId })) };
 }
 

@@ -5,8 +5,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { pickSiteLanguage } from "../_utils/site-language";
+import { readTeamAsk } from "../_utils/team-ask";
 import { isCompanyFull } from "../billing/full-bills";
 import { createTeamCourse, oweTeamCourse } from "./create-team-course";
 import { MAX_COURSE_WORDS } from "./line-limits";
@@ -48,7 +49,7 @@ async function pickLanguage({
  */
 export async function requestTeamCourse({
   ask,
-  organizationId: asked,
+  organizationId: company,
 }: {
   ask: unknown;
   organizationId?: string;
@@ -57,31 +58,25 @@ export async function requestTeamCourse({
   | { courseId: string; status: "ready" }
   | { status: "invalid" | "limitReached" | "subscriptionNeeded" }
 > {
-  const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const read = await readTeamAsk({ ask, organizationId: company, schema: askSchema });
 
-  if (editor.status !== "ready") {
-    return editor;
+  if (read.status !== "ready") {
+    return read;
   }
 
-  const parsed = askSchema.safeParse(ask);
-
-  if (!parsed.success) {
-    return { status: "invalid" };
-  }
-
-  const { organizationId, userId } = editor;
+  const { asked, organizationId, userId } = read;
 
   if (await isCompanyFull(organizationId)) {
     return { status: "limitReached" };
   }
 
   const courseId =
-    "courseId" in parsed.data
-      ? await oweTeamCourse({ courseId: parsed.data.courseId, organizationId, userId })
+    "courseId" in asked
+      ? await oweTeamCourse({ courseId: asked.courseId, organizationId, userId })
       : await createTeamCourse({
-          language: await pickLanguage({ language: parsed.data.language, organizationId }),
+          language: await pickLanguage({ language: asked.language, organizationId }),
           organizationId,
-          title: capitalizeFirst(parsed.data.words),
+          title: capitalizeFirst(asked.words),
           userId,
         });
 

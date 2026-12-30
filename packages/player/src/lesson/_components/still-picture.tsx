@@ -2,7 +2,7 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { cn } from "@zoonk/ui/lib/utils";
 import { OWN_FILES_WEB_PATH, isPrivateFileUrl, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import Image from "next/image";
-import { WHOLE_PICTURE, cropToRatio, placeInFrame, placePicture } from "../_utils/picture-place";
+import { WHOLE_PICTURE, cropToRatio, placePicture, placeRing } from "../_utils/picture-place";
 
 type Still = {
   frame: PictureArea | null;
@@ -92,10 +92,7 @@ export function StillPicture({
       {ring && shown && (
         <span
           className="absolute rounded-lg border-2"
-          style={{
-            ...placeInFrame({ area: ring, frame: shown }),
-            borderColor: "var(--viz-accent)",
-          }}
+          style={{ ...placeRing({ area: ring, frame: shown }), borderColor: "var(--viz-accent)" }}
         />
       )}
     </span>

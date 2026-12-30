@@ -35,7 +35,7 @@ export async function findPageLesson(
     course &&
     (await client.query.lessons.findFirst({
       columns: { id: true, language: true, title: true },
-      where: { id: lessonId, organizationId, ownerId: { isNull: true } },
+      where: { id: lessonId },
       with: {
         skills: { columns: { skillId: true } },
         steps: {

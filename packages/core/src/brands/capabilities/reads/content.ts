@@ -213,12 +213,6 @@ const openingSchema = z.object({
   postedOn: z.string().nullable(),
   preparing: z.int().meta({ description: "People who made a plan for it" }),
   productIds: z.array(uuidSchema()),
-  requirements: z
-    .array(z.object({ id: uuidSchema(), text: z.string() }))
-    .meta({
-      description:
-        "The lines of `asks` and `plus`, with the id an OpeningLine's `setCourses` takes to say which of your courses teach one",
-    }),
   sections: z
     .record(z.enum(OpeningSection), z.array(z.string()))
     .meta({
@@ -261,13 +255,6 @@ export const listOpenings = defineCapability({
           ...row,
           preparing: preparing.get(row.id) ?? 0,
           productIds: products.map(({ productId }) => productId),
-          requirements: lines
-            .filter(({ section }) => section === "asks" || section === "plus")
-            .flatMap(({ id, words }) =>
-              words
-                .filter(({ language }) => language === row.language)
-                .map(({ text }) => ({ id, text })),
-            ),
           sections: toOwnSections({ language: row.language, lines }),
         })),
       },

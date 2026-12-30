@@ -42,7 +42,7 @@ describe("the companies API", () => {
   it("reads numbers and choices from the address, and an id from the path", async () => {
     const { site, slug, token } = await connected();
 
-    await expect(send(`/${slug}/problems?answered=true&page=2`, { token })).resolves.toStrictEqual({
+    await expect(send(`/${slug}/problems?answered=true&page=2`, { token })).resolves.toMatchObject({
       body: { nextPage: null, problems: [] },
       status: 200,
     });

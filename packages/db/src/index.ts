@@ -5,6 +5,7 @@ export type {
   AnswerExplanation,
   Attempt,
   BrandAttachment,
+  BrandDraftAsk,
   BrandDocument,
   BrandHold,
   BrandLookup,

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
-import { LISTED_COURSE } from "../academy/listed-course";
+import { HIDDEN_COURSE, LISTED_COURSE } from "../academy/listed-course";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { type CompanyCourse, type LessonCover } from "./company-course";
 
@@ -64,17 +64,17 @@ function findCover(screens: readonly Screen[]): LessonCover | null {
 const countMinutes = (screens: readonly Screen[]) =>
   Math.max(1, Math.round((screens.length * SECONDS_PER_SCREEN) / SECONDS_PER_MINUTE));
 
-/** Every course a visitor can open, in every language it's in, each with where its original stands. */
+/** Courses in every language they're in, each with where its original stands. */
 async function readVersions({
   organizationId,
   which,
 }: {
   organizationId: string;
-  which?: Filter<"academyCourses">;
+  which: Filter<"academyCourses">;
 }) {
   const rows = await db.query.academyCourses.findMany({
     columns: { ...PLACE.columns, language: true },
-    where: { AND: [LISTED_COURSE, { course: { organizationId } }, ...(which ? [which] : [])] },
+    where: { AND: [which, { course: { organizationId } }] },
     with: {
       course: {
         columns: { brandTopicId: true, id: true, imageUrl: true, slug: true, title: true },
@@ -160,24 +160,25 @@ async function readPage(organizationId: string) {
   return { offered: site?.languages ?? [], products: products.map(({ id }) => id) };
 }
 
+/** `placeId` is the course its place goes by: the one in the page's main language. */
+export type PlacedCourse = CompanyCourse & { placeId: string };
+
 /**
- * What a company teaches about its products, in its page's order: product by product, why it's worth
- * it before how to use it. One the reader's language doesn't have shows in one it does.
+ * Courses in the page's order: product by product, why it's worth it before how to use it. One the
+ * reader's language doesn't have shows in one it does.
  */
-export async function listCompanyCourses({
+async function readPlaced({
   language,
   organizationId,
+  which,
 }: {
   language: string;
   organizationId: string;
-}): Promise<CompanyCourse[]> {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(siteTag(organizationId));
-
+  which: Filter<"academyCourses">;
+}): Promise<PlacedCourse[]> {
   const [{ offered, products }, versions] = await Promise.all([
     readPage(organizationId),
-    readVersions({ organizationId }),
+    readVersions({ organizationId, which }),
   ]);
 
   const shown = [...Map.groupBy(versions, ({ placeId }) => placeId).values()].flatMap(
@@ -193,7 +194,35 @@ export async function listCompanyCourses({
       (one.placeId < other.placeId ? -1 : 1),
   );
 
-  return placed.map(({ course }) => course);
+  return placed.map(({ course, placeId }) => ({ ...course, placeId }));
+}
+
+type Page = { language: string; organizationId: string };
+
+/** What a company teaches about its products. */
+export async function listCompanyCourses(page: Page): Promise<CompanyCourse[]> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(page.organizationId));
+
+  const placed = await readPlaced({ ...page, which: LISTED_COURSE });
+  return placed.map(({ placeId: _placeId, ...course }) => course);
+}
+
+/** The same for its team, with what it took off its page. */
+export async function listPlacedCourses(
+  page: Page,
+): Promise<{ hidden: PlacedCourse[]; listed: PlacedCourse[] }> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(page.organizationId));
+
+  const [listed, hidden] = await Promise.all([
+    readPlaced({ ...page, which: LISTED_COURSE }),
+    readPlaced({ ...page, which: HIDDEN_COURSE }),
+  ]);
+
+  return { hidden, listed };
 }
 
 /**
@@ -226,7 +255,10 @@ export async function findCompanyCourse({
 
   const [{ offered }, versions] = await Promise.all([
     readPage(organizationId),
-    readVersions({ organizationId, which: { OR: [{ courseId: id }, { originalId: id }] } }),
+    readVersions({
+      organizationId,
+      which: { AND: [LISTED_COURSE, { OR: [{ courseId: id }, { originalId: id }] }] },
+    }),
   ]);
 
   const shown = pickVersion({ language, offered, versions });

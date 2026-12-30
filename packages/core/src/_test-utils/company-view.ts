@@ -1,14 +1,18 @@
 import { asc, db, foundRow } from "@zoonk/db";
-import { getAcademy } from "../brands/academy/get-academy";
+import { listTeamTopics } from "../brands/academy/team-topics";
+import { listCompanyCourses } from "../brands/lessons/company-courses";
 import { PRODUCT_ORDER } from "../brands/products/product-order";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { type CompanyWorld } from "./company-world";
 
 /** What people can see of a company's content, without ids or dates, to compare before and after. */
 export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "organizationId">) {
-  const [shown, organization, courses, products, documents, openings, items, problems] =
+  const page = { language: "en", organizationId };
+
+  const [shown, topics, organization, courses, products, documents, openings, items, problems] =
     await Promise.all([
-      getAcademy({ language: "en", organizationId }),
+      listCompanyCourses(page),
+      listTeamTopics(page),
       db.query.organizations
         .findFirst({
           columns: { links: true, name: true },
@@ -106,13 +110,10 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
       }),
     ]);
 
-  const topicOf = new Map(shown.topics.map(({ id, name }) => [id, name]));
-
-  const onPage = shown.courses.map(({ lessons, line, title, topicId }) => [
+  const onPage = shown.map(({ lessons, title, topicId }) => [
     title,
-    line,
-    lessons,
-    topicOf.get(topicId ?? "") ?? null,
+    lessons.map((lesson) => lesson.title),
+    topics.find(({ id }) => id === topicId)?.name ?? null,
   ]);
 
   return { courses, documents, items, onPage, openings, organization, problems, products };

@@ -16,7 +16,8 @@ export function useScreenName() {
 
     return words
       ? t({
-          description: "A screen of a lesson. {place} is its number and {words} the line on it.",
+          description:
+            "[numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.",
           message: "{place}. {words}",
           values: { place: String(place), words },
         })

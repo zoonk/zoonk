@@ -38,7 +38,6 @@ import { lessonSetScreens } from "./lesson-screens/handler";
 import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
 import { levelTestSet } from "./level-test";
 import { mindMapSet } from "./mind-map";
-import { openingLineCourses } from "./opening-line-courses";
 import { pageCourseOrder, pageProductOrder, pageTopicOrder } from "./page-orders";
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
@@ -163,7 +162,6 @@ export const FIX_HANDLERS = [
   findingsLeave,
   openingCreate,
   openingSet,
-  openingLineCourses,
   problemSet,
   academyCourseSet,
   academyCourseHide,

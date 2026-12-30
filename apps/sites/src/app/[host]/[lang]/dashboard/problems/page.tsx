@@ -34,7 +34,11 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
         ))}
       </ListGroup>
       <ListPages
-        label={t("Questions")}
+        label={t({
+          description:
+            "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          message: "Questions",
+        })}
         page={page}
         pages={pages}
         toHref={(number) => `/dashboard/problems?page=${number}`}
@@ -53,7 +57,11 @@ export default async function ProblemsPage({ searchParams }: Props) {
           <TicketsLink />
         </Suspense>
       }
-      title={t("Questions")}
+      title={t({
+        description:
+          "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+        message: "Questions",
+      })}
     >
       <Suspense fallback={<RowsSkeleton />}>
         <Problems searchParams={searchParams} />

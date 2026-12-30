@@ -109,15 +109,18 @@ private fun Ring(
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val label = name ?: stringResource(R.string.player_press_here)
     val haptics = LocalHapticFeedback.current
-    val width = maxWidth * place.width
-    val height = maxHeight * place.height
+    val width = (maxWidth * place.width).coerceAtLeast(SMALLEST_RING)
+    val height = (maxHeight * place.height).coerceAtLeast(SMALLEST_RING)
     val touchWidth = width.coerceAtLeast(TOUCH)
     val touchHeight = height.coerceAtLeast(TOUCH)
 
     Box(
         Modifier
             .align(AbsoluteAlignment.TopLeft)
-            .absoluteOffset(maxWidth * place.x - (touchWidth - width) / 2, maxHeight * place.y - (touchHeight - height) / 2)
+            .absoluteOffset(
+                maxWidth * (place.x + place.width / 2) - touchWidth / 2,
+                maxHeight * (place.y + place.height / 2) - touchHeight / 2,
+            )
             .size(touchWidth, touchHeight),
         contentAlignment = Alignment.Center,
     ) {
@@ -178,6 +181,9 @@ private fun DrawScope.line(
 }
 
 private val TOUCH = 48.dp
+
+/** Large enough that a ring goes around the smallest icon instead of over it. */
+private val SMALLEST_RING = 36.dp
 private val LINE = 3.dp
 private val EDGE = 2.dp
 private val INNER_EDGE = 1.dp

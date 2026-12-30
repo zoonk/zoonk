@@ -24,6 +24,9 @@ import {
   CourseFormat,
   CourseLevel,
   CourseWeightsStatus,
+  DraftAskKind,
+  DraftAskProblem,
+  DraftAskState,
   FeedbackContentKind,
   FeedbackStatus,
   FollowUpKind,
@@ -133,6 +136,12 @@ export const brandDocumentState = pgEnum("BrandDocumentState", BrandDocumentStat
 export const brandDocumentProblem = pgEnum("BrandDocumentProblem", BrandDocumentProblem);
 export const brandBillNoticeKind = pgEnum("BrandBillNoticeKind", BrandBillNoticeKind);
 export const brandChargeKind = pgEnum("BrandChargeKind", BrandChargeKind);
+export const draftAskKind = pgEnum("DraftAskKind", DraftAskKind);
+export const draftAskProblem = namedEnum("DraftAskProblem", DraftAskProblem, {
+  noPictures: "no_pictures",
+  noSteps: "no_steps",
+});
+export const draftAskState = pgEnum("DraftAskState", DraftAskState);
 export const academyCourseKind = namedEnum("AcademyCourseKind", AcademyCourseKind, { why: "idea" });
 export const certificateKind = namedEnum("CertificateKind", CertificateKind, {
   languageLevel: "language_level",
@@ -179,6 +188,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   checkSpeechClip: "check_speech_clip",
   checkUploadVisibility: "check_upload_visibility",
   classifyMistakeCause: "classify_mistake_cause",
+  draftCompanyLesson: "draft_company_lesson",
   drawTutorFigure: "draw_tutor_figure",
   endWebPlusBesideStore: "end_web_plus_beside_store",
   expirePersonPage: "expire_person_page",

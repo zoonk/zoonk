@@ -181,6 +181,29 @@ describe("a lesson for a company's page", () => {
     });
   });
 
+  it("can be in one more language before any plan, and never brings another lesson with it", async () => {
+    const theirs = await company();
+    await approve(theirs, await proposed(theirs, await lessonOf(theirs, HOW_TO_EXAMPLE)));
+    const original = await findCourse(theirs, HOW_TO_EXAMPLE.title);
+
+    const { create, model } = await lessonOf(theirs, { ...HOW_TO_EXAMPLE, title: "Em português" });
+    const translated = { ...create, language: "pt", originalId: original.id };
+    const { lessons } = translated;
+    const more = { ...translated, lessons: [...lessons, ...lessons] };
+
+    await expect(propose(theirs, { create: more, model })).resolves.not.toMatchObject({
+      status: "proposed",
+    });
+
+    await expect(
+      approve(theirs, await proposed(theirs, { create: translated, model })),
+    ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    await expect(
+      propose(theirs, { create: { ...translated, title: "De novo" }, model }),
+    ).resolves.not.toMatchObject({ status: "proposed" });
+  });
+
   it("is never a quiz, a drawing or words our AI has to finish", async () => {
     const theirs = await company();
     const lesson = await lessonOf(theirs, HOW_TO_EXAMPLE);

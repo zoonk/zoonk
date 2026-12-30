@@ -1,5 +1,6 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { SiteQuestions } from "@zoonk/ui/components/site-questions";
@@ -9,42 +10,73 @@ import { useExtracted } from "next-intl";
 function usePriceQuestions() {
   const t = useExtracted();
   const locale = useAppLocale();
+  const estimate = useEstimatedPrice(locale);
 
   return [
     {
       answer: t({
-        description:
-          "Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.",
+        description: "Answers “Do I need an AI?” on the companies' prices page.",
         message:
-          "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and each completed one costs {lesson}, like any other. No AI tool? We write the lessons for you.",
-        values: { lesson: formatPrice(BRAND_PRICES.finishedLesson, DEFAULT_CURRENCY, locale) },
+          "No. Add your photos or screenshots, put a ring on what to press and write one line under each. If you already use Claude, ChatGPT, Grok or Muse, it can make the lesson in your product and you approve it.",
       }),
       question: t({
         description:
-          "A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.",
-        message: "Can I use my own AI?",
+          "A company asking whether it needs an AI tool of its own to make lessons about its product.",
+        message: "Do I need an AI?",
       }),
     },
     {
       answer: t({
-        description: "Answers “What is AI usage?” on the companies' prices page.",
+        description:
+          "Answers “What if I have no pictures?” on the companies' prices page. A phone's camera is enough.",
         message:
-          "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it.",
+          "Film the task once on your phone, up to three minutes. We take the pictures from your video and write a line for each. Every picture is your real product: we never draw one.",
       }),
       question: t({
-        description: "A company asking about the AI line on its bill.",
-        message: "What is AI usage?",
+        description:
+          "A company asking how to make lessons when it has no photos or screenshots of its product.",
+        message: "What if I have no pictures?",
+      }),
+    },
+    {
+      answer: t({
+        description:
+          "Answers “What does AI cost?” on the companies' prices page. {video}, {page} and {lesson} are estimates that say so, such as “About $0.10”.",
+        message:
+          "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours.",
+        values: {
+          lesson: estimate(BRAND_PRICES.newLessonAi),
+          page: estimate(BRAND_PRICES.draftFromPageAi),
+          video: estimate(BRAND_PRICES.draftFromRecordingAi),
+        },
+      }),
+      question: t({
+        description: "A company asking what it pays for the AI that helps it make lessons.",
+        message: "What does AI cost?",
       }),
     },
     {
       answer: t({
         description: "Answers “Can the bill surprise me?” on the companies' prices page.",
         message:
-          "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan.",
+          "Not if you set a monthly limit. When you reach it, your page and its lessons stay open to everyone, and nothing more goes on your bill until the next month starts or you raise the limit.",
       }),
       question: t({
         description: "A company asking whether it can pay more than it expected.",
         message: "Can the bill surprise me?",
+      }),
+    },
+    {
+      answer: t({
+        description:
+          "Answers “Who do I pay for?” on the companies' prices page. {lesson} is a price, such as $0.10. Someone agrees to share when they log in on the company's page.",
+        message:
+          "People who log in and agree to share their progress with you: {lesson} the first time each one completes a lesson. Everyone else opens your lessons at no cost to you.",
+        values: { lesson: formatPrice(BRAND_PRICES.finishedLesson, DEFAULT_CURRENCY, locale) },
+      }),
+      question: t({
+        description: "A company asking which of the people who take its lessons it is charged for.",
+        message: "Who do I pay for?",
       }),
     },
     {
@@ -74,7 +106,7 @@ function usePriceQuestions() {
       answer: t({
         description: "Answers “What happens if I cancel?” on the companies' prices page.",
         message:
-          "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard.",
+          "Your page and its lessons stay open at its zoonk.app address, and you can export them from your dashboard. You stop seeing who people are, and you subscribe again to change more than one lesson.",
       }),
       question: t({
         description: "A company asking what happens to its page after it stops paying.",

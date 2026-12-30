@@ -49,6 +49,7 @@ import { getStartMaterial, saveStartMaterial } from "../../view-models/onboardin
 // On a company's site the account's own session doesn't exist, so the two are mocked apart.
 vi.mock(import("../../users/get-session"), () => ({
   getLearnerSession: vi.fn(),
+  getMemberSession: vi.fn().mockResolvedValue(null),
   getSession: vi.fn(),
 }));
 

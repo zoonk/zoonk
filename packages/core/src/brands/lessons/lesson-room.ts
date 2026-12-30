@@ -41,6 +41,11 @@ function countAdded(change: StoredChange): number {
     return 0;
   }
 
+  // The same lesson in another language is no lesson more.
+  if (change.model === "Course" && change.row.originalId) {
+    return 0;
+  }
+
   return change.model === "Course"
     ? change.row.chapters.flatMap(({ lessons }) => lessons).length
     : Number(change.model === "Lesson");

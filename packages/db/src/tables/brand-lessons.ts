@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
 import { appNow } from "./column-types";
+import { draftAskKind, draftAskProblem, draftAskState } from "./enums";
 import { lessons, steps } from "./library";
 
 /** What visitors did with a page's lesson on one UTC day. It says nothing about who they were. */
@@ -196,3 +197,61 @@ export const brandLessonDrafts = pgTable(
   ],
 );
 export type BrandLessonDraft = typeof brandLessonDrafts.$inferSelect;
+
+/** One press for our AI to draft a page's lesson. Nothing it wrote is live until a person publishes it. */
+export const brandDraftAsks = pgTable(
+  "brand_draft_asks",
+  {
+    askedById: uuid("asked_by_id"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** What it became, in `brand_lesson_drafts`. */
+    draftId: uuid("draft_id"),
+    /** Pictures of a recording's moments, in private storage. Null once they were read. */
+    framesUrl: text("frames_url"),
+    /** Made on the device of whoever pressed, so a press whose answer got lost asks once. */
+    id: uuid().primaryKey(),
+    /** Core's `draftAskInputSchema`: what to read and where the lesson goes. */
+    input: jsonb().notNull(),
+    /** The one draft a company without a plan gets. A failed one doesn't count. */
+    isFree: boolean("is_free").default(false).notNull(),
+    kind: draftAskKind().notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    problem: draftAskProblem(),
+    state: draftAskState().default("reading").notNull(),
+    /** What the model found, until the draft holds it. It can say anything a recording showed. */
+    steps: jsonb(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.askedById],
+      foreignColumns: [users.id],
+      name: "brand_draft_asks_asked_by_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.draftId],
+      foreignColumns: [brandLessonDrafts.id],
+      name: "brand_draft_asks_draft_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_draft_asks_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_draft_asks_asked_by_id_idx").on(t.askedById),
+    index("brand_draft_asks_draft_id_idx").on(t.draftId),
+    index("brand_draft_asks_organization_id_created_at_idx").on(t.organizationId, t.createdAt),
+    index("brand_draft_asks_state_updated_at_idx").on(t.state, t.updatedAt),
+  ],
+);
+export type BrandDraftAsk = typeof brandDraftAsks.$inferSelect;
