@@ -183,7 +183,7 @@ They come in the order the lines need them: the first line uses the first one, a
 
 - `word`: the word in {{TARGET_LANGUAGE}}. Include the article for gendered nouns ("o aluguel", "la fianza", "die Miete"). No parentheses, no slashes, no alternative forms, and no terminal punctuation unless the item is a question.
 {{#bilingual}}
-- `translation`: the meaning in {{LEARNER_LANGUAGE}} in this situation (for a Brazilian reader, "rent" is "aluguel", not "renda"). The most common natural equivalent, with the article when {{LEARNER_LANGUAGE}} uses one. No two items share one, and when only who it's said to or when tells two apart, a word or two in parentheses says that. Everywhere else in the lesson, translate the same phrase the same way.
+- `translation`: the meaning in {{LEARNER_LANGUAGE}} in this situation (for a Brazilian reader, "rent" is "aluguel", not "renda"). The most common natural equivalent, with the article when {{LEARNER_LANGUAGE}} uses one. A piece of a sentence means what the learner says with it in the line: "zu Hause gekocht", in "Ich habe zu Hause gekocht", is "cozinhei em casa", never "cozinhado em casa". No two items share one, and when only who it's said to or when tells two apart, a word or two in parentheses says that. Everywhere else in the lesson, translate the same phrase the same way.
 {{/bilingual}}
 {{#sameLanguage}}
 - `translation`: a short definition of the word's meaning in this situation, the way a learner's dictionary writes it, in words easier than the word itself ("bat": "a stick used to hit a ball"). It never uses the word or a form of it ("need": "need", or "grow": "to keep growing", fails): the learner reads the definition and picks the word.

@@ -1136,6 +1136,26 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
+      "Each card is a piece of a Perfekt line (“zu Hause gekocht”), and its meaning is what the learner says with it in that line, as a Brazilian would (“cozinhei em casa”), never the pieces put into Portuguese one by one (“cozinhado em casa”, “assistido a um filme”).",
+    id: "pt-de-a2-what-you-did",
+    userInput: {
+      chapterLines: ["Ich war am Wochenende zu Hause."],
+      chapterWords: ["ich war", "am Wochenende", "zu Hause"],
+      chaptersBefore: null,
+      knownWords: [],
+      lastWords: ["ich war", "am Wochenende", "zu Hause"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Contar o que você fez no fim de semana",
+      lessonDescription: "Conte o que você fez no fim de semana.",
+      lessonTitle: "Contar o que você fez",
+      level: "A2",
+      targetLanguage: "de",
+      unitCanDos: ["Contar onde você esteve", "Contar o que você fez", "Dizer como foi"],
+      unitTitle: "Contar como foi o fim de semana",
+    },
+  },
+  {
+    expectations:
       "Three items someone at C1 still avoids or gets wrong, in the form the lines say them, never a B1 connector (allerdings, trotzdem) or a dictionary form (einleuchten). No blank explains its own answer: no definition, no opposite, no word like it in the sentence or the question (“Unverständlich, also nicht [BLANK]” fails), and with only the sentence that has the blank in view, every option is right: what the sentence before it says is what decides. A line to reword is wrong for the new reader as it stands.",
     id: "pt-de-c1-disagree-with-tact",
     userInput: {
