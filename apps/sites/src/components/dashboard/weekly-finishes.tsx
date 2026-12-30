@@ -39,7 +39,7 @@ export function WeeklyFinishes({ weeks }: { weeks: LearningWeek[] }) {
       <div className="flex flex-col gap-1">
         <BigQuantity className="text-2xl">{format.number(current)}</BigQuantity>
         <h2 className="text-muted-foreground text-sm">
-          <LearnLink className="soft-link hit-area relative" href="/dashboard/numbers">
+          <LearnLink className="soft-link hit-area relative" href="/dashboard/lessons">
             {t(
               "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}",
               { count: current },

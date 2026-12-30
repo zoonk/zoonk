@@ -12,6 +12,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useAskedLabel, useAskedNumber } from "../asked-count";
+import { toNewLesson } from "../make-lesson";
 
 function AskedRow({ problem }: { problem: AskedProblem }) {
   const t = useExtracted();
@@ -35,12 +36,9 @@ function AskedRow({ problem }: { problem: AskedProblem }) {
       <LearnLink
         aria-label={t("Make a lesson on “{title}”", { title })}
         className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0")}
-        href={`/dashboard/lessons/new?${new URLSearchParams({ problem: id })}`}
+        href={toNewLesson(id)}
       >
-        {t({
-          description: "Beside something people asked: starts a lesson that answers it.",
-          message: "Make it",
-        })}
+        {t("Make a lesson")}
       </LearnLink>
     </ListRow>
   );
@@ -53,7 +51,11 @@ export function PeopleAsked({ problems }: { problems: readonly AskedProblem[] })
   return (
     problems.length > 0 && (
       <PageSection>
-        <PageSectionTitle>{t("People asked")}</PageSectionTitle>
+        <PageSectionTitle>
+          <LearnLink className="soft-link hit-area relative" href="/dashboard/problems">
+            {t("Questions")}
+          </LearnLink>
+        </PageSectionTitle>
         <ListGroup>
           {problems.map((problem) => (
             <AskedRow key={problem.id} problem={problem} />

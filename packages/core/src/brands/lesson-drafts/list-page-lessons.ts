@@ -6,8 +6,11 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type LessonCover } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
-import { type LessonNumbers, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
-import { NUMBERS_DAYS } from "../numbers/get-lesson-numbers";
+import {
+  type LessonNumbers,
+  NUMBERS_DAYS,
+  countLessonNumbers,
+} from "../numbers/_utils/lesson-numbers";
 import { readDraftPictures } from "./_utils/draft-pictures";
 import { hasDraftRoom } from "./_utils/draft-room";
 import { type LessonDraft, lessonDraftSchema } from "./draft-contract";

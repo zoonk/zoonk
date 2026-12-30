@@ -1,14 +1,25 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import { toOriginId } from "../../content-fixes/_utils/origin-id";
+import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type LessonChange, readApplied, readHistory } from "../courses/_utils/lesson-history";
+import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { readDraftPictures } from "./_utils/draft-pictures";
 import { hasDraftRoom } from "./_utils/draft-room";
 import { findDraft } from "./_utils/find-draft";
 import { type PageLesson, findPageLesson } from "./_utils/find-page-lesson";
 import { type DraftPicture, type LessonDraft, listPictureIds } from "./draft-contract";
 import { isSameDraft } from "./merge-draft";
+
+/** Visits over the last `NUMBERS_DAYS`. */
+export type DraftNumbers = {
+  opened: number;
+  /** How many got to each screen, by its id. */
+  reached: Record<string, number>;
+  wentOn: number;
+};
 
 export type EditedPageLesson = {
   /** The company has room to work on it: a plan, or this is its one free lesson. */
@@ -30,6 +41,7 @@ export type EditedPageLesson = {
   id: string;
   /** Says something its page doesn't yet. */
   isEdited: boolean;
+  numbers: DraftNumbers | null;
   pictures: DraftPicture[];
   /** From 1, in its course. */
   place: number;
@@ -64,6 +76,36 @@ async function readLiveHistory({
   return readHistory({ applied, organizationId });
 }
 
+/** Null until someone opens it. */
+async function readNumbers({
+  live: { id, steps },
+  organizationId,
+}: {
+  live: PageLesson;
+  organizationId: string;
+}): Promise<DraftNumbers | null> {
+  const now = await getRequestInstant();
+
+  const [found] = await countLessonNumbers({
+    days: NUMBERS_DAYS,
+    lessonId: id,
+    now,
+    organizationId,
+  });
+
+  if (!found || found.opened === 0) {
+    return null;
+  }
+
+  const counts = new Map(found.screens.map(({ reached, stepId }) => [stepId, reached]));
+
+  return {
+    opened: found.opened,
+    reached: Object.fromEntries(steps.map((step) => [toOriginId(step), counts.get(step.id) ?? 0])),
+    wentOn: found.wentOn,
+  };
+}
+
 /** A lesson of the company's page as its team makes it: the draft if there's one, or as it's live. */
 export async function getLessonDraft({
   id,
@@ -89,9 +131,10 @@ export async function getLessonDraft({
 
   const { draft, id: ownId, isEdited, live } = found;
 
-  const [canEdit, history, pictures] = await Promise.all([
+  const [canEdit, history, numbers, pictures] = await Promise.all([
     hasDraftRoom({ organizationId }),
     live ? readLiveHistory({ live, organizationId }) : [],
+    live ? readNumbers({ live, organizationId }) : null,
     draft ? readDraftPictures({ ids: listPictureIds(draft), organizationId }) : [],
   ]);
 
@@ -103,6 +146,7 @@ export async function getLessonDraft({
       history,
       id: ownId,
       isEdited,
+      numbers,
       pictures,
       place: live?.place ?? 1,
     },

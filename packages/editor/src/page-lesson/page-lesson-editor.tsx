@@ -96,7 +96,7 @@ function useMaker({
 
 type MakerState = ReturnType<typeof useMaker>;
 
-function Strip({ maker }: { maker: MakerState }) {
+function Strip({ maker, numbers }: Pick<EditedPageLesson, "numbers"> & { maker: MakerState }) {
   const {
     add,
     after,
@@ -123,6 +123,7 @@ function Strip({ maker }: { maker: MakerState }) {
         />
       }
       current={current}
+      numbers={numbers}
       onPick={go}
       onReorder={moves.reorder}
       pictures={pictures}
@@ -247,7 +248,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           value={draft.title}
         />
         <fieldset className="contents" disabled={!canEdit || publishing}>
-          {screens.length > 0 && <Strip maker={maker} />}
+          {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
           <LengthNote kind={draft.kind} screens={screens.length} />
           {screens.length === 0 && (

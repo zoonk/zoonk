@@ -151,7 +151,6 @@
     "./brands/lessons/page-lesson-limits": "./src/brands/lessons/page-lesson-limits.ts",
     "./brands/logo/save-brand-logo": "./src/brands/logo/save-brand-logo.ts",
     "./brands/numbers/get-brand-home": "./src/brands/numbers/get-brand-home.ts",
-    "./brands/numbers/get-lesson-numbers": "./src/brands/numbers/get-lesson-numbers.ts",
     "./brands/numbers/home-cards": "./src/brands/numbers/home-cards.ts",
     "./brands/numbers/put-away-card": "./src/brands/numbers/put-away-card.ts",
     "./brands/openings/contract": "./src/brands/openings/contract.ts",

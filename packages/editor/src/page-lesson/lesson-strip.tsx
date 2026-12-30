@@ -1,9 +1,11 @@
 "use client";
 
 import { type DraftScreen } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type DraftNumbers } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { SortableList, useTileDrag } from "@zoonk/learn/_components/sortable-list";
 import { placePicture } from "@zoonk/player/lesson/_utils/picture-place";
 import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -16,7 +18,7 @@ import {
   PlayIcon,
   SquareArrowOutUpRightIcon,
 } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useEffect, useRef } from "react";
 import { WHOLE } from "./areas";
 import { type LessonPictures } from "./use-pictures";
@@ -82,20 +84,27 @@ function TilePicture({ pictures, screen }: { pictures: LessonPictures; screen: D
   );
 }
 
+/** How many people got to a place, over the ones who opened the lesson. */
+type Reach = { count: number; opened: number };
+
 function Tile({
   children,
   hasProblem,
   isCurrent,
   name,
   onPick,
+  reach,
 }: {
   children: React.ReactNode;
   hasProblem: boolean;
   isCurrent: boolean;
   name: string;
   onPick: () => void;
+  /** Null for a lesson nobody opened yet. */
+  reach: Reach | null;
 }) {
   const t = useExtracted();
+  const format = useFormatter();
   const { isDragging, listeners } = useTileDrag();
   const tile = useRef<HTMLButtonElement>(null);
 
@@ -105,10 +114,19 @@ function Tile({
     }
   }, [isCurrent]);
 
-  return (
+  const counted = reach
+    ? t({
+        description:
+          "A screen of a lesson, by its {name}, and how many times people got that far in it.",
+        message: "{name} ({count} got here)",
+        values: { count: format.number(reach.count), name },
+      })
+    : name;
+
+  const button = (
     <button
       aria-current={isCurrent || undefined}
-      aria-label={hasProblem ? t("{name}, not finished", { name }) : name}
+      aria-label={hasProblem ? t("{name}, not finished", { name: counted }) : counted}
       className={cn(TILE_CLASS, "press", isDragging && "shadow-md")}
       onClick={onPick}
       ref={tile}
@@ -124,12 +142,33 @@ function Tile({
       )}
     </button>
   );
+
+  return reach ? (
+    <div className="flex w-13 flex-col gap-1.5">
+      {button}
+      <Meter className="h-1">
+        <MeterFill
+          className="bg-success"
+          share={reach.opened > 0 ? reach.count / reach.opened : 0}
+        />
+      </Meter>
+      <span
+        aria-hidden="true"
+        className="text-muted-foreground text-center text-xs leading-none tabular-nums"
+      >
+        {format.number(reach.count, { notation: "compact" })}
+      </span>
+    </div>
+  ) : (
+    button
+  );
 }
 
 /** The whole lesson on one line: each screen in its order, a place to add one, and where it leads. */
 export function LessonStrip({
   add,
   current,
+  numbers,
   onPick,
   onReorder,
   pictures,
@@ -139,6 +178,8 @@ export function LessonStrip({
   add: React.ReactNode;
   /** A screen's id, or `END`. */
   current: string;
+  /** Null for a lesson nobody opened yet. */
+  numbers: DraftNumbers | null;
   onPick: (place: string) => void;
   onReorder: (ids: string[]) => void;
   pictures: LessonPictures;
@@ -151,13 +192,17 @@ export function LessonStrip({
 
   const names = new Map(screens.map((screen, index) => [screen.id, toName(screen, index + 1)]));
 
+  /** A screen that isn't live yet has nothing to count. */
+  const toReach = (count: number | undefined): Reach | null =>
+    numbers && count !== undefined ? { count, opened: numbers.opened } : null;
+
   return (
     <nav aria-label={t("Screens")}>
       <HorizontalScroll
         className="-mx-(--page-gutter) [--scroll-inset:var(--page-gutter)]"
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <div className="flex w-max items-center gap-2 px-(--page-gutter) py-1">
+        <div className="flex w-max items-start gap-2 px-(--page-gutter) py-1">
           <SortableList
             items={screens.map(({ id }) => ({ id, label: names.get(id) ?? "" }))}
             label={t("Screens")}
@@ -172,6 +217,7 @@ export function LessonStrip({
                     isCurrent={id === current}
                     name={label}
                     onPick={() => onPick(id)}
+                    reach={toReach(numbers?.reached[id])}
                   >
                     <TilePicture pictures={pictures} screen={screen} />
                   </Tile>
@@ -187,6 +233,7 @@ export function LessonStrip({
               isCurrent={current === END}
               name={t("Where it leads")}
               onPick={() => onPick(END)}
+              reach={toReach(numbers?.wentOn)}
             >
               <SquareArrowOutUpRightIcon
                 aria-hidden="true"

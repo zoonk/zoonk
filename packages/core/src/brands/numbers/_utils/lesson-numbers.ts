@@ -16,16 +16,21 @@ export type LessonNumbers = {
   wentOn: number;
 };
 
+/** What a company's numbers cover unless someone asks for another period. */
+export const NUMBERS_DAYS = 30;
+
 /**
  * Every lesson a company has for its page, hidden ones included, with what visitors did in it over the
- * last `days` UTC days, today's included: the most opened first.
+ * last `days` UTC days, today's included: the most opened first. `lessonId` leaves only that one.
  */
 export async function countLessonNumbers({
   days,
+  lessonId,
   now,
   organizationId,
 }: {
   days: number;
+  lessonId?: string;
   now: Date;
   organizationId: string;
 }): Promise<LessonNumbers[]> {
@@ -68,6 +73,7 @@ export async function countLessonNumbers({
     ) screens ON true
     WHERE course.organization_id = ${organizationId}::uuid
       AND course.archived_at IS NULL
+      ${lessonId ? sql`AND lesson.id = ${lessonId}::uuid` : sql``}
       AND lesson.content_status = 'completed'
     ORDER BY opened DESC, lesson.title, lesson.id
   `)
