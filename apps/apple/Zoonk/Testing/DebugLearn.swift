@@ -147,13 +147,13 @@
       switch piece {
       case .stageExam:
         StageEnd(
-          number: 17, road: road, before: 0.142, after: 0.1448, goal: "ENEM 2027", exam: true)
+          number: 17, road: road, before: 0.142, after: 0.1448, whole: .exam("ENEM 2027"))
       case .stageEnd, .beforeFight, .beforeCall, .atFlag:
         StageEnd(
           number: piece == .stageEnd ? 11 : 12, road: road,
           before: piece == .atFlag ? 0.97 : piece == .beforeCall ? 0.23 : 0.4,
           after: piece == .atFlag ? 1 : piece == .beforeCall ? 0.27 : 0.43,
-          goal: piece == .beforeCall ? "A1" : "Photography")
+          whole: piece == .beforeCall ? .level("A1") : .goal)
       case .lessonDone:
         LessonDoneStage(
           number: 11, lessons: [.init(.done), .init(.done), .init(.later), .init(.later)],

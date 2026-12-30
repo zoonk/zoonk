@@ -80,6 +80,23 @@ fun LessonDone(
     }
 }
 
+/**
+ * What a stage's percent is a share of. An exam's says so, or it would read as a score, and a language's
+ * names the level. Any other goal can be named by an order ("Understand the stock market"), so its name
+ * stays out of the sentence.
+ */
+sealed interface ShareOf {
+    data class Exam(
+        val name: String,
+    ) : ShareOf
+
+    data class Level(
+        val name: String,
+    ) : ShareOf
+
+    data object Goal : ShareOf
+}
+
 @Composable
 fun StageEnd(
     stage: Long,
@@ -87,7 +104,7 @@ fun StageEnd(
     buddy: BuddyLook,
     before: Double,
     after: Double,
-    exam: Boolean = false,
+    of: ShareOf = ShareOf.Goal,
 ) {
     val play = celebrates() && !animationsOff()
     val hop = play && !road.finishedAhead(stage)
@@ -107,15 +124,25 @@ fun StageEnd(
     }
     StageTitle(stringResource(R.string.story_stage_complete, stage))
     gainedPercent(before, after)?.let { gain ->
-        StageLabel { GoalShare(road.goal, gain, exam) { count.value } }
+        StageLabel { GoalShare(of, gain) { count.value } }
     }
 }
 
 @Composable
+private fun shareWords(
+    percent: String,
+    of: ShareOf,
+): String =
+    when (of) {
+        is ShareOf.Exam -> stringResource(R.string.story_exam_share, percent, of.name)
+        is ShareOf.Level -> stringResource(R.string.story_level_share, percent, of.name)
+        ShareOf.Goal -> stringResource(R.string.story_goal_share, percent)
+    }
+
+@Composable
 private fun GoalShare(
-    goal: String,
+    of: ShareOf,
     gain: GainedPercent,
-    exam: Boolean,
     progress: () -> Float,
 ) {
     val locale = currentLocale()
@@ -124,9 +151,8 @@ private fun GoalShare(
         derivedStateOf { start + ((end - start) * progress()).roundToInt() }
     }
     val percent = formatPercent(value.toDouble() / scale, locale, digits, digits)
-    val label = if (exam) R.string.story_exam_share else R.string.story_goal_share
-    val final = stringResource(label, formatPercent(end.toDouble() / scale, locale, digits, digits), goal)
-    val words = stringResource(label, percent, goal)
+    val final = shareWords(formatPercent(end.toDouble() / scale, locale, digits, digits), of)
+    val words = shareWords(percent, of)
     val figure =
         MaterialTheme.typography.headlineSmall
             .withTabularFigures()

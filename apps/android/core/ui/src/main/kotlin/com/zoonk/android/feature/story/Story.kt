@@ -370,7 +370,11 @@ fun Story(
                                             buddy.look,
                                             goal.before,
                                             goal.after,
-                                            exam = goal.kind == StudyStoryGoalShare.Kind.EXAM,
+                                            when {
+                                                goal.kind == StudyStoryGoalShare.Kind.EXAM -> ShareOf.Exam(goal.displayName)
+                                                level != null -> ShareOf.Level(level.value)
+                                                else -> ShareOf.Goal
+                                            },
                                         )
                                     }
                                 }

@@ -28,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -243,11 +244,16 @@ internal fun ColumnScope.MissionsScreen(
             1 -> stringResource(R.string.story_mission_done)
             else -> pluralStringResource(R.plurals.story_missions_done, done, done)
         }
-    // Titled by the mission a task completed, as main's; the count is the label under it.
-    StageTitle(if (names.isNotEmpty()) formatList(names, locale) else label)
+    // A mission's name is an order ("Do a new lesson"), so the title says it's done.
+    StageTitle(label)
     if (names.isNotEmpty()) {
         StageLabel {
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+            Text(
+                formatList(names, locale),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

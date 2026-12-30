@@ -41,12 +41,20 @@ struct LessonDoneStage: View {
 }
 
 struct StageEnd: View {
+  /// What the percent is a share of. An exam's says so, or it would read as a score, and a language's
+  /// names the level. Any other goal can be named by an order ("Understand the stock market"), so its
+  /// name stays out of the sentence.
+  enum Whole {
+    case exam(String)
+    case level(String)
+    case goal
+  }
+
   let number: Int
   let road: StudyRoad
   let before: Double
   let after: Double
-  let goal: String
-  var exam = false
+  let whole: Whole
 
   private let stage = StageWidth()
   @Environment(\.dynamicTypeSize) private var size
@@ -54,17 +62,26 @@ struct StageEnd: View {
 
   private func goalLine(_ percent: String) -> AttributedString {
     let sentence =
-      exam
-      ? LocalizedStringResource(
-        "\(percent) of \(goal) studied", table: "Session",
-        comment:
-          "At a stage’s end, the share of the exam plan studied, such as “14.5% of ENEM 2027 studied”. The percentage is drawn large."
-      )
-      : LocalizedStringResource(
-        "\(percent) of \(goal) done", table: "Session",
-        comment:
-          "At a stage’s end, the share of the course or level completed, such as “43% of Photography done” or “26% of A1 done”. The percentage is drawn large."
-      )
+      switch whole {
+      case .exam(let name):
+        LocalizedStringResource(
+          "\(percent) of \(name) studied", table: "Session",
+          comment:
+            "At a stage’s end, the share of the exam plan studied, such as “14.5% of ENEM 2027 studied”. The percentage is drawn large."
+        )
+      case .level(let level):
+        LocalizedStringResource(
+          "\(percent) of \(level) done", table: "Session",
+          comment:
+            "At a stage’s end, the share of a language level completed, such as “26% of A1 done”. The percentage is drawn large."
+        )
+      case .goal:
+        LocalizedStringResource(
+          "\(percent) of your goal", table: "Session",
+          comment:
+            "At a stage’s end, the share of the goal completed, such as “43% of your goal”. The percentage is drawn large."
+        )
+      }
     var options = AttributedString.LocalizationOptions()
     options.applyReplacementIndexAttribute = true
     var line = AttributedString(localized: sentence, options: options)

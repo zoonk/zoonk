@@ -94,7 +94,8 @@ struct StoryBeatScreen: View {
           number: end.number,
           road: end.road.drawing(buddy: facts.buddy, title: end.goal.displayName),
           before: end.goal.before, after: end.goal.after,
-          goal: end.goal.level ?? end.goal.displayName, exam: end.goal.kind == "exam")
+          whole: end.goal.kind == "exam"
+            ? .exam(end.goal.displayName) : end.goal.level.map { .level($0) } ?? .goal)
       } else {
         StoryBlockScreen(beat: beat, arrives: arrives)
       }
@@ -327,11 +328,11 @@ private struct StoryMissionsScreen: View {
   var body: some View {
     let names = missions.justDone.map { $0.name(buddy: facts.buddyName) }
 
-    Stage(title: names.count == 1 ? names[0] : severalDone) {
+    Stage(title: names.count == 1 ? oneDone : severalDone) {
       MissionDiscs(
         missions: missions, facts: facts, size: missions.offered.count > 3 ? 44 : 64)
     } readouts: {
-      Text(names.count == 1 ? oneDone : names.formatted(.list(type: .and)))
+      Text(names.formatted(.list(type: .and)))
         .stageLabel()
         .foregroundStyle(.mutedForeground)
         .multilineTextAlignment(.center)
@@ -341,7 +342,7 @@ private struct StoryMissionsScreen: View {
   private var oneDone: String {
     String(
       localized: "Mission done", table: "Session",
-      comment: "Under the name of the mission the task just finished.")
+      comment: "Over the name of the mission the task just finished.")
   }
 
   private var severalDone: String {

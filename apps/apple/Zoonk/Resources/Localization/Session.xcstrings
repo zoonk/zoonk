@@ -411,7 +411,7 @@
       "comment" : "A kind of study step"
     },
     "Mission done" : {
-      "comment" : "Under the name of the mission the task just finished."
+      "comment" : "Over the name of the mission the task just finished."
     },
     "Mistakes" : {
       "comment" : "A kind of study step"
@@ -611,7 +611,7 @@
       "comment" : "What earned the learner's new glasses."
     },
     "%@ of %@ done" : {
-      "comment" : "At a stage’s end, the share of the course or level completed, such as “43% of Photography done” or “26% of A1 done”. The percentage is drawn large.",
+      "comment" : "At a stage’s end, the share of a language level completed, such as “26% of A1 done”. The percentage is drawn large.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -631,6 +631,9 @@
           }
         }
       }
+    },
+    "%@ of your goal" : {
+      "comment" : "At a stage’s end, the share of the goal completed, such as “43% of your goal”. The percentage is drawn large."
     }
   },
   "version" : "1.0"

@@ -52,7 +52,11 @@ function drawPercent(props: React.ComponentProps<typeof GoalPercent>) {
 
 type StageEnd = NonNullable<Extract<StoryBeat, { kind: "block" }>["stage"]>;
 
-/** An exam's percent says what it's a percent of, or it would read as a score. */
+/**
+ * An exam's percent says what it's a percent of, or it would read as a score, and a language's names
+ * the level it counts. Any other goal can be named by an order ("Understand the stock market"), so
+ * its name stays out of the sentence.
+ */
 function GainedShare({
   gained,
   goal,
@@ -66,24 +70,30 @@ function GainedShare({
   const t = useExtracted();
   const formatSteps = useFormatSteps(gained.digits);
 
-  const values = {
-    goal: goal.level ?? goal.displayName,
-    percent: drawPercent({ ...count, gained }),
-    share: formatSteps(gained.to),
-  };
+  const percent = drawPercent({ ...count, gained });
+  const share = formatSteps(gained.to);
 
-  return goal.kind === "exam"
+  if (goal.kind === "exam") {
+    return t.rich({
+      description:
+        "Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. {share} is the number, drawn large.",
+      message: "<percent>{share}</percent> of {goal} studied",
+      values: { goal: goal.displayName, percent, share },
+    });
+  }
+
+  return goal.level
     ? t.rich({
         description:
-          "Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. {share} is the number, drawn large.",
-        message: "<percent>{share}</percent> of {goal} studied",
-        values,
+          "Under a finished stage's title: how much of a language level the learner has done, such as “26% of A1 done”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.",
+        message: "<percent>{share}</percent> of {level} done",
+        values: { level: goal.level, percent, share },
       })
     : t.rich({
         description:
-          "Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography done” or “26% of A1 done”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.",
-        message: "<percent>{share}</percent> of {goal} done",
-        values,
+          "Under a finished stage's title: how much of what they set out to learn the learner has done, such as “43% of your goal”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.",
+        message: "<percent>{share}</percent> of your goal",
+        values: { percent, share },
       });
 }
 

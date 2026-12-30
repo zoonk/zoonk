@@ -27,6 +27,7 @@ import com.zoonk.android.feature.stages.RoadCloser
 import com.zoonk.android.feature.stages.RoadMark
 import com.zoonk.android.feature.stages.StageRoad
 import com.zoonk.android.feature.story.LessonDone
+import com.zoonk.android.feature.story.ShareOf
 import com.zoonk.android.feature.story.StageEnd
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyKind
@@ -206,10 +207,10 @@ internal val learnPieces =
         GallerySection("Stage complete") {
             StorySample { StageEnd(11, road(12), zu, 0.40, 0.43) }
             StorySample { StageEnd(12, road(12, RoadCloser.Trickster), zu, 0.43, 0.47) }
-            StorySample { StageEnd(12, road(12, RoadCloser.Call), BuddyLook(BuddyKind.Noodle), 0.23, 0.26) }
+            StorySample { StageEnd(12, road(12, RoadCloser.Call), BuddyLook(BuddyKind.Noodle), 0.23, 0.26, ShareOf.Level("A1")) }
         },
         GallerySection("Exam and goal") {
-            StorySample { StageEnd(17, road(18).copy(goal = "ENEM 2027"), zu, 0.142, 0.1449, exam = true) }
+            StorySample { StageEnd(17, road(18).copy(goal = "ENEM 2027"), zu, 0.142, 0.1449, ShareOf.Exam("ENEM 2027")) }
             StorySample { StageEnd(11, road(11, total = 11, finished = true), zu, 0.97, 1.0) }
         },
         GallerySection("Up next") {
