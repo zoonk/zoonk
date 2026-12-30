@@ -2,12 +2,12 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
-import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { getAcademy } from "../academy/get-academy";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { searchSite } from "../sites/site-content";
 import { getBrandProblem } from "./get-brand-problem";
+import { getProblemKey } from "./problem-key";
 
 /** A company whose only problem, with its course written, came from someone outside its team. */
 async function visitorProblem() {
@@ -106,7 +106,7 @@ describe("a problem a visitor brought", () => {
 
       await db
         .update(tables.brandProblems)
-        .set({ courseId: null, identityKey: getProblemIdentityKey(title), summary: theirs, title })
+        .set({ courseId: null, identityKey: getProblemKey(title), summary: theirs, title })
         .where(eq(tables.brandProblems.id, problem.id));
 
       await db

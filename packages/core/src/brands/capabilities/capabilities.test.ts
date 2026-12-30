@@ -89,7 +89,6 @@ async function scene(): Promise<Scene> {
     await db
       .insert(tables.brandProblems)
       .values({
-        answerable: false,
         askCount: 1,
         fromVisitor: true,
         identityKey: `visitor:${ORDER}`,

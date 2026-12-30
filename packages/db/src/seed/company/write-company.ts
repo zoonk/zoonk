@@ -250,7 +250,6 @@ async function writeProblem({
 
   const data = {
     ...PAID_ON_TIME,
-    answerable: true,
     courseId: libraryIds.course(paidOnTimeCourse.key, LANGUAGE),
     identityKey: normalizeString(PAID_ON_TIME.title),
     language: LANGUAGE,

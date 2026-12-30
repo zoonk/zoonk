@@ -29,13 +29,17 @@ describe(askCompany, () => {
     const { organization } = await brandSiteFixture();
     const { id, slug } = organization;
 
-    await Promise.all([
+    const sent = await Promise.all([
       ask(slug, "Can I pay in euros?"),
       ask(slug, "can i  pay in EUROS?"),
       ask(slug, "Can I pay in euros?\u200B"),
     ]);
 
     const first = foundRow((await listAsks(id))[0]);
+    const read = { askId: first.id, status: "sent" };
+
+    expect(sent).toStrictEqual([read, read, read]);
+
     await sentAnHourAgo(first);
     await ask(slug, "Can I pay in euros?");
 
@@ -49,7 +53,7 @@ describe(askCompany, () => {
     ]);
 
     await expect(ask(live.organization.slug, "\u200B\u2800\u3164")).resolves.toStrictEqual({
-      status: "sent",
+      status: "empty",
     });
 
     await expect(ask(draft.organization.slug, "Can I pay in euros?")).resolves.toStrictEqual({
@@ -77,7 +81,6 @@ describe(askCompany, () => {
     await db
       .insert(tables.brandProblems)
       .values({
-        answerable: false,
         identityKey: "refund",
         language: "en",
         organizationId,

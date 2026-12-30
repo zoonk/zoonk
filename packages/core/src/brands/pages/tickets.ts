@@ -6,13 +6,13 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { toProvenanceData } from "../../library/_utils/library-rows";
-import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { countOnceToday } from "../_utils/daily-count";
 import { holdBoundedCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
 import { FOR_OUR_MODELS } from "../problems/_utils/for-our-models";
 import { hasPersonalDetails } from "../problems/_utils/personal-details";
+import { getProblemKey } from "../problems/problem-key";
 import { withTeamLocked } from "../team/lock-team";
 import { type Ticket, ticketSubjects, typedQuestions } from "./ticket-subjects";
 
@@ -110,7 +110,7 @@ function countProblems({
   for (const { existing, tickets: places, title } of groups) {
     const known = existing === null ? null : problems[existing];
     const asked = places.flatMap((place) => tickets[place] ?? []);
-    const identityKey = known?.identityKey ?? getProblemIdentityKey(title);
+    const identityKey = known?.identityKey ?? getProblemKey(title);
 
     const isPrivate =
       !known &&
@@ -204,7 +204,6 @@ export async function importBrandTickets({
           .values({
             ...key,
             ...toProvenanceData(provenance),
-            answerable: false,
             summary: title,
             ticketCount: count,
             title,

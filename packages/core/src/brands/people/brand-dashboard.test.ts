@@ -109,7 +109,6 @@ function unansweredProblem(organizationId: string, title: string) {
   return db
     .insert(tables.brandProblems)
     .values({
-      answerable: false,
       identityKey: randomUUID(),
       language: "en",
       organizationId,

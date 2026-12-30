@@ -18,7 +18,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -282,8 +282,6 @@ export type BrandPerson = typeof brandPeople.$inferSelect;
 export const brandProblems = pgTable(
   "brand_problems",
   {
-    /** False when none of the company's products solves it; it still counts as asked. */
-    answerable: boolean().notNull(),
     courseId: uuid("course_id"),
     /** Times visitors sent it to the company in the same words. Nobody who did is kept. */
     askCount: integer("ask_count").default(0).notNull(),
@@ -319,6 +317,7 @@ export const brandProblems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ answerable: boolean() }),
   },
   (t) => [
     foreignKey({

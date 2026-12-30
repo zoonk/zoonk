@@ -143,7 +143,6 @@ export async function companyWorld() {
     db
       .insert(tables.brandProblems)
       .values({
-        answerable: false,
         identityKey: randomUUID(),
         language: site.problem.language,
         organizationId,

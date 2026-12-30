@@ -82,7 +82,6 @@ export async function writeCompanyNumbers(
     .insert(brandProblems)
     .values(
       ASKED.map(({ askCount, words }) => ({
-        answerable: false,
         askCount,
         fromVisitor: true,
         id: companyId(`ask:${words}`),

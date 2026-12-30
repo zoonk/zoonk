@@ -221,6 +221,12 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "ダッシュボード"
 
+#: src/app/[host]/[lang]/dashboard/numbers/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "YL6Hqs"
+msgid "Numbers"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "WJuGNe"
 msgid "Your academy is live"
@@ -248,19 +254,9 @@ msgstr "{count, plural, =1 {名前を教えていない人があと#人います
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
-msgctxt "3Ret8M"
-msgid "Problems"
-msgstr "課題"
-
-#: src/app/[host]/[lang]/dashboard/problems/page.tsx
-msgctxt "vzZDNU"
-msgid "Needs a lesson"
-msgstr "レッスンが必要"
-
-#: src/app/[host]/[lang]/dashboard/problems/page.tsx
-msgctxt "jBT2Gq"
-msgid "Has a lesson"
-msgstr "レッスンあり"
+msgctxt "KV_9Hv"
+msgid "Questions"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 msgctxt "EqVBHq"
@@ -783,16 +779,6 @@ msgid "Add a tag to your home page"
 msgstr "トップページにタグを追加"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "11DUhG"
-msgid "about {count, plural, one {# person} other {# people}}"
-msgstr "約{count, plural, other {#人}}"
-
-#: src/components/dashboard/asked-count.tsx
-msgctxt "B3tW-p"
-msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{count, plural, =0 {#人} other {#人}}"
-
-#: src/components/dashboard/asked-count.tsx
 msgctxt "Cifwbm"
 msgid "about {count, plural, one {# ticket} other {# tickets}}"
 msgstr "約{count, plural, other {#件}}"
@@ -803,14 +789,14 @@ msgid "{count, plural, one {# ticket} other {# tickets}}"
 msgstr "{count, plural, other {#件}}"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "RdBKUG"
-msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
-msgstr "約{count, plural, other {#人・件}}"
+msgctxt "u719Gs"
+msgid "asked about {count, plural, one {# time} other {# times}}"
+msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "fsRH-J"
-msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
-msgstr "{count, plural, other {#人・件}}"
+msgctxt "A8P-4U"
+msgid "asked {count, plural, one {# time} other {# times}}"
+msgstr ""
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/payment-failed.tsx
@@ -1068,11 +1054,6 @@ msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
 msgstr "{people, plural, =0 {過去7日間の学習者} other {過去7日間の学習者}}"
 
-#: src/components/dashboard/counted-people.tsx
-msgctxt "xAI1X7"
-msgid "What they need help with"
-msgstr "学習者が助けを必要としていること"
-
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "Q9xQT7"
 msgid "Chapter added"
@@ -1310,6 +1291,7 @@ msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr "ファイルまたはリンクを追加"
 
+#. Beside the box: only the company's own people can open the new course.
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
@@ -1615,11 +1597,6 @@ msgstr "月間上限に達しました。上限を増やすと、新しいコー
 msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "承認待ちの変更があります"
-
-#: src/components/dashboard/courses/write-course-button.tsx
-msgctxt "r-HwFl"
-msgid "Write a course"
-msgstr "コースを作成する"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -1958,6 +1935,7 @@ msgstr "「{title}」を削除"
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
+#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {#レッスン}}"
@@ -2129,6 +2107,39 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "コース"
 
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr ""
+
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "PDmJA_"
+msgid "How many got to each screen of “{title}”"
+msgstr ""
+
+#. How many times people opened a lesson.
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "Rh-mxB"
+msgid "{count, plural, other {# opened}}"
+msgstr ""
+
+#. How many times people got to the end of a lesson.
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "gr4HmL"
+msgid "{count, plural, other {# finished}}"
+msgstr ""
+
+#. How many times people pressed the button at a lesson's end, which opens the company's product.
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "iY_n1x"
+msgid "{count, plural, other {# went to your product}}"
+msgstr ""
+
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "Rfvi9_"
+msgid "Last 30 days"
+msgstr ""
+
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
 msgid "More pages"
@@ -2158,15 +2169,21 @@ msgctxt "k9hDFZ"
 msgid "Previous page"
 msgstr "前のページ"
 
+#: src/components/dashboard/make-lesson.tsx
+#: src/components/dashboard/no-numbers.tsx
+msgctxt "yHNala"
+msgid "Make a lesson"
+msgstr ""
+
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "tkoDC3"
 msgid "Which one is it the same as?"
 msgstr "どれと同じですか？"
 
 #: src/components/dashboard/merge/merge-problem.tsx
-msgctxt "aDVpgV"
-msgid "Search problems"
-msgstr "課題を検索"
+msgctxt "t0ssbi"
+msgid "Search questions"
+msgstr ""
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "VcxM-8"
@@ -2211,6 +2228,11 @@ msgstr "これも含む"
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "その他"
+
+#: src/components/dashboard/no-numbers.tsx
+msgctxt "MEKtYl"
+msgid "How far people get in your lessons shows here"
+msgstr ""
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -2317,6 +2339,12 @@ msgctxt "-eH89J"
 msgid "Since"
 msgstr "登録日"
 
+#. On one person's page in a company's dashboard: over the lessons they finished.
+#: src/components/dashboard/person-finished.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr ""
+
 #. On one person's page in a company's dashboard: over the courses and plans they started.
 #: src/components/dashboard/person-learning.tsx
 msgctxt "snTCe-"
@@ -2342,22 +2370,6 @@ msgstr "この画像を開けませんでした。PNGまたはJPEGをお試し�
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
-
-#: src/components/dashboard/problem-course.tsx
-#: src/components/dashboard/settings/language-switches.tsx
-msgctxt "4essyn"
-msgid "Being written"
-msgstr "作成中"
-
-#: src/components/dashboard/problem-group.tsx
-msgctxt "oce4E5"
-msgid "Pages of “{title}”"
-msgstr "「{title}」のページ"
-
-#: src/components/dashboard/problem-words.tsx
-msgctxt "JzQxyB"
-msgid "In their words"
-msgstr "本人の言葉"
 
 #: src/components/dashboard/products/add-product.tsx
 msgctxt "tPTp_L"
@@ -2540,6 +2552,11 @@ msgstr "招待する"
 msgctxt "EFTSMc"
 msgid "Main"
 msgstr "主言語"
+
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "作成中"
 
 #. Beside a language in a company's settings: how many people asked for help on its page in that language.
 #: src/components/dashboard/settings/language-switches.tsx
@@ -3122,11 +3139,6 @@ msgctxt "8kTMGp"
 msgid "We didn’t find a question customers repeat in these tickets."
 msgstr "チケットの中に、お客さまから繰り返し寄せられる質問は見つかりませんでした。"
 
-#: src/components/dashboard/top-problem.tsx
-msgctxt "tkOdfW"
-msgid "View problem"
-msgstr "課題を見る"
-
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
@@ -3164,30 +3176,25 @@ msgctxt "DIk9QX"
 msgid "“{name}” removed"
 msgstr "「{name}」を削除しました"
 
-#: src/components/dashboard/weekly-finishers.tsx
+#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"
 msgstr "過去7日間"
 
-#: src/components/dashboard/weekly-finishers.tsx
+#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "aSJ85-"
 msgid "Week of {day}"
 msgstr "{day}の週"
 
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2T2jTI"
-msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{people, plural, =0 {#人} other {#人}}"
+#: src/components/dashboard/weekly-finishes.tsx
+msgctxt "KPAwuv"
+msgid "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}"
+msgstr ""
 
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2cXbbP"
-msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
-msgstr "{people, plural, =0 {過去7日間にレッスンを完了した人} =1 {過去7日間にレッスンを完了した人} other {過去7日間にレッスンを完了した人}}"
-
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "smm-K1"
-msgid "People who finished a lesson, by week"
-msgstr "週ごとのレッスン完了者数"
+#: src/components/dashboard/weekly-finishes.tsx
+msgctxt "KaFs22"
+msgid "Lessons finished, by week"
+msgstr ""
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx

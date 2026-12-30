@@ -1,6 +1,6 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { placeCourse } from "../../brands/academy/place-course";
-import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { getProblemKey } from "../../brands/problems/problem-key";
 
 type NewCourse = {
   description: string;
@@ -39,8 +39,7 @@ export async function offerCourse(
   { course, problemId }: { course: NewCourse; problemId?: string },
 ): Promise<void> {
   const { description, id: courseId, language, organizationId, productId, title } = course;
-  const answers = { answerable: true, courseId };
-  const key = getProblemIdentityKey(title);
+  const key = getProblemKey(title);
   const identity = { identityKey: key, language, organizationId };
 
   const same = await tx.query.brandProblems.findFirst({
@@ -55,7 +54,7 @@ export async function offerCourse(
           .update(tables.brandProblems)
           // Others are told this problem when they bring it, so in words the company wrote. A visitor's
           // own stay as they sent them, for the team to see what it answered.
-          .set({ ...answers, ...(!same.fromVisitor && { summary: description, title }) })
+          .set({ courseId, ...(!same.fromVisitor && { summary: description, title }) })
           .where(eq(tables.brandProblems.id, same.id))
           .returning(),
       )
@@ -64,7 +63,7 @@ export async function offerCourse(
           .insert(tables.brandProblems)
           .values({
             ...identity,
-            ...answers,
+            courseId,
             identityKey: same ? `${key} ${courseId}` : key,
             summary: description,
             title,

@@ -8,7 +8,6 @@ import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import { sendReadyMailStep } from "../steps/setup-mail-steps";
 import { brandWordsWorkflow } from "../words/brand-words-workflow";
-import { firstLessonWorkflow } from "./first-lesson-workflow";
 import {
   checkAcademyGroupStep,
   draftAcademyStep,
@@ -140,14 +139,13 @@ async function writeMain(run: Run, work: AcademyWork): Promise<void> {
     await settleWork({ run, work, write: writeCourses });
   } finally {
     await sendReadyMailStep(run.organizationId);
-    await start(firstLessonWorkflow, [run.organizationId]);
   }
 }
 
 /**
  * Writes the courses a company's page is owed, from everything it has shared by now: its main
  * language first, then the others from it, and what the page says about them after. Runs for one
- * company take turns, and one that finds nothing owed goes on to its first lesson.
+ * company take turns.
  */
 export async function academyWorkflow(organizationId: string): Promise<void> {
   "use workflow";
@@ -171,7 +169,6 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
   const others = main ? [] : await take("others");
 
   if (!main && others.length === 0) {
-    await start(firstLessonWorkflow, [organizationId]);
     await start(brandWordsWorkflow, [organizationId]);
     return;
   }

@@ -137,7 +137,7 @@ async function answerQuestions(
       askedId
         ? tx
             .update(tables.brandProblems)
-            .set({ answerable: true, courseId })
+            .set({ courseId })
             .where(matching.brandProblems({ courseId: { isNull: true }, id: askedId }))
         : [],
     ),
