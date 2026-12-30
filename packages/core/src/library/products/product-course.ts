@@ -5,6 +5,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { oweProductWords, oweTopics } from "../../brands/words/owe-words";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
+import { NOT_BY_COMPANY } from "../courses/whole-course";
 import { pickCurrentRelease } from "./current-release";
 
 function loadProduct(productId: string) {
@@ -52,7 +53,7 @@ function toCourseKind({
  * per language, titled with the product's name and created teaching its current release, and, for
  * a release a learner named (`pinnedReleaseId`), one pinned course per language titled with that
  * release's name. They are found by those keys, never by an identity judge; the main course is found
- * whatever release it teaches now.
+ * whatever release it teaches now. A course the company wrote about its product is never one of them.
  */
 export async function findOrCreateProductCourse({
   audience = null,
@@ -80,6 +81,7 @@ export async function findOrCreateProductCourse({
       orderBy: { createdAt: "asc" },
       where: {
         ...key,
+        ...NOT_BY_COMPANY,
         audience: sameAs(audience),
         language,
         organizationId,
