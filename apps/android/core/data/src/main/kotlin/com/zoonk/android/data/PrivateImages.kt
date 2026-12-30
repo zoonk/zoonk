@@ -46,6 +46,14 @@ class PrivateImages(
     fun isPrivate(url: HttpUrl): Boolean =
         url.scheme == files.scheme && url.host == files.host && url.port == files.port && url.encodedPath.startsWith(files.encodedPath)
 
+    /** What a player sends to read the file at [url], which only a private one asks for. */
+    fun headers(
+        url: String,
+        session: AuthenticatedSession?,
+    ): Map<String, String> = if (session != null && url.toHttpUrlOrNull()?.let(::isPrivate) == true) mapOf(bearer(session)) else emptyMap()
+
+    private fun bearer(session: AuthenticatedSession) = "Authorization" to "Bearer ${session.bearerToken}"
+
     fun request(
         context: Context,
         url: String,
@@ -68,7 +76,7 @@ class PrivateImages(
         session ?: return builder.data(null).build()
         return builder
             .data(url)
-            .httpHeaders(NetworkHeaders.Builder().set("Authorization", "Bearer ${session.bearerToken}").build())
+            .httpHeaders(bearer(session).let { (name, value) -> NetworkHeaders.Builder().set(name, value).build() })
             .memoryCacheKeyExtra(SESSION_KEY, session.localId)
             .diskCachePolicy(CachePolicy.DISABLED)
             .build()

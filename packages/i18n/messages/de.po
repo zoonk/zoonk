@@ -26,7 +26,6 @@ msgid "{count, plural, one {# miss loses} other {# misses lose}}"
 msgstr "{count, plural, one {# Fehler bis zur Niederlage} other {# Fehler bis zur Niederlage}}"
 
 #. Over the numbered courses that teach one product to someone who has it. The value is its name.
-#. Over the numbered courses that teach one product to someone who has it. %1$s is its name, like “Halden Pump”.
 msgctxt "-_JYqU"
 msgid "How to use {arg1}"
 msgstr "So verwendest du {arg1}"
@@ -46,7 +45,6 @@ msgid "Exam day: {arg1}"
 msgstr "Prüfungstag: {arg1}"
 
 #. Title when nothing a company makes helps with what a person wants. The value is its name, like “Halden Bikes”.
-#. Title when nothing a company makes helps with what a person wants. %1$s is its name, like “Halden Bikes”.
 msgctxt "-oHRcH"
 msgid "This one goes beyond {arg1}"
 msgstr "Das geht über {arg1} hinaus"
@@ -766,7 +764,6 @@ msgid "Get help"
 msgstr "Hilfe erhalten"
 
 #. No courses match the words in the field.
-#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
 msgctxt "BJJcVW"
 msgid "No course on this yet."
 msgstr "Dazu gibt es noch keinen Kurs."
@@ -1758,11 +1755,6 @@ msgctxt "UP2tDz"
 msgid "{count, plural, one {{arg1} answer, needs {arg2} to count} other {{arg1} answers, needs {arg2} to count}}"
 msgstr "{count, plural, one {{arg1} Antwort, ab {arg2} zählt der Wert} other {{arg1} Antworten, ab {arg2} zählt der Wert}}"
 
-#. On the page of a company that has no courses yet.
-msgctxt "URJYNi"
-msgid "No courses yet."
-msgstr "Noch keine Kurse."
-
 #. Dismisses a subscription status message
 msgctxt "URtgic"
 msgid "OK"
@@ -1880,7 +1872,6 @@ msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Gib zu deiner Sicherheit den Code ein, den wir an {arg1} gesendet haben."
 
 #. Other courses about the product.
-#. Over the last courses on a product's page, after the ones for each thing people do with it.
 msgctxt "VyDfeS"
 msgid "More courses"
 msgstr "Weitere Kurse"
@@ -1932,7 +1923,6 @@ msgid "Ask something else"
 msgstr "Etwas anderes fragen"
 
 #. A product and what it does.
-#. A tab on a product's page: what it is and what people do with it.
 msgctxt "XEkW2l"
 msgid "About"
 msgstr "Über"
@@ -3115,7 +3105,6 @@ msgid "Current"
 msgstr "Aktuell"
 
 #. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
 msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "mit {arg1} loslegen"

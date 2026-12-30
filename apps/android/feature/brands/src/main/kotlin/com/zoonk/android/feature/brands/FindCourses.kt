@@ -1,7 +1,9 @@
 package com.zoonk.android.feature.brands
 
 import com.zoonk.api.models.BrandCourse
+import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandTopic
+import com.zoonk.api.models.CompanyCourse
 import java.text.BreakIterator
 import java.text.Normalizer
 import java.util.Locale
@@ -11,79 +13,72 @@ import kotlin.math.max
 import kotlin.math.min
 
 /*
- * Main's `find-courses.ts`: a company's topics, and finding its courses as someone types, with nothing asked of the server.
+ * Main's `find-courses.ts`: a company's topics, and finding what its page teaches as someone types, with nothing asked of the server.
  */
 
-/** A topic a company's courses can be narrowed to. */
-internal sealed interface CourseTopic {
-    /** How to use what the company sells, in order, which every company has without naming it. */
-    data object Start : CourseTopic
+/** What a page teaches: a lesson of the company's own, or a few in order, or one of Zoonk's courses about its products. */
+internal sealed interface PageEntry {
+    val id: UUID
+    val title: String
+    val topicId: UUID?
+    val product: BrandCourseProduct
 
-    data class Named(
-        val id: UUID,
-        val name: String,
-        /** The last part of its address on the web: its name, numbered where two read alike. */
-        val slug: String,
-    ) : CourseTopic
+    /** What else it can be found by. */
+    val about: List<String>
+
+    data class Lesson(
+        val lesson: CompanyCourse,
+    ) : PageEntry {
+        override val id get() = lesson.id
+        override val title get() = lesson.title
+        override val topicId get() = lesson.topicId
+        override val product get() = lesson.product
+        override val about get() = lesson.lessons.map { it.title }
+    }
+
+    data class Course(
+        val course: BrandCourse,
+    ) : PageEntry {
+        override val id get() = course.id
+        override val title get() = course.title
+        override val topicId get() = course.topicId
+        override val product get() = course.product
+        override val about get() = listOf(course.line)
+    }
 }
 
-/** Fewer courses than this are all on screen at once, so topics would only be one more thing to read. */
-private const val COURSES_WITH_TOPICS = 8
+/** A topic a page can be narrowed to. */
+internal data class CourseTopic(
+    val id: UUID,
+    val name: String,
+    /** The last part of its address on the web: its name, numbered where two read alike. */
+    val slug: String,
+)
+
+/** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
+internal const val ENTRIES_WITH_FINDER = 8
 
 internal fun courseTopics(
-    courses: List<BrandCourse>,
+    entries: List<PageEntry>,
     topics: List<BrandTopic>,
 ): List<CourseTopic> {
-    if (courses.size < COURSES_WITH_TOPICS) return emptyList()
-    val hasStart = courses.any { it.isHowTo }
+    if (entries.size < ENTRIES_WITH_FINDER) return emptyList()
     val taken = mutableSetOf<String>()
-    if (hasStart) taken += START_SLUG
-    val named =
-        topics.filter { topic -> courses.any { it.topicId == topic.id } }.map { topic ->
-            val base = slugOf(topic.name).ifEmpty { topic.id.toString() }
-            val slug = generateSequence(1, Int::inc).map { if (it == 1) base else "$base-$it" }.first(taken::add)
-            CourseTopic.Named(topic.id, topic.name, slug)
-        }
-    return if (hasStart) listOf(CourseTopic.Start) + named else named
-}
-
-/** The topic whose address on the web ends with [slug]; null for one that's gone. */
-internal fun List<CourseTopic>.at(slug: String): CourseTopic? =
-    find {
-        when (it) {
-            CourseTopic.Start -> slug == START_SLUG
-            is CourseTopic.Named -> slug == it.slug
-        }
-    }
-
-private const val START_SLUG = "start"
-
-/** What the open [topic] lists, in the page's order; every course for null. */
-internal fun List<BrandCourse>.inTopic(topic: CourseTopic?): List<BrandCourse> =
-    when (topic) {
-        null -> this
-        CourseTopic.Start -> filter { it.isHowTo }
-        is CourseTopic.Named -> filter { it.topicId == topic.id }
-    }
-
-/** The how-to courses in order, one product after another, each with its place among its product's. */
-internal fun List<BrandCourse>.numbered(): List<ListedCourse> {
-    val products = distinctBy { it.product.id }.size
-    val places = HashMap<UUID, Int>()
-    return map { course ->
-        val step = places.merge(course.product.id, 1, Int::plus)
-        ListedCourse(course, group = course.product.name.takeIf { products > 1 }, step = step)
+    return topics.filter { topic -> entries.any { it.topicId == topic.id } }.map { topic ->
+        val base = slugOf(topic.name).ifEmpty { topic.id.toString() }
+        val slug = generateSequence(1, Int::inc).map { if (it == 1) base else "$base-$it" }.first(taken::add)
+        CourseTopic(topic.id, topic.name, slug)
     }
 }
 
-/** A company's courses, each with every word it can be found by: what it's called, says, is about and teaches. */
+/** What a page teaches, each with every word it can be found by: what it's called, says, is about and teaches. */
 internal class CourseIndex(
-    courses: List<BrandCourse>,
+    entries: List<PageEntry>,
     topics: List<BrandTopic>,
     private val locale: Locale,
 ) {
-    private class Entry(
-        val course: BrandCourse,
+    private class Indexed(
+        val entry: PageEntry,
         val title: List<String>,
         val words: Set<String>,
     )
@@ -91,17 +86,17 @@ internal class CourseIndex(
     private val fillers = FILLER_WORDS[locale.language].orEmpty()
 
     private val entries =
-        courses.map { course ->
-            val topic = topics.find { it.id == course.topicId }?.name.orEmpty()
-            val about = listOf(course.title, course.line, topic, course.product.name) + course.lessons
-            Entry(course, words(course.title), words(about.joinToString("\n")).toSet())
+        entries.map { entry ->
+            val topic = topics.find { it.id == entry.topicId }?.name.orEmpty()
+            val about = listOf(entry.title, topic, entry.product.name) + entry.about
+            Indexed(entry, words(entry.title), words(about.joinToString("\n")).toSet())
         }
 
     /**
-     * The courses about what someone typed, the closest first. Each word counts by how few courses have it, so what every
-     * course of a page is about still finds them, under one that answers the rest too.
+     * What's about the words someone typed, the closest first. Each word counts by how few entries have it, so what all of a
+     * page is about still finds it, under one that answers the rest too.
      */
-    fun find(typed: String): List<BrandCourse> {
+    fun find(typed: String): List<PageEntry> {
         val asked = tellingWords(typed).distinct()
         val scores = DoubleArray(entries.size)
         asked.forEachIndexed { place, word ->
@@ -121,7 +116,7 @@ internal class CourseIndex(
         return entries.indices
             .filter { scores[it] >= best / 2 }
             .sortedByDescending { scores[it] }
-            .map { entries[it].course }
+            .map { entries[it].entry }
     }
 
     /** The words of a sentence that say what it's about, or all of them when none does. */
@@ -133,7 +128,7 @@ internal class CourseIndex(
     /**
      * "pri" finds "price" while it's typed, "cakes" finds "cake", and "cartões" finds "cartão". A short word that's finished,
      * such as "sol", finds only itself, never the start of "solution". A filler is found only as it's written, so "aftercare"
-     * isn't in every course that says "after".
+     * isn't in every one that says "after".
      */
     private fun isSameWord(
         typed: String,
@@ -170,7 +165,7 @@ private class Stem(
 private val LETTERS_STEM = Stem(shortest = 4, share = 0.65)
 private val HANGUL_STEM = Stem(shortest = 2, share = 0.5)
 
-/** What a course is called says more of what it's about than anything else it holds. */
+/** What a lesson is called says more of what it's about than anything else it holds. */
 private const val TITLE_WEIGHT = 2
 
 /** "C++" and "C#" are one word each, and neither is "C". */
