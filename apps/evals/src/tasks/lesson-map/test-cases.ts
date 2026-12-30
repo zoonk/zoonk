@@ -1,5 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type MapMark } from "@zoonk/ai/tasks/images/lesson-map-schema";
 
 export type LessonMapInput = { alt: string; language: string; scene: ImageScene };
 
@@ -20,6 +21,8 @@ export type LessonMapExpectation = {
   /** Spots a route passes near, in order. */
   route?: [number, number][];
   legend?: string[];
+  /** The mark drawn beside each name, on the map or in the legend. */
+  marks?: Record<string, MapMark>;
 };
 
 type WrittenCase = LessonMapExpectation & {
@@ -33,6 +36,47 @@ type WrittenCase = LessonMapExpectation & {
 };
 
 const CASES: WrittenCase[] = [
+  {
+    alt: "Mapa político do norte da África com uma capital marcada por estrela.",
+    areas: { Argélia: ["DZ"], Líbia: ["LY"], Marrocos: ["MA"], Tunísia: ["TN"] },
+    id: "capital-star-pt",
+    labels: [
+      ["Marrocos", "inside Morocco"],
+      ["Argélia", "inside Algeria"],
+      ["Tunísia", "inside Tunisia"],
+      ["Líbia", "inside Libya"],
+      ["Túnis", "beside the star marking Tunis"],
+    ],
+    language: "pt",
+    marks: { Túnis: "star" },
+    objects:
+      "a map of North Africa showing Morocco, Algeria, Tunisia and Libya, with a star marking Tunis and no other city",
+    points: [["Túnis", 36.81, 10.18]],
+  },
+  {
+    alt: "Mapa do Uruguai: Montevidéu com disco listrado e Salto com disco liso. A legenda diz: disco listrado, capital; disco liso, outra cidade.",
+    id: "capital-striped-disc-pt",
+    labels: [
+      ["Montevidéu", "beside the striped disc on the southern coast"],
+      ["Salto", "beside the plain disc in the northwest"],
+      ["capital", "beside the striped disc in the legend"],
+      ["outra cidade", "beside the plain disc in the legend"],
+    ],
+    language: "pt",
+    legend: ["capital", "outra cidade"],
+    marks: {
+      Montevidéu: "stripedDisc",
+      Salto: "dot",
+      capital: "stripedDisc",
+      "outra cidade": "dot",
+    },
+    objects: "a map of Uruguay with Montevideo and Salto marked",
+    points: [
+      ["Montevidéu", -34.9, -56.16],
+      ["Salto", -31.38, -57.96],
+    ],
+    supporting: ["a legend box with a striped disc and a plain disc"],
+  },
   {
     alt: "Political map of the Baltic states: Estonia in the north, Latvia in the middle and Lithuania in the south, with the Baltic Sea to the west.",
     areas: { Estonia: ["EE"], Latvia: ["LV"], Lithuania: ["LT"] },

@@ -100,7 +100,18 @@ function checkNames({
     passed: placeOf({ map, text })?.kind === "legend",
   }));
 
-  return [...areas, ...insides, ...points, ...legend];
+  const marks = Object.entries(expected.marks ?? {}).map(([text, mark]) => {
+    const place = placeOf({ map, text });
+
+    return {
+      label: `"${text}" isn't beside a ${mark}`,
+      passed:
+        (place?.kind === "point" && place.mark === mark) ||
+        (place?.kind === "legend" && place.sample === mark),
+    };
+  });
+
+  return [...areas, ...insides, ...points, ...legend, ...marks];
 }
 
 function checkView({ expected, map }: { expected: LessonMapExpectation; map: LessonMap }): Check[] {
