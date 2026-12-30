@@ -30,21 +30,23 @@ export function ProfileHeader({
   return (
     <header
       className={cn(
-        "grid items-center gap-y-3 pt-2 sm:items-start sm:gap-y-1",
-        // The second row takes what's left of a tall mark, so few words still sit close to the name.
-        mark
-          ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:grid-rows-[auto_1fr] sm:gap-x-5"
-          : "grid-cols-1",
+        "grid items-center gap-y-3 pt-2 sm:gap-y-1",
+        mark ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-5" : "grid-cols-1",
       )}
     >
       {mark && <div className="sm:row-span-2">{mark}</div>}
-      <h1 className="text-title flex min-w-0 items-center gap-2">
+      {/* The rows share what a tall mark leaves over, and the words meet in the middle. */}
+      <h1 className="text-title flex min-w-0 items-center gap-2 sm:self-end">
         <span className="min-w-0 wrap-anywhere">{name}</span>
         {isVerified && <VerifiedMark />}
       </h1>
       {(headline || line || facts) && (
         <div
-          className={cn("flex flex-col gap-1", mark && "col-span-2 sm:col-span-1 sm:col-start-2")}
+          className={cn(
+            "flex flex-col gap-1 sm:self-start",
+            mark && "col-span-2 sm:col-span-1 sm:col-start-2",
+          )}
+          data-slot="profile-words"
         >
           {headline && <p className="max-w-2xl text-base text-pretty">{headline}</p>}
           {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}

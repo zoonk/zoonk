@@ -1,12 +1,13 @@
 import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { ProjectPicture } from "@zoonk/ui/patterns/person-page/project-picture";
-import { Timeline, TimelinePlace, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
+import { PLACE_LINK_CLASS, Timeline, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
 import { PageLink } from "./page-link";
 
-type Role = PublicPerson["experience"][number]["roles"][number];
+type Place = PublicPerson["experience"][number];
+type Role = Place["roles"][number];
 
 function useYears() {
   const t = useExtracted();
@@ -33,7 +34,7 @@ function useYears() {
 
 function RolePictures({ projects }: Pick<Role, "projects">) {
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+    <div className="grid grid-cols-3 gap-2 pt-2.5 sm:gap-3">
       {projects.map(({ id, imageUrl, title }) => (
         <PageLink
           aria-label={title}
@@ -52,20 +53,31 @@ function RolePictures({ projects }: Pick<Role, "projects">) {
   );
 }
 
-function PersonRole({ company, role }: { company: string; role: Role }) {
+function PersonRole({ home, place, role }: { home: string; place: Place; role: Role }) {
   const t = useExtracted();
   const getYears = useYears();
+  const { brand } = place;
 
   const confirmed = t({
     description: "What the blue check beside somebody's job means. {company} is where they worked.",
     message: "Confirmed by {company}",
-    values: { company },
+    values: { company: place.name },
   });
 
   return (
     <TimelineRole
       confirmed={role.isConfirmed ? confirmed : undefined}
       line={role.line}
+      place={place}
+      renderPlace={
+        brand
+          ? (content) => (
+              <a className={PLACE_LINK_CLASS} href={`${home}/b/${brand.slug}`}>
+                {content}
+              </a>
+            )
+          : undefined
+      }
       title={role.title}
       years={getYears(role)}
     >
@@ -88,26 +100,7 @@ export function Experience({ person }: { person: PublicPerson }) {
       places={person.experience}
     >
       {/* copied-on-purpose: this page sends no script, so its rows and links are its own. */}
-      {({ brand, name, roles }) => (
-        <TimelinePlace
-          brand={brand}
-          key={roles[0]?.id ?? name}
-          name={name}
-          renderName={
-            brand
-              ? (content) => (
-                  <a className="soft-link" href={`${home}/b/${brand.slug}`}>
-                    {content}
-                  </a>
-                )
-              : undefined
-          }
-        >
-          {roles.map((role) => (
-            <PersonRole company={name} key={role.id} role={role} />
-          ))}
-        </TimelinePlace>
-      )}
+      {({ place, role }) => <PersonRole home={home} key={role.id} place={place} role={role} />}
     </Timeline>
   );
 }

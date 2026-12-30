@@ -10,7 +10,7 @@ import { RowPlus } from "@zoonk/ui/components/row-chevron";
 import { type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The first of something, in the shape it takes once it's there. */
+/** The first of something, large while a tab holds nothing else. */
 export function AddTile({
   icon: Icon,
   title,
@@ -29,7 +29,7 @@ export function AddTile({
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <span className="flex-1 text-base font-semibold tracking-tight sm:text-lg">{title}</span>
-      {Icon !== PlusIcon && <RowPlus />}
+      <RowPlus />
     </button>
   );
 }

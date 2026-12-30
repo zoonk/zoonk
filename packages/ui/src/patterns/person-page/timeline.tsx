@@ -1,39 +1,44 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { BadgeCheckIcon } from "lucide-react";
 import { CompanyMark } from "../../components/company-mark";
-import { firstCharacter } from "../../lib/first-character";
 
-function Places(props: React.ComponentProps<"ol">) {
-  return <ol className="flex flex-col gap-8 sm:gap-10" {...props} />;
+type Kind = "school" | "work";
+
+function Roles(props: React.ComponentProps<"ol">) {
+  return <ol className="flex flex-col gap-5 sm:gap-6" {...props} />;
 }
 
 /**
  * Where someone worked, newest first, then where they studied, under a title of its own: in one line
  * of time a degree reads as one more job.
  */
-export function Timeline<Place extends { kind: "school" | "work" }>({
+export function Timeline<Place extends { kind: Kind }, Role>({
   children,
   className,
   education,
   places,
 }: {
-  /** Draws one place. */
-  children: (place: Place) => React.ReactNode;
+  /** Draws one job or course. */
+  children: (row: { place: Place; role: Role }) => React.ReactNode;
   className?: string;
   /** The title over where they studied. */
   education: string;
-  places: readonly Place[];
+  places: readonly (Place & { roles: readonly Role[] })[];
 }) {
-  const work = places.filter(({ kind }) => kind === "work");
-  const schools = places.filter(({ kind }) => kind === "school");
+  const draw = (kind: Kind) =>
+    places
+      .filter((place) => place.kind === kind)
+      .flatMap((place) => place.roles.map((role) => children({ place, role })));
+
+  const [work, schools] = [draw("work"), draw("school")];
 
   return (
-    <div className={cn("flex flex-col gap-12 sm:gap-16", className)}>
-      {work.length > 0 && <Places>{work.map((place) => children(place))}</Places>}
+    <div className={cn("flex flex-col gap-10 sm:gap-12", className)}>
+      {work.length > 0 && <Roles>{work}</Roles>}
       {schools.length > 0 && (
-        <section className="flex flex-col gap-5 sm:gap-6">
+        <section className="flex flex-col gap-5">
           <h2 className="text-section">{education}</h2>
-          <Places>{schools.map((place) => children(place))}</Places>
+          <Roles>{schools}</Roles>
         </section>
       )}
     </div>
@@ -47,68 +52,28 @@ export type PersonBrand = {
   name: string;
 };
 
-const PLACE_MARK_CLASS = "size-12 sm:size-14";
+/** On the link `renderPlace` draws. */
+export const PLACE_LINK_CLASS =
+  "group/place hit-area focus-visible:ring-ring/50 relative min-w-0 rounded-sm outline-none focus-visible:ring-[3px]";
 
-/** A linked company's own mark, or the first letter of the place's name. */
-export function PlaceMark({
-  brand,
-  className,
-  name,
-}: {
-  brand: PersonBrand | null;
-  className?: string;
-  name: string;
-}) {
-  return brand ? (
-    <CompanyMark
-      className={cn(PLACE_MARK_CLASS, className)}
-      color={brand.color}
-      logo={brand.logo}
-      name={brand.name}
-    />
-  ) : (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "bg-muted text-muted-foreground @container-size flex shrink-0 items-center justify-center rounded-[22%] font-semibold",
-        PLACE_MARK_CLASS,
-        className,
-      )}
-      data-slot="place-mark"
-    >
-      <span className="text-[36cqw] leading-none">{firstCharacter(name).toUpperCase()}</span>
-    </span>
-  );
-}
-
-export function TimelinePlace({
-  brand,
-  children,
-  name,
-  renderName,
-}: {
-  brand: PersonBrand | null;
-  children: React.ReactNode;
-  name: string;
-  /** Its name as a link, where the company has a page to open. */
-  renderName?: (content: React.ReactNode) => React.ReactNode;
-}) {
-  const title = (
-    <>
-      <PlaceMark brand={brand} className="absolute inset-s-0 top-0" name={name} />
-      {name}
-    </>
-  );
-
+/** Where it was: a linked company's own mark, or the first letter of its name, as tall as the line. */
+function PlaceName({ brand, name }: { brand: PersonBrand | null; name: string }) {
   return (
-    <li className="relative min-h-12 ps-16 sm:min-h-14 sm:ps-19">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-muted-foreground text-sm font-medium wrap-break-word">
-          {renderName ? renderName(title) : title}
-        </h2>
-        <div className="flex flex-col gap-6">{children}</div>
-      </div>
-    </li>
+    <span className="flex min-w-0 gap-2">
+      <CompanyMark
+        className={cn("size-5", !brand && "bg-muted text-muted-foreground")}
+        color={brand?.color}
+        isTiny
+        logo={brand?.logo}
+        name={name}
+      />
+      <span
+        className="min-w-0 wrap-break-word group-hover/place:underline"
+        data-slot="timeline-place"
+      >
+        {name}
+      </span>
+    </span>
   );
 }
 
@@ -118,63 +83,83 @@ export function ConfirmedMark({ className, label }: { className?: string; label?
     <BadgeCheckIcon
       aria-hidden={label ? undefined : true}
       aria-label={label}
-      className={cn("fill-success stroke-background size-4.5 shrink-0", className)}
+      className={cn("fill-success stroke-background size-4 shrink-0", className)}
       role={label ? "img" : undefined}
     />
   );
 }
 
-type RoleWords = { confirmed?: string; line: string | null; title: string; years: string | null };
-
 /**
- * One job or course. Its years sit at the end, and go under a title too long to share its line.
- * Spans alone, so on one's own page it can be a button.
+ * One job or course: its title, then where it was. Its years have the photo's column to themselves
+ * (`PERSON_MARK_CLASS`), so every word under a person's name starts where the name does. A phone has
+ * no room for that column, and they end the place's line there.
  */
-export function TimelineRoleWords({ confirmed, line, title, years }: RoleWords) {
-  return (
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-        <span
-          aria-level={3}
-          className="min-w-0 text-base font-semibold tracking-tight wrap-break-word sm:text-lg sm:leading-6"
-          role="heading"
-        >
-          {title}
-          {confirmed && (
-            <ConfirmedMark
-              className="ml-1.5 inline-block -translate-y-px align-middle"
-              label={confirmed}
-            />
-          )}
-        </span>
-        {years && (
-          <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-            {years}
-          </span>
-        )}
-      </span>
-      {line && (
-        <span className="text-muted-foreground max-w-xl text-sm text-pretty whitespace-pre-line sm:text-[0.9375rem] sm:leading-6">
-          {line}
-        </span>
-      )}
-    </span>
-  );
-}
-
 export function TimelineRole({
   children,
-  ...words
-}: RoleWords & {
+  className,
+  confirmed,
+  end,
+  line,
+  place: { brand, kind, name },
+  renderPlace,
+  renderTitle,
+  title,
+  years,
+}: {
   /** The work it led to. */
   children?: React.ReactNode;
+  className?: string;
+  confirmed?: string;
+  /** What ends the row where it opens the job, on one's own page. */
+  end?: React.ReactNode;
+  line: string | null;
+  place: { brand: PersonBrand | null; kind: Kind; name: string };
+  /** The place as a link, where it has a page and the row itself opens nothing. */
+  renderPlace?: (place: React.ReactNode) => React.ReactNode;
+  /** The title as what opens the job. */
+  renderTitle?: (title: string) => React.ReactNode;
+  title: string;
+  years: string | null;
 }) {
+  const Title = kind === "school" ? "h3" : "h2";
+  const place = <PlaceName brand={brand} name={name} />;
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex">
-        <TimelineRoleWords {...words} />
+    <li className={cn("relative isolate sm:ps-29", className)} data-slot="timeline-role">
+      <div className="flex gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Title
+            className="text-base font-medium tracking-tight wrap-break-word"
+            data-slot="timeline-title"
+          >
+            {renderTitle ? renderTitle(title) : title}
+            {confirmed && (
+              <ConfirmedMark
+                className="ms-1.5 inline-block -translate-y-px align-middle"
+                label={confirmed}
+              />
+            )}
+          </Title>
+          <div className="text-muted-foreground flex flex-wrap justify-between gap-x-4 text-sm">
+            {renderPlace ? renderPlace(place) : place}
+            {years && (
+              <span
+                className="shrink-0 tabular-nums sm:absolute sm:inset-s-0 sm:top-0 sm:w-24 sm:leading-5.75"
+                data-slot="timeline-years"
+              >
+                {years}
+              </span>
+            )}
+          </div>
+          {line && (
+            <p className="text-muted-foreground max-w-xl pt-1.5 text-sm text-pretty whitespace-pre-line">
+              {line}
+            </p>
+          )}
+        </div>
+        {end}
       </div>
       {children}
-    </div>
+    </li>
   );
 }

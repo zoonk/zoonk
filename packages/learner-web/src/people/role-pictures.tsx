@@ -6,7 +6,7 @@ import { PersonLink } from "./person-link";
 export function RolePictures({ home, projects }: { home: string; projects: readonly Picture[] }) {
   return (
     projects.length > 0 && (
-      <span className="grid grid-cols-3 gap-2 sm:gap-3">
+      <span className="relative z-10 grid grid-cols-3 gap-2 pt-2.5 sm:gap-3">
         {projects.map(({ id, imageUrl, title }) => (
           <PersonLink
             aria-label={title}

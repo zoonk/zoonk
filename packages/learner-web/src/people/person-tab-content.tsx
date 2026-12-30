@@ -8,9 +8,8 @@ import {
 } from "@zoonk/ui/patterns/person-page/project-tile";
 import { PERSON_ROW_CLASS, PersonRows } from "@zoonk/ui/patterns/person-page/rows";
 import { SkillWords, SkillWork } from "@zoonk/ui/patterns/person-page/skill-row";
-import { Timeline, TimelinePlace, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
+import { PLACE_LINK_CLASS, Timeline, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
 import { useExtracted } from "next-intl";
-import { BrandNameLink } from "./brand-name-link";
 import { getPersonHref } from "./person-href";
 import { PersonLink } from "./person-link";
 import { type PersonTab } from "./person-tab-list";
@@ -29,22 +28,28 @@ function Experience({ person: { experience, username } }: Props) {
 
   return (
     <Timeline className="max-w-form" education={education} places={experience}>
-      {({ brand, name, roles }) => (
-        <TimelinePlace
-          brand={brand}
-          key={roles[0]?.id ?? name}
-          name={name}
-          renderName={
-            brand ? (content) => <BrandNameLink brand={brand}>{content}</BrandNameLink> : undefined
-          }
-        >
-          {roles.map((role) => (
-            <TimelineRole key={role.id} {...getWords({ company: name, role })}>
-              <RolePictures home={getPersonHref(username)} projects={role.projects} />
-            </TimelineRole>
-          ))}
-        </TimelinePlace>
-      )}
+      {({ place, role }) => {
+        const { brand } = place;
+
+        return (
+          <TimelineRole
+            key={role.id}
+            place={place}
+            renderPlace={
+              brand
+                ? (content) => (
+                    <PersonLink className={PLACE_LINK_CLASS} href={`/b/${brand.slug}`}>
+                      {content}
+                    </PersonLink>
+                  )
+                : undefined
+            }
+            {...getWords({ company: place.name, role })}
+          >
+            <RolePictures home={getPersonHref(username)} projects={role.projects} />
+          </TimelineRole>
+        );
+      }}
     </Timeline>
   );
 }
