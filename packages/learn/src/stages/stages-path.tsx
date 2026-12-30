@@ -15,7 +15,8 @@ import { PlanRebuildNotice } from "../plan/plan-rebuild-notice";
 import { PlanSuggestionSlot } from "../plan/plan-suggestion";
 import { PlanTestedOutChange } from "../plan/tested-out-change-card";
 import { PendingRedos } from "./pending-redos";
-import { StageList, StageListEnd, StageListNote, StageListPlace, getPlaceKey } from "./stage-list";
+import { StageList, StageListEnd, StageListPlace, getPlaceKey } from "./stage-list";
+import { StageListNote } from "./stage-list-note";
 import {
   type StagePlace,
   type StageRow,

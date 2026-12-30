@@ -10,10 +10,10 @@ import { type StagePlace, type StageRow } from "./stage-rows";
 /** Every disc of the list takes the marks' column. */
 const ROW_DISC_SIZE = 2.25;
 
-const LINE_CLASS = {
-  ahead: "bg-surface-3",
-  behind: "bg-success",
-  here: "from-success to-surface-3 bg-linear-to-b from-50% to-50%",
+const LINE_COLOR = {
+  ahead: "var(--surface-3)",
+  behind: "var(--success)",
+  here: "linear-gradient(var(--success) 50%, var(--surface-3) 50%)",
 } as const;
 
 /** The road from the row above to the row below, blue up to where the learner stands. */
@@ -24,17 +24,17 @@ export function Line({
 }: {
   isFirst?: boolean;
   isLast?: boolean;
-  look: keyof typeof LINE_CLASS;
+  look: keyof typeof LINE_COLOR;
 }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute inset-y-0 inset-s-[calc(50%-1.5px)] w-[3px] forced-color-adjust-none",
-        LINE_CLASS[look],
+        "absolute inset-0 mx-auto w-[3px] forced-color-adjust-none",
         isFirst && "top-1/2",
         isLast && "bottom-1/2",
       )}
+      style={{ background: LINE_COLOR[look] }}
     />
   );
 }

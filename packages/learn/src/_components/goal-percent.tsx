@@ -4,7 +4,9 @@ import { type GoalNumber } from "@zoonk/core/plans/goal-number-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useFormatProgressShare } from "../_utils/percent";
-import { GoalRing } from "./goal-ring";
+import { ProgressRing } from "./progress-ring";
+
+const RING_STROKE = 15;
 
 /** The goal's one number, as a ring and a percent: its lessons done, or its language level's. */
 export function GoalPercent({
@@ -27,7 +29,11 @@ export function GoalPercent({
       )}
       data-slot="goal-percent"
     >
-      <GoalRing className={ringClassName} share={value} size="key" />
+      <ProgressRing
+        className={cn("size-3.5", ringClassName)}
+        share={value}
+        strokeWidth={RING_STROKE}
+      />
       <span aria-hidden="true">
         {level
           ? t({

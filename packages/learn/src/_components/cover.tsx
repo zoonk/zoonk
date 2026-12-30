@@ -6,7 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatShare } from "../_utils/percent";
-import { KindIcon, type LearnKind, kindTintClass } from "./kind-tile";
+import { KindIcon, type LearnKind } from "./kind-tile";
 import { LessonPicture } from "./lesson-picture";
 
 /** What a cover is about: a lesson by its own picture, anything else by its mark. */
@@ -19,12 +19,23 @@ export type CoverSubject =
       picture: LessonIcon | null;
     };
 
-function getTint(subject: CoverSubject): string {
-  if (subject.kind === "lesson" || subject.kind === "goalEnd") {
-    return subject.kind === "lesson" && subject.held ? "bg-surface-3/60" : "bg-success/15";
-  }
+/** Each mark's own hue as a wash behind it. */
+const TINT_CLASS = {
+  challenge: "bg-trickster/15",
+  conversation: "bg-kind-conversation/15",
+  essay: "bg-kind-conversation/15",
+  goalEnd: "bg-success/15",
+  lesson: "bg-success/15",
+  mindMap: "bg-kind-mind-map/15",
+  mistakes: "bg-kind-review/15",
+  mock: "bg-kind-mock/15",
+  practice: "bg-kind-review/15",
+  review: "bg-kind-review/15",
+  test: "bg-kind-mock/15",
+} as const satisfies Readonly<Record<CoverSubject["kind"], string>>;
 
-  return subject.kind === "challenge" ? "bg-trickster/15" : kindTintClass(subject.kind);
+function getTint(subject: CoverSubject): string {
+  return subject.kind === "lesson" && subject.held ? "bg-surface-3/60" : TINT_CLASS[subject.kind];
 }
 
 const PICTURE_SIZE = 128;

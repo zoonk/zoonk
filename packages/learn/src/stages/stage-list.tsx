@@ -1,6 +1,5 @@
 "use client";
 
-import { OpenPageHere } from "@zoonk/ui/components/open-page-here";
 import { SharedTricksterFaces } from "@zoonk/ui/components/shared-trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
@@ -32,7 +31,7 @@ const HERE_CLASS =
   "before:bg-success/10 hover:before:bg-success/15 active:before:bg-success/20 before:forced-bar";
 
 /** The marks' column: as wide as a stage's disc, which the line runs down the middle of. */
-const MARK_CLASS =
+export const MARK_CLASS =
   "relative grid w-9 shrink-0 place-items-center content-center justify-center self-stretch";
 
 function useStateWords() {
@@ -195,38 +194,8 @@ function PlaceRow({
 }
 
 /** One step of the line. The page opens at one with a few rows over it in sight under the page's bar. */
-function Step({ className, ...props }: React.ComponentProps<"li">) {
+export function Step({ className, ...props }: React.ComponentProps<"li">) {
   return <li className={cn("relative scroll-mt-60", className)} {...props} />;
-}
-
-/**
- * Decisions and news about the plan, on the line where the learner is, or after its end (a null
- * `look`). It takes no room while there's nothing to say, and the page opens at it either way.
- */
-export function StageListNote({
-  children,
-  className,
-  look,
-  ...props
-}: React.ComponentProps<"li"> & { look: React.ComponentProps<typeof Line>["look"] | null }) {
-  return (
-    <Step
-      className={cn(
-        // In the list's flow even when it's empty: the page opens at it.
-        "not-has-[[data-slot=stage-note]>:not(:empty)]:h-0 not-has-[[data-slot=stage-note]>:not(:empty)]:overflow-hidden",
-        className,
-      )}
-      {...props}
-    >
-      <div className="flex gap-4">
-        <span className={MARK_CLASS}>{look && <Line look={look} />}</span>
-        <div className="flex min-w-0 flex-1 flex-col gap-4 py-3" data-slot="stage-note">
-          {children}
-        </div>
-      </div>
-      <OpenPageHere />
-    </Step>
-  );
 }
 
 /** The goal's flag, where the line ends. */
