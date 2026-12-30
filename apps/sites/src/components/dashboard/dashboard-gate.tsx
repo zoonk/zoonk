@@ -1,10 +1,10 @@
 import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { getExtracted } from "next-intl/server";
-import { UseAnotherAccount } from "./use-another-account";
 
 /**
  * What someone who isn't on the team gets, whole page: a way to log in, or, already logged in, a way

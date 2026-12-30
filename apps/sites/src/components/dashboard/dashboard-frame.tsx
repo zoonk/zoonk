@@ -1,5 +1,6 @@
 import {
   LearnShell,
+  LearnShellAround,
   LearnShellContent,
   LearnShellMain,
   LearnSkipLink,
@@ -34,30 +35,34 @@ export async function DashboardFrame({
 
   return (
     <LearnShell className="overflow-x-clip">
-      <LearnSkipLink>{t("Skip to content")}</LearnSkipLink>
-      <Sidebar aria-label={t("Sidebar")} className="gap-4">
-        <SidebarHeader className="gap-4">
-          <SidebarHeaderRow className="min-h-11">
-            <DashboardCompany />
-            <SidebarToggle
-              collapseLabel={t("Collapse sidebar")}
-              expandLabel={t("Expand sidebar")}
-            />
-          </SidebarHeaderRow>
-        </SidebarHeader>
-        <SidebarBody className="gap-4">
-          <DashboardSideNavigation />
-        </SidebarBody>
-        <SidebarFooter>
-          <DashboardSideFooter />
-          <DashboardSideAccount />
-        </SidebarFooter>
-      </Sidebar>
+      <LearnShellAround>
+        <LearnSkipLink>{t("Skip to content")}</LearnSkipLink>
+        <Sidebar aria-label={t("Sidebar")} className="gap-4">
+          <SidebarHeader className="gap-4">
+            <SidebarHeaderRow className="min-h-11">
+              <DashboardCompany />
+              <SidebarToggle
+                collapseLabel={t("Collapse sidebar")}
+                expandLabel={t("Expand sidebar")}
+              />
+            </SidebarHeaderRow>
+          </SidebarHeader>
+          <SidebarBody className="gap-4">
+            <DashboardSideNavigation />
+          </SidebarBody>
+          <SidebarFooter>
+            <DashboardSideFooter />
+            <DashboardSideAccount />
+          </SidebarFooter>
+        </Sidebar>
+      </LearnShellAround>
 
       <LearnShellContent>
-        {bar}
+        {bar && <LearnShellAround>{bar}</LearnShellAround>}
         <LearnShellMain>{children}</LearnShellMain>
-        <DashboardTabBar />
+        <LearnShellAround>
+          <DashboardTabBar />
+        </LearnShellAround>
       </LearnShellContent>
     </LearnShell>
   );

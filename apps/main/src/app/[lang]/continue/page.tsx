@@ -4,8 +4,9 @@ import { getCancelHref } from "@/lib/brands/site-return";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { Link, getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -20,6 +21,42 @@ type Props = PageProps<"/[lang]/continue">;
 
 export const metadata = { robots: { follow: false, index: false } };
 
+type SiteConsent = NonNullable<Awaited<ReturnType<typeof getSiteConsent>>>;
+
+/** Zoonk.com is on another account than the company's site, and only that one may answer. */
+async function OtherAccount({
+  action,
+  cancelHref,
+  company,
+  user,
+}: Pick<Extract<SiteConsent, { status: "otherAccount" }>, "company" | "user"> & {
+  action: string;
+  cancelHref: string;
+}) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  const loginHref = getPathname({ href: { pathname: "/login", query: { next: action } }, locale });
+
+  return (
+    <AccountFrame person={{ image: user.image, name: user.name || user.email }}>
+      <AccountContent>
+        <DecisionHeading
+          mark={<CompanyMark className="size-14" {...company} />}
+          title={t("Log in with the account you use at {brand}", { brand: company.name })}
+        >
+          <p>{t("You’re logged in to Zoonk as {email}.", { email: user.email })}</p>
+        </DecisionHeading>
+      </AccountContent>
+      <AccountActions>
+        <a className={QUIET_ACTION_LINK_CLASS} href={cancelHref}>
+          {t("Cancel")}
+        </a>
+        <UseAnotherAccount loginHref={loginHref} onlyHere />
+      </AccountActions>
+    </AccountFrame>
+  );
+}
+
 async function Notice({ searchParams }: Pick<Props, "searchParams">) {
   const [t, query, locale] = await Promise.all([getExtracted(), searchParams, getAppLocale()]);
   const params = new URLSearchParams();
@@ -30,7 +67,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
     }
   }
 
-  const consent = await getSiteConsent(params.get("host") ?? "");
+  const consent = await getSiteConsent(params.get("host") ?? "", params.get("user"));
 
   if (!consent) {
     return (
@@ -41,6 +78,12 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   const action = `/api/site-login?${params.toString()}` as const;
+
+  const cancelHref = getCancelHref({ hostname: params.get("host") ?? "", locale, params });
+
+  if (consent.status === "otherAccount") {
+    return <OtherAccount action={action} cancelHref={cancelHref} {...consent} />;
+  }
 
   if (consent.status === "login" || consent.consented || !consent.site.subscribed) {
     redirect(action);
@@ -127,10 +170,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         <input name="userId" type="hidden" value={user.id} />
         <input name="organizationId" type="hidden" value={site.organizationId} />
         <AccountActions>
-          <a
-            className={QUIET_ACTION_LINK_CLASS}
-            href={getCancelHref({ hostname: site.hostname, locale, params })}
-          >
+          <a className={QUIET_ACTION_LINK_CLASS} href={cancelHref}>
             {t("Cancel")}
           </a>
           <EnterButton enter="off" type="submit">

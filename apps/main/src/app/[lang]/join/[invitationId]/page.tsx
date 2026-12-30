@@ -2,7 +2,7 @@ import { AccountActions, AccountContent, AccountFrame } from "@/components/accou
 import { getTeamInvitation } from "@zoonk/core/brands/team/invitations";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { getSession } from "@zoonk/core/users/get-session";
-import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath, loginHref } from "@zoonk/learner-web/lib/auth/login-href";
@@ -52,9 +52,7 @@ async function Invitation({ params }: Props) {
           </DecisionHeading>
         </AccountContent>
         <AccountActions>
-          <LearnerDocumentLink href={getLoginPath({ locale, next })}>
-            {t("Use another account")}
-          </LearnerDocumentLink>
+          <UseAnotherAccount loginHref={getLoginPath({ locale, next })} />
         </AccountActions>
       </AccountFrame>
     );

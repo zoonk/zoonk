@@ -1229,7 +1229,7 @@ msgstr "Yüzde değişim her zaman **başlangıç değerine** göre hesaplanır.
 #: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.4Zld8x"
 msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
-msgstr "Bir biletin fiyatı {before} ve {after} oluyor. Değişim {change}; başlangıç fiyatı {before}: {change} ÷ {before} = {share}. Fiyat **%{percent}** arttı."
+msgstr "Bir biletin fiyatı {before} ve {after} oluyor. Değişim {change}; başlangıç fiyatı {before}: {change} ÷ {before} = {share}. Fiyat **{percent}** arttı."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/demo/demo-exam-lesson.ts
@@ -1768,7 +1768,7 @@ msgstr "Bir bisikletin fiyatı {before}. İndirimde fiyatı {after}. Yüzde değ
 #: src/demo/demo-percent-story.ts
 msgctxt "marketing.U4fctx"
 msgid "The price dropped {percent}."
-msgstr "Fiyat %{percent} düştü."
+msgstr "Fiyat {percent} düştü."
 
 #. A step of a worked example in a short lesson on a public page.
 #: src/demo/demo-percent-story.ts
