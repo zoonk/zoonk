@@ -1044,6 +1044,7 @@
     "./people/mission/get-page-mission": "./src/people/mission/get-page-mission.ts",
     "./people/mission/skip-page-mission": "./src/people/mission/skip-page-mission.ts",
     "./people/pictures/contract": "./src/people/pictures/contract.ts",
+    "./people/pictures/keep-google-photo": "./src/people/pictures/keep-google-photo.ts",
     "./people/pictures/save-picture": "./src/people/pictures/save-picture.ts",
     "./people/profile/contract": "./src/people/profile/contract.ts",
     "./people/profile/get-interest-suggestions": "./src/people/profile/get-interest-suggestions.ts",

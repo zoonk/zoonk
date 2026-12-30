@@ -8,18 +8,27 @@ import sharp from "sharp";
 import { Response, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storedAt } from "../../_test-utils/blob-uploads";
+import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
-import { refuseNextPicture } from "../../_test-utils/refuse-next-picture";
 import { getOwnPage } from "../profile/get-own-page";
 import { saveOwnPageDetails } from "../profile/save-details";
 import { getPublicPerson } from "../public/get-public-person";
 import { publishOwnPage } from "../publish/publish-page";
+import { keepGooglePhoto } from "./keep-google-photo";
 
 // Google's own server is the one thing these can't have.
 vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: vi.fn() }));
 
 const GOOGLE = "https://lh3.googleusercontent.com/a/ana=s96-c";
 const ADULT = { birthYear: 1990, language: "en" } as const;
+const ANSWER = { latencyMs: 0, model: "", requestedModel: "", state: "", systemPrompt: "" };
+
+const PASSED = {
+  ...ANSWER,
+  probability: 0,
+  refused: false,
+  usage: { inputTokens: 0, outputTokens: 0 },
+};
 
 async function googlePerson({ image = GOOGLE, isPublic }: { image?: string; isPublic: boolean }) {
   const person = await personFixture({
@@ -29,6 +38,15 @@ async function googlePerson({ image = GOOGLE, isPublic }: { image?: string; isPu
   await db.update(tables.users).set({ image }).where(eq(tables.users.id, person.id));
   mockSession(person.id);
   return person;
+}
+
+/** What the workflow does with what was owed. */
+async function deliver(userId: string) {
+  const owed = await listOwed(userId);
+
+  if (owed.some(({ kind }) => kind === "keepGooglePhoto")) {
+    await keepGooglePhoto({ userId });
+  }
 }
 
 async function readPhoto(username: string) {
@@ -44,7 +62,7 @@ describe("the photo someone's Google account came with", () => {
       .png()
       .toBuffer();
 
-    vi.mocked(checkPagePicture).mockClear();
+    vi.mocked(checkPagePicture).mockReset().mockResolvedValue(PASSED);
 
     vi.mocked(fetch)
       .mockReset()
@@ -58,67 +76,64 @@ describe("the photo someone's Google account came with", () => {
     );
   });
 
-  it("is on the page they publish, checked and kept as an upload is", async () => {
+  it("is on the page they publish, and others see it only once it's checked and ours", async () => {
     const person = await googlePerson({ isPublic: false });
 
     await expect(getOwnPage()).resolves.toMatchObject({ page: { photoState: "shown" } });
     await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
+    await expect(readPhoto(person.username)).resolves.toBeNull();
+
+    await deliver(person.id);
 
     await expect(readPhoto(person.username)).resolves.toContain(getPagePictureFolder(person.id));
-    expect(checkPagePicture).toHaveBeenCalledOnce();
   });
 
-  it("stays off a page published with its switch off, or when it can't be public", async () => {
-    const hidden = await googlePerson({ isPublic: false });
-    await saveOwnPageDetails({ showsPhoto: false });
+  it("stays off when it can't be public, and says so to its owner", async () => {
+    const person = await googlePerson({ isPublic: false });
     await publishOwnPage(ADULT);
+    vi.mocked(checkPagePicture).mockResolvedValue({ ...PASSED, refused: true });
+    await deliver(person.id);
 
-    await expect(readPhoto(hidden.username)).resolves.toBeNull();
+    await expect(readPhoto(person.username)).resolves.toBeNull();
+    await expect(getOwnPage()).resolves.toMatchObject({ page: { photoState: "hidden" } });
+  });
+
+  it("waits for its owner's switch on a public page, whose last choice stands", async () => {
+    const person = await googlePerson({ isPublic: true });
+    await deliver(person.id);
+
     expect(fetch).not.toHaveBeenCalled();
 
-    const refused = await googlePerson({ isPublic: false });
-    refuseNextPicture();
-
-    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({
-      change: { page: { photoState: "hidden" } },
-      status: "saved",
-    });
-
-    await expect(readPhoto(refused.username)).resolves.toBeNull();
-  });
-
-  it("stays off when its owner turns it off while the page is being published", async () => {
-    const person = await googlePerson({ isPublic: false });
-
-    const answer = await checkPagePicture({
-      image: { data: new Uint8Array(), mediaType: "image/png" },
-    });
+    await saveOwnPageDetails({ showsPhoto: true });
 
     vi.mocked(checkPagePicture).mockImplementationOnce(async () => {
       await saveOwnPageDetails({ showsPhoto: false });
-      return answer;
+      return PASSED;
     });
 
-    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
-    await expect(readPhoto(person.username)).resolves.toBeNull();
-  });
-
-  it("waits for its owner's switch on a page that's public already", async () => {
-    const person = await googlePerson({ isPublic: true });
+    await deliver(person.id);
 
     await expect(readPhoto(person.username)).resolves.toBeNull();
 
-    refuseNextPicture();
-
-    await expect(saveOwnPageDetails({ showsPhoto: true })).resolves.toStrictEqual({
-      status: "pictureRefused",
-    });
-
-    await expect(saveOwnPageDetails({ showsPhoto: true })).resolves.toMatchObject({
-      change: { page: { photoState: "shown" } },
-    });
+    await saveOwnPageDetails({ showsPhoto: true });
+    await deliver(person.id);
 
     await expect(readPhoto(person.username)).resolves.toContain(getPagePictureFolder(person.id));
+  });
+
+  it("never replaces a photo they chose while it was being checked", async () => {
+    const person = await googlePerson({ isPublic: false });
+    const chosen = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(person.id)}mine.webp`;
+    await publishOwnPage(ADULT);
+
+    vi.mocked(checkPagePicture).mockImplementationOnce(async () => {
+      await db.update(tables.users).set({ image: chosen }).where(eq(tables.users.id, person.id));
+      return PASSED;
+    });
+
+    await deliver(person.id);
+
+    await expect(readPhoto(person.username)).resolves.toBe(chosen);
   });
 
   it("is never fetched from an address that isn't Google's", async () => {
@@ -128,6 +143,7 @@ describe("the photo someone's Google account came with", () => {
     await expect(getOwnPage()).resolves.toMatchObject({ page: { photoState: "needsUpload" } });
 
     await publishOwnPage(ADULT);
+    await keepGooglePhoto({ userId: person.id });
 
     await expect(readPhoto(person.username)).resolves.toBeNull();
     expect(fetch).not.toHaveBeenCalled();

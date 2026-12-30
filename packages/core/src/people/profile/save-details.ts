@@ -1,13 +1,11 @@
 import "server-only";
-import { type Profile, db, eq, tables } from "@zoonk/db";
+import { type Profile, eq, tables } from "@zoonk/db";
 import { isGooglePicture, isUploadedPicture } from "../_utils/uploaded-picture";
-import { type KeptPhoto, keepGooglePhoto } from "../pictures/keep-google-photo";
+import { oweGooglePhoto } from "../pictures/owe-google-photo";
 import { type PageWord } from "../safety/refused-words";
 import { type PageWriter, changeOwnPage } from "./_utils/change-own-page";
-import { readPageOwner } from "./_utils/page-owner";
 import { differs } from "./_utils/page-writes";
 import { type PageDetailsInput } from "./inputs";
-import { type OwnPageWriteResult } from "./write-result";
 
 type Details = Partial<
   Pick<
@@ -48,45 +46,15 @@ function toWords({ next, saved }: { next: Top; saved: Top }): PageWord[] {
   });
 }
 
-/** Others see only a photo of ours, so a switch turned on now never publishes one sent later. */
+/** Only a photo they have can be shown, so a switch turned on now never publishes one sent later. */
 async function canShowPhoto({ tx, userId }: PageWriter): Promise<boolean> {
-  const user = await tx.query.users.findFirst({
-    columns: { image: true },
-    where: { id: userId },
-    with: { profile: { columns: { publishedAt: true } } },
-  });
-
+  const user = await tx.query.users.findFirst({ columns: { image: true }, where: { id: userId } });
   const image = user?.image ?? null;
-
-  return (
-    isUploadedPicture(image, userId) || (!user?.profile?.publishedAt && isGooglePicture(image))
-  );
+  return isUploadedPicture(image, userId) || isGooglePicture(image);
 }
-
-/** A private page's photo is copied from Google when it's published. */
-async function keepShownPhoto(): Promise<KeptPhoto> {
-  const owner = await readPageOwner();
-
-  const page =
-    owner.status === "ready" &&
-    (await db.query.profiles.findFirst({
-      columns: { userId: true },
-      where: { publishedAt: { isNotNull: true }, userId: owner.userId },
-    }));
-
-  return page ? keepGooglePhoto(page.userId) : { status: "ready" };
-}
-
-export type SaveDetailsResult = Exclude<KeptPhoto, { status: "ready" }> | OwnPageWriteResult;
 
 /** The words and switches at the top of one's own page. Only what's sent changes. */
-export async function saveOwnPageDetails(input: PageDetailsInput): Promise<SaveDetailsResult> {
-  const photo = input.showsPhoto ? await keepShownPhoto() : null;
-
-  if (photo && photo.status !== "ready") {
-    return photo;
-  }
-
+export async function saveOwnPageDetails(input: PageDetailsInput) {
   return changeOwnPage({ about: Object.keys(input), input }, async ({ about, tx, userId }) => {
     const kept = Object.fromEntries(
       Object.entries(input).filter(([field]) => about.includes(field)),
@@ -105,6 +73,10 @@ export async function saveOwnPageDetails(input: PageDetailsInput): Promise<SaveD
     await (saved
       ? tx.update(tables.profiles).set(next).where(eq(tables.profiles.userId, userId))
       : tx.insert(tables.profiles).values({ ...next, userId }));
+
+    if (next.showsPhoto && saved?.publishedAt) {
+      await oweGooglePhoto({ tx, userId });
+    }
 
     const before = saved ?? EMPTY_TOP;
 

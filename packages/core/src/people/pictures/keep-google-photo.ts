@@ -1,64 +1,84 @@
 import "server-only";
-import { db } from "@zoonk/db";
-import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
+import { checkPagePicture } from "@zoonk/ai/tasks/people/check-page-picture";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
+import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
+import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
+import { uploadImage } from "../../images/upload-image";
 import { isGooglePicture } from "../_utils/uploaded-picture";
+import { owePictureRemoval } from "../publish/page-removal";
 import { fetchGooglePicture } from "./_utils/google-picture";
 import { preparePicture } from "./_utils/prepare-picture";
-import {
-  type Place,
-  claimPlace,
-  expirePicture,
-  getPictureName,
-  putPicture,
-  toPictureChange,
-} from "./_utils/put-picture";
+import { reservePageUpload } from "./reserve-page-upload";
 
-async function readGooglePhoto(userId: string): Promise<string | null> {
-  const user = await db.query.users.findFirst({ columns: { image: true }, where: { id: userId } });
+/** Null unless others are meant to see a photo that's still Google's. */
+async function findShown(client: TransactionClient, userId: string): Promise<string | null> {
+  const user = await client.query.users.findFirst({
+    columns: { image: true },
+    where: { id: userId, profile: { publishedAt: { isNotNull: true }, showsPhoto: true } },
+  });
 
-  const url = user?.image ?? null;
-  return isGooglePicture(url) ? url : null;
+  const image = user?.image ?? null;
+  return isGooglePicture(image) ? image : null;
 }
 
-/** `ready`: their photo is ours by now, or they have none from Google. */
-export type KeptPhoto =
-  | RefusedUsage
-  | { status: "pictureRefused" }
-  | { status: "ready" }
-  | { status: "unreadable" };
-
-/**
- * Puts the picture from someone's Google account through what an upload goes through, right before
- * others may see it. `userId` is the session's.
- */
-export async function keepGooglePhoto(userId: string): Promise<KeptPhoto> {
-  const source = await readGooglePhoto(userId);
-
-  if (!source) {
-    return { status: "ready" };
-  }
-
-  const place = { target: { kind: "photo" }, userId } satisfies Place;
-  const name = getPictureName({ source, userId });
-  const change = toPictureChange({ ...place, input: source });
-
-  if ((await claimPlace({ ...place, change, name })) !== "claimed") {
-    return { status: "ready" };
-  }
-
-  const bytes = await fetchGooglePicture(source);
+/** Null when it can't be on a public page: gone from Google, not a picture, or refused. */
+async function makeOurs({ source, userId }: { source: string; userId: string }) {
+  const { status } = await reservePageUpload({ expiresAt: new Date(), userId });
+  const bytes = status === "allowed" ? await fetchGooglePicture(source) : null;
   const picture = bytes && (await preparePicture({ bytes, kind: "photo" }));
 
   if (!picture) {
-    return { status: "unreadable" };
+    return null;
   }
 
-  const result = await putPicture({ ...place, ...picture, change, isChosen: false, name });
+  const { refused } = await checkPagePicture({
+    analytics: { contentScope: "personal", distinctId: userId },
+    image: { data: new Uint8Array(picture.forCheck), mediaType: "image/jpeg" },
+  });
 
-  if (isRefusedUsage(result) || result.status === "pictureRefused") {
-    return result;
+  if (refused) {
+    return null;
   }
 
-  await expirePicture(userId);
-  return { status: "ready" };
+  const { data: url, error } = await uploadImage({
+    fileName: `${getPagePictureFolder(userId)}${getHashedUuid(source)}.webp`,
+    image: picture.stored,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return url;
+}
+
+/**
+ * Internal, for the follow-ups workflow: the photo from someone's Google account goes through what an
+ * upload goes through, and takes the place of Google's address. Whatever they chose meanwhile stands.
+ */
+export async function keepGooglePhoto({ userId }: { userId: string }): Promise<void> {
+  const source = await findShown(db, userId);
+
+  if (!source) {
+    return;
+  }
+
+  const url = await makeOurs({ source, userId });
+
+  await db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+
+    if ((await findShown(tx, userId)) !== source) {
+      await owePictureRemoval(tx, { pictures: [url], userId });
+      return;
+    }
+
+    await (url
+      ? tx.update(tables.users).set({ image: url }).where(eq(tables.users.id, userId))
+      : tx.update(tables.profiles).set({ showsPhoto: false }).where(matching.profiles({ userId })));
+
+    await recordFollowUps({ db: tx, followUps: [{ input: {}, kind: "expirePersonPage" }], userId });
+  });
 }

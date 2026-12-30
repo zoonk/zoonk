@@ -1,6 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { withApiImageUrls } from "@/lib/file-urls";
-import { ownPageRefusal, savePictureResponse } from "@/lib/people/own-page-response";
+import { ownPageRefusal, ownPageWriteResponse } from "@/lib/people/own-page-response";
 import { readBody } from "@/lib/request-input";
 import { getOwnPage } from "@zoonk/core/people/profile/get-own-page";
 import { pageDetailsInputSchema } from "@zoonk/core/people/profile/inputs";
@@ -17,7 +17,7 @@ async function getPage() {
 
 async function updatePage(request: Request) {
   const input = await readBody(request, pageDetailsInputSchema);
-  return savePictureResponse(await saveOwnPageDetails(input));
+  return ownPageWriteResponse(await saveOwnPageDetails(input));
 }
 
 export const GET = withApiErrorBoundary("/v1/me/page", getPage);
