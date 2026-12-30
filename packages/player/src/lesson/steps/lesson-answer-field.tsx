@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_TYPED_ANSWER_LENGTH } from "@zoonk/core/lesson-player/contract";
+import { useLanguageNameInSentence } from "@zoonk/learn/_utils/use-language-name";
 import { focusOnPointer, usesOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { SignKey } from "@zoonk/learn/questions/sign-key";
 import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
@@ -41,6 +42,7 @@ export function LessonAnswerField({
   const hintId = useId();
   const { actions, screen, state } = useLessonPlayer();
   const { targetLanguage } = useLessonPlayerConfig().lesson;
+  const languageName = useLanguageNameInSentence();
   const fieldRef = useRef<HTMLDivElement>(null);
   const isChecking = state.phase === "checking";
   const isGraded = state.phase === "feedback";
@@ -151,7 +153,16 @@ export function LessonAnswerField({
           maxLength={MAX_TYPED_ANSWER_LENGTH}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={t("Write your answer")}
+          placeholder={
+            targetLanguage
+              ? t({
+                  description:
+                    "Asks a language learner to write a line, in the same tone as “Write your answer”. {language} is the language they're learning.",
+                  message: "Write in {language}",
+                  values: { language: languageName(targetLanguage) },
+                })
+              : t("Write your answer")
+          }
           readOnly={isLocked}
           spellCheck={targetLanguage ? false : undefined}
           value={value}

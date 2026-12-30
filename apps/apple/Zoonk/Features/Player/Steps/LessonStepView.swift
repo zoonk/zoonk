@@ -573,9 +573,19 @@ struct LessonAnswerField: View {
   private var textStyle: TypeStyle { sizeClass == .regular ? .wideAnswer : .reading }
 
   private var prompt: Text {
-    isNumber
-      ? Text("Your answer", tableName: "Player")
-      : Text("Write your answer", tableName: "Player")
+    if isNumber {
+      return Text("Your answer", tableName: "Player")
+    }
+
+    guard let lessonLanguage else {
+      return Text("Write your answer", tableName: "Player")
+    }
+
+    return Text(
+      "Write in \(Locale.appLanguage.languageName(lessonLanguage))", tableName: "Player",
+      comment:
+        "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
+    )
   }
 
   var body: some View {

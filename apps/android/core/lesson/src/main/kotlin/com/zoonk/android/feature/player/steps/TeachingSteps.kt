@@ -139,6 +139,8 @@ import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.submitOnEnter
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -1036,7 +1038,12 @@ private fun AnswerField(
     readOnly: Boolean = state.phase != LessonPhase.Playing,
     writingLanguage: String? = null,
 ) {
-    val placeholder = stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)
+    val placeholder =
+        when {
+            isNumber -> stringResource(R.string.player_your_answer)
+            writingLanguage != null -> stringResource(R.string.player_write_in, languageName(writingLanguage, currentLocale()))
+            else -> stringResource(R.string.player_write_your_answer)
+        }
     val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val answerStyle = if (wide) MaterialTheme.zoonkType.wideAnswer else MaterialTheme.typography.bodyLarge
     val field = rememberTextFieldState(text)
