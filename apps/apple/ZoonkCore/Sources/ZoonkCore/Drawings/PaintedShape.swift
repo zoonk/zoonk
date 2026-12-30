@@ -206,12 +206,6 @@ public struct PaintedShape: Equatable, Sendable {
     haloWidth = shape.halo?.width ?? 0
   }
 
-  func withoutLine() -> PaintedShape {
-    var shape = self
-    shape.stroke = nil
-    return shape
-  }
-
   func faded(_ share: Double) -> PaintedShape {
     var shape = self
     shape.opacity *= share

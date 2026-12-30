@@ -70,11 +70,6 @@ export function getEndPicture(drawing: DrawingBook, place: number): number {
   return at?.film.at(-1)?.picture ?? at?.picture ?? 0;
 }
 
-/** What a move touches: every shape of one thing shares the id before the `/`. */
-export function getOwner(id: string): string {
-  return id.split("/")[0] ?? id;
-}
-
 export function getCenter({ height, width, x, y }: DrawingArea): { x: number; y: number } {
   return { x: x + width / 2, y: y + height / 2 };
 }

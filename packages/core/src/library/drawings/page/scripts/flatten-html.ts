@@ -64,15 +64,31 @@ function borderEnds({ height, width, x, y }: Area, side: Side): [Point, Point] {
   }
 }
 
+/** A box for each line of words that go on to the next one, and one for anything else. */
+function areasOf(element: HTMLElement, sheet: Sheet, isTurned: boolean): Area[] {
+  const lines = [...element.getClientRects()];
+
+  return isTurned || lines.length < 2
+    ? [areaOf(element, sheet, isTurned)]
+    : lines.map(({ height, left, top, width }) => ({
+        height,
+        width,
+        x: left - sheet.frame.left,
+        y: top - sheet.frame.top,
+      }));
+}
+
 type HtmlBox = {
   area: Area;
   base: ShapeBase;
   element: HTMLElement;
+  /** Which of its lines this is, in the names of its shapes. */
+  line: string;
   sheet: Sheet;
   style: CSSStyleDeclaration;
 };
 
-function addBorders({ area, base, element, sheet }: HtmlBox, sides: readonly Side[]): void {
+function addBorders({ area, base, element, line, sheet }: HtmlBox, sides: readonly Side[]): void {
   for (const side of sides) {
     if (side.color && side.width > 0) {
       const [from, to] = borderEnds(area, side).map((end) =>
@@ -81,7 +97,7 @@ function addBorders({ area, base, element, sheet }: HtmlBox, sides: readonly Sid
 
       sheet.placed.push({
         element,
-        part: `:${side.name}`,
+        part: `:${side.name}${line}`,
         shape: {
           ...base,
           dash: borderDash(side.style, side.width),
@@ -106,11 +122,11 @@ function cornersOf(style: CSSStyleDeclaration, { height, width }: Area, inset: n
 }
 
 /** One border all around is the box's own stroke, and none has width 0. */
-function addBox({ area, base, element, sheet, style }: HtmlBox, border: Side | null): void {
+function addBox({ area, base, element, line, sheet, style }: HtmlBox, border: Side | null): void {
   const fill = colorOf(style.backgroundColor);
-  const line = border && border.width > 0 && border.color ? border : null;
+  const edge = border && border.width > 0 && border.color ? border : null;
 
-  if (!fill && !line) {
+  if (!fill && !edge) {
     return;
   }
 
@@ -120,17 +136,17 @@ function addBox({ area, base, element, sheet, style }: HtmlBox, border: Side | n
 
   sheet.placed.push({
     element,
-    part: ":box",
+    part: `:box${line}`,
     shape: {
       ...base,
       corners: isRegular ? undefined : corners,
-      dash: line ? borderDash(line.style, line.width) : undefined,
+      dash: edge ? borderDash(edge.style, edge.width) : undefined,
       fill,
       height: rounded(area.height - inset * 2),
       kind: "box",
       round: (isRegular && corners[0]) || undefined,
-      stroke: line?.color,
-      strokeWidth: line ? rounded(line.width) : undefined,
+      stroke: edge?.color,
+      strokeWidth: edge ? rounded(edge.width) : undefined,
       width: rounded(area.width - inset * 2),
       x: rounded(area.x + inset),
       y: rounded(area.y + inset),
@@ -180,10 +196,12 @@ export function addHtml(sheet: Sheet, element: HTMLElement, style: CSSStyleDecla
     (one) => one.width === top.width && one.style === top.style && one.color === top.color,
   );
 
-  const box = { area, base, element, sheet, style };
-  addBox(box, isEven ? top : null);
+  for (const [index, one] of areasOf(element, sheet, turn !== undefined).entries()) {
+    const box = { area: one, base, element, line: index ? String(index) : "", sheet, style };
+    addBox(box, isEven ? top : null);
 
-  if (!isEven) {
-    addBorders(box, [top, ...others]);
+    if (!isEven) {
+      addBorders(box, [top, ...others]);
+    }
   }
 }
