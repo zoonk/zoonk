@@ -2,6 +2,9 @@
 import { type CDPSession, type Page } from "@playwright/test";
 import { TARGET_SELECTOR } from "../../packages/testing/src/accessibility/target-size.ts";
 
+/** The page under an open sheet or dialog is out of reach. */
+const REACHABLE_TARGETS = `:is(${TARGET_SELECTOR}):not([inert], [inert] *, [aria-hidden=true], [aria-hidden=true] *)`;
+
 /** Each control whose focus ring a box around it cuts, while Chrome holds `:focus-visible` on all of them. */
 export function readCutRings(selector: string): string[] {
   const SUBPIXEL = 0.5;
@@ -138,7 +141,7 @@ export async function findControlEdges({ cdp, page }: { cdp: CDPSession; page: P
 
   const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
     nodeId: root.nodeId,
-    selector: TARGET_SELECTOR,
+    selector: REACHABLE_TARGETS,
   });
 
   const hold = (forcedPseudoClasses: string[]) =>
@@ -147,11 +150,11 @@ export async function findControlEdges({ cdp, page }: { cdp: CDPSession; page: P
     );
 
   await hold(["focus-visible"]);
-  const cut = await page.evaluate(readCutRings, TARGET_SELECTOR);
+  const cut = await page.evaluate(readCutRings, REACHABLE_TARGETS);
   await hold([]);
   await cdp.send("CSS.disable");
   await cdp.send("DOM.disable");
-  const covered = await page.evaluate(readCoveredControls, TARGET_SELECTOR);
+  const covered = await page.evaluate(readCoveredControls, REACHABLE_TARGETS);
 
   return [
     ...cut.map((found) => `Zoonk focus ring: ${found}`),
