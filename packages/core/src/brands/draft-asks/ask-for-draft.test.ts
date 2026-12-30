@@ -74,6 +74,19 @@ describe(askForDraft, () => {
     await expect(holdsOf(organizationId)).resolves.toBe(1);
   });
 
+  it("never takes the company's own document for a recording, which it would delete", async () => {
+    const organizationId = await freeCompany();
+    const input = recordingOf(organizationId);
+
+    await db
+      .insert(tables.brandDocuments)
+      .values({ organizationId, origin: "upload", title: "Handbook", url: input.recording });
+
+    await expect(
+      askForDraft({ input: { id: crypto.randomUUID(), input }, organizationId }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+  });
+
   it("takes no other company's recording, lesson or ask", async () => {
     const theirs = await freeCompany();
     const id = crypto.randomUUID();

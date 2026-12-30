@@ -3,6 +3,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { findAsk, listOpenAsks, toDraftAsk } from "./_utils/draft-ask-row";
+import { findOpenLanguages } from "./_utils/open-languages";
 import { type DraftAsk } from "./contract";
 
 /** How a draft someone asked for is going, for the screen that waits for it. */
@@ -35,4 +36,19 @@ export async function listOpenDraftAsks(
 
   const asks = await listOpenAsks(reader.organizationId);
   return { asks: asks.map((ask) => toDraftAsk(ask)), status: "ready" };
+}
+
+/** The page's languages a published lesson can still be drafted in. */
+export async function listOpenLanguages({
+  lessonId,
+  organizationId: asked,
+}: {
+  lessonId: string;
+  organizationId?: string;
+}): Promise<string[]> {
+  const reader = await getBrandReader(asked);
+
+  return reader.status === "ready" && isUuid(lessonId)
+    ? findOpenLanguages({ lessonId, organizationId: reader.organizationId })
+    : [];
 }

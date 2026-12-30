@@ -52,7 +52,7 @@ vi.mock(
       }
 
       const bytes = typeof page.body === "string" ? new TextEncoder().encode(page.body) : page.body;
-      return { bytes, charset: "utf-8", contentType: page.contentType, url };
+      return { bytes, charset: "utf8", contentType: page.contentType, url };
     }),
   }),
 );

@@ -7,11 +7,11 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { type PrivateUpload, createPrivateUpload } from "../_utils/private-upload";
 import { claimAttachmentFile } from "../attachments/_utils/claim-attachment";
-import { isCompanyFile } from "../documents/_utils/company-file";
-import { findPageLesson } from "../lesson-drafts/_utils/find-page-lesson";
+import { isSentFile } from "../attachments/_utils/sent-file";
 import { withTeamLocked } from "../team/lock-team";
 import { type Admission, admitAsk } from "./_utils/admit-ask";
 import { findAsk } from "./_utils/draft-ask-row";
+import { findOpenLanguages } from "./_utils/open-languages";
 import {
   type DraftAskInput,
   RECORDING_FILES,
@@ -82,6 +82,12 @@ async function readInput(
   input: DraftAskInput,
   organizationId: string,
 ): Promise<DraftAskInput | null> {
+  if (input.kind === "language") {
+    const { language, lessonId } = input;
+    const open = await findOpenLanguages({ lessonId, organizationId });
+    return open.includes(language) ? input : null;
+  }
+
   const site = await db.query.brandSites.findFirst({
     columns: { languages: true },
     where: { organizationId },
@@ -91,17 +97,13 @@ async function readInput(
     return null;
   }
 
-  if (input.kind === "language") {
-    const lesson = await findPageLesson({ lessonId: input.lessonId, organizationId });
-    return lesson?.draft && lesson.draft.language !== input.language ? input : null;
-  }
-
   if (!(await isOwnProduct({ organizationId, productId: input.productId }))) {
     return null;
   }
 
   if (input.kind === "recording") {
-    return isCompanyFile({ organizationId, pathname: input.recording }) ? input : null;
+    const isSent = await isSentFile({ organizationId, pathname: input.recording });
+    return isSent ? input : null;
   }
 
   const url = toHelpPageUrl(input.url);

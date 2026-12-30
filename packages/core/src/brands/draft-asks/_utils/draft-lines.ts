@@ -22,13 +22,7 @@ function writeScreen(screen: DraftScreen, write: Write): DraftScreen {
       const text = write("line", screen.text);
       const bars = screen.bars.map((bar) => ({ ...bar, name: write("bar", bar.name) }));
 
-      return {
-        ...screen,
-        bars,
-        source: write("source", screen.source),
-        text,
-        unit: write("unit", screen.unit),
-      };
+      return { ...screen, bars, text };
     }
     case "compare": {
       const text = write("line", screen.text);

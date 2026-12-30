@@ -10,7 +10,7 @@ Write each one the way someone who grew up speaking {{LEARNER_LANGUAGE}} would s
 - `button`: what the last button says, 2 to 4 words. No full stop.
 - `question`, `answer`, `reveal`: a guess, its answers and what it says after. A right answer stays right, a wrong one stays wrong.
 - `name`, `goodFor`, `stopsAt`: a way to do something, what it does well and where it stops, as short as they are.
-- `bar`, `unit`, `source`: a chart's bar, its unit and who counted. A study or an organization keeps its name.
+- `bar`: a chart's bar, as short as it is.
 
 **Bold words that name a button, a menu or a screen are what someone looks for on the picture.** The product has its own words for them in each language:
 

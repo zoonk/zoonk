@@ -29,10 +29,8 @@ export type LessonLine = {
     | "name"
     | "question"
     | "reveal"
-    | "source"
     | "stopsAt"
-    | "title"
-    | "unit";
+    | "title";
   text: string;
 };
 
