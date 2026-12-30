@@ -190,6 +190,14 @@ export const relations = defineRelations(tables, (r) => ({
   brandLessonDays: {
     lesson: r.one.lessons({ from: r.brandLessonDays.lessonId, optional: false, to: r.lessons.id }),
   },
+  brandLessonDrafts: {
+    lesson: r.one.lessons({ from: r.brandLessonDrafts.lessonId, to: r.lessons.id }),
+    organization: r.one.organizations({
+      from: r.brandLessonDrafts.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+  },
   brandOpenings: {
     course: r.one.courses({ from: r.brandOpenings.courseId, to: r.courses.id }),
     goals: r.many.goals({ from: r.brandOpenings.id, to: r.goals.brandOpeningId }),
