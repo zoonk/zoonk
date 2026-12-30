@@ -201,15 +201,21 @@ private fun LessonStep.awaitsReturn(tries: List<RunAnswer>): Boolean {
     return !first.isCorrect && tries.size <= if (canSelfCorrect(first.answer)) 2 else 1
 }
 
-/** [answers]: the ones the run has for this screen, oldest first. */
-fun LessonStep.owesReturn(
+enum class SecondTurn { Owed, Played }
+
+/**
+ * Whether a missed screen has already been asked again, or null for one that never is. [answers]: the ones the run has for it,
+ * oldest first.
+ */
+fun LessonStep.secondTurn(
     answers: List<RunAnswer>,
     targetLanguage: String?,
-): Boolean {
+): SecondTurn? {
     val tries = answers.filterNot { it.result.disputed }
-    val first = tries.firstOrNull() ?: return false
-    if (!first.counted || (practice != null && first.result.isCorrect)) return false
-    return awaitsReturn(tries) && comesBack(first.answer, targetLanguage)
+    val first = tries.firstOrNull() ?: return null
+    val isMiss = first.counted && !first.isCorrect && !(practice != null && first.result.isCorrect)
+    if (!isMiss || !comesBack(first.answer, targetLanguage)) return null
+    return if (awaitsReturn(tries)) SecondTurn.Owed else SecondTurn.Played
 }
 
 /** Whether a right answer settled this screen, so the server records no more on it. */

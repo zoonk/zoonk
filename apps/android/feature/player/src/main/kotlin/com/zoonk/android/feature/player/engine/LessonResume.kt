@@ -8,12 +8,16 @@ import com.zoonk.api.models.LessonPlace
 internal fun runVerdicts(answers: List<RunAnswer>): Map<String, Boolean> =
     answers.filterNot { it.result.disputed || !it.counted }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
 
-private fun LessonPlayerState.owedReturns(answers: List<RunAnswer>): List<String> =
-    queue
-        .mapNotNull(steps::get)
-        .filter { step -> step.owesReturn(answers.filter { it.stepId == step.id }, targetLanguage) }
-        .fold(emptyList<LessonStep>()) { owed, step -> if (step.returnsAsAny(owed)) owed else owed + step }
+private fun LessonPlayerState.owedReturns(answers: List<RunAnswer>): List<String> {
+    val turns =
+        queue.mapNotNull(steps::get).groupBy { step -> step.secondTurn(answers.filter { it.stepId == step.id }, targetLanguage) }
+    val played = turns[SecondTurn.Played].orEmpty()
+
+    return turns[SecondTurn.Owed]
+        .orEmpty()
+        .fold(emptyList<LessonStep>()) { owed, step -> if (step.returnsAsAny(played + owed)) owed else owed + step }
         .map(LessonStep::id)
+}
 
 /** Tiles the learner missed and left before putting them right. */
 private fun LessonPlayerState.unfinishedFix(answers: List<RunAnswer>): RunAnswer? =

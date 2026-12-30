@@ -863,7 +863,6 @@ private fun spokenVoice(
     actions: StepActions,
 ): VoiceAnswerModel = voiceAnswerModel("spoken:${step.id}") { recording -> actions.gradeSpoken(step.id, recording) }
 
-/** The microphone is on, or coming on, for a spoken screen's answer. */
 @Composable
 internal fun isRecordingAnswer(
     step: LessonStep,

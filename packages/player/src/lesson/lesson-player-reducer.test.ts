@@ -1090,15 +1090,21 @@ describe(lessonPlayerReducer, () => {
 
     expect(missed.queue).toStrictEqual(["built", "said", "quiz", "built"]);
 
-    const tries = [
-      { answer, isCorrect: false, stepId: "built" },
-      { answer, isCorrect: true, stepId: "built" },
-      { answer: null, isCorrect: false, stepId: "said" },
-    ].map((given) => ({ ...given, answeredAt: ANSWERED_AT, result: stepResult(given.isCorrect) }));
+    const built = (isCorrect: boolean) => ({
+      answer,
+      answeredAt: ANSWERED_AT,
+      isCorrect,
+      result: stepResult(isCorrect),
+      stepId: "built",
+    });
 
-    const resumed = scenarios.act(scenarios.open(start), runStarted({ answers: tries, held: [] }));
+    const tries = [built(false), built(true), { ...built(false), answer: null, stepId: "said" }];
 
-    expect(resumed.queue).toStrictEqual(missed.queue);
+    const resume = (answers: LessonRunAnswers) =>
+      scenarios.act(scenarios.open(start), runStarted({ answers, held: [] }));
+
+    expect(resume(tries).queue).toStrictEqual(missed.queue);
+    expect(resume([...tries, built(true)]).queue).toStrictEqual(["built", "said", "quiz"]);
   });
 
   it("brings each missed line of a language lesson back once at its end, one said from memory as tiles", () => {

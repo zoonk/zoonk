@@ -1612,13 +1612,20 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   /// The missed screens the end of the lesson still has to ask again.
   private func owedReturns(in queue: [String], by known: [LessonRunAnswer]) -> [String] {
-    queue.reduce(into: [String]()) { owed, id in
-      let answers = known.filter { $0.stepId == id }
-      guard let step = steps[id], step.owesReturn(answers, targetLanguage: targetLanguage),
-        !owed.contains(where: { $0 == id || steps[$0]?.returnsAs(step) == true })
-      else { return }
-      owed.append(id)
+    func missed(_ turn: LessonStep.SecondTurn) -> [LessonStep] {
+      queue.compactMap { steps[$0] }.filter { step in
+        let answers = known.filter { $0.stepId == step.id }
+        return step.secondTurn(answers, targetLanguage: targetLanguage) == turn
+      }
     }
+
+    let played = missed(.played)
+
+    return missed(.owed).reduce(into: [LessonStep]()) { owed, step in
+      if !(played + owed).contains(where: { $0.id == step.id || $0.returnsAs(step) }) {
+        owed.append(step)
+      }
+    }.map(\.id)
   }
 
   /// The missed screens still waiting to be asked again.
@@ -1914,13 +1921,19 @@ extension LessonStep {
     return tries.count <= (hasWordBank(answer: first.answer) ? 2 : 1)
   }
 
-  /// `answers`: the ones the run has for this screen, oldest first.
-  func owesReturn(_ answers: [LessonRunAnswer], targetLanguage: String?) -> Bool {
+  enum SecondTurn {
+    case owed, played
+  }
+
+  /// Whether a missed screen has already been asked again, or nil for one that never is. `answers`:
+  /// the ones the run has for it, oldest first.
+  func secondTurn(_ answers: [LessonRunAnswer], targetLanguage: String?) -> SecondTurn? {
     let tries = answers.filter { !$0.result.isDisputed }
-    guard let first = tries.first, first.counts, practice == nil || !first.result.isCorrect else {
-      return false
-    }
-    return awaitsReturn(tries) && comesBack(answer: first.answer, targetLanguage: targetLanguage)
+    guard let first = tries.first, first.counts, !first.isCorrect,
+      practice == nil || !first.result.isCorrect,
+      comesBack(answer: first.answer, targetLanguage: targetLanguage)
+    else { return nil }
+    return awaitsReturn(tries) ? .owed : .played
   }
 
   /// A line missed both built and said would come back as one question asked twice in a row.
