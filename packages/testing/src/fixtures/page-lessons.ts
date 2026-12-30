@@ -122,9 +122,7 @@ export async function pageCourseFixture({
     }),
   );
 
-  await db
-    .insert(tables.academyCourses)
-    .values({ ...place, courseId: course.id, language, line: title, plan: [] });
+  await db.insert(tables.academyCourses).values({ ...place, courseId: course.id, language });
 
   return { course, lessons: written };
 }

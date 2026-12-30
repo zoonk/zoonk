@@ -5,7 +5,6 @@ import { type TransactionClient, asc, desc, eq, foundRow, sql, tables } from "@z
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
-import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { countOnceToday } from "../_utils/daily-count";
 import { holdBoundedCompanyWork } from "../billing/hold-company-work";
@@ -167,7 +166,7 @@ export async function importBrandTickets({
     organizationId,
   });
 
-  const { data, provenance } = await groupBrandTickets({
+  const { data } = await groupBrandTickets({
     analytics: { contentScope: "personal", distinctId: actor.userId, ...(holdId && { holdId }) },
     existing: problems.map((problem) => problem.title),
     language,
@@ -202,7 +201,6 @@ export async function importBrandTickets({
           .insert(tables.brandProblems)
           .values({
             ...key,
-            ...toProvenanceData(provenance),
             answerable: false,
             summary: title,
             ticketCount: count,

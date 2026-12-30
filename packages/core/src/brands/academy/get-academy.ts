@@ -3,20 +3,15 @@ import { type Filter, db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { PRODUCT_ORDER } from "../products/product-order";
-import { academyPlanSchema } from "./academy-plan";
 import { COURSE_LESSONS_SELECT, listLessonTitles } from "./course-lessons";
-import { listCourseSources } from "./course-sources";
 import { LISTED_COURSE } from "./listed-course";
 import { groupByTopic, topicsIn } from "./page-topics";
 
 const PLACE = {
-  columns: { askedId: true, courseId: true, kind: true, position: true },
+  columns: { courseId: true, kind: true, position: true },
   with: {
     course: { columns: { brandTopicId: true, imageUrl: true } },
-    product: {
-      columns: { id: true, name: true, slug: true },
-      with: { websiteDocument: { columns: { title: true } } },
-    },
+    product: { columns: { id: true, name: true, slug: true } },
   },
 } as const;
 
@@ -36,7 +31,7 @@ async function readCourses({
   which: Filter<"academyCourses">;
 }) {
   const rows = await db.query.academyCourses.findMany({
-    columns: { ...PLACE.columns, language: true, line: true, plan: true },
+    columns: { ...PLACE.columns, language: true },
     where: { AND: [LISTED_COURSE, which, { course: { organizationId } }] },
     with: {
       ...PLACE.with,
@@ -44,6 +39,7 @@ async function readCourses({
         columns: {
           ...COURSE_LESSONS_SELECT.columns,
           brandTopicId: true,
+          description: true,
           id: true,
           imageUrl: true,
           slug: true,
@@ -55,23 +51,23 @@ async function readCourses({
     },
   });
 
-  const placed = rows.flatMap(({ course, language, line, original, plan: stored, ...own }) => {
-    const { askedId, courseId, kind, position, product, ...place } = original ?? { ...own, course };
-    const plan = academyPlanSchema.parse(stored);
+  const placed = rows.flatMap(({ course, language, original, ...own }) => {
+    const { courseId, kind, position, product, ...place } = original ?? { ...own, course };
 
     return kind && position !== null && product
       ? [
           {
-            askedId,
-            course,
-            image: place.course.imageUrl,
+            id: course.id,
+            imageUrl: place.course.imageUrl,
             kind,
             language,
-            line,
+            lessons: listLessonTitles(course),
+            line: course.description ?? "",
             placeId: courseId,
-            plan,
             position,
             product,
+            slug: course.slug,
+            title: course.title,
             topicId: place.course.brandTopicId,
           },
         ]
@@ -79,54 +75,14 @@ async function readCourses({
   });
 
   // Two can share a position until someone moves one, so they stand as `setCourses` reads them.
-  const ordered = placed.toSorted(
-    (one, other) => one.position - other.position || (one.placeId < other.placeId ? -1 : 1),
-  );
-
-  const sources = await listCourseSources({ courses: ordered, organizationId });
-
-  return ordered.map(
-    ({ course, image, kind, language, line, plan, position, product, topicId }, index) => ({
-      id: course.id,
-      imageUrl: image,
-      kind,
-      language,
-      lessons: listLessonTitles(course, plan),
-      line,
-      position,
-      product: { id: product.id, name: product.name, slug: product.slug },
-      slug: course.slug,
-      /** For the company's dashboard alone: no public page shows it. */
-      source: sources[index] ?? null,
-      title: course.title,
-      topicId,
-    }),
-  );
+  return placed
+    .toSorted(
+      (one, other) => one.position - other.position || (one.placeId < other.placeId ? -1 : 1),
+    )
+    .map(({ placeId: _placeId, ...course }) => course);
 }
 
 export type AcademyCourse = Awaited<ReturnType<typeof readCourses>>[number];
-
-/** What the writer is still owed, so a page that shows part of it knows to look again. */
-async function readWriting({
-  language,
-  organizationId,
-}: {
-  language: string;
-  organizationId: string;
-}) {
-  const writes = await db.query.academyWrites.findMany({
-    columns: { status: true, updatedAt: true },
-    where: { language, product: { archivedAt: { isNull: true }, organizationId } },
-  });
-
-  // A lost start is taken up again hours later, and its courses arrive from then on.
-  const started = Math.max(...writes.map(({ updatedAt }) => updatedAt.getTime()));
-
-  return {
-    isWriting: writes.some(({ status }) => status === "pending" || status === "running"),
-    startedAt: writes.length > 0 ? new Date(started).toISOString() : null,
-  };
-}
 
 /**
  * The courses on a company's page in its order, as every place that shows them draws them: the ones
@@ -143,9 +99,8 @@ export async function getAcademy({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const [listed, writing, topics, products] = await Promise.all([
+  const [listed, topics, products] = await Promise.all([
     readCourses({ organizationId, which: inLanguage(language) }),
-    readWriting({ language, organizationId }),
     db.query.brandTopics.findMany({ ...topicsIn(language), where: { organizationId } }),
     db.query.products.findMany({
       columns: { id: true },
@@ -161,7 +116,7 @@ export async function getAcademy({
     ...products.flatMap(({ id }) => howTo.filter(({ product }) => product.id === id)),
   ];
 
-  return { ...groupByTopic({ courses, topics }), writing };
+  return groupByTopic({ courses, topics });
 }
 
 export type Academy = Awaited<ReturnType<typeof getAcademy>>;

@@ -1819,10 +1819,11 @@ msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "Das Limit deckt nur deine Seite ab, also laufen neue Lektionen über den eigenen Zoonk-Tarif jeder Person."
 
+#. Under “Add Spanish to your page?”. The page's own words are the line under its name and what it says of each product; lessons aren't translated.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "Wir erstellen sie anhand deiner Website."
+msgctxt "miLZgL"
+msgid "We translate the page’s own words, not its lessons."
+msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"

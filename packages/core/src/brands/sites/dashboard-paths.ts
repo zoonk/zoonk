@@ -7,6 +7,8 @@ export const DASHBOARD_PATHS = {
   home: "/dashboard",
   jobs: "/dashboard/jobs",
   languages: "/dashboard/settings/languages",
+  newLesson: "/dashboard/lessons/new",
+  page: "/dashboard/settings/page",
   people: "/dashboard/people",
   team: "/dashboard/settings/team",
 } as const;
@@ -14,7 +16,7 @@ export const DASHBOARD_PATHS = {
 /** The academy as anyone sees it. Its address opens Learn instead for whoever has a plan there. */
 export const ACADEMY_PATH = "/start";
 
-/** Where a team goes on with a page that isn't live yet, outside the dashboard it opens later. */
+/** Where a team goes on with a page that isn't live yet, outside the dashboard. */
 export const SETUP_PATH = "/setup";
 /** Where an owner shows it to everyone. */
 export const GO_LIVE_PATH = "/setup/live";

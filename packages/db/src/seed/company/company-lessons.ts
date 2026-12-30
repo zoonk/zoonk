@@ -1,5 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type TransactionClient, and, eq, inArray, notInArray, tables } from "../../index";
+import { type TransactionClient, tables } from "../../index";
 import {
   type Localized,
   type LocalizedObject,
@@ -390,7 +390,7 @@ export async function writeCompanyLessons({
     course: PageCourse;
     language: SeedLanguage;
     position: number;
-  }): Promise<string> {
+  }): Promise<void> {
     const id = companyId(`page-course:${key}:${language}`);
     const chapterId = companyId(`page-chapter:${key}:${language}`);
     const title = name.in(language);
@@ -406,8 +406,9 @@ export async function writeCompanyLessons({
       ...SEED_PROVENANCE,
     };
 
-    const course = { ...written, description: title, outlineStatus: "completed" as const };
-    const chapter = { ...course, identityKey: chapterId, level: "beginner" as const };
+    const outline = { ...written, description: title, outlineStatus: "completed" as const };
+    const course = { ...outline, archivedAt: null };
+    const chapter = { ...outline, identityKey: chapterId, level: "beginner" as const };
 
     await db
       .insert(tables.courses)
@@ -473,40 +474,24 @@ export async function writeCompanyLessons({
         ? { kind, position, productId }
         : { originalId: companyId(`page-course:${key}:${MAIN}`) };
 
-    const listed = { ...place, hiddenAt: null, language, line: title, plan: [] };
+    const listed = { ...place, hiddenAt: null, language };
 
     await db
       .insert(tables.academyCourses)
       .values({ ...listed, courseId: id })
       .onConflictDoUpdate({ set: listed, target: tables.academyCourses.courseId });
-
-    return id;
   }
 
-  const others = SEED_LANGUAGES.filter((language) => language !== MAIN);
+  await Promise.all(
+    COMPANY_COURSES.map(async (course, position) => {
+      // A translation stands on its original, which has to be there first.
+      await writeCourse({ course, language: MAIN, position });
 
-  const write = (language: SeedLanguage) =>
-    Promise.all(
-      COMPANY_COURSES.map((course, position) => writeCourse({ course, language, position })),
-    );
-
-  const originals = await write(MAIN);
-  const translated = await Promise.all(others.map((language) => write(language)));
-
-  // Every other course here was written before a page's lessons showed the product.
-  await db
-    .update(tables.academyCourses)
-    .set({ hiddenAt: new Date() })
-    .where(
-      and(
-        inArray(
-          tables.academyCourses.courseId,
-          db
-            .select({ id: tables.courses.id })
-            .from(tables.courses)
-            .where(eq(tables.courses.organizationId, organizationId)),
+      await Promise.all(
+        SEED_LANGUAGES.filter((language) => language !== MAIN).map((language) =>
+          writeCourse({ course, language, position }),
         ),
-        notInArray(tables.academyCourses.courseId, [...originals, ...translated.flat()]),
-      ),
-    );
+      );
+    }),
+  );
 }

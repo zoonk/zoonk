@@ -251,7 +251,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   const company = await visitedCompany({ name: "Tide Lamps", site: { claimedAt: null } });
   await page.goto(company.url);
 
-  await expect(page.getByRole("link", { name: "Build an academy for your company" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Make a page for your company" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Tide Lamps");
 
   const files = await Promise.all(
@@ -273,7 +273,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   await expect(page.getByRole("heading", { name: "Where should we save it?" })).toBeVisible();
 });
 
-test("someone with no account fixes what we found, enters one code and has their academy built from it", async ({
+test("someone with no account fixes what we found, enters one code and is led to their first lesson", async ({
   page,
 }) => {
   const company = await visitedCompany({
@@ -344,7 +344,13 @@ test("someone with no account fixes what we found, enters one code and has their
 
   await page.waitForURL("**/setup");
 
-  await expect(page.getByRole("heading", { name: "What else should we read?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your page is ready" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Desk lamps" })).toBeVisible();
+
+  await expect(page.getByRole("link", { name: "Make your first lesson" })).toHaveAttribute(
+    "href",
+    /\/dashboard\/lessons\/new$/u,
+  );
 
   await expect(
     db.query.organizations.findFirst({
@@ -357,20 +363,17 @@ test("someone with no account fixes what we found, enters one code and has their
     }),
   ).resolves.toStrictEqual({ members: [{ userId }], products: [{ name: "Desk lamps" }] });
 
-  await page.getByRole("button", { name: "Build my academy" }).click();
+  await page.getByRole("link", { name: "Later" }).click();
 
-  await expect(page.getByRole("heading", { name: "Writing your academy" })).toBeVisible();
+  await expect(page.getByText("Only you see this")).toBeVisible();
 
+  // Nothing was written for it.
   await expect(
-    db.query.academyWrites.findMany({
-      columns: {},
-      where: { product: { organizationId } },
-      with: { product: { columns: { name: true } } },
-    }),
-  ).resolves.toStrictEqual([{ product: { name: "Desk lamps" } }]);
+    db.$count(tables.academyCourses, matching.academyCourses({ course: { organizationId } })),
+  ).resolves.toBe(0);
 });
 
-test("an owner looks over the academy alone, and going live opens it to everyone", async ({
+test("an owner looks over the page alone, and going live opens it to everyone", async ({
   page,
   visitSite,
 }) => {
@@ -405,7 +408,7 @@ test("an owner looks over the academy alone, and going live opens it to everyone
   expect(answer.headers()["x-action-redirect"]).toContain(url);
   expect(answer.headers()["content-type"] ?? "").not.toContain("text/x-component");
 
-  await expect(page.getByRole("heading", { name: "Your academy is live" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your page is live" })).toBeVisible();
 
   await page.context().clearCookies();
   await page.goto(url);

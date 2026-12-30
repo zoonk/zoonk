@@ -450,12 +450,6 @@ msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Argomenti"
 
-#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
-#: src/brands/review-words.ts
-msgctxt "85shNN"
-msgid "What people do with it"
-msgstr "Cosa si fa con il prodotto"
-
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
 msgid "Counted together with"

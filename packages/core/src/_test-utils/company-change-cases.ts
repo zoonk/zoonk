@@ -220,10 +220,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       description: "Turns a photo into an expense.",
       name: "Papertrail Receipts",
       website: `https://${organization.domain ?? ""}/receipts`,
-      words: {
-        en: { about: "It reads the photo for you.", line: "A photo is all it takes." },
-        pt: { line: "Basta uma foto." },
-      },
+      words: { en: { line: "A photo is all it takes." }, pt: { line: "Basta uma foto." } },
     },
     model: "Product",
   }),

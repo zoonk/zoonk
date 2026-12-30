@@ -160,7 +160,6 @@ const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["mo
   "BrandTopic",
   "Organization",
   "Product",
-  "ProductUse",
   "ProductWord",
 ]);
 
