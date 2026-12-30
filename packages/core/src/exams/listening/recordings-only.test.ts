@@ -180,7 +180,7 @@ async function listeningStageFixture() {
     ...planItems.slice(1).map((item, index) =>
       db
         .update(tables.planItems)
-        .set({ position: 5 + index, stage: 2 })
+        .set({ position: 5 + index, stage: 2, stageId: 2 })
         .where(eq(tables.planItems.id, item.id))
         .returning()
         .then(foundRow),
@@ -449,7 +449,7 @@ describe("an exam's listening skills outside practice", () => {
       ...planItems.slice(2).map((item, index) =>
         db
           .update(tables.planItems)
-          .set({ position: 5 + index, stage: 2 })
+          .set({ position: 5 + index, stage: 2, stageId: 2 })
           .where(eq(tables.planItems.id, item.id))
           .returning()
           .then(foundRow),

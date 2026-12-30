@@ -76,7 +76,7 @@ export function getPathEffect({
   };
 }
 
-export function pathInputsKey({
+function pathInputsKey({
   goal,
   items,
   state,

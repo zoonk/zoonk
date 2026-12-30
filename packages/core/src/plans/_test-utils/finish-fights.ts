@@ -24,6 +24,7 @@ export async function finishFightsFixture(planId: string) {
         planId,
         position: position + index,
         stage,
+        stageId: stage,
         status: "done" as const,
         titleSnapshot: "",
       })),

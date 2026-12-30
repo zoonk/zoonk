@@ -2,7 +2,7 @@ import { type PlanItem } from "@zoonk/db";
 import { readPlanItemFacts } from "../_utils/plan-item-facts";
 import { LESSONS_PER_STAGE, balanceSizes, runsOf } from "./cut-visits";
 import { isCloser } from "./path-item";
-import { hasStageIds } from "./path-key";
+import { hasShortStages } from "./path-key";
 
 type SavedRow = Pick<
   PlanItem,
@@ -106,7 +106,7 @@ export function readStageIds<Row extends SavedRow>({
   items: readonly Row[];
   lastStage: number;
 }): WithoutOldStage<Row>[] {
-  const old = hasStageIds(inputsKey)
+  const old = hasShortStages(inputsKey)
     ? null
     : listOldStageIds({ items: items.filter((row) => !isRetiredCheckpoint(row)), lastStage });
 

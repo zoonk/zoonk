@@ -1,5 +1,5 @@
 import "server-only";
-import { hasSavedPath } from "../../plans/path/path-key";
+import { hasShortStages } from "../../plans/path/path-key";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { type PathFacts, loadPathFacts } from "./path-facts";
 
@@ -12,7 +12,7 @@ export async function loadSavedFacts(
 ): Promise<PathFacts | null> {
   const facts = await loadPathFacts(input);
 
-  if (!facts || hasSavedPath(facts.inputsKey)) {
+  if (!facts || hasShortStages(facts.inputsKey)) {
     return facts;
   }
 

@@ -128,7 +128,7 @@ test.describe("Goal maps API", () => {
 
     await db
       .update(tables.plans)
-      .set({ inputsKey: "stages:chapter" })
+      .set({ inputsKey: "stages:2:chapter" })
       .where(eq(tables.plans.goalId, goal.id));
 
     const detail = await readBody({

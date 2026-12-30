@@ -6,7 +6,7 @@ import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanChangeRecord } from "./_utils/replan";
 import { commitPath } from "./path/commit-path";
 import { type ComputedPath, computePath } from "./path/compute-path";
-import { hasSavedPath } from "./path/path-key";
+import { hasShortStages } from "./path/path-key";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
 
 type PathUpdate = {
@@ -44,7 +44,7 @@ export async function refreshGoalPath({
     }
 
     // A paused goal's path changes only once, from one saved by an earlier release.
-    if (context.goal.status !== "active" && hasSavedPath(context.plan.inputsKey)) {
+    if (context.goal.status !== "active" && hasShortStages(context.plan.inputsKey)) {
       return { status: "paused" };
     }
 
@@ -77,7 +77,7 @@ export async function refreshGoalPath({
       computed,
       context,
       extraWrites,
-      keepsOpenUndo: keepsOpenUndo ?? (!selectUpdate || !hasSavedPath(context.plan.inputsKey)),
+      keepsOpenUndo: keepsOpenUndo ?? (!selectUpdate || !hasShortStages(context.plan.inputsKey)),
     });
 
     return { status: "refreshed" };

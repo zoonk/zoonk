@@ -150,7 +150,7 @@ test.describe("Checkpoints API", () => {
       passMark: 5,
       planItemId: boss.id,
       questions: 7,
-      stage: 2,
+      stage: 1,
       status: "ready",
     });
 

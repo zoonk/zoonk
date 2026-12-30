@@ -1,13 +1,22 @@
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { getStudyBlockStory } from "../../sessions/get-study-block-story";
 import {
   PATH_NOW,
+  PATH_TODAY,
+  PATH_ZONE,
   listItems,
   pathGoalFixture,
   pick,
   settleItems,
 } from "../../stops/_test-utils/path-goal";
+import { playLesson, startedStop } from "../../stops/_test-utils/play-stop";
 import { changeGoalPath } from "../change-goal-plan";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
@@ -54,6 +63,45 @@ async function savedByOldRelease({ staleIds = false } = {}) {
   return { ...fixture, items: await listItems(plan.id) };
 }
 
+/** Five units of two lessons, with the call that release put after each. */
+async function languageSavedByOldRelease() {
+  const fixture = await pathGoalFixture({
+    chapters: ["Greetings", "Numbers", "Café", "Market", "Station"].map((title) => ({
+      lessons: 2,
+      title,
+    })),
+    goal: { kind: "language", targetLanguage: "es" },
+  });
+
+  const { plan } = fixture;
+  const lessons = fixture.items.filter(({ kind }) => kind === "lesson");
+  await db.delete(tables.planItems).where(eq(tables.planItems.planId, plan.id));
+
+  const rows = fixture.chapters.flatMap(({ chapter }, unit) => {
+    const own = lessons.filter(({ chapterId }) => chapterId === chapter.id);
+    const stage = unit < 3 ? 1 : 2;
+
+    const call = {
+      chapterId: chapter.id,
+      facts: { firstLessonKey: `lesson:${own[0]?.lessonId}`, unitCall: { minutes: 3 } },
+      kind: "checkpoint" as const,
+      planId: plan.id,
+      titleSnapshot: "",
+    };
+
+    return [...own, call].map((row) => ({ ...row, stage, stageId: null }));
+  });
+
+  await db.insert(tables.planItems).values(rows.map((row, position) => ({ ...row, position })));
+
+  await db
+    .update(tables.plans)
+    .set({ inputsKey: OLD_KEY, lastStage: 2 })
+    .where(eq(tables.plans.id, plan.id));
+
+  return fixture;
+}
+
 async function readShape(goalId: string) {
   const items = (await loadPathItems({ goalId })) ?? [];
 
@@ -65,10 +113,11 @@ async function readShape(goalId: string) {
 
 describe("a path the release before `stage_id` saved", () => {
   it.each([{ staleIds: false }, { staleIds: true }])(
-    "reads in short stages whose fight keeps its key, whatever ids its rows hold (stale: $staleIds)",
+    "reads what's begun in short stages whose fight keeps its key, whatever ids its rows hold (stale: $staleIds)",
     async ({ staleIds }) => {
       freezeClock(PATH_NOW);
-      const { goal } = await savedByOldRelease({ staleIds });
+      const { goal, items } = await savedByOldRelease({ staleIds });
+      await settleItems({ ids: [pick(items, 0).id] });
 
       const [first, second] = await readShape(goal.id);
 
@@ -119,6 +168,61 @@ describe("a path the release before `stage_id` saved", () => {
 
     await expect(refreshGoalPath({ goalId: goal.id })).resolves.toMatchObject({
       status: "unchanged",
+    });
+  });
+
+  it("shows a language learner a call after every third stage, and saves it with their next start", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, lessons, plan } = await languageSavedByOldRelease();
+    const readCalls = async () => (await readShape(goal.id)).map(({ stages }) => stages.length);
+
+    const read = await countDatabaseStatements(readCalls);
+
+    expect(read).toMatchObject({ result: [3, 2], writes: 0 });
+
+    const countCalls = async () => {
+      const items = await listItems(plan.id);
+      return items.filter(({ kind }) => kind === "checkpoint").length;
+    };
+
+    await expect(countCalls()).resolves.toBe(5);
+
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, 0).id}` });
+
+    await expect(countCalls()).resolves.toBe(2);
+    await expect(readCalls()).resolves.toStrictEqual([3, 2]);
+  });
+
+  it("ends its stage with a lesson the learner had open while the release went out", async () => {
+    freezeClock(PATH_NOW);
+    const { chapters, goal, items } = await savedByOldRelease();
+    const [lesson] = chapters.flatMap(({ rows }) => rows);
+    await settleItems({ ids: items.slice(1, 4).map(({ id }) => id) });
+
+    const session = await studySessionFixture({
+      goalId: goal.id,
+      localDate: PATH_TODAY,
+      userId: goal.userId,
+    });
+
+    const block = await studySessionBlockFixture({
+      lessonId: lesson?.lesson.id,
+      payload: { planItemId: pick(items, 0).id },
+      sessionId: session.id,
+      startedAt: PATH_NOW,
+      status: "active",
+    });
+
+    await playLesson({
+      lessonId: lesson?.lesson.id ?? "",
+      sessionId: session.id,
+      steps: lesson?.steps ?? [],
+    });
+
+    await expect(
+      getStudyBlockStory({ blockId: block.id, sessionId: session.id, timeZone: PATH_ZONE }),
+    ).resolves.toMatchObject({
+      story: { beats: expect.arrayContaining([expect.objectContaining({ kind: "block" })]) },
     });
   });
 
