@@ -118,31 +118,33 @@ test("keeps what someone typed in a sheet that closes under them, until it's pub
   page,
   visitSite,
 }) => {
-  const { cookie, host, product } = await ownCompany();
+  const { cookie, host, organization } = await ownCompany();
+  await brandTopicFixture({ organizationId: organization.id, words: { en: "Getting paid" } });
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/products/${product.id}`);
+  await page.goto(`${origin}/dashboard/courses`);
 
-  const add = page.getByRole("button", { exact: true, name: "Add" });
-  const title = page.getByRole("textbox", { name: "What they do" });
+  const add = page.getByRole("button", { exact: true, name: "Add a topic" });
+  const sheet = page.getByRole("dialog", { name: "New topic" });
+  const name = sheet.getByRole("textbox", { exact: true, name: "Name" });
+
   await add.click();
-  await title.fill("Track overdue payments");
-  await page.getByRole("textbox", { name: "How it helps" }).fill("See who needs a reminder.");
+  await name.fill("Late payments");
   await page.keyboard.press("Escape");
 
-  await expect(title).toBeHidden();
+  await expect(name).toBeHidden();
   await expect(add).toBeFocused();
 
   await add.click();
 
-  await expect(title).toHaveValue("Track overdue payments");
+  await expect(name).toHaveValue("Late payments");
 
-  await page.getByRole("button", { name: "Publish" }).click();
+  await sheet.getByRole("button", { exact: true, name: "Add" }).click();
 
-  await expect(page.getByRole("button", { name: "Track overdue payments" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Late payments" })).toBeVisible();
 
   await add.click();
 
-  await expect(title).toHaveValue("");
+  await expect(name).toHaveValue("");
 });
 
 test("adds a product by hand, and puts it back once it's removed", async ({ page, visitSite }) => {

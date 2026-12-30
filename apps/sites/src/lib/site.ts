@@ -27,7 +27,7 @@ export function getSiteLanguages(site: Pick<LiveSite, "languages">): SupportedLo
   return offered.length > 0 ? offered : ["en"];
 }
 
-/** What the company's own words, and its courses first, are written in. */
+/** What the company's own words are written in. */
 export function getMainLanguage(site: Pick<LiveSite, "languages">): SupportedLocale {
   return getSiteLanguages(site)[0] ?? "en";
 }
@@ -39,8 +39,8 @@ export function hasAcademy({ state }: Pick<LiveSite, "state">): boolean {
 
 /**
  * The company whose site this is; an address no company has isn't found. Before one goes live, its
- * team opens its page here as customers will. Until there's one they go on to where it's being set up,
- * where anyone else gets a way to log in.
+ * team opens its pages here as customers will. While it's still being read they go on to where it's
+ * being set up, where anyone else gets a way to log in.
  */
 export async function getCompanySite(): Promise<LiveSite> {
   const site = await getVisitedSite();

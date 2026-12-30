@@ -39,7 +39,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Produtos"
 
-#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -126,8 +125,6 @@ msgstr "Configurações"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
-#: src/components/site-menu.tsx
-#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Cursos"
@@ -1547,6 +1544,7 @@ msgstr "Nova ordem salva"
 #: src/components/dashboard/sources/document-problem.tsx
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/describe-page.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "Não deu certo. Tente de novo."
@@ -2724,6 +2722,7 @@ msgid "Last read"
 msgstr "Última leitura"
 
 #: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-menu.tsx
 #: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3230,9 +3229,9 @@ msgstr "Continuar"
 
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx
-msgctxt "FZ4OdO"
-msgid "Build an academy for your company"
-msgstr "Crie uma escola para sua empresa"
+msgctxt "Luivr0"
+msgid "Make a page for your company"
+msgstr ""
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
@@ -3463,9 +3462,3 @@ msgstr ""
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr ""
-
-#. The name of the page where a company teaches its customers. {company} is the company's name, like “Halden Bikes”: put it wherever your language puts a name beside “academy”.
-#: src/lib/academy-name.ts
-msgctxt "VnJbUM"
-msgid "{company} Academy"
-msgstr "Escola {company}"

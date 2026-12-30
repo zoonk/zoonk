@@ -3,7 +3,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { brandFixture, brandTopicFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
-import { academyCompany, academyCourseFixture } from "../problems/_test-utils/academy-course";
+import { academyCompany } from "../problems/_test-utils/academy-course";
 import { getBrandProfile } from "./get-brand-profile";
 
 const language = "en";
@@ -28,12 +28,12 @@ async function zoonkCourse({
 }
 
 describe(getBrandProfile, () => {
-  it("lists a company's ideas by topic, then how to use each product, then Zoonk's own courses", async () => {
-    const { brandSlug, course, organizationId, product } = await academyCompany();
-    const place = { organizationId, productId: product.id };
+  it("keeps Zoonk's own courses apart from what the company teaches", async () => {
+    const { brandSlug, organizationId, product } = await academyCompany();
+    const topic = await brandTopicFixture({ organizationId, words: { en: "Repairs" } });
 
-    const [topic] = await Promise.all([
-      brandTopicFixture({ organizationId, words: { en: "Repairs" } }),
+    const [ours] = await Promise.all([
+      zoonkCourse({ brandTopicId: topic.id, organizationId, productId: product.id }),
       brandTopicFixture({ organizationId, position: 1, words: { en: "Nothing on it" } }),
       db
         .update(tables.brandPages)
@@ -45,30 +45,16 @@ describe(getBrandProfile, () => {
         .where(eq(tables.organizations.id, organizationId)),
     ]);
 
-    await db
-      .update(tables.courses)
-      .set({ brandTopicId: topic.id })
-      .where(eq(tables.courses.id, course.id));
-
-    const [guide, ours] = await Promise.all([
-      academyCourseFixture({ ...place, kind: "howTo", title: "Set it up" }),
-      zoonkCourse(place),
-    ]);
-
     await expect(getBrandProfile({ brandSlug, language })).resolves.toMatchObject({
       allCourses: [
         {
-          byZoonk: false,
-          id: course.id,
-          isHowTo: false,
-          lessonCount: 0,
-          lessons: [],
+          id: ours.id,
+          line: "Everything about it.",
           product: { id: product.id, name: product.name, slug: product.slug },
           topicId: topic.id,
         },
-        { byZoonk: false, id: guide.id, isHowTo: true, topicId: null },
-        { byZoonk: true, id: ours.id, lessons: [], line: "Everything about it.", topicId: null },
       ],
+      companyCourses: [],
       hasJobs: false,
       isClaimed: true,
       isVerified: false,
@@ -136,7 +122,7 @@ describe(getBrandProfile, () => {
     await expect(
       getBrandProfile({ brandSlug: withCourse.brandSlug, language }),
     ).resolves.toMatchObject({
-      allCourses: [{ byZoonk: true, id: course.id, topicId: topic.id }],
+      allCourses: [{ id: course.id, topicId: topic.id }],
       color: withCourse.site.color,
       isClaimed: false,
       logo: withCourse.organization.logo,

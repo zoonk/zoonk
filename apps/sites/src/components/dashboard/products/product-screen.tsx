@@ -37,6 +37,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
 
   const isChanged = Object.keys(set).length > 0;
   const named = findProductNamed({ except: product.id, name: words.name, names });
+
   const isComplete =
     !named && isProductName(words.name) && (!("line" in set) || Boolean(ready.line));
 

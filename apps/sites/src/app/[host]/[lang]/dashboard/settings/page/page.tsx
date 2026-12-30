@@ -1,10 +1,8 @@
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { PageForm } from "@/components/dashboard/your-page/page-form";
-import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -31,7 +29,7 @@ async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
       languages={languages}
       links={links}
       page={page}
-      title={await getAcademyName({ company: company.name, locale: await getAppLocale() })}
+      title={company.name}
       topics={topics}
     />
   );

@@ -293,15 +293,15 @@ msgid "From your file"
 msgstr "De tu archivo"
 
 #: src/_components/data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Números de ejemplo, no datos reales"
-
-#: src/_components/data-note.tsx
 #: src/onboarding/understood/understood-source-link.tsx
 msgctxt "_gUYR-"
 msgid "Source: {source}"
 msgstr "Fuente: {source}"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Números de ejemplo, no datos reales"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.8PP61v"
@@ -1973,7 +1973,6 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "¡Hola! Soy {name}, tu compa de estudio con IA. Dime qué quieres aprender y crearé tu plan."
 
 #: src/buddies/buddy-goal-start.tsx
-#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -3218,39 +3217,6 @@ msgstr "Mostrar victorias anteriores"
 msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Combates ganados"
-
-#: src/company/problem-box.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Archivo o enlace"
-
-#. The name of a line saying what we saw in the photo a person sent.
-#: src/company/request-facts.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "Tu foto"
-
-#: src/company/request-facts.tsx
-msgctxt "aLfvFu"
-msgid "Your files"
-msgstr "Tus archivos"
-
-#: src/company/request-facts.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "Tu archivo"
-
-#. The name of a line with what a person wants to get done, on a company's page.
-#: src/company/request-facts.tsx
-msgctxt "BUxbAO"
-msgid "Your goal"
-msgstr "Tu objetivo"
-
-#. The title over a company's products that help with what a person wants to get done.
-#: src/company/request-facts.tsx
-msgctxt "aUDDkG"
-msgid "What will help"
-msgstr "Qué te ayudará"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx

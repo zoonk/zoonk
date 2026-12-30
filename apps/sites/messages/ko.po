@@ -39,7 +39,6 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "제품"
 
-#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -126,8 +125,6 @@ msgstr "설정"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
-#: src/components/site-menu.tsx
-#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
@@ -1547,6 +1544,7 @@ msgstr "새 순서를 저장했어요"
 #: src/components/dashboard/sources/document-problem.tsx
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/describe-page.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "처리하지 못했어요. 다시 시도해 보세요."
@@ -2724,6 +2722,7 @@ msgid "Last read"
 msgstr "마지막으로 읽은 날짜"
 
 #: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-menu.tsx
 #: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3230,9 +3229,9 @@ msgstr "계속하기"
 
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx
-msgctxt "FZ4OdO"
-msgid "Build an academy for your company"
-msgstr "기업용 아카데미 만들기"
+msgctxt "Luivr0"
+msgid "Make a page for your company"
+msgstr ""
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
@@ -3463,9 +3462,3 @@ msgstr ""
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr ""
-
-#. The name of the page where a company teaches its customers. {company} is the company's name, like “Halden Bikes”: put it wherever your language puts a name beside “academy”.
-#: src/lib/academy-name.ts
-msgctxt "VnJbUM"
-msgid "{company} Academy"
-msgstr "{company} 아카데미"

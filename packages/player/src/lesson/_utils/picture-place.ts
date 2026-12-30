@@ -30,3 +30,28 @@ export function placeInFrame({ area, frame }: { area: PictureArea; frame: Pictur
     width: percent(area.width / frame.width),
   };
 }
+
+/**
+ * The most of `frame` that fills a box of another shape: its middle when it's too wide, and its top
+ * when it's too tall, since a screen says what it is at its top.
+ */
+export function cropToRatio({
+  frame,
+  ratio,
+  size: { height, width },
+}: {
+  frame: PictureArea;
+  /** The box's width over its height. */
+  ratio: number;
+  /** The whole picture's, in pixels. */
+  size: { height: number; width: number };
+}): PictureArea {
+  const wider = (frame.width * width) / (frame.height * height) / ratio;
+
+  if (wider <= 1) {
+    return { ...frame, height: frame.height * wider };
+  }
+
+  const shown = frame.width / wider;
+  return { ...frame, width: shown, x: frame.x + (frame.width - shown) / 2 };
+}

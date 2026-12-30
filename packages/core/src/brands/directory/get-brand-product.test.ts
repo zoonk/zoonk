@@ -1,39 +1,17 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import {
-  brandTopicFixture,
-  productFixture,
-  productReleaseFixture,
-} from "@zoonk/testing/fixtures/products";
+import { productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
 import { daysAgo } from "../../_test-utils/days-ago";
-import { academyCompany, academyCourseFixture } from "../problems/_test-utils/academy-course";
+import { academyCompany } from "../problems/_test-utils/academy-course";
 import { getBrandProduct } from "./get-brand-product";
 
 const language = "en";
 
 describe(getBrandProduct, () => {
-  it("shows the courses about a product, never another's, and its releases once they're out", async () => {
-    const { brandSlug, course, organizationId, product } = await academyCompany();
+  it("shows what's out already, under what the product is", async () => {
+    const { brandSlug, organizationId, product } = await academyCompany();
 
-    const [topic, other] = await Promise.all([
-      brandTopicFixture({ organizationId, words: { en: "Repairs" } }),
-      productFixture({ name: "Halden Pump", organizationId }),
-    ]);
-
-    const place = { organizationId, productId: product.id };
-
-    const [guide] = await Promise.all([
-      academyCourseFixture({ ...place, kind: "howTo", title: "Set it up", topicId: topic.id }),
-      academyCourseFixture({
-        organizationId,
-        productId: other.id,
-        title: "Another product's",
-        topicId: topic.id,
-      }),
-      db
-        .update(tables.courses)
-        .set({ brandTopicId: topic.id })
-        .where(eq(tables.courses.id, course.id)),
+    await Promise.all([
       productReleaseFixture({ name: "Spring", productId: product.id, releasedAt: daysAgo(2) }),
       productReleaseFixture({ name: "Next", productId: product.id, releasedAt: daysAgo(-9) }),
     ]);
@@ -42,8 +20,6 @@ describe(getBrandProduct, () => {
       getBrandProduct({ brandSlug, language, productSlug: product.slug }),
     ).resolves.toMatchObject({
       brand: { id: organizationId, isClaimed: true },
-      courses: [{ id: course.id }, { id: guide.id }],
-      howTo: [guide.id],
       line: "Sends an invoice in a minute.",
       updates: [{ courseId: null, courseSlug: null, title: expect.stringContaining("Spring") }],
       website: product.website,

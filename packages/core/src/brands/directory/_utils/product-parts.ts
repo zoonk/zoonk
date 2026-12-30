@@ -62,17 +62,12 @@ export async function readProductParts({
     readUpdates({ id: listed.id, language }),
   ]);
 
-  const courses = page.allCourses.filter(({ product }) => product.id === listed.id);
-
   return {
     ...listed,
-    about: null,
     companyCourses: page.companyCourses.filter(({ product }) => product.id === listed.id),
-    courses,
+    courses: page.allCourses.filter(({ product }) => product.id === listed.id),
     helpUrl: docsSource?.url ?? null,
-    howTo: courses.filter(({ isHowTo }) => isHowTo).map(({ id }) => id),
     updates,
-    uses: [],
     website,
   };
 }

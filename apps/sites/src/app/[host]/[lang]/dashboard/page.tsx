@@ -6,7 +6,6 @@ import { HomeCards } from "@/components/dashboard/home-cards";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishes } from "@/components/dashboard/weekly-finishes";
-import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getMainLanguage } from "@/lib/site";
 import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
@@ -46,11 +45,7 @@ async function HomeContent() {
 
   const place = { language: getMainLanguage(site), organizationId: company.id };
 
-  const [t, title, { courses }] = await Promise.all([
-    getExtracted(),
-    getAcademyName({ company: company.name, locale }),
-    getAcademy(place),
-  ]);
+  const [t, { courses }] = await Promise.all([getExtracted(), getAcademy(place)]);
 
   if (isNew) {
     return (
@@ -59,7 +54,7 @@ async function HomeContent() {
           address={company.address}
           color={company.color}
           course={courses[0]}
-          title={title}
+          title={company.name}
         />
         {topProblem && (
           <div className="max-w-column">

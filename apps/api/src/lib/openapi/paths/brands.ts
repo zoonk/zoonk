@@ -1,7 +1,8 @@
-import { brandCourseSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
+import { followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSchema, knownOpeningLinesSchema } from "@zoonk/core/brands/openings/contract";
 import {
   brandCoursePathParamsSchema,
+  brandCourseSchema,
   brandFollowSchema,
   brandFollowStateSchema,
   brandIdPathParamsSchema,
@@ -66,8 +67,9 @@ export const brandPaths = {
   },
   "/brands/{brandSlug}/courses/by-slug/{courseSlug}": {
     get: {
+      deprecated: true,
       description:
-        "The course at an address on a company's page, in the language asked for, or in the address's own when it isn't written in that one. A course the company hid and a page nobody has claimed aren't found.",
+        "Always not found, which apps built from v2.16.0 answer by opening the company's page. What a company teaches is in its `companyCourses`.",
       operationId: "getBrandCourse",
       requestParams: { path: brandCoursePathParamsSchema, query: brandLanguageQuerySchema },
       responses: {

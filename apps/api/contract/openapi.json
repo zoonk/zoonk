@@ -32199,7 +32199,8 @@
     },
     "/brands/{brandSlug}/courses/by-slug/{courseSlug}": {
       "get": {
-        "description": "The course at an address on a company's page, in the language asked for, or in the address's own when it isn't written in that one. A course the company hid and a page nobody has claimed aren't found.",
+        "deprecated": true,
+        "description": "Always not found, which apps built from v2.16.0 answer by opening the company's page. What a company teaches is in its `companyCourses`.",
         "operationId": "getBrandCourse",
         "security": [],
         "summary": "Get a company's course by its address",
@@ -108903,14 +108904,14 @@
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "Every course on its page in the language asked for, in the page's order: the ones that help with what customers want to do, then the ones on how to use each product, then Zoonk's own, newest first"
+            "description": "Zoonk's own courses about its products, in the language asked for, newest first. What the company teaches is in `companyCourses`"
           },
           "companyCourses": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CompanyCourse"
             },
-            "description": "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it. `allCourses` never has them"
+            "description": "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it"
           },
           "hasJobs": {
             "type": "boolean",
@@ -108935,7 +108936,7 @@
             "items": {
               "$ref": "#/components/schemas/BrandTopic"
             },
-            "description": "What its `allCourses` are grouped by, in the page's order. Only those with a course in the language asked for"
+            "description": "What `companyCourses` and `allCourses` are grouped by, in the page's order. Only those with something in them"
           },
           "url": {
             "nullable": true,
@@ -108976,7 +108977,7 @@
               "additionalProperties": false
             },
             "deprecated": true,
-            "description": "The ones of `allCourses` that are `byZoonk`: apps built from v2.16.0 read it."
+            "description": "The same courses as `allCourses`: apps built from v2.16.0 read it."
           },
           "example": {
             "nullable": true,
@@ -108998,7 +108999,7 @@
               "$ref": "#/components/schemas/BrandShelf"
             },
             "deprecated": true,
-            "description": "The company's own of `allCourses` in one group without a title, how to use each product in its `guides`: apps built from v2.16.0 read it."
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
@@ -109029,38 +109030,22 @@
       "BrandCourse": {
         "type": "object",
         "properties": {
-          "byZoonk": {
-            "type": "boolean",
-            "description": "Zoonk's own course about the product, which opens from the catalog, at `/c/{slug}` under the brand. The others are the company's, at `/courses/{slug}`"
-          },
           "id": {
             "type": "string",
             "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes, unless `byZoonk`"
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "imageUrl": {
             "nullable": true,
             "description": "Null while its picture is being drawn",
             "type": "string"
           },
-          "isHowTo": {
-            "type": "boolean",
-            "description": "It teaches how to use its product. These come one product after another, each product's in the order someone needs them"
-          },
           "lessonCount": {
             "nullable": true,
-            "description": "Null while the lessons of a course `byZoonk` aren't all listed yet",
+            "description": "Null while its lessons aren't all listed yet",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "lessons": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The titles of the lessons it promises, in order. Empty when `byZoonk`, whose catalog page lists them"
           },
           "line": {
             "type": "string",
@@ -109071,7 +109056,7 @@
           },
           "slug": {
             "type": "string",
-            "description": "Its address under the brand, which never changes"
+            "description": "Its address in the catalog, at `/c/{slug}` under the brand"
           },
           "title": {
             "type": "string"
@@ -109082,23 +109067,40 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "byZoonk": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always true: apps built from v2.16.0 read it."
+          },
+          "isHowTo": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always false: apps built from v2.16.0 read it."
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
-          "byZoonk",
           "id",
           "imageUrl",
-          "isHowTo",
           "lessonCount",
-          "lessons",
           "line",
           "product",
           "slug",
           "title",
-          "topicId"
+          "topicId",
+          "byZoonk",
+          "isHowTo",
+          "lessons"
         ],
-        "additionalProperties": false,
-        "description": "A course on a brand's page"
+        "additionalProperties": false
       },
       "BrandProductSummary": {
         "type": "object",
@@ -109719,12 +109721,6 @@
           "slug": {
             "type": "string"
           },
-          "about": {
-            "nullable": true,
-            "deprecated": true,
-            "description": "Always null: `line` says what it is",
-            "type": "string"
-          },
           "brand": {
             "$ref": "#/components/schemas/BrandSummary"
           },
@@ -109740,11 +109736,28 @@
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "The brand's courses about this product, in its page's order"
+            "description": "Zoonk's own courses about this product, newest first"
           },
           "helpUrl": {
             "nullable": true,
             "description": "Its official documentation or help",
+            "type": "string"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUpdate"
+            },
+            "description": "Its releases, newest first"
+          },
+          "website": {
+            "type": "string",
+            "description": "Its own page on the web"
+          },
+          "about": {
+            "nullable": true,
+            "deprecated": true,
+            "description": "Always null: apps built from v2.16.0 read it.",
             "type": "string"
           },
           "howTo": {
@@ -109754,14 +109767,8 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Which of `courses` teach how to use it, in the order to take them"
-          },
-          "updates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUpdate"
-            },
-            "description": "Its releases, newest first"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           },
           "uses": {
             "type": "array",
@@ -109769,11 +109776,7 @@
               "$ref": "#/components/schemas/BrandProductUse"
             },
             "deprecated": true,
-            "description": "Always empty"
-          },
-          "website": {
-            "type": "string",
-            "description": "Its own page on the web"
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
@@ -109782,15 +109785,15 @@
           "line",
           "name",
           "slug",
-          "about",
           "brand",
           "companyCourses",
           "courses",
           "helpUrl",
-          "howTo",
           "updates",
-          "uses",
-          "website"
+          "website",
+          "about",
+          "howTo",
+          "uses"
         ],
         "additionalProperties": false
       },
@@ -109846,8 +109849,7 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach it, in the page's order. Empty for none"
+            }
           },
           "id": {
             "type": "string",
@@ -109859,8 +109861,7 @@
             "type": "string"
           },
           "title": {
-            "type": "string",
-            "description": "Something people do with the product, such as “Get ready for an exam”"
+            "type": "string"
           }
         },
         "required": [
