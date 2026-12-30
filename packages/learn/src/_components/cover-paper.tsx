@@ -1,0 +1,50 @@
+import { useId } from "react";
+import { COVER_ART_WIDTH } from "./cover-size";
+
+const STEP = 150;
+const FIRST = 14;
+/** The second copy stands half a step on, so the copies never line up in columns. */
+const PLACES = [FIRST, FIRST + STEP / 2];
+const FADE = 5;
+
+/** It comes in after the words and is gone before the picture, so a card with no room between has none. */
+const STYLE: React.CSSProperties = {
+  maskComposite: "intersect",
+  maskImage: `linear-gradient(to right, transparent 30rem, #000 42rem), linear-gradient(to left, transparent ${COVER_ART_WIDTH}rem, #000 ${COVER_ART_WIDTH + FADE}rem)`,
+  opacity: 0.18,
+  // A phone's picture has no room beside it.
+  width: "min(100%, var(--cover-room, 0rem) * 999)",
+};
+
+/**
+ * A cover's own mark, over and over, as wrapping paper: faint, and only in the room a wide card has
+ * left between its words and its picture.
+ */
+export function CoverPaper({ children, size }: { children: React.ReactNode; size: number }) {
+  const id = `paper-${useId().replaceAll(/[^\w-]/gu, "")}`;
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="absolute inset-0 h-full"
+      data-slot="cover-paper"
+      focusable="false"
+      style={STYLE}
+    >
+      <pattern
+        height={STEP}
+        id={id}
+        patternTransform="rotate(-12)"
+        patternUnits="userSpaceOnUse"
+        width={STEP}
+      >
+        {PLACES.map((place) => (
+          <svg height={size} key={place} width={size} x={place} y={place}>
+            {children}
+          </svg>
+        ))}
+      </pattern>
+      <rect fill={`url(#${id})`} height="100%" width="100%" />
+    </svg>
+  );
+}

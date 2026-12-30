@@ -7,8 +7,10 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatShare } from "../_utils/percent";
-import { COVER_ROOM, coverSize, coverSquare } from "./cover-size";
+import { CoverPaper } from "./cover-paper";
+import { COVER_ART_WIDTH, COVER_ROOM, coverSize, coverSquare } from "./cover-size";
 import { KindIcon, type LearnKind } from "./kind-tile";
+import { LessonIconDrawing } from "./lesson-icon";
 import { LessonPicture } from "./lesson-picture";
 
 /** What a cover is about: a lesson by its own picture, anything else by its mark. */
@@ -61,7 +63,7 @@ function CoverObject({
 }) {
   return (
     <span
-      className="block max-h-[82%] *:size-full"
+      className="relative block max-h-[82%] *:size-full"
       style={{ ...coverSquare(isLarge ? LARGE_PICTURE : PICTURE), rotate: tilt }}
     >
       {children}
@@ -89,7 +91,7 @@ function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubje
   return (
     <span
       className={cn(
-        "block max-h-[60%] *:size-full",
+        "relative block max-h-[60%] *:size-full",
         (subject.kind === "goalEnd" || (subject.kind === "lesson" && !subject.held)) &&
           "*:text-success",
       )}
@@ -104,15 +106,50 @@ function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubje
   );
 }
 
+const PAPER_PICTURE = 60;
+const PAPER_MARK = 46;
+
+/** The paper behind a cover's own picture or mark; what's held goes without, as it does without color. */
+function SubjectPaper({ subject }: { subject: CoverSubject }) {
+  if (subject.kind !== "lesson") {
+    return (
+      <CoverPaper size={PAPER_MARK}>
+        {subject.kind === "challenge" && <TricksterFace className="size-full" />}
+        {subject.kind === "goalEnd" && <FlagIcon className="text-success" size={PAPER_MARK} />}
+        {subject.kind !== "challenge" && subject.kind !== "goalEnd" && (
+          <KindIcon kind={subject.kind} size={PAPER_MARK} />
+        )}
+      </CoverPaper>
+    );
+  }
+
+  if (subject.held) {
+    return null;
+  }
+
+  return subject.picture ? (
+    <CoverPaper size={PAPER_PICTURE}>
+      <LessonIconDrawing className="text-success" icon={subject.picture} size={PAPER_PICTURE} />
+    </CoverPaper>
+  ) : (
+    <CoverPaper size={PAPER_MARK}>
+      <KindIcon className="text-success" kind="lesson" size={PAPER_MARK} />
+    </CoverPaper>
+  );
+}
+
 export function CoverPicture({
   children,
   className,
   isLarge = false,
+  paper,
   subject,
   ...props
 }: Omit<React.ComponentProps<"span">, "role"> & {
   /** Its picture a size up, where it's a screen's one object. */
   isLarge?: boolean;
+  /** Behind its picture. */
+  paper?: React.ReactNode;
   subject: CoverSubject;
 }) {
   return (
@@ -126,6 +163,7 @@ export function CoverPicture({
       data-slot="cover-picture"
       {...props}
     >
+      {paper}
       <CoverMark isLarge={isLarge} subject={subject} />
       {children}
     </span>
@@ -192,17 +230,20 @@ export function Cover({ className, ...props }: React.ComponentProps<"section">) 
 export const COVER_ART_CLASS =
   "-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] @max-[17rem]/cover:h-16 @min-[32rem]/cover:absolute @min-[32rem]/cover:inset-0 @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:rounded-xl";
 
-/** The picture's part of the card's width, in rem. */
-const ART_WIDTH = 13;
-
-export function CoverArt({ className, ...props }: React.ComponentProps<typeof CoverPicture>) {
+export function CoverArt({
+  className,
+  subject,
+  ...props
+}: React.ComponentProps<typeof CoverPicture>) {
   return (
     <CoverPicture
       className={cn(COVER_ART_CLASS, className)}
+      paper={<SubjectPaper subject={subject} />}
       style={{
         // All but the picture's part, or nothing on a phone.
-        paddingInlineStart: `clamp(0px, var(--cover-room, 0rem) * 999, 100% - ${ART_WIDTH}rem)`,
+        paddingInlineStart: `clamp(0px, var(--cover-room, 0rem) * 999, 100% - ${COVER_ART_WIDTH}rem)`,
       }}
+      subject={subject}
       {...props}
     />
   );
@@ -215,7 +256,7 @@ export function CoverBody({ className, ...props }: React.ComponentProps<"div">) 
       data-slot="cover-body"
       style={{
         paddingBlock: `${coverSize({ phone: 1, wide: 2 })} ${coverSize({ phone: 0, wide: 2 })}`,
-        paddingInline: `${coverSize({ phone: 0, wide: 2 })} ${coverSize({ phone: 0, wide: ART_WIDTH })}`,
+        paddingInline: `${coverSize({ phone: 0, wide: 2 })} ${coverSize({ phone: 0, wide: COVER_ART_WIDTH })}`,
       }}
       {...props}
     />
@@ -226,7 +267,7 @@ export function CoverTitle({ children, className, ...props }: React.ComponentPro
   return (
     <h2
       className={cn(
-        "long-words text-lg leading-snug font-semibold tracking-tight text-balance wrap-anywhere @min-[32rem]/cover:text-2xl @min-[32rem]/cover:leading-tight",
+        "long-words max-w-lg text-lg leading-snug font-semibold tracking-tight text-balance wrap-anywhere @min-[32rem]/cover:text-2xl @min-[32rem]/cover:leading-tight",
         className,
       )}
       data-slot="cover-title"
@@ -245,7 +286,7 @@ export function CoverLine({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "text-muted-foreground mt-1 min-h-[2lh] max-w-prose text-sm leading-relaxed text-pretty @max-[17rem]/cover:order-last @max-[17rem]/cover:mt-4 @max-[17rem]/cover:min-h-0 @min-[32rem]/cover:mt-2 @min-[32rem]/cover:min-h-0 @min-[32rem]/cover:text-base @min-[32rem]/cover:leading-snug",
+        "text-muted-foreground mt-1 min-h-[2lh] max-w-lg text-sm leading-relaxed text-pretty @max-[17rem]/cover:order-last @max-[17rem]/cover:mt-4 @max-[17rem]/cover:min-h-0 @min-[32rem]/cover:mt-2 @min-[32rem]/cover:min-h-0 @min-[32rem]/cover:text-base @min-[32rem]/cover:leading-snug",
         className,
       )}
       data-slot="cover-line"

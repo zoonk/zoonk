@@ -16,3 +16,6 @@ export function coverSize({ phone, wide }: { phone: number; wide: number }): str
 export function coverSquare(size: { phone: number; wide: number }): React.CSSProperties {
   return { height: coverSize(size), width: coverSize(size) };
 }
+
+/** The picture's part of a card's width, in rem. */
+export const COVER_ART_WIDTH = 13;
