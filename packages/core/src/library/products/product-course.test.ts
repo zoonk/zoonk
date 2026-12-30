@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { COMPANY_WRITER } from "../courses/whole-course";
 import { findOrCreateProductCourse } from "./product-course";
 
 const NOW = new Date("2026-11-06T12:00:00.000Z");
@@ -96,6 +97,23 @@ describe(findOrCreateProductCourse, () => {
     expect(pinnedAgain.course.id).toBe(pinned.course.id);
     expect(pinned.course.id).not.toBe(main.course.id);
     expect(pinned.course.slug).not.toBe(main.course.slug);
+  });
+
+  it("never takes a course the company wrote for the product's own", async () => {
+    const { brand, product } = await storedProduct();
+
+    const written = await courseFixture({
+      isPublished: false,
+      model: COMPANY_WRITER,
+      organizationId: brand.id,
+      productId: product.id,
+    });
+
+    const made = await findOrCreateProductCourse(request({ productId: product.id }));
+    const found = await findOrCreateProductCourse(request({ productId: product.id }));
+
+    expect(made.course.id).not.toBe(written.id);
+    expect(found).toMatchObject({ course: { id: made.course.id }, created: false });
   });
 
   it("keeps one main course per language", async () => {

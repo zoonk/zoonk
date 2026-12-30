@@ -20,6 +20,12 @@ type AttachedCopy = Pick<
 
 export type AttachedCopies = ReadonlyMap<string, AttachedCopy>;
 
+/** A picture both the team alone and everyone would see, which one copy can't be. */
+export function findMixedPicture(attached: readonly Attached[]): string | null {
+  const forEveryone = new Set(attached.flatMap(({ id, teamOnly }) => (teamOnly ? [] : [id])));
+  return attached.find(({ id, teamOnly }) => teamOnly && forEveryone.has(id))?.id ?? null;
+}
+
 /** The same bytes that were reviewed, or null once they aren't. */
 async function copyFile({
   digest,
@@ -76,7 +82,7 @@ async function copyOne(
 export async function copyAttached(attached: readonly Attached[]): Promise<AttachedCopies> {
   const wanted = new Map(attached.map((one) => [one.id, one]));
 
-  if (wanted.size === 0) {
+  if (wanted.size === 0 || findMixedPicture(attached)) {
     return new Map();
   }
 

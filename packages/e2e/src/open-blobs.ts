@@ -8,6 +8,8 @@ const UPLOAD_HEADERS = {
 };
 
 const NOT_FOUND = 404;
+/** Vercel Blob lets any page read a public file. */
+const SHARED = { "access-control-allow-origin": "*" };
 
 /** Lets a page send files to the app's stand-in for Vercel Blob and see the pictures it keeps. */
 export async function openBlobs(context: BrowserContext): Promise<void> {
@@ -39,7 +41,7 @@ export async function openBlobs(context: BrowserContext): Promise<void> {
     const found = await readBlob(route.request().url());
 
     await (found
-      ? route.fulfill({ body: found.body, contentType: found.contentType })
+      ? route.fulfill({ body: found.body, contentType: found.contentType, headers: SHARED })
       : route.fulfill({ status: NOT_FOUND }));
   });
 }

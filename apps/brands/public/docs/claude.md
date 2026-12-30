@@ -16,11 +16,13 @@ Run this, then type `/mcp` in Claude Code to log in:
 claude plugin install zoonk --marketplace zoonk/plugin
 ```
 
+Claude Code can also open your product, take the pictures and send them: it's the shortest way to a [lesson](/docs/writing-lessons).
+
 ## Try it
 
 These are examples of what you can say to Claude:
 
 > - What did customers struggle with this week?
-> - Write a course for the most common problem.
+> - Make a lesson on sending an invoice. Use the demo account.
 
 Next: [what you can ask](/docs/asking).

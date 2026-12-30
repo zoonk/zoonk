@@ -73,7 +73,8 @@ export function LessonMenu({
   const router = useRouter();
   const actions = useChangeActions();
   const [showsHistory, setShowsHistory] = useState(false);
-  const [showsLanguages, setShowsLanguages] = useState(false);
+  /** As the menu had them: a press takes its language off, and one that failed is pressed again. */
+  const [offered, setOffered] = useState<readonly string[] | null>(null);
   const { setShown } = useShowOnPage();
   const drop = useDropDraft(lesson);
   const { canEdit, course, draft, history, isEdited, place } = lesson;
@@ -105,7 +106,7 @@ export function LessonMenu({
           </DropdownMenuItem>
         )}
         {languages.length > 0 && (
-          <DropdownMenuItem aria-haspopup="dialog" onClick={() => setShowsLanguages(true)}>
+          <DropdownMenuItem aria-haspopup="dialog" onClick={() => setOffered(languages)}>
             <LanguagesIcon aria-hidden="true" />
             {t("Another language")}
           </DropdownMenuItem>
@@ -129,11 +130,14 @@ export function LessonMenu({
           </DropdownMenuItem>
         )}
       </ChangeMenu>
-      {showsLanguages && (
+      {offered && (
         <LanguageDrawer
-          languages={languages}
+          languages={offered}
           lessonId={lesson.id}
-          onClose={() => setShowsLanguages(false)}
+          onClose={() => {
+            setOffered(null);
+            router.refresh();
+          }}
         />
       )}
       {showsHistory && (

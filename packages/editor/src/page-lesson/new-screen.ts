@@ -32,7 +32,7 @@ export function newScreen(type: AddedKind): DraftScreen {
 
   switch (type) {
     case "bars":
-      return { bars: [newBar(), newBar()], id, text: "", type };
+      return { bars: [newBar(), newBar()], id, source: "", text: "", type };
     case "compare":
       return { id, others: [newOtherWay()], ours: newWay(), text: "", type };
     case "try":

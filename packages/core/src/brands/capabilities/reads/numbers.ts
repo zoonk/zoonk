@@ -1,18 +1,46 @@
 import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getCompanyBill } from "../../billing/get-company-bill";
-import { countWeeklyFinishers } from "../../numbers/_utils/weekly-learners";
+import { NUMBERS_DAYS, countLessonNumbers } from "../../numbers/_utils/lesson-numbers";
+import { countWeeklyFinishes } from "../../numbers/_utils/weekly-learners";
 import { countUnnamed, countViews } from "../../people/_utils/people-page";
 import { defineCapability } from "../define-capability";
+
+const YEAR_DAYS = 366;
+
+const lessonNumbers = z.object({
+  courseId: uuidSchema(),
+  finished: z.int(),
+  id: uuidSchema(),
+  opened: z.int().meta({ description: "Visits in which someone pressed something" }),
+  screens: z
+    .array(z.int())
+    .meta({
+      description: "Visits that got to each screen, in order: a drop is where people leave",
+    }),
+  title: z.string(),
+  wentOn: z.int().meta({ description: "Visits that pressed the button into the product" }),
+});
 
 export const getNumbers = defineCapability({
   command: "numbers",
   description:
-    "How the company's page is doing: how many people finished a lesson in each of the last eight weeks, the newest last, and how many people learn with it or follow it.",
+    "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
   effect: "read",
-  input: z.strictObject({}),
+  input: z.strictObject({
+    days: z
+      .int()
+      .min(1)
+      .max(YEAR_DAYS)
+      .default(NUMBERS_DAYS)
+      .meta({ description: "How many days back `lessons` counts; 7 for this week" }),
+  }),
   name: "get_numbers",
   output: z.object({
+    lessons: z
+      .array(lessonNumbers)
+      .meta({ description: "Each lesson of the page, the most opened first. It names nobody" }),
     people: z.object({
       following: z.int(),
       named: z.int().meta({ description: "People who agreed the company sees them" }),
@@ -23,34 +51,52 @@ export const getNumbers = defineCapability({
     }),
     weeks: z.array(
       z.object({
-        people: z.int().meta({ description: "People who finished a lesson in it" }),
+        finishedLessons: z
+          .int()
+          .meta({
+            description: "Times a lesson was finished: on the page, for a job or by the team",
+          }),
         startsOn: z.iso.date().meta({ description: "The first of its seven days" }),
       }),
     ),
   }),
   path: "/numbers",
   role: "member",
-  run: async ({ organizationId, seesTeam }) => {
-    const [weeks, views, unnamed] = await Promise.all([
-      countWeeklyFinishers({ now: new Date(), organizationId, seesTeam }),
+  run: async ({ organizationId, seesTeam }, { days }) => {
+    const now = new Date();
+
+    const [lessons, weeks, views, unnamed] = await Promise.all([
+      countLessonNumbers({ days, now, organizationId }),
+      countWeeklyFinishes({ now, organizationId, seesTeam }),
       countViews(organizationId),
       countUnnamed(organizationId),
     ]);
 
     return {
       data: {
+        lessons: lessons.map(
+          ({ courseId, finished, lessonId, opened, screens, title, wentOn }) => ({
+            courseId,
+            finished,
+            id: lessonId,
+            opened,
+            screens: screens.map(({ reached }) => reached),
+            title,
+            wentOn,
+          }),
+        ),
         people: {
           following: views.following,
           named: views.everyone,
           preparingForJobs: views.jobs,
           unnamed,
         },
-        weeks,
+        weeks: weeks.map(({ finished, startsOn }) => ({ finishedLessons: finished, startsOn })),
       },
       status: "ok",
     };
   },
-  summary: "How many people learn, week by week",
+  summary: "How far people get in each lesson, and how many learn",
   title: "Numbers",
 });
 

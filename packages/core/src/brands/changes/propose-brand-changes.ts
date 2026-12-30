@@ -4,8 +4,9 @@ import {
   type ContentFixView,
   describePreparedFix,
 } from "../../content-fixes/_utils/content-fix-view";
-import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
+import { lacksPlanForTool } from "./_utils/plan-needed";
 import {
   type SubmitRefusal,
   prepareChanges,
@@ -15,7 +16,8 @@ import {
 } from "./_utils/submit-changes";
 import { getBrandReviewUrl } from "./review-url";
 
-type Refusal = BrandRefusal | SubmitRefusal | { status: "subscriptionNeeded" };
+type PlanNeeded = { status: "subscriptionNeeded" };
+type Refusal = BrandRefusal | PlanNeeded | SubmitRefusal;
 
 type ProposeResult = Refusal | { batchId: string; reviewUrl: string; status: "proposed" };
 
@@ -27,7 +29,7 @@ async function propose(
   { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },
   read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<ProposeResult> {
-  const actor = await getBrandEditor({
+  const actor = await getBrandActor({
     organizationId,
     role: "member",
     toolScope: BRAND_PROPOSE_SCOPE,
@@ -39,7 +41,17 @@ async function propose(
 
   const submission = await read(actor);
 
-  const result = "status" in submission ? submission : await submitChanges(actor, submission);
+  const result =
+    "status" in submission
+      ? submission
+      : await submitChanges<PlanNeeded>(actor, submission, async (fixes) =>
+          (await lacksPlanForTool(
+            actor,
+            fixes.map(({ fix }) => fix),
+          ))
+            ? { status: "subscriptionNeeded" }
+            : null,
+        );
 
   const batchId = result.status === "stored" ? result.batchId : null;
   logBrandChange({ action, actor, batchId, outcome: result.status });
@@ -82,7 +94,7 @@ export async function checkBrandChanges({
   input: unknown;
   organizationId?: string;
 }): Promise<CheckResult> {
-  const actor = await getBrandEditor({
+  const actor = await getBrandActor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,
@@ -99,6 +111,16 @@ export async function checkBrandChanges({
   }
 
   const prepared = await prepareChanges(actor, submission);
+
+  if (
+    prepared.status === "ready" &&
+    (await lacksPlanForTool(
+      actor,
+      prepared.fixes.map(({ fix }) => fix),
+    ))
+  ) {
+    return { status: "subscriptionNeeded" };
+  }
 
   return prepared.status === "ready"
     ? {

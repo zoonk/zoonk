@@ -137,10 +137,7 @@ function checkOneDrawing({
   };
 
   const shown = screens.filter(
-    (screen) =>
-      getPictureKey(screen) &&
-      (drawn(screen) || screen.mediaAssetId) &&
-      !list.screens[screen.position]?.attachment,
+    (screen) => getPictureKey(screen) && (drawn(screen) || screen.mediaAssetId),
   );
 
   const groups = [...Map.groupBy(shown, (screen) => getPictureKey(screen)).values()].filter(

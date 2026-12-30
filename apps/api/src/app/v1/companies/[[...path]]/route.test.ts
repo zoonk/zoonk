@@ -42,15 +42,16 @@ describe("the companies API", () => {
   it("reads numbers and choices from the address, and an id from the path", async () => {
     const { site, slug, token } = await connected();
 
-    await expect(
-      send(`/${slug}/problems?days=7&answered=true&page=2`, { token }),
-    ).resolves.toStrictEqual({ body: { nextPage: null, problems: [] }, status: 200 });
+    await expect(send(`/${slug}/problems?answered=true&page=2`, { token })).resolves.toStrictEqual({
+      body: { nextPage: null, problems: [] },
+      status: 200,
+    });
 
     await expect(
       send(`/${slug}/courses/${site.answer.course.id}`, { token }),
     ).resolves.toMatchObject({ body: { id: site.answer.course.id }, status: 200 });
 
-    await expect(send(`/${slug}/problems?days=many`, { token })).resolves.toMatchObject({
+    await expect(send(`/${slug}/problems?page=many`, { token })).resolves.toMatchObject({
       body: { error: { code: "INVALID" } },
       status: 400,
     });

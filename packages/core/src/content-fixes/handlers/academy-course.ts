@@ -1,12 +1,12 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
-import { askForAcademy } from "../../brands/academy/owe-academy";
 import { placeCourse, placeProblem } from "../../brands/academy/place-course";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
+import { renameOnlyLesson } from "./page-course";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
@@ -59,11 +59,7 @@ export const academyCourseSet = sharedRowHandler({
     return (
       course && {
         problem: course.academyCourse ? undefined : NOT_ON_PAGE,
-        row: {
-          line: course.academyCourse?.line ?? null,
-          title: course.title,
-          topicId: course.brandTopicId,
-        },
+        row: { line: course.description, title: course.title, topicId: course.brandTopicId },
         unit: { id, kind: "course" },
       }
     );
@@ -94,14 +90,11 @@ export const academyCourseSet = sharedRowHandler({
         .returning({ id: tables.courses.id }),
     );
 
-    if (line) {
-      foundRow(
-        await tx
-          .update(tables.academyCourses)
-          .set({ line })
-          .where(eq(tables.academyCourses.courseId, id))
-          .returning({ courseId: tables.academyCourses.courseId }),
-      );
+    if (title) {
+      await renameOnlyLesson(tx, {
+        courseId: id,
+        title: { normalizedTitle: normalizeString(title), title },
+      });
     }
   },
 });
@@ -145,7 +138,7 @@ async function resolveShown<Operation extends Op>(
 
 function shownHandler<Operation extends Op>(op: Operation, rules: string) {
   return defineFixHandler<typeof MODEL, { id: string }, Shown<Operation>>({
-    apply: async (tx, { id }, { deciderId, now }) => {
+    apply: async (tx, { id }, { now }) => {
       const course = foundRow(
         await tx.query.courses.findFirst({ where: { id }, with: { academyCourse: true } }),
       );
@@ -161,12 +154,7 @@ function shownHandler<Operation extends Op>(op: Operation, rules: string) {
             .returning({ courseId: tables.academyCourses.courseId }),
         );
       } else if (course.organizationId) {
-        const { organizationId } = course;
-        await placeCourse(tx, { ...course, organizationId });
-
-        if (deciderId) {
-          await askForAcademy(tx, { organizationId, userId: deciderId });
-        }
+        await placeCourse(tx, { ...course, organizationId: course.organizationId });
       }
     },
     audience: "company",

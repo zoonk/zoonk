@@ -1,4 +1,5 @@
 import { isJsonObject } from "@zoonk/utils/json";
+import { WHY_EXAMPLE } from "../content-fixes/handlers/page-course-example";
 import { COMPANY_PAGE_CHANGES } from "./company-page-change-cases";
 import { type CompanyWorld } from "./company-world";
 
@@ -143,13 +144,17 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     set: { structure: { ...fieldsOf(chapterMap.structure), title: "Paid sooner" } },
   }),
   "Course archive": ({ courseId }) => ({ archive: true, id: courseId, model: "Course" }),
-  "Course create": ({ product }) => ({
+  "Course create": ({ product, realPicture }) => ({
     create: {
-      chapters: [{ description: "Before you send it.", lessons: [lesson], title: "First invoice" }],
-      description: "Everything about a first invoice.",
-      language: "en",
+      ...WHY_EXAMPLE,
+      lessons: WHY_EXAMPLE.lessons.map(({ screens }) => ({
+        screens: screens.map((screen) =>
+          screen.attachment
+            ? { ...screen, attachment: { ...screen.attachment, id: realPicture.id } }
+            : screen,
+        ),
+      })),
       productId: product.id,
-      title: "Your first invoice",
     },
     model: "Course",
   }),
@@ -220,10 +225,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       description: "Turns a photo into an expense.",
       name: "Papertrail Receipts",
       website: `https://${organization.domain ?? ""}/receipts`,
-      words: {
-        en: { about: "It reads the photo for you.", line: "A photo is all it takes." },
-        pt: { line: "Basta uma foto." },
-      },
+      words: { en: { line: "A photo is all it takes." }, pt: { line: "Basta uma foto." } },
     },
     model: "Product",
   }),

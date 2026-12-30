@@ -13,6 +13,7 @@ android {
 dependencies {
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.media3.exoplayer)
     implementation(libs.coil.compose)
 
     testFixturesImplementation(project(":core:data"))

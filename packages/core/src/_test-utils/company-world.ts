@@ -143,7 +143,6 @@ export async function companyWorld() {
     db
       .insert(tables.brandProblems)
       .values({
-        answerable: false,
         identityKey: randomUUID(),
         language: site.problem.language,
         organizationId,
@@ -164,7 +163,6 @@ export async function companyWorld() {
     db
       .insert(tables.brandPages)
       .values({
-        example: "receber dos clientes em dia",
         language: "pt",
         line: "Faturas para quem trabalha por conta própria.",
         organizationId,
@@ -208,13 +206,15 @@ export async function companyWorld() {
     stepId: worked.id,
   });
 
-  const [website, page, secondProduct, removedProduct, openingLine] = await Promise.all([
-    secondWebsite(site.organization),
-    companyAcademy({ organizationId, productId: site.product.id }),
-    productFixture({ name: "Papertrail Quotes", organizationId }),
-    productFixture({ archivedAt: new Date(), name: "Papertrail Stamps", organizationId }),
-    db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
-  ]);
+  const [realPicture, website, page, secondProduct, removedProduct, openingLine] =
+    await Promise.all([
+      mediaAssetFixture({ model: COMPANY_WRITER, organizationId }),
+      secondWebsite(site.organization),
+      companyAcademy({ organizationId, productId: site.product.id }),
+      productFixture({ name: "Papertrail Quotes", organizationId }),
+      productFixture({ archivedAt: new Date(), name: "Papertrail Stamps", organizationId }),
+      db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
+    ]);
 
   // The one course of the page someone started, so it has lessons.
   await courseChapterFixture({
@@ -243,6 +243,7 @@ export async function companyWorld() {
     otherChapterLessonId,
     otherLessonId: second.lesson.id,
     otherProblem,
+    realPicture,
     removedProduct,
     screens: { check, explanation, hook, worked },
     secondProduct,

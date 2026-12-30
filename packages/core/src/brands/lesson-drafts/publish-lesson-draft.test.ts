@@ -4,8 +4,9 @@ import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
-import { attachedShot } from "../attachments/_test-utils/attachment-files";
+import { attachShots, storedFiles } from "../attachments/_test-utils/attachment-files";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { type LessonDraft } from "./draft-contract";
 import { getLessonDraft } from "./get-lesson-draft";
 import { listPageLessons } from "./list-page-lessons";
@@ -40,16 +41,12 @@ async function madeLesson() {
   const { organizationId, owner } = await companyWorld();
   await signInAs(owner);
 
-  const [product, first, second] = [
-    await productFixture({ organizationId }),
-    await attachedShot(organizationId),
-    await attachedShot(organizationId),
-  ];
-
+  const product = await productFixture({ organizationId });
+  const pictureIds = await attachShots(organizationId, 2);
   const id = crypto.randomUUID();
-  const draft = toDraft(product, [first.id, second.id]);
+  const draft = toDraft(product, pictureIds);
   await startLessonDraft({ input: { draft, id }, organizationId });
-  return { blobs: second.blobs, draft, first, id, organizationId };
+  return { draft, id, organizationId, pictureIds };
 }
 
 async function published(made: Awaited<ReturnType<typeof madeLesson>>) {
@@ -72,10 +69,31 @@ async function readDraft(place: { id: string; organizationId: string }): Promise
   return answer.lesson.draft;
 }
 
+/** Two pictures nobody described, between the draft's own. */
+function withWhich(draft: LessonDraft, pictureIds: readonly string[]): LessonDraft {
+  const [first, ...rest] = draft.screens;
+
+  const which: LessonDraft["screens"][number] = {
+    id: crypto.randomUUID(),
+    options: pictureIds.map((pictureId, index) => ({
+      alt: "",
+      id: crypto.randomUUID(),
+      isCorrect: index === 0,
+      pictureId,
+      text: index === 0 ? "With a day on it" : "Without one",
+    })),
+    question: "Which gets paid sooner?",
+    reveal: "Without a day, it waits.",
+    type: "which",
+  };
+
+  return { ...draft, screens: [...(first ? [first] : []), which, ...rest] };
+}
+
 describe(publishLessonDraft, () => {
   it("puts the lesson on the page once, and never what was cropped out of a picture", async () => {
     const made = await madeLesson();
-    const { first, id, organizationId } = made;
+    const { id, organizationId, pictureIds } = made;
 
     const [one, other] = await Promise.all([publishLessonDraft(made), publishLessonDraft(made)]);
     const lessonId = [one, other].flatMap((answer) => answer.lessonId ?? [])[0] ?? "";
@@ -98,27 +116,51 @@ describe(publishLessonDraft, () => {
     });
 
     const asset = foundRow(screen?.mediaAsset);
+
     expect(asset).toMatchObject({ height: 400, width: 500 });
 
     expect(screen?.content).toMatchObject({ ring: { height: 0.2, width: 0.2, x: 0.5, y: 0.5 } });
 
     expect(screen?.content).not.toHaveProperty("frame");
+
     await expect(
-      db.query.mediaAssets.findFirst({ where: { id: first.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: pictureIds[0] } }),
     ).resolves.toBeUndefined();
 
-    const shown = made.blobs.get(asset.url);
+    const shown = storedFiles().get(asset.url);
+
     await expect(sharp(shown?.bytes).metadata()).resolves.toMatchObject({
       height: 400,
       width: 500,
     });
   });
 
-  it("changes only what someone changed, and an undo brings the old words back", async () => {
+  it("changes only what someone changed, keeps who got to each screen, and an undo brings the old words back", async () => {
     const made = await madeLesson();
     const { organizationId } = made;
     const { lessonId } = await published(made);
     const live = await readDraft({ id: lessonId, organizationId });
+
+    const readReached = async () => {
+      const [found] = await countLessonNumbers({
+        days: NUMBERS_DAYS,
+        lessonId,
+        now: new Date(),
+        organizationId,
+      });
+
+      return found?.screens.map(({ reached }) => reached);
+    };
+
+    const seen = await db.query.steps.findFirst({
+      orderBy: { position: "asc" },
+      where: { lessonId, retiredAt: { isNull: true } },
+    });
+
+    await db
+      .insert(tables.brandScreenDays)
+      .values({ day: new Date(), reached: 3, stepId: foundRow(seen).id });
+
     const draft: LessonDraft = {
       ...live,
       screens: live.screens.map((screen, index) =>
@@ -132,11 +174,25 @@ describe(publishLessonDraft, () => {
     await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
     const { batchId } = await published({ ...made, id: lessonId });
 
+    await expect(readReached()).resolves.toStrictEqual([3, 0]);
+
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(draft);
 
     await undoBrandChanges({ input: { batchId }, organizationId });
 
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(live);
+  });
+
+  it("puts two pictures to tell apart on the page, and reads them back as they were", async () => {
+    const made = await madeLesson();
+    const { id, organizationId } = made;
+    const draft = withWhich(made.draft, await attachShots(organizationId, 2));
+
+    await saveLessonDraft({ input: { draft, id, was: made.draft }, organizationId });
+    const { lessonId } = await published(made);
+    const live = await readDraft({ id: lessonId, organizationId });
+
+    expect(live.screens[1]).toStrictEqual(draft.screens[1]);
   });
 
   it("keeps a draft a colleague wrote in after the press, and never publishes half a lesson", async () => {

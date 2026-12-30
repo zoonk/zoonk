@@ -48,7 +48,7 @@ export async function startLessonDraft({
       return "invalid" as const;
     }
 
-    if (!(await hasDraftRoom({ organizationId }, tx))) {
+    if (!(await hasDraftRoom({ adds: 1, organizationId }, tx))) {
       return "subscriptionNeeded" as const;
     }
 

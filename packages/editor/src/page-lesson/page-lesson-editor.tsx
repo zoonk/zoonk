@@ -2,6 +2,7 @@
 
 import { type LessonDraft } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
+import { isSameDraft } from "@zoonk/core/brands/lesson-drafts/merge-draft";
 import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { FieldError } from "@zoonk/ui/components/field";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -20,7 +21,8 @@ import { ScreenEditor } from "./screen-editor";
 import { ScreenMenu } from "./screen-menu";
 import { TitleField } from "./title-field";
 import { type Published, useDraftPublish } from "./use-draft-publish";
-import { putPicture, useFilesOnPage, useLessonFiles } from "./use-lesson-files";
+import { useFilesOnPage } from "./use-files-on-page";
+import { putPicture, useLessonFiles } from "./use-lesson-files";
 import { usePlace, useScreenMoves } from "./use-lesson-place";
 import { usePictures } from "./use-pictures";
 import { useTell } from "./use-problems";
@@ -96,7 +98,7 @@ function useMaker({
 
 type MakerState = ReturnType<typeof useMaker>;
 
-function Strip({ maker }: { maker: MakerState }) {
+function Strip({ maker, numbers }: Pick<EditedPageLesson, "numbers"> & { maker: MakerState }) {
   const {
     add,
     after,
@@ -123,6 +125,7 @@ function Strip({ maker }: { maker: MakerState }) {
         />
       }
       current={current}
+      numbers={numbers}
       onPick={go}
       onReorder={moves.reorder}
       pictures={pictures}
@@ -195,7 +198,7 @@ function Bar({
   const [isTried, setIsTried] = useState(() => tabStorage.get(triedKey) !== null);
   const [isLeaving, setIsLeaving] = useState(false);
   const isNew = course === null;
-  const isChanged = isEdited || draft !== started.draft;
+  const isChanged = isEdited || !isSameDraft(draft, started.draft);
 
   async function tryIt() {
     setIsLeaving(true);
@@ -247,7 +250,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           value={draft.title}
         />
         <fieldset className="contents" disabled={!canEdit || publishing}>
-          {screens.length > 0 && <Strip maker={maker} />}
+          {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
           <LengthNote kind={draft.kind} screens={screens.length} />
           {screens.length === 0 && (

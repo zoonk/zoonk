@@ -6,6 +6,7 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import "./lesson-reading.css";
 
 type Step = PlayableLibraryLesson["steps"][number];
 type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
@@ -25,7 +26,7 @@ function Picture({
     image && (
       <StillPicture
         alt={image.alt}
-        className="w-90 max-w-full"
+        className="w-96 max-w-full"
         isWhole
         picture={{ ...image, frame: frame ?? null }}
         ring={ring}
@@ -113,11 +114,11 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
  */
 export function LessonReading({ lesson: { steps, title } }: { lesson: PlayableLibraryLesson }) {
   return (
-    <article className="mx-auto hidden max-w-2xl flex-col gap-8 p-6 text-base print:flex noscript:flex">
+    <article className="lesson-reading mx-auto max-w-2xl flex-col gap-8 p-6 text-base">
       <h1 className="text-title">{title}</h1>
       <ol className="contents">
         {steps.map((step) => (
-          <li className="flex break-inside-avoid flex-col gap-3" key={step.id}>
+          <li className="flex flex-col gap-3" key={step.id}>
             {step.kind === "explanation" && <Explanation step={step} />}
             {step.kind === "hook" && <Hook step={step} />}
           </li>

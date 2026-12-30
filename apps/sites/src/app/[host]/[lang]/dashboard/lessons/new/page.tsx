@@ -1,9 +1,11 @@
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { NewLesson } from "@/components/dashboard/lessons/new-lesson";
+import { NoProducts } from "@/components/dashboard/products/no-products";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { listPageLessons } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
 import { getBrandProblem } from "@zoonk/core/brands/problems/get-brand-problem";
+import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
@@ -34,6 +36,21 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
         title={t("New lesson")}
       >
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />
+      </DashboardChildPage>
+    );
+  }
+
+  // A lesson is about a product, so the first one comes first.
+  if (page.products.length === 0) {
+    const { language, names } = await listTeamProducts().then(readyOrMissing);
+
+    return (
+      <DashboardChildPage
+        back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+        measure="column"
+        title={t("New lesson")}
+      >
+        <NoProducts language={language} names={names} />
       </DashboardChildPage>
     );
   }

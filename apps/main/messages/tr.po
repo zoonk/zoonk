@@ -1819,10 +1819,11 @@ msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "Sınır yalnızca sayfanı karşılıyor, bu yüzden yeni dersler her öğrencinin kendi Zoonk paketini kullanır."
 
+#. Under “Add Spanish to your page?”. The page's own words are the line under its name and what it says of each product; lessons aren't translated.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "Web sitenden hazırlıyoruz."
+msgctxt "miLZgL"
+msgid "We translate the page’s own words, not its lessons."
+msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
@@ -2052,12 +2053,6 @@ msgstr "Zoonk’ta {email} olarak oturum açtın."
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
-
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-#: src/app/[lang]/continue/page.tsx
-msgctxt "t84KFp"
-msgid "What you ask {brand} for"
-msgstr "{brand} şirketinden istediğin yardım"
 
 #. In the list of what a company sees about someone: which of its jobs they're getting ready for.
 #: src/app/[lang]/continue/page.tsx

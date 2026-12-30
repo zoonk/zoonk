@@ -17,6 +17,7 @@ type Sent = { body: string; method?: string; url?: string };
 /** The real command in its own process, logged in to an API that knows these companies. */
 async function companyLine(slugs: string[]) {
   const sent: Sent[] = [];
+  const gotLogin: string[] = [];
   const home = mkdtempSync(join(tmpdir(), "zoonk-company-"));
 
   const server = createServer((request, response) => {
@@ -24,11 +25,28 @@ async function companyLine(slugs: string[]) {
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
 
     request.on("end", () => {
-      const { method, url } = request;
+      const { headers, method, url } = request;
       sent.push({ body: Buffer.concat(chunks).toString(), method, url });
+
+      if (headers.authorization) {
+        gotLogin.push(url ?? "");
+      }
+
       const companies = slugs.map((slug) => ({ slug }));
       response.setHeader("content-type", "application/json");
-      response.end(JSON.stringify(url === "/v1/companies" ? { companies } : { ok: true }));
+
+      const place = {
+        headers: { "x-store": "private" },
+        pathname: "sources/shot.png",
+        url: `http://${headers.host ?? ""}/store/shot.png`,
+      };
+
+      const answers: Partial<Record<string, object>> = {
+        "/v1/companies": { companies },
+        "/v1/companies/halden-bikes/pictures/uploads": place,
+      };
+
+      response.end(JSON.stringify(answers[url ?? ""] ?? { ok: true }));
     });
   });
 
@@ -61,7 +79,7 @@ async function companyLine(slugs: string[]) {
       child.on("close", (code) => resolve({ code, error: Buffer.concat(errors).toString() }));
     });
 
-  return { home, run, sent };
+  return { gotLogin, home, run, sent };
 }
 
 describe("zoonk brand", () => {
@@ -95,13 +113,13 @@ describe("zoonk brand", () => {
   it("sends what was typed, and nothing when it can't be right", async () => {
     const { run, sent } = await companyLine(["halden-bikes"]);
 
-    await run("brand", "problems", "--days", "7", "--answered=false");
+    await run("brand", "problems", "--page", "2", "--answered=false");
 
-    expect(sent.at(-1)?.url).toBe("/v1/companies/halden-bikes/problems?answered=false&days=7");
+    expect(sent.at(-1)?.url).toBe("/v1/companies/halden-bikes/problems?answered=false&page=2");
 
     const before = sent.length;
 
-    await expect(run("brand", "numbers", "--days", "7")).resolves.toMatchObject({ code: 2 });
+    await expect(run("brand", "numbers", "--weeks", "7")).resolves.toMatchObject({ code: 2 });
     await expect(run("brand", "course")).resolves.toMatchObject({ code: 2 });
     await expect(run("brand", "approve", "1")).resolves.toMatchObject({ code: 2 });
 
@@ -135,5 +153,25 @@ describe("zoonk brand", () => {
     });
 
     expect(sent).toHaveLength(before);
+  });
+
+  it("sends a picture to our storage without the person's login", async () => {
+    const { gotLogin, home, run, sent } = await companyLine(["halden-bikes"]);
+    const file = join(home, "shot.png");
+    writeFileSync(file, "a picture");
+
+    await expect(run("brand", "upload", file)).resolves.toMatchObject({ code: 0 });
+
+    const stored = sent.find(({ method }) => method === "PUT");
+    const added = sent.at(-1);
+
+    expect(stored).toMatchObject({ body: "a picture", url: "/store/shot.png" });
+    expect(gotLogin).not.toContain("/store/shot.png");
+    expect(added).toMatchObject({ url: "/v1/companies/halden-bikes/pictures" });
+    expect(JSON.parse(added?.body ?? "")).toStrictEqual({ picture: "sources/shot.png" });
+
+    await expect(run("brand", "upload", join(home, "fold.mp4"))).resolves.toMatchObject({
+      code: 2,
+    });
   });
 });

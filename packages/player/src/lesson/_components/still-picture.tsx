@@ -14,7 +14,7 @@ type Still = {
 /** How wide the box is drawn, in CSS pixels, up to where the screen gets wide and from there on. */
 type StillWidths = { computer: number; phone: number | "screen" };
 
-/** A card's shape, which every picture is cut to. */
+/** A card's shape, which a picture is cut to unless its place needs another. */
 const CARD_RATIO = 3 / 2;
 
 /** The part shown fills the box, so the whole picture is asked for that much larger. */
@@ -28,8 +28,8 @@ function getSizes({ computer, phone }: StillWidths, shown: number): string {
 }
 
 /**
- * A lesson's real picture away from its screen: on a card, cut to its shape, or `isWhole`, with all
- * its screen shows of it, for reading and print.
+ * A lesson's real picture away from its screen: on a card, cut to `ratio`, or `isWhole`, with all its
+ * screen shows of it, for reading and print.
  */
 export function StillPicture({
   alt = "",
@@ -37,6 +37,7 @@ export function StillPicture({
   isMain = false,
   isWhole = false,
   picture: { frame, height, url, width },
+  ratio: cardRatio = CARD_RATIO,
   ring,
   widths,
 }: {
@@ -47,6 +48,8 @@ export function StillPicture({
   isMain?: boolean;
   isWhole?: boolean;
   picture: Still;
+  /** Its width over its height. */
+  ratio?: number;
   ring?: PictureArea;
   widths: StillWidths;
 }) {
@@ -54,7 +57,7 @@ export function StillPicture({
   const part = frame ?? WHOLE_PICTURE;
 
   const ratio =
-    isWhole && size ? (part.width * size.width) / (part.height * size.height) : CARD_RATIO;
+    isWhole && size ? (part.width * size.width) / (part.height * size.height) : cardRatio;
 
   const shown = size && cropToRatio({ frame: part, ratio, size });
 
@@ -72,6 +75,7 @@ export function StillPicture({
         "bg-muted/40 relative block shrink-0 overflow-hidden rounded-xl border",
         className,
       )}
+      data-slot="still-picture"
       style={{ aspectRatio: ratio }}
     >
       {size && shown ? (
@@ -87,8 +91,11 @@ export function StillPicture({
       )}
       {ring && shown && (
         <span
-          className="absolute rounded-lg border-3 border-(--viz-accent)"
-          style={placeInFrame({ area: ring, frame: shown })}
+          className="absolute rounded-lg border-2"
+          style={{
+            ...placeInFrame({ area: ring, frame: shown }),
+            borderColor: "var(--viz-accent)",
+          }}
         />
       )}
     </span>

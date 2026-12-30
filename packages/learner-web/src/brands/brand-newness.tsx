@@ -19,12 +19,16 @@ export function NewMark() {
 }
 
 /**
- * What a followed brand's newest thing opens: its course or its job while it's new, and the brand's
- * page after that, where someone unfollows.
+ * What a followed brand's newest thing opens: its lesson, course or job while it's new, and the
+ * brand's page after that, where someone unfollows.
  */
 export function getNewsHref({ isNew, news, slug }: Pick<FollowedBrand, "isNew" | "news" | "slug">) {
   if (isNew && news?.courseSlug) {
     return getCourseHref({ brandSlug: slug, courseSlug: news.courseSlug });
+  }
+
+  if (isNew && news?.lessonSlug) {
+    return `/b/${slug}/lessons/${news.lessonSlug}`;
   }
 
   return isNew && news?.openingSlug ? `/b/${slug}/jobs/${news.openingSlug}` : `/b/${slug}`;

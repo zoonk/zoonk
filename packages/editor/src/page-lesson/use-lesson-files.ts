@@ -4,10 +4,10 @@ import {
   type DraftScreen,
   type LessonDraft,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { type CutClip } from "./cut-clip";
 import { newPicture, placeScreens } from "./new-screen";
-import { isVideo, listMedia } from "./read-picture";
+import { isVideo } from "./read-picture";
 import { type LessonPictures } from "./use-pictures";
 import { type WrittenDraft } from "./use-saved-draft";
 
@@ -23,8 +23,7 @@ export function putPicture(
 ): LessonDraft {
   const change = (screen: DraftScreen): DraftScreen => {
     if (screen.type === "picture" && screen.id === place) {
-      // Another picture has nothing where the old one's ring and frame were.
-      return { ...screen, frame: null, pictureId, ring: null };
+      return { ...screen, pictureId };
     }
 
     return screen.type === "which"
@@ -40,38 +39,15 @@ export function putPicture(
   return { ...draft, screens: draft.screens.map((screen) => change(screen)) };
 }
 
-/**
- * Pasted or dropped anywhere on the page, a picture joins the lesson. Pasted words go where they're
- * typed, and a drop on a field that takes files is that field's.
- */
-export function useFilesOnPage(onFiles: (files: File[]) => void) {
-  const take = useEffectEvent((event: ClipboardEvent | DragEvent) => {
-    const files =
-      event instanceof DragEvent ? event.dataTransfer?.files : event.clipboardData?.files;
-
-    const media = listMedia(files ?? []);
-    const isFields = event.target instanceof HTMLInputElement && event.target.type === "file";
-
-    if (media.length > 0 && !isFields) {
-      event.preventDefault();
-      onFiles(media);
-    }
-  });
-
-  useEffect(() => {
-    // Without it the browser opens the file in the page's place.
-    const allow = (event: DragEvent) => event.preventDefault();
-    document.addEventListener("dragover", allow);
-    document.addEventListener("drop", take);
-    document.addEventListener("paste", take);
-
-    return () => {
-      document.removeEventListener("dragover", allow);
-      document.removeEventListener("drop", take);
-      document.removeEventListener("paste", take);
-    };
-  }, []);
-}
+/** Another picture has nothing where the old one's ring and frame were. */
+const withoutAreas = (draft: LessonDraft, place: string): LessonDraft => ({
+  ...draft,
+  screens: draft.screens.map((screen) =>
+    screen.type === "picture" && screen.id === place
+      ? { ...screen, frame: null, ring: null }
+      : screen,
+  ),
+});
 
 /**
  * Takes what someone picked, dropped or pasted into the lesson: each a screen of its own, in order,
@@ -89,9 +65,15 @@ export function useLessonFiles({
 }) {
   const [waiting, setWaiting] = useState<readonly Waiting[]>([]);
 
+  /** Areas go as it's picked: while it's on its way, someone already rings the new one. */
+  function send(place: string, picked: Parameters<LessonPictures["send"]>[1]) {
+    update((now) => withoutAreas(now, place));
+    pictures.send(place, picked);
+  }
+
   function put(entries: readonly Waiting[]) {
     for (const { file, place } of entries.filter((entry) => !isVideo(entry.file))) {
-      pictures.send(place, { clip: null, file });
+      send(place, { clip: null, file });
     }
 
     const videos = entries.filter((entry) => isVideo(entry.file));
@@ -160,7 +142,7 @@ export function useLessonFiles({
       },
       onCut: ({ clip, still }: CutClip) => {
         if (waiting[0]) {
-          pictures.send(waiting[0].place, { clip, file: still.file });
+          send(waiting[0].place, { clip, file: still.file });
         }
 
         next();

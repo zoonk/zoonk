@@ -6,30 +6,16 @@ import { isCoverField } from "../../../content-fixes/handlers/lesson-cover-field
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
 import { toFieldItem } from "./field-item";
+import { toScreenPicture } from "./product-screen";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { archivedProducts, foundLines } from "./review-websites";
 
-const saidSchema = z
-  .object({ about: z.string().nullish(), line: z.string().nullish(), title: z.string().nullish() })
-  .nullable();
+const saidSchema = z.object({ line: z.string() }).nullable();
 
-/** What a page says of a product, or of something people do with it, in one language. */
-function saidItems(before: unknown, after: unknown): ReviewItem[] {
-  const [was, is] = [saidSchema.parse(before ?? null), saidSchema.parse(after ?? null)];
-
-  const parts = [
-    ["title", "title"],
-    ["line", "line"],
-    ["about", "description"],
-  ] as const;
-
-  return parts.flatMap(([field, part]) => {
-    const [old, now] = [was?.[field] ?? null, is?.[field] ?? null];
-    return old === now ? [] : [{ after: now, before: old, kind: "field" as const, part }];
-  });
-}
+/** What a page says of a product in one language. */
+const lineOf = (said: unknown) => saidSchema.parse(said ?? null)?.line ?? null;
 
 function idsOf(value: unknown): string[] {
   return (Array.isArray(value) ? value : []).flatMap((entry) => {
@@ -47,7 +33,6 @@ const LISTS = {
   setLessons: "lessons",
   setProducts: "products",
   setTopics: "topics",
-  setUses: "uses",
 } as const;
 
 function isOrder(
@@ -82,7 +67,11 @@ function pictureItem(
     hasUnseen: false,
     kind: "screen",
     lines: [],
-    picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
+    optionPictures: [],
+    picture: {
+      after: isAttached ? toScreenPicture(picture, null) : null,
+      before: isAttached ? null : toScreenPicture(picture, null),
+    },
     position: (names.screens.get(change.id)?.position ?? 0) + 1,
     was: null,
   };
@@ -323,8 +312,8 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return toFieldItem("brandTopic", field.before, field.after);
     }
 
-    if (change.model === "ProductUse" || change.model === "ProductWord") {
-      return saidItems(field.before, field.after);
+    if (change.model === "ProductWord") {
+      return toFieldItem("line", lineOf(field.before), lineOf(field.after));
     }
 
     // A bare name under a lesson's title would read as the lesson's own.

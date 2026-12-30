@@ -126,6 +126,7 @@ export function useProblemWords() {
     oneRight: t("Mark the right one."),
     oneUnit: t("Use the same unit in every bar."),
     onlyFirst: t("A question to open with goes first. Move it to the start."),
+    openOnPicture: t("Open on a picture. Move this one later."),
     pickPicture: t("Add a picture."),
     tooLong: t("Too long to read at a glance. Cut it down."),
     tooManyScreens: t("Take some out: a lesson has {count} screens at most.", {

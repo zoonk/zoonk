@@ -1,7 +1,7 @@
 "use client";
 
-import { MAX_LINE } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { countCharacters } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
@@ -42,9 +42,14 @@ export function LineField({
 }) {
   const t = useExtracted();
   const id = useId();
-  const left = MAX_LINE - countCharacters(value);
+  const left = PAGE_LESSON_LIMITS.line - countCharacters(value);
 
-  const { isBold, ref, save, toggle } = useBoldField({ focuses: false, language, onChange, value });
+  const { isBold, ref, toggle, typing } = useBoldField({
+    focuses: false,
+    language,
+    onChange,
+    value,
+  });
 
   return (
     <div className="flex flex-col gap-2">
@@ -79,11 +84,11 @@ export function LineField({
             value === "" &&
               "before:text-muted-foreground before:pointer-events-none before:float-left before:h-0 before:content-[attr(data-hint)]",
           )}
+          {...typing}
           contentEditable="plaintext-only"
           data-hint={withoutBold(example)}
           data-line-field=""
           lang={language}
-          onInput={(event) => save(event.currentTarget)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.nativeEvent.isComposing) {
               event.preventDefault();

@@ -1,4 +1,9 @@
-import { type LibraryVisibility, type TransactionClient } from "@zoonk/db";
+import {
+  type AcademyCourseKind,
+  type CourseLevel,
+  type LibraryVisibility,
+  type TransactionClient,
+} from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { type ContentFixMediaNeed } from "../media-schema";
@@ -16,6 +21,12 @@ import { newRowIds } from "./new-row-ids";
 const MAX_TITLE = 120;
 const MAX_TEXT = 600;
 const MAX_LESSONS = 10;
+
+/** Where a company's own lessons start, since it says nothing of levels. */
+export const FIRST_LEVEL: CourseLevel = "beginner";
+
+export const lessonRules =
+  "Each lesson is { title, description, canDo?, ideas?, screens? }. With screens it's ready once approved, and writing it costs nothing. Without them, Zoonk's AI writes it when the first person reaches it, on the company's bill.";
 
 export const outlineTitle = z.string().trim().min(1).max(MAX_TITLE);
 export const outlineText = z.string().trim().min(1).max(MAX_TEXT);
@@ -79,6 +90,8 @@ export function rowsNamedInChapter({ lessons }: Pick<ChapterFields, "lessons">) 
 
 type LessonReaders = {
   language: string;
+  /** What the page's course is for; null for a team's or a job's. */
+  page: AcademyCourseKind | null;
   scope: FixScope;
   targetLanguage: string | null;
   teamOnly: boolean;
@@ -88,10 +101,10 @@ type Allocated<Row> = { media: ContentFixMediaNeed[]; problems: string[]; row: R
 
 export function toReaders(
   row: { language: string; targetLanguage: string | null; visibility: LibraryVisibility },
-  scope: FixScope,
+  { page, scope }: Pick<LessonReaders, "page" | "scope">,
 ): LessonReaders {
   const { language, targetLanguage, visibility } = row;
-  return { language, scope, targetLanguage, teamOnly: visibility === "private" };
+  return { language, page, scope, targetLanguage, teamOnly: visibility === "private" };
 }
 
 export function toPrepared<Row, Created>(
@@ -133,8 +146,12 @@ export async function writeLesson(
   const row = { ...outline, ...ids };
 
   if (!screens) {
-    const problem = `"${row.title}": ideas come with screens. Send both, or neither.`;
-    return { media: [], problems: ideas ? [problem] : [], row };
+    const problems = [
+      ideas && "ideas come with screens. Send both, or neither.",
+      language.page && "send its screens. Nobody writes a lesson on your page but you.",
+    ].filter((problem) => typeof problem === "string");
+
+    return { media: [], problems: problems.map((problem) => `"${row.title}": ${problem}`), row };
   }
 
   const lesson = toNewScreenLesson({ ...language, skillIds: [row.skillId], title: row.title });

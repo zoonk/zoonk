@@ -37,6 +37,11 @@ export async function clipOf(seconds: number): Promise<Buffer> {
   return Buffer.from(output.target.buffer ?? new ArrayBuffer());
 }
 
+/** Every file a test sent or kept, as the real store has them all. */
+const store = { blobs: new Map<string, { bytes: Uint8Array; contentType: string }>() };
+
+export const storedFiles = () => store.blobs;
+
 /** What someone on `organizationId`'s team sent to our storage, one place for each file. */
 export function sendFiles<Name extends string>(
   organizationId: string,
@@ -48,23 +53,38 @@ export function sendFiles<Name extends string>(
     pathname: getSourceUploadPathname({ fileName: "shot.png", userId: organizationId }),
   }));
 
-  const blobs = keepPrivateBlobsInMemory(
-    Object.fromEntries(
+  const blobs = keepPrivateBlobsInMemory({
+    ...Object.fromEntries(store.blobs),
+    ...Object.fromEntries(
       placed.map(({ bytes, pathname }) => [pathname, { bytes, contentType: "image/png" }]),
     ),
-  );
+  });
+
+  store.blobs = blobs;
 
   return { blobs, sent: Object.fromEntries(placed.map(({ name, pathname }) => [name, pathname])) };
 }
 
-/** A real picture of the company's, ready for a screen. */
-export async function attachedShot(organizationId: string) {
-  const { blobs, sent } = sendFiles(organizationId, { picture: await shot() });
-  const added = await addAttachment({ input: sent, organizationId });
+/** Real pictures of the company's, ready for its screens. */
+export async function attachShots(organizationId: string, count: number): Promise<string[]> {
+  const picture = await shot();
 
-  if (added.status !== "added") {
-    throw new Error(`Expected a picture, got ${added.status}`);
-  }
+  const { sent } = sendFiles(
+    organizationId,
+    Object.fromEntries(Array.from({ length: count }, (_, index) => [`shot${index}`, picture])),
+  );
 
-  return { ...added.attachment, blobs };
+  const added = await Promise.all(
+    Object.values(sent).map((pathname) =>
+      addAttachment({ input: { picture: pathname }, organizationId }),
+    ),
+  );
+
+  return added.map((one) => {
+    if (one.status !== "added") {
+      throw new Error(`Expected a picture, got ${one.status}`);
+    }
+
+    return one.attachment.id;
+  });
 }

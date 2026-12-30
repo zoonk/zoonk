@@ -1,11 +1,8 @@
 "use client";
 
 import { toActionUrl } from "@zoonk/core/brands/lesson-drafts/action-address";
-import {
-  type LessonDraft,
-  MAX_ADDRESS,
-  MAX_BUTTON_WORDS,
-} from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type LessonDraft, MAX_ADDRESS } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
@@ -103,7 +100,7 @@ export function EndScreen({
           id: "lessonButton",
           message: "Button",
         })}
-        maxLength={MAX_BUTTON_WORDS}
+        maxLength={PAGE_LESSON_LIMITS.buttonWords}
         onChange={(value) => onChange({ ...action, label: value })}
         placeholder={t({
           description: "Example of the button a lesson on sending an invoice ends with.",

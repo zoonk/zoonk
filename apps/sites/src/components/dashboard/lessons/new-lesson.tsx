@@ -1,11 +1,8 @@
 "use client";
 
 import { startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
-import {
-  type LessonDraft,
-  type LessonKind,
-  MAX_LESSON_TITLE,
-} from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type LessonDraft, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -131,7 +128,7 @@ function TitleStep({
         autoComplete="off"
         autoFocus
         className="text-lg"
-        maxLength={MAX_LESSON_TITLE}
+        maxLength={PAGE_LESSON_LIMITS.title}
         onChange={(event) => onChange(event.target.value.replaceAll("\n", " "))}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.nativeEvent.isComposing) {
@@ -199,7 +196,7 @@ export function NewLesson({
   const t = useExtracted();
   const router = useRouter();
   const [kind, setKind] = useState<LessonKind | null>(null);
-  const [title, setTitle] = useState(asked?.title.slice(0, MAX_LESSON_TITLE) ?? "");
+  const [title, setTitle] = useState(asked?.title.slice(0, PAGE_LESSON_LIMITS.title) ?? "");
   const [productId, setProductId] = useState(products.length === 1 ? products[0]?.id : undefined);
   const [isStarting, setIsStarting] = useState(false);
 

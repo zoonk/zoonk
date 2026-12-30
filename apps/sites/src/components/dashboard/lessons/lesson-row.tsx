@@ -89,13 +89,16 @@ export function LessonLegend() {
   ];
 
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-      {parts.map(({ className, name }) => (
-        <li className="flex items-center gap-2" key={name}>
-          <span aria-hidden="true" className={`size-2 rounded-full ${className}`} />
-          {name}
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 text-sm">
+      <ul className="flex flex-wrap gap-x-5 gap-y-1">
+        {parts.map(({ className, name }) => (
+          <li className="flex items-center gap-2" key={name}>
+            <span aria-hidden="true" className={`size-2 rounded-full ${className}`} />
+            {name}
+          </li>
+        ))}
+      </ul>
+      <span className="text-muted-foreground">{t("Last 30 days")}</span>
+    </div>
   );
 }

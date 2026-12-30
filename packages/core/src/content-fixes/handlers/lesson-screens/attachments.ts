@@ -12,16 +12,16 @@ const optionAttachmentSchema = z.strictObject({
   attachment: uuidSchema(),
 });
 
-/** A real picture has no prompt, so what it shows stands in for one. */
-function toPictureRequest(alt: string) {
-  return { alt, prompt: alt };
+/** Nobody drew it, so its prompt only tells it from another picture. */
+function toPictureRequest({ alt, id }: { alt: string; id: string }) {
+  return { alt, prompt: id };
 }
 
 /** Puts the real pictures an entry names on its screen and its options. */
 export function setAttachments({ entry, screen }: { entry: Entry; screen: Screen }): void {
   if (entry.attachment) {
-    const { alt, id } = entry.attachment;
-    screen.content = { ...screen.content, image: toPictureRequest(alt) };
+    const { id } = entry.attachment;
+    screen.content = { ...screen.content, image: toPictureRequest(entry.attachment) };
     screen.mediaAssetId = id;
     screen.pictureAvailableAt = null;
     screen.pictureRedraws = 0;
@@ -42,7 +42,10 @@ export function setAttachments({ entry, screen }: { entry: Entry; screen: Screen
     return isJsonObject(option) && typeof option.id === "string" && picture
       ? {
           attached: { mediaAssetId: picture.attachment, optionId: option.id },
-          option: { ...option, picture: toPictureRequest(picture.alt) },
+          option: {
+            ...option,
+            picture: toPictureRequest({ alt: picture.alt, id: picture.attachment }),
+          },
         }
       : { attached: null, option };
   });

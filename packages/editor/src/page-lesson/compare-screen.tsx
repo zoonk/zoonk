@@ -3,12 +3,12 @@
 import {
   MAX_NAME,
   MAX_OTHER_WAYS,
-  MAX_SHORT_WORDS,
   type ScreenOf,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
+import { Textarea } from "@zoonk/ui/components/textarea";
 import { CheckIcon, MinusIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { newOtherWay } from "./new-screen";
@@ -37,10 +37,11 @@ function WayField({
     <div className="flex items-start gap-2.5">
       {icon && <span className="h-control flex shrink-0 items-center">{icon}</span>}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Input
+        <Textarea
           aria-invalid={problem ? true : undefined}
           aria-label={label}
           autoComplete="off"
+          className="min-h-control"
           maxLength={maxLength}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
@@ -98,7 +99,7 @@ function WayFields({
       <WayField
         icon={<CheckIcon aria-hidden="true" className="text-success size-4" />}
         label={t("What it’s good for")}
-        maxLength={MAX_SHORT_WORDS}
+        maxLength={PAGE_LESSON_LIMITS.optionWords}
         onChange={(value) => onChange({ goodFor: value })}
         placeholder={examples.goodFor}
         problem={tell(`${field}.goodFor`)}
@@ -107,7 +108,7 @@ function WayFields({
       <WayField
         icon={<MinusIcon aria-hidden="true" className="text-muted-foreground size-4" />}
         label={t("Where it stops")}
-        maxLength={MAX_SHORT_WORDS}
+        maxLength={PAGE_LESSON_LIMITS.optionWords}
         onChange={(value) => onChange({ stopsAt: value })}
         placeholder={examples.stopsAt}
         problem={tell(`${field}.stopsAt`)}

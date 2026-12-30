@@ -29,7 +29,7 @@ const ARROWS: Partial<Record<string, Point>> = {
 type Held = { area: PictureArea; corner: Corner | null; from: Point };
 
 const LOOKS = {
-  frame: "border-2 border-white shadow-[0_0_0_200vmax_rgb(0_0_0/0.55)] rounded-sm",
+  frame: "border-2 border-white rounded-sm",
   ring: "product-ring rounded-lg after:hidden",
 } as const;
 
@@ -138,8 +138,9 @@ export function AreaBox({
         >
           <span
             className={cn(
-              "bg-background size-3.5 rounded-full border-2",
-              look === "ring" ? "border-(--viz-accent)" : "border-foreground/70",
+              "bg-background rounded-full border-2",
+              // Around a small button on a phone, larger ones would hide it.
+              look === "ring" ? "size-2.5 border-(--viz-accent)" : "border-foreground/70 size-3.5",
             )}
           />
         </span>

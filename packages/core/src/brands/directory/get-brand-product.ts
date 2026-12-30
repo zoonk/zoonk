@@ -5,7 +5,7 @@ import { readProductParts } from "./_utils/product-parts";
 import { type BrandProduct, brandSummarySchema } from "./contract";
 import { getBrandProfile } from "./get-brand-profile";
 
-/** One product of a brand anyone can open, with what people do with it. */
+/** One product of a brand anyone can open. */
 export async function getBrandProduct({
   brandSlug,
   language,

@@ -10,8 +10,8 @@ import { useMakerActions } from "./use-maker-actions";
 
 export function LessonMaker({ lesson }: { lesson: EditedPageLesson & { draft: LessonDraft } }) {
   const router = useRouter();
-  const { course, draft, id } = lesson;
-  const actions = useMakerActions({ draft, isNew: course === null });
+  const { id } = lesson;
+  const actions = useMakerActions();
 
   return (
     <PageLessonEditor

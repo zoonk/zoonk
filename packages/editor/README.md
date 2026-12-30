@@ -1,6 +1,9 @@
 # Editor
 
-The lesson editor: a lesson as learners read it, whole on one page, with every part open to change. It's for any Next.js app whose people write lessons; `apps/sites` mounts it for companies.
+Two lesson editors for any Next.js app whose people write lessons; `apps/sites` mounts both for companies.
+
+- **`lesson`:** a lesson as learners read it, whole on one page, with every part open to change. A company's team-only and job lessons use it.
+- **`page-lesson`:** a lesson of a company's page, made of real pictures of its product, one screen at a time ([below](#a-lesson-made-of-pictures)).
 
 `@zoonk/core` owns every rule and reads whose lesson it is from the request. The package never imports an app, reads a host or an environment variable, or asks which app it's in (`scripts/verify/package-imports.test.mts`). What only one product has, such as its list of courses, its frame or its billing, stays in that product's app.
 
@@ -30,3 +33,18 @@ One draft holds everything someone wrote (`draft-schema.ts`). This device keeps 
 Trying a lesson uses the learners' player on the device (`@zoonk/player/preview/checked-adapters`), so there's no run, no model and no consent. A new thing the player asks its host for stays out of the preview until it has an answer there.
 
 A kind of screen says which of its fields are lines, answers or rows in its layout (`screen-layout.ts`, `activity-layout.ts`, `practice-layout.ts`), so a new kind needs a layout and no new component.
+
+## A lesson made of pictures
+
+An app mounts it with `<PageLessonEditor actions lesson onPublished onTry takeFiles />` (`page-lesson/page-lesson-editor`) and plays the draft with `<DraftPlayer draft exitHref id pictures />` (`preview/draft-player`).
+
+- `lesson`: what core's `getLessonDraft` answers, with how many visitors got to each screen.
+- `actions`: `PageLessonActions`, thin calls to core's functions of the same jobs (`brands/lesson-drafts`).
+- `onTry`: goes to the app's page for the player. Everything written is saved by then.
+- `takeFiles`: the pictures someone picked before the lesson had an address.
+
+**The server keeps the draft**, saved as someone writes, so they go on from their phone to their laptop and two people can write at once. `useSavedDraft` sends what this device wrote over what it last had, and core joins it with a colleague's (`mergeDraft`). Until the server answers, the device has it too.
+
+**Pictures never wait for the network.** `usePictures` shows a picture from the device and sends it behind. A video is cut on the device (`cutClip`), so only the seconds someone picked leave it, without sound. A press on a screenshot rings the control under it (`fitRing`), read from its pixels.
+
+What's wrong with a draft is one list, `findDraftProblems` in core: the editor shows each where it is and the server refuses to publish on the same ones, so a new rule goes there. It never stops someone from writing.

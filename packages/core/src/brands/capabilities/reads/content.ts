@@ -35,26 +35,16 @@ function whereArchived(archived: boolean) {
   } satisfies Filter<"products">;
 }
 
-const useWordsSchema = z.object({ line: z.string().nullable(), title: z.string() });
-
-const useSchema = z.object({
-  id: uuidSchema().meta({ description: "The ProductUse id" }),
-  topicId: uuidSchema()
-    .nullable()
-    .meta({ description: "The BrandTopic whose courses about this product teach it" }),
-  words: z.record(z.string(), useWordsSchema),
-});
-
-const saidSchema = z.object({ about: z.string().nullable(), line: z.string() });
-const productWordsSchema = z.record(z.string(), saidSchema);
+const productWordsSchema = z.record(z.string(), z.object({ line: z.string() }));
 
 export const listProducts = defineCapability({
   command: "products",
   description:
-    "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
+    "The company's products in its page's order, with the ids other tools take and what the page says of each.",
   effect: "read",
   input: listInput,
   name: "list_products",
+  open: true,
   output: z.object({
     nextPage: nextPageSchema,
     products: z.array(
@@ -69,9 +59,6 @@ export const listProducts = defineCapability({
         description: z.string(),
         id: uuidSchema(),
         name: z.string(),
-        uses: z
-          .array(useSchema)
-          .meta({ description: "What people do with it, by language, in its page's order" }),
         website: z.string(),
         words: productWordsSchema.meta({
           description: "What the page says of it, by language: ProductWord",
@@ -86,23 +73,14 @@ export const listProducts = defineCapability({
       orderBy: PRODUCT_ORDER,
       where: { organizationId, ...whereArchived(archived) },
       ...readPage(page),
-      with: { uses: { orderBy: { position: "asc" }, with: { words: true } }, words: true },
+      with: { words: true },
     });
 
     const { nextPage, rows } = toPage(found, page);
 
-    const products = rows.map(({ uses, words, ...product }) => ({
+    const products = rows.map(({ words, ...product }) => ({
       ...product,
-      uses: uses.map((use) => ({
-        id: use.id,
-        topicId: use.topicId,
-        words: Object.fromEntries(
-          use.words.map(({ language, line, title }) => [language, { line, title }]),
-        ),
-      })),
-      words: Object.fromEntries(
-        words.map(({ about, language, line }) => [language, { about, line }]),
-      ),
+      words: Object.fromEntries(words.map(({ language, line }) => [language, { line }])),
     }));
 
     return { data: { nextPage, products }, status: "ok" };

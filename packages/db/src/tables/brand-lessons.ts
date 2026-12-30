@@ -70,6 +70,8 @@ export type BrandScreenDay = typeof brandScreenDays.$inferSelect;
 export const brandFinishes = pgTable(
   "brand_finishes",
   {
+    /** The company paid for it. One that wasn't when it happened never is. */
+    billed: boolean().default(false).notNull(),
     finishedAt: timestamp("finished_at", { precision: 3 }).notNull(),
     lessonId: uuid("lesson_id").notNull(),
     lessonTitle: text("lesson_title").notNull(),

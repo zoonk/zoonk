@@ -109,7 +109,6 @@ function unansweredProblem(organizationId: string, title: string) {
   return db
     .insert(tables.brandProblems)
     .values({
-      answerable: false,
       identityKey: randomUUID(),
       language: "en",
       organizationId,
@@ -151,7 +150,7 @@ function readById(company: { organizationId: string }, ids: { person: string; pr
 }
 
 describe("what a company reads about its learners", () => {
-  it("leads with the problem most people have that no lesson answers", async () => {
+  it("leads with what people ask most that no lesson answers", async () => {
     const company = await companyFixture();
     const organizationId = company.organization.id;
     const waiting = await unansweredProblem(organizationId, "Export my invoices");
@@ -179,16 +178,15 @@ describe("what a company reads about its learners", () => {
 
     expect(home).toMatchObject({
       status: "ready",
-      topProblem: { id: waiting.id, people: 1, tickets: 1 },
+      topProblem: { id: waiting.id, lesson: null, tickets: 1 },
     });
 
-    expect("weeks" in home && home.weeks.map((week) => week.people)).toStrictEqual([
-      0, 0, 0, 0, 0, 0, 1, 1,
+    expect("weeks" in home && home.weeks.map((week) => week.finished)).toStrictEqual([
+      0, 0, 0, 0, 0, 0, 1, 2,
     ]);
 
     await expect(listBrandProblems({ organizationId })).resolves.toMatchObject({
-      answered: { problems: [{ id: company.problem.id, people: 3, tickets: 0 }] },
-      waiting: { problems: [{ id: waiting.id }] },
+      problems: [{ id: waiting.id }],
     });
   });
 
@@ -285,12 +283,11 @@ describe("what a company reads about its learners", () => {
     const read = () =>
       Promise.all([
         listBrandPeople({ organizationId }),
-        getBrandProblem({ organizationId, problemId: company.problem.id }),
         getBrandPerson({ organizationId, personId: ana.user.id }),
         getBrandPerson({ organizationId, personId: ben.user.id }),
       ]);
 
-    const [people, problem, agreed, silent] = await read();
+    const [people, agreed, silent] = await read();
 
     expect(people).toMatchObject({
       counts: { everyone: 2 },
@@ -298,13 +295,9 @@ describe("what a company reads about its learners", () => {
       unnamed: 1,
     });
 
-    expect(problem).toMatchObject({
-      problem: { people: 3 },
-      words: [{ person: { id: ana.user.id }, words: "Nobody pays me" }],
-    });
-
     expect(JSON.stringify(people)).not.toContain(ben.user.email);
-    expect(agreed).toMatchObject({ person: { wants: "Nobody pays me" }, status: "ready" });
+    expect(agreed.status).toBe("ready");
+    expect(JSON.stringify(agreed)).not.toContain("Nobody pays me");
     expect(silent).toStrictEqual({ status: "notFound" });
 
     await db
@@ -351,7 +344,7 @@ describe("what a company reads about its learners", () => {
     });
 
     expect(person).toMatchObject({
-      person: { email: user.email, followsOnly: true, learning: [], lessons: 0, wants: null },
+      person: { email: user.email, followsOnly: true, learning: [], lessons: 0 },
     });
 
     expect(jobs).toMatchObject({ people: [] });
@@ -517,7 +510,6 @@ describe("what a company reads about its learners", () => {
   it("stops naming someone everywhere once they stop sharing, an approved download included", async () => {
     const company = await companyFixture();
     const organizationId = company.organization.id;
-    const problemId = company.problem.id;
 
     const [ana, ben] = await Promise.all([
       askerFixture({ company, words: "Nobody pays me" }),
@@ -541,10 +533,9 @@ describe("what a company reads about its learners", () => {
 
     const personId = ana.user.id;
 
-    const [people, person, problem, opened] = await Promise.all([
+    const [people, person, opened] = await Promise.all([
       listBrandPeople({ organizationId }),
       getBrandPerson({ organizationId, personId }),
-      getBrandProblem({ organizationId, problemId }),
       openPeopleFile({ file, organizationId }),
     ]);
 
@@ -562,7 +553,7 @@ describe("what a company reads about its learners", () => {
     expect(downloaded.map(({ email }) => email)).toStrictEqual([ben.user.email]);
     expect(people).toMatchObject({ counts: { everyone: 1 }, unnamed: 1 });
 
-    const shown = JSON.stringify([people, problem, listed]);
+    const shown = JSON.stringify([people, listed]);
 
     expect(shown).toContain(ben.user.email);
     expect(shown).not.toContain(ana.user.email);
@@ -572,7 +563,6 @@ describe("what a company reads about its learners", () => {
   it("reads someone without a name by their email, wherever the company sees who they are", async () => {
     const company = await companyFixture();
     const organizationId = company.organization.id;
-    const problemId = company.problem.id;
     const { user } = await askerFixture({ company, words: "Nobody pays me" });
     await db.update(tables.users).set({ name: "" }).where(eq(tables.users.id, user.id));
     await signInAs(company.owner);
@@ -583,10 +573,6 @@ describe("what a company reads about its learners", () => {
 
     await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toMatchObject({
       person: { name: user.email },
-    });
-
-    await expect(getBrandProblem({ organizationId, problemId })).resolves.toMatchObject({
-      words: [{ person: { name: user.email } }],
     });
   });
 });

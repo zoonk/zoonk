@@ -1,8 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type SavedStepMarks, readSavedStepMarks } from "../../../library/marks/step-marks";
+import { readProductFacts, toScreenPicture, withoutShown } from "./product-screen";
 import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
@@ -27,21 +29,31 @@ export function screenItem({
   position: number;
   was?: number | null;
 }): ScreenItem {
-  const pictureOf = (id: string | null) => (id ? (names.pictures.get(id) ?? null) : null);
+  const pictureOf = (id: string | null, content: unknown) =>
+    toScreenPicture((id && names.pictures.get(id)) || null, content);
+
   const kept = before === null ? "added" : "changed";
-  const { drawing, hasUnseen, lines } = readScreen({ after, before });
+  const words = { after: withoutShown(after), before: withoutShown(before) };
+  const { drawing, hasUnseen, lines } = readScreen(words);
 
   const shown = isDrawn
     ? lines
-    : readScreen({ after: withoutImage(after), before: withoutImage(before) }).lines;
+    : readScreen({ after: withoutImage(words.after), before: withoutImage(words.before) }).lines;
 
   return {
     change: after === null ? "removed" : kept,
-    facts: drawing ? [{ ...drawing, part: "drawing" }] : [],
+    facts: [
+      ...(drawing ? [{ ...drawing, part: "drawing" as const }] : []),
+      ...(after === null ? [] : readProductFacts({ after, before })),
+    ],
     hasUnseen,
     kind: "screen",
     lines: shown,
-    picture: { after: pictureOf(pictures.after), before: pictureOf(pictures.before) },
+    optionPictures: [],
+    picture: {
+      after: pictureOf(pictures.after, after),
+      before: pictureOf(pictures.before, before),
+    },
     position,
     was,
   };
@@ -67,7 +79,7 @@ const SCREEN_PARTS = {
   kind: "unseen",
   marks: "shown",
   mediaAssetId: "shown",
-  optionPictures: "unseen",
+  optionPictures: "shown",
   originId: "ours",
   pictureAvailableAt: "ours",
   pictureRedraws: "ours",
@@ -105,11 +117,29 @@ function extrasOf(screen: SnapshotScreen, { summary }: ScreensChange["after"]) {
 }
 
 /** A new screen's kind, skill and idea are how any new one is put together. */
-function newExtrasOf({ marks, optionPictures }: SnapshotScreen) {
-  return { iconId: readSavedStepMarks(marks)?.iconId ?? null, optionPictures };
+function newExtrasOf({ marks }: SnapshotScreen) {
+  return { iconId: readSavedStepMarks(marks)?.iconId ?? null };
 }
 
-const NO_EXTRAS = { iconId: null, optionPictures: [] };
+const NO_EXTRAS = { iconId: null };
+
+const optionsSchema = z.object({
+  options: z.array(z.object({ id: z.string(), text: z.string() })),
+});
+
+/** The pictures someone tells apart, each with its option's words. */
+function listOptionPictures(
+  { content, optionPictures }: SnapshotScreen,
+  { pictures }: ReviewNames,
+): ScreenItem["optionPictures"] {
+  const { options = [] } = optionsSchema.safeParse(content).data ?? {};
+
+  return optionPictures.flatMap(({ mediaAssetId, optionId }) => {
+    const picture = pictures.get(mediaAssetId);
+    const option = options.find(({ id }) => id === optionId)?.text ?? "";
+    return picture ? [{ option, picture }] : [];
+  });
+}
 
 /** Its framed example, then what's underlined, a line each. */
 function readHighlight({ marks }: SnapshotScreen): string | null {
@@ -259,6 +289,7 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
       !changesExtras &&
       facts.length === 0 &&
       from.mediaAssetId === screen.mediaAssetId &&
+      isDeepStrictEqual(from.optionPictures, screen.optionPictures) &&
       isDeepStrictEqual(from.content, screen.content);
 
     return stays
@@ -268,7 +299,12 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
             ...item,
             facts,
             hasUnseen: item.hasUnseen || changesExtras,
-            picture: { ...item.picture, after: drawn.get(index) ?? item.picture.after },
+            optionPictures: listOptionPictures(screen, names),
+            picture: {
+              ...item.picture,
+              after:
+                toScreenPicture(drawn.get(index) ?? null, screen.content) ?? item.picture.after,
+            },
           },
         ];
   });

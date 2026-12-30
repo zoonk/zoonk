@@ -19,7 +19,7 @@ export type AttachAnswer =
   | { status: "failed" | "limited" | "subscriptionNeeded" | "tooSmall" | "unreadable" };
 
 /** `lessonId` names the lesson on the page, which a new one has from then on. */
-export type PublishDraftAnswer = PublishAnswer & { lessonId?: string };
+type PublishDraftAnswer = PublishAnswer & { lessonId?: string };
 
 /** What the maker asks of its app. Each is a thin call to core's function of the same job. */
 export type PageLessonActions = ChangeActions & {

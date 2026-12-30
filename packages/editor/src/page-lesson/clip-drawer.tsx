@@ -19,7 +19,7 @@ import {
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { type CutClip, MAX_CLIP_SECONDS, cutClip } from "./cut-clip";
 
 const STEP = 0.1;
@@ -93,12 +93,27 @@ export function ClipDrawer({
 }) {
   const t = useExtracted();
   const video = useRef<HTMLVideoElement>(null);
-  const url = useMemo(() => URL.createObjectURL(file), [file]);
   const [duration, setDuration] = useState<number | null>(null);
   const [range, setRange] = useState<Range>({ end: MAX_CLIP_SECONDS, start: 0 });
   const [cutting, startCutting] = useTransition();
 
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  // The drawer draws the video after this does, and may take it away and bring it back.
+  const show = useCallback(
+    (element: HTMLVideoElement) => {
+      const url = URL.createObjectURL(file);
+      element.src = url;
+      video.current = element;
+
+      return () => {
+        URL.revokeObjectURL(url);
+        video.current = null;
+      };
+    },
+    [file],
+  );
+
+  const refuse = () =>
+    showErrorToast(t("This browser can’t cut that video. Try another one, or a screenshot."));
 
   /** Plays the part that's picked, over and over. */
   function loop() {
@@ -121,7 +136,7 @@ export function ClipDrawer({
       if (data) {
         onCut(data);
       } else {
-        showErrorToast(t("This browser can’t cut that video. Try another one, or a screenshot."));
+        refuse();
       }
     });
   }
@@ -138,6 +153,10 @@ export function ClipDrawer({
             className="bg-muted/40 mx-auto max-h-[45dvh] max-w-full rounded-xl border"
             loop
             muted
+            onError={() => {
+              refuse();
+              onClose();
+            }}
             onLoadedMetadata={(event) => {
               const { duration: length } = event.currentTarget;
               setDuration(length);
@@ -145,8 +164,7 @@ export function ClipDrawer({
             }}
             onTimeUpdate={loop}
             playsInline
-            ref={video}
-            src={url}
+            ref={show}
           />
           {duration !== null && (
             <div className="flex items-center gap-4">

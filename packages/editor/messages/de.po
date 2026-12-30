@@ -954,6 +954,18 @@ msgctxt "EDXw8r"
 msgid "Add a bar"
 msgstr ""
 
+#. Asks where the numbers in a small bar chart come from.
+#: src/page-lesson/bars-screen.tsx
+msgctxt "Nd2Jcu"
+msgid "Who counted, and when?"
+msgstr ""
+
+#. Example of where a company's numbers in a chart come from.
+#: src/page-lesson/bars-screen.tsx
+msgctxt "8yLapl"
+msgid "Our customers, 2026"
+msgstr ""
+
 #. Where a video clip starts.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "csRQaa"
@@ -1092,6 +1104,12 @@ msgstr ""
 #: src/page-lesson/lesson-end.tsx
 msgctxt "fSjW7w"
 msgid "Where does it lead?"
+msgstr ""
+
+#. A screen of a lesson, by its {name}, and how many times people got that far in it.
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "4TJgHL"
+msgid "{name} ({count} got here)"
 msgstr ""
 
 #: src/page-lesson/lesson-strip.tsx
@@ -1347,11 +1365,6 @@ msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
 msgstr ""
 
-#: src/page-lesson/use-draft-publish.ts
-msgctxt "gOpVNW"
-msgid "It’s on your page"
-msgstr ""
-
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
 msgid "Taken out"
@@ -1472,6 +1485,11 @@ msgstr ""
 #: src/page-lesson/use-screen-words.ts
 msgctxt "AYOR_x"
 msgid "A question to open with goes first. Move it to the start."
+msgstr ""
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "NwFVZk"
+msgid "Open on a picture. Move this one later."
 msgstr ""
 
 #: src/page-lesson/use-screen-words.ts

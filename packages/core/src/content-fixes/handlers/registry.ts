@@ -6,10 +6,11 @@ import { academyCourseHide, academyCourseSet, academyCourseShow } from "./academ
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { brandTopicCreate, brandTopicRemoval, brandTopicSet } from "./brand-topics";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
+import { courseCreate } from "./company-course";
 import { documentArchive, documentCreate, documentSet } from "./company-documents";
 import { buddyAnswerCreate, explanationCreate, questionCreate } from "./company-lesson-parts";
 import { openingCreate, openingSet } from "./company-openings";
-import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
+import { chapterCreate, lessonCreate } from "./company-outline";
 import { brandPageSet, brandSiteSet } from "./company-page";
 import { problemSet } from "./company-problems";
 import { productArchive, productCreate } from "./company-products";
@@ -38,10 +39,10 @@ import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
 import { levelTestSet } from "./level-test";
 import { mindMapSet } from "./mind-map";
 import { openingLineCourses } from "./opening-line-courses";
-import { pageCourseOrder, pageProductOrder, pageTopicOrder, productUseOrder } from "./page-orders";
+import { pageCourseOrder, pageProductOrder, pageTopicOrder } from "./page-orders";
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
-import { productUseCreate, productUseRemoval, productUseSet, productWordSet } from "./product-page";
+import { productWordSet } from "./product-page";
 import { productPictureSet } from "./product-picture";
 import { pronunciationSet } from "./pronunciation";
 import { stepSetOptions } from "./screen-options";
@@ -175,11 +176,6 @@ export const FIX_HANDLERS = [
   pageTopicOrder,
   pageProductOrder,
   productWordSet,
-  productUseCreate,
-  productUseSet,
-  productUseRemoval.remove,
-  productUseRemoval.putBack,
-  productUseOrder,
   buddyAnswerCreate,
   buddyAnswerRemoval.remove,
   buddyAnswerRemoval.putBack,

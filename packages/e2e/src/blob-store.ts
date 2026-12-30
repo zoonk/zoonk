@@ -19,7 +19,7 @@ if (process.env.NEXT_RUNTIME && process.env.E2E_TESTING !== "true") {
 }
 
 type Access = "private" | "public";
-type Body = Blob | Uint8Array | string;
+type Body = Blob | Uint8Array<ArrayBuffer> | string;
 
 /** @public */
 export class BlobNotFoundError extends Error {
@@ -55,6 +55,7 @@ export async function readBlob(
       readFile(file),
       readFile(`${file}.type`, "utf8"),
     ]);
+
     return { body, contentType };
   } catch {
     return null;
@@ -93,7 +94,7 @@ export async function put(
   body: Body,
   { access, contentType = "application/octet-stream" }: { access: Access; contentType?: string },
 ) {
-  const bytes = new Uint8Array(await new Response(body as BodyInit).arrayBuffer());
+  const bytes = new Uint8Array(await new Response(body).arrayBuffer());
   await writeBlob({ body: bytes, contentType, pathname });
   return describe({ access, contentType, pathname, size: bytes.byteLength });
 }
@@ -157,11 +158,11 @@ export async function setTtl(): Promise<void> {
 }
 
 /** @public */
-export async function issueSignedToken({ pathname }: { pathname: string }) {
+export function issueSignedToken({ pathname }: { pathname: string }) {
   return Promise.resolve({ pathname });
 }
 
 /** @public */
-export async function presignUrl(_token: unknown, { pathname }: { pathname: string }) {
+export function presignUrl(_token: unknown, { pathname }: { pathname: string }) {
   return Promise.resolve({ presignedUrl: `${UPLOAD_ORIGIN}/${pathname}` });
 }

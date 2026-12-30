@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type AcademyCourseKind, type TransactionClient } from "@zoonk/db";
+import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type FixScope } from "../../_utils/fix-scope";
 import { listPictureIds } from "./attachments";
 import { type ScreenList, type ScreenSnapshot, type StoredScreens } from "./schema";
@@ -13,6 +14,7 @@ export function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; te
 
 type Checked = Pick<StoredScreens, "after" | "attached" | "before"> & {
   list?: ScreenList;
+  page?: AcademyCourseKind | null;
   problems: string[];
   scope: FixScope;
   teamOnly: boolean;
@@ -21,7 +23,7 @@ type Checked = Pick<StoredScreens, "after" | "attached" | "before"> & {
 /** Each picture is one the company just sent, one the lesson had, or a checked one its readers may see. */
 async function checkPictures(
   db: TransactionClient,
-  { after, attached = [], before, list, problems, scope, teamOnly }: Checked,
+  { after, attached = [], before, list, page, problems, scope, teamOnly }: Checked,
 ) {
   const sent = new Set(attached.map(({ id }) => id));
 
@@ -32,7 +34,7 @@ async function checkPictures(
   const found =
     ids.length > 0
       ? await db.query.mediaAssets.findMany({
-          columns: { checkOwedAt: true, id: true },
+          columns: { checkOwedAt: true, id: true, model: true },
           where: {
             id: { in: ids },
             kind: "image",
@@ -49,7 +51,17 @@ async function checkPictures(
     ...found.flatMap(({ checkOwedAt, id }) => (kept.has(id) || checkOwedAt === null ? [id] : [])),
   ]);
 
+  const drawn = new Set(
+    page ? found.flatMap(({ id, model }) => (model === COMPANY_WRITER ? [] : [id])) : [],
+  );
+
   for (const [index, screen] of after.screens.entries()) {
+    if (listPictureIds(screen).some((id) => drawn.has(id))) {
+      problems.push(
+        `screens[${String(index)}].mediaAssetId: our AI drew this one, and a lesson on your page shows the real product. Attach a picture you took.`,
+      );
+    }
+
     if (!listPictureIds(screen).every((id) => usable.has(id))) {
       const path = `screens[${String(index)}]`;
 

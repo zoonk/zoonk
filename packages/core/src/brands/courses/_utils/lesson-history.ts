@@ -74,7 +74,7 @@ export async function readHistory({
     changes: applied.flatMap(({ changes }) => changes),
     organizationId,
     units: applied,
-    viewer: { seesTeam: true },
+    viewer: { clientId: DASHBOARD_CLIENT, seesTeam: true },
   });
 
   // What people typed isn't the lesson's words, so deleting it is no version to go back to.

@@ -326,6 +326,7 @@ export const FollowUpKind = {
   writeBrandCourse: "writeBrandCourse",
   rewriteLessons: "rewriteLessons",
   readJobsPage: "readJobsPage",
+  /** Unused: a company's courses are never written on their own. */
   writeAcademy: "writeAcademy",
   draftCompanyLesson: "draftCompanyLesson",
 } as const;
