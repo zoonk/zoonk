@@ -1,5 +1,6 @@
 "use client";
 
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LearnLink } from "../learn-link";
 import { getPosition } from "./road-line";
@@ -19,6 +20,7 @@ export function RoadMark({
   onNear,
   onOpen,
   place,
+  travels,
   ...look
 }: Omit<React.ComponentProps<typeof PlaceMark>, "place"> & {
   className: string;
@@ -27,6 +29,8 @@ export function RoadMark({
   onNear?: (stage: RoadStage) => void;
   onOpen?: (stage: RoadStage) => void;
   place: RoadPlace;
+  /** Comes from a place further on, once. */
+  travels: boolean;
 }) {
   const name = usePlaceName()(place);
   const { offset, stage } = place;
@@ -36,11 +40,20 @@ export function RoadMark({
   const isShown = look.isSeen || (isStage && offset === 0);
   const mark = <PlaceMark {...look} place={place} />;
 
+  const style: CSSPropertiesWithVariables = {
+    "--travel-x": "var(--road-step)",
+    insetInlineStart: getPosition(offset),
+  };
+
   return (
     <li
-      className={cn("absolute inset-y-0 w-0 place-items-center justify-center", className)}
+      className={cn(
+        "absolute inset-y-0 w-0 place-items-center justify-center",
+        travels && "animate-travel",
+        className,
+      )}
       data-stage={isStage ? stage.id : undefined}
-      style={{ insetInlineStart: getPosition(offset) }}
+      style={style}
     >
       {href ? (
         <LearnLink

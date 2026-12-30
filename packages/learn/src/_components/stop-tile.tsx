@@ -90,7 +90,7 @@ function WritingTile({
 }
 
 const TILE_CLASS =
-  "h-44 w-64 max-w-full rounded-3xl [--cover-mark:--spacing(32)] [@media(height<36em)]:h-20 [@media(height<36em)]:w-32 [@media(height<36em)]:rounded-2xl";
+  "h-44 w-64 max-w-full rounded-3xl [@media(height<36em)]:h-20 [@media(height<36em)]:w-32";
 
 /**
  * One activity as a screen's object: the picture its cover has, on its tint. While the activity is
@@ -138,6 +138,7 @@ export function StopTile({
       ) : (
         <CoverPicture
           className={TILE_CLASS}
+          isLarge
           subject={kind === "lesson" ? { kind, picture } : { kind }}
         />
       )}

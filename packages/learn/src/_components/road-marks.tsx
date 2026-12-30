@@ -5,6 +5,7 @@ import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { emSquare } from "./em-square";
 import { KindIcon } from "./kind-tile";
 import { type RoadPlace, type RoadStage } from "./road-places";
 
@@ -15,15 +16,35 @@ export const HOP_LANDS_MS = HOP_LANDS_BEATS * BEAT_MS;
 
 const LANDS = { animationDelay: `${HOP_LANDS_MS}ms` };
 
-const LARGE_DISC = "bg-success text-background ring-success/25 size-[2.75em] ring-[0.375em]";
+const DISC_SIZE = 2.25;
+export const LARGE_DISC_SIZE = 2.75;
+const CHECK_SIZE = 1.125;
+const LARGE_CHECK_SIZE = 1.375;
+
+/** How far the halo of the learner's place, or of what closes a group on its turn, reaches past it. */
+const HALO = "0.375em";
+
+const LARGE_DISC = {
+  className: "bg-success text-background",
+  size: LARGE_DISC_SIZE,
+  style: { boxShadow: `0 0 0 ${HALO} color-mix(in oklab, var(--success) 25%, transparent)` },
+};
 
 const DISC = {
-  ahead:
-    "bg-background text-foreground ring-foreground/30 size-[2.25em] ring-1 ring-inset contrast-more:ring-foreground",
-  done: "bg-success text-background size-[2.25em]",
+  ahead: {
+    className:
+      "bg-background text-foreground ring-foreground/30 ring-1 ring-inset contrast-more:ring-foreground",
+    size: DISC_SIZE,
+    style: {},
+  },
+  done: { className: "bg-success text-background", size: DISC_SIZE, style: {} },
   landed: LARGE_DISC,
   now: LARGE_DISC,
-  seen: "bg-background text-foreground ring-foreground size-[2.75em] ring-2 ring-inset",
+  seen: {
+    className: "bg-background text-foreground ring-foreground ring-2 ring-inset",
+    size: LARGE_DISC_SIZE,
+    style: {},
+  },
 } as const;
 
 /** From here a number is wider than its disc at the usual size. */
@@ -31,50 +52,60 @@ export const WIDE_NUMBER = 1000;
 
 function getNumberSize({ isLarge, number }: { isLarge: boolean; number: number }): string {
   if (number >= WIDE_NUMBER) {
-    return isLarge ? "text-[0.875em]" : "text-[0.75em]";
+    return isLarge ? "0.875em" : "0.75em";
   }
 
-  return isLarge ? "text-[1em]" : "text-[0.875em]";
+  return isLarge ? "1em" : "0.875em";
 }
 
 /** A stage's mark on every drawing of the plan, drawn in `em`. */
 export function StageDisc({
   arrives = false,
-  className,
   look,
   number,
+  size,
 }: {
   arrives?: boolean;
-  className?: string;
   look: keyof typeof DISC;
   number: number;
+  /** One size for every look, in a list where each has the same room. */
+  size?: number;
 }) {
   const isLarge = look === "now" || look === "seen";
+  const disc = DISC[look];
 
   return (
     <span
       className={cn(
         "col-start-1 row-start-1 grid place-items-center rounded-full font-semibold tabular-nums forced-colors:border",
-        DISC[look],
+        disc.className,
         arrives && "animate-settle",
-        className,
       )}
-      // No hop comes before a landed one, so its check waits for nothing.
-      style={arrives && look !== "landed" ? LANDS : undefined}
+      style={{
+        ...emSquare(size ?? disc.size),
+        ...disc.style,
+        // No hop comes before a landed one, so its check waits for nothing.
+        ...(arrives && look !== "landed" && LANDS),
+      }}
     >
       {look === "done" || look === "landed" ? (
         <CheckIcon
           aria-hidden="true"
-          className={look === "landed" ? "size-[1.375em]" : "size-[1.125em]"}
+          style={emSquare(look === "landed" ? LARGE_CHECK_SIZE : CHECK_SIZE)}
         />
       ) : (
-        <span className={getNumberSize({ isLarge, number })}>{number}</span>
+        <span style={{ fontSize: getNumberSize({ isLarge, number }) }}>{number}</span>
       )}
     </span>
   );
 }
 
-const CLOSER_HALO = { call: "bg-kind-conversation/25", trickster: "bg-trickster/25" } as const;
+const CLOSER_HALO = { call: "bg-kind-conversation", trickster: "bg-trickster" } as const;
+
+const CLOSER_SIZE = {
+  lit: { disc: 3, face: 2.75, icon: 1.5 },
+  quiet: { disc: 2.5, face: 2.25, icon: 1.25 },
+} as const;
 
 /** What closes a group of stages: the Trickster's face or a call, on the line. */
 export function RoadCloserMark({
@@ -85,34 +116,33 @@ export function RoadCloserMark({
   closer: Pick<NonNullable<RoadStage["closer"]>, "kind" | "state">;
 }) {
   const isLit = state === "now";
+  const size = CLOSER_SIZE[isLit ? "lit" : "quiet"];
   const mark = cn(state === "done" && "opacity-40 contrast-more:opacity-60");
 
   return (
     <>
       {isLit && (
         <span
-          className={cn(
-            "absolute inset-[-0.375em] rounded-full",
-            CLOSER_HALO[kind],
-            arrives && "animate-settle",
-          )}
-          style={arrives ? LANDS : undefined}
-        />
+          className={cn("absolute rounded-full", arrives && "animate-settle")}
+          style={{ inset: `-${HALO}`, ...(arrives && LANDS) }}
+        >
+          <span className={cn("block size-full rounded-full opacity-25", CLOSER_HALO[kind])} />
+        </span>
       )}
       <span
-        className={cn(
-          "bg-background relative col-start-1 row-start-1 grid place-items-center rounded-full",
-          isLit ? "size-[3em]" : "size-[2.5em]",
-        )}
+        className="bg-background relative col-start-1 row-start-1 grid place-items-center rounded-full"
+        style={emSquare(size.disc)}
       >
-        {kind === "trickster" ? (
-          <TricksterFace className={cn(isLit ? "size-[2.75em]" : "size-[2.25em]", mark)} />
-        ) : (
-          <KindIcon
-            className={cn(isLit ? "size-[1.5em]" : "size-[1.25em]", mark)}
-            kind="conversation"
-          />
-        )}
+        <span
+          className="grid place-items-center *:size-full"
+          style={emSquare(kind === "trickster" ? size.face : size.icon)}
+        >
+          {kind === "trickster" ? (
+            <TricksterFace className={mark} />
+          ) : (
+            <KindIcon className={mark} kind="conversation" />
+          )}
+        </span>
       </span>
     </>
   );

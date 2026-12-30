@@ -7,6 +7,9 @@ import { KindIcon } from "../_components/kind-tile";
 import { RoadCloserMark, StageDisc, WIDE_NUMBER } from "../_components/road-marks";
 import { type StagePlace, type StageRow } from "./stage-rows";
 
+/** Every disc of the list takes the marks' column. */
+const ROW_DISC_SIZE = 2.25;
+
 const LINE_CLASS = {
   ahead: "bg-surface-3",
   behind: "bg-success",
@@ -70,7 +73,7 @@ export function StageMark({ isHere, stage }: { isHere: boolean; stage: StageRow 
   return (
     <span className="relative grid text-base" data-slot="list-row-leading">
       {/* On a line of names every disc is one size, and the learner's stands out by its halo. */}
-      <StageDisc className="size-9" look={isHere ? "now" : ahead} number={stage.number} />
+      <StageDisc look={isHere ? "now" : ahead} number={stage.number} size={ROW_DISC_SIZE} />
     </span>
   );
 }

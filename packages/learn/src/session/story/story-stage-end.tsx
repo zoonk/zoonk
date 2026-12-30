@@ -121,7 +121,6 @@ export function StageEndScreen({
         <Road
           arrives={arrives}
           buddy={buddy}
-          className="w-[calc(100%+2*min(6vw,1.5rem))]"
           landed={landed}
           size="story"
           stages={toRoadStages(road)}

@@ -196,7 +196,7 @@ function PlaceRow({
 
 /** One step of the line. The page opens at one with a few rows over it in sight under the page's bar. */
 function Step({ className, ...props }: React.ComponentProps<"li">) {
-  return <li className={cn("relative scroll-mt-(--stages-open)", className)} {...props} />;
+  return <li className={cn("relative scroll-mt-60", className)} {...props} />;
 }
 
 /**
@@ -303,7 +303,7 @@ export function StageList({ className, ...props }: React.ComponentProps<"ol">) {
       <SharedTricksterFaces>
         <ol
           aria-label={t("Stages")}
-          className={cn("flex flex-col [--stages-open:15rem]", className)}
+          className={cn("flex flex-col", className)}
           data-slot="stage-list"
           {...props}
         />

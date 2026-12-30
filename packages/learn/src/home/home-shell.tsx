@@ -11,7 +11,7 @@ import { StageHeadingSkeleton } from "./home-stage";
 function CoverSkeleton() {
   return (
     <Cover>
-      <Skeleton className="-mx-(--page-gutter) h-[clamp(6.5rem,18dvh,9.5rem)] rounded-none @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl" />
+      <Skeleton className="-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] rounded-none @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl" />
       <CoverBody>
         <span className="flex h-6.5 items-center">
           <Skeleton className="h-4 w-48 rounded-sm" />

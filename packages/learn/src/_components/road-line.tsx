@@ -29,7 +29,7 @@ type LineLook = { className: string; from: string; key: string; width: string };
 
 /**
  * One color of the line, shown through a window that ends where the color does. As the buddy hops to
- * the flag the window's end moves too, by `--window-from`, and the line in it moves back as much.
+ * the flag the window's end moves too, and the line in it moves back as much.
  */
 function LineColor({
   arrives,
@@ -42,23 +42,26 @@ function LineColor({
   moves: boolean;
   start: string;
 }) {
-  const style: CSSPropertiesWithVariables = { "--window-from": arrives ? from : "0px", width };
+  const moved = arrives ? from : "0px";
+  const style: CSSPropertiesWithVariables = { "--travel-x": moved, width };
+
+  const lineStyle: CSSPropertiesWithVariables = {
+    "--travel-x": `calc(var(--road-step) - ${moved})`,
+    insetInlineStart: start,
+    width: "200cqw",
+  };
 
   return (
     <span
       className={cn(
         "absolute inset-y-0 inset-s-0 my-auto h-[0.1875em] overflow-hidden forced-color-adjust-none",
-        arrives && "animate-travel [--travel-x:var(--window-from)]",
+        arrives && "animate-travel",
       )}
       style={style}
     >
       <span
-        className={cn(
-          "absolute inset-y-0 w-[200cqw]",
-          className,
-          moves && "animate-travel [--travel-x:calc(var(--road-step)-var(--window-from))]",
-        )}
-        style={{ insetInlineStart: start }}
+        className={cn("absolute inset-y-0", className, moves && "animate-travel")}
+        style={lineStyle}
       />
     </span>
   );
@@ -85,7 +88,8 @@ export function RoadLine({ arrives, places }: { arrives: boolean; places: RoadPl
   return (
     <span
       aria-hidden="true"
-      className="absolute inset-x-0 bottom-0 h-[4em] mask-l-from-[calc(100%-2.5em)]"
+      className="absolute inset-x-0 bottom-0 h-[4em]"
+      style={{ maskImage: "linear-gradient(to right, transparent, #000 2.5em)" }}
     >
       {lines
         .filter(({ key }) => key === "ahead" || reached !== null)

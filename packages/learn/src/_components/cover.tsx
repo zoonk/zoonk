@@ -21,22 +21,24 @@ export type CoverSubject =
 
 function getTint(subject: CoverSubject): string {
   if (subject.kind === "lesson" || subject.kind === "goalEnd") {
-    return subject.kind === "lesson" && subject.held ? "bg-surface-3/60" : "bg-success/14";
+    return subject.kind === "lesson" && subject.held ? "bg-surface-3/60" : "bg-success/15";
   }
 
-  return subject.kind === "challenge" ? "bg-trickster/14" : kindTintClass(subject.kind);
+  return subject.kind === "challenge" ? "bg-trickster/15" : kindTintClass(subject.kind);
 }
 
 const PICTURE_SIZE = 128;
-const PICTURE_CLASS = "size-(--cover-mark,--spacing(28)) max-h-[82%]";
+const PICTURE_CLASS = "max-h-[82%]";
 const MARK_CLASS = "size-14 max-h-[60%]";
 const PERCENT = 100;
 
-function CoverMark({ subject }: { subject: CoverSubject }) {
+function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubject }) {
+  const pictureClass = cn(PICTURE_CLASS, isLarge ? "size-32" : "size-28");
+
   if (subject.kind === "lesson") {
     return (
       <LessonPicture
-        className={cn(PICTURE_CLASS, !subject.held && "*:text-success")}
+        className={cn(pictureClass, !subject.held && "*:text-success")}
         drawn={subject.held}
         picture={subject.picture}
         size={PICTURE_SIZE}
@@ -49,7 +51,7 @@ function CoverMark({ subject }: { subject: CoverSubject }) {
   }
 
   return subject.kind === "challenge" ? (
-    <TricksterFace className={PICTURE_CLASS} />
+    <TricksterFace className={pictureClass} />
   ) : (
     <KindIcon className={MARK_CLASS} kind={subject.kind} />
   );
@@ -58,9 +60,14 @@ function CoverMark({ subject }: { subject: CoverSubject }) {
 export function CoverPicture({
   children,
   className,
+  isLarge = false,
   subject,
   ...props
-}: Omit<React.ComponentProps<"span">, "role"> & { subject: CoverSubject }) {
+}: Omit<React.ComponentProps<"span">, "role"> & {
+  /** Its picture a size up, where it's a screen's one object. */
+  isLarge?: boolean;
+  subject: CoverSubject;
+}) {
   return (
     <span
       className={cn(
@@ -72,7 +79,7 @@ export function CoverPicture({
       data-slot="cover-picture"
       {...props}
     >
-      <CoverMark subject={subject} />
+      <CoverMark isLarge={isLarge} subject={subject} />
       {children}
     </span>
   );
