@@ -220,7 +220,7 @@ export function Cover({ className, ...props }: React.ComponentProps<"section">) 
     <section
       className={cn("relative flex min-w-0 flex-col", className)}
       data-slot="cover"
-      style={{ flex: "2 1 30rem", minHeight: "14rem" }}
+      style={{ flex: "2 1 30rem", minHeight: coverSize({ phone: 0, wide: 14 }) }}
       {...props}
     />
   );
