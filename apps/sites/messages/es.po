@@ -2273,12 +2273,6 @@ msgctxt "JCIgkj"
 msgid "Username"
 msgstr "Nombre de usuario"
 
-#. What a person asked a company for, in their own words.
-#: src/components/dashboard/person-facts.tsx
-msgctxt "zXv5ss"
-msgid "Asked"
-msgstr "Pidió"
-
 #: src/components/dashboard/person-facts.tsx
 msgctxt "4E_YOa"
 msgid "Lessons done"
