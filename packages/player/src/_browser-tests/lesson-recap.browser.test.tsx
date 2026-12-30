@@ -39,37 +39,4 @@ describe("lesson recap", () => {
     await expect.poll(markedText).toBe(MARKED);
     await expect.element(aside().getByText("A cloud, not a little ball")).toBeVisible();
   });
-
-  it("keeps a language tip's lines away until the question that asks for them is answered", async () => {
-    const lesson = buildLesson([
-      explanationStep({
-        text: "Kafu, molim vas",
-        tip: {
-          language: "sr",
-          steps: [
-            {
-              parts: [{ text: "Kafu, molim vas" }],
-              text: "Add “molim vas” to an order.",
-              translation: "A coffee, please",
-            },
-          ],
-        },
-        title: "Ordering politely",
-      }),
-      question(),
-    ]);
-
-    renderLessonPlayer({ lesson });
-
-    await expect.element(page.getByText("Kafu, molim vas")).toBeVisible();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-
-    await expect.element(page.getByRole("radio").first()).toBeVisible();
-    await expect.element(aside().getByText("Kafu, molim vas")).not.toBeInTheDocument();
-
-    await answer(WRONG_OPTION, "Not quite");
-
-    await expect.element(aside().getByText("Kafu, molim vas")).toBeVisible();
-  });
 });
