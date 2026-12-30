@@ -11,7 +11,6 @@ import {
 import { companyCourseSchema } from "@zoonk/core/brands/lessons/company-course";
 import { nextCompanyLessonSchema } from "@zoonk/core/brands/lessons/contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
-import { planAgreedSchema } from "@zoonk/core/brands/problems/brand-request-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { paginationSchema } from "./common";
@@ -194,9 +193,15 @@ export const brandOpeningListSchema = z
 
 const MAX_TIME_ZONE_LENGTH = 200;
 
-const companyPlanInputSchema = z
+export const openingPlanInputSchema = z
   .object({
-    agreed: planAgreedSchema,
+    agreed: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+      }),
     language: z
       .string()
       .min(2)
@@ -206,13 +211,21 @@ const companyPlanInputSchema = z
       }),
     timeZone: z.string().max(MAX_TIME_ZONE_LENGTH).optional(),
   })
-  .strict();
+  .strict()
+  .meta({ id: "OpeningPlanInput" });
 
-export const openingPlanInputSchema = companyPlanInputSchema.meta({ id: "OpeningPlanInput" });
-
-export const academyCoursePlanInputSchema = companyPlanInputSchema.meta({
-  id: "AcademyCoursePlanInput",
-});
+export const brandPlanSchema = z
+  .object({
+    generationId: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
+      }),
+    goalId: uuidSchema(),
+  })
+  .meta({ id: "BrandPlan" });
 
 export const brandCoursePathParamsSchema = brandPathParamsSchema
   .extend({
@@ -249,7 +262,3 @@ export const companyLessonSchema = z
     place: z.int().min(1).meta({ description: "Its place in its course, from 1" }),
   })
   .meta({ id: "CompanyLesson" });
-
-export const academyCoursePathParamsSchema = brandPathParamsSchema
-  .extend({ courseId: uuidSchema().meta({ description: "A course on the company's page" }) })
-  .meta({ id: "AcademyCoursePathParams" });

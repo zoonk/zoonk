@@ -1,4 +1,3 @@
-import { LessonWriting } from "@/components/lesson-writing";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { checkPreviewAnswerAction } from "@/lib/dashboard/preview-actions";
 import { readVisitedCourse } from "@/lib/visited-course";
@@ -31,18 +30,6 @@ async function Try({ params }: Pick<Props, "params">) {
 
   const lesson =
     course && isPrivateSite(site) ? await getTeamFirstLesson({ courseId: course.id }) : null;
-
-  if (course && lesson?.status === "writing") {
-    return (
-      <LessonWriting
-        backHref={courseHref}
-        courseId={course.id}
-        name={course.lessons[0] ?? course.title}
-        site={site}
-        startedAt={lesson.startedAt}
-      />
-    );
-  }
 
   if (lesson?.status !== "ready") {
     return redirect({ href: courseHref, locale });

@@ -13,7 +13,7 @@ import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { getRequestTeamSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -46,18 +46,15 @@ async function HomeContent() {
 
   const place = { language: getMainLanguage(site), organizationId: company.id };
 
-  const [t, title, { courses }, page] = await Promise.all([
+  const [t, title, { courses }] = await Promise.all([
     getExtracted(),
     getAcademyName({ company: company.name, locale }),
     getAcademy(place),
-    getSitePage(place),
   ]);
-
-  const pictures = { courses, example: page?.example ?? "" };
 
   if (isNew) {
     return (
-      <HomeFrame title={t("Your academy is live")}>
+      <HomeFrame title={t("Your page is live")}>
         <FreshHome
           address={company.address}
           color={company.color}
@@ -66,10 +63,10 @@ async function HomeContent() {
         />
         {topProblem && (
           <div className="max-w-column">
-            <TopProblem canWrite={subscribed} problem={topProblem} />
+            <TopProblem problem={topProblem} />
           </div>
         )}
-        <HomeCards cards={cards} {...pictures} />
+        <HomeCards cards={cards} courses={courses} />
       </HomeFrame>
     );
   }
@@ -78,12 +75,12 @@ async function HomeContent() {
     <HomeFrame title={t("Home")}>
       <div className="max-w-column flex flex-col gap-10">
         <BillAlert />
-        {topProblem && <TopProblem canWrite={subscribed} problem={topProblem} />}
+        {topProblem && <TopProblem problem={topProblem} />}
         <WaitingRow />
         <WeeklyFinishers weeks={weeks} />
         {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
       </div>
-      <HomeCards cards={cards} {...pictures} />
+      <HomeCards cards={cards} courses={courses} />
     </HomeFrame>
   );
 }

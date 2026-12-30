@@ -51,7 +51,7 @@ async function Course({ params }: Pick<Props, "params">) {
   const { id, imageUrl, lessons, line, slug, title } = course;
   const isTrying = isPrivateSite(site);
   const lesson = isTrying ? await getTeamFirstLesson({ courseId: id }) : null;
-  const canTry = lesson?.status === "ready" || lesson?.status === "writing";
+  const canTry = lesson?.status === "ready";
 
   return (
     <CourseScreen

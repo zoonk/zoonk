@@ -3,7 +3,6 @@ import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
-import { askForAcademy } from "../../brands/academy/owe-academy";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { answerProblem, offerCourse } from "./company-answer";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
@@ -161,10 +160,6 @@ export const courseCreate = createHandler({
         course: { description, id, language, organizationId, productId, title },
         problemId,
       });
-
-      if (context.deciderId) {
-        await askForAcademy(tx, { organizationId, userId: context.deciderId });
-      }
     }
   },
 });

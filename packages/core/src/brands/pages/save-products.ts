@@ -2,7 +2,8 @@ import { type Product, type TransactionClient, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type ProductLine } from "../products/product-lines";
-import { type PageToPublish } from "./generation";
+import { type FoundProducts, type PageRun } from "./generation";
+import { type BrandSite } from "./read-brand-site";
 
 /** One the company renamed is still found by the name its website uses. */
 export function toIdsByName(
@@ -22,7 +23,7 @@ export async function saveProducts(
     products: found,
     provenance,
     site,
-  }: Pick<PageToPublish, "organizationId" | "products" | "provenance" | "site">,
+  }: FoundProducts & Pick<PageRun, "organizationId"> & { site: Pick<BrandSite, "url"> },
   { sourceId, websiteDocumentId }: { sourceId: string; websiteDocumentId: string },
 ): Promise<ProductLine[]> {
   const products = await tx.query.products.findMany({ where: { organizationId } });

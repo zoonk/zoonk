@@ -42,7 +42,7 @@ async function readHidden({
   } satisfies Filter<"academyCourses">;
 
   const rows = await db.query.academyCourses.findMany({
-    columns: { ...PLACE.columns, line: true, originalId: true },
+    columns: { ...PLACE.columns, originalId: true },
     where: {
       OR: [{ originalId: { isNull: true }, ...hidden }, { original: hidden }],
       course: { archivedAt: { isNull: true }, organizationId },
@@ -50,32 +50,34 @@ async function readHidden({
     },
     with: {
       ...PLACE.with,
-      course: { columns: { id: true, imageUrl: true, slug: true, title: true } },
+      course: { columns: { description: true, id: true, imageUrl: true, slug: true, title: true } },
       original: { ...PLACE },
     },
   });
 
   return rows
-    .flatMap(({ course: { id, imageUrl, slug, title }, line, original, originalId, ...own }) => {
-      const { course, kind, position } = original ?? { ...own, course: { imageUrl } };
+    .flatMap(
+      ({ course: { description, id, imageUrl, slug, title }, original, originalId, ...own }) => {
+        const { course, kind, position } = original ?? { ...own, course: { imageUrl } };
 
-      return kind
-        ? [
-            {
-              course: {
-                id,
-                imageUrl: course.imageUrl,
-                kind,
-                line,
-                placeId: originalId ?? id,
-                slug,
-                title,
+        return kind
+          ? [
+              {
+                course: {
+                  id,
+                  imageUrl: course.imageUrl,
+                  kind,
+                  line: description ?? "",
+                  placeId: originalId ?? id,
+                  slug,
+                  title,
+                },
+                position: position ?? 0,
               },
-              position: position ?? 0,
-            },
-          ]
-        : [];
-    })
+            ]
+          : [];
+      },
+    )
     .toSorted((one, other) => one.position - other.position)
     .map(({ course }) => course);
 }

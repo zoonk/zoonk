@@ -96,7 +96,6 @@ msgstr "Görseller hazır olunca onaylayabilirsin."
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
-#: src/components/setup/material-list.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Tekrar kontrol et"
@@ -159,7 +158,6 @@ msgid "Ask your own AI"
 msgstr "Kendi yapay zekânına yaptır"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-#: src/components/making-steps.tsx
 msgctxt "02JUKM"
 msgid "Your products"
 msgstr "Ürünlerin"
@@ -194,16 +192,12 @@ msgstr "İş ilanı ekle"
 #. Adds a website or a file to a company's sources.
 #. Adds a topic to a company's page.
 #. Adds a product to a company's page.
-#. Adds something people do with a product to its page.
 #. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/products/add-product.tsx
-#: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/your-page/links-field.tsx
-#: src/components/setup/add-questions.tsx
-#: src/components/setup/material-list.tsx
 msgctxt "2_2yg-"
 msgid "Add"
 msgstr "Ekle"
@@ -222,9 +216,9 @@ msgid "Dashboard"
 msgstr "Panel"
 
 #: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "Akademin yayında"
+msgctxt "iSMliS"
+msgid "Your page is live"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
@@ -435,8 +429,10 @@ msgstr "Diller"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
+#: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-list.tsx
+#: src/components/private-bar.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "Sayfan"
@@ -494,24 +490,18 @@ msgctxt "moTYVb"
 msgid "This page didn’t load"
 msgstr "Bu sayfa yüklenemedi"
 
-#: src/app/[host]/[lang]/setup/layout.tsx
-#: src/components/private-bar.tsx
-msgctxt "TaW_Jm"
-msgid "Your academy"
-msgstr "Akademin"
-
 #. Title over the box where a company says what it does, because we couldn't read its website.
 #: src/app/[host]/[lang]/setup/page.tsx
 msgctxt "g8wvwI"
 msgid "What does {company} do?"
 msgstr "{company} ne iş yapıyor?"
 
-#. Title when we don't build academies for this kind of website. {website} is like “acme.com”.
+#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
 #: src/app/[host]/[lang]/setup/page.tsx
 #: src/components/unclaimed-state.tsx
-msgctxt "LfcwYK"
-msgid "We can’t build an academy for {website}"
-msgstr "{website} için akademi oluşturamıyoruz"
+msgctxt "vClYib"
+msgid "We can’t make a page for {website}"
+msgstr ""
 
 #: src/app/site-document.tsx
 #: src/components/dashboard/more-tab.tsx
@@ -564,7 +554,9 @@ msgctxt "1SvspN"
 msgid "Checking..."
 msgstr "Kontrol ediyoruz…"
 
+#. Title over the web address people will open a company's page at.
 #: src/components/address-field.tsx
+#: src/components/setup/go-live.tsx
 msgctxt "2WLaH7"
 msgid "Your page’s address"
 msgstr "Sayfanın adresi"
@@ -1187,7 +1179,6 @@ msgstr "Açıklaması"
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/jobs/job-editor.tsx
 #: src/components/dashboard/products/product-screen.tsx
-#: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
@@ -1209,7 +1200,6 @@ msgstr "Zihin haritasını sil"
 #: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/products/product-picture.tsx
 #: src/components/dashboard/products/product-screen.tsx
-#: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
 msgstr "Güncellendi"
@@ -1310,6 +1300,7 @@ msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr "Dosya veya bağlantı ekle"
 
+#. Beside the box: only the company's own people can open the new course.
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
@@ -1431,6 +1422,7 @@ msgstr "Kursu kendi yapay zekân yazsın"
 
 #: src/components/dashboard/courses/page-course-row.tsx
 #: src/components/private-bar.tsx
+#: src/components/setup/first-lesson.tsx
 #: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
@@ -1445,7 +1437,6 @@ msgstr "Konu"
 #: src/components/dashboard/courses/page-course-row.tsx
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/products/product-rows.tsx
-#: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "rGhJSn"
 msgid "Move “{title}”"
@@ -1548,9 +1539,7 @@ msgstr "Yeniden adlandır"
 #: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/sources/document-actions.tsx
-#: src/components/setup/source-sheet.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Kaldır"
@@ -1573,7 +1562,6 @@ msgstr "Bir kursta en az bir ders olmalı. Onun yerine kursu sil."
 #: src/components/dashboard/courses/use-course-edits.ts
 #: src/components/dashboard/courses/use-page-courses.ts
 #: src/components/dashboard/products/product-rows.tsx
-#: src/components/dashboard/products/product-uses.tsx
 msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "Yeni sıralama kaydedildi"
@@ -1615,11 +1603,6 @@ msgstr "Aylık sınırın doldu. Yeni bir kurs hazırlamak için sınırını y�
 msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "Bekleyen bir değişiklik var"
-
-#: src/components/dashboard/courses/write-course-button.tsx
-msgctxt "r-HwFl"
-msgid "Write a course"
-msgstr "Kurs hazırla"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -1711,6 +1694,12 @@ msgstr "adres"
 msgctxt "6yqpqK"
 msgid "Print a poster"
 msgstr "Poster yazdır"
+
+#. Ends the sentence “I want to…”, drawn as something a company's customer asks for.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "6gLj8S"
+msgid "change my delivery address"
+msgstr ""
 
 #. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
 #: src/components/dashboard/home-card-pictures.tsx
@@ -1982,7 +1971,6 @@ msgstr "{count, plural, one {# kişi hazırlanıyor} other {# kişi hazırlanıy
 
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/sources/document-rows.tsx
-#: src/components/setup/material-list.tsx
 msgctxt "D0j8O-"
 msgid "Couldn’t be read"
 msgstr "Okunamadı"
@@ -2376,7 +2364,6 @@ msgid "You removed this product. Put it back under “Removed products”."
 msgstr "Bu ürünü kaldırdın. “Kaldırılan ürünler” bölümünden geri ekle."
 
 #: src/components/dashboard/products/add-product.tsx
-#: src/components/dashboard/products/use-drawer.tsx
 msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Eklendi"
@@ -2414,26 +2401,6 @@ msgctxt "wTe0vk"
 msgid "A product you removed has this name."
 msgstr "Bu adda kaldırdığın bir ürün var."
 
-#. A short text on a product's page that says what the product is.
-#: src/components/dashboard/products/product-screen.tsx
-msgctxt "gy4m8V"
-msgid "What it is"
-msgstr "Ürün nedir"
-
-#: src/components/dashboard/products/product-uses.tsx
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "85shNN"
-msgid "What people do with it"
-msgstr "Ürünle yapılanlar"
-
-#. Once something left a company's page.
-#: src/components/dashboard/products/product-uses.tsx
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "KGzfLt"
-msgid "Removed"
-msgstr "Kaldırıldı"
-
 #. Once a product left a company's page. {count} is how many courses left with it.
 #: src/components/dashboard/products/remove-product.tsx
 msgctxt "x9Uy0D"
@@ -2467,30 +2434,6 @@ msgstr "Geri ekle"
 msgctxt "wFHr-a"
 msgid "Removed products"
 msgstr "Kaldırılan ürünler"
-
-#. Which topic's courses show beside something people do with a product, on its page.
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "biF5su"
-msgid "Courses shown with it"
-msgstr "Yanında gösterilecek dersler"
-
-#. No course shows.
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "450Fty"
-msgid "None"
-msgstr "Yok"
-
-#. Something people do with a product, such as “Get paid on time”.
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "FT4a4Y"
-msgid "What they do"
-msgstr "Ne yapıyorlar"
-
-#. A field a person can leave empty: one sentence on how a product helps with this.
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "5ue7iM"
-msgid "How it helps (optional)"
-msgstr "Nasıl yardımcı oluyor (isteğe bağlı)"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
@@ -2541,11 +2484,11 @@ msgctxt "EFTSMc"
 msgid "Main"
 msgstr "Ana dil"
 
-#. Beside a language in a company's settings: how many people asked for help on its page in that language.
+#. Beside a language in a company's settings: how many questions its page's visitors sent in that language.
 #: src/components/dashboard/settings/language-switches.tsx
-msgctxt "TTXmkh"
-msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
-msgstr "{people, plural, one {# kişi bu dilde yazdı} other {# kişi bu dilde yazdı}}"
+msgctxt "HmlL7u"
+msgid "{times, plural, one {# question in this language} other {# questions in this language}}"
+msgstr ""
 
 #: src/components/dashboard/settings/outside-tool-row.tsx
 msgctxt "sqZ1KN"
@@ -2756,6 +2699,11 @@ msgstr "Adaylar veya ekibimiz için"
 msgctxt "Hvp-_6"
 msgid "Replace"
 msgstr "Değiştir"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Kaldırıldı"
 
 #. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
 #: src/components/dashboard/sources/document-actions.tsx
@@ -3013,11 +2961,11 @@ msgctxt "20YxK_"
 msgid "That’s all the files we can take today. Try again tomorrow."
 msgstr "Bugün daha fazla dosya alamıyoruz. Yarın tekrar dene."
 
-#. When a company that is still setting up its academy adds more files or websites than we read before it goes live.
+#. When a company that is still setting up its page adds more files or websites than we read before it goes live.
 #: src/components/dashboard/sources/use-refusal-words.ts
-msgctxt "GFazdK"
-msgid "That’s plenty for a good start. You can add more once your academy is live."
-msgstr "İyi bir başlangıç için bu kadar yeter. Akademin yayımlandığında daha fazlasını ekleyebilirsin."
+msgctxt "0uAy3Z"
+msgid "That’s plenty for a good start. You can add more once your page is live."
+msgstr ""
 
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/dashboard/subscribe-invite.tsx
@@ -3112,7 +3060,6 @@ msgid "From {read} of your {total} tickets, picked evenly."
 msgstr "{total} destek talebinden eşit şekilde seçilen {read} tanesi."
 
 #: src/components/dashboard/ticket-import.tsx
-#: src/components/setup/add-questions.tsx
 msgctxt "tewLvj"
 msgid "That file is over 4 MB. Export one month at a time."
 msgstr "Bu dosya 4 MB’tan büyük. Her seferinde bir aylık veriyi dışa aktar."
@@ -3305,17 +3252,6 @@ msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Devam et"
 
-#. Title while the first lesson of a company's new academy is written, over its name and the time left.
-#: src/components/lesson-writing.tsx
-msgctxt "FGtKWd"
-msgid "Writing your first lesson"
-msgstr "İlk dersini hazırlıyoruz"
-
-#: src/components/making-steps.tsx
-msgctxt "wNnnFa"
-msgid "Your first courses"
-msgstr "İlk kursların"
-
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx
 msgctxt "FZ4OdO"
@@ -3349,67 +3285,18 @@ msgctxt "CXRlIo"
 msgid "Print"
 msgstr "Yazdır"
 
-#. On a company's academy before it goes live, for its team: nobody else can open it yet.
+#. On a company's page before it goes live, for its team: nobody else can open it yet.
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
 msgstr "Yayında değil"
 
-#. The button that shows a company's academy to everyone.
+#. The button that shows a company's page to everyone.
 #: src/components/private-bar.tsx
 #: src/components/setup/go-live.tsx
 msgctxt "IHq0Pe"
 msgid "Go live"
 msgstr "Yayımla"
-
-#: src/components/setup/academy-writing.tsx
-#: src/components/setup/add-questions.tsx
-#: src/components/setup/known-so-far.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "Rkd_93"
-msgid "What customers ask you"
-msgstr "Müşterilerinin soruları"
-
-#. Under “Writing your academy”: whoever waits can close the page, and gets an email once the courses are written.
-#: src/components/setup/academy-writing.tsx
-msgctxt "QN_-9E"
-msgid "You can leave. We’ll email you when it’s ready."
-msgstr "Ayrılabilirsin. Hazır olduğunda sana e-posta göndereceğiz."
-
-#. Title while a company's courses are written, over the list where each one shows up.
-#: src/components/setup/academy-writing.tsx
-msgctxt "H_prue"
-msgid "Writing your academy"
-msgstr "Akademin hazırlanıyor"
-
-#. How many courses of a company's academy are written so far.
-#: src/components/setup/academy-writing.tsx
-msgctxt "ebYCdR"
-msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, one {# ders} other {# ders}}"
-
-#. When what a company typed or sent has no question about using what it sells.
-#: src/components/setup/add-questions.tsx
-msgctxt "frGhOh"
-msgid "We didn’t find a question we could answer. Try a few more."
-msgstr "Cevaplayabileceğimiz bir soru bulamadık. Birkaç tane daha dene."
-
-#: src/components/setup/add-questions.tsx
-msgctxt "0Gpxvn"
-msgid "One question on each line"
-msgstr "Her satıra bir soru"
-
-#. Two example questions, one on each line, in the box where a company types what its customers ask.
-#: src/components/setup/add-questions.tsx
-msgctxt "-edlKX"
-msgid "Can I freeze it?\nHow long does it keep?"
-msgstr "Dondurabilir miyim?\nNe kadar dayanır?"
-
-#. Opens a file: the support questions a company's help desk exports as a CSV.
-#: src/components/setup/add-questions.tsx
-msgctxt "Bn47AA"
-msgid "Support tickets (CSV)"
-msgstr "Destek kayıtları (CSV)"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"
@@ -3422,22 +3309,42 @@ msgctxt "frXzeW"
 msgid "What you offer"
 msgstr "Sundukların"
 
-#: src/components/setup/finish-later.tsx
-msgctxt "c6IvRW"
-msgid "Finish later"
-msgstr "Sonra tamamla"
+#. Title over the names of a company's products and services.
+#: src/components/setup/first-lesson.tsx
+#: src/components/setup/is-this-you.tsx
+msgctxt "c5ufq6"
+msgid "What you sell"
+msgstr "Sattıkların"
 
-#. Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.
-#: src/components/setup/go-live.tsx
-msgctxt "PJUC1X"
-msgid "Free. People learn on their own Zoonk plan."
-msgstr "Ücretsiz. Herkes kendi Zoonk paketinden öğrenir."
+#. Skips making a first lesson now, and opens the company's own page, which only its team sees.
+#: src/components/setup/first-lesson.tsx
+msgctxt "uQDRsY"
+msgid "Later"
+msgstr ""
 
-#. Title over the web address people will open a company's academy at.
+#. The button that starts a company's first lesson about its product, made of its own pictures.
+#: src/components/setup/first-lesson.tsx
+msgctxt "9ZZ_xa"
+msgid "Make your first lesson"
+msgstr ""
+
+#. Under “Your page is ready”, for a company's team, before anyone else can open it.
+#: src/components/setup/first-lesson.tsx
+msgctxt "TA50jq"
+msgid "Only you see it until you go live."
+msgstr ""
+
+#. Title over a company's name, logo and what it sells, once its page is made.
+#: src/components/setup/first-lesson.tsx
+msgctxt "hQDuoQ"
+msgid "Your page is ready"
+msgstr ""
+
+#. Under the title of the last step before a company's page opens to everyone: it costs nothing.
 #: src/components/setup/go-live.tsx
-msgctxt "2XxLhT"
-msgid "Your academy’s address"
-msgstr "Akademinin adresi"
+msgctxt "l9VBVT"
+msgid "Going live is free."
+msgstr ""
 
 #: src/components/setup/is-this-you.tsx
 msgctxt "G5e8UX"
@@ -3462,139 +3369,6 @@ msgctxt "9nolCI"
 msgid "Is this you?"
 msgstr "Bu şirket senin mi?"
 
-#. Title over the names of a company's products and services.
-#: src/components/setup/is-this-you.tsx
-#: src/components/setup/known-so-far.tsx
-msgctxt "c5ufq6"
-msgid "What you sell"
-msgstr "Sattıkların"
-
-#. On a product a company sells: we just found it on the website they added.
-#: src/components/setup/known-so-far.tsx
-msgctxt "PtU0Ta"
-msgid "Just found"
-msgstr "Yeni bulundu"
-
-#. Title of a panel with what we found out about a company from the websites and files it gave us.
-#: src/components/setup/known-so-far.tsx
-msgctxt "u5u90K"
-msgid "What we know so far"
-msgstr "Şimdiye kadar öğrendiklerimiz"
-
-#. Title over the guides and files that say how to use what a company sells. Empty until it gives us one.
-#: src/components/setup/known-so-far.tsx
-msgctxt "FYOOGO"
-msgid "How to use it"
-msgstr "Nasıl kullanılır"
-
-#: src/components/setup/known-so-far.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "uCgk-A"
-msgid "Help center or guides"
-msgstr "Yardım merkezi veya kılavuzlar"
-
-#. Title over the questions a company's customers ask most. Empty until it gives us some.
-#: src/components/setup/known-so-far.tsx
-msgctxt "JNCOEe"
-msgid "What customers ask"
-msgstr "Müşterilerin sordukları"
-
-#: src/components/setup/material-list.tsx
-msgctxt "gH15me"
-msgid "We couldn’t read it"
-msgstr "Okuyamadık"
-
-#. Under a website a company added that may be someone else's: until it shows the website is its own, its courses aren't written from it.
-#: src/components/setup/material-list.tsx
-msgctxt "9lkxvm"
-msgid "Show it’s yours and we’ll use it"
-msgstr "Sitenin sana ait olduğunu göster, biz de kullanalım"
-
-#. Under a company's website: how many of its products and services we found on it.
-#: src/components/setup/material-list.tsx
-msgctxt "VHwf8i"
-msgid "{count, number} things you sell"
-msgstr "Sattığın {count, number} ürün ve hizmet"
-
-#. Under a website a company added: the one or two products we found on it, such as “Found Halden Bikes”.
-#: src/components/setup/material-list.tsx
-msgctxt "rE3aWi"
-msgid "Found {products}"
-msgstr "Bulduklarımız: {products}"
-
-#: src/components/setup/material-list.tsx
-msgctxt "QtGX6t"
-msgid "Not used yet"
-msgstr "Henüz kullanılmıyor"
-
-#: src/components/setup/material-list.tsx
-msgctxt "0rwXw7"
-msgid "Web address"
-msgstr "Web adresi"
-
-#: src/components/setup/material-list.tsx
-msgctxt "MGuWjp"
-msgid "Another website"
-msgstr "Başka bir web sitesi"
-
-#: src/components/setup/material-list.tsx
-msgctxt "m4vqJl"
-msgid "Files"
-msgstr "Dosyalar"
-
-#. [asked-count] Under “What customers ask you”: how many different questions we have.
-#: src/components/setup/material-list.tsx
-msgctxt "askedCount"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# soru} other {# soru}}"
-
-#. Says why to add the questions customers ask: the courses answer them.
-#: src/components/setup/material-list.tsx
-msgctxt "ub2LfE"
-msgid "We answer the most common ones first"
-msgstr "En sık sorulanları önce cevaplıyoruz"
-
-#. Says why to add a help center or guides: what courses get from them.
-#: src/components/setup/material-list.tsx
-msgctxt "zf6mCj"
-msgid "Shows people how to use what you sell"
-msgstr "İnsanlara sattıklarını nasıl kullanacaklarını gösterir"
-
-#. Says why to add another website: we find the products sold there too.
-#: src/components/setup/material-list.tsx
-msgctxt "bDK7dM"
-msgid "Adds what you sell there"
-msgstr "Orada sattıklarını da ekler"
-
-#. Examples of files a company can give us to write its courses from.
-#: src/components/setup/material-list.tsx
-msgctxt "-Mxum_"
-msgid "Manuals, slides, brochures"
-msgstr "Kılavuzlar, sunumlar, broşürler"
-
-#: src/components/setup/material-list.tsx
-msgctxt "C2CIgC"
-msgid "Sending"
-msgstr "Gönderiliyor"
-
-#. The button that has a company's courses written from its website and everything it added.
-#: src/components/setup/material-step.tsx
-msgctxt "KUC89m"
-msgid "Build my academy"
-msgstr "Akademimi oluştur"
-
-#. Under “What else should we read?”: nothing more is needed, and what a company adds makes its courses better.
-#: src/components/setup/material-step.tsx
-msgctxt "SA-8ql"
-msgid "Your website is enough. More makes better courses."
-msgstr "Web siten yeterli. Eklediklerin kursları daha iyi hâle getirir."
-
-#. Title over a company's websites, files and guides that we read before writing its courses.
-#: src/components/setup/material-step.tsx
-msgctxt "tgdVy0"
-msgid "What else should we read?"
-msgstr "Başka neleri okuyalım?"
-
 #. Title while we read the website of a company that just typed its address, before we show who we think it is.
 #: src/components/setup/reading-website.tsx
 msgctxt "scpz1-"
@@ -3606,34 +3380,17 @@ msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Geri dön"
 
-#. Title where a company's team logs in to go on setting up its academy. {website} is like “acme.com”.
+#. Title where a company's team logs in to go on setting up its page. {website} is like “acme.com”.
 #: src/components/setup/setup-gate.tsx
 msgctxt "cOx446"
 msgid "Log in to go on with {website}"
 msgstr "{website} ile devam etmek için giriş yap"
 
-#. Title for someone logged in with an account that isn't on the team setting up a company's academy. {website} is like “acme.com”.
+#. Title for someone logged in with an account that isn't on the team setting up a company's page. {website} is like “acme.com”.
 #: src/components/setup/setup-gate.tsx
 msgctxt "NnSZn4"
 msgid "Someone else is setting up {website}"
 msgstr "{website} için kurulumu başka biri yapıyor"
-
-#. Over the ways to show that a website a company just added is its own. Until then nothing is written from it.
-#: src/components/setup/source-sheet.tsx
-msgctxt "NFYuQq"
-msgid "Is it yours? Show it and we’ll use it."
-msgstr "Site sana mı ait? Bunu göster, biz de kullanalım."
-
-#. Under the address of a company's help center or shop, which its website links to.
-#: src/components/setup/suggested-row.tsx
-msgctxt "C9SxsE"
-msgid "Linked from your website"
-msgstr "Web sitenden bağlantı verilmiş"
-
-#: src/components/setup/suggested-row.tsx
-msgctxt "jCnGlZ"
-msgid "Add {title}"
-msgstr "{title} ekle"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
@@ -3719,17 +3476,17 @@ msgctxt "t3-uxb"
 msgid "We couldn’t read {website}"
 msgstr "{website} sitesini okuyamadık"
 
-#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to build the company's academy.
+#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the company's page.
 #: src/components/unclaimed-state.tsx
-msgctxt "4u11mr"
-msgid "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy."
-msgstr "Sana ait olduğunu kanıtladıktan sonra, şirketinin akademisini oluşturmak için tek bir cümle ya da dosya yeterli."
+msgctxt "wlXDJK"
+msgid "Once you’ve shown it’s yours, one sentence or a file is enough to make your page."
+msgstr ""
 
-#. Title for a website, such as a government's or a person's own, whose academy we build only once whoever runs it says so. {website} is like “acme.com”.
+#. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
-msgctxt "oh-Auh"
-msgid "Only the owner of {website} can build its academy"
-msgstr "{website} için akademiyi yalnızca sahibi oluşturabilir"
+msgctxt "NMpRRu"
+msgid "Only the owner of {website} can make its page"
+msgstr ""
 
 #. The name of the page where a company teaches its customers. {company} is the company's name, like “Halden Bikes”: put it wherever your language puts a name beside “academy”.
 #: src/lib/academy-name.ts

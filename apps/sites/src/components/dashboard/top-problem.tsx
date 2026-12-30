@@ -6,10 +6,9 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useAskedLabel } from "./asked-count";
-import { WriteCourseButton } from "./courses/write-course-button";
 
 /** What to do first: the problem most people have that no lesson answers. */
-export function TopProblem({ canWrite, problem }: { canWrite: boolean; problem: ProblemSummary }) {
+export function TopProblem({ problem }: { problem: ProblemSummary }) {
   const t = useExtracted();
   const asked = useAskedLabel(problem);
 
@@ -26,16 +25,12 @@ export function TopProblem({ canWrite, problem }: { canWrite: boolean; problem: 
           </LearnLink>
         </h2>
       </div>
-      {canWrite ? (
-        <WriteCourseButton problemId={problem.id} />
-      ) : (
-        <LearnLink
-          className={cn(buttonVariants({ size: "lg" }), "shrink-0")}
-          href={`/dashboard/problems/${problem.id}`}
-        >
-          {t("View problem")}
-        </LearnLink>
-      )}
+      <LearnLink
+        className={cn(buttonVariants({ size: "lg" }), "shrink-0")}
+        href={`/dashboard/problems/${problem.id}`}
+      >
+        {t("View problem")}
+      </LearnLink>
     </Surface>
   );
 }

@@ -35,13 +35,13 @@ export async function SetupGate({ loggedOut, website }: { loggedOut: boolean; we
         loggedOut
           ? t({
               description:
-                "Title where a company's team logs in to go on setting up its academy. {website} is like “acme.com”.",
+                "Title where a company's team logs in to go on setting up its page. {website} is like “acme.com”.",
               message: "Log in to go on with {website}",
               values: { website },
             })
           : t({
               description:
-                "Title for someone logged in with an account that isn't on the team setting up a company's academy. {website} is like “acme.com”.",
+                "Title for someone logged in with an account that isn't on the team setting up a company's page. {website} is like “acme.com”.",
               message: "Someone else is setting up {website}",
               values: { website },
             })

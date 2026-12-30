@@ -4,17 +4,13 @@ import { z } from "zod";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Json } from "../_utils/resolved-change";
 
-const line = z.string().trim().min(1).max(PAGE_LIMITS.line);
-const about = z.string().trim().min(1).max(PAGE_LIMITS.about);
-
 /** What the company's page says of a product in one language. */
-export const productSaidSchema = z.strictObject({ about: about.nullable(), line });
+export const productSaidSchema = z.strictObject({
+  line: z.string().trim().min(1).max(PAGE_LIMITS.line),
+});
 
 /** What it says of a new one, by language. */
-export const newProductWords = z.partialRecord(
-  z.enum(SUPPORTED_LOCALES),
-  productSaidSchema.extend({ about: about.nullable().default(null) }),
-);
+export const newProductWords = z.partialRecord(z.enum(SUPPORTED_LOCALES), productSaidSchema);
 
 export function firstLine(words: z.infer<typeof newProductWords> = {}): string | undefined {
   return Object.values(words)[0]?.line;

@@ -2,9 +2,9 @@ import { type PageJob } from "@zoonk/core/brands/pages/request-page";
 import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { settleEach } from "../../_shared/workflow-report";
-import { startAcademy } from "../academy/start-academy";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import { saveBrandLogoStep } from "../steps/logo-steps";
+import { findProductPicturesStep } from "../steps/website-steps";
 import {
   assessPageStep,
   beginPageStep,
@@ -12,7 +12,6 @@ import {
   describeCompanyStep,
   findPageProductsStep,
   findProductsAgainStep,
-  publishPageStep,
   publishTranslatedPageStep,
   readSiteAgainStep,
   saveFoundCompanyStep,
@@ -23,7 +22,7 @@ import {
 
 type Reading = Parameters<typeof findPageProductsStep>[0];
 
-/** One page in one language, before its courses. */
+/** One page in one language. */
 const PAGE_MICROS = 30_000;
 
 type Run = PageJob & { holdId: string | null; runId: string };
@@ -46,29 +45,12 @@ async function findProducts(input: Reading, searched: boolean) {
   return { ...reading, ...(more ? await findPageProductsStep(reading) : found) };
 }
 
-/** Understands the company and stops, for whoever typed its website to check. */
-async function findCompany(
-  input: Parameters<typeof findProducts>[0] & { kind: string },
-  searched: boolean,
-): Promise<void> {
-  const [company, found] = await Promise.all([
-    describeCompanyStep(input),
-    findProducts(input, searched),
-  ]);
-
-  const { kind } = input;
-
-  if (await deliverCourseContent(saveFoundCompanyStep({ ...found, company, kind }))) {
-    await deliverCourseContent(saveBrandLogoStep(input.organizationId));
-  }
-}
-
-/** Whether a page is up now, or a company waits for its people to go on. Null when neither. */
-async function readWebsite({ holdId, ...run }: Run): Promise<"company" | "page" | null> {
+/** Whether we understood the company its website is about. */
+async function readWebsite({ holdId, ...run }: Run): Promise<boolean> {
   const start = await deliverCourseContent(beginPageStep(run));
 
   if (!start) {
-    return null;
+    return false;
   }
 
   const site =
@@ -76,42 +58,32 @@ async function readWebsite({ holdId, ...run }: Run): Promise<"company" | "page" 
 
   if (!site) {
     await deliverCourseContent(closePageStep({ ...run, state: "unreadable" }));
-    return null;
+    return false;
   }
 
   const assessment = await deliverCourseContent(assessPageStep({ ...run, holdId, site }));
 
   if (!assessment) {
-    return null;
+    return false;
   }
 
   const reading = { ...run, ...assessment, holdId, site };
-  const searched = !start.site;
 
-  if (start.stopsAtCompany) {
-    await findCompany(reading, searched);
-    return "company";
-  }
+  const [company, found] = await Promise.all([
+    describeCompanyStep(reading),
+    findProducts(reading, !start.site),
+  ]);
 
-  const page = { ...(await findProducts(reading, searched)), kind: assessment.kind };
-  return (await deliverCourseContent(publishPageStep(page))) ? "page" : null;
+  return deliverCourseContent(saveFoundCompanyStep({ ...found, company, kind: assessment.kind }));
 }
 
-/** A page that's up already gets one more language. Whether it did. */
-async function addLanguage({ holdId, ...run }: Run): Promise<boolean> {
+/** A page that's up already gets one more language. */
+async function addLanguage({ holdId, ...run }: Run): Promise<void> {
   const translated = await translatePageStep({ ...run, holdId });
 
   if (translated) {
     await deliverCourseContent(publishTranslatedPageStep({ ...run, translated }));
   }
-
-  return translated !== null;
-}
-
-/** Whether a page is up, new or in one more language. */
-async function makePage(run: Run): Promise<boolean> {
-  const read = await readWebsite(run);
-  return read === "page" || (read === null && (await addLanguage(run)));
 }
 
 /** A page that's up keeps what it has until its products are found again. Whether they were. */
@@ -135,13 +107,15 @@ export async function brandPageWorkflow(job: PageJob) {
   const run = { ...job, holdId, runId };
 
   try {
-    const isReady = job.again ? await remakePage(run) : await makePage(run);
+    const isRead = job.again ? await remakePage(run) : await readWebsite(run);
 
-    if (isReady) {
+    if (isRead) {
       await settleEach({
-        academy: startAcademy(job.organizationId),
         logo: deliverCourseContent(saveBrandLogoStep(job.organizationId)),
+        pictures: deliverCourseContent(findProductPicturesStep(job.organizationId)),
       });
+    } else if (!job.again) {
+      await addLanguage(run);
     }
   } catch (error) {
     await deliverCourseContent(closePageStep({ ...job, runId, state: "unreadable" }));
