@@ -3,16 +3,21 @@ package com.zoonk.android.feature.research
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,7 +37,6 @@ import com.zoonk.android.feature.onboarding.UPLOAD_ID
 import com.zoonk.android.feature.onboarding.pastedTitle
 import com.zoonk.android.feature.onboarding.uploadAllowance
 import com.zoonk.android.feature.onboarding.uploadAskOf
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -58,7 +62,6 @@ class UploadRequestFlowTest {
     private val api = FakeOnboardingApi()
     private val goalId = UUID.fromString(GOAL_ID)
     private var request = uploadAskOf()
-    private var layout by mutableStateOf(SuggestionLayout.Panel)
     private var allowance by mutableStateOf<AllowanceResponse?>(null)
 
     private fun show(readAllowance: (() -> AllowanceResponse)? = null) {
@@ -73,13 +76,18 @@ class UploadRequestFlowTest {
                     request,
                     store,
                     visit = 0,
-                    layout,
                     onCreateAccount = {},
                     onSubscribe = {},
                     allowance = allowance,
                 )
             }
         }
+        openRequest()
+    }
+
+    private fun openRequest() {
+        rule.onNodeWithText(appString(R.string.research_notice_title)).performClick()
+        rule.waitForIdle()
     }
 
     /** The words in the ask's box are the material: typed, then sent with the ask's own action. */
@@ -99,13 +107,16 @@ class UploadRequestFlowTest {
     private fun thanks() = rule.onNodeWithText(appString(R.string.research_upload_thanks))
 
     @Test
-    fun wordsTypedStayWhenTheAskMovesBetweenTheSheetAndThePanel() {
+    fun wordsTypedStayWhenTheUploadSheetIsReopened() {
         show()
         rule.onNode(hasSetTextAction()).performTextInput("Edital 2027")
 
-        layout = SuggestionLayout.Line
+        rule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
+            .onFirst()
+            .performSemanticsAction(SemanticsActions.Dismiss)
         rule.waitForIdle()
-        layout = SuggestionLayout.Panel
+        openRequest()
 
         rule.onNodeWithText("Edital 2027").assertIsDisplayed()
     }
@@ -188,7 +199,9 @@ class UploadRequestFlowTest {
 
         sendWords("Edital 2027")
 
-        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
+        val sheet = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, appString(R.string.research_upload_label))
+        val unread = hasText(appString(R.string.onboarding_material_unread_one, "Edital"))
+        rule.onNode(unread and hasAnyAncestor(sheet)).assertIsDisplayed()
         thanks().assertDoesNotExist()
         assertEquals(emptyList<List<UUID>>(), api.researchAnswers)
     }
@@ -205,6 +218,7 @@ class UploadRequestFlowTest {
 
         thanks().assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).performClick()
         rule.onNode(hasSetTextAction()).assertIsDisplayed()
     }
 
@@ -217,6 +231,7 @@ class UploadRequestFlowTest {
         rule.mainClock.advanceTimeBy(READ_CHECK_MS)
         rule.waitForIdle()
 
+        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).performClick()
         val adding = CompletableDeferred<Unit>()
         api.attachGate = adding
         sendWords("Edital 2027")
@@ -255,7 +270,7 @@ class UploadRequestFlowTest {
     }
 
     @Test
-    fun aLostResponseUsesTheLastUploadEvenWhenTodayStillShowsOneLeft() {
+    fun aLostResponseUsesTheLastUploadEvenWhenLearnStillShowsOneLeft() {
         allowance = uploadAllowance(1)
         api.attachFailure = ApiException(ApiError.Unavailable)
         show { uploadAllowance(if (api.attachRequests.isEmpty()) 1 else 0) }

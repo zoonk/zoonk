@@ -5,6 +5,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -25,8 +26,9 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.NoticeListRow
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.RowPicture
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 
 /**
@@ -39,34 +41,54 @@ internal fun LearnRebuildRow(state: LearnNoticeState) {
     val rebuild =
         state.read.learn.rebuild
             ?.shown ?: return
-    val retry = viewModel.rebuildRetry(state.read)
-
-    NoticeListRow(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { rowModifier ->
+    val title = stringResource(rebuild.title)
+    val row = Modifier.bleed(LIST_ITEM_INSET).semantics { liveRegion = LiveRegionMode.Polite }
+    if (!rebuild.stopped) {
         ListRow(
-            headline = { Text(stringResource(rebuild.title)) },
-            modifier = rowModifier.bleed(LIST_ITEM_INSET),
-            // The way on is a line of its own under the words, as Plan's notice has it, and counts as one of the row's
-            // lines: beside a title and a line its mark sits on the title's, beside a guest's lone title it's centered.
-            supporting = {
-                val line = if (rebuild.stopped && retry == RebuildRetryPhase.Failed) R.string.suggestion_save_failed else rebuild.body
-                line?.let { Text(stringResource(it)) }
-                if (rebuild.stopped) {
-                    StoppedRebuildAction(
-                        rebuild,
-                        retrying = retry == RebuildRetryPhase.Pending,
-                        onRetry = { viewModel.retryRebuild(state.read) },
-                        onCreateAccount = { state.navigate(AppRoute.Login) },
-                    )
-                }
-            },
+            headline = { Text(title) },
+            modifier = row,
+            supporting = { rebuild.body?.let { Text(stringResource(it)) } },
+            leadingIsGlyph = false,
             leading = {
-                if (rebuild.stopped) {
-                    PlaceMark(rebuild.stoppedMark, tint = rebuild.stoppedTint(MaterialTheme.colorScheme.onSurfaceVariant))
-                } else {
-                    CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
-                }
+                RowPicture { CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp) }
             },
         )
+        return
+    }
+
+    key(state.read.noticeVisit(), rebuild) {
+        SheetRow(
+            title = title,
+            row = { open ->
+                ListRow(
+                    headline = { Text(title) },
+                    modifier = row,
+                    onClick = open,
+                    leadingIsGlyph = false,
+                    leading = {
+                        RowPicture {
+                            PlaceMark(
+                                rebuild.stoppedMark,
+                                tint = rebuild.stoppedTint(MaterialTheme.colorScheme.onSurfaceVariant),
+                            )
+                        }
+                    },
+                )
+            },
+        ) { close ->
+            val retry = viewModel.rebuildRetry(state.read)
+            val line = if (retry == RebuildRetryPhase.Failed) R.string.suggestion_save_failed else rebuild.body
+            line?.let { Text(stringResource(it)) }
+            StoppedRebuildAction(
+                rebuild,
+                retrying = retry == RebuildRetryPhase.Pending,
+                onRetry = { viewModel.retryRebuild(state.read) },
+                onCreateAccount = {
+                    close()
+                    state.navigate(AppRoute.Login)
+                },
+            )
+        }
     }
 }
 

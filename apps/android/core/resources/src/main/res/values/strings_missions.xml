@@ -83,9 +83,9 @@
     <string name="missions_blocked_language">Start a language first</string>
     <string name="missions_blocked_exam">Start an exam first</string>
     <string name="missions_blocked_not_yet">After a few lessons</string>
-    <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
+    <!-- After completing a mission, the next one to do, as in "Next: Personalize". -->
     <string name="missions_next">Next: %1$s</string>
-    <!-- Replaces Today's Missions row once every onboarding mission is done or skipped. -->
+    <!-- Replaces Learn's Missions row once every onboarding mission is done or skipped. -->
     <string name="missions_daily_tomorrow">Daily missions start tomorrow.</string>
     <string name="missions_skip_mission">Skip this mission</string>
     <string name="missions_skip_step">Skip a step</string>

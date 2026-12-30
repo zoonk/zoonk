@@ -1,13 +1,11 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,7 +68,6 @@ import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
-import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.LearnCover as Turn
 
@@ -90,7 +87,7 @@ internal fun LearnStage(
     val road = picked?.road ?: day.road
     val lead = day.next?.toPathStop()?.takeIf { day.cover == Turn.STOP && picked == null }
     val all = { actions.navigate(AppRoute.Plan()) }
-    Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (road != null) {
             val days =
                 day.countdown
@@ -104,14 +101,15 @@ internal fun LearnStage(
                 }
             }, onGoal = all, selectedStage = picked?.stage?.number)
         }
-        Column(Modifier.padding(horizontal = pageMargin())) {
+        Column(Modifier.pageItem()) {
             if (road != null) {
                 FlowRow(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     FlowRow(
+                        modifier = Modifier.padding(end = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -125,10 +123,8 @@ internal fun LearnStage(
                             stage?.subject?.let { Eyebrow(it, filled = true) }
                         }
                     }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        TextButton(onClick = all, edge = ButtonEdge.End, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
-                            Text(stringResource(R.string.navigation_plan))
-                        }
+                    TextButton(onClick = all, edge = ButtonEdge.End, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
+                        Text(stringResource(R.string.navigation_plan))
                     }
                 }
             }

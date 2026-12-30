@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,9 +45,9 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
 import com.zoonk.android.ui.format.currentLocale
@@ -67,7 +66,7 @@ internal fun LearnMissions(
     val missions = model.read.missions
     val onboarding = model.onboardingMissions
     if (onboarding != null && aside.missions != null) {
-        OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
+        OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET), besideLessons = !full) {
             aside.sheets.onboardingMissions.value = true
         }
     } else if (model.dailyMissionsTomorrow) {
@@ -138,6 +137,17 @@ internal fun LearnOnboardingMissionsSheet(
     if (open) OnboardingMissionsSheet(missions, aside.buddyName, actions, onDismiss = { open = false })
 }
 
+@Composable
+internal fun LearnPageMission(
+    model: LearnModel,
+    aside: LearnAsideState,
+    besideLessons: Boolean,
+) {
+    val mission = model.pageMission ?: return
+    val offer = aside.page ?: return
+    PageMissionRow(mission, offer, Modifier.bleed(LIST_ITEM_INSET), besideLessons) { aside.sheets.page.value = true }
+}
+
 /** The sheet of one's own page, above the panes as the missions' is. */
 @Composable
 internal fun LearnPageMissionSheet(
@@ -184,7 +194,7 @@ private fun LimitRow(
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
                 leadingIsGlyph = false,
-                leading = { Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { PlaceMark(R.drawable.ic_lock) } },
+                leading = { RowPicture { PlaceMark(R.drawable.ic_lock) } },
                 meta = {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         AllowanceCells(shown.left, shown.total)
@@ -214,7 +224,7 @@ internal fun QuietRow(
 ) {
     val quiet = model.read.learn.quiet ?: return
     if (quiet.kind == LearnQuietRow.Kind.PRONUNCIATION) {
-        LanguagePracticeNotice(model.goalId, aside.pronunciation, SuggestionLayout.Line, aside.navigate)
+        LanguagePracticeNotice(model.goalId, aside.pronunciation, aside.navigate)
     }
     if (quiet.kind == LearnQuietRow.Kind.ALLOWANCE) {
         model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) } }
@@ -233,7 +243,7 @@ internal fun QuietRow(
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         leadingIsGlyph = false,
         leading = {
-            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+            RowPicture {
                 KindMark(if (mistakes) LearnKind.Mistakes else LearnKind.Review)
             }
         },

@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.fadingHorizontalScroll
@@ -108,7 +109,16 @@ internal fun AllStages(
             stages?.progress?.let { GoalShareMark(it) }
         }
     }, actions = {
-        adjust?.let { OutlinedButton(onClick = it, size = ButtonSize.Small) { Text(stringResource(R.string.plan_adjust_plan)) } }
+        adjust?.let {
+            val label = stringResource(R.string.plan_adjust_plan)
+            if (isLargeText()) {
+                OutlinedIconButton(onClick = it, size = ButtonSize.Small) {
+                    Icon(painterResource(R.drawable.ic_tune), contentDescription = label)
+                }
+            } else {
+                OutlinedButton(onClick = it, size = ButtonSize.Small) { Text(label) }
+            }
+        }
         GoalMenu(page.goal, atLimit, saving, status, rename) { closing ->
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.plan_details)) },
@@ -304,19 +314,24 @@ private fun StageLine(
 
 @Composable
 private fun StageRange(stage: GoalStageRow) {
+    val done = stage.state == StageState.DONE
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .background(colors.surface, CircleShape)
-            .border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape)
+            .background(if (done) colors.tertiary else colors.surface, CircleShape)
+            .then(if (done) Modifier else Modifier.border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape))
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        RoadNumber(stage.number)
-        Spacer(Modifier.size(3.dp, 12.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape))
-        RoadNumber(stage.lastNumber)
+        RoadNumber(stage.number, filled = done)
+        if (done) {
+            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.background)
+        } else {
+            Spacer(Modifier.size(3.dp, 12.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape))
+        }
+        RoadNumber(stage.lastNumber, filled = done)
     }
 }

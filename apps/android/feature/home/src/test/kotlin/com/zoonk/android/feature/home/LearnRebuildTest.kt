@@ -18,7 +18,6 @@ import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.session.learnResponse
 import com.zoonk.android.feature.stages.FakePlanApi
 import com.zoonk.android.feature.stages.PlanApi
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Learn
@@ -50,12 +49,12 @@ class LearnRebuildTest {
         learn = learn.copy(rebuild = Learn.Rebuild.FAILED)
         rule.waitForIdle()
 
-        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
+        openRetry()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertExists()
     }
 
     @Test
-    fun aRebuildThatStopsBeforeTodaySeesItPreparingCanBeRetriedAgain() {
+    fun aRebuildThatStopsBeforeLearnSeesItPreparingCanBeRetriedAgain() {
         val response = CompletableDeferred<String>()
         val failed = failedRebuild()
         learn(response) { failed }
@@ -64,7 +63,6 @@ class LearnRebuildTest {
         retry.performClick()
         rule.runOnIdle { response.complete("run") }
 
-        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
         retry.assertIsEnabled()
     }
 
@@ -80,9 +78,9 @@ class LearnRebuildTest {
             learn = learn.copy(goal = learn.goal.copy(id = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01")))
         }
 
+        openRetry()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertIsEnabled()
         rule.runOnIdle { response.complete("run") }
-        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertIsEnabled()
     }
 
@@ -112,6 +110,11 @@ class LearnRebuildTest {
         rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertDoesNotExist()
     }
 
+    private fun openRetry() {
+        rule.onNodeWithText(appString(R.string.plan_try_again)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).performClick()
+    }
+
     private fun learn(
         response: CompletableDeferred<String>? = null,
         read: () -> Learn,
@@ -119,8 +122,9 @@ class LearnRebuildTest {
         val viewModel = viewModel(response)
         rule.setContent {
             val state = LearnNoticeState(read().toRead(), settled = true, viewModel = viewModel, navigate = {})
-            ZoonkTheme { LearnNotice(state, SuggestionLayout.Line) }
+            ZoonkTheme { LearnNotice(state) }
         }
+        openRetry()
         return viewModel
     }
 

@@ -37,7 +37,7 @@ internal fun PlanSkippedSection(
             headline = { SkippedTitle(stringResource(R.string.plan_skipped_fold)) },
             onClick = { open = !open },
             expanded = open,
-            meta = if (skipped.lessons > 0) ({ Text(lessonCount(skipped.lessons.toInt())) }) else null,
+            supporting = if (skipped.lessons > 0) ({ Text(lessonCount(skipped.lessons.toInt())) }) else null,
         )
         if (open) {
             skipped.rows.forEach { row ->

@@ -276,8 +276,6 @@
     "StudyNextHold.limit.tier",
     "TargetDateOutOfRangeError.error.details.bound",
     "TeachingChange.status",
-    "Today.lessonStatus",
-    "Today.rebuild",
     "TutorFigure.status",
     "TutorToolOffer",
     "TutorToolOfferCountry.kind",
@@ -499,7 +497,6 @@
     "StudyStoryGoalShare.kind",
     "StudyStoryGoalShare.level",
     "TestOut.celebration.reached.level.color",
-    "Today.progress",
     "UnitCalls.mock",
     "WritingPacing.source",
     "WritingPromptOutput.keySource"
@@ -511,8 +508,5 @@
     "GptLiveCue.channel",
     "GptLiveEndResponse.endReason"
   ],
-  "No screen of the app reads it yet. The one that does decides.": [
-    "GoalStage.state",
-    "Today.notice"
-  ]
+  "No screen of the app reads it yet. The one that does decides.": ["GoalStage.state"]
 }

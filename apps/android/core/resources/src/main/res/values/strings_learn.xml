@@ -61,7 +61,6 @@
     <string name="learn_notice_exam_choice">Exam choice</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
     <string name="learn_exam_choice_made">%1$s is in your plan.</string>
-    <string name="learn_exam_choice_choose">Choose</string>
     <string name="learn_plan_use_my_date">Use my date</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->

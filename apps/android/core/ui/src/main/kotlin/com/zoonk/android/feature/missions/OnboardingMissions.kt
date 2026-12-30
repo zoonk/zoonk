@@ -52,12 +52,12 @@ import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.scaffold.CloseButton
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OnboardingMission
 import com.zoonk.api.models.OnboardingMissions
@@ -257,6 +257,7 @@ fun OnboardingMissionsRow(
     buddy: BuddyLook,
     buddyName: String,
     modifier: Modifier = Modifier,
+    besideLessons: Boolean,
     open: () -> Unit,
 ) {
     val title = stringResource(R.string.learn_missions_row)
@@ -266,10 +267,10 @@ fun OnboardingMissionsRow(
         modifier = modifier,
         onClick = open,
         leadingIsGlyph = false,
-        leading = { MissionMark(current.done.toInt(), current.total.toInt(), buddy) },
+        leading = { MissionMark(current.done.toInt(), current.total.toInt(), buddy, besideLessons) },
         supporting =
             missions.next?.let { next ->
-                { Text(stringResource(R.string.missions_next, onboardingStepName(next.step.value, buddyName))) }
+                { Text(onboardingStepName(next.step.value, buddyName)) }
             },
         meta = { DoneOfTotal(current.done.toInt(), current.total.toInt()) },
     )
@@ -281,7 +282,8 @@ fun DailyMissionsTomorrow(modifier: Modifier = Modifier) {
     ListRow(
         headline = { Text(stringResource(R.string.missions_daily_tomorrow), color = MaterialTheme.colorScheme.onSurfaceVariant) },
         modifier = modifier,
-        leading = { PlaceMark(R.drawable.ic_event_available) },
+        leading = { RowPicture { PlaceMark(R.drawable.ic_event_available) } },
+        leadingIsGlyph = false,
     )
 }
 

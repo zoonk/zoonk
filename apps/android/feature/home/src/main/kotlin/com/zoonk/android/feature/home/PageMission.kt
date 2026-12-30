@@ -16,9 +16,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.feature.missions.DoneOfTotal
 import com.zoonk.android.feature.missions.MissionDashes
+import com.zoonk.android.feature.missions.MissionRowRing
 import com.zoonk.android.feature.missions.MissionStepRow
 import com.zoonk.android.feature.people.OwnPageStore
 import com.zoonk.android.feature.people.PersonPhoto
@@ -31,7 +31,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
-import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.api.models.PageMission
 import com.zoonk.api.models.PageMissionStep
 import kotlinx.coroutines.launch
@@ -110,6 +109,7 @@ internal fun PageMissionRow(
     mission: PageMission,
     offer: PageOffer,
     modifier: Modifier = Modifier,
+    besideLessons: Boolean = false,
     open: () -> Unit,
 ) {
     val done = mission.steps.count { it.isDone }
@@ -124,10 +124,9 @@ internal fun PageMissionRow(
         onClick = open,
         leadingIsGlyph = false,
         leading = {
-            val size = rowMarkSize()
-            MissionsRing(done, mission.steps.size, Modifier.size(size)) { PersonPhoto(offer.name, offer.photo, size * PHOTO_SHARE) }
+            MissionRowRing(done, mission.steps.size, besideLessons) { size -> PersonPhoto(offer.name, offer.photo, size) }
         },
-        supporting = next?.let { { Text(stringResource(R.string.missions_next, it.label())) } },
+        supporting = next?.let { { Text(it.label()) } },
         meta = { DoneOfTotal(done, mission.steps.size) },
     )
 }
@@ -176,5 +175,3 @@ internal fun PageMissionSheet(
         }
     }
 }
-
-private const val PHOTO_SHARE = 0.75f

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Names Today's notice when research needs the learner to upload a document. -->
+    <!-- Names Learn’s notice when research needs the learner to upload a document. -->
     <string name="research_upload_label">Your plan needs a document</string>
-    <!-- Opens the upload ask from Today's notice line. -->
-    <string name="research_upload_open">Upload</string>
     <string name="research_upload_thanks">Thanks. We’re reading it now, and your plan will update in a few minutes.</string>
     <string name="research_not_now">Not now</string>
     <!-- In the box under a study request: the words typed or pasted are the material. -->
@@ -22,6 +20,6 @@
     <string name="research_guide_body">Upload the official guide so your plan follows the real exam.</string>
     <string name="research_guide_action">Upload the official guide</string>
     <string name="research_unverified_title">We couldn’t confirm your exam’s details</string>
-    <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
+    <!-- Names Learn’s notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">What changed</string>
 </resources>

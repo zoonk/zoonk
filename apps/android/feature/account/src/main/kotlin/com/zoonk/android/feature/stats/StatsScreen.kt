@@ -275,7 +275,7 @@ private fun statsEmpty(
     return when {
         !empty -> null
         page == StatsPage.Overview -> R.string.stats_start_lesson
-        else -> R.string.stats_go_to_today
+        else -> R.string.navigation_learn
     }
 }
 

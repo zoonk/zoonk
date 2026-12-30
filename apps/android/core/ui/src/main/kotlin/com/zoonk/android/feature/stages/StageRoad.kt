@@ -385,14 +385,14 @@ fun RoadSymbol(
 fun RoadNumber(
     number: Long,
     active: Boolean = false,
-    current: Boolean = false,
+    filled: Boolean = false,
 ) {
     val style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
     Text(
         formatNumber(number.toDouble(), currentLocale()),
         Modifier.padding(horizontal = 2.dp),
         style = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold),
-        color = if (current) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+        color = if (filled) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
     )
