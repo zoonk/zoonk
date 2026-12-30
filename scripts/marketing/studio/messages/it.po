@@ -140,37 +140,37 @@ msgstr "Richiede Zoonk Plus"
 #: src/demo/booking-hours.tsx
 msgctxt "brandDemo.w6dLvN"
 msgid "Pick a time"
-msgstr ""
+msgstr "Scegli un orario"
 
 #. The title of a made-up booking app's day: the people coming tomorrow.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.MtrTNy"
 msgid "Tomorrow"
-msgstr ""
+msgstr "Domani"
 
 #. In a made-up booking app: a client moved their visit to another day.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.tJD2B0"
 msgid "Moved"
-msgstr ""
+msgstr "Spostato"
 
 #. In a made-up booking app: a client answered that they are coming tomorrow.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.Tw83HA"
 msgid "Coming"
-msgstr ""
+msgstr "In arrivo"
 
 #. A row in a made-up booking app's settings.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.SPQl8O"
 msgid "Opening hours"
-msgstr ""
+msgstr "Orari di apertura"
 
 #. A row in a made-up booking app's settings: what it does and what each costs.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.xJ3KPr"
 msgid "Services and prices"
-msgstr ""
+msgstr "Servizi e prezzi"
 
 #. A booking app's product.
 #: src/demo/booking-screens.tsx
@@ -190,48 +190,48 @@ msgstr "Acconti"
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.M55cZV"
 msgid "Your team"
-msgstr ""
+msgstr "Il tuo team"
 
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "Impostazioni"
 
 #. Under a reminder in a made-up booking app: how and when it goes out.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.1SF3qJ"
 msgid "By text, at 10:00"
-msgstr ""
+msgstr "Via SMS, alle 10:00"
 
 #. A reminder a made-up booking app sends its clients, one day before.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.0M19Mc"
 msgid "The day before"
-msgstr ""
+msgstr "Il giorno prima"
 
 #. Under a reminder in a made-up booking app: how it goes out.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.K9XcEK"
 msgid "By text"
-msgstr ""
+msgstr "Via SMS"
 
 #. A reminder a made-up booking app sends its clients, two hours before.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.GFZY11"
 msgid "Two hours before"
-msgstr ""
+msgstr "Due ore prima"
 
 #. The text message a made-up booking app sends a client the day before. Keep the name.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.CmKBjA"
 msgid "Hi Ana! See you tomorrow at 9:00. Can you still make it?"
-msgstr ""
+msgstr "Ciao Ana! Ci vediamo domani alle 9:00. Riesci ancora a venire?"
 
 #. Under a switch in a made-up booking app that asks clients for a deposit.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.MftnG2"
 msgid "When someone books"
-msgstr ""
+msgstr "Quando qualcuno prenota"
 
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
@@ -239,45 +239,45 @@ msgstr ""
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
-msgstr ""
+msgstr "Richiedi un acconto"
 
 #. In a drawn chat, what somebody at a made-up booking app types to their own AI, such as Claude.
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.7hzgna"
 msgid "Show people how to ask for a deposit. Do it in our app and take a picture at each step."
-msgstr ""
+msgstr "Mostra alle persone come richiedere un acconto. Fallo nella nostra app e scatta una foto a ogni passaggio."
 
 #. In the drawn chat, the AI's answer. Under it is each picture it took, with the line it wrote.
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.poANx2"
 msgid "Done. Here’s your lesson:"
-msgstr ""
+msgstr "Fatto. Ecco la tua lezione:"
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.lTiMw4"
 msgid "What you’ll have: something paid before the day."
-msgstr ""
+msgstr "Cosa otterrai: un pagamento anticipato."
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.4Ly8ZU"
 msgid "Open Settings, then Deposits."
-msgstr ""
+msgstr "Apri Impostazioni, poi Acconti."
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.uqr0V3"
 msgid "Turn on Ask for a deposit."
-msgstr ""
+msgstr "Attiva Richiedi un acconto."
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.2L2CKH"
 msgid "Book an hour yourself to see it."
-msgstr ""
+msgstr "Prenota un’ora per vedere come funziona."
 
 #. On the drawn chat's button, which publishes what the AI made.
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.WCaf5C"
 msgid "Approve"
-msgstr ""
+msgstr "Approva"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
@@ -289,7 +289,7 @@ msgstr "Evitare prenotazioni all’ultimo minuto"
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.H2G47F"
 msgid "Remind everyone the day before"
-msgstr ""
+msgstr "Invia un promemoria a tutti il giorno prima"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
@@ -315,24 +315,24 @@ msgstr "Condividere le riunioni con il team"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.KV_9Hv"
 msgid "Questions"
-msgstr ""
+msgstr "Domande"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.n1W87b"
 msgid "New lesson"
-msgstr ""
+msgstr "Nuova lezione"
 
 #. Makes a lesson out of one video of somebody doing the task.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.aH_7vI"
 msgid "Film it once"
-msgstr ""
+msgstr "Filma una volta"
 
 #. While AI watches a company's video to find the steps in it.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.hAnfxB"
 msgid "Finding the steps"
-msgstr ""
+msgstr "Stiamo individuando i passaggi"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.F8Dbf1"
@@ -377,7 +377,7 @@ msgstr "Home"
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "Lezioni"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-profile.tsx
@@ -398,12 +398,12 @@ msgstr "Cerca"
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.gOpVNW"
 msgid "It’s on your page"
-msgstr ""
+msgstr "È sulla tua pagina"
 
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.DoAgAN"
 msgid "Scan to open the lesson"
-msgstr ""
+msgstr "Scansiona per aprire la lezione"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
@@ -432,7 +432,7 @@ msgstr "Perché il caffè di oggi è acido"
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.HqgNOH"
 msgid "Teach the arm a new spot"
-msgstr ""
+msgstr "Insegna al braccio una nuova posizione"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
@@ -468,12 +468,12 @@ msgstr "Clienti che non si presentano"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.zYf_L1"
 msgid "Clean and oil your chain"
-msgstr ""
+msgstr "Pulisci e lubrifica la catena"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.SqeguZ"
 msgid "See if your gears are worn"
-msgstr ""
+msgstr "Controlla se gli ingranaggi sono usurati"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
@@ -619,196 +619,196 @@ msgstr "per le aziende"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.8q0l7y"
 msgid "Show your product <em>working.</em>"
-msgstr ""
+msgstr "Mostra il tuo prodotto <em>in azione.</em>"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.1kzXBe"
 msgid "What you’ll have: everyone **answers** the day before."
-msgstr ""
+msgstr "Cosa otterrai: tutti **rispondono** il giorno prima."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.7JfvQb"
 msgid "Open Settings, then **Reminders**."
-msgstr ""
+msgstr "Apri Impostazioni, poi **Promemoria**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.7W9hC2"
 msgid "Turn on **The day before**."
-msgstr ""
+msgstr "Attiva **Il giorno prima**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.QrMYBf"
 msgid "This is the text they get. They answer from their phone."
-msgstr ""
+msgstr "Questo è il messaggio che ricevono. Rispondono dal telefono."
 
 #. The button at the end of a made-up booking app's lesson, into the app.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.wpieY0"
 msgid "Turn on my reminders"
-msgstr ""
+msgstr "Attiva i miei promemoria"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
-msgstr ""
+msgstr "Non puoi venire? Scelgono da soli un altro orario."
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.RlSBtK"
 msgid "The water wasn’t hot enough"
-msgstr ""
+msgstr "L’acqua non era abbastanza calda"
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.kcgR18"
 msgid "The beans are too fresh"
-msgstr ""
+msgstr "I chicchi sono troppo freschi"
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.c85CGO"
 msgid "It needs sugar"
-msgstr ""
+msgstr "Ci vuole zucchero"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.AKlb0T"
 msgid "Your coffee tastes sour. What went wrong?"
-msgstr ""
+msgstr "Il caffè ha un sapore acido. Cosa è andato storto?"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.AuobxJ"
 msgid "Cooler water takes the sour part out of the beans and leaves the sweet part in."
-msgstr ""
+msgstr "L’acqua più fredda elimina dai chicchi la parte acida e lascia quella dolce."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.ACYSBf"
 msgid "Hotter water fixes most cups. The rest is in the **beans**."
-msgstr ""
+msgstr "Con l’acqua più calda la maggior parte del caffè viene bene. Per il resto, conta la qualità dei **chicchi**."
 
 #. What coffee pods do well, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.WT5VzE"
 msgid "Ready in a minute"
-msgstr ""
+msgstr "Pronto in un minuto"
 
 #. Single-serve coffee capsules, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.-kb8y4"
 msgid "Pods"
-msgstr ""
+msgstr "Cialde"
 
 #. Where coffee pods stop, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.YtbrxM"
 msgid "Ground months ago"
-msgstr ""
+msgstr "Macinato mesi fa"
 
 #. What a café does well, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.INEJml"
 msgid "Somebody makes it for you"
-msgstr ""
+msgstr "Qualcuno lo prepara per te"
 
 #. Buying coffee out, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.mCUwJr"
 msgid "A café"
-msgstr ""
+msgstr "Un bar"
 
 #. Where a café stops, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.SqRSl_"
 msgid "You pay for every cup"
-msgstr ""
+msgstr "Paghi ogni tazza"
 
 #. What a coffee roaster's own beans do well, in its comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.DqfzQJ"
 msgid "Roasted this week"
-msgstr ""
+msgstr "Tostato questa settimana"
 
 #. Where a coffee roaster's own beans stop, in its comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.89UTU9"
 msgid "You grind and brew it yourself"
-msgstr ""
+msgstr "Lo macini e lo prepari tu"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.NfJ3aq"
 msgid "Three ways to a good cup"
-msgstr ""
+msgstr "Tre modi per preparare un buon caffè"
 
 #. The button at the end of a made-up coffee roaster's lesson, into its shop.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.UYH7Bk"
 msgid "See this week’s beans"
-msgstr ""
+msgstr "Scopri i chicchi di questa settimana"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.J6W9pE"
 msgid "Try it with tomorrow’s first cup."
-msgstr ""
+msgstr "Provalo con la prima tazza di domani."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.qrx-3w"
 msgid "What you’ll have: cold coffee that stays **strong**."
-msgstr ""
+msgstr "Cosa otterrai: un caffè freddo dal gusto **intenso**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.OSUhh9"
 msgid "Use cubes of **frozen coffee**. They melt into more coffee."
-msgstr ""
+msgstr "Usa cubetti di **caffè congelato**. Sciogliendosi, diventano altro caffè."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.JbRwaw"
 msgid "Take twice the **beans** you use for a hot cup."
-msgstr ""
+msgstr "Usa il doppio dei **chicchi** che usi per una tazza calda."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.dYEpgH"
 msgid "Add milk last."
-msgstr ""
+msgstr "Aggiungi il latte per ultimo."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.XIIks-"
 msgid "What you’ll have: a last cup as good as the first."
-msgstr ""
+msgstr "Cosa otterrai: l’ultima tazza sarà buona quanto la prima."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.v34yad"
 msgid "Fold the top down twice, then **clip it** shut."
-msgstr ""
+msgstr "Ripiega due volte il bordo superiore, poi **chiudi con una clip**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.zpvzJt"
 msgid "Keep it in a cupboard, away from the oven."
-msgstr ""
+msgstr "Conservalo in un armadietto, lontano dal forno."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.f6SO57"
 msgid "Your turn."
-msgstr ""
+msgstr "Tocca a te."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.i--YLe"
 msgid "What you’ll have: the arm goes to the **new box** by itself."
-msgstr ""
+msgstr "Cosa otterrai: il braccio raggiungerà da solo la **nuova casella**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.VTm7Z0"
 msgid "Move the arm there by hand. Then press **Save this spot**."
-msgstr ""
+msgstr "Sposta il braccio lì a mano. Poi premi **Salva questa posizione**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.LAV7ks"
 msgid "Press **Run**. It goes to all three."
-msgstr ""
+msgstr "Premi **Avvia**. Raggiunge tutte e tre."
 
 #. The button at the end of a made-up robot maker's lesson, to its shop.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.NgX0ru"
 msgid "See the arm"
-msgstr ""
+msgstr "Scopri il braccio"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
@@ -2707,16 +2707,16 @@ msgstr "Date e intervalli"
 #: src/demo/robot-screens.tsx
 msgctxt "brandDemo.albzpn"
 msgid "Spots"
-msgstr ""
+msgstr "Posizioni"
 
 #. A button on a made-up robot arm's tablet: the arm goes through its places.
 #: src/demo/robot-screens.tsx
 msgctxt "brandDemo.KiXNvz"
 msgid "Run"
-msgstr ""
+msgstr "Avvia"
 
 #. A button on a made-up robot arm's tablet: keeps where the arm is as one of its places.
 #: src/demo/robot-screens.tsx
 msgctxt "brandDemo.gOR5ii"
 msgid "Save this spot"
-msgstr ""
+msgstr "Salva questa posizione"
