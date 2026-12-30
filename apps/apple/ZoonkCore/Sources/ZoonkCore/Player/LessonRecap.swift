@@ -20,8 +20,9 @@ extension LessonPlayerEngine {
 
     let isChecked = phase == .feedback && currentResult != nil
 
-    // Nothing offers help with a try on a tool before it's made.
-    guard question.handsOn == nil || isChecked else { return nil }
+    // Nothing offers help with a try on a tool before it's made, and what a language lesson explains
+    // is made of the lines its questions ask the learner to remember.
+    guard isChecked || (question.handsOn == nil && targetLanguage == nil) else { return nil }
 
     let read = queue[..<position].compactMap { steps[$0] }.filter(\.isRecapped)
       .sorted { $0.position < $1.position }
@@ -34,8 +35,6 @@ extension LessonPlayerEngine {
       return nil
     }
 
-    guard isChecked || !step.holdsAnswers else { return nil }
-
     let isMissed = isChecked && currentResult?.isCorrect == false
     return LessonRecap(step: step, mark: isMissed ? question.basisQuote(on: step) : nil)
   }
@@ -47,12 +46,6 @@ extension LessonStep {
     case .explanation, .workedExample: true
     default: false
     }
-  }
-
-  /// A language lesson's tip is made of the lines its questions ask the learner to remember.
-  fileprivate var holdsAnswers: Bool {
-    guard case .explanation(let explanation) = content else { return false }
-    return explanation.tip != nil
   }
 
   fileprivate func basisQuote(on recapped: LessonStep) -> String? {

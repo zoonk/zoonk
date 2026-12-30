@@ -2,7 +2,6 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.explanationStep
-import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.TextHook
@@ -36,9 +35,11 @@ class LessonRecapTest {
         written: List<LessonStep>,
         played: List<String>,
         checked: Boolean = false,
+        targetLanguage: String? = null,
     ): String? {
         val steps = written.mapIndexed { position, step -> step.copy(position = position) }
-        return stateAt(steps, queue = played, position = played.lastIndex, checked = checked).recap()?.id
+        val state = stateAt(steps, queue = played, position = played.lastIndex, checked = checked)
+        return state.copy(targetLanguage = targetLanguage).recap()?.id
     }
 
     @Test
@@ -63,17 +64,12 @@ class LessonRecapTest {
     }
 
     @Test
-    fun aLanguageTipsLinesStayAwayUntilTheQuestionThatAsksForThemIsChecked() {
-        val content =
-            """{"text":"Kafu, molim vas","title":"Ordering politely","visual":null,"exampleLineSlot":null,
-               "tip":{"language":"sr","steps":[{"parts":[{"text":"Kafu, molim vas"}],
-               "text":"Add molim vas to an order.","translation":"A coffee, please"}]}}"""
-        val tip = LessonStep("tip", null, StepContent.Explanation(ApiJson.decodeFromString(ExplanationStepContent.serializer(), content)))
-        val written = listOf(tip, checkStep("quiz"))
+    fun whatALanguageLessonExplainedStaysAwayFromItsQuestionUntilItsChecked() {
+        val written = listOf(explanationStep("tip"), checkStep("quiz"))
         val played = listOf("tip", "quiz")
 
-        assertNull(recapOf(written, played))
-        assertEquals("tip", recapOf(written, played, checked = true))
+        assertNull(recapOf(written, played, targetLanguage = "sr"))
+        assertEquals("tip", recapOf(written, played, checked = true, targetLanguage = "sr"))
     }
 
     @Test

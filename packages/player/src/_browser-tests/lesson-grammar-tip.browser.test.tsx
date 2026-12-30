@@ -47,10 +47,13 @@ function shownText(): string {
 
 describe("lesson grammar tip", () => {
   it("draws a tip's steps on its screen, then beside its question only once that's answered, never its text list", async () => {
-    const lesson = buildLesson([
-      explanationStep({ text: grammarTipText(tip), tip, title: "Pedir algo com educação" }),
-      contentStep("check", { content: { ...playableStepContent.check, basis: null } }),
-    ]);
+    const lesson = buildLesson(
+      [
+        explanationStep({ text: grammarTipText(tip), tip, title: "Pedir algo com educação" }),
+        contentStep("check", { content: { ...playableStepContent.check, basis: null } }),
+      ],
+      { targetLanguage: "en" },
+    );
 
     renderLessonPlayer({ lesson });
 

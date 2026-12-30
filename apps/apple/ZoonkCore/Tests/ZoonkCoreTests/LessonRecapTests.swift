@@ -55,16 +55,10 @@ final class LessonRecapTests: XCTestCase {
     XCTAssertEqual(explainedFirst.recap?.step.id, "first")
   }
 
-  func testALanguageTipsLinesStayAwayUntilTheQuestionThatAsksForThemIsChecked() throws {
-    let tip = try step(
-      "tip", position: 0, kind: "explanation",
-      content: #"""
-        {"title": "Ordering politely", "text": "Kafu, molim vas", "tip": {"language": "sr", "steps": [
-          {"parts": [{"text": "Kafu, molim vas"}],
-           "text": "Add molim vas to an order.", "translation": "A coffee, please"}]}}
-        """#)
-
-    var state = LessonPlayerState(lessonId: "lesson", steps: try [tip, check("quiz", position: 1)])
+  func testWhatALanguageLessonExplainedStaysAwayFromItsQuestionUntilItsChecked() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson", steps: try [explanation("tip", position: 0), check("quiz", position: 1)],
+      targetLanguage: "sr")
     state.continueLesson()
     XCTAssertEqual(state.currentStep?.id, "quiz")
     XCTAssertNil(state.recap)

@@ -46,13 +46,11 @@ const RECAP_QUESTION_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "typedAnswer",
 ]);
 
-/** A language lesson's tip is made of the lines its questions ask the learner to remember. */
-function holdsAnswers(step: ExplainingStep): boolean {
-  return step.kind !== "workedExample" && Boolean(step.content.tip);
-}
-
 export function getLessonRecap(
-  state: Pick<LessonPlayerState, "phase" | "position" | "queue" | "results" | "steps">,
+  state: Pick<
+    LessonPlayerState,
+    "phase" | "position" | "queue" | "results" | "steps" | "targetLanguage"
+  >,
 ): { position: number; step: ExplainingStep } | null {
   const current = state.steps[state.queue[state.position] ?? ""];
 
@@ -67,8 +65,11 @@ export function getLessonRecap(
 
   const isChecked = state.phase === "feedback" && current.id in state.results;
 
-  // Nothing offers help with a try before it's made.
-  if (current.kind === "activity" && isHandsOn(current.content) && !isChecked) {
+  const isTry = current.kind === "activity" && isHandsOn(current.content);
+
+  // Nothing offers help with a try before it's made, and what a language lesson explains is made of
+  // the lines its questions ask the learner to remember.
+  if (!isChecked && (isTry || state.targetLanguage)) {
     return null;
   }
 
@@ -83,11 +84,7 @@ export function getLessonRecap(
     read.findLast((item) => item.position < current.position) ??
     (isChecked ? read.find((item) => item.position > current.position) : undefined);
 
-  if (!step || (!isChecked && holdsAnswers(step))) {
-    return null;
-  }
-
-  return { position: state.queue.indexOf(step.id), step };
+  return step ? { position: state.queue.indexOf(step.id), step } : null;
 }
 
 export function getRecapMark({
