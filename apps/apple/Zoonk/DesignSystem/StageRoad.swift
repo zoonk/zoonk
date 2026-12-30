@@ -171,7 +171,7 @@ struct StageRoad: View {
     let length = max(0, layout.end - layout.start)
     let here = road.marks.firstIndex { $0.id == layout.here }.map(layout.x) ?? 0
     // The ring around the learner's place takes the first dot's room when that place comes last.
-    let ringMeetsDots = here <= layout.last && here + side / 2 > layout.flag - 56
+    let ringMeetsDots = here <= layout.last && here + side / 2 > layout.end - 6
     return Rectangle()
       .fill(.surface3)
       .frame(width: length, height: 3)
@@ -197,7 +197,7 @@ struct StageRoad: View {
             Circle().frame(width: 4, height: 4)
           }
           .foregroundStyle(Color.studyTrack(contrast))
-          .offset(x: 34)
+          .offset(x: layout.flag - side / 4 - 5 - layout.end)
         }
       }
       .position(x: layout.start + length / 2, y: axis)
@@ -219,7 +219,7 @@ private struct RoadLayout {
   let above: CGFloat
   let start: CGFloat
   let blue: CGFloat
-  var end: CGFloat { flag - (more ? 50 : 8) }
+  let end: CGFloat
 
   init(
     width: CGFloat, side: CGFloat, road: StudyRoad, selected: StudyRoad.Place?,
@@ -251,6 +251,7 @@ private struct RoadLayout {
     let edge = width - side / 2
     more = road.continues || finish - step > edge - side
     flag = more ? edge : min(edge, finish)
+    end = flag - (more ? side / 4 + 39 : 8)
     last = flag - (more ? 42 + side / 2 + 8 : side)
     start = marks.first?.id == .stage(1) ? max(0, origin) : 0
     here = progress < 1 ? nil : road.current

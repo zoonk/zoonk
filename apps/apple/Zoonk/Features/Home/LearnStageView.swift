@@ -66,6 +66,7 @@ extension Components.Schemas.Road {
 
 struct LearnStageView<Cover: View>: View {
   @Environment(\.listRowGutter) private var gutter
+  @Environment(\.stacksContent) private var stacks
   @Environment(AppRouter.self) private var router
   let view: LearnView
   var pick: Resource<PickedStage>?
@@ -133,10 +134,12 @@ struct LearnStageView<Cover: View>: View {
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, stacks ? 0 : 12)
         if view.goal.kind != .explain {
           AllStagesLink()
         }
       }
+      .padding(.bottom, stacks ? 12 : 0)
       if let pick {
         switch pick.state {
         case .idle, .loading: ProgressView().frame(maxWidth: .infinity)

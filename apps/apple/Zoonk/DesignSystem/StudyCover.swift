@@ -124,7 +124,7 @@ struct NextCover<Actions: View>: View {
       Text(verbatim: cover.line)
         .typeStyle(line)
         .foregroundStyle(.mutedForeground)
-        .lineLimit(2, reservesSpace: true)
+        .lineLimit(2...(size > .large ? 12 : wide ? 3 : 2))
         .fixedSize(horizontal: false, vertical: true)
 
       if wide { Spacer(minLength: 0) }

@@ -93,8 +93,12 @@ function offersSkip(stop: GoalStop): boolean {
   return stop.canSkip && (isLongStop(stop) || stop.kind === "review");
 }
 
-/** What a lesson teaches can run past the line's room, and the button under it never moves. */
-const LINE_CLASS = "line-clamp-2 @min-[32rem]/cover:line-clamp-3";
+/**
+ * What a lesson teaches can run past the line's room, and the button under it never moves. Text set
+ * larger, which leaves the cover fewer `rem`, gets the lines it needs.
+ */
+const LINE_CLASS =
+  "line-clamp-2 @max-[20rem]/cover:line-clamp-none @min-[32rem]/cover:line-clamp-3";
 
 function StopCover({ stop }: { stop: GoalStop }) {
   const t = useExtracted();

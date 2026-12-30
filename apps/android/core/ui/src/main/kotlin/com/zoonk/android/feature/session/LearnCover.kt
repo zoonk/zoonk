@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -101,6 +102,13 @@ fun LearnCover(
                 Modifier.fillMaxWidth().padding(top = if (wide) 8.dp else 4.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                overflow = TextOverflow.Ellipsis,
+                maxLines =
+                    when {
+                        LocalDensity.current.fontScale > 1f -> Int.MAX_VALUE
+                        wide -> 3
+                        else -> 2
+                    },
                 minLines = 2,
             )
         }
