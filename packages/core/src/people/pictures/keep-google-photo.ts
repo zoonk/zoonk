@@ -4,13 +4,13 @@ import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
+import { claimUsageFor } from "../../entitlements/claim-usage";
 import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
 import { uploadImage } from "../../images/upload-image";
 import { isGooglePicture } from "../_utils/uploaded-picture";
 import { owePictureRemoval } from "../publish/page-removal";
 import { fetchGooglePicture } from "./_utils/google-picture";
 import { preparePicture } from "./_utils/prepare-picture";
-import { reservePageUpload } from "./reserve-page-upload";
 
 /** Null unless others are meant to see a photo that's still Google's. */
 async function findShown(client: TransactionClient, userId: string): Promise<string | null> {
@@ -23,13 +23,27 @@ async function findShown(client: TransactionClient, userId: string): Promise<str
   return isGooglePicture(image) ? image : null;
 }
 
-/** Null when it can't be on a public page: gone from Google, not a picture, or refused. */
-async function makeOurs({ source, userId }: { source: string; userId: string }) {
-  const { status } = await reservePageUpload({ expiresAt: new Date(), userId });
-  const bytes = status === "allowed" ? await fetchGooglePicture(source) : null;
+type Ask = {
+  /** One for each time they asked, so a run tried again is charged once. */
+  askId: string;
+  userId: string;
+};
+
+/**
+ * Null when it can't be on a public page: gone from Google, not a picture, refused, or past what they
+ * may check today.
+ */
+async function makeOurs({ askId, source, userId }: Ask & { source: string }) {
+  const bytes = await fetchGooglePicture(source);
   const picture = bytes && (await preparePicture({ bytes, kind: "photo" }));
 
   if (!picture) {
+    return null;
+  }
+
+  const usage = await claimUsageFor({ kind: "assist", targetId: askId, userId });
+
+  if (usage.status !== "allowed") {
     return null;
   }
 
@@ -58,14 +72,14 @@ async function makeOurs({ source, userId }: { source: string; userId: string }) 
  * Internal, for the follow-ups workflow: the photo from someone's Google account goes through what an
  * upload goes through, and takes the place of Google's address. Whatever they chose meanwhile stands.
  */
-export async function keepGooglePhoto({ userId }: { userId: string }): Promise<void> {
+export async function keepGooglePhoto({ askId, userId }: Ask): Promise<void> {
   const source = await findShown(db, userId);
 
   if (!source) {
     return;
   }
 
-  const url = await makeOurs({ source, userId });
+  const url = await makeOurs({ askId, source, userId });
 
   await db.transaction(async (tx) => {
     await lockLearner(tx, { userId });

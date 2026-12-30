@@ -119,7 +119,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "expirePersonPage":
       return expirePersonPageStep({ userId });
     case "keepGooglePhoto":
-      return keepGooglePhotoStep({ userId });
+      return keepGooglePhotoStep({ id: followUp.id, revision: followUp.revision, userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
