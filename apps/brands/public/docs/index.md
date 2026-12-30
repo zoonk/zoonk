@@ -1,14 +1,14 @@
 # Run your page from your own AI
 
-No time to write courses? The AI you already use can write them, keep them up to date and tell you what customers struggle with. Nothing goes on your page until you approve it.
+The AI you already use can show people how your product works. It does a task in your product, takes a picture at each step and makes a lesson of it. Nothing goes on your page until you approve it.
 
 These are examples of what you can say to it:
 
-> - Turn our help center into a course for new customers.
-> - Add our new return policy to the course.
-> - What did customers struggle with this week?
+> - Make a lesson on sending an invoice. Use the demo account.
+> - The export button moved. Fix the lesson about exporting.
+> - What did customers ask for this week?
 
-You need a [page for your company](/) with an active plan.
+You need a [page for your company](/). Your first lesson is free.
 
 ## Connect
 
@@ -28,7 +28,7 @@ https://api.zoonk.com/mcp
 ## Once it's connected
 
 - [What you can ask](/docs/asking)
-- [Let your AI write the lessons](/docs/writing-lessons)
+- [Make a lesson with your AI](/docs/writing-lessons)
 - [How approval works](/docs/approving)
 - [Everything a tool can do](/docs/tools)
 - [API](/docs/api)

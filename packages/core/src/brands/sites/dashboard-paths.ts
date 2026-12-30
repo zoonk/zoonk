@@ -8,6 +8,8 @@ export const DASHBOARD_PATHS = {
   jobs: "/dashboard/jobs",
   languages: "/dashboard/settings/languages",
   people: "/dashboard/people",
+  /** What their AI asked them for, by the id of what it asked. */
+  pictures: "/dashboard/pictures",
   team: "/dashboard/settings/team",
 } as const;
 

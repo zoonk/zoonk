@@ -2162,6 +2162,9 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core
+      '@zoonk/player':
+        specifier: workspace:*
+        version: link:../player
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../ui

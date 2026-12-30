@@ -19,6 +19,7 @@
   "dependencies": {
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
+    "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "diff": "10.0.1",

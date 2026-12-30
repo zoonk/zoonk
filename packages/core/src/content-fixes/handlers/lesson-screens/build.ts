@@ -201,6 +201,7 @@ export function buildScreens({
       language: lesson.targetLanguage,
       list,
       map,
+      namesSources: byCompany && lesson.page !== null,
       numeric: item?.format === "numeric" && !rewritesNumeric,
       original,
       path,

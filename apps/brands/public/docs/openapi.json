@@ -430,16 +430,6 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
             "description": "The person's role, or the token's scopes, don't cover it",
             "content": {
@@ -1004,16 +994,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -1665,16 +1645,6 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
             "description": "The person's role, or the token's scopes, don't cover it",
             "content": {
@@ -1871,16 +1841,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -2409,16 +2369,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -4259,7 +4209,7 @@
     },
     "/companies/{company}/change-options": {
       "get": {
-        "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
+        "description": "How to make a lesson, and everything that can be changed. Before making a lesson for the company's page, ask for guide: howTo (one task, for people who have the product) or why (why it's worth it, for people deciding): it says how to take the pictures and what each screen says, with a whole example. guide: lesson is for a course only the team opens. For anything else, name the models you need: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item.",
         "operationId": "describe_changes",
         "security": [
           {
@@ -4284,13 +4234,15 @@
             "in": "query",
             "name": "guide",
             "schema": {
-              "description": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
+              "description": "How to make one: howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
               "type": "string",
               "enum": [
-                "lesson"
+                "howTo",
+                "lesson",
+                "why"
               ]
             },
-            "description": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out"
+            "description": "How to make one: howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out"
           },
           {
             "in": "query",
@@ -4381,16 +4333,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -4604,16 +4546,6 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
             "description": "The person's role, or the token's scopes, don't cover it",
             "content": {
@@ -4639,7 +4571,7 @@
     },
     "/companies/{company}/changes": {
       "post": {
-        "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+        "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
         "operationId": "propose_changes",
         "security": [
           {
@@ -4775,16 +4707,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -5369,16 +5291,6 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
             "description": "The person's role, or the token's scopes, don't cover it",
             "content": {
@@ -5516,8 +5428,317 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/pictures/from-address": {
+      "post": {
+        "description": "Keeps a real picture of the company's product, for a lesson's screen to take by the id it answers. Send the https address of a picture that opens without a login, or a picture from this chat. Only the company's team sees it until a lesson with it is approved. With files on a computer, `npx zoonk brand upload shot.png` does the same, clips included. When you can't reach the picture, use ask_for_pictures.",
+        "operationId": "attach_picture",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Attach a picture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "description": "A picture of this chat, when the app fills it in",
+                    "type": "object",
+                    "properties": {
+                      "download_url": {
+                        "type": "string"
+                      },
+                      "file_id": {
+                        "type": "string"
+                      },
+                      "file_name": {
+                        "type": "string"
+                      },
+                      "mime_type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "download_url",
+                      "file_id"
+                    ]
+                  },
+                  "url": {
+                    "description": "The picture's own https address",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attach a picture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "expiresAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Deleted then, unless a suggestion takes it"
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "What a screen takes: attachment: { id, alt }"
+                    },
+                    "isClip": {
+                      "type": "boolean"
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "expiresAt",
+                    "height",
+                    "id",
+                    "isClip",
+                    "width"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/pictures/asks": {
+      "post": {
+        "description": "For pictures you can't take or send yourself: answers a page where the person adds them from their phone or computer, clips included, and the id each one will have. Say what each has to show, as you'd tell someone taking it. Give them the link, write the lesson with those ids meanwhile, and once they say they're done, check_changes tells you if one is missing.",
+        "operationId": "ask_for_pictures",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Ask for pictures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pictures": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "description": "What each has to show, in order: “The Invoices list, right after you press Send”"
+                  }
+                },
+                "required": [
+                  "pictures"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ask for pictures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "addAt": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Give this to the person: it's where they add them"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "pictures": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "shows": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "shows"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "addAt",
+                    "expiresAt",
+                    "pictures"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
             "content": {
               "application/json": {
                 "schema": {
@@ -6086,6 +6307,306 @@
           },
           "402": {
             "description": "The company has no active plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/pictures/uploads": {
+      "post": {
+        "description": "A place for one picture or clip, which `PUT` sends straight to private storage with these headers, within 15 minutes. Then add it with `POST /pictures`.",
+        "operationId": "create_picture_upload",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Send a picture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "type": "string",
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "video/mp4",
+                      "video/webm"
+                    ],
+                    "description": "What the file is. A clip is an MP4 with H.264, or a WebM"
+                  }
+                },
+                "required": [
+                  "contentType"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Send a picture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "headers": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "pathname": {
+                      "type": "string",
+                      "description": "What names the file when it's added"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "headers",
+                    "pathname",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/pictures": {
+      "post": {
+        "description": "Keeps a picture that was sent, or a clip with one of its own frames as the picture, for a lesson's screen to take by the id it answers.",
+        "operationId": "add_picture",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Add a picture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clip": {
+                    "description": "The `pathname` the same picture moving was sent to, 10 seconds at most",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "id": {
+                    "description": "What it will go by, when a link asked for it. Sending it again finds the one it made",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "picture": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "The `pathname` the picture was sent to. For a clip, one of its own frames"
+                  }
+                },
+                "required": [
+                  "picture"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Add a picture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "expiresAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Deleted then, unless a suggestion takes it"
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "What a screen takes: attachment: { id, alt }"
+                    },
+                    "isClip": {
+                      "type": "boolean"
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "expiresAt",
+                    "height",
+                    "id",
+                    "isClip",
+                    "width"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
             "content": {
               "application/json": {
                 "schema": {

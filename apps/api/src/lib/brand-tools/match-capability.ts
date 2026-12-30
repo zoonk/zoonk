@@ -1,5 +1,5 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
-import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
+import { BRAND_CAPABILITIES, UPLOAD_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
 
 type Match = { capability: BrandCapability; named: Record<string, string> };
 
@@ -30,7 +30,7 @@ export function matchCapability({
   /** What follows `/v1/companies/{company}`. */
   segments: readonly string[];
 }): Match | null {
-  const matches = BRAND_CAPABILITIES.flatMap((capability) => {
+  const matches = [...BRAND_CAPABILITIES, ...UPLOAD_CAPABILITIES].flatMap((capability) => {
     const named = capability.method === method ? readNamed(capability.path, segments) : null;
     return named ? [{ capability, named }] : [];
   });

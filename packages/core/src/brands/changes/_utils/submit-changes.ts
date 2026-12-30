@@ -16,11 +16,11 @@ import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change
 import { listAttached } from "../../../content-fixes/_utils/written-screens";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
+import { findMixedPicture } from "../../attachments/_utils/attached-copies";
 import { holdAttachments } from "../../attachments/_utils/hold-attachments";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
-import { isWebsite } from "../../documents/contract";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
@@ -145,53 +145,6 @@ const ADMIN_MODELS: ReadonlySet<string> = new Set(["BrandSite", "Organization"])
 
 export function needsAdmin(changes: readonly { model: string }[]): boolean {
   return changes.some((change) => ADMIN_MODELS.has(change.model));
-}
-
-const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
-  "archive",
-  "leaveFindings",
-  "restore",
-  "takeFindings",
-]);
-
-/** What a company's page says, shows and is made of. A lesson's content isn't among them. */
-const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["model"]>([
-  "AcademyCourse",
-  "BrandPage",
-  "BrandSite",
-  "BrandTopic",
-  "Organization",
-  "Product",
-  "ProductUse",
-  "ProductWord",
-]);
-
-/**
- * A company puts its page right before any plan, and connects the websites it's made from. While it
- * sets up its academy, so is everything else it wants read.
- */
-function isFree(change: StoredChange, inSetup: boolean): boolean {
-  if (FREE_MODELS.has(change.model)) {
-    return true;
-  }
-
-  if (change.model !== "BrandDocument") {
-    return false;
-  }
-
-  if (change.op === "create") {
-    return inSetup || isWebsite(change.row);
-  }
-
-  return inSetup || FREE_WEBSITE_CHANGES.has(change.op);
-}
-
-/** One change that takes a plan, and all it was sent with does. */
-export function needsPlan(
-  changes: readonly StoredChange[],
-  { inSetup }: { inSetup: boolean },
-): boolean {
-  return changes.some((change) => !isFree(change, inSetup));
 }
 
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {
@@ -334,6 +287,14 @@ export async function submitChanges<Refused = never>(
   const byHand = actor.clientId === DASHBOARD_CLIENT;
 
   const attached = listAttached(prepared.fixes.flatMap(({ fix }) => fix.changes));
+  const mixed = findMixedPicture(attached);
+
+  if (mixed) {
+    return {
+      message: `attachment ${mixed}: a lesson everyone sees and one only your team sees can't share a picture. Attach it twice.`,
+      status: "invalid",
+    };
+  }
 
   const stored = await storeBatch<{ batchId: string } | SubmitRefusal>({
     admit: async (tx, newBatchId) => {

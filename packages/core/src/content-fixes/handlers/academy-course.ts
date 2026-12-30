@@ -7,6 +7,7 @@ import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
+import { renameOnlyLesson } from "./page-course";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
@@ -93,6 +94,13 @@ export const academyCourseSet = sharedRowHandler({
         .where(eq(tables.courses.id, id))
         .returning({ id: tables.courses.id }),
     );
+
+    if (title) {
+      await renameOnlyLesson(tx, {
+        courseId: id,
+        title: { normalizedTitle: normalizeString(title), title },
+      });
+    }
 
     if (line) {
       foundRow(

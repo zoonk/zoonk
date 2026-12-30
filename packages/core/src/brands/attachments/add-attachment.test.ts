@@ -170,6 +170,9 @@ describe(deleteExpiredAttachments, () => {
     const left = await db.query.brandAttachments.findMany({ where: { organizationId } });
 
     expect(left).toMatchObject([{ id: ids[1] }]);
-    expect([...blobs.keys()]).toStrictEqual([left[0]?.url]);
+
+    expect([...blobs.keys()].filter((key) => key.includes(organizationId))).toStrictEqual([
+      left[0]?.url,
+    ]);
   });
 });

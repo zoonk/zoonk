@@ -106,6 +106,12 @@ msgctxt "cPIKU2"
 msgid "Following"
 msgstr "Suivi"
 
+#. Over what a screen reader says about a lesson's picture, for people who can't see it.
+#: src/brands/review-words.ts
+msgctxt "9hnvEl"
+msgid "Read aloud to people who can’t see the picture"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
@@ -126,6 +132,12 @@ msgstr "Qui peut l’ouvrir"
 msgctxt "UdtpV7"
 msgid "Topic"
 msgstr "Sujet"
+
+#. Over the words of a lesson's last button and the address it opens, in the company's product.
+#: src/brands/review-words.ts
+msgctxt "KP63fg"
+msgid "Button"
+msgstr ""
 
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
@@ -192,6 +204,12 @@ msgstr "Quelque chose à essayer"
 msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "Mis en évidence"
+
+#. [lesson-kind] Over who a company's lesson is for: “People deciding” or “People who have it”.
+#: src/brands/review-words.ts
+msgctxt "nsF93G"
+msgid "Who it’s for"
+msgstr ""
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -656,6 +674,18 @@ msgstr "Temps partiel"
 msgctxt "ahBCor"
 msgid "Temporary"
 msgstr "Temporaire"
+
+#. [lesson-kind] A lesson for people who have the company's product.
+#: src/brands/review-words.ts
+msgctxt "CzuD6g"
+msgid "People who have it"
+msgstr ""
+
+#. [lesson-kind] A lesson for people deciding if they want the product.
+#: src/brands/review-words.ts
+msgctxt "BDKpdZ"
+msgid "People deciding"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"

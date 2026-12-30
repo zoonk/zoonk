@@ -114,6 +114,8 @@ const NOTHING = () => ({});
 
 /** One request each. A new capability fails here until it has one, so no test below skips it. */
 const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
+  ask_for_pictures: () => ({ pictures: ["The Invoices list, right after you press Send"] }),
+  attach_picture: () => ({ url: "https://papertrail.example/shot.png" }),
   check_changes: renameCourse,
   describe_changes: NOTHING,
   get_academy: NOTHING,
@@ -249,8 +251,12 @@ describe("every capability", () => {
 
     expect(collectJsonStrings(answers).filter((text) => theirs.has(text))).toStrictEqual([]);
 
-    // Nothing published is there to undo.
-    expect(toStatuses(answers)).toStrictEqual({ ...allOf("ok"), undo_changes: "invalid" });
+    // No picture is at that address, and nothing published is there to undo.
+    expect(toStatuses(answers)).toStrictEqual({
+      ...allOf("ok"),
+      attach_picture: "invalid",
+      undo_changes: "invalid",
+    });
   });
 
   it("refuses everyone else before reading what they sent", async () => {
@@ -425,11 +431,16 @@ describe("every capability", () => {
     await connectTool({ organizationId: own.organizationId, user: own.owner });
     const answers = await askEvery((capability) => ({ input: requestFor(capability, own) }));
 
-    expect(toStatuses(answers)).toStrictEqual(
-      Object.fromEntries(
+    // A change to a course that isn't on the page is past the one lesson it makes for free.
+    expect(toStatuses(answers)).toStrictEqual({
+      ...Object.fromEntries(
         BRAND_CAPABILITIES.map(({ name, open }) => [name, open ? "ok" : "subscriptionNeeded"]),
       ),
-    );
+      attach_picture: "invalid",
+      check_changes: "subscriptionNeeded",
+      propose_changes: "subscriptionNeeded",
+      undo_changes: "invalid",
+    });
   });
 });
 

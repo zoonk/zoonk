@@ -1,11 +1,11 @@
 ---
 name: zoonk-brands
-description: Run a company's Zoonk academy. See what its customers struggle with, write courses and lessons, choose what its page shows first, and suggest changes a person approves. Use when someone asks what their customers struggle with, how many people are learning, or to add, change, reorder, hide or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
+description: Run a company's page on Zoonk. Make short lessons that show its real product, from pictures you take while using it, fix the ones that are out of date, see what people asked for and where they stop, and suggest changes a person approves. Use when someone asks to make a tutorial, a how-to or a lesson about their product, what their customers ask for, how many people are learning, or to add, change, reorder, hide or remove a lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
 ---
 
 # Zoonk for Brands
 
-A company's Zoonk page is its academy: courses on the problems its customers have, and on how to use its products. A customer can also type a problem of their own. You read it and suggest changes. An admin of the company approves each one with a passkey, so you never publish anything.
+A company's Zoonk page has short lessons made of real pictures of its product: why it's worth it, for people deciding, and how to do one thing with it, for people who have it. You read the page and suggest changes. An admin of the company approves each one with a passkey, so you never publish anything.
 
 ## Connect
 
@@ -14,12 +14,12 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 ## Answer a question
 
 1. `get_company` first: it says which company you're in and what the person may do.
-2. "What do customers struggle with?" is `list_problems` with `days`, then `get_problem` for the words people used.
+2. "What did people ask for?" is `list_problems` with `days`, then `get_problem` for the words people used.
 3. "How are we doing?" is `get_numbers`.
 
 ## Change something
 
-1. Find it: `get_academy` for what the page shows and in which order, `list_courses` for every course, then `get_course` and `get_lesson`. Never guess an id.
+1. Find it: `list_courses`, then `get_course` and `get_lesson`. Never guess an id.
 2. `describe_changes` for the models you'll touch. A lesson's screen is a `Step`.
 3. A change sends whole fields, so start from the text that's there now and keep what the person didn't ask to change.
 4. `check_changes` when you're unsure, with the same input.
@@ -27,21 +27,22 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 6. Give the person the `approveAt` link, and say plainly that nothing changed yet.
 7. When they say they approved it, `get_changes`. Only `applied` means published.
 
-"Put this course first", "hide it until spring" and "group these under Returns" change the page, not the course: `BrandPage`, `AcademyCourse` and `BrandTopic`. What the page says of a product is `ProductWord`, and what people do with it `ProductUse`, both in `list_products`. Hide a course instead of removing it, since people may be in the middle of it.
+"Put this lesson first", "hide it until spring" and "group these under Returns" change the page, not the lesson: `BrandPage`, `AcademyCourse` and `BrandTopic`. What the page says of a product is `ProductWord`, in `list_products`. Hide a lesson instead of removing it, since its address may be printed somewhere.
 
-A new picture or recording is made only after an admin asks for it at `approveAt`, since it's on the company's bill. When `get_changes` says `waitsForMedia`, tell the person that comes first.
+## Make a lesson
 
-## Write lessons
+A lesson shows the real product, one picture and one line at a time. Never write one from the website or marketing text: it answers its own questions and helps nobody.
 
-Write them yourself, screens included: writing then costs the company nothing, and the first customer starts at once.
+1. Ask `describe_changes` with `guide: "howTo"` for one task, or `guide: "why"` for people still deciding. Read it before you do anything else. It has the rules and a whole example.
+2. Do the task yourself in the product, in a browser or a simulator, with a demo account and made-up names. Save a picture at each step, all the same size. If you can't open the product, use `ask_for_pictures`: it answers a page where the person adds them, and the ids they'll have.
+3. Send them: `npx zoonk brand upload 1.png 2.png 3.png`, or `attach_picture` for one at an https address or in this chat.
+4. Write one line for each, and send the lesson with `Course.create` to `check_changes`. Fix what it names.
+5. Look at your pictures and lines once more, as someone who never saw the product. Take out every step its own buttons already say.
+6. `propose_changes`, and give the person `approveAt`. They see each screen as visitors will.
 
-1. Read the material the person gives you. Use only facts from it.
-2. `describe_changes` with `guide: "lesson"`, once. It has the kinds of screen, the rules and a whole example.
-3. A new course is one `Course.create` with every lesson's `screens`. `Chapter.create` and `Lesson.create` take them too. For a lesson that's there with `written: false`, send `Lesson.setScreens` with `version: 0`.
-4. `check_changes` with all of it, and fix what it names, then `propose_changes`.
-5. Tell the person how many lessons there are, and that they read each one at `approveAt` before anyone else does.
+A company without a plan has one lesson, which you can make and change for free.
 
-A lesson sent with only a title and a description is written by Zoonk's AI when the first person opens it, on the company's bill. Do that only when the person asks for an outline.
+A course only the company's team opens is another thing: `audience: "team"`, with `guide: "lesson"`.
 
 ## Prepare something about the page or the bill
 

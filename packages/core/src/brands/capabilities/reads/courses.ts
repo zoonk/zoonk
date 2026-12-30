@@ -70,6 +70,7 @@ export const listCourses = defineCapability({
     page: pageSchema,
   }),
   name: "list_courses",
+  open: true,
   output: z.object({
     courses: z.array(
       z.object({
@@ -154,6 +155,7 @@ export const getCourse = defineCapability({
   effect: "read",
   input: z.strictObject({ courseId: uuidSchema() }),
   name: "get_course",
+  open: true,
   output: z.object({ ...courseFields, chapters: z.array(chapterSchema) }),
   path: "/courses/{courseId}",
   role: "member",
@@ -215,6 +217,7 @@ export const getLesson = defineCapability({
   effect: "read",
   input: z.strictObject({ lessonId: uuidSchema() }),
   name: "get_lesson",
+  open: true,
   output: z.object({
     canDo: z.string().nullable(),
     description: z.string(),

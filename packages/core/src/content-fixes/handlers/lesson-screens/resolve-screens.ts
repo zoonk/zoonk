@@ -7,6 +7,7 @@ import { resolveAttached } from "./attachments";
 import { buildScreens } from "./build";
 import { companyScreenProblems } from "./company-rules";
 import { checkProposedMedia } from "./media";
+import { pageLessonProblems } from "./page-rules";
 import { changedRows, checkScreenReferences } from "./references";
 import { readTakenAnswers, resolveSaidAnswers } from "./said-answers";
 import { type ScreenList, type StoredScreens } from "./schema";
@@ -82,7 +83,10 @@ export async function resolveScreenList(
   });
 
   if (scope.kind === "company") {
-    problems.push(...companyScreenProblems({ lesson, list, screens }));
+    problems.push(
+      ...companyScreenProblems({ lesson, list, screens }),
+      ...(lesson.page ? pageLessonProblems({ list, page: lesson.page, screens }) : []),
+    );
   }
 
   const said = await resolveSaidAnswers(db, { list, problems, scope, screens });
@@ -115,7 +119,15 @@ export async function resolveScreenList(
     ...taken,
   };
 
-  await checkScreenReferences(db, { ...written, before, list, problems, scope, teamOnly });
+  await checkScreenReferences(db, {
+    ...written,
+    before,
+    list,
+    page: lesson.page,
+    problems,
+    scope,
+    teamOnly,
+  });
 
   return { problems, written };
 }

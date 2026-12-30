@@ -11,7 +11,7 @@ export function listAttached(changes: readonly StoredChange[]): Attached[] {
 type Written = { screens: StoredScreens; title: string | null };
 
 /** Every lesson a change writes screens for, whether it's there or comes with the change. */
-export function listWrittenScreens(change: StoredChange): Written[] {
+function listWrittenScreens(change: StoredChange): Written[] {
   if (change.op === "setScreens") {
     return [{ screens: change, title: null }];
   }

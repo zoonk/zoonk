@@ -6,10 +6,11 @@ import { academyCourseHide, academyCourseSet, academyCourseShow } from "./academ
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { brandTopicCreate, brandTopicRemoval, brandTopicSet } from "./brand-topics";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
+import { courseCreate } from "./company-course";
 import { documentArchive, documentCreate, documentSet } from "./company-documents";
 import { buddyAnswerCreate, explanationCreate, questionCreate } from "./company-lesson-parts";
 import { openingCreate, openingSet } from "./company-openings";
-import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
+import { chapterCreate, lessonCreate } from "./company-outline";
 import { brandPageSet, brandSiteSet } from "./company-page";
 import { problemSet } from "./company-problems";
 import { productArchive, productCreate } from "./company-products";
