@@ -57,11 +57,13 @@ export function RoadBuddy({
         {progress && progress.total > 0 && (
           // Level with its face, over the glow around a fight or a call that's next.
           <GoalPercentText
-            className={cn(
-              "absolute bottom-[2.125em] text-[1.125em] leading-none",
-              stands.on === "flag" ? "inset-e-[1.625em]" : "inset-s-[1.625em]",
-            )}
+            className="absolute leading-none"
             progress={progress}
+            style={{
+              bottom: "2.125em",
+              fontSize: "1.125em",
+              [stands.on === "flag" ? "insetInlineEnd" : "insetInlineStart"]: "1.625em",
+            }}
           />
         )}
       </span>

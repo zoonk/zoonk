@@ -12,9 +12,11 @@ const RING_STROKE = 15;
 export function GoalPercentText({
   className,
   progress: { level, value },
+  style,
 }: {
   className?: string;
   progress: GoalNumber;
+  style?: React.CSSProperties;
 }) {
   const t = useExtracted();
   const percent = useFormatProgressShare()(value);
@@ -23,6 +25,7 @@ export function GoalPercentText({
     <span
       className={cn("text-success-text font-semibold whitespace-nowrap tabular-nums", className)}
       data-slot="goal-percent"
+      style={style}
     >
       <span aria-hidden="true">
         {level

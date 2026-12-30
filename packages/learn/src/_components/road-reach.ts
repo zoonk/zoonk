@@ -30,9 +30,12 @@ function getFirstPlace([first]: RoadPlaces["places"]): string {
   return `(var(--road-gutter) + ${radius}em)`;
 }
 
-/** Room for as many places as `--road-ahead` says between the middle and what ends the road. */
+/**
+ * Room for as many places as `--road-ahead` says between the middle and what ends the road. They stay
+ * near each other until the road is wider than its most places need.
+ */
 const STEP =
-  "min(var(--road-step-most), (100cqw - var(--road-middle) - 5em - var(--road-gutter)) / var(--road-ahead))";
+  "min(max(4.25em, 7.2cqw), (100cqw - var(--road-middle) - 5em - var(--road-gutter)) / var(--road-ahead))";
 
 /** A plan that fits whole goes from the page's edge to the flag at the other, however few its places. */
 function getStep({

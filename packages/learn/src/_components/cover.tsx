@@ -2,6 +2,7 @@
 
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -41,13 +42,13 @@ function getTint(subject: CoverSubject): string {
 const PICTURE_SIZE = 128;
 const PICTURE_CLASS = "max-h-[82%]";
 /** Text set very large leaves the picture a strip (`CoverArt`). */
-const MARK_CLASS = "size-14 max-h-[60%] @max-[17rem]/cover:size-10 @min-[90rem]/cover:size-18";
+const MARK_CLASS = "size-14 max-h-[60%] @max-[17rem]/cover:size-10";
 const PERCENT = 100;
 
 function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubject }) {
   const pictureClass = cn(
     PICTURE_CLASS,
-    isLarge ? "size-32" : "size-28 @max-[17rem]/cover:size-13 @min-[90rem]/cover:size-40",
+    isLarge ? "size-32" : "size-28 @max-[17rem]/cover:size-13",
   );
 
   if (subject.kind === "lesson") {
@@ -124,6 +125,12 @@ export function CoverProgress({ share }: { share: number }) {
   );
 }
 
+/** By the cover's own width: half of it for the words, until they're as wide as they read well. */
+const COVER_SIZES: CSSPropertiesWithVariables = {
+  "--cover-art": "clamp(13rem, 22cqw, 20rem)",
+  "--cover-words": "min(50cqw - 0.875rem, clamp(24rem, 27cqw, 32rem))",
+};
+
 /**
  * What's next: its picture, its name, a line about it and its one action. On a phone the picture runs
  * past the page's gutter to both edges of the screen and its words keep the page's edge; where
@@ -132,7 +139,10 @@ export function CoverProgress({ share }: { share: number }) {
 export function Cover({ children, className, ...props }: React.ComponentProps<"section">) {
   return (
     <section className={cn("@container/cover w-full", className)} data-slot="cover" {...props}>
-      <div className="grid @min-[32rem]/cover:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[32rem]/cover:gap-x-7 @min-[48rem]/cover:grid-cols-[minmax(0,1fr)_24rem] @min-[90rem]/cover:grid-cols-[minmax(0,1fr)_32rem]">
+      <div
+        className="grid @min-[32rem]/cover:grid-cols-[minmax(0,1fr)_var(--cover-words)] @min-[32rem]/cover:gap-x-7"
+        style={COVER_SIZES}
+      >
         {children}
       </div>
     </section>
@@ -141,7 +151,7 @@ export function Cover({ children, className, ...props }: React.ComponentProps<"s
 
 /** Edge to edge on a phone, then as tall as the words beside it need. */
 export const COVER_ART_CLASS =
-  "-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] @max-[17rem]/cover:h-16 @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl @min-[60rem]/cover:min-h-64 @min-[90rem]/cover:min-h-80";
+  "-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] @max-[17rem]/cover:h-16 @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-(--cover-art) @min-[32rem]/cover:rounded-xl";
 
 export function CoverArt({ className, ...props }: React.ComponentProps<typeof CoverPicture>) {
   return <CoverPicture className={cn(COVER_ART_CLASS, className)} {...props} />;
