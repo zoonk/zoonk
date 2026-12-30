@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.api.models.GoalNumber
 
 @Composable
@@ -20,7 +20,7 @@ fun GoalShareMark(progress: GoalNumber) {
             Text(it.value, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
         }
         Text(
-            formatPercent(progress.value, currentLocale()),
+            formatProgressShare(progress.value, currentLocale()),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.tertiary,
         )

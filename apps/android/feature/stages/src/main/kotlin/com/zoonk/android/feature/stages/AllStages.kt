@@ -62,7 +62,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
@@ -166,7 +166,7 @@ private fun StageList(
                     SelectionChip(subject.name, selected == subject.name, {
                         val detail = syllabus?.subjects?.firstOrNull { it.name == subject.name || it.shortName == subject.name }
                         if (selected == subject.name && detail != null) open(AppRoute.Subject(detail.key)) else filter = subject.name
-                    }, trailingIcon = { Text(formatPercent(subject.progress.value, currentLocale())) })
+                    }, trailingIcon = { Text(formatProgressShare(subject.progress.value, currentLocale())) })
                 }
             }
         }
