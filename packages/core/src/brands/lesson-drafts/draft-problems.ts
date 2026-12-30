@@ -29,6 +29,7 @@ export type DraftProblem = {
     | "notAddress"
     | "notNumber"
     | "oneRight"
+    | "oneUnit"
     | "onlyFirst"
     | "pickPicture"
     | "tooLong"
@@ -85,11 +86,25 @@ function guessProblems({
   ];
 }
 
-export function readBarValue({ language, value }: { language: string; value: string }) {
-  return parseLocalizedNumber({ locale: language, text: value.trim() });
+const NUMBER = /[+\-\u2212]?\d(?:[\d.,\s]*\d)?/u;
+
+/** “35%” is 35 and “%”, on whichever side it's written. Null without a number. */
+export function readBarValue({
+  language,
+  value,
+}: {
+  language: string;
+  value: string;
+}): { number: number; unit: string } | null {
+  const [digits] = NUMBER.exec(value) ?? [];
+  const number = digits ? parseLocalizedNumber({ locale: language, text: digits }) : null;
+
+  return digits && number !== null ? { number, unit: value.replace(digits, "").trim() } : null;
 }
 
-function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string): Found[] {
+function barsProblems({ bars, text }: ScreenOf<"bars">, language: string): Found[] {
+  const units = bars.flatMap(({ value }) => readBarValue({ language, value })?.unit ?? []);
+
   return [
     ...wordsProblem("text", text, MAX_LINE),
     ...bars.flatMap(({ id, name, value }) => [
@@ -101,7 +116,7 @@ function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string
     ...(bars.length < MIN_ROWS || bars.length > MAX_BARS
       ? [{ code: "fillIn" as const, field: "bars" }]
       : []),
-    ...wordsProblem("source", source, MAX_SHORT_WORDS),
+    ...(new Set(units).size > 1 ? [{ code: "oneUnit" as const, field: "bars" }] : []),
   ];
 }
 

@@ -32,6 +32,7 @@
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
+    "mediabunny": "1.66.8",
     "react": "catalog:",
     "zod": "catalog:"
   },

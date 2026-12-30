@@ -1,9 +1,11 @@
-import { db } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
+import { deleteExpiredAttachments } from "../attachments/delete-expired-attachments";
 import { type LessonDraft } from "./draft-contract";
+import { dropLessonDraft } from "./drop-lesson-draft";
 import { getLessonDraft } from "./get-lesson-draft";
 import { saveLessonDraft } from "./save-lesson-draft";
 import { startLessonDraft } from "./start-lesson-draft";
@@ -20,6 +22,25 @@ const EMPTY: LessonDraft = {
 
 function screen(text: string, id: string = crypto.randomUUID()) {
   return { alt: "", frame: null, id, pictureId: null, ring: null, text, type: "picture" as const };
+}
+
+/** Sent long enough ago to be deleted, unless something keeps it. */
+async function picture(organizationId: string) {
+  const { id } = foundRow(
+    await db
+      .insert(tables.brandAttachments)
+      .values({
+        digest: "digest",
+        expiresAt: new Date(0),
+        height: 800,
+        organizationId,
+        url: `private/${crypto.randomUUID()}.webp`,
+        width: 400,
+      })
+      .returning(),
+  );
+
+  return id;
 }
 
 const manyScreens = () => Array.from({ length: 30 }, (_, index) => screen(String(index)));
@@ -119,5 +140,27 @@ describe("a lesson someone at a company is making", () => {
     await expect(getLessonDraft({ id, organizationId })).resolves.toMatchObject({
       status: "ready",
     });
+  });
+
+  it("keeps a draft's picture for as long as the draft is there", async () => {
+    const { organizationId } = await company();
+    const id = crypto.randomUUID();
+    const [used, unused] = await Promise.all([picture(organizationId), picture(organizationId)]);
+    const draft = { ...EMPTY, screens: [{ ...screen("One"), pictureId: used }] };
+
+    await startLessonDraft({ input: { draft, id }, organizationId });
+    await deleteExpiredAttachments();
+
+    const left = () =>
+      db.query.brandAttachments
+        .findMany({ columns: { id: true }, where: { id: { in: [used, unused] } } })
+        .then((rows) => rows.map((row) => row.id));
+
+    await expect(left()).resolves.toStrictEqual([used]);
+
+    await dropLessonDraft({ id, organizationId });
+    await deleteExpiredAttachments();
+
+    await expect(left()).resolves.toStrictEqual([]);
   });
 });

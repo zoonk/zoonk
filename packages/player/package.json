@@ -10,6 +10,8 @@
     "./drawings/drawing-still": "./src/drawings/drawing-still.tsx",
     "./drawings/small-drawing": "./src/drawings/small-drawing.tsx",
     "./lesson/_components/marked-text": "./src/lesson/_components/marked-text.tsx",
+    "./lesson/_components/product-picture.css": "./src/lesson/_components/product-picture.css",
+    "./lesson/_utils/picture-place": "./src/lesson/_utils/picture-place.ts",
     "./lesson/block-screen": "./src/lesson/block-screen.tsx",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",

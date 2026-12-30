@@ -41,13 +41,11 @@ const pictureScreenSchema = z.strictObject({
 });
 
 const barsScreenSchema = z.strictObject({
+  /** `value` is as someone types it, its unit included: “35%”. */
   bars: z.array(z.strictObject({ id: rowId, name: text, value: text })).max(MOST_ROWS),
   id: uuidSchema(),
-  /** Who counted. */
-  source: text,
   text,
   type: z.literal("bars"),
-  unit: text,
 });
 
 const wayFields = { goodFor: text, name: text, stopsAt: text };

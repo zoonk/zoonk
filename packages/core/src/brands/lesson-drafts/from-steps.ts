@@ -45,6 +45,12 @@ function readGuess(step: LiveStep, id: string): DraftScreen | null {
   };
 }
 
+/** A bar's number as someone would type it: “35%”, “2.5 h”. */
+function toTyped({ language, unit, value }: { language: string; unit: string; value: number }) {
+  const space = /^\p{L}/u.test(unit) ? " " : "";
+  return `${formatLocalizedNumber({ locale: language, value })}${space}${unit}`;
+}
+
 function readExplanation(step: LiveStep, id: string, language: string): DraftScreen | null {
   const { data } = safeParseStepContent("explanation", step.content);
 
@@ -69,16 +75,15 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
       bars: visual.categories.map((name, index) => ({
         id: String(index),
         name,
-        value: formatLocalizedNumber({
-          locale: language,
+        value: toTyped({
+          language,
+          unit: visual.unit ?? "",
           value: visual.series[0]?.values[index] ?? 0,
         }),
       })),
       id,
-      source: visual.source ?? "",
       text,
       type: "bars",
-      unit: visual.unit ?? "",
     };
   }
 
