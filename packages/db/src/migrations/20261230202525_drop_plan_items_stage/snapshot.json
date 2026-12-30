@@ -1,0 +1,20 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0c9bed8c-8e06-4270-bb44-d798ae5f2e8e",
+  "prevIds": ["cbc15eda-6398-4bb5-9d60-2856822be86d"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "plan_items", "stage"],
+      "writes": [
+        "s|col|public.plan_items.stage",
+        "n|col|public.plan_items.stage",
+        "e|col|public.plan_items.stage"
+      ],
+      "reads": ["n|tbl|public.plan_items", "n|sch|public"]
+    }
+  ],
+  "deltas": [{ "op": "drop", "key": "columns\u0000[\"public\",\"plan_items\",\"stage\"]" }]
+}

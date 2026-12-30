@@ -7,15 +7,14 @@ import { type Json } from "../_utils/resolved-change";
 import { createHandler } from "./company-create";
 import { idSchema } from "./fix-handler";
 import { pageRowRemoval } from "./page-row-removal";
+import { productSaidSchema, writeProductWords } from "./product-words";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const line = z.string().trim().min(1).max(PAGE_LIMITS.line);
-const about = z.string().trim().min(1).max(PAGE_LIMITS.about);
 const languages = z.enum(SUPPORTED_LOCALES);
 
-const saidSchema = z.strictObject({ about: about.nullable(), line });
 /** What someone leaves out of a language stays as it is. */
-const wordsSchema = saidSchema.partial();
+const wordsSchema = productSaidSchema.partial();
 
 const byLanguage = <Schema extends z.ZodType>(schema: Schema) =>
   Object.fromEntries(SUPPORTED_LOCALES.map((language) => [language, schema]));
@@ -80,26 +79,9 @@ export const productWordSet = sharedRowHandler({
   rules:
     'What the page says of a product, by the product\'s id and by language: { "en": { "line": "Sends an invoice in a minute.", "about": "…" } }. line is one sentence under its name; about is a short text on its own page, or null. A part you leave out stays. null takes a language\'s words off.',
   table: "products",
-  validate: (row, next) => languageProblem(saidSchema, { next, row }),
-  write: async (tx, productId, values, { now }) => {
-    for (const [language, value] of Object.entries(values)) {
-      if (value === null) {
-        // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-        await tx.delete(tables.productWords).where(matching.productWords({ language, productId }));
-      } else {
-        const words = { ...saidSchema.parse(value), editedAt: now };
-
-        // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-        await tx
-          .insert(tables.productWords)
-          .values({ ...words, language, productId })
-          .onConflictDoUpdate({
-            set: words,
-            target: [tables.productWords.productId, tables.productWords.language],
-          });
-      }
-    }
-  },
+  validate: (row, next) => languageProblem(productSaidSchema, { next, row }),
+  write: (tx, productId, values, { now }) =>
+    writeProductWords(tx, { now, productId, words: values }),
 });
 
 const useSchema = z.strictObject({

@@ -14,7 +14,7 @@ import { BRAND_GRID_CLASS, BRAND_MARK_CLASS, BrandCard } from "./brand-card";
 import { BrandMark } from "./brand-mark";
 import { BrandSearchContext } from "./brand-search-context";
 
-type ListedBrand = BrandSummary & { isListed: boolean; productNames: string[] };
+type ListedBrand = BrandSummary & { productNames: string[] };
 
 function NoBrand({ query }: { query: string }) {
   const t = useExtracted();
@@ -51,9 +51,7 @@ export function BrandDirectory({
   const query = useDeferredValue(typed).trim();
   const words = normalizeString(query);
 
-  const shown = brands.filter((brand) =>
-    words ? getBrandWords(brand).includes(words) : brand.isListed,
-  );
+  const shown = brands.filter((brand) => getBrandWords(brand).includes(words));
 
   return (
     <BrandSearchContext value={query}>

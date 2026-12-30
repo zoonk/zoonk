@@ -37,9 +37,10 @@ export function capturePersonaWait(path: string): Steps {
 
     await page.goto(path);
 
+    // The ring's filled part is drawn once the replayed run arrives.
     await page
-      .locator('[data-slot="generation-activity"]')
-      .filter({ hasText: "Choosing what to learn" })
+      .locator('[data-slot="guide-step"][data-state="current"] [data-slot="progress-ring"] circle')
+      .nth(1)
       .waitFor({ timeout: WAIT_VISIBLE_TIMEOUT_MS });
 
     await shot("Plan being built", { settle: false });

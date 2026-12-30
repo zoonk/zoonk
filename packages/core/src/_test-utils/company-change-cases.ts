@@ -220,13 +220,27 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       description: "Turns a photo into an expense.",
       name: "Papertrail Receipts",
       website: `https://${organization.domain ?? ""}/receipts`,
+      words: {
+        en: { about: "It reads the photo for you.", line: "A photo is all it takes." },
+        pt: { line: "Basta uma foto." },
+      },
     },
     model: "Product",
+  }),
+  "Product restore": ({ removedProduct }) => ({
+    id: removedProduct.id,
+    model: "Product",
+    restore: true,
   }),
   "Product set": ({ product }) => ({
     id: product.id,
     model: "Product",
     set: { name: "Papertrail Billing", website: product.website.replace(/\/?$/u, "/billing") },
+  }),
+  "Product setPicture": ({ lessonPicture, product }) => ({
+    id: product.id,
+    model: "Product",
+    setPicture: lessonPicture.id,
   }),
   "Skill set": ({ skillId }) => ({ id: skillId, model: "Skill", set: { name: "Kind reminders" } }),
   "Step detachPicture": ({ screens }) => ({

@@ -13,7 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
 import { appNow } from "./column-types";
-import { lessons, mediaAssets, steps } from "./library";
+import { lessons, steps } from "./library";
 
 /** What visitors did with a page's lesson on one UTC day. It says nothing about who they were. */
 export const brandLessonDays = pgTable(
@@ -98,23 +98,26 @@ export type BrandFinish = typeof brandFinishes.$inferSelect;
 
 /**
  * A real picture of a company's product, sent before it's on a screen. The files are private and
- * never change, so what a person approves is what goes live. A lesson that takes it copies them.
+ * never change, so what a person approves is what goes live. Once a lesson takes it, the media asset
+ * with the same id holds a copy.
  */
 export const brandAttachments = pgTable(
   "brand_attachments",
   {
+    /** The changes that use it, which nothing else can while they wait. */
+    batchId: uuid("batch_id"),
     /** The same picture moving, for one sent as a video. */
     clipDigest: text("clip_digest"),
     clipUrl: text("clip_url"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     digest: text().notNull(),
     durationMs: integer("duration_ms"),
+    /** When it's deleted. Null while changes that use it wait. */
+    expiresAt: timestamp("expires_at", { precision: 3 }),
     height: integer().notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
-    /** The picture a lesson shows, once a change that uses it went live. */
-    mediaAssetId: uuid("media_asset_id"),
     organizationId: uuid("organization_id").notNull(),
     /** Who sent it. Null once their account is gone. */
     uploadedById: uuid("uploaded_by_id"),
@@ -122,13 +125,6 @@ export const brandAttachments = pgTable(
     width: integer().notNull(),
   },
   (t) => [
-    foreignKey({
-      columns: [t.mediaAssetId],
-      foreignColumns: [mediaAssets.id],
-      name: "brand_attachments_media_asset_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
     foreignKey({
       columns: [t.organizationId],
       foreignColumns: [organizations.id],
@@ -143,7 +139,8 @@ export const brandAttachments = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
-    index("brand_attachments_media_asset_id_idx").on(t.mediaAssetId),
+    index("brand_attachments_batch_id_idx").on(t.batchId),
+    index("brand_attachments_expires_at_idx").on(t.expiresAt),
     index("brand_attachments_organization_id_created_at_idx").on(t.organizationId, t.createdAt),
     index("brand_attachments_uploaded_by_id_idx").on(t.uploadedById),
   ],

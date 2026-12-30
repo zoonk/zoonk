@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
 import { brandOpenings, brandProblems } from "./brands";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   contentAudience,
@@ -377,7 +377,6 @@ export const planItems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ stage: smallint() }),
   },
   (t) => [
     foreignKey({

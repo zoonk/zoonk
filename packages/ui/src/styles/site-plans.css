@@ -32,27 +32,6 @@
       font-size: 34px;
     }
   }
-
-  /* A number and what it counts: the number is the title, its unit stays quiet beside it. */
-  & [data-slot="big-quantity"] {
-    --muted-foreground: var(--st-muted);
-    font-size: min(1em, 8.2vw);
-    line-height: inherit;
-    font-weight: inherit;
-    letter-spacing: inherit;
-
-    /* With larger browser text, the unit goes under the number whole, never one word of it. */
-    & > span {
-      display: inline-block;
-      max-width: 100%;
-      white-space: pre-wrap;
-    }
-
-    /* The number's tight tracking would pull its unit against it. */
-    & > .inline-block {
-      margin-inline-end: 0.1em;
-    }
-  }
 }
 
 .st-price {

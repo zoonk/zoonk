@@ -193,11 +193,13 @@ msgstr "Ajouter une offre d’emploi"
 #. Adds a job to a company's jobs.
 #. Adds a website or a file to a company's sources.
 #. Adds a topic to a company's page.
+#. Adds a product to a company's page.
 #. Adds something people do with a product to its page.
 #. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/your-page/links-field.tsx
 #: src/components/setup/add-questions.tsx
@@ -218,12 +220,6 @@ msgstr "Ta page d’offres d’emploi"
 msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Tableau de bord"
-
-#: src/app/[host]/[lang]/dashboard/numbers/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-msgctxt "YL6Hqs"
-msgid "Numbers"
-msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "WJuGNe"
@@ -252,9 +248,19 @@ msgstr "{count, plural, one {# personne de plus n’a pas partagé son nom} othe
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
-msgctxt "KV_9Hv"
-msgid "Questions"
-msgstr ""
+msgctxt "3Ret8M"
+msgid "Problems"
+msgstr "Problèmes"
+
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+msgctxt "vzZDNU"
+msgid "Needs a lesson"
+msgstr "Sans leçon"
+
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+msgctxt "jBT2Gq"
+msgid "Has a lesson"
+msgstr "Avec une leçon"
 
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 msgctxt "EqVBHq"
@@ -777,6 +783,16 @@ msgid "Add a tag to your home page"
 msgstr "Ajouter une balise à ta page d’accueil"
 
 #: src/components/dashboard/asked-count.tsx
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
+msgstr "environ {count, plural, one {# personne} other {# personnes}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{count, plural, =0 {# personne} one {# personne} other {# personnes}}"
+
+#: src/components/dashboard/asked-count.tsx
 msgctxt "Cifwbm"
 msgid "about {count, plural, one {# ticket} other {# tickets}}"
 msgstr "environ {count, plural, one {# ticket} other {# tickets}}"
@@ -787,14 +803,14 @@ msgid "{count, plural, one {# ticket} other {# tickets}}"
 msgstr "{count, plural, one {# ticket} other {# tickets}}"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "u719Gs"
-msgid "asked about {count, plural, one {# time} other {# times}}"
-msgstr ""
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "environ {count, plural, one {# personne ou ticket} other {# personnes et tickets}}"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "A8P-4U"
-msgid "asked {count, plural, one {# time} other {# times}}"
-msgstr ""
+msgctxt "fsRH-J"
+msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "{count, plural, one {# personne ou ticket} other {# personnes et tickets}}"
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/payment-failed.tsx
@@ -1052,6 +1068,11 @@ msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
 msgstr "{people, plural, =0 {apprenant au cours des 7 derniers jours} one {apprenant au cours des 7 derniers jours} other {apprenants au cours des 7 derniers jours}}"
 
+#: src/components/dashboard/counted-people.tsx
+msgctxt "xAI1X7"
+msgid "What they need help with"
+msgstr "Ce pour quoi ils ont besoin d’aide"
+
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "Q9xQT7"
 msgid "Chapter added"
@@ -1186,6 +1207,7 @@ msgstr "Supprimer la carte mentale"
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-picture.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
@@ -1225,10 +1247,13 @@ msgid "Column {number, number}"
 msgstr "Colonne {number, number}"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A product's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -1518,13 +1543,13 @@ msgstr "Renommer"
 
 #. [company-content] Takes something off a company's page.
 #. [company-content] Takes one line out of a job.
+#. [company-content] Takes the picture beside a name off a company's page.
 #. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
 #: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/picture-field.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/setup/source-sheet.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -1590,6 +1615,11 @@ msgstr "Tu as atteint ta limite mensuelle. Augmente-la pour préparer un nouveau
 msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "Une modification est en attente"
+
+#: src/components/dashboard/courses/write-course-button.tsx
+msgctxt "r-HwFl"
+msgid "Write a course"
+msgstr "Préparer un cours"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -1928,7 +1958,6 @@ msgstr "Supprimer « {title} »"
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
-#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# leçon} other {# leçons}}"
@@ -1960,14 +1989,14 @@ msgstr "Impossible à lire"
 
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "8-vGvD"
-msgid "{lesson} for each finished lesson. {ai} for each new one."
+msgctxt "xnbjkv"
+msgid "{lesson} for each completed lesson. {ai} for each new one."
 msgstr "{lesson} pour chaque leçon terminée. {ai} pour chaque nouvelle leçon."
 
 #. The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "C7H3yQ"
-msgid "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on."
+msgctxt "drsO5I"
+msgid "{lesson} for each completed lesson. {ai} for each new one. Only an owner can turn it back on."
 msgstr "{lesson} pour chaque leçon terminée. {ai} pour chaque nouvelle leçon. Seul un propriétaire peut réactiver ce réglage."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -2100,39 +2129,6 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Cours"
 
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "opJ3mJ"
-msgid "Screen {number}"
-msgstr ""
-
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "PDmJA_"
-msgid "How many got to each screen of “{title}”"
-msgstr ""
-
-#. How many times people opened a lesson.
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "Rh-mxB"
-msgid "{count, plural, other {# opened}}"
-msgstr ""
-
-#. How many times people got to the end of a lesson.
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "gr4HmL"
-msgid "{count, plural, other {# finished}}"
-msgstr ""
-
-#. How many times people pressed the button at a lesson's end, which opens the company's product.
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "iY_n1x"
-msgid "{count, plural, other {# went to your product}}"
-msgstr ""
-
-#: src/components/dashboard/lesson-numbers.tsx
-msgctxt "Rfvi9_"
-msgid "Last 30 days"
-msgstr ""
-
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
 msgid "More pages"
@@ -2162,21 +2158,15 @@ msgctxt "k9hDFZ"
 msgid "Previous page"
 msgstr "Page précédente"
 
-#: src/components/dashboard/make-lesson.tsx
-#: src/components/dashboard/no-numbers.tsx
-msgctxt "yHNala"
-msgid "Make a lesson"
-msgstr ""
-
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "tkoDC3"
 msgid "Which one is it the same as?"
 msgstr "À quel autre problème correspond-il ?"
 
 #: src/components/dashboard/merge/merge-problem.tsx
-msgctxt "t0ssbi"
-msgid "Search questions"
-msgstr ""
+msgctxt "aDVpgV"
+msgid "Search problems"
+msgstr "Rechercher des problèmes"
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "VcxM-8"
@@ -2221,11 +2211,6 @@ msgstr "Compte aussi"
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Autres options"
-
-#: src/components/dashboard/no-numbers.tsx
-msgctxt "MEKtYl"
-msgid "How far people get in your lessons shows here"
-msgstr ""
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -2332,12 +2317,6 @@ msgctxt "-eH89J"
 msgid "Since"
 msgstr "Depuis"
 
-#. On one person's page in a company's dashboard: over the lessons they finished.
-#: src/components/dashboard/person-finished.tsx
-msgctxt "EQpfkS"
-msgid "Finished"
-msgstr ""
-
 #. On one person's page in a company's dashboard: over the courses and plans they started.
 #: src/components/dashboard/person-learning.tsx
 msgctxt "snTCe-"
@@ -2349,25 +2328,91 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "{done} leçons sur {total}"
 
+#: src/components/dashboard/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Cette image est trop petite pour être nette. Choisis-en une plus grande."
+
+#: src/components/dashboard/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Impossible d’ouvrir cette image. Essaie un fichier PNG ou JPEG."
+
+#: src/components/dashboard/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Cette image dépasse 4 Mo. Choisis-en une plus petite."
+
+#: src/components/dashboard/problem-course.tsx
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "En cours de préparation"
+
+#: src/components/dashboard/problem-group.tsx
+msgctxt "oce4E5"
+msgid "Pages of “{title}”"
+msgstr "Pages de « {title} »"
+
+#: src/components/dashboard/problem-words.tsx
+msgctxt "JzQxyB"
+msgid "In their words"
+msgstr "Avec leurs mots"
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "tPTp_L"
+msgid "It left with its website. Add that website again to get it back."
+msgstr "Il a disparu avec son site web. Ajoute à nouveau ce site pour le récupérer."
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "pR9a6p"
+msgid "You already have a product with this name."
+msgstr "Tu as déjà un produit qui porte ce nom."
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "DKnSvV"
+msgid "You removed this product. Put it back under “Removed products”."
+msgstr "Tu as supprimé ce produit. Remets-le dans « Produits supprimés »."
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Ajouté"
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "q_w9sM"
+msgid "New product"
+msgstr "Nouveau produit"
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "4JthKC"
+msgid "Line under its name"
+msgstr "Accroche"
+
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "Pas encore de produits"
 
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "83hYP9"
-msgid "We find them on your website."
-msgstr "Nous les trouvons sur ton site web."
+#. Picks another picture for a product.
+#: src/components/dashboard/products/product-picture.tsx
+msgctxt "wXlR6l"
+msgid "Change picture"
+msgstr "Changer l’image"
 
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "zUzlZG"
-msgid "Add a website"
-msgstr "Ajouter un site web"
+#. Picks a picture for a product.
+#: src/components/dashboard/products/product-picture.tsx
+msgctxt "TeINdz"
+msgid "Add picture"
+msgstr "Ajouter une image"
 
 #: src/components/dashboard/products/product-screen.tsx
-msgctxt "4JthKC"
-msgid "Line under its name"
-msgstr "Accroche"
+msgctxt "wTe0vk"
+msgid "A product you removed has this name."
+msgstr "Un produit que tu as supprimé porte ce nom."
 
 #. A short text on a product's page that says what the product is.
 #: src/components/dashboard/products/product-screen.tsx
@@ -2389,6 +2434,40 @@ msgctxt "KGzfLt"
 msgid "Removed"
 msgstr "Supprimé"
 
+#. Once a product left a company's page. {count} is how many courses left with it.
+#: src/components/dashboard/products/remove-product.tsx
+msgctxt "x9Uy0D"
+msgid "{count, plural, =0 {Removed} one {Removed, with its course} other {Removed, with its # courses}}"
+msgstr "{count, plural, =0 {Supprimé} one {Supprimé, avec son cours} other {Supprimé, avec ses # cours}}"
+
+#. Takes a product off a company's page. Its picture has a “Remove” of its own.
+#: src/components/dashboard/products/remove-product.tsx
+msgctxt "LKD6fB"
+msgid "Remove product"
+msgstr "Supprimer le produit"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "7FQT5H"
+msgid "Put “{title}” back"
+msgstr "Remettre « {title} »"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "2GS0a7"
+msgid "It’s back on your page"
+msgstr "Il est de nouveau sur ta page"
+
+#. Brings a product a company removed back to its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "CHKb7F"
+msgid "Put back"
+msgstr "Remettre"
+
+#. Title of the folded list of products a company took off its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "wFHr-a"
+msgid "Removed products"
+msgstr "Produits supprimés"
+
 #. Which topic's courses show beside something people do with a product, on its page.
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "biF5su"
@@ -2400,11 +2479,6 @@ msgstr "Cours associés"
 msgctxt "450Fty"
 msgid "None"
 msgstr "Aucun"
-
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "rIAJlE"
-msgid "Added"
-msgstr "Ajouté"
 
 #. Something people do with a product, such as “Get paid on time”.
 #: src/components/dashboard/products/use-drawer.tsx
@@ -2466,11 +2540,6 @@ msgstr "Inviter"
 msgctxt "EFTSMc"
 msgid "Main"
 msgstr "Principale"
-
-#: src/components/dashboard/settings/language-switches.tsx
-msgctxt "4essyn"
-msgid "Being written"
-msgstr "En cours de préparation"
 
 #. Beside a language in a company's settings: how many people asked for help on its page in that language.
 #: src/components/dashboard/settings/language-switches.tsx
@@ -3053,6 +3122,11 @@ msgctxt "8kTMGp"
 msgid "We didn’t find a question customers repeat in these tickets."
 msgstr "Nous n’avons trouvé aucune question que les clients répètent dans ces tickets."
 
+#: src/components/dashboard/top-problem.tsx
+msgctxt "tkOdfW"
+msgid "View problem"
+msgstr "Voir le problème"
+
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
@@ -3070,6 +3144,11 @@ msgid "You’re already subscribed."
 msgstr "Tu as déjà un abonnement."
 
 #: src/components/dashboard/use-brand-action.ts
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Une autre page utilise déjà cette adresse."
+
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "Ta page est déjà dans cette langue."
@@ -3085,25 +3164,30 @@ msgctxt "DIk9QX"
 msgid "“{name}” removed"
 msgstr "« {name} » supprimé"
 
-#: src/components/dashboard/weekly-finishes.tsx
+#: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"
 msgstr "7 derniers jours"
 
-#: src/components/dashboard/weekly-finishes.tsx
+#: src/components/dashboard/weekly-finishers.tsx
 msgctxt "aSJ85-"
 msgid "Week of {day}"
 msgstr "Semaine du {day}"
 
-#: src/components/dashboard/weekly-finishes.tsx
-msgctxt "KPAwuv"
-msgid "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}"
-msgstr ""
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{people, plural, =0 {# personne} one {# personne} other {# personnes}}"
 
-#: src/components/dashboard/weekly-finishes.tsx
-msgctxt "KaFs22"
-msgid "Lessons finished, by week"
-msgstr ""
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2cXbbP"
+msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
+msgstr "{people, plural, =0 {personne a terminé une leçon au cours des 7 derniers jours} one {personne a terminé une leçon au cours des 7 derniers jours} other {personnes ont terminé une leçon au cours des 7 derniers jours}}"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "smm-K1"
+msgid "People who finished a lesson, by week"
+msgstr "Personnes ayant terminé une leçon, par semaine"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -3169,21 +3253,6 @@ msgstr "Tu as déjà ajouté {network}. Supprime-le d’abord."
 msgctxt "ZnD9vP"
 msgid "Add a page on a social network, such as LinkedIn or Instagram."
 msgstr "Ajoute une page sur un réseau social, comme LinkedIn ou Instagram."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Cette image dépasse 4 Mo. Choisis-en une plus petite."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Cette image est trop petite pour être nette. Choisis-en une plus grande."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Impossible d’ouvrir cette image. Essaie un fichier PNG ou JPEG."
 
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "P3mLup"
