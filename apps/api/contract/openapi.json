@@ -73776,6 +73776,10 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "afterCurrent": {
+                      "description": "It waits for the chapter the learner is in the middle of, as one they add back does. Absent for one they ask for, which comes at once",
+                      "type": "boolean"
+                    },
                     "chapterId": {
                       "description": "A chapter from before where the learner started, which moves alone. Absent for any other, moved with every chapter that teaches its topics",
                       "type": "string"

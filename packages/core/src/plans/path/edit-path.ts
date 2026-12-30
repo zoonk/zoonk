@@ -22,6 +22,7 @@ import { getMovingChapters } from "./chapter-moves";
 import { readChaptersMoved } from "./chapters-moved";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
+import { keepShownLevel } from "./keep-shown-level";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
@@ -40,7 +41,7 @@ export type PathEditRefusal = PlanOperationError | "retiredOperation";
 type InvalidEdit = { error: PathEditRefusal; status: "invalid" };
 
 async function evaluatePathEdit({
-  context,
+  context: given,
   operations,
   writes,
 }: {
@@ -50,10 +51,12 @@ async function evaluatePathEdit({
 }) {
   if (
     operations.length === 0 ||
-    !operations.every((operation) => isPathOperation(operation, context.goal.kind))
+    !operations.every((operation) => isPathOperation(operation, given.goal.kind))
   ) {
     return { error: "retiredOperation", status: "invalid" } as const;
   }
+
+  const context = await keepShownLevel({ context: given, operations });
 
   assertPlanTargetDates({ context, operations });
 

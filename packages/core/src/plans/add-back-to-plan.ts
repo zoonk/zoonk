@@ -163,7 +163,9 @@ function toOperation(addBack: Exclude<AddBack, { kind: "items" }>): PlanOperatio
 
       return {
         kind: "moveChapters",
-        moves: [{ ...(chapterId && { chapterId }), skillIds, title, to: "next" }],
+        moves: [
+          { afterCurrent: true, ...(chapterId && { chapterId }), skillIds, title, to: "next" },
+        ],
       };
     }
     case "basics":

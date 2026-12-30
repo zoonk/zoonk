@@ -84,8 +84,8 @@ export function listMovedSkills({
 
 /**
  * The learner's own order of chapters, over the one the plan worked out: a chapter they asked for
- * next comes before every other lesson to do, the rest of the one they're in included, and one put
- * off ends its level. The last ask leads.
+ * next comes before every other lesson to do, the rest of the one they're in included, one they
+ * added back comes after that rest, and one put off ends its level. The last ask leads.
  */
 function orderMovedChapters<Item extends MovedLesson>({
   bands,
@@ -96,23 +96,24 @@ function orderMovedChapters<Item extends MovedLesson>({
 }: ChapterMoves & { items: readonly Item[]; started: ReadonlySet<string> }): Item[] {
   const takes = createMoveMatch(moves);
 
-  const listMoved = (to: ChapterMove["to"]) =>
+  const listMoved = (isWanted: (move: ChapterMove) => boolean) =>
     moves
-      .filter((move) => move.to === to)
+      .filter((move) => isWanted(move))
       .flatMap((move) =>
         items.filter(
           (item) => takes(move, item) && !held.has(item.key) && isUntouched({ item, started }),
         ),
       );
 
-  const next = listMoved("next");
-  const later = listMoved("later");
+  const next = listMoved(({ afterCurrent, to }) => to === "next" && !afterCurrent);
+  const addedBack = listMoved(({ afterCurrent, to }) => to === "next" && afterCurrent === true);
+  const later = listMoved(({ to }) => to === "later");
 
-  if (next.length + later.length === 0) {
+  if (next.length + addedBack.length + later.length === 0) {
     return [...items];
   }
 
-  const moving = new Set([...next, ...later]);
+  const moving = new Set([...next, ...addedBack, ...later]);
   const staying = items.filter((item) => !moving.has(item));
 
   const rankOf = ({ skillId }: Item) => {
@@ -125,8 +126,23 @@ function orderMovedChapters<Item extends MovedLesson>({
     staying,
   );
 
-  const first = withLater.findIndex((item) => isUntouched({ item, started }));
-  return withLater.toSpliced(first === -1 ? withLater.length : first, 0, ...next);
+  const untouched = withLater.findIndex((item) => isUntouched({ item, started }));
+  const first = untouched === -1 ? withLater.length : untouched;
+  const current = withLater[first - 1]?.chapterId;
+  const waiting = withLater.slice(first);
+  const ownEnd = waiting.findIndex((item) => item.chapterId !== current);
+  const rest = waiting.splice(0, ownEnd === -1 ? waiting.length : ownEnd);
+
+  return [
+    ...withLater.slice(0, first),
+    ...next,
+    ...rest,
+    // The chapter they're in can be one they added back earlier.
+    ...addedBack.toSorted(
+      (one, other) => Number(other.chapterId === current) - Number(one.chapterId === current),
+    ),
+    ...waiting,
+  ];
 }
 
 /** The path in the learner's order, with the topics they asked for next, which wait for nothing. */
@@ -205,7 +221,8 @@ export function addChapterMoves({
   moves: readonly ChapterMove[];
 }): ChapterMove[] {
   return [
-    ...added.map(({ chapterId, skillIds, to }) => ({
+    ...added.map(({ afterCurrent, chapterId, skillIds, to }) => ({
+      ...(afterCurrent && { afterCurrent }),
       ...(chapterId && { chapterId }),
       skillIds: [...skillIds],
       to,
