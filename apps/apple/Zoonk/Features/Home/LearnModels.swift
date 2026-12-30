@@ -116,7 +116,8 @@ struct LearnView: Decodable, Equatable, Sendable {
       guard let finish = shownFinish, finish.offer?.isOneStep != true else { return nil }
       return finish.fights.first
     }
-    return sessionUpdate?.upNext ?? next
+    if let sessionUpdate { return sessionUpdate.upNext }
+    return next
   }
 
   var sessionNext: GoalNext {
@@ -215,6 +216,7 @@ struct LearnStage: Decodable, Equatable, Sendable {
   let title: String
   let subject: String?
   let stops: [GoalStop]
+  let closer: Components.Schemas.StageCloser?
 }
 
 struct PickedStage: Decodable, Equatable, Sendable {

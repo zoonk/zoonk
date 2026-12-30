@@ -31,6 +31,7 @@ private struct GoalPlanView: View {
   var body: some View {
     let plan = store.plan(goalId: goal.id)
     let syllabus = store.syllabus(goalId: goal.id)
+    let stages = home.stages(goalID: goal.id)
     let standing = store.standing(goalId: goal.id)
 
     Group {
@@ -38,15 +39,13 @@ private struct GoalPlanView: View {
         PlanSetupLeft(goal: goal)
           .modifier(GoalOptionsToolbar(goal: goal))
       } else if goal.kind == .language {
-        content(plan: plan)
-          .loads(home.stages(goalID: goal.id), refreshable: false)
+        content(plan: plan, stages: stages)
           .loads(
-            plan, syllabus, store.languageStanding(goalId: goal.id),
+            plan, stages, syllabus, store.languageStanding(goalId: goal.id),
             store.languageUnits(goalId: goal.id))
       } else {
-        content(plan: plan)
-          .loads(home.stages(goalID: goal.id), refreshable: false)
-          .loads(plan, syllabus, standing)
+        content(plan: plan, stages: stages)
+          .loads(plan, stages, syllabus, standing)
       }
     }
     .task(id: goal.rebuild) {
@@ -54,8 +53,18 @@ private struct GoalPlanView: View {
     }
   }
 
+  private func refresh(
+    _ plan: Resource<PlanRead>, _ stages: Resource<Components.Schemas.GoalStages>
+  ) async {
+    async let updatePlan: Void = plan.refresh()
+    async let updateStages: Void = stages.refresh()
+    _ = await (updatePlan, updateStages)
+  }
+
   @ViewBuilder
-  private func content(plan: Resource<PlanRead>) -> some View {
+  private func content(plan: Resource<PlanRead>, stages: Resource<Components.Schemas.GoalStages>)
+    -> some View
+  {
     switch plan.state {
     case .loaded(let read) where read.plan.ready:
       let following = !isCovered && scenePhase == .active && read.plan.nextChapter?.writing == true
@@ -68,12 +77,12 @@ private struct GoalPlanView: View {
             } catch {
               return
             }
-            await plan.refresh()
+            await refresh(plan, stages)
           }
         }
     case .loaded, .empty, .failed(.notFound):
       PlanBuildingView(goal: goal) {
-        await plan.refresh()
+        await refresh(plan, stages)
       }
       .lonePage()
       .modifier(GoalOptionsToolbar(goal: goal))
@@ -91,7 +100,7 @@ private struct GoalPlanView: View {
           "Check your connection and try again.", tableName: "Plan",
           comment: "Explains a failed load of the plan")
       } retry: {
-        await plan.refresh()
+        await refresh(plan, stages)
       }
     case .idle, .loading:
       PageLoading()
@@ -277,77 +286,71 @@ private struct PlanContent: View {
     }()
     let opening = context.slotOpening?()
 
-    return PaneBeside(primaryShare: 0.65) {
-      path(context: context, structure: structure, beside: true)
-    } content: { beside in
-      if beside {
-        ZoonkList { settings(context: context, beside: true) }
-      } else {
-        path(context: context, structure: structure, beside: false)
+    return path(context: context, structure: structure)
+      .lonePage()
+      .resumeGoalBar(isShown: goal.status == .paused)
+      .examOverBar(
+        goal: goal,
+        isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
+      )
+      .announcesStatus(rebuildStatus)
+      .onChange(of: goal.rebuild) { old, new in
+        rebuildReady = old == .preparing && new == .none
       }
-    }
-    .resumeGoalBar(isShown: goal.status == .paused)
-    .examOverBar(
-      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
-    )
-    .announcesStatus(rebuildStatus)
-    .onChange(of: goal.rebuild) { old, new in
-      rebuildReady = old == .preparing && new == .none
-    }
-    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { barWidth = $0 }
-    .toolbar(removing: tabBarPlacement == .topBar ? .title : nil)
-    .toolbar {
-      if tabBarPlacement == .topBar {
-        ToolbarItem(placement: .topBarLeading) {
-          goalName
-            .frame(width: max(84, (barWidth - topTabsWidth) / 2 - 94), alignment: .leading)
-        }
-        .sharedBackgroundVisibility(.hidden)
-      } else {
-        ToolbarItem(placement: .principal) {
-          goalName
-            .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
+      .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { barWidth = $0 }
+      .toolbar(removing: tabBarPlacement == .topBar ? .title : nil)
+      .toolbar {
+        if tabBarPlacement == .topBar {
+          ToolbarItem(placement: .topBarLeading) {
+            goalName
+              .frame(width: max(84, (barWidth - topTabsWidth) / 2 - 94), alignment: .leading)
+          }
+          .sharedBackgroundVisibility(.hidden)
+        } else {
+          ToolbarItem(placement: .principal) {
+            goalName
+              .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
+          }
         }
       }
-    }
-    .modifier(PlanToolbar(context: context))
-    .onAppear {
-      if chapters, !openedChapters, !plan.stages.isEmpty {
-        openedChapters = true
-        sheet = .chapters
+      .modifier(PlanToolbar(context: context))
+      .onAppear {
+        if chapters, !openedChapters, !plan.stages.isEmpty {
+          openedChapters = true
+          sheet = .chapters
+        }
       }
-    }
-    .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
-    .onChange(of: plan.skipped.rows.isEmpty) {
-      if plan.skipped.rows.isEmpty, sheet == .skipped { sheet = nil }
-    }
-    .presentsSheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
-      AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
-        signsUpNext = true
-        adjusting = nil
+      .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
+      .onChange(of: plan.skipped.rows.isEmpty) {
+        if plan.skipped.rows.isEmpty, sheet == .skipped { sheet = nil }
       }
-      .zoonkSheet()
-    }
-    .onChange(of: opening) { slotChecks.leave(except: opening) }
-    // An exam's course can finish before its plan does.
-    .loads(
-      plan.state == .finished || goal.kind == .exam ? [store.planEnd(goalId: goal.id)] : [],
-      refreshable: false
-    )
-    .onVisitEnd {
-      slotAnswer?.editor.cancel()
-      slotAnswer = nil
-      decisions.leave()
-      buddyAnswers = []
-      alphabetSkip.leave()
-      addBack.request.leave()
-      rebuildRetry.leave()
-      testedOutUndo.leave()
-      slotChecks.leave()
-    }
+      .presentsSheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
+        AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
+          signsUpNext = true
+          adjusting = nil
+        }
+        .zoonkSheet()
+      }
+      .onChange(of: opening) { slotChecks.leave(except: opening) }
+      // An exam's course can finish before its plan does.
+      .loads(
+        plan.state == .finished || goal.kind == .exam ? [store.planEnd(goalId: goal.id)] : [],
+        refreshable: false
+      )
+      .onVisitEnd {
+        slotAnswer?.editor.cancel()
+        slotAnswer = nil
+        decisions.leave()
+        buddyAnswers = []
+        alphabetSkip.leave()
+        addBack.request.leave()
+        rebuildRetry.leave()
+        testedOutUndo.leave()
+        slotChecks.leave()
+      }
   }
 
-  private func path(context: PlanContext, structure: GoalSyllabus?, beside: Bool) -> some View {
+  private func path(context: PlanContext, structure: GoalSyllabus?) -> some View {
     let list = home.stages(goalID: goal.id).value
     let current = list?.stages.first(where: \.isCurrent)
     return ScrollViewReader { scroll in
@@ -356,10 +359,7 @@ private struct PlanContent: View {
         {
           Text(product.release.label()).typeStyle(.note)
         }
-        rebuildNotice
-        planChanges
-        stages(structure)
-        if !beside { settings(context: context, beside: false) }
+        stages(context, structure)
         structureSections(context: context, structure: structure)
       }
       .onChange(of: current?.id, initial: true) { _, id in
@@ -370,12 +370,13 @@ private struct PlanContent: View {
     }
   }
 
-  @ViewBuilder private func settings(context: PlanContext, beside: Bool) -> some View {
-    PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: beside)
-    Section {
-      PlanPausedRow(context: context)
-      PlanAudienceRow(context: context)
-    }
+  @ViewBuilder private func notes(_ context: PlanContext) -> some View {
+    rebuildNotice
+    planChanges
+    PlanSuggestionSection(context: context, answer: $slotAnswer)
+    PlanPendingRedoSection(plan: plan)
+    PlanPausedRow(context: context)
+    PlanAudienceRow(context: context)
   }
 
   private struct TestedOutUndo {
@@ -445,28 +446,32 @@ private struct PlanContent: View {
     return rebuildReady ? String(localized: "Your new plan is ready.", table: "Plan") : nil
   }
 
-  @ViewBuilder private func stages(_ structure: GoalSyllabus?) -> some View {
+  @ViewBuilder private func stages(_ context: PlanContext, _ structure: GoalSyllabus?) -> some View
+  {
     let read = home.stages(goalID: goal.id)
-    Section {
-      switch read.state {
-      case .loaded(let list):
+    switch read.state {
+    case .loaded(let list):
+      Section {
         GoalStageList(
           goalName: goal.displayName, list: list, subjects: structure?.subjects ?? [],
-          paused: goal.status == .paused,
-          open: openStage, selected: $selected
-        )
+          paused: goal.status == .paused, examDate: plan.examDate,
+          openDate: { sheet = .examDate }, open: openStage, selected: $selected
+        ) {
+          notes(context)
+        }
         .onChange(of: list.subjects) {
           if !list.subjects.contains(where: { $0.name == selected }) { selected = nil }
         }
-      case .failed:
-        GoalLoadFailure { await read.refresh() }
-      case .loading, .idle: ProgressView()
-      case .empty: EmptyView()
       }
+    case .failed:
+      GoalLoadFailure { await read.refresh() }
+      notes(context)
+    case .loading, .idle: ProgressView()
+    case .empty: notes(context)
     }
   }
 
-  private func openStage(_ row: GoalStageList.Row, closer: Bool) {
+  private func openStage(_ row: Components.Schemas.GoalStageRow, closer: Bool) {
     if closer {
       if let challenge = row.closer?.value1.challenge {
         router.open(challenge)
@@ -485,16 +490,12 @@ private struct PlanContent: View {
         .accessibilityAddTraits(.isHeader)
         .accessibilityShowsLargeContentViewer { Text(goal.displayName) }
       if let progress = home.stages(goalID: goal.id).value?.progress {
-        if goal.kind != .language || store.languageStanding(goalId: goal.id).value != nil {
-          Button {
-            sheet = .standing(progress.value)
-          } label: {
-            GoalShare(progress: progress).frame(minHeight: 44)
-          }
-          .buttonStyle(.plain)
-        } else {
-          GoalShare(progress: progress)
+        Button {
+          sheet = .standing(progress.value)
+        } label: {
+          GoalShare(progress: progress).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
         }
+        .buttonStyle(.plain)
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -529,8 +530,6 @@ private struct PlanContent: View {
 
   @ViewBuilder
   private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
-    PlanPendingRedoSection(plan: context.plan)
-
     ForEach(context.plan.productCourses ?? [], id: \.courseId) { product in
       OptionalChapters(chapters: product.chapters)
     }
@@ -612,7 +611,6 @@ struct SuggestionOpening: Equatable {
   let editing: Bool
 }
 
-/// Main's `PausedRow`: a paused goal says so under its top.
 struct PlanPausedRow: View {
   let context: PlanContext
 

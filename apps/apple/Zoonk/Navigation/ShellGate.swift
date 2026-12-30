@@ -138,7 +138,6 @@ struct ShellGate<Content: View>: View {
     }
   }
 
-  /// The box, and under it the Plan's "More" with what needs no goal.
   private var goalBox: some View {
     ZoonkList {
       Section {
@@ -146,9 +145,6 @@ struct ShellGate<Content: View>: View {
       }
 
       GoalStartEntry(part: .box, goal: $goal)
-
-      // Only the Plan starts a goal here; on a phone it leads to Mind maps too, as main's does.
-      PlanNoGoalMoreSection()
     }
     .lonePage()
   }

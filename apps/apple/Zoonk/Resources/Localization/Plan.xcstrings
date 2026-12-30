@@ -1374,7 +1374,7 @@
       "comment" : "A skill mastered"
     },
     "Mind maps" : {
-      "comment" : "Opens the goal's mind maps\nOpens the subject's mind maps"
+      "comment" : "Opens the subject's mind maps"
     },
     "Minimum to pass: %@" : {},
     "Minimum to pass: %@ of %@" : {
@@ -1406,9 +1406,6 @@
     "Module options" : {},
     "Modules" : {
       "comment" : "Section of a plan's modules"
-    },
-    "More" : {
-      "comment" : "[other-options] Section of other places the Plan leads to"
     },
     "More lessons" : {
       "comment" : "A chapter whose lessons are still being written"
@@ -2095,9 +2092,6 @@
     "Your focus: %@." : {
       "comment" : "Says the plan gives these subjects more time"
     },
-    "Your lessons" : {
-      "comment" : "Opens the page of the lessons the learner finished or saved"
-    },
     "Your lessons no longer have %@." : {
       "comment" : "Says practice activities left the lessons, such as Listening"
     },
@@ -2217,6 +2211,9 @@
     },
     "Units" : {
       "comment" : "[course-units] The units of a language plan, listed in a sheet."
+    },
+    "Add exam date" : {
+      "comment" : "Opens the picker for a missing exam date"
     }
   },
   "version" : "1.0"

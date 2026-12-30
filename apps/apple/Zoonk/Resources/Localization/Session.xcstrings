@@ -601,12 +601,6 @@
     "Fight" : {
       "comment" : "Starts a fight with the Trickster"
     },
-    "of %@" : {
-      "comment" : "After a percent, the course or language level it measures, such as 43% of Photography."
-    },
-    "of %@ studied" : {
-      "comment" : "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied."
-    },
     "For beating the Trickster or reaching a call 5 times." : {
       "comment" : "What earned the learner's new glasses."
     },
@@ -615,6 +609,28 @@
     },
     "For finishing your plan." : {
       "comment" : "What earned the learner's new glasses."
+    },
+    "%@ of %@ done" : {
+      "comment" : "At a stage’s end, the share of the course or level completed, such as “43% of Photography done” or “26% of A1 done”. The percentage is drawn large.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ done"
+          }
+        }
+      }
+    },
+    "%@ of %@ studied" : {
+      "comment" : "At a stage’s end, the share of the exam plan studied, such as “14.5% of ENEM 2027 studied”. The percentage is drawn large.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ studied"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

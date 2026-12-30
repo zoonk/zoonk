@@ -131,7 +131,12 @@ final class AppRouter {
       })
   }
 
+  func leaveLearn() {
+    pickedStageID = nil
+  }
+
   func select(_ tab: AppTab) {
+    if tab == .learn { leaveLearn() }
     selectedTab = tab
   }
 

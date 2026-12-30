@@ -254,7 +254,7 @@ private struct LearnPreparing: View {
       if let view = setup.value, !view.required.isEmpty {
         setupLeft(title: Text(verbatim: displayName), action: Text(TestCopy.continueSetup))
       } else if revealLeft, let view = setup.value {
-        PlanStep(view: view, offersTailor: view.canTailor)
+        PlanStep(view: view, offersTailor: view.canTailor, showsStagesLink: true)
       } else if let test = setup.value?.returningTest {
         setupLeft(
           title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
@@ -299,6 +299,7 @@ private struct LearnPreparing: View {
           TitleBuddy()
 
           PageHeader(title)
+          AllStagesLink()
         }
       }
     }
@@ -362,7 +363,10 @@ private struct LearnSetupWait: View {
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
 
     ZoonkList {
-      LearnTitle()
+      Section {
+        PageHeader(LearnTitle.learn)
+        AllStagesLink()
+      }.listRowSeparator(.hidden)
 
       if let ready {
         Section {
@@ -452,17 +456,10 @@ private struct LearnGoalPaused: View {
             LocalizedStringResource(
               "Paused", table: "Home",
               comment: "[status] Learn's title while the learner's goal is paused."))
+          if goal.kind != .explain { AllStagesLink() }
         }
       }
       .sectionSpacing(.compact)
-
-      if goal.kind != .explain {
-        Button {
-          router.open(.stages())
-        } label: {
-          Text(StagesScreen.title)
-        }
-      }
     }
     .bottomBar(note: failureNote) {
       if resuming.outcome == .limitReached, let summary = learner.summary.value {

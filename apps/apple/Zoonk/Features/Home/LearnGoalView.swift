@@ -27,6 +27,10 @@ struct LearnGoalView: View {
     case prepare
     case skip
     case stop(String)
+
+    var stopKey: String? {
+      if case .stop(let key) = self { key } else { nil }
+    }
   }
 
   @State private var busy: Tap?
@@ -143,6 +147,7 @@ struct LearnGoalView: View {
       if acknowledged { rebuildRetry.outcome = nil }
     }
     .onVisitEnd {
+      router.leaveLearn()
       tapTask.leave()
       busy = nil
       examOver.leave()
@@ -161,12 +166,12 @@ struct LearnGoalView: View {
       LearnStageView(
         view: view, pick: isPicking ? pick : nil,
         buddy: learner.summary.value?.buddy ?? BuddyLook(),
-        open: openRow
+        busy: busy?.stopKey, open: openRow, replay: openStop
       ) { next }
       .listRowSeparator(.hidden)
       .rowInsets(.all, 0)
-      if case .stop = failed {
-        FailureLine(message: .didntSave)
+      if let key = failed?.stopKey, key != view.quiet?.stop?.key || isPicking {
+        StopFailure()
       }
     }.sectionSpacing(12)
     if !isPicking {
@@ -283,6 +288,10 @@ struct LearnGoalView: View {
             actions
           }
         }
+      } else if busy == .skip || view.sessionNext.isWriting {
+        ProgressView().frame(maxWidth: .infinity)
+      } else {
+        actions
       }
     case .finished:
       if let fight = view.coverStop {
@@ -349,6 +358,7 @@ struct LearnGoalView: View {
           }
         }.disclosureChevron().coveredBySpinner(busy == .stop(stop.key), alignment: .trailing)
       }.tint(.primary)
+      if failed == .stop(stop.key) { StopFailure() }
     } else if view.notice == .pronunciation {
       LearnLanguagePracticeRow(view: view, language: language)
     }
@@ -692,11 +702,19 @@ struct LearnGoalView: View {
     busy = tap
     tapTask.run {
       let result = await store.start(request)
-      busy = nil
       guard !Task.isCancelled else { return nil }
+      busy = nil
 
       switch result {
-      case .done(let destination): router.openStudy(destination)
+      case .done(let destination):
+        if case .upNext = destination, case .writing(.questions, _) = store.writing(request),
+          let closer = (picked?.stage ?? view.stage)?.closer, closer.stopKey == request.stopKey,
+          let challenge = closer.challenge
+        {
+          router.open(challenge)
+        } else {
+          router.openStudy(destination)
+        }
       case .failed: return tap
       case .obsolete: break
       }
@@ -712,8 +730,9 @@ struct LearnGoalView: View {
     busy = .skip
     tapTask.run {
       let result = await store.skip(request, kind: stop.kind)
-      busy = nil
+      if case .done = result, !Task.isCancelled { await store.learn.load() }
       guard !Task.isCancelled else { return nil }
+      busy = nil
 
       switch result {
       case .done(let skip):
@@ -747,7 +766,6 @@ struct LearnGoalView: View {
     examOver.save(answer, goalId: view.goal.id, store: plans, router: router)
   }
 
-  /// An onboarding mission's step on the path, started as Learn starts its stops.
   private func openStop(_ request: StopPlace) {
     start(request, as: .stop(request.stopKey))
   }

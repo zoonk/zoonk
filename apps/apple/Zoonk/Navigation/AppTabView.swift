@@ -96,9 +96,7 @@ struct AppTabView: View {
   }
 
   private var tabs: some View {
-    @Bindable var router = router
-
-    return TabView(selection: $router.selectedTab) {
+    TabView(selection: Binding(get: { router.selectedTab }, set: router.select)) {
       Tab(value: AppTab.learn) {
         TabRoot(tab: .learn, tabBarPlacement: $tabBarPlacement)
       } label: {
@@ -107,7 +105,20 @@ struct AppTabView: View {
       // What comes next, in the sidebar only; a tab bar would show it as an alert.
       .badge(nextBadge)
 
-      if !showsSidebarPlaces {
+      if showsSidebarPlaces {
+        TabSection {
+          ForEach(practiceTabs, id: \.self) { tab in
+            Tab(value: tab) {
+              TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
+            } label: {
+              TabLabel(tab: tab)
+            }
+          }
+        } header: {
+          Text(AppTab.practice.title)
+        }
+        .defaultVisibility(.hidden, for: .tabBar)
+      } else {
         Tab(value: AppTab.practice) {
           TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
         } label: {
@@ -131,19 +142,6 @@ struct AppTabView: View {
       }
 
       if showsSidebarPlaces {
-        TabSection {
-          ForEach(practiceTabs, id: \.self) { tab in
-            Tab(value: tab) {
-              TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
-            } label: {
-              TabLabel(tab: tab)
-            }
-          }
-        } header: {
-          Text(AppTab.practice.title)
-        }
-        .defaultVisibility(.hidden, for: .tabBar)
-
         TabSection {
           ForEach(AppTab.stats, id: \.self) { tab in
             Tab(value: tab) {

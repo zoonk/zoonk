@@ -4,14 +4,19 @@ extension Components.Schemas.GoalStageRow {
   var isCurrent: Bool { state == .current || closer?.value1.state == .current }
 }
 
-struct GoalStageList: View {
+struct GoalStageList<Notes: View>: View {
   typealias Row = Components.Schemas.GoalStageRow
   let goalName: String
   let list: Components.Schemas.GoalStages
   let subjects: [SyllabusSubject]
   let paused: Bool
+  let examDate: GoalPlan.ExamDate?
+  let openDate: () -> Void
   let open: (Row, Bool) -> Void
   @Binding var selected: String?
+  @ViewBuilder let notes: () -> Notes
+  @Environment(\.stacksContent) private var stacked
+  private var size: CGFloat { stacked ? 48 : 36 }
 
   private var rows: [Row] {
     guard let selected else { return list.stages }
@@ -45,43 +50,87 @@ struct GoalStageList: View {
     }
     let visible = rows
     let current = list.stages.first(where: \.isCurrent)
+    let opening = current.flatMap { here in visible.first { $0.number >= here.number } }
     ForEach(visible, id: \.id) { row in
       GoalStageListRow(
         row: row, first: visible.first?.id == row.id, current: current?.number ?? .max,
         showSubject: selected == nil, paused: paused, open: open
-      )
+      ) {
+        if opening?.id == row.id {
+          VStack(alignment: .leading, spacing: 12) { notes() }
+            .environment(\.isGridBlock, true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, size + 16)
+            .background(alignment: .leading) {
+              if visible.first?.id != row.id || row.closer?.value1.state == .current {
+                Rectangle().fill(Color.success).frame(width: 3).frame(width: size)
+              }
+            }
+        }
+      }
       .id(row.id)
       .listRowSeparator(.hidden)
       .rowInsets(.all, 0)
     }
     if selected == nil {
-      HStack(spacing: 16) {
-        Image(systemName: "flag")
-          .typeStyle(.stepHeading)
-          .frame(width: 36, height: 56)
-          .background(.boxBackground, in: .circle)
-          .background(alignment: .top) {
-            Rectangle().fill(current == nil ? Color.success : .surface3)
-              .frame(width: 3, height: 10)
-          }
-          .layoutPart(.mark)
-        Text(goalName).typeStyle(.rowTitle).layoutPart(.label, text: Text(goalName))
+      Group {
+        if let examDate {
+          Button(action: openDate) {
+            flag(
+              reached: current == nil,
+              date: examDate.label
+                ?? Text(
+                  "Add exam date", tableName: "Plan",
+                  comment: "Opens the picker for a missing exam date"))
+          }.buttonStyle(.plain)
+        } else {
+          flag(reached: current == nil, date: nil)
+        }
       }
-      .layoutRow(.stageList)
-      .accessibilityElement(children: .combine)
       .listRowSeparator(.hidden)
       .rowInsets(.all, 0)
     }
+    if opening == nil { notes() }
+  }
+
+  private func flag(reached: Bool, date: Text?) -> some View {
+    HStack(spacing: 16) {
+      Image(systemName: "flag")
+        .typeStyle(.stepHeading)
+        .frame(width: size, height: size)
+        .background(.boxBackground, in: .circle)
+        .layoutPart(.mark)
+      AccessibilityStack(spacing: 6) {
+        Text(goalName).typeStyle(.rowTitle).layoutPart(.label, text: Text(goalName))
+          .frame(maxWidth: .infinity, alignment: .leading)
+        if let date {
+          date.typeStyle(.note).foregroundStyle(.mutedForeground).layoutPart(.value, text: date)
+        }
+      }
+    }
+    .multilineTextAlignment(.leading)
+    .frame(minHeight: 56)
+    .background(alignment: .leading) {
+      VStack(spacing: 0) {
+        Rectangle().fill(reached ? Color.success : .surface3)
+        Color.clear
+      }.frame(width: 3).frame(width: size)
+    }
+    .contentShape(.rect)
+    .layoutRow(.stageList)
+    .accessibilityElement(children: .combine)
   }
 }
 
-private struct GoalStageListRow: View {
-  let row: GoalStageList.Row
+private struct GoalStageListRow<Notes: View>: View {
+  typealias Row = Components.Schemas.GoalStageRow
+  let row: Row
   let first: Bool
   let current: Int
   let showSubject: Bool
   let paused: Bool
-  let open: (GoalStageList.Row, Bool) -> Void
+  let open: (Row, Bool) -> Void
+  @ViewBuilder let notes: () -> Notes
   @Environment(\.stacksContent) private var stacked
   @Environment(\.colorSchemeContrast) private var contrast
   private var size: CGFloat { stacked ? 48 : 36 }
@@ -89,10 +138,12 @@ private struct GoalStageListRow: View {
 
   var body: some View {
     VStack(spacing: 0) {
+      if row.closer?.value1.state != .current { notes() }
       button(
         mark: .init(id: .stage(row.number), title: row.title, done: row.state == .done),
         here: row.state == .current, title: row.title, closer: false)
       if let end = row.closer?.value1 {
+        if end.state == .current { notes() }
         let call = end.kind == .call
         button(
           mark: .init(

@@ -182,7 +182,7 @@ struct StopFacts: View {
   }
 }
 
-private struct StopFailure: View {
+struct StopFailure: View {
   var body: some View {
     FailureLine(
       message: LocalizedStringResource(

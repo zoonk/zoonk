@@ -106,7 +106,8 @@ struct NextCover<Actions: View>: View {
   }
 
   private var height: CGFloat {
-    windowHeight > 0 ? min(152, max(104, windowHeight * 0.18)) : 152
+    if size.isAccessibilitySize { return 64 }
+    return windowHeight > 0 ? min(152, max(104, windowHeight * 0.18)) : 152
   }
 
   private func words(wide: Bool) -> some View {
@@ -117,10 +118,11 @@ struct NextCover<Actions: View>: View {
         .typeStyle(title)
         .wholeWords(cover.title, in: title, balanced: true)
         .accessibilityAddTraits(.isHeader)
+        .layoutBlock(.heading, text: Text(verbatim: cover.title))
       Text(verbatim: cover.line)
         .typeStyle(line)
         .foregroundStyle(.mutedForeground)
-        .frame(minHeight: 2 * line.rowHeight(size), alignment: .topLeading)
+        .lineLimit(2, reservesSpace: true)
         .fixedSize(horizontal: false, vertical: true)
 
       if wide { Spacer(minLength: 0) }
@@ -147,6 +149,7 @@ struct StageLessons: View {
   }
 
   let lessons: [Lesson]
+  var busy: String?
   let open: (Lesson) -> Void
 
   @Environment(\.dynamicTypeSize) private var size
@@ -154,11 +157,12 @@ struct StageLessons: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      ForEach(lessons.filter { !$0.done } + lessons.filter(\.done)) { lesson in
+      ForEach(lessons) { lesson in
         Button {
           open(lesson)
         } label: {
           row(lesson)
+            .coveredBySpinner(busy == lesson.id, alignment: .trailing)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

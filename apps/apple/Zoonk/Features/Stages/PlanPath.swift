@@ -754,37 +754,6 @@ private struct CourseWeightsText: View {
   }
 }
 
-/// Phones list the study places nowhere else, so the Plan's "More" leads to the lessons done and
-/// saved and to the chapters' mind maps, drawn as its other places are.
-struct PlanStudyPlaceRows: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(\.tabBarPlacement) private var tabBarPlacement
-
-  var body: some View {
-    if tabBarPlacement?.listsStudyPlaces != true, let places = learner.summary.value?.places {
-      if places.lessons {
-        PageLink(route: .lessons()) {
-          ListRow(
-            Text(
-              "Your lessons", tableName: "Plan",
-              comment: "Opens the page of the lessons the learner finished or saved")
-          ) {
-            RowSymbol(AppTab.lessons.systemImage)
-          }
-        }
-      }
-
-      if places.mindMaps {
-        PageLink(route: .mindMaps()) {
-          ListRow(Text("Mind maps", tableName: "Plan", comment: "Opens the goal's mind maps")) {
-            RowSymbol(LearnKind.mindMap.systemImage)
-          }
-        }
-      }
-    }
-  }
-}
-
 struct SyllabusSubjectRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
