@@ -7,13 +7,14 @@ import { type LearnerExamBlueprint, type Wording } from "../../library/exams/wor
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
+import { readExamTopicFacts } from "../_utils/exam-topic-facts";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
-import { findLessonFinishes } from "../_utils/lesson-finishes";
 import { type PathContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
 import { shapePlannerInputs } from "../_utils/replan-input";
+import { loadUntaughtAnswers } from "../_utils/untaught-answers";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
 import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
@@ -22,7 +23,7 @@ import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { holdsPlace } from "./chapter-moves";
 import { withLessonSubjects } from "./lesson-subject";
-import { type SameTitleLinks, listSameTitleLessons } from "./repeated-lessons";
+import { loadLessonFacts } from "./load-lesson-facts";
 
 /** The plan's items the learner has open, with when they opened each. */
 export async function loadStartedItems(
@@ -40,55 +41,6 @@ export async function loadStartedItems(
       const { planItemId } = readBlockPayload(block);
       return planItemId && block.startedAt ? [[planItemId, block.startedAt] as const] : [];
     }),
-  );
-}
-
-async function loadHeldLessons({
-  client,
-  lessonIds,
-}: {
-  client: TransactionClient;
-  lessonIds: readonly string[];
-}) {
-  if (lessonIds.length === 0) {
-    return new Set<string>();
-  }
-
-  const rows = await client.query.lessons.findMany({
-    columns: { id: true },
-    where: { id: { in: [...new Set(lessonIds)] }, setAsideAt: { isNotNull: true } },
-  });
-
-  return new Set(rows.map((lesson) => lesson.id));
-}
-
-async function loadSameTitleLinks({
-  client,
-  lessons,
-}: {
-  client: TransactionClient;
-  lessons: Parameters<typeof listSameTitleLessons>[0];
-}): Promise<SameTitleLinks> {
-  const lessonIds = listSameTitleLessons(lessons);
-
-  if (lessonIds.length === 0) {
-    return new Map();
-  }
-
-  const rows = await client.query.lessons.findMany({
-    columns: { id: true },
-    where: { id: { in: lessonIds } },
-    with: {
-      homeChapter: { columns: { homeCourseId: true } },
-      skills: { columns: { skillId: true } },
-    },
-  });
-
-  return new Map(
-    rows.map(({ homeChapter, id, skills }) => [
-      id,
-      [homeChapter?.homeCourseId ?? [], skills.map(({ skillId }) => skillId)].flat(),
-    ]),
   );
 }
 
@@ -191,7 +143,7 @@ export async function loadPathInputs({
   const languageFocus = state.goal.languageFocus ?? "balanced";
   const targetLanguage = goal.targetLanguage;
 
-  const [loaded, unitCallMinutes] = await Promise.all([
+  const [loaded, unitCallMinutes, answers] = await Promise.all([
     loadPlannerInputs({
       difficultyBias: state.settings.difficultyBias,
       examPicks: state.settings,
@@ -203,7 +155,6 @@ export async function loadPathInputs({
       sources: known?.sources,
       // An undone change brings back settings from before the plan kept its place.
       startChapterId: state.settings.startChapterId ?? context.state.settings.startChapterId,
-      timeZone: context.timeZone,
       userId: goal.userId,
     }),
     goal.kind === "language" && targetLanguage
@@ -211,6 +162,13 @@ export async function loadPathInputs({
           getUnitCallMinutes(level),
         )
       : undefined,
+    goal.kind === "exam"
+      ? loadUntaughtAnswers({
+          items: context.items,
+          skillIds: resolved.skills.map(({ skillId }) => skillId),
+          userId: goal.userId,
+        })
+      : [],
   ]);
 
   const lessons = await loadDeepeningPlannerLessons({
@@ -244,6 +202,11 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels,
   });
 
+  const exam =
+    goal.kind === "exam"
+      ? readExamTopicFacts({ answers, details, graph, notice: loaded, weighted })
+      : undefined;
+
   const settings = withStart({
     settings: { ...state.settings, writtenSkillIds: loaded.writtenSkillIds },
     startChapterId: loaded.courseStart?.startChapterId,
@@ -258,47 +221,24 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels ?? [],
   });
 
-  const lessonRows = [...inputs.lessons, ...quickLessons.values()];
-
-  const [heldLessonIds, sameTitleLinks] = await Promise.all([
-    loadHeldLessons({
-      client,
-      lessonIds: [
-        ...items.flatMap((item) => item.lessonId ?? []),
-        ...lessonRows.map((lesson) => lesson.lessonId),
-      ],
-    }),
-    loadSameTitleLinks({
-      client,
-      lessons: [
-        ...items.flatMap(({ lessonId, titleSnapshot }) =>
-          lessonId ? [{ lessonId, title: titleSnapshot }] : [],
-        ),
-        ...lessonRows,
-      ],
-    }),
-  ]);
-
-  const planned = new Set(items.map((item) => item.lessonId));
-
-  const finishedLessons = await findLessonFinishes({
-    lessonIds: lessonRows.flatMap(({ lessonId }) => (planned.has(lessonId) ? [] : [lessonId])),
+  const lessonFacts = await loadLessonFacts({
+    client,
+    items,
+    lessons: [...inputs.lessons, ...quickLessons.values()],
     planId: context.plan.id,
-    tx: db,
   });
 
   const input: BuildPathInput = {
     ...inputs,
+    ...lessonFacts,
     bases,
-    finishedLessons,
+    exam,
     goal: { kind: goal.kind },
     graph: weighted,
-    heldLessonIds,
     items,
     lastStage: context.plan.lastStage,
     moving,
     quickLessons,
-    sameTitleLinks,
     settings,
     settlesStart: !state.settings.startChapterId && Boolean(settings.startChapterId),
     startedItemIds: new Set(startedItems.keys()),

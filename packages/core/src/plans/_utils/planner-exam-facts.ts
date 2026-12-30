@@ -20,6 +20,8 @@ import {
 } from "./exam-subject-shares";
 
 type ExamFacts = {
+  /** By each notice subject's name, the plan's areas that teach it. */
+  areasBySubject?: ReadonlyMap<string, readonly string[]>;
   areaShares: Map<string, number> | null;
   examSubjects: ExamSubjectShare[] | null;
   examDomains?: ExamDomains;
@@ -69,6 +71,7 @@ async function loadNoticeFacts({
 
   return {
     areaShares: parsed ? getAreaShares({ graph, structure: parsed }) : null,
+    areasBySubject,
     ...readExamDomains(parsed, areasBySubject),
     ...(scoredAreas && { scoredAreas }),
     examSubjects: parsed ? getExamSubjectShares({ graph, structure: parsed }) : null,

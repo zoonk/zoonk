@@ -52,19 +52,20 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
   });
 
   const fixture = await pathGoalFixture({
-    chapters: [1, 2, 3].map((part) => ({ lessons: 9, title: `Algebra ${part}` })),
+    chapters: [1, 2, 3].map((part) => ({ lessons: 8, title: `Algebra ${part}` })),
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
   });
 
-  const { goal, items, lessons } = fixture;
-  const next = pick(lessons, STUDIED);
+  const { goal, items } = fixture;
 
-  const studied = items.slice(
-    0,
-    items.findIndex((item) => item.lessonId === next.id),
+  const next = pick(
+    items.filter(({ kind }) => kind === "lesson"),
+    STUDIED,
   );
 
-  await settleItems({ ids: studied.map(({ id }) => id) });
+  await settleItems({
+    ids: items.filter((item) => item.position < next.position).map(({ id }) => id),
+  });
 
   const session = await studySessionFixture({
     goalId: goal.id,
@@ -80,7 +81,7 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
     status: "completed",
   });
 
-  return { ...fixture, nextLessonKey: `lesson:${next.id}` };
+  return { ...fixture, nextLessonKey: `lesson:${next.lessonId}` };
 }
 
 describe("an essay between two blocks", () => {

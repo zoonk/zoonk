@@ -118,7 +118,7 @@ async function examGoal(studied: number) {
   });
 
   const fixture = await pathGoalFixture({
-    chapters: [1, 2, 3].map((part) => ({ lessons: 9, title: `Algebra ${part}` })),
+    chapters: [1, 2, 3].map((part) => ({ lessons: 8, title: `Algebra ${part}` })),
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
   });
 

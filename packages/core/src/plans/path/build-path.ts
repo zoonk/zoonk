@@ -280,13 +280,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   return {
     lessons,
     openingKey: startLessonId && lead?.lessonId === startLessonId ? lead.key : null,
-    order: getChapterOrder({
-      goal: input.goal,
-      graph: input.graph,
-      prerequisites,
-      settings: input.settings,
-      skills: ordered,
-    }),
+    order: getChapterOrder({ ...input, prerequisites, skills: ordered }),
     prerequisites,
     releasesStages: completesSituation({ lessons, saved, situations }),
     roundOf,

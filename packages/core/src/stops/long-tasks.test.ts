@@ -26,7 +26,7 @@ const MOCK_KEY = `mock:${FIRST_MOCK}`;
 const TEST_KEY = `test:${FIRST_MOCK}`;
 
 async function examGoalFixture({
-  chapters = [9, 9, 9],
+  chapters = [8, 8, 8],
   plus,
   studied = FIRST_MOCK,
   written = false,
@@ -80,9 +80,9 @@ describe("a long task between two stages", () => {
 
     expect(next).toMatchObject({
       block: { kind: "longTask", subject: null, title: null },
-      following: { lessons: 3, title: "Algebra 2" },
+      following: { lessons: 3, title: "Algebra 1" },
       nextKey: MOCK_KEY,
-      stage: { lessonsDone: 0, number: 6 },
+      stage: { lessonsDone: 0, number: 7 },
     });
 
     expect(next.block.stops).toMatchObject([
@@ -344,7 +344,8 @@ describe("a long task between two stages", () => {
 
   it("asks the all-topic test about every topic before a second question on any, however many topics", async () => {
     freezeClock(PATH_NOW);
-    const { goal, skills } = await examGoalFixture({ chapters: [9, 9, 9, 4], plus: false });
+    const chapters = Array.from({ length: 31 }, () => 1);
+    const { goal, skills } = await examGoalFixture({ chapters, plus: false });
     const next = await readNext(goal.id);
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: TEST_KEY });
 

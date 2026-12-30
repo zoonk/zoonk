@@ -1,7 +1,7 @@
 import { type ChapterLesson } from "./chapter-turns";
 import { type Closer, type SavedStop } from "./opening-chapters";
 
-export type SavedStage = { id: number; items: ChapterLesson[] };
+export type SavedStage = { id: number; items: (ChapterLesson & { started?: boolean })[] };
 
 /** Saved stages with what closes them: the ones since the closer before. */
 export type SavedGroup = {

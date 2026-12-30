@@ -16,6 +16,34 @@ function listSkillTopicKeys(skill: PlanGraphSkill): string[] {
   return (skill.topics ?? []).map((topic) => toKey({ subject: skill.area ?? "", topic }));
 }
 
+/** The graph weighs a topic from 1 to 5, and its middle is a topic asked a medium amount. */
+const SCORE_PER_WEIGHT = UNRATED_SCORE / 3;
+
+/**
+ * How much of its subject each topic is asked: by past papers for each of the notice's topics they
+ * rate, by the weight the plan's own graph gives where nobody counted. One that covers several
+ * counts for more than one, but not for as many: they were joined because they are asked together.
+ */
+export function scoreAskedTopics({
+  graph,
+  levels,
+}: {
+  graph: PlanGraph;
+  levels: readonly TopicLevel[];
+}): Map<string, number> {
+  const rated = new Map(levels.map((level) => [toKey(level), LEVEL_SCORES[level.level]]));
+
+  return new Map(
+    graph.skills.map((skill) => {
+      const unrated = (skill.weight ?? 3) * SCORE_PER_WEIGHT;
+      const scores = listSkillTopicKeys(skill).map((key) => rated.get(key) ?? unrated);
+      const total = scores.reduce((sum, score) => sum + score, 0);
+
+      return [skill.skillId, scores.length > 0 ? total / Math.sqrt(scores.length) : unrated];
+    }),
+  );
+}
+
 export type ScoredTopic = { key: string; score: number };
 
 export function scoreSkillTopics({

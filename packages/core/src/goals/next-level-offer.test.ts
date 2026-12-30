@@ -21,7 +21,7 @@ async function finishedGoal() {
 
   await db
     .update(tables.plans)
-    .set({ inputsKey: "stages:2:saved" })
+    .set({ inputsKey: "stages:3:saved" })
     .where(eq(tables.plans.id, fixture.plan.id));
 
   mockSession(user.id);

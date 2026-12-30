@@ -210,6 +210,7 @@ describe(getGoalStages, () => {
       [1, "current"],
       [2, "todo"],
       [3, "todo"],
+      [4, "todo"],
     ]);
 
     expect(stages.at(-1)?.closer).toMatchObject({ kind: "trickster", state: "todo" });

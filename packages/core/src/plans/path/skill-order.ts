@@ -1,17 +1,3 @@
-import { type MasteryState } from "@zoonk/db";
-
-const GAP_BY_STATE: Record<Exclude<MasteryState, "new">, number> = {
-  learning: 0.6,
-  mastered: 0.1,
-  solid: 0.3,
-};
-
-/**
- * FSRS starts a wrong or "I don't know yet" first answer near a fifth of a day and a right one at a
- * day or more.
- */
-const RECALLED_STABILITY_DAYS = 1;
-
 const FOCUS_WEIGHT_FACTOR = 2;
 
 export function getSteerFactor({
@@ -28,112 +14,25 @@ export function getSteerFactor({
   return reduced ? 1 / FOCUS_WEIGHT_FACTOR : 1;
 }
 
-/** How a recent mock missed a topic the plan hasn't taught yet: `shortPart` when its part fell under its minimum. */
+/** How the latest mock missed a topic: `shortPart` when its part fell under its minimum. */
 export type MockMiss = "missed" | "shortPart";
 
 /** Modest, so a missed topic moves ahead of its peers without outweighing the exam's own weights. */
 const MOCK_MISS_FACTORS: Record<MockMiss, number> = { missed: 1.5, shortPart: 2 };
 
-const UNCERTAINTY_WEIGHT = 0.5;
-
-export type SkillReadiness = {
-  retrievability: number | null;
-  reps?: number;
-  /** FSRS stability, in days. */
-  stability: number;
-  state: MasteryState;
-};
-
-function isRecalled(
-  readiness: SkillReadiness | undefined,
-): readiness is SkillReadiness & { state: Exclude<MasteryState, "new"> } {
-  return (
-    readiness !== undefined &&
-    readiness.state !== "new" &&
-    readiness.stability >= RECALLED_STABILITY_DAYS
-  );
-}
-
-function getUncertainty(readiness: SkillReadiness): number {
-  return 1 / (1 + (readiness.reps ?? 0));
-}
-
+/** What a topic's lessons can still win a learner: its worth on the exam, less what they know of it. */
 export function getExamValue({
+  known,
   mockMiss,
-  readiness,
-  weight,
+  steer,
+  worth,
 }: {
+  known: number;
   mockMiss?: MockMiss;
-  readiness: SkillReadiness | undefined;
-  weight: number;
+  steer: { focused: boolean; reduced: boolean };
+  worth: number;
 }): number {
-  if (!isRecalled(readiness)) {
-    return mockMiss ? weight * MOCK_MISS_FACTORS[mockMiss] : weight;
-  }
-
-  const gap = GAP_BY_STATE[readiness.state];
-  const forgettingRisk = 1 - (readiness.retrievability ?? 0);
-  const uncertainty = 1 + UNCERTAINTY_WEIGHT * getUncertainty(readiness);
-
-  return weight * gap * forgettingRisk * uncertainty;
-}
-
-function findInheritedValue({
-  dependents,
-  memo,
-  skillId,
-  values,
-  visiting,
-}: {
-  dependents: ReadonlyMap<string, readonly string[]>;
-  memo: Map<string, number>;
-  skillId: string;
-  values: ReadonlyMap<string, number>;
-  visiting: ReadonlySet<string>;
-}): number {
-  const known = memo.get(skillId);
-
-  if (known !== undefined) {
-    return known;
-  }
-
-  const inside = new Set([...visiting, skillId]);
-
-  const opened = (dependents.get(skillId) ?? [])
-    .filter((dependentId) => !inside.has(dependentId))
-    .map((dependentId) =>
-      findInheritedValue({ dependents, memo, skillId: dependentId, values, visiting: inside }),
-    );
-
-  const value = Math.max(values.get(skillId) ?? 0, ...opened);
-  memo.set(skillId, value);
-
-  return value;
-}
-
-export function inheritValues({
-  prerequisites,
-  values,
-}: {
-  prerequisites: ReadonlyMap<string, readonly string[]>;
-  values: ReadonlyMap<string, number>;
-}): Map<string, number> {
-  const dependents = [...prerequisites].reduce((map, [skillId, required]) => {
-    required
-      .filter((id) => values.has(id) && values.has(skillId) && id !== skillId)
-      .forEach((id) => map.set(id, [...(map.get(id) ?? []), skillId]));
-
-    return map;
-  }, new Map<string, string[]>());
-
-  const memo = new Map<string, number>();
-
-  return new Map(
-    [...values.keys()].map((skillId) => [
-      skillId,
-      findInheritedValue({ dependents, memo, skillId, values, visiting: new Set() }),
-    ]),
-  );
+  return worth * (1 - known) * getSteerFactor(steer) * (mockMiss ? MOCK_MISS_FACTORS[mockMiss] : 1);
 }
 
 export function listBuiltOnSkills({
