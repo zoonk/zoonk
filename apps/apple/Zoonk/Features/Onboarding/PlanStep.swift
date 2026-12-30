@@ -12,8 +12,6 @@ struct PlanStep: View {
   var firstLesson: GenerationWait.FirstLesson?
   /// Main's "Tailor my plan": the questions and tests this goal still has, before its first lesson.
   var offersTailor = false
-  /// The title of the page the reveal is part of, over it, as on Plan.
-  var pageTitle: LocalizedStringResource?
   var showsStagesLink = false
 
   @Environment(AppRouter.self) private var router
@@ -39,8 +37,7 @@ struct PlanStep: View {
     Group {
       if let read, shows == .plan {
         PlanReveal(
-          view: view, plan: read, offersTailor: offersTailor, pageTitle: pageTitle,
-          showsStagesLink: showsStagesLink)
+          view: view, plan: read, offersTailor: offersTailor, showsStagesLink: showsStagesLink)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
@@ -320,7 +317,6 @@ private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
   let offersTailor: Bool
-  let pageTitle: LocalizedStringResource?
   let showsStagesLink: Bool
 
   @Environment(AppRouter.self) private var router
@@ -348,13 +344,6 @@ private struct PlanReveal: View {
       }
     } content: { isBeside in
       ZoonkList {
-        if let pageTitle {
-          Section {
-            PageHeader(pageTitle)
-          }
-          .sectionSpacing(0)
-        }
-
         Section {
           VStack(alignment: .leading, spacing: 24) {
             // The plan is ready, so its next stop shows its own mark; a lesson still being written
@@ -369,8 +358,7 @@ private struct PlanReveal: View {
               .accessibilityHidden(true)
             }
 
-            RevealHeading(
-              goalName: goal.displayName, preparing: preparing, isTitled: pageTitle != nil)
+            RevealHeading(goalName: goal.displayName, preparing: preparing)
             if showsStagesLink { AllStagesLink() }
           }
         }

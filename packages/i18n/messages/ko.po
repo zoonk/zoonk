@@ -814,11 +814,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "레슨이 계획에 다시 포함됐어요."
 
-#. After a percent, the course or language level it measures, such as 43% of Photography.
-msgctxt "CT1LSK"
-msgid "of {arg1}"
-msgstr "의 {arg1}"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "모의고사에서 확신한 답은 {arg1}/{arg2}개 맞혔고, 헷갈린 답은 {arg3}/{arg4}개 맞혔어요."
@@ -1662,11 +1657,6 @@ msgstr "레코드를 기다리고 있어요"
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
-
-#. After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.
-msgctxt "TJSlux"
-msgid "of {arg1} studied"
-msgstr "의 {arg1} 학습 완료"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

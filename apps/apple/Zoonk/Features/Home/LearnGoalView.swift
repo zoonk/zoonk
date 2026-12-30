@@ -279,8 +279,10 @@ struct LearnGoalView: View {
       }
     case .stop:
       if let stop = view.coverStop {
-        NextCover(cover: stop.cover(), progress: stop.status == .active ? stop.answeredShare : nil)
-        {
+        NextCover(
+          cover: stop.cover(), progress: stop.status == .active ? stop.answeredShare : nil,
+          failure: coverFailure
+        ) {
           if stop.lessonId == nil, stop.kind == .lesson, view.sessionNext.isWriting {
             ProgressView().accessibilityLabel(
               Text("Getting your next lessons ready…", tableName: "Home"))
@@ -295,7 +297,7 @@ struct LearnGoalView: View {
       }
     case .finished:
       if let fight = view.coverStop {
-        NextCover(cover: fight.cover()) { actions }
+        NextCover(cover: fight.cover(), failure: coverFailure) { actions }
       } else {
         NextCover(
           cover: StudyCover(
@@ -303,7 +305,8 @@ struct LearnGoalView: View {
             title: view.shownFinish?.offer?.coverTitle
               ?? String(localized: "You finished your plan.", table: "Home"),
             line: view.shownFinish?.offer?.isOneStep == true
-              ? String(localized: "Starts where you finished.", table: "Session") : "")
+              ? String(localized: "Starts where you finished.", table: "Session") : ""),
+          failure: coverFailure
         ) {
           if view.shownFinish?.offer?.isOneStep == true {
             actions
@@ -405,16 +408,17 @@ struct LearnGoalView: View {
       return examOver.request.outcome == true ? BarNote(.didntSave) : nil
     }
 
+    return SkipUndo.note(home: store, plans: plans, undo: undoSkip)
+  }
+
+  private var coverFailure: LocalizedStringResource? {
     switch failed {
     case .main:
-      return BarNote(
-        LocalizedStringResource(
-          "We couldn’t open the next step. Try again.", table: "Home",
-          comment: "Opening the day's next step failed"))
-    case .keepGoing, .prepare, .skip:
-      return BarNote(.didntSave)
-    case .mission, .stop, nil:
-      return SkipUndo.note(home: store, plans: plans, undo: undoSkip)
+      LocalizedStringResource(
+        "We couldn’t open the next step. Try again.", table: "Home",
+        comment: "Opening the day's next step failed")
+    case .keepGoing, .prepare, .skip: .didntSave
+    case .mission, .stop, nil: nil
     }
   }
 

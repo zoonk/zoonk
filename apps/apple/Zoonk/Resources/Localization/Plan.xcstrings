@@ -1520,7 +1520,7 @@
       "comment" : "Asks to leave out the day's review"
     },
     "Paused" : {
-      "comment" : "[status] Practice calls are paused.\n[status] Under the plan's top while the learner's goal is paused."
+      "comment" : "[status] Practice calls are paused."
     },
     "phaseDone" : {
       "comment" : "[completion-status] Spoken on a phase the learner finished",

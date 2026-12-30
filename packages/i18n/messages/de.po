@@ -814,11 +814,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Die Lektionen sind wieder in deinem Plan."
 
-#. After a percent, the course or language level it measures, such as 43% of Photography.
-msgctxt "CT1LSK"
-msgid "of {arg1}"
-msgstr "von {arg1}"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "In deinen Probeprüfungen: {arg1} von {arg2} richtig, wenn du sicher warst, {arg3} von {arg4} richtig, wenn du unsicher warst."
@@ -1662,11 +1657,6 @@ msgstr "Warten auf deine DNS-Einträge"
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** von {arg2} übrig"
-
-#. After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.
-msgctxt "TJSlux"
-msgid "of {arg1} studied"
-msgstr "von {arg1} gelernt"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

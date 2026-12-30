@@ -364,8 +364,10 @@ private struct LearnSetupWait: View {
 
     ZoonkList {
       Section {
-        PageHeader(LearnTitle.learn)
-        AllStagesLink()
+        VStack(alignment: .leading, spacing: 6) {
+          PageHeader(LearnTitle.learn)
+          AllStagesLink()
+        }
       }.listRowSeparator(.hidden)
 
       if let ready {

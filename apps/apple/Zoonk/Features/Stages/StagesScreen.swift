@@ -157,16 +157,12 @@ private struct PlanSetupLeft: View {
         testLeft(test)
           .lonePage()
       } else if goal.status == .active, let view = setup.value, showsReveal(view) {
-        PlanStep(view: view, offersTailor: view.canTailor, pageTitle: Self.title)
+        PlanStep(view: view, offersTailor: view.canTailor)
       } else {
         inSetup
       }
     }
     .loads(setup, refreshable: false)
-  }
-
-  private static var title: LocalizedStringResource {
-    StagesScreen.title
   }
 
   private func showsReveal(_ view: GoalOnboarding) -> Bool {
@@ -193,11 +189,6 @@ private struct PlanSetupLeft: View {
 
   private var setupLine: some View {
     ZoonkList {
-      Section {
-        PageHeader(Self.title)
-      }
-      .sectionSpacing(0)
-
       Section {
         VStack(alignment: .leading, spacing: 24) {
           // Capped at a phone's width, so on a wide screen the line stays by the title's edge.
@@ -375,7 +366,6 @@ private struct PlanContent: View {
     planChanges
     PlanSuggestionSection(context: context, answer: $slotAnswer)
     PlanPendingRedoSection(plan: plan)
-    PlanPausedRow(context: context)
     PlanAudienceRow(context: context)
   }
 
@@ -454,7 +444,7 @@ private struct PlanContent: View {
       Section {
         GoalStageList(
           goalName: goal.displayName, list: list, subjects: structure?.subjects ?? [],
-          paused: goal.status == .paused, examDate: plan.examDate,
+          examDate: plan.examDate,
           openDate: { sheet = .examDate }, open: openStage, selected: $selected
         ) {
           notes(context)
@@ -597,8 +587,6 @@ struct PlanContext {
   var alphabetSkip = VisitRequest<Bool>()
   /// "Add back" on the skipped rows.
   var addBack = PlanAddBack()
-
-  var isPaused: Bool { goal.status == .paused }
 }
 
 /// One opening of the Plan's suggestion: whatever changes a field (paged past, a refresh
@@ -609,20 +597,4 @@ struct SuggestionOpening: Equatable {
   let item: PlanSlotItem?
   /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
   let editing: Bool
-}
-
-struct PlanPausedRow: View {
-  let context: PlanContext
-
-  var body: some View {
-    if context.isPaused {
-      ListRow(
-        Text(
-          "Paused", tableName: "Plan",
-          comment: "[status] Under the plan's top while the learner's goal is paused.")
-      ) {
-        Image(systemName: "pause")
-      }
-    }
-  }
 }

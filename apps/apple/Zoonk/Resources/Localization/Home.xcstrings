@@ -458,9 +458,6 @@
         }
       }
     },
-    "Try again" : {
-      "comment" : "Opens the day's next step again"
-    },
     "%lld questions on what you’ve learned." : {
       "comment" : "The review on the cover",
       "localizations" : {

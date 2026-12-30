@@ -79,6 +79,8 @@ struct StudyCover {
 struct NextCover<Actions: View>: View {
   let cover: StudyCover
   var progress: Double?
+  /// Why the last press didn't go through, under the buttons it was made on.
+  var failure: LocalizedStringResource?
   @ViewBuilder let actions: () -> Actions
 
   @Environment(\.windowHeight) private var windowHeight
@@ -131,6 +133,10 @@ struct NextCover<Actions: View>: View {
         .controlSize(.large)
         .minimumScaleFactor(0.8)
         .padding(.top, wide ? 0 : 10)
+
+      if let failure {
+        FailureLine(message: failure).typeStyle(.note).padding(.top, 4)
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, wide ? 6 : 0)

@@ -41,9 +41,7 @@ struct LearnActions: View {
       }
 
       button(.main) {
-        if failed {
-          Text("Try again", tableName: "Home", comment: "Opens the day's next step again")
-        } else if stop.kind == .trickster {
+        if stop.kind == .trickster {
           Text("Fight", tableName: "Session", comment: "Starts a fight with the Trickster")
         } else if stop.status == .active {
           Text("Continue", tableName: "Home", comment: "Continues today's session")

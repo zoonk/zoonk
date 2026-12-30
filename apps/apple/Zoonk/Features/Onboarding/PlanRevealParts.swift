@@ -1,26 +1,18 @@
 import SwiftUI
 
 /// "Your plan is ready" with the goal's name under it, which Learn and Plan leave out: the name is
-/// already in their switcher. While its first lessons are chosen it says so. Under a page's own title
-/// (`isTitled`) it heads a section.
+/// already in their switcher. While its first lessons are chosen it says so.
 struct RevealHeading: View {
   let goalName: String
   var preparing = false
-  var isTitled = false
 
   @Environment(\.revealStart) private var hostedStart
 
   var body: some View {
-    if isTitled {
-      title
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-    } else {
-      StepHeader(
-        title: title,
-        description: hostedStart == nil ? Text(verbatim: goalName) : nil,
-        linesUpWithSteps: false)
-    }
+    StepHeader(
+      title: title,
+      description: hostedStart == nil ? Text(verbatim: goalName) : nil,
+      linesUpWithSteps: false)
   }
 
   private var title: Text {

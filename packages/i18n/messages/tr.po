@@ -814,11 +814,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Dersler planına geri döndü."
 
-#. After a percent, the course or language level it measures, such as 43% of Photography.
-msgctxt "CT1LSK"
-msgid "of {arg1}"
-msgstr "{arg1} için"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "Deneme sınavlarında: Emin olduğun cevaplarda {arg1} / {arg2} doğru, emin olmadığın cevaplarda {arg3} / {arg4} doğru."
@@ -1662,11 +1657,6 @@ msgstr "DNS kayıtları bekleniyor"
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** / {arg2} kaldı"
-
-#. After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.
-msgctxt "TJSlux"
-msgid "of {arg1} studied"
-msgstr "{arg1} planında çalışıldı"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

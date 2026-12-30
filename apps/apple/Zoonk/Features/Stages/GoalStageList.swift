@@ -9,7 +9,6 @@ struct GoalStageList<Notes: View>: View {
   let goalName: String
   let list: Components.Schemas.GoalStages
   let subjects: [SyllabusSubject]
-  let paused: Bool
   let examDate: GoalPlan.ExamDate?
   let openDate: () -> Void
   let open: (Row, Bool) -> Void
@@ -54,7 +53,7 @@ struct GoalStageList<Notes: View>: View {
     ForEach(visible, id: \.id) { row in
       GoalStageListRow(
         row: row, first: visible.first?.id == row.id, current: current?.number ?? .max,
-        showSubject: selected == nil, paused: paused, open: open
+        showSubject: selected == nil, open: open
       ) {
         if opening?.id == row.id {
           VStack(alignment: .leading, spacing: 12) { notes() }
@@ -128,7 +127,6 @@ private struct GoalStageListRow<Notes: View>: View {
   let first: Bool
   let current: Int
   let showSubject: Bool
-  let paused: Bool
   let open: (Row, Bool) -> Void
   @ViewBuilder let notes: () -> Notes
   @Environment(\.stacksContent) private var stacked
@@ -194,70 +192,77 @@ private struct GoalStageListRow<Notes: View>: View {
   private func button(mark: StudyRoad.Mark, here: Bool, title: String, closer: Bool) -> some View {
     let style = here ? TypeStyle.snugReading.weight(.semibold) : .rowTitle
     let reached = row.number < current || (row.number == current && (!closer || here))
-    return Button {
-      open(row, closer)
-    } label: {
-      HStack(spacing: 16) {
-        Group {
-          if !closer && isRun {
-            runMark
-          } else {
-            RoadMark(
-              mark: mark, side: here ? size : size + 8, here: here, selected: false,
-              done: !closer && mark.done
-            )
-            .frame(width: size, height: size)
-          }
-        }
-        .layoutPart(.mark)
-        .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(withSigns: title)
-            .typeStyle(style)
-            .layoutPart(.label, text: Text(withSigns: title))
-            .multilineTextAlignment(.leading)
-            .wholeWords(title, in: style)
-            .fixedSize(horizontal: false, vertical: true)
-          if stacked, here, !closer { count }
-          if !closer, showSubject, let subject = row.subject {
-            Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
-              subject, in: .meta
-            ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
-          }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-        if closer {
-          if mark.done {
-            RowSymbol("checkmark").foregroundStyle(.success).frame(width: 32).layoutPart(
-              .end, words: false)
-          }
+    let label = HStack(spacing: 16) {
+      Group {
+        if !closer && isRun {
+          runMark
         } else {
-          if !stacked, here { count }
-          if let picture = row.picture {
-            LessonArt(url: picture.url, inColor: mark.done || here, side: 32).layoutPart(
-              .end, words: false)
-          }
+          RoadMark(
+            mark: mark, side: here ? size : size + 8, here: here, selected: false,
+            done: !closer && mark.done
+          )
+          .frame(width: size, height: size)
         }
       }
-      .padding(.vertical, isRun && !closer ? 10 : 6)
-      .frame(minHeight: 56)
-      .background(alignment: .leading) {
-        VStack(spacing: 0) {
-          Rectangle().fill(first && !closer ? Color.clear : reached ? .success : .surface3)
-          Rectangle().fill(reached && !here ? Color.success : .surface3)
-        }.frame(width: 3).frame(width: size).accessibilityHidden(true)
-      }
-      .background {
-        if here {
-          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-            .fill(Color.success.opacity(0.08)).padding(.horizontal, -8)
+      .layoutPart(.mark)
+      .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(withSigns: title)
+          .typeStyle(style)
+          .layoutPart(.label, text: Text(withSigns: title))
+          .multilineTextAlignment(.leading)
+          .wholeWords(title, in: style)
+          .fixedSize(horizontal: false, vertical: true)
+        if stacked, here, !closer { count }
+        if !closer, showSubject, let subject = row.subject {
+          Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
+            subject, in: .meta
+          ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
+        }
+      }.frame(maxWidth: .infinity, alignment: .leading)
+      if closer {
+        if mark.done {
+          RowSymbol("checkmark").foregroundStyle(.success).frame(width: 32).layoutPart(
+            .end, words: false)
+        }
+      } else {
+        if !stacked, here { count }
+        if let picture = row.picture {
+          LessonArt(url: picture.url, inColor: mark.done || here, side: 32).layoutPart(
+            .end, words: false)
         }
       }
-      .layoutRow(.stageList)
-      .layoutCurrentRow(here)
-      .contentShape(.rect)
     }
-    .buttonStyle(.plain)
-    .disabled(paused || !mark.actionable)
+    .padding(.vertical, isRun && !closer ? 10 : 6)
+    .frame(minHeight: 56)
+    .background(alignment: .leading) {
+      VStack(spacing: 0) {
+        Rectangle().fill(first && !closer ? Color.clear : reached ? .success : .surface3)
+        Rectangle().fill(reached && !here ? Color.success : .surface3)
+      }.frame(width: 3).frame(width: size).accessibilityHidden(true)
+    }
+    .background {
+      if here {
+        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+          .fill(Color.success.opacity(0.08)).padding(.horizontal, -8)
+      }
+    }
+    .layoutRow(.stageList)
+    .layoutCurrentRow(here)
+    .contentShape(.rect)
+
+    return Group {
+      if mark.actionable {
+        Button {
+          open(row, closer)
+        } label: {
+          label
+        }
+        .buttonStyle(.plain)
+      } else {
+        label.accessibilityElement(children: .ignore)
+      }
+    }
     .accessibilityLabel(Text(verbatim: name(mark)))
     .accessibilityValue(value(mark, here: here, closer: closer))
   }
