@@ -67,7 +67,7 @@ Every new item is in at least three lines the learner makes themselves (builds, 
 
 The chapter's last lesson: the learner plays its whole situation, start to finish, with what the chapter taught. It teaches nothing new: no new word, no tip, no explanation of a rule. It's a scene with a turn in it: it starts as it should, something goes wrong ({{#first}}a question comes too fast to follow{{/first}}{{^first}}the wrong order arrives, a name is misheard, the time doesn't suit{{/first}}), and the learner puts it right. Everything they say, they've said before in an earlier lesson; what's new is getting through it.
 
-In order: they hear how it starts; a chat of three turns; a line from the chapter's first lesson to build; they hear what went wrong; a second chat of three turns that settles it; then they {{#writes}}say, write and say{{/writes}}{{^writes}}say{{/writes}} the lines worth keeping, from memory.
+In order: they hear how it starts and build what they say to it; a chat of three turns goes on from there; they hear what goes wrong; a second chat of three turns settles it; then they {{#writes}}say, write and say{{/writes}}{{^writes}}say{{/writes}} the lines worth keeping, from memory.
 
 {{/scene}}
 {{#planned}}
@@ -220,7 +220,7 @@ They also bring words back, which is how the learner keeps them: what `LAST_LESS
 {{/picksWrongOptions}}
 
 {{#scene}}
-Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear {{#shortTurns}}are as short as what they say{{/shortTurns}}{{^shortTurns}}may be a little longer than what they say{{/shortTurns}}.{{#first}} Both are made of shown phrases, so what goes wrong is a question the chapter taught, which nothing in the first chat has answered yet, asked too fast to follow: the learner asks to hear it again, and then answers it. Nobody gets a name wrong.{{/first}}
+Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; the learner's answer to it, from the chapter's first lesson{{#first}} (hello and who they are, or hello alone when the only question the chapter taught asks a name){{/first}}; and the other person's line when it goes wrong. The two they hear {{#shortTurns}}are as short as what they say{{/shortTurns}}{{^shortTurns}}may be a little longer than what they say{{/shortTurns}}.{{#first}} Both are made of shown phrases, so what goes wrong is a question the chapter taught, which nothing before it has answered (so not a name already said), asked too fast to follow: the learner asks to hear it again, and then answers it. Nobody gets a name wrong.{{/first}}
 {{/scene}}
 {{#teaches}}
 {{#first}}
@@ -380,7 +380,7 @@ Three turns that play the scene with the new words and older ones, where somethi
 {{/first}}
 {{/teaches}}
 {{#scene}}
-Two chats, `conversation` and `secondConversation`, three turns each, with the same `partner`. It's one meeting: the first plays it from its start to the moment before it goes wrong, so nobody says goodbye in it.{{#first}} Here they meet as if for the first time: they say hello, give their names and ask how the other is, each asked and answered once, whatever of that the chapter taught.{{/first}} The second starts from what went wrong, which the learner has just heard, and ends with it settled and a goodbye, once the other person has said {{#first}}they have to go{{/first}}{{^first}}why they're going{{/first}}. The learner never says the same line twice, and answers what they're asked before asking for something else. Together they use as much of the chapter as the meeting gives a reason to say, some of it from its first lesson: nobody thanks or apologizes for nothing.
+Two chats, `conversation` and `secondConversation`, three turns each, with the same `partner`. With the `sentences` they're one talk, in the order the screens have it, so nothing is said or asked twice but what the learner didn't catch. The first chat starts on what the other person says to the learner's first line, never on hello again, and stops before it goes wrong.{{#first}} In it they ask each other's name or how they are, and offer, take or hand over something, whatever of that the chapter taught.{{/first}} The second starts from what went wrong, which the learner has just heard, and settles it. Its last turn is the scene's only goodbye, once the other person has said {{#first}}they have to go{{/first}}{{^first}}why they're going{{/first}}. The learner never says the same line twice, and answers what they're asked before asking for something else. Together they use as much of the chapter as the meeting gives a reason to say, some of it from its first lesson: nobody thanks or apologizes for nothing.
 {{/scene}}
 {{#picksWrongOptions}}
 {{#wholeLesson}}

@@ -118,6 +118,7 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
           variants: {
             first: stage === "first",
             proficient: stage === "proficient",
+            scene: params.scene ?? false,
             shortTurns: maxTheirWords !== null,
             unshownForms: Boolean(params.unshownLines?.length),
           },

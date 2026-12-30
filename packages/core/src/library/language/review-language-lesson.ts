@@ -31,6 +31,7 @@ import {
 import { listLessonScriptProblems } from "./_utils/lesson-script";
 import { listRepeatedTurnProblems } from "./_utils/repeated-turns";
 import { listRespelledLines } from "./_utils/tile-romanizations";
+import { listBrokenSceneProblems } from "./_utils/scene-talk";
 import { listTaughtAgainProblems, listWordingProblems } from "./_utils/wording-problems";
 import {
   type LanguageLessonDraft,
@@ -117,6 +118,7 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ...listRepeatedTurnProblems(lesson),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
+    ...listBrokenSceneProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
 }
 
 /** Internal workflow bridge: the errors in a written lesson, before anyone sees it. */

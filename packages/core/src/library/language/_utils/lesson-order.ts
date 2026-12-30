@@ -276,17 +276,17 @@ class LessonOrder {
   }
 
   private play(): void {
-    const [starts, builds, breaks, ...more] = [...this.unused];
+    const [starts, answers, breaks, ...more] = [...this.unused];
 
     if (starts) {
       this.use(starts, "hear");
     }
 
-    this.chat("conversation");
-
-    if (builds) {
-      this.use(builds, "build");
+    if (answers) {
+      this.use(answers, "build");
     }
+
+    this.chat("conversation");
 
     [breaks, ...more].forEach((line) => line && this.use(line, "hear"));
     this.chat("secondConversation");

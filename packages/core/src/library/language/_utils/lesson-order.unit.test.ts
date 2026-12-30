@@ -139,10 +139,10 @@ describe(orderLessonScreens, () => {
 
     expect(kinds(screens)).toStrictEqual([
       "hear",
-      "reply",
-      "reply",
-      "reply",
       "build",
+      "reply",
+      "reply",
+      "reply",
       "hear",
       "reply",
       "say",
