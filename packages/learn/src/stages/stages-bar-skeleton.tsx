@@ -13,7 +13,7 @@ export function StagesBarSkeleton() {
       back={{ href: routes.learn }}
       heading={<Skeleton className="h-4 w-36 max-w-full rounded-md" />}
     >
-      <Skeleton className="h-9 w-24 rounded-lg" />
+      <Skeleton className="h-9 w-24 rounded-lg max-md:hidden" />
       <Skeleton className="size-9 rounded-lg" />
     </LearnPageBar>
   );

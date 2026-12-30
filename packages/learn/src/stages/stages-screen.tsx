@@ -194,6 +194,7 @@ function StagesBody({
             goal={goalMenu}
             hasChapters={hasChapters}
             links={links}
+            onAdjust={canAdjust ? editor.open : null}
             onOpen={setSheet}
           />
         </StagesBar>

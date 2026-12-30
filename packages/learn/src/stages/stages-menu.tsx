@@ -21,6 +21,7 @@ import {
   ListRestartIcon,
   MessageCircleQuestionIcon,
   ShareIcon,
+  SlidersHorizontalIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useBuddyName } from "../buddies/use-buddy-name";
@@ -51,11 +52,18 @@ function AskTutorItem({ tutor }: { tutor: PlanTutor }) {
   );
 }
 
+/** On a phone the bar has room for the goal's name or for this, so there it's the menu's first item. */
 export function AdjustPlanButton({ onAdjust }: { onAdjust: () => void }) {
   const t = useExtracted();
 
   return (
-    <Button aria-haspopup="dialog" onClick={onAdjust} size="bar" variant="outline">
+    <Button
+      aria-haspopup="dialog"
+      className="max-md:hidden"
+      onClick={onAdjust}
+      size="bar"
+      variant="outline"
+    >
       {t("Adjust plan")}
     </Button>
   );
@@ -178,6 +186,7 @@ export function StagesMenu({
   goal,
   hasChapters,
   links,
+  onAdjust,
   onOpen,
 }: {
   certificates: { href: string; several: boolean } | null;
@@ -185,6 +194,8 @@ export function StagesMenu({
   goal: GoalMenu;
   hasChapters: boolean;
   links: StagesLinks;
+  /** Null for a plan with nothing to choose. */
+  onAdjust: (() => void) | null;
   onOpen: (sheet: StagesSheet) => void;
 }) {
   const t = useExtracted();
@@ -197,6 +208,13 @@ export function StagesMenu({
       <PlanMenuTrigger busy={goal.isPending} />
 
       <DropdownMenuContent align="end" className={MENU_CLASS}>
+        {onAdjust && (
+          <DropdownMenuItem aria-haspopup="dialog" className="md:hidden" onClick={onAdjust}>
+            <SlidersHorizontalIcon aria-hidden="true" />
+            {t("Adjust plan")}
+          </DropdownMenuItem>
+        )}
+
         {isActive && (
           <DropdownMenuItem aria-haspopup="dialog" onClick={() => onOpen("week")}>
             <CalendarCheckIcon aria-hidden="true" />
