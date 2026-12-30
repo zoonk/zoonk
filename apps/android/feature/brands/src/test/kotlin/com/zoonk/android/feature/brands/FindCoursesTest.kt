@@ -3,28 +3,25 @@ package com.zoonk.android.feature.brands
 import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandTopic
+import com.zoonk.api.models.CompanyCourse
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
 import java.util.UUID
+import com.zoonk.api.models.LanguageLevelTestResultResultNextLesson as CourseLesson
 
-/** A company's courses found in the words someone types, as main's `find-courses.test.ts` finds them. */
+/** What a company's page teaches, found in the words someone types, as main's `find-courses.test.ts` finds them. */
 class FindCoursesTest {
+    private val lumen = BrandCourseProduct(id("Lumen"), "Lumen", "lumen")
     private val business = BrandTopic(id("business"), "Business")
     private val exams = BrandTopic(id("exams"), "Exams")
     private val languages = BrandTopic(id("languages"), "Languages")
 
     private val notes = course("Why you blank on what you studied", "Rereading makes notes feel familiar to you.", topic = exams)
-    private val taxi =
-        course(
-            "Catch what the taxi driver just said",
-            "Words you know on paper can sound new to you.",
-            lessons = listOf("Hear the fare", "Ask for a receipt"),
-            topic = languages,
-        )
+    private val taxi = lesson("Catch what the taxi driver just said", listOf("Hear the fare", "Ask for a receipt"), languages)
     private val price =
         course("Set your price without copying a competitor", "Your competitor’s price covers their rent, not yours.", topic = business)
-    private val plan = course("Turn your goal into a plan", "Leave out what you know.", isHowTo = true)
+    private val plan = course("Turn your goal into a plan", "Leave out what you know.")
     private val book = course("Put that book to work", "Read for one decision.", topic = business)
     private val all =
         listOf(
@@ -53,7 +50,7 @@ class FindCoursesTest {
         assertEquals(all.size, index.find("lumen").size)
         assertEquals(listOf(taxi), index.find("rece or taxi"))
         assertEquals(listOf(price), index.find("compet"))
-        assertEquals(emptyList<BrandCourse>(), index.find("fix my bicycle"))
+        assertEquals(emptyList<PageEntry>(), index.find("fix my bicycle"))
     }
 
     @Test
@@ -94,32 +91,20 @@ class FindCoursesTest {
     }
 
     @Test
-    fun topicsComeWithEnoughCoursesAndStartWithHowToUseEachProduct() {
+    fun topicsComeWithEnoughLessonsAndOnlyWithSomethingInThem() {
         assertEquals(emptyList<CourseTopic>(), courseTopics(all.take(7), topics))
 
         val shown = courseTopics(all, topics + BrandTopic(id("empty"), "Empty"))
-        assertEquals(listOf("start", "business", "exams", "languages"), shown.map { it.slug })
-        assertEquals(shown[1], shown.at("business"))
-        assertEquals(CourseTopic.Start, shown.at("start"))
-        assertEquals(listOf(price, book), all.inTopic(shown[1]))
-
-        val brakes = course("Set the brakes", isHowTo = true)
-        val gears = course("Tune the gears", isHowTo = true, product = "Rain Bike")
-        assertEquals(
-            listOf("Lumen" to 1, "Lumen" to 2, "Rain Bike" to 1),
-            listOf(plan, brakes, gears).inTopic(CourseTopic.Start).numbered().map { it.group to it.step },
-        )
+        assertEquals(listOf("business", "exams", "languages"), shown.map { it.slug })
     }
 
     @Test
     fun topicsThatReadAlikeHaveAddressesOfTheirOwn() {
-        listOf(listOf("Start", "Exams!", "Exams"), listOf("Start 2", "Start 3", "Start")).forEach { names ->
+        listOf(listOf("Work", "Exams!", "Exams"), listOf("Work 2", "Work 3", "Work")).forEach { names ->
             val slugs = courseTopics(all, topics.zip(names) { topic, name -> topic.copy(name = name) }).map { it.slug }
             assertEquals(slugs, slugs.distinct())
         }
     }
-
-    private val CourseTopic.slug get() = if (this is CourseTopic.Named) slug else "start"
 
     private fun assertFinds(
         language: String,
@@ -137,22 +122,37 @@ class FindCoursesTest {
     private fun course(
         title: String,
         line: String = "",
-        lessons: List<String> = emptyList(),
         topic: BrandTopic? = null,
-        isHowTo: Boolean = false,
-        product: String = "Lumen",
-    ) = BrandCourse(
-        byZoonk = false,
-        id = id(title),
-        imageUrl = null,
-        isHowTo = isHowTo,
-        lessonCount = lessons.size.toLong(),
-        lessons = lessons,
-        line = line,
-        product = BrandCourseProduct(id(product), product, product),
-        slug = title,
-        title = title,
-        topicId = topic?.id,
+    ) = PageEntry.Course(
+        BrandCourse(
+            id = id(title),
+            imageUrl = null,
+            lessonCount = null,
+            line = line,
+            product = lumen,
+            slug = title,
+            title = title,
+            topicId = topic?.id,
+        ),
+    )
+
+    private fun lesson(
+        title: String,
+        lessons: List<String>,
+        topic: BrandTopic,
+    ) = PageEntry.Lesson(
+        CompanyCourse(
+            cover = null,
+            id = id(title),
+            kind = CompanyCourse.Kind.HOW_TO,
+            language = "en",
+            lessons = lessons.map { CourseLesson(id(it), it) },
+            minutes = 2,
+            product = lumen,
+            slug = title,
+            title = title,
+            topicId = topic.id,
+        ),
     )
 
     private fun id(name: String): UUID = UUID.nameUUIDFromBytes(name.toByteArray())

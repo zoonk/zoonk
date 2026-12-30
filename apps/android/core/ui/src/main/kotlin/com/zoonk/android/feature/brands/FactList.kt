@@ -2,29 +2,16 @@ package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.CompanyMark
-import com.zoonk.android.ui.components.companyMarkSize
-
-/** A company's mark and name, over a step about it. */
-@Composable
-fun CompanyLine(company: BrandMark) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        CompanyMark(company, size = companyMarkSize(28.dp))
-        Text(company.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-    }
-}
 
 /** Main's `FactList`: what a step says about the learner's own case, one named line at a time. */
 @Composable

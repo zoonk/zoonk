@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +27,13 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.shareLink
+import com.zoonk.android.ui.theme.zoonkType
+
+/** A row's place in a list taken in order. */
+@Composable
+internal fun RowNumber(index: Int) = Text(formatNumber((index + 1).toDouble(), currentLocale()), style = MaterialTheme.zoonkType.data)
 
 /** Who wrote the courses of a company that has no part in them. */
 @Composable
