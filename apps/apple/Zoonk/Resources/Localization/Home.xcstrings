@@ -516,6 +516,9 @@
     },
     "Back to %@" : {
       "comment" : "Returns to the named page, such as Learn"
+    },
+    "Your next lessons" : {
+      "comment" : "Title over the button that gets the next lessons written"
     }
   },
   "version" : "1.0"

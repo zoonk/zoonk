@@ -186,7 +186,6 @@ struct LearnStageView<Cover: View>: View {
         }
         .buttonStyle(.outline)
         .controlSize(.large)
-        .frame(maxWidth: .infinity)
         .padding(.top, 24)
       }
     }

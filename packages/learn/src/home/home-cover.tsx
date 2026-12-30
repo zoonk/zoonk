@@ -236,7 +236,8 @@ function OutlineCover({ stop }: { stop: GoalStop }) {
       line={<span role="status">{isWriting ? t("Getting your next lessons ready…") : null}</span>}
       note={failed && <ChangeSaveError />}
       subject={getSubject(stop)}
-      title={stop.title ?? t("Your next lessons")}
+      // The heading over it already says the stage they're for.
+      title={t("Your next lessons")}
     >
       <EnterButton busy={isWriting || isPending || (asked && rereading)} onClick={run} size="lg">
         {t({

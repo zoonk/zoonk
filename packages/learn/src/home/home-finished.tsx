@@ -97,7 +97,7 @@ function NothingNext({ fights }: { fights: readonly GoalStop[] }) {
       <NextCover key={fight.key} stop={fight} />
       <FightRows fights={others} />
       <LearnLink
-        className={buttonVariants({ className: "self-center", size: "lg", variant: "outline" })}
+        className={buttonVariants({ className: "self-start", size: "lg", variant: "outline" })}
         href={newGoalHref}
       >
         {t("New goal")}

@@ -58,8 +58,8 @@ struct LearnActions: View {
   @ViewBuilder
   private var lessonsAction: some View {
     switch next {
-    case .preparing(writing: false, _, _, _, _):
-      button(.prepare) {
+    case .preparing(let writing, _, _, _, _):
+      button(.prepare, isBusy: writing) {
         Text(
           "Get lessons", tableName: "Home",
           comment: "Asks for the next lessons, which aren't written yet")
@@ -70,15 +70,15 @@ struct LearnActions: View {
           "Keep going", tableName: "Session",
           comment: "Starts the next level of a goal the learner finished.")
       }
-    case .finished, .preparing, .study:
+    case .finished, .study:
       EmptyView()
     }
   }
 
-  private func button<Label: View>(_ action: LearnGoalView.Tap, @ViewBuilder label: () -> Label)
-    -> some View
-  {
-    BusyButton(isBusy: busy == action) {
+  private func button<Label: View>(
+    _ action: LearnGoalView.Tap, isBusy: Bool = false, @ViewBuilder label: () -> Label
+  ) -> some View {
+    BusyButton(isBusy: isBusy || busy == action) {
       tap(action)
     } label: {
       label()

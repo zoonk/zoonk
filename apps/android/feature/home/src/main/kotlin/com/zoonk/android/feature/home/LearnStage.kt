@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -227,7 +228,8 @@ private fun StopCover(
 
             waiting -> {
                 cover.copy(
-                    title = stop.title ?: stringResource(R.string.learn_next_lessons),
+                    // The heading over it already says the stage they're for.
+                    title = stringResource(R.string.learn_next_lessons),
                     line = if (model.preparing) stringResource(R.string.learn_next_preparing) else "",
                 )
             }
@@ -246,7 +248,7 @@ private fun StopCover(
 
             waiting -> {
                 CoverAction(
-                    if (model.preparing) cover.startLabel() else stringResource(R.string.learn_get_lessons),
+                    stringResource(R.string.learn_get_lessons),
                     actions.prepare,
                     busy = model.preparing || busy == LearnTap.Prepare,
                 )
@@ -280,16 +282,16 @@ internal fun BackToStage(
         model.read.learn.road
             ?.current
             ?.number
-    OutlinedButton(onClick = {
-        actions.navigate(AppRoute.Learn)
-    }, Modifier.padding(top = 24.dp), leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
-        Text(
-            if (number != null) {
-                stringResource(R.string.learn_back_to_stage, number)
-            } else {
-                stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
-            },
-        )
+    Row(Modifier.pageItem().padding(top = 24.dp)) {
+        OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
+            Text(
+                if (number != null) {
+                    stringResource(R.string.learn_back_to_stage, number)
+                } else {
+                    stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
+                },
+            )
+        }
     }
 }
 
@@ -406,9 +408,7 @@ private fun FinishedCover(
         CloserRow(fight, viewModel, actions)
     }
     if (first != null) {
-        Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            OutlinedButton(onClick = newGoal.onClick, size = ButtonSize.Large) { Text(newGoal.label) }
-        }
+        OutlinedButton(onClick = newGoal.onClick, Modifier.padding(top = 16.dp), size = ButtonSize.Large) { Text(newGoal.label) }
     }
     offer?.courses?.forEach { course ->
         TextButton(onClick = { actions.navigate(AppRoute.CatalogCourse(course.courseId.toString())) }) { Text(course.title) }

@@ -17,7 +17,7 @@ function BackToStage({ number, onReturn }: { number?: number; onReturn: () => vo
 
   return (
     <LearnLink
-      className={buttonVariants({ className: "mt-2 self-center", size: "lg", variant: "outline" })}
+      className={buttonVariants({ className: "mt-2 self-start", size: "lg", variant: "outline" })}
       href={actions.stageHref(null)}
       onNavigate={(event) => {
         event.preventDefault();

@@ -279,16 +279,18 @@ struct LearnGoalView: View {
       }
     case .stop:
       if let stop = view.coverStop {
+        // The heading over an unwritten lesson already says the stage it's for.
+        let unwritten =
+          stop.kind == .lesson && stop.lessonId == nil
+          ? String(
+            localized: "Your next lessons", table: "Home",
+            comment: "Title over the button that gets the next lessons written") : nil
         NextCover(
-          cover: stop.cover(), progress: stop.status == .active ? stop.answeredShare : nil,
+          cover: stop.cover(title: unwritten),
+          progress: stop.status == .active ? stop.answeredShare : nil,
           failure: coverFailure
         ) {
-          if stop.lessonId == nil, stop.kind == .lesson, view.sessionNext.isWriting {
-            ProgressView().accessibilityLabel(
-              Text("Getting your next lessons ready…", tableName: "Home"))
-          } else {
-            actions
-          }
+          actions
         }
       } else if busy == .skip || view.sessionNext.isWriting {
         ProgressView().frame(maxWidth: .infinity)

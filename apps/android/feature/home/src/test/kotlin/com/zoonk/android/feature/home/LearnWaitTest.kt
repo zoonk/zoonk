@@ -2,6 +2,8 @@ package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -119,7 +121,7 @@ class LearnWaitTest {
         api.offline = false
         retry.performClick()
         rule.waitForIdle()
-        retry.assertDoesNotExist()
+        retry.assertIsNotEnabled()
         val checks = api.asked.size
         rule.mainClock.advanceTimeBy(6.seconds.inWholeMilliseconds)
         assertTrue(api.asked.size > checks)
@@ -130,14 +132,14 @@ class LearnWaitTest {
         show(learnResponse("lessons-being-outlined"))
         rule.mainClock.advanceTimeBy(16.minutes.inWholeMilliseconds)
         rule.onNodeWithText(appString(R.string.learn_next_preparing)).assertExists()
-        rule.onNodeWithText(appString(R.string.learn_get_lessons)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.learn_get_lessons)).assertIsNotEnabled()
         assertTrue(api.asked.size > 180)
 
         api.answers = listOf(learnResponse("lessons-not-outlined"))
         api.changed = true
         rule.mainClock.advanceTimeBy(6.seconds.inWholeMilliseconds)
         rule.onNodeWithText(appString(R.string.learn_next_preparing)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.learn_get_lessons)).assertExists()
+        rule.onNodeWithText(appString(R.string.learn_get_lessons)).assertIsEnabled()
         val asks = api.asked.size
 
         rule.mainClock.advanceTimeBy(10.seconds.inWholeMilliseconds)
