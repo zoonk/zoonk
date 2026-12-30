@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  MAX_GUESSES,
-  MAX_SHORT_WORDS,
-  type ScreenOf,
-} from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { MAX_GUESSES, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
@@ -75,7 +72,7 @@ export function TryScreen({
                   autoComplete="off"
                   className="border-0 bg-transparent px-0"
                   lang={language}
-                  maxLength={MAX_SHORT_WORDS}
+                  maxLength={PAGE_LESSON_LIMITS.optionWords}
                   onChange={(event) =>
                     onChange({
                       options: options.map((option) =>

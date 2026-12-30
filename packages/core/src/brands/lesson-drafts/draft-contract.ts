@@ -4,15 +4,10 @@ import { z } from "zod";
 import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 
-/** Read at a glance, under its picture. */
-export const MAX_LINE = 120;
-export const MAX_LESSON_TITLE = 70;
-export const MAX_BUTTON_WORDS = 30;
 export const MAX_ADDRESS = 2000;
-export const MAX_SHORT_WORDS = 60;
 export const MAX_NAME = 40;
 export const MAX_ALT = 160;
-export const MAX_BARS = 6;
+export const MAX_SOURCE = 80;
 export const MAX_GUESSES = 4;
 export const MAX_OTHER_WAYS = 3;
 
@@ -47,6 +42,8 @@ const barsScreenSchema = z.strictObject({
   /** `value` is as someone types it, its unit included: “35%”. */
   bars: z.array(z.strictObject({ id: rowId, name: text, value: text })).max(MOST_ROWS),
   id: uuidSchema(),
+  /** Who counted, and when. */
+  source: text,
   text,
   type: z.literal("bars"),
 });

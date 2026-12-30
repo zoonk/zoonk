@@ -82,6 +82,7 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
         }),
       })),
       id,
+      source: visual.source ?? "",
       text,
       type: "bars",
     };

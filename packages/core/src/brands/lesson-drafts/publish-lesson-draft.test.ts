@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
-import { attachedShot } from "../attachments/_test-utils/attachment-files";
+import { attachShots, storedFiles } from "../attachments/_test-utils/attachment-files";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
 import { type LessonDraft } from "./draft-contract";
 import { getLessonDraft } from "./get-lesson-draft";
@@ -40,16 +40,12 @@ async function madeLesson() {
   const { organizationId, owner } = await companyWorld();
   await signInAs(owner);
 
-  const [product, first, second] = [
-    await productFixture({ organizationId }),
-    await attachedShot(organizationId),
-    await attachedShot(organizationId),
-  ];
-
+  const product = await productFixture({ organizationId });
+  const pictureIds = await attachShots(organizationId, 2);
   const id = crypto.randomUUID();
-  const draft = toDraft(product, [first.id, second.id]);
+  const draft = toDraft(product, pictureIds);
   await startLessonDraft({ input: { draft, id }, organizationId });
-  return { blobs: second.blobs, draft, first, id, organizationId };
+  return { draft, id, organizationId, pictureIds };
 }
 
 async function published(made: Awaited<ReturnType<typeof madeLesson>>) {
@@ -75,7 +71,7 @@ async function readDraft(place: { id: string; organizationId: string }): Promise
 describe(publishLessonDraft, () => {
   it("puts the lesson on the page once, and never what was cropped out of a picture", async () => {
     const made = await madeLesson();
-    const { first, id, organizationId } = made;
+    const { id, organizationId, pictureIds } = made;
 
     const [one, other] = await Promise.all([publishLessonDraft(made), publishLessonDraft(made)]);
     const lessonId = [one, other].flatMap((answer) => answer.lessonId ?? [])[0] ?? "";
@@ -104,10 +100,10 @@ describe(publishLessonDraft, () => {
 
     expect(screen?.content).not.toHaveProperty("frame");
     await expect(
-      db.query.mediaAssets.findFirst({ where: { id: first.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: pictureIds[0] } }),
     ).resolves.toBeUndefined();
 
-    const shown = made.blobs.get(asset.url);
+    const shown = storedFiles().get(asset.url);
     await expect(sharp(shown?.bytes).metadata()).resolves.toMatchObject({
       height: 400,
       width: 500,

@@ -148,6 +148,7 @@
     "./brands/lessons/count-lesson-visit": "./src/brands/lessons/count-lesson-visit.ts",
     "./brands/lessons/get-company-ask": "./src/brands/lessons/get-company-ask.ts",
     "./brands/lessons/get-company-lesson": "./src/brands/lessons/get-company-lesson.ts",
+    "./brands/lessons/page-lesson-limits": "./src/brands/lessons/page-lesson-limits.ts",
     "./brands/logo/save-brand-logo": "./src/brands/logo/save-brand-logo.ts",
     "./brands/numbers/get-brand-home": "./src/brands/numbers/get-brand-home.ts",
     "./brands/numbers/home-cards": "./src/brands/numbers/home-cards.ts",

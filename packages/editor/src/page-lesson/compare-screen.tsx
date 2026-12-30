@@ -3,9 +3,9 @@
 import {
   MAX_NAME,
   MAX_OTHER_WAYS,
-  MAX_SHORT_WORDS,
   type ScreenOf,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
@@ -98,7 +98,7 @@ function WayFields({
       <WayField
         icon={<CheckIcon aria-hidden="true" className="text-success size-4" />}
         label={t("What it’s good for")}
-        maxLength={MAX_SHORT_WORDS}
+        maxLength={PAGE_LESSON_LIMITS.optionWords}
         onChange={(value) => onChange({ goodFor: value })}
         placeholder={examples.goodFor}
         problem={tell(`${field}.goodFor`)}
@@ -107,7 +107,7 @@ function WayFields({
       <WayField
         icon={<MinusIcon aria-hidden="true" className="text-muted-foreground size-4" />}
         label={t("Where it stops")}
-        maxLength={MAX_SHORT_WORDS}
+        maxLength={PAGE_LESSON_LIMITS.optionWords}
         onChange={(value) => onChange({ stopsAt: value })}
         placeholder={examples.stopsAt}
         problem={tell(`${field}.stopsAt`)}

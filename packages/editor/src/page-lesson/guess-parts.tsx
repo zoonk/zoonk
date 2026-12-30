@@ -1,6 +1,7 @@
 "use client";
 
-import { MAX_LINE, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { useExtracted } from "next-intl";
 import { TextField } from "../changes/text-field";
 import { type Tell } from "./use-problems";
@@ -37,7 +38,7 @@ export function Reveal({
         description: "Over what people read once they answered a question in a lesson.",
         message: "What they read after",
       })}
-      maxLength={MAX_LINE}
+      maxLength={PAGE_LESSON_LIMITS.line}
       onChange={onChange}
       placeholder={example}
       problem={tell("reveal")}

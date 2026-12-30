@@ -80,7 +80,7 @@ export async function saveLessonDraft({
       return { status: "notFound" as const };
     }
 
-    if (!(await hasDraftRoom({ id: current.lessonId ?? current.id, organizationId }, tx))) {
+    if (!(await hasDraftRoom({ organizationId }, tx))) {
       return { status: "subscriptionNeeded" as const };
     }
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { MAX_LINE } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { countCharacters } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
@@ -42,7 +42,7 @@ export function LineField({
 }) {
   const t = useExtracted();
   const id = useId();
-  const left = MAX_LINE - countCharacters(value);
+  const left = PAGE_LESSON_LIMITS.line - countCharacters(value);
 
   const { isBold, ref, save, toggle } = useBoldField({ focuses: false, language, onChange, value });
 

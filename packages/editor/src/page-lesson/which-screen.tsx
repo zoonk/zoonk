@@ -1,6 +1,7 @@
 "use client";
 
-import { MAX_SHORT_WORDS, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { FieldError } from "@zoonk/ui/components/field";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Input } from "@zoonk/ui/components/input";
@@ -80,7 +81,7 @@ function PictureAnswer({
         aria-label={t("What this one is")}
         autoComplete="off"
         lang={language}
-        maxLength={MAX_SHORT_WORDS}
+        maxLength={PAGE_LESSON_LIMITS.optionWords}
         onChange={(event) => onChange({ text: event.target.value })}
         placeholder={isCorrect ? examples.isRight : examples.isWrong}
         value={text}

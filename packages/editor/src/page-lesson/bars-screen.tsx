@@ -1,28 +1,33 @@
 "use client";
 
-import { MAX_BARS, MAX_NAME, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import {
+  MAX_NAME,
+  MAX_SOURCE,
+  type ScreenOf,
+} from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { readBarValue } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { TextField } from "../changes/text-field";
 import { newBar } from "./new-screen";
 import { type Tell } from "./use-problems";
 
 const MAX_VALUE = 20;
-const MIN_BARS = 2;
 
 /** The bars as they're drawn, each with its own name and number to type. */
 export function BarsScreen({
   language,
   onChange,
-  screen: { bars },
+  screen: { bars, source },
   tell,
 }: {
   language: string;
-  onChange: (bars: ScreenOf<"bars">["bars"]) => void;
+  onChange: (change: Partial<Pick<ScreenOf<"bars">, "bars" | "source">>) => void;
   screen: ScreenOf<"bars">;
   tell: Tell;
 }) {
@@ -31,7 +36,7 @@ export function BarsScreen({
   const most = Math.max(...numbers.map((number) => Math.abs(number)), 0);
 
   const edit = (id: string, change: Partial<(typeof bars)[number]>) =>
-    onChange(bars.map((bar) => (bar.id === id ? { ...bar, ...change } : bar)));
+    onChange({ bars: bars.map((bar) => (bar.id === id ? { ...bar, ...change } : bar)) });
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,11 +79,11 @@ export function BarsScreen({
                   placeholder={index === 0 ? "80%" : "35%"}
                   value={value}
                 />
-                {bars.length > MIN_BARS && (
+                {bars.length > PAGE_LESSON_LIMITS.minBars && (
                   <Button
                     aria-label={t("Take out bar {place}", { place })}
                     edge="end"
-                    onClick={() => onChange(bars.filter((bar) => bar.id !== id))}
+                    onClick={() => onChange({ bars: bars.filter((bar) => bar.id !== id) })}
                     size="icon"
                     variant="ghost"
                   >
@@ -98,17 +103,31 @@ export function BarsScreen({
         })}
       </ul>
       {tell("bars") && <FieldError>{tell("bars")}</FieldError>}
-      {bars.length < MAX_BARS && (
+      {bars.length < PAGE_LESSON_LIMITS.bars && (
         <Button
           className="self-start"
           edge="start"
           icon={<PlusIcon aria-hidden="true" />}
-          onClick={() => onChange([...bars, newBar()])}
+          onClick={() => onChange({ bars: [...bars, newBar()] })}
           variant="ghost"
         >
           {t("Add a bar")}
         </Button>
       )}
+      <TextField
+        label={t({
+          description: "Asks where the numbers in a small bar chart come from.",
+          message: "Who counted, and when?",
+        })}
+        maxLength={MAX_SOURCE}
+        onChange={(next) => onChange({ source: next })}
+        placeholder={t({
+          description: "Example of where a company's numbers in a chart come from.",
+          message: "Our customers, 2026",
+        })}
+        problem={tell("source")}
+        value={source}
+      />
     </div>
   );
 }

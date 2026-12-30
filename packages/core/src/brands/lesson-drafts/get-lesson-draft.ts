@@ -90,7 +90,7 @@ export async function getLessonDraft({
   const { draft, id: ownId, isEdited, live } = found;
 
   const [canEdit, history, pictures] = await Promise.all([
-    hasDraftRoom({ id: ownId, organizationId }),
+    hasDraftRoom({ organizationId }),
     live ? readLiveHistory({ live, organizationId }) : [],
     draft ? readDraftPictures({ ids: listPictureIds(draft), organizationId }) : [],
   ]);

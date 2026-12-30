@@ -1,6 +1,5 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { withoutBold } from "@zoonk/utils/bold-parts";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { type LessonDraft } from "../draft-contract";
@@ -87,34 +86,18 @@ function toEntry(
     : { ...name, attachment: { alt: image.alt, id: pictureId }, content: words };
 }
 
-/** What people read of it before they open it, in the lesson's own words. */
-function toDescription({ screens, title }: LessonDraft): string {
-  const [first] = screens;
-  const line = first && ("question" in first ? first.question : first.text);
-  return withoutBold(line ?? "").trim() || title.trim();
-}
-
-/** Adds the lesson to the page: a course of one lesson, which nobody reads as a course. */
+/** Adds the lesson to the page, as the only one of its course, which nobody reads as a course. */
 export function toNewLesson(draft: LessonDraft): object {
-  const { kind, language, problemId, productId } = draft;
-  const title = draft.title.trim();
-  const description = toDescription(draft);
-
-  const lesson = {
-    description,
-    screens: toWrittenScreens(draft).map((row) => toEntry(row)),
-    title,
-  };
+  const { kind, language, problemId, productId, title } = draft;
 
   return {
     create: {
-      chapters: [{ description, lessons: [lesson], title }],
-      description,
       kind,
       language,
+      lessons: [{ screens: toWrittenScreens(draft).map((row) => toEntry(row)) }],
       ...(problemId && { problemId }),
       ...(productId && { productId }),
-      title,
+      title: title.trim(),
     },
     model: "Course",
   };
@@ -143,12 +126,14 @@ export function toLessonEdits({
     screens.length === steps.length &&
     screens.every((entry, index) => isDeepStrictEqual(entry, { id: steps[index]?.id }));
 
+  // One lesson and its course go by one name, and the course's change renames both.
+  const named =
+    course.isSeries || title === course.title
+      ? { id, model: "Lesson" }
+      : { id: course.id, model: "AcademyCourse" };
+
   return [
     ...(isSameList ? [] : [{ id, model: "Lesson", setScreens: { screens, version } }]),
-    ...(title === live?.title ? [] : [{ id, model: "Lesson", set: { title } }]),
-    // One lesson and its course go by one name.
-    ...(title === course.title || course.isSeries
-      ? []
-      : [{ id: course.id, model: "AcademyCourse", set: { title } }]),
+    ...(title === live?.title ? [] : [{ ...named, set: { title } }]),
   ];
 }

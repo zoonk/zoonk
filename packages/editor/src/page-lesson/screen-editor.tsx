@@ -170,7 +170,7 @@ function WordedEditor({
       {screen.type === "bars" && (
         <BarsScreen
           language={language}
-          onChange={(bars) => toEdit(edit, "bars")({ bars })}
+          onChange={toEdit(edit, "bars")}
           screen={screen}
           tell={tell}
         />

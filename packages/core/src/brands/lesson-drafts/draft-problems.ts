@@ -1,25 +1,19 @@
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { MAX_COMPANY_SCREENS } from "../lessons/contract";
+import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
 import { toActionUrl } from "./action-address";
 import {
   type DraftScreen,
   type LessonDraft,
-  MAX_BARS,
-  MAX_BUTTON_WORDS,
   MAX_GUESSES,
-  MAX_LESSON_TITLE,
-  MAX_LINE,
   MAX_NAME,
   MAX_OTHER_WAYS,
-  MAX_SHORT_WORDS,
+  MAX_SOURCE,
   type ScreenOf,
 } from "./draft-contract";
 
-const MIN_SCREENS = 2;
-const MIN_ROWS = 2;
-/** Screens of a why that show no real picture. */
-const MAX_WITHOUT_PICTURE = 3;
+const MIN_GUESSES = 2;
 
 export type DraftProblem = {
   code:
@@ -31,6 +25,7 @@ export type DraftProblem = {
     | "oneRight"
     | "oneUnit"
     | "onlyFirst"
+    | "openOnPicture"
     | "pickPicture"
     | "tooLong"
     | "tooManyScreens"
@@ -64,8 +59,8 @@ const wayProblems = (
   { goodFor, name, stopsAt }: ScreenOf<"compare">["ours"],
 ): Found[] => [
   ...wordsProblem(`${field}.name`, name, MAX_NAME),
-  ...wordsProblem(`${field}.goodFor`, goodFor, MAX_SHORT_WORDS),
-  ...wordsProblem(`${field}.stopsAt`, stopsAt, MAX_SHORT_WORDS),
+  ...wordsProblem(`${field}.goodFor`, goodFor, PAGE_LESSON_LIMITS.optionWords),
+  ...wordsProblem(`${field}.stopsAt`, stopsAt, PAGE_LESSON_LIMITS.optionWords),
 ];
 
 function guessProblems({
@@ -74,15 +69,17 @@ function guessProblems({
   reveal,
 }: Pick<ScreenOf<"try">, "options" | "question" | "reveal">): Found[] {
   return [
-    ...wordsProblem("question", question, MAX_LINE),
-    ...options.flatMap(({ id, text }) => wordsProblem(`options.${id}.text`, text, MAX_SHORT_WORDS)),
-    ...(options.length < MIN_ROWS || options.length > MAX_GUESSES
+    ...wordsProblem("question", question, PAGE_LESSON_LIMITS.line),
+    ...options.flatMap(({ id, text }) =>
+      wordsProblem(`options.${id}.text`, text, PAGE_LESSON_LIMITS.optionWords),
+    ),
+    ...(options.length < MIN_GUESSES || options.length > MAX_GUESSES
       ? [{ code: "fillIn" as const, field: "options" }]
       : []),
     ...(options.filter(({ isCorrect }) => isCorrect).length === 1
       ? []
       : [{ code: "oneRight" as const, field: "options" }]),
-    ...wordsProblem("reveal", reveal, MAX_LINE),
+    ...wordsProblem("reveal", reveal, PAGE_LESSON_LIMITS.line),
   ];
 }
 
@@ -102,21 +99,22 @@ export function readBarValue({
   return digits && number !== null ? { number, unit: value.replace(digits, "").trim() } : null;
 }
 
-function barsProblems({ bars, text }: ScreenOf<"bars">, language: string): Found[] {
+function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string): Found[] {
   const units = bars.flatMap(({ value }) => readBarValue({ language, value })?.unit ?? []);
 
   return [
-    ...wordsProblem("text", text, MAX_LINE),
+    ...wordsProblem("text", text, PAGE_LESSON_LIMITS.line),
     ...bars.flatMap(({ id, name, value }) => [
       ...wordsProblem(`bars.${id}.name`, name, MAX_NAME),
       ...(readBarValue({ language, value }) === null
         ? [{ code: "notNumber" as const, field: `bars.${id}.value` }]
         : []),
     ]),
-    ...(bars.length < MIN_ROWS || bars.length > MAX_BARS
+    ...(bars.length < PAGE_LESSON_LIMITS.minBars || bars.length > PAGE_LESSON_LIMITS.bars
       ? [{ code: "fillIn" as const, field: "bars" }]
       : []),
     ...(new Set(units).size > 1 ? [{ code: "oneUnit" as const, field: "bars" }] : []),
+    ...wordsProblem("source", source, MAX_SOURCE),
   ];
 }
 
@@ -125,13 +123,13 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
     case "picture":
       return [
         ...pictureProblem("picture", screen.pictureId),
-        ...wordsProblem("text", screen.text, MAX_LINE),
+        ...wordsProblem("text", screen.text, PAGE_LESSON_LIMITS.line),
       ];
     case "bars":
       return barsProblems(screen, language);
     case "compare":
       return [
-        ...wordsProblem("text", screen.text, MAX_LINE),
+        ...wordsProblem("text", screen.text, PAGE_LESSON_LIMITS.line),
         ...screen.others.flatMap((way) => wayProblems(`others.${way.id}`, way)),
         ...(screen.others.length === 0 || screen.others.length > MAX_OTHER_WAYS
           ? [{ code: "fillIn" as const, field: "others" }]
@@ -161,6 +159,9 @@ function placeProblems({ kind, screens }: LessonDraft, index: number): Found[] {
     ...((kind === "howTo" && isOnlyWhy) || (kind === "why" && type === "which")
       ? [{ code: "wrongKind" as const, field: "screen" }]
       : []),
+    ...(index === 0 && (type === "bars" || type === "compare")
+      ? [{ code: "openOnPicture" as const, field: "screen" }]
+      : []),
     ...(type === "try" && index > 0 ? [{ code: "onlyFirst" as const, field: "screen" }] : []),
     ...(index === screens.length - 1 && type !== "picture"
       ? [{ code: "endOnPicture" as const, field: "screen" }]
@@ -174,16 +175,18 @@ function lessonProblems({ action, productId, screens, title }: LessonDraft): Fou
   const without = screens.filter((screen) => !showsPicture(screen)).length;
 
   return [
-    ...wordsProblem("title", title, MAX_LESSON_TITLE),
+    ...wordsProblem("title", title, PAGE_LESSON_LIMITS.title),
     ...(productId ? [] : [{ code: "fillIn" as const, field: "productId" }]),
-    ...(screens.length < MIN_SCREENS ? [{ code: "addPicture" as const, field: "screens" }] : []),
+    ...(screens.length < PAGE_LESSON_LIMITS.minScreens
+      ? [{ code: "addPicture" as const, field: "screens" }]
+      : []),
     ...(screens.length > MAX_COMPANY_SCREENS
       ? [{ code: "tooManyScreens" as const, field: "screens" }]
       : []),
-    ...(without > MAX_WITHOUT_PICTURE
+    ...(without > PAGE_LESSON_LIMITS.screensWithoutPicture
       ? [{ code: "tooManyWithoutPicture" as const, field: "screens" }]
       : []),
-    ...wordsProblem("action.label", action.label, MAX_BUTTON_WORDS),
+    ...wordsProblem("action.label", action.label, PAGE_LESSON_LIMITS.buttonWords),
     ...(toActionUrl(action.url) ? [] : [{ code: "notAddress" as const, field: "action.url" }]),
   ];
 }
