@@ -1,5 +1,5 @@
 import {
-  brandCourseSchema,
+  brandCourseSchema as coreCourseSchema,
   followableBrandSchema as coreFollowableSchema,
   followedProductSchema as coreFollowedProductSchema,
   followedBrandSchema as coreFollowedSchema,
@@ -37,6 +37,25 @@ const brandSummarySchema = coreSummarySchema
   .extend(storeSummaryFields)
   .meta({ id: "BrandSummary" });
 
+export const brandCourseSchema = coreCourseSchema
+  .extend({
+    byZoonk: z.boolean().meta({ deprecated: true, description: `Always true: ${STORE_APPS}` }),
+    isHowTo: z.boolean().meta({ deprecated: true, description: `Always false: ${STORE_APPS}` }),
+    lessons: z
+      .array(z.string())
+      .meta({ deprecated: true, description: `Always empty: ${STORE_APPS}` }),
+  })
+  .meta({ id: "BrandCourse" });
+
+const brandProductUseSchema = z
+  .object({
+    courseIds: z.array(uuidSchema()),
+    id: uuidSchema(),
+    line: z.string().nullable(),
+    title: z.string(),
+  })
+  .meta({ id: "BrandProductUse" });
+
 const brandGuideSchema = z.object({
   courses: z.array(brandCourseSchema),
   product: brandCourseSchema.shape.product,
@@ -54,12 +73,12 @@ const brandShelfSchema = z
 export const brandProfileSchema = coreProfileSchema
   .extend({
     ...storeSummaryFields,
+    allCourses: z
+      .array(brandCourseSchema)
+      .meta({ description: coreProfileSchema.shape.allCourses.description }),
     courses: z
       .array(z.object({ id: uuidSchema(), slug: z.string(), title: z.string() }))
-      .meta({
-        deprecated: true,
-        description: `The ones of \`allCourses\` that are \`byZoonk\`: ${STORE_APPS}`,
-      }),
+      .meta({ deprecated: true, description: `The same courses as \`allCourses\`: ${STORE_APPS}` }),
     example: z
       .string()
       .nullable()
@@ -69,15 +88,27 @@ export const brandProfileSchema = coreProfileSchema
       .meta({ deprecated: true, description: `Always empty: ${STORE_APPS}` }),
     shelves: z
       .array(brandShelfSchema)
-      .meta({
-        deprecated: true,
-        description: `The company's own of \`allCourses\` in one group without a title, how to use each product in its \`guides\`: ${STORE_APPS}`,
-      }),
+      .meta({ deprecated: true, description: `Always empty: ${STORE_APPS}` }),
   })
   .meta({ id: "BrandProfile" });
 
 export const brandProductSchema = coreProductSchema
-  .extend({ brand: brandSummarySchema })
+  .extend({
+    about: z
+      .string()
+      .nullable()
+      .meta({ deprecated: true, description: `Always null: ${STORE_APPS}` }),
+    brand: brandSummarySchema,
+    courses: z
+      .array(brandCourseSchema)
+      .meta({ description: coreProductSchema.shape.courses.description }),
+    howTo: z
+      .array(uuidSchema())
+      .meta({ deprecated: true, description: `Always empty: ${STORE_APPS}` }),
+    uses: z
+      .array(brandProductUseSchema)
+      .meta({ deprecated: true, description: `Always empty: ${STORE_APPS}` }),
+  })
   .meta({ id: "BrandProduct" });
 
 const followedBrandSchema = coreFollowedSchema

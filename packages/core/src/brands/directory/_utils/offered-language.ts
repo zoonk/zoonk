@@ -17,6 +17,6 @@ export function offersLanguage(language: string): Filter<"organizations"> {
 /** What a brand's pages say of its products in a language it offers. */
 export const productWordsIn = (language: string) =>
   ({
-    columns: { about: true, line: true },
+    columns: { line: true },
     where: { language, product: { organization: offersLanguage(language) } },
   }) as const;

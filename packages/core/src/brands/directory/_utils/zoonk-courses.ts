@@ -74,12 +74,9 @@ export function toZoonkCourse({
   return product && description
     ? [
         {
-          byZoonk: true,
           id,
           imageUrl,
-          isHowTo: false,
           lessonCount,
-          lessons: [],
           line: description,
           product,
           slug,

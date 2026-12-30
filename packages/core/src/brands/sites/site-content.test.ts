@@ -126,10 +126,6 @@ describe("what a company's site shows", () => {
       other.answer.lessons[0]?.lesson.id,
     );
 
-    await expect(search("fjord")).resolves.toStrictEqual({
-      courses: [],
-      lessons: [],
-      products: [],
-    });
+    await expect(search("fjord")).resolves.toStrictEqual({ lessons: [], products: [] });
   });
 });
