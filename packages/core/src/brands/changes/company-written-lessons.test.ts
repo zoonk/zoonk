@@ -7,6 +7,8 @@ import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { listCharges, payingCompany } from "../../_test-utils/company-learner";
 import { mockSiteSession } from "../../_test-utils/mock-session";
+import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { createGoal } from "../../goals/_utils/create-goal-records";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
@@ -19,8 +21,7 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { listCoversAhead } from "../../lookahead/covers-ahead";
 import { LISTED_COURSE } from "../academy/listed-course";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
-import { startBrandPlan } from "../problems/start-brand-plan";
-import { startBrandRequest } from "../problems/start-brand-request";
+import { STARTS_AT_LESSON_ONE } from "../courses/company-start";
 import { saveConsent } from "../sites/_utils/save-consent";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { getBrandChangeReview } from "./get-brand-change-review";
@@ -136,14 +137,12 @@ function claim(lessonId: string) {
   return claimLibraryGeneration({ id: lessonId, target: "lessonContent", workflowRunId: RUN });
 }
 
-/** Someone picks it on the company's page, by what it helps with. */
-async function customerOf({ organization, organizationId }: Company, words: string) {
-  const [user, problem] = await Promise.all([
+/** Someone with a plan on it, as people who started one from the company's page have. */
+async function customerOf({ organizationId }: Company, title: string) {
+  const [user, { id: courseId }] = await Promise.all([
     userFixture(),
-    db.query.brandProblems
-      .findFirst({
-        where: { course: { academyCourse: LISTED_COURSE }, organizationId, title: words },
-      })
+    db.query.courses
+      .findFirst({ where: { academyCourse: LISTED_COURSE, organizationId, title } })
       .then(foundRow),
   ]);
 
@@ -151,14 +150,34 @@ async function customerOf({ organization, organizationId }: Company, words: stri
   await saveConsent({ organizationId, userId: user.id });
   mockSiteSession({ organizationId, userId: user.id });
 
-  const asked = await startBrandRequest({
-    brandSlug: organization.slug,
-    input: { language: "en", problemId: problem.id },
+  const viewer = await getEntitlementViewer();
+
+  if (!viewer) {
+    throw new Error("Expected a session at the company's site");
+  }
+
+  const goalId = crypto.randomUUID();
+
+  await createGoal({
+    courseStart: { country: null, courseId, details: { chapterId: null } },
+    draft: {
+      details: STARTS_AT_LESSON_ONE,
+      displayName: title,
+      kind: "learn",
+      language: "en",
+      primaryCourseId: courseId,
+      prompt: title,
+      title,
+    },
+    id: goalId,
+    input: { timeZone: "UTC" },
+    organizationId,
+    select: true,
+    testedLanguage: null,
+    userId: user.id,
+    viewer,
   });
 
-  const requestId = "request" in asked ? asked.request.id : "";
-  const started = await startBrandPlan({ agreed: true, requestId });
-  const goalId = "goal" in started ? started.goal.id : "";
   await prepareCourseGoalPlan({ goalId });
   return { goalId, user };
 }

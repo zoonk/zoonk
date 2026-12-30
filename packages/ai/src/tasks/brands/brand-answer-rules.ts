@@ -54,7 +54,3 @@ export function findPromiseFlaws({
     lessons.some((lesson) => lesson.skills.length === 0) && "A lesson taught no skill.",
   ].filter((flaw) => typeof flaw === "string");
 }
-
-export function findBrandAnswerFlaws({ lessons }: Path): string[] {
-  return findPathFlaws({ lessons, max: MAX_ANSWER_LESSONS, min: MIN_ANSWER_LESSONS });
-}

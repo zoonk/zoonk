@@ -1304,6 +1304,7 @@ msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr "파일 또는 링크 추가"
 
+#. Beside the box: only the company's own people can open the new course.
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
@@ -1609,11 +1610,6 @@ msgstr "월간 한도를 다 썼어요. 한도를 늘려 새 코스를 만들어
 msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "변경 사항 대기 중"
-
-#: src/components/dashboard/courses/write-course-button.tsx
-msgctxt "r-HwFl"
-msgid "Write a course"
-msgstr "코스 만들기"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
