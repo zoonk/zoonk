@@ -8,6 +8,7 @@ struct LessonSpokenWordsView: View {
 
   let heard: SpokenHeard
   let language: String
+  let line: String
   /// Whether the learner still reads the line by its sound.
   var needsSound = false
   var transcript: String?
@@ -15,7 +16,8 @@ struct LessonSpokenWordsView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      HeardTranscript(heard: heard, needsSound: needsSound, transcript: transcript)
+      HeardTranscript(
+        heard: heard, needsSound: needsSound, transcript: transcript, missedLine: line)
 
       if heard.wordsToPractice.count > 1 || heard.wordsToPractice.first.map(canCompare) == true {
         FlowLayout(spacing: 6) {
@@ -153,11 +155,13 @@ struct LessonSpokenWordsView: View {
 }
 
 /// What we heard, with its sound under it where the line has its own. Nothing the learner can't
-/// read.
+/// read. A missed line with all its words has nothing marked in it, so what came beside them is
+/// marked here.
 struct HeardTranscript: View {
   let heard: SpokenHeard
   let needsSound: Bool
   let transcript: String?
+  var missedLine: String?
 
   var body: some View {
     if let transcript, !transcript.isEmpty, !isUnread || heard.transcriptRomanization != nil {
@@ -166,8 +170,14 @@ struct HeardTranscript: View {
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)
         VStack(alignment: .leading, spacing: 4) {
-          Text(verbatim: transcript.keepingWordsWhole)
-            .typeStyle(.section.weight(.regular))
+          if let changes {
+            AnswerDiffText(text: VerdictDiff.text(changes))
+              .typeStyle(.section.weight(.regular))
+              .accessibilityLabel(Text(verbatim: transcript))
+          } else {
+            Text(verbatim: transcript.keepingWordsWhole)
+              .typeStyle(.section.weight(.regular))
+          }
           if isUnread, let sound = heard.transcriptRomanization {
             Text(verbatim: sound)
               .typeStyle(.body)
@@ -180,6 +190,14 @@ struct HeardTranscript: View {
 
   private var isUnread: Bool {
     needsSound && transcript?.isWrittenInLatin == false
+  }
+
+  private var changes: [AnswerDiff.Part]? {
+    guard let missedLine, let transcript, heard.words.allSatisfy({ $0.status == .correct }) else {
+      return nil
+    }
+
+    return AnswerDiff.diff(answer: transcript, correct: missedLine)
   }
 }
 

@@ -172,7 +172,8 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
         let heard = result.heard, !result.isCorrect, sending.dispute?.isDisputed != true
       {
         LessonSpokenWordsView(
-          heard: heard, language: content.language, needsSound: content.romanization != nil,
+          heard: heard, language: content.language, line: content.targetText,
+          needsSound: content.romanization != nil,
           transcript: result.answerText,
           take: sending.dispute?.localTake ?? sending.take)
       }
