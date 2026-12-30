@@ -2312,6 +2312,13 @@ msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "That’s a lot of changes for one day. Try again tomorrow."
 
+#. When a picture somebody chose for their public page breaks the rules.
+#: src/people/own/own-page-context.tsx
+#: src/people/own/use-picture-outcome.ts
+msgctxt "AtLBJ6"
+msgid "That picture can’t go on a public page. Try another one."
+msgstr "That picture can’t go on a public page. Try another one."
+
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
@@ -2726,12 +2733,6 @@ msgctxt "GpjBkm"
 msgid "That’s a lot of files for one day. Try again tomorrow."
 msgstr "That’s a lot of files for one day. Try again tomorrow."
 
-#. When a picture somebody chose for their public page breaks the rules.
-#: src/people/own/use-picture-outcome.ts
-msgctxt "AtLBJ6"
-msgid "That picture can’t go on a public page. Try another one."
-msgstr "That picture can’t go on a public page. Try another one."
-
 #. When a file somebody chose as a picture isn't one we can open.
 #: src/people/own/use-picture-outcome.ts
 msgctxt "E-828k"
@@ -2967,6 +2968,12 @@ msgstr "Where {name} did it"
 msgctxt "DWiuWa"
 msgid "Learn {skill}"
 msgstr "Learn {skill}"
+
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/people/use-education-name.ts
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "Education"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts

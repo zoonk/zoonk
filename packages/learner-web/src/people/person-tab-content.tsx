@@ -16,6 +16,7 @@ import { PersonLink } from "./person-link";
 import { type PersonTab } from "./person-tab-list";
 import { PROJECT_GRID_SIZES, ProjectGrid } from "./project-grid";
 import { RolePictures } from "./role-pictures";
+import { useEducationName } from "./use-education-name";
 import { useInterestNames } from "./use-interest-names";
 import { useRoleWords } from "./use-role-words";
 import { useSkillFacts, useSkillName } from "./use-skill-words";
@@ -24,10 +25,11 @@ type Props = { person: PublicPerson };
 
 function Experience({ person: { experience, username } }: Props) {
   const getWords = useRoleWords();
+  const education = useEducationName();
 
   return (
-    <Timeline className="max-w-form">
-      {experience.map(({ brand, name, roles }) => (
+    <Timeline className="max-w-form" education={education} places={experience}>
+      {({ brand, name, roles }) => (
         <TimelinePlace
           brand={brand}
           key={roles[0]?.id ?? name}
@@ -42,7 +44,7 @@ function Experience({ person: { experience, username } }: Props) {
             </TimelineRole>
           ))}
         </TimelinePlace>
-      ))}
+      )}
     </Timeline>
   );
 }

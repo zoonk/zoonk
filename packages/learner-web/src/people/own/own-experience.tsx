@@ -13,6 +13,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { BrandNameLink } from "../brand-name-link";
 import { RolePictures } from "../role-pictures";
+import { useEducationName } from "../use-education-name";
 import { useRoleWords } from "../use-role-words";
 import { AddTile } from "./own-list";
 import { useOwnPage } from "./own-page-context";
@@ -57,6 +58,7 @@ function OwnRole({
 export function OwnExperience() {
   const t = useExtracted();
   const { page } = useOwnPage();
+  const education = useEducationName();
   const [edited, setEdited] = useState<EditedRole | null>(null);
   roleSheet.useLoadAfterPage();
 
@@ -75,8 +77,8 @@ export function OwnExperience() {
   return (
     <div className="max-w-form flex w-full flex-col gap-8 sm:gap-10">
       {page.experience.length > 0 && (
-        <Timeline>
-          {page.experience.map((place) => (
+        <Timeline education={education} places={page.experience}>
+          {(place) => (
             <TimelinePlace
               brand={place.brand}
               key={place.roles[0]?.id ?? place.name}
@@ -94,7 +96,7 @@ export function OwnExperience() {
                 />
               ))}
             </TimelinePlace>
-          ))}
+          )}
         </Timeline>
       )}
       {page.experience.length > 0 ? (

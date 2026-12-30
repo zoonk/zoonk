@@ -75,12 +75,20 @@ function PersonRole({ company, role }: { company: string; role: Role }) {
 }
 
 export function Experience({ person }: { person: PublicPerson }) {
+  const t = useExtracted();
   const home = person.language === DEFAULT_LOCALE ? SITE_URL : `${SITE_URL}/${person.language}`;
 
   return (
-    <Timeline className="max-w-form">
+    <Timeline
+      className="max-w-form"
+      education={t({
+        description: "On somebody's page, over the schools and courses, under their jobs.",
+        message: "Education",
+      })}
+      places={person.experience}
+    >
       {/* copied-on-purpose: this page sends no script, so its rows and links are its own. */}
-      {person.experience.map(({ brand, name, roles }) => (
+      {({ brand, name, roles }) => (
         <TimelinePlace
           brand={brand}
           key={roles[0]?.id ?? name}
@@ -99,7 +107,7 @@ export function Experience({ person }: { person: PublicPerson }) {
             <PersonRole company={name} key={role.id} role={role} />
           ))}
         </TimelinePlace>
-      ))}
+      )}
     </Timeline>
   );
 }
