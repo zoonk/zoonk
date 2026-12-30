@@ -22,18 +22,30 @@ export function readCutRings(selector: string): string[] {
     const { overflowX, overflowY } = getComputedStyle(outer);
     const box = control.getBoundingClientRect();
     const edge = outer.getBoundingClientRect();
+    const { clientHeight, clientWidth, scrollHeight, scrollLeft, scrollTop, scrollWidth } = outer;
 
+    // Only where the box can't scroll further: before that, any control can happen to stand at its edge.
     const rooms = [
-      { clips: overflowX, room: box.left - edge.left, side: "left" },
-      { clips: overflowX, room: edge.right - box.right, side: "right" },
-      { clips: overflowY, room: box.top - edge.top, side: "top" },
-      { clips: overflowY, room: edge.bottom - box.bottom, side: "bottom" },
+      { clips: overflowX, isEnd: scrollLeft < 1, room: box.left - edge.left, side: "left" },
+      {
+        clips: overflowX,
+        isEnd: scrollLeft + clientWidth > scrollWidth - 1,
+        room: edge.right - box.right,
+        side: "right",
+      },
+      { clips: overflowY, isEnd: scrollTop < 1, room: box.top - edge.top, side: "top" },
+      {
+        clips: overflowY,
+        isEnd: scrollTop + clientHeight > scrollHeight - 1,
+        room: edge.bottom - box.bottom,
+        side: "bottom",
+      },
     ];
 
-    // A control that is cut itself was scrolled there.
     return rooms
       .filter(
-        ({ clips, room }) => clips !== "visible" && room > -SLACK_PX && room < ring - SLACK_PX,
+        ({ clips, isEnd, room }) =>
+          clips !== "visible" && isEnd && room > -SLACK_PX && room < ring - SLACK_PX,
       )
       .map(({ side }) => side);
   };
@@ -67,29 +79,33 @@ export function readCoveredControls(selector: string): string[] {
   const shares = [EDGE, MIDDLE, 1 - EDGE];
   const places = shares.flatMap((across) => shares.map((down) => ({ across, down })));
 
-  const isDrawnAt = (control: Element, x: number, y: number) => {
-    const { bottom, left, right, top } = control.getBoundingClientRect();
-    return x >= left && x <= right && y >= top && y <= bottom;
-  };
+  const holds = ({ bottom, left, right, top }: DOMRect, x: number, y: number) =>
+    x >= left && x <= right && y >= top && y <= bottom;
+
+  /** What's drawn over a control covers it by design: a pinned bar's button, the ✕ in a card's corner. */
+  const isDrawnOver = (box: DOMRect, over: DOMRect, x: number, y: number) =>
+    holds(over, x, y) || holds(box, over.left + over.width / 2, over.top + over.height / 2);
 
   return [...document.querySelectorAll(selector)].flatMap((control) => {
     if (!globalThis.zoonkPage.shown(control)) {
       return [];
     }
 
-    const { height, left, top, width } = control.getBoundingClientRect();
+    const box = control.getBoundingClientRect();
 
     for (const { across, down } of places) {
-      const x = left + width * across;
-      const y = top + height * down;
-      const pressed = document.elementFromPoint(x, y)?.closest(selector);
+      const x = box.left + box.width * across;
+      const y = box.top + box.height * down;
+      const layers = document.elementsFromPoint(x, y);
+      const pressed = layers[0]?.closest(selector);
 
-      // One drawn over it, such as a pinned bar's button, covers it by design.
       if (
         pressed &&
+        // A part of it that's scrolled out of sight has no layer there.
+        layers.some((layer) => control.contains(layer)) &&
         !pressed.contains(control) &&
         !control.contains(pressed) &&
-        !isDrawnAt(pressed, x, y)
+        !isDrawnOver(box, pressed.getBoundingClientRect(), x, y)
       ) {
         const { label } = globalThis.zoonkPage;
         return [`a press on "${label(control)}" opens "${label(pressed)}"`];

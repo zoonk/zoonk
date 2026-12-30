@@ -55,16 +55,20 @@ test("a press area over a neighbor's own box is found, and a control drawn over 
 
   const [courses, pricing] = document.querySelectorAll("a");
   assert.ok(courses && pricing);
-  const pressFrom = (top: number) => (_: number, y: number) => (y >= top ? pricing : courses);
+  /** What lies at a point, topmost first, when the second one's press area starts at `top`. */
+  const reachFrom = (top: number) => (_: number, y: number) =>
+    y >= top ? [pricing, courses] : [courses];
 
   // A 44px press area around a 32px row reaches 6px over it, so 4px into the row 2px above.
-  document.elementFromPoint = pressFrom(28);
+  document.elementsFromPoint = reachFrom(28);
   assert.deepEqual(readCoveredControls("a"), ['a press on "Courses" opens "Pricing"']);
 
-  document.elementFromPoint = pressFrom(32);
+  document.elementsFromPoint = reachFrom(32);
   assert.deepEqual(readCoveredControls("a"), []);
 
-  pricing.dataset.box = "0,20,200,32";
-  document.elementFromPoint = pressFrom(20);
+  // The ✕ in a card's corner reaches over the card it's drawn on.
+  courses.dataset.box = "0,0,200,120";
+  pricing.dataset.box = "170,8,24,24";
+  document.elementsFromPoint = reachFrom(0);
   assert.deepEqual(readCoveredControls("a"), []);
 });
