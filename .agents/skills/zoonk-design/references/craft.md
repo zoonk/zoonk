@@ -149,7 +149,7 @@ Nothing is a pill except avatars, dots, rings and a switch, and a screen never m
 
 ### H4. A control's visible box is its box
 
-Two controls of one size look one size: a filled and an outline button side by side have the same visible height, edges and corner.
+Controls of one size look one size: a filled and an outline button side by side have one visible height, edge and corner.
 
 - **Check.** Visible boxes of sibling controls: equal heights and tops in a row, equal lefts and rights in a stack, within 0.5px.
 - **Usual break.** A fill clipped inside a transparent border (`bg-clip-padding`), 1px smaller all round than the outline beside it.
@@ -178,9 +178,9 @@ A page's "…", its way back, a sheet's close and a list's row are one size and 
 
 ### Z3. Targets are 44px and don't overlap
 
-Everything tappable takes 44 by 44px to press, and two press areas never overlap. The user granted one more: with a mouse a control is 36px ([Z1](#z1-heights-from-the-set-one-height-per-row)); touch keeps 44px.
+Everything tappable takes 44px each way to press ([36px with a mouse](#exceptions-the-user-granted)), never overlapping. Where that would split a group (icons in a row), a press opens the nearest (`hit-area-nearest`).
 
-- **Check.** Small controls side by side: their `hit-area`s don't intersect.
+- **Check.** A press near a control's edge is its own (`Zoonk press area`).
 - **Usual break.** Two 30px buttons 8px apart.
 
 ### Z4. Two actions in a bar
@@ -312,7 +312,7 @@ Each surface has one enabled filled button at most, its main action. A surface i
 
 A control has a rest, hover, pressed, keyboard-focus, disabled and busy look. A control that is acting is busy (a spinner in its icon's place, a second press blocked), never only disabled. Hover and pressed have more contrast than rest. Fills, lines and chrome are light by default and darker only under `prefers-contrast: more`, never to pass a check. Focus is one ring everywhere, the fields' soft one: 3px of the ring color at half strength (`ring-ring/50`, or the same outline on a control whose ring draws its line), 3:1 against what's around it, never clipped. A slider's thumb, a white belt's outline, a keycap's mark and a row's chevron have 3:1 contrast against the page; an off switch's track and a sheet's handle are pale and reach 3:1 with more contrast. Every outlined control (a field, a select, a code box, a checkbox, a radio, an outline button) rests on one soft line (`border-input`) and turns dark only on focus.
 
-- **Check.** In a focus screenshot the focused control is found at a glance; a disabled one reads as off, not broken.
+- **Check.** In a focus screenshot the focused control is found at a glance; a disabled one reads as off (`Zoonk focus ring`).
 - **Usual break.** A hand-built clickable `div` with a hover fill and no focus ring.
 
 ### X2. A state is drawn one way
