@@ -27,7 +27,8 @@ export function listLongCueProblems(content: LanguageLessonContent): string[] {
 function listNewPhrases({ content, inputs, line }: FootingParams & { line: string }): string[] {
   const { chapterLines = [], chapterWords = [], theirLines = [] } = inputs;
   const taught = content.words.map(({ word }) => word);
-  const shown = [...taught, ...chapterWords, ...chapterLines, ...theirLines];
+  const said = theirLines.map(({ text }) => text);
+  const shown = [...taught, ...chapterWords, ...chapterLines, ...said];
 
   return splitPhrases(line).filter(
     (phrase) => listUnshownForms({ line: phrase, names: listNames(content), shown }).length > 0,

@@ -180,7 +180,7 @@ describe(listNameProblems, () => {
     ]);
   });
 
-  it("takes somebody new who says their own name in the lesson's chat", () => {
+  it("takes somebody new who says their own name in the lesson's chat, under a label of their own", () => {
     const content = thirdLesson({ names: { forms: [], learner: "Mia", other: "Tom" } });
     const { conversation } = content;
 
@@ -188,15 +188,20 @@ describe(listNameProblems, () => {
       index === 0 ? { ...turn, them: { ...turn.them, text: "Ich bin Tom." } } : turn,
     );
 
-    expect(
+    const problemsUnder = (partner: string) =>
       listNameProblems({
         content: {
           ...content,
-          conversation: conversation && turns ? { ...conversation, turns } : null,
+          conversation: conversation && turns ? { ...conversation, partner, turns } : null,
         },
-        inputs,
-      }),
-    ).toStrictEqual([]);
+        inputs: { ...inputs, theirLines: [{ partner: "Sua nova vizinha", text: "Hallo, Mia" }] },
+      });
+
+    expect(problemsUnder("Outro vizinho")).toStrictEqual([]);
+
+    expect(problemsUnder("Sua nova vizinha")).toStrictEqual([
+      expect.stringContaining("“Sua nova vizinha” is what the chapter calls somebody else"),
+    ]);
   });
 });
 
