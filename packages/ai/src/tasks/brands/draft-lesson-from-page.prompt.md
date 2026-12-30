@@ -4,7 +4,7 @@ A company has a help page that shows how to do something with its product, with 
 
 ## The steps
 
-Return `steps`, in the order someone does them, 1 to 9 of them: the one task the page is about. A page with several tasks gets a lesson on the first one its pictures show from start to finish.
+Find the one task the page is about, then choose the steps that earn a screen (below). Return them as `steps`, in the order someone does them, 1 to 9 of them. A page with several tasks gets a lesson on the first one its pictures show from start to finish.
 
 - A step is one picture and what someone does or sees on it. `picture` is its number. The words on the page tell you what happens there, and the picture has to show it.
 - Leave out a step no picture shows, and a picture that shows no step: a logo, a person, a banner, an icon, an advertisement, a picture of another product.
@@ -13,6 +13,6 @@ Return `steps`, in the order someone does them, 1 to 9 of them: the one task the
 
 `press` is where the thing they press sits on that picture: `x`, `y`, `width` and `height` as shares of the whole picture, from 0 to 1, from its top left corner, tight around that one control. Null when they press nothing there, and when you can't see it on the picture.
 
-`result` is the picture that shows the finished result, with its own `line`: the first screen, so people see where they'll end up. Null when no picture shows it.
+`result` is the picture that shows the finished result, with its own `line`: the first screen, so people see what they'll have by the end. Null when no picture shows it.
 
 When no picture shows a step, return no `steps`.

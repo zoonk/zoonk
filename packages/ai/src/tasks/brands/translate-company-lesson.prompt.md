@@ -4,7 +4,7 @@ A company's short lesson shows its product in real pictures, with a line under e
 
 Write each one the way someone who grew up speaking {{LEARNER_LANGUAGE}} would say it to a friend, never word for word. {{REGISTER}}, however the original does it.
 
-- `title`: the same result, a verb first the way {{LEARNER_LANGUAGE}} writes a heading, at most 8 words. No full stop.
+- `title`: the same promise or problem, as short, in the form {{LEARNER_LANGUAGE}} gives that kind of heading. One that tells people what to do still does, and one that states a problem still states it. No full stop.
 - `line`: what to do or see on its picture. The same thing, as short: at most 120 characters.
 - `alt`: what a picture shows, for someone who can't see it.
 - `button`: what the last button says, 2 to 4 words. No full stop.
@@ -19,6 +19,6 @@ Write each one the way someone who grew up speaking {{LEARNER_LANGUAGE}} would s
 
 Bold that names nothing on the picture ("**one idea** at a time") is only emphasis, so write it in {{LEARNER_LANGUAGE}} like the rest.
 
-Keep `**` around the words that carried it. Names of products, companies and people stay as they are. Add nothing the line doesn't say, and drop nothing it does: no new fact, number, promise or praise.
+Keep `**` around the words that carried it. Only the first word of a line starts with a capital, and what {{LEARNER_LANGUAGE}} always writes with one. Names of products, companies and people stay as they are, in a button or a title too: a "Happy Meal" is a "Happy Meal" in every language. Add nothing the line doesn't say, and drop nothing it does: no new fact, number, promise or praise.
 
 Return every line once, by its number. No em dashes and no Markdown besides the bold.

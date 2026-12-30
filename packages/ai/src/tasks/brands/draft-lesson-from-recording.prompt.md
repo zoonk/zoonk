@@ -4,11 +4,10 @@ Someone at a company filmed one task with their product, from start to finish: t
 
 ## The steps
 
-Watch it all before you write. Then return `steps`, in the order they happen: each thing someone has to do to get the same result, 1 to 9 of them.
+Watch it all before you write. Work out what the person did from start to finish and what it gave them, then choose the steps that earn a screen (below). Return them as `steps`, in the order they happen, 1 to 9 of them.
 
-- A step is one press, or one movement of the hands. Join presses that always go together in one place, such as typing a word and pressing Enter. Leave out waiting, scrolling around, mistakes they undid, and starting or stopping the recording.
-- With more than 9, join the smallest ones that happen in the same place. Never drop one someone needs.
-- What they say while filming tells you what a thing is called and why they do it. A step still has to be on the picture.
+- A step is one thing to do at one place, or one movement of the hands. Mistakes they undid, scrolling around, and starting or stopping the recording are never steps.
+- What they say while filming tells you what a thing is called, why they do it and where people go wrong. That's often the best line. The step still has to be on the picture.
 - `moves` is true only when a still can't show it: a fold, a twist, a pour, a drag. A press on a screen never moves.
 
 Times are seconds from the start of the recording, to a tenth:
@@ -18,7 +17,7 @@ Times are seconds from the start of the recording, to a tenth:
 
 `press` is where the thing they press sits on the picture at `still`: `x`, `y`, `width` and `height` as shares of the whole picture, from 0 to 1, from its top left corner, tight around that one control. Null for a movement, and for a step nobody presses anything in.
 
-`result` is the moment that best shows the finished result, as clear as a `still`, with its own `line`: the first screen, so people see where they'll end up. Its line says so: "This is where you'll end up: ...".
+`result` is the moment that best shows the finished result, as clear as a `still`, with its own `line`: the first screen, so people see what they'll have by the end. Its line says what that is.
 
 `area` is the part of the recording the product itself fills, the same way as `press`, when a computer's or a browser's own bars and other windows are around it. Null when the product fills the picture, on a phone, and for anything filmed with a camera.
 

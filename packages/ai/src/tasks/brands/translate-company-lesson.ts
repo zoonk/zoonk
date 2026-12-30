@@ -10,6 +10,10 @@ import { runObjectTask } from "../_utils/run-object-task";
 import { tidyHeading, tidyLine } from "./drafted-lesson";
 import promptTemplate from "./translate-company-lesson.prompt.md";
 
+/**
+ * In its eval, Luna, Terra and Sonnet passed every check. Read side by side, Terra named buttons the
+ * way each language does ("Abrir Kodi", where Luna wrote "Abre Kodi"), for a fifth of Sonnet's price.
+ */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-sonnet-5.6"] as const;
