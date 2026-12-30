@@ -46,6 +46,11 @@ const RECAP_QUESTION_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "typedAnswer",
 ]);
 
+/** A language lesson's tip is made of the lines its questions ask the learner to remember. */
+function holdsAnswers(step: ExplainingStep): boolean {
+  return step.kind !== "workedExample" && Boolean(step.content.tip);
+}
+
 export function getLessonRecap(
   state: Pick<LessonPlayerState, "phase" | "position" | "queue" | "results" | "steps">,
 ): { position: number; step: ExplainingStep } | null {
@@ -78,7 +83,11 @@ export function getLessonRecap(
     read.findLast((item) => item.position < current.position) ??
     (isChecked ? read.find((item) => item.position > current.position) : undefined);
 
-  return step ? { position: state.queue.indexOf(step.id), step } : null;
+  if (!step || (!isChecked && holdsAnswers(step))) {
+    return null;
+  }
+
+  return { position: state.queue.indexOf(step.id), step };
 }
 
 export function getRecapMark({
