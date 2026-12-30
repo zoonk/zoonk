@@ -9,7 +9,8 @@ import { buttonVariants } from "./button";
 
 /**
  * The row's own small button, as tall as the chips it scrolls, at the row's end over the fade.
- * `--scroll-inset` is the row's side padding, so the button ends on the column.
+ * `--scroll-inset` is the row's side padding, so the button ends on the column, and a row whose
+ * fills pass the column sets `--scroll-button-inset`.
  */
 const SCROLL_BUTTON_CLASS = cn(
   buttonVariants({ size: "icon-sm", variant: "outline" }),
@@ -116,7 +117,7 @@ function HorizontalScroll({
             SCROLL_BUTTON_CLASS,
             controls === "beside"
               ? "relative order-first size-(--control-height)"
-              : "left-(--scroll-inset,0px)",
+              : "left-[var(--scroll-button-inset,var(--scroll-inset,0px))]",
           )}
           onClick={() => scroll("left")}
           type="button"
@@ -132,7 +133,7 @@ function HorizontalScroll({
             SCROLL_BUTTON_CLASS,
             controls === "beside"
               ? "relative size-(--control-height)"
-              : "right-(--scroll-inset,0px)",
+              : "right-[var(--scroll-button-inset,var(--scroll-inset,0px))]",
           )}
           onClick={() => scroll("right")}
           type="button"
