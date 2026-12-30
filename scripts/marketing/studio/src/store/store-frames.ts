@@ -10,6 +10,7 @@ export type StoreFrame =
   | "mock"
   | "motion"
   | "plan"
+  | "progress"
   | "reply"
   | "result"
   | "retry"

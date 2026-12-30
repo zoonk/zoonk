@@ -15,7 +15,6 @@ import { createRoundOf } from "./lesson-rounds";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
-import { isRetiredCheckpoint } from "./saved-stage-ids";
 import { completesSituation, listSituations } from "./situations";
 import { findStartLesson, putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
@@ -59,6 +58,11 @@ type Teaching = {
   releasesStages: boolean;
   roundOf: (item: PathItem) => number;
 };
+
+/** An older plan's weekly challenge, which has no place on the path. */
+function isRetiredCheckpoint({ facts, kind }: Pick<PathItem, "facts" | "kind">): boolean {
+  return kind === "checkpoint" && !facts?.unitCall && !facts?.firstLessonKey;
+}
 
 export function readPathItem(item: ExistingPlanItem): PathItem | null {
   const { chapterId, completedAt, id, kind, lessonId, skillId, stageId, status } = item;

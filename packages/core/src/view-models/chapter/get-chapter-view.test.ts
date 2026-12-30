@@ -269,7 +269,7 @@ describe(getChapterView, () => {
         lessonId: lesson.id,
         planId: plan.id,
         position: 4,
-        stage: 2,
+        stageId: 2,
         titleSnapshot: lesson.title,
       }),
     ]);
@@ -298,7 +298,7 @@ describe(getChapterView, () => {
       kind: "chapter",
       planId: plan.id,
       position: 0,
-      stage: 1,
+      stageId: 1,
     });
 
     await studied({ skillId: skills[0]?.id ?? "", userId: user.id });

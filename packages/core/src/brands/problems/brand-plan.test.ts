@@ -782,7 +782,7 @@ describe("the plan it leads to", () => {
     }
 
     const items = await db.query.planItems.findMany({
-      columns: { kind: true, lessonId: true, stage: true, status: true },
+      columns: { kind: true, lessonId: true, status: true },
       orderBy: { position: "asc" },
       where: { plan: { goalId } },
     });
@@ -793,8 +793,7 @@ describe("the plan it leads to", () => {
       ),
     ).toStrictEqual(lessonIds.map((lessonId) => ({ lessonId, status: "done" })));
 
-    // One stage, with its challenge once, at the end.
-    expect(new Set(items.map((item) => item.stage)).size).toBe(1);
+    // One fight, at the end.
     expect(items.findIndex((item) => item.kind === "boss")).toBe(items.length - 1);
   });
 
@@ -857,7 +856,7 @@ describe("the plan it leads to", () => {
     }
   });
 
-  it("is one stage with one fight, even when its opening comes after lesson 1 was studied", async () => {
+  it("has one fight, at its end, even when its opening comes after lesson 1 was studied", async () => {
     const { answer, brand, goalId, user } = await planned();
     const [first = ""] = answer.lessonIds;
     await writeLesson(first);
@@ -866,13 +865,12 @@ describe("the plan it leads to", () => {
     await writeFirstStopInSteps(goalId);
 
     const items = await db.query.planItems.findMany({
-      columns: { kind: true, stage: true },
+      columns: { kind: true },
       orderBy: { position: "asc" },
       where: { plan: { goalId } },
     });
 
     expect(items.filter((item) => item.kind === "lesson")).toHaveLength(5);
-    expect(new Set(items.map((item) => item.stage)).size).toBe(1);
     expect(items.map((item) => item.kind).indexOf("boss")).toBe(items.length - 1);
   });
 

@@ -5,7 +5,7 @@ import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type AssembledLesson, assembleDrawnLesson, namedPictures } from "./assemble-drawn-lesson";
 import { checkDrawing } from "./check-drawing";
 import { findPictures } from "./drawing-pictures";
-import { type LessonPicture, photographLesson } from "./lesson-pictures";
+import { type LessonOnBook, type LessonPicture, photographLesson } from "./lesson-pictures";
 import { readWords } from "./make-drawn-lesson";
 import { withStage } from "./page/open-stage";
 import { screenProblems } from "./screen-problems";
@@ -48,15 +48,15 @@ export async function remakeDrawnLesson({
   language,
   parts,
   program,
-  shows = false,
+  shows,
   words,
 }: {
   ending: LessonEnding;
   language: string;
   parts: DrawingParts | null;
   program: string;
-  /** Photographs every screen too. */
-  shows?: boolean;
+  /** Photographs every screen too: of the lesson it makes, or of the one that's stored. */
+  shows?: LessonOnBook | "made";
   words: unknown;
 }): Promise<RemadeLesson> {
   const {
@@ -101,7 +101,14 @@ export async function remakeDrawnLesson({
       return { made: null, pictures: [], problems: { broken: unfit, found, weak } };
     }
 
-    const seen = shows ? await photographLesson({ assembled: made, recorded, stage }) : null;
+    const seen =
+      shows &&
+      (await photographLesson({
+        drawing: made.drawing,
+        lesson: shows === "made" ? { book: made.drawing.book, screens: made.screens } : shows,
+        recorded,
+        stage,
+      }));
 
     return {
       made,

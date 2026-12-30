@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
-import { type JsonObject, getString, isJsonObject } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { type AssembledLesson } from "../../../library/drawings/assemble-drawn-lesson";
 import { type DrawingBook } from "../../../library/drawings/drawing-contract";
 import { isSameScreen } from "../../../library/drawings/same-screen";
@@ -46,29 +46,45 @@ function toContent(made: object): Screen["content"] {
   return content;
 }
 
-/** An exam's answers are shuffled each time a lesson is made, so their order says nothing. */
-function answersOf(content: JsonObject): JsonObject {
-  return Array.isArray(content.options)
-    ? {
-        ...content,
-        options: content.options
-          .map((option) => (isJsonObject(option) ? { ...option, id: "" } : option))
-          .toSorted((one, other) => JSON.stringify(one).localeCompare(JSON.stringify(other))),
-      }
-    : content;
+type Remade = AssembledLesson & { before: ScreenSnapshot; previousBook: DrawingBook };
+
+/**
+ * Whether a learner would get the lesson they get now. What was sent can't say: the same program and
+ * words come out different once the code that packs them has changed.
+ */
+export function isLessonAsItIs({
+  before,
+  drawing: { book },
+  previousBook,
+  screens,
+  summary,
+}: Remade): boolean {
+  return (
+    isJsonObject(before.summary) &&
+    isSameScreen(
+      { book, content: toContent(summary) },
+      { book: previousBook, content: before.summary },
+    ) &&
+    screens.length === before.screens.length &&
+    before.screens.every((old, position) => {
+      const made = screens[position];
+
+      return (
+        made?.kind === old.kind &&
+        isSameScreen(
+          { book, content: toContent(made.content) },
+          { book: previousBook, content: old.content },
+        )
+      );
+    })
+  );
 }
 
 /**
  * The lesson's next version. A screen that says and shows what it did keeps what was written about
  * it, and is the same screen for whoever approves the rest.
  */
-export function toRedrawn({
-  before,
-  drawing,
-  previousBook,
-  screens,
-  summary,
-}: AssembledLesson & { before: ScreenSnapshot; previousBook: DrawingBook }): Redrawn {
+export function toRedrawn({ before, drawing, previousBook, screens, summary }: Remade): Redrawn {
   const was = pairWith(before.screens, screens);
   const [first] = before.screens;
 
@@ -78,13 +94,10 @@ export function toRedrawn({
 
     const isSame =
       old !== null &&
-      isSameScreen(
-        { book: drawing.book, content: answersOf(content) },
-        { book: previousBook, content: answersOf(old.content) },
-      );
+      isSameScreen({ book: drawing.book, content }, { book: previousBook, content: old.content });
 
     return {
-      content: isSame && kind === "check" ? old.content : content,
+      content,
       contractVersion: STEP_CONTRACT_VERSION,
       id: randomUUID(),
       itemId: null,

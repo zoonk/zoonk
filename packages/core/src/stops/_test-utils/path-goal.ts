@@ -147,7 +147,7 @@ export async function pathGoalFixture({
         planId: plan.id,
         position,
         skillId: skill.id,
-        stage: null,
+        stageId: null,
         titleSnapshot: lesson.title,
       }),
     ),

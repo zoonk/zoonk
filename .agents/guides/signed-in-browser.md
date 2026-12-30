@@ -22,6 +22,7 @@ await (await chooser).setFiles(["/absolute/path/picture.png"]);
 - When a call fails, list the browsers and try once more, then log where you stopped and report the error. Don't fall back to Computer Use.
 - Uploads need **Allow access to file URLs** in the extension's details on `chrome://extensions`. Only the owner turns it on.
 - Several agents can split one job when no two save the same thing: a save often writes the whole page as that tab loaded it, older parts included. Have each reload before it edits, and after the first save reopen another agent's work before going on. Give each its own log.
+- "Accessibility action requires an element index or point" means the call was written wrong, not that the browser failed, so it doesn't count as a failed try. Scroll with an element's own locator (`scrollIntoViewIfNeeded()`) instead of `tab.ax.scroll`. Order pictures by removing them and adding them back one at a time, since dragging doesn't work here.
 - Agents share the extension's clipboard, so `fill` can fail with "target token mismatch". It passes: retry, or set the field's value in the page.
 - When a site starts refusing pages, too many are open. Leave one agent and wait a minute.
 - A sign-in page, a password or a code is the owner's: stop there and say which site asked.
