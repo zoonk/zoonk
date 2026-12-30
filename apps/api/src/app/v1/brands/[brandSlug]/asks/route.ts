@@ -13,9 +13,9 @@ async function createAsk(request: Request, context: RouteContext<"/v1/brands/[br
 
   const { status } = await askCompany({ brandSlug, input });
 
-  return status === "sent"
-    ? new Response(null, { status: httpStatus.noContent })
-    : accessError(status);
+  return status === "notFound"
+    ? accessError(status)
+    : new Response(null, { status: httpStatus.noContent });
 }
 
 export const POST = withApiErrorBoundary("/v1/brands/[brandSlug]/asks", createAsk);

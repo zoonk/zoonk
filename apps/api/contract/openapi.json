@@ -109371,7 +109371,7 @@
           },
           "news": {
             "nullable": true,
-            "description": "The brand's newest course, release or job",
+            "description": "The brand's newest lesson, course, release or job",
             "allOf": [
               {
                 "$ref": "#/components/schemas/BrandNews"
@@ -109417,7 +109417,7 @@
         "properties": {
           "courseId": {
             "nullable": true,
-            "description": "The course that teaches it, which its row opens, or null for a job, and for a release no course teaches yet, whose row opens the brand",
+            "description": "The course that teaches it, which its row opens, or null for a job, for a lesson of the brand's own, and for a release no course teaches yet, whose row opens the brand",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -109425,6 +109425,11 @@
           "courseSlug": {
             "nullable": true,
             "description": "Its course's address, under the brand's `slug`",
+            "type": "string"
+          },
+          "lessonSlug": {
+            "nullable": true,
+            "description": "The address of the lesson it's about, one the brand made about its product, at `/lessons/{lessonSlug}` under the brand's `slug`. Null when it isn't one",
             "type": "string"
           },
           "openingSlug": {
@@ -109444,6 +109449,7 @@
         "required": [
           "courseId",
           "courseSlug",
+          "lessonSlug",
           "openingSlug",
           "publishedAt",
           "title"

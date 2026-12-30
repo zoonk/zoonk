@@ -1,4 +1,4 @@
-import { type ProblemSummary } from "@zoonk/core/brands/problems/list-brand-problems";
+import { type AskedProblem } from "@zoonk/core/brands/problems/list-brand-problems";
 import {
   ListGroup,
   ListRow,
@@ -11,19 +11,18 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { countAsks, useAskedLabel } from "../asked-count";
-import { useRoughNumber } from "../rough-count";
+import { useAskedLabel, useAskedNumber } from "../asked-count";
 
-function AskedRow({ problem }: { problem: ProblemSummary }) {
+function AskedRow({ problem }: { problem: AskedProblem }) {
   const t = useExtracted();
   const asked = useAskedLabel(problem);
-  const toNumber = useRoughNumber();
+  const toNumber = useAskedNumber();
   const { id, language, title } = problem;
 
   return (
     <ListRow className="items-center">
       <ListRowLeading className="text-muted-foreground min-w-7 justify-end self-center font-mono text-xs tabular-nums">
-        <span aria-hidden="true">{toNumber(countAsks(problem))}</span>
+        <span aria-hidden="true">{toNumber(problem)}</span>
         <span className="sr-only">{asked}</span>
       </ListRowLeading>
       <ListRowContent>
@@ -48,7 +47,7 @@ function AskedRow({ problem }: { problem: ProblemSummary }) {
 }
 
 /** What people asked that no lesson answers yet, each a press from being one. */
-export function PeopleAsked({ problems }: { problems: readonly ProblemSummary[] }) {
+export function PeopleAsked({ problems }: { problems: readonly AskedProblem[] }) {
   const t = useExtracted();
 
   return (

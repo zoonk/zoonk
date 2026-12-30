@@ -24,10 +24,10 @@ const ASKED_SHOWN = 5;
 async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
 
-  const [t, { drafts, lessons, page }, { waiting }, others] = await Promise.all([
+  const [t, { drafts, lessons, page }, { problems }, others] = await Promise.all([
     getExtracted(),
     listPageLessons({ language: toSearchText(query.language) }).then(readyOrMissing),
-    listBrandProblems().then(readyOrMissing),
+    listBrandProblems({ waiting: true }).then(readyOrMissing),
     listBrandCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
   ]);
 
@@ -55,7 +55,7 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
           </ListGroup>
         </div>
       )}
-      <PeopleAsked problems={waiting.problems.slice(0, ASKED_SHOWN)} />
+      <PeopleAsked problems={problems.slice(0, ASKED_SHOWN)} />
       <OtherCourses courses={others.courses} />
       <ListPages
         label={t("Pages of courses")}

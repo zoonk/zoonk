@@ -104,7 +104,7 @@ export async function placeOnPage(
     foundRow(
       await tx
         .update(tables.brandProblems)
-        .set({ answerable: true, courseId })
+        .set({ courseId })
         .where(eq(tables.brandProblems.id, problemId))
         .returning({ id: tables.brandProblems.id }),
     );

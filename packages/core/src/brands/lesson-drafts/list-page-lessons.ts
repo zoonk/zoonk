@@ -1,21 +1,21 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type LessonCover } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
-import { findBrandSubscription } from "../sites/subscription";
+import { type LessonNumbers, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
+import { NUMBERS_DAYS } from "../numbers/get-lesson-numbers";
 import { readDraftPictures } from "./_utils/draft-pictures";
-import { type LessonCounts, NO_COUNTS, readLessonCounts } from "./_utils/lesson-counts";
+import { hasDraftRoom } from "./_utils/draft-room";
 import { type LessonDraft, lessonDraftSchema } from "./draft-contract";
 import { isSameDraft } from "./merge-draft";
 
-export type { LessonCounts } from "./_utils/lesson-counts";
-
 export type PageLessonRow = {
-  /** Null for one that isn't on the page yet. */
-  counts: LessonCounts | null;
+  /** What visitors did over the last `NUMBERS_DAYS`. Null for one that isn't on the page yet. */
+  counts: Pick<LessonNumbers, "finished" | "opened" | "wentOn"> | null;
   cover: LessonCover | null;
   id: string;
   /** Someone changed it and hasn't published that. */
@@ -75,26 +75,26 @@ export async function listPageLessons({
 
   const { organizationId, page } = opened;
 
-  const [courses, saved, subscription] = await Promise.all([
+  const now = await getRequestInstant();
+
+  const [courses, numbers, saved, canAdd] = await Promise.all([
     listCompanyCourses({ language: page.language, organizationId }),
+    countLessonNumbers({ days: NUMBERS_DAYS, now, organizationId }),
     readDrafts(organizationId),
-    findBrandSubscription({ organizationId }),
+    hasDraftRoom({ adds: 1, organizationId }),
   ]);
 
   const drafts = saved.filter(({ lessonId }) => lessonId === null);
   const edited = new Set(saved.flatMap(({ isEdited, lessonId }) => (isEdited && lessonId) || []));
-  const lessonIds = courses.flatMap(({ lessons }) => lessons.map(({ id }) => id));
+  const counts = new Map(numbers.map((row) => [row.lessonId, row]));
 
-  const [counts, pictures] = await Promise.all([
-    readLessonCounts(lessonIds),
-    readDraftPictures({
-      ids: drafts.flatMap(({ draft }) => findCover(draft)?.pictureId ?? []),
-      organizationId,
-    }),
-  ]);
+  const pictures = await readDraftPictures({
+    ids: drafts.flatMap(({ draft }) => findCover(draft)?.pictureId ?? []),
+    organizationId,
+  });
 
   return {
-    canAdd: subscription !== null || lessonIds.length + drafts.length === 0,
+    canAdd,
     drafts: drafts.map(({ draft, id }) => {
       const cover = findCover(draft);
       const picture = pictures.find((row) => row.id === cover?.pictureId);
@@ -110,7 +110,7 @@ export async function listPageLessons({
     }),
     lessons: courses.flatMap(({ cover, language, lessons }) =>
       lessons.map(({ id, title }) => ({
-        counts: counts.get(id) ?? NO_COUNTS,
+        counts: counts.get(id) ?? { finished: 0, opened: 0, wentOn: 0 },
         cover: cover && {
           ...cover,
           url: toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: cover.url }),

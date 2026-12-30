@@ -1,0 +1,341 @@
+import { randomUUID } from "node:crypto";
+import { type User, db, eq, foundRow, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { getBillPeriod, listCharges, payingCompany } from "../../_test-utils/company-learner";
+import { mockGuestSession, mockSession, mockSiteAccount } from "../../_test-utils/mock-session";
+import { agreeWith, pageLesson } from "../../_test-utils/page-lesson";
+import { FINISHED_LESSON_MICROS, PERSON_DAY_FINISHES } from "../billing/_utils/bill-amounts";
+import { getLessonNumbers } from "../numbers/get-lesson-numbers";
+import { giveBrandPage, returnToTeam } from "../pages/give-page";
+import { getBrandPerson } from "../people/get-brand-person";
+import { listBrandPeople } from "../people/list-brand-people";
+import { type LessonVisitInput } from "./contract";
+import { countLessonVisit } from "./count-lesson-visit";
+
+type Company = Awaited<ReturnType<typeof payingCompany>>;
+
+/** `$49` of plan and `$0.10` for each finish it leaves room for. */
+const limitFor = (finishes: number) => 49 + finishes / 10;
+
+async function companyWithLesson(input: { limit?: number } = {}) {
+  const company = await payingCompany(input);
+  return { ...company, ...(await pageLesson(company)) };
+}
+
+function visit(
+  { organization }: Pick<Company, "organization">,
+  lessonId: string,
+  input: LessonVisitInput,
+) {
+  return countLessonVisit({ brandSlug: organization.slug, input, lessonId });
+}
+
+async function customer({ agreed, organizationId }: { agreed?: boolean; organizationId: string }) {
+  const user = await userFixture();
+  await agreeWith({ agreed, organizationId, userId: user.id });
+  return user;
+}
+
+const listFinishes = (user: Pick<User, "id">) =>
+  db.query.brandFinishes.findMany({ where: { userId: user.id } });
+
+const readDay = (lessonId: string) => db.query.brandLessonDays.findFirst({ where: { lessonId } });
+
+describe(countLessonVisit, () => {
+  it("counts what visitors do at once, each screen once a call, and the company reads how far they got", async () => {
+    const company = await companyWithLesson();
+    const { course, lesson, organizationId, owner, steps } = company;
+    const [first = "", last = "", ...unseen] = steps.map(({ id }) => id);
+
+    const answers = await Promise.all([
+      ...Array.from({ length: 6 }, (_, index) =>
+        visit(company, lesson.id, {
+          opened: true,
+          reached: index % 2 === 0 ? [first, last, first] : [last, first],
+        }),
+      ),
+      visit(company, lesson.id, { reached: [first] }),
+      visit(company, lesson.id, { finished: true, reached: [randomUUID()] }),
+      visit(company, lesson.id, { wentOn: true }),
+    ]);
+
+    expect(new Set(answers.map(({ status }) => status))).toStrictEqual(new Set(["counted"]));
+
+    await signInAs(owner);
+
+    await expect(getLessonNumbers({ organizationId })).resolves.toStrictEqual({
+      lessons: [
+        {
+          courseId: course.id,
+          finished: 1,
+          language: "en",
+          lessonId: lesson.id,
+          opened: 6,
+          screens: [
+            { reached: 7, stepId: first },
+            { reached: 6, stepId: last },
+            ...unseen.map((stepId) => ({ reached: 0, stepId })),
+          ],
+          title: lesson.title,
+          wentOn: 1,
+        },
+      ],
+      status: "ready",
+    });
+  });
+
+  it("counts nothing of the company's own team, or on a page that isn't live", async () => {
+    const [company, hidden, removed] = await Promise.all([
+      companyWithLesson(),
+      companyWithLesson(),
+      companyWithLesson(),
+    ]);
+
+    await Promise.all([
+      db
+        .update(tables.brandSites)
+        .set({ state: "draft" })
+        .where(eq(tables.brandSites.organizationId, hidden.organizationId)),
+      db
+        .update(tables.brandSites)
+        .set({ removedAt: new Date() })
+        .where(eq(tables.brandSites.organizationId, removed.organizationId)),
+      agreeWith({ organizationId: company.organizationId, userId: company.owner.id }),
+    ]);
+
+    const everything = { finished: true, opened: true, wentOn: true };
+    mockSession(company.owner.id);
+
+    await expect(visit(company, company.lesson.id, everything)).resolves.toStrictEqual({
+      status: "counted",
+    });
+
+    mockSession(null);
+
+    const refused = await Promise.all([
+      visit(hidden, hidden.lesson.id, everything),
+      visit(removed, removed.lesson.id, everything),
+      visit(company, hidden.lesson.id, everything),
+    ]);
+
+    expect(refused.map(({ status }) => status)).toStrictEqual(["notFound", "notFound", "notFound"]);
+
+    const days = await Promise.all(
+      [company, hidden, removed].map(({ lesson }) => readDay(lesson.id)),
+    );
+
+    expect(days).toStrictEqual([undefined, undefined, undefined]);
+    await expect(listFinishes(company.owner)).resolves.toStrictEqual([]);
+  });
+
+  it("saves and bills a named person's first finish once, however often it's sent", async () => {
+    const company = await companyWithLesson({ limit: limitFor(1) });
+    const { lesson, organizationId, owner } = company;
+    const user = await customer({ organizationId });
+    mockSession(user.id);
+
+    const finish = () => visit(company, lesson.id, { finished: true });
+    await Promise.all(Array.from({ length: 5 }, () => finish()));
+    await finish();
+
+    const charges = await listCharges(organizationId);
+
+    expect(charges).toMatchObject([
+      { amountMicros: FINISHED_LESSON_MICROS, kind: "lesson", lessonId: lesson.id },
+    ]);
+
+    expect(JSON.stringify(charges)).not.toContain(user.id);
+
+    const period = await getBillPeriod(organizationId);
+
+    expect(period).toMatchObject({
+      reservedMicros: 0n,
+      settledMicros: BigInt(FINISHED_LESSON_MICROS),
+    });
+
+    await expect(
+      db.query.brandBillNotices.findMany({ where: { periodId: period.id } }),
+    ).resolves.toMatchObject([{ kind: "limitReached" }]);
+
+    await signInAs(owner);
+
+    await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toMatchObject({
+      person: { finished: [{ lessonId: lesson.id, title: lesson.title }], lessons: 1 },
+    });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({
+      people: [{ id: user.id, lessons: 1 }],
+    });
+
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
+
+    await expect(listFinishes(user)).resolves.toStrictEqual([]);
+    await expect(listCharges(organizationId)).resolves.toStrictEqual(charges);
+  });
+
+  it.each([
+    {
+      change: "it has no plan",
+      prepare: ({ organizationId }: Company) =>
+        db
+          .update(tables.subscriptions)
+          .set({ endedAt: new Date(), status: "canceled" })
+          .where(eq(tables.subscriptions.referenceId, organizationId)),
+      raise: ({ organizationId }: Company) =>
+        db
+          .update(tables.subscriptions)
+          .set({ endedAt: null, status: "active" })
+          .where(eq(tables.subscriptions.referenceId, organizationId)),
+    },
+    {
+      change: "its limit has room for less than all of it",
+      prepare: ({ organizationId }: Company) =>
+        db
+          .update(tables.brandSites)
+          .set({ monthlyLimitMicros: 49_099_999n })
+          .where(eq(tables.brandSites.organizationId, organizationId)),
+      raise: ({ organizationId }: Company) =>
+        db
+          .update(tables.brandSites)
+          .set({ monthlyLimitMicros: null })
+          .where(eq(tables.brandSites.organizationId, organizationId)),
+    },
+    {
+      change: "work in progress holds what's left",
+      prepare: async ({ organizationId, subscription }: Company) => {
+        await db
+          .update(tables.brandSites)
+          .set({ monthlyLimitMicros: 49_150_000n })
+          .where(eq(tables.brandSites.organizationId, organizationId));
+
+        await db
+          .insert(tables.brandPeriods)
+          .values({
+            endsAt: foundRow(subscription.periodEnd),
+            organizationId,
+            reservedMicros: 50_001n,
+            startsAt: foundRow(subscription.periodStart),
+            subscriptionId: subscription.id,
+          });
+      },
+      raise: ({ organizationId }: Company) =>
+        db
+          .update(tables.brandPeriods)
+          .set({ reservedMicros: 0n })
+          .where(eq(tables.brandPeriods.organizationId, organizationId)),
+    },
+  ])(
+    "saves a finish the company can't pay for, and never bills it later, when $change",
+    async ({ prepare, raise }) => {
+      const company = await companyWithLesson();
+      const { lesson, organizationId } = company;
+      const user = await customer({ organizationId });
+      await prepare(company);
+      mockSession(user.id);
+
+      await visit(company, lesson.id, { finished: true });
+      await raise(company);
+      await visit(company, lesson.id, { finished: true });
+
+      await expect(listFinishes(user)).resolves.toMatchObject([{ billed: false, organizationId }]);
+      await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+    },
+  );
+
+  it("bills ten finishes a day for one person at most, and saves the eleventh", async () => {
+    const company = await companyWithLesson();
+    const { organizationId } = company;
+
+    const [user, other, ...lessons] = await Promise.all([
+      customer({ organizationId }),
+      customer({ organizationId }),
+      ...Array.from({ length: PERSON_DAY_FINISHES + 1 }, () => pageLesson({ organizationId })),
+    ]);
+
+    mockSession(user.id);
+
+    await Promise.all(lessons.map(({ lesson }) => visit(company, lesson.id, { finished: true })));
+
+    const finishes = await listFinishes(user);
+
+    expect(finishes).toHaveLength(PERSON_DAY_FINISHES + 1);
+    expect(finishes.filter(({ billed }) => billed)).toHaveLength(PERSON_DAY_FINISHES);
+
+    mockSession(other.id);
+    await visit(company, company.lesson.id, { finished: true });
+
+    await expect(listCharges(organizationId)).resolves.toHaveLength(PERSON_DAY_FINISHES + 1);
+  });
+
+  it("names and bills nobody who didn't agree, a guest or someone on another company's site", async () => {
+    const [company, elsewhere] = await Promise.all([companyWithLesson(), payingCompany()]);
+    const { lesson, organizationId } = company;
+
+    const [stranger, follower, guest, visitor] = await Promise.all([
+      userFixture(),
+      customer({ agreed: false, organizationId }),
+      customer({ organizationId }),
+      customer({ organizationId }),
+    ]);
+
+    mockSession(stranger.id);
+    await visit(company, lesson.id, { finished: true });
+    mockSession(follower.id);
+    await visit(company, lesson.id, { finished: true });
+    mockGuestSession(guest.id);
+    await visit(company, lesson.id, { finished: true });
+
+    mockSession(null);
+
+    mockSiteAccount({ organizationId: elsewhere.organizationId, userId: visitor.id });
+    await visit(company, lesson.id, { finished: true });
+
+    await expect(
+      db.query.brandFinishes.findMany({ where: { organizationId } }),
+    ).resolves.toStrictEqual([]);
+
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+    await expect(readDay(lesson.id)).resolves.toMatchObject({ finished: 4 });
+  });
+
+  it("leaves who finished what with the team they agreed with when the page changes hands", async () => {
+    const company = await companyWithLesson();
+    const { lesson, organizationId } = company;
+
+    const [user, late, winner] = await Promise.all([
+      customer({ organizationId }),
+      customer({ organizationId }),
+      userFixture(),
+    ]);
+
+    mockSession(user.id);
+    await visit(company, lesson.id, { finished: true });
+
+    await db.transaction((tx) =>
+      giveBrandPage(tx, {
+        organizationId,
+        people: [{ role: "owner", userId: winner.id }],
+        proof: "dns",
+      }),
+    );
+
+    const { hiddenId } = foundRow(
+      await db.query.brandHandovers.findFirst({ where: { organizationId } }),
+    );
+
+    await expect(listFinishes(user)).resolves.toMatchObject([{ organizationId: hiddenId }]);
+
+    mockSession(late.id);
+    await visit(company, lesson.id, { finished: true });
+
+    await expect(listFinishes(late)).resolves.toStrictEqual([]);
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+    await expect(listCharges(hiddenId)).resolves.toHaveLength(1);
+
+    await db.transaction((tx) => returnToTeam(tx, { hiddenId, organizationId }));
+
+    await expect(listFinishes(user)).resolves.toMatchObject([{ billed: true, organizationId }]);
+  });
+});

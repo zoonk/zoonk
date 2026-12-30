@@ -94,16 +94,19 @@ describe(publishLessonDraft, () => {
     });
 
     const asset = foundRow(screen?.mediaAsset);
+
     expect(asset).toMatchObject({ height: 400, width: 500 });
 
     expect(screen?.content).toMatchObject({ ring: { height: 0.2, width: 0.2, x: 0.5, y: 0.5 } });
 
     expect(screen?.content).not.toHaveProperty("frame");
+
     await expect(
       db.query.mediaAssets.findFirst({ where: { id: pictureIds[0] } }),
     ).resolves.toBeUndefined();
 
     const shown = storedFiles().get(asset.url);
+
     await expect(sharp(shown?.bytes).metadata()).resolves.toMatchObject({
       height: 400,
       width: 500,
@@ -115,6 +118,7 @@ describe(publishLessonDraft, () => {
     const { organizationId } = made;
     const { lessonId } = await published(made);
     const live = await readDraft({ id: lessonId, organizationId });
+
     const draft: LessonDraft = {
       ...live,
       screens: live.screens.map((screen, index) =>

@@ -12,6 +12,7 @@ import { writeSeedPeople } from "../people/write-people";
 import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
 import { writeCompanyLessons } from "./company-lessons";
+import { writeCompanyNumbers } from "./company-numbers";
 
 const LANGUAGE = "en";
 const SLUG = "marlowick";
@@ -229,10 +230,12 @@ async function writePage(db: TransactionClient, organizationId: string): Promise
 async function writeProblem({
   organizationId,
   db,
+  now,
   productId,
 }: {
   organizationId: string;
   db: TransactionClient;
+  now: Date;
   productId: string;
 }): Promise<void> {
   const id = companyId("problem");
@@ -248,7 +251,6 @@ async function writeProblem({
 
   const data = {
     ...PAID_ON_TIME,
-    answerable: true,
     courseId: libraryIds.course(paidOnTimeCourse.key, LANGUAGE),
     identityKey: normalizeString(PAID_ON_TIME.title),
     language: LANGUAGE,
@@ -274,6 +276,7 @@ async function writeProblem({
     });
 
   await writeAcademy({ companyId, db, leadId: data.courseId, organizationId, productId });
+  await writeCompanyNumbers(db, { companyId, courseId: data.courseId, now, organizationId });
 }
 
 /** As the company posted it, and as it reads to someone who uses Zoonk in Portuguese. */
@@ -396,7 +399,7 @@ export async function writeSeedCompany(
     writeTeam(db, organizationId),
     writeSubscription({ db, now, organizationId }),
     writePage(db, organizationId),
-    writeProblem({ db, organizationId, productId }),
+    writeProblem({ db, now, organizationId, productId }),
     writeOpening(db, { now, organizationId }),
     writeSeedPeople(db, { companyId: organizationId, now }),
   ]);

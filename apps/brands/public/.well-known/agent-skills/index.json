@@ -3,7 +3,7 @@
   "skills": [
     {
       "description": "Run a company's page on Zoonk. Make short lessons that show its real product, from pictures you take while using it, fix the ones that are out of date, see what people asked for and where they stop, and suggest changes a person approves. Use when someone asks to make a tutorial, a how-to or a lesson about their product, what their customers ask for, how many people are learning, or to add, change, reorder, hide or remove a lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).",
-      "digest": "sha256:926fbf51d52eee5dcb84004ef9c3a5b3d57bd8e2191cae48949cdd2b2dbe7b6f",
+      "digest": "sha256:8cf73c2bbac6229c2225a00373a6c01fae868a2ad7be0e75bf937faf415b90b0",
       "name": "zoonk-brands",
       "type": "skill-md",
       "url": "/.well-known/agent-skills/zoonk-brands/SKILL.md"

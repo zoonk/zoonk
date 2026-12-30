@@ -188,7 +188,6 @@ describe("writing a company's academy", () => {
       await db
         .insert(tables.brandProblems)
         .values({
-          answerable: false,
           identityKey: randomUUID(),
           language: "en",
           organizationId,
@@ -216,7 +215,7 @@ describe("writing a company's academy", () => {
 
     await expect(
       db.query.brandProblems.findFirst({ where: { id: asked.id } }),
-    ).resolves.toMatchObject({ answerable: true, courseId: first?.id });
+    ).resolves.toMatchObject({ courseId: first?.id });
   });
 
   it("pays once for a product taken, undone and taken again, and tries again what failed", async () => {
