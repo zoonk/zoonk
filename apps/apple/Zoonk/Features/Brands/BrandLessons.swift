@@ -32,7 +32,7 @@ struct BrandLessonList: View {
 
       if !whys.isEmpty {
         Section {
-          ForEach(whys) { card($0, isLead: $0.id == lead?.id, opens: $0.id == whys.first?.id) }
+          LessonCards(lessons: whys, lead: lead, brandSlug: brand.slug)
         } header: {
           if parts.count > 1 { productTitle(part.name) }
         }
@@ -40,7 +40,7 @@ struct BrandLessonList: View {
 
       if !howTos.isEmpty {
         Section {
-          ForEach(howTos) { card($0, isLead: $0.id == lead?.id, opens: $0.id == howTos.first?.id) }
+          LessonCards(lessons: howTos, lead: lead, brandSlug: brand.slug)
         } header: {
           if parts.count > 1, whys.isEmpty { productTitle(part.name).padding(.bottom, 8) }
           SectionTitle(
@@ -72,11 +72,83 @@ struct BrandLessonList: View {
   private func productTitle(_ name: String) -> some View {
     SectionTitle(Text(verbatim: name), role: .section)
   }
+}
 
-  /// `opens` its section, right under a title whose own gap is all the room it needs.
-  private func card(_ lesson: CompanyCourse, isLead: Bool, opens: Bool) -> some View {
-    CompanyLessonCard(course: lesson, brandSlug: brand.slug, size: isLead ? .lead : .row)
-      .rowInsets(.top, opens ? 4 : rowPadding)
+/// A section's lessons: rows on a phone, and a grid where the page is wide, with the page's first
+/// large beside the one after it.
+private struct LessonCards: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.isPaneSplit) private var isPaneSplit
+  @Environment(\.stacksContent) private var isStacked
+
+  let lessons: [CompanyCourse]
+  let lead: CompanyCourse?
+  let brandSlug: String
+
+  private var hasLead: Bool { lead != nil && lessons.first?.id == lead?.id }
+
+  var body: some View {
+    if sizeClass == .regular, !isPaneSplit, !isStacked {
+      VStack(alignment: .leading, spacing: 28) {
+        if hasLead {
+          LeadColumns(spacing: 20) {
+            ForEach(lessons.prefix(2)) { card($0, size: $0.id == lead?.id ? .lead : .tile) }
+          }
+        }
+
+        let rest = lessons.dropFirst(hasLead ? 2 : 0)
+        if !rest.isEmpty {
+          LazyVGrid(
+            columns: Array(
+              repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: 3),
+            alignment: .leading, spacing: 28
+          ) {
+            ForEach(rest) { card($0, size: .tile) }
+          }
+        }
+      }
+      .rowInsets(.top, 4)
+      .listRowSeparator(.hidden)
+    } else {
+      ForEach(lessons) { lesson in
+        card(lesson, size: lesson.id == lead?.id ? .lead : .row)
+          // A title over it already keeps its room.
+          .rowInsets(.top, lesson.id == lessons.first?.id ? 4 : rowPadding)
+      }
+    }
+  }
+
+  private func card(_ lesson: CompanyCourse, size: CompanyLessonCard.Size) -> some View {
+    CompanyLessonCard(course: lesson, brandSlug: brandSlug, size: size)
+  }
+}
+
+/// The first takes three fifths of the width, alone too, so a picture never fills the screen.
+private struct LeadColumns: Layout {
+  let spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let width = proposal.width ?? 0
+    let heights = zip(subviews, widths(in: width)).map {
+      $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height
+    }
+    return CGSize(width: width, height: heights.max() ?? 0)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    var x = bounds.minX
+    for (subview, width) in zip(subviews, widths(in: bounds.width)) {
+      subview.place(
+        at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: nil))
+      x += width + spacing
+    }
+  }
+
+  private func widths(in width: CGFloat) -> [CGFloat] {
+    let room = width - spacing
+    return [room * 0.6, room * 0.4]
   }
 }
 

@@ -6,6 +6,8 @@ struct CompanyLessonCard: View {
     /// The page's first: its product large, the one thing someone sees before reading.
     case lead
     case row
+    /// In a grid, on a screen with room for one.
+    case tile
   }
 
   @Environment(AppRouter.self) private var router
@@ -44,10 +46,10 @@ struct CompanyLessonCard: View {
 
   @ViewBuilder private var card: some View {
     switch size {
-    case .lead:
-      VStack(alignment: .leading, spacing: 12) {
+    case .lead, .tile:
+      VStack(alignment: .leading, spacing: size == .lead ? 12 : 8) {
         if let cover = course.cover { LessonCover(cover: cover) }
-        words(.section)
+        words(size == .lead ? .section : .reading.weight(.semibold))
       }
     case .row:
       AccessibilityStack(spacing: 16, stackedSpacing: 12) {
