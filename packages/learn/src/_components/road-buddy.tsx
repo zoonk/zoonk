@@ -12,7 +12,7 @@ import { type RoadCenter, type RoadReach, getPlaceClass } from "./road-widths";
 
 /**
  * The learner's buddy where they are on the road, with how much of the goal is done beside it: ahead
- * of it, or behind once it's at the flag.
+ * of it, or behind where the page's edge can be near: at the flag, and while an earlier stage is open.
  */
 export function RoadBuddy({
   arrives,
@@ -31,6 +31,7 @@ export function RoadBuddy({
 }) {
   const shown = getPlaceClass({ center, offset: stands.offset, reach });
   const isOnRoad = stands.on !== "stage";
+  const isPercentBehind = stands.on === "flag" || stands.offset > 0;
 
   const style: CSSPropertiesWithVariables = {
     "--travel-y": isOnRoad ? "-1.225em" : "0.25em",
@@ -62,7 +63,7 @@ export function RoadBuddy({
             style={{
               bottom: "2.125em",
               fontSize: "1.125em",
-              [stands.on === "flag" ? "insetInlineEnd" : "insetInlineStart"]: "1.625em",
+              [isPercentBehind ? "insetInlineEnd" : "insetInlineStart"]: "1.625em",
             }}
           />
         )}

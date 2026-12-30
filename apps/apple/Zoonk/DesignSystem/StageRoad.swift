@@ -46,6 +46,13 @@ struct StageRoad: View {
     return place == road.current ? nil : place
   }
 
+  private var opensEarlier: Bool {
+    guard let selection, let open = road.marks.firstIndex(where: { $0.id == selection }),
+      let current = road.marks.firstIndex(where: { $0.id == road.current })
+    else { return false }
+    return open < current
+  }
+
   struct Arrival {
     let from: Int
     let progress: Double
@@ -120,8 +127,9 @@ struct StageRoad: View {
           .position(x: x, y: axis - layout.above)
 
           if let percent = road.percent {
-            // Level with the buddy's face: ahead of it, or behind once it's at the flag.
-            let isBehind = road.current == .flag
+            // Level with the buddy's face: ahead of it, or behind where the page's edge can be near, at
+            // the flag and while an earlier stage is open.
+            let isBehind = road.current == .flag || opensEarlier
             Text(verbatim: percent)
               .typeStyle(.snugReading.weight(.semibold).monospacedDigit())
               .foregroundStyle(Color.successText)

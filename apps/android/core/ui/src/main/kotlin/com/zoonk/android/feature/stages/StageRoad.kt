@@ -305,13 +305,14 @@ internal fun RoadStrip(
                         )
                     }
                     if (progress != null && progress.total > 0) {
-                        // Level with the buddy's face: ahead of it, or behind once it's at the flag.
-                        val behind = layout.atGoal
+                        // Level with the buddy's face: ahead of it, or behind where the page's edge can be near, at the
+                        // flag and while an earlier stage is open.
+                        val behind = layout.atGoal || layout.selected in 0 until road.current
                         val start = if (behind) 0.dp else layout.here + BUDDY_SIDE
                         Box(
                             Modifier
                                 .align(Alignment.BottomStart)
-                                .offset(start, -below - (if (layout.onRoad || behind) 0.dp else feet) - 36.dp)
+                                .offset(start, -below - (if (layout.onRoad || layout.atGoal) 0.dp else feet) - 36.dp)
                                 .width(if (behind) layout.here - BUDDY_SIDE else width - start),
                             contentAlignment = if (behind) Alignment.CenterEnd else Alignment.CenterStart,
                         ) {

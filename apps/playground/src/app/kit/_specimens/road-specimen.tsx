@@ -124,7 +124,14 @@ function Live() {
         }
       }}
     >
-      <Road buddy={BUDDY} hrefFor={hrefFor} seen={seen} stages={stages} total={TOTAL} />
+      <Road
+        buddy={BUDDY}
+        hrefFor={hrefFor}
+        progress={getProgress({ level: "A1", value: 0.391 })}
+        seen={seen}
+        stages={stages}
+        total={TOTAL}
+      />
     </div>
   );
 }
