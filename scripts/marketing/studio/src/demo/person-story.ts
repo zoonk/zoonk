@@ -228,6 +228,7 @@ export function useExamplePerson(name: string): PublicPerson {
     ],
     interests: useInterests(),
     isSearchable: true,
+    isVerified: false,
     language: "en",
     line: t({
       description: "What an invented data analyst at a grocery store says about themselves.",

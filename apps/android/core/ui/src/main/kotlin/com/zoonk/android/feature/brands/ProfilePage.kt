@@ -306,7 +306,7 @@ fun MenuItem(
     leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
 )
 
-/** The blue check after a company's name: it proved its website and subscribes, so the page is its own. */
+/** The blue check after the name of a company that proved its website and subscribes, or of a person who subscribes. */
 @Composable
 fun VerifiedMark(size: Dp = 18.dp) {
     Icon(

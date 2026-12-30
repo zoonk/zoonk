@@ -83,7 +83,7 @@ struct VerifiedMark: View {
       .accessibilityLabel(
         Text(
           "Verified", tableName: "Brands",
-          comment: "The check beside a company that proved it owns its page."))
+          comment: "The check beside a company or a person whose page is verified."))
   }
 }
 

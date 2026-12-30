@@ -1,9 +1,8 @@
 import "server-only";
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
 import { isUsernameSyntaxValid, normalizeUsername } from "@zoonk/auth/username-rules";
-import { type Filter, db } from "@zoonk/db";
+import { type Filter } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import { cacheTag, io } from "next/cache";
+import { cacheTag } from "next/cache";
 import { getPersonCacheTag, getPersonNameCacheTag, siteTag } from "../../../cache/tags";
 import { groupByPlace, toHeadline, toPlace, toRole } from "../../_utils/experience";
 import {
@@ -21,6 +20,7 @@ import {
   toSkill,
   toSkillWork,
 } from "../../_utils/skills";
+import { findSubscribers } from "../../_utils/subscribers";
 import { findPersonAddresses } from "../../addresses/find-person-addresses";
 import {
   type PersonSummary,
@@ -45,17 +45,6 @@ function toPublicSkill({ page, skill }: { page: PageRows; skill: SkillRow }) {
 
 function toContact(contact: string | null): string | null {
   return contact?.includes("@") && !contact.startsWith("https://") ? `mailto:${contact}` : contact;
-}
-
-/** Whether they subscribe, from their own payments: what a company pays for gives no address. */
-async function hasPlus(userId: string): Promise<boolean> {
-  await io();
-
-  const subscription = await db.query.subscriptions.findFirst(
-    getActiveSubscriptionQuery({ now: new Date(), userId }),
-  );
-
-  return subscription !== undefined;
 }
 
 function toProjects({ page, person }: { page: PageRows; person: PersonSummary }): PublicProject[] {
@@ -91,10 +80,15 @@ async function toPublicPage(page: PageRows): Promise<PublicPage | null> {
     return null;
   }
 
-  const [products, isSubscriber] = await Promise.all([readInterestProducts(page), hasPlus(userId)]);
+  const [products, subscribers] = await Promise.all([
+    readInterestProducts(page),
+    findSubscribers([userId]),
+  ]);
+
+  const isSubscriber = subscribers.has(userId);
   const { siteState, ...addresses } = await findPersonAddresses({ isSubscriber, userId, username });
   const site = siteState === "ready" ? addresses.site : null;
-  const person = toPersonSummary({ ...page, profile, username });
+  const person = toPersonSummary({ ...page, isSubscriber, profile, username });
 
   return {
     person: {

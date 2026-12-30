@@ -37,10 +37,7 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
     VStack(alignment: .leading, spacing: 12) {
       AccessibilityStack(spacing: 16) {
         mark
-        HStack(spacing: 8) {
-          HeroTitle(name)
-          if verified { VerifiedMark() }
-        }.accessibilityElement(children: .combine)
+        ProfileName(name, verified: verified)
       }
       if let line {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
@@ -49,6 +46,24 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
       facts.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
     }
     .listRowSeparator(.hidden).listBlock()
+  }
+}
+
+/// The name at the top of a company's, a product's or a person's page.
+struct ProfileName: View {
+  let name: String
+  let verified: Bool
+
+  init(_ name: String, verified: Bool) {
+    self.name = name
+    self.verified = verified
+  }
+
+  var body: some View {
+    HStack(spacing: 8) {
+      HeroTitle(name)
+      if verified { VerifiedMark() }
+    }.accessibilityElement(children: .combine)
   }
 }
 

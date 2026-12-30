@@ -4,13 +4,15 @@ struct PersonCard: View {
   let name: String
   let image: String?
   let line: String?
+  let isVerified: Bool
   var isNew = false
   var body: some View {
     HStack(spacing: 14) {
       AccountAvatar(name: name, image: image, size: 48).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
-        HStack {
+        HStack(spacing: 6) {
           Text(verbatim: name).typeStyle(.rowTitle)
+          if isVerified { VerifiedMark() }
           if isNew { NewMark() }
         }
         if let line { Text(verbatim: line).typeStyle(.meta).foregroundStyle(.mutedForeground) }
@@ -26,7 +28,8 @@ struct PersonRows: View {
     ForEach(rows, id: \.username) { person in
       PageLink(route: .person(person.username)) {
         PersonCard(
-          name: person.name, image: person.photoUrl, line: person.now?.value1.title ?? person.line)
+          name: person.name, image: person.photoUrl,
+          line: person.now?.value1.title ?? person.line, isVerified: person.isVerified)
       }.listRowSeparator(.hidden)
     }
   }
@@ -131,7 +134,8 @@ struct FollowedPeopleSection: View {
               router.open(.person(person.username))
             } label: {
               PersonCard(
-                name: person.name, image: person.photoUrl, line: news(person), isNew: person.isNew
+                name: person.name, image: person.photoUrl, line: news(person),
+                isVerified: person.isVerified, isNew: person.isNew
               ).disclosureChevron()
             }.tint(.primary).listRowSeparator(.hidden)
           }

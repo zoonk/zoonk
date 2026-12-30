@@ -179,7 +179,10 @@ export function BrandTeam() {
         <ul className={PEOPLE_GRID_CLASS}>
           {people.map(({ line, name }) => (
             <li key={name}>
-              <PersonCard line={line} person={{ name, photoUrl: null, username: "example" }} />
+              <PersonCard
+                line={line}
+                person={{ isVerified: false, name, photoUrl: null, username: "example" }}
+              />
             </li>
           ))}
         </ul>

@@ -37,6 +37,7 @@ extension PeopleSchema.ProfileBrand {
 
 struct PersonHeader: View {
   let name: String
+  let verified: Bool
   let photo: String?
   let headline: PeopleSchema.ProfileHeadline?
   let line: String?
@@ -63,11 +64,9 @@ struct PersonHeader: View {
         } else {
           avatar.accessibilityHidden(true)
         }
-        if own?.hasName == false {
-          HeroTitle(String(localized: "Your page", table: "People"))
-        } else {
-          HeroTitle(name)
-        }
+        ProfileName(
+          own?.hasName == false ? String(localized: "Your page", table: "People") : name,
+          verified: verified)
       }
       VStack(alignment: .leading, spacing: 4) {
         if let headline { PersonHeadline(value: headline) }
