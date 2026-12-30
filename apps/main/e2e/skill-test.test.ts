@@ -283,7 +283,11 @@ test.describe("A skill's test", () => {
     await startTest(page, start);
     await answerUntilLast({ isCorrect: true, userId: user.id });
     await openLastSeconds(page, await findSitting(user.id));
-    await page.getByRole("radio", { exact: true, name: "Right answer" }).click();
+    const answer = page.getByRole("radio", { exact: true, name: "Right answer" });
+
+    await expectHydrated(answer);
+
+    await answer.click();
     await runOutOffline(page);
     await comeBackInTime(page);
     await page.getByRole("button", { name: "See result" }).click();
