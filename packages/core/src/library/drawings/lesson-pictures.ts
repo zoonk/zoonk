@@ -1,15 +1,22 @@
 import "server-only";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
-import { type AssembledLesson } from "./assemble-drawn-lesson";
+import { isJsonObject } from "@zoonk/utils/json";
 import { type Moment, toShown } from "./book-picture";
 import { type Endings, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
 import { type DrawingBook } from "./drawing-contract";
 import { endPicture } from "./drawing-shapes";
-import { type DrawnExplanation } from "./drawn-contract";
+import { type DrawnExplanation, drawnExplanationSchema } from "./drawn-contract";
 import { type Stage } from "./page/open-stage";
 import { type RecordedDrawing, stateKey } from "./program/record-drawing";
+import { type DrawingToSave } from "./save-drawing";
 
 export type LessonPicture = { name: string; png: Buffer };
+
+/** A lesson's screens on its drawing, just made or as they're stored. */
+export type LessonOnBook = {
+  book: DrawingBook;
+  screens: readonly { content: unknown; kind: string }[];
+};
 
 /** The drawing at each moment of one screen, its wrong answers included, with what's said there. */
 function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
@@ -65,10 +72,21 @@ function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
   }
 }
 
+function drawnOf({ content, kind }: LessonOnBook["screens"][number]): DrawnExplanation | undefined {
+  return kind === "explanation" && isJsonObject(content)
+    ? drawnExplanationSchema.optional().parse(content.drawn)
+    : undefined;
+}
+
 function endingsOf({
-  drawing: { book, words },
+  book,
   recorded,
-}: Pick<AssembledLesson, "drawing"> & { recorded: RecordedDrawing }): Endings {
+  words,
+}: {
+  book: DrawingBook;
+  recorded: RecordedDrawing;
+  words: DrawnLesson;
+}): Endings {
   const keys = Object.keys(recorded.places);
 
   return {
@@ -93,20 +111,21 @@ function nightSheet({ book, places }: Endings, lesson: DrawnLesson, stage: Stage
  * decides its small copies: the cases on a ruler, and as they come out in the last question.
  */
 export async function photographLesson({
-  assembled: { drawing, screens },
+  drawing: { parts, words },
+  lesson: { book, screens },
   recorded,
   stage,
 }: {
-  assembled: AssembledLesson;
+  drawing: Pick<DrawingToSave, "parts" | "words">;
+  lesson: LessonOnBook;
   recorded: RecordedDrawing;
   stage: Stage;
 }): Promise<{ found: string[]; pictures: LessonPicture[] }> {
-  const { parts, words } = drawing;
-  const endings = endingsOf({ drawing, recorded });
+  const endings = endingsOf({ book, recorded, words });
 
-  const played = screens.flatMap(({ content, kind }, index) => {
-    const drawn = kind === "explanation" ? content.drawn : undefined;
-    const moments = drawn ? momentsOf(drawn, drawing.book) : [];
+  const played = screens.flatMap((screen, index) => {
+    const drawn = drawnOf(screen);
+    const moments = drawn ? momentsOf(drawn, book) : [];
     const number = String(index + 1).padStart(2, "0");
     return drawn && moments.length > 0 ? [{ moments, name: `${number}-${drawn.kind}` }] : [];
   });
@@ -115,7 +134,7 @@ export async function photographLesson({
     played.map(async ({ moments, name }) => ({
       name,
       png: await stage.shoot(
-        moments.map((moment) => toShown(drawing.book, moment)),
+        moments.map((moment) => toShown(book, moment)),
         { columns: Math.min(2, moments.length) },
       ),
     })),

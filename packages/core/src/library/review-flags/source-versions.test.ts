@@ -121,7 +121,7 @@ async function sharedLessonWithSource() {
 
   await Promise.all([
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-    planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stage: 1 }),
+    planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stageId: 1 }),
     learnerSourceFixture({
       goalId: goal.id,
       origin: "research",

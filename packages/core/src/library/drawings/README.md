@@ -29,7 +29,7 @@ A quick lesson, a second take, one that goes further, one in a learner's world a
 
 ## Fixing one
 
-`remake-drawn-lesson.ts` makes a lesson from an edited program and edited words, past the same checks, with no model call. Staff reach it with `pnpm zoonk staff drawings`, and what they propose is a content fix like any other (`Lesson setDrawing`): the drawing is saved with the proposal, and approving publishes the screens that name it ([how to fix one](../../../../../.agents/skills/zoonk-staff-data/references/fix-a-drawn-lesson.md)). The program is untrusted there too, whoever sent it.
+`remake-drawn-lesson.ts` makes a lesson from an edited program and edited words, past the same checks, with no model call. Staff reach it with `pnpm zoonk staff drawings`, and what they propose is a content fix like any other (`Lesson setDrawing`): the drawing is saved with the proposal, and approving publishes the screens that name it ([how to fix one](../../../../../.agents/skills/zoonk-staff-data/references/fix-a-drawn-lesson.md)). The program is untrusted there too, whoever sent it. A stored lesson gets a fix to this folder's code the same way, with nothing edited: `isLessonAsItIs` compares what came out, never what was sent.
 
 ## Running what a model wrote
 

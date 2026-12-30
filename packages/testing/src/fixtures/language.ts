@@ -159,7 +159,7 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
         planId: plan.id,
         position: index,
         skillId: skills[index]?.id ?? null,
-        stage: unitOf(index) + 1,
+        stageId: unitOf(index) + 1,
       }),
     ),
   );
@@ -227,7 +227,7 @@ export async function reachLanguageCheckpointFixture({
     planId: plan.id,
     position: 11,
     skillId: skill.id,
-    stage: 3,
+    stageId: 3,
     status: "done",
     titleSnapshot: next.lesson.title,
   });

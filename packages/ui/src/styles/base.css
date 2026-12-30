@@ -95,6 +95,8 @@
 
   * {
     @apply border-border outline-ring/50;
+    /* Safari forgets this default while a control in an animated row (`scroll-fade-x`) changes color, and its border goes. */
+    --tw-border-style: solid;
   }
 
   /*
