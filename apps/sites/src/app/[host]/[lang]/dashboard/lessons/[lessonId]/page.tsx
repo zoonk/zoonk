@@ -18,6 +18,14 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/lessons/[lessonId]">;
 
+const NO_LANGUAGES: readonly string[] = [];
+
+/** The languages change on their own, so the lesson never waits for them. */
+async function MenuWithLanguages(menu: Omit<React.ComponentProps<typeof LessonMenu>, "languages">) {
+  const languages = await listOpenLanguages({ lessonId: menu.lesson.id });
+  return <LessonMenu {...menu} languages={languages} />;
+}
+
 async function Lesson({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
@@ -29,19 +37,22 @@ async function Lesson({ params, searchParams }: Props) {
   ]);
 
   const { canEdit, course, draft } = lesson;
-  const languages = course && canEdit ? await listOpenLanguages({ lessonId: lesson.id }) : [];
 
   // Made of something this editor has no place for, so the one that has opens it.
   if (!draft) {
     return redirect({ href: `/dashboard/courses/${course?.id ?? ""}/${lessonId}`, locale });
   }
 
+  const menu = { lesson, placeId: course?.placeId ?? null };
+
   return (
     <>
       <PageTopBar
         actions={
           canEdit && (
-            <LessonMenu languages={languages} lesson={lesson} placeId={course?.placeId ?? null} />
+            <Suspense fallback={<LessonMenu {...menu} languages={NO_LANGUAGES} />}>
+              <MenuWithLanguages {...menu} />
+            </Suspense>
           )
         }
         back={<DashboardBack href="/dashboard/lessons" label={t("Lessons")} />}

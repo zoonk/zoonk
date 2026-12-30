@@ -23,15 +23,20 @@ type Props = PageProps<"/[host]/[lang]/dashboard/lessons">;
 
 const ASKED_SHOWN = 5;
 
+/** It changes on its own, so the list never waits for it. */
+async function DraftsInProgress() {
+  const { asks } = await listOpenDraftAsks().then(readyOrMissing);
+  return <OpenDraftAsks asks={asks} />;
+}
+
 async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
 
-  const [t, { drafts, lessons, page }, { problems }, team, { asks }] = await Promise.all([
+  const [t, { drafts, lessons, page }, { problems }, team] = await Promise.all([
     getExtracted(),
     listPageLessons({ language: toSearchText(query.language) }).then(readyOrMissing),
     listBrandProblems({ waiting: true }).then(readyOrMissing),
     listTeamCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
-    listOpenDraftAsks().then(readyOrMissing),
   ]);
 
   const rows = [...lessons, ...drafts];
@@ -46,7 +51,6 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
           language: code,
         }))}
       />
-      <OpenDraftAsks asks={asks} />
       {rows.length === 0 ? (
         <NoLessons />
       ) : (
@@ -59,6 +63,9 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
           </ListGroup>
         </div>
       )}
+      <Suspense fallback={null}>
+        <DraftsInProgress />
+      </Suspense>
       <PeopleAsked problems={problems.slice(0, ASKED_SHOWN)} />
       <TeamCourses courses={team.courses} />
       <ListPages
