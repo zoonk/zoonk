@@ -24,7 +24,7 @@ Leave out a part only when there's nothing true to put in it.
 - **On X, one post,** as long as the explanation needs, with every picture attached in the story's order. It takes up to 20.
 - **On Threads, a thread,** since the app stops a message at 500 characters: one step per message, each with its own picture and each making sense alone, since people see one without the others.
 - **One picture per step,** horizontal, from the [card tool](../../zoonk-video/references/numbers-cards.md): a chart for the result, a code card for the cause, the fix or a check. No vertical version.
-- **Code goes in the text too,** when the reader would copy it: a few plain lines with an empty line around them. The code card is what makes it look like code, since X has no code block and prints backticks as they are. The monospace letters a generator makes (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜) are other characters, so code pasted from them doesn't run.
+- **Code goes in the text too,** with an empty line around a snippet. X shows no code formatting, so there it's set in Unicode's monospace letters (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜): write the draft with Markdown backticks, inline code included, and `node .agents/skills/zoonk-social-post/x-code.mjs <draft>` prints the post. Those letters don't run when pasted and a screen reader may skip them, so every snippet is also in a picture, with the plain code in its alt text. On Threads code stays plain, to fit its limit.
 - **No link in the text,** to the repository, the pull request or zoonk.com. The pictures carry zoonk.com beside the logo.
 
 ## Prove it before you write it
