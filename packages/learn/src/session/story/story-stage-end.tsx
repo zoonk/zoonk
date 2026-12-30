@@ -48,7 +48,10 @@ function drawPercent(props: React.ComponentProps<typeof GoalPercent>) {
 
 type StageEnd = NonNullable<Extract<StoryBeat, { kind: "block" }>["stage"]>;
 
-/** An exam's percent says what it's a percent of, or it would read as a score. */
+/**
+ * How much of the goal is done, once that's something to show. An exam's percent says what it's a
+ * percent of, or it would read as a score.
+ */
 function GoalShare({
   arrives,
   delayMs,
@@ -61,24 +64,31 @@ function GoalShare({
   const t = useExtracted();
   const gained = getGainedPercent({ from: goal.before, to: goal.after });
 
+  if (!gained) {
+    return null;
+  }
+
   const values = {
     goal: goal.level ?? goal.displayName,
     percent: drawPercent({ arrives, delayMs, gained }),
   };
 
-  return goal.kind === "exam"
-    ? t.rich({
-        description:
-          "Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. <percent></percent> is the number, drawn large.",
-        message: "<percent></percent> of {goal} studied",
-        values,
-      })
-    : t.rich({
-        description:
-          "Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.",
-        message: "<percent></percent> of {goal}",
-        values,
-      });
+  const words =
+    goal.kind === "exam"
+      ? t.rich({
+          description:
+            "Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. <percent></percent> is the number, drawn large.",
+          message: "<percent></percent> of {goal} studied",
+          values,
+        })
+      : t.rich({
+          description:
+            "Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.",
+          message: "<percent></percent> of {goal}",
+          values,
+        });
+
+  return <StageLabel className="flex-wrap items-baseline gap-x-2">{words}</StageLabel>;
 }
 
 /** The stage's own id, when it was finished ahead of the one the learner is at. */
@@ -125,13 +135,7 @@ export function StageEndScreen({
           values: { number },
         })}
       </StageTitle>
-      <StageLabel className="flex-wrap items-baseline gap-x-2">
-        <GoalShare
-          arrives={arrives}
-          delayMs={landed === undefined ? HOP_LANDS_MS : 0}
-          goal={goal}
-        />
-      </StageLabel>
+      <GoalShare arrives={arrives} delayMs={landed === undefined ? HOP_LANDS_MS : 0} goal={goal} />
     </>
   );
 }
