@@ -640,13 +640,6 @@ struct MockSectionCounts {
       )
     }
 
-    if blank == 0, unsure == 0, total > essays {
-      parts.append(
-        String(
-          localized: "All questions answered", table: "Mock",
-          comment: "Nothing left open when handing in"))
-    }
-
     if blankEssays > 0 {
       parts.append(
         String(
