@@ -20,9 +20,9 @@ What a goal's number measures, how its path is cut into stages, when the Trickst
 - **A stage is up to four lessons from one visit to a chapter, unit or topic.** A longer visit is balanced across stages, and none borrows from another topic to fill up. The plan's first stage has two lessons when its first visit has three or more, so a learner ends one on the first day. It has no time limit. A quick explanation has none.
 - **A stage's number is its place among the stages that hold a lesson**, counted across the plan ("Stage 11"). Its id never changes or goes to another stage.
 - **A stage is named by what's in it**, never "part 2": its chapter's title when that's the chapter's only stage, otherwise its first lesson's name for a set. A skip never renames it. Its picture is its first lesson's.
-- **What comes after a stage asks about every stage since the one before it.** No screen names those stages, and code asks core's `listStageGroups` for them.
+- **What comes after a stage asks about every stage since the one before it.** No screen names them; code asks core's `listStageGroups`.
 - **What's begun stays put.** A group with a started, finished or skipped stop keeps its stages and what follows them when the plan changes, however many there are. Untouched work ahead is cut again, and a lesson finished elsewhere moves nothing.
-- **Nothing is locked.** Learners can start any stop. Skipping a lesson takes it off the path and out of both counts. Undo restores it immediately. Later, "Add back" among the skipped lessons in All stages restores just the chosen lesson or group. Open a group to pick a single lesson.
+- **Nothing is locked.** Learners can start any stop. Skipping a lesson takes it off the path and out of both counts. Undo restores it at once; later, "Add back" among All stages' skipped lessons restores just the chosen lesson or group.
 - **No stop repeats what the lessons just did.** A lesson holds its own practice, so a stage's last lesson leads straight to the next stage, or to the Trickster or a call when it's their turn. Topics come back days later in Review. Only an instrument's stage closes with a set to play, which mixes what its lessons taught and ends in its tune. The set is a row of the stage, not a place on the road.
 - **The day's Review and Mistakes** come beside the path, never on it: [when each is offered and what it asks](review-and-mistakes.md).
 - **In a course or an exam the Trickster comes after every third stage and at the end.** A last stage left alone joins the group before, so two fights are never one stage apart. Each course level ends in a fight, and a company's short plan has one, at its end. It asks about its whole group, in about seven questions. Show the actual number needed before Start (70% rounded up, five of seven). A group known by placement earns no fight or reward.
@@ -35,6 +35,6 @@ What a goal's number measures, how its path is cut into stages, when the Trickst
 ## On screen
 
 - Every goal shows its structure in the learner's terms, each part with its progress: an exam's subjects and topics in its official guide's own words and order (grouped as the guide groups them), a course's chapters, a language's levels and units.
-- The goal's number is one ring or one fill. Keep it separate from the count of lessons in the current stage.
+- The goal's number is one ring or one fill, with a decimal under 10%, so each stage of a long plan moves it. Keep it separate from the count of lessons in the current stage.
 - The details behind a number (preparation, progress, level) open in a sheet: its parts at a glance, the estimate only when there's evidence for it, and at most two things still to do.
 - One date rule: `Jan 24` this year, `Jan 24, 2028` in any other year, so the same day a year ahead never reads as today. An estimated date has no tilde (a screen reader still hears "About …"). An exam's day is a `DateLeaf`.
