@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.audio
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,30 +20,18 @@ fun SoundsLike(
     modifier: Modifier = Modifier,
     romanization: String? = null,
 ) {
-    Column(modifier) {
-        Named(word, respelling, language)
-        romanization?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
+    val sound = respelling?.let { stringResource(R.string.player_sounds_like, it) } ?: romanization
 
-@Composable
-private fun Named(
-    word: String,
-    respelling: String?,
-    language: String,
-) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             word,
             Modifier.alignByBaseline(),
             style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(language)),
             fontWeight = FontWeight.SemiBold,
         )
-        respelling?.let {
+        sound?.let {
             Text(
-                stringResource(R.string.player_sounds_like, it),
+                it,
                 Modifier.alignByBaseline(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

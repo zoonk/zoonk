@@ -15,6 +15,9 @@ export type ShownWording = {
   translation: string;
 };
 
+/** What somebody said in a chat, under what the chat calls them: "Your new neighbor". */
+export type SaidLine = { partner: string; text: string };
+
 export type LanguageLessonInputs = {
   learnerLanguage: string;
   targetLanguage: string;
@@ -41,7 +44,7 @@ export type LanguageLessonInputs = {
   lastWords?: string[];
   scene?: boolean;
   /** What the other people said in the chapter's earlier lessons. The learner never built these. */
-  theirLines?: string[];
+  theirLines?: SaidLine[];
   /** Words the level's earlier chapters taught: another reading can still be new. */
   knownWords?: string[];
 };
@@ -89,7 +92,10 @@ function formatTaughtBefore(params: LanguageLessonInputs): string {
     ...(picksWrongOptions || scene
       ? [formatList("CHAPTER_LINES", withWording(chapterLines, wording))]
       : []),
-    formatList("THEIR_LINES", theirLines),
+    formatList(
+      "THEIR_LINES",
+      theirLines.map(({ partner, text }) => `${partner}: “${text}”`),
+    ),
     ...(stage === "first" ? [] : [formatList("KNOWN_WORDS", knownWords)]),
   ].join("\n");
 }

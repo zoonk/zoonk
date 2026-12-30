@@ -41,28 +41,25 @@ struct SoundsLikeLine: View {
   let language: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Text(word)
-          .typeWeight(.semibold)
-          .typesettingLanguage(.init(identifier: language))
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Text(word)
+        .typeWeight(.semibold)
+        .typesettingLanguage(.init(identifier: language))
 
-        if let respelling {
-          Text(
-            "sounds like \(respelling)", tableName: "Player",
-            comment: "How a word to practice sounds, spelled for the learner"
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-      }
-
-      if let romanization {
-        Text(verbatim: romanization)
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-      }
+      sound
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
     }
+  }
+
+  private var sound: Text? {
+    if let respelling {
+      return Text(
+        "sounds like \(respelling)", tableName: "Player",
+        comment: "How a word to practice sounds, spelled for the learner")
+    }
+
+    return romanization.map { Text(verbatim: $0) }
   }
 }
 

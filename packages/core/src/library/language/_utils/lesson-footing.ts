@@ -10,7 +10,7 @@ import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { usesWord } from "../../../language/words/find-words";
 import { isLineToWrite } from "../../../language/words/line-recall";
 import { isSameText } from "./grammar-tip";
-import { listChatTurns } from "./lesson-chats";
+import { CHAT_NAMES, listChatTurns } from "./lesson-chats";
 import {
   type ChapterForms,
   QUESTION,
@@ -198,6 +198,23 @@ export function listLearnerNameProblems({ content, inputs }: FootingParams): str
   ].filter((problem) => typeof problem === "string");
 }
 
+/** Somebody new under a label the chapter gave somebody else reads as the same person, renamed. */
+function listSharedLabels({ content, inputs }: FootingParams): string[] {
+  const { chapterLines = [], theirLines = [] } = inputs;
+  const { other } = content.names ?? {};
+
+  if (
+    !other ||
+    [...chapterLines, ...theirLines.map(({ text }) => text)].some((line) => line.includes(other))
+  ) {
+    return [];
+  }
+
+  const taken = new Set(theirLines.map(({ partner }) => normalizeDistractorKey(partner)));
+  const labels = new Set(CHAT_NAMES.flatMap((name) => content[name]?.partner ?? []));
+  return [...labels].filter((label) => taken.has(normalizeDistractorKey(label)));
+}
+
 /**
  * A newcomer's lesson is about two people, each with one name that stays as it's written: a form
  * that changes when somebody's called is one they'd meet before the name itself. The other person
@@ -205,7 +222,7 @@ export function listLearnerNameProblems({ content, inputs }: FootingParams): str
  */
 export function listNameProblems({ content, inputs }: FootingParams): string[] {
   const { chapterLines = [], firstLesson, theirLines = [] } = inputs;
-  const shownLines = [...chapterLines, ...theirLines];
+  const shownLines = [...chapterLines, ...theirLines.map(({ text }) => text)];
   const { forms = [], learner, other } = content.names ?? {};
 
   if (!firstLesson) {
@@ -251,6 +268,10 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
     ...strangers.map(
       (name) =>
         `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` and \`THEIR_LINES\` give them, in every field that has one, unless the lesson asks somebody new for theirs and they say it in \`conversation\`.`,
+    ),
+    ...listSharedLabels({ content, inputs }).map(
+      (label) =>
+        `“${label}” is what the chapter calls somebody else, and “${other}” is somebody new. Fix: call them something else in every \`partner\`, such as “Another neighbor” in the learner's language.`,
     ),
   ];
 }

@@ -14,20 +14,14 @@ export function SoundsLike({
   word: string;
 }) {
   const t = useExtracted();
+  const sound = respelling ? t("sounds like {respelling}", { respelling }) : romanization;
 
   return (
-    <div>
-      <p className="flex items-baseline gap-2">
-        <span className="font-semibold" lang={language}>
-          {word}
-        </span>
-        {respelling && (
-          <span className="text-muted-foreground text-sm">
-            {t("sounds like {respelling}", { respelling })}
-          </span>
-        )}
-      </p>
-      {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
-    </div>
+    <p className="flex items-baseline gap-2">
+      <span className="font-semibold" lang={language}>
+        {word}
+      </span>
+      {sound && <span className="text-muted-foreground text-sm">{sound}</span>}
+    </p>
   );
 }

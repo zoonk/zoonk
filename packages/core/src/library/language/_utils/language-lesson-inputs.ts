@@ -4,6 +4,7 @@ import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inpu
 import { FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { db, matching, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
@@ -138,7 +139,8 @@ async function findChapterForms({
     .toSorted((one, other) => positionOf(one) - positionOf(other))
     .flatMap(({ content }) => {
       const parsed = safeParseStepContent("reply", content);
-      return parsed.success ? (parsed.data.thread.at(-1)?.text ?? []) : [];
+      const said = parsed.success ? parsed.data.thread.at(-1) : undefined;
+      return parsed.success && said ? { partner: parsed.data.partner, text: said.text } : [];
     });
 
   const lastPosition = Math.max(...words.map((row) => positionOf(row)));
@@ -167,7 +169,7 @@ async function findChapterForms({
     lastWords: placement
       ? words.filter((row) => positionOf(row) === lastPosition).map((row) => row.word.word)
       : [],
-    theirLines: [...new Set(theirs)],
+    theirLines: uniqueBy(theirs, ({ partner, text }) => `${partner}: ${text}`),
   };
 }
 

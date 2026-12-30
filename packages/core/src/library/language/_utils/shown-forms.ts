@@ -1,5 +1,5 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
+import { type SaidLine, type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
 import {
   NO_SPACE_SCRIPT,
   joinUnspacedWords,
@@ -15,7 +15,7 @@ export type ChapterForms = {
   chapterWords?: readonly string[];
   knownWords?: readonly string[];
   lastWords?: readonly string[];
-  theirLines?: readonly string[];
+  theirLines?: readonly SaidLine[];
 };
 
 export const QUESTION = /[?？؟]/u;
