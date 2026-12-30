@@ -1,4 +1,4 @@
-/* A numbers card: one before-and-after chart, up to three numbers beside it, the method under it. */
+/* A card: a before-and-after chart or a panel of code, up to three numbers beside it, the method under it. */
 @font-face {
   font-family: "Geist";
   src: url(../../../../packages/player/src/_test-utils/fonts/geist-latin.woff2) format("woff2");
@@ -24,8 +24,13 @@ body {
   --rule: #1c1c20;
   --tile-rule: #2a2a30;
   --glow: rgba(255, 255, 255, 0.07);
+  --panel: #111115;
+  --bad: #ff8f8a;
+  --good: #8ff0cf;
   position: relative;
   overflow: hidden;
+  width: 1600px;
+  height: 900px;
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: 72px 88px 64px;
@@ -43,6 +48,9 @@ body {
   --rule: oklch(0 0 0 / 7%);
   --tile-rule: oklch(0 0 0 / 12%);
   --glow: oklch(0.96 0.003 286);
+  --panel: oklch(0.975 0.002 286);
+  --bad: oklch(0.52 0.2 25);
+  --good: oklch(0.47 0.11 165);
 }
 :where(#card *) {
   margin: 0;
@@ -51,6 +59,7 @@ body {
 .kicker,
 .legend,
 .val,
+.code,
 .foot {
   font-family: "GeistMono", ui-monospace, monospace;
 }
@@ -87,6 +96,29 @@ h1 .line {
 }
 #card.no-stats .stats {
   display: none;
+}
+#card.has-code .chart,
+#card:not(.has-code) .code {
+  display: none;
+}
+.code {
+  align-self: start;
+  padding: 36px 40px;
+  border: 1px solid var(--tile-rule);
+  border-radius: 20px;
+  background: var(--panel);
+  font-size: 32px;
+  line-height: 1.5;
+  tab-size: 2;
+}
+.code .bad {
+  color: var(--bad);
+}
+.code .good {
+  color: var(--good);
+}
+.code .quiet {
+  color: var(--soft);
 }
 .chart-head {
   display: flex;
@@ -218,44 +250,4 @@ footer {
   width: 32px;
   height: 32px;
   color: var(--text);
-}
-
-/* 4:5 stacks the numbers under the chart, three across. */
-#card[data-fmt="4x5"] {
-  padding: 64px 64px 56px;
-}
-#card[data-fmt="4x5"] h1 {
-  font-size: 60px;
-}
-#card[data-fmt="4x5"] .body {
-  grid-template-columns: 1fr;
-  grid-template-rows: auto auto;
-  align-content: center;
-  gap: 64px;
-}
-#card[data-fmt="4x5"] .stats {
-  grid-template-columns: repeat(var(--stat-count, 3), 1fr);
-  column-gap: 32px;
-  padding-top: 0;
-}
-#card[data-fmt="4x5"] .num {
-  font-size: 52px;
-}
-#card[data-fmt="4x5"] .what {
-  font-size: 20px;
-}
-#card[data-fmt="4x5"] .row {
-  padding: 22px 0;
-}
-#card[data-fmt="4x5"] .bar {
-  height: 22px;
-}
-#card[data-fmt="4x5"] .label {
-  font-size: 26px;
-}
-#card[data-fmt="4x5"] .val {
-  font-size: 19px;
-}
-#card[data-fmt="4x5"] .delta {
-  font-size: 32px;
 }

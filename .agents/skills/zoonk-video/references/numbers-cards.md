@@ -1,12 +1,17 @@
-# Numbers cards
+# Cards
 
-A numbers card shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. Use it when a post's point is a number, such as a faster build, a cheaper task or a smaller app, not a moment in the app (that's a [social picture](../../zoonk-social-post/references/pictures.md)). [`next-16-5.js`](../numbers/next-16-5.js) is the Next.js 16.5 upgrade card. Copy it to start one, outside the repo.
+The pictures of an [engineering post](../../zoonk-social-post/references/engineering-posts.md), one for each message of its thread. All are 1600×900. Copy a sample to start one, outside the repo:
+
+- **A numbers card** shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. [`next-16-5.js`](../numbers/next-16-5.js) is the Next.js 16.5 upgrade.
+- **A code card** shows a few lines: the cause, the fix, or a check's output. [`pipefail.js`](../numbers/pipefail.js) is a pipe that hides a failing test.
+
+A moment in the app is a [social picture](../../zoonk-social-post/references/pictures.md) instead.
 
 ## The look
 
-1. **A mono kicker naming what changed** (`Next.js <b>16.4.6 → 16.5.0</b>`), then **the headline, naming what was measured and by how much** in one plain phrase, such as "Production builds, up to 41% faster". Name what a person does or waits for ("Searching long documents"), not the inner step that changed ("Splitting texts into sections"). Two sentences that build up to the number ("We stopped X. Y became Z.") read as a slogan; how it was done goes in the [post](../../zoonk-social-post/references/performance-posts.md).
-2. **One chart:** a pair of thin bars per item on one axis from zero, the before in a quiet grey, the after in the text color, each value at its bar's end and the change at the row's right. The card computes the change from the raw numbers, so give it unrounded medians.
-3. **Up to three numbers beside it** (under it at 4:5): the strongest other results, each with what it measures in plain words. None is fine; the chart then takes the width.
+1. **A mono kicker naming what changed** (`Next.js <b>16.4.6 → 16.5.0</b>`), then **the headline, naming what was measured and by how much** in one plain phrase, such as "Production builds, up to 41% faster". Name what a person does or waits for ("Searching long documents"), not the inner step that changed ("Splitting texts into sections"). Two sentences that build up to the number ("We stopped X. Y became Z.") read as a slogan; how it was done goes in the post, or on its own code card.
+2. **One chart or one panel of code.** The chart is a pair of thin bars per item on one axis from zero, the before in a quiet grey, the after in the text color, each value at its bar's end and the change at the row's right. The card computes the change from the raw numbers, so give it unrounded medians. The code is the code that was run, a dozen short lines at most, with a color only on the part to look at (`bad`, `good`) and its comments `quiet`.
+3. **Up to three numbers beside it:** the strongest other results, each with what it measures in plain words. None is fine; the chart or the code then takes the width.
 4. **The method in the footer:** what ran, how many times, on what, in a line or two, so nobody reads it as a general benchmark. The logo sits in the corner.
 5. **Names a stranger knows:** "Web app", not the repository's name for it.
 
@@ -15,17 +20,17 @@ A numbers card shows one measured result: a before and an after per item, the fe
 ## Making one
 
 1. **Measure first.** Same code on both sides, the two versions alternated so machine load hits both alike, several runs each and the median. Keep the raw runs: the card's numbers must come from them.
-2. **Write the data file:** `name`, `unit`, `digits`, `rows` (`key`, `before`, `after`) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `series` (the two legend labels), `stats` as `{ value, what }` written as they print in that language, `foot`). Bar values print in each language's format on their own. A row that starts at 0 has no percent change, and the render refuses it.
-3. **Render** every size and language:
+2. **Write the data file:** `name`, `unit`, `digits`, `rows` (`key`, `before`, `after`) and `copy` per language (`kicker`, `title`, `chart`, `rows` labels by key, `series` (the two legend labels), `stats` as `{ value, what }` written as they print in that language, `foot`). A code card has `code` in its `copy` instead of `chart`, `rows` and `series`. Bar values print in each language's format on their own. A row that starts at 0 has no percent change, and the render refuses it.
+3. **Render** every card of the thread, in every language:
 
 ```sh
-node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> --out <dir>   # <dir>/<lang>/<name>-<16x9|4x5>-black.png
+node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> --card <another> --out <dir>   # <dir>/<lang>/<name>-black.png
 ```
 
-Narrow a try with `--langs en --formats 16x9`. Each card renders at 2× and is reduced to its exact size; `<dir>/check/` holds a 400 px copy of each.
+Narrow a try with `--langs en`. Each card renders at 2× and is reduced to its exact size; `<dir>/check/` holds a 400 px copy of each.
 
 ## Checking
 
-- The render fails, with nothing saved, when a block's words overflow it, anything reaches past the card's margins, or the chart or numbers run into the footer. Cut rows or words before shrinking the type.
+- The render fails, with nothing saved, when a block's words overflow it, anything reaches past the card's margins, or the chart, the code or the numbers run into the footer. Cut rows or words before shrinking the type.
 - Look at every card at full size and at 400 px, in both languages: the headline, the changes and the big numbers must read in the feed; bar values may not.
 - Every number against its measurement, every claim scoped to what was measured, no English in a Portuguese card.

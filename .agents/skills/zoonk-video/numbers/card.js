@@ -1,14 +1,12 @@
-// Draws a numbers card from a set's data file (see next-16-5.js):
-//   card.html?card=<data file>&lang=en&fmt=16x9&scheme=dark
+// Draws a card from its data file: a chart (see next-16-5.js) or a panel of code (see pipefail.js):
+//   card.html?card=<data file>&lang=en&scheme=dark
 // window.__ready resolves to the problems found once the fonts are in: a block whose words overflow it
-// or anything that reaches past the card's margins. render.mts refuses a card with any.
-const SIZES = { "16x9": [1600, 900], "4x5": [1080, 1350] };
+// or anything that reaches past the card's margins. render.mjs refuses a card with any.
 const LOCALES = { en: "en-US", pt: "pt-BR" };
 const MINUS = "−";
 
 const params = new URLSearchParams(location.search);
 const lang = params.get("lang") ?? "en";
-const fmt = params.get("fmt") ?? "16x9";
 const scheme = params.get("scheme") ?? "dark";
 
 function load(src) {
@@ -37,24 +35,17 @@ function widest(nodes, floor) {
   return `${Math.max(floor, ...[...nodes].map((node) => Math.ceil(node.scrollWidth)))}px`;
 }
 
-function draw(data) {
-  const copy = data.copy[lang];
-  if (!copy) throw new Error(`${data.name} has no copy for "${lang}"`);
-  const [width, height] = SIZES[fmt];
-  const card = document.getElementById("card");
-  Object.assign(card.style, { width: `${width}px`, height: `${height}px` });
-  Object.assign(card.dataset, { fmt, scheme });
-
-  for (const node of card.querySelectorAll("[data-copy]")) {
-    node.innerHTML = copy[node.dataset.copy] ?? "";
-  }
-  // Each line of the title is a sentence: it wraps on its own, balanced, when the format is narrow.
-  const title = card.querySelector("h1");
-  title.innerHTML = copy.title
-    .split(/<br\s*\/?>/)
-    .map((line) => `<span class="line">${line}</span>`)
+function drawStats(card, stats) {
+  card.classList.toggle("no-stats", stats.length === 0);
+  card.querySelector(".stats").innerHTML = stats
+    .map(
+      ({ value: big, what }) =>
+        `<div class="stat"><div class="num">${big}</div><div class="what">${what}</div></div>`,
+    )
     .join("");
+}
 
+function drawChart(card, data, copy) {
   const number = new Intl.NumberFormat(LOCALES[lang], {
     maximumFractionDigits: data.digits ?? 1,
     minimumFractionDigits: data.digits ?? 1,
@@ -77,16 +68,6 @@ function draw(data) {
     )
     .join("");
 
-  const stats = copy.stats ?? [];
-  card.classList.toggle("no-stats", stats.length === 0);
-  card.style.setProperty("--stat-count", String(Math.max(stats.length, 1)));
-  card.querySelector(".stats").innerHTML = stats
-    .map(
-      ({ value: big, what }) =>
-        `<div class="stat"><div class="num">${big}</div><div class="what">${what}</div></div>`,
-    )
-    .join("");
-
   card.style.setProperty("--label-width", widest(card.querySelectorAll(".label"), 112));
   card.style.setProperty("--delta-width", widest(card.querySelectorAll(".delta"), 92));
 
@@ -99,6 +80,30 @@ function draw(data) {
     const amount = Number(fill.dataset.value);
     // A tiny value still shows a mark, so only a real zero has no bar.
     fill.style.width = `${Math.max((amount / max) * track, amount > 0 ? 2 : 0)}px`;
+  }
+}
+
+function draw(data) {
+  const copy = data.copy[lang];
+  if (!copy) throw new Error(`${data.name} has no copy for "${lang}"`);
+  const card = document.getElementById("card");
+  card.dataset.scheme = scheme;
+
+  for (const node of card.querySelectorAll("[data-copy]")) {
+    node.innerHTML = copy[node.dataset.copy] ?? "";
+  }
+  // Each line of the title wraps on its own, balanced.
+  card.classList.toggle("has-code", copy.code !== undefined);
+  const title = card.querySelector("h1");
+  title.innerHTML = copy.title
+    .split(/<br\s*\/?>/)
+    .map((line) => `<span class="line">${line}</span>`)
+    .join("");
+
+  drawStats(card, copy.stats ?? []);
+
+  if (data.rows) {
+    drawChart(card, data, copy);
   }
 }
 
@@ -138,7 +143,10 @@ function problems() {
     for (const side of ["bottom", "right"]) {
       if (rect[side] > inner[side] + 1) found.push(`${name} "${text}" crosses the ${side} margin`);
     }
-    if (node.matches(".chart-head, .row, .stat") && footer.some((part) => near(rect, part))) {
+    if (
+      node.matches(".chart-head, .row, .code, .stat") &&
+      footer.some((part) => near(rect, part))
+    ) {
       found.push(`${name} "${text}" runs into the footer`);
     }
   }
@@ -146,7 +154,6 @@ function problems() {
 }
 
 window.__ready = (async () => {
-  if (!SIZES[fmt]) throw new Error(`fmt ${fmt}: use ${Object.keys(SIZES).join(", ")}`);
   await load(params.get("card"));
   draw(window.NUMBERS);
   await document.fonts.ready;
