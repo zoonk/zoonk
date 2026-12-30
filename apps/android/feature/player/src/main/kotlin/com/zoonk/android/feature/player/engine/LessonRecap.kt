@@ -10,6 +10,10 @@ private val RECAP_QUESTION_KINDS = setOf(StepKind.Activity, StepKind.Check, Step
 private val LessonStep.isRecapStep: Boolean
     get() = content is StepContent.Explanation || content is StepContent.WorkedExample
 
+/** A language lesson's tip is made of the lines its questions ask the learner to remember. */
+private val LessonStep.holdsAnswers: Boolean
+    get() = (content as? StepContent.Explanation)?.content?.tip != null
+
 fun LessonPlayerState.recap(): LessonStep? {
     val current = currentStep ?: return null
 
@@ -28,8 +32,11 @@ fun LessonPlayerState.recap(): LessonStep? {
             .sortedBy { it.position }
 
     // A screen written after the question was written knowing it and may answer it.
-    return read.lastOrNull { it.position < current.position }
-        ?: read.firstOrNull { it.position > current.position }?.takeIf { isChecked }
+    val recap =
+        read.lastOrNull { it.position < current.position }
+            ?: read.firstOrNull { it.position > current.position }?.takeIf { isChecked }
+
+    return recap?.takeIf { isChecked || !it.holdsAnswers }
 }
 
 /** The sentence of [recap] this check or typed answer rests on (its `basis`), when that's the screen it recaps. */

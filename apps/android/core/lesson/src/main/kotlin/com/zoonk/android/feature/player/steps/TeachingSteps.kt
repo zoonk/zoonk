@@ -1103,7 +1103,8 @@ private fun AnswerField(
             textStyle = answerStyle.let { if (isNumber) it.withTabularFigures() else it },
             minHeight = NUMBER_ANSWER_HEIGHT,
         )
-        if (!readOnly) AnswerHint(state, isNumber)
+        // A line in the language they're learning never takes a second one, and Check shows its key.
+        if (!readOnly && writingLanguage == null) AnswerHint(state, isNumber)
     }
 }
 

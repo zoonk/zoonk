@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.explanationStep
+import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.TextHook
@@ -59,6 +60,20 @@ class LessonRecapTest {
         assertEquals("first", recapOf(written, back, checked = true))
         assertNull(recapOf(written, explainedFirst))
         assertEquals("first", recapOf(written, explainedFirst, checked = true))
+    }
+
+    @Test
+    fun aLanguageTipsLinesStayAwayUntilTheQuestionThatAsksForThemIsChecked() {
+        val content =
+            """{"text":"Kafu, molim vas","title":"Ordering politely","visual":null,"exampleLineSlot":null,
+               "tip":{"language":"sr","steps":[{"parts":[{"text":"Kafu, molim vas"}],
+               "text":"Add molim vas to an order.","translation":"A coffee, please"}]}}"""
+        val tip = LessonStep("tip", null, StepContent.Explanation(ApiJson.decodeFromString(ExplanationStepContent.serializer(), content)))
+        val written = listOf(tip, checkStep("quiz"))
+        val played = listOf("tip", "quiz")
+
+        assertNull(recapOf(written, played))
+        assertEquals("tip", recapOf(written, played, checked = true))
     }
 
     @Test

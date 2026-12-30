@@ -15,12 +15,14 @@ import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context
 
 function AnswerHint({ id, isNumber }: { id: string; isNumber: boolean }) {
   const { state } = useLessonPlayer();
+  const { targetLanguage } = useLessonPlayerConfig().lesson;
 
   if (isNumber || state.phase !== "playing") {
     return null;
   }
 
-  return <EnterHint action="check" id={id} />;
+  // A line in the language they're learning never takes a second one, and Check shows its key.
+  return <EnterHint action="check" id={id} spoken={Boolean(targetLanguage)} />;
 }
 
 export function LessonAnswerField({
