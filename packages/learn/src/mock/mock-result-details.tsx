@@ -90,7 +90,7 @@ export function MockResultDetails({ result }: { result: MockResult }) {
       title={t("Details")}
       trigger="bar"
     >
-      <div className="flex flex-col gap-8 [&_[data-slot=step-rows]:last-child>li:last-child]:min-h-0 [&_[data-slot=step-rows]:last-child>li:last-child]:pb-0">
+      <div className="flex flex-col gap-8 [&_[data-slot=step-rows]:last-child>.step-row:last-child]:min-h-0 [&_[data-slot=step-rows]:last-child>.step-row:last-child]:pb-0">
         {hasPoints && result.points && <MockResultPoints points={result.points} />}
         {passMarks}
         {scoreRules}

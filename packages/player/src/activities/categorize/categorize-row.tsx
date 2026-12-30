@@ -19,7 +19,8 @@ import { rowDragId } from "./categorize-drag-ids";
 
 type Group = { id: string; label: string };
 
-const ROW_CLASS = "flex min-h-11 w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm";
+const ROW_CLASS =
+  "flex min-h-11 w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm [li:first-child>&]:rounded-t-lg [li:last-child>&]:rounded-b-lg";
 
 function CategorizeCardText({
   compact,
@@ -127,7 +128,6 @@ export function CategorizeMoveRow({
       <li
         {...dragProps}
         className={cn(
-          "first:*:rounded-t-lg last:*:rounded-b-lg",
           isDragging &&
             "bg-background ring-input relative z-10 rounded-lg border-transparent shadow-lg ring-1 ring-inset",
         )}
@@ -195,7 +195,7 @@ export function CategorizeResultRow({
       });
 
   return (
-    <li className="first:*:rounded-t-lg last:*:rounded-b-lg">
+    <li>
       <p
         className={cn(
           ROW_CLASS,

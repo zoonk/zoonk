@@ -4,6 +4,9 @@ const GROUP_OPENERS = new Set(["(", "["]);
 const GROUP_CLOSERS = new Set([")", "]"]);
 const COMBINATORS = new Set([" ", ">", "+", "~"]);
 
+/** The states an element added elsewhere can change: `:has()` around it, and the end of a list for the one it follows. */
+const SHARED_STATES = /:has\(|:(?:last|only)-(?:child|of-type)/u;
+
 type Part = { combinator: string; compound: string };
 
 /** Splits where `isBreak` says, outside parentheses and brackets. */
@@ -54,17 +57,28 @@ function listsInside(compound: string, names: string) {
   });
 }
 
-/** What the browser looks an element up by: a class, an id or its first attribute. Nearly every element has a `data-slot`. */
+/** What the browser looks an element up by: a class, an id, the focus or its first attribute. Nearly every element has a `data-slot`. */
 function isNamed(compound: string): boolean {
-  const outside = splitOutside(compound, (letter) => letter === ":")
-    .map(({ text }, index) => (index === 0 ? text : text.replace(/^[\w-]*(?:\(.*\))?/su, "")))
-    .join("");
+  const [own = "", ...states] = splitOutside(compound, (letter) => letter === ":").map(
+    ({ text }) => text,
+  );
+
+  const outside = [own, ...states.map((state) => state.replace(/^[\w-]*(?:\(.*\))?/su, ""))].join(
+    "",
+  );
+
+  if (/[.#]/u.test(outside.replaceAll(/\[[^\]]*\]/gu, ""))) {
+    return true;
+  }
 
   const attribute = /\[\s*(?<name>[\w-]+)/u.exec(outside)?.groups?.name;
 
+  if (attribute) {
+    return attribute !== "data-slot" && attribute !== "class";
+  }
+
   return (
-    /[.#]/u.test(outside.replaceAll(/\[[^\]]*\]/gu, "")) ||
-    (attribute !== undefined && attribute !== "data-slot" && attribute !== "class") ||
+    (own === "" && states.some((state) => state === "focus" || state === "focus-visible")) ||
     listsInside(compound, "is|where").some((list) =>
       list.every((selector) => isNamed(splitCompounds(selector).at(-1)?.compound ?? "")),
     )
@@ -73,7 +87,7 @@ function isNamed(compound: string): boolean {
 
 function restylesWidely(selector: string): boolean {
   const parts = splitCompounds(selector);
-  const from = parts.findIndex(({ compound }) => compound.includes(":has("));
+  const from = parts.findIndex(({ compound }) => SHARED_STATES.test(compound));
 
   const reachesInside =
     from !== -1 &&
@@ -86,6 +100,13 @@ function restylesWidely(selector: string): boolean {
         list.some((item) => restylesWidely(item)),
       ),
     )
+  );
+}
+
+/** Whether it sets anything itself, a condition nested in it included. */
+function declares(container: Container): boolean {
+  return (container.nodes ?? []).some(
+    (node) => node.type === "decl" || (node.type === "atrule" && declares(node)),
   );
 }
 
@@ -123,7 +144,7 @@ function resolveNesting(rule: Rule) {
 }
 
 /**
- * Chromium keeps one list for the whole page of what any `:has()` styles under it. Each element
+ * Chromium keeps one list for the whole page of what any `:has()` or `:last-child` styles under it. Each element
  * added to a page restyles everything on the list, so one `:has(…) *` makes every opening menu,
  * sheet and toast restyle the page. A rule that ends in a class adds only that class.
  */
@@ -133,10 +154,9 @@ export function restyleProblems(sheets: { css: string; where: string }[]) {
   for (const { css, where } of sheets) {
     parse(css).walkRules((rule) => {
       const name = rule.selector.replaceAll(/\s+/gu, " ");
-      const declares = rule.nodes.some((node) => node.type === "decl");
 
       if (
-        declares &&
+        declares(rule) &&
         !found.has(name) &&
         !isPrintOnly(rule) &&
         splitList(resolveNesting(rule)).some((selector) => restylesWidely(selector))
@@ -148,6 +168,6 @@ export function restyleProblems(sheets: { css: string; where: string }[]) {
 
   return [...found].map(
     ([name, where]) =>
-      `${where} has "${name}", which makes the browser restyle the whole page each time a menu, a sheet or a toast opens. Give what the :has() styles under it a class of its own and end the selector with that class, or put group-has-* on that element.`,
+      `${where} has "${name}", which makes the browser restyle the whole page each time a menu, a sheet or a toast opens. Give what the :has() or :last-child styles under it a class of its own and end the selector with that class, or put group-has-* on that element.`,
   );
 }

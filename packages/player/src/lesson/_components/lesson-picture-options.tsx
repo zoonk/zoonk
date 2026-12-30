@@ -126,7 +126,7 @@ function PictureOptionContent({
               PICTURE_BOX_CLASS,
               PICTURE_FRAME_CLASS.question,
               "col-start-1 row-start-1 overflow-hidden",
-              "[&>div:last-child]:gap-1 [&>div:last-child]:p-2 [&>div:last-child]:text-xs [&>div:last-child>svg]:size-4",
+              "[&>div:last-child]:gap-1 [&>div:last-child]:p-2 [&>div:last-child]:text-xs [&>div>svg]:size-4",
               !pending && "invisible",
             )}
             style={PENDING_PICTURE_STYLE}

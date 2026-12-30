@@ -108,7 +108,7 @@
     color: var(--st-muted);
   }
 
-  & > :last-child {
+  & > .brands-bill-total {
     padding-top: 20px;
     border-top: 1px solid var(--st-line);
 

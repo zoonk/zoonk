@@ -38,7 +38,7 @@
   @media (forced-colors: active) {
     /* An id's weight, over the state's own hover and contrast styles. What's inside takes the two properties in `base.css`. */
     &:not(#_) {
-      --forced-ink: HighlightText;
+      --forced-ink: currentColor;
       --forced-fill: transparent;
 
       outline-offset: 2px;
