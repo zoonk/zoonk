@@ -1,0 +1,112 @@
+import { db, eq, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { actorOf, payingCompany } from "../../_test-utils/company-learner";
+import { setMonthlyLimit } from "../billing/set-monthly-limit";
+import { askForDraft } from "./ask-for-draft";
+import { failDraftAsk } from "./draft-work";
+
+vi.mock("../../follow-ups/follow-up-starter", { spy: true });
+
+/** The plan alone fills this limit. */
+const FULL = 49;
+
+function recordingOf(organizationId: string) {
+  return {
+    kind: "recording" as const,
+    language: "en",
+    problemId: null,
+    productId: null,
+    recording: getSourceUploadPathname({ fileName: "recording.mp4", userId: organizationId }),
+    title: "",
+  };
+}
+
+function press(organizationId: string, id: string = crypto.randomUUID()) {
+  return askForDraft({ input: { id, input: recordingOf(organizationId) }, organizationId });
+}
+
+async function freeCompany() {
+  const { organization, owner } = await brandSiteFixture();
+  await signInAs(owner);
+  return organization.id;
+}
+
+const holdsOf = (organizationId: string) =>
+  db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId));
+
+describe(askForDraft, () => {
+  it("gives a company without a plan one draft, and gives it back when it fails", async () => {
+    const organizationId = await freeCompany();
+    const ids = [crypto.randomUUID(), crypto.randomUUID()];
+
+    const answers = await Promise.all(ids.map((id) => press(organizationId, id)));
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual([
+      "asked",
+      "subscriptionNeeded",
+    ]);
+
+    const asked = ids[answers.findIndex(({ status }) => status === "asked")] ?? "";
+
+    // The same press again, whose answer got lost.
+    await expect(press(organizationId, asked)).resolves.toStrictEqual({ status: "asked" });
+
+    await failDraftAsk({ askId: asked, problem: "noSteps" });
+
+    await expect(press(organizationId)).resolves.toStrictEqual({ status: "asked" });
+  });
+
+  it("sets the money aside once, and refuses the next start when the limit is full", async () => {
+    const { organization, organizationId, owner } = await payingCompany();
+    await signInAs(owner);
+    const id = crypto.randomUUID();
+
+    await Promise.all([press(organizationId, id), press(organizationId, id)]);
+
+    await expect(holdsOf(organizationId)).resolves.toBe(1);
+
+    await setMonthlyLimit.bind({ limitCents: FULL * 100 })?.run(actorOf(organization, owner));
+
+    await expect(press(organizationId)).resolves.toStrictEqual({ status: "limitReached" });
+    await expect(holdsOf(organizationId)).resolves.toBe(1);
+  });
+
+  it("takes no other company's recording, lesson or ask", async () => {
+    const theirs = await freeCompany();
+    const id = crypto.randomUUID();
+    await press(theirs, id);
+
+    const ours = await freeCompany();
+
+    const answers = await Promise.all([
+      askForDraft({
+        input: { id: crypto.randomUUID(), input: recordingOf(theirs) },
+        organizationId: ours,
+      }),
+      press(ours, id),
+      press(theirs),
+      askForDraft({
+        input: {
+          id: crypto.randomUUID(),
+          input: {
+            ...recordingOf(ours),
+            kind: "page",
+            recording: undefined,
+            url: "https://127.0.0.1/",
+          },
+        },
+        organizationId: ours,
+      }),
+    ]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual([
+      "invalid",
+      "invalid",
+      "notFound",
+      "invalid",
+    ]);
+  });
+});

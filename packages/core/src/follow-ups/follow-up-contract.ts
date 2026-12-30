@@ -219,6 +219,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ documentId: uuidSchema(), skipUnread: z.boolean().optional() }),
     kind: z.literal("readBrandDocument"),
   }),
+  z.object({ input: z.object({ askId: uuidSchema() }), kind: z.literal("draftCompanyLesson") }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({
     input: z.object({

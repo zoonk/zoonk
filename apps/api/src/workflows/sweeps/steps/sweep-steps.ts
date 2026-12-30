@@ -2,6 +2,7 @@ import { failAbandonedCalls } from "@zoonk/core/ai-calls/fail-abandoned-calls";
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
 import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
 import { deleteExpiredAttachments } from "@zoonk/core/brands/attachments/delete-expired-attachments";
+import { tidyDraftAsks } from "@zoonk/core/brands/draft-asks/tidy-draft-asks";
 import { sweepHandovers } from "@zoonk/core/brands/pages/handovers";
 import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
 import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive-guests";
@@ -148,6 +149,12 @@ export async function deleteRetiredStepsStep(): Promise<number> {
   "use step";
 
   return deleteRetiredSteps();
+}
+
+export async function tidyDraftAsksStep(): Promise<number> {
+  "use step";
+
+  return tidyDraftAsks();
 }
 
 export async function deleteExpiredAttachmentsStep(): Promise<number> {

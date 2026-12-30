@@ -69,6 +69,7 @@ import {
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
   sweepHandoversStep,
+  tidyDraftAsksStep,
   updateInstrumentCoursesStep,
 } from "./steps/sweep-steps";
 
@@ -242,6 +243,7 @@ function sweep() {
     brandAttachments: deleteExpiredAttachmentsStep(),
     brandDocumentChecks: checkOwedDocuments(),
     brandDocuments: readDueDocuments(),
+    brandDraftAsks: tidyDraftAsksStep(),
     brandHandovers: sweepHandoversStep(),
     brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),

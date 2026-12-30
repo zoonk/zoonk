@@ -205,6 +205,11 @@ export async function moveTeamContent(
     .where(eq(tables.brandAttachments.organizationId, from));
 
   await tx
+    .update(tables.brandDraftAsks)
+    .set(data)
+    .where(eq(tables.brandDraftAsks.organizationId, from));
+
+  await tx
     .update(tables.brandLessonDrafts)
     .set(data)
     .where(eq(tables.brandLessonDrafts.organizationId, from));
@@ -256,6 +261,11 @@ export async function deleteTeamContent(
     .where(eq(tables.brandAttachments.organizationId, organizationId))
     .returning();
 
+  const asks = await tx
+    .delete(tables.brandDraftAsks)
+    .where(eq(tables.brandDraftAsks.organizationId, organizationId))
+    .returning();
+
   await tx
     .delete(tables.brandLessonDrafts)
     .where(eq(tables.brandLessonDrafts.organizationId, organizationId));
@@ -276,6 +286,7 @@ export async function deleteTeamContent(
   return {
     files: [
       ...documents.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),
+      ...asks.flatMap(({ recordingUrl }) => recordingUrl ?? []),
       ...attachments.flatMap(({ clipUrl, url }) => [url, clipUrl ?? []].flat()),
     ],
     tags,
