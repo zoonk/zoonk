@@ -37,7 +37,7 @@ async function readOAuthQuery(searchParams: ConnectPageProps["searchParams"]): P
 
 function TopRow({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="absolute inset-x-0 top-0 flex items-center justify-between p-(--page-gutter)">
+    <div className="absolute inset-x-0 top-0 flex items-center justify-between px-(--page-gutter) pt-5">
       <ZoonkLogo className="size-7" />
       {children}
     </div>
