@@ -304,7 +304,7 @@ private fun MissionDiscs(
                 if (done) {
                     Icon(painterResource(R.drawable.ic_check), null, Modifier.size(size.icon), tint = MaterialTheme.colorScheme.background)
                 } else {
-                    MissionMark(mission.kind, false, buddy.look)
+                    MissionMark(mission.kind, false, buddy.look, size.icon)
                 }
             }
         }

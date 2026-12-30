@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.DayMission
@@ -112,11 +113,12 @@ fun MissionMark(
     kind: StudyMission.Kind,
     done: Boolean,
     buddy: BuddyLook,
+    size: Dp = rowMarkSize(),
 ) {
     when {
         done -> DoneMark()
-        kind == StudyMission.Kind.CHALLENGE -> Trickster(Modifier.size(rowMarkSize()))
-        kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(rowMarkSize()), crop = BuddyCrop.Face)
-        else -> KindMark(kind.learnKind)
+        kind == StudyMission.Kind.CHALLENGE -> Trickster(Modifier.size(size))
+        kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(size), crop = BuddyCrop.Face)
+        else -> KindMark(kind.learnKind, Modifier.size(size))
     }
 }

@@ -10,7 +10,6 @@
     <string name="navigation_search">Search</string>
     <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
     <string name="navigation_courses">Courses</string>
-    <string name="navigation_study">Study</string>
     <string name="navigation_mistakes">Mistakes notebook</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
     <string name="navigation_lessons">Your lessons</string>

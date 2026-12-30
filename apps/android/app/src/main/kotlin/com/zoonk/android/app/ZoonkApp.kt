@@ -595,8 +595,8 @@ private fun navigationSuiteInsets(navigationSuiteType: NavigationSuiteType): Win
     }
 
 /**
- * As main's sidebar does, the drawer marks a Study place's page with the place, not its tab, and
- * starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
+ * As main's sidebar does, the drawer lists what Practice holds in the tab's place, marks the one
+ * shown, and starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
  * and is never the current tab. A visitor's drawer lists the catalog and the prices instead of a
  * learner's pages.
  */
@@ -693,7 +693,7 @@ private fun AppNavigationSuite(
                     if (visitor) {
                         DrawerVisitorLinks(navigator)
                     } else {
-                        AppTab.entries.forEach { tab ->
+                        AppTab.entries.filter { it != AppTab.Practice }.forEach { tab ->
                             val isSelected = tab == markedTab && shownPlace == null
                             DrawerItem(
                                 label = tab.title(buddy),
@@ -739,14 +739,14 @@ private fun DrawerVisitorLinks(navigator: AppNavigator) {
     }
 }
 
-/** Main's sidebar's Study and Statistics groups. */
+/** Main's sidebar's groups: what Practice holds, under its name, and Statistics. */
 @Composable
 private fun DrawerLearnerPlaces(
     navigator: AppNavigator,
     summary: LearnerSummary?,
     shownPlace: StudyPlace?,
 ) {
-    DrawerHeading(stringResource(R.string.navigation_study))
+    DrawerHeading(stringResource(R.string.navigation_practice))
 
     StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
         val isSelected = place == shownPlace
