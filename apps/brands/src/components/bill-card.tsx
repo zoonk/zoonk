@@ -2,6 +2,7 @@
 
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { estimateBrandMonth } from "@zoonk/brand-prices/amounts";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
@@ -10,11 +11,25 @@ import { useState } from "react";
 const NEW_LESSONS = 20;
 const LESSONS = { max: 3000, min: 100, start: 500, step: 100 };
 
+/**
+ * An amount the slider changes, in the room its longest one takes: that one is in the same cell,
+ * unseen, so the row wraps the same way at every value and the page under it stays still.
+ */
+function Held({ children, longest }: { children: string; longest: string }) {
+  return (
+    <span className="brands-held">
+      <span>{children}</span>
+      <span aria-hidden="true">{longest}</span>
+    </span>
+  );
+}
+
 export function BillCard() {
   const t = useExtracted("bill");
   const locale = useAppLocale();
   const [lessons, setLessons] = useState(LESSONS.start);
   const month = estimateBrandMonth({ finishedLessons: lessons, newLessons: NEW_LESSONS });
+  const longest = estimateBrandMonth({ finishedLessons: LESSONS.max, newLessons: NEW_LESSONS });
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
 
   const about = (cents: number) =>
@@ -37,7 +52,9 @@ export function BillCard() {
   return (
     <div className="st-card st-plan">
       <div className="st-pn">
-        <h2>{finished}</h2>
+        <h2>
+          <BigQuantity>{finished}</BigQuantity>
+        </h2>
       </div>
       <input
         aria-label={t({
@@ -70,7 +87,9 @@ export function BillCard() {
               message: "Finished lessons",
             })}
           </dt>
-          <dd>{price(month.lessons)}</dd>
+          <dd>
+            <Held longest={price(longest.lessons)}>{price(month.lessons)}</Held>
+          </dd>
         </div>
         <div>
           <dt>
@@ -90,7 +109,9 @@ export function BillCard() {
               message: "A month",
             })}
           </dt>
-          <dd>{about(month.total)}</dd>
+          <dd>
+            <Held longest={about(longest.total)}>{about(month.total)}</Held>
+          </dd>
         </div>
       </dl>
     </div>

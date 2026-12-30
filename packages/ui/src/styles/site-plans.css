@@ -32,6 +32,20 @@
       font-size: 34px;
     }
   }
+
+  /* A number and what it counts, on one line: the number is the title, its unit stays quiet. */
+  & [data-slot="big-quantity"] {
+    --muted-foreground: var(--st-muted);
+    font-size: min(1em, 8.2vw);
+    line-height: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+
+    /* The number's tight tracking would pull its unit against it. */
+    & > .inline-block {
+      margin-inline-end: 0.1em;
+    }
+  }
 }
 
 .st-price {
