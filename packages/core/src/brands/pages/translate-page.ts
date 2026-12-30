@@ -21,7 +21,7 @@ async function findMainPage({ language, organizationId }: PageRun) {
       languages: { arrayContains: [language] },
       organizationId,
       removedAt: { isNull: true },
-      state: "ready",
+      state: { in: ["draft", "ready"] },
     },
     with: {
       organization: {

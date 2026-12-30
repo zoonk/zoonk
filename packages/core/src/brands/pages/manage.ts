@@ -148,7 +148,7 @@ export async function switchLanguage(
         organization: { members: { role: { in: ["admin", "owner"] }, userId } },
         organizationId,
         removedAt: { isNull: true },
-        state: "ready",
+        state: { in: ["draft", "ready"] },
       },
     });
 

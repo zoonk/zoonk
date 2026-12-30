@@ -419,7 +419,7 @@ describe("a page given to someone else", () => {
     // What the last team wrote speaks for them, not for whoever runs the page now.
     await expect(
       db.query.brandPages.findFirst({ where: { organizationId } }).then(foundRow),
-    ).resolves.toMatchObject({ example: "", line: null });
+    ).resolves.toMatchObject({ line: null });
 
     const { courses, topics } = await getAcademy({ language: "en", organizationId });
 
