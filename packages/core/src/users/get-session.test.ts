@@ -27,8 +27,24 @@ describe(getSession, () => {
 
     await expect(getSession()).resolves.toBe(session);
 
-    expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({ headers: requestHeaders });
+    expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({
+      headers: requestHeaders,
+      query: { disableRefresh: false },
+    });
+
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag("user-id"));
+  });
+
+  it("leaves renewing a browser's login to the read that can write its cookie", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({ cookie: "better-auth.session_token=token" }),
+    );
+
+    await getSession();
+
+    expect(authMocks.getSession).toHaveBeenCalledWith(
+      expect.objectContaining({ query: { disableRefresh: true } }),
+    );
   });
 
   it.each(["www.zoonk.com", "api.zoonk.com", "localhost:3000", "branch.main.my-clone.localhost"])(

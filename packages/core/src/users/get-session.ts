@@ -15,7 +15,12 @@ export async function getSession() {
     return null;
   }
 
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    // A render can't write the cookie. Renewing only the stored session here would leave the browser's
+    // own read, which renews both, nothing to do until the cookie ran out. The phone apps have no cookie.
+    query: { disableRefresh: !requestHeaders.has("authorization") },
+  });
 
   if (session) {
     cacheTag(getUserSessionCacheTag(session.user.id));
