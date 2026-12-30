@@ -1721,19 +1721,19 @@ msgstr "모의고사 2"
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.UBYf2B"
 msgid "Where most people lose points, and how to keep yours."
-msgstr ""
+msgstr "대부분이 점수를 잃는 부분과 내 점수를 지키는 방법."
 
 #. The one line under a practice call in an example study plan on a public page: who the learner talks to and what they have to get done.
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.bebi3p"
 msgid "A taxi driver asks where you’re going. Tell them, and agree on a price."
-msgstr ""
+msgstr "택시 기사가 어디로 가는지 물어요. 목적지를 말하고 요금을 정하세요."
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.ssdCCz"
 msgid "The rent is due even when nobody comes in to eat."
-msgstr ""
+msgstr "손님이 한 명도 오지 않아도 임대료는 내야 해요."
 
 #. A lesson's title in an example study plan built from a biology file, on a public page.
 #: src/demo/demo-other-plans.ts
@@ -1763,7 +1763,7 @@ msgstr "세포가 에너지를 얻는 방식"
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.LFEDcD"
 msgid "It keeps the cell together, and still lets the right things in."
-msgstr ""
+msgstr "세포를 하나로 묶어 주면서도 필요한 물질은 통과시켜요."
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/demo/demo-percent-story.ts
@@ -1866,31 +1866,31 @@ msgstr "복습"
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.zbAPGr"
 msgid "A customer never ordered. Should they still be on your list?"
-msgstr ""
+msgstr "고객이 한 번도 주문하지 않았어요. 그래도 명단에 남겨 둬야 할까요?"
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.amV_fv"
 msgid "They’re already asking someone. Find out where."
-msgstr ""
+msgstr "이미 누군가에게 물어보고 있어요. 어디인지 알아보세요."
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.tpFy68"
 msgid "The machine only takes coins. Ask at the counter."
-msgstr ""
+msgstr "기계에는 동전만 들어가요. 카운터에 물어보세요."
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.887yDg"
 msgid "Why does a dim blue light do what a bright red one can’t?"
-msgstr ""
+msgstr "왜 희미한 파란빛은 밝은 빨간빛이 할 수 없는 일을 할까요?"
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.oBlhoV"
 msgid "Three equations look like a mess. Clear them one row at a time."
-msgstr ""
+msgstr "방정식 세 개가 엉켜 보여요. 한 줄씩 풀어 보세요."
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts

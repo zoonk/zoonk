@@ -1721,19 +1721,19 @@ msgstr "Egzamin próbny 2"
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.UBYf2B"
 msgid "Where most people lose points, and how to keep yours."
-msgstr ""
+msgstr "Gdzie większość traci punkty i jak zachować swoje."
 
 #. The one line under a practice call in an example study plan on a public page: who the learner talks to and what they have to get done.
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.bebi3p"
 msgid "A taxi driver asks where you’re going. Tell them, and agree on a price."
-msgstr ""
+msgstr "Taksówkarz pyta, dokąd jedziesz. Powiedz mu i ustal cenę."
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.ssdCCz"
 msgid "The rent is due even when nobody comes in to eat."
-msgstr ""
+msgstr "Czynsz trzeba płacić, nawet gdy nikt nie przychodzi coś zjeść."
 
 #. A lesson's title in an example study plan built from a biology file, on a public page.
 #: src/demo/demo-other-plans.ts
@@ -1763,7 +1763,7 @@ msgstr "Jak komórki pozyskują energię"
 #: src/demo/demo-other-plans.ts
 msgctxt "marketing.LFEDcD"
 msgid "It keeps the cell together, and still lets the right things in."
-msgstr ""
+msgstr "Utrzymuje komórkę w całości, a jednocześnie przepuszcza to, co trzeba."
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/demo/demo-percent-story.ts
@@ -1866,31 +1866,31 @@ msgstr "Powtórka"
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.zbAPGr"
 msgid "A customer never ordered. Should they still be on your list?"
-msgstr ""
+msgstr "Klient niczego nie zamówił. Czy nadal powinien być na twojej liście?"
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.amV_fv"
 msgid "They’re already asking someone. Find out where."
-msgstr ""
+msgstr "Już kogoś pytają. Dowiedz się, gdzie."
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.tpFy68"
 msgid "The machine only takes coins. Ask at the counter."
-msgstr ""
+msgstr "Automat przyjmuje tylko monety. Zapytaj przy kasie."
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.887yDg"
 msgid "Why does a dim blue light do what a bright red one can’t?"
-msgstr ""
+msgstr "Dlaczego przyćmione niebieskie światło robi coś, czego nie potrafi jaskrawoczerwone?"
 
 #. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
 #: src/demo/demo-plan-covers.ts
 msgctxt "marketing.oBlhoV"
 msgid "Three equations look like a mess. Clear them one row at a time."
-msgstr ""
+msgstr "Trzy równania wyglądają jak bałagan. Uporządkuj je, wiersz po wierszu."
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
