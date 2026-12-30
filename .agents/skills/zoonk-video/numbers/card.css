@@ -39,19 +39,6 @@ body {
   font-family: "Geist", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-#card[data-scheme="light"] {
-  --page: #fff;
-  --text: oklch(0.185 0.004 286);
-  --soft: oklch(0.505 0.012 286);
-  --quiet: oklch(0.6 0.01 286);
-  --before: oklch(0.8 0.006 286);
-  --rule: oklch(0 0 0 / 7%);
-  --tile-rule: oklch(0 0 0 / 12%);
-  --glow: oklch(0.96 0.003 286);
-  --panel: oklch(0.975 0.002 286);
-  --bad: oklch(0.52 0.2 25);
-  --good: oklch(0.47 0.11 165);
-}
 :where(#card *) {
   margin: 0;
   padding: 0;
@@ -102,7 +89,7 @@ h1 .line {
   display: none;
 }
 .code {
-  align-self: start;
+  align-content: center;
   padding: 36px 40px;
   border: 1px solid var(--tile-rule);
   border-radius: 20px;
@@ -123,8 +110,9 @@ h1 .line {
 .chart-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 24px;
+  height: 28px;
   margin-bottom: 22px;
 }
 .chart-title {
@@ -157,9 +145,6 @@ h1 .line {
   column-gap: 20px;
   padding: 13px 0;
   border-top: 1px solid var(--rule);
-}
-.row:first-child {
-  border-top: 0;
 }
 .label {
   font-size: 24px;
@@ -210,11 +195,28 @@ h1 .line {
   display: grid;
   grid-auto-rows: min-content;
   row-gap: 34px;
-  padding-top: 44px;
+  /* The first number's line meets the first row's. */
+  padding-top: 50px;
 }
 .stat {
-  border-top: 1px solid var(--tile-rule);
+  border-top: 1px solid var(--rule);
   padding-top: 18px;
+}
+/* Beside code, each number is a box, and the boxes end where the panel does. */
+#card.has-code .body {
+  column-gap: 20px;
+  align-content: start;
+}
+#card.has-code .stats {
+  grid-auto-rows: 1fr;
+  row-gap: 20px;
+  padding-top: 0;
+}
+#card.has-code .stat {
+  padding: 26px 32px;
+  border: 1px solid var(--tile-rule);
+  border-radius: 20px;
+  background: var(--panel);
 }
 .num {
   font-size: 56px;

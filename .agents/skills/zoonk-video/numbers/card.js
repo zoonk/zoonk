@@ -1,5 +1,5 @@
 // Draws a card from its data file: a chart (see next-16-5.js) or a panel of code (see pipefail.js):
-//   card.html?card=<data file>&lang=en&scheme=dark
+//   card.html?card=<data file>&lang=en
 // window.__ready resolves to the problems found once the fonts are in: a block whose words overflow it
 // or anything that reaches past the card's margins. render.mjs refuses a card with any.
 const LOCALES = { en: "en-US", pt: "pt-BR" };
@@ -7,7 +7,6 @@ const MINUS = "−";
 
 const params = new URLSearchParams(location.search);
 const lang = params.get("lang") ?? "en";
-const scheme = params.get("scheme") ?? "dark";
 
 function load(src) {
   return new Promise((resolve, reject) => {
@@ -90,7 +89,6 @@ function draw(data) {
     throw new Error(`${data.name} (${lang}) needs either rows for a chart or code for a panel`);
   }
   const card = document.getElementById("card");
-  card.dataset.scheme = scheme;
 
   for (const node of card.querySelectorAll("[data-copy]")) {
     node.innerHTML = copy[node.dataset.copy] ?? "";

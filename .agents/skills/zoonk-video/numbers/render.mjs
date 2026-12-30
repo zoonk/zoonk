@@ -1,10 +1,9 @@
 /**
- * Cards from their data files, in every scheme and language:
+ * Cards from their data files, in every language:
  *
- *   node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> [--card <another>] --out <folder>
- *     [--langs en,pt] [--schemes dark,light]
+ *   node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> [--card <another>] --out <folder> [--langs en,pt]
  *
- * Writes `<out>/<lang>/<name>-<black|light>.png` at 1600×900, drawn at 2x and reduced, with a 400 px copy
+ * Writes `<out>/<lang>/<name>.png` at 1600×900, drawn at 2x and reduced, with a 400 px copy
  * in `<out>/check/`. A card whose words overflow saves nothing.
  */
 import { mkdir } from "node:fs/promises";
@@ -16,7 +15,6 @@ import sharp from "sharp";
 import { z } from "zod";
 
 const [WIDTH, HEIGHT] = [1600, 900];
-const NAMES = { dark: "black", light: "light" };
 const CHECK_WIDTH = 400;
 
 const { values } = parseArgs({
@@ -24,7 +22,6 @@ const { values } = parseArgs({
     card: { multiple: true, type: "string" },
     langs: { default: "en,pt", type: "string" },
     out: { type: "string" },
-    schemes: { default: "dark", type: "string" },
   },
 });
 
@@ -37,26 +34,23 @@ if (!values.card || !values.out) {
 const out = resolve(values.out);
 const cards = values.card.map((file) => pathToFileURL(resolve(file)).href);
 const page = pathToFileURL(join(import.meta.dirname, "card.html")).href;
-const schemes = z.array(z.enum(["dark", "light"])).parse(values.schemes.split(","));
 
-const jobs = cards.flatMap((card) =>
-  values.langs.split(",").flatMap((lang) => schemes.map((scheme) => ({ card, lang, scheme }))),
-);
+const jobs = cards.flatMap((card) => values.langs.split(",").map((lang) => ({ card, lang })));
 
 const browser = await chromium.launch({ args: ["--force-color-profile=srgb"] });
 const shots = [];
 const failures = [];
 
 try {
-  for (const { card, lang, scheme } of jobs) {
+  for (const { card, lang } of jobs) {
     const viewport = { height: HEIGHT, width: WIDTH };
     const tab = await browser.newPage({ deviceScaleFactor: 2, viewport });
-    await tab.goto(`${page}?${new URLSearchParams({ card, lang, scheme })}`);
+    await tab.goto(`${page}?${new URLSearchParams({ card, lang })}`);
 
     const problems = z.array(z.string()).parse(await tab.evaluate("window.__ready"));
     const name = z.string().parse(await tab.evaluate("window.NUMBERS.name"));
-    failures.push(...problems.map((problem) => `${name} ${lang} ${scheme}: ${problem}`));
-    const file = `${name}-${NAMES[scheme]}.png`;
+    failures.push(...problems.map((problem) => `${name} ${lang}: ${problem}`));
+    const file = `${name}.png`;
     shots.push({ file, image: await tab.screenshot(), lang });
     await tab.close();
   }

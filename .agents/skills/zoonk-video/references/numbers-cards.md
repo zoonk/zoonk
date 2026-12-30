@@ -15,7 +15,7 @@ A moment in the app is a [social picture](../../zoonk-social-post/references/pic
 4. **The method in the footer** of a card with numbers: what ran, how many times, on what, in a line or two, so nobody reads it as a general benchmark. The card puts zoonk.com and the logo in the corner.
 5. **Names a stranger knows:** "Web app", not the repository's name for it.
 
-**Black is the default:** a card is mostly type. Light (`--schemes light,dark`) suits a light page's feed. The chart's two greys are emphasis, not identities, so every bar carries its value and the legend names both series.
+**Always black,** with no light version. The chart's two greys are emphasis, not identities, so every bar carries its value and the legend names both series.
 
 ## Making one
 
@@ -24,7 +24,7 @@ A moment in the app is a [social picture](../../zoonk-social-post/references/pic
 3. **Render** every card of the thread, in every language:
 
 ```sh
-node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> --card <another> --out <dir>   # <dir>/<lang>/<name>-black.png
+node .agents/skills/zoonk-video/numbers/render.mjs --card <data file> --card <another> --out <dir>   # <dir>/<lang>/<name>.png
 ```
 
 Narrow a try with `--langs en`. Each card renders at 2× and is reduced to its exact size; `<dir>/check/` holds a 400 px copy of each.
