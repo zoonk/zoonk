@@ -26,8 +26,8 @@ export function isUploadedPicture(url: string | null, userId: string): url is st
 }
 
 /**
- * The one Google gave their account when they signed up. It can be on their page once it's copied to
- * ours, checked as any other: others never see it before that.
+ * The one Google gave their account when they signed up. It's their photo, but others never see it at
+ * this address: `keepGooglePhoto` checks it and makes it ours first.
  */
 export function isGooglePicture(url: string | null): url is string {
   if (url === null || !URL.canParse(url)) {

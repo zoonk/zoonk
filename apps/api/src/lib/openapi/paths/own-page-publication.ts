@@ -98,7 +98,7 @@ export const ownPagePublicationPaths = {
     },
     put: {
       description:
-        "Lets others read what the page shows, once its words pass a check, and with them the photo from the person's Google account when that's the one they have. One that doesn't pass is left off. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
+        "Lets others read what the page shows, once its words pass a check. A photo from the person's Google account follows within moments, once it's checked too. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
       operationId: "publishOwnPage",
       requestBody: jsonBody(pagePublicationInputSchema),
       responses: {

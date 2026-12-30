@@ -22924,7 +22924,7 @@
         }
       },
       "patch": {
-        "description": "Changes the words and switches at the top of the page. Turning on a photo from the person's Google account, on a page that's public already, copies and checks it as `PUT /me/page/photo` does.",
+        "description": "Changes the words and switches at the top of the page. A photo from the person's Google account, turned on over a public page, shows to others within moments, once it's checked.",
         "operationId": "updateOwnPage",
         "security": [
           {
@@ -23020,7 +23020,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved. `PICTURE_REFUSED`: the photo can't be on a public page. `PICTURE_UNREADABLE`: Google no longer has it",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -26259,7 +26259,7 @@
         }
       },
       "put": {
-        "description": "Lets others read what the page shows, once its words pass a check, and with them the photo from the person's Google account when that's the one they have. One that doesn't pass is left off. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
+        "description": "Lets others read what the page shows, once its words pass a check. A photo from the person's Google account follows within moments, once it's checked too. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
         "operationId": "publishOwnPage",
         "security": [
           {
@@ -100242,7 +100242,7 @@
               "shown",
               "needsUpload"
             ],
-            "description": "`needsUpload` when they have none. One from their Google account counts as theirs: publishing the page, or `showsPhoto` on a public one, checks it as an upload is"
+            "description": "`needsUpload` when they have none. One from their Google account counts as theirs. On a public page others see it within moments, once it's checked as an upload is, and it turns `hidden` when it can't be public"
           },
           "photoUrl": {
             "nullable": true,

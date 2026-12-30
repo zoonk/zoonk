@@ -133,10 +133,6 @@ export function useOutcomeWords(): Record<OwnPageOutcome["status"], string | nul
       description: "When somebody changed their public page too many times today.",
       message: "That’s a lot of changes for one day. Try again tomorrow.",
     }),
-    pictureRefused: t({
-      description: "When a picture somebody chose for their public page breaks the rules.",
-      message: "That picture can’t go on a public page. Try another one.",
-    }),
     refused: t({
       description:
         "When words somebody wrote for their public page break the rules, such as an insult.",

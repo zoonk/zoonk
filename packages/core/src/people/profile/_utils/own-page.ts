@@ -112,17 +112,13 @@ function getState(profile: Profile | null) {
 function getPhotoState({
   id,
   image,
-  isPublic,
   showsPhoto,
-}: Pick<PageRows, "id" | "image"> & { isPublic: boolean; showsPhoto: boolean }) {
-  const isOurs = isUploadedPicture(image, id);
-
-  if (!isOurs && !isGooglePicture(image)) {
+}: Pick<PageRows, "id" | "image"> & { showsPhoto: boolean }) {
+  if (!isUploadedPicture(image, id) && !isGooglePicture(image)) {
     return "needsUpload";
   }
 
-  // On a public page, others see Google's only once it's copied.
-  return showsPhoto && (isOurs || !isPublic) ? "shown" : "hidden";
+  return showsPhoto ? "shown" : "hidden";
 }
 
 /** Whether staff still have the owner's request to look again at the page they took down. */
@@ -203,12 +199,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     name: page.name,
     // As others read it: it's also over the code they hold up for somebody to scan.
     now: findNow(page.profileRoles.filter(({ isShown }) => isShown)),
-    photoState: getPhotoState({
-      id: page.id,
-      image: page.image,
-      isPublic: Boolean(page.profile?.publishedAt),
-      showsPhoto: profile.showsPhoto,
-    }),
+    photoState: getPhotoState({ id: page.id, image: page.image, showsPhoto: profile.showsPhoto }),
     photoUrl: page.image,
     place: profile.place,
     projects: page.projects.map((project) => toOwnProject({ page, project })),

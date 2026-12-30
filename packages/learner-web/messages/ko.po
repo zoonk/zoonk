@@ -2312,13 +2312,6 @@ msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "하루에 변경이 너무 많아요. 내일 다시 시도해 보세요."
 
-#. When a picture somebody chose for their public page breaks the rules.
-#: src/people/own/own-page-context.tsx
-#: src/people/own/use-picture-outcome.ts
-msgctxt "AtLBJ6"
-msgid "That picture can’t go on a public page. Try another one."
-msgstr "이 이미지는 공개 페이지에 사용할 수 없어요. 다른 이미지를 사용해 보세요."
-
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
@@ -2732,6 +2725,12 @@ msgstr "이력서를 읽을 수 없어요. 다시 시도하거나 여기에서 �
 msgctxt "GpjBkm"
 msgid "That’s a lot of files for one day. Try again tomorrow."
 msgstr "오늘은 파일을 많이 올리셨어요. 내일 다시 시도해 보세요."
+
+#. When a picture somebody chose for their public page breaks the rules.
+#: src/people/own/use-picture-outcome.ts
+msgctxt "AtLBJ6"
+msgid "That picture can’t go on a public page. Try another one."
+msgstr "이 이미지는 공개 페이지에 사용할 수 없어요. 다른 이미지를 사용해 보세요."
 
 #. When a file somebody chose as a picture isn't one we can open.
 #: src/people/own/use-picture-outcome.ts
