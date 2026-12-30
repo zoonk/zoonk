@@ -14,6 +14,7 @@ import { getBrandWords } from "./brand-words";
 import { type BrandProductSummary, type BrandSummary } from "./contract";
 
 export type PublicBrand = BrandSummary & {
+  hasCourses: boolean;
   isListed: boolean;
   productNames: string[];
   products: BrandProductSummary[];
@@ -40,6 +41,7 @@ export function getPublicBrandWhere(language?: string) {
 }
 
 export function toSummary({
+  hasCourses: _hasCourses,
   isListed: _isListed,
   productNames: _productNames,
   products: _products,
@@ -80,16 +82,16 @@ async function readBrands({
   return brands
     .map(({ products: offered, ...brand }) => {
       const products = offered.map((product) => toListedProduct(product));
+      const hasCourses = brand.courses.length > 0;
 
       return {
         color: getMarkColor(brand),
         domain: brand.domain,
+        hasCourses,
         id: brand.id,
         isClaimed: isClaimed(brand),
         isListed:
-          products.length > 0 ||
-          brand.courses.length > 0 ||
-          (isClaimed(brand) && brand.brandOpenings.length > 0),
+          products.length > 0 || hasCourses || (isClaimed(brand) && brand.brandOpenings.length > 0),
         isVerified: brand.domain !== null && subscribed.has(brand.id),
         line: getPageLine({ page: brand.brandPages[0], products }),
         logo: brand.logo,

@@ -53,7 +53,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: { allow: variants.allow, disallow, userAgent: "*" },
     sitemap: [
       `${SITE_URL}/sitemap.xml`,
-      ...getSitemapUrls("brands"),
       ...getSitemapUrls("courses"),
       ...getSitemapUrls("library-chapters"),
       ...getSitemapUrls("library-lessons"),

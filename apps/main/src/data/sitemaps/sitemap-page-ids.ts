@@ -1,6 +1,5 @@
 /** Fixed so a row's page never changes. Raising one moves rows between pages once, until search engines reread robots.txt. */
 export const SITEMAP_PAGES = {
-  brands: 1,
   courses: 1,
   "library-chapters": 8,
   "library-lessons": 32,
