@@ -2114,24 +2114,24 @@ msgstr "Das lernst du in dieser Lektion"
 #: src/lesson/_components/product-picture.tsx
 msgctxt "J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "Abspielen"
 
 #: src/lesson/_components/product-picture.tsx
 msgctxt "Jh5_wi"
 msgid "Press here to go on"
-msgstr ""
+msgstr "Hier auswählen, um fortzufahren"
 
 #. Read by screen readers before what one way of doing something does well.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "6_o_hX"
 msgid "Good for:"
-msgstr ""
+msgstr "Gut für:"
 
 #. Read by screen readers before where one way of doing something falls short.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "GB09c-"
 msgid "Stops at:"
-msgstr ""
+msgstr "Grenzen:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx

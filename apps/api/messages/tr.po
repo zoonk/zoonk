@@ -501,7 +501,7 @@ msgstr "Devam et"
 #: src/lib/brands/setup-email.ts
 msgctxt "kNHAZv"
 msgid "The {company} page isn’t live yet"
-msgstr ""
+msgstr "{company} sayfası henüz yayında değil"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

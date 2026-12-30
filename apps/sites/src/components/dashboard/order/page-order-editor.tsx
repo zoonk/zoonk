@@ -80,7 +80,7 @@ function ProductOrder({
 
   const howToTitle = t({
     description:
-      "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.",
+      "Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.",
     message: "How to",
   });
 

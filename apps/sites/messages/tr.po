@@ -127,7 +127,6 @@ msgstr "Ayarlar"
 #: src/app/[host]/[lang]/dashboard/lessons/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/lessons/page.tsx
 #: src/components/dashboard/courses/course-frame.tsx
-#: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/sources/document-facts.tsx
@@ -146,7 +145,7 @@ msgstr "Burada sen yazmadıysan, ilk kişi bu dersi açtığında Zoonk yazar."
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "89ndbJ"
 msgid "New course for your team"
-msgstr ""
+msgstr "Ekibin için yeni kurs"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 msgctxt "aE2rmH"
@@ -176,7 +175,7 @@ msgstr "İş ilanı ekle"
 #. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "2_2yg-"
@@ -200,7 +199,7 @@ msgstr "Panel"
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "NhP0F6"
 msgid "Order and topics"
-msgstr ""
+msgstr "Sıralama ve konular"
 
 #: src/app/[host]/[lang]/dashboard/lessons/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
@@ -215,13 +214,13 @@ msgstr "Yeni ders"
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "k3e9NK"
 msgid "What should people get from it?"
-msgstr ""
+msgstr "İnsanlar bundan ne kazanmalı?"
 
 #. What a person pastes into their own AI, such as Claude, to have it make a lesson. {company} is the company and {address} its page, like acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
 msgctxt "oP3OI1"
 msgid "Make a lesson for {company}’s Zoonk page, {address}. Look at what people ask and the lessons we have, then suggest one. Once I agree, do that task in our product yourself, save a picture at each step, and give me the link to approve it."
-msgstr ""
+msgstr "{company} adlı şirketin {address} adresindeki Zoonk sayfası için bir ders hazırla. İnsanların neler sorduğuna ve elimizdeki derslere bakıp bir ders öner. Ben onaylayınca ürünümüzde bu işi kendin yap, her adımda bir görsel kaydet ve onaylamam için bana bağlantıyı gönder."
 
 #. Title of the page with a request to paste into your own AI, such as Claude, so it makes a new lesson. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
@@ -238,7 +237,7 @@ msgstr "Kurs sayfaları"
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "iSMliS"
 msgid "Your page is live"
-msgstr ""
+msgstr "Sayfan yayında"
 
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/app/[host]/[lang]/dashboard/pictures/[askId]/page.tsx
@@ -263,8 +262,9 @@ msgstr "{count, plural, one {# kişi daha adını paylaşmadı} other {# kişi d
 #: src/app/[host]/[lang]/dashboard/pictures/[askId]/page.tsx
 msgctxt "vj6MUR"
 msgid "Pictures for your lesson"
-msgstr ""
+msgstr "Dersin için görseller"
 
+#. [asked-questions] What people sent a company from its page, as a page of its dashboard.
 #: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
@@ -272,7 +272,7 @@ msgstr ""
 #: src/components/dashboard/lessons/people-asked.tsx
 msgctxt "KV_9Hv"
 msgid "Questions"
-msgstr ""
+msgstr "Sorular"
 
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 msgctxt "EqVBHq"
@@ -519,7 +519,7 @@ msgstr "{company} ne iş yapıyor?"
 #: src/components/unclaimed-state.tsx
 msgctxt "vClYib"
 msgid "We can’t make a page for {website}"
-msgstr ""
+msgstr "{website} için sayfa oluşturamıyoruz"
 
 #: src/app/site-document.tsx
 #: src/components/dashboard/more-tab.tsx
@@ -806,12 +806,12 @@ msgstr "{count, plural, one {# destek talebi} other {# destek talebi}}"
 #: src/components/dashboard/asked-count.tsx
 msgctxt "L8WM60"
 msgid "about {count, plural, one {# time} other {# times}}"
-msgstr ""
+msgstr "yaklaşık {count, plural, one {# kez} other {# kez}}"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "lIEwYT"
 msgid "{count, plural, one {# time} other {# times}}"
-msgstr ""
+msgstr "{count, plural, other {# kez}}"
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/payment-failed.tsx
@@ -1179,7 +1179,7 @@ msgstr "Zihin haritasını sil"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/products/product-picture.tsx
 #: src/components/dashboard/products/product-screen.tsx
 msgctxt "xrk6zg"
@@ -1223,7 +1223,7 @@ msgstr "Sütun {number, number}"
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/your-page/page-form.tsx
@@ -1246,7 +1246,7 @@ msgstr "Göster"
 
 #. Takes a course off a company's page.
 #: src/components/dashboard/courses/course-actions.tsx
-#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/order/lesson-order-row.tsx
 msgctxt "VA_Z1S"
 msgid "Hide"
 msgstr "Gizle"
@@ -1254,9 +1254,9 @@ msgstr "Gizle"
 #: src/components/dashboard/courses/course-actions.tsx
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/courses/lesson-actions.tsx
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
+#: src/components/dashboard/order/lesson-order-row.tsx
+#: src/components/dashboard/order/topic-rows.tsx
 msgctxt "gipTS-"
 msgid "Change “{title}”"
 msgstr "“{title}” öğesini değiştir"
@@ -1323,16 +1323,10 @@ msgid "Add a chapter"
 msgstr "Ünite ekle"
 
 #: src/components/dashboard/courses/course-screen.tsx
-#: src/components/dashboard/courses/other-courses.tsx
+#: src/components/dashboard/courses/team-courses.tsx
 msgctxt "k6pQyM"
 msgid "Your team only"
 msgstr "Yalnızca ekibine açık"
-
-#. The line under a course's title on a company's page.
-#: src/components/dashboard/courses/course-words.tsx
-msgctxt "iSnOEa"
-msgid "The line under its title"
-msgstr "Başlığının altındaki açıklama"
 
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
@@ -1352,12 +1346,6 @@ msgctxt "SVwJTM"
 msgid "Export"
 msgstr "Dışa aktar"
 
-#. Title of the folded list of courses a company took off its page.
-#: src/components/dashboard/courses/hidden-courses.tsx
-msgctxt "ThUvIL"
-msgid "Hidden"
-msgstr "Gizlenenler"
-
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "PNjWPP"
@@ -1366,24 +1354,13 @@ msgstr "Ders silindi"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/settings/page-address.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Kaydet"
-
-#: src/components/dashboard/courses/other-courses.tsx
-msgctxt "wvpAzz"
-msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, one {# kişi} other {# kişi}}"
-
-#. Title of a company's courses that customers can't see on its page yet.
-#: src/components/dashboard/courses/other-courses.tsx
-msgctxt "APSWKf"
-msgid "Not on your page"
-msgstr "Sayfanda yok"
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1394,52 +1371,6 @@ msgstr "Dersleri planlıyoruz…"
 msgctxt "a6aZVO"
 msgid "We couldn’t plan these lessons."
 msgstr "Bu dersleri planlayamadık."
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/private-bar.tsx
-#: src/components/setup/first-lesson.tsx
-#: src/components/setup/is-this-you.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Düzenle"
-
-#. Over the topics a course on a company's page can be on.
-#: src/components/dashboard/courses/page-course-row.tsx
-msgctxt "courseTopic"
-msgid "Topic"
-msgstr "Konu"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/products/product-rows.tsx
-#: src/components/dashboard/your-page/links-field.tsx
-msgctxt "rGhJSn"
-msgid "Move “{title}”"
-msgstr "“{title}” kursunu taşı"
-
-#. Over the courses that teach how to use one of a company's products. {product} is its name.
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "q3MMDe"
-msgid "Start here: {product}"
-msgstr "Buradan başla: {product}"
-
-#. The first topic of a company's courses, which teach how to use its products, in order.
-#: src/components/dashboard/courses/page-courses.tsx
-#: src/components/dashboard/page-preview.tsx
-msgctxt "xmtnm9"
-msgid "Start here"
-msgstr "Buradan başla"
-
-#. Over a company's courses that aren't on any of its page's topics.
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "Rhenwx"
-msgid "No topic"
-msgstr "Konu yok"
-
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "xJmzNe"
-msgid "Add a topic"
-msgstr "Konu ekle"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1482,43 +1413,6 @@ msgctxt "UTFsoN"
 msgid "Study"
 msgstr "Çalışma"
 
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "X1JV3G"
-msgid "Topic added"
-msgstr "Konu eklendi"
-
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "ngaVsi"
-msgid "Rename topic"
-msgstr "Konuyu yeniden adlandır"
-
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "6841ph"
-msgid "New topic"
-msgstr "Yeni konu"
-
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "LZhyik"
-msgid "You already have this topic."
-msgstr "Bu konu zaten var."
-
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "Yeniden adlandır"
-
-#. [company-content] Takes something off a company's page.
-#. [company-content] Takes one line out of a job.
-#. [company-content] Takes the picture beside a name off a company's page.
-#. [company-content] Takes a website or a file out of a company's sources.
-#: src/components/dashboard/courses/topic-heading.tsx
-#: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/sources/document-actions.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Kaldır"
-
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
@@ -1535,7 +1429,7 @@ msgid "A course needs a lesson. Delete the course instead."
 msgstr "Bir kursta en az bir ders olmalı. Onun yerine kursu sil."
 
 #: src/components/dashboard/courses/use-course-edits.ts
-#: src/components/dashboard/courses/use-page-courses.ts
+#: src/components/dashboard/order/use-page-order.ts
 #: src/components/dashboard/products/product-rows.tsx
 msgctxt "3hIC51"
 msgid "New order saved"
@@ -1551,24 +1445,6 @@ msgstr "Yeni sıralama kaydedildi"
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "İşlem gerçekleşmedi. Tekrar dene."
-
-#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
-#: src/components/dashboard/courses/use-page-courses.ts
-msgctxt "prbqrl"
-msgid "Moved to {topic}"
-msgstr "{topic} konusuna taşındı"
-
-#. Once a course left its topic on a company's page.
-#: src/components/dashboard/courses/use-page-courses.ts
-msgctxt "tJD2B0"
-msgid "Moved"
-msgstr "Yeri değişti"
-
-#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
-#: src/components/dashboard/courses/use-page-courses.ts
-msgctxt "9utLdp"
-msgid "Topic removed"
-msgstr "Konu kaldırıldı"
 
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
@@ -1648,7 +1524,7 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr "İndir"
 
-#. Over the button that shares a company's academy, which nobody has opened yet.
+#. Over the button that shares a company's page, which nobody has opened yet.
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "ykxqoF"
 msgid "Send it to your customers"
@@ -1675,7 +1551,7 @@ msgstr "Poster yazdır"
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "6gLj8S"
 msgid "change my delivery address"
-msgstr ""
+msgstr "teslimat adresimi değiştirmek"
 
 #. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
 #: src/components/dashboard/home-card-pictures.tsx
@@ -1713,10 +1589,12 @@ msgctxt "yFe6xf"
 msgid "Help people prepare for your jobs"
 msgstr "İnsanların iş ilanlarına hazırlanmasına yardım et"
 
+#. The button that starts a company's first lesson about its product, made of its own pictures.
 #: src/components/dashboard/home-cards.tsx
-msgctxt "5r7zpu"
-msgid "Change any lesson"
-msgstr "Her dersi değiştir"
+#: src/components/setup/first-lesson.tsx
+msgctxt "9ZZ_xa"
+msgid "Make your first lesson"
+msgstr "İlk dersini oluştur"
 
 #. What a company can do with its academy: read which problems its customers bring most.
 #: src/components/dashboard/home-cards.tsx
@@ -1917,10 +1795,30 @@ msgid "Add a web address, such as example.com/careers."
 msgstr "example.com/careers gibi bir web adresi ekle."
 
 #: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/jobs/taught-in.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
 msgstr "“{title}” dersini kaldır"
+
+#. [company-content] Takes one line out of a job.
+#. [company-content] Takes something off a company's page.
+#. [company-content] Takes the picture beside a name off a company's page.
+#. [company-content] Takes a website or a file out of a company's sources.
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/order/topic-rows.tsx
+#: src/components/dashboard/picture-field.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/order/lesson-order-row.tsx
+#: src/components/dashboard/order/topic-rows.tsx
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "rGhJSn"
+msgid "Move “{title}”"
+msgstr "“{title}” kursunu taşı"
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
@@ -2083,18 +1981,6 @@ msgctxt "IFo1oo"
 msgid "Year"
 msgstr "Yıl"
 
-#. Before the names of the courses that teach what a job asks for.
-#: src/components/dashboard/jobs/taught-in.tsx
-msgctxt "3rTMRY"
-msgid "Taught in"
-msgstr "Şu derslerde:"
-
-#. [lesson-course] A company's course of lessons.
-#: src/components/dashboard/jobs/taught-in.tsx
-msgctxt "lessonCourse"
-msgid "Course"
-msgstr "Kurs"
-
 #: src/components/dashboard/lessons/ask-your-ai.tsx
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "p556q3"
@@ -2121,72 +2007,72 @@ msgstr "isteği"
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
-msgstr ""
+msgstr "Bağlantıyı kopyala"
 
 #. Where a price goes, for the first one.
 #: src/components/dashboard/lessons/drafted/draft-price.tsx
 msgctxt "tf1lIh"
 msgid "Free"
-msgstr ""
+msgstr "Ücretsiz"
 
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "aH_7vI"
 msgid "Film it once"
-msgstr ""
+msgstr "Bir kez çek"
 
 #. {price} is an estimate, such as “About $0.10”, or “Free”.
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "agYsXH"
 msgid "We cut your video into steps · {price}"
-msgstr ""
+msgstr "Videonu adımlara ayırıyoruz · {price}"
 
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "9Q9FIe"
 msgid "Use a help page"
-msgstr ""
+msgstr "Yardım sayfası kullan"
 
 #. A help page the company already has. {price} is an estimate, such as “About $0.05”, or “Free”.
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "ekNpDz"
 msgid "Its pictures and steps become a draft · {price}"
-msgstr ""
+msgstr "Görselleri ve adımları taslağa dönüştür · {price}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "pU_VB2"
 msgid "That didn’t work, and it cost nothing. Try again."
-msgstr ""
+msgstr "İşe yaramadı ama hiçbir ücret alınmadı. Tekrar dene."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "LvdvBc"
 msgid "Your monthly limit is full. An owner can raise it in Billing."
-msgstr ""
+msgstr "Aylık sınırın doldu. Bir sahip, Faturalandırma’dan sınırı artırabilir."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "6s8YL5"
 msgid "That’s all for today. Try again tomorrow."
-msgstr ""
+msgstr "Bugünlük bu kadar. Yarın tekrar dene."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "u2lweY"
 msgid "That page has no pictures to show. Film it once instead."
-msgstr ""
+msgstr "Bu sayfada gösterilecek görsel yok. Onun yerine bir kez çek."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "wb473Q"
 msgid "None of that page’s pictures show how to do it. Film it once instead."
-msgstr ""
+msgstr "Bu sayfadaki görsellerin hiçbiri nasıl yapılacağını göstermiyor. Onun yerine bir kez çek."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "2PfUir"
 msgid "We couldn’t see anything being done. Film your product in use, start to finish."
-msgstr ""
+msgstr "Yapılan bir şey göremedik. Ürününün kullanımını baştan sona çek."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "COwTtB"
 msgid "This is taking a while. Your draft will be in Lessons."
-msgstr ""
+msgstr "Bu biraz uzun sürüyor. Taslağın Dersler’de olacak."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2198,164 +2084,164 @@ msgstr "Ders yazmak ve değiştirmek için abone ol."
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "Zlia9D"
 msgid "That’s over 3 minutes. Film just one thing."
-msgstr ""
+msgstr "3 dakikadan uzun. Yalnızca tek bir şeyi çek."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "ZjGEvm"
 msgid "We couldn’t open that page. It has to open for anyone, without signing in."
-msgstr ""
+msgstr "Bu sayfayı açamadık. Oturum açmadan herkesin erişebilmesi gerekiyor."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "zMvXYw"
 msgid "We couldn’t open that video. Try another one."
-msgstr ""
+msgstr "Bu videoyu açamadık. Başka bir video dene."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "GBDBSJ"
 msgid "This browser can’t open that video. Try another one."
-msgstr ""
+msgstr "Bu tarayıcı bu videoyu açamıyor. Başka bir video dene."
 
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "CcfDwi"
 msgid "Taking the pictures"
-msgstr ""
+msgstr "Görseller alınıyor"
 
 #. While a device goes through the video someone chose.
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "d7X14c"
 msgid "Going through your video"
-msgstr ""
+msgstr "Videon inceleniyor"
 
 #. While our AI looks for the steps in a recording or a help page.
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "hAnfxB"
 msgid "Finding the steps"
-msgstr ""
+msgstr "Adımlar bulunuyor"
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "h1cPcf"
 msgid "We get still pictures from it, never the video."
-msgstr ""
+msgstr "Videodan yalnızca sabit görseller alıyoruz, videonun kendisini değil."
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"
 msgid "Another video"
-msgstr ""
+msgstr "Başka video"
 
 #. Has our AI make the draft of a lesson. {price} is an estimate, such as “About $0.10”, or “Free”.
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "IJR_w_"
 msgid "Make a draft · {price}"
-msgstr ""
+msgstr "Taslak oluştur · {price}"
 
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "j3L5be"
 msgid "Address of the help page"
-msgstr ""
+msgstr "Yardım sayfasının adresi"
 
 #. Example of the address of a company's help page.
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "MublgL"
 msgid "help.yoursite.com/send-an-invoice"
-msgstr ""
+msgstr "help.yoursite.com/send-an-invoice"
 
 #: src/components/dashboard/lessons/drafted/language-drawer.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "Tf2yMT"
 msgid "Another language"
-msgstr ""
+msgstr "Başka dil"
 
 #. Before a lesson's words are written in another language. {price} is an estimate, such as “About $0.01”.
 #: src/components/dashboard/lessons/drafted/language-drawer.tsx
 msgctxt "suOmE2"
 msgid "The words change. What’s inside your pictures stays as it is. {price}"
-msgstr ""
+msgstr "Kelimeler değişir. Görsellerinin içeriği aynı kalır. {price}"
 
 #. Above a button to choose a video again: our AI found the steps in it, and only that person's device has the pictures. {title} is a lesson's name.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "XCYbxj"
 msgid "“{title}” needs its video again"
-msgstr ""
+msgstr "“{title}” için videoyu yeniden seçmen gerekiyor"
 
 #. Gives up on a draft that waits for its video.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "Ah3B7w"
 msgid "Give up on this draft"
-msgstr ""
+msgstr "Bu taslağı bırak"
 
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "Du5_Sz"
 msgid "Choose the video"
-msgstr ""
+msgstr "Videoyu seç"
 
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "0mWGXd"
 msgid "That’s another video. Choose the one you filmed."
-msgstr ""
+msgstr "Bu başka bir video. Çektiğin videoyu seç."
 
 #. While our AI makes the draft of a lesson. {title} is its name.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "Q21Ymp"
 msgid "Drafting “{title}”"
-msgstr ""
+msgstr "“{title}” adlı dersi hazırlıyoruz"
 
 #. While our AI makes the draft of a lesson nobody named yet.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "DJeIqb"
 msgid "Drafting a lesson"
-msgstr ""
+msgstr "Ders taslağını hazırlıyoruz"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
-msgstr ""
+msgstr "Tek bir işi baştan sona yap. En fazla 3 dakika."
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "sCBCDq"
 msgid "Stop recording"
-msgstr ""
+msgstr "Kaydı durdur"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "UfRQgx"
 msgid "Record your screen"
-msgstr ""
+msgstr "Ekranını kaydet"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "lzKbaw"
 msgid "Open the camera"
-msgstr ""
+msgstr "Kamerayı aç"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "pyoBYv"
 msgid "Choose a video"
-msgstr ""
+msgstr "Bir video seç"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "9JNJ00"
 msgid "It says what’s on your page again"
-msgstr ""
+msgstr "Sayfanda yeniden gösteriliyor"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "lu_Rds"
 msgid "Draft deleted"
-msgstr ""
+msgstr "Taslak silindi"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "JkS37H"
 msgid "Undo"
-msgstr ""
+msgstr "Geri al"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "CnDIiX"
 msgid "See it on your page"
-msgstr ""
+msgstr "Sayfanda gör"
 
 #. Opens the few lessons that go in order with this one.
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "Ompkd7"
 msgid "All of the series"
-msgstr ""
+msgstr "Serinin tüm dersleri"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2366,163 +2252,163 @@ msgstr "Sayfanda göster"
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "zwiAu5"
 msgid "Take it off your page"
-msgstr ""
+msgstr "Sayfandan kaldır"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "h9PV2u"
 msgid "Throw my changes away"
-msgstr ""
+msgstr "Değişikliklerimi sil"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "aYTYmW"
 msgid "Delete this draft"
-msgstr ""
+msgstr "Bu taslağı sil"
 
 #. A lesson nobody named yet.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "TpyDmd"
 msgid "No name yet"
-msgstr ""
+msgstr "Henüz adı yok"
 
 #. Beside a lesson with changes that aren't live.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "PLUzwy"
 msgid "Changed"
-msgstr ""
+msgstr "Değişti"
 
 #. Beside a lesson that isn't on the page yet.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "W6nwjo"
 msgid "Draft"
-msgstr ""
+msgstr "Taslak"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "jsxJIf"
 msgid "{opened} opened, {finished} finished, {wentOn} went to your product"
-msgstr ""
+msgstr "{opened} kez açıldı, {finished} kez tamamlandı, {wentOn} kişi ürününe geçti"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "N7Q20E"
 msgid "Went to your product"
-msgstr ""
+msgstr "Ürününe geçti"
 
 #. On one person's page in a company's dashboard: over the lessons they finished.
 #: src/components/dashboard/lessons/lesson-row.tsx
 #: src/components/dashboard/person-finished.tsx
 msgctxt "EQpfkS"
 msgid "Finished"
-msgstr ""
+msgstr "Tamamlandı"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "Rfvi9_"
 msgid "Last 30 days"
-msgstr ""
+msgstr "Son 30 gün"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "qyeB6-"
 msgid "A problem they have, and your product solving it"
-msgstr ""
+msgstr "Yaşadıkları bir sorun ve ürününün çözümü"
 
 #. One of two kinds of lesson: why a company's product is worth it.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "r51u0C"
 msgid "See why it’s worth it"
-msgstr ""
+msgstr "Neden değerli olduğunu gör"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "Nh23vM"
 msgid "One task, step by step"
-msgstr ""
+msgstr "Tek bir iş, adım adım"
 
 #. One of two kinds of lesson: how to do one thing with a company's product.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "1rslFv"
 msgid "Do something with it"
-msgstr ""
+msgstr "Ürünle bir şey yap"
 
 #. Example of the name of a lesson that sells an invoicing product: a problem its customers know.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "3u2Db7"
 msgid "Get paid without chasing anyone"
-msgstr ""
+msgstr "Kimsenin peşinden koşmadan ödeme al"
 
 #. Example of the name of a lesson on how to do one thing with a product.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "gmRKTF"
 msgid "Send your first invoice"
-msgstr ""
+msgstr "İlk faturanı gönder"
 
 #. The name of a lesson.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "DQkwgQ"
 msgid "Name of the lesson"
-msgstr ""
+msgstr "Dersin adı"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "LJK4VC"
 msgid "Which help page?"
-msgstr ""
+msgstr "Hangi yardım sayfası?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "VACq-V"
 msgid "Show your product doing it"
-msgstr ""
+msgstr "Ürününün bunu nasıl yaptığını göster"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "fK1je8"
 msgid "Show it being done"
-msgstr ""
+msgstr "Nasıl yapıldığını göster"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "vEawmE"
 msgid "Which product?"
-msgstr ""
+msgstr "Hangi ürün?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "zTZTWz"
 msgid "What will be better for them?"
-msgstr ""
+msgstr "Onlar için ne daha iyi olacak?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "hYivb3"
 msgid "What will they be able to do?"
-msgstr ""
+msgstr "Neler yapabilecekler?"
 
 #: src/components/dashboard/lessons/no-lessons.tsx
 msgctxt "Tz8HU1"
 msgid "Show your product doing something. Five screenshots make a lesson."
-msgstr ""
+msgstr "Ürününün bir şey yaptığını göster. Beş ekran görüntüsüyle bir ders hazırlanır."
 
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "tljL2L"
 msgid "More for your lessons"
-msgstr ""
+msgstr "Derslerin için daha fazlası"
 
 #: src/components/dashboard/lessons/people-asked.tsx
 msgctxt "KvBScA"
 msgid "Make a lesson on “{title}”"
-msgstr ""
+msgstr "“{title}” için ders hazırla"
 
 #: src/components/dashboard/lessons/people-asked.tsx
 #: src/components/dashboard/make-lesson.tsx
 msgctxt "yHNala"
 msgid "Make a lesson"
-msgstr ""
+msgstr "Ders hazırla"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J2x_rs"
 msgid "Add photos, screenshots or clips"
-msgstr ""
+msgstr "Fotoğraf, ekran görüntüsü veya video ekle"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "2oq87D"
 msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr ""
+msgstr "Bariz adımları atla. İnsanların tahmin edemeyeceği şeyleri göster."
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr ""
+msgstr "Anlatacağın sırayla"
 
 #: src/components/dashboard/lessons/published-drawer.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2533,18 +2419,18 @@ msgstr "Artık sayfanda"
 #: src/components/dashboard/lessons/published-drawer.tsx
 msgctxt "DoAgAN"
 msgid "Scan to open the lesson"
-msgstr ""
+msgstr "Dersi açmak için tara"
 
 #. Opens the lesson as visitors see it.
 #: src/components/dashboard/lessons/published-drawer.tsx
 msgctxt "Tj-WUd"
 msgid "See it"
-msgstr ""
+msgstr "Görüntüle"
 
 #: src/components/dashboard/lessons/step-back.tsx
 msgctxt "vy_V2a"
 msgid "Back to the question before"
-msgstr ""
+msgstr "Önceki soruya dön"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -2583,7 +2469,7 @@ msgstr "Hangisiyle aynı?"
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "t0ssbi"
 msgid "Search questions"
-msgstr ""
+msgstr "Sorularda ara"
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "VcxM-8"
@@ -2656,17 +2542,87 @@ msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "Talep ekle"
 
-#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
-#: src/components/dashboard/page-preview.tsx
-msgctxt "zQvVDJ"
-msgid "All"
-msgstr "Tümü"
+#. Title of the folded list of courses a company took off its page.
+#: src/components/dashboard/order/hidden-lessons.tsx
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "Gizlenenler"
 
-#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
-#: src/components/dashboard/page-preview.tsx
-msgctxt "uS3qEu"
-msgid "What do you want to do?"
-msgstr "Ne yapmak istiyorsun?"
+#. Over the topics a course on a company's page can be on.
+#: src/components/dashboard/order/lesson-order-row.tsx
+msgctxt "courseTopic"
+msgid "Topic"
+msgstr "Konu"
+
+#. Over a company's courses that aren't on any of its page's topics.
+#: src/components/dashboard/order/lesson-order-row.tsx
+msgctxt "Rhenwx"
+msgid "No topic"
+msgstr "Konu yok"
+
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "1VBd52"
+msgid "How to"
+msgstr "Nasıl yapılır"
+
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "-w3Inz"
+msgid "Why it’s worth it"
+msgstr "Neden değerli"
+
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr "Konular"
+
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "xJmzNe"
+msgid "Add a topic"
+msgstr "Konu ekle"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "X1JV3G"
+msgid "Topic added"
+msgstr "Konu eklendi"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "ngaVsi"
+msgid "Rename topic"
+msgstr "Konuyu yeniden adlandır"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "6841ph"
+msgid "New topic"
+msgstr "Yeni konu"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "LZhyik"
+msgid "You already have this topic."
+msgstr "Bu konu zaten var."
+
+#: src/components/dashboard/order/topic-rows.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
+#: src/components/dashboard/order/use-page-order.ts
+msgctxt "prbqrl"
+msgid "Moved to {topic}"
+msgstr "{topic} konusuna taşındı"
+
+#. Once a course left its topic on a company's page.
+#: src/components/dashboard/order/use-page-order.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "Yeri değişti"
+
+#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
+#: src/components/dashboard/order/use-page-order.ts
+msgctxt "9utLdp"
+msgid "Topic removed"
+msgstr "Konu kaldırıldı"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -2759,48 +2715,48 @@ msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seç."
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "SKcwv_"
 msgid "Keep the clip to 10 seconds and 8 MB."
-msgstr ""
+msgstr "Klip en fazla 10 saniye ve 8 MB olmalı."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "s-jBnt"
 msgid "We couldn’t open that clip. Try an MP4."
-msgstr ""
+msgstr "Bu klibi açamadık. MP4 dosyası dene."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "W0YVqt"
 msgid "Your company sent many pictures today. Try again tomorrow."
-msgstr ""
+msgstr "Şirketin bugün çok fazla fotoğraf gönderdi. Yarın tekrar dene."
 
 #. Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "gcuDcH"
 msgid "Sent"
-msgstr ""
+msgstr "Gönderildi"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "UnzLRK"
 msgid "Change the picture for “{shows}”"
-msgstr ""
+msgstr "“{shows}” için görseli değiştir"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "mfHjAA"
 msgid "Choose the picture for “{shows}”"
-msgstr ""
+msgstr "“{shows}” için görsel seç"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "BY343C"
 msgid "Change"
-msgstr ""
+msgstr "Değiştir"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "P_Mtqo"
 msgid "Your AI has them all. Tell it you’re done."
-msgstr ""
+msgstr "Yapay zekân tüm fotoğrafları aldı. İşin bittiğini söyle."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "6FaWd9"
 msgid "{count, plural, =0 {Send} one {Send # picture} other {Send # pictures}}"
-msgstr ""
+msgstr "{count, plural, =0 {Gönder} one {# fotoğraf gönder} other {# fotoğraf gönder}}"
 
 #: src/components/dashboard/products/add-product.tsx
 msgctxt "tPTp_L"
@@ -2948,7 +2904,7 @@ msgstr "Hazırlanıyor"
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "HmlL7u"
 msgid "{times, plural, one {# question in this language} other {# questions in this language}}"
-msgstr ""
+msgstr "{times, plural, one {Bu dilde # soru} other {Bu dilde # soru}}"
 
 #: src/components/dashboard/settings/outside-tool-row.tsx
 msgctxt "sqZ1KN"
@@ -3409,7 +3365,7 @@ msgstr "Bugün daha fazla dosya alamıyoruz. Yarın tekrar dene."
 #: src/components/dashboard/sources/use-refusal-words.ts
 msgctxt "0uAy3Z"
 msgid "That’s plenty for a good start. You can add more once your page is live."
-msgstr ""
+msgstr "İyi bir başlangıç için bu kadarı yeterli. Sayfan yayına girdikten sonra daha fazlasını ekleyebilirsin."
 
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/dashboard/subscribe-invite.tsx
@@ -3558,12 +3514,12 @@ msgstr "{day} haftası"
 #: src/components/dashboard/weekly-finishes.tsx
 msgctxt "KPAwuv"
 msgid "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}"
-msgstr ""
+msgstr "{count, plural, one {Son 7 günde tamamlanan # ders} other {Son 7 günde tamamlanan # ders}}"
 
 #: src/components/dashboard/weekly-finishes.tsx
 msgctxt "KaFs22"
 msgid "Lessons finished, by week"
-msgstr ""
+msgstr "Haftalara göre tamamlanan dersler"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -3685,7 +3641,7 @@ msgstr "Devam et"
 #: src/components/no-company.tsx
 msgctxt "Luivr0"
 msgid "Make a page for your company"
-msgstr ""
+msgstr "Şirketin için sayfa oluştur"
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
@@ -3698,7 +3654,7 @@ msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Yüklüyoruz"
 
-#. Printed on a company's poster beside a QR code, under the title of a course.
+#. Printed on a company's poster beside a QR code, under the title of a lesson.
 #: src/components/poster/poster.tsx
 msgctxt "i7PdcD"
 msgid "Scan to learn"
@@ -3719,6 +3675,13 @@ msgstr "Yazdır"
 msgctxt "ShnU8G"
 msgid "Only you see this"
 msgstr "Yayında değil"
+
+#: src/components/private-bar.tsx
+#: src/components/setup/first-lesson.tsx
+#: src/components/setup/is-this-you.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Düzenle"
 
 #. The button that shows a company's page to everyone.
 #: src/components/private-bar.tsx
@@ -3745,35 +3708,29 @@ msgctxt "c5ufq6"
 msgid "What you sell"
 msgstr "Sattıkların"
 
-#. Skips making a first lesson now, and opens the company's own page, which only its team sees.
+#. [button] Skips making a first lesson now, and opens the company's own page, which only its team sees.
 #: src/components/setup/first-lesson.tsx
 msgctxt "uQDRsY"
 msgid "Later"
-msgstr ""
-
-#. The button that starts a company's first lesson about its product, made of its own pictures.
-#: src/components/setup/first-lesson.tsx
-msgctxt "9ZZ_xa"
-msgid "Make your first lesson"
-msgstr ""
+msgstr "Daha sonra"
 
 #. Under “Your page is ready”, for a company's team, before anyone else can open it.
 #: src/components/setup/first-lesson.tsx
 msgctxt "TA50jq"
 msgid "Only you see it until you go live."
-msgstr ""
+msgstr "Yayına alana kadar yalnızca sen görebilirsin."
 
 #. Title over a company's name, logo and what it sells, once its page is made.
 #: src/components/setup/first-lesson.tsx
 msgctxt "hQDuoQ"
 msgid "Your page is ready"
-msgstr ""
+msgstr "Sayfan hazır"
 
 #. Under the title of the last step before a company's page opens to everyone: it costs nothing.
 #: src/components/setup/go-live.tsx
 msgctxt "l9VBVT"
 msgid "Going live is free."
-msgstr ""
+msgstr "Yayına almak ücretsiz."
 
 #: src/components/setup/is-this-you.tsx
 msgctxt "G5e8UX"
@@ -3909,10 +3866,10 @@ msgstr "{website} sitesini okuyamadık"
 #: src/components/unclaimed-state.tsx
 msgctxt "wlXDJK"
 msgid "Once you’ve shown it’s yours, one sentence or a file is enough to make your page."
-msgstr ""
+msgstr "Web sitesinin sana ait olduğunu gösterdikten sonra, sayfanı oluşturmak için bir cümle ya da dosya yeterli."
 
 #. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
-msgstr ""
+msgstr "Yalnızca {website} web sitesinin sahibi sayfasını oluşturabilir"

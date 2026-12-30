@@ -110,7 +110,7 @@ msgstr "フォロー中"
 #: src/brands/review-words.ts
 msgctxt "9hnvEl"
 msgid "Read aloud to people who can’t see the picture"
-msgstr ""
+msgstr "画像が見えない人向けの読み上げテキスト"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -137,7 +137,7 @@ msgstr "トピック"
 #: src/brands/review-words.ts
 msgctxt "KP63fg"
 msgid "Button"
-msgstr ""
+msgstr "ボタン"
 
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
@@ -209,7 +209,7 @@ msgstr "強調表示"
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
-msgstr ""
+msgstr "こんな方におすすめ"
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -249,7 +249,7 @@ msgstr "出典"
 #: src/brands/review-words.ts
 msgctxt "qEB0E-"
 msgid "Translates"
-msgstr ""
+msgstr "翻訳版"
 
 #. What a job pays.
 #: src/brands/review-words.ts
@@ -679,13 +679,13 @@ msgstr "有期雇用"
 #: src/brands/review-words.ts
 msgctxt "CzuD6g"
 msgid "People who have it"
-msgstr ""
+msgstr "製品を利用中の人"
 
 #. A lesson for people deciding if they want the product.
 #: src/brands/review-words.ts
 msgctxt "BDKpdZ"
 msgid "People deciding"
-msgstr ""
+msgstr "製品を検討中の人"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
@@ -925,24 +925,24 @@ msgstr "学ぶ"
 #: src/company/ask-company.tsx
 msgctxt "SI5uCM"
 msgid "Send this to {company}"
-msgstr ""
+msgstr "{company}に送る"
 
 #. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"
-msgstr ""
+msgstr "{company}に送信済み"
 
 #: src/company/ask-company.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
-msgstr ""
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #. Over the field at the end of a company's page, for someone who didn't find what they came for.
 #: src/company/ask-company.tsx
 msgctxt "C9SkPE"
 msgid "Looking for something else?"
-msgstr ""
+msgstr "ほかにお探しのものはありますか？"
 
 #: src/company/ask-company.tsx
 #: src/company/finder-field.tsx
@@ -955,37 +955,37 @@ msgstr "何をしたいですか？"
 #: src/company/company-lesson-player.tsx
 msgctxt "54CX_3"
 msgid "Next: {title}"
-msgstr ""
+msgstr "次：{title}"
 
 #. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
 #: src/company/company-lesson-player.tsx
 msgctxt "BO17zl"
 msgid "More from {company}"
-msgstr ""
+msgstr "{company}のほかのレッスン"
 
-#. Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
 #: src/company/company-lessons.tsx
 msgctxt "1VBd52"
 msgid "How to"
-msgstr ""
+msgstr "使い方"
 
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/company-lessons.tsx
 msgctxt "DedT4t"
 msgid "Courses by Zoonk"
-msgstr ""
+msgstr "Zoonkが作成したコース"
 
 #. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
 #: src/company/company-lessons.tsx
 msgctxt "_VXN2t"
 msgid "Visit {website}"
-msgstr ""
+msgstr "{website}を見る"
 
 #. Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company.
 #: src/company/company-lessons.tsx
 msgctxt "RrfQpL"
 msgid "No lesson on this yet."
-msgstr ""
+msgstr "この内容のレッスンはまだありません。"
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1154,12 +1154,12 @@ msgstr "企業"
 #: src/company/lesson-card.tsx
 msgctxt "EQpfkS"
 msgid "Finished"
-msgstr ""
+msgstr "完了"
 
 #: src/company/lesson-card.tsx
 msgctxt "CFgeHP"
 msgid "{count} min"
-msgstr ""
+msgstr "{count}分"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
@@ -1171,7 +1171,7 @@ msgstr "{company}のレッスンが{date}に再開します"
 #: src/company/profile-empties.tsx
 msgctxt "q7sJ6u"
 msgid "No lessons yet"
-msgstr ""
+msgstr "レッスンはまだありません"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"

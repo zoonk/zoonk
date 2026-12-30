@@ -333,11 +333,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "¿Archivar tu objetivo de {arg1}?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1} min"
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -520,11 +515,6 @@ msgstr "Expresión oral: no se incluye en esta prueba"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "En las pruebas objetivas se necesita sumar {arg1} puntos en total, y este simulacro no las incluye todas."
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "Para quién es"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -1702,12 +1692,6 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** de {arg2} disponibles"
 
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "Mover a la posición anterior"
-
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Sin responder"
@@ -2127,14 +2111,6 @@ msgstr "Preguntar a {arg1} sobre esta materia"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "No está en la convocatoria"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -3025,12 +3001,6 @@ msgstr "correctas"
 msgctxt "rX1b5w"
 msgid "{count, plural, one {**#** lesson} other {**#** lessons}}"
 msgstr "{count, plural, one {**#** lección} other {**#** lecciones}}"
-
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "Mover a la posición siguiente"
 
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"

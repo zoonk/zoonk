@@ -57,7 +57,7 @@
 
     <string name="brands_finder">What do you want to do?</string>
     <string name="brands_lessons">Lessons</string>
-    <!-- Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words. -->
+    <!-- Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”. -->
     <string name="brands_how_to">How to</string>
     <!-- On the page of a company or a product nobody has made a lesson about yet. -->
     <string name="brands_lessons_empty">No lessons yet</string>

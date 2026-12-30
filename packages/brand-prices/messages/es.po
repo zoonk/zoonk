@@ -22,7 +22,7 @@ msgstr "Uso de IA"
 #: src/price-lines.ts
 msgctxt "brandPrices.arkmCz"
 msgid "For each lesson we write for your team or a job. You pay once, everyone reuses it."
-msgstr ""
+msgstr "Por cada lección que preparamos para tu equipo o para un empleo. Pagas una vez y todos pueden volver a usarla."
 
 #. On a company's prices: what it pays the first time each person completes one of its lessons.
 #: src/price-lines.ts
@@ -34,7 +34,7 @@ msgstr "Cada lección completada"
 #: src/price-lines.ts
 msgctxt "brandPrices.YUjfkA"
 msgid "Once per person, only for people who share their progress with you"
-msgstr ""
+msgstr "Una vez por persona, solo por quienes comparten su progreso contigo"
 
 #. [monthly-price] On a company's prices: what its page costs each month.
 #: src/price-lines.ts

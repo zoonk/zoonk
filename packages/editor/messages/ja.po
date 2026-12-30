@@ -263,6 +263,12 @@ msgctxt "6GFiAs"
 msgid "Writing this lesson…"
 msgstr "このレッスンを作成しています…"
 
+#. Makes the selected words bold.
+#: src/lesson/bold-button.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "太字"
+
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
@@ -304,13 +310,6 @@ msgstr "下に移動する"
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "削除"
-
-#. Makes the selected words bold.
-#: src/lesson/editable-line.tsx
-#: src/page-lesson/line-field.tsx
-msgctxt "Dkkmwm"
-msgid "Bold"
-msgstr "太字"
 
 #: src/lesson/editable-line.tsx
 msgctxt "q2mtTy"
@@ -881,256 +880,256 @@ msgstr "画面を削除しました"
 #: src/page-lesson/add-menu.tsx
 msgctxt "Xmln5S"
 msgid "Bars"
-msgstr ""
+msgstr "棒グラフ"
 
 #. Adds a screen that compares ways of doing something.
 #: src/page-lesson/add-menu.tsx
 msgctxt "VfE3xN"
 msgid "Ways compared"
-msgstr ""
+msgstr "方法の比較"
 
 #. Adds a surprising question that opens a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "Q4D_iH"
 msgid "A question to open with"
-msgstr ""
+msgstr "最初に投げかける質問"
 
 #. Adds a question whose answers are two pictures, one of them right.
 #: src/page-lesson/add-menu.tsx
 msgctxt "KllSbw"
 msgid "Which is right?"
-msgstr ""
+msgstr "どちらが正しい？"
 
 #. Adds a screen to a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "追加"
 
 #: src/page-lesson/add-menu.tsx
 msgctxt "K9MiL_"
 msgid "Pictures or clips"
-msgstr ""
+msgstr "画像・動画"
 
 #: src/page-lesson/area-box.tsx
 msgctxt "A1v-71"
 msgid "Arrows move it. Shift and arrows change its size. Delete takes it off."
-msgstr ""
+msgstr "矢印キーで移動します。Shiftキーと矢印キーでサイズを変更します。Deleteキーで削除します。"
 
 #: src/page-lesson/area-box.tsx
 msgctxt "B8__ZL"
 msgid "Arrows move it. Shift and arrows change its size."
-msgstr ""
+msgstr "矢印キーで移動します。Shiftキーと矢印キーでサイズを変更します。"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8WiA-A"
 msgid "Name of bar {place}"
-msgstr ""
+msgstr "項目名（{place}）"
 
 #. Example of a bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "NQ13zL"
 msgid "With reminders"
-msgstr ""
+msgstr "リマインダーあり"
 
 #. Example of another bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "xRkUEP"
 msgid "Without"
-msgstr ""
+msgstr "なし"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "2CUPru"
 msgid "Number of bar {place}"
-msgstr ""
+msgstr "数値（{place}）"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "UAivpl"
 msgid "Take out bar {place}"
-msgstr ""
+msgstr "項目を削除（{place}）"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "EDXw8r"
 msgid "Add a bar"
-msgstr ""
+msgstr "項目を追加"
 
 #. Asks where the numbers in a small bar chart come from.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "Nd2Jcu"
 msgid "Who counted, and when?"
-msgstr ""
+msgstr "誰がいつ集計しましたか？"
 
 #. Example of where a company's numbers in a chart come from.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8yLapl"
 msgid "Our customers, 2026"
-msgstr ""
+msgstr "お客さま、2026年"
 
 #. Where a video clip starts.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "csRQaa"
 msgid "Start of the clip"
-msgstr ""
+msgstr "クリップの開始位置"
 
 #. Where a video clip ends.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "HFwlqS"
 msgid "End of the clip"
-msgstr ""
+msgstr "クリップの終了位置"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
-msgstr ""
+msgstr "このブラウザではその動画を切り取れません。別の動画かスクリーンショットをお試しください。"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "4pExlZ"
 msgid "Pick the moment"
-msgstr ""
+msgstr "使う場面を選ぶ"
 
 #. How long a clip is, in seconds, such as “6.5 s”.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "pfgPZ5"
 msgid "{seconds, number} s"
-msgstr ""
+msgstr "{seconds, number}秒"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "v7dGTf"
 msgid "Use this part"
-msgstr ""
+msgstr "この部分を使う"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "nLUOxl"
 msgid "A way to do it"
-msgstr ""
+msgstr "方法"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "fYKkB5"
 msgid "Take this one out"
-msgstr ""
+msgstr "この方法を削除"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "jO3OWd"
 msgid "What it’s good for"
-msgstr ""
+msgstr "何に役立つか"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "vXByo6"
 msgid "Where it stops"
-msgstr ""
+msgstr "できないこと"
 
 #. In a comparison of ways to get invoices paid, the example of what a spreadsheet is good for.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "UMDwFm"
 msgid "Free, and you know it already"
-msgstr ""
+msgstr "無料で、使い慣れている"
 
 #. In a comparison of ways to get invoices paid, the example of another way to do it.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "AU9gyx"
 msgid "A spreadsheet"
-msgstr ""
+msgstr "表計算シート"
 
 #. In a comparison of ways to get invoices paid, the example of where a spreadsheet stops helping.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "qvtNur"
 msgid "It never reminds anyone"
-msgstr ""
+msgstr "誰にもリマインダーを送らない"
 
 #. In a comparison of ways to get invoices paid, the example of what the company's product is good for.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "vLJjCu"
 msgid "Reminds them for you"
-msgstr ""
+msgstr "代わりにリマインダーを送る"
 
 #. In a comparison of ways to get invoices paid, the example of the company's own product.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "hZk6lJ"
 msgid "Your product"
-msgstr ""
+msgstr "自社製品"
 
 #. In a comparison of ways to get invoices paid, the example of an honest limit of the company's own product.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "cgPeKm"
 msgid "It can’t make them pay"
-msgstr ""
+msgstr "支払いを強制することはできない"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "WkVf8_"
 msgid "Add another way"
-msgstr ""
+msgstr "方法を追加"
 
 #. Over the words of the button a lesson ends with.
 #: src/page-lesson/end-picture.tsx
 #: src/page-lesson/end-screen.tsx
 msgctxt "lessonButton"
 msgid "Button"
-msgstr ""
+msgstr "ボタン"
 
 #. Over the address a button opens.
 #: src/page-lesson/end-screen.tsx
 msgctxt "mBXwAK"
 msgid "Opens"
-msgstr ""
+msgstr "リンク先"
 
 #. Example of the page of a company's product that a lesson leads to.
 #: src/page-lesson/end-screen.tsx
 msgctxt "-BcrRo"
 msgid "yourproduct.com/invoices"
-msgstr ""
+msgstr "yourproduct.com/invoices"
 
 #: src/page-lesson/end-screen.tsx
 msgctxt "WAbq5n"
 msgid "This opens"
-msgstr ""
+msgstr "このリンクを開きます"
 
 #. Example of the button a lesson on sending an invoice ends with.
 #: src/page-lesson/end-screen.tsx
 msgctxt "OLJUt-"
 msgid "Send my first invoice"
-msgstr ""
+msgstr "初めての請求書を送る"
 
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
 msgctxt "BLxzoj"
 msgid "What they read after"
-msgstr ""
+msgstr "回答後に表示する内容"
 
 #: src/page-lesson/length-note.tsx
 msgctxt "Tk4UTJ"
 msgid "Most people stop after {count} screens. Is there one they’d know without?"
-msgstr ""
+msgstr "多くの人は画面を{count}枚見たところでやめます。見なくてもわかりそうな画面はありますか？"
 
 #: src/page-lesson/lesson-end.tsx
 msgctxt "fSjW7w"
 msgid "Where does it lead?"
-msgstr ""
+msgstr "どこにつながりますか？"
 
 #. A screen of a lesson, by its {name}, and how many times people got that far in it.
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "4TJgHL"
 msgid "{name} ({count} got here)"
-msgstr ""
+msgstr "{name}（ここまで進んだ人：{count}人）"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "SzGUe4"
 msgid "{name}, not finished"
-msgstr ""
+msgstr "{name}（未完了）"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
-msgstr ""
+msgstr "左にスクロールする"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
-msgstr ""
+msgstr "右にスクロールする"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "sI6Dzc"
 msgid "Where it leads"
-msgstr ""
+msgstr "リンク先"
 
 #. Opens a lesson its writer is making, as a visitor plays it.
 #. Opens a lesson its writer is editing, to take it as a learner does.
@@ -1143,414 +1142,414 @@ msgstr "試してみる"
 #: src/page-lesson/maker-bar.tsx
 msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
-msgstr ""
+msgstr "まだ保存されていません。引き続き保存を試みます。その間、この端末には保存されています。"
 
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr ""
+msgstr "次へ"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J2x_rs"
 msgid "Add photos, screenshots or clips"
-msgstr ""
+msgstr "写真、スクリーンショット、動画を追加"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "2oq87D"
 msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr ""
+msgstr "すぐわかる操作は省きましょう。予想しにくいところを見せましょう。"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr ""
+msgstr "説明する順番で"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
 msgid "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
-msgstr ""
+msgstr "画像や動画ではありません。スクリーンショット、写真、動画を試してください。"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "1fY6uF"
 msgid "Ring what they press"
-msgstr ""
+msgstr "押す場所を囲む"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "aayioD"
 msgid "The part people see"
-msgstr ""
+msgstr "見える部分"
 
 #. The ring someone draws on a screenshot around the button to press.
 #: src/page-lesson/picture-canvas.tsx
 #: src/page-lesson/picture-screen.tsx
 msgctxt "IHE6Tr"
 msgid "Ring"
-msgstr ""
+msgstr "囲む"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "iIi4o9"
 msgid "Press what they press"
-msgstr ""
+msgstr "実際に押す場所を押す"
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "nLzgjh"
 msgid "This picture didn’t get through."
-msgstr ""
+msgstr "この画像を読み込めませんでした。"
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "VCxSbc"
 msgid "That’s enough pictures for today. Add this one tomorrow."
-msgstr ""
+msgstr "今日はこれ以上画像を追加できません。明日もう一度追加してください。"
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "もう一度試す"
 
-#. Keeps the part of the picture someone picked.
+#. [button] Keeps the part of the picture someone picked.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
-msgstr ""
+msgstr "完了"
 
 #. Shows only a part of a picture.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "RNRpjD"
 msgid "Crop"
-msgstr ""
+msgstr "切り抜き"
 
 #: src/page-lesson/picture-screen.tsx
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
-msgstr ""
+msgstr "写真、スクリーンショット、動画を追加"
 
 #: src/page-lesson/picture-screen.tsx
 msgctxt "AEi2r8"
 msgid "The rest of a clip can still be found. Film without what nobody should see."
-msgstr ""
+msgstr "動画の残りの部分はあとから確認できます。見せてはいけないものが映らないように撮影してください。"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "NqjkXK"
 msgid "A reminder more than doubles who pays on time."
-msgstr ""
+msgstr "リマインダーで、期限どおりに支払う人が2倍以上になります。"
 
 #. Asks for the one line over a small bar chart.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "vJUDf3"
 msgid "What do the bars say?"
-msgstr ""
+msgstr "棒グラフから何がわかりますか？"
 
 #. Example of the line over a comparison of ways to get invoices paid.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "z3WcCX"
 msgid "Two ways to get paid"
-msgstr ""
+msgstr "支払いを受ける2つの方法"
 
 #. Asks for the one line over a comparison of ways to do something.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "n0NnTt"
 msgid "What are you comparing?"
-msgstr ""
+msgstr "何を比べていますか？"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "kkmGQV"
 msgid "How many invoices get paid late?"
-msgstr ""
+msgstr "請求書の支払いが遅れるのはどれくらいありますか？"
 
 #. Asks for a question that opens a lesson, with an answer people don't expect.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "FCVT-u"
 msgid "What would surprise them?"
-msgstr ""
+msgstr "どんなことなら意外に思われますか？"
 
 #. Example of a question whose answers are two pictures of an invoice.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "ASIoq0"
 msgid "Which one gets paid sooner?"
-msgstr ""
+msgstr "どちらのほうが早く支払われますか？"
 
 #. Asks for a question whose answers are two pictures, one of them right.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "CLKboW"
 msgid "What do people get wrong?"
-msgstr ""
+msgstr "どこを間違えやすいですか？"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
 msgid "For people who can’t see it"
-msgstr ""
+msgstr "見えない人向け"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "71YBl-"
 msgid "What the picture shows"
-msgstr ""
+msgstr "画像の内容"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "nnvuYo"
 msgid "More for this screen"
-msgstr ""
+msgstr "この画面のその他の操作"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "BnlJxu"
 msgid "Move earlier"
-msgstr ""
+msgstr "1つ前に移動する"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "-NNBIC"
 msgid "Move later"
-msgstr ""
+msgstr "1つ後ろに移動する"
 
 #. Takes a screen out of a lesson.
 #: src/page-lesson/screen-menu.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
-msgstr ""
+msgstr "取り除く"
 
 #. The name of a lesson.
 #: src/page-lesson/title-field.tsx
 msgctxt "DQkwgQ"
 msgid "Name of the lesson"
-msgstr ""
+msgstr "レッスン名"
 
 #. Example of a right answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "K_KZOT"
 msgid "About half"
-msgstr ""
+msgstr "半分くらい"
 
 #. Example of a wrong answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "ye3VVI"
 msgid "1 in 10"
-msgstr ""
+msgstr "10件に1件"
 
 #. Example of another wrong answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "0ZrDpd"
 msgid "Almost none"
-msgstr ""
+msgstr "ほとんどない"
 
 #: src/page-lesson/try-screen.tsx
 #: src/page-lesson/which-screen.tsx
 msgctxt "Dvs93-"
 msgid "The right answer"
-msgstr ""
+msgstr "正解"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "_Sabix"
 msgid "Answer {place} is right"
-msgstr ""
+msgstr "選択肢{place}が正解"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
-msgstr ""
+msgstr "選択肢{place}"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "dA4nvY"
 msgid "Take out answer {place}"
-msgstr ""
+msgstr "選択肢{place}を削除"
 
 #. Example of what people read once they guessed how many invoices get paid late.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
-msgstr ""
+msgstr "半分くらいです。ほとんどは、ひと声かけるだけで済みました。"
 
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
 msgid "Taken out"
-msgstr ""
+msgstr "取り除きました"
 
-#. A screen of a lesson. {place} is its number and {words} the line on it.
+#. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
 msgid "{place}. {words}"
-msgstr ""
+msgstr "{place}. {words}"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "myJHMK"
 msgid "Screen {place}"
-msgstr ""
+msgstr "画面{place}"
 
 #. Example of the first line of a lesson on sending an invoice, under a picture of the finished thing.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-SoX2M"
 msgid "In two minutes you’ll have this: an invoice your client can pay."
-msgstr ""
+msgstr "2分後には、取引先が支払える請求書ができています。"
 
 #. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "6S7tqc"
 msgid "What will they have at the end?"
-msgstr ""
+msgstr "最後には何ができていますか？"
 
 #. Example of the last line of a lesson on sending an invoice, under a picture of it sent.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "u22IR-"
 msgid "Sent. You’ll get an email when it’s paid."
-msgstr ""
+msgstr "送信しました。支払いが完了するとメールが届きます。"
 
 #. Asks what the last picture of a how-to lesson shows: the task done.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "FCJdQx"
 msgid "What do they have now?"
-msgstr ""
+msgstr "今はどうなっていますか？"
 
 #. Example of a step's line in a lesson on sending an invoice, under a screenshot with a button ringed.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iBUpCS"
 msgid "Pick who pays, then press Send."
-msgstr ""
+msgstr "支払う人を選び、「送信」を押します。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZWeCgQ"
 msgid "What do they do here?"
-msgstr ""
+msgstr "ここでは何をしますか？"
 
 #. Example of the first line of a lesson that sells an invoicing product: a problem people know.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "RiQt1G"
 msgid "Friday again, and three clients still haven’t paid."
-msgstr ""
+msgstr "また金曜日。取引先3社から、まだ入金がありません。"
 
 #. Asks for the first line of a lesson on why a product is worth it: the problem people have without it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "_sB9ON"
 msgid "What goes wrong today?"
-msgstr ""
+msgstr "今日は何に困っていますか？"
 
 #. Example of the last line of a lesson that sells an invoicing product: life with it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "J8eQBn"
 msgid "Fridays are yours again."
-msgstr ""
+msgstr "金曜日をまた自由に使えるようになります。"
 
 #. Asks for the last line of a lesson on why a product is worth it: what life is like with it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "1WBkjx"
 msgid "What is it like now?"
-msgstr ""
+msgstr "今はどんな感じですか？"
 
 #. Example of a middle line of a lesson that sells an invoicing product: what the product does.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "8HbP2r"
 msgid "Reminders go out on their own, so you never have to ask."
-msgstr ""
+msgstr "催促メールは自動で送られるので、こちらから連絡する必要はありません。"
 
 #. Asks for a middle line of a lesson on why a product is worth it: what the product does here.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-8OW-c"
 msgid "What does it do for them?"
-msgstr ""
+msgstr "それでどんな助けになりますか？"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "aFTc24"
 msgid "Add one more picture. A lesson has at least two."
-msgstr ""
+msgstr "画像をもう1枚追加してください。レッスンには最低2枚必要です。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "NXjczd"
 msgid "End on a picture. Move this one earlier."
-msgstr ""
+msgstr "最後は画像にしてください。この画像を前に移動してください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "cTNYYV"
 msgid "Type a web address, an email or a phone number."
-msgstr ""
+msgstr "ウェブアドレス、メールアドレス、または電話番号を入力してください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "LVPDRZ"
 msgid "Type a number, like 35%."
-msgstr ""
+msgstr "35%のような数字を入力してください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ORxgk1"
 msgid "Mark the right one."
-msgstr ""
+msgstr "正しいほうに印を付けてください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "H9gXDV"
 msgid "Use the same unit in every bar."
-msgstr ""
+msgstr "すべての棒グラフで同じ単位を使ってください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "AYOR_x"
 msgid "A question to open with goes first. Move it to the start."
-msgstr ""
+msgstr "最初に投げかける質問は先頭に置いてください。最初に移動してください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "NwFVZk"
 msgid "Open on a picture. Move this one later."
-msgstr ""
+msgstr "最初は画像にしてください。この画像を後ろに移動してください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "GV8yf6"
 msgid "Add a picture."
-msgstr ""
+msgstr "画像を追加してください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "0wNP8X"
 msgid "Too long to read at a glance. Cut it down."
-msgstr ""
+msgstr "ひと目で読めないほど長いです。短くしてください。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
-msgstr ""
+msgstr "いくつか削除してください。レッスンは最大{count}画面です。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "F0KIBM"
 msgid "Show your product more: at most three screens can go without a picture."
-msgstr ""
+msgstr "商品をもっと見せてください。画像なしにできる画面は最大3つです。"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iH3ueA"
 msgid "This kind of lesson doesn’t have one of these. Take it out."
-msgstr ""
+msgstr "この種類のレッスンには使えません。削除してください。"
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx
 msgctxt "2PcjPH"
 msgid "The right one"
-msgstr ""
+msgstr "正しいほう"
 
 #: src/page-lesson/which-screen.tsx
 msgctxt "aZgPb6"
 msgid "What this one is"
-msgstr ""
+msgstr "この画像の内容"
 
 #. Example of a name for the right one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "4ziD1v"
 msgid "Has a due date"
-msgstr ""
+msgstr "支払期限あり"
 
 #. Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "065UXh"
 msgid "No date"
-msgstr ""
+msgstr "日付なし"
 
 #. Example of what people read once they picked between two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "gM_2HF"
 msgid "Without a date, it waits at the bottom of the pile."
-msgstr ""
+msgstr "日付がないと、請求書は山積みのいちばん下に置かれたままです。"
 
 #. Ends trying a lesson, and goes back to where its writer is making it.
 #: src/preview/draft-player.tsx
 msgctxt "Y-XZ7R"
 msgid "Back to editing"
-msgstr ""
+msgstr "編集に戻る"
 
 #: src/preview/preview-player.tsx
 msgctxt "yj7u7v"

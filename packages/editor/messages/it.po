@@ -263,6 +263,12 @@ msgctxt "6GFiAs"
 msgid "Writing this lesson…"
 msgstr "Stiamo scrivendo questa lezione…"
 
+#. Makes the selected words bold.
+#: src/lesson/bold-button.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "Grassetto"
+
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
@@ -304,13 +310,6 @@ msgstr "Sposta in basso"
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Elimina"
-
-#. Makes the selected words bold.
-#: src/lesson/editable-line.tsx
-#: src/page-lesson/line-field.tsx
-msgctxt "Dkkmwm"
-msgid "Bold"
-msgstr "Grassetto"
 
 #: src/lesson/editable-line.tsx
 msgctxt "q2mtTy"
@@ -881,256 +880,256 @@ msgstr "Schermata eliminata"
 #: src/page-lesson/add-menu.tsx
 msgctxt "Xmln5S"
 msgid "Bars"
-msgstr ""
+msgstr "Barre"
 
 #. Adds a screen that compares ways of doing something.
 #: src/page-lesson/add-menu.tsx
 msgctxt "VfE3xN"
 msgid "Ways compared"
-msgstr ""
+msgstr "Modi a confronto"
 
 #. Adds a surprising question that opens a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "Q4D_iH"
 msgid "A question to open with"
-msgstr ""
+msgstr "Una domanda per iniziare"
 
 #. Adds a question whose answers are two pictures, one of them right.
 #: src/page-lesson/add-menu.tsx
 msgctxt "KllSbw"
 msgid "Which is right?"
-msgstr ""
+msgstr "Qual è quella giusta?"
 
 #. Adds a screen to a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "Aggiungi"
 
 #: src/page-lesson/add-menu.tsx
 msgctxt "K9MiL_"
 msgid "Pictures or clips"
-msgstr ""
+msgstr "Immagini o clip"
 
 #: src/page-lesson/area-box.tsx
 msgctxt "A1v-71"
 msgid "Arrows move it. Shift and arrows change its size. Delete takes it off."
-msgstr ""
+msgstr "Usa le frecce per spostarla. Premi Maiusc insieme alle frecce per ridimensionarla. Premi Canc per rimuoverla."
 
 #: src/page-lesson/area-box.tsx
 msgctxt "B8__ZL"
 msgid "Arrows move it. Shift and arrows change its size."
-msgstr ""
+msgstr "Usa le frecce per spostarla. Premi Maiusc insieme alle frecce per ridimensionarla."
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8WiA-A"
 msgid "Name of bar {place}"
-msgstr ""
+msgstr "Nome della barra {place}"
 
 #. Example of a bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "NQ13zL"
 msgid "With reminders"
-msgstr ""
+msgstr "Con promemoria"
 
 #. Example of another bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "xRkUEP"
 msgid "Without"
-msgstr ""
+msgstr "Senza"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "2CUPru"
 msgid "Number of bar {place}"
-msgstr ""
+msgstr "Numero della barra {place}"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "UAivpl"
 msgid "Take out bar {place}"
-msgstr ""
+msgstr "Rimuovi la barra {place}"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "EDXw8r"
 msgid "Add a bar"
-msgstr ""
+msgstr "Aggiungi una barra"
 
 #. Asks where the numbers in a small bar chart come from.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "Nd2Jcu"
 msgid "Who counted, and when?"
-msgstr ""
+msgstr "Chi ha fatto il conteggio e quando?"
 
 #. Example of where a company's numbers in a chart come from.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8yLapl"
 msgid "Our customers, 2026"
-msgstr ""
+msgstr "I nostri clienti, 2026"
 
 #. Where a video clip starts.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "csRQaa"
 msgid "Start of the clip"
-msgstr ""
+msgstr "Inizio della clip"
 
 #. Where a video clip ends.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "HFwlqS"
 msgid "End of the clip"
-msgstr ""
+msgstr "Fine della clip"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
-msgstr ""
+msgstr "Questo browser non può tagliare il video. Prova con un altro video o con uno screenshot."
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "4pExlZ"
 msgid "Pick the moment"
-msgstr ""
+msgstr "Scegli il momento"
 
 #. How long a clip is, in seconds, such as “6.5 s”.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "pfgPZ5"
 msgid "{seconds, number} s"
-msgstr ""
+msgstr "{seconds, number} s"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "v7dGTf"
 msgid "Use this part"
-msgstr ""
+msgstr "Usa questa parte"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "nLUOxl"
 msgid "A way to do it"
-msgstr ""
+msgstr "Un modo per farlo"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "fYKkB5"
 msgid "Take this one out"
-msgstr ""
+msgstr "Rimuovi questo modo"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "jO3OWd"
 msgid "What it’s good for"
-msgstr ""
+msgstr "A cosa serve"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "vXByo6"
 msgid "Where it stops"
-msgstr ""
+msgstr "Dove si ferma"
 
 #. In a comparison of ways to get invoices paid, the example of what a spreadsheet is good for.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "UMDwFm"
 msgid "Free, and you know it already"
-msgstr ""
+msgstr "Gratis, e lo conosci già"
 
 #. In a comparison of ways to get invoices paid, the example of another way to do it.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "AU9gyx"
 msgid "A spreadsheet"
-msgstr ""
+msgstr "Un foglio di calcolo"
 
 #. In a comparison of ways to get invoices paid, the example of where a spreadsheet stops helping.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "qvtNur"
 msgid "It never reminds anyone"
-msgstr ""
+msgstr "Non ricorda mai a nessuno di farlo"
 
 #. In a comparison of ways to get invoices paid, the example of what the company's product is good for.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "vLJjCu"
 msgid "Reminds them for you"
-msgstr ""
+msgstr "Ricorda loro di farlo"
 
 #. In a comparison of ways to get invoices paid, the example of the company's own product.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "hZk6lJ"
 msgid "Your product"
-msgstr ""
+msgstr "Il tuo prodotto"
 
 #. In a comparison of ways to get invoices paid, the example of an honest limit of the company's own product.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "cgPeKm"
 msgid "It can’t make them pay"
-msgstr ""
+msgstr "Non può costringerli a pagare"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "WkVf8_"
 msgid "Add another way"
-msgstr ""
+msgstr "Aggiungi un altro modo"
 
 #. Over the words of the button a lesson ends with.
 #: src/page-lesson/end-picture.tsx
 #: src/page-lesson/end-screen.tsx
 msgctxt "lessonButton"
 msgid "Button"
-msgstr ""
+msgstr "Pulsante"
 
 #. Over the address a button opens.
 #: src/page-lesson/end-screen.tsx
 msgctxt "mBXwAK"
 msgid "Opens"
-msgstr ""
+msgstr "Apre"
 
 #. Example of the page of a company's product that a lesson leads to.
 #: src/page-lesson/end-screen.tsx
 msgctxt "-BcrRo"
 msgid "yourproduct.com/invoices"
-msgstr ""
+msgstr "yourproduct.com/invoices"
 
 #: src/page-lesson/end-screen.tsx
 msgctxt "WAbq5n"
 msgid "This opens"
-msgstr ""
+msgstr "Si apre"
 
 #. Example of the button a lesson on sending an invoice ends with.
 #: src/page-lesson/end-screen.tsx
 msgctxt "OLJUt-"
 msgid "Send my first invoice"
-msgstr ""
+msgstr "Invia la mia prima fattura"
 
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
 msgctxt "BLxzoj"
 msgid "What they read after"
-msgstr ""
+msgstr "Cosa leggono dopo"
 
 #: src/page-lesson/length-note.tsx
 msgctxt "Tk4UTJ"
 msgid "Most people stop after {count} screens. Is there one they’d know without?"
-msgstr ""
+msgstr "La maggior parte delle persone si ferma dopo {count} schermate. Ce n’è una che conoscono già?"
 
 #: src/page-lesson/lesson-end.tsx
 msgctxt "fSjW7w"
 msgid "Where does it lead?"
-msgstr ""
+msgstr "Dove porta?"
 
 #. A screen of a lesson, by its {name}, and how many times people got that far in it.
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "4TJgHL"
 msgid "{name} ({count} got here)"
-msgstr ""
+msgstr "{name} ({count} hanno raggiunto questa schermata)"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "SzGUe4"
 msgid "{name}, not finished"
-msgstr ""
+msgstr "{name}, non completata"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
-msgstr ""
+msgstr "Scorri a sinistra"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
-msgstr ""
+msgstr "Scorri a destra"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "sI6Dzc"
 msgid "Where it leads"
-msgstr ""
+msgstr "Dove porta"
 
 #. Opens a lesson its writer is making, as a visitor plays it.
 #. Opens a lesson its writer is editing, to take it as a learner does.
@@ -1143,414 +1142,414 @@ msgstr "Provalo"
 #: src/page-lesson/maker-bar.tsx
 msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
-msgstr ""
+msgstr "Non ancora salvato. Continueremo a riprovare e, nel frattempo, è salvato su questo dispositivo."
 
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr ""
+msgstr "Avanti"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J2x_rs"
 msgid "Add photos, screenshots or clips"
-msgstr ""
+msgstr "Aggiungi foto, screenshot o video"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "2oq87D"
 msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr ""
+msgstr "Salta i tocchi ovvi. Mostra ciò che le persone non indovinerebbero."
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr ""
+msgstr "Nell’ordine in cui lo racconteresti"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
 msgid "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
-msgstr ""
+msgstr "Non è un’immagine né un video. Prova con uno screenshot, una foto o un video."
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "1fY6uF"
 msgid "Ring what they press"
-msgstr ""
+msgstr "Cerchia ciò che devono premere"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "aayioD"
 msgid "The part people see"
-msgstr ""
+msgstr "La parte che vedono le persone"
 
 #. The ring someone draws on a screenshot around the button to press.
 #: src/page-lesson/picture-canvas.tsx
 #: src/page-lesson/picture-screen.tsx
 msgctxt "IHE6Tr"
 msgid "Ring"
-msgstr ""
+msgstr "Cerchio"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "iIi4o9"
 msgid "Press what they press"
-msgstr ""
+msgstr "Premi ciò che devono premere"
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "nLzgjh"
 msgid "This picture didn’t get through."
-msgstr ""
+msgstr "Questa immagine non è stata caricata."
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "VCxSbc"
 msgid "That’s enough pictures for today. Add this one tomorrow."
-msgstr ""
+msgstr "Per oggi hai aggiunto abbastanza immagini. Aggiungi questa domani."
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "Riprova"
 
-#. Keeps the part of the picture someone picked.
+#. [button] Keeps the part of the picture someone picked.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
-msgstr ""
+msgstr "Fine"
 
 #. Shows only a part of a picture.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "RNRpjD"
 msgid "Crop"
-msgstr ""
+msgstr "Ritaglia"
 
 #: src/page-lesson/picture-screen.tsx
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
-msgstr ""
+msgstr "Aggiungi una foto, uno screenshot o un video"
 
 #: src/page-lesson/picture-screen.tsx
 msgctxt "AEi2r8"
 msgid "The rest of a clip can still be found. Film without what nobody should see."
-msgstr ""
+msgstr "Il resto del video potrebbe comunque essere visibile. Non riprendere ciò che nessuno dovrebbe vedere."
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "NqjkXK"
 msgid "A reminder more than doubles who pays on time."
-msgstr ""
+msgstr "Un promemoria fa più che raddoppiare i pagamenti puntuali."
 
 #. Asks for the one line over a small bar chart.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "vJUDf3"
 msgid "What do the bars say?"
-msgstr ""
+msgstr "Cosa mostrano le barre?"
 
 #. Example of the line over a comparison of ways to get invoices paid.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "z3WcCX"
 msgid "Two ways to get paid"
-msgstr ""
+msgstr "Due modi per farsi pagare"
 
 #. Asks for the one line over a comparison of ways to do something.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "n0NnTt"
 msgid "What are you comparing?"
-msgstr ""
+msgstr "Cosa stai confrontando?"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "kkmGQV"
 msgid "How many invoices get paid late?"
-msgstr ""
+msgstr "Quante fatture vengono pagate in ritardo?"
 
 #. Asks for a question that opens a lesson, with an answer people don't expect.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "FCVT-u"
 msgid "What would surprise them?"
-msgstr ""
+msgstr "Cosa li sorprenderebbe?"
 
 #. Example of a question whose answers are two pictures of an invoice.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "ASIoq0"
 msgid "Which one gets paid sooner?"
-msgstr ""
+msgstr "Quale viene pagata prima?"
 
 #. Asks for a question whose answers are two pictures, one of them right.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "CLKboW"
 msgid "What do people get wrong?"
-msgstr ""
+msgstr "Cosa sbagliano le persone?"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
 msgid "For people who can’t see it"
-msgstr ""
+msgstr "Per chi non può vederla"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "71YBl-"
 msgid "What the picture shows"
-msgstr ""
+msgstr "Cosa mostra l’immagine"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "Salva"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "nnvuYo"
 msgid "More for this screen"
-msgstr ""
+msgstr "Altre opzioni per questa schermata"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "BnlJxu"
 msgid "Move earlier"
-msgstr ""
+msgstr "Sposta prima"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "-NNBIC"
 msgid "Move later"
-msgstr ""
+msgstr "Sposta dopo"
 
 #. Takes a screen out of a lesson.
 #: src/page-lesson/screen-menu.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
-msgstr ""
+msgstr "Rimuovi"
 
 #. The name of a lesson.
 #: src/page-lesson/title-field.tsx
 msgctxt "DQkwgQ"
 msgid "Name of the lesson"
-msgstr ""
+msgstr "Nome della lezione"
 
 #. Example of a right answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "K_KZOT"
 msgid "About half"
-msgstr ""
+msgstr "Circa la metà"
 
 #. Example of a wrong answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "ye3VVI"
 msgid "1 in 10"
-msgstr ""
+msgstr "1 su 10"
 
 #. Example of another wrong answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "0ZrDpd"
 msgid "Almost none"
-msgstr ""
+msgstr "Quasi nessuna"
 
 #: src/page-lesson/try-screen.tsx
 #: src/page-lesson/which-screen.tsx
 msgctxt "Dvs93-"
 msgid "The right answer"
-msgstr ""
+msgstr "La risposta giusta"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "_Sabix"
 msgid "Answer {place} is right"
-msgstr ""
+msgstr "La risposta {place} è giusta"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
-msgstr ""
+msgstr "Risposta {place}"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "dA4nvY"
 msgid "Take out answer {place}"
-msgstr ""
+msgstr "Rimuovi la risposta {place}"
 
 #. Example of what people read once they guessed how many invoices get paid late.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
-msgstr ""
+msgstr "Circa la metà. Alla maggior parte è bastato un piccolo promemoria."
 
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
 msgid "Taken out"
-msgstr ""
+msgstr "Rimosso"
 
-#. A screen of a lesson. {place} is its number and {words} the line on it.
+#. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
 msgid "{place}. {words}"
-msgstr ""
+msgstr "{place}. {words}"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "myJHMK"
 msgid "Screen {place}"
-msgstr ""
+msgstr "Schermata {place}"
 
 #. Example of the first line of a lesson on sending an invoice, under a picture of the finished thing.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-SoX2M"
 msgid "In two minutes you’ll have this: an invoice your client can pay."
-msgstr ""
+msgstr "Tra due minuti avrai questo: una fattura che il tuo cliente può pagare."
 
 #. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "6S7tqc"
 msgid "What will they have at the end?"
-msgstr ""
+msgstr "Cosa avranno alla fine?"
 
 #. Example of the last line of a lesson on sending an invoice, under a picture of it sent.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "u22IR-"
 msgid "Sent. You’ll get an email when it’s paid."
-msgstr ""
+msgstr "Inviata. Riceverai un’email quando sarà pagata."
 
 #. Asks what the last picture of a how-to lesson shows: the task done.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "FCJdQx"
 msgid "What do they have now?"
-msgstr ""
+msgstr "Cosa hanno adesso?"
 
 #. Example of a step's line in a lesson on sending an invoice, under a screenshot with a button ringed.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iBUpCS"
 msgid "Pick who pays, then press Send."
-msgstr ""
+msgstr "Scegli chi paga, poi premi Invia."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZWeCgQ"
 msgid "What do they do here?"
-msgstr ""
+msgstr "Cosa fanno qui?"
 
 #. Example of the first line of a lesson that sells an invoicing product: a problem people know.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "RiQt1G"
 msgid "Friday again, and three clients still haven’t paid."
-msgstr ""
+msgstr "Di nuovo venerdì, e tre clienti non hanno ancora pagato."
 
 #. Asks for the first line of a lesson on why a product is worth it: the problem people have without it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "_sB9ON"
 msgid "What goes wrong today?"
-msgstr ""
+msgstr "Cosa va storto oggi?"
 
 #. Example of the last line of a lesson that sells an invoicing product: life with it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "J8eQBn"
 msgid "Fridays are yours again."
-msgstr ""
+msgstr "I venerdì sono di nuovo tutti tuoi."
 
 #. Asks for the last line of a lesson on why a product is worth it: what life is like with it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "1WBkjx"
 msgid "What is it like now?"
-msgstr ""
+msgstr "Com’è la vita adesso?"
 
 #. Example of a middle line of a lesson that sells an invoicing product: what the product does.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "8HbP2r"
 msgid "Reminders go out on their own, so you never have to ask."
-msgstr ""
+msgstr "I promemoria partono da soli, così non devi più sollecitare nessuno."
 
 #. Asks for a middle line of a lesson on why a product is worth it: what the product does here.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-8OW-c"
 msgid "What does it do for them?"
-msgstr ""
+msgstr "Cosa fa per loro?"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "aFTc24"
 msgid "Add one more picture. A lesson has at least two."
-msgstr ""
+msgstr "Aggiungi un’altra immagine. Una lezione ne deve avere almeno due."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "NXjczd"
 msgid "End on a picture. Move this one earlier."
-msgstr ""
+msgstr "Concludi con un’immagine. Sposta questa più indietro."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "cTNYYV"
 msgid "Type a web address, an email or a phone number."
-msgstr ""
+msgstr "Inserisci un indirizzo web, un’email o un numero di telefono."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "LVPDRZ"
 msgid "Type a number, like 35%."
-msgstr ""
+msgstr "Inserisci un numero, per esempio 35%."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ORxgk1"
 msgid "Mark the right one."
-msgstr ""
+msgstr "Segna quella giusta."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "H9gXDV"
 msgid "Use the same unit in every bar."
-msgstr ""
+msgstr "Usa la stessa unità in ogni barra."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "AYOR_x"
 msgid "A question to open with goes first. Move it to the start."
-msgstr ""
+msgstr "La domanda iniziale va per prima. Spostala all’inizio."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "NwFVZk"
 msgid "Open on a picture. Move this one later."
-msgstr ""
+msgstr "Inizia con un’immagine. Sposta questa più avanti."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "GV8yf6"
 msgid "Add a picture."
-msgstr ""
+msgstr "Aggiungi un’immagine."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "0wNP8X"
 msgid "Too long to read at a glance. Cut it down."
-msgstr ""
+msgstr "È troppo lunga da leggere al volo. Accorciala."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
-msgstr ""
+msgstr "Rimuovine qualcuna: una lezione può avere al massimo {count} schermate."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "F0KIBM"
 msgid "Show your product more: at most three screens can go without a picture."
-msgstr ""
+msgstr "Mostra di più il tuo prodotto: al massimo tre schermate possono essere senza immagini."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iH3ueA"
 msgid "This kind of lesson doesn’t have one of these. Take it out."
-msgstr ""
+msgstr "Questo tipo di lezione non prevede questo elemento. Rimuovilo."
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx
 msgctxt "2PcjPH"
 msgid "The right one"
-msgstr ""
+msgstr "Quella giusta"
 
 #: src/page-lesson/which-screen.tsx
 msgctxt "aZgPb6"
 msgid "What this one is"
-msgstr ""
+msgstr "Che cos’è questa?"
 
 #. Example of a name for the right one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "4ziD1v"
 msgid "Has a due date"
-msgstr ""
+msgstr "Con data di scadenza"
 
 #. Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "065UXh"
 msgid "No date"
-msgstr ""
+msgstr "Senza data"
 
 #. Example of what people read once they picked between two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "gM_2HF"
 msgid "Without a date, it waits at the bottom of the pile."
-msgstr ""
+msgstr "Senza una data, resta in fondo alla pila."
 
 #. Ends trying a lesson, and goes back to where its writer is making it.
 #: src/preview/draft-player.tsx
 msgctxt "Y-XZ7R"
 msgid "Back to editing"
-msgstr ""
+msgstr "Torna alla modifica"
 
 #: src/preview/preview-player.tsx
 msgctxt "yj7u7v"
