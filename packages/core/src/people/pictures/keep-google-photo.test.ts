@@ -1,6 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { checkPagePicture } from "@zoonk/ai/tasks/people/check-page-picture";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
@@ -10,10 +11,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storedAt } from "../../_test-utils/blob-uploads";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { getOwnPage } from "../profile/get-own-page";
 import { saveOwnPageDetails } from "../profile/save-details";
 import { getPublicPerson } from "../public/get-public-person";
 import { publishOwnPage } from "../publish/publish-page";
+import { restorePersonPage, takeDownPersonPage } from "../safety/staff-reports";
 import { keepGooglePhoto } from "./keep-google-photo";
 
 // Google's own server is the one thing these can't have.
@@ -45,8 +48,12 @@ async function deliver(userId: string) {
   const owed = await listOwed(userId);
 
   if (owed.some(({ kind }) => kind === "keepGooglePhoto")) {
-    await keepGooglePhoto({ userId });
+    await keepGooglePhoto({ askId: randomUUID(), userId });
   }
+}
+
+function countChecks(userId: string) {
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId }));
 }
 
 async function readPhoto(username: string) {
@@ -83,9 +90,27 @@ describe("the photo someone's Google account came with", () => {
     await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
     await expect(readPhoto(person.username)).resolves.toBeNull();
 
+    const checks = await countChecks(person.id);
     await deliver(person.id);
 
     await expect(readPhoto(person.username)).resolves.toContain(getPagePictureFolder(person.id));
+    await expect(countChecks(person.id)).resolves.toBe(checks + 1);
+  });
+
+  it("never lands on a page staff took down, or on it once it's back", async () => {
+    const person = await googlePerson({ isPublic: false });
+    await publishOwnPage(ADULT);
+    const { key } = await signInStaffWithPasskey();
+
+    await withApproval(key, (approval) =>
+      takeDownPersonPage({ approval, personId: person.id, reason: "impersonation" }),
+    );
+
+    await deliver(person.id);
+    await withApproval(key, (approval) => restorePersonPage({ approval, personId: person.id }));
+
+    await expect(readPhoto(person.username)).resolves.toBeNull();
+    expect(checkPagePicture).not.toHaveBeenCalled();
   });
 
   it("stays off when it can't be public, and says so to its owner", async () => {
@@ -143,7 +168,7 @@ describe("the photo someone's Google account came with", () => {
     await expect(getOwnPage()).resolves.toMatchObject({ page: { photoState: "needsUpload" } });
 
     await publishOwnPage(ADULT);
-    await keepGooglePhoto({ userId: person.id });
+    await keepGooglePhoto({ askId: randomUUID(), userId: person.id });
 
     await expect(readPhoto(person.username)).resolves.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
