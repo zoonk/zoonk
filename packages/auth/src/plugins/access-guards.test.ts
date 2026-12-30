@@ -76,22 +76,12 @@ async function signUpProfileLearner() {
   return { headers: toCookieHeaders(signUp.headers), userId: signUp.response.user.id };
 }
 
-const INVALID_PROFILE_UPDATE = { code: "INVALID_PROFILE_UPDATE", status: 400 };
-
-async function updateUser({
-  auth = organizationAuth,
-  body,
-  headers,
-}: {
-  auth?: typeof organizationAuth | typeof guestAuth;
-  body: unknown;
-  headers: Headers;
-}) {
+async function updateUser({ body, headers }: { body: unknown; headers: Headers }) {
   const requestHeaders = new Headers(headers);
   requestHeaders.set("content-type", "application/json");
   requestHeaders.set("origin", "http://localhost:3000");
 
-  const response = await auth.handler(
+  const response = await organizationAuth.handler(
     new Request(`http://localhost:3000${BETTER_AUTH_BASE_PATH}/update-user`, {
       body: JSON.stringify(body),
       headers: requestHeaders,
@@ -206,61 +196,24 @@ describe("access guards", () => {
     ).resolves.toStrictEqual({ invitations: [], name: organization.name });
   });
 
-  it("changes a learner's name and username only to text", async () => {
+  it("changes no account field from a request, since a public name is checked first", async () => {
     const { headers, userId } = await signUpProfileLearner();
 
     const refusals = await Promise.all(
-      [{ username: { set: "admin" } }, { name: { set: "a".repeat(5000) } }].map((body) =>
-        updateUser({ body, headers }),
-      ),
+      [
+        { name: "Something hateful" },
+        { username: "someone_else" },
+        { image: "https://example.test/a.png" },
+      ].map((body) => updateUser({ body, headers })),
     );
 
-    expect(refusals).toStrictEqual([INVALID_PROFILE_UPDATE, INVALID_PROFILE_UPDATE]);
+    expect(refusals).toStrictEqual(
+      Array.from({ length: 3 }, () => ({ code: "PROFILE_CHANGES_ELSEWHERE", status: 403 })),
+    );
 
     await expect(
       db.query.users.findFirst({ where: { id: userId } }).then(foundRow),
-    ).resolves.toMatchObject({ name: "Ana", username: null });
-  });
-
-  it("changes no other account field", async () => {
-    const [learner, stripeLearner] = await Promise.all([
-      signUpProfileLearner(),
-      signUpLearner({ email: createTestEmail() }),
-    ]);
-
-    const refusals = await Promise.all([
-      updateUser({ body: { image: "https://example.test/a.png" }, headers: learner.headers }),
-      updateUser({
-        auth: guestAuth,
-        body: { stripeCustomerId: "cus_someone_else" },
-        headers: stripeLearner.headers,
-      }),
-    ]);
-
-    expect(refusals).toStrictEqual([INVALID_PROFILE_UPDATE, INVALID_PROFILE_UPDATE]);
-
-    await expect(
-      db.query.users.findMany({
-        columns: { image: true, stripeCustomerId: true },
-        where: { id: { in: [learner.userId, stripeLearner.userId] } },
-      }),
-    ).resolves.toStrictEqual([
-      { image: null, stripeCustomerId: null },
-      { image: null, stripeCustomerId: null },
-    ]);
-  });
-
-  it("still changes a learner's name and username", async () => {
-    const { headers, userId } = await signUpProfileLearner();
-    const username = `ana_${randomUUID().slice(0, 8)}`;
-
-    await expect(
-      updateUser({ body: { name: "Ana Lima", username: username.toUpperCase() }, headers }),
-    ).resolves.toMatchObject({ status: 200 });
-
-    await expect(
-      db.query.users.findFirst({ where: { id: userId } }).then(foundRow),
-    ).resolves.toMatchObject({ name: "Ana Lima", username });
+    ).resolves.toMatchObject({ image: null, name: "Ana", username: null });
   });
 
   it("requires the deletion channel that reports provider cleanup", async () => {
@@ -274,6 +227,7 @@ describe("access guards", () => {
 
     await captureAccountDeletionCleanup({
       operation: () => organizationAuth.api.deleteUser({ body: {}, headers }),
+      oweClosedPage: vi.fn(),
     });
 
     await expect(

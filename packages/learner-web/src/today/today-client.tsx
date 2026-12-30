@@ -28,7 +28,7 @@ import { RebuildFollower } from "../lib/goals/rebuild-follower";
 import { useReportTabMissions } from "../lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change";
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
@@ -45,6 +45,7 @@ import {
 } from "../plan/journey-actions";
 import { CompanyLessonsNotice } from "./company-lessons-notice";
 import { type TodayScreenData } from "./today-view";
+import { usePageMissionLinks } from "./use-page-mission-links";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
 
@@ -206,6 +207,7 @@ export function TodayClient({
     },
   });
 
+  const pageMission = usePageMissionLinks();
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 
@@ -237,7 +239,7 @@ export function TodayClient({
             return outcome === "saved";
           },
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
-          collectionHref: getMenu("collection").url,
+          collectionHref: MENU_URLS.collection,
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
@@ -258,6 +260,7 @@ export function TodayClient({
           missionLinks,
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
+          pageMission,
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
@@ -281,6 +284,7 @@ export function TodayClient({
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         news={news}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
+        person={learner.status === "ready" ? learner.summary.account : null}
         readAt={readAt}
         speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}
         today={today}

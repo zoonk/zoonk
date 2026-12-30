@@ -1,8 +1,9 @@
 import "server-only";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
 import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
-import { EARLY_CHAPTERS, FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { db, matching, tables } from "@zoonk/db";
+import { type CefrLevel } from "@zoonk/utils/cefr";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
@@ -16,6 +17,8 @@ type KnownReading = { readingKey: string; romanization: string | null; word: str
 export type LanguageLessonInputs = {
   /** The words the chapter's earlier lessons taught, as they read there. */
   knownReadings?: KnownReading[];
+  /** How the band's earlier chapters spell their words in letters. */
+  knownSpellings?: Pick<KnownReading, "romanization" | "word">[];
   learnerLanguage: string;
   skillId: string | null;
   targetLanguage: string;
@@ -169,7 +172,7 @@ async function findChapterForms({
 }
 
 /** The words the band's earlier chapters taught, which this learner's own path may have skipped. */
-async function findBandWords(placement: Placement): Promise<string[]> {
+async function findBandWords(placement: Placement) {
   const chapter = placement?.chapter;
 
   if (!chapter) {
@@ -192,18 +195,28 @@ async function findBandWords(placement: Placement): Promise<string[]> {
         },
       },
     },
-    with: { word: { columns: { word: true } } },
+    with: { word: { columns: { romanization: true, word: true } } },
   });
 
-  return [...new Set(words.map((row) => row.word.word))];
+  return words.map((row) => row.word);
 }
 
-/** Whether the lesson's chapter opens a beginner course, and its number among the first five lessons. */
-async function findOpening(
-  placement: Placement,
-): Promise<{ earlyChapter: boolean; firstLesson: number | null }> {
-  if (placement?.chapter?.level !== "beginner") {
-    return { earlyChapter: false, firstLesson: null };
+/**
+ * Where the lesson's chapter sits in a beginner course, and its number among the first five lessons.
+ * A chapter for someone who already talks can be written before the ones that go ahead of it, so its
+ * own level says it's no opening, whatever its place.
+ */
+async function findOpening({
+  levels,
+  placement,
+}: {
+  levels: readonly CefrLevel[];
+  placement: Placement;
+}): Promise<{ chaptersBefore: number | null; firstLesson: number | null }> {
+  const talks = levels.length > 0 && !levels.includes("A1");
+
+  if (placement?.chapter?.level !== "beginner" || talks) {
+    return { chaptersBefore: null, firstLesson: null };
   }
 
   const { courseId, level, position } = placement.chapter;
@@ -215,10 +228,7 @@ async function findOpening(
 
   const opensCourse = chaptersBefore === 0 && placement.lessonsBefore < FIRST_LESSONS;
 
-  return {
-    earlyChapter: chaptersBefore < EARLY_CHAPTERS,
-    firstLesson: opensCourse ? placement.lessonsBefore + 1 : null,
-  };
+  return { chaptersBefore, firstLesson: opensCourse ? placement.lessonsBefore + 1 : null };
 }
 
 async function findLesson(lessonId: string) {
@@ -244,23 +254,21 @@ async function toInputs(
 ): Promise<LanguageLessonInputs> {
   const unit = lesson.homeChapter;
   const placement = await findPlacement(lesson);
+  const unitLevels = (unit?.goalSkills ?? []).flatMap(({ skill }) => skill.cefrLevel ?? []);
 
-  const [{ knownReadings, ...forms }, knownWords, opening] = await Promise.all([
+  const [{ knownReadings, ...forms }, bandWords, opening] = await Promise.all([
     findChapterForms({ lesson, placement }),
     findBandWords(placement),
-    findOpening(placement),
+    findOpening({ levels: unitLevels, placement }),
   ]);
 
   // Finer skills have no level, so a lesson linked only to them takes its unit's plan skills' levels.
   const lessonLevels = lesson.skills.flatMap(({ skill }) => skill.cefrLevel ?? []);
-
-  const levels =
-    lessonLevels.length > 0
-      ? lessonLevels
-      : (unit?.goalSkills ?? []).flatMap(({ skill }) => skill.cefrLevel ?? []);
+  const levels = lessonLevels.length > 0 ? lessonLevels : unitLevels;
 
   return {
     knownReadings,
+    knownSpellings: bandWords,
     learnerLanguage: lesson.language,
     skillId: lesson.skills[0]?.skillId ?? null,
     targetLanguage: lesson.targetLanguage,
@@ -268,7 +276,7 @@ async function toInputs(
       ...forms,
       ...opening,
       chapterWords: [...new Set(knownReadings.map((row) => row.word))],
-      knownWords,
+      knownWords: [...new Set(bandWords.map(({ word }) => word))],
       learnerLanguage: lesson.language,
       lessonCanDo: lesson.canDo,
       lessonDescription: lesson.description,

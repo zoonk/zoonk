@@ -23,4 +23,10 @@
     <string name="generation_first_lesson_day">Planning your first lessons</string>
     <string name="generation_level_test">Preparing your level test</string>
     <string name="generation_level_test_bank">Getting the questions ready</string>
+    <!-- While somebody's CV is read to fill their page. -->
+    <string name="generation_cv">Reading your CV</string>
+    <!-- While somebody's CV is read to fill their page. -->
+    <string name="generation_cv_find">Finding your jobs and schools</string>
+    <!-- While somebody's CV is read: what it said goes on their page. -->
+    <string name="generation_cv_fill">Filling your page</string>
 </resources>

@@ -20,19 +20,30 @@ export async function getSiteConsent(hostname: string) {
   const userId = account.user.id;
   const { organizationId } = site;
 
-  const [user, person] = await Promise.all([
+  const [user, person, opening] = await Promise.all([
     db.query.users.findFirst({
       columns: { email: true, id: true, image: true, name: true, username: true },
       where: { OR: [{ banned: false }, { banned: { isNull: true } }], id: userId },
     }),
     db.query.brandPeople.findFirst({ where: { organizationId, userId } }),
+    db.query.brandOpenings.findFirst({
+      columns: { id: true },
+      where: { organizationId, status: "open" },
+    }),
   ]);
 
   if (!user) {
     return null;
   }
 
-  return { consented: Boolean(person?.consentedAt), site, status: "ready" as const, user };
+  return {
+    consented: Boolean(person?.consentedAt),
+    /** The company sees who prepares for its jobs too. */
+    isHiring: opening !== undefined,
+    site,
+    status: "ready" as const,
+    user,
+  };
 }
 
 export async function continueToSite({

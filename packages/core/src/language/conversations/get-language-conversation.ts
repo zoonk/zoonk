@@ -13,15 +13,20 @@ import { type LanguageConversationView } from "./conversation-contract";
 
 export type OwnedConversation = {
   checkpointKind: CheckpointKind;
+  /** The call of a skill's test. */
+  isTest: boolean;
   row: ConversationRow;
   settledBrainPower?: number;
 };
 
 export async function findOwnedConversation({
+  inTest = false,
   conversationId,
   organizationId,
   userId,
 }: {
+  /** Finds a skill test's own call too, which only its sitting shows. */
+  inTest?: boolean;
   conversationId: string;
   organizationId?: string;
   userId: string;
@@ -31,22 +36,58 @@ export async function findOwnedConversation({
   }
 
   const found = await db.query.languageConversations.findFirst({
-    where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
-    with: { chapter: { columns: { id: true, title: true } }, studyBlock: true },
+    where: {
+      ...(inTest ? {} : { skillTest: false }),
+      id: conversationId,
+      ...(organizationId && { goal: { organizationId } }),
+      userId,
+    },
+    with: {
+      chapter: { columns: { id: true, title: true } },
+      skillTest: { columns: { id: true } },
+      studyBlock: true,
+    },
   });
 
   if (!found) {
     return null;
   }
 
-  const { studyBlock, ...row } = found;
+  const { skillTest, studyBlock, ...row } = found;
   const checkpoint = studyBlock ? readBlockPayload(studyBlock).checkpoint : null;
 
   return {
     checkpointKind: checkpoint?.kind ?? "boss",
+    isTest: Boolean(skillTest),
     row,
     settledBrainPower: studyBlock?.status === "completed" ? studyBlock.brainPower : undefined,
   };
+}
+
+export async function readConversation({
+  owned,
+  userId,
+}: {
+  owned: OwnedConversation | null;
+  userId: string;
+}): Promise<LanguageConversationView | null> {
+  const conversation = await deliverConversationView({ owned, userId });
+
+  if (!conversation) {
+    return null;
+  }
+
+  const { targetLanguage } = conversation;
+
+  const readingScript = getReaderScript({
+    language: targetLanguage,
+    scripts: await readReadingScripts(userId),
+  });
+
+  return inReaderScript(
+    { ...conversation, readingScript },
+    { language: targetLanguage, script: readingScript },
+  );
 }
 
 export type LanguageConversationResult =
@@ -70,24 +111,6 @@ export async function getLanguageConversation(
     userId,
   });
 
-  const conversation = await deliverConversationView({ owned, userId });
-
-  if (!conversation) {
-    return { status: "notFound" };
-  }
-
-  const { targetLanguage } = conversation;
-
-  const readingScript = getReaderScript({
-    language: targetLanguage,
-    scripts: await readReadingScripts(userId),
-  });
-
-  return {
-    conversation: inReaderScript(
-      { ...conversation, readingScript },
-      { language: targetLanguage, script: readingScript },
-    ),
-    status: "ready",
-  };
+  const conversation = await readConversation({ owned, userId });
+  return conversation ? { conversation, status: "ready" } : { status: "notFound" };
 }

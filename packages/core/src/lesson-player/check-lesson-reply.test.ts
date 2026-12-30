@@ -72,17 +72,8 @@ function sendReply({
   });
 }
 
-async function setupOwedLine(line?: Parameters<typeof languageLessonFixture>[0]) {
-  const [user, { lesson, sentence, steps }] = await Promise.all([
-    userFixture(),
-    languageLessonFixture(line),
-  ]);
-
-  await db
-    .update(tables.lessonSentences)
-    .set({ ordersOwedAt: new Date() })
-    .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
-
+async function setupLine(line?: Parameters<typeof languageLessonFixture>[0]) {
+  const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture(line)]);
   const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
   mockSession(user.id);
 
@@ -110,11 +101,11 @@ async function setupOwedLine(line?: Parameters<typeof languageLessonFixture>[0])
   return { build, tutorReads };
 }
 
-describe("checking a line built before its other right orders are written", () => {
+describe("checking a line built in an order its list doesn't have", () => {
   it.each([true, false])(
     "is right or wrong as the judge says, to the tutor too (%s)",
     async (isCorrect) => {
-      const { build, tutorReads } = await setupOwedLine();
+      const { build, tutorReads } = await setupLine();
       vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(isCorrect));
 
       await expect(build(UNLISTED)).resolves.toMatchObject({
@@ -126,7 +117,7 @@ describe("checking a line built before its other right orders are written", () =
   );
 
   it("is never wrong when nobody could judge it, to the tutor either", async () => {
-    const { build, tutorReads } = await setupOwedLine();
+    const { build, tutorReads } = await setupLine();
     vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
 
     await expect(build(UNLISTED)).resolves.toMatchObject({
@@ -137,7 +128,7 @@ describe("checking a line built before its other right orders are written", () =
   });
 
   it("reaches the judge with its tiles' own spaces when the line heard has none", async () => {
-    const { build } = await setupOwedLine({
+    const { build } = await setupLine({
       language: "en",
       sentenceText: "你好，安娜",
       sentenceTranslation: "Hello, Anna",

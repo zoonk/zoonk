@@ -66,6 +66,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.learnerMapId;
     case "classifyMistakeCause":
       return followUp.input.mistakeId;
+    case "findRoleBrands":
+      return createHash("sha256").update(followUp.input.keys.join(",")).digest("hex");
     case "findMistakePattern":
       return followUp.input.language;
     case "checkFactSensitivity": {
@@ -94,6 +96,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.documentId;
     case "endWebPlusBesideStore":
       return "webPlus";
+    case "expirePersonPage":
+      return "page";
     case "suggestProfileTools":
       return "profile";
     case "askToCancelSecondStorePlus":

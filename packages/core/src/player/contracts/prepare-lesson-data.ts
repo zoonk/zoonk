@@ -34,7 +34,6 @@ type SentenceDataInput = {
   romanization: string | null;
   audioUrl: string | null;
   translation: string;
-  ordersPending: boolean;
   otherSentenceOrders: string[];
   otherTranslationOrders: string[];
   translationDistractors: string[];
@@ -65,6 +64,10 @@ type SerializedSentence = {
   sentence: string;
   distractors: string[];
   translation: string;
+  /**
+   * Always true: a list of right orders never says that another one is wrong, so the server judges
+   * it. Apps that ask only when this says so are still in use.
+   */
   ordersPending: boolean;
   otherSentenceOrders: string[][];
   otherTranslationOrders: string[][];
@@ -149,7 +152,7 @@ function serializeSentence(sentence: SentenceDataInput, kind: ExerciseKind): Ser
     distractors: [...sentence.distractors],
     explanation: sentence.explanation,
     id: sentence.id,
-    ordersPending: sentence.ordersPending,
+    ordersPending: true,
     readsItself: readsItself(sentence),
     romanization: sentence.romanization,
     sentence: sentence.sentence,

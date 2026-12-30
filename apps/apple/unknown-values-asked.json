@@ -85,6 +85,7 @@
     "PointsMinimum.unit",
     "PronunciationGradedPiece.status",
     "ScriptChoice.code",
+    "SkillTestResult.skills",
     "SpeakingCriterion.display",
     "SpeakingPassRule",
     "SpokenWordResult.status",
@@ -154,6 +155,9 @@
     "PlanPlacementTestLanguage.result.startLevel",
     "PlanPlacementTestLanguage.result.startingSkill",
     "PronunciationRoundResult.reached.level.color",
+    "SkillTestTarget",
+    "SkillTestTargetCourse.courseLevel",
+    "SkillTestTargetLanguageLevel.level",
     "SpeakingPaper.level",
     "StudyBlockCompletion.reached.level.color",
     "TestOut.celebration.reached.level.color",
@@ -296,6 +300,9 @@
     "ProfileQuestionView.id",
     "ProfileQuestionView.status",
     "QuestionEntry.kind",
+    "SkillTestQuestion.format",
+    "SkillTestQuestion.screen.level",
+    "SkillTestQuestion.unit.position",
     "StudyBlock.capsules.format",
     "StudyBlockDetail.questions.format",
     "StudyBlockDetail.questions.unit.position"
@@ -375,6 +382,8 @@
     "PlanPlacementTestLanguage.state",
     "PlanPlacementTestLearn.state",
     "SkillOutline.status",
+    "SkillTest.stage",
+    "SkillTestOptions.access",
     "Source.readStatus",
     "SpeakingPaper.access",
     "SpeakingSection.tasks.status",
@@ -502,5 +511,16 @@
   ],
   "What a call has to speak, which can't be guessed: the call says it didn't connect.": [
     "LiveCallSdpResponse.protocol"
+  ],
+  "Once a CV is accepted, its run ID lets the app follow it whatever the status. Dropping the run could lead to a second upload.": [
+    "StartedGeneration.status"
+  ],
+  "The owner needs to see every choice before making a page public or changing its address.": [
+    "OwnDomain.state",
+    "OwnInterest.verb",
+    "OwnPage.ageNeeded",
+    "OwnPage.photoState",
+    "OwnPage.state",
+    "OwnPlace.kind"
   ]
 }

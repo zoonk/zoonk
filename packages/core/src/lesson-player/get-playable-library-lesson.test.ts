@@ -21,7 +21,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
-import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-orders-constants";
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { readSavedStepMarks } from "../library/marks/step-marks";
 import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
@@ -585,41 +584,6 @@ describe(getPlayableLibraryLesson, () => {
     expect(step?.kind).toBe("spokenAnswer");
     expect(step).not.toHaveProperty("fromMemory");
   });
-
-  it.each([
-    { attempts: 0, expected: false, ordersOwedAt: null },
-    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS, expected: true, ordersOwedAt: new Date() },
-  ])(
-    "serves orders as pending until they're saved, however often they were tried (%s)",
-    async ({ attempts, expected, ordersOwedAt }) => {
-      const { lesson, sentence } = await languageLessonFixture();
-
-      await db
-        .update(tables.lessonSentences)
-        .set({ ordersOwedAt })
-        .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
-
-      await db
-        .update(tables.lessons)
-        .set({ sentenceOrdersAttempts: attempts })
-        .where(eq(tables.lessons.id, lesson.id));
-
-      const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-      const steps = result?.status === "ready" ? result.lesson.steps : [];
-
-      expect(steps.find((step) => step.kind === "reading")).toMatchObject({
-        exercise: { sentence: { ordersPending: expected } },
-      });
-
-      expect(steps.find((step) => step.kind === "listening")).toMatchObject({
-        exercise: { sentence: { ordersPending: expected } },
-      });
-
-      expect(steps.find((step) => step.kind === "spokenAnswer")).toMatchObject({
-        listening: { sentence: { ordersPending: expected } },
-      });
-    },
-  );
 
   it("plays a sentence word that only another lesson saved and voiced", async () => {
     const word = randomUUID();

@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 import { type ComponentType, Fragment } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { QuestionOptionProvider, usePlacedQuestionOption } from "../../_components/question-option";
+import { usePreloadSorting } from "../../_components/sortable-list";
 import { type TaskSegment } from "../../_components/task-header";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
@@ -169,6 +170,7 @@ export function QuestionBlockFrame({
   const run = useQuestionBlock({ actions, detail });
   usePreloadBaseMaps(detail);
   usePreloadMath(detail);
+  usePreloadSorting(detail.questions);
   usePreloadSessionStory();
   const { phase } = run.state;
   const { question } = run;

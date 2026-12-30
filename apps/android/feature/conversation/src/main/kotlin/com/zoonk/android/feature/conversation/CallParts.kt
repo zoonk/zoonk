@@ -194,6 +194,7 @@ internal fun CharacterRow(
 internal fun CharacterAvatar(
     name: String,
     talking: Boolean = false,
+    side: Dp = markSide(),
 ) {
     Surface(
         shape = CircleShape,
@@ -201,8 +202,9 @@ internal fun CharacterAvatar(
         border = BorderStroke(2.dp, if (talking) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.clearAndSetSemantics {},
     ) {
-        Box(Modifier.size(markSide()), contentAlignment = Alignment.Center) {
-            Text(markLetter(name), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+        Box(Modifier.size(side), contentAlignment = Alignment.Center) {
+            val letter = if (side > markSide()) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleSmall
+            Text(markLetter(name), style = letter, textAlign = TextAlign.Center)
         }
     }
 }

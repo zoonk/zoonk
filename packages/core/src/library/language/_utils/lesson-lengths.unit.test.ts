@@ -75,12 +75,12 @@ describe(listHardToSayProblems, () => {
     const problems = (inputs: object) =>
       listHardToSayProblems({ content, inputs: { ...PLACE, ...inputs } });
 
-    expect(problems({ earlyChapter: true })).toStrictEqual([
+    expect(problems({ chaptersBefore: 1 })).toStrictEqual([
       expect.stringContaining("takes 13 syllables"),
     ]);
 
     expect(problems({})).toStrictEqual([]);
-    expect(problems({ earlyChapter: true, level: "B1" })).toStrictEqual([]);
+    expect(problems({ chaptersBefore: 1, level: "B1" })).toStrictEqual([]);
   });
 });
 

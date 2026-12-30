@@ -56,7 +56,10 @@ struct LessonAnswerOption: Equatable {
     }
     .accessibilityHint(
       kind == .stopTalking(listenInstead: true)
-        ? Text(LocalizedStringResource("listenInstead", defaultValue: "Listen", table: "Player"))
+        ? Text(
+          LocalizedStringResource(
+            "listenInstead", defaultValue: "Listen", table: "Player",
+            comment: "[play-sound] A button that plays a sound"))
         : Text(verbatim: ""))
   }
 }

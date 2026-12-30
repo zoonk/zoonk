@@ -144,7 +144,7 @@ function SpokenWords({
 
   return (
     <div className="flex flex-col gap-2" data-slot="lesson-spoken-words">
-      <Transcript heard={heard} step={step} />
+      <Transcript heard={heard} missed step={step} />
       {(practice.length > 1 || canCompare) && (
         <div className="flex flex-wrap gap-1.5" lang={language}>
           {practice.map((item, index) => (

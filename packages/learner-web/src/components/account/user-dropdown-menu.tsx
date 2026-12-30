@@ -8,11 +8,12 @@ import {
   DropdownMenuSeparator,
 } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
-import { CompanyDashboardItem } from "../../frame/company-links";
+import { CompanyDashboardItem } from "../../frame/company-dashboard-item";
 import { Link } from "../../i18n/navigation";
 import { type LearnerSummaryState } from "../../lib/learner/learner-snapshot";
 import { useLearnerSummary } from "../../lib/learner/use-learner-summary";
 import { getMenu } from "../../lib/menu";
+import { getPersonHref } from "../../people/person-href";
 import { type SitePlace, useLearnerSite } from "../learn/learner-site";
 import { AccountDropdownItem } from "./account-dropdown-item";
 import { SearchDropdownItem } from "./search-dropdown-item";
@@ -78,6 +79,22 @@ function PlanItem({ isAccount, plus }: { isAccount: boolean; plus: boolean }) {
   );
 }
 
+/** One's own page, at the address others know it by once there's a username. */
+function OwnPageItem({ username }: { username: string | null }) {
+  const t = useExtracted();
+  const { places } = useLearnerSite();
+  const { icon: Icon } = getMenu("page");
+
+  return (
+    places.page && (
+      <DropdownMenuItem render={<Link href={username ? getPersonHref(username) : places.page} />}>
+        <Icon aria-hidden="true" />
+        {t({ description: "Somebody's own page about themselves.", message: "Your page" })}
+      </DropdownMenuItem>
+    )
+  );
+}
+
 function getAccountStatus(learner: LearnerSummaryState) {
   if (learner.status !== "ready") {
     return "visitor";
@@ -112,6 +129,7 @@ export function UserDropdownMenu({
   return (
     <DropdownMenuContent align={align} className="w-64" keepMounted side={side}>
       {isAccount && <AccountIdentity account={summary.account} />}
+      {isAccount && <OwnPageItem username={summary.analytics.username} />}
       {publicBar && <SearchDropdownItem />}
       <CompanyDashboardItem />
       {status !== "visitor" && <MenuPageItem page="stats">{t("Statistics")}</MenuPageItem>}

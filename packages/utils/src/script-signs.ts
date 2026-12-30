@@ -245,6 +245,15 @@ function isReadable({
   return signs.length > 0 && signs.every((sign) => known.has(sign));
 }
 
+/** How many of a course's first chapters it takes to teach the signs that spell every sound. */
+export function countBasicSignLessons(pair: {
+  readerLanguage: string;
+  targetLanguage: string;
+}): number {
+  const basic = listBasicSigns(pair.targetLanguage) ?? [];
+  return Math.min(countReadingLessons(pair), Math.ceil(basic.length / OPEN_ENDED_SIGNS));
+}
+
 export type ReadingLessonSigns = {
   /** The script's whole basic set is taught once this lesson is done. */
   completes: boolean;

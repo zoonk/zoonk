@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,7 +24,6 @@ import com.zoonk.android.feature.brands.CompanyPlanViewModel
 import com.zoonk.android.feature.brands.CompanyPlanVisit
 import com.zoonk.android.feature.brands.Fact
 import com.zoonk.android.feature.brands.FactList
-import com.zoonk.android.feature.brands.JobAsks
 import com.zoonk.android.feature.brands.OpenJobsButton
 import com.zoonk.android.feature.brands.jobPlanNote
 import com.zoonk.android.feature.brands.mark
@@ -31,10 +31,17 @@ import com.zoonk.android.feature.brands.otherJobs
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.api.models.BrandOpening
+import com.zoonk.api.models.BrandOpeningSection
 import com.zoonk.api.models.NamedOpening
 import com.zoonk.api.models.NamedOpeningCompany
 
@@ -51,9 +58,9 @@ internal fun ColumnScope.JobUnderstood(
     val language = currentLocale().language
     val plan =
         viewModel(key = "job-${job.brandSlug}-${job.slug}") {
-            CompanyPlanViewModel(createSavedStateHandle()) { agreed -> app.brandRequests.prepare(job, agreed, language) }
+            CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ -> app.brandRequests.prepare(job, agreed, language) }
         }
-    CompanyPlanVisit(plan, named.company.mark, app, navigator)
+    CompanyPlanVisit(plan, named.company.mark, isHiring = true, app, navigator)
     val isOpen = named.opening.isOpen && plan.stop != CompanyPlanStop.Closed
     JobUnderstood(named, isOpen, plan, navigator::open, onChange, onOtherJobs = otherJobs(job, isOpen, app, navigator))
 }
@@ -76,16 +83,37 @@ internal fun ColumnScope.JobUnderstood(
             { Fact(stringResource(R.string.brands_company)) { JobCompany(named.company) } },
         ),
     )
-    JobAsks(stringResource(R.string.brands_job_asks), opening.asks)
+    JobAsks(opening)
     if (!isOpen) ClosedJobNote()
 
-    OnboardingActions(note = if (isOpen) jobPlanNote(plan, named.company.name, opening.isPaidByCompany) else null) {
+    OnboardingActions(note = if (isOpen) jobPlanNote(plan, named.company.name, opening) else null) {
         TaskActions { main ->
             QuietAction(onClick = onChange, enabled = !plan.isStarting) { Text(stringResource(R.string.onboarding_fix_something)) }
             if (isOpen) {
                 CompanyPlanAction(plan, stringResource(R.string.goal_box_submit), navigate, main)
             } else if (onOtherJobs != null) {
                 OpenJobsButton(onOtherJobs, main)
+            }
+        }
+    }
+}
+
+/** Enough of what it asks for to see it's the right job: its own page has the rest. */
+@Composable
+private fun JobAsks(opening: BrandOpening) {
+    val asks =
+        opening.sections
+            .find { it.kind == BrandOpeningSection.Kind.ASKS }
+            ?.lines
+            .orEmpty()
+            .take(SHOWN_ASKS)
+    if (asks.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionHeader(stringResource(R.string.brands_job_asks))
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            asks.forEachIndexed { index, ask ->
+                if (index > 0) ListDivider()
+                ListRow(headline = { Text(ask.text) })
             }
         }
     }
@@ -102,3 +130,5 @@ private fun JobCompany(company: NamedOpeningCompany) {
         }
     }
 }
+
+private const val SHOWN_ASKS = 5

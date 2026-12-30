@@ -17,6 +17,7 @@ import {
   listLearnerNameProblems,
   listNameProblems,
   listRomanizationProblems,
+  listStartsOverProblems,
   listUnseenQuestionProblems,
   listUnshownLines,
   listUnusedWordProblems,
@@ -28,8 +29,9 @@ import {
   listLongMeaningProblems,
   listTheirLongLineProblems,
 } from "./_utils/lesson-lengths";
-import { listLessonScriptProblems } from "./_utils/lesson-script";
+import { listKanjiProblems, listLessonScriptProblems } from "./_utils/lesson-script";
 import { listRepeatedTurnProblems } from "./_utils/repeated-turns";
+import { listBrokenSceneProblems } from "./_utils/scene-talk";
 import { listRespelledLines } from "./_utils/tile-romanizations";
 import { listTaughtAgainProblems, listWordingProblems } from "./_utils/wording-problems";
 import {
@@ -101,6 +103,7 @@ function findBlockingProblems(draft: LanguageLessonDraft): LessonProblem[] {
 function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   return [
     ...listBareSignProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listKanjiProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listRespelledLines(lesson).map(
       ({ line, romanization }) =>
         `The romanization of “${line}” is “${romanization}”, a respelling. Fix: write its standard romanization, as the chapter's other lines have it.`,
@@ -115,6 +118,8 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ...listLongMeaningProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listTheirLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listRepeatedTurnProblems(lesson),
+    ...listStartsOverProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listBrokenSceneProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
 }

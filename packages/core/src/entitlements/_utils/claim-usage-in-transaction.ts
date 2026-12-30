@@ -10,8 +10,7 @@ import {
 } from "@zoonk/db";
 import { findHold } from "../../brands/billing/holds";
 import { type UsageDecision } from "../contract";
-import { getEstimatedCostMicros } from "../limits";
-import { admitSponsor, getCompanyCostMicros, toRunHold, toUsageHold } from "./admit-sponsor";
+import { admitSponsor, estimateCost, toRunHold, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
@@ -142,11 +141,13 @@ function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number
 function readAttempt({
   existing,
   generated,
+  spendOnly,
   targetId,
   tutorRevision,
 }: {
   existing: UsageRecord | undefined;
   generated: boolean;
+  spendOnly?: boolean;
   targetId: string;
   tutorRevision?: number;
 }) {
@@ -158,25 +159,13 @@ function readAttempt({
     return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
   }
 
+  if (spendOnly && !existing) {
+    return { holdTarget: targetId, recordTarget: targetId, retry: true };
+  }
+
   const retry = retriesPaidMessage(existing, tutorRevision);
   const recordTarget = retry ? randomUUID() : targetId;
   return { holdTarget: recordTarget, recordTarget, retry };
-}
-
-function estimateCost({
-  company,
-  generated,
-  kind,
-  seconds,
-}: {
-  company: boolean;
-  generated: boolean;
-  kind: UsageKind;
-  seconds?: number;
-}): number {
-  return company
-    ? getCompanyCostMicros({ generated, kind })
-    : getEstimatedCostMicros({ generated, kind, seconds });
 }
 
 /** Takes a guest's cost from the day guests share; an account's has its own allowance. */
@@ -224,6 +213,7 @@ async function recordUse({
 
 export async function claimUsageInTransaction({
   continuing = false,
+  spendOnly,
   costMicros: reservedCost,
   expiresAt,
   tutorRevision,
@@ -241,6 +231,8 @@ export async function claimUsageInTransaction({
 }: {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
+  /** A background run or retry spends without taking another learner slot. */
+  spendOnly?: boolean;
   costMicros?: number;
   expiresAt?: Date;
   tutorRevision?: number;
@@ -266,6 +258,7 @@ export async function claimUsageInTransaction({
   const { holdTarget, recordTarget, retry, rewritten } = readAttempt({
     existing,
     generated,
+    spendOnly,
     targetId,
     tutorRevision,
   });

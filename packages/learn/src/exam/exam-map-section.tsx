@@ -2,6 +2,7 @@
 
 import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -20,7 +21,6 @@ import {
   PageSectionLabel,
   PageSectionTitle,
 } from "../_components/page";
-import { FactSegments } from "../_components/task-meta";
 import { useFormatShare } from "../_utils/percent";
 import { FrequencyChip, setsApart } from "../syllabus/frequency-chip";
 import { groupSubjects } from "../syllabus/group-subjects";

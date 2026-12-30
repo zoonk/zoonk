@@ -7,7 +7,8 @@ import {
   normalizeDistractorKey,
   sanitizeDistractors,
 } from "@zoonk/utils/distractors";
-import { normalizePunctuation, replaceEmDashes } from "@zoonk/utils/string";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
+import { normalizePunctuation } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
 

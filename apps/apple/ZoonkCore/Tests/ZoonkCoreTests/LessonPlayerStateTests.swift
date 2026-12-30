@@ -284,16 +284,13 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(resumed.currentAnswer)
   }
 
-  func testPendingWordOrdersWaitForTheServerOnlyOnALocalMiss() throws {
-    let pending = try step(
-      reading.replacingOccurrences(of: "\"ordersPending\": false", with: "\"ordersPending\": true"))
-    let ready = try step(reading)
-    let wrong = LessonAnswer.reading(arrangedWords: ["suis", "Je", "Marie"])
+  func testAWordOrderWaitsForTheServerOnlyWhenTheLessonDoesNotListIt() throws {
+    let step = try step(reading)
+    let unlisted = LessonAnswer.reading(arrangedWords: ["suis", "Je", "Marie"])
     let right = LessonAnswer.reading(arrangedWords: ["Je", "suis", "Marie"])
 
-    XCTAssertNil(LessonGrading.grade(wrong, step: pending))
-    XCTAssertEqual(LessonGrading.grade(right, step: pending)?.isCorrect, true)
-    XCTAssertEqual(LessonGrading.grade(wrong, step: ready)?.isCorrect, false)
+    XCTAssertNil(LessonGrading.grade(unlisted, step: step))
+    XCTAssertEqual(LessonGrading.grade(right, step: step)?.isCorrect, true)
   }
 
   func testEveryReplyMissWaitsForTheServer() throws {
@@ -335,7 +332,8 @@ final class LessonPlayerStateTests: XCTestCase {
     guard case .language(let exercise, _) = listening.content else { return XCTFail() }
     let placed = ["I", "am", "Paul."]
     let miss = LessonStepResult(
-      try XCTUnwrap(LessonGrading.grade(.listening(arrangedWords: placed), step: listening)))
+      LocalGrade(
+        isCorrect: false, answerText: "I am Paul.", correctAnswer: "I am Marie.", feedback: nil))
 
     XCTAssertEqual(
       LessonGrading.arrangedWordMarks(placed, exercise: exercise, result: miss),
@@ -432,24 +430,18 @@ final class LessonGradingTests: XCTestCase {
     let step = try step(reading)
 
     let right = LessonGrading.grade(.reading(arrangedWords: ["je", "suis", "Marie"]), step: step)
-    let wrong = LessonGrading.grade(.reading(arrangedWords: ["suis", "je", "Marie"]), step: step)
 
     XCTAssertEqual(right?.isCorrect, true)
     XCTAssertNil(right?.correctAnswer, "the lesson's own order needs no other version")
-    XCTAssertEqual(wrong?.isCorrect, false)
-    XCTAssertEqual(wrong?.correctAnswer, "Je suis Marie.")
   }
 
   func testArrangedWordsInAnotherStoredOrderAreRightAndShowTheLessonsOrder() throws {
     let step = try step(reading)
 
     let other = LessonGrading.grade(.reading(arrangedWords: ["Marie", "je", "suis"]), step: step)
-    let unlisted = LessonGrading.grade(
-      .reading(arrangedWords: ["Marie", "suis", "je"]), step: step)
 
     XCTAssertEqual(other?.isCorrect, true)
     XCTAssertEqual(other?.correctAnswer, "Je suis Marie.")
-    XCTAssertEqual(unlisted?.isCorrect, false, "only the orders the lesson lists are right")
   }
 
   func testArrangedTextWithoutSpacesIsTheSameAnswerHoweverItsTilesSplitIt() throws {
@@ -458,12 +450,13 @@ final class LessonGradingTests: XCTestCase {
     let olderSplit = LessonGrading.grade(
       .reading(arrangedWords: ["私", "は", "学", "生", "です。"]), step: step)
     let right = LessonGrading.grade(.reading(arrangedWords: ["私", "は", "学生", "です"]), step: step)
-    let wrong = LessonGrading.grade(.reading(arrangedWords: ["学生", "は", "私", "です"]), step: step)
+    let unlisted = LessonGrading.grade(
+      .reading(arrangedWords: ["学生", "は", "私", "です"]), step: step)
 
     XCTAssertEqual(
       olderSplit?.isCorrect, true, "a bank split before a fix still spells the sentence")
     XCTAssertEqual(right?.isCorrect, true)
-    XCTAssertEqual(wrong?.isCorrect, false)
+    XCTAssertNil(unlisted)
   }
 
   func testJapaneseReplyKeepsTheAnswerTogether() throws {

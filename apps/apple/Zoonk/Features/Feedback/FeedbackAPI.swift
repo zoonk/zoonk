@@ -51,7 +51,12 @@ struct FeedbackAPI: FeedbackAPIClient, @unchecked Sendable {
       contentId: context?.contentID,
       contentKind: context?.contentKind.map(makeContentKindPayload),
       platform: .ios,
-      reportType: context?.reportType.map { _ in .saveFailure },
+      reportType: context?.reportType.map { type in
+        switch type {
+        case .birthYear: .birthYear
+        case .saveFailure: .saveFailure
+        }
+      },
       screen: context?.screen,
       topic: topic.flatMap { .init(rawValue: $0.rawValue) })
   }

@@ -23,6 +23,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.ProfileFields
 import com.zoonk.android.feature.account.ProfileFormViewModel
 import com.zoonk.android.feature.account.ProfileSaveFailure
@@ -38,6 +40,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
+import com.zoonk.api.models.LearnerSummary
 
 @Composable
 fun ProfileScreen(
@@ -129,11 +132,12 @@ private fun Profile(
     // A save's answer is a snackbar, so Save and the rows under it stay where they are.
     VisitOf(form.visit)
     ActOn(form.saved) { app.snackbars.show(R.string.settings_saved) }
+    val summary by app.learnerSummary.summary.collectShown()
 
     Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(PAGE_GAP)) {
         CertificateNamePreview(form.name)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ProfileFields(form)
+            ProfileFields(form, hasPlus = summary.value?.tier == LearnerSummary.Tier.PLUS)
             ProfileSaveFailure(form)
         }
     }

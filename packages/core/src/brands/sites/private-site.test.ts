@@ -9,7 +9,7 @@ import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { getLearnerSession } from "../../users/get-session";
 import { getBrandProfile } from "../directory/get-brand-profile";
-import { listPublicBrands } from "../directory/list-brands";
+import { listBrands } from "../directory/list-brands";
 import { getBrandOpening, listBrandOpenings } from "../openings/get-openings";
 import { findPrivatePage } from "../pages/preview";
 import { findOpenBrandSite } from "../problems/_utils/open-brand-site";
@@ -84,7 +84,7 @@ describe("a company that hasn't gone live", () => {
         getBrandOpening({ brandSlug: slug, language, openingSlug: opening.slug }),
       ).resolves.toBeNull();
 
-      const brands = await listPublicBrands({ language });
+      const brands = await listBrands({ language });
 
       expect(brands.map(({ id }) => id)).not.toContain(organizationId);
     },
@@ -112,7 +112,7 @@ describe("a company that hasn't gone live", () => {
     const host = `learn-${randomUUID()}.example.com`;
 
     await db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: "test", hostname: host, organizationId, verifiedAt: new Date() });
 
     visitAs(stranger, { authorization: "Bearer anything", host });

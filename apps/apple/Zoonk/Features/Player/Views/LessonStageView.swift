@@ -300,7 +300,7 @@ struct LessonStageView: View {
                 !result.isDisputed
               {
                 LessonSpokenWordsView(
-                  heard: heard, language: content.language,
+                  heard: heard, language: content.language, line: content.targetText,
                   needsSound: content.romanization != nil,
                   transcript: result.answerText,
                   take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
@@ -989,7 +989,8 @@ private struct ToolSoundButton: View {
     .accessibilityLabel(
       Text(
         "Listen", tableName: "ActivitiesMusic",
-        comment: "Button that plays the sound, tune or rhythm the lesson's screen is about"))
+        comment:
+          "[play-sound] Button that plays the sound, tune or rhythm the lesson's screen is about"))
   }
 }
 

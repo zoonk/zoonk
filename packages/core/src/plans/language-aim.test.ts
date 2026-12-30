@@ -149,6 +149,11 @@ describe("a language goal's aim", () => {
 
     expect(passed).toMatchObject({ kind: "basic", lessons: 4 });
 
+    await db
+      .update(tables.skills)
+      .set({ cefrLevel: "A2" })
+      .where(eq(tables.skills.id, skills.everyday ?? ""));
+
     await addBackToPlan({ goalId: goal.id, key: passed?.key ?? "" });
 
     const [first] = await db.query.planItems.findMany({
@@ -157,6 +162,11 @@ describe("a language goal's aim", () => {
     });
 
     expect(first?.skillId).toBe(skills.trip);
+
+    // The easier one doesn't lower the level the plan shows.
+    await expect(
+      db.query.plans.findFirst({ columns: { settings: true }, where: { id: plan.id } }),
+    ).resolves.toMatchObject({ settings: { levelReached: "A2" } });
   });
 
   it("keeps the first lesson a learner past A1 was given, whatever their goal then adds to its chapter", async () => {
@@ -296,6 +306,26 @@ describe("a language goal's aim", () => {
     expect(left.map((row) => row.key)).toStrictEqual(
       [meeting, street].map((chapter) => `start:${chapter?.id}`),
     );
+
+    // One added back in the middle of a chapter waits for it.
+    const underWay = foundRow(
+      await db.query.planItems.findFirst({
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", planId: plan.id, status: "todo" },
+      }),
+    );
+
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(eq(tables.planItems.id, underWay.id));
+
+    await addBackToPlan({ goalId: goal.id, key: `start:${street?.id}` });
+
+    await expect(readAhead()).resolves.toStrictEqual([
+      ...whole(cafe).slice(1),
+      ...whole(street, weekend, bar, date, hotel),
+    ]);
   });
 
   it("puts everything before their start first when they'd rather begin there", async () => {

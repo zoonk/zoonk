@@ -61,7 +61,7 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
 }
 
 /** Until it's known who is looking, the frame and a page's room stand in the first HTML. */
-export default function DashboardLayout({ children }: LayoutProps<"/[host]/[lang]/dashboard">) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <TeamSiteProvider>
       <Suspense

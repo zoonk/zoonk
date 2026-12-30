@@ -78,7 +78,7 @@ export async function loadUsedSituations({
 
   const reserve = {
     ...getPublicItemFilter(),
-    mockOnly: true,
+    heldFor: "mock",
     retiredAt: { isNull: true },
   } satisfies Filter<"items">;
 

@@ -8,8 +8,8 @@ import {
   LESSON_QUESTION_TEACHING_CHANGE_PART,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type TutorAnswerRun } from "@zoonk/core/lesson-questions/tutor-answer";
+import { createEmDashReplacer } from "@zoonk/utils/em-dashes";
 import { createReadingScriptReplacer } from "@zoonk/utils/reading-script";
-import { createEmDashReplacer } from "@zoonk/utils/string";
 import { type UIMessageChunk } from "ai";
 
 const STEP_BREAK = "\n\n";

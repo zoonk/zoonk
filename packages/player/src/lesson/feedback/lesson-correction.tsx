@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { isDrawnBoard } from "../_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
+import { isLanguageStep } from "../_utils/lesson-steps";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { type ShownVerdict } from "./lesson-verdict";
 
@@ -121,15 +122,6 @@ export function getBarReason(
   return getVerdictReason({ feedback: getBarFeedback(shown), language });
 }
 
-/** Screens where the learner builds, says, hears or answers one line of the language. */
-const LINE_KINDS = new Set<PlayableLibraryStep["kind"]>([
-  "listening",
-  "reading",
-  "reply",
-  "spokenAnswer",
-  "translation",
-]);
-
 function getBarFeedback(shown: ShownVerdict) {
   const { result, step } = shown;
 
@@ -142,7 +134,7 @@ function getBarFeedback(shown: ShownVerdict) {
   }
 
   // The note says what the learner just showed they know, or argues with another right line.
-  if (result.isCorrect && LINE_KINDS.has(step.kind)) {
+  if (result.isCorrect && (isLanguageStep(step) || step.kind === "spokenAnswer")) {
     return null;
   }
 

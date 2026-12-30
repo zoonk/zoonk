@@ -1,6 +1,6 @@
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { Container, ContainerBody } from "@zoonk/ui/components/container";
 import { DetailFacts } from "@zoonk/ui/components/detail";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";

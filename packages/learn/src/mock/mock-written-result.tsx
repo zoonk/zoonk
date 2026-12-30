@@ -5,8 +5,7 @@ import {
   type MockSectionView,
 } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { PageSectionTitle } from "../_components/page";
 import { PendingMeter } from "../_components/pending-readout";
 import { type WalkScreen } from "../writing/writing-walk";
@@ -19,11 +18,7 @@ const walkScreens = createOnDemand(() => import("../writing/writing-walk-screens
 export function usePreloadWrittenResult(sections: readonly MockSectionView[]) {
   const written = sections.some((section) => section.essays > 0);
 
-  useEffect(() => {
-    if (written) {
-      void afterPageLoad().then(() => walkScreens.load());
-    }
-  }, [written]);
+  walkScreens.useLoadAfterPage({ enabled: written });
 }
 
 type WrittenScreen = {

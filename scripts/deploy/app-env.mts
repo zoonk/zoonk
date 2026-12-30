@@ -50,6 +50,7 @@ export type AppUrls = {
   adminAppUrl: string;
   apiUrl: string;
   mainAppUrl: string;
+  peopleAppUrl: string;
   sitesAppUrl: string;
 };
 
@@ -77,12 +78,15 @@ function getOwnDomain({
   return target === "production" ? project.productionDomain : project.stagingDomain;
 }
 
-/** A project without a database is a static site: it gets where the API is, and nothing it could read. */
+/**
+ * A project without a database is a static site: it gets where the API is, and nothing it could
+ * read. Nobody signs in on People, so it gets no secret that could open an account.
+ */
 export function getAppEnv({
   access,
   project,
   target,
-  urls: { adminAppUrl, apiUrl, mainAppUrl, sitesAppUrl },
+  urls: { adminAppUrl, apiUrl, mainAppUrl, peopleAppUrl, sitesAppUrl },
 }: {
   access: PreviewAccess | null;
   project: Project;
@@ -103,7 +107,7 @@ export function getAppEnv({
 
   return {
     ...shared,
-    ...(access
+    ...(access && project.app !== "people"
       ? { APP_FOLLOW_UP_SECRET: access.followUpSecret, BETTER_AUTH_SECRET: access.authSecret }
       : {}),
     DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),
@@ -113,6 +117,7 @@ export function getAppEnv({
     ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
+    PEOPLE_APP_URL: peopleAppUrl,
     SITES_APP_URL: sitesAppUrl,
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };

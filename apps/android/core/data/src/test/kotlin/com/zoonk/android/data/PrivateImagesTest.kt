@@ -16,6 +16,7 @@ import mockwebserver3.RecordedRequest
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -120,6 +121,24 @@ class PrivateImagesTest {
             val public = elsewhere.url("/covers/${UUID.randomUUID()}.png").toString()
             images.loader.execute(images.request(context, public, ana))
             assertNull(elsewhere.arrived().headers["Authorization"])
+        }
+
+    @Test
+    fun aPictureTheyHidOnTheirOwnPageIsNotLeftOnThePhoneOnceTheirSessionEnds() =
+        runBlocking {
+            val hidden = elsewhere.url("/covers/${UUID.randomUUID()}.png").toString()
+
+            fun isSaved() =
+                images.loader.diskCache!!
+                    .openSnapshot(hidden)
+                    ?.use { true } == true
+            val shown = images.loader.execute(images.request(context, hidden, ana)) as SuccessResult
+            assertTrue(isSaved())
+
+            images.forget(ana)
+            images.clearSaved()
+            assertFalse(isSaved())
+            assertNull(cached(shown.memoryCacheKey))
         }
 
     @Test

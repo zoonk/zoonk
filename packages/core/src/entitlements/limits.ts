@@ -202,6 +202,11 @@ const EXAM_PREP_ACCESS: Record<EntitlementTier, { includesMockExams: boolean }> 
 
 export const FAIR_USE_SPACING_SECONDS = 300;
 
+/** The tests that put a check on a skill. */
+export function includesSkillTests(tier: EntitlementTier): boolean {
+  return tier === "plus";
+}
+
 /** Shared guest AI budget per UTC day; exhaustion requires sign-up rather than spending another guest's allowance. */
 export const GUEST_DAILY_SPEND_BUDGET_MICROS = 150_000_000;
 

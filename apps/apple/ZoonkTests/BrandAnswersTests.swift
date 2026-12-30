@@ -40,12 +40,12 @@ final class BrandAnswersTests: XCTestCase {
       cache: AppCache(session: .preview(account: .planTestAccount)))
     let visit = FollowVisit()
 
-    visit.press("bikes", in: store)
-    try await waitForTestCondition { visit.asking == "bikes" }
+    visit.press(.product("bikes"), in: store)
+    try await waitForTestCondition { visit.asking == .product("bikes") }
     XCTAssertFalse(visit.failed)
 
     visit.asking = nil
-    visit.agree("bikes", in: store)
+    visit.agree(.product("bikes"), in: store)
     try await waitForTestCondition { visit.failed }
     XCTAssertNil(visit.asking)
   }
@@ -62,7 +62,7 @@ final class BrandAnswersTests: XCTestCase {
 
   private func follow(refused status: Int, _ code: String) async throws -> FollowAnswer {
     try await BrandsAPI(clients: refusing(status, code)).setFollow(
-      token: "t", brandID: "bikes", agreed: false)
+      token: "t", target: .product("bikes"), agreed: false)
   }
 
   private func refusing(_ status: Int, _ code: String) -> APIClientFactory {

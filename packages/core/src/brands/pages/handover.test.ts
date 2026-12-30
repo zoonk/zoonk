@@ -12,7 +12,9 @@ import {
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { followFixture } from "@zoonk/testing/fixtures/products";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
@@ -43,7 +45,7 @@ import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
-import { unfollowBrand } from "../following/follow-brand";
+import { follow, getFollow, unfollow } from "../following/follow";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
@@ -361,7 +363,7 @@ describe("a page given to someone else", () => {
       ["Their lesson in ours", "Their question in ours"].map(async (title, index) => {
         const { course: taught, lessons } = await companyCourseFixture({ organizationId, title });
 
-        const at = { position: 9 + index, productId: product.id, shelfId: ours.shelves.first.id };
+        const at = { position: 9 + index, productId: product.id };
 
         await db.insert(tables.academyCourses).values({ ...place, ...at, courseId: taught.id });
 
@@ -402,7 +404,7 @@ describe("a page given to someone else", () => {
             },
             {
               changes: [
-                { id: ours.shelves.second.id, model: "AcademyShelf", set: { en: "Our friends" } },
+                { id: ours.topics.second.id, model: "BrandTopic", set: { en: "Our friends" } },
               ],
             },
           ],
@@ -425,10 +427,10 @@ describe("a page given to someone else", () => {
       db.query.brandPages.findFirst({ where: { organizationId } }).then(foundRow),
     ).resolves.toMatchObject({ example: "", line: null });
 
-    const { courses, shelves } = await getAcademy({ language: "en", organizationId });
+    const { courses, topics } = await getAcademy({ language: "en", organizationId });
 
     expect(courses.map(({ title }) => title)).toStrictEqual(["Close the month"]);
-    expect(shelves.map(({ title }) => title)).toStrictEqual([null]);
+    expect(topics).toStrictEqual([]);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });
@@ -659,7 +661,7 @@ describe("a page given to someone else", () => {
       db.query.brandPeople
         .findFirst({ where: { organizationId, userId: customer.id } })
         .then(foundRow),
-    ).resolves.toMatchObject({ consentedAt: agreed.consentedAt, followedAt: agreed.followedAt });
+    ).resolves.toMatchObject({ consentedAt: agreed.consentedAt });
   });
 
   it("never brings back an agreement someone took back while the page was someone else's", async () => {
@@ -679,11 +681,14 @@ describe("a page given to someone else", () => {
         [customer, follower].map(({ id }) => ({
           consentedAt: agreed,
           followAgreedAt: agreed,
-          followedAt: agreed,
           organizationId,
           userId: id,
         })),
       );
+
+    await Promise.all(
+      [customer, follower].map(({ id }) => followFixture({ organizationId, userId: id })),
+    );
 
     const { disputeId } = await givePage(organizationId, winner);
 
@@ -697,26 +702,70 @@ describe("a page given to someone else", () => {
     await expect(listSharedCompanies()).resolves.toMatchObject({ companies: [] });
 
     mockSession(follower.id);
-    await unfollowBrand({ brandId: organizationId });
+    await unfollow({ id: organizationId, kind: "brand" });
     await undoHandover({ disputeId });
 
     const tieOf = ({ id }: User) =>
       db.query.brandPeople.findFirst({
-        columns: { consentedAt: true, followAgreedAt: true, followedAt: true },
+        columns: { consentedAt: true, followAgreedAt: true },
         where: { organizationId, userId: id },
       });
 
     await expect(tieOf(customer)).resolves.toStrictEqual({
       consentedAt: null,
       followAgreedAt: null,
-      followedAt: null,
     });
 
     await expect(tieOf(follower)).resolves.toStrictEqual({
       consentedAt: agreed,
       followAgreedAt: null,
-      followedAt: null,
     });
+
+    await expect(
+      db.$count(tables.follows, eq(tables.follows.organizationId, organizationId)),
+    ).resolves.toBe(0);
+  });
+
+  it("gives a last team back who followed its page and products, and tells the next one nobody", async () => {
+    const [{ organization, product }, winner, reader] = await Promise.all([
+      brandSiteFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    const organizationId = organization.id;
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
+
+    const [page, made] = [
+      { id: organizationId, kind: "brand" as const },
+      { id: product.id, kind: "product" as const },
+    ];
+
+    const isFollowing = async () => {
+      mockSession(reader.id);
+      const states = [await getFollow(page), await getFollow(made)];
+      return states.map((state) => state.status === "ready" && state.following);
+    };
+
+    mockSession(reader.id);
+    await follow({ agreed: true, target: page });
+    await follow({ target: made });
+
+    const { disputeId } = await givePage(organizationId, winner);
+
+    await expect(isFollowing()).resolves.toStrictEqual([false, false]);
+
+    // They follow the page again as it is now, and keep one follow once it's given back.
+    await expect(follow({ agreed: true, target: page })).resolves.toStrictEqual({
+      status: "ready",
+    });
+
+    await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
+    await expect(isFollowing()).resolves.toStrictEqual([true, true]);
+
+    await expect(
+      db.query.brandPeople.findFirst({ where: { organizationId, userId: reader.id } }),
+    ).resolves.toMatchObject({ followAgreedAt: expect.any(Date) });
   });
 
   it("makes no Stripe customer for an owner whose page went to someone else as they subscribed", async () => {
@@ -800,7 +849,7 @@ describe("a page given to someone else", () => {
         .returning()
         .then(foundRow),
       db
-        .insert(tables.brandDomains)
+        .insert(tables.siteDomains)
         .values({ challenge: "c", hostname: `learn.${organization.slug}.com`, organizationId })
         .returning()
         .then(foundRow),
@@ -877,7 +926,7 @@ describe("a page given to someone else", () => {
     await expect(
       Promise.all([
         db.$count(tables.oauthConsents, eq(tables.oauthConsents.referenceId, organizationId)),
-        db.$count(tables.brandDomains, eq(tables.brandDomains.organizationId, organizationId)),
+        db.$count(tables.siteDomains, eq(tables.siteDomains.organizationId, organizationId)),
         db.query.members.findMany({ columns: { userId: true }, where: { organizationId } }),
       ]),
     ).resolves.toStrictEqual([0, 0, [{ userId: winner.id }]]);

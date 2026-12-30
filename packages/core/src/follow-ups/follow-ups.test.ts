@@ -147,7 +147,7 @@ describe(oweFollowUps, () => {
     const user = await userFixture();
     const flush = runDeferredWork();
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 202 }));
-    const starter = vi.fn(async (_userId: string) => null);
+    const starter = vi.fn<Parameters<typeof registerFollowUpStarter>[0]>(async () => null);
 
     vi.stubGlobal("fetch", fetch);
     registerFollowUpStarter(starter);
@@ -159,7 +159,7 @@ describe(oweFollowUps, () => {
     await oweFollowUps({ followUps: [writeLesson()], userId: user.id });
     await flush();
 
-    expect(starter).toHaveBeenCalledExactlyOnceWith(user.id);
+    expect(starter).toHaveBeenCalledExactlyOnceWith({ userId: user.id });
     expect(fetch).not.toHaveBeenCalled();
   });
 });

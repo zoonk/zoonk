@@ -1,13 +1,14 @@
 import SwiftUI
 
 /// What a company offers a plan for on its page: one of its courses, or getting ready for a job.
-enum CompanyPlan: Equatable {
+enum CompanyPlan: Hashable, Identifiable {
+  var id: Self { self }
   case course(BrandCourse.ID)
   case job(slug: String)
 }
 
 /// Starting a plan with a company, and what stopped it. The page that offers it keeps it in `@State`
-/// (`companyPlanStart(_:_:at:)`).
+/// (`companyPlanStart(_:at:)`).
 @MainActor
 @Observable
 final class CompanyPlanStart {
@@ -23,7 +24,7 @@ final class CompanyPlanStart {
 
   fileprivate(set) var stop: Stop?
   /// The company sees who learns with it, and the person hasn't accepted that yet.
-  fileprivate var asksConsent = false
+  fileprivate var consent: CompanyPlan?
   private(set) var isStarting = false
   @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -54,21 +55,21 @@ final class CompanyPlanStart {
 
       switch ended {
       case .success(.started):
-        asksConsent = false
+        consent = nil
         router.showRoot(of: .today)
       case .success(.consentNeeded) where !agreed:
-        asksConsent = true
+        consent = plan
       // An answer that still asks after the person agreed can't be accepted here.
       case .success(.consentNeeded):
         stop = .error(.planFailed)
       case .success(.courseGone):
-        asksConsent = false
+        consent = nil
         stop = .gone
       case .success(.jobClosed):
-        asksConsent = false
+        consent = nil
         stop = .closed
       case .success(.subscriptionNeeded):
-        asksConsent = false
+        consent = nil
         stop = .subscribe
       case .failure(is CancellationError):
         break
@@ -87,32 +88,33 @@ final class CompanyPlanStart {
     task?.cancel()
     task = nil
     isStarting = false
-    asksConsent = false
+    consent = nil
     stop = nil
   }
 }
 
 extension View {
   func companyPlanStart(
-    _ start: CompanyPlanStart, _ plan: CompanyPlan, at company: Brand?
+    _ start: CompanyPlanStart, at company: Brand?
   ) -> some View {
-    modifier(CompanyPlanStarting(start: start, plan: plan, company: company))
+    modifier(CompanyPlanStarting(start: start, company: company))
   }
 }
 
 private struct CompanyPlanStarting: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(BrandRequestsStore.self) private var store
+  @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Bindable var start: CompanyPlanStart
 
-  let plan: CompanyPlan
   let company: Brand?
 
   func body(content: Content) -> some View {
     content
-      .presentsSheet(isPresented: $start.asksConsent) {
+      .loads(company.map { [brands.profile(slug: $0.slug)] } ?? [], refreshable: false)
+      .presentsSheet(item: $start.consent) { plan in
         if let company {
           ContinueToBrandSheet(
             company: company, isStarting: start.isStarting, error: start.error

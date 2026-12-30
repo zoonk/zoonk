@@ -26,7 +26,7 @@ struct RunFailure: View {
     self.init(AttributedString(localized: message), tone: tone)
   }
 
-  static func code(_ text: String) -> AttributedString {
+  nonisolated static func code(_ text: String) -> AttributedString {
     var code = AttributedString(text)
     code.font = TypeStyle.code.attributeFont
     return code

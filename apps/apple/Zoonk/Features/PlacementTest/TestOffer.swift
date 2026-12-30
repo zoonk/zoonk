@@ -12,6 +12,8 @@ extension EnvironmentValues {
 struct TestOfferCard: Equatable {
   let id: AnalyticsEvent.TestRow
   let label: String
+  /// Drawn in the label's place when it holds a mark, which the label says in words.
+  var title: Text?
   /// One quiet line under the name: the most questions a test asks, a lesson's name.
   var line: String?
   /// A test's mark in its kind's hue, or a lesson's.
@@ -107,7 +109,7 @@ struct TestOffer: View {
 
 /// An offer's card: its mark, its name over one quiet line, its minutes as a readout and, where
 /// there's a choice, its ring. The picked one sits on the pick's tint; the others are outlined.
-private struct TestOfferCardView: View {
+struct TestOfferCardView: View {
   let card: TestOfferCard
   let isPicked: Bool
   let picks: Bool
@@ -124,7 +126,7 @@ private struct TestOfferCardView: View {
           .markColumn()
 
         VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: card.label)
+          (card.title ?? Text(verbatim: card.label))
             .typeStyle(.shortReading)
             .fontWeight(.medium)
             .foregroundStyle(Color(.foreground))

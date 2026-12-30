@@ -1,5 +1,6 @@
 "use client";
 
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { preloadSounds } from "@zoonk/ui/lib/sounds";
@@ -40,6 +41,8 @@ export type StoryHost = {
   }) => ReactNode;
   /** Whether the learner keeps Sounds on; haptics play either way. */
   soundsEnabled: boolean;
+  /** Where the test of a certificate's level is; null when it has none or it's passed. */
+  skillTestPath?: (certificate: OwnedCertificateFacts) => string | null;
   wearGlasses?: (glasses: BuddyGlasses) => Promise<boolean>;
 };
 

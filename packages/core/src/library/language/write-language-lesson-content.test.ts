@@ -684,7 +684,7 @@ describe(writeLanguageLessonDraft, () => {
       [savedRent.id]: "yatin",
     });
 
-    expect(sentence.romanization).toBe(`Yachin wa ikura desu ka ${key}`);
+    expect(sentence.romanization).toBe(`yachin wa ikura desu ka ${key}`);
 
     const next = await libraryLessonFixture({ language: "pt", targetLanguage: "ja" });
 
@@ -1044,9 +1044,35 @@ describe(writeLanguageLessonDraft, () => {
 
     await expect(writeInChapter(second.id, 0, uniqueDraft())).resolves.toMatchObject({
       chapterWords: [],
-      earlyChapter: true,
+      chaptersBefore: 1,
       firstLesson: null,
       knownWords: expect.arrayContaining(words),
+    });
+  });
+
+  it("never opens on hello for someone who already talks, whose chapter is written alone", async () => {
+    await aiOrganizationFixture();
+
+    const [course, chapter, skill] = await Promise.all([
+      courseFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+      skillFixture({ cefrLevel: "A2", language: "pt" }),
+    ]);
+
+    await db
+      .update(tables.chapters)
+      .set({ homeCourseId: course.id })
+      .where(eq(tables.chapters.id, chapter.id))
+      .returning();
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
+    ]);
+
+    await expect(writeInChapter(chapter.id, 0, uniqueDraft())).resolves.toMatchObject({
+      firstLesson: null,
+      level: "A2",
     });
   });
 

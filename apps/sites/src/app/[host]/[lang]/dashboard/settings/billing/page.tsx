@@ -11,7 +11,6 @@ import { MonthLines, MonthTotal } from "@/components/dashboard/billing/month-bil
 import { PaymentFailed } from "@/components/dashboard/billing/payment-failed";
 import { PlanTerms } from "@/components/dashboard/billing/plan-terms";
 import { PublicAddress } from "@/components/dashboard/billing/public-address";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getViewerDay } from "@/lib/viewer-day";
@@ -21,6 +20,7 @@ import { CHECKOUT_PARAM } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

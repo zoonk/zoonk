@@ -1,6 +1,5 @@
 import { ChangeDecision } from "@/components/dashboard/changes/change-decision";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { CHANGE_ACTIONS } from "@/lib/dashboard/editor-actions";
 import {
@@ -16,6 +15,7 @@ import {
   getReviewTitle,
   isMakingMedia,
 } from "@zoonk/learner-web/brands/reviewed-changes";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

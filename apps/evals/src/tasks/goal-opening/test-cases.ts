@@ -317,7 +317,7 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
     expectations: `
       - MUST be in US English
       - Japanese is written in its own scripts: the first lesson is still a spoken greeting, never kana, kanji or how the writing works
-      - Nobody in Japan asks someone they've just met how they are: the lesson that asks a name says you're glad to meet them instead, and says so in its title and can-do in those plain words, never as “acknowledge the meeting” or “respond warmly”
+      - Nobody in Japan asks someone they've just met how they are: the lesson that asks a name says you're glad to meet them instead, and says so in its title and can-do in those plain words, never as “acknowledge the meeting” or “respond warmly”, nor with a word missing (“Ask a name and say you're glad to meet”)
 
       ${LANGUAGE_EXPECTATIONS}
     `,

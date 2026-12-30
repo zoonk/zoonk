@@ -837,6 +837,8 @@ internal val PLUS_BENEFITS =
         R.string.subscription_benefit_buddy,
         R.string.subscription_benefit_calls,
         R.string.subscription_benefit_certificates,
+        R.string.subscription_benefit_tests,
+        R.string.subscription_benefit_page,
     )
 
 @Composable

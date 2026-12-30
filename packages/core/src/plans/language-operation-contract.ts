@@ -39,6 +39,13 @@ export const moveChaptersOperationSchema = z
     moves: z
       .array(
         z.object({
+          afterCurrent: z
+            .boolean()
+            .optional()
+            .meta({
+              description:
+                "It waits for the chapter the learner is in the middle of, as one they add back does. Absent for one they ask for, which comes at once",
+            }),
           chapterId: z
             .string()
             .optional()

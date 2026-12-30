@@ -3,6 +3,7 @@ import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../library/generation/lesson-generation-state";
 import { type PathItem } from "../plans/path/path-item";
 import { type PathBlock, isPathLesson, listPathStages } from "../plans/path/path-stages";
+import { prepareBank } from "../skill-tests/prepare-bank";
 import { findBlockPlace, findCurrentBlock } from "../stops/_utils/current-block";
 import { getDueLongTask } from "../stops/_utils/due-long-task";
 import { type PathFacts, countStudied, loadPathFacts } from "../stops/_utils/path-facts";
@@ -26,7 +27,10 @@ const OUTLINED_BLOCKS_AHEAD = 2;
 /** The one being studied and the one after it. */
 const COMPANY_LESSONS = 2;
 
-export type GoalPreparation = SessionPreparation & { mockAhead: boolean };
+export type GoalPreparation = SessionPreparation & {
+  mockAhead: boolean;
+  testBank?: NonNullable<Awaited<ReturnType<typeof prepareBank>>>;
+};
 
 const isTodo = (item: PathItem) => item.status === "todo";
 
@@ -136,9 +140,14 @@ export async function listGoalPreparation({
   const ahead = guest ? [] : following.slice(0, OUTLINED_BLOCKS_AHEAD);
   const next = listNextLessons({ block: current, facts }).slice(0, guest ? 1 : undefined);
   const plannedLessonIds = [...new Set(next.flatMap((item) => item.lessonId ?? []))];
-  const states = await getLessonGenerationStates(plannedLessonIds);
+
+  const [states, bank] = await Promise.all([
+    getLessonGenerationStates(plannedLessonIds),
+    guest ? null : prepareBank(goal, facts.items),
+  ]);
 
   return {
+    ...(bank && { testBank: bank }),
     forExam: goal.kind === "exam",
     // A guest's next lesson goes through its request, which can also retry a failed run.
     lessonIds: guest ? plannedLessonIds : filterUnwritten({ lessonIds: plannedLessonIds, states }),

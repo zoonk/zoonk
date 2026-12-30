@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -92,9 +92,9 @@ describe("a company's page as its team edits it", () => {
     await signInAs(owner);
 
     // Both opened the form before either published.
-    const was = { color: "#2f6f4f", example: "get paid by my customers on time", line: null };
+    const was = { color: "#2f6f4f", line: null, name: "Papertrail Ledger" };
 
-    const publish = (set: { color?: string; example?: string; line?: string }) =>
+    const publish = (set: { color?: string; line?: string; name?: string }) =>
       publishBrandPage({ edit: { language: "en", set, was }, organizationId });
 
     await expect(publish({ line: "Get paid on time." })).resolves.toMatchObject({
@@ -106,19 +106,16 @@ describe("a company's page as its team edits it", () => {
     });
 
     await expect(
-      publish({ color: "#123456", example: "chase a late bill", line: "Chase late bills." }),
+      publish({ color: "#123456", line: "Chase late bills.", name: "Papertrail" }),
     ).resolves.toMatchObject({ kept: ["line"], status: "published" });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
-      company: { color: "#123456" },
-      page: { example: "chase a late bill", line: "Get paid on time." },
+      company: { color: "#123456", name: "Papertrail" },
+      page: { line: "Get paid on time." },
     });
 
     await expect(
-      publishBrandPage({
-        edit: { language: "en", set: { example: "x" }, was: {} },
-        organizationId,
-      }),
+      publishBrandPage({ edit: { language: "en", set: { line: "x" }, was: {} }, organizationId }),
     ).resolves.toStrictEqual({ status: "invalid" });
   });
 
@@ -148,27 +145,30 @@ describe("a company's page as its team edits it", () => {
       }),
     ).resolves.toMatchObject({ status: "published" });
 
-    const lines = [{ line: "Reminds them for you.", productId: other.id }];
-    await change({ id: page.id, model: "BrandPage", set: { productLines: lines } });
-
-    await expect(
-      db.query.brandPages.findFirst({ where: { id: page.id } }).then(foundRow),
-    ).resolves.toMatchObject({
-      productLines: [...lines, { line: "Sends an invoice in a minute.", productId: product.id }],
-    });
-
-    await change({ archive: true, id: other.id, model: "Product" });
-    await change({ id: product.id, model: "Product", restore: true });
-    const third = await productFixture({ name: "Reports", organizationId });
-    await change({ archive: true, id: third.id, model: "Product" });
-
     await expect(
       change({
-        id: page.id,
-        model: "BrandPage",
-        set: { productLines: [{ line: "New", productId: third.id }] },
+        id: other.id,
+        model: "ProductWord",
+        set: { en: { line: "Reminds them for you." } },
       }),
-    ).resolves.toMatchObject({ message: expect.stringContaining("Reports is archived") });
+    ).resolves.toMatchObject({ status: "published" });
+
+    await expect(
+      change({ id: product.id, model: "ProductWord", set: { en: { line: "New" } } }),
+    ).resolves.toMatchObject({ message: expect.stringContaining("archived") });
+
+    await change({ id: product.id, model: "Product", restore: true });
+
+    await expect(
+      db.query.productWords.findMany({
+        columns: { line: true, productId: true },
+        orderBy: { line: "asc" },
+        where: { productId: { in: [other.id, product.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { line: "Reminds them for you.", productId: other.id },
+      { line: "Sends an invoice in a minute.", productId: product.id },
+    ]);
   });
 
   it("refuses a logo that would blur or that no one can open", async () => {
@@ -184,36 +184,36 @@ describe("a company's page as its team edits it", () => {
     ).resolves.toStrictEqual({ status: "unreadable" });
   });
 
-  it("renames two groups of courses, and keeps the name a colleague gave one of them", async () => {
-    const { academy, organizationId, owner } = await companyWorld();
+  it("takes a company's own pages on social networks, one on each, and nothing else", async () => {
+    const { organizationId, owner } = await companyWorld();
     await signInAs(owner);
-    const { first, second } = academy.shelves;
-    const was = { [first.id]: "Freelancers", [second.id]: "Accountants" };
 
-    await db
-      .update(tables.academyShelfTitles)
-      .set({ title: "Bookkeepers" })
-      .where(eq(tables.academyShelfTitles.shelfId, second.id));
+    const publish = (links: string[], was: string[] | null) =>
+      publishBrandPage({
+        edit: { language: "en", set: { links }, was: { links: was } },
+        organizationId,
+      });
+
+    const linkedin = "https://www.linkedin.com/company/papertrail";
 
     await expect(
-      publishBrandPage({
-        edit: {
-          language: "en",
-          set: { [first.id]: "People who work alone", [second.id]: "Tax people" },
-          was,
-        },
-        organizationId,
-      }),
-    ).resolves.toMatchObject({ kept: [second.id], status: "published" });
+      publish([`${linkedin}?trk=share`, "http://x.com/papertrail"], null),
+    ).resolves.toMatchObject({ status: "published" });
 
-    const titles = await db.query.academyShelfTitles.findMany({
-      orderBy: { shelf: { position: "asc" } },
-      where: { shelf: { organizationId } },
-    });
+    const links = [linkedin, "https://x.com/papertrail"];
 
-    expect(titles.map(({ title }) => title)).toStrictEqual([
-      "People who work alone",
-      "Bookkeepers",
-    ]);
+    await expect(getBrandPage({ organizationId })).resolves.toMatchObject({ links });
+
+    const refused = await Promise.all(
+      [
+        ["https://twitter.com/other", ...links],
+        ["https://www.instagram.com/"],
+        ["https://x.com.elsewhere.example/papertrail"],
+      ].map((wrong) => publish(wrong, links)),
+    );
+
+    expect(refused).toStrictEqual(refused.map(() => ({ status: "invalid" })));
+    await expect(publish([], null)).resolves.toStrictEqual({ status: "changed" });
+    await expect(getBrandPage({ organizationId })).resolves.toMatchObject({ links });
   });
 });

@@ -104,7 +104,7 @@ For `skill`:
 
 For each lesson:
 
-- `title`: {{#learn}}the canonical, searchable name of its topic, the way a serious learner would search for it.{{/learn}}{{#language}}what people say or do in this part of the situation, in a few words.{{/language}}
+- `title`: {{#learn}}the canonical, searchable name of its topic, the way a serious learner would search for it.{{/learn}}{{#language}}what people say or do in this part of the situation, short and never cut short.{{/language}}
 - `description`: one plain sentence on what the lesson covers and why it's useful. Don't start with "Introduces", "Presents", "Explains" or "Covers".
 - `canDo`: what the learner can do afterwards, a short action worded in `VERB_FORM`, up to 12 words.
 - `estimatedMinutes`: 2 to 5.

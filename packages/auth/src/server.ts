@@ -48,6 +48,7 @@ import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
 import { passkeyAttemptPlugin } from "./plugins/passkey-attempt";
 import { confirmedRegistration, passkeyChangePlugin } from "./plugins/passkey-change";
+import { pastUsernamesPlugin } from "./plugins/past-usernames";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import { trustedOriginPlugin } from "./plugins/trusted-origin";
@@ -162,6 +163,7 @@ export const baseAuthPlugins = [
   failureReportsPlugin(),
   freshLoginPlugin(),
   adminPlugin(),
+  pastUsernamesPlugin(),
   username({
     displayUsername: false,
     maxUsernameLength: USERNAME_MAX_LENGTH,

@@ -1,9 +1,5 @@
-import {
-  brandCourseSchema,
-  brandProfileSchema,
-  followBrandInputSchema,
-} from "@zoonk/core/brands/directory/contract";
-import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
+import { brandCourseSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
+import { brandOpeningSchema, knownOpeningLinesSchema } from "@zoonk/core/brands/openings/contract";
 import {
   academyCoursePathParamsSchema,
   academyCoursePlanInputSchema,
@@ -17,7 +13,9 @@ import {
   brandNewsItemSchema,
   brandOpeningListSchema,
   brandOpeningPathParamsSchema,
+  brandProfileSchema,
   followedBrandListSchema,
+  openingIdPathParamsSchema,
   openingPlanInputSchema,
   sharedCompanyListSchema,
 } from "../schemas/brands";
@@ -40,7 +38,7 @@ export const brandPaths = {
   "/brands": {
     get: {
       description:
-        "Companies that subscribe, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "Brands with courses, products or jobs. A search also finds public pages without them. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
       operationId: "listBrands",
       requestParams: { query: brandListQuerySchema },
       responses: {
@@ -54,7 +52,7 @@ export const brandPaths = {
   "/brands/{brandSlug}": {
     get: {
       description:
-        "A brand's public profile. One whose page nobody has claimed is found only when Zoonk has a public course about its products in this language, and a page taken down never is.",
+        "A brand's public profile, including a company or school found from experience. Private pages and those taken down are never included.",
       operationId: "getBrand",
       requestParams: { path: brandPathParamsSchema, query: brandLanguageQuerySchema },
       responses: {
@@ -103,7 +101,8 @@ export const brandPaths = {
   },
   "/brands/{brandSlug}/openings": {
     get: {
-      description: "The jobs a company takes applications for now, by title.",
+      description:
+        "The jobs a company takes applications for now, by title. One job in several places is one entry, with an opening for each place.",
       operationId: "listBrandOpenings",
       requestParams: { path: brandPathParamsSchema },
       responses: {
@@ -155,7 +154,8 @@ export const brandPaths = {
   },
   "/me/brands": {
     get: {
-      description: "The brands the person follows, newest news first, and the others they could.",
+      description:
+        "The brands and products the person follows, newest news first, and the other brands they could.",
       operationId: "listFollowedBrands",
       requestParams: { query: brandLanguageQuerySchema },
       responses: {
@@ -192,7 +192,7 @@ export const brandPaths = {
   "/me/brands/{brandId}/follow": {
     delete: {
       description:
-        "Stops following. A company that saw the person only as a follower no longer sees them.",
+        "Stops following. A company that saw the person only as a follower no longer sees them, unless they follow one of its products.",
       operationId: "unfollowBrand",
       requestParams: { path: brandIdPathParamsSchema },
       responses: {
@@ -237,11 +237,24 @@ export const brandPaths = {
   "/me/brands/{brandId}/sharing": {
     delete: {
       description:
-        "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
+        "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it and its products, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
       operationId: "stopSharingWithCompany",
       requestParams: { path: brandIdPathParamsSchema },
       responses: { "204": { description: "No longer shared" }, ...authenticatedErrors },
       summary: "Stop sharing with a company",
+    },
+  },
+  "/me/openings/{openingId}/known-lines": {
+    get: {
+      description:
+        "What a company's job asks for that the person already learned, in any of their plans. The company never sees it.",
+      operationId: "getKnownOpeningLines",
+      requestParams: { path: openingIdPathParamsSchema },
+      responses: {
+        "200": jsonResponse(knownOpeningLinesSchema, "The lines they have"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Get what someone already knows of a job",
     },
   },
 };

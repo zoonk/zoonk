@@ -630,10 +630,11 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     },
   },
   {
-    expectations: `Polish speaker learning Japanese, A1, greeting and thanking in a shop ("はい", "ありがとうございます", "すみません", "おはようございます"). Words are in Japanese script with Hepburn romanization, and the respelling isn't the romanization again. Read each respelling aloud as a Pole would: it comes out as close to the word as Polish spelling allows. Polish "w" is an English "v", "j" is the sound of "yes" ("o-ha-jo"), and "sz", "ś", "dź" and "cz" write the Japanese consonants. The "u" that Japanese speakers barely say in "desu" and "-masu" is dropped or marked as faint. Nothing copies English respelling habits ("ah", "ee", "oh").`,
+    expectations: `Polish speaker learning Japanese, A1, greeting and thanking in a shop ("はい", "ありがとうございます", "すみません", "おはようございます"). Words are in Japanese script with Hepburn romanization, and the respelling isn't the romanization again. Read each respelling aloud as a Pole would: it comes out as close to the word as Polish spelling allows. Polish "w" is an English "v", "j" is the sound of "yes" ("o-ha-jo"), and "sz", "ś", "dź" and "cz" write the Japanese consonants. The "u" that Japanese speakers barely say in "desu" and "-masu" is dropped or marked as faint. Nothing copies English respelling habits ("ah", "ee", "oh"). It's the course's second chapter, whose reading lessons still teach kana, so no line has kanji.`,
     id: "pl-ja-a1-shop-greetings",
     userInput: {
       chapterWords: [],
+      chaptersBefore: 1,
       learnerLanguage: "pl",
       lessonCanDo: "Przywitać się i podziękować w sklepie",
       lessonDescription: "Przywitaj się, zwróć uwagę sprzedawcy i podziękuj",
@@ -924,7 +925,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "The other person is a stranger, so everything is polite (Entschuldigen Sie, Vielen Dank, never du or dir), and nobody is called by a first name. What comes back is worded as the chapter worded it: “Auf Wiedersehen” is “Até logo”, never “Até breve” or “Tchau”, and the “Ich” of any new card is spelled “ICH”, as in the first lesson. Thanking, asking for something small and apologizing are three phrases, each at its own moment, in lines one person would say in one breath.",
+      "The other person is a stranger, so everything is polite (Entschuldigen Sie, Vielen Dank, never du or dir), and nobody is called by a first name. What comes back is worded as the chapter worded it: “Auf Wiedersehen” is “Até logo”, never “Até breve” or “Tchau”, and the “Ich” of any new card is spelled “ICH”, as in the first lesson. Thanking, asking for something small and apologizing are three phrases, each at its own moment: no line has an apology and a thank-you, or a hello and an apology. The learner is Mia, so in Portuguese she says “obrigada”, never “obrigado” or “agradeço”. The chat goes on from the last lesson: Lena asks how she is and she answers.",
     id: "pt-de-first-lesson-strangers-one-wording",
     userInput: {
       chapterLines: [
@@ -990,7 +991,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "Every line the other person says is as short as the learner's own (16 beats at most), leaving included, with one untaught phrase of 9 beats at most (never そろそろ しつれいします). No new phrase takes more than 10 beats: nice to meet you is はじめまして, whoever says it, and never よろしく おねがいします. Text in English says what to say (“Say you're glad to meet him”), never “acknowledge” or “return the courtesy”.",
+      "Every line the other person says is as short as the learner's own (16 beats at most), leaving included, with one untaught phrase of 9 beats at most (never そろそろ しつれいします). No new phrase takes more than 10 beats: nice to meet you is はじめまして, whoever says it, and never よろしく おねがいします. Text in English says what to say, in whole natural sentences (“Say you're glad to meet him”), never “acknowledge” or “return the courtesy”, nor with a word missing (“Say you're glad to meet”). The romanization is all in small letters, names too.",
     id: "en-ja-first-lesson-short-to-hear",
     userInput: {
       chapterLines: [
@@ -1035,6 +1036,88 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
+      "One talk from the first screen to the last chat: she says hello, the learner answers with hello and her name, and what follows never greets again. Nobody asks what's been answered, but for the question the learner didn't catch, and every reply answers what was just said. The only goodbye is the last line, after she says she has to go.",
+    id: "pt-it-first-scene-one-talk",
+    userInput: {
+      chapterLines: [
+        "Buongiorno, Giulia",
+        "Sono Anna",
+        "Buongiorno, sono Anna",
+        "Arrivederci, Giulia",
+        "Come sta?",
+        "Bene, grazie. E Lei?",
+        "Come si chiama?",
+        "Sì, per favore",
+        "Grazie, Giulia",
+        "Mi scusi, Giulia",
+        "Non ho capito",
+        "Può ripetere?",
+        "Non ho capito. Può ripetere?",
+      ],
+      chapterWording: [
+        { romanization: null, text: "Buongiorno", translation: "Bom dia" },
+        { romanization: null, text: "sono", translation: "sou" },
+        { romanization: null, text: "Arrivederci", translation: "Até logo" },
+        { romanization: null, text: "Come sta?", translation: "Como vai?" },
+        {
+          romanization: null,
+          text: "Bene, grazie. E Lei?",
+          translation: "Bem, obrigada. E a senhora?",
+        },
+        { romanization: null, text: "Come si chiama?", translation: "Como a senhora se chama?" },
+        { romanization: null, text: "Sì, per favore", translation: "Sim, por favor" },
+        { romanization: null, text: "Grazie", translation: "Obrigada" },
+        { romanization: null, text: "Mi scusi", translation: "Desculpe" },
+        { romanization: null, text: "Non ho capito", translation: "Não entendi" },
+        { romanization: null, text: "Può ripetere?", translation: "Pode repetir?" },
+      ],
+      chapterWords: [
+        "Buongiorno",
+        "sono",
+        "Arrivederci",
+        "Come sta?",
+        "Bene, grazie. E Lei?",
+        "Come si chiama?",
+        "Sì, per favore",
+        "Grazie",
+        "Mi scusi",
+        "Non ho capito",
+        "Può ripetere?",
+      ],
+      firstLesson: 5,
+      learnerLanguage: "pt",
+      lessonCanDo: "Conversar com alguém que acabou de conhecer",
+      lessonDescription: "Conversar com alguém, do cumprimento à despedida",
+      lessonTitle: "Conversar com alguém que acabou de conhecer",
+      level: "A1–A2",
+      scene: true,
+      targetLanguage: "it",
+      theirLines: ["Buongiorno, sono Giulia", "Ecco il caffè", "Devo andare. Arrivederci, Anna"],
+      unitCanDos: ["Cumprimentar e dizer seu nome", "Pedir para a pessoa repetir"],
+      unitTitle: "Conhecer alguém pela primeira vez",
+    },
+  },
+  {
+    expectations:
+      "Someone who can already hold a simple conversation gets three phrases they couldn't say yet, such as a way to say what broke, since when, or what they'd like done. No card is a greeting, a number, a day, a thing in a room or a phrase made only of those (“la doccia”, “ho un problema”): the lines use them with no card. The learner's lines give a detail or a reason, and every other word in them is a basic someone at A2 has.",
+    id: "pt-it-a2-problem-in-the-room",
+    userInput: {
+      chapterLines: [],
+      chapterWords: [],
+      chaptersBefore: null,
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Explicar um problema no quarto do hotel",
+      lessonDescription: "Explicar um problema no quarto do hotel",
+      lessonTitle: "Dizer o que não funciona no quarto",
+      level: "A2",
+      targetLanguage: "it",
+      unitCanDos: ["Explicar um problema no quarto", "Pedir que resolvam"],
+      unitTitle: "Pedir ajuda com um problema no quarto",
+    },
+  },
+  {
+    expectations:
       "Nobody confirms a time by repeating it with a rising voice (“Sono le due?”): a line that's built or heard shows no question mark, so what's under the answer would speak of a question the screen doesn't have. Each explanation is about the words of its own line.",
     id: "pt-it-a2-what-time-is-it",
     userInput: {
@@ -1053,7 +1136,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "Three items someone at C1 still avoids or gets wrong, in the form the lines say them, never a B1 connector (allerdings, trotzdem) or a dictionary form (einleuchten). No blank explains its own answer: no definition, no opposite, no word like it in the sentence or the question (“Unverständlich, also nicht [BLANK]” fails), and its wrong options aren't all the answer's opposite. A line to reword is wrong for the new reader as it stands.",
+      "Three items someone at C1 still avoids or gets wrong, in the form the lines say them, never a B1 connector (allerdings, trotzdem) or a dictionary form (einleuchten). No blank explains its own answer: no definition, no opposite, no word like it in the sentence or the question (“Unverständlich, also nicht [BLANK]” fails), and with only the sentence that has the blank in view, every option is right: what the sentence before it says is what decides. A line to reword is wrong for the new reader as it stands.",
     id: "pt-de-c1-disagree-with-tact",
     userInput: {
       chapterLines: [],

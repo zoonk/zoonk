@@ -14,6 +14,7 @@ const SATORI_FONTS = "packages/core/src/images/satori-fonts/";
 const MAIN_SHARE_CARDS = [
   "app/[lang]/share-card/route.js",
   "app/[lang]/share-card/[...page]/route.js",
+  "app/[lang]/(app)/(catalog)/people/[username]/share-card/route.js",
   "app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/share-card/route.js",
 ];
 

@@ -19,7 +19,7 @@ export async function getBrandCourse({
 }) {
   const brand = await getBrandProfile({ brandSlug, language });
 
-  if (brand?.kind !== "company") {
+  if (!brand?.isClaimed) {
     return null;
   }
 

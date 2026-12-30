@@ -8,7 +8,7 @@ import { type LiveSite, getRequestTeamSite, getSitePage } from "@zoonk/core/bran
 import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
 import { siteAddress } from "@zoonk/core/brands/sites/host";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
-import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
+import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -106,7 +106,8 @@ export async function keepToSiteLanguages(site: LiveSite): Promise<void> {
   const request = await headers();
   const path = request.get(PATH_HEADER) ?? "/";
 
-  if (isDashboardPath(path)) {
+  // A company's own domain has no dashboard, so everything there is its site.
+  if (!site.custom && isDashboardPath(path)) {
     return;
   }
 
@@ -137,14 +138,13 @@ export async function readSitePage(site: LiveSite) {
   const language = await getAppLocale();
   const place = { language, organizationId: site.organizationId };
 
-  const [page, products, news, jobs] = await Promise.all([
+  const [page, products, jobs] = await Promise.all([
     getSitePage(place),
     listSiteProducts(place),
-    listSiteNews(place),
     listBrandOpenings(site.slug),
   ]);
 
-  return { jobs: jobs ?? [], news, page, products };
+  return { jobs: jobs ?? [], page, products };
 }
 
 /** Only a picture we store: another address would make a visitor, or the share card, ask it. */

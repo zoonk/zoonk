@@ -1,7 +1,7 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { mapJsonStrings } from "@zoonk/utils/json";
-import { replaceEmDashes } from "@zoonk/utils/string";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -27,6 +27,7 @@ import {
   toSpeakingGrade,
 } from "./speaking-bands";
 import cambridgeRubric from "./speaking-score-cambridge.prompt.md";
+import cefrRubric from "./speaking-score-cefr.prompt.md";
 import deleRubric from "./speaking-score-dele.prompt.md";
 import delfRubric from "./speaking-score-delf.prompt.md";
 import goetheRubric from "./speaking-score-goethe.prompt.md";
@@ -65,7 +66,7 @@ const criterionSchema = z.object({
 /* oxlint-enable eslint/sort-keys */
 
 export type ScoreSpeakingParams = {
-  exam: SpeakingExam | SpeakingMockExam;
+  exam: SpeakingExam | SpeakingMockExam | { targetLanguage: string };
   title: string;
   /** IELTS and TOEFL rate every level on one scale. */
   level?: CefrLevel;
@@ -122,6 +123,12 @@ function formatSpokenTime(spokenSeconds: number): string {
   return seconds > 0 ? `CANDIDATE_SPOKEN_SECONDS: ${seconds}` : "CANDIDATE_TYPED: true";
 }
 
+function variety(exam: ScoreSpeakingParams["exam"]) {
+  return typeof exam === "string"
+    ? SPEAKING_EXAM_VARIETIES[exam]
+    : getPromptLanguageName({ language: exam.targetLanguage });
+}
+
 function buildUserPrompt(
   params: ScoreSpeakingParams & { rated: readonly SpeakingCriterion[] },
 ): string {
@@ -139,7 +146,7 @@ function buildUserPrompt(
     `TASK_BRIEF: ${params.task.brief}`,
     params.level && `LEVEL: ${params.level}`,
     `CRITERIA:\n${formatCriteria(params.rated)}`,
-    `TARGET_LANGUAGE: ${SPEAKING_EXAM_VARIETIES[params.exam]}`,
+    `TARGET_LANGUAGE: ${variety(params.exam)}`,
     `LEARNER_LANGUAGE: ${getPromptLanguageName({ language: params.learnerLanguage })}`,
     formatSpokenTime(params.spokenSeconds),
   ].filter(Boolean);
@@ -149,9 +156,13 @@ function buildUserPrompt(
 
 /** The exam names its own variety, such as British English for Cambridge. */
 function buildSystemPrompt({ exam, learnerLanguage }: ScoreSpeakingParams): string {
-  return fillPromptLanguages({ learnerLanguage, template: SYSTEM_PROMPTS[exam] }).replaceAll(
-    "{{TARGET_LANGUAGE}}",
-    () => SPEAKING_EXAM_VARIETIES[exam],
+  const template =
+    typeof exam === "string"
+      ? SYSTEM_PROMPTS[exam]
+      : withRubric({ english: exam.targetLanguage === "en", rubric: cefrRubric });
+
+  return fillPromptLanguages({ learnerLanguage, template }).replaceAll("{{TARGET_LANGUAGE}}", () =>
+    variety(exam),
   );
 }
 

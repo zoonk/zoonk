@@ -7,13 +7,13 @@ import SwiftUI
 @Observable
 final class FollowVisit {
   /// The brand whose first follow waits for the person to accept what it sees.
-  var asking: Brand.ID?
+  var asking: FollowTarget?
   var failed = false
-  private(set) var saving: Set<Brand.ID> = []
-  @ObservationIgnored private var tasks: [Brand.ID: Task<Void, Never>] = [:]
+  private(set) var saving: Set<FollowTarget> = []
+  @ObservationIgnored private var tasks: [FollowTarget: Task<Void, Never>] = [:]
 
   /// Follows, or stops; a company that will see who the person is asks them first.
-  func press(_ id: Brand.ID, in store: BrandsStore) {
+  func press(_ id: FollowTarget, in store: BrandsStore) {
     let follow = store.follow(of: id)
 
     if follow?.isFollowing == true {
@@ -25,7 +25,7 @@ final class FollowVisit {
     }
   }
 
-  func agree(_ id: Brand.ID, in store: BrandsStore) {
+  func agree(_ id: FollowTarget, in store: BrandsStore) {
     run(id) {
       let result = await store.setFollow(id, agreed: true)
       // An answer that still asks after the person agreed can't be accepted here.
@@ -46,9 +46,9 @@ final class FollowVisit {
   }
 
   private func run(
-    _ id: Brand.ID, _ write: @escaping @MainActor () async -> MutationResult<FollowAnswer>
+    _ id: FollowTarget, _ write: @escaping @MainActor () async -> MutationResult<FollowAnswer>
   ) {
-    saving.insert(id)
+    guard saving.insert(id).inserted else { return }
     tasks[id] = Task {
       let result = await write()
 
@@ -89,17 +89,22 @@ struct FollowButton: View {
   @Environment(SessionStore.self) private var session
 
   let brand: Brand
+  var product: ProductSummary?
+  private var target: FollowTarget { product.map { .product($0.id) } ?? .brand(brand.id) }
+  private var name: String { product?.name ?? brand.name }
 
   var body: some View {
-    let isFollowing = store.follow(of: brand.id)?.isFollowing == true
+    let state = store.followState(id: target)
+    let waiting = !session.state.isSignedOut && (state.state == .idle || state.state == .loading)
+    let isFollowing = store.follow(of: target)?.isFollowing == true
 
     BusyButton(
-      isBusy: visit.saving.contains(brand.id), icon: isFollowing ? .check : .create
+      isBusy: visit.saving.contains(target), icon: isFollowing ? .check : .create
     ) {
       if session.state.isSignedOut {
         router.present(.signIn)
       } else {
-        visit.press(brand.id, in: store)
+        visit.press(target, in: store)
       }
     } label: {
       if isFollowing {
@@ -112,11 +117,15 @@ struct FollowButton: View {
         Text("Follow", tableName: "Brands", comment: "The button that follows a brand.")
       }
     }
-    .buttonStyle(.outline)
+    .opacity(waiting ? 0 : 1)
+    .disabled(waiting)
+    .accessibilityHidden(waiting)
+    .loads(state, refreshable: false)
+    .onChange(of: session.authenticatedSession) { visit.leave() }
     .accessibilityLabel(
       isFollowing
-        ? Text("Following \(brand.name)", tableName: "Brands")
-        : Text("Follow \(brand.name)", tableName: "Brands")
+        ? Text("Following \(name)", tableName: "Brands")
+        : Text("Follow \(name)", tableName: "Brands")
     )
     .accessibilityAddTraits(isFollowing ? .isSelected : [])
     .sensoryFeedback(.selection, trigger: isFollowing)
@@ -125,7 +134,7 @@ struct FollowButton: View {
       titleVisibility: .visible
     ) {
       Button {
-        visit.agree(brand.id, in: store)
+        visit.agree(target, in: store)
       } label: {
         Text("Follow", tableName: "Brands", comment: "The button that follows a brand.")
       }
@@ -147,7 +156,7 @@ struct FollowButton: View {
 
   private var isAsking: Binding<Bool> {
     Binding(
-      get: { visit.asking == brand.id },
-      set: { if !$0, visit.asking == brand.id { visit.asking = nil } })
+      get: { visit.asking == target },
+      set: { if !$0, visit.asking == target { visit.asking = nil } })
   }
 }

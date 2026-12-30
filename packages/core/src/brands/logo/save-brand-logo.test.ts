@@ -77,6 +77,41 @@ describe(saveBrandLogo, () => {
     });
   });
 
+  it("also fetches the logo and color for an older unclaimed page after its links were found", async () => {
+    const id = randomUUID();
+
+    await db
+      .insert(tables.organizations)
+      .values({
+        domain: `fern${id}.com`,
+        id,
+        links: [],
+        logoOwedAt: new Date(Date.now() - 10 * MS_PER_DAY),
+        name: "Fern",
+        slug: `fern-${id}`,
+      });
+
+    await db
+      .insert(tables.brandLookups)
+      .values({
+        finishedAt: new Date(),
+        key: randomUUID(),
+        organizationId: id,
+        runId: randomUUID(),
+      });
+
+    await expect(listOwedLogos()).resolves.toContain(id);
+
+    await siteShows("/apple-touch-icon.png");
+    await saveBrandLogo(id);
+
+    await expect(db.query.organizations.findFirst({ where: { id } })).resolves.toMatchObject({
+      logo: `https://pictures.example/brands/${id}/logo.webp`,
+      logoColor: expect.stringMatching(/^#1f7a4/u),
+      logoOwedAt: null,
+    });
+  });
+
   it("never brings back a logo the company took off, and stops asking after a week", async () => {
     const removed = await company({ logoOwedAt: null });
     const old = await company({ logoOwedAt: new Date(Date.now() - 8 * MS_PER_DAY) });

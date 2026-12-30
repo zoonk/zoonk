@@ -1,1 +1,12 @@
-{ "brandSlug": "-", "chapterSlug": "-", "courseSlug": "-", "lessonSlug": "-", "openingSlug": "-" }
+{
+  "brandSlug": "-",
+  "chapterSlug": "-",
+  "courseSlug": "-",
+  "lessonSlug": "-",
+  "openingSlug": "-",
+  "productSlug": "-",
+  "projectId": "-",
+  "skillId": "-",
+  "topic": "-",
+  "username": "-"
+}

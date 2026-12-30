@@ -33,6 +33,7 @@ export type WorkflowRunState = {
   /** A new number changes the events URL, so a fresh connection opens. */
   connection: number;
   failure: GenerationFailure | null;
+  failureReason: StepStreamMessage["reason"] | null;
   firstLesson: GenerationFirstLesson | null;
   joined: string | null;
   lostConnections: number;
@@ -62,6 +63,7 @@ export const INITIAL_WORKFLOW_RUN_STATE: WorkflowRunState = {
   connection: 0,
   ended: false,
   failure: null,
+  failureReason: null,
   firstLesson: null,
   joined: null,
   lostConnections: 0,
@@ -170,7 +172,12 @@ function applyEvent({
   }
 
   if (meaning === "error" || message.status === "error") {
-    return { ...connected, ended: true, failure: "generation" };
+    return {
+      ...connected,
+      ended: true,
+      failure: "generation",
+      failureReason: message.reason ?? null,
+    };
   }
 
   const recorded = recordStep(connected, { ...message, status: message.status });

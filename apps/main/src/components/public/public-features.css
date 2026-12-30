@@ -77,6 +77,71 @@
   }
 }
 
+/* A sheet of paper, so it stays white at night. */
+.st-cv {
+  aspect-ratio: 1 / 1.36;
+  padding: calc(var(--cv-pad) * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: #fff;
+  --cv-pad: 40;
+
+  & div {
+    display: grid;
+    gap: calc(11 * var(--u));
+    margin-top: calc(34 * var(--u));
+  }
+
+  & span {
+    display: block;
+    width: 100%;
+    height: calc(10 * var(--u));
+    border-radius: 99px;
+    background: #d9dbe4;
+  }
+
+  & [data-part="name"] {
+    width: 62%;
+    height: calc(24 * var(--u));
+    background: #10121e;
+  }
+
+  & [data-part="contact"] {
+    width: 40%;
+    margin-top: calc(14 * var(--u));
+  }
+
+  & [data-part="job"] {
+    width: 48%;
+    height: calc(14 * var(--u));
+    background: #7d8296;
+  }
+
+  & [data-part="line"]:last-child {
+    width: 78%;
+  }
+
+  @media (width < 64rem) {
+    --cv-pad: 24;
+
+    & div {
+      gap: calc(8 * var(--u));
+      margin-top: calc(22 * var(--u));
+    }
+
+    & span {
+      height: calc(7 * var(--u));
+    }
+
+    & [data-part="name"] {
+      height: calc(17 * var(--u));
+    }
+
+    & [data-part="job"] {
+      height: calc(10 * var(--u));
+    }
+  }
+}
+
 .st-bubble {
   position: absolute;
   z-index: 5;

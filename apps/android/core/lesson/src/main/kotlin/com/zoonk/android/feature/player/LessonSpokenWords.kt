@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +51,9 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenHeard
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.diffAnswer
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.LocalMoreContrast
@@ -79,6 +83,7 @@ fun HeardWords(
     SpokenWords(
         heard,
         spoken.content.language,
+        line = spoken.content.targetText,
         needsSound = spoken.content.romanization != null,
         take = take?.takeUnless { state.reviewing },
     )
@@ -92,15 +97,25 @@ private fun String.hasOtherScript(): Boolean =
 private fun heardStyle(language: String) =
     MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal, localeList = LocaleList(language))
 
-/** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
+/**
+ * What we heard, with its sound under it where the line has its own. Nothing the learner can't read. A [missedLine] with all its
+ * words has nothing marked in it, so what came beside them is marked here.
+ */
 @Composable
 internal fun Transcript(
     heard: SpokenHeard,
     language: String,
     needsSound: Boolean,
+    missedLine: String? = null,
 ) {
     val isUnread = needsSound && heard.transcript.hasOtherScript()
     if (heard.transcript.isBlank() || (isUnread && heard.transcriptRomanization == null)) return
+    val changes =
+        remember(heard, missedLine) {
+            missedLine
+                ?.takeIf { heard.saysTheLine }
+                ?.let { diffAnswer(heard.transcript, it) }
+        }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -108,10 +123,18 @@ internal fun Transcript(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge,
         )
-        Text(
-            keepWordsWhole(heard.transcript),
-            style = heardStyle(language),
-        )
+        if (changes == null) {
+            Text(
+                keepWordsWhole(heard.transcript),
+                style = heardStyle(language),
+            )
+        } else {
+            AnswerDiffText(
+                changes,
+                Modifier.clearAndSetSemantics { contentDescription = heard.transcript },
+                heardStyle(language),
+            )
+        }
         if (isUnread) {
             Text(
                 heard.transcriptRomanization.orEmpty(),
@@ -130,6 +153,7 @@ internal fun Transcript(
 fun SpokenWords(
     heard: SpokenHeard,
     language: String,
+    line: String,
     /** Whether the learner still reads the line by its sound. */
     needsSound: Boolean,
     take: VoiceRecording? = null,
@@ -162,7 +186,7 @@ fun SpokenWords(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Transcript(heard, language, needsSound)
+        Transcript(heard, language, needsSound, missedLine = line)
         if (practice.size > 1 || (word != null && replay(word) != null)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 practice.forEachIndexed { index, item ->

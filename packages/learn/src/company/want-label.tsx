@@ -7,7 +7,3 @@ export function useWantLabel(): string {
   const t = useExtracted();
   return t("I want to");
 }
-
-export function WantLabel() {
-  return useWantLabel();
-}

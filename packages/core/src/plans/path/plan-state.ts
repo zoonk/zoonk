@@ -140,6 +140,8 @@ const baseChoiceSchema = z.object({
 export const CHAPTER_PLACES = ["next", "later", "out"] as const;
 
 const chapterMoveSchema = z.object({
+  /** One added back waits for the chapter the learner is in; one they ask for comes at once. */
+  afterCurrent: z.boolean().optional(),
   /**
    * A chapter from before the learner's start (`startChapterId`), whose topics one still ahead can
    * teach too. Absent for any other.

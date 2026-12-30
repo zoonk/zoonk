@@ -7,12 +7,6 @@
     "Brands didn’t load" : {
       "comment" : "The list of brands didn't load"
     },
-    "Brands to follow" : {
-      "comment" : "Over the list of brands when the person follows none yet."
-    },
-    "Brands you follow" : {
-      "comment" : "Over the list of brands the person follows."
-    },
     "Check your connection and try again." : {},
     "Courses" : {},
     "Follow" : {
@@ -21,30 +15,19 @@
     "Follow %@" : {},
     "Follow %@?" : {},
     "Following" : {
-      "comment" : "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name."
+      "comment" : "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.\nOver the brands and products the person follows."
     },
     "Following %@" : {},
     "get started with %@" : {
       "comment" : "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
     },
-    "Made by Zoonk" : {},
-    "Made by Zoonk, not by %@." : {
-      "comment" : "Under the box on the page of a brand that didn't make it. The value is the company's name."
-    },
-    "More to follow" : {
-      "comment" : "Over the brands the person doesn't follow yet, under the ones they do."
-    },
     "New" : {
       "comment" : "Read by screen readers for the dot beside a brand with something the person hasn't opened yet."
     },
     "No brands here yet." : {},
-    "Search brands" : {},
     "Start a goal" : {},
     "This page didn’t load" : {
       "comment" : "One brand's page didn't load"
-    },
-    "What do you want to do with %@?" : {
-      "comment" : "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
     },
     "%@ can email you." : {},
     "%@ sees your name and email." : {
@@ -120,9 +103,6 @@
       "comment" : "Over the title of a job."
     },
     "Jobs" : {},
-    "Prepare for it" : {
-      "comment" : "The button on a company's job that makes a short plan to get ready for it."
-    },
     "Privacy" : {
       "comment" : "[policy-link] A link to what Zoonk’s privacy policy says about companies."
     },
@@ -131,9 +111,6 @@
     },
     "Subscribe to prepare for this job." : {
       "comment" : "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe."
-    },
-    "Team" : {
-      "comment" : "Over the team of a company that a job is in, such as “Support”."
     },
     "They ask for" : {
       "comment" : "Over the main things a company's job asks someone to do or know."
@@ -144,26 +121,170 @@
     "What you ask %@ for" : {
       "comment" : "In the list of what a company sees about someone: what they asked for help with on its page."
     },
-    "What you’d do" : {
-      "comment" : "Over the main things someone would do in a company's job."
-    },
-    "Where" : {
-      "comment" : "Over the place a job is in."
-    },
     "Continue to %@" : {
       "comment" : "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
     },
-    "Get started" : {
-      "comment" : "Over the first courses for people who just got one of a company's products, one card for each."
-    },
     "How to use %@" : {
-      "comment" : "Over the numbered courses that teach one product to someone who has it. The value is its name, like “Halden Pump”."
-    },
-    "Something else in mind?" : {
-      "comment" : "Under a company's courses, over a box where someone writes what they want to do instead."
+      "comment" : "Over the numbered courses that teach one product to someone who has it. The value is its name."
     },
     "Start" : {
       "comment" : "[start-button] Starts a course from its page."
+    },
+    "%@ a month" : {
+      "comment" : "Monthly pay, with one amount or a range."
+    },
+    "%@ a year" : {
+      "comment" : "Annual pay, with one amount or a range."
+    },
+    "%@ an hour" : {
+      "comment" : "Hourly pay, with one amount or a range."
+    },
+    "About" : {
+      "comment" : "A product and what it does."
+    },
+    "About the job" : {
+      "comment" : "Introduction to the job."
+    },
+    "All" : {
+      "comment" : "[catalog-filter] All courses, before the topics."
+    },
+    "All brands" : {
+      "comment" : "Over every brand, under the ones the person follows."
+    },
+    "Brand or product" : {
+      "comment" : "Placeholder when searching brands and their products."
+    },
+    "Contract" : {
+      "comment" : "[employment] A job for a freelancer."
+    },
+    "Courses by Zoonk" : {
+      "comment" : "The company has no part in these courses."
+    },
+    "Follow %@ to hear about the next one." : {
+      "comment" : "Under the empty list of jobs, with the brand or product name."
+    },
+    "Follow %@ to hear what comes out next." : {
+      "comment" : "Under the empty list of updates. The value is the product name."
+    },
+    "Full time" : {
+      "comment" : "[employment] Job hours."
+    },
+    "Get ready" : {
+      "comment" : "Starts a plan to prepare for this job."
+    },
+    "Go to its own site" : {
+      "comment" : "Opens the company’s learning site."
+    },
+    "Help" : {
+      "comment" : "[support] A product’s help site."
+    },
+    "How hiring works" : {
+      "comment" : "Over the steps in a hiring process."
+    },
+    "Hybrid" : {
+      "comment" : "[work-mode] Some days at home."
+    },
+    "Internship" : {
+      "comment" : "[employment] A type of job."
+    },
+    "Is this your company?" : {
+      "comment" : "Opens how to claim the page."
+    },
+    "Learned here" : {
+      "comment" : "Beside a check marking what the person learned on Zoonk."
+    },
+    "More" : {
+      "comment" : "[other-options] Menu for a brand or product page."
+    },
+    "More courses" : {
+      "comment" : "Other courses about the product."
+    },
+    "New job: %@" : {
+      "comment" : "Under a followed company or product. The value is the job title."
+    },
+    "Nice to have" : {
+      "comment" : "Optional job qualifications."
+    },
+    "No course on this yet." : {
+      "comment" : "No courses match the words in the field."
+    },
+    "No courses yet" : {
+      "comment" : "A brand without courses."
+    },
+    "No jobs here yet" : {
+      "comment" : "Empty list of jobs."
+    },
+    "No products yet" : {
+      "comment" : "A brand with no products."
+    },
+    "Nobody here yet" : {
+      "comment" : "Empty list of people at a company."
+    },
+    "Nothing new yet" : {
+      "comment" : "The product has no updates."
+    },
+    "On site" : {
+      "comment" : "[work-mode] Work at the company’s place."
+    },
+    "Part time" : {
+      "comment" : "[employment] Job hours."
+    },
+    "People" : {
+      "comment" : "People at a company."
+    },
+    "Posted in %@" : {
+      "comment" : "Opens the job as the company posted it. The value is a language name."
+    },
+    "Products" : {
+      "comment" : "What a company makes."
+    },
+    "Remote" : {
+      "comment" : "[work-mode] Work from home."
+    },
+    "Search" : {
+      "comment" : "Open course search."
+    },
+    "Start here" : {
+      "comment" : "How to use the products, in order."
+    },
+    "Temporary" : {
+      "comment" : "[employment] A job that ends."
+    },
+    "Updates" : {
+      "comment" : "What’s new in the product."
+    },
+    "Verified" : {
+      "comment" : "The check beside a company that proved it owns its page."
+    },
+    "What do you want to do?" : {
+      "comment" : "Search courses or ask for a plan."
+    },
+    "What you get" : {
+      "comment" : "Job benefits."
+    },
+    "What you’ll do" : {
+      "comment" : "Job responsibilities."
+    },
+    "About the company" : {
+      "comment" : "What the company says about itself at the end of a job listing."
+    },
+    "Add it to your page" : {
+      "comment" : "Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page."
+    },
+    "Jobs at %@" : {
+      "comment" : "Opens a company's open jobs. The value is its name."
+    },
+    "People at %@ show up once they add it to their page." : {
+      "comment" : "Under “Nobody here yet”, on the page of a company nobody runs yet. The value is its name."
+    },
+    "People at %@ show up once they prove they work here." : {
+      "comment" : "Under “Nobody here yet”, on a company's page. The value is the company's name."
+    },
+    "People who use %@ show up once they add it to their page." : {
+      "comment" : "Under “Nobody here yet”, on a product's page. The value is its name."
+    },
+    "The jobs you prepare for" : {
+      "comment" : "In the list of what a company sees about someone: which of its jobs they're getting ready for."
     }
   },
   "version" : "1.0"
