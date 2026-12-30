@@ -3,6 +3,7 @@ package com.zoonk.android.feature.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,16 +52,15 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.TextButton
@@ -76,13 +76,12 @@ import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
 
+/** No room at its sides: it ends the stage's row and, where the name is long, starts the line under it. */
 @Composable
-internal fun AllStagesLink(
-    onClick: () -> Unit,
-    edge: ButtonEdge = ButtonEdge.End,
-) {
-    TextButton(onClick = onClick, edge = edge, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
-        Text(stringResource(R.string.navigation_plan))
+internal fun AllStagesLink(onClick: () -> Unit) {
+    TextButton(onClick = onClick, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
+        Text(stringResource(R.string.navigation_plan), Modifier.weight(1f, fill = false))
+        ListRowChevron()
     }
 }
 

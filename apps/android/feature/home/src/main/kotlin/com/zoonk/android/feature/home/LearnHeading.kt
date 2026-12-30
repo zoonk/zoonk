@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.TitleBuddy
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
@@ -39,7 +38,7 @@ internal fun LearnPageHeader(
     Column {
         buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
         PageTitleRow(title)
-        allStages?.let { AllStagesLink(it, edge = ButtonEdge.Start) }
+        allStages?.let { AllStagesLink(it) }
     }
 }
 

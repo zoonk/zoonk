@@ -210,9 +210,9 @@ struct AllStagesLink: View {
     Button {
       router.open(.stages())
     } label: {
-      HStack(spacing: 4) {
+      HStack(spacing: 0) {
         Text(StagesScreen.title).typeStyle(.note.weight(.medium))
-        Image(systemName: "chevron.forward").imageScale(.small)
+        DisclosureChevron()
       }
       .frame(minHeight: 44)
       .contentShape(.rect)
