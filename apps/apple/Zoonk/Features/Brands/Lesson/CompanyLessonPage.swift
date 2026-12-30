@@ -96,9 +96,11 @@ struct CompanyLessonPage: View {
       QuestionTitle(text: text)
         .fixedSize(horizontal: false, vertical: true)
     } else {
-      LessonTextBlocks(text)
+      // One text rather than blocks, which would fill the width and leave a short line off center.
+      LessonRichText(text)
         .typeStyle(.lessonText)
         .foregroundStyle(Color(.foreground))
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 

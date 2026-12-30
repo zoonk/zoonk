@@ -71,26 +71,26 @@ extension View {
   /// to its picture. The screen still names itself with `navigationTitle`, whose place they take:
   /// `barName(_:)` would take them out with the title.
   func taskProgressInBar(_ segments: TaskSegments?) -> some View {
-    modifier(
-      ProgressInBar(
-        progress: segments.map { $0.frame(minWidth: 120, idealWidth: 240, maxWidth: 280) }))
+    modifier(ProgressInBar(progress: segments, barWidth: 280))
   }
 }
 
 private struct ProgressInBar<Progress: View>: ViewModifier {
   let progress: Progress?
+  /// The most it takes in the bar, for progress with no width of its own.
+  var barWidth: CGFloat?
 
   @Environment(\.isToolbarVertical) private var isToolbarVertical
 
   func body(content: Content) -> some View {
     if let progress, !isToolbarVertical {
       content.toolbar {
-        ToolbarItem(placement: .principal) { progress }
+        ToolbarItem(placement: .principal) {
+          progress.frame(idealWidth: barWidth, maxWidth: barWidth)
+        }
       }
     } else {
-      content
-        .toolbar(removing: progress == nil ? nil : .title)
-        .modifier(TaskProgressBar(progress: progress))
+      content.modifier(TaskProgressBar(progress: progress))
     }
   }
 }

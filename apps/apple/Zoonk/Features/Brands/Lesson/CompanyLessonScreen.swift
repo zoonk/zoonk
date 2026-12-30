@@ -5,6 +5,7 @@ import SwiftUI
 struct CompanyLessonScreen: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
+  @Environment(\.isToolbarVertical) private var isToolbarVertical
   /// The next lesson takes this one's place, so ✕ leads back to the page from any of them.
   @State private var place: CompanyLessonPlace
 
@@ -33,6 +34,7 @@ struct CompanyLessonScreen: View {
       .background(Color(.background).ignoresSafeArea())
       .navigationTitle(Text(verbatim: lesson.value?.title ?? ""))
       .toolbarTitleDisplayMode(.inline)
+      .toolbar(removing: isToolbarVertical ? .title : nil)
       .closesTask()
     }
     .loads(lesson, refreshable: false)
@@ -140,8 +142,8 @@ private struct CompanyLessonPlayer: View {
     }
     .scrollTargetBehavior(.paging)
     .scrollIndicators(.hidden)
-    // Nothing goes under the bar, so it draws no line over the picture.
-    .scrollEdgeEffectHidden(true, for: .top)
+    // Nothing goes under the bars, and the one at the bottom draws its own line when there's more.
+    .scrollEdgeEffectHidden()
     .scrollPosition(
       id: Binding {
         play.index
