@@ -14,7 +14,7 @@ const MAX_BUTTON_WORDS = 5;
 /** How many times larger or smaller than the control a box can be and still point at it. */
 const MAX_SIZE_RATIO = 3.5;
 
-export type Box = readonly [x: number, y: number, width: number, height: number];
+type Box = readonly [x: number, y: number, width: number, height: number];
 
 export type ExpectedStep = {
   /** What a lesson without it leaves someone wondering. */
@@ -34,7 +34,7 @@ const centerOf = ({ height, width, x, y }: DraftedArea) => ({
   y: y + height / 2,
 });
 
-export function isOnControl({
+function isOnControl({
   control: [x, y, width, height],
   press,
 }: {

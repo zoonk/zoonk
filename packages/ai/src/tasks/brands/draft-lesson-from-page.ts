@@ -43,7 +43,7 @@ const schema = z.object({
 type Answer = z.infer<typeof schema>;
 
 /** `picture` is its place among the ones sent, from 0. */
-export type PageScreen = DraftedScreen & { picture: number };
+type PageScreen = DraftedScreen & { picture: number };
 export type PageLesson = DraftedLesson<PageScreen>;
 
 export type DraftLessonFromPageParams = {
@@ -61,7 +61,7 @@ export type DraftLessonFromPageParams = {
 };
 
 /** A step on a picture nobody sent has nothing to show. */
-export function toPageLesson({
+function toPageLesson({
   answer: { button, result, steps, title },
   pictures,
 }: {

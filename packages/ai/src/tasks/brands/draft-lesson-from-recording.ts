@@ -90,7 +90,7 @@ function toClip({
 }
 
 /** Every moment is in the recording and in order, and a clip's picture is one of its own. */
-export function toRecordedLesson({
+function toRecordedLesson({
   answer: { area, button, result, steps, title },
   seconds,
 }: {

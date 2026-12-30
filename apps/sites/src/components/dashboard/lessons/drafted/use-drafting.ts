@@ -191,5 +191,4 @@ export function useDrafting() {
   };
 }
 
-export type UseDrafting = ReturnType<typeof useDrafting>;
 export type DraftPlace = Place;
