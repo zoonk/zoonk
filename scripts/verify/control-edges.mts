@@ -4,10 +4,9 @@ import { TARGET_SELECTOR } from "../../packages/testing/src/accessibility/target
 
 /** Each control whose focus ring a box around it cuts, while Chrome holds `:focus-visible` on all of them. */
 export function readCutRings(selector: string): string[] {
-  /** Browsers lay out in fractions of a pixel. */
-  const SLACK_PX = 0.5;
+  const SUBPIXEL = 0.5;
 
-  /** What can cut it next: a box out of the flow is cut only from where it's placed. */
+  /** A box out of the flow is cut only from where it's placed. */
   const getOuterBox = (box: Element): Element | null => {
     const { position } = getComputedStyle(box);
 
@@ -45,7 +44,7 @@ export function readCutRings(selector: string): string[] {
     return rooms
       .filter(
         ({ clips, isEnd, room }) =>
-          clips !== "visible" && isEnd && room > -SLACK_PX && room < ring - SLACK_PX,
+          clips !== "visible" && isEnd && room > -SUBPIXEL && room < ring - SUBPIXEL,
       )
       .map(({ side }) => side);
   };
@@ -73,7 +72,6 @@ export function readCutRings(selector: string): string[] {
 
 /** Each control that a press near its own edge misses, since a neighbor's press area lies over it. */
 export function readCoveredControls(selector: string): string[] {
-  /** Shares of the control's own box, near each edge and in the middle. */
   const EDGE = 0.1;
   const MIDDLE = 0.5;
   const shares = [EDGE, MIDDLE, 1 - EDGE];

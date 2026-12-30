@@ -27,7 +27,6 @@ beforeEach(() => {
   });
 });
 
-/** A row of tabs as it scrolls sideways, from the row's own box. */
 function showTabs(row: string) {
   document.body.innerHTML = `<div data-slot="horizontal-scroll"><div data-box="${row}" style="overflow: hidden">
     <a aria-label="Experience" data-box="20,100,88,30" href="/experience" style="${RING}"></a>
@@ -55,7 +54,7 @@ test("a press area over a neighbor's own box is found, and a control drawn over 
 
   const [courses, pricing] = document.querySelectorAll("a");
   assert.ok(courses && pricing);
-  /** What lies at a point, topmost first, when the second one's press area starts at `top`. */
+
   const reachFrom = (top: number) => (_: number, y: number) =>
     y >= top ? [pricing, courses] : [courses];
 

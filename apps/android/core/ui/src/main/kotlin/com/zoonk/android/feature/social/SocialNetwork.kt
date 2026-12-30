@@ -37,6 +37,5 @@ fun linkName(url: String): String =
         .host
         ?.removePrefix("www.") ?: url
 
-/** Its network's own mark, or a globe. */
 @DrawableRes
 fun linkIcon(url: String): Int = SocialNetwork.of(url)?.icon ?: R.drawable.ic_language
