@@ -1,5 +1,4 @@
 import { CompanyHome } from "@/components/company-home";
-import { openPlan } from "@/lib/open-plan";
 import { getCompanySite } from "@/lib/site";
 
 /**
@@ -7,8 +6,6 @@ import { getCompanySite } from "@/lib/site";
  * between them loads nothing.
  */
 export default async function CoursesLayout({ children }: LayoutProps<"/[host]/[lang]">) {
-  await openPlan();
-
   return (
     <>
       <CompanyHome site={await getCompanySite()} />
