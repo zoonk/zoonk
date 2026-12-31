@@ -109,9 +109,9 @@
     <string name="limit_label_call_time">Call time</string>
     <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
     <string name="limit_label_limit">Limit reached</string>
-    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <!-- On a row of lessons, beside their cells: how many the learner has left, as in “2 left”. -->
     <plurals name="limit_left">
-        <item quantity="one">%1$s left</item>
-        <item quantity="other">%1$s left</item>
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
     </plurals>
 </resources>

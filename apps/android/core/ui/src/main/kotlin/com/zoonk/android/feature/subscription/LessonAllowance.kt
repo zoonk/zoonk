@@ -45,8 +45,7 @@ fun LessonAllowance(
 @Composable
 fun AllowanceLeft(
     shown: ShownAllowance,
-    words: String =
-        pluralStringResource(R.plurals.limit_left, shown.left, formatNumber(shown.left.toDouble(), currentLocale())),
+    words: String = pluralStringResource(R.plurals.limit_left, shown.left, shown.left),
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         AllowanceCells(shown.left, shown.total)
