@@ -191,11 +191,18 @@ export function WhatFits({
   const [first] = shown;
 
   if (!first) {
-    return <div className="max-w-xl">{children}</div>;
+    return (
+      <PageSection>
+        <PageSectionTitle>
+          {t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })}
+        </PageSectionTitle>
+        {children}
+      </PageSection>
+    );
   }
 
   return (
-    <div className="grid max-w-4xl items-start gap-8 lg:grid-cols-2">
+    <div className="grid items-start gap-9 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-10">
       <PageSection>
         <PageSectionTitle>
           {first.isTheirs
