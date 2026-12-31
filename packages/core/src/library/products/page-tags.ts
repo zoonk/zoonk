@@ -19,6 +19,8 @@ export type PageTags = {
   /** Each link with the words that name it: its own, or the nearest heading's for a link with none. */
   namedLinks: { name: string; url: string }[];
   imageUrl: string | null;
+  /** The same page as Markdown, where it says it has one. */
+  markdownUrl: string | null;
   /** The name the site gives itself in its share tags (`og:site_name`). */
   siteName: string | null;
   /** Characters of body text a reader sees, up to 2,000; a script-drawn shell has almost none. */
@@ -226,6 +228,12 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
     heading: readHeading(elements),
     imageUrl: resolve(readMeta("property", "og:image")),
     links: [...new Set(links)],
+    markdownUrl: resolve(
+      byName("link")
+        .filter((link) => readAttribute(link, "type")?.toLowerCase() === "text/markdown")
+        .map((link) => readAttribute(link, "href"))
+        .find(Boolean),
+    ),
     namedLinks: nameLinks({ elements, resolve }),
     siteName: readMeta("property", "og:site_name")?.slice(0, MAX_FIELD_LENGTH) || null,
     textLength: readText(

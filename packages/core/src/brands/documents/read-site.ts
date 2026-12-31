@@ -1,6 +1,11 @@
 import "server-only";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
-import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/document-page";
+import {
+  type DocumentPage,
+  type PageProblem,
+  hasOwnMarkdown,
+  readDocumentPage,
+} from "./_utils/document-page";
 import { isAllowed } from "./_utils/robots";
 import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
 import { withoutTranslations } from "./_utils/translations";
@@ -104,6 +109,8 @@ export async function readSite({
     return { problem: "notFound", status: "failed" };
   }
 
+  const [, second = base] = urls;
+  const isMarkdownSite = await hasOwnMarkdown(second);
   const seen = new Set<string>();
   const asked: string[] = [];
   let waiting: string[] = [];
@@ -142,7 +149,10 @@ export async function readSite({
     asked.push(...batch);
 
     // oxlint-disable-next-line no-await-in-loop -- A few pages at a time, so we never crowd a site.
-    const reads = await Promise.all(batch.map((url) => readDocumentPage({ base, url })));
+    const reads = await Promise.all(
+      batch.map((url) => readDocumentPage({ base, isMarkdownSite, url })),
+    );
+
     const pages = reads.flatMap((read) => (read.status === "read" ? read.page : []));
 
     // oxlint-disable-next-line no-await-in-loop -- Saved before the next pages take its memory.
