@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonEmbed } from "@zoonk/core/brands/lessons/embed/find-lesson-embed";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { usePathname, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -12,14 +13,17 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { QrCode } from "@zoonk/ui/components/qr-code";
 import { useExtracted } from "next-intl";
+import { CopyCode } from "./copy-code";
 import { CopyLink } from "./copy-link";
 
 export function LessonLinkDrawer({
   address,
+  embed,
   onClose,
   path,
 }: {
   address: string;
+  embed: LessonEmbed | null;
   onClose: () => void;
   path: string;
 }) {
@@ -38,13 +42,14 @@ export function LessonLinkDrawer({
         </DrawerContent>
         <DrawerFooter>
           <a
-            className={buttonVariants({ size: "lg", variant: "outline" })}
+            className={buttonVariants({ size: "lg", variant: embed ? "ghost" : "outline" })}
             href={path}
             rel="noreferrer"
             target="_blank"
           >
             {t({ description: "Opens the lesson as visitors see it.", message: "See it" })}
           </a>
+          {embed && <CopyCode code={embed.html} />}
           <CopyLink url={url} />
         </DrawerFooter>
       </DrawerPopup>
@@ -52,7 +57,9 @@ export function LessonLinkDrawer({
   );
 }
 
-export function PublishedDrawer(place: { address: string; path: string }) {
+export function PublishedDrawer(
+  place: Pick<React.ComponentProps<typeof LessonLinkDrawer>, "address" | "embed" | "path">,
+) {
   const router = useRouter();
   const pathname = usePathname();
 

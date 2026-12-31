@@ -1981,6 +1981,7 @@ msgid "Year"
 msgstr "Anno"
 
 #: src/components/dashboard/lessons/ask-your-ai.tsx
+#: src/components/dashboard/lessons/copy-code.tsx
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "p556q3"
 msgid "Copied"
@@ -2002,6 +2003,12 @@ msgstr "Poi incolla questo"
 msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "la richiesta"
+
+#. A button that copies one line of code, which someone pastes into their own website for the lesson to play there.
+#: src/components/dashboard/lessons/copy-code.tsx
+msgctxt "i0MrVO"
+msgid "Copy code for your website"
+msgstr ""
 
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "lbr3Lq"
@@ -2287,6 +2294,12 @@ msgctxt "jsxJIf"
 msgid "{opened} opened, {finished} finished, {wentOn} went to your product"
 msgstr "{opened} aperture, {finished} completamenti, {wentOn} passaggi al tuo prodotto"
 
+#. Read by screen readers after “1,204 opened, 700 finished, 300 went to your product”: how many of those who opened the lesson did it where it plays inside the company's own website.
+#: src/components/dashboard/lessons/lesson-row.tsx
+msgctxt "AxaFy3"
+msgid "{count} of them on your website"
+msgstr ""
+
 #. In a legend of what people did with a lesson, beside “Finished it” and “Opened it”: they went on to the company's product. “They” is the people, so the three are verbs in the plural.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "N7Q20E"
@@ -2304,6 +2317,12 @@ msgstr "L’hanno completata"
 msgctxt "r9WBMI"
 msgid "Opened it"
 msgstr "L’hanno aperta"
+
+#. In a legend of lesson numbers, beside the mark of a small browser window: opened where the lesson plays inside the company's own website.
+#: src/components/dashboard/lessons/lesson-row.tsx
+msgctxt "Cn_VBX"
+msgid "On your website"
+msgstr ""
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "Rfvi9_"
@@ -3611,6 +3630,18 @@ msgstr "Noi"
 msgctxt "sG2-55"
 msgid "That’s all we can read today. Try again tomorrow."
 msgstr "Per oggi abbiamo letto tutto quello che potevamo. Riprova domani."
+
+#. Inside a company's own website, where one of its lessons used to play, before a link to its other lessons.
+#: src/components/gone-lesson.tsx
+msgctxt "7n8Tl2"
+msgid "This lesson isn’t here anymore."
+msgstr ""
+
+#. A link to a company's page of lessons, where one of its lessons used to play. {company} is its name.
+#: src/components/gone-lesson.tsx
+msgctxt "LMEd65"
+msgid "{company}’s lessons"
+msgstr ""
 
 #: src/components/keep-going-button.tsx
 msgctxt "JiaScE"

@@ -2,6 +2,7 @@ import { type PageLessonRow } from "@zoonk/core/brands/lesson-drafts/list-page-l
 import { ListRowContent, ListRowLink, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
+import { AppWindowIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { LessonCover } from "./lesson-cover";
 
@@ -25,6 +26,26 @@ function LessonMeter({
       <Meter as="span" className="absolute inset-0 bg-transparent">
         <MeterFill as="span" className="bg-success" share={opened > 0 ? wentOn / opened : 0} />
       </Meter>
+    </span>
+  );
+}
+
+function OpenedCount({
+  counts: { embedded, opened },
+}: {
+  counts: NonNullable<PageLessonRow["counts"]>;
+}) {
+  const format = useFormatter();
+
+  return (
+    <span aria-hidden="true" className="flex items-center gap-3">
+      {embedded.opened > 0 && (
+        <span className="flex items-center gap-1">
+          <AppWindowIcon className="size-3.5" />
+          {format.number(embedded.opened)}
+        </span>
+      )}
+      <span className="text-foreground">{format.number(opened)}</span>
     </span>
   );
 }
@@ -66,9 +87,7 @@ export function LessonRow({
                 })}
               {!counts &&
                 t({ description: "Beside a lesson that isn't on the page yet.", message: "Draft" })}
-              {isCounted && !isEdited && (
-                <span aria-hidden="true">{format.number(counts.opened)}</span>
-              )}
+              {isCounted && !isEdited && <OpenedCount counts={counts} />}
             </span>
           </span>
         </span>
@@ -81,6 +100,17 @@ export function LessonRow({
                 opened: format.number(counts.opened),
                 wentOn: format.number(counts.wentOn),
               })}
+              {counts.embedded.opened > 0 && (
+                <>
+                  {", "}
+                  {t({
+                    description:
+                      "Read by screen readers after “1,204 opened, 700 finished, 300 went to your product”: how many of those who opened the lesson did it where it plays inside the company's own website.",
+                    message: "{count} of them on your website",
+                    values: { count: format.number(counts.embedded.opened) },
+                  })}
+                </>
+              )}
             </span>
           </>
         )}
@@ -89,7 +119,7 @@ export function LessonRow({
   );
 }
 
-export function LessonLegend() {
+export function LessonLegend({ showsEmbedded }: { showsEmbedded: boolean }) {
   const t = useExtracted();
 
   const parts = [
@@ -128,6 +158,16 @@ export function LessonLegend() {
             {name}
           </li>
         ))}
+        {showsEmbedded && (
+          <li className="flex items-center gap-2">
+            <AppWindowIcon aria-hidden="true" className="text-muted-foreground size-3.5" />
+            {t({
+              description:
+                "In a legend of lesson numbers, beside the mark of a small browser window: opened where the lesson plays inside the company's own website.",
+              message: "On your website",
+            })}
+          </li>
+        )}
       </ul>
       <span className="text-muted-foreground">{t("Last 30 days")}</span>
     </div>
