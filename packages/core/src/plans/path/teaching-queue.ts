@@ -7,7 +7,7 @@ import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../path/plan-state";
 import { type PlannerLesson, type QueueUnit } from "../path/plan-units";
 import { getSettledSkillIds } from "../path/settled-skills";
-import { type MockMiss, getExamValue, keepTeachingOrder, orderSkills } from "../path/skill-order";
+import { type TopicMiss, getExamValue, keepTeachingOrder, orderSkills } from "../path/skill-order";
 import { putStartLessonFirst } from "../path/start-lesson";
 import { type SkillLessonOrders } from "../path/topic-lessons";
 
@@ -24,7 +24,7 @@ export type TeachingInput = {
   >[];
   lessons: readonly PlannerLesson[];
   missedSkillIds?: ReadonlySet<string>;
-  mockMisses?: ReadonlyMap<string, MockMiss>;
+  mockMisses?: ReadonlyMap<string, TopicMiss>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   /** The exam's subjects when its notice says what they count (`getScoredAreas`). */
   scoredAreas?: ReadonlySet<string>;
@@ -39,6 +39,7 @@ export type RankedSkill = PlanGraphSkill & {
   area: string;
   focused: boolean;
   index: number;
+  missed: boolean;
   reduced: boolean;
   /** What an exam's topic can still win the learner; 0 for one the exam never asks. */
   value: number;
@@ -103,9 +104,12 @@ function rankSkills({
 
     const steer = getSteer({ area, settings: input.settings, skillId });
 
+    const miss =
+      input.mockMisses?.get(skillId) ?? (input.exam?.stuck.has(skillId) ? "missed" : undefined);
+
     const value = getExamValue({
       known: input.exam?.known.get(skillId) ?? 0,
-      mockMiss: input.mockMisses?.get(skillId),
+      miss,
       steer,
       worth: input.exam?.worth.get(skillId) ?? skill.weight ?? 1,
     });
@@ -116,6 +120,7 @@ function rankSkills({
         ...steer,
         area,
         index,
+        missed: miss !== undefined,
         round: rounds.get(skillId) ?? skill.round,
         value: isAsked(skillId, steer.focused) ? value : 0,
       },

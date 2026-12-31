@@ -1,4 +1,4 @@
-import { isProven } from "../../plans/path/exam-knowledge";
+import { isPastLuck } from "../../plans/path/exam-knowledge";
 import { fallsShort } from "../scoring/mock-points";
 import { type MockResult } from "./mock-contract";
 
@@ -8,6 +8,9 @@ const LESSONS_PER_ANSWER = 2;
 const MIN_PART_QUESTIONS = 5;
 
 type PlanItemSkills = { skillIds: string[]; status: string };
+
+/** `lessonCount`: a topic nobody has outlined yet is one row for all its lessons. */
+type CountedItem = PlanItemSkills & { lessonCount: number };
 
 /** By topic, the chance of guessing each of the questions the mock asked on it. */
 export type TopicChances = ReadonlyMap<string, readonly number[]>;
@@ -23,12 +26,9 @@ function getAcedTopics({
   chances: TopicChances;
   result: Pick<MockResult, "topics">;
 }): Map<string, number> {
-  const isLuck = (skillId: string) =>
-    !isProven((chances.get(skillId) ?? []).map((chance) => ({ chance, isCorrect: true })));
-
   return new Map(
     listPerfectTopics(result).flatMap(({ skillId, total }) =>
-      isLuck(skillId) ? [] : [[skillId, total] as const],
+      isPastLuck(chances.get(skillId) ?? []) ? [[skillId, total] as const] : [],
     ),
   );
 }
@@ -37,20 +37,24 @@ function isTodoTeaching(item: PlanItemSkills, skillId: string): boolean {
   return item.status === "todo" && item.skillIds.includes(skillId);
 }
 
+export function sumLessons(items: readonly Pick<CountedItem, "lessonCount">[]): number {
+  return items.reduce((sum, { lessonCount }) => sum + lessonCount, 0);
+}
+
 export function getAcedSkillIds({
   chances,
   items,
   result,
 }: {
   chances: TopicChances;
-  items: readonly PlanItemSkills[];
+  items: readonly CountedItem[];
   result: Pick<MockResult, "topics">;
 }): Set<string> {
   const aced = getAcedTopics({ chances, result });
 
   return new Set(
     [...aced].flatMap(([skillId, answers]) => {
-      const lessons = items.filter((item) => isTodoTeaching(item, skillId)).length;
+      const lessons = sumLessons(items.filter((item) => isTodoTeaching(item, skillId)));
       return lessons <= answers * LESSONS_PER_ANSWER ? [skillId] : [];
     }),
   );

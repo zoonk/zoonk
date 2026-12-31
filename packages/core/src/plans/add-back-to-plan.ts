@@ -13,7 +13,7 @@ import { loadSkippedEntries } from "./path/load-skipped-entries";
 import { type PathItem } from "./path/path-item";
 import { hasCurrentPath } from "./path/path-key";
 import { type PlanState } from "./path/plan-state";
-import { type AddBack, isLeftOut } from "./path/skipped-rows";
+import { type AddBack } from "./path/skipped-rows";
 import { type PlanAddition } from "./plan-addition-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanOperation } from "./plan-contract";
@@ -25,7 +25,10 @@ type AddBackResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** Every lesson left out of the topic that the lesson with `key` is about. */
+/**
+ * The lessons "Skip topic" took off with the one with `key`: they were all counted as known at the
+ * same moment, which one the learner skipped by itself never was.
+ */
 function findTopicAddBack({
   items,
   key,
@@ -33,10 +36,16 @@ function findTopicAddBack({
   items: readonly PathItem[];
   key: string;
 }): AddBack | null {
-  const skillId = items.find((item) => item.key === key)?.skillId;
+  const skipped = items.find((item) => item.key === key && item.status === "testedOut");
+  const skippedAt = skipped?.completedAt?.getTime();
 
   const itemKeys = items.flatMap((item) =>
-    skillId && item.skillId === skillId && isLeftOut(item) ? [item.key] : [],
+    skipped?.skillId &&
+    item.skillId === skipped.skillId &&
+    item.status === "testedOut" &&
+    item.completedAt?.getTime() === skippedAt
+      ? [item.key]
+      : [],
   );
 
   return itemKeys.length > 0 ? { itemKeys, kind: "items" } : null;

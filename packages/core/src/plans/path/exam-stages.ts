@@ -240,7 +240,14 @@ export function cutExamSections<Item extends ChapterLesson>({
   const visits = orderVisits({
     before: [...held.flatMap(({ stages }) => stages), ...asked].flatMap(({ items: rows }) => {
       const own = rows.filter(({ status }) => status === "done" || status === "todo");
-      return own.slice(0, 1).map((item) => ({ lessons: countLessons(own), topic: topicOf(item) }));
+
+      return own
+        .slice(0, 1)
+        .map((item) => ({
+          isDone: own.every(({ status }) => status === "done"),
+          lessons: countLessons(own),
+          topic: topicOf(item),
+        }));
     }),
     lessons: rest,
     opening: opened?.some((item) => item === first) ? opening : null,

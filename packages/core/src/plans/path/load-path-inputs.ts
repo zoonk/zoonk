@@ -3,6 +3,7 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
+import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
 import { type LearnerExamBlueprint, type Wording } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -14,7 +15,7 @@ import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
 import { shapePlannerInputs } from "../_utils/replan-input";
-import { loadUntaughtAnswers } from "../_utils/untaught-answers";
+import { loadTopicEvidence } from "../_utils/untaught-answers";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
 import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
@@ -143,6 +144,8 @@ export async function loadPathInputs({
   const languageFocus = state.goal.languageFocus ?? "balanced";
   const targetLanguage = goal.targetLanguage;
 
+  const answered = { skillIds: resolved.skills.map(({ skillId }) => skillId), userId: goal.userId };
+
   const [loaded, unitCallMinutes, answers] = await Promise.all([
     loadPlannerInputs({
       difficultyBias: state.settings.difficultyBias,
@@ -163,12 +166,11 @@ export async function loadPathInputs({
         )
       : undefined,
     goal.kind === "exam"
-      ? loadUntaughtAnswers({
-          items: context.items,
-          skillIds: resolved.skills.map(({ skillId }) => skillId),
-          userId: goal.userId,
-        })
-      : [],
+      ? Promise.all([
+          loadTopicEvidence({ ...answered, items: context.items }),
+          readSkillMistakeSignals({ ...answered, db: client, now }),
+        ])
+      : null,
   ]);
 
   const lessons = await loadDeepeningPlannerLessons({
@@ -202,10 +204,12 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels,
   });
 
+  const [evidence, signals] = answers ?? [];
+
   const exam =
-    goal.kind === "exam"
-      ? readExamTopicFacts({ answers, details, graph, notice: loaded, weighted })
-      : undefined;
+    evidence &&
+    signals &&
+    readExamTopicFacts({ details, evidence, graph, notice: loaded, signals, weighted });
 
   const settings = withStart({
     settings: { ...state.settings, writtenSkillIds: loaded.writtenSkillIds },

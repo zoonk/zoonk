@@ -6,7 +6,7 @@ import { listShortParts } from "../../exams/mocks/mock-adapt-rules";
 import { isMockAnswerPresent } from "../../exams/mocks/mock-answer-presence";
 import { readStoredMockResult } from "../../exams/mocks/mock-contract";
 import { type PlanSettings } from "../path/plan-state";
-import { type MockMiss } from "../path/skill-order";
+import { type TopicMiss } from "../path/skill-order";
 
 /** After four weeks of study a mock's misses say little about what the learner knows now. */
 const MOCK_MISSES_DAYS = 28;
@@ -37,7 +37,7 @@ export function findMockToFollow({
  * topic's numbers in the result count its blanks too. A miss in a part that fell under its
  * minimum is a `shortPart` miss.
  */
-async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
+async function loadMockMisses(mockId: string): Promise<Map<string, TopicMiss>> {
   const mock = await db.query.mockExams.findFirst({
     columns: { result: true },
     where: { id: mockId },
@@ -91,7 +91,7 @@ export async function loadPlanMockMisses({
   goalId: string;
   mockReplan: PlanSettings["mockReplan"];
   now: Date;
-}): Promise<Map<string, MockMiss>> {
+}): Promise<Map<string, TopicMiss>> {
   if (!mockReplan?.applied) {
     return new Map();
   }

@@ -3,15 +3,15 @@ import { type Goal } from "@zoonk/db";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../../learner/_utils/known-skills";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { loadUntaughtAnswers } from "../../plans/_utils/untaught-answers";
+import { loadTopicEvidence } from "../../plans/_utils/untaught-answers";
 import { isProven } from "../../plans/path/exam-knowledge";
 import { type PathFacts } from "./path-facts";
 import { type StopTarget } from "./stop-target";
 
 /**
  * Takes the lessons left on a lesson's topic off the plan, as known, when the learner's own answers
- * prove it. They're read again, since a miss may have come after the screen that offered this.
- * False leaves the plan as it is.
+ * prove it. They're read again, since a miss may have come after the screen that offered this. A
+ * lesson they have open stays, so they can go back to it. False leaves the plan as it is.
  */
 export async function skipKnownTopic({
   facts,
@@ -32,18 +32,20 @@ export async function skipKnownTopic({
     return false;
   }
 
-  const [answers, plan] = await Promise.all([
-    loadUntaughtAnswers({ items: facts.items, skillIds: [skillId], userId: goal.userId }),
+  const [{ answers, missedAt }, plan] = await Promise.all([
+    loadTopicEvidence({ items: facts.items, skillIds: [skillId], userId: goal.userId }),
     loadGoalPlan(goal.id),
   ]);
 
-  if (!isProven(answers)) {
+  if (!isProven({ answers, missedAt: missedAt.get(skillId) })) {
     return false;
   }
 
+  const open = new Set(facts.active.map(({ payload }) => payload.planItemId));
+
   const { planItemIds } = await markPlanItemsTestedOut({
     goalId: goal.id,
-    items: plan.items,
+    items: plan.items.filter((item) => !open.has(item.id)),
     knownSkillIds: new Set([skillId]),
     testedOutAt: now,
     timeZone: getAnswerTimeZone({ goal, timeZone }),

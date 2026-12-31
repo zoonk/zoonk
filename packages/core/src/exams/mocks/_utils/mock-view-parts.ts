@@ -79,7 +79,13 @@ async function loadOffers({
 
   return ahead && !ahead.error
     ? ahead.data
-    : loadMockPlanOffers({ blueprint: owned.blueprint, conditions, goal: owned.goal, result });
+    : loadMockPlanOffers({
+        blueprint: owned.blueprint,
+        conditions,
+        finishedAt: owned.mock?.finishedAt ?? null,
+        goal: owned.goal,
+        result,
+      });
 }
 
 export async function loadFinished({

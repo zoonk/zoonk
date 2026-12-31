@@ -6,7 +6,11 @@ function topic(skillId: string, correct: number, total: number) {
 }
 
 function lessons(skillId: string, count: number) {
-  return Array.from({ length: count }, () => ({ skillIds: [skillId], status: "todo" }));
+  return Array.from({ length: count }, () => ({
+    lessonCount: 1,
+    skillIds: [skillId],
+    status: "todo",
+  }));
 }
 
 function area(name: string, correct: number, total: number) {
@@ -126,15 +130,21 @@ describe(getAcedSkillIds, () => {
   });
 
   it("leaves a topic in the plan when it has more lessons than its answers vouch for", () => {
-    const items = [...lessons("fractions", 7), ...lessons("ratios", 6)];
+    // Nobody has outlined the angles yet, so one row stands for all of their lessons.
+    const items = [
+      ...lessons("fractions", 7),
+      ...lessons("ratios", 6),
+      { lessonCount: 7, skillIds: ["angles"], status: "todo" },
+    ];
+
+    const topics = ["angles", "fractions", "ratios"];
 
     const aced = getAcedSkillIds({
-      chances: asked({
-        fractions: { chance: FIVE_OPTIONS, questions: 3 },
-        ratios: { chance: FIVE_OPTIONS, questions: 3 },
-      }),
+      chances: asked(
+        Object.fromEntries(topics.map((id) => [id, { chance: FIVE_OPTIONS, questions: 3 }])),
+      ),
       items,
-      result: { topics: [topic("fractions", 3, 3), topic("ratios", 3, 3)] },
+      result: { topics: topics.map((id) => topic(id, 3, 3)) },
     });
 
     expect([...aced]).toStrictEqual(["ratios"]);

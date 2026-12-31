@@ -19,6 +19,7 @@ const UNSPOKEN = { before: MAY_BE_KNOWN, weight: 1 };
 
 /** The first unaided answer to a question on a topic this plan hadn't taught yet. */
 export type UntaughtAnswer = {
+  answeredAt: Date;
   /** The chance of getting it right without knowing it. */
   chance: number;
   isCorrect: boolean;
@@ -52,29 +53,48 @@ function believe({
   return Math.min(1, Math.max(0, (weight * before + shown) / (weight + told)));
 }
 
-/** Oldest first. The same proof takes more answers in a true-or-false paper than in one of five options. */
-export function isProven(answers: readonly Omit<UntaughtAnswer, "skillId">[]): boolean {
-  const right = answers.slice(answers.findLastIndex(({ isCorrect }) => !isCorrect) + 1);
-  const luck = right.reduce((product, { chance }) => product * chance, 1);
+/**
+ * Whether right answers, each with its chance of being a guess, are too many to be luck. The same
+ * proof takes more of them in a true-or-false paper than in one of five options.
+ */
+export function isPastLuck(chances: readonly number[]): boolean {
+  return (
+    chances.length >= PROVEN_ANSWERS &&
+    chances.reduce((luck, chance) => luck * chance, 1) <= PROVEN_CHANCE
+  );
+}
 
-  return right.length >= PROVEN_ANSWERS && luck <= PROVEN_CHANCE;
+/** Any miss since, even once the plan taught the topic, takes back what earlier answers proved. */
+export function isProven({
+  answers,
+  missedAt,
+}: {
+  answers: readonly Omit<UntaughtAnswer, "skillId">[];
+  missedAt: Date | undefined;
+}): boolean {
+  return isPastLuck(
+    answers.flatMap(({ answeredAt, chance, isCorrect }) =>
+      isCorrect && (!missedAt || answeredAt > missedAt) ? [chance] : [],
+    ),
+  );
 }
 
 /**
  * What the learner knows already: what they said at the start, moved by their answers on topics the
- * plan hadn't taught. Answers about what it did teach say how the lesson went, and coming back to a
- * topic counts for less already, so reading them would hold the same progress against it twice.
+ * plan hadn't taught. Right answers about what it did teach say how the lesson went, and coming back
+ * to a topic counts for less already, so reading them would hold the same progress against it twice.
  */
 export function readExamKnowledge({
   answers,
   graph,
   knownAreas,
+  missedAt,
   saidWhichAreas = true,
 }: {
-  /** Oldest first. */
   answers: readonly UntaughtAnswer[];
   graph: PlanGraph;
   knownAreas: ReadonlySet<string>;
+  missedAt: ReadonlyMap<string, Date>;
   /** False when they may know some and never said which, so their answers have to tell. */
   saidWhichAreas?: boolean;
 }): ExamKnowledge {
@@ -104,7 +124,11 @@ export function readExamKnowledge({
     ]),
   );
 
-  const proven = new Set([...bySkill].flatMap(([id, own]) => (isProven(own) ? [id] : [])));
+  const proven = new Set(
+    [...bySkill].flatMap(([id, own]) =>
+      isProven({ answers: own, missedAt: missedAt.get(id) }) ? [id] : [],
+    ),
+  );
 
   const open = new Set(
     [...subjects.keys()].filter(

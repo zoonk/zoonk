@@ -14,25 +14,25 @@ export function getSteerFactor({
   return reduced ? 1 / FOCUS_WEIGHT_FACTOR : 1;
 }
 
-/** How the latest mock missed a topic: `shortPart` when its part fell under its minimum. */
-export type MockMiss = "missed" | "shortPart";
+/** `shortPart` when the latest mock missed the topic in a part that fell under its minimum. */
+export type TopicMiss = "missed" | "shortPart";
 
 /** Modest, so a missed topic moves ahead of its peers without outweighing the exam's own weights. */
-const MOCK_MISS_FACTORS: Record<MockMiss, number> = { missed: 1.5, shortPart: 2 };
+const MISS_FACTORS: Record<TopicMiss, number> = { missed: 1.5, shortPart: 2 };
 
 /** What a topic's lessons can still win this learner: all they could, less what they know of it. */
 export function getExamValue({
   known,
-  mockMiss,
+  miss,
   steer,
   worth,
 }: {
   known: number;
-  mockMiss?: MockMiss;
+  miss?: TopicMiss;
   steer: { focused: boolean; reduced: boolean };
   worth: number;
 }): number {
-  return worth * (1 - known) * getSteerFactor(steer) * (mockMiss ? MOCK_MISS_FACTORS[mockMiss] : 1);
+  return worth * (1 - known) * getSteerFactor(steer) * (miss ? MISS_FACTORS[miss] : 1);
 }
 
 export function listBuiltOnSkills({

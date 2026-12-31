@@ -59,9 +59,9 @@ function getExamOrder({
     lessonOrders,
     proven: exam?.proven ?? new Set(),
     topics: new Map(
-      skills.map(({ area, skillId, value }) => [
+      skills.map(({ area, missed, skillId, value }) => [
         skillId,
-        { subject: scoredAreas?.has(area) ? area : null, value },
+        { missed, subject: scoredAreas?.has(area) ? area : null, value },
       ]),
     ),
   };

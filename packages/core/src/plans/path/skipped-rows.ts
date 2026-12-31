@@ -22,7 +22,7 @@ export type SkippedEntry = { addBack: AddBack; row: SkippedRow };
 
 type Titles = ReadonlyMap<string, string>;
 
-export function isLeftOut(item: PathItem): boolean {
+function isLeftOut(item: PathItem): boolean {
   return LEARN_KINDS.has(item.kind) && (item.status === "skipped" || item.status === "testedOut");
 }
 

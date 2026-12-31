@@ -21,12 +21,21 @@ function readFirstTaught(items: readonly TaughtItem[]): Map<string, Date> {
   }, new Map<string, Date>());
 }
 
+export type TopicEvidence = {
+  /**
+   * The first unaided answer to each question on a topic, oldest first, from before this plan
+   * taught it: the Focus test's, a mock's and Review's.
+   */
+  answers: UntaughtAnswer[];
+  /** The last unaided miss on each topic, taught or not. */
+  missedAt: ReadonlyMap<string, Date>;
+};
+
 /**
- * The learner's first unaided answer to each question on a topic, from before this plan taught it:
- * the Focus test's, a mock's and Review's. A mock's blanks aren't answers. Another goal's count too,
- * since what they know isn't any one goal's.
+ * What the learner's answers say about topics. A mock's blanks aren't answers. Another goal's count
+ * too, since what they know isn't any one goal's.
  */
-export async function loadUntaughtAnswers({
+export async function loadTopicEvidence({
   items,
   skillIds,
   userId,
@@ -34,7 +43,7 @@ export async function loadUntaughtAnswers({
   items: readonly TaughtItem[];
   skillIds: readonly string[];
   userId: string;
-}): Promise<UntaughtAnswer[]> {
+}): Promise<TopicEvidence> {
   const answers = await loadBankAnswers({
     skillIds,
     userId,
@@ -44,7 +53,7 @@ export async function loadUntaughtAnswers({
   const taught = readFirstTaught(items);
   const seen = new Set<string>();
 
-  return answers.flatMap(({ answeredAt, isCorrect, item, itemId, skillId }) => {
+  const untaught = answers.flatMap(({ answeredAt, isCorrect, item, itemId, skillId }) => {
     if (!itemId || !skillId || seen.has(itemId)) {
       return [];
     }
@@ -53,7 +62,15 @@ export async function loadUntaughtAnswers({
     const since = taught.get(skillId);
 
     return item && (!since || answeredAt < since)
-      ? [{ chance: getPlacementGuessRate(item), isCorrect, skillId }]
+      ? [{ answeredAt, chance: getPlacementGuessRate(item), isCorrect, skillId }]
       : [];
   });
+
+  const missedAt = new Map(
+    answers.flatMap(({ answeredAt, isCorrect, skillId }) =>
+      skillId && !isCorrect ? [[skillId, answeredAt] as const] : [],
+    ),
+  );
+
+  return { answers: untaught, missedAt };
 }

@@ -20,7 +20,7 @@ const EFFORT = 0.3;
 /** Turns follow what the learner studied lately, so an old plan's leaning isn't paid back for weeks. */
 const RECENT_LESSONS = 40;
 
-const UNKNOWN_TOPIC: ExamTopic = { subject: null, value: 0 };
+const UNKNOWN_TOPIC: ExamTopic = { missed: false, subject: null, value: 0 };
 
 type Subject = string | null;
 
@@ -44,9 +44,11 @@ function countVisits(studied: number): number {
 
 function toQueue<Item extends ChapterLesson>({
   items,
+  missed,
   studied,
 }: {
   items: readonly Slice<Item>[];
+  missed: boolean;
   studied: number;
 }): TopicQueue<Item> {
   const left = countLessons(items);
@@ -55,7 +57,7 @@ function toQueue<Item extends ChapterLesson>({
 
   return {
     lessons: left + studied,
-    turn: countVisits(studied),
+    turn: Math.max(0, countVisits(studied) - Number(missed)),
     visits: sizes.map((_, index) => (visits.get(index) ?? []).map(({ slice }) => slice)),
   };
 }
@@ -115,6 +117,23 @@ function createBaseFinder({
 
 type Studied = { lessons: number; subject: Subject };
 
+export type Visit = { isDone: boolean; lessons: number; topic: string };
+
+/**
+ * A topic they keep missing hasn't won its points yet, so its first visit doesn't count: it comes
+ * back soon, as if it were still to come. Only one visit is given back, or a topic nobody can teach
+ * them would take every turn.
+ */
+function dropLostVisits(visits: readonly Visit[], isMissed: (topic: string) => boolean): Visit[] {
+  const done = visits.filter(({ isDone, topic }) => isDone && isMissed(topic));
+
+  const lost = new Set(
+    [...Map.groupBy(done, ({ topic }) => topic).values()].map(([first]) => first),
+  );
+
+  return visits.filter((visit) => !lost.has(visit));
+}
+
 function sumLessons(stages: readonly Pick<Studied, "lessons">[]): number {
   return stages.reduce((sum, stage) => sum + stage.lessons, 0);
 }
@@ -159,7 +178,7 @@ function pickSubject({
 /**
  * An exam's stages, each one visit to one topic, in the order to study them. Subjects take turns,
  * and a subject's turn goes to its topic worth most to this learner now, for less each time they
- * come back to it. What a topic builds on there gets its own first visit just before, and together they
+ * come back to it, unless they got it wrong lately. What a topic builds on there gets its own first visit just before, and together they
  * are worth their average, so a long way in waits behind a topic that stands alone. The same order
  * serves two weeks and a year: with less time a learner only gets less far down it.
  */
@@ -172,7 +191,7 @@ export function orderVisits<Item extends ChapterLesson>({
   studied,
   topics,
 }: {
-  before: readonly { lessons: number; topic: string }[];
+  before: readonly Visit[];
   /** Each topic's lessons left, what it needs most first. Of topics worth the same, the first leads. */
   lessons: ReadonlyMap<string, readonly Slice<Item>[]>;
   /** The topic that leads whatever it's worth. */
@@ -185,7 +204,10 @@ export function orderVisits<Item extends ChapterLesson>({
   const topicOf = (id: string) => topics.get(id) ?? UNKNOWN_TOPIC;
 
   const queues = new Map(
-    [...lessons].map(([id, items]) => [id, toQueue({ items, studied: studied.get(id) ?? 0 })]),
+    [...lessons].map(([id, items]) => [
+      id,
+      toQueue({ items, missed: topicOf(id).missed, studied: studied.get(id) ?? 0 }),
+    ]),
   );
 
   const weights = new Map(
@@ -201,10 +223,9 @@ export function orderVisits<Item extends ChapterLesson>({
     ]),
   );
 
-  const history = before.map(({ lessons: count, topic }): Studied => ({
-    lessons: count,
-    subject: topicOf(topic).subject,
-  }));
+  const history = dropLostVisits(before, (id) => topicOf(id).missed).map(
+    ({ lessons: count, topic }): Studied => ({ lessons: count, subject: topicOf(topic).subject }),
+  );
 
   const opened = new Set([...proven, ...studied.keys()]);
 

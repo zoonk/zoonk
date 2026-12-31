@@ -22,7 +22,7 @@ import {
   pick,
   settleItems,
 } from "./_test-utils/path-goal";
-import { playBlock, playLesson, readNext, startedStop } from "./_test-utils/play-stop";
+import { playBlock, playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { skipStop } from "./skip-stop";
 
 const REVIEW_KEY = "review:2026-09-30";
@@ -174,7 +174,7 @@ describe("the topics an exam's path puts off as known", () => {
   });
 });
 
-/** They finished their first lesson, and `right` answers say they know the topic of the next stage. */
+/** They finished their first stage, and `right` answers say they know the topic of the next one. */
 async function answeredNextTopic(right: number) {
   freezeClock(PATH_NOW);
 
@@ -187,22 +187,30 @@ async function answeredNextTopic(right: number) {
     goal: { kind: "exam" },
   });
 
-  const { goal, items } = fixture;
+  const { goal, items, plan } = fixture;
   const first = pick(items, 0);
   const ahead = items.filter((item) => item.kind === "lesson" && item.skillId !== first.skillId);
   const topicId = pick(ahead, 0).skillId ?? "";
   const questions = await lowGuessOrderItems(topicId);
 
+  const answerAt = ({
+    answeredAt,
+    isCorrect,
+    itemId,
+  }: Record<"itemId", string> & { answeredAt: Date; isCorrect: boolean }) =>
+    attemptFixture({
+      answeredAt,
+      cause: isCorrect ? null : "gap",
+      evidence: "independent",
+      isCorrect,
+      itemId,
+      skillId: topicId,
+      userId: goal.userId,
+    });
+
   await Promise.all(
     questions.map(({ item }, index) =>
-      attemptFixture({
-        answeredAt: daysAgo(1),
-        evidence: "independent",
-        isCorrect: index < right,
-        itemId: item.id,
-        skillId: topicId,
-        userId: goal.userId,
-      }),
+      answerAt({ answeredAt: daysAgo(1), isCorrect: index < right, itemId: item.id }),
     ),
   );
 
@@ -211,38 +219,38 @@ async function answeredNextTopic(right: number) {
   });
 
   await refreshGoalPath({ goalId: goal.id });
-  const stopKey = `lesson:${pick(ahead, 0).lessonId}`;
+  const topic = ahead.filter((item) => item.skillId === topicId);
+  const stopKey = `lesson:${pick(topic, 0).lessonId}`;
 
   return {
     ...fixture,
+    miss: () => {
+      const { item } = pick(questions, 0);
+      return answerAt({ answeredAt: PATH_NOW, isCorrect: false, itemId: item.id });
+    },
+    readOffer: async () => {
+      const { block, nextKey } = await readNext(goal.id);
+      return block.stops.find(({ key }) => key === nextKey);
+    },
+    readStatuses: async () => {
+      const rows = await listItems(plan.id);
+      return topic.map(({ lessonId }) => rows.find((row) => row.lessonId === lessonId)?.status);
+    },
     skipTopic: () => skipStop({ goalId: goal.id, scope: "topic", stopKey, timeZone: PATH_ZONE }),
     stopKey,
-    topicId,
+    topic,
   };
 }
 
 describe("a topic an exam's learner has shown they know", () => {
   it("is offered whole on its next lesson, and skipping it counts its lessons as known until an undo", async () => {
-    const { goal, plan, skipTopic, stopKey, topicId } = await answeredNextTopic(3);
-
-    const readOffer = async () => {
-      const { block, nextKey } = await readNext(goal.id);
-      return block.stops.find(({ key }) => key === nextKey);
-    };
+    const { goal, readOffer, readStatuses, skipTopic, stopKey } = await answeredNextTopic(3);
 
     await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
 
     await expect(skipTopic()).resolves.toMatchObject({ status: "skipped", story: null });
 
-    const statuses = async () => {
-      const items = await listItems(plan.id);
-
-      return items.flatMap(({ kind, skillId, status }) =>
-        kind === "lesson" && skillId === topicId ? [status] : [],
-      );
-    };
-
-    await expect(statuses()).resolves.toStrictEqual([
+    await expect(readStatuses()).resolves.toStrictEqual([
       "testedOut",
       "testedOut",
       "testedOut",
@@ -253,8 +261,43 @@ describe("a topic an exam's learner has shown they know", () => {
 
     await addBackToPlan({ goalId: goal.id, key: stopKey, scope: "topic" });
 
-    await expect(statuses()).resolves.toStrictEqual(["todo", "todo", "todo", "todo"]);
+    await expect(readStatuses()).resolves.toStrictEqual(["todo", "todo", "todo", "todo"]);
     await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
+  });
+
+  it("keeps the lesson they have open to go back to, and an undo leaves the one they skipped by itself skipped", async () => {
+    const { goal, readStatuses, skipTopic, stopKey, topic } = await answeredNextTopic(3);
+    const [, open, alone] = topic.map(({ lessonId }) => `lesson:${lessonId}`);
+
+    await startedStop({ goalId: goal.id, stopKey: open ?? "" });
+    await skippedStop({ goalId: goal.id, stopKey: alone ?? "" });
+
+    await expect(skipTopic()).resolves.toMatchObject({ status: "skipped" });
+
+    await expect(readStatuses()).resolves.toStrictEqual([
+      "testedOut",
+      "todo",
+      "skipped",
+      "testedOut",
+    ]);
+
+    await startedStop({ goalId: goal.id, stopKey: open ?? "" });
+    await addBackToPlan({ goalId: goal.id, key: stopKey, scope: "topic" });
+
+    await expect(readStatuses()).resolves.toStrictEqual(["todo", "todo", "skipped", "todo"]);
+  });
+
+  it("is taught after all once they miss it, even after its first lesson", async () => {
+    const { goal, miss, readOffer, skipTopic, topic } = await answeredNextTopic(3);
+
+    await settleItems({ ids: [pick(topic, 0).id] });
+    await miss();
+
+    await expect(skipTopic()).resolves.toMatchObject({ status: "changed" });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readOffer()).resolves.not.toMatchObject({ canSkipTopic: true });
   });
 
   it("stays when a miss came after the screen that offered it", async () => {

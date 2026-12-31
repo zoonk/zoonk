@@ -37,14 +37,26 @@ type ExamOptions = Partial<BuildPathInput> & {
   answers?: UntaughtAnswer[];
   knows?: string[];
   levels?: TopicLevel[];
+  stuck?: string[];
   topics?: Topic[];
   writtenAreas?: string[];
 };
+
+/** `count` answers to questions of four options, one a day. */
+function answersTo(skillId: string, count: number, isCorrect: boolean): UntaughtAnswer[] {
+  return Array.from({ length: count }, (_, day) => ({
+    answeredAt: new Date(2026, 0, day + 1),
+    chance: 0.25,
+    isCorrect,
+    skillId,
+  }));
+}
 
 function examInput({
   answers = [],
   knows = [],
   levels = [],
+  stuck = [],
   topics = TOPICS,
   writtenAreas = [],
   ...overrides
@@ -74,7 +86,8 @@ function examInput({
   return {
     exam: {
       askedOften: listAskedOften({ graph, levels }),
-      ...readExamKnowledge({ answers, graph, knownAreas: new Set(knows) }),
+      ...readExamKnowledge({ answers, graph, knownAreas: new Set(knows), missedAt: new Map() }),
+      stuck: new Set(stuck),
       worth: getExamWorth({
         graph,
         scoredAreas,
@@ -229,11 +242,7 @@ describe("an exam's path", () => {
 
     expect(countByArea(known, 20).get(LAW) ?? 0).toBeLessThanOrEqual(4);
 
-    const answers = Array.from({ length: 4 }, () => ({
-      chance: 0.2,
-      isCorrect: false,
-      skillId: "Law 5",
-    }));
+    const answers = answersTo("Law 5", 4, false);
 
     expect(listTopics(rebuild(known, { answers, knows: [LAW] }), 12)).toContain("Law 5");
   });
@@ -255,6 +264,19 @@ describe("an exam's path", () => {
     expect(after.indexOf(opened ?? "")).toBeLessThan(before.indexOf(opened ?? ""));
   });
 
+  it("goes back to a topic they keep missing before opening more of its subject", () => {
+    const first = buildPath(examInput());
+    const [opened = ""] = listTopics(first);
+
+    const placeOf = (stuck: string[]) =>
+      listTopics(rebuild(first, { done: 6, stuck }))
+        .filter((id) => id.startsWith(LAW))
+        .indexOf(opened);
+
+    expect(placeOf([])).toBeGreaterThan(4);
+    expect(placeOf([opened])).toBeLessThan(2);
+  });
+
   it("follows what its board asks elsewhere half as much as its own papers, and never says it's asked a lot", () => {
     const levels: TopicLevel[] = [
       { level: "high", scope: "board", subject: LAW, topic: `${LAW} 5` },
@@ -274,9 +296,6 @@ describe("an exam's path", () => {
       { level: "high", subject: LAW, topic: `${LAW} 7` },
     ];
 
-    const rightAnswers = (length: number) =>
-      Array.from({ length }, () => ({ chance: 0.25, isCorrect: true, skillId: `${LAW} 7` }));
-
     const input = { knows: [LAW, ENGLISH], levels };
     const first = buildPath(examInput(input));
     const [heaviest, ...others] = first.settings.reviewChecks ?? [];
@@ -287,13 +306,14 @@ describe("an exam's path", () => {
 
     expect(first.settings.askedOften).toStrictEqual([`${LAW} 7`, `${ENGLISH} 1`]);
 
-    const lucky = rebuild(first, { ...input, answers: rightAnswers(3) }).settings;
-    const sure = rebuild(first, { ...input, answers: rightAnswers(4) }).settings;
+    const [lucky, sure] = [3, 4].map(
+      (count) => rebuild(first, { ...input, answers: answersTo(`${LAW} 7`, count, true) }).settings,
+    );
 
     expect(lucky).not.toHaveProperty("knownTopics");
-    expect(lucky.reviewChecks).toContain(`${LAW} 7`);
-    expect(sure.knownTopics).toStrictEqual([`${LAW} 7`]);
-    expect(sure.reviewChecks).not.toContain(`${LAW} 7`);
+    expect(lucky?.reviewChecks).toContain(`${LAW} 7`);
+    expect(sure?.knownTopics).toStrictEqual([`${LAW} 7`]);
+    expect(sure?.reviewChecks).not.toContain(`${LAW} 7`);
     expect(buildPath(examInput()).settings).not.toHaveProperty("reviewChecks");
   });
 

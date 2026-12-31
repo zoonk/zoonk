@@ -149,7 +149,13 @@ export async function handInMock({
 
   // A read that fails here is read again by the view, so a failed close never waits on it.
   const offers = safeAsync(() =>
-    loadMockPlanOffers({ blueprint, conditions: mock.conditions, goal, result: paper.result }),
+    loadMockPlanOffers({
+      blueprint,
+      conditions: mock.conditions,
+      finishedAt: null,
+      goal,
+      result: paper.result,
+    }),
   );
 
   const handIn = await writeLearnerChange<Omit<HandIn, "known"> & { retried?: boolean }>(

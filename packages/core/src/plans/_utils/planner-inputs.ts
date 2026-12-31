@@ -16,7 +16,7 @@ import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exa
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getSkillArea } from "../path/graph-areas";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
-import { type MockMiss } from "../path/skill-order";
+import { type TopicMiss } from "../path/skill-order";
 import { getLevelFloor } from "./level-bands";
 import { loadPlanMockMisses } from "./mock-misses";
 import { loadExamFacts } from "./planner-exam-facts";
@@ -186,7 +186,9 @@ export async function loadPlannerInputs({
         }),
     findStartLessonId(goal),
     goal.kind === "language" ? loadLanguageStart({ ...goal, userId }) : null,
-    isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
+    isExam
+      ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now })
+      : new Map<string, TopicMiss>(),
     loadSkillLessonOrders(skillIds),
     goal.kind === "language" ? knowsScript({ goal, userId }) : false,
   ]);
