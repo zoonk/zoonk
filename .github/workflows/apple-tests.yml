@@ -16,12 +16,13 @@ env:
   # actions/checkout tries again on a new one.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
-  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
 
 jobs:
-  test:
+  build:
     runs-on: xcode-27
-    timeout-minutes: 35
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -34,29 +35,58 @@ jobs:
               package: "@zoonk/i18n"
           - name: Restore the Swift packages and the API client
             uses: ./.github/actions/apple-packages
-          # GitHub's Macs only come with the newest ones.
-          - name: Install the oldest iOS the app supports
-            run: make -C apps/apple oldest-ios
 
-      - name: Run unit tests
+      - name: Build the app and its tests
         env:
           XCODEBUILD_ARGUMENTS: >-
             -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
             -onlyUsePackageVersionsFromResolvedFile
             -skipPackageUpdates
-            -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: make -C apps/apple build-iphone-tests
+
+      # The tests read the contract the build generated.
+      - name: Pack the tests
+        run: >-
+          tar -C apps/apple -cf - DerivedData/IPhoneTests.xctestproducts ZoonkAPI/.generated-contract.json |
+          zstd -T0 -q -o "$RUNNER_TEMP/iphone-tests.tar.zst"
+      - name: Hand over the tests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone-tests
+          path: ${{ runner.temp }}/iphone-tests.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  test:
+    needs: build
+    # Comes with the oldest iOS the app supports.
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Fetch the tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name iphone-tests --dir "$RUNNER_TEMP"
+          zstd -dcq "$RUNNER_TEMP/iphone-tests.tar.zst" | tar -C apps/apple -xf -
+
+      - name: Run unit tests
+        env:
+          XCODEBUILD_ARGUMENTS: -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
           # The app's own log lines would bury the test names.
           TEST_RUNNER_OS_ACTIVITY_MODE: disable
-        run: make -C apps/apple test
+        run: make -C apps/apple run-iphone-tests
 
       - name: Report unit test results
         if: always()
         shell: bash
         run: |
           if [ ! -f "$RUNNER_TEMP/apple-unit-tests.xcresult/Info.plist" ]; then
-            echo "No test results: the build failed, or the run stopped at the last test its log names." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "No test results: the run stopped at the last test its log names." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo '```json' >> "$GITHUB_STEP_SUMMARY"

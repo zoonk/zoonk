@@ -205,7 +205,10 @@ struct ZoonkUITests {
   }
 
   private func openStatistics(in app: XCUIApplication) throws {
-    app.primaryNavigationItem("Search").tap()
+    // On iOS 26 the open Search tab is its field, with no button to tap again.
+    if !app.navigationBars["Search"].firstMatch.exists {
+      app.primaryNavigationItem("Search").tap()
+    }
     let statistics = app.buttons["Statistics"].firstMatch
     if !statistics.exists || !statistics.isHittable {
       app.collectionViews.containing(.button, identifier: "All stages").firstMatch.swipeUp()

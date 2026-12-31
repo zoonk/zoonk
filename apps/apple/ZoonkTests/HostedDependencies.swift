@@ -12,26 +12,27 @@ extension AppDependencies {
   @MainActor
   static func hosted(
     transport: any ClientTransport = OfflineTransport(),
+    account: CurrentAccount? = .planTestAccount,
     learnerSummaryAPI: (any LearnerSummaryAPIClient)? = nil
   ) -> AppDependencies {
     AppDependencies(
-      clients: .test(transport), session: .preview(account: .planTestAccount),
+      clients: .test(transport), session: .preview(account: account),
       imageLoader: .gray, subscriptionStore: .live(), learnerSummaryAPI: learnerSummaryAPI)
   }
 }
 
 extension ImageLoader {
+  /// One small picture for every address.
   static var gray: ImageLoader {
-    let size = CGSize(width: 4, height: 4)
-    let picture = UIGraphicsImageRenderer(size: size).pngData {
+    let picture = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).pngData {
       UIColor.gray.setFill()
-      $0.fill(CGRect(origin: .zero, size: size))
+      $0.fill($0.format.bounds)
     }
+
     return ImageLoader(apiBaseURL: URL(string: "https://api.zoonk.test")!) { request in
-      (
-        picture,
-        HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
-      )
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+      return (picture, response)
     }
   }
 }

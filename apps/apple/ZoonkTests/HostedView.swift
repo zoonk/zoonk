@@ -13,13 +13,16 @@ extension XCTestCase {
     window.makeKeyAndVisible()
     // The scene keeps every window it was given, and hiding one leaves its page's tasks running, so
     // the window gives up its page and leaves the scene.
-    addTeardownBlock {
-      window.rootViewController?.dismiss(animated: false)
-      window.isHidden = true
-      window.rootViewController = nil
-      window.windowScene = nil
-    }
+    addTeardownBlock { self.takeDown(window) }
     return window
+  }
+
+  @MainActor
+  func takeDown(_ window: UIWindow) {
+    window.rootViewController?.dismiss(animated: false)
+    window.isHidden = true
+    window.rootViewController = nil
+    window.windowScene = nil
   }
 
   /// SwiftUI builds what VoiceOver reads only while the simulator has app accessibility on, which

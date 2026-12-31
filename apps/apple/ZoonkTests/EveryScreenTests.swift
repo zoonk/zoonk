@@ -2,62 +2,41 @@ import Foundation
 import HTTPTypes
 import OpenAPIRuntime
 import SwiftUI
-import Testing
+import XCTest
 
 @testable import Zoonk
 
 /// Opens every screen in the whole app, on answers made from the contract, so one that closes the
-/// app or can't show what it loaded fails here, on whichever system the tests run. A test process
-/// gets an iPhone's stack (`limitStackToPhone`).
-@Suite(.serialized)
+/// app or can't show what it loaded fails here, on whichever system the tests run. The process has an
+/// iPhone's stack (`limitStackToPhone`). On an iPhone it also reads each screen, since one that
+/// opens on "This page isn't here" never drew the page.
 @MainActor
-struct EveryScreenTests {
-  @Test(arguments: Screen.all)
-  func opens(_ screen: Screen) async throws {
-    let server = SampleServer()
-    let dependencies = AppDependencies.hosted(
-      transport: server, learnerSummaryAPI: OneGoalSummary(kind: screen.goal))
-    await dependencies.learnerSummaryStore.summary.load()
-    let router = AppRouter()
-    // Learn is under everything else otherwise, and each screen would count its work too.
-    router.selectedTab = .search
-    var failures: [ShownFailureReport] = []
-    let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
-    let window = UIWindow(windowScene: scene)
-    window.rootViewController = UIHostingController(
-      rootView: AppTabView()
-        .appDependencies(dependencies)
-        .environment(router)
-        .environment(\.shownFailures, ShownFailures(send: { failures.append($0) }))
-        .zoonkStyles())
-    window.makeKeyAndVisible()
-    defer {
-      window.rootViewController?.dismiss(animated: false)
-      window.isHidden = true
-      window.rootViewController = nil
-      window.windowScene = nil
-    }
+final class EveryScreenTests: XCTestCase {
+  override func setUp() async throws { executionTimeAllowance = 900 }
 
-    screen.open(router)
-    try await server.waitUntilQuiet()
+  func testEveryTabOpens() async throws { try await open(Screen.tabs) }
+  func testEveryRouteOpens() async throws { try await open(Screen.routes) }
+  func testEverySheetOpens() async throws { try await open(Screen.sheets) }
 
-    if let folder = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] {
-      let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
-        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+  /// A tap animates its answer, and SwiftUI draws part of what animates off the main thread.
+  func testEveryLessonScreenOpensAndTakesATap() async throws {
+    for (name, lesson) in SampleLesson.byFirstScreen.sorted(by: { $0.key < $1.key }) {
+      let screen = Screen(route: .lesson(lessonId: name), name, says: SampleLesson.title)
+      try await open(screen) { window in
+        guard let answer = lesson.answer, !ProcessInfo.processInfo.isMacCatalystApp else { return }
+        try await self.activate(answer, in: window)
+        try await self.activate("Check", in: window)
       }
-      try picture.write(to: URL(filePath: folder).appending(path: "\(screen).png"))
     }
-
-    #expect(failures.map(\.message) == [], "\(screen) opened on a failure")
   }
 
   /// A new screen joins the list, or nothing here would open it.
-  @Test func everyRouteAndSheetIsListed() throws {
-    let app = testSourceURL().deletingLastPathComponent().appending(path: "../Zoonk/Navigation")
+  func testEveryRouteAndSheetIsListed() throws {
+    let folder = testSourceURL().deletingLastPathComponent().appending(path: "../Zoonk/Navigation")
 
     func cases(of type: String, in file: String) throws -> Set<String> {
-      let source = try String(contentsOf: app.appending(path: file), encoding: .utf8)
-      let body = try #require(source.split(separator: "enum \(type):").last)
+      let source = try String(contentsOf: folder.appending(path: file), encoding: .utf8)
+      let body = try XCTUnwrap(source.split(separator: "enum \(type):").last)
       return Set(
         body.prefix(while: { $0 != "}" }).split(separator: "\n").compactMap {
           $0.wholeMatch(of: #/  case (\w+).*/#).map { String($0.1) }
@@ -66,36 +45,115 @@ struct EveryScreenTests {
 
     let routes = try cases(of: "AppRoute", in: "AppRoute.swift")
     let sheets = try cases(of: "AppSheet", in: "AppRouter.swift")
-    #expect(routes.count > 50 && sheets.count > 10)
-    let listed = Set(Screen.all.map(\.name))
-    #expect(routes.union(sheets).subtracting(listed).sorted() == [])
+    XCTAssert(routes.count > 50 && sheets.count > 10, "The enums weren't read")
+    XCTAssertEqual(
+      routes.subtracting(Screen.routes.map(\.name)).subtracting(["lesson"]).sorted(), [])
+    XCTAssertEqual(sheets.subtracting(Screen.sheets.map(\.name)).sorted(), [])
+  }
+
+  private func open(_ screens: [Screen]) async throws {
+    for screen in screens { try await open(screen) }
+  }
+
+  private func open(
+    _ screen: Screen, then use: (UIWindow) async throws -> Void = { _ in }
+  ) async throws {
+    // Names the screen in the results when the app closes on it.
+    XCTContext.runActivity(named: "Open \(screen)") { _ in }
+    let isOnPhone = !ProcessInfo.processInfo.isMacCatalystApp
+    if isOnPhone { try await readsWhatVoiceOverReads() }
+
+    let server = SampleServer(goal: screen.goal)
+    let dependencies = AppDependencies.hosted(
+      transport: server, account: screen.isSignedIn ? .planTestAccount : nil,
+      learnerSummaryAPI: OneGoalSummary(kind: screen.goal))
+    await dependencies.learnerSummaryStore.summary.load()
+    let router = AppRouter()
+    // Learn is under everything else otherwise, and each screen would count its work too.
+    router.selectedTab = screen.isSignedIn ? .search : .learn
+    var failures: [String] = []
+    let window = try show(
+      AppTabView()
+        .appDependencies(dependencies)
+        .environment(router)
+        .environment(\.shownFailures, ShownFailures(send: { failures.append($0.message) }))
+        .zoonkStyles())
+    defer { takeDown(window) }
+
+    screen.open(router)
+    if isOnPhone {
+      try await waitForTestCondition("\(screen) opened without its content: \(spoken(in: window))")
+      {
+        self.spoken(in: window).contains(where: screen.isThere)
+      }
+    }
+    let settled = try await server.waitUntilQuiet()
+    XCTAssert(settled, "\(screen) never stopped asking the API")
+    try await use(window)
+
+    if let folder = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] {
+      let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+      }
+      try picture.write(to: URL(filePath: folder).appending(path: "\(screen).png"))
+    }
+
+    XCTAssertEqual(failures, [], "\(screen) opened on a failure")
   }
 }
 
-struct Screen: CustomTestStringConvertible, CustomStringConvertible, Sendable {
+private struct Screen: CustomStringConvertible {
   let name: String
   let detail: String
   let goal: LearnerGoal.Kind
-  let open: @MainActor @Sendable (AppRouter) -> Void
+  /// What the screen says once it's there, when no text of an answer is on it.
+  let says: String?
+  let isSignedIn: Bool
+  let open: @MainActor (AppRouter) -> Void
+
+  /// Every text of a sample answer is the place it has there, such as "a.goal.title".
+  func isThere(_ text: String) -> Bool {
+    says.map(text.contains) ?? text.contains(#/\b[aA]\.[a-z]/#)
+  }
 
   var description: String {
     [name, detail, goal == .learn ? "" : goal.rawValue].filter { !$0.isEmpty }
       .joined(separator: " ")
   }
-  var testDescription: String { description }
 
-  private static func tab(_ tab: AppTab, _ goal: LearnerGoal.Kind) -> Screen {
-    Screen(name: "\(tab)", detail: "tab", goal: goal) { $0.select(tab) }
+  init(
+    tab: AppTab, _ goal: LearnerGoal.Kind = .learn, says: String? = nil,
+    isSignedIn: Bool = true
+  ) {
+    name = "\(tab)"
+    detail = isSignedIn ? "tab" : "tab signed out"
+    self.goal = goal
+    self.says = says
+    self.isSignedIn = isSignedIn
+    open = { $0.select(tab) }
   }
 
-  private static func route(
-    _ route: AppRoute, _ detail: String = "", _ goal: LearnerGoal.Kind = .learn
-  ) -> Screen {
-    Screen(name: caseName(route), detail: detail, goal: goal) { $0.open(route) }
+  init(
+    route: AppRoute, _ detail: String = "", _ goal: LearnerGoal.Kind = .learn,
+    says: String? = nil
+  ) {
+    name = Self.caseName(route)
+    self.detail = detail
+    self.goal = goal
+    self.says = says
+    isSignedIn = true
+    open = { $0.open(route) }
   }
 
-  private static func sheet(_ sheet: AppSheet, _ detail: String = "") -> Screen {
-    Screen(name: caseName(sheet), detail: detail, goal: .learn) { $0.sheet = sheet }
+  init(
+    sheet: AppSheet, _ detail: String = "", says: String? = nil, isSignedIn: Bool = true
+  ) {
+    name = Self.caseName(sheet)
+    self.detail = detail
+    goal = .learn
+    self.says = says
+    self.isSignedIn = isSignedIn
+    open = { $0.sheet = sheet }
   }
 
   private static func caseName(_ value: Any) -> String {
@@ -104,94 +162,105 @@ struct Screen: CustomTestStringConvertible, CustomStringConvertible, Sendable {
 
   private static let goalID = PageServer.goalID
 
-  static let all: [Screen] =
+  static let tabs =
     [LearnerGoal.Kind.learn, .exam, .language].flatMap { goal in
-      [tab(.learn, goal), tab(.practice, goal), route(.stages(), "", goal)]
+      [Screen(tab: .learn, goal), Screen(tab: .practice, goal)]
     }
     + [
-      tab(.buddy, .learn), tab(.search, .learn),
-      route(.stages(chapters: true), "chapters"),
-      route(.subject(subjectKey: "a.subjects.0.key")),
-      route(.chapter(chapterId: "c")),
-      route(.languageUnit(chapterId: "c"), "", .language),
-      route(.mindMaps()),
-      route(.exam(), "", .exam),
-      route(.mockChooser, "", .exam),
-      route(.mistakes),
-      route(.lessons()),
-      route(.speaking, "", .language),
-      route(.statistics()),
-      route(.statistics(section: .level), "level"),
-      route(.statistics(section: .energy), "energy"),
-      route(.statistics(section: .activity), "activity"),
-      route(.statistics(section: .score), "score"),
-      route(.statistics(section: .patterns), "patterns"),
-      route(.skillTest(.sitting("s"))),
-      route(.ownPage()),
-      route(.ownProject("p")),
-      route(.person("p")),
-      route(.personProject(.init(name: "p", id: "i"))),
-      route(.personSkill(.init(name: "p", id: "i"))),
-      route(.ownDomain),
-      route(.brands),
-      route(.brand(slug: "b")),
-      route(.product(slug: "p", brandSlug: "b")),
-      route(.brandCourse(slug: "c", brandSlug: "b")),
-      route(.job(slug: "j", brandSlug: "b")),
-      route(.catalog),
-      route(.course(courseId: "c", title: "Course")),
-      route(.search),
-      route(.session),
-      route(.collection),
-      route(.questionBlock(sessionId: "s", blockId: "b")),
-      route(.mistakePractice()),
-      route(.testOut(.sitting(id: "t"))),
-      route(.focusTest(goalId: goalID), "", .exam),
-      route(.placementTest(goalId: goalID)),
-      route(.levelTest(goalId: goalID), "", .language),
-      route(.challenge(planItemId: "p")),
-      route(.checkpoint(blockId: "b"), "", .language),
-      route(.essay(blockId: "b"), "", .exam),
-      route(.writingAnswer(attemptId: "a"), "", .exam),
-      route(.mock(blockId: "b"), "", .exam),
-      route(.mindMap(goalId: goalID, chapterId: "c")),
-      route(.mindMapStudy(goalId: goalID, tab: .saved)),
-      route(.ownMindMap(id: "m")),
-      route(.publicMindMap(slug: "m")),
-      route(.sharedMindMap(code: "m")),
-      route(.pronunciation(), "", .language),
-      route(.conversation(conversationId: "c"), "", .language),
-      route(.call(.practice(chapterId: "c", goalId: goalID)), "", .language),
-      route(.startGoal()),
-      route(.goalSetup(goalId: goalID)),
-      route(.ask(.request(id: "r"))),
-      route(.courseStart(courseId: "c")),
-      route(.explain(goalId: goalID)),
-      route(.planLink(planId: "p")),
-      route(.missionDone([MissionMoment(mission: .firstSteps, next: nil, nextSteps: 0, steps: 2)])),
-      sheet(.account()),
-      sheet(.account(.aboutYou), "about you"),
-      sheet(.account(.certificates), "certificates"),
-      sheet(.account(.preferences), "preferences"),
-      sheet(.account(.profile), "profile"),
-      sheet(.account(.reminders), "reminders"),
-      sheet(.chooseFocus(goalId: goalID)),
-      sheet(.feedback(screen: "s")),
-      sheet(.examDateNote(label: "l", text: "t")),
-      sheet(.keyboardShortcuts),
-      sheet(
-        .makeRoom(
-          LearnerWaitingGoal(id: "g", input: .init(goals: []), locked: false, displayName: "Goal"))),
-      sheet(.makeRoomForPlan("p")),
-      sheet(.mindMapMaker),
-      sheet(.readyLessons(.entry)),
-      sheet(.search),
-      sheet(.signIn),
-      sheet(.signInAfterLesson),
-      sheet(.subscription),
-      sheet(.tutor(.chapter(chapterId: "c"), quote: nil)),
+      Screen(tab: .buddy), Screen(tab: .search, says: "Search"),
+      Screen(tab: .learn, says: "Log in", isSignedIn: false),
     ]
-    + SampleLesson.byFirstScreen.keys.sorted().map { route(.lesson(lessonId: $0), $0) }
+
+  static let routes = [
+    Screen(route: .stages()),
+    Screen(route: .stages(), "", .exam),
+    Screen(route: .stages(), "", .language),
+    Screen(route: .stages(chapters: true), "chapters"),
+    Screen(route: .subject(subjectKey: "a.subjects.0.key")),
+    Screen(route: .chapter(chapterId: "c")),
+    Screen(route: .languageUnit(chapterId: "c"), "", .language),
+    Screen(route: .mindMaps()),
+    Screen(route: .exam(), "", .exam),
+    Screen(route: .mockChooser, "", .exam),
+    Screen(route: .mistakes),
+    Screen(route: .lessons()),
+    Screen(route: .speaking, "", .language),
+    Screen(route: .statistics()),
+    Screen(route: .statistics(section: .level), "level"),
+    Screen(route: .statistics(section: .energy), "energy"),
+    Screen(route: .statistics(section: .activity), "activity"),
+    Screen(route: .statistics(section: .score), "score"),
+    Screen(route: .statistics(section: .patterns), "patterns"),
+    Screen(route: .skillTest(.sitting("s"))),
+    Screen(route: .ownPage()),
+    Screen(route: .ownProject(SampleServer.ownProjectID)),
+    Screen(route: .person("p")),
+    Screen(route: .personProject(.init(name: "p", id: "i"))),
+    Screen(route: .personSkill(.init(name: "p", id: "i"))),
+    Screen(route: .ownDomain),
+    Screen(route: .brands),
+    Screen(route: .brand(slug: "b")),
+    Screen(route: .product(slug: "p", brandSlug: "b")),
+    Screen(route: .brandCourse(slug: "c", brandSlug: "b")),
+    Screen(route: .job(slug: "j", brandSlug: "b")),
+    Screen(route: .catalog),
+    Screen(route: .course(courseId: "c", title: "Course")),
+    Screen(route: .search),
+    Screen(route: .session),
+    Screen(route: .collection),
+    Screen(route: .questionBlock(sessionId: "s", blockId: "b")),
+    Screen(route: .mistakePractice()),
+    Screen(route: .testOut(.sitting(id: "t"))),
+    Screen(route: .focusTest(goalId: goalID), "", .exam),
+    Screen(route: .placementTest(goalId: goalID)),
+    Screen(route: .levelTest(goalId: goalID), "", .language),
+    Screen(route: .challenge(planItemId: "p")),
+    Screen(route: .checkpoint(blockId: "b"), "", .language),
+    Screen(route: .essay(blockId: "b"), "", .exam),
+    Screen(route: .writingAnswer(attemptId: "a"), "", .exam),
+    Screen(route: .mock(blockId: "b"), "", .exam),
+    Screen(route: .mindMap(goalId: goalID, chapterId: "c")),
+    // The sample's chapter and its lessons have ids of their own, so the reader has no map to draw.
+    Screen(route: .mindMapStudy(goalId: goalID, tab: .lessons), says: "Done"),
+    Screen(route: .ownMindMap(id: "m")),
+    Screen(route: .publicMindMap(slug: "m")),
+    Screen(route: .sharedMindMap(code: "m")),
+    Screen(route: .pronunciation(), "", .language),
+    Screen(route: .conversation(conversationId: "c"), "", .language),
+    Screen(route: .call(.practice(chapterId: "c", goalId: goalID)), "", .language),
+    Screen(route: .startGoal()),
+    Screen(route: .goalSetup(goalId: goalID)),
+    Screen(route: .ask(.request(id: "r"))),
+    Screen(route: .courseStart(courseId: "c")),
+    Screen(route: .explain(goalId: goalID)),
+    Screen(route: .planLink(planId: "p")),
+    Screen(
+      route: .missionDone([MissionMoment(mission: .firstSteps, next: nil, nextSteps: 0, steps: 2)])),
+  ]
+
+  static let sheets = [
+    Screen(sheet: .account()),
+    Screen(sheet: .account(.aboutYou), "about you"),
+    Screen(sheet: .account(.certificates), "certificates"),
+    Screen(sheet: .account(.preferences), "preferences"),
+    Screen(sheet: .account(.profile), "profile"),
+    Screen(sheet: .account(.reminders), "reminders"),
+    Screen(sheet: .chooseFocus(goalId: goalID)),
+    Screen(sheet: .feedback(screen: "s")),
+    Screen(sheet: .examDateNote(label: "l", text: "t")),
+    Screen(sheet: .keyboardShortcuts),
+    Screen(
+      sheet: .makeRoom(
+        LearnerWaitingGoal(id: "g", input: .init(goals: []), locked: false, displayName: "Goal"))),
+    Screen(sheet: .makeRoomForPlan("p")),
+    Screen(sheet: .mindMapMaker),
+    Screen(sheet: .readyLessons(.entry)),
+    Screen(sheet: .search),
+    Screen(sheet: .signIn, says: "Log in", isSignedIn: false),
+    Screen(sheet: .signInAfterLesson, says: "Log in", isSignedIn: false),
+    Screen(sheet: .subscription),
+    Screen(sheet: .tutor(.chapter(chapterId: "c"), quote: nil)),
+  ]
 }
 
 /// Answers each operation with a sample of what the contract says it sends.
@@ -206,43 +275,75 @@ private actor SampleServer: ClientTransport {
     }
   }
 
+  static let ownProjectID: String = {
+    let page = try? fields(of: answers.get()["getOwnPage"]?.json)
+    return (page?["projects"] as? [[String: Any]])?.first?["id"] as? String ?? ""
+  }()
+
+  private static func fields(of json: Data?) throws -> [String: Any] {
+    try JSONSerialization.jsonObject(with: XCTUnwrap(json)) as? [String: Any] ?? [:]
+  }
+
+  private let goal: LearnerGoal.Kind
   private var lastRequest = ContinuousClock.now
+
+  init(goal: LearnerGoal.Kind) { self.goal = goal }
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     lastRequest = .now
 
-    switch operationID {
-    case "getLibraryLesson":
+    if operationID == "getLibraryLesson" {
       let id = request.path?.split(separator: "/").last?.removingPercentEncoding ?? ""
-      return jsonResponse(try #require(SampleLesson.byFirstScreen[id]))
-    case "createLibraryLessonStart":
-      return jsonResponse(SampleLesson.start, status: .created)
-    default:
-      // A stream, such as a generation's progress, has no sample.
-      guard let answer = try Self.answers.get()[operationID] else { throw APIError.network }
-      return jsonResponse(answer.json, status: .init(code: answer.status))
+      return offline(try XCTUnwrap(SampleLesson.byFirstScreen[id]).json)
     }
+    if operationID == "createLibraryLessonStart" {
+      return jsonResponse(SampleLesson.start, status: .created)
+    }
+
+    // A stream, such as a generation's progress, has no sample.
+    guard let answer = try Self.answers.get()[operationID] else { throw APIError.network }
+    var json = answer.json
+    if operationID == "getLearn" {
+      var learn = try Self.fields(of: json)
+      let shown = learn["goal"] as? [String: Any] ?? [:]
+      learn["goal"] = shown.merging(["kind": goal.rawValue]) { $1 }
+      json = try JSONSerialization.data(withJSONObject: learn)
+    }
+    return offline(json, status: .init(code: answer.status))
+  }
+
+  /// `AsyncImage` loads past the app's own loader, so no address leads anywhere.
+  private func offline(
+    _ json: Data, status: HTTPResponse.Status = .ok
+  ) -> (HTTPResponse, HTTPBody?) {
+    jsonResponse(
+      String(decoding: json, as: UTF8.self)
+        .replacing(#/https:\\?/\\?/[^\\/"]+/#, with: "https://zoonk.test"), status: status)
   }
 
   /// A screen asks for more as its first answers arrive.
-  func waitUntilQuiet() async throws {
+  func waitUntilQuiet() async throws -> Bool {
     lastRequest = .now
-    let deadline = ContinuousClock.now + .seconds(5)
-    while lastRequest.duration(to: .now) < .milliseconds(500), .now < deadline {
+    let deadline = ContinuousClock.now + .seconds(10)
+    while lastRequest.duration(to: .now) < .milliseconds(500) {
+      guard ContinuousClock.now < deadline else { return false }
       try await Task.sleep(for: .milliseconds(50))
     }
+    return true
   }
 }
 
-/// Lessons main's and core's tests play, one for each kind of screen, opening on it. A sample made
-/// from the contract alone has numbers that point at nothing.
+/// Lessons main's, core's and the app's own tests play, one for each kind of screen, opening on it.
+/// A sample made from the contract alone has numbers that point at nothing.
 private enum SampleLesson {
+  static let title = "Por que a bicicleta tem marchas"
   static let start =
     #"{"answers":[],"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":[],"place":null,"replay":false,"saved":false,"sessionId":null,"runId":"run","startedAt":"2026-12-27T09:00:00.000Z"}"#
 
-  static let byFirstScreen: [String: Data] = {
+  /// `answer` is one to tap, where the screen offers any.
+  static let byFirstScreen: [String: (json: Data, answer: String?)] = {
     do {
       return try read()
     } catch {
@@ -250,32 +351,44 @@ private enum SampleLesson {
     }
   }()
 
-  private static func read() throws -> [String: Data] {
-    let packages = testSourceURL().deletingLastPathComponent().appending(path: "../../../packages")
+  private static func read() throws -> [String: (json: Data, answer: String?)] {
+    let tests = testSourceURL().deletingLastPathComponent()
     func json(_ path: String) throws -> Any {
-      try JSONSerialization.jsonObject(with: Data(contentsOf: packages.appending(path: path)))
+      try JSONSerialization.jsonObject(with: Data(contentsOf: tests.appending(path: path)))
     }
 
     var lesson =
-      try json("core/fixtures/drawn-lessons/marchas-da-bicicleta.json") as? [String: Any] ?? [:]
-    lesson["scriptChoices"] = [Any]()
+      try json("../../../packages/core/fixtures/drawn-lessons/marchas-da-bicicleta.json")
+      as? [String: Any] ?? [:]
     let scenarios =
-      try json("player/src/lesson/lesson-scenarios-native-fixtures.json") as? [[String: Any]] ?? []
-    var steps: [String: [String: Any]] = [:]
+      try json("../../../packages/player/src/lesson/lesson-scenarios-native-fixtures.json")
+      as? [[String: Any]] ?? []
+    let conversations = try json("Fixtures/reply-conversations.json") as? [String: [String: Any]]
+    let drawn = lesson["steps"] as? [[String: Any]] ?? []
+    let steps =
+      scenarios.flatMap { $0["steps"] as? [[String: Any]] ?? [] }
+      + (conversations?["italian"]?["steps"] as? [[String: Any]] ?? [])
+    var samples = Dictionary(steps.map { ($0["kind"] as? String ?? "", $0) }) { $1 }
+    samples.merge(drawn.map { ("drawn-\($0["kind"] as? String ?? "")", $0) }) { $1 }
+    lesson["scriptChoices"] = [Any]()
 
-    for step in scenarios.flatMap({ $0["steps"] as? [[String: Any]] ?? [] }) {
-      steps[step["kind"] as? String ?? ""] = step
-    }
-    for step in lesson["steps"] as? [[String: Any]] ?? [] {
-      steps["drawn-\(step["kind"] as? String ?? "")"] = step
-    }
-
-    return try steps.mapValues { step in
+    return try samples.mapValues { step in
       lesson["steps"] = [step]
-      return try JSONSerialization.data(withJSONObject: [
+      let ready: [String: Any] = [
         "status": "ready", "lesson": lesson, "guestRuns": [Any](), "resume": [Any](),
         "saved": false, "tutorSuggestions": [Any](),
-      ])
+      ]
+      return (try JSONSerialization.data(withJSONObject: ready), answer(in: step))
+    }
+  }
+
+  private static func answer(in step: [String: Any]) -> String? {
+    let options = (step["content"] as? [String: Any])?["options"] as? [[String: Any]]
+    let words = (step["exercise"] as? [String: Any])?["wordBankOptions"] as? [[String: Any]]
+    return switch step["kind"] as? String {
+    case "check": options?.first?["text"] as? String
+    case "reply": words?.first?["word"] as? String
+    default: nil
     }
   }
 }

@@ -30,7 +30,7 @@ BUILD_FLAGS = -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNIN
 UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
 MAC_TEST_LIMITS = $(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)"
 
-.PHONY: build build-ios simulator-app oldest-ios store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios simulator-app oldest-ios store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests build-iphone-tests run-iphone-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -112,6 +112,20 @@ test-mac build-mac-tests: api-client
 run-mac-tests:
 	xcodebuild -quiet test-without-building -xctestrun $(wildcard DerivedData/Make/Build/Products/$(UNIT_TEST_SCHEME)*.xctestrun) \
 		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(MAC_RESULT_ARGUMENTS) $(XCODEBUILD_ARGUMENTS) $(OR_PRINT_FAILURES)
+
+# The iPhone suite in two halves, for apple-tests.yml: GitHub's Macs with this Xcode have no iOS as old as the app
+# supports, and lose one they download in the middle of a run (actions/runner-images#15374). So one compiles the tests
+# and a Mac that comes with that iOS runs them, on its older Xcode.
+IPHONE_TESTS := DerivedData/IPhoneTests.xctestproducts
+OLDEST_IOS = $(shell sed -n 's/^export const OLDEST_IOS = "\(.*\)";$$/\1/p' scripts/simulators.mts)
+build-iphone-tests: api-client
+	$(XCODEBUILD) -scheme "$(UNIT_TEST_SCHEME)" -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+		$(BUILD_FLAGS) -testProductsPath $(IPHONE_TESTS) build-for-testing
+
+run-iphone-tests: ONLY_TESTING ?= ZoonkTests
+run-iphone-tests:
+	xcodebuild test-without-building -testProductsPath $(IPHONE_TESTS) \
+		-destination "platform=iOS Simulator,name=iPhone 17,OS=$(OLDEST_IOS)" $(MAC_TEST_LIMITS) $(XCODEBUILD_ARGUMENTS)
 
 SWIFT_FORMAT := xcrun swift-format
 

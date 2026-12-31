@@ -202,6 +202,7 @@ export function getNewestSimulators({
  * walks and the Mac tests cover the newest.
  */
 export const OLDEST_IOS = "26.5";
+export const OLDEST_RUNTIME = `com.apple.CoreSimulator.SimRuntime.iOS-${OLDEST_IOS.replace(".", "-")}`;
 
 export function isOldestIosInstalled(): boolean {
   const list = readCommand({ arguments: ["simctl", "list", "runtimes"], command: "xcrun" });
@@ -218,10 +219,9 @@ export function getTestSimulators() {
     );
   }
 
-  const runtimeIdentifier = `com.apple.CoreSimulator.SimRuntime.iOS-${OLDEST_IOS.replace(".", "-")}`;
   const deviceTypeIdentifier = PREFERRED_DEVICE_TYPES.iphone;
 
-  const temporary = (listSimulators().devices[runtimeIdentifier] ?? []).filter(
+  const temporary = (listSimulators().devices[OLDEST_RUNTIME] ?? []).filter(
     (device) => device.name === TEMPORARY_TEST_SIMULATOR_NAME,
   );
 
@@ -233,7 +233,7 @@ export function getTestSimulators() {
           "create",
           TEMPORARY_TEST_SIMULATOR_NAME,
           deviceTypeIdentifier,
-          runtimeIdentifier,
+          OLDEST_RUNTIME,
         ],
         command: "xcrun",
       });
