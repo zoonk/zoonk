@@ -12,7 +12,7 @@ import {
 } from "../../../content-fixes/_utils/fix-batch";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
-import { listAttached } from "../../../content-fixes/_utils/written-screens";
+import { findFramedPicture, listAttached } from "../../../content-fixes/_utils/written-screens";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { findMixedPicture } from "../../attachments/_utils/attached-copies";
@@ -284,6 +284,12 @@ export async function submitChanges<Refused = never>(
     return refused;
   }
 
+  const byHand = actor.clientId === DASHBOARD_CLIENT;
+
+  if (!byHand && (await hasTooManyWaiting(db, actor))) {
+    return { status: "tooManyWaiting" };
+  }
+
   // Once nothing else stops them, so a refused change leaves no pictures behind.
   const proposals = await submission.cut?.();
   const ready = proposals ? await prepareChanges(actor, { proposals }) : prepared;
@@ -292,9 +298,17 @@ export async function submitChanges<Refused = never>(
     return ready;
   }
 
-  const byHand = actor.clientId === DASHBOARD_CLIENT;
+  const changes = ready.fixes.flatMap(({ fix }) => fix.changes);
+  const framed = findFramedPicture(changes);
 
-  const attached = listAttached(ready.fixes.flatMap(({ fix }) => fix.changes));
+  if (framed) {
+    return {
+      message: `attachment ${framed}: name it in attachment: { id, alt }, so what its frame leaves out is cut off.`,
+      status: "invalid",
+    };
+  }
+
+  const attached = listAttached(changes);
   const mixed = findMixedPicture(attached);
 
   if (mixed) {

@@ -8,6 +8,20 @@ export function listAttached(changes: readonly StoredChange[]): Attached[] {
   );
 }
 
+/** A new picture that a screen shows only a part of, though anyone could open the rest. */
+export function findFramedPicture(changes: readonly StoredChange[]): string | null {
+  const framed = changes
+    .flatMap((change) => listWrittenScreens(change))
+    .flatMap(({ screens: { after, attached = [] } }) =>
+      after.screens.filter(
+        ({ content, mediaAssetId }) =>
+          Boolean(content.frame) && attached.some(({ id }) => id === mediaAssetId),
+      ),
+    );
+
+  return framed[0]?.mediaAssetId ?? null;
+}
+
 type Written = { screens: StoredScreens; title: string | null };
 
 /** Every lesson a change writes screens for, whether it's there or comes with the change. */

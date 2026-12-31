@@ -41,12 +41,20 @@ async function attach({ organizationId, owner }: CompanyWorld, { still = false }
 
 const HALF = { height: 0.5, width: 0.5, x: 0.5, y: 0.25 };
 
+type Shown = {
+  /** The part of it to show. */
+  frame?: typeof HALF;
+  /** Named like a picture a lesson already has. */
+  isLive?: boolean;
+};
+
 async function suggest(
   { lessonId, organizationId, owner }: CompanyWorld,
   id: string,
-  frame?: typeof HALF,
+  { frame, isLive = false }: Shown = {},
 ) {
   await logInCommandLine(owner);
+  const alt = "The invoice, sent";
 
   const steps = await db.query.steps.findMany({
     orderBy: { position: "asc" },
@@ -65,8 +73,9 @@ async function suggest(
                 screens: [
                   ...steps.map((step) => ({ id: step.id })),
                   {
-                    attachment: { alt: "The invoice, sent", id },
+                    ...(isLive ? { mediaAssetId: id } : { attachment: { alt, id } }),
                     content: {
+                      ...(isLive && { image: { alt, prompt: id } }),
                       ...(frame && { frame }),
                       ring: { height: 0.1, width: 0.2, x: 0.5, y: 0.5 },
                       text: "Press **Send**.",
@@ -88,8 +97,8 @@ async function suggest(
   return result;
 }
 
-async function suggested(world: CompanyWorld, id: string, frame?: typeof HALF): Promise<string> {
-  const result = await suggest(world, id, frame);
+async function suggested(world: CompanyWorld, id: string, shown?: Shown): Promise<string> {
+  const result = await suggest(world, id, shown);
 
   if (result.status !== "proposed") {
     throw new Error(`Expected a proposal, got ${JSON.stringify(result)}`);
@@ -165,7 +174,14 @@ describe("a real picture a company's AI puts on a screen", () => {
   it("shows whoever approves it, and everyone after, only the part it was cropped to", async () => {
     const world = await companyWorld();
     const { blobs, id } = await attach(world, { still: true });
-    const batchId = await suggested(world, id, HALF);
+
+    // Named another way, it isn't cut, so it's refused.
+    await expect(suggest(world, id, { frame: HALF, isLive: true })).resolves.toMatchObject({
+      message: expect.stringContaining("cut off"),
+      status: "invalid",
+    });
+
+    const batchId = await suggested(world, id, { frame: HALF });
     await signInAs(world.owner);
     const review = await getBrandChangeReview({ batchId });
 
@@ -208,7 +224,7 @@ describe("a real picture a company's AI puts on a screen", () => {
     const world = await companyWorld();
     const { id } = await attach(world);
 
-    await expect(suggest(world, id, HALF)).resolves.toMatchObject({
+    await expect(suggest(world, id, { frame: HALF })).resolves.toMatchObject({
       message: expect.stringContaining("Crop the clip itself"),
       status: "invalid",
     });
