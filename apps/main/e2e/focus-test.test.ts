@@ -30,7 +30,7 @@ const NEXT_CHECK_TIMEOUT_MS = 10_000;
 const AT_THE_TEST = [...PROFILE_QUESTIONS, "target", "targetDate", "level", "buddy"];
 
 /**
- * Maps an exam goal's subjects to a plan. `written`: the plan's test questions are written.
+ * Maps an exam goal's subjects to a plan. `written`: the plan's test questions and lessons are written.
  */
 async function mapExamGoal({
   examBlueprintId,
@@ -59,7 +59,10 @@ async function mapExamGoal({
 
   await Promise.all([
     ...skills.map(async (skill, position) => {
-      const lessonId = await writeSkillLesson({ skillId: skill.id, title: skill.name });
+      const lessonId = written
+        ? await writeSkillLesson({ skillId: skill.id, title: skill.name })
+        : null;
+
       return planItemFixture({ lessonId, planId: plan.id, position, skillId: skill.id });
     }),
     ...skills.flatMap((skill) =>
