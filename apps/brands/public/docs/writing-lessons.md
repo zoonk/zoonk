@@ -33,6 +33,10 @@ Every screen, as your customers get it: the picture, what they press on it, the 
 
 Something off? Turn it down, tell your AI what to change, and it suggests it again with the same pictures. After it's published, you can change it in your dashboard or undo it.
 
+## On your own website
+
+A lesson also plays [inside your own website](/docs/your-website), such as a help article.
+
 ## What it costs
 
 Making lessons with your own AI is free. Without a plan, your page has one, and you can change it as often as you like. More of them come with [a plan](https://brands.zoonk.com/pricing).
