@@ -1,7 +1,5 @@
-import { getGivePracticePath } from "@/lib/school-paths";
-import { getClass, getStudentLearning } from "@zoonk/core/schools/day/get-day";
+import { getStudentLearning } from "@zoonk/core/schools/day/get-day";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
 import {
   ListGroup,
   ListRow,
@@ -22,8 +20,7 @@ import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { CircleDashedIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-
-type GivePath = ReturnType<typeof getGivePracticePath>;
+import { type GivePath, listGivePaths } from "./list-give-paths";
 
 /** One skill they don't know yet, which opens practice on it for whoever may give it. */
 function SkillRow({
@@ -55,53 +52,6 @@ function SkillRow({
   ) : (
     <ListRow>{skill}</ListRow>
   );
-}
-
-type Learning = { key: string; toLearn: readonly { id: string }[] };
-
-/** Where practice on each skill is given to this student, for whoever teaches it and may. */
-async function listGivePaths({
-  classId,
-  personId,
-  subjects,
-}: {
-  classId: string;
-  personId: string;
-  subjects: readonly Learning[];
-}): Promise<Map<string, GivePath>> {
-  const seen = await getClass({ classId });
-
-  if (seen.status !== "ready") {
-    return new Map();
-  }
-
-  const paths = await Promise.all(
-    subjects.map(async ({ key, toLearn }) => {
-      const classSubjectId = seen.data.subjects.find(
-        (subject) => subject.key === key && subject.mayGiveWork,
-      )?.id;
-
-      if (!classSubjectId || toLearn.length === 0) {
-        return [];
-      }
-
-      const skillIds = await listSkillsToGive({
-        classSubjectId,
-        personIds: [personId],
-        skillIds: toLearn.map(({ id }) => id),
-      });
-
-      return skillIds.map(
-        (skillId) =>
-          [
-            skillId,
-            getGivePracticePath({ classId, classSubjectId, personIds: [personId], skillId }),
-          ] as const,
-      );
-    }),
-  );
-
-  return new Map(paths.flat());
 }
 
 /**

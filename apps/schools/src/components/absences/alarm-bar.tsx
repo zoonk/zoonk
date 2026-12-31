@@ -63,14 +63,14 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
     return () => globalThis.clearInterval(timer);
   }, []);
 
-  // Their own page says it whole.
+  // Their own page says it whole, and so does one that has every missing child on a cover. It rings there all the same.
   const shown = alarms.filter(({ absenceId }) => !path.includes(absenceId));
   const [only] = shown.length === 1 ? shown : [];
 
   return (
     shown.length > 0 && (
       <section
-        className="bg-warning text-foreground sticky top-0 z-40 -mx-(--page-gutter) flex items-center gap-3 px-(--page-gutter) py-3 dark:text-black"
+        className="bg-warning text-foreground [body:has([data-slot=missing-covers])_&]:hidden sticky top-0 z-40 -mx-(--page-gutter) flex items-center gap-3 px-(--page-gutter) py-3 dark:text-black"
         data-slot="alarm-bar"
         role="alert"
       >

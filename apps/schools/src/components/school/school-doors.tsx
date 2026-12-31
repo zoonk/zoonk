@@ -6,7 +6,7 @@ import { ClassCircle } from "../look/class-circle";
 import { Door, Doors } from "../look/doors";
 
 const FACES = 3;
-const FACE_SIZE = "44cqw";
+const FACE_SIZE = "54cqw";
 
 function Faces({ people }: { people: ListedPeople["people"] }) {
   return <FaceStack isNamed people={people.slice(0, FACES)} size={FACE_SIZE} />;
@@ -39,7 +39,7 @@ export async function SchoolDoors({
                   key={id}
                   isNamed
                   name={name}
-                  size="46cqw"
+                  size="50cqw"
                 />
               ))}
             </span>

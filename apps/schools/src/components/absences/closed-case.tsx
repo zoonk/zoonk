@@ -18,7 +18,11 @@ export async function ClosedCase() {
   return (
     <PlaceChildPage
       back={{ href: "/today", label: today }}
-      header={<h1 className="sr-only">{title}</h1>}
+      header={
+        <h1 className="sr-only">
+          {t({ description: "Children who are away without a reason.", message: "Away" })}
+        </h1>
+      }
       measure="column"
     >
       <CoverShelf>

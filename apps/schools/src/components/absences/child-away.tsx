@@ -2,6 +2,7 @@
 
 import { getAbsenceStoryPath } from "@/lib/absence-paths";
 import { sayWhereTheyAreAction } from "@/lib/message-actions";
+import { getPersonPartPath } from "@/lib/person-paths";
 import { getRollPath, getStudentPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type WaitingAbsence, type seeAbsences } from "@zoonk/core/schools/absences/list-absences";
@@ -64,7 +65,10 @@ function NoPhone({ childId }: { childId: string }) {
     <CoverShelf>
       <SchoolCover
         actions={
-          <EnterLink href={`${getStudentPath(childId)}/family?add=1`} size="lg">
+          <EnterLink
+            href={getPersonPartPath({ ask: "add", part: "family", personId: childId })}
+            size="lg"
+          >
             {t("Add an adult")}
           </EnterLink>
         }
@@ -172,7 +176,7 @@ export function ChildAway({
       className="gap-8"
       header={
         isAlarm ? (
-          <h1 className="sr-only">{alarmTitle}</h1>
+          <h1 className="sr-only">{name}</h1>
         ) : (
           <ThingHead
             art={<ChildFace absence={absence} size="100%" />}

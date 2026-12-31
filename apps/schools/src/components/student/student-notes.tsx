@@ -10,7 +10,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -47,7 +47,6 @@ export function StudentNotes({
   return (
     <PageSection>
       <PageSectionHeader>
-        <PageSectionTitle>{t("Teachers’ notes")}</PageSectionTitle>
         {canWrite && (
           <Button
             edge="end"

@@ -3,7 +3,7 @@
 import { usePersonReasons } from "@/components/people/use-person-reasons";
 import { type FamilyRequest, useRequestWords } from "@/components/today/leaders/use-request-words";
 import { answerFamilyRequestAction } from "@/lib/family-actions";
-import { getStudentPath } from "@/lib/school-paths";
+import { getPersonPartPath } from "@/lib/person-paths";
 import { useChange } from "@/lib/use-change";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
@@ -68,7 +68,10 @@ export function FamilyRequests({ requests }: { requests: readonly FamilyRequest[
           <SchoolCover
             actions={
               request.what === "alert" ? (
-                <EnterLink href={`${getStudentPath(request.childId)}/health`} size="lg">
+                <EnterLink
+                  href={getPersonPartPath({ part: "health", personId: request.childId })}
+                  size="lg"
+                >
                   {t({
                     description: "[button] Opens what a school knows about a child's health.",
                     message: "See health",

@@ -15,7 +15,7 @@ import {
   ListRowContent,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
@@ -79,9 +79,6 @@ export function StaffJobs({
   return (
     <PageSection>
       <PageSectionHeader>
-        <PageSectionTitle>
-          {t({ description: "Over someone's jobs at a school.", message: "What they do here" })}
-        </PageSectionTitle>
         {canTeach && taught.length > 0 && choices.length > 0 && (
           <Button
             edge="end"

@@ -14,7 +14,7 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon, SparklesIcon } from "lucide-react";
@@ -40,7 +40,6 @@ export function PersonAi({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Artificial intelligence")}</PageSectionTitle>
       <ListGroup>
         {noes.map(({ adultId: id, at, name }) => (
           <ListRow className="items-center" key={id}>

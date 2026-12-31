@@ -1,7 +1,7 @@
 "use client";
 
 import { useFoundStudents } from "@/components/attention/use-found-students";
-import { getStudentPath } from "@/lib/school-paths";
+import { getPersonPartPath } from "@/lib/person-paths";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
@@ -43,7 +43,7 @@ export function FindChild({ onClose, schoolId }: { onClose: () => void; schoolId
               <PictureRow
                 art={<PersonFace isNamed person={{ id, name }} size="100cqw" />}
                 key={id}
-                open={{ href: `${getStudentPath(id)}/family?add=1` }}
+                open={{ href: getPersonPartPath({ ask: "add", part: "family", personId: id }) }}
                 title={name}
               >
                 {about}
