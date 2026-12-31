@@ -65,7 +65,6 @@ export type ProposeGoalPlanChange = (
 export type GoalTutorAppToolResult =
   | {
       offered: {
-        cadence?: "biweekly" | "finalWeeks" | "weekly";
         callAvailableAt?: string | null;
         callTimeUsed?: "day" | "rolling30Days" | "total";
         chapter?: string;

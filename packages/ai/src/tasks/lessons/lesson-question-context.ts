@@ -215,10 +215,12 @@ export type PlanScopeContext = {
     practice?: { amount: string; until: string | null };
     /** Whether the daily review is off and the last day a dated choice holds. */
     review?: { off: boolean; until: string | null };
-    /** When the plan asks for the exam's written tests: finalWeeks, weekly or biweekly. */
+    /** When the plan asks for the exam's written tests: closeToExam, allAlong or halfAsOften. */
     writtenCadence: string | null;
-    /** About how many lessons apart each spaced cadence practices them; absent with no written test. */
-    writtenLessonsBetween?: { biweekly: number; weekly: number };
+    /** About how many lessons apart each spaced cadence asks for one; absent with no written test. */
+    writtenLessonsBetween?: Record<string, number>;
+    /** The written tests the plan has no lessons on, so they aren't in `areas`; absent with none. */
+    writtenTests?: { name: string; skipped: boolean }[];
   } | null;
   /** The current block's stops in order, then the day's review when there is one. Null without a block. */
   today: {

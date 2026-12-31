@@ -68,6 +68,42 @@ async function setup() {
   return { goal, library, plan, user };
 }
 
+/** Its essay is only practiced: the plan has no lesson on how to write one. */
+async function examWithEssay() {
+  const user = await userFixture();
+
+  const library = await planLibraryFixture({
+    skills: [
+      { area: "Math", lessons: 8 },
+      { area: "Biology", lessons: 6 },
+      { area: "Essay", lessons: 6 },
+    ],
+  });
+
+  const { goal } = await unplannedGoalFixture({
+    kind: "exam",
+    settings: { startDate: "2020-09-28" },
+    targetDate: new Date("2021-03-01T00:00:00Z"),
+    userId: user.id,
+  });
+
+  const skills = library.graph.skills.map((skill) => ({
+    ...skill,
+    outcome: skill.area === "Essay",
+  }));
+
+  await createGoalPath({ goalId: goal.id, graph: { ...library.graph, skills } });
+  mockSession(user.id);
+
+  return goal;
+}
+
+async function readSetup(questionId: string) {
+  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
+  const snapshot = parseLessonQuestionContextSnapshot(stored.contextSnapshot);
+  return "setup" in snapshot ? snapshot.setup : null;
+}
+
 async function readThread(goalId: string) {
   const result = await getLessonQuestionThread({
     contextKind: "plan",
@@ -862,6 +898,48 @@ describe("plan changes the buddy proposes", () => {
           { focused: false, name: "Biology", reduced: false },
         ],
       },
+    });
+  });
+
+  it("puts first only the subjects it has lessons of, and says the essay isn't one", async () => {
+    const goal = await examWithEssay();
+    const asked = await askBuddy({ goalId: goal.id, question: "Biology and the essay first" });
+
+    await expect(
+      proposeTutorPlanChange({
+        ...asked,
+        requests: [planRequest({ areas: ["Biology", "Essay"], kind: "focusAreas" })],
+      }),
+    ).resolves.toMatchObject({
+      change: { operations: [{ areas: ["Biology"], kind: "focusAreas" }] },
+      entries: [{ kind: "focusAreas", leftOut: ["Essay"], result: "included" }],
+      status: "proposed",
+    });
+  });
+
+  it("knows the essay by name, to take it out of the plan and to bring it back", async () => {
+    const goal = await examWithEssay();
+    const asked = await askBuddy({ goalId: goal.id, question: "What's in my plan?" });
+    await endBuddyAnswer(asked);
+
+    await expect(readSetup(asked.questionId)).resolves.toMatchObject({
+      areas: [{ name: "Math" }, { name: "Biology" }],
+      writtenTests: [{ name: "Essay", skipped: false }],
+    });
+
+    const changeId = await proposeInAnswer({
+      goalId: goal.id,
+      question: "I have a teacher for the essay, take it out",
+      request: { areas: ["Essay"], kind: "skipAreas" },
+    });
+
+    await applyProposal({ changeId, goalId: goal.id });
+
+    const again = await askBuddy({ goalId: goal.id, question: "Bring the essay back" });
+
+    await expect(readSetup(again.questionId)).resolves.toMatchObject({
+      areas: [{ name: "Math" }, { name: "Biology" }],
+      writtenTests: [{ name: "Essay", skipped: true }],
     });
   });
 

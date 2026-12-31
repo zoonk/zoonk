@@ -38,6 +38,13 @@ export function withoutWrittenPractice(plan: GoalStudiedPlan): PlanGraph {
     : plan.graph;
 }
 
+/** Areas with no lesson to put first or cut: a learner can only leave one out or bring it back. */
+export function listWrittenOnlyAreas(plan: GoalStudiedPlan): string[] {
+  const taught = new Set(withoutWrittenPractice(plan).skills.map((skill) => getSkillArea(skill)));
+  const areas = new Set([...listWrittenPractice(plan)].map((skill) => getSkillArea(skill)));
+  return [...areas].filter((area) => !taught.has(area));
+}
+
 /** The learner's own choice, or close to the exam, or all along for one who studies nothing else. */
 export function getWrittenCadence({
   graph,

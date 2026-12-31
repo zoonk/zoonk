@@ -79,6 +79,8 @@ export type PlanEditInput = {
   skills?: readonly PlanEditSkill[];
   targetDate: string | null;
   today: string;
+  /** Of `areas`, the ones with no lessons, so no change can put them first or give them less. */
+  writtenOnly?: readonly string[];
   writtenParts?: readonly string[];
 };
 

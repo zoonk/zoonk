@@ -8,7 +8,7 @@ import { getSkillArea, getWrittenTestAreas } from "../path/graph-areas";
 import { toIsoDate } from "../path/plan-date";
 import { keptWritingArea } from "../path/plan-writing-scope";
 import { listSkillHeadings } from "../path/skill-headings";
-import { withoutWrittenPractice } from "../path/written-practice";
+import { listWrittenOnlyAreas, withoutWrittenPractice } from "../path/written-practice";
 import { type OpenDeepening, type PlanEditLesson } from "./deepen-request";
 import { type PlanContext } from "./plan-context";
 
@@ -82,6 +82,7 @@ export function toPlanEditInput({
     }),
     targetDate: state.goal.targetDate,
     today: toIsoDate(context.today),
+    writtenOnly: listWrittenOnlyAreas({ ...state, goal }),
     writtenParts:
       goal.kind === "exam"
         ? [...getWrittenTestAreas(state.graph)].filter(keptWritingArea(state.settings.skippedAreas))

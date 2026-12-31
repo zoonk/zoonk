@@ -83,6 +83,7 @@ export type PlanEditContext = {
   skills?: readonly PlanEditSkill[];
   targetDate?: string | null;
   today: string;
+  writtenOnly?: readonly string[];
   writtenParts?: readonly string[];
 };
 
@@ -193,6 +194,11 @@ function toOperation({
   change: RawChange;
   context: PlanEditContext;
 }): PlanEditOperation | null {
+  const withLessons = {
+    ...context,
+    areas: context.areas.filter((area) => !context.writtenOnly?.includes(area)),
+  };
+
   switch (change.kind) {
     case "setTargetDate":
       return toDateOperation({
@@ -201,13 +207,14 @@ function toOperation({
         today: context.today,
       });
     case "focusAreas":
-      return toFocusOperation({ areas: change.areas, context, parts: change.parts });
+      return toFocusOperation({ areas: change.areas, context: withLessons, parts: change.parts });
     case "skipAreas":
     case "restoreAreas":
-    case "reduceAreas":
       return toAreaOperation({ change, context, kind: change.kind });
+    case "reduceAreas":
+      return toAreaOperation({ change, context: withLessons, kind: change.kind });
     case "setAreaStart":
-      return toAreaStartOperation({ change, context });
+      return toAreaStartOperation({ change, context: withLessons });
     case "skipActivities":
     case "restoreActivities":
       return toActivityOperation({ change, context, kind: change.kind });
