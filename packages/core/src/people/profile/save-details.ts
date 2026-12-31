@@ -1,6 +1,7 @@
 import "server-only";
 import { type Profile, eq, tables } from "@zoonk/db";
-import { isUploadedPicture } from "../_utils/uploaded-picture";
+import { isGooglePicture, isUploadedPicture } from "../_utils/uploaded-picture";
+import { oweGooglePhoto } from "../pictures/owe-google-photo";
 import { type PageWord } from "../safety/refused-words";
 import { type PageWriter, changeOwnPage } from "./_utils/change-own-page";
 import { differs } from "./_utils/page-writes";
@@ -45,10 +46,11 @@ function toWords({ next, saved }: { next: Top; saved: Top }): PageWord[] {
   });
 }
 
-/** Only a photo of ours can be shown, so a switch turned on now never publishes one sent later. */
+/** Only a photo they have can be shown, so a switch turned on now never publishes one sent later. */
 async function canShowPhoto({ tx, userId }: PageWriter): Promise<boolean> {
   const user = await tx.query.users.findFirst({ columns: { image: true }, where: { id: userId } });
-  return isUploadedPicture(user?.image ?? null, userId);
+  const image = user?.image ?? null;
+  return isUploadedPicture(image, userId) || isGooglePicture(image);
 }
 
 /** The words and switches at the top of one's own page. Only what's sent changes. */
@@ -71,6 +73,10 @@ export async function saveOwnPageDetails(input: PageDetailsInput) {
     await (saved
       ? tx.update(tables.profiles).set(next).where(eq(tables.profiles.userId, userId))
       : tx.insert(tables.profiles).values({ ...next, userId }));
+
+    if (next.showsPhoto && saved?.publishedAt) {
+      await oweGooglePhoto({ tx, userId });
+    }
 
     const before = saved ?? EMPTY_TOP;
 

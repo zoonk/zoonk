@@ -165,6 +165,8 @@
     "LearnerSummaryNext.kind",
     "LessonClockResult.status",
     "LessonGeneration.status",
+    "LessonOneHold.limit.period",
+    "LessonOneHold.limit.tier",
     "LessonPlace.view",
     "LessonPlaceResult.status",
     "LessonQuestion.status",

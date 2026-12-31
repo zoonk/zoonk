@@ -2640,7 +2640,7 @@ msgstr "Podsumowanie"
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
-msgstr "{count, plural, one {# rzecz do zapamiętania z tej lekcji} other {# rzeczy do zapamiętania z tej lekcji}}"
+msgstr "{count, plural, one {# zagadnienie do zapamiętania z tej lekcji} few {# zagadnienia do zapamiętania z tej lekcji} many {# zagadnień do zapamiętania z tej lekcji} other {# zagadnienia do zapamiętania z tej lekcji}}"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

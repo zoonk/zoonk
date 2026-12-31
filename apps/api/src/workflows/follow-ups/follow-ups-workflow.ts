@@ -53,6 +53,7 @@ import {
   requestLessonWritingStep,
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
+import { keepGooglePhotoStep } from "./steps/keep-google-photo-step";
 import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
@@ -117,6 +118,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return startRoleBrands(followUp);
     case "expirePersonPage":
       return expirePersonPageStep({ userId });
+    case "keepGooglePhoto":
+      return keepGooglePhotoStep({ id: followUp.id, revision: followUp.revision, userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":

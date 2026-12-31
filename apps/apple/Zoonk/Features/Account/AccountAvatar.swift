@@ -1,15 +1,22 @@
 import SwiftUI
 
 struct AccountToolbarButton: View {
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
 
   let action: () -> Void
+
+  /// The plain icon until the summary says it's an account, as main's `LearnerAvatar`: a guest has no
+  /// name of their own (auth calls them "Anonymous").
+  private var named: AccountUser? {
+    learner.summary.value?.identity.isAnonymous == false ? session.account?.user : nil
+  }
 
   var body: some View {
     // The bar draws a label's title in place of an icon that isn't an image, so the avatar is the
     // button's label and its name is spoken.
     Button(action: action) {
-      AccountAvatar(user: session.account?.user, size: 28)
+      AccountAvatar(user: named, size: 28)
     }
     .accessibilityLabel(
       Text("Account", tableName: "Account", comment: "Accessibility label for the account button"))

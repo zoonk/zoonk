@@ -53,7 +53,7 @@ private struct JobPage: View {
     ProfileColumns(canSplit: !rest.isEmpty) {
       Section {
         ProfileHeading(name: job.title) {
-          CompanyMark(company, size: 44)
+          CompanyMark(company, size: $0 ? 56 : 44)
         } facts: {
           JobFacts(job: job)
         }

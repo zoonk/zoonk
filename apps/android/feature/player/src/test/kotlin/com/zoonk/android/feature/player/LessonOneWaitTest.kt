@@ -17,6 +17,7 @@ import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.catalog.FakeReadyLessonApi
 import com.zoonk.android.feature.catalog.ReadyLessonStore
+import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.wait.TryLessons
@@ -83,7 +84,7 @@ class LessonOneWaitTest {
         compose.setContent {
             ZoonkTheme {
                 LessonWaitingScreen(OUTLINE, viewModel, EXITS, readLesson = {
-                }, lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache), open = {}))
+                }, lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache), cache.noAllowance()))
                 LaunchedEffect(viewModel) { viewModel.followReadiness() }
             }
         }

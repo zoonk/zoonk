@@ -306,6 +306,7 @@ export const FollowUpKind = {
   settleTestOutPlans: "settleTestOutPlans",
   expirePersonPage: "expirePersonPage",
   findRoleBrands: "findRoleBrands",
+  keepGooglePhoto: "keepGooglePhoto",
   makeChapterMindMap: "makeChapterMindMap",
   makeMindMap: "makeMindMap",
   prepareContentFixMedia: "prepareContentFixMedia",

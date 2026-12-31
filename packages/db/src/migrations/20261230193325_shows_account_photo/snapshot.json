@@ -1,0 +1,85 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d92e9086-30ea-43e9-b876-fc1009e75d6c",
+  "prevIds": ["2e1a44dc-1b2f-4992-95cc-285cc81feb83", "1c180aec-9749-4a37-b1a0-487df2608324"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "FollowUpKind"],
+      "writes": ["s|enum|public.FollowUpKind"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "profiles", "shows_photo"],
+      "writes": ["s|colprop|public.profiles.shows_photo.default"],
+      "reads": ["n|tbl|public.profiles", "n|sch|public", "n|col|public.profiles.shows_photo"],
+      "sqlHash": "2ee3f45bba2fd566"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"FollowUpKind\"]",
+      "set": {
+        "values": [
+          "place_exam_skills",
+          "refresh_path",
+          "prepare_goal",
+          "prepare_goal_lessons",
+          "judge_goal_audience",
+          "prepare_mock_supply",
+          "prepare_placement_items",
+          "prepare_level_test_bank",
+          "replenish_level_test_checks",
+          "rebuild_goal_curriculum",
+          "write_lesson",
+          "write_second_take",
+          "classify_mistake_cause",
+          "find_mistake_pattern",
+          "suggest_profile_tools",
+          "draw_tutor_figure",
+          "remember_onboarding",
+          "check_fact_sensitivity",
+          "voice_word",
+          "check_speech_clip",
+          "grade_mock_essays",
+          "write_speaking_paper",
+          "review_alphabet_lesson",
+          "check_upload_visibility",
+          "read_upload",
+          "answer_research_upload",
+          "end_web_plus_beside_store",
+          "ask_to_cancel_second_store_plus",
+          "settle_session_day",
+          "settle_test_out_plans",
+          "expire_person_page",
+          "find_role_brands",
+          "keep_google_photo",
+          "make_chapter_mind_map",
+          "make_mind_map",
+          "prepare_content_fix_media",
+          "voice_content_fix",
+          "write_sentence_orders",
+          "update_lessons_showing",
+          "catch_up_mock_replan",
+          "settle_mock",
+          "research_goal",
+          "repair_exam_graph_plans",
+          "read_brand_document",
+          "write_brand_course",
+          "rewrite_lessons",
+          "read_jobs_page",
+          "write_academy"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"profiles\",\"shows_photo\"]",
+      "set": { "default": "true" }
+    }
+  ]
+}

@@ -2640,7 +2640,7 @@ msgstr "Özet"
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
-msgstr "{count, plural, other {Bu dersten aklında kalacak # nokta}}"
+msgstr "{count, plural, other {Bu dersten aklında kalacak # kavram}}"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

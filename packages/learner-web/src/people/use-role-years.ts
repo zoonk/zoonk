@@ -11,7 +11,8 @@ export function useRoleYears() {
     if (isCurrent) {
       return started
         ? t({
-            description: "The years of a job someone still has. {year} is when it started.",
+            description:
+              "The years of a job someone still has, in a column 12 characters wide. {year} is when it started.",
             message: "{year} – now",
             values: { year: String(started.year) },
           })

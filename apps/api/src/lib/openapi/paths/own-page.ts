@@ -59,7 +59,7 @@ export const ownPagePaths = {
     },
     patch: {
       description:
-        "Changes the words and switches at the top of the page. A photo from another account, such as Google's, can't be shown.",
+        "Changes the words and switches at the top of the page. A photo from the person's Google account, turned on over a public page, shows to others within moments, once it's checked.",
       operationId: "updateOwnPage",
       requestBody: jsonBody(pageDetailsInputSchema),
       responses: writeResponses,

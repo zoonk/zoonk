@@ -1284,18 +1284,25 @@ private struct FreePlanCard: View {
 }
 
 /// Main's `FreeAllowance`: the Free plan a learner is on, leading in the Free card's place, each
-/// allowance drawn as cells with what's left of it.
+/// allowance drawn as cells with what's left of it or, once the cells are empty, the day more comes
+/// back.
 private struct FreeAllowanceCard: View {
   private struct Line: Identifiable {
     let id: String
     let title: Text
     let allowance: Allowance
+    /// Set once it's used up, for one that comes back on a day.
+    var limit: HelpLimit?
   }
 
   private let lines: [Line]
 
   init?(_ plan: PlanAllowance) {
     let items = plan.items?.items ?? []
+
+    func limit(_ kind: LearnerAllowance.Item.Kind) -> HelpLimit? {
+      items.first { $0.kind == kind }?.reachedCap(tier: .free)
+    }
 
     func item(_ kind: LearnerAllowance.Item.Kind, total: (LearnerAllowance.Item) -> Int?)
       -> Allowance?
@@ -1321,7 +1328,7 @@ private struct FreeAllowanceCard: View {
             "Lessons", tableName: "Subscriptions",
             comment:
               "On the Free card of the subscription page, names the lessons a learner can start in 30 days."
-          ), allowance: $0)
+          ), allowance: $0, limit: limit(.lessonStart))
       },
       goals.map {
         Line(
@@ -1339,7 +1346,7 @@ private struct FreeAllowanceCard: View {
             "Uploads today", tableName: "Subscriptions",
             comment:
               "On the Free card of the subscription page, names the files a learner can upload today."
-          ), allowance: $0)
+          ), allowance: $0, limit: limit(.upload))
       },
     ].compactMap(\.self)
 
@@ -1359,12 +1366,15 @@ private struct FreeAllowanceCard: View {
 
               Spacer(minLength: 0)
 
-              Text(
-                "\(line.allowance.left) of \(line.allowance.total) left",
-                tableName: "Subscriptions",
-                comment:
-                  "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”."
-              )
+              OpeningClock(availableAt: line.limit?.availableAt) { now in
+                line.limit?.comesBackDay(now: now).map { Text($0) }
+                  ?? Text(
+                    "\(line.allowance.left) of \(line.allowance.total) left",
+                    tableName: "Subscriptions",
+                    comment:
+                      "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”."
+                  )
+              }
               .typeStyle(.data)
               .foregroundStyle(.mutedForeground)
             }

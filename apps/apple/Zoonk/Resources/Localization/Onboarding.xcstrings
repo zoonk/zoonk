@@ -2,10 +2,10 @@
   "sourceLanguage" : "en",
   "strings" : {
     "**Create a free account** to add a PDF, a photo of your notes or any text to your goal." : {
-      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
+      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up."
     },
     "**Create a free account** to send your material with your goal." : {
-      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
+      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return."
     },
     "%@ level test" : {
       "comment" : "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\"."
@@ -618,9 +618,6 @@
     "Pause another goal to start this one." : {
       "comment" : "Under the one goal a card can't start yet; pausing a goal keeps its progress"
     },
-    "Pause one in All stages, or subscribe to study more at once." : {
-      "comment" : "Pausing a goal keeps its progress"
-    },
     "Personalize" : {
       "comment" : "[personalize] The button that asks the optional questions shaping the plan. Verb."
     },
@@ -816,7 +813,7 @@
     "Start at %@" : {},
     "Start at the beginning of the topic" : {},
     "Start free, no account needed." : {
-      "comment" : "Under a course's level choices for a visitor\nUnder the goal box on a visitor's or a guest's Learn"
+      "comment" : "Under a course's level choices for a visitor\nUnder the goal box on a visitor's Learn"
     },
     "Start here" : {
       "comment" : "Over the first few lessons of a plan that was just made, the first one highlighted."
@@ -1328,6 +1325,12 @@
     },
     "Only your first lesson takes a while." : {
       "comment" : "The buddy while the learner's first lesson is written"
+    },
+    "Pause one in All stages to start another." : {
+      "comment" : "Pausing a goal keeps its progress"
+    },
+    "%@ done" : {
+      "comment" : "After the title of a lesson the learner left halfway: how much of it they did, such as “40% done”."
     }
   },
   "version" : "1.0"

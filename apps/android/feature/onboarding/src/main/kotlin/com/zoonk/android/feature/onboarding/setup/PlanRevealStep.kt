@@ -53,7 +53,15 @@ internal fun ColumnScope.PlanRevealStep(
             followed.stop(if (poll.stopped) poll::restart else onRetryRun)
         }
     val context = LocalSetupWait.current
-    val wait = setupWait(context.firstLesson, plan?.ready == true, readingNotice, planStop ?: context.lessonStop, planRevealed)
+    val wait =
+        setupWait(
+            context.firstLesson,
+            plan?.ready == true,
+            readingNotice,
+            planStop ?: context.lessonStop,
+            planRevealed,
+            context.lessonLimit,
+        )
     var showsPlan by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val show = showsPlan ?: (wait == SetupWait.PlanReady)
     if (showsPlan == null && plan != null) SideEffect { showsPlan = show }
@@ -80,6 +88,7 @@ internal fun ColumnScope.PlanRevealStep(
                     showsPlan = true
                     reveal.see(goal.id.toString())
                 },
+                navigate = navigator::open,
             )
         }
     }

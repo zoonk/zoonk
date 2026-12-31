@@ -796,12 +796,12 @@
             "in": "query",
             "name": "query",
             "schema": {
-              "description": "Words in the course's title",
+              "description": "Words in the course's or the lesson's title",
               "type": "string",
               "minLength": 1,
               "maxLength": 100
             },
-            "description": "Words in the course's title"
+            "description": "Words in the course's or the lesson's title"
           }
         ],
         "responses": {
@@ -22924,7 +22924,7 @@
         }
       },
       "patch": {
-        "description": "Changes the words and switches at the top of the page. A photo from another account, such as Google's, can't be shown.",
+        "description": "Changes the words and switches at the top of the page. A photo from the person's Google account, turned on over a public page, shows to others within moments, once it's checked.",
         "operationId": "updateOwnPage",
         "security": [
           {
@@ -26259,7 +26259,7 @@
         }
       },
       "put": {
-        "description": "Lets others read what the page shows, once its words pass a check. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
+        "description": "Lets others read what the page shows, once its words pass a check. A photo from the person's Google account follows within moments, once it's checked too. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
         "operationId": "publishOwnPage",
         "security": [
           {
@@ -43190,7 +43190,7 @@
               "tr",
               "pl"
             ],
-            "description": "The app's language, which the words around theirs are in"
+            "description": "The app's language. At their own address, a visitor who asks for none of ours reads the words around theirs in it"
           }
         },
         "required": [
@@ -80596,6 +80596,33 @@
               "plus"
             ],
             "description": "The learner's plan"
+          },
+          "unfinishedLesson": {
+            "nullable": true,
+            "description": "The last lesson the learner started outside their goals in the past week and hasn't finished. Going on with it takes no `lessonStart`",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "How much of it is done"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "share",
+              "title"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -80604,7 +80631,8 @@
           "generatedLessons",
           "items",
           "resets",
-          "tier"
+          "tier",
+          "unfinishedLesson"
         ],
         "additionalProperties": false,
         "description": "Free learners share 20 distinct counted lesson starts in a rolling 30 times 24 hours across all goals, including exams. The lessonStart entry returns usedLast30Days, rollingLimit, remaining and availableAt. A refused start returns 402 USAGE_LIMIT_REACHED with details.limit period=rolling30Days and availableAt, so no second read or client date arithmetic is needed. Claims exactly 30 days old are outside the window. Replays of a counted lesson never count again, whatever its age. Automatic preparation is bounded separately by counted starts plus unstarted preparations, and counts toward the learner allowance only when first started. A map explicitly requested by the learner counts each lesson it writes first at map admission. A map bundle uses resource=chapterLessons and returns the instant all its new lessons fit; more than 20 new lessons uses period=total and availableAt=null rather than claiming used lessons. Internal automatic-preparation refusals use resource=lessonPreparation. Every monthly cap uses the same rolling window. Nothing resets on the first of a calendar month. Each item returns rollingLimit, usedLast30Days and availableAt. Conversation amounts are seconds."
@@ -92801,7 +92829,7 @@
               "stopped",
               "writing"
             ],
-            "description": "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
+            "description": "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
           },
           "title": {
             "type": "string"
@@ -100582,7 +100610,7 @@
               "shown",
               "needsUpload"
             ],
-            "description": "`needsUpload` when there's none, or it came from another account, which others never see"
+            "description": "`needsUpload` when they have none. One from their Google account counts as theirs. On a public page others see it within moments, once it's checked as an upload is, and it turns `hidden` when it can't be public"
           },
           "photoUrl": {
             "nullable": true,
@@ -106669,9 +106697,12 @@
           "lesson": {
             "type": "object",
             "properties": {
+              "hold": {
+                "$ref": "#/components/schemas/LessonOneHold"
+              },
               "preparationMinutes": {
                 "nullable": true,
-                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
@@ -106685,7 +106716,7 @@
                   "stopped",
                   "writing"
                 ],
-                "description": "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it"
+                "description": "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it"
               },
               "title": {
                 "nullable": true,
@@ -106694,6 +106725,7 @@
               }
             },
             "required": [
+              "hold",
               "preparationMinutes",
               "state",
               "title"
@@ -106762,6 +106794,75 @@
           "questionsLater",
           "steps",
           "testMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "LessonOneHold": {
+        "nullable": true,
+        "description": "The cap holding lesson 1 before the learner starts it, known before the lesson is. For a guest it also covers a lesson nobody has written that they can't have written: their one new lesson is used (`limit` 1), or the day's AI budget for guests is spent (`period` `day`). Null once it's theirs to start and once the plan was shown",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          },
+          "playsReady": {
+            "type": "boolean",
+            "description": "Whether they can still start a lesson that's already written: a guest can when only their one new lesson, or the day's AI budget for guests, is used up"
+          }
+        },
+        "required": [
+          "limit",
+          "status",
+          "playsReady"
         ],
         "additionalProperties": false
       },

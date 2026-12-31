@@ -108,7 +108,7 @@ function ChosenSubject({
           actions={{
             restore: (areas) => change([{ areas, kind: "restoreAreas" }]),
             setWrittenCadence: (cadence) => change([{ cadence, kind: "setWrittenCadence" }]),
-            write: () => writeNow({ goalId }),
+            write: (taskKey) => writeNow({ goalId, taskKey }),
           }}
           ask={<AskTutorEntry />}
           hrefs={{

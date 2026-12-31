@@ -12,7 +12,7 @@ extension GoalStop {
   }
 
   private var coverLine: String {
-    if let hold { return hold.helpLimit.words(.lessons).said }
+    if let hold { return hold.helpLimit.heldLessonLine }
     if kind == .trickster {
       return String(
         localized: "“Think you know it? Show me.”", table: "Home",
@@ -70,7 +70,6 @@ extension Components.Schemas.Road {
 
 struct LearnStageView<Cover: View>: View {
   @Environment(\.listRowGutter) private var gutter
-  @Environment(\.stacksContent) private var stacks
   @Environment(\.horizontalSizeClass) private var width
   @Environment(AppRouter.self) private var router
   let view: LearnView
@@ -138,32 +137,24 @@ struct LearnStageView<Cover: View>: View {
         .layoutBlock(.graphic)
       }
 
-      AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
-        Group {
-          if let stage {
-            ViewThatFits(in: .horizontal) {
-              HStack {
-                name(stage).fixedSize()
-                subject(stage).fixedSize()
-              }
-              VStack(alignment: .leading) {
-                name(stage)
-                subject(stage)
-              }
+      LearnHeading(leadsToStages: view.goal.kind != .explain) { style in
+        if let stage {
+          ViewThatFits(in: .horizontal) {
+            HStack {
+              name(stage, in: style).fixedSize()
+              subject(stage).fixedSize()
             }
-          } else {
-            Text(selection?.title ?? view.goal.displayName).typeStyle(nameStyle)
-              .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading) {
+              name(stage, in: style)
+              subject(stage)
+            }
           }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, stacks ? 0 : 12)
-        if view.goal.kind != .explain {
-          AllStagesLink()
+        } else {
+          Text(selection?.title ?? view.goal.displayName).typeStyle(style)
+            .accessibilityAddTraits(.isHeader)
         }
       }
       .padding(.top, road == nil ? 0 : width == .regular ? 28 : 10)
-      .padding(.bottom, stacks ? 12 : 0)
       if let pick {
         switch pick.state {
         case .idle, .loading: ProgressView().frame(maxWidth: .infinity)
@@ -212,14 +203,10 @@ struct LearnStageView<Cover: View>: View {
     }
   }
 
-  private var nameStyle: TypeStyle {
-    width == .regular ? .section : .snugReading.weight(.semibold)
-  }
-
-  private func name(_ stage: LearnStage) -> some View {
+  private func name(_ stage: LearnStage, in style: TypeStyle) -> some View {
     Text(withSigns: stage.title)
-      .typeStyle(nameStyle)
-      .wholeWords(stage.title, in: nameStyle)
+      .typeStyle(style)
+      .wholeWords(stage.title, in: style)
       .dynamicTypeSize(...DynamicTypeSize.accessibility2)
       .accessibilityAddTraits(.isHeader)
       .layoutBlock(.heading, text: Text(withSigns: stage.title))
@@ -229,6 +216,28 @@ struct LearnStageView<Cover: View>: View {
     if let subject = stage.subject {
       Text(subject).chip(wraps: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
+  }
+}
+
+/// What Learn is on, the stage or a new plan's lesson 1, with "All stages" across from it.
+struct LearnHeading<Name: View>: View {
+  var leadsToStages = true
+  @ViewBuilder let name: (TypeStyle) -> Name
+
+  @Environment(\.stacksContent) private var stacks
+  @Environment(\.horizontalSizeClass) private var width
+
+  var body: some View {
+    AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
+      Group { name(width == .regular ? .section : .snugReading.weight(.semibold)) }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, stacks ? 0 : 12)
+
+      if leadsToStages {
+        AllStagesLink()
+      }
+    }
+    .padding(.bottom, stacks ? 12 : 0)
   }
 }
 

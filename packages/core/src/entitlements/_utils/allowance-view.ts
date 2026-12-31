@@ -12,6 +12,8 @@ import { getUsageResets } from "./usage-periods";
 
 type Usage = { day: number; rolling: number; total: number };
 
+type PlanAllowance = Omit<Allowance, "unfinishedLesson">;
+
 function getRemaining({
   item,
   usage,
@@ -87,7 +89,7 @@ export function toAllowance({
   unpaid?: { tier: EntitlementTier; totals: UsageTotals };
   tier: EntitlementTier;
   totals: UsageTotals;
-}): Allowance {
+}): PlanAllowance {
   const generatedLimit = getUsageRule({ kind: "lessonStart", tier }).generatedTotal;
 
   return {
@@ -123,7 +125,7 @@ function toShownItem(item: AllowanceItem): AllowanceItem {
 }
 
 /** Reads as unused until a limit is close enough for a screen to show it. */
-export function toShownAllowance(allowance: Allowance): Allowance {
+export function toShownAllowance(allowance: PlanAllowance): PlanAllowance {
   const { activeGoals, generatedLessons, items } = allowance;
   const isFull = activeGoals.limit !== null && activeGoals.used >= activeGoals.limit;
 

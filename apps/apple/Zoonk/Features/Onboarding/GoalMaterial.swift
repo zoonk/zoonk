@@ -1153,14 +1153,14 @@ struct MaterialBoxNotes: View {
         localized: "**Create a free account** to send your material with your goal.",
         table: "Onboarding",
         comment:
-          "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
+          "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return."
       )
       : AttributedString(
         localized:
           "**Create a free account** to add a PDF, a photo of your notes or any text to your goal.",
         table: "Onboarding",
         comment:
-          "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
+          "Under the goal box when a visitor without an account adds material. The link opens sign-up."
       )
   }
 

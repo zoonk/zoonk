@@ -14,7 +14,6 @@ import com.zoonk.android.feature.goalcontent.SubjectActions
 import com.zoonk.android.feature.goalcontent.TopicGroup
 import com.zoonk.android.feature.goalcontent.TopicGroupRow
 import com.zoonk.android.feature.mindmaps.isDrawing
-import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.GoalPreparation
@@ -39,24 +38,18 @@ class PlanScreensUnknownValuesTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun howReadyALearnerIsKeepsItsNumbersAndSaysToKeepGoing() {
+    fun howReadyALearnerIsKeepsItsNumbers() {
         val shown = ShownWords(compose)
-        val summary = learnerSummary()
-        val page = PlanPageState(summary.goals.first(), learnPlan(), summary)
 
         fun words(progress: GoalProgress) =
-            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), PlanLinks(rememberAppNavigator(), page)) }
+            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), next = null, onOpenLearn = {}) }
 
         val known = progress()
         val plain = words(known)
         val stage = unknownValue<GoalPreparation>("GoalPreparation.stage").stage
         assertEquals(plain, words(known.copy(preparation = known.preparation?.copy(stage = stage))))
         assertEquals(plain, words(known.copy(goal = unknownValue<GoalProgress>("GoalProgress.goal.kind").goal)))
-
-        val rule = unknownValue<GoalProgress>("GoalProgress.stillNeeded.rule").stillNeeded.rule
-        val newRule = words(known.copy(stillNeeded = known.stillNeeded.copy(left = 3, rule = rule)))
-        assertTrue(appString(R.string.plan_next_keep_going) in newRule)
-        assertFalse(appString(R.string.plan_next_topics_count_most) in newRule)
+        assertEquals(plain, words(known.copy(stillNeeded = unknownValue<GoalProgress>("GoalProgress.stillNeeded.rule").stillNeeded)))
     }
 
     @Test

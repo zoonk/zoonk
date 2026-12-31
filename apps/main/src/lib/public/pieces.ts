@@ -78,7 +78,7 @@ export const SCREEN_PIECES = {
   personCode: { screen: "person-code" },
   personInterests: { screen: "person-interests" },
   personJob: { screen: "person-job" },
-  personPage: { screen: "person-page" },
+  personPage: { screen: "person-page", through: "[data-slot=timeline-role]:nth-child(2)" },
   personProjects: { screen: "person-projects" },
   personSkill: { screen: "person-skill" },
   personSkills: { screen: "person-skills" },

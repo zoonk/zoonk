@@ -9,7 +9,7 @@ import { EnterLink } from "../_components/enter-button";
 import { KindIcon } from "../_components/kind-tile";
 import { LessonAllowance } from "../_components/lesson-allowance";
 import { AllowanceCells } from "../_components/limit-row";
-import { useComesBackDay, useLimitLabels } from "../_components/limit-row-words";
+import { useComesBackDay, useLeftWords, useLimitLabels } from "../_components/limit-row-words";
 import {
   ListGroup,
   ListRowBody,
@@ -66,25 +66,13 @@ const ROW_CLASS = "border-t empty:hidden";
 /** Beside the stage a row's ring is as wide as the missions' marks, so their words start on one edge. */
 const ASIDE_ROWS_CLASS = "empty:hidden **:data-[slot=missions-ring]:size-4";
 
-function useLessonsLeftWords() {
-  const t = useExtracted();
-
-  return (left: number): string =>
-    t({
-      description:
-        "On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.",
-      message: "{count, plural, one {# left} other {# left}}",
-      values: { count: left },
-    });
-}
-
 /** The free lessons, from three left: cells, what's left or the day more come back. */
 function AllowanceRow() {
   const t = useExtracted();
   const { learn } = useHome();
   const labels = useLimitLabels();
   const shown = getLessonAllowance(learn);
-  const leftWords = useLessonsLeftWords();
+  const leftWords = useLeftWords();
   const comesBack = useComesBackDay(shown?.limit ?? { status: "signUpRequired" });
   const routes = useLearnRoutes();
 

@@ -2337,7 +2337,7 @@ msgstr "聞き取った内容"
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
-msgstr "要点を{met}項目押さえています（{total, plural, =0 {#項目中} other {#項目のうち}}）"
+msgstr "要点{met}項目（{total, plural, =0 {全#項目} other {全#項目}}）"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"

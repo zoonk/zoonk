@@ -2230,13 +2230,6 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Alterar a ordem"
 
-#. Over the fields of a job somebody has or had, on their own page.
-#: src/people/own/own-experience.tsx
-#: src/people/own/use-role-words.ts
-msgctxt "ljLu0h"
-msgid "Add your work"
-msgstr "Adicionar seu trabalho"
-
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/use-role-words.ts
@@ -2244,11 +2237,12 @@ msgctxt "Tr1V9V"
 msgid "Add a school"
 msgstr "Adicionar uma escola"
 
-#. On one's own page, under the jobs and schools that are there.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
-msgctxt "6DKanM"
-msgid "Add a job or school"
-msgstr "Adicionar trabalho ou escola"
+#: src/people/own/use-role-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Adicionar seu trabalho"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
@@ -2959,6 +2953,12 @@ msgctxt "DWiuWa"
 msgid "Learn {skill}"
 msgstr "Aprender {skill}"
 
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/people/use-education-name.ts
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "Formação"
+
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.0ceNqw"
@@ -3025,7 +3025,7 @@ msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
 msgstr "Aprender a fazer algo como “{title}”"
 
-#. The years of a job someone still has. {year} is when it started.
+#. The years of a job someone still has, in a column 12 characters wide. {year} is when it started.
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"

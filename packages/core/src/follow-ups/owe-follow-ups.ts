@@ -98,6 +98,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "endWebPlusBesideStore":
       return "webPlus";
     case "expirePersonPage":
+    case "keepGooglePhoto":
       return "page";
     case "suggestProfileTools":
       return "profile";

@@ -495,9 +495,6 @@
     "You’ve made all the maps you can without an account." : {
       "comment" : "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can."
     },
-    "You’ve used your mind maps. Subscribe to make this one now." : {
-      "comment" : "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows."
-    },
     "Your mind map" : {
       "comment" : "A map's title before its request is read"
     },

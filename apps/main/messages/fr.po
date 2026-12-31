@@ -1184,7 +1184,7 @@ msgstr "30 derniers jours"
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "Ac01M1"
 msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, one {À 100 %% pendant # jour} other {À 100 %% pendant # jours}}"
+msgstr "{count, plural, one {Pleine pendant # jour} many {Pleine pendant # jours} other {Pleine pendant # jours}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"

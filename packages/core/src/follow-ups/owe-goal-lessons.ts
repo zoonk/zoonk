@@ -92,16 +92,18 @@ export async function oweOpeningLessons(
 
 /**
  * A guest is written lesson 1 only, so the account they make to keep going asks for the next
- * lessons of the goals they brought, in the link's transaction. Returns whether it owes work, for
- * the link to start once it commits.
+ * lessons of the goals they brought, in the link's transaction. A lesson 1 nobody was let write for
+ * the guest is asked for on its own, so it doesn't wait for a plan still being made. Returns whether
+ * it owes work, for the link to start once it commits.
  */
 export async function recordPlannedGoalLessons(
   client: TransactionClient,
   { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<boolean> {
   const goals = await client.query.goals.findMany({
-    columns: { id: true },
+    columns: { id: true, planRevealedAt: true },
     where: { id: { in: [...goalIds] }, kind: { ne: "explain" }, status: "active", userId },
+    with: { openingLesson: { columns: { contentStatus: true, id: true } } },
   });
 
   const followUps: FollowUp[] = [];
@@ -112,6 +114,10 @@ export async function recordPlannedGoalLessons(
 
     if (lessonsAskedAt !== null) {
       followUps.push({ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" });
+    }
+
+    if (goal.openingLesson?.contentStatus === "pending" && !goal.planRevealedAt) {
+      followUps.push({ input: { lessonId: goal.openingLesson.id }, kind: "writeLesson" });
     }
   }
 

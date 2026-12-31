@@ -49,7 +49,10 @@ export const profiles = pgTable(
     cvRunId: text("cv_run_id"),
     /** Off keeps search engines away from every address the page has. */
     isSearchable: boolean("is_searchable").default(true).notNull(),
-    /** The app's language when they published it, which the words around theirs are in at their own address. */
+    /**
+     * The app's language when they published it. At their own address, a visitor who asks for none of
+     * ours reads the words around theirs in it.
+     */
     language: varchar({ length: 10 }),
     line: text(),
     /** Filling their page stopped being offered: they did it all or skipped it. It never comes back. */
@@ -60,7 +63,7 @@ export const profiles = pgTable(
     removedAt: timestamp("removed_at", { precision: 3 }),
     removedReason: reportReason("removed_reason"),
     showsBelt: boolean("shows_belt").default(true).notNull(),
-    showsPhoto: boolean("shows_photo").default(false).notNull(),
+    showsPhoto: boolean("shows_photo").default(true).notNull(),
     /** Off keeps `place` for its owner alone. */
     showsPlace: boolean("shows_place").default(true).notNull(),
     userId: uuid("user_id").primaryKey(),

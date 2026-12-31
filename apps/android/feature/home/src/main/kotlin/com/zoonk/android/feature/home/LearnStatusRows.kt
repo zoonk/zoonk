@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -13,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -32,12 +30,12 @@ import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.stopQuestionCount
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.session.toPathStop
+import com.zoonk.android.feature.subscription.AllowanceLeft
 import com.zoonk.android.feature.subscription.LessonAllowance
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
-import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
@@ -53,8 +51,6 @@ import com.zoonk.android.ui.components.comesBackDay
 import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnQuietRow
 import com.zoonk.api.models.OnboardingMissions
 
@@ -182,10 +178,7 @@ private fun LimitRow(
     onSubscribe: () -> Unit,
 ) {
     val label = stringResource(R.string.limit_free_lessons)
-    val locale = currentLocale()
-    val whenWords =
-        shown.limit?.let { comesBackDay(it) }
-            ?: pluralStringResource(R.plurals.limit_left, shown.left, formatNumber(shown.left.toDouble(), locale))
+    val back = shown.limit?.let { comesBackDay(it) }
 
     SheetRow(
         title = label,
@@ -196,16 +189,7 @@ private fun LimitRow(
                 onClick = open,
                 leadingIsGlyph = false,
                 leading = { RowPicture { PlaceMark(R.drawable.ic_lock) } },
-                meta = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        AllowanceCells(shown.left, shown.total)
-                        Text(
-                            whenWords,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                        )
-                    }
-                },
+                meta = { if (back == null) AllowanceLeft(shown) else AllowanceLeft(shown, back) },
             )
         },
         opened = opened,

@@ -4761,121 +4761,121 @@
     "personPage": {
       "de": {
         "dark": {
-          "height": 1806,
-          "src": "/marketing/stills/personPage/de-dark-a330b518.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/de-dark-46eb71df.webp",
           "width": 1080
         },
         "light": {
-          "height": 1806,
-          "src": "/marketing/stills/personPage/de-light-45d25e27.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/de-light-13188862.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
-          "height": 1689,
-          "src": "/marketing/stills/personPage/en-dark-b72a0d2f.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/en-dark-94050cae.webp",
           "width": 1080
         },
         "light": {
-          "height": 1689,
-          "src": "/marketing/stills/personPage/en-light-6bfe83bd.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/en-light-fbd46975.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
-          "height": 1860,
-          "src": "/marketing/stills/personPage/es-dark-6b212031.webp",
+          "height": 1473,
+          "src": "/marketing/stills/personPage/es-dark-3e28444d.webp",
           "width": 1080
         },
         "light": {
-          "height": 1860,
-          "src": "/marketing/stills/personPage/es-light-5a125a03.webp",
+          "height": 1473,
+          "src": "/marketing/stills/personPage/es-light-9f5c95e2.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
-          "height": 1866,
-          "src": "/marketing/stills/personPage/fr-dark-bd5e4ca6.webp",
+          "height": 1542,
+          "src": "/marketing/stills/personPage/fr-dark-2b809168.webp",
           "width": 1080
         },
         "light": {
-          "height": 1866,
-          "src": "/marketing/stills/personPage/fr-light-49fba87e.webp",
+          "height": 1542,
+          "src": "/marketing/stills/personPage/fr-light-d50bd841.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
-          "height": 1800,
-          "src": "/marketing/stills/personPage/it-dark-ed9cb3c2.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/it-dark-84f2b93d.webp",
           "width": 1080
         },
         "light": {
-          "height": 1800,
-          "src": "/marketing/stills/personPage/it-light-346faa24.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/it-light-5acf736f.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
-          "height": 1749,
-          "src": "/marketing/stills/personPage/ja-dark-eab4e1d2.webp",
+          "height": 1473,
+          "src": "/marketing/stills/personPage/ja-dark-b2c83aa2.webp",
           "width": 1080
         },
         "light": {
-          "height": 1749,
-          "src": "/marketing/stills/personPage/ja-light-9f532bdc.webp",
+          "height": 1473,
+          "src": "/marketing/stills/personPage/ja-light-f68f58c9.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
-          "height": 1629,
-          "src": "/marketing/stills/personPage/ko-dark-61345462.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/ko-dark-1a40e738.webp",
           "width": 1080
         },
         "light": {
-          "height": 1629,
-          "src": "/marketing/stills/personPage/ko-light-6d2be6a8.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/ko-light-1f6cf3a6.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
-          "height": 1689,
-          "src": "/marketing/stills/personPage/pl-dark-e0a9076f.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/pl-dark-47e44fec.webp",
           "width": 1080
         },
         "light": {
-          "height": 1689,
-          "src": "/marketing/stills/personPage/pl-light-0286a11b.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/pl-light-f17831a5.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
-          "height": 1749,
-          "src": "/marketing/stills/personPage/pt-dark-b1ea89b7.webp",
+          "height": 1473,
+          "src": "/marketing/stills/personPage/pt-dark-01c1ae60.webp",
           "width": 1080
         },
         "light": {
-          "height": 1749,
-          "src": "/marketing/stills/personPage/pt-light-60dff259.webp",
+          "height": 1473,
+          "src": "/marketing/stills/personPage/pt-light-3ce84e02.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
-          "height": 1689,
-          "src": "/marketing/stills/personPage/tr-dark-045d9491.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/tr-dark-d348724d.webp",
           "width": 1080
         },
         "light": {
-          "height": 1689,
-          "src": "/marketing/stills/personPage/tr-light-6472187a.webp",
+          "height": 1413,
+          "src": "/marketing/stills/personPage/tr-light-1d8c69b6.webp",
           "width": 1080
         }
       }
