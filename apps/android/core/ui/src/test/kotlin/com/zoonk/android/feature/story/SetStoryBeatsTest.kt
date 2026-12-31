@@ -19,6 +19,19 @@ class SetStoryBeatsTest {
         ApiJson.decodeFromJsonElement<StudyBlockCompletion>(stories.getValue(name)).storyBeats(StoryTask.Learn)
 
     @Test
+    fun theLastLessonShowsItsChecksThenTheShareOfTheGoalStudied() {
+        val story = beats("stage-end-exam")
+        val done = requireNotNull((story.first() as StoryBeat.Done).stage)
+        val end = requireNotNull((story.last() as StoryBeat.Block).stage)
+        assertEquals(58L, done.goalLessonsDone)
+        assertEquals(done.lessonsTotal, done.lessonsDone)
+        assertEquals(done.number, end.number)
+        assertEquals(0.1415, end.goal.after, 0.00001)
+        assertEquals(17L, end.road.current?.number)
+        assertNull((beats("explanation-end").last() as StoryBeat.Block).stage)
+    }
+
+    @Test
     fun theWeekClosesTodaysRingAndAsksForAReminderOnlyWhenCoreSaysSo() {
         val plain = beats("first-lesson-of-the-day").last() as StoryBeat.Week
         assertEquals(2, plain.week.daysStudied)

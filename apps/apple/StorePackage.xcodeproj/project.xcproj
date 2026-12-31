@@ -1,0 +1,57 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "en",
+    ],
+  },
+  "files": [
+    {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/Zoonk.app", "id": "5A0A02000000000000000001", "type": "wrapper.application", "index": false },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "Zoonk",
+      "id": "5A0A02010000000000000001",
+      "product": "Products/Zoonk.app",
+      "product-type": "application",
+      "build-phases": [
+        {
+          "kind": "script",
+          "name": "Copy the Compiled App",
+          "output-paths": [
+            "$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+          ],
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": "scripts/copy-store-app.sh",
+        },
+      ],
+      "build-settings": {
+        "ALWAYS_SEARCH_USER_PATHS": "NO",
+        "CODE_SIGN_ENTITLEMENTS": "Zoonk/Zoonk.entitlements",
+        "DEBUG_INFORMATION_FORMAT": "dwarf",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        "GENERATE_INFOPLIST_FILE": "NO",
+        "INFOPLIST_FILE": "$(STORE_APP)/Info.plist",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.zoonk",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "STRIP_INSTALLED_PRODUCT": "NO",
+        "SUPPORTED_PLATFORMS": "iphoneos",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    },
+  ],
+  "last-upgrade": "27.0",
+}

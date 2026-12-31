@@ -1,5 +1,6 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
+import { type listenToGptLiveSession } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-sideband";
 import { type LiveCallPurpose } from "@zoonk/ai/tasks/live-calls/live-call-purpose";
 import { type ConversationTurn } from "../conversation-turn-contract";
 import { type LiveCallBrief } from "../live-call-owner";
@@ -44,6 +45,11 @@ export type LiveCallProvider = {
   describeUsage: (usage: LiveCallUsage) => AiGeneration;
   getCostMicros: (seconds: number, purpose: LiveCallPurpose) => number;
   isAvailable: () => boolean;
+  /**
+   * Hears a call from the provider itself, whatever its app says of it, until it's over. Null where
+   * a call takes one connection, which is its app's, so our server never knows what was said.
+   */
+  listen: typeof listenToGptLiveSession | null;
   /**
    * Where `close` cuts off whoever is on the call: whether someone may be, without touching it. Null
    * where only the app can end a call, so `close` says it.

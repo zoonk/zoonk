@@ -86,11 +86,19 @@ export type LanguageSkillLevel = typeof languageSkillLevels.$inferSelect;
 export const learnerWords = pgTable(
   "learner_words",
   {
+    /** Null for a word learned before words had a schedule and never recalled since. */
+    dueOn: date("due_on", { mode: "date" }),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
     learnedAt: timestamp("learned_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /**
+     * The learner's last local day they had to come up with it, right or wrong; null until then.
+     */
+    recalledOn: date("recalled_on", { mode: "date" }),
+    /** How far along `WORD_INTERVAL_DAYS` it is. */
+    stage: smallint().default(0).notNull(),
     text: text().notNull(),
     userId: uuid("user_id").notNull(),
     wordId: uuid("word_id").notNull(),

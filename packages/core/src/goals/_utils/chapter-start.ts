@@ -1,13 +1,9 @@
-import {
-  type CourseLevel,
-  type Filter,
-  type TransactionClient,
-  asc,
-  db,
-  type tables,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, type tables } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import "server-only";
+import { loadStartChapters } from "../../language/aims/course-start";
+import { type LanguageStart } from "../../language/aims/language-aims";
+import { AIM_BANDS } from "../../language/aims/language-bands";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
@@ -118,24 +114,30 @@ export async function findChapterStart({
     : null;
 }
 
-export async function findBandOpening({
-  courseId,
-  isLanguage,
-  level,
-  ...from
-}: Omit<Parameters<typeof findChapterStart>[0], "where"> & {
-  courseId: string;
-  isLanguage: boolean;
-  level: CourseLevel;
-}) {
-  const band = { courseId, level };
+type OpeningSearch = Omit<Parameters<typeof findChapterStart>[0], "where"> & { courseId: string };
 
-  const spoken = isLanguage
-    ? await findChapterStart({
-        ...from,
-        where: { ...band, chapter: { goalSkills: { skill: { mainMode: "spokenInteraction" } } } },
-      })
-    : null;
+/** A language opens where its plan starts, on the first chapter learners talk through. */
+export async function findLanguageOpening({
+  start,
+  ...search
+}: OpeningSearch & { start: LanguageStart }) {
+  const { courseId, ...from } = search;
 
-  return spoken ?? findChapterStart({ ...from, where: band });
+  const chapters =
+    start === "A2" ? await loadStartChapters({ client: from.client, courseId }) : null;
+
+  const ahead = chapters?.flatMap(({ chapterId, passed }) => (passed ? [] : [chapterId]));
+
+  const band: Filter<"courseChapters"> = {
+    courseId,
+    level: AIM_BANDS[start],
+    ...(ahead && { chapterId: { in: ahead } }),
+  };
+
+  const spoken = { chapter: { goalSkills: { skill: { mainMode: "spokenInteraction" } } } } as const;
+
+  return (
+    (await findChapterStart({ ...from, where: { AND: [band, spoken] } })) ??
+    findChapterStart({ ...from, where: band })
+  );
 }

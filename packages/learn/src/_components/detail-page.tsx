@@ -141,7 +141,7 @@ export function DetailAsideSection({
   titleId: string;
 }) {
   return (
-    <PageSection aria-labelledby={titleId} className={cn("gap-2.5", className)}>
+    <PageSection aria-labelledby={titleId} className={className}>
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>{title}</PageSectionTitle>
       </PageSectionHeader>

@@ -9,15 +9,15 @@ import { type ListeningPart } from "./listening-parts";
 import { loadListeningSkills } from "./listening-skills";
 import { MAX_SETS_PER_PART, getPartSetsFilter, pickListeningSets } from "./pick-listening-sets";
 
-type PartInput = { mockOnly?: boolean; exam: ListeningExam; part: ListeningPart };
+type PartInput = { heldFor?: "mock" | "test" | null; exam: ListeningExam; part: ListeningPart };
 
 export type PartsToPrepare = { exam: ListeningExam; parts: ListeningPart[] };
 
-function getFilter({ exam, part, mockOnly }: PartInput) {
+function getFilter({ exam, part, heldFor }: PartInput) {
   return getPartSetsFilter({
     examBlueprintId: exam.blueprintId,
+    heldFor,
     language: exam.language,
-    mockOnly,
     scriptLanguage: exam.scriptLanguage,
     task: part.task,
   });
@@ -36,7 +36,7 @@ export async function findUnvoicedPartSet(input: PartInput): Promise<string | nu
 /** Internal workflow bridge for shared content; callers must supply a trusted exam. */
 export async function writePartSet({
   analytics,
-  mockOnly = false,
+  heldFor = null,
   exam,
   part,
   serviceTier,
@@ -44,7 +44,7 @@ export async function writePartSet({
   ItemSetToStore<WrittenSetItem> | "flawed" | null
 > {
   const [stored, skills] = await Promise.all([
-    db.$count(tables.itemSets, matching.itemSets(getFilter({ exam, mockOnly, part }))),
+    db.$count(tables.itemSets, matching.itemSets(getFilter({ exam, heldFor, part }))),
     loadListeningSkills({
       examBlueprintId: exam.blueprintId,
       language: exam.language,
@@ -52,7 +52,7 @@ export async function writePartSet({
     }),
   ]);
 
-  if (!mockOnly && stored >= MAX_SETS_PER_PART) {
+  if (!heldFor && stored >= MAX_SETS_PER_PART) {
     return null;
   }
 
@@ -68,7 +68,7 @@ export async function writePartSet({
 
   return !set || set === "flawed"
     ? set
-    : { ...set, ...(mockOnly && { minItems: part.count }), mockOnly };
+    : { ...set, ...(heldFor && { minItems: part.count }), heldFor };
 }
 
 async function listUnvoicedParts(exam: ListeningExam): Promise<ListeningPart[]> {

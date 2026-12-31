@@ -95,8 +95,12 @@
       justify-content: space-between;
     }
 
-    &:has(+ :popover-open) svg {
-      rotate: 180deg;
+    &:has(+ :popover-open) {
+      --chevron-turn: 180deg;
+    }
+
+    & svg {
+      rotate: var(--chevron-turn, none);
     }
   }
 }
@@ -183,11 +187,11 @@
     @media (width < 64rem) {
       margin-block: 16px;
     }
+  }
 
-    & > a {
-      @apply hit-area;
-      position: relative;
-    }
+  & ul > li > :is(a:first-child, a:first-child ~ a) {
+    @apply hit-area;
+    position: relative;
   }
 
   & a {

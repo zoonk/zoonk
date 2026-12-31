@@ -19,10 +19,14 @@ const OWNERS: Record<string, string> = {
     "A page of the account sheet's stack, as the profile is; the session store finishes a deletion it leaves.",
   "Features/Account/AccountSheet.swift: signingOut":
     "The account sheet, which holds the PaneBeside its settings list is in.",
-  "Features/Account/EmailLoginView.swift: request":
+  "Features/Account/EmailLoginView.swift: codeEntry, request":
     "A page of the account sheet's stack, as the profile is; the session store finishes a sign-in it leaves.",
   "Features/Account/LoginView.swift: signingIn":
     "A page of the account sheet's stack, or its root; the session store finishes a sign-in it leaves.",
+  "Features/Account/PasskeyOfferView.swift: creating":
+    "Signing up's last step, the account sheet's root: only Skip and a new passkey leave it, and the store still saves a passkey the device made.",
+  "Features/Account/PasskeysSection.swift: visit.changes":
+    "Attached to the profile (passkeysVisit), a page of the account sheet's stack, above the rows; the store finishes a change it leaves.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Play/PlayBlock.swift: finishing, set":
@@ -32,11 +36,15 @@ const OWNERS: Record<string, string> = {
   "Features/Brands/AskScreen.swift: composer, work":
     "What someone brought to a company, a task with no split; its notice is a sheet over it.",
   "Features/Brands/BrandScreen.swift: composer":
-    "A brand's page has no split; files on their way keep going under what the box opened.",
+    "The brand page holds its composer above the split. Its files keep going under what the box opened.",
+  "Features/Brands/BrandScreen.swift: people.next":
+    "The brand page holds the search and its next page above the split.",
   "Features/Brands/CompanyPlan.swift: start":
     "Starting a plan with a company (companyPlanStart), attached to a course's page, a job's page and the goal that names a job, none with a split.",
   "Features/Brands/FollowButton.swift: visit":
     "A page's visit for follows (followVisit), attached to Brands and a brand's page above their layouts; the store finishes a follow.",
+  "Features/Brands/ProductScreen.swift: people.next":
+    "The product screen keeps its list request above the split.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":
     "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
@@ -46,7 +54,7 @@ const OWNERS: Record<string, string> = {
   "Features/Country/CountryPickerSheet.swift: request":
     "The country sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
-    "Today and the catalog pages hold the switch above the goal or pane it replaces.",
+    "Learn and the catalog pages hold the switch above the goal or pane it replaces.",
   "Features/Essay/EssayScreen.swift: closing, finishing":
     "A written task's screen has no split; closing it is leaving the task.",
   "Features/Essay/WritingAnswerScreen.swift: rewriting":
@@ -68,6 +76,15 @@ const OWNERS: Record<string, string> = {
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
+  "Features/Home/LearnGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":
+    "An active goal's Learn, which holds its PaneBeside: the notices and their requests sit in its panes.",
+  "Features/Home/LearnGoalView.swift: uploadComposer":
+    "The same page, whose files on their way keep going under a lesson opened from it.",
+  "Features/Home/LearnScreen.swift: composer":
+    "Learn with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
+  "Features/Home/LearnScreen.swift: goalSwitch, resuming": "A paused goal's Learn has no split.",
+  "Features/Home/StudySkipOptions.swift: action":
+    "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
   "Features/MindMaps/LinkedMindMapScreen.swift: maker":
     "A linked map's page, a task with no split; closing it is leaving the map.",
   "Features/MindMaps/LinkedMindMapScreen.swift: saving":
@@ -79,7 +96,7 @@ const OWNERS: Record<string, string> = {
   "Features/MindMaps/OwnMindMapScreen.swift: deleting, maker, sharing, stopping":
     "A learner's map, a task with no split; closing it is leaving the map.",
   "Features/Missions/OnboardingMissionsRow.swift: request":
-    "The missions sheet, presented over Today; closing it ends its skips' outcome, and the write itself still saves.",
+    "The missions sheet, presented over Learn; closing it ends its skips' outcome, and the write itself still saves.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Mock/MockResultView.swift: export":
     "The mock report holds the export above its steps and split until the report closes.",
@@ -97,28 +114,34 @@ const OWNERS: Record<string, string> = {
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanRevealParts.swift: revealStart":
-    "Today or Plan itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
+    "Learn or Full plan itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
     "Leaving the draft's buddy question ends its retry and continuation. The store finishes the write.",
+  "Features/People/OwnPageScreen.swift: reading, request, review, switches":
+    "The page above its split follows the import and shows the result of a save, a switch or a review request. LearnerSaves finishes the writes.",
+  "Features/People/PageEditor.swift: request":
+    "The edit form in its own sheet. LearnerSaves finishes its edits.",
+  "Features/People/PageEditor.swift: request #2":
+    "The photo sheet. LearnerSaves finishes a change to the photo.",
+  "Features/People/PageEditor.swift: request #3":
+    "The CV sheet starts the import. The page follows it after the sheet closes.",
+  "Features/People/PageMissionRow.swift: request":
+    "The checklist sheet above Learn's panes. LearnerSaves finishes skipping the checklist.",
+  "Features/People/PagePublication.swift: request":
+    "The publication sheet above the page's split. LearnerSaves finishes the change.",
+  "Features/People/PersonScreen.swift: blocking, following":
+    "The visitor's page holds both actions above its split. LearnerSaves finishes them.",
+  "Features/People/PersonScreen.swift: request":
+    "The destination for a missing or blocked page has no split. LearnerSaves finishes unblocking.",
+  "Features/People/PersonScreen.swift: request #2":
+    "The privacy list keeps its identity in Settings. LearnerSaves finishes unblocking.",
+  "Features/People/PersonScreen.swift: request #3":
+    "The report sheet above the page, which closes on a successful send.",
   "Features/PlacementTest/LevelTestFlow.swift: tasks, undoRequest": "The level test has no split.",
   "Features/PlacementTest/PlacementTestFlow.swift: tasks, undoRequest":
     "The test taken from the plan has no split.",
-  "Features/Plan/AdjustPlanSheet.swift: audience, editor, scriptSave":
-    "The Adjust plan sheet, presented above the Plan's split.",
-  "Features/Plan/ExamDateSheet.swift: editor":
-    "The exam date's own sheet, presented above the Plan's split or Adjust plan: closing it is leaving.",
-  "Features/Plan/GoalOptionsToolbar.swift: changes": "The Plan's options, applied above its split.",
-  "Features/Plan/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
-  "Features/Plan/LanguageVariety.swift: request":
-    "The language's sheet itself: closing it is leaving, and the pick saves anyway.",
-  "Features/Plan/PlanBasesView.swift: saving":
-    "In the Adjust plan sheet, presented above the Plan's split.",
-  "Features/Plan/PlanFocusSheet.swift: editor":
-    "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
-  "Features/Plan/PlanScreen.swift: addBack.request, alphabetSkip, decisions, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
-    "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
   "Features/Player/Views/LessonEndViews.swift: offerDismissal":
     "The lesson's end, which holds its PaneSplit; a task over it keeps the offer's answer.",
@@ -159,15 +182,29 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/SharedCompanies.swift: stopping":
     "Privacy's companies, on the same page; the store finishes a stop.",
-  "Features/Today/StudySkipOptions.swift: action":
-    "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":
-    "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
-  "Features/Today/TodayGoalView.swift: uploadComposer":
-    "The same page, whose files on their way keep going under a lesson opened from it.",
-  "Features/Today/TodayScreen.swift: composer":
-    "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
-  "Features/Today/TodayScreen.swift: goalSwitch, resuming": "A paused goal's Today has no split.",
+  "Features/SkillTest/SkillTestEnd.swift: showing":
+    "The result holds the request to show a skill. Leaving it ends the jump to the page, while the learner’s edit still saves.",
+  "Features/SkillTest/SkillTestRun.swift: request, saving":
+    "The sitting owns answers and drafts above every question and split. Leaving it drops the responses, while LearnerSaves finishes the writes.",
+  "Features/SkillTest/SkillTestScreen.swift: starting":
+    "The offer owns the start. A reply after leaving it cannot open a sitting.",
+  "Features/SkillTest/SkillTestTalk.swift: call, connecting":
+    "Leaving the spoken part ends its connection and the use of the microphone, including a connection still starting.",
+  "Features/Stages/AdjustPlanSheet.swift: audience, editor, scriptSave":
+    "The Adjust plan sheet, presented above the Plan's split.",
+  "Features/Stages/ExamDateSheet.swift: editor":
+    "The exam date's own sheet, presented above the Plan's split or Adjust plan: closing it is leaving.",
+  "Features/Stages/GoalOptionsToolbar.swift: changes":
+    "The Plan's options, applied above its split.",
+  "Features/Stages/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
+  "Features/Stages/LanguageVariety.swift: request":
+    "The language's sheet itself: closing it is leaving, and the pick saves anyway.",
+  "Features/Stages/PlanBasesView.swift: saving":
+    "In the Adjust plan sheet, presented above the Plan's split.",
+  "Features/Stages/PlanFocusSheet.swift: editor":
+    "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
+  "Features/Stages/StagesScreen.swift: addBack.request, alphabetSkip, decisions, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
+    "The Plan, which holds its PaneSplit.",
   "Features/Tutor/TutorThreadView.swift: decisions":
     "The conversation holds what its cards' answers are waiting for above its lazy turns.",
   "Features/Tutor/TutorTurnView.swift: blockOpen":
@@ -180,8 +217,7 @@ const OWNERS: Record<string, string> = {
     "The live call, above the split ConversationLiveView draws.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
-  "Features/Voice/Speaking/SpeakingScreen.swift: more":
-    "The speaking hub owns history pagination above its PaneSplit.",
+  "Features/Voice/Speaking/SpeakingCallsScreen.swift: more": "Your calls, a page with no split.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",

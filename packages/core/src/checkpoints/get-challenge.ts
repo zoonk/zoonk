@@ -1,9 +1,13 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import "server-only";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { countChallengeWins } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { readPathItem } from "../plans/path/build-path";
-import { listPathStages } from "../plans/path/path-stages";
+import { findClosedStage } from "../plans/path/stages";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type CheckpointKind } from "../sessions/brain-power";
 import { countBlockRecordings } from "./_utils/boss-recordings";
@@ -42,10 +46,8 @@ function getChallengePassMark({
 }
 
 function findStage({ challenge, key }: { challenge: OwnedChallenge; key: string }) {
-  const stages = listPathStages(challenge.items.flatMap((row) => readPathItem(row) ?? []));
-  const stage = stages.find((row) => row.end?.key === key);
-
-  return { isLast: stage !== undefined && stage === stages.at(-1), number: stage?.number ?? null };
+  const items = challenge.items.flatMap((row) => readPathItem(row) ?? []);
+  return findClosedStage({ items, key }) ?? { isLast: false, number: null };
 }
 
 function getKind({ isCall, isLast }: { isCall: boolean; isLast: boolean }): CheckpointKind {
@@ -142,7 +144,7 @@ export async function getChallenge({
 
   const rematch = Boolean(lastResult && !lastResult.passed && status !== "done");
 
-  return {
+  const view: Extract<ChallengeResult, { status: "ready" }> = {
     challenge: {
       access: plusRequired ? "plusRequired" : "open",
       blockId,
@@ -166,4 +168,6 @@ export async function getChallenge({
     },
     status: "ready",
   };
+
+  return inLearnerScript(view, { language: getGoalContentLanguage(goal), userId });
 }

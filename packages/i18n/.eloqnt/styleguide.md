@@ -16,6 +16,7 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 - Mid-sentence, capitalize a feature name only where the English does or the language's grammar requires it: “Energy”, but “your buddy”.
 - A “card” is a speaking exam's task card or a card picked in an activity, never a flashcard.
 - Buddies are learning partners, not pets, and their localized names are proper names.
+- An “easier round” is a short review a learner asks for when lessons feel too hard. It has one name everywhere, your words for “easier review”: on its row (“Easier round”), when a card offers it and at its end.
 - “Known” and “Known before” mean the learner knew it before studying it in Zoonk.
 - Against the Trickster, “broken” counts shield plates broken by right answers; “held” means the shield withstood the attempt. A second go is a “Rematch”.
 - “Sure” and “unsure” are the learner's confidence in an answer.
@@ -23,6 +24,8 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 - “q” abbreviates “questions” only in English: write the word.
 - The English calls an exam's public notice “the official guide”: a message's `notice` form (`{document, select, notice {…} other {…}}`) and a string whose comment says the document is the exam's public notice name it with your glossary's word for “notice”; “official guide” is the other form's.
 - A person's “own Zoonk plan” is what their Zoonk account gives them, free or Plus, and pays for their lessons: use the word for a subscription plan, never the one for a study plan.
+- A person's “page” (“Your page”, “on my page”) is the page other people open at their address: use the word for a page, never the one for a profile.
+- “Job” is the work somebody has or had when the comment speaks of a person's page, and an opening somebody can apply for when it speaks of a company: use each one's own word.
 - “Applicants” are people applying for a company's job. When a company pays for them, the company pays: never say they are charged.
 - English grammar topics keep the English names their learners use, such as “phrasal verbs”, “present perfect” and “past continuous”.
 - The six onboarding missions (First steps, Study tools, Practice, Courses, Languages, Exams) are named like sections, with nouns, never a verb, whatever the rule for naming a step or a daily mission.

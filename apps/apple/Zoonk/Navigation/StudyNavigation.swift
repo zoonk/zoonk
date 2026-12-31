@@ -3,10 +3,10 @@ import SwiftUI
 extension AppRouter {
   /// Nothing opens when it couldn't, or once the learner moved on, which comes back `obsolete` so
   /// nothing says it failed.
-  static func openingTodayBlocks(today: TodayStore) -> BlockOpener {
+  static func openingStudyBlocks(home: LearnStore) -> BlockOpener {
     { blockID, router in
       let shown = router.shown
-      let result = await today.open(blockID: blockID)
+      let result = await home.open(blockID: blockID)
 
       guard shown == router.shown else {
         return .obsolete
@@ -50,8 +50,8 @@ extension AppRouter {
       open(.mockChooser)
     case .subscription:
       present(.subscription)
-    case .today:
-      showRoot(of: .today)
+    case .learn:
+      showRoot(of: .learn)
     case .changed:
       break
     }
@@ -108,7 +108,7 @@ extension AppRouter {
     case .areaPractice:
       if let areaID = opens.areaId { open(.chapter(chapterId: areaID)) }
     case .stop:
-      select(.plan)
+      showStages()
     }
   }
 }

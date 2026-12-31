@@ -59,11 +59,13 @@ export function ExerciseStepView({
   onAnswer,
   result,
   step,
-}: LessonStepViewProps<PlayableLanguageStep>) {
+  talkOption,
+}: LessonStepViewProps<PlayableLanguageStep> & { talkOption?: React.ReactNode }) {
   const { exercise } = step;
 
   const cantListen = useListeningOption({
     asksByEar: step.kind === "listening" && !isLocked && getPlayerStepAudioUrl(exercise) !== null,
+    talkOption,
   });
 
   const selectedAnswer = toSelectedAnswer(answer);
@@ -121,7 +123,9 @@ export function ExerciseStepView({
     case "matchColumns":
       return <MatchColumnsStep {...shared} revealed={Boolean(result && !answer)} />;
     case "multipleChoice":
-      return <MultipleChoiceStep {...shared} result={stepResult} />;
+      return (
+        <MultipleChoiceStep {...shared} language={lesson.targetLanguage} result={stepResult} />
+      );
     case "reading":
       return (
         <ReadingStep

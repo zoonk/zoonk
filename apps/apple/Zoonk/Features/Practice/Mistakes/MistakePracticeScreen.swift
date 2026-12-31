@@ -82,12 +82,7 @@ struct MistakePracticeScreen: View {
       .onChange(of: state.phase) { _, phase in
         if case .checking = phase { alreadyAnswered = nil }
       }
-      .navigationTitle(
-        Text(
-          "Practice mistakes", tableName: "Practice"
-        )
-      )
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text("Practice mistakes", tableName: "Practice"))
       .taskClose { closeButton }
       .questionOptions(reportTarget, skip: skipSource)
     }
@@ -457,8 +452,8 @@ struct MistakePracticeScreen: View {
           comment:
             "Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet."
         ),
-        detail: nil)
-      SaveFailureNotice(failures: finishFailures) { showsSaveReport = true }
+        isAlert: true)
+      SaveFailureNotice(failures: finishFailures, firstMessage: nil) { showsSaveReport = true }
     }
   }
 

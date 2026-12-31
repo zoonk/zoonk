@@ -59,6 +59,11 @@ msgctxt "Nwz2Gk"
 msgid "Frame or underline"
 msgstr "테두리 표시 또는 밑줄 긋기"
 
+#: src/changes/use-change-kind-words.ts
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr "소셜 링크"
+
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
 msgctxt "9O0Gdr"

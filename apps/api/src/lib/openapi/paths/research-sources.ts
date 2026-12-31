@@ -53,7 +53,7 @@ export const researchSourcePaths = {
   "/goals/{goalId}/upload-request": {
     delete: {
       description:
-        "The learner doesn't have the document (the notice isn't out yet, the teacher shared nothing): the ask leaves Plan and Today, and the plan keeps following the goal as typed.",
+        "The learner doesn't have the document (the notice isn't out yet, the teacher shared nothing): the ask leaves Learn, and the plan keeps following the goal as typed.",
       operationId: "dismissGoalUploadRequest",
       requestParams: { path: goalPathParamsSchema },
       responses: { "204": { description: "Dismissed" }, ...authenticatedResourceErrors },

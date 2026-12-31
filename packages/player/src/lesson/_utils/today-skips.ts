@@ -40,7 +40,11 @@ export function skipWriting(
   }
 
   const isLeftOut = (id: string) => isWritingStep(state.steps[id]);
-  const skippedWritingStepIds = state.queue.slice(state.position).filter((id) => isLeftOut(id));
+
+  // One that only came back after a miss is already answered.
+  const skippedWritingStepIds = state.queue
+    .slice(state.position)
+    .filter((id) => isLeftOut(id) && !(id in state.firstVerdicts));
 
   const next = leaveOutAhead(
     {

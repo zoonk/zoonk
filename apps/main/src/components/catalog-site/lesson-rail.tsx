@@ -12,7 +12,7 @@ import { TwoToneName } from "./two-tone-name";
 const RAIL_TONES: readonly CourseTone[] = ["sky", "peach", "mint", "blue", "violet"];
 
 /** A longer name is set a size smaller, so its card still shows under it. */
-const LONG_NAME = 26;
+const LONG_NAME = 20;
 
 /** What lies on a lesson's poster: how it opens over its number, or the number alone. */
 function LessonScene({ lesson }: { lesson: ShownLesson }) {

@@ -244,8 +244,8 @@ describe("the first lesson a goal opens on", () => {
     expect(listToDo(taking).slice(0, 3)).toStrictEqual(["S0-11", "S0-12", "S0-13"]);
 
     expect(listToDo({ ...taking, startLessonId: "S0-19" }).slice(0, 3)).toStrictEqual([
-      "S0-11",
       "S0-19",
+      "S0-18",
       "S0-20",
     ]);
   });

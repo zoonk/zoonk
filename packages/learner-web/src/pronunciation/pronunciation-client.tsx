@@ -55,7 +55,7 @@ export function PronunciationClient({
     <PronunciationReviewScreen
       actions={actions}
       buddy={buddy}
-      exitHref="/today"
+      exitHref="/learn"
       key={`${bfcacheId}:${reviews.goalId}`}
       reviews={reviews}
     />

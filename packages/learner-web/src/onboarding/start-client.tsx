@@ -1,6 +1,5 @@
 "use client";
 
-import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
 import {
   type OnboardingDraftView,
@@ -13,12 +12,12 @@ import { JobStepProvider } from "@zoonk/learn/onboarding/entry/job-step";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
+import { type OfferedLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
 import { HeldGoalsProvider } from "@zoonk/learn/shell/goal-slots";
 import { getString } from "@zoonk/utils/json";
 import { useRef } from "react";
 import { JobUnderstood } from "../company/job-understood";
 import { ReadyLessons } from "../components/learn/ready-lessons";
-import { useMenuStartsGoal } from "../frame/switcher-goals";
 import { sendFromBrowser } from "../lib/api/browser-api";
 import { readHeldGoals } from "../lib/goals/held-goals";
 import { noteSettledAppWrite } from "../lib/http/app-write-ledger";
@@ -33,12 +32,6 @@ import { useOnboardingNavigation } from "./use-onboarding-navigation";
 const drawJob: React.ComponentProps<typeof JobStepProvider>["value"] = (step) => (
   <JobUnderstood {...step} />
 );
-
-/**
- * The goal menu's own "New goal" shows in a phone's bar and in the open sidebar; the page says
- * it only where the menu doesn't, with the sidebar collapsed.
- */
-const BESIDE_START_MENU_CLASS = "hidden in-data-[sidebar-collapsed]:lg:block";
 
 async function saveMaterial(body: StartMaterialInput) {
   const response = await sendFromBrowser({
@@ -79,6 +72,7 @@ export function StartClient({
   goalLimit,
   header,
   initialDraft,
+  isVisitor = false,
   keepsTitle = false,
   learnerBuddy,
   needsAccount,
@@ -96,13 +90,15 @@ export function StartClient({
   goalLimit: GoalLimit | null;
   header?: React.ReactNode;
   initialDraft: OnboardingDraftView | null;
-  /** `header` has sections of its own, so the box's title keeps it apart from them. */
+  /** Read with the page, so its first render already knows. */
+  isVisitor?: boolean;
+  /** `header` has a titled section of its own, so the box's title keeps it apart from it. */
   keepsTitle?: boolean;
   /** Read with the page, so its first render already draws the learner's own buddy. */
   learnerBuddy: LearnerBuddy | null;
   needsAccount: boolean;
   planId: string | null;
-  readyLessons: ReadyLessonsPage;
+  readyLessons: OfferedLessons;
   unsent?: (StartMaterial & { owner: string }) | null;
 }) {
   const reset = useResetWhenDone();
@@ -139,10 +135,9 @@ export function StartClient({
   const routes = useWebOnboardingRoutes();
   const learner = useLearnerSummary();
   const buddy = learner.status === "ready" ? learner.summary.buddy : (learnerBuddy ?? undefined);
-  const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <ReadyLessons firstPage={readyLessons} origin={embedded ? "/today" : "/start"}>
+    <ReadyLessons lessons={readyLessons} origin={embedded ? "/learn" : "/start"}>
       <StartProviders
         allowance={allowance}
         coveredBy={coveredBy}
@@ -187,10 +182,7 @@ export function StartClient({
   );
 
   return embedded ? (
-    <OnboardingEmbedded
-      header={header}
-      titleClassName={menuStartsGoal && !keepsTitle ? BESIDE_START_MENU_CLASS : undefined}
-    >
+    <OnboardingEmbedded header={header} isVisitor={isVisitor} keepsTitle={keepsTitle}>
       {flow}
     </OnboardingEmbedded>
   ) : (

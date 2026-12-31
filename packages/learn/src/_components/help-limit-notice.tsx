@@ -1,6 +1,7 @@
 "use client";
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
+import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { type CapTitles, useCapWords } from "./cap-words";
@@ -19,26 +20,8 @@ import { type Allowance } from "./limit-row";
 import { useLimitLabels } from "./limit-row-words";
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "./subscribe-gate";
 
+export { received, useLiveLimit } from "./live-limit";
 export { LimitLogInLink, LimitMainLink, useHasWayOn, needsAccount } from "./limit-notice-body";
-
-/**
- * A refusal as it arrives in answer to a request this screen just made, stamped with that moment so
- * a server clock behind this device's can be told from a refusal that's over. A refusal restored
- * from an address or a page is never stamped.
- */
-export function received<Refusal extends object>(refusal: Refusal): Refusal {
-  return { ...refusal, receivedAt: Date.now() };
-}
-
-/** A refusal lasts until its instant: then the action it took the place of is back, and the server decides again. */
-export function useLiveLimit<Limit extends object>(limit: Limit | null): Limit | null {
-  const availableAt =
-    limit && "availableAt" in limit && typeof limit.availableAt === "string"
-      ? limit.availableAt
-      : null;
-
-  return useOpeningDay(availableAt, receivedAtOf(limit)) === "open" ? null : limit;
-}
 
 type SignUpRequired = { status: "signUpRequired" };
 
@@ -237,6 +220,13 @@ export function useLessonLimitWords(limit: LessonLimit): LimitWords {
     opened: true,
     title: isPlus ? t("New lessons are back") : t("Your next free lesson is ready"),
   };
+}
+
+/** The cap a goal's read holds a lesson with, as a refused start would say it. */
+export function toLessonLimit({ limit: { availableAt, period, tier } }: HeldStart): LessonLimit {
+  return period === "rolling30Days"
+    ? { availableAt, period, status: "limitReached", tier }
+    : { status: "limitReached", tier };
 }
 
 function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {

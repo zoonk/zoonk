@@ -27,7 +27,7 @@ class TabRootBar(
 val LocalTabRootBar = staticCompositionLocalOf<TabRootBar?> { null }
 
 /**
- * A tab's own page (Today, the Plan, the buddy): main's app bar as its top app bar, with the goal
+ * A tab's own page (Learn, Practice, the buddy): main's app bar as its top app bar, with the goal
  * switcher, the belt and level that lead to Statistics and the account menu. Search is the bottom
  * bar's or the rail's last item, or heads the drawer. Pages a tab opens have their own top app bar
  * with the way back instead. On an unfolded book foldable the goal ends on the page before the

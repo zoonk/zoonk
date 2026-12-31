@@ -20,6 +20,12 @@ final class SpokenAnswerModeTests: XCTestCase {
     XCTAssertEqual(mode(canListen: true, canSpeak: false, cantListen: true), .cantAnswer)
   }
 
+  func testALineFromMemoryIsBuiltByWhoCantTalk() {
+    XCTAssertEqual(mode(canListen: true, cantTalk: true, canBuild: true), .build)
+    XCTAssertEqual(mode(canListen: true, canBuild: true), .speak)
+    XCTAssertEqual(mode(canBuild: true, answer: .reading(arrangedWords: ["Hola"])), .build)
+  }
+
   func testAnAnsweredScreenShowsTheWayItWasAnswered() {
     XCTAssertEqual(mode(cantTalk: true, answer: .spokenAnswer(text: "Hola")), .typed)
     XCTAssertEqual(
@@ -31,10 +37,11 @@ final class SpokenAnswerModeTests: XCTestCase {
 
   private func mode(
     canListen: Bool = false, canSpeak: Bool = true, cantTalk: Bool = false,
-    cantListen: Bool = false, answer: LessonAnswer? = nil, heard: SpokenHeard? = nil
+    cantListen: Bool = false, canBuild: Bool = false, answer: LessonAnswer? = nil,
+    heard: SpokenHeard? = nil
   ) -> SpokenAnswerMode {
     SpokenAnswerMode(
       canListen: canListen, canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      answer: answer, heard: heard)
+      canBuild: canBuild, answer: answer, heard: heard)
   }
 }

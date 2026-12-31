@@ -167,6 +167,7 @@ async function UserHeader({ userId }: { userId: string }) {
         <UserActionsMenu
           analyticsDisabled={user.analyticsDisabled}
           banned={user.banned ?? false}
+          hasBirthYear={Boolean(user.profile?.adultOn && !user.profile.publishedAt)}
           userId={user.id}
           userName={name}
         />

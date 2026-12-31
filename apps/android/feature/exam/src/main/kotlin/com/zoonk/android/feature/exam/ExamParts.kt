@@ -47,7 +47,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.noticeDayText
+import com.zoonk.android.feature.stages.noticeDayText
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
@@ -102,7 +102,7 @@ internal fun ExamDateTag(exam: ExamView) {
     }
 }
 
-/** What to bring, in the items Today's notice lists too. */
+/** What to bring, in the items Learn's notice lists too. */
 internal val ExamView.dayChecklist: List<ExamMoment.Checklist>
     get() = checklist.map { item -> ExamMoment.Checklist.entries.first { it.value == item.value } }
 
@@ -180,6 +180,7 @@ internal fun NoticeDatesCard(
 
 /** On the exam day and after it: the official result, on the exam's own scale, and whether they passed. */
 @Composable
+@Suppress("MainActionInPage") // Saves one section of a page that goes on under it.
 internal fun ExamResultSection(
     exam: ExamView,
     viewModel: ExamViewModel,

@@ -76,7 +76,7 @@ export async function learnerGoalFixture({
         planId: plan.id,
         position,
         skillId: skill.id,
-        stage: round + 1,
+        stageId: round + 1,
         titleSnapshot: lesson.title,
       });
     }),

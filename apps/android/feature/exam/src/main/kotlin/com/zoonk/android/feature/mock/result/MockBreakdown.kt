@@ -30,7 +30,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.BandScale
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -41,7 +41,6 @@ import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultAreasInner
 import com.zoonk.api.models.MockResultTopicsInner
 import com.zoonk.api.models.NetCalibration
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 internal fun hasBreakdown(result: MockResult): Boolean = result.areas.size > 1 || result.topics.size > 1
@@ -58,13 +57,13 @@ internal fun Breakdown(
     onToggle: (String) -> Unit,
 ) {
     if (result.areas.size <= 1) {
-        ResultSection(stringResource(R.string.mock_result_by_topic), rows = true) {
-            TopicRows(result.topics, inPoints, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) }
+        ResultSection(stringResource(R.string.mock_result_by_topic)) {
+            Column { TopicRows(result.topics, inPoints, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) } }
         }
         return
     }
 
-    ResultSection(stringResource(R.string.mock_result_by_area), rows = true) {
+    ResultSection(stringResource(R.string.mock_result_by_area)) {
         Column {
             result.areas.sortedWith(widestFirst).forEachIndexed { index, area ->
                 if (index > 0) HorizontalDivider()
@@ -77,11 +76,9 @@ internal fun Breakdown(
 @Composable
 internal fun ResultSection(
     title: String,
-    rows: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (rows) 0.dp else 8.dp)) {
-        SectionHeader(title)
+    PageSection(title, Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         content()
     }
 }
@@ -218,7 +215,7 @@ internal fun hasInsights(result: MockResult): Boolean =
 
 @Composable
 internal fun Insights(result: MockResult) {
-    ResultSection(stringResource(R.string.mock_result_insights), rows = true) {
+    ResultSection(stringResource(R.string.mock_result_insights)) {
         Column {
             val insights =
                 listOfNotNull(
@@ -323,7 +320,12 @@ private fun CalibrationInsight(result: MockResult) {
                 }
 
                 NetCalibration.Advice.BLANK_UNSURE -> {
-                    pluralStringResource(R.plurals.mock_result_blank_gain, floor(gain).toInt(), formatNumber(gain, currentLocale()))
+                    pointsText(
+                        R.plurals.mock_result_blank_gain,
+                        R.string.mock_result_blank_gain_decimal,
+                        gain,
+                        formatNumber(gain, currentLocale()),
+                    )
                 }
 
                 NetCalibration.Advice.KEEP_ANSWERING -> {

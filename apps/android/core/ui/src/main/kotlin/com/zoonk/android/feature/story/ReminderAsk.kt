@@ -29,8 +29,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.home.daysThisWeek
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.reminders.nearestQuarterHour
 import com.zoonk.android.feature.reminders.openNotificationSettings
@@ -38,7 +38,6 @@ import com.zoonk.android.feature.reminders.rememberCanShowReminders
 import com.zoonk.android.feature.reminders.rememberReminderPermission
 import com.zoonk.android.feature.reminders.reminderTime
 import com.zoonk.android.feature.reminders.reminderZone
-import com.zoonk.android.feature.today.daysThisWeek
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.Readout
@@ -46,7 +45,6 @@ import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
 import com.zoonk.android.ui.components.StageReadouts
 import com.zoonk.android.ui.components.StageTitle
-import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.format.factsLine
@@ -80,8 +78,6 @@ internal class ReminderAskViewModel(
             blocked = false
         }
     val saved = visit.outcome<Unit>()
-    private val failure = visit.outcome<Unit>()
-    val failed: Boolean get() = failure.value != null
     val busy: Boolean get() = saving || saved.value != null
 
     /** Seeing the ask ends asking, on every device. */
@@ -94,9 +90,9 @@ internal class ReminderAskViewModel(
     /** "Remind me" was pressed: what follows writes for this learner only. */
     fun asked() {
         askedBy = reminders.learner
-        failure.clear()
     }
 
+    /** The story waits for this answer alone: turning the reminder on needs FCM's token, which can take minutes. */
     fun answered(
         allowed: Boolean,
         time: String,
@@ -106,19 +102,9 @@ internal class ReminderAskViewModel(
         saving = true
         val started = visit.number
         viewModelScope.launch {
-            val result = reminders.turnOnPush(time, askedBy)
+            reminders.turnOnPush(time, askedBy)
             if (started == visit.number) saving = false
-            when (result) {
-                is MutationResult.Done -> {
-                    saved.send(started, Unit)
-                }
-
-                is MutationResult.Failed -> {
-                    failure.send(started, Unit)
-                }
-
-                MutationResult.Obsolete -> {}
-            }
+            saved.send(started, Unit)
         }
     }
 }
@@ -157,12 +143,7 @@ internal fun rememberReminderAsk(
                 visit = model.visit,
                 saved = model.saved,
                 busy = model.busy,
-                note =
-                    when {
-                        model.blocked -> ({ BlockedNote() })
-                        model.failed -> ({ SuggestionSaveError() })
-                        else -> null
-                    },
+                note = if (model.blocked) ({ BlockedNote() }) else null,
                 onAccept = {
                     if (model.blocked) {
                         context.openNotificationSettings()

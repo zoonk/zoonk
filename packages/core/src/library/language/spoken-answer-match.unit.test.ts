@@ -3,7 +3,7 @@ import {
   hasMissedStart,
   isSentenceToSay,
   matchSpokenAnswer,
-  pickWordsToExplain,
+  saysEveryWord,
 } from "./spoken-answer-match";
 
 describe(hasMissedStart, () => {
@@ -287,14 +287,15 @@ describe(matchSpokenAnswer, () => {
     expect(match.words[3]).toStrictEqual({ heard: "esta", status: "different", text: "está" });
   });
 
-  it("doesn't fail an answer for extra filler words", () => {
+  it("tells the line with more words around it from the line alone", () => {
     const match = matchSpokenAnswer({
       expected: "¿Cuánto cuesta el alquiler?",
       heard: "Eh, ¿cuánto cuesta el alquiler?",
       language: "es",
     });
 
-    expect(match.isCorrect).toBe(true);
+    expect(saysEveryWord(match)).toBe(true);
+    expect(match.isCorrect).toBe(false);
     expect(match.normalizedHeard).toBe("eh cuánto cuesta el alquiler");
   });
 
@@ -374,17 +375,5 @@ describe(isSentenceToSay, () => {
         (text) => isSentenceToSay(text),
       ),
     ).toStrictEqual([false, false, false, true, true, true, true]);
-  });
-});
-
-describe(pickWordsToExplain, () => {
-  it("explains at most two words, words heard differently first", () => {
-    const words = matchSpokenAnswer({
-      expected: "The apartment has two big bedrooms",
-      heard: "The apartament has tree bedrooms",
-      language: "en",
-    }).words;
-
-    expect(pickWordsToExplain(words).map((word) => word.text)).toStrictEqual(["apartment", "two"]);
   });
 });

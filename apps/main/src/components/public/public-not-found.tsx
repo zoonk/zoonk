@@ -18,7 +18,7 @@ export async function NotFoundField({ tone = "violet" }: { tone?: Tone }) {
   ]);
 
   // A full load also resets whatever broke the route. The signed-in look is set before the first
-  // paint, so a learner is offered Today and a visitor the home page.
+  // paint, so a learner is offered Learn and a visitor the home page.
   return (
     <Field clip first tone={tone}>
       <div className="st-wrap st-beside st-lost">
@@ -41,9 +41,9 @@ export async function NotFoundField({ tone = "violet" }: { tone?: Tone }) {
             </a>
             <a
               className="st-button st-card st-learner-only"
-              href={getPathname({ href: "/today", locale })}
+              href={getPathname({ href: "/learn", locale })}
             >
-              {words.today}
+              {words.learn}
             </a>
           </p>
         </div>

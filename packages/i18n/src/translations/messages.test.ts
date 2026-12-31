@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type Kinds, comparable, shapeOf } from "./messages.ts";
+import { comparable, shapeOf } from "./messages.ts";
 import { rewrite } from "./rewrite.ts";
 
-function shape(english: string, kinds?: Kinds) {
-  return shapeOf({ english, kinds })!;
+function shape(english: string) {
+  return shapeOf({ english })!;
 }
 
 describe(shapeOf, () => {
@@ -27,32 +27,40 @@ describe(shapeOf, () => {
     expect(shape("<link>Read {name}</link>").key).toBe(shape("<link>Read {arg1}</link>").key);
   });
 
-  it("matches a web plural's # with the integer argument a native plural shows as its count", () => {
+  it("matches a web plural's # with the argument a native plural shows as its count", () => {
     const web = shape("{count, plural, one {# lesson} other {# lessons}}");
+    const native = shape("{lessons_left, plural, one {{arg1} lesson} other {{arg1} lessons}}");
 
-    const android = shape("{lessons_left, plural, one {{arg1} lesson} other {{arg1} lessons}}", {
-      arg1: "d",
-    });
-
-    expect(android.key).toBe(web.key);
-    expect(android.counts).toStrictEqual(["arg1"]);
-    expect(web.counts).toStrictEqual([undefined]);
+    expect(native.key).toBe(web.key);
+    expect(native.names).toStrictEqual(["arg1"]);
+    expect(web.names).toStrictEqual(["#0"]);
   });
 
-  it("keeps a native string argument inside a plural as an argument", () => {
-    const web = shape("{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}");
+  it("matches a native plural that shows two numbers, whichever one is the web's #", () => {
+    const android = shape("{n, plural, one {{arg1} of {arg2} tap} other {{arg1} of {arg2} taps}}");
 
-    const android = shape(
-      "{edit_lines, plural, one {Edit line {arg1}} other {Edit lines {arg1}}}",
-      { arg1: "s" },
+    expect(shape("{hits} of {total, plural, one {# tap} other {# taps}}").key).toBe(android.key);
+
+    expect(shape("{hits, plural, one {# of {total} tap} other {# of {total} taps}}").key).toBe(
+      android.key,
     );
 
+    expect(shape("{n, plural, one {{b} of {b} tap} other {{b} of {b} taps}}").key).not.toBe(
+      android.key,
+    );
+  });
+
+  it("tells a web plural's # from a line it names", () => {
+    const web = shape("{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}");
+    const android = shape("{edit, plural, one {Edit line {arg1}} other {Edit lines {arg1}}}");
+
     expect(android.key).toBe(web.key);
+    expect(web.names).toStrictEqual(["lines"]);
   });
 
   it("ignores an English exact branch that reads like its category", () => {
     const web = shape("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}");
-    const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });
+    const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}");
 
     expect(web.key).toBe(native.key);
   });
@@ -76,7 +84,7 @@ describe(comparable, () => {
   it("reads a plural by the categories the locale uses, falling back to other", () => {
     const web = shape("{count, plural, one {# lesson} other {# lessons}}");
 
-    const android = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });
+    const android = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}");
 
     expect(
       comparable({
@@ -144,9 +152,7 @@ describe(rewrite, () => {
   it("moves a plural's count between # and the argument a native copy shows", () => {
     const web = shape("{count, plural, one {# lesson} other {# lessons}}");
 
-    const android = shape("{lessons_left, plural, one {{arg1} lesson} other {{arg1} lessons}}", {
-      arg1: "d",
-    });
+    const android = shape("{lessons_left, plural, one {{arg1} lesson} other {{arg1} lessons}}");
 
     expect(
       rewrite({
@@ -199,7 +205,7 @@ describe(rewrite, () => {
 
   it("reads a web tag's words as if the tag weren't there", () => {
     const web = shape("Weights from <link>{publisher}</link>.");
-    const android = shape("Weights from {arg1}.", { arg1: "s" });
+    const android = shape("Weights from {arg1}.");
 
     expect(web.key).toBe(android.key);
 
@@ -210,7 +216,7 @@ describe(rewrite, () => {
 
   it("drops tags for a native copy and puts back a tag that wraps one argument", () => {
     const web = shape("Weights from <link>{publisher}</link>.");
-    const android = shape("Weights from {arg1}.", { arg1: "s" });
+    const android = shape("Weights from {arg1}.");
 
     expect(
       rewrite({ from: web, to: android, translation: "Pesos de <link>{publisher}</link>." }),
@@ -221,9 +227,38 @@ describe(rewrite, () => {
     );
 
     const words = shape("<big>{day}</big><small> best day</small>");
-    const native = shape("{arg1} best day", { arg1: "s" });
+    const native = shape("{arg1} best day");
 
     expect(rewrite({ from: native, to: words, translation: "{arg1} melhor dia" })).toBeUndefined();
+  });
+
+  it("gives each copy its own tag around the same words", () => {
+    const web = shape("<link>Create an account</link> to send your material.");
+    const apple = shape("<strong>Create an account</strong> to send your material.");
+    const translation = "Para enviar seu material, <link>crie uma conta</link>.";
+
+    expect(rewrite({ from: web, to: apple, translation })).toBe(
+      "Para enviar seu material, <strong>crie uma conta</strong>.",
+    );
+  });
+
+  it("puts back two tags of one name, each around its own number", () => {
+    expect(
+      rewrite({
+        from: shape("{correct} of {total} right"),
+        to: shape("<strong>{arg1}</strong> of <strong>{arg2}</strong> right"),
+        translation: "Acertou {correct} de {total}",
+      }),
+    ).toBe("Acertou <strong>{arg1}</strong> de <strong>{arg2}</strong>");
+  });
+
+  it("leaves a count shown outside its plural to the copy that can write it", () => {
+    const native = shape("{n, plural, one {{arg1} left} other {{arg1} left}}");
+    const web = shape("{count, plural, one {# left} other {# left}}");
+
+    const translation = "{arg1} {n, plural, one {restante} other {restantes}}";
+
+    expect(rewrite({ from: native, to: web, translation })).toBeUndefined();
   });
 
   it("puts a tag back in every plural branch that wraps the count", () => {
@@ -231,9 +266,7 @@ describe(rewrite, () => {
       "{correct, plural, one {<number>#</number> right} other {<number>#</number> right}}",
     );
 
-    const android = shape("{net_right, plural, one {{arg1} right} other {{arg1} right}}", {
-      arg1: "d",
-    });
+    const android = shape("{net_right, plural, one {{arg1} right} other {{arg1} right}}");
 
     expect(
       rewrite({
@@ -249,9 +282,7 @@ describe(rewrite, () => {
   it("gives a native plural the =1 wording for one when it shows an argument", () => {
     const web = shape("{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}");
 
-    const android = shape("{edit, plural, one {Edit line {arg1}} other {Edit lines {arg1}}}", {
-      arg1: "s",
-    });
+    const android = shape("{edit, plural, one {Edit line {arg1}} other {Edit lines {arg1}}}");
 
     const translation =
       "{count, plural, =1 {Edite a linha {lines}} other {Edite as linhas {lines}}}";
@@ -276,7 +307,6 @@ describe(rewrite, () => {
 
     const android = shape(
       "{count, plural, one {Focus on this subject} other {Focus on these {arg1} subjects}}",
-      { arg1: "d" },
     );
 
     const translation = "{count, plural, =1 {Foque nesta matéria} other {Foque nestas # matérias}}";
@@ -322,7 +352,6 @@ describe(rewrite, () => {
 
     const android = shape(
       "{seen, plural, one {It came up once.} other {It came up {arg1} times.}}",
-      { arg1: "d" },
     );
 
     expect(
@@ -339,7 +368,7 @@ describe(rewrite, () => {
 
   it("gives a web catalog back the exact branches its English writes, as the locale reads that number", () => {
     const english = shape("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}");
-    const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });
+    const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}");
 
     expect(
       rewrite({

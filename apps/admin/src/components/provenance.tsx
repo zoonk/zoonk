@@ -1,6 +1,6 @@
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { AdminSection } from "./admin-section";
 import { DetailField, DetailFields } from "./detail-field";
 

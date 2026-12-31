@@ -5,10 +5,7 @@ import XCTest
 final class SessionStoreTests: XCTestCase {
   @MainActor
   func testBuddyTabFollowsTheRestoredAccountAndClearsOnSignOut() async throws {
-    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
-    let memory = BuddyTabMemory(defaults: defaults)
+    let memory = BuddyTabMemory(defaults: ownDefaults())
     let milo = buddyTab("Milo", kind: "otto", energy: 82)
     memory.remember(milo, accountID: "learner", sessionToken: "stored-session")
 
@@ -45,10 +42,7 @@ final class SessionStoreTests: XCTestCase {
 
   @MainActor
   func testBuddyTabWaitsForTheSessionWhenTheStoredCredentialIsAnotherSignIn() throws {
-    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
-    let memory = BuddyTabMemory(defaults: defaults)
+    let memory = BuddyTabMemory(defaults: ownDefaults())
     memory.remember(buddyTab("Milo"), accountID: "learner", sessionToken: "learner-session")
 
     let session = SessionStore(
@@ -72,7 +66,7 @@ final class SessionStoreTests: XCTestCase {
     let store = SessionCredentialStoreSpy(token: "old-session")
     let session = makeSession(api: api, credentialStore: store)
     await session.restore()
-    let sent = await session.sendAccountDeletionEmailCode()
+    let sent = await session.sendAccountEmailCode()
     XCTAssertEqual(sent, .sent)
     XCTAssertEqual(api.emailCodeRequests.last, "learner@zoonk.test")
     XCTAssertEqual(store.savedTokens, [])
@@ -85,12 +79,12 @@ final class SessionStoreTests: XCTestCase {
       api: api, credentialStore: SessionCredentialStoreSpy(token: "old-session"))
     await session.restore()
     for (error, failure) in [
-      (AccountAPIError.network, AccountFailure.network), (.rateLimited, .rateLimited),
+      (AccountAPIError.network, AccountFailure.emailCodeDelivery), (.rateLimited, .rateLimited),
       (.invalidEmail, .invalidEmail),
       (.invalidResponse, .emailCodeDelivery), (.unauthorized, .emailCodeDelivery),
     ] {
       api.emailCodeResult = .failure(error)
-      let sent = await session.sendAccountDeletionEmailCode()
+      let sent = await session.sendAccountEmailCode()
       XCTAssertEqual(sent, .failed(failure))
       XCTAssertNotNil(session.account)
     }
@@ -109,7 +103,7 @@ final class SessionStoreTests: XCTestCase {
       let store = SessionCredentialStoreSpy(token: "old-session")
       let session = makeSession(api: api, credentialStore: store)
       await session.restore()
-      let request = Task { await session.sendAccountDeletionEmailCode() }
+      let request = Task { await session.sendAccountEmailCode() }
       await gate.waitUntilStarted()
       store.token = "replacement-session"
       gate.resume(returning: account)
@@ -137,7 +131,7 @@ final class SessionStoreTests: XCTestCase {
       let store = SessionCredentialStoreSpy(token: "old-session")
       let session = makeSession(api: api, credentialStore: store)
       await session.restore()
-      let request = Task { await session.sendAccountDeletionEmailCode() }
+      let request = Task { await session.sendAccountEmailCode() }
       await gate.waitUntilStarted()
       api.currentAccountResult = .success(replacementAccount)
       _ = await session.signInWithEmailCode(email: replacementAccount.user.email, code: "123456")
@@ -168,7 +162,7 @@ final class SessionStoreTests: XCTestCase {
       let store = SessionCredentialStoreSpy(token: "old-session")
       let session = makeSession(api: api, credentialStore: store)
       await session.restore()
-      let request = Task { await session.sendAccountDeletionEmailCode() }
+      let request = Task { await session.sendAccountEmailCode() }
       await gate.waitUntilStarted()
       _ = await session.signOut()
       gate.resume(returning: account)
@@ -210,8 +204,8 @@ final class SessionStoreTests: XCTestCase {
         if isDeletion {
           return await session.deleteAccount(reauthorizedEmail: account.user.email, code: "123456")
         }
-        let sent = await session.sendAccountDeletionEmailCode()
-        XCTAssertEqual(sent, error == nil ? .sent : .failed(.network))
+        let sent = await session.sendAccountEmailCode()
+        XCTAssertEqual(sent, error == nil ? .sent : .failed(.emailCodeDelivery))
         return nil
       }
       await gate.waitUntilStarted()
@@ -241,7 +235,7 @@ final class SessionStoreTests: XCTestCase {
     let session = makeSession(
       api: api, credentialStore: SessionCredentialStoreSpy(token: "old-session"))
     await session.restore()
-    let delivery = Task { await session.sendAccountDeletionEmailCode() }
+    let delivery = Task { await session.sendAccountEmailCode() }
     await deliveryGate.waitUntilStarted()
     let profile = Task { await session.updateProfile(name: "Updated", username: "learner") }
     await profileGate.waitUntilStarted()
@@ -1119,29 +1113,28 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testOnlyARenameReadsAgainWhatSaysTheName() async {
-    let api = SessionStoreAPIStub(
-      currentAccountResult: .success(makeAccount()),
-      updateProfileResult: .success(makeAccount(name: "Ana Souza")))
+  func testANewNameOrUsernameReadsAgainWhatSaysIt() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
     let session = makeSession(
       api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
     await session.restore()
     let cache = AppCache(session: session)
     var reads = 0
-    let certificates: Resource<Int> = cache.resource(audience: .signedIn, domains: [.userSession]) {
-      _ in
+    let share: Resource<Int> = cache.resource(audience: .signedIn, domains: [.userSession]) { _ in
       reads += 1
       return reads
     }
-    await certificates.load()
+    await share.load()
 
-    _ = await session.updateProfile(name: "Ana Souza")
-    await certificates.load()
-    _ = await session.updateProfile(name: "Ana Souza", username: "ana_souza")
-    await certificates.load()
+    for (username, read) in [("learner", 2), ("ana_souza", 3), ("ana_souza", 3)] {
+      let saved = makeAccount(name: "Ana Souza", username: username)
+      api.updateProfileHandler = { _, _, _ in saved }
+      _ = await session.updateProfile(name: "Ana Souza", username: username)
+      await share.load()
+      XCTAssertEqual(share.state, .loaded(read))
+    }
 
-    XCTAssertEqual(api.profileUpdates.map(\.name), ["Ana Souza", nil])
-    XCTAssertEqual(certificates.state, .loaded(2))
+    XCTAssertEqual(api.profileUpdates.map(\.name), ["Ana Souza", nil, nil])
   }
 
   @MainActor
@@ -1192,6 +1185,49 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testAPasskeyMovesTheGuestsProgressAndADeletedOneStopsBeingOffered() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = makeSession(
+      api: api, credentialStore: SessionCredentialStoreSpy(token: "guest-session"))
+    await session.restore()
+    let prompt = PasskeySigningSpy()
+
+    api.passkeySignInResult = .failure(.passkeyDeleted)
+    let deleted = await session.signInWithPasskey(prompt)
+    XCTAssertEqual(deleted, .passkeyDeleted)
+    XCTAssertEqual(
+      prompt.forgotten, [DeletedPasskey(credentialId: "theirs", rpId: "zoonk.test")])
+    XCTAssertEqual(session.authenticatedSession?.bearerToken, "guest-session")
+
+    api.passkeySignInResult = .success("account-session")
+    let signedIn = await session.signInWithPasskey(prompt)
+    XCTAssertNil(signedIn)
+    XCTAssertEqual(api.passkeySignInGuestTokens, ["guest-session", "guest-session"])
+    XCTAssertEqual(session.authenticatedSession?.bearerToken, "account-session")
+  }
+
+  @MainActor
+  func testAPasskeyAnsweredAfterItsPageClosedSignsNobodyIn() async throws {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    api.passkeySignInResult = .success("late-session")
+    let session = makeSession(api: api, credentialStore: SessionCredentialStoreSpy())
+    await session.restore()
+    let prompt = PasskeySigningSpy()
+    let answered = TestGate()
+    prompt.beforeSigning = { await answered.wait() }
+
+    let offer = Task { await session.signInWithPasskey(prompt, isOffer: true) }
+    try await waitForTestCondition { prompt.isSigning }
+    XCTAssertFalse(session.isWorking, "no button waits for a prompt nobody asked for")
+    offer.cancel()
+    answered.open()
+    _ = await offer.value
+
+    XCTAssertTrue(session.state.isSignedOut)
+    XCTAssertEqual(api.passkeySignInGuestTokens, [])
+  }
+
+  @MainActor
   private func makeSession(
     api: any AccountAPIClient = SessionStoreAPIStub(),
     credentialStore: SessionCredentialStoreSpy,
@@ -1207,7 +1243,8 @@ final class SessionStoreTests: XCTestCase {
   private func makeAccount(
     name: String = "Learner",
     subscription: AccountSubscription? = nil,
-    userID: String = "session-store-test-user"
+    userID: String = "session-store-test-user",
+    username: String = "learner"
   ) -> CurrentAccount {
     CurrentAccount(
       account: AccountAccess(
@@ -1218,7 +1255,7 @@ final class SessionStoreTests: XCTestCase {
         id: userID,
         image: nil,
         name: name,
-        username: "learner"))
+        username: username))
   }
 }
 
@@ -1234,6 +1271,8 @@ private final class SessionStoreAPIStub: AccountAPIClient, @unchecked Sendable {
   var emailSignInResult: Result<String, AccountAPIError> = .failure(.invalidResponse)
   var guestSignInResult: Result<String, AccountAPIError> = .failure(.invalidResponse)
   var emailCodeRequests = [String]()
+  var passkeySignInResult: Result<String, AccountAPIError> = .failure(.invalidResponse)
+  private(set) var passkeySignInGuestTokens = [String?]()
   var emailSignInGuestTokens = [String?]()
   var emailCodeHandler: (@MainActor (String) async throws -> Void)?
   var deletionHandler:
@@ -1296,6 +1335,17 @@ private final class SessionStoreAPIStub: AccountAPIClient, @unchecked Sendable {
 
   func signInAsGuest() async throws -> String {
     try guestSignInResult.get()
+  }
+
+  func startPasskeySignIn() async throws -> PasskeyAttempt {
+    PasskeyAttempt(attemptToken: "attempt", requestJson: #"{"rpId":"zoonk.test"}"#)
+  }
+
+  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
+    async throws -> String
+  {
+    passkeySignInGuestTokens.append(guestToken)
+    return try passkeySignInResult.get()
   }
 
   func sendEmailCode(email: String) async throws {
@@ -1361,25 +1411,24 @@ private final class RequestGate<Value: Sendable> {
 }
 
 @MainActor
-extension AccountAPIClient {
-  func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
-    -> String
-  {
-    throw AccountAPIError.invalidResponse
+private final class PasskeySigningSpy: PasskeyPrompting {
+  let canCreate = true
+  let deviceName = "iPhone"
+  var beforeSigning: () async -> Void = {}
+  private(set) var forgotten = [DeletedPasskey]()
+  private(set) var isSigning = false
+
+  func create(requestJson: String) async throws(PasskeyPromptError) -> String { throw .failed }
+
+  func sign(requestJson: String, onlyIfHere: Bool) async throws(PasskeyPromptError) -> String {
+    isSigning = true
+    await beforeSigning()
+    return #"{"id":"theirs"}"#
   }
 
-  func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
-    throw AccountAPIError.invalidResponse
+  func forget(_ passkey: DeletedPasskey) {
+    forgotten.append(passkey)
   }
-
-  func getUsernameSuggestion(token: String) async throws -> String? {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func isUsernameAvailable(_ username: String) async throws -> Bool {
-    throw AccountAPIError.invalidResponse
-  }
-
 }
 
 @MainActor

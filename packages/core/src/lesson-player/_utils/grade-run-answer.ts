@@ -11,7 +11,7 @@ import { excuseUncheckedAnswer } from "./unchecked-answers";
 import { withWritingFeedback, writingGrade } from "./writing-feedback";
 
 /**
- * A written answer or a reply no listed answer matches is graded once per attempt, claiming one of
+ * A written answer or a built line no listed answer matches is graded once per attempt, claiming one of
  * the screen's model grades, only when the answer will be recorded. An answer no model checked is
  * excused, so the lesson still completes without it.
  */

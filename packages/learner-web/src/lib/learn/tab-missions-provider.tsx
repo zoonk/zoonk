@@ -3,7 +3,15 @@
 import { type LearnerSummaryDay } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { type Mission, countMissions } from "@zoonk/core/sessions/missions";
 import { type LearnTabMissions } from "@zoonk/learn/shell/learn-navigation";
-import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  startTransition,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useLearnerSummary } from "../learner/use-learner-summary";
 import {
   type TabMissionsReport,
@@ -31,13 +39,17 @@ function useTabMissionsScope(): TabMissionsScope | null {
 /**
  * The frame keeps its summary between pages, but pages read the missions again after every answer.
  * A read counts only for its own learner and study day, so a late one never shows on another.
+ *
+ * A page reports as it starts, when the frame's own code may still be on its way. React drops what
+ * the server drew in a boundary that a context change reaches before it hydrates, and shows its
+ * fallback, unless the change is a transition: then it waits for the boundary.
  */
 export function TabMissionsProvider({ children }: { children: React.ReactNode }) {
   const scope = useTabMissionsScope();
   const [reports, setReports] = useState<TabMissionsReports>({});
 
   const report = useCallback((read: TabMissionsReport) => {
-    setReports((current) => addTabMissionsReport(current, read));
+    startTransition(() => setReports((current) => addTabMissionsReport(current, read)));
   }, []);
 
   const newest = findTabMissionsReport({ reports, scope });
@@ -78,7 +90,7 @@ export function useReportTabMissions({
   }, [done, goalId, localDate, readAt, report, total, userId]);
 }
 
-/** A read at the same moment is the page's, which runs after Today builds the day's session. */
+/** A read at the same moment is the page's, which runs after Learn builds the day's session. */
 export function useTabMissions({
   missions,
   readAt,

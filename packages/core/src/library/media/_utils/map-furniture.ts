@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
+import { type LessonMap, MAP_MARKS, type MapMark } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import { safeAsync } from "@zoonk/utils/error";
 import { MARK_RADIUS } from "./map-labels";
 import { type MapRoom, boxAround, isClear } from "./map-room";
@@ -12,7 +12,6 @@ type LegendPlace = Extract<MapLabel["place"], { kind: "legend" }>;
 type Point = { x: number; y: number };
 type Size = { height: number; width: number };
 type Corner = NonNullable<NonNullable<LessonMap["inset"]>["corner"]>;
-type Mark = "dot" | "ring";
 
 const INK = "#334155";
 export const LINE_WIDTH = 7;
@@ -24,6 +23,10 @@ const CORNERS: readonly Corner[] = ["bottomLeft", "bottomRight", "topLeft", "top
 
 const LEGEND = { gap: 20, padding: 28, row: 22, sample: 60, swatch: 42, widest: 0.55 } as const;
 const PANEL_BORDER = "#e2e8f0";
+
+const STAR = { inner: 0.62, outer: 1.5, points: 5 } as const;
+const STRIPE_GAP = 0.5;
+const STRIPES = [-STRIPE_GAP, 0, STRIPE_GAP] as const;
 
 const COMPASS = { arrow: 26, gap: 12 } as const;
 
@@ -43,12 +46,53 @@ export function cornerBox({
   };
 }
 
-export function drawMark({ at, mark }: { at: Point; mark: Mark }): string {
-  const spot = `cx="${String(at.x)}" cy="${String(at.y)}"`;
+function drawDisc({
+  at,
+  fill,
+  line,
+  width,
+}: {
+  at: Point;
+  fill: string;
+  line: string;
+  width: number;
+}) {
+  return `<circle cx="${String(at.x)}" cy="${String(at.y)}" r="${String(MARK_RADIUS)}" fill="${fill}" stroke="${line}" stroke-width="${String(width)}"/>`;
+}
 
-  return mark === "dot"
-    ? `<circle ${spot} r="${String(MARK_RADIUS)}" fill="${INK}" stroke="#ffffff" stroke-width="4"/>`
-    : `<circle ${spot} r="${String(MARK_RADIUS)}" fill="#ffffff" stroke="${INK}" stroke-width="7"/>`;
+function drawStar(at: Point): string {
+  const points = Array.from({ length: STAR.points * 2 }, (_, index) => {
+    const reach = MARK_RADIUS * (index % 2 === 0 ? STAR.outer : STAR.inner);
+    const angle = (index * Math.PI) / STAR.points;
+    return `${(at.x + reach * Math.sin(angle)).toFixed(1)},${(at.y - reach * Math.cos(angle)).toFixed(1)}`;
+  });
+
+  return `<polygon points="${points.join(" ")}" fill="${INK}" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>`;
+}
+
+function drawStripes(at: Point): string {
+  const stripes = STRIPES.map((share) => {
+    const y = String(at.y + share * MARK_RADIUS);
+    const half = MARK_RADIUS * Math.sqrt(1 - share ** 2);
+    return `<line x1="${String(at.x - half)}" y1="${y}" x2="${String(at.x + half)}" y2="${y}" stroke="${INK}" stroke-width="4"/>`;
+  });
+
+  return `${drawDisc({ at, fill: "#ffffff", line: INK, width: 4 })}${stripes.join("")}`;
+}
+
+const DRAW_MARK: Record<MapMark, (at: Point) => string> = {
+  dot: (at) => drawDisc({ at, fill: INK, line: "#ffffff", width: 4 }),
+  ring: (at) => drawDisc({ at, fill: "#ffffff", line: INK, width: 7 }),
+  star: drawStar,
+  stripedDisc: drawStripes,
+};
+
+export function drawMark({ at, mark }: { at: Point; mark: MapMark }): string {
+  return DRAW_MARK[mark](at);
+}
+
+function isMark(sample: LegendPlace["sample"]): sample is MapMark {
+  return MAP_MARKS.some((mark) => mark === sample);
 }
 
 export function lineStyle({ dashed }: { dashed: boolean }): string {
@@ -98,7 +142,7 @@ function drawSample({
   fill: string;
   sample: LegendPlace["sample"];
 }): string {
-  if (sample === "dot" || sample === "ring") {
+  if (isMark(sample)) {
     return drawMark({ at, mark: sample });
   }
 

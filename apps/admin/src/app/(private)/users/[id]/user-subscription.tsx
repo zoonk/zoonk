@@ -11,7 +11,7 @@ import {
   getSubscriptionStatusLabel,
   getSubscriptionStore,
 } from "@/lib/subscription";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { CreditCardIcon } from "lucide-react";
 import { ChangePlanButton } from "./change-plan-button";
 

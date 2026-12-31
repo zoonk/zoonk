@@ -1,7 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readSentLogo } from "../../brands/logo/read-sent-logo";
+import { readMark } from "../../brands/logo/read-mark";
 import { uploadImage } from "../../images/upload-image";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, readTeams } from "../access/run-teams-capability";
@@ -66,15 +66,15 @@ export async function sendLogo({
     return asked;
   }
 
-  const read = await readSentLogo(image);
+  const read = await readMark(image);
 
-  if (read.status !== "ready") {
+  if ("status" in read) {
     return { reason: read.status, status: "refused" };
   }
 
   const { data: logo, error } = await uploadImage({
     fileName: `${getPublicFolder(asked.data.organizationId)}logo.webp`,
-    image: read.image,
+    image: read,
   });
 
   if (error) {

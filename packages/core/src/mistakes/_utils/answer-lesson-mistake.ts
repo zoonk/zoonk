@@ -1,15 +1,11 @@
 import "server-only";
 import { type Mistake } from "@zoonk/db";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
+import { toLineRecall } from "../../language/words/line-recall";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_CHECKED, toCheckResult } from "../../lesson-player/_utils/check-results";
-import { gradeAnswerOnce } from "../../lesson-player/_utils/grade-answer-once";
-import {
-  type LessonAnswerVerdict,
-  asksModel,
-  gradeLessonAnswer,
-} from "../../lesson-player/_utils/grade-lesson-answer";
-import { findSharedVerdict } from "../../lesson-player/_utils/grade-typed-step";
+import { type LessonAnswerVerdict } from "../../lesson-player/_utils/grade-lesson-answer";
+import { gradeScreenOnce } from "../../lesson-player/_utils/grade-screen-once";
 import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measured-output";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
@@ -189,45 +185,30 @@ async function answerStoredLessonMistake({
 
   const unknown = "dontKnow" in answer;
 
-  const graded =
-    !unknown && asksModel({ answer, lesson, step: lesson.step })
-      ? await gradeAnswerOnce({
+  const graded = unknown
+    ? {
+        grade: {
           answer,
-          attemptId,
           durationMs: input.durationMs,
-          findShared: () => findSharedVerdict({ answer, lesson, step: lesson.step }),
-          grade: (useModel) =>
-            gradeLessonAnswer({ answer, lesson, step: lesson.step, useModel, userId }),
-          stepId: lesson.step.id,
-          subject: {},
-          userId,
-        })
-      : {
-          grade: {
-            answer,
-            durationMs: input.durationMs,
-            verdict: unknown
-              ? skippedAnswer(lesson.step, mistake.snapshot)
-              : await gradeLessonAnswer({
-                  answer,
-                  lesson,
-                  step: lesson.step,
-                  useModel: false,
-                  userId,
-                }),
-          },
-          status: "ready" as const,
-        };
+          verdict: skippedAnswer(lesson.step, mistake.snapshot),
+        },
+        status: "ready" as const,
+      }
+    : await gradeScreenOnce({
+        answer,
+        attemptId,
+        durationMs: input.durationMs,
+        lesson,
+        step: lesson.step,
+        subject: {},
+        userId,
+      });
 
   if (graded.status !== "ready") {
     return { status: graded.status === "retryable" ? "retryable" : "invalidItem" };
   }
 
   const { durationMs, verdict } = graded.grade;
-
-  if (!verdict) {
-    return { status: "invalidItem" };
-  }
 
   if (!verdict.checked && !unknown) {
     return answerUnchecked({ input, mistake, userId, verdict });
@@ -281,6 +262,17 @@ async function answerStoredLessonMistake({
         },
       },
       practiceQuestion: { id: lesson.step.id, kind: "lesson" },
+      recall:
+        "kind" in canonicalAnswer
+          ? toLineRecall({
+              answer: canonicalAnswer,
+              isCorrect: verdict.isCorrect,
+              language: lesson.targetLanguage,
+              looked: input.usedHelp,
+              spelling: verdict.spelling,
+              step: lesson.step,
+            })
+          : null,
       skillId: mistake.skillId,
       stepId: mistake.stepId,
       targetLanguage: lesson.targetLanguage,

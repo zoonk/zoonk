@@ -25,6 +25,7 @@ import {
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
+import { dropLessonCover } from "../lessons/owed-covers";
 import { lockChapterLessons } from "../lessons/place-chapter-lessons";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
@@ -289,13 +290,33 @@ export async function storeLessonSpecs({
         await placeAfter({ chapterId: splitChapterId, lessonId, splitIds: placedIds, tx });
       }
 
+      const planned = toLessonData(first);
+
+      // Its cover stays true to the same lesson described in other words. A company's keeps its cover
+      // through every edit of theirs, so one planned after it had screens gets a new one.
+      const outgrowsCover =
+        (await tx.$count(
+          tables.lessons,
+          matching.lessons({
+            ...claim,
+            OR: [
+              { normalizedTitle: { ne: planned.normalizedTitle } },
+              { organizationId: { isNotNull: true }, steps: { staged: false } },
+            ],
+          }),
+        )) > 0;
+
       const updated = await tx
         .update(tables.lessons)
-        .set({ ...toLessonData(first), specStatus: "completed" })
+        .set({ ...planned, specStatus: "completed" })
         .where(matching.lessons(claim));
 
       if (!updated.rowCount) {
         throw new SpecClaimLostError();
+      }
+
+      if (outgrowsCover) {
+        await dropLessonCover(tx, lessonId);
       }
 
       await retitleLessonPlanItems(tx, { lessonId, title: first.title });

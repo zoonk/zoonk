@@ -55,7 +55,7 @@ extension GlassesPair {
       return Text(
         "Continue your lessons", tableName: "Buddy",
         comment:
-          "A button on the learner's collection that opens Today, where their next lesson is.")
+          "A button on the learner's collection that opens Learn, where their next lesson is.")
     }
 
     return switch self {
@@ -64,7 +64,7 @@ extension GlassesPair {
         "Beat the Trickster", tableName: "Buddy",
         comment: "[label] Collection button that opens the Trickster's next fight.")
     case .catEye:
-      Text("Do today’s missions", tableName: "Buddy", comment: "Opens Today, with its missions")
+      Text("Do today’s missions", tableName: "Buddy", comment: "Opens Learn, with its missions")
     case .retro:
       Text(
         "Review", tableName: "Buddy",

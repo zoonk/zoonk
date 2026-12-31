@@ -11,11 +11,16 @@ import { useOpeningFocus } from "./_utils/opening-focus";
 import { PanelCloseButton } from "./_utils/panel-close";
 import type * as React from "react";
 
-function Drawer({ ...props }: DrawerPrimitive.Root.Props) {
+/** Opens a drawer from triggers outside it: it stays open when the trigger that opened it goes. */
+const createDrawerHandle = DrawerPrimitive.createHandle;
+
+type DrawerHandle<Payload> = DrawerPrimitive.Handle<Payload>;
+
+function Drawer<Payload>({ ...props }: DrawerPrimitive.Root.Props<Payload>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
 }
 
-function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
+function DrawerTrigger<Payload>({ ...props }: DrawerPrimitive.Trigger.Props<Payload>) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />;
 }
 
@@ -233,8 +238,10 @@ export {
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
+  type DrawerHandle,
   DrawerHeader,
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
+  createDrawerHandle,
 };

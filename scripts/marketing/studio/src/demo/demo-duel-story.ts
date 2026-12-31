@@ -24,7 +24,7 @@ export type DemoDuelStory = {
 
 const BRAIN_POWER = BRAIN_POWER_BONUS.stageFight;
 const BRAIN_POWER_PER_RIGHT_ANSWER = 2;
-/** The stage the fight ends: the one the plan about light's Today is in (`demo-plan-story.ts`). */
+/** The stage the fight ends: the one the plan about light is in on Learn (`demo-plan-story.ts`). */
 const STAGE = 2;
 /** The next stage's lessons, as core's fixture has them. */
 const NEXT_STAGE_LESSONS = 8;

@@ -1,4 +1,4 @@
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getActiveSubscriptionQuery } from "./active-subscription";
 
@@ -11,7 +11,10 @@ function toReach(plus: Plus) {
   }
 
   if ("grantedAt" in plus) {
-    return { createdAt: { lte: plus.grantedAt } };
+    return {
+      RAW: (row: Pick<typeof tables.certificates, "completedAt" | "createdAt">) =>
+        sql`coalesce(${row.completedAt}, ${row.createdAt}) <= ${plus.grantedAt}`,
+    };
   }
 
   return plus.languages ? { targetLanguage: { in: [...plus.languages] } } : {};
@@ -57,7 +60,12 @@ export async function issueEarnedCertificates(
     .update(tables.certificates)
     .set({ issuedAt: now })
     .where(
-      matching.certificates({ issuedAt: { isNull: true }, userId, ...(!active && toReach(plus)) }),
+      matching.certificates({
+        completedOn: { isNotNull: true },
+        issuedAt: { isNull: true },
+        userId,
+        ...(!active && toReach(plus)),
+      }),
     );
 
   return issued.rowCount ?? 0;

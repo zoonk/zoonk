@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { credentialResponseJsonSchema } from "../passkeys/passkey-attempt-contract";
 
 /** The Android app creates and reads its restore keys for this RP ID, so changing it strands every key. */
 export const RESTORE_KEY_RP_ID = "www.zoonk.com";
@@ -10,15 +11,10 @@ export const RESTORE_KEY_ERROR_CODES = {
   responseMalformed: "RESTORE_KEY_RESPONSE_MALFORMED",
 } as const;
 
-/** A registration with an RS256 key and its attestation runs about a kilobyte. */
-const MAX_RESPONSE_JSON_LENGTH = 16_384;
-
-const responseJsonSchema = z.string().min(1).max(MAX_RESPONSE_JSON_LENGTH);
-
 export const restoreKeyRequestSchema = z
-  .object({ registrationResponseJson: responseJsonSchema })
+  .object({ registrationResponseJson: credentialResponseJsonSchema })
   .strict();
 
 export const restoreKeySessionRequestSchema = z
-  .object({ authenticationResponseJson: responseJsonSchema })
+  .object({ authenticationResponseJson: credentialResponseJsonSchema })
   .strict();

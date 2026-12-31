@@ -1,3 +1,6 @@
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { type StepStreamMessage } from "@zoonk/core/workflows/steps";
+
 export type GenerationStepState = "completed" | "started";
 
 /** Milliseconds on the server's clock. */
@@ -8,7 +11,10 @@ export type GenerationFailure = "connection" | "generation" | "notStarted";
 
 export type GenerationFirstLesson = {
   id: string;
+  /** What makes someone want to open it, in a sentence. */
+  line?: string | null;
   minutes: number;
+  picture?: LessonIcon | null;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };
@@ -19,6 +25,8 @@ export type GenerationRun = {
   /** This device's clock minus the server's. */
   clockOffsetMs?: number;
   failure: GenerationFailure | null;
+  /** Why the run says it failed. Not there for one that stopped without saying. */
+  failureReason?: StepStreamMessage["reason"];
   firstLesson?: GenerationFirstLesson;
   retry?: () => void;
   /** The newest skill the run's skill graph wrote, while it writes them. */

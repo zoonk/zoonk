@@ -214,10 +214,10 @@ describe("exam option choices", () => {
 
     await expect(
       db.query.followUps.findMany({
-        columns: { key: true, kind: true },
-        where: { userId: user.id },
+        columns: { key: true },
+        where: { kind: "prepareGoalLessons", userId: user.id },
       }),
-    ).resolves.toStrictEqual([{ key: goal.id, kind: "prepareGoalLessons" }]);
+    ).resolves.toStrictEqual([{ key: goal.id }]);
   });
 
   it("changes nothing when the learner picks the option they already take", async () => {

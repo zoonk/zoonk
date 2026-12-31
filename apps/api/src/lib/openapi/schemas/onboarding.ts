@@ -31,7 +31,7 @@ export const explanationResponseSchema = z
       .boolean()
       .meta({
         description:
-          "Whether the learner has a goal with a plan besides quick explanations: they go back to Today after this one. Without one, Today has nothing to plan (`GET /v1/today` answers `NO_ACTIVE_GOAL`), so the next step is asking another question",
+          "Whether the learner has a goal with a plan besides quick explanations: they go back to Learn after this one. Without one, Learn has nothing to plan (`GET /v1/learn` answers `NO_ACTIVE_GOAL`), so the next step is asking another question",
       }),
     lesson: playableLessonSchema
       .extend({ tutorSuggestions: tutorSuggestionsSchema })

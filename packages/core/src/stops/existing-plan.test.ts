@@ -1,5 +1,4 @@
-import { type PlanItemStatus, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -10,7 +9,6 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
@@ -22,7 +20,6 @@ import {
   listItems,
   pathGoalFixture,
   pick,
-  settleItems,
 } from "./_test-utils/path-goal";
 import { expectStudy, playLesson, readNext, startedStop } from "./_test-utils/play-stop";
 import { getGoalNext } from "./get-goal-next";
@@ -80,7 +77,7 @@ async function earlierPlanFixture() {
 }
 
 describe("a plan an earlier release saved", () => {
-  it("reads its first block without writing, with the lesson under way", async () => {
+  it("reads its first stage without writing, with the lesson under way", async () => {
     freezeClock(PATH_NOW);
     const { active, goal, lessons } = await earlierPlanFixture();
     const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
@@ -95,7 +92,6 @@ describe("a plan an earlier release saved", () => {
     ).toStrictEqual([
       [pick(lessons, 0).id, "active", active.id],
       [pick(lessons, 1).id, "todo", null],
-      [pick(lessons, 2).id, "todo", null],
     ]);
 
     await expect(
@@ -117,7 +113,7 @@ describe("a plan an earlier release saved", () => {
     });
 
     expect(next).toMatchObject({
-      block: { stops: [{ status: "active" }, { status: "todo" }, { status: "todo" }] },
+      block: { stops: [{ status: "active" }, { status: "todo" }] },
       nextKey: stopKey,
     });
 
@@ -319,127 +315,6 @@ describe("a plan an earlier release saved", () => {
       { name: "Língua Inglesa" },
       { name: "Língua Espanhola" },
     ]);
-  });
-});
-
-/**
- * A course plan saved before stages whose first `done` lessons are studied, with a fight from that
- * release after each lesson `fights` names, as its phases ended.
- */
-async function foughtBeforeStages({
-  chapters,
-  done,
-  fights,
-}: {
-  chapters: { lessons: number; title: string }[];
-  done: number;
-  fights: { after: number; status: PlanItemStatus }[];
-}) {
-  const fixture = await pathGoalFixture({ chapters, saved: false });
-  const { items, plan } = fixture;
-  const course = await courseFixture({ isPublished: true, visibility: "public" });
-
-  await Promise.all([
-    settleItems({ ids: items.slice(0, done).map(({ id }) => id) }),
-    db
-      .update(tables.chapters)
-      .set({ homeCourseId: course.id })
-      .where(matching.chapters({ id: { in: fixture.chapters.map(({ chapter }) => chapter.id) } })),
-  ]);
-
-  for (const item of items.toReversed()) {
-    // oxlint-disable-next-line no-await-in-loop -- Each row moves into a place the last one freed.
-    await db
-      .update(tables.planItems)
-      .set({ position: item.position * 2 })
-      .where(eq(tables.planItems.id, item.id));
-  }
-
-  if (fights.length > 0) {
-    await db
-      .insert(tables.planItems)
-      .values(
-        fights.map(({ after, status }) => ({
-          completedAt: status === "done" ? PATH_NOW : null,
-          kind: "boss" as const,
-          planId: plan.id,
-          position: after * 2 + 1,
-          stage: null,
-          status,
-          titleSnapshot: "Basics",
-        })),
-      );
-  }
-
-  const readFights = async () => {
-    const rows = await listItems(plan.id);
-    return rows.filter(({ kind }) => kind === "boss").map(({ status }) => status);
-  };
-
-  return { ...fixture, readFights };
-}
-
-describe("fights a plan saved before stages", () => {
-  it("leave a stage they both land on to do while either one is", async () => {
-    freezeClock(PATH_NOW);
-
-    const { goal, readFights } = await foughtBeforeStages({
-      chapters: [
-        { lessons: 3, title: "Basics" },
-        { lessons: 3, title: "Methods" },
-      ],
-      done: 6,
-      fights: [
-        { after: 2, status: "todo" },
-        { after: 5, status: "done" },
-      ],
-    });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: "boss:1" });
-
-    await expect(claimCourseCertificate(goal.id)).resolves.toMatchObject({ status: "notFinished" });
-
-    await refreshGoalPath({ goalId: goal.id });
-
-    await expect(readFights()).resolves.toStrictEqual(["todo"]);
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: "boss:1" });
-  });
-
-  it("give a stage they covered their result: won, or put off rather than sent back to", async () => {
-    freezeClock(PATH_NOW);
-
-    const chapters = [
-      { lessons: 9, title: "Basics" },
-      { lessons: 9, title: "Methods" },
-    ];
-
-    const won = await foughtBeforeStages({
-      chapters,
-      done: 18,
-      fights: [{ after: 17, status: "done" }],
-    });
-
-    await refreshGoalPath({ goalId: won.goal.id });
-
-    await expect(won.readFights()).resolves.toStrictEqual(["done", "done"]);
-
-    await expect(getGoalNext({ goalId: won.goal.id })).resolves.toMatchObject({
-      next: { status: "finished" },
-    });
-
-    const owed = await foughtBeforeStages({
-      chapters,
-      done: 12,
-      fights: [{ after: 17, status: "todo" }],
-    });
-
-    await refreshGoalPath({ goalId: owed.goal.id });
-
-    await expect(owed.readFights()).resolves.toStrictEqual(["skipped", "todo"]);
-
-    await expect(readNext(owed.goal.id)).resolves.toMatchObject({
-      nextKey: `lesson:${pick(owed.lessons, 12).id}`,
-    });
   });
 });
 

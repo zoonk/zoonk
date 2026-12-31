@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -106,6 +107,8 @@ import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -126,7 +129,7 @@ fun AttachButton(
     trigger: (@Composable (open: () -> Unit) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val resolver = context.contentResolver
+    val add = rememberPickedFiles { files -> files.forEach { (file, uri) -> onFile(file, uri.takeIf { file.isImage }) } }
     var open by rememberSaveable { mutableStateOf(false) }
     var opened by rememberSaveable { mutableStateOf(false) }
     if (openAtStart && !opened && onSignUp == null) {
@@ -141,16 +144,12 @@ fun AttachButton(
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
             val uri = photo?.toUri()
             photo = null
-            if (taken && uri != null) onFile(resolver.picked(uri), uri.toString())
+            if (taken && uri != null) add(listOf(uri))
         }
     val library =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            uri?.let { onFile(resolver.picked(it), it.toString()) }
-        }
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { add(listOf(it)) } }
     val files =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let { picked -> resolver.picked(picked).let { onFile(it, picked.toString().takeIf { _ -> it.isImage }) } }
-        }
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { add(listOf(it)) } }
     val hasCamera = remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
 
     Box(modifier) {
@@ -667,20 +666,37 @@ fun SignUpPrompt(
 /** What many Android versions call a CSV file, which the API knows as `text/csv`. */
 private const val ANDROID_CSV_TYPE = "text/comma-separated-values"
 
-fun ContentResolver.picked(uri: Uri): PickedFile {
-    var name = uri.lastPathSegment ?: "file"
-    var size: Long? = null
-    query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            cursor.getString(0)?.let { name = it }
-            if (!cursor.isNull(1)) size = cursor.getLong(1)
+/** Off the main thread: what holds the file may be a cloud drive, which answers when it can. */
+suspend fun ContentResolver.picked(uri: Uri): PickedFile =
+    withContext(Dispatchers.IO) {
+        var name = uri.lastPathSegment ?: "file"
+        var size: Long? = null
+        query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                cursor.getString(0)?.let { name = it }
+                if (!cursor.isNull(1)) size = cursor.getLong(1)
+            }
         }
+        val mimeType = getType(uri).let { if (it == ANDROID_CSV_TYPE) "text/csv" else it }
+        PickedFile(name = name, mimeType = mimeType, size = size, open = {
+            openInputStream(uri)
+                ?: throw java.io.IOException("Unreadable $uri")
+        })
     }
-    val mimeType = getType(uri).let { if (it == ANDROID_CSV_TYPE) "text/csv" else it }
-    return PickedFile(name = name, mimeType = mimeType, size = size, open = {
-        openInputStream(uri)
-            ?: throw java.io.IOException("Unreadable $uri")
-    })
+
+/** Hands over what was picked, with its address, once it's known what each is. A window recreated meanwhile asks again. */
+@Composable
+fun rememberPickedFiles(onFiles: (List<Pair<PickedFile, String>>) -> Unit): (List<Uri>) -> Unit {
+    val resolver = LocalContext.current.contentResolver
+    val current by rememberUpdatedState(onFiles)
+    var waiting by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(waiting) {
+        if (waiting.isEmpty()) return@LaunchedEffect
+        val files = waiting.map { resolver.picked(it.toUri()) to it }
+        waiting = emptyList()
+        current(files)
+    }
+    return { uris -> waiting = waiting + uris.map(Uri::toString) }
 }
 
 private val PickedFile.isImage get() = mimeType?.startsWith("image/") == true

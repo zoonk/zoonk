@@ -15,19 +15,21 @@ import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandFollowState
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
+import com.zoonk.api.models.BrandProduct
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandSummary
-import com.zoonk.api.models.FollowableBrand
 import com.zoonk.api.models.FollowedBrand
+import com.zoonk.api.models.FollowedProduct
 import com.zoonk.api.models.SharedCompany
 import java.util.UUID
 import kotlin.time.Duration.Companion.hours
 
 interface BrandsApi {
-    /** The brands of [list] after [cursor]; its first ones without it. */
+    /** The brands of [list] after [cursor], or its first ones without it: [limit] of them, or a whole page. */
     suspend fun brands(
         list: BrandList,
         cursor: String?,
+        limit: Int? = null,
     ): BrandPage
 
     suspend fun profile(
@@ -38,6 +40,8 @@ interface BrandsApi {
     /** The course at an address on a company's page, in [CourseInLanguage.language] when it's written in it. */
     suspend fun course(course: CourseInLanguage): BrandCourse
 
+    suspend fun product(product: ProductInLanguage): BrandProduct
+
     /** The jobs a company takes applications for now. */
     suspend fun jobs(brandSlug: String): List<BrandOpeningSummary>
 
@@ -45,6 +49,12 @@ interface BrandsApi {
         job: BrandJob,
         language: String,
     ): BrandOpening
+
+    /** The lines of a job's posting that ask for what the learner already learned here. */
+    suspend fun knownLines(
+        session: AuthenticatedSession,
+        openingId: UUID,
+    ): Set<UUID>
 
     suspend fun followed(
         session: AuthenticatedSession,
@@ -58,23 +68,23 @@ interface BrandsApi {
 
     suspend fun followState(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
     ): BrandFollowState
 
     suspend fun follow(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
         agreed: Boolean,
     ): FollowAnswer
 
     suspend fun unfollow(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
     )
 
     suspend fun newsSeen(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
     )
 
     /** The companies the learner agreed to share their details with. */
@@ -91,9 +101,8 @@ data class BrandJob(
     val slug: String,
 )
 
-/** Every course on the company's page. */
-val BrandProfile.ownCourses: List<BrandCourse>
-    get() = shelves.flatMap { shelf -> shelf.courses + shelf.guides.flatMap { it.courses } } + firstCourses
+/** The company's own courses; the others on its page are Zoonk's. */
+val BrandProfile.ownCourses: List<BrandCourse> get() = allCourses.filterNot { it.byZoonk }
 
 /** What a course's address opens. */
 sealed interface BrandCourseOpening {
@@ -139,6 +148,12 @@ data class BrandInLanguage(
     val language: String,
 )
 
+data class ProductInLanguage(
+    val brandSlug: String,
+    val slug: String,
+    val language: String,
+)
+
 data class JobInLanguage(
     val job: BrandJob,
     val language: String,
@@ -163,18 +178,25 @@ enum class FollowAnswer {
     AgreementNeeded,
 }
 
-data class FollowedBrands(
-    /** The newest news first. */
-    val following: List<FollowedBrand>,
-    /** Companies that subscribe first. */
-    val more: List<BrandToFollow>,
-)
+/** What a learner follows: a brand, or one of the things it makes. */
+data class FollowTarget(
+    val id: UUID,
+    val kind: Kind,
+) {
+    enum class Kind { Brand, Product }
+}
 
-/** A brand on a row of "More to follow". [followed] there, it stays on that row until the page is opened again. */
-data class BrandToFollow(
-    val brand: FollowableBrand,
-    val followed: Boolean = false,
-)
+/** The newest news first in each. */
+data class FollowedBrands(
+    val following: List<FollowedBrand>,
+    val products: List<FollowedProduct>,
+) {
+    fun has(target: FollowTarget): Boolean =
+        when (target.kind) {
+            FollowTarget.Kind.Brand -> following.any { it.id == target.id }
+            FollowTarget.Kind.Product -> products.any { it.id == target.id }
+        }
+}
 
 /** Brands anyone can open, and the ones the learner follows or shares with. */
 class BrandsStore(
@@ -189,11 +211,20 @@ class BrandsStore(
             isEmpty = { it.brands.isEmpty() },
         ) { _, list -> api.brands(list, cursor = null) }
 
+    /** The few a picker offers for what's typed so far. */
+    val suggested: KeyedResources<BrandList, List<BrandSummary>> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE, isEmpty = { it.isEmpty() }) { _, list ->
+            api.brands(list, cursor = null, limit = SUGGESTED).brands
+        }
+
     val profile: KeyedResources<BrandInLanguage, BrandProfile> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, brand -> api.profile(brand.slug, brand.language) }
 
     val course: KeyedResources<CourseInLanguage, BrandCourse> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, course -> api.course(course) }
+
+    val product: KeyedResources<ProductInLanguage, BrandProduct> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, product -> api.product(product) }
 
     /** Reads again what may hold a course, once the company took it away. */
     suspend fun refreshCourse(course: CourseInLanguage) {
@@ -207,29 +238,38 @@ class BrandsStore(
     val job: KeyedResources<JobInLanguage, BrandOpening> =
         cache.keyed(Audience.Everyone) { _, key -> api.job(key.job, key.language) }
 
+    /** Read apart from the job, which is the same for everyone. */
+    val knownLines: KeyedResources<UUID, Set<UUID>> =
+        cache.keyed(
+            Audience.SignedIn,
+            setOf(DataDomain.LearnerModel),
+        ) { session, openingId -> session?.let { api.knownLines(it, openingId) } }
+
     val followed: KeyedResources<String, FollowedBrands> =
         cache.keyed(
             Audience.SignedIn,
             setOf(DataDomain.FollowedBrands),
-            isEmpty = { it.following.isEmpty() && it.more.isEmpty() },
+            isEmpty = { it.following.isEmpty() && it.products.isEmpty() },
         ) { session, language -> session?.let { api.followed(it, language) } }
 
-    /** The one new thing Today shows from a followed brand; empty without one. */
+    /** The one new thing Learn shows from a followed brand; empty without one. */
     val news: KeyedResources<String, FollowedBrand> =
         cache.keyed(Audience.SignedIn, setOf(DataDomain.FollowedBrands)) { session, language -> session?.let { api.news(it, language) } }
 
-    /** Whether the learner follows a brand, read on its own page. */
-    val followState: KeyedResources<UUID, BrandFollowState> =
-        cache.keyed(Audience.SignedIn, setOf(DataDomain.FollowedBrands)) { session, id -> session?.let { api.followState(it, id) } }
+    /** Whether the learner follows a brand or a product, read on its own page. */
+    val followState: KeyedResources<FollowTarget, BrandFollowState> =
+        cache.keyed(Audience.SignedIn, setOf(DataDomain.FollowedBrands)) { session, target ->
+            session?.let { api.followState(it, target) }
+        }
 
-    /** Whether the lists already show [id] as followed, so its page opens on that while its own state is read. */
+    /** Whether the list already shows [target] as followed, so its page opens on that while its own state is read. */
     fun isListedAsFollowed(
-        id: UUID,
+        target: FollowTarget,
         language: String,
     ): Boolean =
-        followed[language].state.value.value?.let { brands ->
-            brands.following.any { it.id == id } || brands.more.any { it.brand.id == id && it.followed }
-        } == true
+        followed[language]
+            .state.value.value
+            ?.has(target) == true
 
     /** Adds the brands after those read of [list], as [appendNext] does. */
     suspend fun more(list: BrandList): Boolean =
@@ -247,38 +287,44 @@ class BrandsStore(
 
     /** [agreed] once the learner accepted that the company sees their name and email. */
     suspend fun follow(
-        id: UUID,
+        target: FollowTarget,
         agreed: Boolean,
     ): MutationResult<FollowAnswer> =
         cache.save {
-            val result = cache.mutate { api.follow(it, id, agreed) }
+            val result = cache.mutate { api.follow(it, target, agreed) }
             if (result is MutationResult.Done) {
-                when (result.value) {
-                    FollowAnswer.Saved -> show(id, following = true, needsAgreement = false)
-                    FollowAnswer.AgreementNeeded -> show(id, following = false, needsAgreement = true)
-                }
+                val saved = result.value == FollowAnswer.Saved
+                show(target, BrandFollowState(following = saved, needsAgreement = !saved))
             }
             result
         }
 
-    suspend fun unfollow(id: UUID): MutationResult<Unit> =
+    suspend fun unfollow(target: FollowTarget): MutationResult<Unit> =
         cache.save {
-            val result = cache.mutate { api.unfollow(it, id) }
+            val result = cache.mutate { api.unfollow(it, target) }
             if (result is MutationResult.Done) {
-                show(id, following = false)
-                // Unfollowing takes the agreement back, so the next follow may need it again.
-                followState.invalidate { it == id }
+                show(target, BrandFollowState(following = false, needsAgreement = false))
+                // Unfollowing the last of a company's pages takes the agreement back, so the next follow may need it again.
+                followState.invalidate { it == target }
             }
             result
         }
 
-    /** The learner opened what's new from a brand. One that doesn't save only leaves its dot, so nothing says so. */
-    suspend fun openNews(id: UUID) {
+    /** The learner opened what's new from what they follow. One that doesn't save only leaves its dot, so nothing says so. */
+    suspend fun openNews(target: FollowTarget) {
         cache.save {
-            val result = cache.mutate(shows = null) { api.newsSeen(it, id) }
+            val result = cache.mutate(shows = null) { api.newsSeen(it, target) }
             if (result is MutationResult.Done) {
                 followed.update({ true }) { brands ->
-                    brands.copy(following = brands.following.map { if (it.id == id) it.copy(isNew = false) else it })
+                    when (target.kind) {
+                        FollowTarget.Kind.Brand -> {
+                            brands.copy(following = brands.following.map { if (it.id == target.id) it.copy(isNew = false) else it })
+                        }
+
+                        FollowTarget.Kind.Product -> {
+                            brands.copy(products = brands.products.map { if (it.id == target.id) it.copy(isNew = false) else it })
+                        }
+                    }
                 }
                 news.invalidate { true }
             }
@@ -297,28 +343,16 @@ class BrandsStore(
         }
 
     /**
-     * Shows a follow everywhere at once. The list keeps its rows until it's opened again, so nothing moves under the tap;
-     * the rest reads again.
+     * Shows a follow at once where it was pressed; everything else that says who the learner follows reads again, another page
+     * of the same company included, since they share one agreement.
      */
     private fun show(
-        id: UUID,
-        following: Boolean,
-        needsAgreement: Boolean? = null,
+        target: FollowTarget,
+        state: BrandFollowState,
     ) {
-        followed.update({ true }) { brands ->
-            brands.copy(
-                more =
-                    brands.more.map { row ->
-                        if (row.brand.id != id) return@map row
-                        BrandToFollow(
-                            row.brand.copy(needsAgreement = needsAgreement ?: row.brand.needsAgreement),
-                            followed = following,
-                        )
-                    },
-            )
-        }
-        followed.invalidate(rereadsWhileShown = false) { true }
-        followState.update({ it == id }) { BrandFollowState(following, needsAgreement ?: it.needsAgreement) }
+        followState.update({ it == target }) { state }
+        followState.invalidate { it != target }
+        followed.invalidate { true }
         news.invalidate { true }
         sharing.invalidate()
     }
@@ -326,5 +360,6 @@ class BrandsStore(
     private companion object {
         /** Public content changes rarely; pull to refresh reads it sooner. */
         val PUBLIC_MAX_AGE = 1.hours
+        const val SUGGESTED = 6
     }
 }

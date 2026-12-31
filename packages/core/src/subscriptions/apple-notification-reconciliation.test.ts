@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
 import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
+import { personFixture } from "@zoonk/testing/fixtures/people";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
@@ -366,5 +367,36 @@ describe("an App Store purchase beside other Plus", () => {
         revision: 0,
       },
     ]);
+  });
+});
+
+describe("an App Store subscription that ran out", () => {
+  beforeEach(() => {
+    vi.stubEnv("APPLE_IAP_ALLOW_XCODE_TRANSACTIONS", "true");
+  });
+
+  it("takes what it gave off the learner's public page, though Apple says so after the period", async () => {
+    const { id: userId } = await personFixture();
+    const originalTransactionId = randomUUID();
+    const startedAt = new Date(Date.now() - 30 * 86_400_000 - 60_000);
+
+    await subscriptionFixture({
+      periodEnd: new Date(startedAt.getTime() + 30 * 86_400_000),
+      provider: "apple",
+      providerSignedAt: new Date(startedAt.getTime() - 1000),
+      providerSubscriptionId: originalTransactionId,
+      referenceId: userId,
+      userId,
+    });
+
+    await expect(
+      processAppleSubscriptionNotification({
+        signedPayload: appStoreSubscribed({ originalTransactionId, signedDate: startedAt, userId }),
+      }),
+    ).resolves.toMatchObject({ status: "canceled" });
+
+    await expect(
+      db.query.followUps.findMany({ where: { kind: "expirePersonPage", userId } }),
+    ).resolves.toHaveLength(1);
   });
 });

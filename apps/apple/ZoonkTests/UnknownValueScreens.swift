@@ -15,11 +15,29 @@ enum UnknownValueScreens {
   static var fields: Set<String> { Set(checks.keys) }
 
   private static let checks: [String: @MainActor (Any) -> Bool] = [
-    "BrandProfile.kind": brandOfNewKind,
+    "BrandOpening.employment": check(
+      Components.Schemas.NamedOpening.self, isNew: { $0.opening.employment == .unrecognized },
+      isLeftOut: { NamedJob($0).job.employment == nil }),
+    "BrandOpening.workMode": check(
+      Components.Schemas.NamedOpening.self, isNew: { $0.opening.workMode == .unrecognized },
+      isLeftOut: { NamedJob($0).job.workMode == nil }),
+    "BrandOpeningPay.period": check(
+      Components.Schemas.NamedOpening.self,
+      isNew: { $0.opening.pay?.value1.period == .unrecognized },
+      isLeftOut: { NamedJob($0).job.pay?.period == nil }),
+    "BrandOpeningSection.kind": check(
+      Components.Schemas.NamedOpening.self,
+      isNew: { $0.opening.sections.contains { $0.kind == .unrecognized } },
+      isLeftOut: { named in
+        NamedJob(named).job.sections.map(\.kind.rawValue)
+          == named.opening.sections.filter { $0.kind != .unrecognized }.map(\.kind.rawValue)
+      }),
     "BrandRequest.files.kind": check(
       BrandRequest.File.self, isNew: { !$0.isPhoto },
       isLeftOut: { String(localized: $0.label) == "Your file" }),
-    "BrandSummary.kind": brandOfNewKind,
+    "CallPage.mock": check(
+      CallPage.self, isNew: { $0.mock?.value1 == .unrecognized },
+      isLeftOut: { $0.mock.flatMap { speakingMockName($0.value1.rawValue) } == nil }),
     "ChallengeWin.kind": check(
       ChallengeWin.self, isNew: { $0.kind == .unrecognized },
       isLeftOut: { win in
@@ -41,8 +59,6 @@ enum UnknownValueScreens {
         maps.chapters.count { $0.status == .unavailable } == 1
           && !maps.notMade.contains { $0.status == .unavailable }
       }),
-    "FollowableBrand.kind": brandOfNewKind,
-    "FollowedBrand.kind": brandOfNewKind,
     // An instrument of a new family is drawn as a note, and played rather than sung.
     "InstrumentChoice.family": { answer in
       let choices = check(
@@ -51,7 +67,7 @@ enum UnknownValueScreens {
           var bowed = new
           bowed.family = .bowed
           return PlayedLevel(new) == .played
-            && !drawsAlike(new, bowed) { InstrumentMark(instrument: $0) }
+            && drawsApart(new, bowed) { InstrumentMark(instrument: $0) }
         })
       let courses = check(
         CourseInstrument.self, isNew: { !$0.isSung }, isLeftOut: { PlayedLevel($0) == .played })
@@ -123,6 +139,13 @@ enum UnknownValueScreens {
     },
     "SpeakingPaperTask.mode": speakingPaper(\.mode, isNew: .unrecognized, known: .monologue),
     "SpeakingPaperTask.stimulus": speakingPaper(\.stimulus, isNew: .unrecognized, known: .topic),
+    "SpeakingTaskPreview.level": check(
+      Components.Schemas.SpeakingTaskPreview.self, isNew: { $0.level == .unrecognized },
+      isLeftOut: { preview in
+        var tried = preview
+        tried.task.lastTry = .init(atLevel: 1, conversationId: "1", nearLevel: 0, rated: 2)
+        return LastResult(tried, open: { _ in })?.score == nil
+      }),
     "SpeakingTask.mode": speakingTask(\.mode, isNew: .unrecognized, known: .monologue),
     "SpeakingTask.stimulus": speakingTask(\.stimulus, isNew: .unrecognized, known: .topic),
     "SpeakingTask.role": check(
@@ -130,7 +153,7 @@ enum UnknownValueScreens {
       isLeftOut: { CharacterRow.role($0.role) == nil }),
     "SpeakingPaperTask.role": check(
       Components.Schemas.SpeakingPaperTask.self, isNew: { $0.role == .unrecognized },
-      isLeftOut: { SpeakingPaperSection.role($0.role) == nil }),
+      isLeftOut: { CharacterRow(role: $0.role).name.isEmpty }),
     "TeachingChange.form": check(
       Components.Schemas.TeachingChange.self, isNew: { $0.form == .unrecognized },
       isLeftOut: { $0.form.title == nil }),
@@ -163,36 +186,32 @@ enum UnknownValueScreens {
       }),
   ]
 
-  /// Its row and its page say what a company's do, and its mark keeps quiet letters: nobody is named
-  /// as who made it.
-  private static let brandOfNewKind = check(
-    Brand.self, isNew: { $0.kind == .unrecognized },
-    isLeftOut: { new in
-      let (company, zoonks) = (brand(new, kind: .company), brand(new, kind: .zoonk))
-      return new.rowLine == company.rowLine && new.rowLine != zoonks.rowLine
-        && new.madeByNote == nil && zoonks.madeByNote != nil
-        && drawsAlike(new, zoonks) { CompanyMark($0) }
-    })
-
-  private static func brand(_ brand: Brand, kind: Brand.Kind) -> Brand {
-    Brand(
-      id: brand.id, slug: brand.slug, name: brand.name, kind: kind, line: brand.line,
-      logoURL: brand.logoURL, color: brand.color, domain: brand.domain)
-  }
-
-  /// The exam page's speaking tasks draw the same whatever the value.
+  /// An exam's speaking task draws the same whatever the value, in its list and on its own page.
   private static func speakingPaper<Value: Equatable>(
     _ field: WritableKeyPath<Components.Schemas.SpeakingPaperTask, Value>, isNew new: Value,
     known: Value
   ) -> @MainActor (Any) -> Bool {
-    check(
-      Components.Schemas.SpeakingPaper.self,
-      isNew: { $0.tasks.contains { $0[keyPath: field] == new } },
-      isLeftOut: { paper in
-        var other = paper
-        for index in other.tasks.indices { other.tasks[index][keyPath: field] = known }
-        return drawsAlike(paper, other) { SpeakingPaperSection(paper: $0, goalId: "1") }
-      })
+    { answer in
+      let papers = check(
+        Components.Schemas.SpeakingPaper.self,
+        isNew: { $0.tasks.contains { $0[keyPath: field] == new } },
+        isLeftOut: { paper in
+          var other = paper
+          for index in other.tasks.indices { other.tasks[index][keyPath: field] = known }
+          return drawsAlike(paper, other) {
+            SpeakingPaperSection(paper: $0, goalId: "1")
+          }
+        })
+      let previews = check(
+        Components.Schemas.SpeakingTaskPreview.self,
+        isNew: { $0.task[keyPath: field] == new },
+        isLeftOut: { preview in
+          var other = preview
+          other.task[keyPath: field] = known
+          return drawsAlike(preview, other) { UnwrittenExamTask(speakingTask: $0) }
+        })
+      return papers(answer) || previews(answer)
+    }
   }
 
   /// Whom an exam's call is with draws the same whatever the value.
@@ -229,7 +248,10 @@ enum UnknownValueScreens {
   ) -> @MainActor (Any) -> Bool {
     check(
       WeeklyRecap.self, isNew: { $0.turnaround?[keyPath: field] == new },
-      isLeftOut: { recap in
+      isLeftOut: { value in
+        // The unrelated medal's gradient can vary by one color step between renders.
+        var recap = value
+        recap.badges = []
         var other = recap
         other.turnaround?[keyPath: field] = known
         return drawsAlike(recap, other) { WeekAdded(recap: $0) {} }
@@ -239,26 +261,35 @@ enum UnknownValueScreens {
   private static func drawsAlike<Value>(
     _ one: Value, _ other: Value, @ViewBuilder _ screen: (Value) -> some View
   ) -> Bool {
-    guard let drawn = picture(screen(one)) else { return false }
+    guard let drawn = visiblePicture(screen(one)) else { return false }
     return drawn == picture(screen(other))
   }
 
-  private static func picture(_ view: some View) -> Data? {
-    let view = view.frame(width: 360).environment(AppRouter())
-    return ImageRenderer(content: view).uiImage?.pngData() ?? pictureInWindow(view)
+  private static func drawsApart<Value>(
+    _ one: Value, _ other: Value, @ViewBuilder _ screen: (Value) -> some View
+  ) -> Bool {
+    guard let drawn = visiblePicture(screen(one)), let otherDrawn = visiblePicture(screen(other))
+    else { return false }
+    return drawn != otherDrawn
   }
 
-  /// Before macOS 27.3 (CI's Mac), `ImageRenderer` draws nothing for a view that moves VoiceOver's
-  /// focus with `accessibilityFocused`, such as the tutor's teaching card. A window draws it as the
-  /// app shows it, but it isn't the first choice: a few screens come out a few pixels apart from
-  /// one window to the next.
-  private static func pictureInWindow(_ view: some View) -> Data? {
+  private static func visiblePicture(_ view: some View) -> Data? {
+    picture(view).flatMap { pixels in pixels.contains { $0 != 0 } ? pixels : nil }
+  }
+
+  /// The view's pixels, or nil when it takes no space. Neither `ImageRenderer` nor `drawHierarchy`
+  /// is used: SwiftUI changes how it rasterizes a moment after launch, so one view's image can
+  /// differ by a shade from the next one, and before macOS 27.3 (CI's Mac) `ImageRenderer` draws
+  /// nothing for a view with `accessibilityFocused`.
+  private static func picture(_ view: some View) -> Data? {
     guard
       let scene = UIApplication.shared.connectedScenes.first(where: { $0 is UIWindowScene })
         as? UIWindowScene
     else { return nil }
-    let page = UIHostingController(rootView: view)
+    let page = UIHostingController(
+      rootView: view.frame(width: 360).environment(AppRouter()))
     page.safeAreaRegions = []
+    page.view.backgroundColor = .clear
     let window = UIWindow(windowScene: scene)
     window.frame.size = page.sizeThatFits(
       in: CGSize(width: 360, height: CGFloat.greatestFiniteMagnitude))
@@ -270,11 +301,16 @@ enum UnknownValueScreens {
       window.windowScene = nil
     }
     window.layoutIfNeeded()
-    var isComplete = false
-    let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-      isComplete = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-    }
-    return isComplete ? image.pngData() : nil
+
+    guard
+      let context = CGContext(
+        data: nil, width: Int(window.bounds.width.rounded(.up)),
+        height: Int(window.bounds.height.rounded(.up)), bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { return nil }
+    window.layer.render(in: context)
+    return context.makeImage()?.dataProvider?.data as Data?
   }
 
   /// A map's drawing is asked for by the name the API sent, so one added later loads like any other

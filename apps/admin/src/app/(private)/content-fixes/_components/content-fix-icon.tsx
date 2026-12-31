@@ -1,8 +1,8 @@
 import { StateMark } from "@/components/state-mark";
 import Image from "next/image";
 import { CheckAgainButton } from "./check-again-button";
-import { type MediaItem } from "./content-fix-media-item";
-import { SIDES, type Side } from "./content-fix-values";
+import { type MediaItem, type ReviewPictures } from "./content-fix-media-item";
+import { type FieldChange, SIDES, type Side } from "./content-fix-values";
 
 const ICON_SIZE = 96;
 
@@ -18,6 +18,34 @@ function IconSide({ children, side }: React.PropsWithChildren<{ side: Side }>) {
 export function IconPicture({ url }: { url: string }) {
   return (
     <Image alt="" className="size-24" height={ICON_SIZE} src={url} unoptimized width={ICON_SIZE} />
+  );
+}
+
+/** A lesson's cover shows an icon that's already drawn, or its drawing's picture without one. */
+export function CoverPictures({
+  fields,
+  pictures,
+}: {
+  fields: readonly FieldChange[];
+  pictures: ReviewPictures;
+}) {
+  const change = fields.find(({ field }) => field === "iconId");
+
+  if (!change) {
+    return null;
+  }
+
+  const urlOf = (id: unknown) => (typeof id === "string" ? pictures.get(id)?.url : undefined);
+  const [before, after] = [urlOf(change.before), urlOf(change.after)];
+
+  return (
+    <div className="flex flex-col gap-2 py-3">
+      <span className="text-xs font-medium">Cover picture</span>
+      <div className="flex flex-wrap gap-x-12 gap-y-4 text-sm">
+        <IconSide side="before">{before ? <IconPicture url={before} /> : "None"}</IconSide>
+        <IconSide side="after">{after ? <IconPicture url={after} /> : "None"}</IconSide>
+      </div>
+    </div>
   );
 }
 

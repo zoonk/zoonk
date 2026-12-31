@@ -5,6 +5,7 @@ import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { type SerializedStep } from "../../player/contracts/prepare-lesson-data";
 import { type LessonStepAnswer } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
+import { toAnsweredStep } from "./answered-step";
 
 type Tiles = ReadonlyMap<string, string>;
 
@@ -155,11 +156,13 @@ export function toStoredAnswer({
     return answer;
   }
 
-  if (step.kind === "activity") {
-    return storedActivityAnswer({ answer, content: step.content, language });
+  const answered = toAnsweredStep({ answer, step });
+
+  if (answered.kind === "activity") {
+    return storedActivityAnswer({ answer, content: answered.content, language });
   }
 
-  return "exercise" in step
-    ? storedExerciseAnswer({ answer, exercise: step.exercise, language })
+  return "exercise" in answered
+    ? storedExerciseAnswer({ answer, exercise: answered.exercise, language })
     : answer;
 }

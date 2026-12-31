@@ -97,7 +97,7 @@ private fun Lessons(
     navigator: AppNavigator,
 ) {
     val onOpen = { id: UUID -> navigator.open(AppRoute.Lesson(id.toString())) }
-    val onContinue = { navigator.showRoot(AppTab.Today) }
+    val onContinue = { navigator.showRoot(AppTab.Learn) }
     val listState = rememberLazyListState()
     if (goalId == null) {
         val header = @Composable { PageTitleRow(stringResource(R.string.navigation_lessons)) }

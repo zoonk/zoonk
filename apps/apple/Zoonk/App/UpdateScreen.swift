@@ -24,8 +24,8 @@ struct UpdateScreen: View {
           headline(title, layout)
 
           BuddyFigure(
-            look: buddy, height: layout.buddy.height * 120 / ink.height, expression: .happy,
-            reaction: ActReaction(act: .glance, delay: 0.6)
+            look: buddy, height: layout.buddy.height * BuddyArt.standingBoxHeight / ink.height,
+            expression: .happy, reaction: ActReaction(act: .glance, delay: 0.6)
           )
           .position(x: layout.buddy.midX, y: layout.buddy.midY)
 
@@ -87,8 +87,8 @@ struct UpdateScreen: View {
 extension View {
   /// The update screen comes only as the app opens or returns, and never over something the learner
   /// has open. What's under it stays as it was, for when the API supports this version again.
-  func updatesWhenNeeded(restoresTestOut: Bool, update: AppUpdate = .shared) -> some View {
-    modifier(UpdatesWhenNeeded(restoresTestOut: restoresTestOut, update: update))
+  func updatesWhenNeeded(restoresTest: Bool, update: AppUpdate = .shared) -> some View {
+    modifier(UpdatesWhenNeeded(restoresTest: restoresTest, update: update))
   }
 }
 
@@ -100,7 +100,7 @@ private struct UpdatesWhenNeeded: ViewModifier {
   @State private var wasAway = true
   @State private var buddy: BuddyLook?
 
-  let restoresTestOut: Bool
+  let restoresTest: Bool
   let update: AppUpdate
 
   func body(content: Content) -> some View {
@@ -115,13 +115,13 @@ private struct UpdatesWhenNeeded: ViewModifier {
           .zoonkStyles()
       }
       .transaction(value: router.showsUpdate) { $0.disablesAnimations = true }
-      .onChange(of: restoresTestOut) { router.isRestoringTestOut = restoresTestOut }
+      .onChange(of: restoresTest) { router.isRestoringTest = restoresTest }
       .onChange(of: scenePhase, initial: true) {
         if scenePhase == .background {
           wasAway = true
         } else if wasAway {
           wasAway = false
-          router.isRestoringTestOut = restoresTestOut
+          router.isRestoringTest = restoresTest
           rememberBuddy()
           router.showsUpdate = update.isDue(opening: router)
         }

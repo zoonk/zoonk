@@ -4,10 +4,11 @@ import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/ve
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
-import { useMemo, useState } from "react";
+import { type ComponentType, useMemo, useState } from "react";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
+import { readMemoryHelp } from "./_utils/memory-help";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
@@ -28,21 +29,41 @@ import {
   type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { LessonPrompt } from "./lesson-prompt";
-import { LessonStepView } from "./steps/lesson-step-view";
+import { type LessonStepViewProps } from "./steps/lesson-step-view-props";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
 import { useNotebookWork } from "./use-notebook-work";
-import { preloadActivityCanvas } from "./use-preload-activity-canvases";
+import { useUnplayable } from "./use-unplayable";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
-  Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
-
-export function preloadLessonPractice(lesson: Props["lesson"]) {
-  preloadActivityCanvas(lesson.step);
-}
+  Pick<LessonPlayerAdapters, "runCode"> & {
+    /** Draws the screen, so a host whose steps are all of a few kinds loads only those. */
+    StepView: ComponentType<LessonStepViewProps>;
+    /** Called where the learner can neither say nor hear what the screen asks today. */
+    onUnplayable?: () => void;
+    takeAudio?: Blob;
+  };
 
 function idle() {
   return null;
 }
+
+/** What only a whole lesson can do. */
+const NOT_HERE = {
+  engage: idle,
+  explainFirst: idle,
+  finishDrawnPlay: idle,
+  goBack: idle,
+  knowThis: idle,
+  missDrawnTry: idle,
+  restoreSkipped: idle,
+  retryCompletion: idle,
+  retryStart: idle,
+  skipSpeaking: idle,
+  skipSteps: idle,
+  startPractice: idle,
+  startRecording: idle,
+  tryAgain: idle,
+} satisfies Partial<LessonPlayerActions>;
 
 const NO_ADAPTERS: LessonPlayerAdapters = {
   checkStep: async () => ({ status: "refused" }),
@@ -121,30 +142,33 @@ function PracticeVerdict({
 }
 
 function PracticeStepScreen({
+  StepView,
   disabled,
   graded,
   notebook,
   onAnswer,
+  onUnplayable,
   selected,
   step,
-  sayItAudio,
-}: {
+  takeAudio,
+}: Pick<Props, "StepView" | "onUnplayable"> & {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
-  sayItAudio?: Blob;
+  takeAudio?: Blob;
   step: PlayableLibraryStep;
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
   const verdict = usePracticeVerdict();
+  useUnplayable({ answered: graded !== null, onUnplayable, step });
   const reveal = verdict && !verdict.answer && hasWordBank(verdict.step);
 
   return (
     <>
       <BoardMissesContext value={setBoardMisses}>
-        <LessonStepView
+        <StepView
           answer={selected}
           isLocked={disabled || graded !== null}
           key={reveal ? "revealed" : "answer"}
@@ -153,14 +177,11 @@ function PracticeStepScreen({
           step={step}
         />
       </BoardMissesContext>
-      {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
-        <LessonSpokenWords
-          heard={graded.heard}
-          language={step.content.language}
-          key={graded.dispute?.takeId ?? step.id}
-          take={localTake(graded.dispute) ?? sayItAudio}
-        />
-      )}
+      <LessonSpokenWords
+        result={graded}
+        step={step}
+        take={localTake(graded?.dispute) ?? takeAudio}
+      />
       {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
     </>
   );
@@ -186,20 +207,28 @@ export function LessonPracticeStep(props: Props) {
 
   const { step } = lesson;
   const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const [helped, setHelped] = useState<string[]>([]);
   const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
   const graded = getPracticeResult(props);
 
   const initial = useMemo(
-    () => createInitialState({ hasMap: false, id: lesson.lessonId, steps: [step] }),
-    [lesson.lessonId, step],
+    () =>
+      createInitialState({
+        hasMap: false,
+        id: lesson.lessonId,
+        steps: [step],
+        targetLanguage: lesson.targetLanguage,
+      }),
+    [lesson.lessonId, lesson.targetLanguage, step],
   );
 
   const state: LessonPlayerState = {
     ...initial,
     answers: selected ? { [step.id]: selected } : {},
     checkIssue: recordIssue,
+    helped,
     phase: getPhase({ disabled, graded: graded !== null }),
     results: graded ? { [step.id]: graded } : {},
     resumedPlace: work.resumedPlace,
@@ -219,6 +248,7 @@ export function LessonPracticeStep(props: Props) {
   };
 
   const actions: LessonPlayerActions = {
+    ...NOT_HERE,
     check: () => {
       if (selected) {
         onCheck(selected);
@@ -234,30 +264,18 @@ export function LessonPracticeStep(props: Props) {
     disputeSpokenAnswer: onDispute,
     dontKnow: onDontKnow,
     editPractice: work.editPractice,
-    engage: idle,
-    explainFirst: idle,
-    finishDrawnPlay: idle,
-    goBack: idle,
     hintShown: (_, count) => {
       props.onHintShown?.();
+      setHelped([step.id]);
 
       if (count) {
         work.hint(count);
         setShown(count);
       }
     },
-    knowThis: idle,
-    restoreSkipped: idle,
-    retryCompletion: idle,
-    retryStart: idle,
     selectAnswer: (_id, next) => work.select(next),
-    skipSpeaking: idle,
-    skipSteps: idle,
     skipWriting: onDontKnow,
-    startPractice: idle,
-    startRecording: idle,
-    submitSpokenAnswer: onRecord ?? idle,
-    tryAgain: idle,
+    submitSpokenAnswer: (input) => onRecord?.({ ...input, ...readMemoryHelp({ helped, step }) }),
   };
 
   return (
@@ -301,12 +319,14 @@ export function LessonPracticeStep(props: Props) {
           >
             <LessonPrompt step={step}>
               <PracticeStepScreen
+                StepView={props.StepView}
                 disabled={disabled}
                 graded={graded}
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={work.select}
+                onUnplayable={props.onUnplayable}
                 selected={selected}
-                sayItAudio={props.sayItAudio}
+                takeAudio={props.takeAudio}
                 step={step}
               />
             </LessonPrompt>

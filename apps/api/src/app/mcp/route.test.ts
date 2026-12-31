@@ -101,12 +101,7 @@ async function askBrand() {
 
   await db
     .insert(tables.brandPeople)
-    .values({
-      consentedAt: new Date(),
-      followedAt: new Date(),
-      organizationId,
-      userId: follower.id,
-    });
+    .values({ consentedAt: new Date(), organizationId, userId: follower.id });
 
   return {
     asked: {
@@ -295,6 +290,15 @@ describe("the MCP server", () => {
     expect(proposed).toMatchObject({
       structuredContent: { batchId: batches[0]?.batchId, published: false },
     });
+  });
+
+  it("ends a listen for changes to the tools at once, instead of holding it open until it times out", async () => {
+    const { options } = await connected();
+    const client = await currentClient(options, false);
+    const { closed, honoredFilter } = await client.listen({ toolsListChanged: true });
+
+    expect(honoredFilter).toStrictEqual({});
+    await expect(closed).resolves.toBe("graceful");
   });
 
   it("sends a tool with no token to our sign-in, which offers only what tools may ask for", async () => {

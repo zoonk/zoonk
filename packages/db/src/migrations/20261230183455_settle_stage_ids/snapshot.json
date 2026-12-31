@@ -1,0 +1,214 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cbc15eda-6398-4bb5-9d60-2856822be86d",
+  "prevIds": ["2e1a44dc-1b2f-4992-95cc-285cc81feb83", "1c180aec-9749-4a37-b1a0-487df2608324"],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "academy_shelf_titles"],
+      "writes": [
+        "s|fk|public.academy_shelf_titles.academy_shelf_titles_shelf_id_fkey",
+        "n|fk|public.academy_shelf_titles.academy_shelf_titles_shelf_id_fkey",
+        "e|fk|public.academy_shelf_titles.academy_shelf_titles_shelf_id_fkey",
+        "n|con|public.academy_shelf_titles.academy_shelf_titles_shelf_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.academy_shelf_titles",
+        "n|sch|public",
+        "e|col|public.academy_shelf_titles.shelf_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "academy_shelf_titles"],
+      "writes": [
+        "s|tbl|public.academy_shelf_titles",
+        "n|tbl|public.academy_shelf_titles",
+        "e|tbl|public.academy_shelf_titles",
+        "n|rel|public.academy_shelf_titles",
+        "n|type|public.academy_shelf_titles"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "academy_shelves"],
+      "writes": [
+        "s|tbl|public.academy_shelves",
+        "n|tbl|public.academy_shelves",
+        "e|tbl|public.academy_shelves",
+        "n|rel|public.academy_shelves",
+        "n|type|public.academy_shelves"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "brand_domains"],
+      "writes": [
+        "s|tbl|public.brand_domains",
+        "n|tbl|public.brand_domains",
+        "e|tbl|public.brand_domains",
+        "n|rel|public.brand_domains",
+        "n|type|public.brand_domains"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "academy_courses", "shelf_id"],
+      "writes": [
+        "s|col|public.academy_courses.shelf_id",
+        "n|col|public.academy_courses.shelf_id",
+        "e|col|public.academy_courses.shelf_id"
+      ],
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_handover_agreements", "followed_at"],
+      "writes": [
+        "s|col|public.brand_handover_agreements.followed_at",
+        "n|col|public.brand_handover_agreements.followed_at",
+        "e|col|public.brand_handover_agreements.followed_at"
+      ],
+      "reads": ["n|tbl|public.brand_handover_agreements", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_handover_agreements", "news_seen_at"],
+      "writes": [
+        "s|col|public.brand_handover_agreements.news_seen_at",
+        "n|col|public.brand_handover_agreements.news_seen_at",
+        "e|col|public.brand_handover_agreements.news_seen_at"
+      ],
+      "reads": ["n|tbl|public.brand_handover_agreements", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_openings", "asks"],
+      "writes": [
+        "s|col|public.brand_openings.asks",
+        "n|col|public.brand_openings.asks",
+        "e|col|public.brand_openings.asks"
+      ],
+      "reads": ["n|tbl|public.brand_openings", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_pages", "product_lines"],
+      "writes": [
+        "s|col|public.brand_pages.product_lines",
+        "n|col|public.brand_pages.product_lines",
+        "e|col|public.brand_pages.product_lines"
+      ],
+      "reads": ["n|tbl|public.brand_pages", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_people", "followed_at"],
+      "writes": [
+        "s|col|public.brand_people.followed_at",
+        "n|col|public.brand_people.followed_at",
+        "e|col|public.brand_people.followed_at"
+      ],
+      "reads": ["n|tbl|public.brand_people", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_people", "news_seen_at"],
+      "writes": [
+        "s|col|public.brand_people.news_seen_at",
+        "n|col|public.brand_people.news_seen_at",
+        "e|col|public.brand_people.news_seen_at"
+      ],
+      "reads": ["n|tbl|public.brand_people", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "item_sets", "mock_only"],
+      "writes": [
+        "s|col|public.item_sets.mock_only",
+        "n|col|public.item_sets.mock_only",
+        "e|col|public.item_sets.mock_only"
+      ],
+      "reads": ["n|tbl|public.item_sets", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "items", "mock_only"],
+      "writes": [
+        "s|col|public.items.mock_only",
+        "n|col|public.items.mock_only",
+        "e|col|public.items.mock_only"
+      ],
+      "reads": ["n|tbl|public.items", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "tables\u0000[\"public\",\"academy_shelf_titles\"]" },
+    { "op": "drop", "key": "tables\u0000[\"public\",\"academy_shelves\"]" },
+    { "op": "drop", "key": "tables\u0000[\"public\",\"brand_domains\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_courses\",\"shelf_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelf_titles\",\"shelf_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelf_titles\",\"language\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelf_titles\",\"title\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelves\",\"id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelves\",\"organization_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelves\",\"position\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelves\",\"created_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_shelves\",\"updated_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"organization_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"hostname\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"challenge\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"proved_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"verified_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"remove_owed_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"checked_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"failing_since\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"created_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_domains\",\"updated_at\"]" },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"brand_handover_agreements\",\"followed_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"brand_handover_agreements\",\"news_seen_at\"]"
+    },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_openings\",\"asks\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_pages\",\"product_lines\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_people\",\"followed_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_people\",\"news_seen_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"item_sets\",\"mock_only\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"items\",\"mock_only\"]" },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"academy_shelves_organization_id_position_idx\"]"
+    },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"brand_domains_organization_id_key\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"brand_domains_proved_hostname_key\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"brand_domains_verified_hostname_key\"]" },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"academy_shelf_titles\",\"academy_shelf_titles_shelf_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"academy_shelves\",\"academy_shelves_organization_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"brand_domains\",\"brand_domains_organization_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"academy_shelf_titles\",\"academy_shelf_titles_pkey\"]"
+    },
+    { "op": "drop", "key": "pks\u0000[\"public\",\"academy_shelves\",\"academy_shelves_pkey\"]" },
+    { "op": "drop", "key": "pks\u0000[\"public\",\"brand_domains\",\"brand_domains_pkey\"]" }
+  ]
+}

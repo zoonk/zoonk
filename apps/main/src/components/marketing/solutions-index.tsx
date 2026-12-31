@@ -98,9 +98,11 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
       scene: (
         <Scene height={740} phone={520}>
           <Piece
-            alt={t(
-              "A practice call with a landlord about a flat, and the learner’s turn to speak.",
-            )}
+            alt={t({
+              description: "The landlord in the picture is a woman, Emma or Lucía.",
+              message:
+                "A practice call with a landlord about a flat, and the learner’s turn to speak.",
+            })}
             at={[10, 70, 420, -2]}
             name="call"
             phone={[25, 20, 320, -2]}

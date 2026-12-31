@@ -53,12 +53,6 @@ msgid "Your public page"
 msgstr "Your public page"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-#: src/app/auth/[locale]/connect/page.tsx
-msgctxt "uk2aYJ"
-msgid "Which company?"
-msgstr "Which company?"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
@@ -70,14 +64,20 @@ msgid "For your team, {tool} can read your courses, your documents and how each 
 msgstr "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name unless an owner allows it. It can suggest courses, and nobody gets one until a person approves."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "Connect"
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr "Which company?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancel"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Connect"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
@@ -151,10 +151,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "Temporary emails don’t work. Use another."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "We couldn’t log you in. Try again."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "We couldn’t send a code. Try again."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -202,6 +201,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Try again"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "Last used"
+
 #. On the login of somebody who opened the link their company sent, and may have no email from work.
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "hjrjuh"
@@ -223,6 +228,27 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "That passkey was deleted. Log in another way."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "We couldn’t log you in. Try again."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "JnEsjV"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "This device can’t use passkeys right now. Log in another way."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Log in with passkey"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -237,6 +263,33 @@ msgstr "Continue with Apple"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Enter the code we sent to <address>{email}</address>."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "That didn’t work. Try again in a moment."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Skip"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "Create passkey"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "Log in faster next time"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "Use your face, fingerprint or screen lock."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -263,6 +316,36 @@ msgstr "What should we call you?"
 msgctxt "CjpGzJ"
 msgid "Create your profile"
 msgstr "Create your profile"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username} is already taken"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "3–30 characters. Letters a–z, numbers, and underscores only."
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username} is available"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "Username"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr "This username can’t be a web address"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "With a subscription"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

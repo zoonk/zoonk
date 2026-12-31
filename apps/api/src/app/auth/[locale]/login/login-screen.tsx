@@ -1,6 +1,6 @@
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
-import { Login, LoginDivider, LoginFooter } from "@/components/login";
+import { Login, LoginDivider, LoginFooter, LoginSocial } from "@/components/login";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { getMainPageUrl } from "@zoonk/utils/url";
@@ -9,6 +9,7 @@ import { type ReactNode } from "react";
 import { readRedirectTo } from "../../_utils/auth-redirect";
 import { getReturnAppUrl } from "../../_utils/return-app";
 import { EmailLoginForm } from "./email-login-form";
+import { PasskeyLogin } from "./passkey-login";
 import { SocialLogin } from "./social-login";
 import { USAGE_DATA_SCRIPT } from "./usage-data-script";
 
@@ -77,7 +78,10 @@ export async function LoginScreen({
           )}
         </AuthHeader>
 
-        <SocialLogin />
+        <LoginSocial>
+          <SocialLogin />
+          <PasskeyLogin />
+        </LoginSocial>
 
         <LoginDivider>{t("Or")}</LoginDivider>
 

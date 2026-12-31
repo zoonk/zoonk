@@ -96,12 +96,14 @@ struct ZoonkUITests {
     defer { app.terminate() }
     try launch(app)
 
-    // Today and Plan have no fixtures, so they show the system's `ContentUnavailableView` for being
+    // Learn has no fixture, so it shows the system's `ContentUnavailableView` for being
     // offline, whose title, message and button the audit finds don't follow Dynamic Type all the way.
     let offline = ["Check your connection and try again.", "Try again"]
+    let practice =
+      app.buttons["ToggleSideBar"].firstMatch.exists ? "Mistakes notebook" : "Practice"
     for destination in [
-      (tabTitle: "Today", screenTitle: "Today", sizedBySystem: ["Today didn’t load"] + offline),
-      (tabTitle: "Plan", screenTitle: "Plan", sizedBySystem: ["Couldn’t load your plan"] + offline),
+      (tabTitle: "Learn", screenTitle: "Learn", sizedBySystem: ["Learn didn’t load"] + offline),
+      (tabTitle: "Practice", screenTitle: practice, sizedBySystem: []),
       (tabTitle: "Zu", screenTitle: "Zu", sizedBySystem: []),
       (tabTitle: "Search", screenTitle: "Search", sizedBySystem: []),
     ] {
@@ -130,6 +132,48 @@ struct ZoonkUITests {
       "Expected authentication loss to sign the learner out, with the way to log in again")
   }
 
+  /// On iOS 26 SwiftUI draws part of what a touch animates off the main thread, where code that
+  /// expects the main one closes the app. Only a real touch on the real app gets there.
+  @Test func aLessonStaysOpenAsItsAnswersAreTapped() async throws {
+    let folder = URL.temporaryDirectory
+    let audio = folder.appending(path: "word.wav")
+    try silentUITestAudio().write(to: audio)
+    let lesson = folder.appending(path: "lesson.json")
+    try Data(lessonUITestJSON(audio: audio).utf8).write(to: lesson)
+
+    let app = XCUIApplication()
+    app.launchArguments = ["-ZOONK_DEBUG_LESSON", lesson.path]
+    defer { app.terminate() }
+    app.launch()
+
+    func tap(_ button: String) throws {
+      try #require(
+        app.buttons[button].firstMatch.waitForExistence(timeout: 10),
+        "Expected the lesson to offer \(button)")
+      app.buttons[button].firstMatch.tap()
+    }
+
+    for word in ["door", "key", "gate"] {
+      try tap(word)
+      // The word starts playing while its mark still fades in.
+      try await Task.sleep(for: .seconds(1))
+      try #require(app.state == .runningForeground, "Tapping \(word) closed the app")
+    }
+    try tap("Check")
+    try tap("Continue")
+
+    try tap("Platform two")
+    try tap("Check")
+    try tap("Continue")
+
+    for word in ["A", "ticket", "please"] { try tap(word) }
+    try tap("Send")
+    try tap("Continue")
+    try #require(
+      app.staticTexts["Lesson complete"].firstMatch.waitForExistence(timeout: 10),
+      "Expected the lesson to finish")
+  }
+
   private func statRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
     app.buttons.matching(
       NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, "\(name),")
@@ -142,9 +186,8 @@ struct ZoonkUITests {
   /// - Dynamic Type and clipping in system bars and the search field, which keep their size (a long
   ///   press shows the Large Content Viewer) and truncate to their width, and in the elements
   ///   labeled `sizedBySystem`, which another system view sizes.
-  /// - Dynamic Type in labels no element covers, when the window shows iPad's floating tab bar: its
-  ///   tab names are labels inside its buttons, which XCUITest can't find, and keep their size as
-  ///   the iPhone's tab bar does.
+  /// - In iPad's floating bar, XCUITest can't resolve the labels inside its buttons to elements.
+  ///   The tabs keep their size and the goal name truncates beside them, as in a navigation bar.
   /// - Hit areas of elements that aren't controls, such as a chart's key.
   private func performAccessibilityAudit(
     in app: XCUIApplication, skipping skipped: XCUIAccessibilityAuditType = [],
@@ -161,7 +204,7 @@ struct ZoonkUITests {
 
     try app.performAccessibilityAudit(for: .all.subtracting(skipped.union(.contrast))) { issue in
       guard let element = issue.element else {
-        return showsFloatingTabBar && issue.auditType == .dynamicType
+        return showsFloatingTabBar && [.dynamicType, .textClipped].contains(issue.auditType)
       }
 
       switch issue.auditType {
@@ -206,6 +249,9 @@ struct ZoonkUITests {
   private func openStatistics(in app: XCUIApplication) throws {
     app.primaryNavigationItem("Search").tap()
     let statistics = app.buttons["Statistics"].firstMatch
+    if !statistics.exists || !statistics.isHittable {
+      app.collectionViews.containing(.button, identifier: "Full plan").firstMatch.swipeUp()
+    }
     try #require(statistics.waitForExistence(timeout: 5), "Expected Search to list Statistics")
     statistics.tap()
   }

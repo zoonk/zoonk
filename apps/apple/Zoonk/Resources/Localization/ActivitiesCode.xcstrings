@@ -230,7 +230,7 @@
     },
     "Query" : {},
     "Read" : {
-      "comment" : "VoiceOver: the program read this line"
+      "comment" : "[line-was-read] VoiceOver: the program read this line"
     },
     "Read on this step" : {
       "comment" : "VoiceOver: the trace's current line read this input line"

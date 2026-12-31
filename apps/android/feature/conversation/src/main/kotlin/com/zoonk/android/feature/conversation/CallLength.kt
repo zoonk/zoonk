@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.conversation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
@@ -13,7 +11,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.format.currentLocale
@@ -38,8 +36,7 @@ internal fun LengthChoices(
 ) {
     val locale = currentLocale()
     val choices = (call.minutes + call.plusMinutes).sorted()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.conversation_call_length), Modifier.padding(top = 20.dp))
+    PageSection(stringResource(R.string.conversation_call_length), titleModifier = Modifier.padding(top = 20.dp)) {
         SelectionChips(Modifier.selectableGroup()) {
             choices.forEach { minutes ->
                 SelectionChip(

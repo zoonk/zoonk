@@ -6,7 +6,6 @@ import { isAccountDeletionCleanupReady } from "../account-deletion";
 import { getActiveSubscriptionQuery } from "../active-subscription";
 import { findRequestGuest } from "../guests/guest-request";
 import { linkGuestAccount } from "../guests/link-guest-account";
-import { profileUpdateSchema } from "../profile-update";
 import { requireWebSession } from "../request-guards/web-session";
 
 /**
@@ -60,14 +59,14 @@ const guardCompany = createAuthMiddleware(async () => {
 });
 
 /**
- * Better Auth hands each field to the database as sent, so an object such as `{ "set": "…" }` would
- * become an update that skips every check written for text.
+ * A name shows on a person's public page, so only core's update changes it, which checks the words
+ * first. It calls this endpoint without a request, and none of our apps sends one.
  */
 const guardProfileUpdate = createAuthMiddleware(async (context) => {
-  if (!profileUpdateSchema.safeParse(context.body).success) {
-    throw new APIError("BAD_REQUEST", {
-      code: ACCESS_ERROR_CODES.invalidProfileUpdate,
-      message: "Only your name and username can change here, each as text.",
+  if (context.request) {
+    throw new APIError("FORBIDDEN", {
+      code: ACCESS_ERROR_CODES.profileChangesElsewhere,
+      message: "Change your name in Zoonk's settings.",
     });
   }
 });

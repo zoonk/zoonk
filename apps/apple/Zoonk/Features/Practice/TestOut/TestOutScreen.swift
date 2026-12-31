@@ -11,16 +11,6 @@ enum TestOutOpening: Hashable, Sendable {
 struct TestOutScreen: View {
   let opening: TestOutOpening
 
-  /// Main keeps the sitting in its address, so a reload opens it again. The window keeps the same
-  /// address and opens it when the system relaunches the app.
-  static let openSittingKey = "testOut.openSitting"
-
-  static func address(testOutId: String) -> URL? {
-    URL(string: "https://www.zoonk.com/test-out/\(testOutId)")
-  }
-
-  @SceneStorage(TestOutScreen.openSittingKey) private var openSitting: URL?
-
   @Environment(SessionStore.self) private var session
   @Environment(PlanStore.self) private var plans
   @Environment(PracticeStore.self) private var practice
@@ -44,10 +34,7 @@ struct TestOutScreen: View {
           dismiss()
         }
     }
-    .onChange(of: visit.sitting?.id) { _, id in
-      openSitting = id.flatMap { Self.address(testOutId: $0) }
-    }
-    .onDisappear { openSitting = nil }
+    .reopensAfterRelaunch(visit.sitting.map { "/test-out/\($0.id)" })
     .task(id: "\(session.authenticatedSession?.bearerToken ?? ""):\(goalId ?? "")") {
       guard let goalId else { return }
       visit = TestOutVisit()
@@ -63,7 +50,7 @@ struct TestOutScreen: View {
   private var content: some View {
     switch visit.load {
     case .loading where summary.summary.value != nil && goalId == nil:
-      PracticeRedirect { hooks.navigate(.today) }
+      PracticeRedirect { hooks.navigate(.learn) }
     case .loading:
       PageLoading()
     case .failed(let error):

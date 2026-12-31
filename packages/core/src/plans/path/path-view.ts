@@ -39,7 +39,7 @@ import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
 import { toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
-import { loadSavedPathBases, loadStartedItemIds } from "./load-path-inputs";
+import { loadSavedPathBases, loadStartedItems } from "./load-path-inputs";
 import { loadSkippedEntries } from "./load-skipped-entries";
 import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
@@ -87,7 +87,7 @@ async function readExamDate(
   };
 }
 
-/** Whether the exam has a notice the Plan can open, and the written practice it asks for. */
+/** Whether the exam has a notice Full plan can open, and the written practice it asks for. */
 async function readNoticeFacts(
   { goal, state: { graph, settings } }: PlanContext,
   blueprint: LearnerExamBlueprint | null,
@@ -165,10 +165,10 @@ export async function buildPathView({
       loadPlanPathData({ context, now }),
       hasUnitCalls({ goal, readPlus }),
       readGoalBlueprint(goal),
-      loadStartedItemIds(db, goal.id),
+      loadStartedItems(db, goal.id),
     ]);
 
-  const { items } = leaveOutCalls({ calls, items: saved, startedItemIds: new Set(started) });
+  const { items } = leaveOutCalls({ calls, items: saved, startedItemIds: new Set(started.keys()) });
   const finished = isPathFinished(items);
   const planCourse = loadPlanCourse({ goal, items });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];

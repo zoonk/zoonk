@@ -19,13 +19,15 @@ const PlayerAudioContext = createContext<PromptAudio | null>(null);
 /**
  * Plays the screen's prompt (a word, a letter, a listening sentence) once each time the screen
  * shows, through the app's one speech element, so a browser that blocked it leaves the play buttons
- * at rest until the learner taps one.
+ * at rest until the learner taps one. A prompt that doesn't autoplay waits for that tap.
  */
 export function PlayerAudioProvider({
   audioUrl,
+  autoplays = true,
   children,
 }: {
   audioUrl: string | null;
+  autoplays?: boolean;
   children: React.ReactNode;
 }) {
   const player = useSpeechPlayer();
@@ -82,9 +84,13 @@ export function PlayerAudioProvider({
 
   useEffect(() => {
     const owner = ownerRef.current;
-    start({ autoplay: true, speed: "normal" });
+
+    if (autoplays) {
+      start({ autoplay: true, speed: "normal" });
+    }
+
     return () => player?.stop(owner);
-  }, [player, start]);
+  }, [autoplays, player, start]);
 
   const value =
     audioUrl && player

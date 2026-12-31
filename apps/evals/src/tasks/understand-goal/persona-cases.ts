@@ -34,7 +34,14 @@ export const PERSONA_TEST_CASES: TestCase<UnderstandGoalExpected, UnderstandGoal
   }),
   personaCase({
     expected: {
-      goals: [{ kind: "language", nativeLanguage: "pt", ownLevel: "basic", targetLanguage: "en" }],
+      goals: [
+        {
+          kind: "language",
+          nativeLanguage: "pt",
+          ownLevel: "conversational",
+          targetLanguage: "en",
+        },
+      ],
       route: "goals",
     },
     learnerKey: "marcos",

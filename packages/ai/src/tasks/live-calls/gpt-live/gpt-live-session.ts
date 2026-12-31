@@ -3,7 +3,7 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { assertLocalSpend, countLocalSpend } from "../../../local-spend/local-gateway";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
 import { type ConversationTurn } from "../../language/_utils/conversation-transcript";
-import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
+import { GptLiveError, callGptLive } from "./gpt-live-api";
 import { GPT_LIVE_MODEL } from "./gpt-live-model";
 import { getGptLiveStartupInput } from "./gpt-live-startup-input";
 import { describeGptLiveUsage } from "./gpt-live-usage";
@@ -39,12 +39,6 @@ const DATA_CHANNEL = {
     { type: "error" },
   ],
 };
-
-function toError(action: string, { body, status }: GptLiveAnswer) {
-  return new Error(
-    `OpenAI didn't ${action} a GPT-Live session (${status}): ${JSON.stringify(body)}`,
-  );
-}
 
 /**
  * `greeting` goes as developer input, so the character can speak first as soon as the app's commentary cue
@@ -90,7 +84,7 @@ export async function createGptLiveSession({
   const answer = getString(transport, "sdp");
 
   if (!created.ok || !sessionId || !answer) {
-    throw toError("start", created);
+    throw new GptLiveError("start", created);
   }
 
   return { sdp: answer, sessionId };
@@ -111,7 +105,7 @@ export async function hangUpGptLiveSession(sessionId: string): Promise<"alreadyE
     return "alreadyEnded";
   }
 
-  throw toError("hang up", answer);
+  throw new GptLiveError("hang up", answer);
 }
 
 /**

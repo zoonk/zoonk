@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStatusControl } from "@zoonk/learn/journey/journey-screen";
+import { type GoalStatusControl } from "@zoonk/learn/stages/stages-screen";
 import { useState } from "react";
 import { renameGoalAction, setGoalStatusAction } from "../frame/goal-status-action";
 import { LearnGoalMenu } from "../frame/learn-goal-menu";
@@ -36,7 +36,7 @@ export function useGoalStatus({
       }
 
       if (outcome === "saved" && next === "archived") {
-        router.push("/today");
+        router.push("/learn");
       } else if (outcome === "saved") {
         router.refresh();
       }

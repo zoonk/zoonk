@@ -1,7 +1,8 @@
 import { type LiveCallPurpose } from "@zoonk/ai/tasks/live-calls/live-call-purpose";
-import { type TransactionClient } from "@zoonk/db";
+import { type LiveCallConnection, type TransactionClient } from "@zoonk/db";
 import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
+import { type ConversationTurn } from "./conversation-turn-contract";
 import { type LiveCallScript } from "./live-call-script-contract";
 
 /** What the character is, whichever provider plays it. */
@@ -17,6 +18,20 @@ export type LiveCallBrief = {
   spoken: { language: string; region: string | null };
 };
 
+/** A call that counts only for what our server heard of it, such as a skill's test. */
+type HeardOnly = {
+  /** Whether it can start or go on now. */
+  canTalk: (input: { now: Date; transaction: TransactionClient }) => Promise<boolean>;
+  /** Its talk so far, as our server heard it: the app's own word for it isn't taken. */
+  getTurns: () => readonly ConversationTurn[];
+  /** Starts its talk time again, or null when none is left. `connected` are its calls that connected. */
+  takeTime: (input: {
+    connected: LiveCallConnection[];
+    now: Date;
+    transaction: TransactionClient;
+  }) => Promise<{ reconnect: boolean; seconds: number } | null>;
+};
+
 /** The owner's row as one read found it. */
 export type OwnedCall<Refusal = never> = {
   /** `ends`: once its talk time is over the call can't be made again. */
@@ -24,6 +39,8 @@ export type OwnedCall<Refusal = never> = {
   /** The last thing before the call takes time and money; a refusal stops it. */
   beforeStart: () => Promise<Refusal | null>;
   getScript: (input: { continuesCall: boolean }) => Promise<LiveCallScript>;
+  /** Only a provider our server can hear takes it, and only where something hears it. */
+  heardOnly?: HeardOnly;
   /** False once it's over, being reviewed or can't be built. */
   isOpen: boolean;
   /** The whole call's talk time. */

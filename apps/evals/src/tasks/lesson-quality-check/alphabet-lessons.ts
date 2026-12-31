@@ -1,9 +1,14 @@
-import { type PublishedAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
+import {
+  type PublishedAlphabetLesson,
+  type ReadingWord,
+} from "@zoonk/ai/tasks/language/alphabet-lesson";
 
 export type AlphabetCheckInput = {
   alphabet: PublishedAlphabetLesson;
   learnerLanguage: string;
   targetLanguage: string;
+  /** What the chapter taught by sound before this lesson. */
+  words: readonly ReadingWord[];
 };
 
 type Letter = PublishedAlphabetLesson["letters"][number];
@@ -86,6 +91,7 @@ const cyrillic: AlphabetCheckInput = {
   },
   learnerLanguage: "pt",
   targetLanguage: "ru",
+  words: [{ romanization: "son", translation: "sono", word: "сон" }],
 };
 
 const hangul: AlphabetCheckInput = {
@@ -147,9 +153,69 @@ const hangul: AlphabetCheckInput = {
   },
   learnerLanguage: "en",
   targetLanguage: "ko",
+  words: [{ romanization: "sa", translation: "four", word: "사" }],
 };
 
-export const ALPHABET_LESSONS = { cyrillic, hangul };
+/** Leans on "wakarimasen", which its chapter taught by sound the lesson before. */
+const hiragana: AlphabetCheckInput = {
+  alphabet: {
+    canDo: "Read and say “hello” and “I don't understand” in Japanese.",
+    description: "Recognize the signs in “hello” and “I don't understand.”",
+    intro: [
+      {
+        text: "In こんにちは (konnichiwa), each sign gives you a sound: こ (ko), ん (n), に (ni), ち (chi), は (wa). Give each one a roughly equal beat.",
+        title: "Read one sign at a time",
+      },
+      {
+        text: "The last sign in こんにちは (konnichiwa) is は (ha), but here it's read wa. In most other words, you'll read it ha.",
+        title: "One useful exception",
+      },
+    ],
+    letters: [
+      letter("わ", "wa", "わ", "Wa, the first sound of wakarimasen. Keep the a short."),
+      letter("か", "ka", "か", "Ka, as in wakarimasen. Keep the a short."),
+      letter(
+        "り",
+        "ri",
+        "り",
+        "Ri, as in wakarimasen. Tap your tongue like the t in American “city,” then say a short ee.",
+      ),
+      letter("ま", "ma", "ま", "Ma, as in wakarimasen. Keep the a short."),
+      letter("せ", "se", "せ", "Se, as in wakarimasen. The vowel is short."),
+      letter(
+        "ん",
+        "n",
+        "ん",
+        "N, as at the end of wakarimasen. It can sound different before another sound, as in konnichiwa.",
+      ),
+      letter("こ", "ko", "こ", "Ko, the first sound of konnichiwa. Keep the o short."),
+      letter("に", "ni", "に", "Ni, as in konnichiwa. Keep the ee sound short."),
+      letter("ち", "chi", "ち", "Chi, as in konnichiwa. Keep the ee sound short."),
+      letter(
+        "は",
+        "ha",
+        "は",
+        "Ha, with a short a as in “father.” In konnichiwa, it's read wa instead.",
+      ),
+    ],
+    summary: [
+      "Read the signs in order, giving each a roughly equal beat.",
+      "こんにちは is konnichiwa, and わかりません is wakarimasen.",
+      "Remember that は is read wa at the end of konnichiwa.",
+    ],
+    title: "Read Hello and Understand",
+  },
+  learnerLanguage: "en",
+  targetLanguage: "ja",
+  words: [
+    { romanization: "konnichiwa", translation: "Hello", word: "こんにちは" },
+    { romanization: "sumimasen", translation: "Excuse me", word: "すみません" },
+    { romanization: "arigatō gozaimasu", translation: "Thank you", word: "ありがとう ございます" },
+    { romanization: "wakarimasen", translation: "I don't understand", word: "わかりません" },
+  ],
+};
+
+export const ALPHABET_LESSONS = { cyrillic, hangul, hiragana };
 
 export const ALPHABET_SLIPS = {
   /** Korean ㅡ is a high back unrounded vowel; the vowel of "book" is lower and lax. */

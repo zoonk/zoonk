@@ -52,7 +52,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
@@ -271,7 +271,7 @@ internal fun MockResult(
                                     onClick = advance,
                                     modifier = main,
                                 ) { Text(skip ?: stringResource(R.string.steps_continue)) }
-                                if (page.next == null && practice != null) {
+                                if (current.action == null && page.next == null && practice != null) {
                                     OutlinedButton(onClick = { navigator.open(practice) }) {
                                         Text(stringResource(R.string.mistakes_practice))
                                     }
@@ -401,10 +401,10 @@ private fun MainAction(
     }
 }
 
-/** Main's `continueHref`: the session it was played in, else Today. */
+/** Main's `continueHref`: the session it was played in, else Learn. */
 private fun AppNavigator.continueAfter(route: AppRoute.Mock) {
     if (route.sessionId == null) {
-        showRoot(AppTab.Today)
+        showRoot(AppTab.Learn)
     } else {
         closeTask()
         if (currentRoute !is AppRoute.Session) open(AppRoute.Session())
@@ -454,8 +454,7 @@ private fun AsideSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(title)
+    PageSection(title, modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         content()
     }
 }

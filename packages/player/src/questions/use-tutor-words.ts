@@ -9,7 +9,6 @@ type TutorWords = {
   askAboutQuestion: string;
   askAboutScreen: string;
   button: string;
-  offer: string;
   questions: string;
 };
 
@@ -36,7 +35,6 @@ function useHelpWords(): TutorWords {
       id: "lessonHelp",
       message: "Help",
     }),
-    offer: t("Taking your time? This can be explained another way."),
     questions: t("Your questions"),
   };
 }
@@ -53,7 +51,6 @@ function useBuddyWords(name: string): TutorWords {
     askAboutQuestion: t("Ask {name} about this question", { name }),
     askAboutScreen: t("Ask {name} about this screen", { name }),
     button: ask,
-    offer: t("Taking your time? {name} can explain it another way.", { name }),
     questions: t("Questions to {name}", { name }),
   };
 }

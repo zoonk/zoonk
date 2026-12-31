@@ -48,7 +48,13 @@ function useOffer({ ask, beat }: { ask: ShownReminderAsk | null; beat: StoryBeat
   const host = useStoryHost();
 
   if (beat.kind === "week") {
-    return ask && { label: t("Remind me"), leaves: false, take: ask.turnOn };
+    return (
+      ask && {
+        label: ask.signsUp ? t("Create a free account") : t("Remind me"),
+        leaves: ask.signsUp,
+        take: ask.turnOn,
+      }
+    );
   }
 
   return (
@@ -116,6 +122,7 @@ export function useBeatChoice({
   return {
     ...save,
     decline: () => {
+      ask?.decline();
       onAnswer?.(false);
       onNext();
     },

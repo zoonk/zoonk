@@ -3,15 +3,13 @@ import { type Filter, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 import { getRequestPlatform } from "../../analytics/request-platform";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackTestEvents } from "../../analytics/test-events";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
-import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
+import { findQuestionWritingRefusal } from "../../entitlements/question-writing";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import { isLevelTestOutOffered } from "./_utils/level-topics";
-import { pickScopeQuestions } from "./_utils/scope-questions";
+import { type TestOutWrite, pickScopeQuestions } from "./_utils/scope-questions";
 import { testOutStartedEvent } from "./_utils/started-event";
 import { readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutScope } from "./test-out-contract";
@@ -19,16 +17,10 @@ import { type TestOutScope } from "./test-out-contract";
 export type TestOutStart =
   | { status: "ready"; testOutId: string }
   | {
-      analytics: {
-        distinctId: string;
-        goalId: string;
-        /** The company's hold the writing is on, which the run writing the questions ends. */
-        holdId?: string;
-        platform: AnalyticsPlatform | null;
-      };
+      analytics: { distinctId: string; goalId: string; platform: AnalyticsPlatform | null };
       status: "write";
       testOutId: string;
-      write: { listening: boolean; skillIds: string[]; usageId: string };
+      write: TestOutWrite;
     }
   | { decision: RefusedUsage; status: "refused" }
   | { status: "notFound" }
@@ -37,10 +29,7 @@ export type TestOutStart =
 
 type OpenedSitting =
   | (Exclude<TestOutStart, { status: "write" }> & { questions?: number })
-  | (Omit<Extract<TestOutStart, { status: "write" }>, "analytics"> & {
-      holdId?: string;
-      recorded: boolean;
-    });
+  | Omit<Extract<TestOutStart, { status: "write" }>, "analytics">;
 
 function toScopeColumns(scope: TestOutScope) {
   return "chapterId" in scope
@@ -50,8 +39,8 @@ function toScopeColumns(scope: TestOutScope) {
 
 /**
  * The learner's tap on a test-out: goes on with their open sitting for this scope, or opens one with
- * its questions picked. When questions must be written first it says what, after claiming the AI
- * help the writing costs; the run writing them fills the sitting.
+ * its questions picked. When questions must be written first it says what, unless the
+ * learner's plan would refuse it; the run writing them claims them and fills the sitting.
  */
 export async function startTestOut({
   goalId,
@@ -135,33 +124,23 @@ export async function startTestOut({
         return unchanged({ status: "unauthorized" as const });
       }
 
-      const { decision, recorded, recordId } = await claimUsageInWrite({
-        kind: "assist",
-        subject: { goalId },
-        targetId: sitting.id,
+      const refusal = await findQuestionWritingRefusal({
+        goalId,
+        questions: picked.write.questions,
+        recordings: picked.write.listening ? 1 : 0,
         transaction: tx,
         viewer,
       });
 
-      if (decision.status === "unauthorized") {
-        return unchanged(decision);
+      if (refusal) {
+        return unchanged(
+          refusal.status === "unauthorized"
+            ? refusal
+            : { decision: refusal, status: "refused" as const },
+        );
       }
 
-      if (decision.status !== "allowed") {
-        return unchanged({ decision, status: "refused" as const });
-      }
-
-      if (!recordId) {
-        throw new Error("Missing test-out admission");
-      }
-
-      return {
-        holdId: decision.holdId,
-        recorded,
-        status: "write" as const,
-        testOutId: sitting.id,
-        write: { ...picked.write, usageId: recordId },
-      };
+      return { status: "write" as const, testOutId: sitting.id, write: picked.write };
     }
 
     if (current) {
@@ -178,17 +157,8 @@ export async function startTestOut({
   });
 
   if (opened.status === "write") {
-    if (opened.recorded) {
-      revalidateCacheTags([getAllowanceCacheTag(userId)]);
-    }
-
     return {
-      analytics: {
-        distinctId: userId,
-        goalId,
-        holdId: opened.holdId,
-        platform: await getRequestPlatform(),
-      },
+      analytics: { distinctId: userId, goalId, platform: await getRequestPlatform() },
       status: "write",
       testOutId: opened.testOutId,
       write: opened.write,

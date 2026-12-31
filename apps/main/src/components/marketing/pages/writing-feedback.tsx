@@ -84,20 +84,18 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         id: "plan",
         lead: t("Between your lessons, write one and get your next step."),
         scene: (
-          <Scene height={700} phone={420}>
+          <Scene height={820} phone={540}>
             <Piece
-              alt={t(
-                "Today in an exam plan, partway through a stage, with an essay to write up next.",
-              )}
-              at={[20, 150, 500, 3]}
+              alt={t("An exam plan, partway through a stage, with an essay to write up next.")}
+              at={[20, 110, 440, 3]}
               name="planEssay"
-              phone={[20, 40, 350, 3]}
+              phone={[14, 30, 312, 2]}
             />
             <Prop
-              at={[350, 340, 270, 8]}
+              at={[400, 500, 250, 8]}
               layer={4}
               name="creative-writing"
-              phone={[222, 196, 155, 8]}
+              phone={[238, 390, 150, 8]}
             />
           </Scene>
         ),

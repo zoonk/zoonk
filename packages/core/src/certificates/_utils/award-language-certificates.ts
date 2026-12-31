@@ -1,7 +1,6 @@
 import "server-only";
-import { type PlanItem, type TransactionClient, tables } from "@zoonk/db";
+import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { createRandomCode } from "../../_utils/random-code";
 import { type PlanLevel, getUnitLevels, listPlanLevels } from "../../language/levels/plan-levels";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -11,7 +10,8 @@ import {
   CERTIFICATE_CODE_LENGTH,
   type LanguageLevelCertificateDetails,
 } from "../certificate-contract";
-import { getLastFinishedAt, sumStudiedMinutes } from "./award-course-certificate";
+import { completionDate, getLastFinishedAt, sumStudiedMinutes } from "./award-course-certificate";
+import { completeCertificates } from "./complete-certificates";
 import { issueCertificates } from "./issue-certificates";
 
 /**
@@ -155,6 +155,7 @@ async function awardPlanLevels(
   const held = await tx.query.certificates.findMany({
     columns: { key: true },
     where: {
+      completedOn: { isNotNull: true },
       key: { in: earned.map(({ level }) => getLevelKey({ language, level })) },
       kind: "languageLevel",
       userId: goal.userId,
@@ -173,12 +174,10 @@ async function awardPlanLevels(
 
   const rows = due.map((entry) => ({
     code: createRandomCode(CERTIFICATE_CODE_LENGTH),
-    completedOn: getDateInTimeZone({
-      date: getLastFinishedAt(
-        levels.slice(0, levels.indexOf(entry) + 1).flatMap((below) => below.items),
-      ),
+    ...completionDate(
+      getLastFinishedAt(levels.slice(0, levels.indexOf(entry) + 1).flatMap((below) => below.items)),
       timeZone,
-    }),
+    ),
     details: buildDetails({ canDo: canDos.get(entry.level) ?? [], entry }),
     goalId: goal.id,
     key: getLevelKey({ language, level: entry.level }),
@@ -190,7 +189,7 @@ async function awardPlanLevels(
   }));
 
   if (rows.length > 0) {
-    await tx.insert(tables.certificates).values(rows);
+    await completeCertificates(tx, rows);
   }
 
   await issueCertificates(tx, { now: new Date(), userId: goal.userId });

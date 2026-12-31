@@ -65,6 +65,33 @@ describe(findOpening, () => {
     await expect(findLessonId({ ...goal, details: { level: "advanced" } })).resolves.toBeNull();
   });
 
+  it("opens a learner who holds a simple conversation past the set phrases, whatever one stray level says", async () => {
+    const pair = { format: "language", language: "en", targetLanguage: "ia" } as const;
+    const talk = { mainMode: "spokenInteraction" } as const;
+
+    const { chapters } = await openingCourseFixture({
+      ...pair,
+      chapters: [
+        { ...talk, cefrLevel: "A2" },
+        { ...talk, cefrLevel: "A1" },
+        { ...talk, cefrLevel: "A2" },
+        { ...talk, cefrLevel: "A1" },
+        { ...talk, cefrLevel: "A1" },
+        { ...talk, cefrLevel: "A2" },
+        { ...talk, cefrLevel: "B1", level: "intermediate" },
+      ],
+      title: "Interlingua",
+    });
+
+    const opened = ["none", "basic", "conversational", "intermediate"].map((level) =>
+      findLessonId({ details: { level }, kind: "language", targetLanguage: "ia" }),
+    );
+
+    await expect(Promise.all(opened)).resolves.toStrictEqual(
+      [0, 0, 5, 6].map((index) => chapters[index]?.lessons[0]?.id),
+    );
+  });
+
   it("opens a whole subject on its course's first lesson, and nothing narrower or ambiguous", async () => {
     const subject = `Tide pools ${randomUUID()}`;
     const { chapters } = await openingCourseFixture({ title: subject });

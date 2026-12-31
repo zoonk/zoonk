@@ -28,6 +28,15 @@ export function getProvidersFor(purpose: LiveCallPurpose): readonly LiveCallProv
   return purpose === "practice" ? PRACTICE_PROVIDERS : LANGUAGE_PROVIDERS;
 }
 
+/** The ones a skill's test calls: a pass is public, so its talk is graded from what our server heard. */
+export function heardProviders(providers: readonly LiveCallProvider[]): LiveCallProvider[] {
+  return providers.filter(({ listen }) => listen !== null);
+}
+
+export function areTestCallsAvailable(): boolean {
+  return heardProviders(LANGUAGE_PROVIDERS).some((provider) => provider.isAvailable());
+}
+
 /** Calls pause only once no provider can take one. */
 export function areLiveCallsAvailable(): boolean {
   return LANGUAGE_PROVIDERS.some((provider) => provider.isAvailable());

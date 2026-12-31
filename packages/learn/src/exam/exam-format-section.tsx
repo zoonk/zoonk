@@ -1,9 +1,9 @@
 "use client";
 
 import { type ExamFormatDay } from "@zoonk/core/exams/view/exam-view-contract";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { ListGroup } from "../_components/list-group";
-import { FactSegments } from "../_components/task-meta";
 import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
 import { useExamScreen } from "./exam-context";
 import { useExamDayDate } from "./exam-labels";

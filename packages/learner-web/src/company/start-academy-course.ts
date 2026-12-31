@@ -48,7 +48,7 @@ export function useSettlePlan({
   return (outcome) => {
     switch (outcome.status) {
       case "started":
-        router.push("/today");
+        router.push("/learn");
         return;
       case "consentNeeded":
         leave(getConsentPath({ companySlug: outcome.companySlug, locale, next }));
@@ -72,7 +72,7 @@ export function useSettlePlan({
 }
 
 /**
- * Starts a course on a company's page, then opens Today on it. A course the
+ * Starts a course on a company's page, then opens Learn on it. A course the
  * company took away meanwhile reads the page again, which shows what's there now.
  */
 export function useStartAcademyCourse({

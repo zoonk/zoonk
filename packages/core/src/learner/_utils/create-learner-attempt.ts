@@ -13,6 +13,7 @@ import {
 } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
 import { type LearnerAnswer } from "../record-learner-answer";
 import { getLearnerLocalTime } from "./local-time";
 
@@ -39,7 +40,9 @@ function toAttemptData({
     durationMs: input.graded.durationMs,
     evidence: input.evidence ?? null,
     focusTestId: input.focusTestId ?? null,
-    fromLesson: Boolean(input.stepId) || input.practiceQuestion?.kind === "lesson",
+    fromLesson:
+      !(BROUGHT_BACK_BY in input.answer) &&
+      (Boolean(input.stepId) || input.practiceQuestion?.kind === "lesson"),
     id: input.attemptId ?? id,
     isCorrect: input.graded.isCorrect,
     isPlacement: input.isPlacement ?? false,

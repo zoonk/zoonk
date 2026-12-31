@@ -243,10 +243,11 @@ private struct CallTranscript: View {
     VStack(alignment: .leading, spacing: 12) {
       ForEach(Array(call.turns.enumerated()), id: \.offset) { _, turn in
         if turn.speaker == .learner {
+          let said = conversation.inReadingScript(turn.text)
           LearnerBubble(
-            words: turn.text,
+            words: said,
             spokenLabel: Text(
-              "You: \(turn.text)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
+              "You: \(said)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
         } else {
           Text(turn.text)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -380,7 +381,7 @@ private struct CallControls: View {
   }
 }
 
-private struct CallHeader: View {
+struct CallHeader: View {
   let call: LiveCall
 
   var body: some View {
@@ -459,6 +460,7 @@ private struct CallEndedStatus: View {
           Text("Try again", tableName: "Voice", comment: "Retries saving a call")
             .frame(maxWidth: .infinity)
         }
+        // main-action-in-page -- Drawn where the call's controls were, at the bottom.
         .buttonStyle(.mainAction)
         .controlSize(.large)
       }
@@ -594,5 +596,14 @@ private struct CallGoals: View {
                 comment: "[goal-status] VoiceOver: a goal is met")) : Text(""))
       }
     }
+  }
+}
+
+extension LanguageConversation {
+  /// The words a call hears come in the script its transcriber writes: Cyrillic for Serbian, which
+  /// most learners read in Latin letters.
+  fileprivate func inReadingScript(_ text: String) -> String {
+    guard readingScript?.value1 == .latn, targetLanguage.hasPrefix("sr") else { return text }
+    return text.applyingTransform(StringTransform("Serbian-Latin/BGN"), reverse: false) ?? text
   }
 }

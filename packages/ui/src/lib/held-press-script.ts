@@ -12,8 +12,8 @@ type Held = {
   asks: boolean;
   checked: string | null;
   control: Element | null;
-  /** Gets the control the press is held on by then. Null for a form React replays itself. */
-  deliver: ((control: Element | null) => void) | null;
+  /** Null for a form React replays itself. */
+  deliver: ((press: Held) => void) | null;
   form: HTMLFormElement | null;
   owners: Element[];
   releasePick?: () => void;
@@ -225,10 +225,10 @@ function holdPressesBeforeReady({
    * React hydrates a boundary at once for a click that lands on it mid-render, but a node gets its
    * props key before its boundary commits, so a press waits one more frame after the key shows.
    */
-  const deliver = (press: Held, replay: (control: Element | null) => void): boolean | null => {
+  const deliver = (press: Held, replay: (press: Held) => void): boolean | null => {
     const target = press.control ?? press.form;
 
-    // A node hydration replaced never becomes React's.
+    // A node taken away with nothing in its place never becomes React's.
     if (!target || !press.owners.every((owner) => owner.isConnected)) {
       return null;
     }
@@ -253,7 +253,7 @@ function holdPressesBeforeReady({
       heldForms.delete(press.form);
     }
 
-    replay(press.control);
+    replay(press);
 
     // Whatever didn't take the microphone during the replayed press never will.
     if (press.asks) {
@@ -348,7 +348,7 @@ function holdPressesBeforeReady({
     const count = presses.length;
     const left = presses.slice(0, count).filter((press) => !advance(press, frame));
     presses.splice(0, count, ...left);
-    watchPage();
+    watchSwaps();
     tick();
   };
 
@@ -421,27 +421,28 @@ function holdPressesBeforeReady({
     if (index !== -1 && press.settled < 0) {
       presses.splice(index, 1);
       drop(press);
-      watchPage();
+      watchSwaps();
     }
   };
 
-  const hold = (press: Omit<Held, "checked" | "seen" | "settled">) => {
-    const { control } = press;
-
+  const markPress = (control: Element | null) => {
     if (control) {
       mark(control);
     }
 
     const releasePick = control?.matches("[role=radio]") ? holdPick(control) : undefined;
-    const checked = control ? stateOf(control) : null;
-    const waiting = { ...press, checked, releasePick, seen: false, settled: -1 };
+    return { checked: control ? stateOf(control) : null, releasePick };
+  };
+
+  const hold = (press: Omit<Held, "checked" | "seen" | "settled">) => {
+    const waiting = { ...press, ...markPress(press.control), seen: false, settled: -1 };
     presses.push(waiting);
+    watchSwaps();
 
     if (waiting.asks) {
       setTimeout(() => discard(waiting), MICROPHONE_HOLD_MS);
     }
 
-    watchPage();
     tick();
   };
 
@@ -472,25 +473,36 @@ function holdPressesBeforeReady({
         `${location.origin}${location.pathname}${location.search}`
     );
 
-  /** The same one to whoever presses it: where a link leads, or what a control is and says. */
-  const isSame = (control: Element, other: Element) =>
+  /** What a screen reader calls it: an avatar's initials, say, go once its photo is here. */
+  const nameOf = (control: Element) => {
+    const read = control.cloneNode(true);
+
+    if (read instanceof Element) {
+      for (const hidden of read.querySelectorAll("[aria-hidden=true]")) {
+        hidden.remove();
+      }
+    }
+
+    return control.getAttribute("aria-label") ?? read.textContent;
+  };
+
+  const isSameControl = (control: Element, other: Element) =>
     control instanceof HTMLAnchorElement
       ? other instanceof HTMLAnchorElement && other.href === control.href
       : other.tagName === control.tagName &&
-        other.role === control.role &&
-        other.ariaLabel === control.ariaLabel &&
-        other.textContent === control.textContent;
+        other.getAttribute("role") === control.getAttribute("role") &&
+        nameOf(other) === nameOf(control);
 
-  const sameAs = (control: Element, nodes: Node[]) =>
+  const controlsLike = (control: Element, nodes: Node[]) =>
     nodes
       .flatMap((node) =>
         node instanceof Element ? [node, ...node.querySelectorAll(CONTROLS)] : [],
       )
-      .filter((node) => isSame(control, node));
+      .filter((node) => node.matches(CONTROLS) && isSameControl(control, node));
 
   /**
-   * A part of the page that streams in replaces what stood in its place, the same links and controls
-   * included, in one parent and the same order.
+   * A part of the page that streams in, or whose code arrives late (`useTakeover`), replaces what
+   * stood in its place, the same controls included, in one parent and the same order.
    */
   const replacementOf = (control: Element, records: MutationRecord[]) => {
     const removal = records.find((record) =>
@@ -504,15 +516,41 @@ function holdPressesBeforeReady({
     const swap = records.filter((record) => record.target === removal.target);
     const removed = swap.flatMap((record) => [...record.removedNodes]);
     const added = swap.flatMap((record) => [...record.addedNodes]);
-    const before = sameAs(control, removed);
-    const after = sameAs(control, added);
+    const before = controlsLike(control, removed);
+    const after = controlsLike(control, added);
 
     return after.filter((node) => node.isConnected)[before.indexOf(control)] ?? null;
   };
 
   let following: { link: Element; marked: boolean } | null = null;
 
-  const moveLink = (records: MutationRecord[]) => {
+  const isWaitingClick = (press: Held) => press.settled < 0 && press.form === null;
+
+  const movePress = (press: Held, records: MutationRecord[]) => {
+    const { control } = press;
+    const replacement = control?.isConnected === false ? replacementOf(control, records) : null;
+
+    if (!replacement) {
+      return;
+    }
+
+    press.releasePick?.();
+    unmark(control);
+
+    Object.assign(press, markPress(replacement), {
+      control: replacement,
+      owners: [replacement],
+      seen: false,
+    });
+  };
+
+  const observer = new MutationObserver((records) => {
+    for (const press of presses) {
+      if (isWaitingClick(press)) {
+        movePress(press, records);
+      }
+    }
+
     if (!following || following.link.isConnected) {
       return;
     }
@@ -529,38 +567,10 @@ function holdPressesBeforeReady({
     }
 
     following.link = replacement;
-  };
-
-  /** React never owns a stand-in, so its press goes on to the same control in what replaces it. */
-  const movePress = (press: Held, records: MutationRecord[]) => {
-    const { control, form, releasePick, settled } = press;
-
-    if (!control || control.isConnected || form || releasePick || settled >= 0) {
-      return;
-    }
-
-    const replacement = replacementOf(control, records);
-
-    if (!replacement) {
-      return;
-    }
-
-    unmark(control);
-    mark(replacement);
-    press.control = replacement;
-    press.owners = [replacement];
-  };
-
-  const observer = new MutationObserver((records) => {
-    moveLink(records);
-
-    for (const press of presses) {
-      movePress(press, records);
-    }
   });
 
-  const watchPage = () => {
-    if (following || presses.length > 0) {
+  const watchSwaps = () => {
+    if (following || presses.some((press) => isWaitingClick(press))) {
       observer.observe(document, { childList: true, subtree: true });
     } else {
       observer.disconnect();
@@ -568,13 +578,13 @@ function holdPressesBeforeReady({
   };
 
   /** The browser follows only the last link pressed, and its mark goes with it. */
-  const follow = (link: Element | null) => {
+  const follow = (link: HTMLAnchorElement | null) => {
     if (following?.marked) {
       unmark(following.link);
     }
 
     following = link ? { link, marked: false } : null;
-    watchPage();
+    watchSwaps();
     return following;
   };
 
@@ -708,7 +718,7 @@ function holdPressesBeforeReady({
       hold({
         asks: askInTap(control),
         control,
-        deliver: (current) => current && replayClick(current, event),
+        deliver: (press) => press.control && replayClick(press.control, event),
         form: null,
         owners: [control],
       });

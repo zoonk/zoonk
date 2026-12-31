@@ -4,14 +4,14 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
+import com.zoonk.android.feature.home.FakeLearnApi
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.LEARN_GOAL
 import com.zoonk.android.feature.session.StopRef
-import com.zoonk.android.feature.session.TODAY_GOAL
+import com.zoonk.android.feature.session.learnResponse
 import com.zoonk.android.feature.session.studyNext
-import com.zoonk.android.feature.session.todayResponse
-import com.zoonk.android.feature.today.FakeTodayApi
-import com.zoonk.android.feature.today.TodayStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -62,7 +62,7 @@ class SearchViewModelTest {
     /** Search with the summary's next stop to continue, its start run by the test's scheduler. */
     private fun TestScope.searchWithAStopToContinue(): SearchViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-        val today = TodayStore(FakeTodayApi(listOf(todayResponse("mid-block"))), cache, backgroundScope, { "UTC" })
+        val today = LearnStore(FakeLearnApi(listOf(learnResponse("mid-stage"))), cache, backgroundScope, { "UTC" })
         return SearchViewModel(GoalStopStore(study, cache, today) { "UTC" })
     }
 
@@ -70,6 +70,6 @@ class SearchViewModelTest {
 
     private companion object {
         val NEXT = studyNext("mid-block-review-later").nextKey
-        val STOP = StopRef(TODAY_GOAL, NEXT.orEmpty())
+        val STOP = StopRef(LEARN_GOAL, NEXT.orEmpty())
     }
 }

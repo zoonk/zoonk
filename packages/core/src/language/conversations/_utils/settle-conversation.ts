@@ -24,7 +24,6 @@ import { type ProgressChange, creditActivity } from "../../../stats/credit-activ
 import { settleFinishedStop } from "../../../stops/_utils/finish-facts";
 import { type SkillEvidence, addSkillEvidence } from "../../levels/record-language-evidence";
 import { getConversationBrainPower } from "../conversation-rules";
-import { type CallEnding } from "./call-ending";
 import { type WrittenFeedback } from "./conversation-feedback";
 import { type ConversationRow, getCheckpointOutcome } from "./conversation-view";
 import { saveCallMistakes } from "./save-call-mistakes";
@@ -99,42 +98,22 @@ async function findUnitCloserId(
   return item?.id ?? null;
 }
 
-/** Any finished call ends its stop, whatever it met, and keeps what it ended for its result. */
+/** Any finished call ends its stop, whatever it met. */
 async function settleCallStop(
   tx: TransactionClient,
   {
-    eventId,
     now,
     planItemId,
     row,
     userId,
-  }: {
-    eventId: string;
-    now: Date;
-    planItemId: string | null;
-    row: ConversationRow;
-    userId: string;
-  },
+  }: { now: Date; planItemId: string | null; row: ConversationRow; userId: string },
 ): Promise<void> {
   const itemId = await findUnitCloserId(tx, { planItemId, row, userId });
   const item = itemId ? await completePlanItem(tx, { now, planItemId: itemId, userId }) : null;
 
-  if (!itemId || !item?.completed) {
-    return;
+  if (itemId && item?.completed) {
+    await settleFinishedStop(tx, { itemId, now, outcome: "done", wasTodo: item.wasTodo });
   }
-
-  const { finishedBlock = null, stageWon = null } = await settleFinishedStop(tx, {
-    itemId,
-    now,
-    outcome: "done",
-    wasTodo: item.wasTodo,
-  });
-
-  await tx.execute(sql`
-    UPDATE learning_events
-    SET content_ids = content_ids || jsonb_build_object('ending', ${JSON.stringify({ finishedBlock, stageWon } satisfies CallEnding)}::jsonb)
-    WHERE id = ${eventId}::uuid
-  `);
 }
 
 function readPlanItemId(payload: unknown): string | null {
@@ -283,13 +262,7 @@ export async function settleConversation(
         })
         .where(matching.studySessionBlocks({ id: block.id, status: "active" })));
 
-    await settleCallStop(tx, {
-      eventId: credit.events[0].id,
-      now: lock.completedAt,
-      planItemId,
-      row,
-      userId,
-    });
+    await settleCallStop(tx, { now: lock.completedAt, planItemId, row, userId });
 
     if (block && finished?.rowCount) {
       const source = { id: row.id, kind: "conversation" };

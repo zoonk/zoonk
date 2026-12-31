@@ -35,9 +35,11 @@ class LessonRecapTest {
         written: List<LessonStep>,
         played: List<String>,
         checked: Boolean = false,
+        targetLanguage: String? = null,
     ): String? {
         val steps = written.mapIndexed { position, step -> step.copy(position = position) }
-        return stateAt(steps, queue = played, position = played.lastIndex, checked = checked).recap()?.id
+        val state = stateAt(steps, queue = played, position = played.lastIndex, checked = checked)
+        return state.copy(targetLanguage = targetLanguage).recap()?.id
     }
 
     @Test
@@ -59,6 +61,15 @@ class LessonRecapTest {
         assertEquals("first", recapOf(written, back, checked = true))
         assertNull(recapOf(written, explainedFirst))
         assertEquals("first", recapOf(written, explainedFirst, checked = true))
+    }
+
+    @Test
+    fun whatALanguageLessonExplainedStaysAwayFromItsQuestionUntilItsChecked() {
+        val written = listOf(explanationStep("tip"), checkStep("quiz"))
+        val played = listOf("tip", "quiz")
+
+        assertNull(recapOf(written, played, targetLanguage = "sr"))
+        assertEquals("tip", recapOf(written, played, checked = true, targetLanguage = "sr"))
     }
 
     @Test

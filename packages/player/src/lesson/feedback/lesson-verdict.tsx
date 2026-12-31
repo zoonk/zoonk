@@ -5,7 +5,6 @@ import {
   VERDICT_TONE,
   type Verdict,
   VerdictBar,
-  VerdictBarAnswer,
   VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
@@ -27,7 +26,7 @@ import {
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
 import { isDrawnBoard } from "../_utils/drawn-steps";
-import { isSolution } from "../_utils/lesson-steps";
+import { hasWordBank, isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { LEARNER_RULES, useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -39,12 +38,12 @@ import {
 import { usePresentedStep } from "../lesson-prompt";
 import { FeedbackReason } from "./feedback-reason";
 import {
-  BarAnswerText,
   getBarAnswer,
   getBarReason,
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
+import { VerdictRightAnswer } from "./verdict-right-answer";
 
 /**
  * A check's verdict on the screen in view. `fixing` is a first miss the learner fixes themselves:
@@ -116,7 +115,7 @@ export function getVerdictTone(shown: ShownVerdict): VerdictTone {
 /**
  * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
  * after the learner started, which has no answer to show since they may still see the old screen.
- * A reply shows its right reply alone: the learner just goes on.
+ * A line built from tiles shows the right one alone: the learner just goes on.
  */
 function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "step">) {
   const t = useExtracted();
@@ -126,7 +125,7 @@ function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "ste
     return null;
   }
 
-  if (step.kind === "reply" && result.correctAnswer) {
+  if (hasWordBank(step) && result.correctAnswer) {
     return null;
   }
 
@@ -207,15 +206,15 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   );
 }
 
-/** Said with the verdict, since the header's new segment is only drawn. */
+/**
+ * Said with the verdict, tiles put right in place included, since the header's new segment is only
+ * drawn.
+ */
 function ComesBack({ shown }: { shown: ShownVerdict }) {
   const t = useExtracted();
   const { state } = useLessonPlayer();
 
-  const returns =
-    !shown.fixing &&
-    !shown.result.isCorrect &&
-    state.queue.includes(shown.step.id, state.position + 1);
+  const returns = !shown.fixing && state.queue.includes(shown.step.id, state.position + 1);
 
   return returns ? (
     <p className="sr-only">{t("This question comes back at the end of the lesson")}</p>
@@ -302,12 +301,11 @@ export function LessonVerdict({
 
       {listenAgain && <VerdictBarReason>{t("Listen again")}</VerdictBarReason>}
       {answer && !revealed && (
-        <VerdictBarAnswer
-          className={visible ? "sr-only" : undefined}
-          missing={answer.kind === "missing"}
-        >
-          <BarAnswerText answer={answer} />
-        </VerdictBarAnswer>
+        <VerdictRightAnswer
+          answer={answer}
+          hidden={Boolean(visible) || shown.step.kind === "spokenAnswer"}
+          shown={shown}
+        />
       )}
 
       {(unchecked ?? reason) && (

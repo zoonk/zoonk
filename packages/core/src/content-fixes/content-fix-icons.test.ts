@@ -92,7 +92,7 @@ describe("lesson icon fixes", () => {
     );
 
     const drawn = await drawFixIcon(need);
-    await recordFixMedia({ fixId: fix.id, key: need.key, result: drawn });
+    await recordFixMedia({ fixId: fix.id, key: need.key, result: drawn ?? "failed" });
 
     expect(vi.mocked(generateLessonIconImage).mock.calls[0]?.[0].need).toStrictEqual({
       name: icon.name,

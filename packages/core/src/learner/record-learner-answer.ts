@@ -13,6 +13,7 @@ import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";
+import { type WordRecall, recordWordRecall } from "../language/words/record-word-recall";
 import { grantGlasses } from "../milestones/grant-glasses";
 import { loadNotebook, writeNotebook } from "../mistakes/_utils/answer-notebook";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../mistakes/mistake-snapshot";
@@ -57,6 +58,8 @@ export type LearnerAnswer = {
   practicedMistakeId?: string | null;
   practiceQuestion?: { kind: "item" | "lesson"; id: string };
   purpose: LearnerAnswerPurpose;
+  /** What it recalled of a language, which moves the learned words it holds. */
+  recall?: WordRecall | null;
   skillId?: string | null;
   stepId?: string | null;
   /** When the answer itself starts practice, its goal or the active one for unscoped practice. */
@@ -145,6 +148,10 @@ export async function persistLearnerAnswers({
     const attempt = attempts[index];
     return attempt ? [{ ...answer, attempt }] : [];
   });
+
+  await inOrder(withAttempts, ({ attempt, input: { recall } }) =>
+    recall ? recordWordRecall(transaction, { recall, today: attempt.localDate, userId }) : null,
+  );
 
   const replays = await loadMissReplays({ answers: withAttempts, transaction, userId });
 

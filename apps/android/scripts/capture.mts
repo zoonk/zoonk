@@ -135,13 +135,17 @@ async function serveApi(apiUrl: string, answer: Answer | null) {
     const passed = send(new URL(path, apiUrl), { headers, method });
     request.pipe(passed);
     passed.on("error", () => response.destroy());
+    response.on("close", () => passed.destroy());
 
     passed.on("response", (answered) => {
       const { "content-length": _length, ...kept } = answered.headers;
       response.writeHead(answered.statusCode ?? BAD_GATEWAY, kept);
 
       if (kept["content-type"]?.includes("json")) {
-        void text(answered).then((body) => response.end(body.replaceAll(apiUrl, address())));
+        void text(answered).then(
+          (body) => response.end(body.replaceAll(apiUrl, address())),
+          () => response.destroy(),
+        );
       } else {
         answered.pipe(response);
       }

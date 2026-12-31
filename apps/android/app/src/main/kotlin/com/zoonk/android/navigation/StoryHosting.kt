@@ -10,6 +10,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.session.StoryUpNext
 import com.zoonk.android.feature.session.keepGoing
+import com.zoonk.android.feature.skilltest.certificateTest
 import com.zoonk.android.feature.story.StoryHost
 import com.zoonk.api.models.Buddy
 import kotlinx.coroutines.launch
@@ -22,6 +23,7 @@ fun rememberStoryHost(
     LaunchedEffect(app.sounds) { app.sounds.preload(storySounds) }
     return remember(app, navigator) {
         StoryHost(
+            certificateTest = { certificateTest(it, app) },
             upNext = { StoryUpNext(it, app, navigator) },
             learnerBuddy = {
                 val summary by app.learnerSummary.summary.collectShown()
@@ -42,7 +44,7 @@ fun rememberStoryHost(
             },
             reminders = app.reminders,
             keepGoing = app.plans::keepGoing,
-            openNextLevel = { navigator.showRoot(AppTab.Today) },
+            openNextLevel = { navigator.showRoot(AppTab.Learn) },
         )
     }
 }

@@ -16,12 +16,13 @@ extension AccountFailure {
   /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
   var shown: ShownFailure? {
     switch self {
-    case .signIn:
+    case .passkeyUnavailable, .signIn:
       .signIn
-    case .emailCodeDelivery, .profileSave, .accountDeletion, .signOut:
+    case .emailCodeDelivery, .passkeyChange, .profileSave, .accountDeletion, .signOut:
       .change
     case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .guidedAccess,
-      .invalidCode, .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
+      .invalidCode, .lockedCode, .invalidEmail, .nameRefused, .network, .passkeyAlreadyAdded,
+      .passkeyDeleted, .passkeyUnconfirmed, .rateLimited, .usernameTaken, .validation:
       nil
     }
   }
@@ -51,11 +52,13 @@ enum FailureScreen: String, Sendable {
   case
     plan
   case planLink = "plan-link"
+  case page
   case pronunciation
   case score, search,
     session, settings, speaking, start, stats, subscription, support
+  case skillTest = "skill-test"
   case testOut = "test-out"
-  case today
+  case practice
 }
 
 struct ShownFailureReport: Equatable, Sendable {
@@ -74,7 +77,7 @@ struct ShownFailureReport: Equatable, Sendable {
 /// refused without reporting it. One issue per kind and screen, as main's are, and nothing while the
 /// device is offline. Release builds send it (`ErrorReporting.start()`); elsewhere it goes nowhere.
 struct ShownFailures: Equatable {
-  var screen = FailureScreen.today
+  var screen = FailureScreen.learn
   var isOnline: @MainActor @Sendable () -> Bool = { true }
   var failedRequests: @Sendable () -> [FailedRequest] = { [] }
   var send: @MainActor (ShownFailureReport) -> Void = { _ in }
@@ -139,7 +142,7 @@ private struct ShownFailureReporting: ViewModifier {
 extension AppRoute {
   var failureScreen: FailureScreen {
     switch self {
-    case .subject: .plan
+    case .stages, .subject: .plan
     case .chapter, .languageUnit: .content
     case .mindMaps, .mindMap, .mindMapStudy, .ownMindMap: .mindMaps
     case .publicMindMap: .map
@@ -148,16 +151,18 @@ extension AppRoute {
     case .mockChooser, .mock: .mock
     case .mistakes, .mistakePractice: .mistakes
     case .lessons: .lessons
-    case .speaking: .speaking
+    case .speaking, .speakingExam, .speakingCalls: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .ask: .ask
+    case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
     case .brands: .following
-    case .brand, .brandCourse, .job: .brand
+    case .brand, .brandCourse, .product, .job: .brand
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session
     case .collection: .collection
     case .lesson: .learn
+    case .skillTest: .skillTest
     case .testOut: .testOut
     case .focusTest: .focusTest
     case .placementTest: .placementTest
@@ -177,12 +182,12 @@ extension AppRoute {
 extension AppTab {
   var failureScreen: FailureScreen {
     switch self {
-    case .today: .today
-    case .plan: .plan
+    case .learn: .learn
+    case .practice: .practice
     case .buddy: .buddy
     case .search: .search
     case .stats(let section): section.failureScreen
-    default: studyRoute?.failureScreen ?? .today
+    default: studyRoute?.failureScreen ?? .learn
     }
   }
 }
@@ -195,6 +200,7 @@ extension AppSheet {
     case .feedback, .keyboardShortcuts: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
+    case .readyLessons: .start
     case .search: .search
     case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription

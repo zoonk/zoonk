@@ -10,11 +10,11 @@ export async function TaskNotFound() {
   return (
     <LearnerProvider>
       <TaskFrame
-        exitHref="/today"
+        exitHref="/learn"
         exitToApp
         footer={
           <TaskActions>
-            <LearnerDocumentLink href="/today">{words.today}</LearnerDocumentLink>
+            <LearnerDocumentLink href="/learn">{words.learn}</LearnerDocumentLink>
           </TaskActions>
         }
       >

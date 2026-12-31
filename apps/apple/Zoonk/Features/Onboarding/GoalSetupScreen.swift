@@ -86,7 +86,7 @@ struct GoalSetupContent: View {
 
       if !reveals, view.livesOnToday(tailor: tailor) {
         router.dismissTask()
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       }
     }
     .onChange(of: opening, initial: true) {

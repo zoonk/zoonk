@@ -5,6 +5,7 @@ import { getIP } from "better-auth/api";
 import {
   admin as adminPlugin,
   bearer,
+  lastLoginMethod,
   oneTimeToken,
   organization,
   username,
@@ -22,14 +23,19 @@ import {
 } from "./db-hooks";
 import { createEmailOTPPlugin, replaceEarlierEmailOTPs } from "./email-otp-plugin";
 import { assertSignUpEmailAllowed, validateEmailBeforeOTP } from "./email-signup-policy";
-import { PASSKEY_REGISTRATION_ORIGIN, PASSKEY_RP_ID } from "./passkeys/relying-party";
+import { LAST_LOGIN_COOKIE, LAST_LOGIN_SECONDS } from "./last-login";
+import { PASSKEY_CHALLENGE_COOKIE } from "./passkeys/passkey-attempt-contract";
+import { PASSKEY_LOGIN_ORIGINS, PASSKEY_RP_ID } from "./passkeys/relying-party";
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { failureReportsPlugin } from "./plugins/failure-reports";
+import { freshLoginPlugin } from "./plugins/fresh-login";
 import { guestPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
-import { passkeyChangePlugin } from "./plugins/passkey-change";
+import { passkeyAttemptPlugin } from "./plugins/passkey-attempt";
+import { confirmedRegistration, passkeyChangePlugin } from "./plugins/passkey-change";
+import { pastUsernamesPlugin } from "./plugins/past-usernames";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import { trustedOriginPlugin } from "./plugins/trusted-origin";
@@ -102,9 +108,10 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   disabledPaths: [
     // Device authorization's own token endpoint would turn a CLI login into a full session.
     "/device/token",
-    // Passkeys approve staff changes; signing in with one isn't something Zoonk offers yet.
-    "/passkey/generate-authenticate-options",
-    "/passkey/verify-authentication",
+    // It names every session's token, so one session could act as another.
+    "/list-sessions",
+    // It asks for no confirmation; `/passkey-change/delete` does.
+    "/passkey/delete-passkey",
   ],
   hooks: { before: validateEmailBeforeOTP },
   trustedOrigins: ["https://appleid.apple.com", ...getDevelopmentTrustedOrigins()],
@@ -134,7 +141,9 @@ export const signInDatabaseHooks = {
 
 export const baseAuthPlugins = [
   failureReportsPlugin(),
+  freshLoginPlugin(),
   adminPlugin(),
+  pastUsernamesPlugin(),
   username({
     displayUsername: false,
     maxUsernameLength: USERNAME_MAX_LENGTH,
@@ -161,12 +170,17 @@ export const fullPlugins = [
   oneTimeToken({ storeToken: "hashed" }),
   bearer(),
   passkey({
-    authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
-    origin: PASSKEY_REGISTRATION_ORIGIN,
+    advanced: { webAuthnChallengeCookie: PASSKEY_CHALLENGE_COOKIE },
+    // The login page asks for no email first, so the device has to know whose passkey it is.
+    authenticatorSelection: { residentKey: "required", userVerification: "required" },
+    origin: PASSKEY_LOGIN_ORIGINS,
+    registration: confirmedRegistration,
     rpID: PASSKEY_RP_ID,
     rpName: "Zoonk",
   }),
+  passkeyAttemptPlugin(),
   passkeyChangePlugin(),
+  lastLoginMethod({ cookieName: LAST_LOGIN_COOKIE, maxAge: LAST_LOGIN_SECONDS }),
   ...oAuthPlugins,
   stripePlugin(),
   trustedOriginPlugin(),

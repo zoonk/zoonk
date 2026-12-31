@@ -63,7 +63,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     anchors: [],
     evidence: ['button[aria-pressed=true]:has-text("Not sure")'],
     failure: "mock-save",
-    from: "/today",
+    from: "/learn",
     id: "mock.flagged.save-failed",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },
     proof: "Your answer isn’t saved yet",
@@ -80,7 +80,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     proof: "I can already…",
     screen: "/content/units/[unit]",
   }),
-  seeded({ fixture: "paused", id: "today.paused", proof: "Paused", screen: "/today" }),
+  seeded({ fixture: "paused", id: "learn.paused", proof: "Paused", screen: "/learn" }),
   {
     ...seeded({
       evidence: ['[role=alert] button:has-text("Try again")'],

@@ -43,7 +43,7 @@ function ReportSaveProblem() {
 }
 
 /** `failures` counts the saves that failed in a row, so a retry that fails again reads differently. */
-/** `message` replaces the first failure's line where there are no answers to keep. */
+/** `message` replaces the first failure's line; null when the title over it already says so. */
 export function AnswersSaveError({
   failures,
   message,
@@ -51,7 +51,7 @@ export function AnswersSaveError({
   onReconnect = onRetry,
 }: {
   failures: number;
-  message?: string;
+  message?: string | null;
   onRetry?: () => void;
   onReconnect?: () => void;
 }) {
@@ -86,12 +86,18 @@ export function AnswersSaveError({
 
   useReportShownFailure("answers that didn't go through");
 
+  const repeats = !offline && failures > 1;
+
+  if (message === null && !offline && !repeats) {
+    return null;
+  }
+
   return (
     <div className="flex flex-col items-start gap-1">
       <p className={cn("text-destructive-text text-sm", SENTENCE_WITH_ACTION_CLASS)} role="alert">
         {offline && t("Connection lost")}
-        {!offline && failures > 1 && t("Still not going through. You can come back later.")}
-        {!offline && failures <= 1 && (message ?? t("Not saved yet"))}
+        {repeats && t("Still not going through. You can come back later.")}
+        {!offline && !repeats && (message ?? t("Not saved yet"))}
         {onRetry && (
           <>
             {space}
@@ -101,7 +107,7 @@ export function AnswersSaveError({
           </>
         )}
       </p>
-      {!offline && failures > 1 && <ReportSaveProblem />}
+      {repeats && <ReportSaveProblem />}
     </div>
   );
 }

@@ -89,7 +89,6 @@ fun ListRow(
     chevron: Boolean = onClick != null && expanded == null && trailing == null,
     chevronSpace: Boolean = false,
     headlineBasis: Dp? = null,
-    leadingIsGlyph: Boolean = true,
 ) {
     require(leading == null || lead == null)
     val openWords = expanded?.let { stringResource(if (it) R.string.disclosure_expanded else R.string.disclosure_collapsed) }
@@ -144,7 +143,6 @@ fun ListRow(
             .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
     val parts = remember { RowParts() }
     val markSlot = rowMarkSize()
-    val nudge = MARK_NUDGE * glyphScale()
     val line: @Composable RowScope.() -> Unit = {
         RowContent(
             parts = parts,
@@ -161,8 +159,7 @@ fun ListRow(
                                     .sizeIn(
                                         minWidth = markSlot,
                                         minHeight = markSlot,
-                                    ).glyphNudge(markSlot, if (leadingIsGlyph) nudge else 0.dp)
-                                    .layoutPart(LayoutPart.LIST, if (lead != null) LayoutPart.Part.Lead else LayoutPart.Part.Mark),
+                                    ).layoutPart(LayoutPart.LIST, if (lead != null) LayoutPart.Part.Lead else LayoutPart.Part.Mark),
                                 contentAlignment = Alignment.Center,
                             ) { content() }
                         }
@@ -356,7 +353,6 @@ fun MarkedLine(
     content: @Composable () -> Unit,
 ) {
     val slot = rowMarkSize()
-    val nudge = MARK_NUDGE * glyphScale()
     RowContent(
         parts = remember { RowParts() },
         firstLine = firstLine,
@@ -365,7 +361,7 @@ fun MarkedLine(
         mark = {
             CompositionLocalProvider(LocalMarkEdge provides ButtonEdge.Start) {
                 Box(
-                    Modifier.widthIn(min = slot).glyphNudge(slot, nudge),
+                    Modifier.widthIn(min = slot),
                     contentAlignment = Alignment.Center,
                 ) { mark() }
             }
@@ -540,22 +536,6 @@ private const val THREE_LINES = 3
 private val FOOTER_GAP = 8.dp
 
 private val LEADING_GAP = 12.dp
-
-private val MARK_NUDGE = 2.dp
-
-/**
- * Moves a glyph in its slot by [nudge] toward the row's start, where its drawn margin would leave its ink short of the
- * edge; a picture wider than the slot fills its box to the edge, so it stays on the column's edge.
- */
-private fun Modifier.glyphNudge(
-    slot: Dp,
-    nudge: Dp,
-): Modifier =
-    layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val shift = if (placeable.width <= slot.roundToPx()) nudge.roundToPx() else 0
-        layout(placeable.width, placeable.height) { placeable.placeRelative(-shift, 0) }
-    }
 
 /** Main's `min-h-11` row, raised to Android's 48dp touch target. */
 private val MIN_HEIGHT = 48.dp

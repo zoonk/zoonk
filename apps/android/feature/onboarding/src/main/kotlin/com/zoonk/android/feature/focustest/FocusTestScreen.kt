@@ -10,14 +10,14 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.placementtest.TestTask
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
 /**
- * `/focus-test`: an exam goal's Focus test opened from its plan, Today, the reveal or a link. A goal
+ * `/focus-test`: an exam goal's Focus test opened from its plan, Learn, the reveal or a link. A goal
  * named in the route is the one being set up; otherwise it's the goal in the switcher. Other goals
  * have none, so they go to the plan, as main redirects.
  */

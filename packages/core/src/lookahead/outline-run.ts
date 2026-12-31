@@ -4,6 +4,7 @@ import { z } from "zod";
 import { askApi } from "../follow-ups/ask-api";
 
 export const outlineRunSchema = z.object({
+  /** Null asks about `runId` itself, such as the goal's own run. */
   courseId: uuidSchema().nullable(),
   goalId: uuidSchema(),
   lessonsAskedAt: z.number().nullable(),

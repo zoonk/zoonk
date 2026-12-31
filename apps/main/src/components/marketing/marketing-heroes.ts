@@ -41,6 +41,11 @@ export async function getMarketingHeroes(locale: string): Promise<Record<Marketi
     }),
     "mistake-review": t("Review each mistake until it’s fixed."),
     "mock-exams": t("Mock exams timed like the real one."),
+    "personal-page": t({
+      description:
+        "The Personal page page's line on its share card: a page about the visitor, for other people to open.",
+      message: "Your own page: show what you can do.",
+    }),
     "personal-tutor": t({
       description:
         "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",

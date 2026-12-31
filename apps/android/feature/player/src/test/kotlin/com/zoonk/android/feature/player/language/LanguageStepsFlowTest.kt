@@ -115,7 +115,7 @@ class LanguageStepsFlowTest {
         turnListeningOff()
         rule.waitForIdle()
 
-        rule.onNodeWithText("Yo veo un gato.").assertExists()
+        rule.onNodeWithContentDescription("Yo veo un gato.", substring = true).assertExists()
         rule.onNodeWithText("I see a cat.").assertDoesNotExist()
     }
 

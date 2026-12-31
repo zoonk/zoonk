@@ -35,7 +35,7 @@ const TYPE_NAMES: Record<string, string> = {
   "double precision": "Float",
   integer: "Int",
   jsonb: "Json",
-  numeric: "Decimal",
+  numeric: "Float",
   smallint: "Int",
   text: "String",
   timestamp: "DateTime",

@@ -69,7 +69,7 @@ export function WriteBottomBar({
 }: {
   ask?: React.ReactNode;
   essayHref: (blockId: string) => string;
-  write: () => Promise<boolean>;
+  write: (taskKey?: string) => Promise<boolean>;
   written: WrittenSubject;
 }) {
   const t = useExtracted();
@@ -119,6 +119,8 @@ export function WriteBottomBar({
   const choiceNote = choice && <ChooseOnToday choiceGroups={choice.groups} task={waitingName} />;
 
   const returnsOn = getReturnsOn(actions);
+  // Core lists the one written longest ago first. Without a key the goal would pick any paper's.
+  const next = actions.find(({ availability }) => availability.status === "available");
 
   if (returnsOn) {
     return (
@@ -141,7 +143,7 @@ export function WriteBottomBar({
           onClick={async () => {
             setBusy(true);
 
-            if (!(await write())) {
+            if (!(await write(next?.taskKey))) {
               setBusy(false);
             }
           }}

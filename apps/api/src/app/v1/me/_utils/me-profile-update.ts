@@ -1,7 +1,12 @@
 import { errors, httpStatus } from "@/lib/api-errors";
 import { getAuthError } from "@zoonk/auth/errors";
+import { NameRefusedError } from "@zoonk/core/users/name-refused-error";
 
 export function getProfileUpdateErrorResponse(error: unknown) {
+  if (error instanceof NameRefusedError) {
+    return errors.unprocessableEntity(error.message);
+  }
+
   const authError = getAuthError(error);
 
   if (!authError) {

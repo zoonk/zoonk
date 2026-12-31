@@ -56,7 +56,7 @@ export async function findMissingConsent({
 }
 
 /**
- * Opens a plan already under way. Someone who starts at zoonk.com studies there, so their Today
+ * Opens a plan already under way. Someone who starts at zoonk.com studies there, so their Learn
  * turns to it; a company's own site never moves it.
  */
 async function makeCurrent({

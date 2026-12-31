@@ -28,7 +28,7 @@ async function PronunciationSkeleton() {
   return (
     <LearnerProvider>
       <TaskFrame
-        exitHref="/today"
+        exitHref="/learn"
         exitToApp
         footer={<Skeleton className="h-11 w-full rounded-lg lg:w-44" />}
         headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
@@ -71,7 +71,7 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
         {result.status === "ready" ? (
           <PronunciationClient buddy={buddy} reviews={result.reviews} />
         ) : (
-          <PronunciationRoundEnd buddy={buddy} exitHref="/today" nextDay={null} result={null} />
+          <PronunciationRoundEnd buddy={buddy} exitHref="/learn" nextDay={null} result={null} />
         )}
       </StoryHostView>
     </LearnerProvider>

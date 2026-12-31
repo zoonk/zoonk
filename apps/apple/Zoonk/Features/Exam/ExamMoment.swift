@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Main's `ExamMomentView`: the day before the exam, its day and "How did it go?", for Today.
 struct ExamMoment: Hashable, OmittableAPIContent, Sendable {
   enum Stage: String, Decodable, Sendable {
     case dayBefore
@@ -10,9 +9,8 @@ struct ExamMoment: Hashable, OmittableAPIContent, Sendable {
 
   var checklist: [ExamView.ChecklistItem]
   var day: ExamView.Day?
-  var sessionsDone: Int
+  var resultReported: Bool
   var examName: String
-  var mocksTaken: Int
   var stage: Stage
   var tools: [String]
 }
@@ -97,79 +95,24 @@ struct ExamChecklistRows: View {
 }
 
 extension ExamMoment {
-  /// The exam's date and start time, until it's over.
-  var dayFacts: [FactSegments.Fact]? {
-    guard stage != .afterExam, let day, studyDate(day.date) != nil else {
-      return nil
-    }
-
-    var facts = [
-      FactSegments.Fact(
-        text: PlanDate.format(day.date, .sentence, today: PlanDate.today(), weekday: true),
-        compact: PlanDate.format(day.date, .sentence, today: PlanDate.today(), weekday: false))
-    ]
-    if let time = day.startTime.flatMap(examTimeOfDay) { facts.append(.init(text: time)) }
-    return facts
+  var dayLine: String {
+    guard let day, studyDate(day.date) != nil else { return "" }
+    let date = PlanDate.format(day.date, .sentence, today: PlanDate.today(), weekday: true)
+    return [date, day.startTime.flatMap(examTimeOfDay)].compactMap { $0 }.joinedFacts()
   }
 
-  var icon: String {
-    switch stage {
-    case .afterExam: "questionmark.bubble"
-    case .dayBefore: "moon"
-    case .examDay: "calendar"
-    }
-  }
-
-  struct Words {
-    let title: String
-    var body: String?
-  }
-
-  var words: Words {
+  var title: String {
     switch stage {
     case .dayBefore:
-      Words(
-        title: String(
-          localized: "\(examName) is tomorrow", table: "Exam", comment: "The day before"),
-        body: work)
+      String(localized: "\(examName) is tomorrow", table: "Exam", comment: "The day before")
     case .examDay:
-      Words(
-        title: String(localized: "\(examName) is today", table: "Exam", comment: "Exam day"),
-        body: work)
+      String(localized: "\(examName) is today", table: "Exam", comment: "Exam day")
     case .afterExam:
-      Words(
-        title: String(
-          localized: "How did it go?", table: "Exam",
-          comment: "Asks how the exam went, once it's over"),
-        body: String(
-          localized: "Add your official result when it comes out.", table: "Exam",
-          comment: "Asks for the official result once the exam is over"))
+      String(localized: "Your exam is over", table: "Home", comment: "After exam day")
     }
   }
 
-  /// Today's list shows today's work, so the day before and exam day say only what was done.
-  private var work: String? {
-    let parts = [
-      sessionsDone > 0
-        ? String(
-          localized: "\(sessionsDone) days of study", table: "Exam",
-          locale: .appLanguage, comment: "Days the learner studied before the exam, in \"… done.\"")
-        : nil,
-      mocksTaken > 0
-        ? String(
-          localized: "\(mocksTaken) mock exams", table: "Exam",
-          locale: .appLanguage,
-          comment: "Mock exams the learner took before the exam, in \"… done.\"")
-        : nil,
-    ].compactMap(\.self)
-
-    return parts.isEmpty
-      ? nil
-      : String(
-        localized: "\(parts.formatted(.list(type: .and))) done.", table: "Exam",
-        comment: "What the learner did before the exam: days of study, mock exams or both")
-  }
-
+  var openLabel: Text { Text("See your exam", tableName: "Home", comment: "Opens the exam") }
 }
 
 extension ExamView.ChecklistItem {

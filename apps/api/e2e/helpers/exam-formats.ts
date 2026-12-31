@@ -135,7 +135,7 @@ export async function createFormatsExamGoal(userId: string) {
       content,
       examBlueprintId: blueprint.id,
       format,
-      mockOnly: true,
+      heldFor: "mock",
       skillId: skill.id,
     });
 

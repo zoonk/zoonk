@@ -24,6 +24,7 @@ import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
@@ -143,7 +144,7 @@ async function signedInExamLearner({
         graphSkill(principles, "Direito Constitucional", lawCourse.id, "Princípios fundamentais"),
       ],
     },
-    inputsKey: "stages:fixture",
+    inputsKey: "stages:2:fixture",
   });
 
   await Promise.all([
@@ -195,6 +196,27 @@ async function readTopicStatus(name: string) {
     .find((topic) => topic.name === name)?.status;
 }
 
+async function readWritingSyllabus(structure: ExamStructure) {
+  const [user, blueprint, writing] = await Promise.all([
+    userFixture(),
+    examBlueprintFixture({ structure }),
+    skillFixture({ name: "Write a short answer" }),
+  ]);
+
+  const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id });
+
+  await planFixture({
+    goalId: goal.id,
+    graph: { skills: plannedSkills([{ ...writing, area: "Writing" }]) },
+    inputsKey: "stages:2:fixture",
+  });
+
+  mockSession(user.id);
+
+  const result = await getPathSyllabusView({ goalId: goal.id });
+  return result.status === "ready" ? result.syllabus : null;
+}
+
 describe(getPathSyllabusView, () => {
   it("keeps a pending language out of ungrouped study even when both options still have lessons", async () => {
     const group = "Segunda Fase";
@@ -232,7 +254,7 @@ describe(getPathSyllabusView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: { skills },
-      inputsKey: "stages:fixture",
+      inputsKey: "stages:2:fixture",
     });
 
     mockSession(user.id);
@@ -259,28 +281,7 @@ describe(getPathSyllabusView, () => {
   });
 
   it("links a syllabus subject to the written section named by its notice group", async () => {
-    const [user, blueprint, writing] = await Promise.all([
-      userFixture(),
-      examBlueprintFixture({ structure: CGU }),
-      skillFixture({ name: "Write a short answer" }),
-    ]);
-
-    const goal = await goalFixture({
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      userId: user.id,
-    });
-
-    await planFixture({
-      goalId: goal.id,
-      graph: { skills: plannedSkills([{ ...writing, area: "Writing" }]) },
-      inputsKey: "stages:fixture",
-    });
-
-    mockSession(user.id);
-
-    const result = await getPathSyllabusView({ goalId: goal.id });
-    const syllabus = result.status === "ready" ? result.syllabus : null;
+    const syllabus = await readWritingSyllabus(CGU);
 
     expect(syllabus?.writtenPractice?.subjects).toStrictEqual(
       expect.arrayContaining([
@@ -293,6 +294,36 @@ describe(getPathSyllabusView, () => {
       group: "Written test",
       writtenPart: "Written test",
     });
+  });
+
+  it("links the written test's subject to an essay the notice gives no paper of its own", async () => {
+    const syllabus = await readWritingSyllabus({
+      ...CGU,
+      formats: [
+        {
+          citation: { passage: "Notice", sourceId: "" },
+          description: "One essay, 20 to 30 lines.",
+          kind: "essay",
+          options: null,
+          sections: ["Written test"],
+        },
+      ],
+      mock: CGU.mock && {
+        ...CGU.mock,
+        sections: CGU.mock.sections.filter(({ kind }) => kind !== "written"),
+      },
+    });
+
+    const [part] = syllabus?.writtenPractice?.subjects ?? [];
+
+    expect(part?.points.name).toBe("One essay, 20 to 30 lines.");
+
+    expect(
+      syllabus?.subjects.map(({ name, writtenPart }) => ({ name, writtenPart })),
+    ).toStrictEqual([
+      { name: "Control", writtenPart: undefined },
+      { name: "Writing", writtenPart: part?.points.name },
+    ]);
   });
 
   it("captions the course weights in the learner's language, never the source's", async () => {
@@ -337,7 +368,7 @@ describe(getPathSyllabusView, () => {
     await planFixture({
       goalId: goal.id,
       graph: { skills: [oneLessonSkill(algebra, "Algebra")] },
-      inputsKey: "stages:fixture",
+      inputsKey: "stages:2:fixture",
     });
 
     mockSession(user.id);
@@ -499,7 +530,7 @@ describe(getPathSyllabusView, () => {
           skills.map((skill, index) => ({ ...skill, area: headings[index], lessons: 2 })),
         ),
       },
-      inputsKey: "stages:fixture",
+      inputsKey: "stages:2:fixture",
     });
 
     mockSession(user.id);
@@ -547,7 +578,7 @@ describe(getPathSyllabusView, () => {
       graph: {
         skills: plannedSkills([membrane, osmosis].map((skill) => ({ ...skill, area: skill.name }))),
       },
-      inputsKey: "stages:fixture",
+      inputsKey: "stages:2:fixture",
     });
 
     await Promise.all([
@@ -908,7 +939,7 @@ describe(getPathSyllabusView, () => {
           oneLessonSkill(third, "Investir"),
         ],
       },
-      inputsKey: "stages:fixture",
+      inputsKey: "stages:2:fixture",
     });
 
     const [ahead] = await Promise.all([

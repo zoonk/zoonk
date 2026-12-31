@@ -37,14 +37,14 @@ final class SidebarPlaceTests: XCTestCase {
     router.leaveStudyTab(keepingPlace: true)
     router.sidebarTabs = []
     XCTAssertEqual(
-      router.path(for: .today).wrappedValue,
+      router.path(for: .learn).wrappedValue,
       path(.subject(subjectKey: "math"), .mindMaps(), .chapter(chapterId: "chapter")))
     XCTAssertEqual(router.shown, shown)
 
     router.sidebarTabs = Set(AppTab.sidebarPlaces)
     XCTAssertEqual(router.selectedTab, .mindMaps)
     XCTAssertEqual(router.path(for: .mindMaps).wrappedValue, path(.chapter(chapterId: "chapter")))
-    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.subject(subjectKey: "math")))
+    XCTAssertEqual(router.path(for: .learn).wrappedValue, path(.subject(subjectKey: "math")))
     XCTAssertEqual(router.shown, shown)
   }
 
@@ -62,7 +62,7 @@ final class SidebarPlaceTests: XCTestCase {
 
     router.leaveStudyTab(keepingPlace: true)
     router.sidebarTabs = []
-    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.mistakes))
+    XCTAssertEqual(router.path(for: .learn).wrappedValue, path(.mistakes))
     XCTAssertEqual(router.shown, shown)
 
     router.sidebarTabs = Set(AppTab.sidebarPlaces)
@@ -71,10 +71,21 @@ final class SidebarPlaceTests: XCTestCase {
     XCTAssertEqual(router.shown, shown)
   }
 
-  func testWideningKeepsTheChapterOverThePlaceLinkedFromPlan() {
+  func testPracticeLinkSelectsAVisiblePageBeforeAndAfterTheSidebarAppears() {
     let router = AppRouter()
-    router.selectedTab = .plan
-    let plan = router.path(for: .plan)
+    router.open(link: .tab(.practice))
+    XCTAssertEqual(router.selectedTab, .practice)
+    router.sidebarTabs = Set(AppTab.sidebarPlaces)
+    XCTAssertEqual(router.selectedTab, .mistakes)
+    router.open(.mindMaps())
+    router.open(link: .tab(.practice))
+    XCTAssertEqual(router.selectedTab, .mistakes)
+  }
+
+  func testWideningKeepsTheChapterOverThePlaceLinkedFromPractice() {
+    let router = AppRouter()
+    router.selectedTab = .practice
+    let plan = router.path(for: .practice)
     plan.wrappedValue.append(AppRoute.mindMaps())
     router.open(.mindMapStudy(goalId: "goal", tab: .chapters))
     router.open(.chapter(chapterId: "chapter"))
@@ -99,17 +110,17 @@ final class SidebarPlaceTests: XCTestCase {
     let overview = router.shown
     router.leaveStudyTab(keepingPlace: true)
     router.sidebarTabs = []
-    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.statistics()))
+    XCTAssertEqual(router.path(for: .learn).wrappedValue, path(.statistics()))
 
     router.sidebarTabs = Set(AppTab.sidebarPlaces)
     XCTAssertEqual(router.selectedTab, .statistics)
     XCTAssertEqual(router.shown, overview)
-    XCTAssertTrue(router.path(for: .today).wrappedValue.isEmpty)
+    XCTAssertTrue(router.path(for: .learn).wrappedValue.isEmpty)
 
     router.open(.statistics(section: .energy))
     router.leaveStudyTab(keepingPlace: true)
     router.sidebarTabs = []
-    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.statistics(section: .energy)))
+    XCTAssertEqual(router.path(for: .learn).wrappedValue, path(.statistics(section: .energy)))
 
     router.sidebarTabs = Set(AppTab.sidebarPlaces)
     XCTAssertEqual(router.selectedTab, .stats(.energy))
@@ -142,8 +153,8 @@ final class SidebarPlaceTests: XCTestCase {
     let note = try XCTUnwrap(root.presentedViewController)
 
     try await resize(393, to: .compact)
-    try await waitForTestCondition { router.selectedTab == .today }
-    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.exam()))
+    try await waitForTestCondition { router.selectedTab == .learn }
+    XCTAssertEqual(router.path(for: .learn).wrappedValue, path(.exam()))
     XCTAssertTrue(root.presentedViewController === note)
     try await resize(1024, to: .regular)
     try await waitForTestCondition { router.selectedTab == .exam }

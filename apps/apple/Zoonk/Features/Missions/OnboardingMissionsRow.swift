@@ -7,22 +7,20 @@ struct OnboardingMissionsRow: View {
   let open: () -> Void
 
   @Environment(LearnerSummaryStore.self) private var learner
-  @ScaledMetric(relativeTo: .body) private var markSize = 32.0
+  private let markSize = 24.0
 
   var body: some View {
     let current = missions.current
 
     Button(action: open) {
-      ListRow(
-        Text("Missions", tableName: "Today", comment: "Today's row of the day's missions"),
+      LearnRow(
+        title: Text("First steps", tableName: "Home", comment: "Onboarding missions"),
         description: missions.next.map { next in
-          Text(
-            "Next: \(next.step.name(buddy: learner.buddyDisplayName))", tableName: "Today",
-            comment: "Under Today's Missions row: the next onboarding mission step to do")
+          Text(verbatim: next.step.name(buddy: learner.buddyDisplayName))
         }
       ) {
         MissionsFace(done: current?.done ?? 0, total: current?.total ?? 0, size: markSize)
-      } trailing: {
+      } value: {
         if let current {
           Text("\(current.done) of \(current.total)", tableName: "DesignSystem")
         }
@@ -35,15 +33,18 @@ struct OnboardingMissionsRow: View {
   }
 }
 
-/// "Daily missions start tomorrow.": Today's row the day the onboarding missions end.
+/// "Daily missions start tomorrow.": Learn's row the day the onboarding missions end.
 struct DailyMissionsTomorrow: View {
   var body: some View {
-    ListRow(
-      Text(
-        "Daily missions start tomorrow.", tableName: "Today",
-        comment: "Today's missions row the day the learner finished or skipped every first mission")
+    LearnRow(
+      title: Text(
+        "Daily missions start tomorrow.", tableName: "Home",
+        comment:
+          "Learn's missions row the day the learner finished or skipped every first mission")
     ) {
       RowSymbol("calendar")
+    } value: {
+      EmptyView()
     }
     .paddedAsDividedRow()
   }
@@ -95,7 +96,7 @@ struct OnboardingMissionsSheet: View {
       }
       .disabled(request.isRunning)
       .navigationTitle(
-        Text("Missions", tableName: "Today", comment: "Today's row of the day's missions")
+        Text("Missions", tableName: "Home", comment: "Learn's row of the day's missions")
       )
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
@@ -106,24 +107,24 @@ struct OnboardingMissionsSheet: View {
       }
       .alert(
         Text(
-          "Skip every mission?", tableName: "Today",
+          "Skip every mission?", tableName: "Home",
           comment: "Asks before every onboarding mission left is skipped"),
         isPresented: $asksSkipAll
       ) {
         Button(role: .cancel) {
         } label: {
-          Text("Cancel", tableName: "Today", comment: "Keeps the onboarding missions")
+          Text("Cancel", tableName: "Home", comment: "Keeps the onboarding missions")
         }
         Button(role: .confirm) {
           run { await skip(missions.missions.filter { $0.state == .open }.map(\.key.rawValue)) }
         } label: {
           Text(
-            "Skip all", tableName: "Today",
+            "Skip all", tableName: "Home",
             comment: "Skips every onboarding mission left; daily missions start tomorrow")
         }
       } message: {
         Text(
-          "Daily missions start tomorrow instead.", tableName: "Today",
+          "Daily missions start tomorrow instead.", tableName: "Home",
           comment: "What follows skipping every onboarding mission left")
       }
       .saveFailedAlert(
@@ -149,7 +150,7 @@ struct OnboardingMissionsSheet: View {
         } label: {
           Label {
             Text(
-              "Skip a step", tableName: "Today", comment: "Opens the steps of a mission to skip one"
+              "Skip a step", tableName: "Home", comment: "Opens the steps of a mission to skip one"
             )
           } icon: {
             Image(systemName: "forward.end")
@@ -162,7 +163,7 @@ struct OnboardingMissionsSheet: View {
       } label: {
         Label {
           Text(
-            "Skip all", tableName: "Today",
+            "Skip all", tableName: "Home",
             comment: "Skips every onboarding mission left; daily missions start tomorrow")
         } icon: {
           Image(systemName: "nosign")
@@ -170,7 +171,7 @@ struct OnboardingMissionsSheet: View {
       }
     } label: {
       Label {
-        Text("More", tableName: "Today", comment: "[other-options] Opens the missions' menu")
+        Text("More", tableName: "Home", comment: "[other-options] Opens the missions' menu")
       } icon: {
         Image(systemName: "ellipsis")
       }
@@ -217,10 +218,10 @@ struct OnboardingMissionsSheet: View {
         Group {
           if mission.state == .skipped {
             Text(
-              "Bring this mission back", tableName: "Today",
+              "Bring this mission back", tableName: "Home",
               comment: "Brings back a skipped onboarding mission")
           } else {
-            Text("Skip this mission", tableName: "Today", comment: "Skips one onboarding mission")
+            Text("Skip this mission", tableName: "Home", comment: "Skips one onboarding mission")
           }
         }
         .typeStyle(.body)
@@ -246,7 +247,7 @@ struct OnboardingMissionsSheet: View {
         MissionCheck()
       }
       .accessibilityValue(
-        Text("Done", tableName: "Today", comment: "[completion-status] A mission that's done"))
+        Text("Done", tableName: "Home", comment: "[completion-status] A mission that's done"))
     case .skipped:
       // A skipped mission comes back whole, from its foot; a step skipped alone comes back here.
       ListRow(name) {
@@ -256,7 +257,7 @@ struct OnboardingMissionsSheet: View {
           Button {
             run { await restore(step.key.rawValue) }
           } label: {
-            Text("Bring back", tableName: "Today", comment: "Brings back a skipped mission step")
+            Text("Bring back", tableName: "Home", comment: "Brings back a skipped mission step")
               .typeStyle(.meta)
           }
           .buttonStyle(.borderless)
@@ -310,7 +311,7 @@ struct OnboardingMissionsSheet: View {
         case .skipped:
           Text(
             LocalizedStringResource(
-              "missionSkipped", defaultValue: "Skipped", table: "Today",
+              "missionSkipped", defaultValue: "Skipped", table: "Home",
               comment: "[mission-status] An onboarding mission the learner skipped")
           )
           .typeStyle(.meta)
@@ -318,10 +319,7 @@ struct OnboardingMissionsSheet: View {
           HStack(spacing: 12) {
             Text("\(mission.done) of \(mission.total)", tableName: "DesignSystem")
 
-            Image(systemName: "chevron.down")
-              .typeStyle(.meta)
-              .foregroundStyle(.mutedForeground)
-              .accessibilityHidden(true)
+            DisclosureChevron(foldIsOpen: false)
           }
         }
       }

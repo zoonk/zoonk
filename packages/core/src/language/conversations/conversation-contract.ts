@@ -10,6 +10,7 @@ import {
   activityBrainPowerSchema,
   activityMissionsShape,
 } from "../../sessions/completion-contract";
+import { blockBeatSchema, stageWonBeatSchema } from "../../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import {
   examSpeakingFeedbackSchema,
@@ -17,8 +18,9 @@ import {
   examTaskSnapshotSchema,
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
-import { callEndingSchema } from "./_utils/call-ending";
+import { readingScriptSchema } from "../reading-script/reading-script-contract";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
+import { callScenarioSchema } from "./call-scenario-contract";
 
 const MAX_PRACTICE_MINUTES = 5;
 
@@ -32,22 +34,6 @@ const practiceMinutesSchema = z.union(
 export const speakingMockExamSchema = z.enum(SPEAKING_MOCK_EXAMS).meta({ id: "SpeakingMockExam" });
 
 export type SpeakingMockExam = z.infer<typeof speakingMockExamSchema>;
-
-const hintPairs = z.array(z.object({ meaning: z.string(), phrase: z.string() }));
-
-const callScenarioSchema = z.object({
-  character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
-  hintPairs: z
-    .unknown()
-    .transform((pairs) => hintPairs.safeParse(pairs).data)
-    .optional(),
-  hints: z.array(z.string()),
-  openingLine: z.string(),
-  situation: z.string(),
-  title: z.string(),
-});
-
-export type CallScenario = z.infer<typeof callScenarioSchema>;
 
 export const conversationScenarioSchema = callScenarioSchema.extend({ characterBrief: z.string() });
 
@@ -193,6 +179,13 @@ export const languageConversationViewSchema = z
       .boolean()
       .optional()
       .meta({ description: "A practice call scheduled in a study block" }),
+    readingScript: readingScriptSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "The script the learner reads the call's language in. The words a live call hears arrive in the script its transcriber writes, so the app shows them in this one. Null for a language written one way",
+      }),
     result: z
       .object({
         brainPower: activityBrainPowerSchema,
@@ -223,8 +216,16 @@ export const languageConversationViewSchema = z
 
 export type LanguageConversationView = z.infer<typeof languageConversationViewSchema>;
 
+const ENDS_NOTHING =
+  "Always null, since a stage ends with its last lesson: apps up to v2.16.1 read it.";
+
 export const completedLanguageConversationSchema = languageConversationViewSchema
-  .extend({ ...progressCelebrationShape, ...callEndingSchema.shape, ...activityMissionsShape })
+  .extend({
+    ...progressCelebrationShape,
+    ...activityMissionsShape,
+    finishedBlock: blockBeatSchema.nullable().meta({ description: ENDS_NOTHING }),
+    stageWon: stageWonBeatSchema.nullable().meta({ description: ENDS_NOTHING }),
+  })
   .meta({ id: "CompletedLanguageConversation" });
 
 export type CompletedLanguageConversation = z.infer<typeof completedLanguageConversationSchema>;

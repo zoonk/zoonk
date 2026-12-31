@@ -26,6 +26,8 @@ type PlanBuild = {
   preparingSkillIds: Set<string>;
   /** Wait for the blueprint so listening-only skills cannot be mistaken for text-testable ones. */
   waitsForExam: boolean;
+  /** Questions owed to the goal are still being written. */
+  writing: boolean;
 };
 
 export async function loadPlanBuild({
@@ -67,7 +69,7 @@ export async function loadPlanBuild({
   });
 
   if (!plan) {
-    return { failed: false, preparingSkillIds: new Set(), waitsForExam: false };
+    return { failed: false, preparingSkillIds: new Set(), waitsForExam: false, writing: false };
   }
 
   const graphWrittenAt = plan.generatedAt ?? plan.createdAt;
@@ -102,5 +104,6 @@ export async function loadPlanBuild({
         : [],
     ),
     waitsForExam: writing && awaitsExamBlueprint(plan.goal),
+    writing,
   };
 }

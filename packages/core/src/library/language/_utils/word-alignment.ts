@@ -37,17 +37,27 @@ function getCharacterDistance(from: readonly string[], to: readonly string[]): n
 
 type IsSameWord = (expected: string, heard: string) => boolean;
 
+/** Over the cost of leaving one word out and adding the other. */
+const NO_SUBSTITUTION_COST = 3;
+
+type WordCost = {
+  isSameWord: IsSameWord;
+  /** Off, a word stands only for itself, so each one heard keeps its own place in the line. */
+  substitutes: boolean;
+};
+
 function getSubstitutionCost({
   expected,
   heard,
   isSameWord,
-}: {
-  expected: string;
-  heard: string;
-  isSameWord: IsSameWord;
-}): number {
+  substitutes,
+}: WordCost & { expected: string; heard: string }): number {
   if (isSameWord(expected, heard)) {
     return 0;
+  }
+
+  if (!substitutes) {
+    return NO_SUBSTITUTION_COST;
   }
 
   const from = toGraphemes(expected);
@@ -60,12 +70,8 @@ function getSubstitutionCost({
 function buildCostTable({
   expected,
   heard,
-  isSameWord,
-}: {
-  expected: readonly string[];
-  heard: readonly string[];
-  isSameWord: IsSameWord;
-}): number[][] {
+  ...words
+}: WordCost & { expected: readonly string[]; heard: readonly string[] }): number[][] {
   const table = Array.from({ length: expected.length + 1 }, (_, row) =>
     Array.from({ length: heard.length + 1 }, (__, column) => (row === 0 ? column : row)),
   );
@@ -77,7 +83,7 @@ function buildCostTable({
       const cost = getSubstitutionCost({
         expected: expected[row - 1] ?? "",
         heard: heard[column - 1] ?? "",
-        isSameWord,
+        ...words,
       });
 
       if (cells) {
@@ -97,12 +103,9 @@ export function alignWords({
   expected,
   heard,
   isSameWord = (expectedWord, heardWord) => expectedWord === heardWord,
-}: {
-  expected: readonly string[];
-  heard: readonly string[];
-  isSameWord?: IsSameWord;
-}): AlignmentStep[] {
-  const table = buildCostTable({ expected, heard, isSameWord });
+  substitutes = true,
+}: Partial<WordCost> & { expected: readonly string[]; heard: readonly string[] }): AlignmentStep[] {
+  const table = buildCostTable({ expected, heard, isSameWord, substitutes });
   const cell = (row: number, column: number) => table[row]?.[column] ?? Number.POSITIVE_INFINITY;
 
   function walk(row: number, column: number, steps: AlignmentStep[]): AlignmentStep[] {
@@ -117,6 +120,7 @@ export function alignWords({
         expected: expected[row - 1] ?? "",
         heard: heard[column - 1] ?? "",
         isSameWord,
+        substitutes,
       });
 
       if (isStep(current, cost, cell(row - 1, column - 1))) {

@@ -8,10 +8,10 @@ import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryTitles } from "@/lib/categories/category";
 import { type MarketingSlug, isFeatureSlug, isSolutionSlug } from "@/lib/public/marketing-pages";
 import { FEATURE_LOOKS, SOLUTION_LOOKS } from "@/lib/public/tones";
+import { SATORI_TITLE_WEIGHT } from "@zoonk/core/images/satori-fonts";
 import { COURSE_CATEGORIES, type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
 import { getExtracted } from "next-intl/server";
 import { ArtTile, CoverTile, createShareCardImage } from "./catalog-opengraph-image";
-import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
 import { ShareCardFigure, ShareCardGroup } from "./share-card-art";
 import { OWN_PICTURES_RENDERER } from "./share-card-image";
@@ -22,7 +22,7 @@ const PLAN_INSET = 44;
 const SUMMARY_SIZE = 24;
 
 /**
- * Each subject's picture, read and converted while the module loads, as `shareCardFonts` are: Next
+ * Each subject's picture, read and converted while the module loads, as `satoriFonts` are: Next
  * doesn't wait for a file read when it prerenders a card, and leaves one still waiting on it to
  * render on every request.
  */
@@ -116,7 +116,7 @@ function PlanRow({ locale, name, summary }: { locale: string; name: string; summ
       <span
         style={{
           fontSize: 48,
-          fontWeight: getOpenGraphTitleWeight(name),
+          fontWeight: SATORI_TITLE_WEIGHT,
           letterSpacing: "-0.03em",
           lineHeight: 1,
         }}

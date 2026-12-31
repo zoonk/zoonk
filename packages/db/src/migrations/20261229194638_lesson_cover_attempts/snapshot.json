@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f6949734-08c4-464b-996c-04299feb8dbe",
+  "prevIds": ["5fa4325c-3004-4d95-acb0-8b5ae82bb3a5"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_chapters", "cover_attempts"],
+      "writes": [
+        "s|col|public.library_chapters.cover_attempts",
+        "n|col|public.library_chapters.cover_attempts",
+        "e|col|public.library_chapters.cover_attempts"
+      ],
+      "reads": ["n|tbl|public.library_chapters", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_chapters",
+        "name": "cover_attempts",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

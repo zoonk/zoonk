@@ -29,7 +29,9 @@ export const certificates = pgTable(
     /** The public verification id, short enough to type from paper. */
     code: varchar({ length: 12 }).notNull(),
     /** The learner's local day, fixed when it was earned. */
-    completedOn: date("completed_on", { mode: "date" }).notNull(),
+    completedOn: date("completed_on", { mode: "date" }),
+    completedAt: timestamp("completed_at", { precision: 3 }),
+    testedAt: timestamp("tested_at", { precision: 3 }),
     courseId: uuid("course_id"),
     /** The course level it certifies; null for a plan certified whole and for language levels. */
     courseLevel: courseLevel("course_level"),

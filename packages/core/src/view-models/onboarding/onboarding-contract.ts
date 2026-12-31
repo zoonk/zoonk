@@ -16,6 +16,8 @@ import { type InstrumentChoice } from "../../goals/instrument-choice-contract";
 import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
 import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
 import { answerTimeZoneSchema as timeZoneSchema } from "../../learner/contract";
+import { statedLevelSchema } from "../../learner/placement/placement-contract";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
@@ -114,10 +116,6 @@ export const goalUnderstandingInputSchema = z
 
 export type GoalUnderstandingInput = z.infer<typeof goalUnderstandingInputSchema>;
 
-const ownLevelSchema = z.enum(["none", "basic", "intermediate", "advanced"]);
-
-export type OnboardingOwnLevel = z.infer<typeof ownLevelSchema>;
-
 export const ONBOARDING_DRAFT_STATUSES = ["understanding", "understood", "failed"] as const;
 
 export type DraftSource = { id: string; readStatus: SourceReadStatus; title: string };
@@ -197,7 +195,9 @@ export type OnboardingDateProblem =
  */
 export type OnboardingFirstLesson = {
   id: string;
+  line: string | null;
   minutes: number;
+  picture: LessonIcon | null;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };
@@ -299,7 +299,7 @@ export const onboardingAnswerInputSchema = z
             description:
               "For an exam with several subjects: the notice's subjects the learner already knows well, whose basics the plan skips",
           }),
-        level: ownLevelSchema.nullable().default(null),
+        level: z.enum(statedLevelSchema.options).nullable().default(null),
         question: z.literal("level"),
         requestPlacement: z.literal(true).optional(),
       })

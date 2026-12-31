@@ -1,6 +1,6 @@
 "use server";
 
-import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip-alphabet-intro";
+import { skipReadingLessons } from "@zoonk/core/language/reading-lessons/skip-reading-lessons";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";
 import { logRefusedInput } from "../refused-input";
@@ -15,13 +15,13 @@ export async function skipAlphabetAction(goalId: unknown): Promise<boolean> {
     return false;
   }
 
-  const result = await skipAlphabetIntro(parsed.data);
+  const result = await skipReadingLessons(parsed.data);
 
   if (result.status !== "skipped") {
     return false;
   }
 
   revalidatePath("/[lang]/plan", "page");
-  revalidatePath("/[lang]/today", "page");
+  revalidatePath("/[lang]/learn", "page");
   return true;
 }

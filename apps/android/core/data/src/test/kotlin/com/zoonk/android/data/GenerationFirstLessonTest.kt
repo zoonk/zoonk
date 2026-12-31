@@ -6,10 +6,15 @@ import org.junit.Test
 import java.util.UUID
 
 class GenerationFirstLessonTest {
+    private fun lesson(
+        id: UUID,
+        status: OnboardingFirstLesson.Status,
+    ) = OnboardingFirstLesson(id = id, line = null, minutes = 3, picture = null, status = status, title = "Dawn")
+
     @Test fun stoppedReadOutranksReplayedWritingAndRecoveryCanBecomeReady() {
         val id = UUID.randomUUID()
         val live = GenerationFirstLesson(id.toString(), "Dawn")
-        val stopped = OnboardingFirstLesson(id, 3, OnboardingFirstLesson.Status.STOPPED, "Dawn")
+        val stopped = lesson(id, OnboardingFirstLesson.Status.STOPPED)
         assertEquals(true, live.withRead(stopped)?.stopped)
         assertEquals(false, live.withRead(stopped)?.ready)
         val ready = stopped.copy(status = OnboardingFirstLesson.Status.READY)
@@ -20,7 +25,7 @@ class GenerationFirstLessonTest {
     @Test fun readinessFromEitherSourceOutranksStoppedAndANewerReadRecoversWriting() {
         val id = UUID.randomUUID()
         val live = GenerationFirstLesson(id.toString(), "Dawn")
-        val stopped = OnboardingFirstLesson(id, 3, OnboardingFirstLesson.Status.STOPPED, "Dawn")
+        val stopped = lesson(id, OnboardingFirstLesson.Status.STOPPED)
         assertEquals(true, live.copy(ready = true).withRead(stopped)?.ready)
         assertEquals(false, live.copy(ready = true).withRead(stopped)?.stopped)
         assertEquals(true, live.copy(done = true).withRead(stopped)?.done)
@@ -31,7 +36,7 @@ class GenerationFirstLessonTest {
     @Test fun aNewRunResetsThePreviousRunsStoppedRead() {
         val id = UUID.randomUUID()
         val live = GenerationFirstLesson(id.toString(), "Dawn")
-        val read = OnboardingFirstLesson(id, 3, OnboardingFirstLesson.Status.STOPPED, "Dawn")
+        val read = lesson(id, OnboardingFirstLesson.Status.STOPPED)
         assertEquals(true, live.withRead(read, "old", "old")?.stopped)
         assertEquals(false, live.withRead(read, "old", "new")?.stopped)
         assertEquals(true, live.withRead(read, "new", "new")?.stopped)
@@ -43,7 +48,7 @@ class GenerationFirstLessonTest {
         assertEquals(null, beginner.withRead(null))
         // Or another one: that one is lesson 1, ready only when the read says so.
         val other = UUID.randomUUID()
-        val shown = beginner.withRead(OnboardingFirstLesson(other, 5, OnboardingFirstLesson.Status.WRITING, "Ordering a coffee"))
+        val shown = beginner.withRead(lesson(other, OnboardingFirstLesson.Status.WRITING))
         assertEquals(other.toString(), shown?.id)
         assertEquals(false, shown?.ready)
     }

@@ -10,16 +10,18 @@ import { type PromptAudio } from "../player-audio-context";
 
 export function PromptAudioButton({
   audio,
+  disabled = false,
   variant,
 }: {
   audio: PromptAudio;
+  disabled?: boolean;
   variant: "icon" | "inline";
 }) {
   const t = useExtracted();
   const isPlaying = audio.playing === "normal";
   const Icon = isPlaying ? PauseIcon : Volume2Icon;
   const label = isPlaying ? t("Pause pronunciation") : t("Play pronunciation");
-  const audioKey = useAudioKey(audio.toggle);
+  const audioKey = useAudioKey(disabled ? () => false : audio.toggle);
 
   const shared = {
     ...audioKey,
@@ -37,6 +39,7 @@ export function PromptAudioButton({
         render={
           <Button
             className={inline ? undefined : "size-11"}
+            disabled={disabled}
             size="icon"
             variant={inline ? "ghost" : "outline"}
           />
@@ -54,7 +57,10 @@ export function PromptAudioButton({
 }
 
 /** A word or a letter read aloud: its sound beside it, and the same sound slowed down. */
-export function PromptAudioInline({ audio }: { audio: PromptAudio }) {
+export function PromptAudioInline({
+  audio,
+  disabled,
+}: Pick<React.ComponentProps<typeof PromptAudioButton>, "audio" | "disabled">) {
   const t = useExtracted();
   const isSlow = audio.playing === "slow";
   const SlowIcon = isSlow ? PauseIcon : SnailIcon;
@@ -62,13 +68,13 @@ export function PromptAudioInline({ audio }: { audio: PromptAudio }) {
 
   return (
     <>
-      <PromptAudioButton audio={audio} variant="inline" />
+      <PromptAudioButton audio={audio} disabled={disabled} variant="inline" />
 
       <Tooltip>
         <TooltipTrigger
           aria-label={label}
           onClick={audio.toggleSlow}
-          render={<Button size="icon" variant="ghost" />}
+          render={<Button disabled={disabled} size="icon" variant="ghost" />}
           type="button"
         >
           <SlowIcon aria-hidden="true" className="size-5" />
@@ -77,6 +83,15 @@ export function PromptAudioInline({ audio }: { audio: PromptAudio }) {
         <TooltipContent>{label}</TooltipContent>
       </Tooltip>
     </>
+  );
+}
+
+/** The same two buttons at the end of a text's last line, however tall its letters are. */
+export function PromptAudioAfterText(props: React.ComponentProps<typeof PromptAudioInline>) {
+  return (
+    <span className="ms-2 inline-flex h-lh items-center align-top">
+      <PromptAudioInline {...props} />
+    </span>
   );
 }
 

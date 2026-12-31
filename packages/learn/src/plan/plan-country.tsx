@@ -10,7 +10,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { type CountryChoice } from "../country/country-choice";
 import { CountryPicker } from "../country/country-picker";
@@ -104,7 +104,7 @@ function ContentCountryControl({ country }: { country: PlanContentCountry }) {
   };
 
   return (
-    <section className="flex flex-col gap-2">
+    <PageSection>
       <PageSectionTitle id={titleId}>{t("Country")}</PageSectionTitle>
 
       <NativeSelectButton
@@ -131,7 +131,7 @@ function ContentCountryControl({ country }: { country: PlanContentCountry }) {
         onConfirm={confirm}
         saving={saving}
       />
-    </section>
+    </PageSection>
   );
 }
 

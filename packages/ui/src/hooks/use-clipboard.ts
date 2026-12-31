@@ -14,9 +14,16 @@ export function useClipboard() {
     return () => clearTimeout(timer);
   }, [copiedAt]);
 
-  const copy = useCallback(async (text: string) => {
-    await navigator.clipboard.writeText(text);
+  /** False when the browser refused, which whoever pressed has to hear. */
+  const copy = useCallback(async (text: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return false;
+    }
+
     setCopiedAt(Date.now());
+    return true;
   }, []);
 
   return { copy, isCopied: copiedAt > 0 };

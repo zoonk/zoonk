@@ -1079,46 +1079,40 @@ describe("docked beside the lesson", () => {
     await expect.element(dockedConversation().getByText("Why a cloud?")).toBeVisible();
   });
 
-  it("offers help after a long pause in a language lesson, only on a screen the learner hasn't asked the buddy about", async () => {
+  it("offers help on the buddy's button after a long pause, until the learner opens it there", async () => {
+    await showDrawerSize();
     freezeClock();
     const reading = teachingStep("explanation");
-    const lesson = buildLesson([reading, teachingStep("explanation")], { targetLanguage: "es" });
+    const lesson = buildLesson([reading, teachingStep("explanation")]);
     stubTutorApi({ lesson });
-    const pauseMs = getStrugglePauseMs(reading);
-    const offer = page.getByRole("button", { name: "No thanks" });
+    const offer = page.getByText("Pip can explain this another way.");
 
     const pause = async () => {
-      await vi.advanceTimersByTimeAsync(pauseMs);
+      await vi.advanceTimersByTimeAsync(getStrugglePauseMs(reading));
       await nextFrames();
     };
 
     playLesson({ lesson });
-    await asideComposer().fill("Why a cloud?");
-    await press("Enter");
 
-    await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
+    await expect.element(offer).not.toBeInTheDocument();
 
+    await pause();
+
+    await expect.element(offer).toBeInTheDocument();
+
+    const sheet = await openTutor();
+    await sheet.getByRole("button", { name: "Explain it more simply" }).click();
+
+    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
+
+    await sheet.getByRole("button", { name: "Close" }).click();
     await pause();
 
     await expect.element(offer).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await page.getByRole("button", { name: "Previous screen" }).click();
-
-    await expect.element(lessonAside().getByRole("button", { name: "1 question" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await pause();
 
-    await expect.element(offer).not.toBeInTheDocument();
-
-    await page.getByRole("button", { name: /^Continue/u }).click();
-    await pause();
-
-    await expect.element(offer).toBeVisible();
-
-    await page.getByRole("button", { name: "Expand sidebar" }).click();
-
-    await expect.element(offer).not.toBeInTheDocument();
+    await expect.element(offer).toBeInTheDocument();
   });
 });

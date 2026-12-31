@@ -17,6 +17,14 @@ export function useSettingsPaletteItems(isLoggedIn: boolean) {
     ...(isLoggedIn
       ? [
           createNavigationPaletteItem({
+            id: "ownPage",
+            label: t({
+              description: "Somebody's own page about themselves.",
+              message: "Your page",
+            }),
+            menu: getMenu("page"),
+          }),
+          createNavigationPaletteItem({
             id: "profile",
             keywords,
             label: t("Profile"),

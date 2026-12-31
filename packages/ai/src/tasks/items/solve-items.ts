@@ -7,6 +7,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { type GeneratedItem, OPTION_LETTERS, type OptionSelect } from "./item-schemas";
 import promptTemplate from "./solve-items.prompt.md";
+import testTaskPrompt from "./solve-test-tasks.prompt.md";
 
 /**
  * A missed wrong key reaches every learner who gets the item, so catching them comes first. In the
@@ -30,7 +31,7 @@ export type ItemSolution =
   | { format: "trueFalse"; isTrue: boolean | null; work: string };
 
 export type SolveItemsParams = {
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   items: readonly SolvableItem[];
   select?: OptionSelect;
   /** What every item is about: a passage, a case, a chart's data, a recording's script or a law's articles. */
@@ -148,7 +149,7 @@ export async function solveItems(params: SolveItemsParams) {
   const { provenance, result } = await runObjectTask({
     analytics,
     fallbackModels,
-    libraryInput: !params.mockOnly,
+    libraryInput: !params.heldFor,
     model,
     reasoning,
     schema,
@@ -165,4 +166,49 @@ export async function solveItems(params: SolveItemsParams) {
   });
 
   return { data: { solutions }, provenance, systemPrompt, usage: result.usage, userPrompt };
+}
+
+const testSolutions = z.object({
+  answers: z.array(
+    z.object({
+      item: z.int(),
+      positions: z.array(z.int()).nullable(),
+      text: z.string().nullable(),
+      unique: z.boolean(),
+      value: z.number().nullable(),
+      work: z.string(),
+    }),
+  ),
+});
+
+export async function solveTestTasks({
+  analytics,
+  questions,
+}: {
+  analytics?: AiGenerationContext;
+  questions: readonly ({ question: string } & (
+    | { format: "typed" | "numeric"; context: string | null }
+    | { format: "order"; steps: string[] }
+    | { format: "matchPairs"; left: string[]; right: string[] }
+  ))[];
+}) {
+  const { result } = await runObjectTask({
+    analytics,
+    fallbackModels,
+    libraryInput: false,
+    model: defaultModel,
+    reasoning: defaultReasoning,
+    schema: testSolutions,
+    serviceTier: undefined,
+    systemPrompt: testTaskPrompt,
+    task: "solve-items",
+    useFallback: true,
+    userPrompt: formatUntrustedInput({
+      QUESTIONS: JSON.stringify(
+        questions.map((question, index) => ({ ...question, item: index + 1 })),
+      ),
+    }),
+  });
+
+  return result.output.answers;
 }

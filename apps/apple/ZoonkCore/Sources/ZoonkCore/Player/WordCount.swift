@@ -1,4 +1,4 @@
-import Foundation
+import JavaScriptCore
 
 public enum WordCount {
   /// Core's `countWords`: text without spaces (Japanese, Chinese, Thai) counts the words a
@@ -15,12 +15,33 @@ public enum WordCount {
         return total + (piece.contains(/[\p{L}\p{N}]/) ? 1 : 0)
       }
 
-      var words = 0
-      piece.enumerateSubstrings(in: piece.startIndex..., options: .byWords) { _, _, _, _ in
-        words += 1
-      }
-
-      return total + words
+      return total + Int(countSegments.call(withArguments: [piece]).toInt32())
     }
   }
+
+  /// Foundation's dictionary finds more words than the server's, so a text it calls long enough can
+  /// be refused; JavaScript's segmenter is the one the server counts with. It joins what a hyphen or
+  /// an apostrophe links, as core does. JavaScriptCore locks each call, so any thread may count.
+  nonisolated(unsafe) private static let countSegments: JSValue = JSContext().evaluateScript(
+    """
+    (() => {
+      const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+      const connector = /[-'’‐‑‒–]$/u;
+
+      return (text) => {
+        let words = 0;
+        let previous = "";
+
+        for (const { isWordLike, segment } of segmenter.segment(text)) {
+          if (isWordLike && !(words > 0 && connector.test(previous))) {
+            words += 1;
+          }
+
+          previous = segment;
+        }
+
+        return words;
+      };
+    })()
+    """)
 }

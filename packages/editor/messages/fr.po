@@ -59,6 +59,11 @@ msgctxt "Nwz2Gk"
 msgid "Frame or underline"
 msgstr "Encadrer ou souligner"
 
+#: src/changes/use-change-kind-words.ts
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr "Liens vers les réseaux sociaux"
+
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
 msgctxt "9O0Gdr"

@@ -9,6 +9,7 @@ import {
   TaskHeaderTitle,
 } from "../_components/task-header";
 import { TaskHeaderMiddle } from "../_components/task-layout";
+import { usePageNames } from "../shell/use-page-names";
 import { SessionFrame } from "./session-frame";
 
 /** The session's frame while what's next loads: what it holds depends on what comes next in the goal. */
@@ -20,6 +21,7 @@ export function SessionShell({
   exitHref: string;
 }) {
   const t = useExtracted();
+  const { learn } = usePageNames();
 
   return (
     <SessionFrame aside={{ children: null, label: t("Up next") }}>
@@ -29,7 +31,7 @@ export function SessionShell({
             <TaskClose href={exitHref} />
           </TaskHeaderSide>
           <TaskHeaderMiddle>
-            <TaskHeaderTitle title={t("Today")} />
+            <TaskHeaderTitle title={learn} />
           </TaskHeaderMiddle>
           <TaskHeaderSide align="end" />
         </TaskHeaderBar>

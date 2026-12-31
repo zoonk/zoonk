@@ -6,14 +6,14 @@ import Observation
 final class StudySessionStore {
   @ObservationIgnored private let api: any StudyAPIClient
   @ObservationIgnored private let cache: AppCache
-  @ObservationIgnored private let today: TodayStore
+  @ObservationIgnored private let home: LearnStore
   @ObservationIgnored private var blockStories: [StudyBlockPlace: Resource<CompletionStory>] = [:]
   @ObservationIgnored private var recaps: [String: Resource<WeeklyRecap>] = [:]
 
-  init(api: any StudyAPIClient, cache: AppCache, today: TodayStore) {
+  init(api: any StudyAPIClient, cache: AppCache, home: LearnStore) {
     self.api = api
     self.cache = cache
-    self.today = today
+    self.home = home
   }
 
   func blockStory(_ block: StudyBlockPlace) -> Resource<CompletionStory> {
@@ -40,11 +40,11 @@ final class StudySessionStore {
     }
   }
 
-  /// Today shows what the finished block says comes next at once, instead of the set as it was until
+  /// Learn shows what the finished block says comes next at once, instead of the set as it was until
   /// it's read again.
   func finished(_ moment: BlockMoment) {
     if let goalID = moment.goalId, let next = moment.goalNext {
-      today.show(next, goalID: goalID)
+      home.show(next, goalID: goalID)
     }
   }
 

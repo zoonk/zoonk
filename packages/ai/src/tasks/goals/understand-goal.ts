@@ -50,7 +50,7 @@ const goalSchema = z.object({
   languageFocus: z.enum(LANGUAGE_FOCUSES).nullable(),
   level: z.string(),
   nativeLanguage: z.string(),
-  ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),
+  ownLevel: z.enum(["none", "basic", "conversational", "intermediate", "advanced"]).nullable(),
   purpose: z.enum(GOAL_PURPOSES).nullable(),
   reason: z.string(),
   role: z.string(),

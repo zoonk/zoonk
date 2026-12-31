@@ -45,7 +45,7 @@ struct BuddyAPI: BuddyAPIClient {
       switch try await client.getCurrentUserBuddy(query: .init(timeZone: timeZone)) {
       case .ok(let response):
         var status = try response.body.json
-        // Today lists the missions, from its own read.
+        // Learn lists the missions, from its own read.
         status.goalMissions = nil
         status.today?.missions = []
         return status

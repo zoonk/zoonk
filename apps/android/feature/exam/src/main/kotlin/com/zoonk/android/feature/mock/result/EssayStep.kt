@@ -3,7 +3,7 @@ package com.zoonk.android.feature.mock.result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,11 +27,12 @@ import com.zoonk.android.feature.essay.WritingWalk
 import com.zoonk.android.feature.essay.toGrade
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.StepDetail
+import com.zoonk.android.feature.mock.runner.StepHeader
 import com.zoonk.android.feature.mock.runner.writtenPlace
 import com.zoonk.android.feature.result.InnerSteps
 import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.stepHeading
@@ -71,15 +72,24 @@ internal fun EssayStep.resultStep(
         }
     }
 
-    val skip = essay.status == MockEssay.Status.PENDING && grading != EssayGrading.Grading
-    return ResultStep(id, skipLabel = if (skip) stringResource(R.string.essay_skip_rewrite) else null) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepDetail(place)
+    val waits = essay.status == MockEssay.Status.PENDING && grading != EssayGrading.Grading
+    return ResultStep(
+        id,
+        skipLabel = if (waits) stringResource(R.string.essay_skip_rewrite) else null,
+        action =
+            if (waits) {
+                { main -> Button(onClick = onGrade, modifier = main) { Text(stringResource(R.string.mock_result_grade_it)) } }
+            } else {
+                null
+            },
+    ) {
+        StepHeader {
+            Eyebrow(place, Modifier.padding(bottom = 6.dp))
             StepTitle(writing.title, Modifier.stepHeading())
             if (essay.status == MockEssay.Status.BLANK) StepDetail(stringResource(R.string.mock_result_left_blank))
             if (essay.unsure) EssayUnsure()
         }
-        if (essay.status == MockEssay.Status.PENDING) PendingGrade(grading, onGrade)
+        if (essay.status == MockEssay.Status.PENDING) PendingGrade(grading)
     }
 }
 
@@ -91,12 +101,9 @@ private fun EssayUnsure() {
     }
 }
 
-/** Grading is started by the hand-in; here it shows going, and offers Grade it again while it can still go through. */
+/** Grading is started by the hand-in; here it shows going, or why the bar offers to grade it again. */
 @Composable
-private fun PendingGrade(
-    grading: EssayGrading,
-    onGrade: () -> Unit,
-) {
+private fun PendingGrade(grading: EssayGrading) {
     if (grading == EssayGrading.Grading) {
         var slow by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
@@ -119,9 +126,6 @@ private fun PendingGrade(
         stringResource(if (failed) R.string.mock_result_grading_failed else R.string.mock_result_not_graded),
         if (failed) Modifier.semantics { liveRegion = LiveRegionMode.Assertive } else Modifier,
     )
-    Button(onClick = onGrade, modifier = Modifier.fillMaxWidth(), size = ButtonSize.Large) {
-        Text(stringResource(R.string.mock_result_grade_it))
-    }
 }
 
 private val SLOW_GRADING = 30.seconds

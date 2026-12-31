@@ -139,7 +139,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the Exam prep page, over today's lessons in an exam's study plan. <em> marks the part on its own line.",
+            "On the Exam prep page, over the next lesson in an exam's study plan. <em> marks the part on its own line.",
           message: "Everything on your exam, <em>in order.</em>",
           values: { em },
         }),
@@ -149,7 +149,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         scene: (
           <Scene height={820} phone={560}>
             <Piece
-              alt={t("Today’s lessons in a study plan for {exam}.", { exam: exam.label })}
+              alt={t("The next lesson in a study plan for {exam}.", { exam: exam.label })}
               at={[180, 110, 440, 3]}
               name="planExam"
               phone={[40, 30, 320, 2]}

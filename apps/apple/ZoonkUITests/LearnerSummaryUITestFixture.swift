@@ -54,6 +54,7 @@ let learnerSummaryUITestJSON = """
       "certificates": false, "exam": true, "lessons": false, "mindMaps": true, "mistakes": true,
       "speaking": true
     },
+    "progress": { "done": 1, "level": null, "total": 4, "value": 0.25 },
     "readAt": 1767225600000,
     "tier": "free",
     "timeZone": "America/New_York",

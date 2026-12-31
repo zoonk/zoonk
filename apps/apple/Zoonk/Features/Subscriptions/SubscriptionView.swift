@@ -208,6 +208,7 @@ struct SubscriptionView: View {
       } label: {
         Text("Subscribe", tableName: "Subscriptions")
       }
+      // main-action-in-page -- The price sits over it, both in the page's bar.
       .buttonStyle(.mainAction)
       .environment(\.mainActionFillsRow, true)
       .disabled(plan == nil || isPaymentPending)
@@ -724,7 +725,7 @@ private struct PlanWords: View {
 }
 
 struct PlusBenefits: View {
-  static let count = 5
+  static let count = 7
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -744,6 +745,16 @@ struct PlusBenefits: View {
       CheckItem(
         title: Text(
           "A certificate for every course and level you finish", tableName: "Subscriptions"))
+      CheckItem(
+        title: Text(
+          "Skill tests, with a check on your page when you pass", tableName: "Subscriptions",
+          comment:
+            "A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page."
+        ))
+      CheckItem(
+        title: Text(
+          "Your own page at name.zoonk.me", tableName: "Subscriptions",
+          comment: "A benefit of Plus. Translate name, keep .zoonk.me."))
     }
   }
 }
@@ -1349,18 +1360,25 @@ private struct FreePlanCard: View {
 }
 
 /// Main's `FreeAllowance`: the Free plan a learner is on, leading in the Free card's place, each
-/// allowance drawn as cells with what's left of it.
+/// allowance drawn as cells with what's left of it or, once the cells are empty, the day more comes
+/// back.
 private struct FreeAllowanceCard: View {
   private struct Line: Identifiable {
     let id: String
     let title: Text
     let allowance: Allowance
+    /// Set once it's used up, for one that comes back on a day.
+    var limit: HelpLimit?
   }
 
   private let lines: [Line]
 
   init?(_ plan: PlanAllowance) {
     let items = plan.items?.items ?? []
+
+    func limit(_ kind: LearnerAllowance.Item.Kind) -> HelpLimit? {
+      items.first { $0.kind == kind }?.reachedCap(tier: .free)
+    }
 
     func item(_ kind: LearnerAllowance.Item.Kind, total: (LearnerAllowance.Item) -> Int?)
       -> Allowance?
@@ -1386,7 +1404,7 @@ private struct FreeAllowanceCard: View {
             "Lessons", tableName: "Subscriptions",
             comment:
               "On the Free card of the subscription page, names the lessons a learner can start in 30 days."
-          ), allowance: $0)
+          ), allowance: $0, limit: limit(.lessonStart))
       },
       goals.map {
         Line(
@@ -1404,7 +1422,7 @@ private struct FreeAllowanceCard: View {
             "Uploads today", tableName: "Subscriptions",
             comment:
               "On the Free card of the subscription page, names the files a learner can upload today."
-          ), allowance: $0)
+          ), allowance: $0, limit: limit(.upload))
       },
     ].compactMap(\.self)
 
@@ -1424,12 +1442,15 @@ private struct FreeAllowanceCard: View {
 
               Spacer(minLength: 0)
 
-              Text(
-                "\(line.allowance.left) of \(line.allowance.total) left",
-                tableName: "Subscriptions",
-                comment:
-                  "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”."
-              )
+              OpeningClock(availableAt: line.limit?.availableAt) { now in
+                line.limit?.comesBackDay(now: now).map { Text($0) }
+                  ?? Text(
+                    "\(line.allowance.left) of \(line.allowance.total) left",
+                    tableName: "Subscriptions",
+                    comment:
+                      "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”."
+                  )
+              }
               .typeStyle(.data)
               .foregroundStyle(.mutedForeground)
             }
@@ -1502,7 +1523,7 @@ private struct PlusQuestions: View {
       DisclosureGroup {
         answer(
           Text(
-            "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
+            "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you.",
             tableName: "Subscriptions",
             comment:
               "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan."

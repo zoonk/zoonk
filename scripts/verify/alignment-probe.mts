@@ -471,10 +471,7 @@ export function readAlignment({
 
         const visible = framed ? control : element;
 
-        const ink = inkOf(
-          visible,
-          (child) => part !== "value" || !child.matches("[data-slot=week-rings-today]"),
-        );
+        const ink = inkOf(visible);
 
         const isText = part !== "mark" && part !== "end";
 
@@ -1162,7 +1159,8 @@ export function readAlignment({
     type Kind = NonNullable<CaptureElement["kind"]>;
 
     const kindOf = (element: Element, box: Rect): Kind => {
-      if (element.matches("img, video, canvas, picture")) {
+      // A cover is a picture whose drawing sits on its own tint.
+      if (element.matches("img, video, canvas, picture, [data-slot=cover-picture]")) {
         return "picture";
       }
 
@@ -1173,8 +1171,12 @@ export function readAlignment({
       (element, index): { fill: CaptureElement; passing: boolean }[] => {
         const column = columnOf(element);
 
-        // The bottom bar reaches the frame by design.
-        if (!column || !shown(element) || element.closest("[data-slot=bottom-bar]")) {
+        // The bottom bar and a road reach the frame by design.
+        if (
+          !column ||
+          !shown(element) ||
+          element.closest("[data-slot=bottom-bar], [data-slot=road]")
+        ) {
           return [];
         }
 
@@ -1964,6 +1966,11 @@ export function readAlignment({
       (child.matches("img, [data-device]") ||
         (child.matches("div") && child.childNodes.length === 0))
     ) {
+      return true;
+    }
+
+    // A road shows the places around the learner: the line, its dots and its flag say it goes on.
+    if (clip.closest("[data-slot=road]")) {
       return true;
     }
 

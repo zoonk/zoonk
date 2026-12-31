@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { io } from "next/cache";
 import { findReadyPractice } from "../brands/problems/first-stop-practice";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { goalsOf } from "../learner/_utils/learner-scope";
 import {
   type LessonGenerationState,
@@ -63,12 +64,20 @@ async function findNextReadyLesson({ lessonId, organizationId, userId }: Waiting
       },
       status: "todo",
     },
-    with: { lesson: { columns: { id: true, title: true } } },
+    with: { lesson: { columns: { id: true, targetLanguage: true, title: true } } },
   });
 
-  return item?.lesson
-    ? { kind: "lesson" as const, lessonId: item.lesson.id, title: item.lesson.title }
-    : null;
+  if (!item?.lesson) {
+    return null;
+  }
+
+  const { id, targetLanguage, title } = item.lesson;
+
+  return {
+    kind: "lesson" as const,
+    lessonId: id,
+    title: await inLearnerScript(title, { language: targetLanguage, userId }),
+  };
 }
 
 /** What else is ready where they're asking: a company's site offers only what's in a plan there. */

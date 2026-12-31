@@ -1,15 +1,35 @@
+import { FirstShape } from "@/components/first-shape";
+import { OpenPlan } from "@/components/open-plan";
 import { SitePageFrame } from "@/components/site-page";
-import { getCompanySite } from "@/lib/site";
+import { UnclaimedState } from "@/components/unclaimed-state";
+import { opensPlan } from "@/lib/open-plan";
+import { getCompanySite, hasAcademy } from "@/lib/site";
 import { Suspense } from "react";
 
 async function CompanyFrame({ children }: { children: React.ReactNode }) {
-  return <SitePageFrame site={await getCompanySite()}>{children}</SitePageFrame>;
+  const site = await getCompanySite();
+
+  if (!hasAcademy(site)) {
+    return <UnclaimedState site={site} />;
+  }
+
+  if (await opensPlan(site)) {
+    return <OpenPlan />;
+  }
+
+  return <SitePageFrame site={site}>{children}</SitePageFrame>;
 }
 
-/** The company's own pages, open to everyone. The header stays as someone goes between them. */
+/** The company's own pages, open to everyone. The bar stays as someone goes between them. */
 export default function CompanyLayout({ children }: LayoutProps<"/[host]/[lang]">) {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <Suspense fallback={null}>
+          <FirstShape />
+        </Suspense>
+      }
+    >
       <CompanyFrame>{children}</CompanyFrame>
     </Suspense>
   );

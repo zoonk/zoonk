@@ -11,7 +11,7 @@ import { type NextRequest } from "next/server";
 export async function GET(request: NextRequest, { params }: RouteContext<"/[lang]/login">) {
   const { lang } = await params;
   const locale = getSupportedLocaleFromLanguage(lang);
-  const nextPath = getLoginReturnPath(request) ?? getPathname({ href: "/today", locale });
+  const nextPath = getLoginReturnPath(request) ?? getPathname({ href: "/learn", locale });
 
   return startOneTimeTokenLogin({
     callbackPath: `/auth/callback?next=${encodeURIComponent(nextPath)}`,

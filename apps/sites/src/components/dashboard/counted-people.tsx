@@ -44,7 +44,7 @@ export function CountedPeople({
           />
         </PageSection>
       )}
-      <SubscribeInvite isMain isOwner={isOwner} />
+      <SubscribeInvite isOwner={isOwner} />
     </div>
   );
 }

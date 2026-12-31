@@ -1,10 +1,15 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
-import { type ReadingScript, getScriptChoices, getStoredScript } from "@zoonk/utils/reading-script";
+import {
+  type ReadingScript,
+  getOtherScript,
+  getScriptChoices,
+  getStoredScript,
+} from "@zoonk/utils/reading-script";
 import { type ReaderScriptView } from "../reading-script-contract";
 
-/** The learner's choice per bare language; a language missing from it reads in its stored script. */
+/** The learner's choice per bare language; a language missing from it has none. */
 export type ReadingScripts = Readonly<Record<string, ReadingScript>>;
 
 /** Fresh, for writes; GET paths read `readReadingScripts`. */
@@ -20,7 +25,11 @@ export async function loadReadingScripts(
   return Object.fromEntries(rows.map((row) => [row.language, row.readingScript]));
 }
 
-/** Null for a language written one way, so nothing about it converts. */
+/**
+ * Null for a language written one way, so nothing about it converts. A learner who hasn't chosen
+ * reads Latin letters, which every language the app is in is written with, so they have no alphabet
+ * to learn first.
+ */
 export function getReaderScript({
   language,
   scripts,
@@ -28,13 +37,13 @@ export function getReaderScript({
   language: string | null;
   scripts: ReadingScripts;
 }): ReadingScript | null {
-  const stored = language ? getStoredScript(language) : null;
+  const latin = language ? getOtherScript(language) : null;
 
-  if (!language || !stored) {
+  if (!language || !latin) {
     return null;
   }
 
-  return scripts[getBaseLanguage(language)] ?? stored;
+  return scripts[getBaseLanguage(language)] ?? latin;
 }
 
 export function getReaderScriptView({

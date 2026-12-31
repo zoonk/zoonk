@@ -224,7 +224,7 @@ export async function completeLibraryLesson({
 
     return inLearnerScript(
       { ...shown, ...(placementOffer && { placementOffer }), onboardingMissions, planReveal },
-      { fresh: true, language: lesson.targetLanguage, userId },
+      { fresh: true, language: lesson.targetLanguage, learnerText: ["displayName"], userId },
     );
   };
 
@@ -274,6 +274,7 @@ export async function completeLibraryLesson({
     }),
     run,
     skippedWritingStepIds,
+    stepIds: ready.lesson.steps.map((step) => step.id),
     tally,
     teachingSkillIds: ready.lesson.skills.map(({ skillId }) => skillId),
     timeZone,

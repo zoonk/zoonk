@@ -35,21 +35,23 @@ struct PageLoadFailure<Label: View, Line: View>: View {
       }
     } description: {
       if !needsLatestApp { line }
-    } actions: {
+
       if !inBar {
         way
           .buttonStyle(.outline)
+          .controlSize(.large)
       }
     }
-    .lonePage()
 
     if inBar {
-      message.bottomBar {
-        way
-          .buttonStyle(.mainAction)
-      }
-    } else {
       message
+        .bottomBar {
+          way
+            .buttonStyle(.mainAction)
+        }
+        .lonePage()
+    } else {
+      message.lonePage()
     }
   }
 

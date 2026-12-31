@@ -21,6 +21,7 @@ import {
   getLibraryLessonCacheTag,
 } from "../cache/tags";
 import { openingChapters } from "../goals/_utils/chapter-start";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { READY_LESSON_KINDS, type ReadyLesson } from "./ready-lesson-contract";
@@ -263,14 +264,19 @@ async function loadPopularOpenings(language: string): Promise<ReadyLesson[]> {
 
   const openings = await toSampleOpenings(found);
 
-  return pickSamples(openings.filter(({ written }) => written)).map(({ course, kind, lesson }) => ({
-    course: {
-      ...course,
-      languageFlag: course.targetLanguage && getLanguageFlagCode(course.targetLanguage),
-    },
-    kind,
-    lesson,
-  }));
+  return pickSamples(openings.filter(({ written }) => written)).map(({ course, kind, lesson }) =>
+    inDefaultScript(
+      {
+        course: {
+          ...course,
+          languageFlag: course.targetLanguage && getLanguageFlagCode(course.targetLanguage),
+        },
+        kind,
+        lesson,
+      },
+      course.targetLanguage,
+    ),
+  );
 }
 
 /** Internal: the written first lessons of the courses most goals followed lately, one per kind first. */

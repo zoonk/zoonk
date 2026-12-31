@@ -1,9 +1,10 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
@@ -20,9 +21,9 @@ function inDays(days: number): Date {
 }
 
 describe(getGoalNext, () => {
-  it("reads the block at hand, its stage and the block that follows from the path, without writing", async () => {
+  it("reads the stage at hand and the one that follows from the path, without writing", async () => {
     freezeClock(PATH_NOW);
-    const { goal, items, lessons } = await pathGoalFixture();
+    const { goal, lessons } = await pathGoalFixture();
     const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
     const next = await readNext(goal.id);
 
@@ -36,22 +37,12 @@ describe(getGoalNext, () => {
       nextKey: `lesson:${lessons[0]?.id}`,
       returning: null,
       review: null,
-      stage: {
-        end: {
-          kind: "trickster",
-          planItemId: items.at(-1)?.id,
-          state: "todo",
-          stopKey: `boss:${items.at(-1)?.stage}`,
-        },
-        lessonsDone: 0,
-        lessonsTotal: 9,
-        number: 1,
-      },
+      stage: { end: null, lessonsDone: 0, lessonsTotal: 2, number: 1 },
     });
 
     expect(next.block.stops).toMatchObject(
       lessons
-        .slice(0, 3)
+        .slice(0, 2)
         .map((lesson) => ({
           answeredShare: 0,
           blockId: null,
@@ -74,7 +65,7 @@ describe(getGoalNext, () => {
     const { goal, plan } = await pathGoalFixture({ saved: false });
     const before = await readNext(goal.id);
 
-    expect(before.block.stops.map(({ key }) => key)).toHaveLength(3);
+    expect(before.block.stops.map(({ key }) => key)).toHaveLength(2);
 
     await refreshGoalPath({ goalId: goal.id });
 
@@ -82,10 +73,7 @@ describe(getGoalNext, () => {
 
     expect(after.nextKey).toBe(before.nextKey);
 
-    expect(after.stage).toMatchObject({
-      ...before.stage,
-      end: { stopKey: before.stage?.end?.stopKey },
-    });
+    expect(after.stage).toStrictEqual(before.stage);
 
     expect(after.block.stops.map(({ key }) => key)).toStrictEqual(
       before.block.stops.map(({ key }) => key),
@@ -96,7 +84,7 @@ describe(getGoalNext, () => {
     ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^stages:/u) });
   });
 
-  it("ends a stage with the Trickster, then goes on to the next one", async () => {
+  it("has the Trickster after the third stage, then goes on to the next one", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
@@ -106,24 +94,31 @@ describe(getGoalNext, () => {
       ],
     });
 
-    const first = items.filter((item) => item.stage === items[0]?.stage);
-    const fight = pick(first, first.length - 1);
+    const fight = foundRow(items.find(({ kind }) => kind === "boss"));
 
-    await settleItems({ ids: first.filter((item) => item.id !== fight.id).map(({ id }) => id) });
+    await settleItems({
+      ids: items.flatMap(({ id, position }) => (position < fight.position ? [id] : [])),
+    });
 
     const ending = await readNext(goal.id);
 
     expect(ending).toMatchObject({
       following: { lessons: 3, title: "Next" },
-      nextKey: `boss:${fight.stage}`,
-      stage: { lessonsDone: 9, lessonsTotal: 9, number: 1 },
+      nextKey: "boss:3",
+      stage: {
+        end: { kind: "trickster", planItemId: fight.id, state: "todo", stopKey: "boss:3" },
+        lessonsDone: 3,
+        lessonsTotal: 3,
+        number: 3,
+      },
     });
 
     expect(ending.block.stops.at(-1)).toMatchObject({
       closes: "stage",
-      key: `boss:${fight.stage}`,
+      key: "boss:3",
       kind: "trickster",
       planItemId: fight.id,
+      stage: 3,
     });
 
     await settleItems({ ids: [fight.id] });
@@ -131,16 +126,16 @@ describe(getGoalNext, () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { title: "Next" },
       following: null,
-      stage: { lessonsDone: 0, lessonsTotal: 9, number: 2 },
+      stage: { end: null, lessonsDone: 0, lessonsTotal: 3, number: 4 },
     });
   });
 
-  it("counts the lessons the block that follows will hold, before they're outlined too", async () => {
+  it("counts the lessons the stage that follows will hold, before they're outlined too", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: [
-        { lessons: 3, title: "How shares work" },
+        { lessons: 2, title: "How shares work" },
         { lessons: 2, title: "When ownership is diluted" },
       ],
     });
@@ -148,9 +143,9 @@ describe(getGoalNext, () => {
     await db
       .update(tables.planItems)
       .set({ chapterId: null, lessonId: null, lessons: 3 })
-      .where(eq(tables.planItems.id, pick(items, 3).id));
+      .where(eq(tables.planItems.id, pick(items, 2).id));
 
-    await db.delete(tables.planItems).where(eq(tables.planItems.id, pick(items, 4).id));
+    await db.delete(tables.planItems).where(eq(tables.planItems.id, pick(items, 3).id));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { title: "How shares work" },
@@ -385,6 +380,35 @@ describe(getGoalNext, () => {
     ]);
 
     expect(next.nextKey).toBe(pick(next.block.stops, 0).key);
+  });
+
+  it("never holds the lesson written for a guest as their fifth", async () => {
+    freezeClock(PATH_NOW);
+    const { lessons, goal, user } = await pathGoalFixture();
+    const written = pick(lessons, 0);
+
+    await Promise.all([
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id)),
+      usageRecordsFixture({ count: 4, createdAt: PATH_NOW, userId: user.id }),
+      db
+        .insert(tables.usageRecords)
+        .values({
+          createdAt: PATH_NOW,
+          generated: true,
+          kind: "lessonStart",
+          targetId: written.id,
+          userId: user.id,
+        }),
+    ]);
+
+    mockGuestSession(user.id);
+
+    const { block } = await readNext(goal.id);
+
+    expect(block.stops.slice(0, 2)).toMatchObject([
+      { hold: null, lessonId: written.id },
+      { hold: { limit: { tier: "guest" } } },
+    ]);
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

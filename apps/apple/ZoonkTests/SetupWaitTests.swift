@@ -17,10 +17,11 @@ final class SetupWaitTests: XCTestCase {
 
   private func wait(
     _ firstLesson: GenerationWait.FirstLesson? = nil, plan: SetupWait.PlanReadiness? = nil,
-    stop: GenerationFailure? = nil, planRevealed: Bool = false
+    stop: GenerationFailure? = nil, planRevealed: Bool = false, limit: HelpLimit? = nil
   ) -> SetupWait {
     SetupWait(
-      firstLesson: firstLesson, plan: plan ?? building, stop: stop, planRevealed: planRevealed)
+      firstLesson: firstLesson, plan: plan ?? building, stop: stop, planRevealed: planRevealed,
+      limit: limit)
   }
 
   func testWaitsForLessonOneFirstSayingWhatItsBuildIsOn() {
@@ -28,6 +29,18 @@ final class SetupWaitTests: XCTestCase {
     XCTAssertEqual(
       wait(plan: SetupWait.PlanReadiness(readingNotice: true, ready: false)), .lesson(.notice))
     XCTAssertEqual(wait(lesson(.writing)), .lesson(.writing))
+  }
+
+  func testNeverWaitsForALessonOneThatALimitHoldsWhateverItsBuildIsOn() {
+    let limit = HelpLimit.limitReached(period: .total, tier: .guest)
+    let firstLesson = lesson(.writing)
+
+    XCTAssertEqual(wait(limit: limit), .held(limit, nil))
+    XCTAssertEqual(
+      wait(firstLesson, stop: .generation, limit: limit), .held(limit, firstLesson))
+    XCTAssertEqual(
+      wait(lesson(.stopped), plan: ready, limit: limit), .held(limit, lesson(.stopped)))
+    XCTAssertEqual(wait(plan: ready, planRevealed: true, limit: limit), .planReady)
   }
 
   func testOffersAReadyLessonOneEvenWhenTheBuildStoppedOrFinished() {

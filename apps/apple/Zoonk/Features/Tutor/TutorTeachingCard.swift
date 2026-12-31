@@ -56,6 +56,7 @@ struct TutorTeachingCard: View {
             "Use in my lessons", tableName: "Tutor",
             comment: "Keeps this drawing on this lesson screen and the request for the goal.")
         }
+        // main-action-in-page -- A card in the conversation.
         .buttonStyle(primaryAction?.changeStyle ?? .mainAction)
         .buttonSizing(.flexible)
       }

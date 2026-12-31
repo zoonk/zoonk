@@ -99,7 +99,7 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
     again: againHref,
     answers: (itemId: string) => answersHrefs[itemId] ?? null,
     continue: continueHref,
-    exit: "/today",
+    exit: "/learn",
     mistakes: (mockId: string) =>
       `/mistakes/practice?${new URLSearchParams({ mockId, mockPage: blockId })}`,
     speakingTask: (conversationId: string) => `/conversation/${conversationId}?mock=${blockId}`,

@@ -4,7 +4,7 @@ How to look at the Android app's screens and measure their layout on the JVM, wi
 
 ## Picture a screen
 
-`pnpm android:capture` opens pages of the real app on the JVM, signed in as a seeded learner, against this checkout's running API, as `pnpm pr:capture` does on the web. A screen needs no code: name main's path and what to tap. The path is one the app links to, and a tab without one, such as Search, is a tap from Today.
+`pnpm android:capture` opens pages of the real app on the JVM, signed in as a seeded learner, against this checkout's running API, as `pnpm pr:capture` does on the web. A screen needs no code: name main's path and what to tap. The path is one the app links to, and a tab without one, such as Search, is a tap from Learn.
 
 ```sh
 ZOONK_NO_AI_SPEND=1 pnpm start main api     # once, in another terminal

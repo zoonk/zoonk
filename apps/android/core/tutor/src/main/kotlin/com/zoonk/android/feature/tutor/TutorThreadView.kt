@@ -667,6 +667,7 @@ internal fun EmptyThread(identity: TutorIdentity) {
 }
 
 @Composable
+@Suppress("MainActionInPage") // A panel's one way on, where its composer would be.
 internal fun AccountPrompt(
     access: TutorAccess,
     routes: TutorRoutes,

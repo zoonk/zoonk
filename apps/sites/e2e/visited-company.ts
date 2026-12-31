@@ -30,25 +30,17 @@ export async function addCourse(
     product,
   }: Pick<Awaited<ReturnType<typeof visitedCompany>>, "organizationId" | "product">,
   {
-    group,
     hiddenAt = null,
+    line = "A loose wire flickers, not the bulb.",
     title = "Hang a lamp that never flickers",
-  }: { group?: string; hiddenAt?: Date | null; title?: string } = {},
+    topicId,
+  }: { hiddenAt?: Date | null; line?: string; title?: string; topicId?: string } = {},
 ) {
-  const shelf = foundRow(
-    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-  );
-
-  if (group) {
-    await db
-      .insert(tables.academyShelfTitles)
-      .values({ language: "en", shelfId: shelf.id, title: group });
-  }
-
   const course = foundRow(
     await db
       .insert(tables.courses)
       .values({
+        brandTopicId: topicId,
         language: "en",
         normalizedTitle: title.toLowerCase(),
         organizationId,
@@ -66,11 +58,10 @@ export async function addCourse(
       hiddenAt,
       kind: "idea",
       language: "en",
-      line: "A loose wire flickers, not the bulb.",
+      line,
       plan: [{ does: null, title: "Find the loose wire" }],
       position: 0,
       productId: product.id,
-      shelfId: shelf.id,
     });
 
   return course;
@@ -95,7 +86,7 @@ export async function openCompany() {
 
   const [domain, subscription] = await Promise.all([
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt })
       .returning()
       .then(foundRow),

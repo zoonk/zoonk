@@ -25,7 +25,7 @@ export const readerScriptFields = {
     .nullable()
     .meta({
       description:
-        "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+        "The script the learner reads the language in, which every text of the language they receive is written in: `Latn` until they choose, null for a language written one way",
     }),
   scriptChoices: z
     .array(scriptChoiceSchema)

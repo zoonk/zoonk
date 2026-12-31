@@ -2,6 +2,8 @@
 <resources>
     <!-- [noun] Title or type label for a review activity. -->
     <string name="session_block_review">Review</string>
+    <!-- The name of a study step: a short review a learner asked for after saying their lessons are too hard. -->
+    <string name="session_stop_easier_round">Easier round</string>
     <!-- A second go at the Trickster after losing. -->
     <string name="session_block_rematch">Rematch</string>
     <!-- A language plan's live call with the Trickster. -->

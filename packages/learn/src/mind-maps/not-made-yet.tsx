@@ -9,6 +9,7 @@ import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Disclosure } from "../_components/disclosure";
+import { FoldRow, focusRevealedRow } from "../_components/fold-row";
 import { MindMapLimitNotice, useLiveLimit } from "../_components/help-limit-notice";
 import { type Allowance } from "../_components/limit-row";
 import { ListGroup } from "../_components/list-group";
@@ -22,7 +23,6 @@ import { StatusRegion } from "../_components/status-region";
 import { useHeldSlot } from "../_utils/use-held-slot";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import {
   type MindMapsPageChapter,
   countChapterMaps,
@@ -289,7 +289,7 @@ export function NotMadeYet({
   );
 
   return (
-    <PageSection aria-labelledby={titleId} className="gap-3" data-slot="maps-not-made">
+    <PageSection aria-labelledby={titleId} data-slot="maps-not-made">
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>
           {t({

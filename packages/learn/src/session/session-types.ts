@@ -13,11 +13,14 @@ export type StudyBlockDetail = Extract<StudyBlockResult, { status: "ready" }>["d
 
 export type StudyQuestion = StudyBlockDetail["questions"][number];
 
-export type StudySayIt = NonNullable<StudyBlockDetail["sayIt"]>;
-
-export type SayItRenderer = (props: {
-  onDone: (answer: { isCorrect: boolean }) => void;
-  sayIt: StudySayIt;
+export type BlockScreenRenderer = (props: {
+  itemId: string;
+  /** Its verdict is in, so the question's segment takes its color: none for a `blank` one. */
+  onAnswered: (answer: { blank: boolean; isCorrect: boolean }) => void;
+  onDone: () => void;
+  /** The learner can neither say nor hear what it asks today, so its question is asked as it is. */
+  onUnplayable: () => void;
+  screen: NonNullable<StudyQuestion["screen"]>;
 }) => ReactNode;
 
 export type StudyAnswerFeedback = Extract<StudyAnswerResult, { status: "ready" }>["feedback"];
@@ -35,7 +38,7 @@ export type StudyAnswerOutcome =
   | { status: "alreadyAnswered" | "blockNotActive" }
   | { status: "failed" };
 
-export type SayItListenOutcome =
+export type ScreenAnswerOutcome =
   | { result: LessonStepCheckResult; status: "answered" }
   | { status: "alreadyAnswered" | "blockNotActive" }
   | { status: "failed" };

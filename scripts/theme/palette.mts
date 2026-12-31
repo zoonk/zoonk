@@ -32,6 +32,7 @@ export const PALETTE_TOKENS = [
   "kind-review",
   "kind-mock",
   "kind-conversation",
+  "trickster",
   "kind-mind-map",
   "belt-white",
   "belt-yellow",
@@ -127,24 +128,17 @@ export function parseCss(css: string): CssBlock {
   return root;
 }
 
+/** Every block under these preludes, in order: `base.css` and `globals.css` each hold some of a mode's tokens. */
 export function tokensAt(root: CssBlock, preludes: string[]): Map<string, string> {
-  const search = (blocks: CssBlock[], path: string[]): Map<string, string> | undefined => {
-    const [head, ...rest] = path;
+  const blocks = preludes.reduce<CssBlock[]>(
+    (found, prelude) =>
+      found.flatMap(({ children }) => children.filter((child) => child.prelude === prelude)),
+    [root],
+  );
 
-    for (const block of blocks.filter((candidate) => candidate.prelude === head)) {
-      const found = rest.length === 0 ? block.declarations : search(block.children, rest);
+  const tokens = new Map(blocks.flatMap(({ declarations }) => [...declarations]));
 
-      if (found && found.size > 0) {
-        return found;
-      }
-    }
-
-    return undefined;
-  };
-
-  const tokens = search(root.children, preludes);
-
-  if (!tokens) {
+  if (tokens.size === 0) {
     throw new Error(`globals.css has no tokens under ${preludes.join(" > ")}`);
   }
 
@@ -272,6 +266,9 @@ export function modePalette(lookup: Lookup): Map<string, Rgba> {
     const color = resolveColor({ ...lookup, name: tint.token });
     colors.set(name, over({ ...color, alpha: tint.share }, background));
   }
+
+  // Laid on the page, it would match a sheet's lighter ground in dark and be a gray patch on a verdict's panel.
+  colors.set("selected-tint", seeThroughColor({ ...lookup, name: "selected-tint" }));
 
   return colors;
 }

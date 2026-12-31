@@ -83,16 +83,18 @@ function withHeader(stack: string | undefined, header: string): string | undefin
 /**
  * The copy of an error a report may carry: never its cause or its own fields. An AI SDK or provider
  * error also loses its message, which can quote the request or the model's answer, for its kind,
- * model and status, and a refused query loses its own, which quotes the values, for PostgreSQL's code.
- * Our own errors keep their message and stack.
+ * model and status, and a refused query's, which quotes its values, for its code; our own errors
+ * keep their message and stack.
  */
 export function withoutPayload(error: Error): Error {
   if (isQueryError(error)) {
-    const refused = ["Failed query", getErrorCode(error)].filter(Boolean).join(" ");
+    const code = getErrorCode(error);
+    const message = code ? `Failed query ${code}` : "Failed query";
 
-    return Object.assign(new Error(refused), {
+    return Object.assign(new Error(message), {
+      ...(code && { code }),
       name: error.name,
-      stack: withHeader(error.stack, `${error.name}: ${refused}`),
+      stack: withHeader(error.stack, `${error.name}: ${message}`),
     });
   }
 

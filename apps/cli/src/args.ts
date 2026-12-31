@@ -6,8 +6,10 @@ import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type ApiRequest } from "./http.ts";
+import { LAW_LESSON_COMMANDS } from "./law-lesson-commands.ts";
 import { type LawLessonsCommand } from "./law-lessons.ts";
-import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
+import { type LessonActivitiesCommand } from "./lesson-activities.ts";
+import { LESSON_ACTIVITY_COMMANDS } from "./lesson-activity-commands.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { shapeModels } from "./output.ts";
 import {
@@ -17,7 +19,6 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
 
 export type Command =
@@ -25,7 +26,6 @@ export type Command =
   | { name: "login" }
   | { name: "logout" }
   | { name: "disputedTakes" }
-  | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
   | DrawingsCommand
   | LawLessonsCommand
   | LessonActivitiesCommand
@@ -38,7 +38,7 @@ export type Command =
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-export type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
+type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
 export type CommandSpec = {
   arguments: number | "any" | "at least one";
@@ -68,6 +68,15 @@ const COMMANDS = new Map<string, CommandSpec>([
   ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
+    "staff repair-birth-year",
+    {
+      arguments: 1,
+      build: ([userId], { apply }) =>
+        post("/staff/birth-year-repair", { apply: apply === true, userId }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff repair-exam-reading",
     {
       arguments: 1,
@@ -77,50 +86,11 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
-    "staff repair-language-plan-sizes",
-    { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
-  ],
-  [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],
-  [
-    "staff law-lessons",
-    { arguments: 0, build: () => ({ action: "list", name: "lawLessons" }), options: [] },
-  ],
-  [
-    "staff law-lessons check",
-    {
-      arguments: 1,
-      build: ([path = ""]) => ({ action: "check", name: "lawLessons", path }),
-      options: [],
-    },
-  ],
-  [
-    "staff law-lessons send",
-    {
-      arguments: 1,
-      build: ([path = ""], { again }) => ({
-        action: "send",
-        again: again === true,
-        name: "lawLessons",
-        path,
-      }),
-      options: ["again"],
-    },
-  ],
-  [
-    "staff lesson-activities",
-    { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },
-  ],
-  [
-    "staff lesson-tips",
-    {
-      arguments: "any",
-      build: (args, options) => lessonActivitiesCommand(args, options, "tip"),
-      options: ["ids-file", "out", "resume"],
-    },
-  ],
+  ...LAW_LESSON_COMMANDS,
+  ...LESSON_ACTIVITY_COMMANDS,
   [
     "staff models",
     {
@@ -291,7 +261,6 @@ function parseCommandLine(argv: string[]) {
         by: { type: "string" },
         check: { type: "boolean" },
         fields: { type: "string" },
-        graph: { type: "string" },
         help: { short: "h", type: "boolean" },
         "ids-file": { type: "string" },
         limit: { type: "string" },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseStepContent } from "../../../library/steps/contract/step-contract";
 import { inReaderScript } from "./in-reader-script";
 
 const latin = { language: "sr", script: "Latn" as const };
@@ -47,6 +48,32 @@ describe(inReaderScript, () => {
       romanizations: null,
       word: { romanization: null, translation: "お茶", word: "čaj" },
     });
+  });
+
+  it("keeps a chat, a line to say and a choice in the shape the player reads", () => {
+    const line = { romanization: "Kako ste?", text: "Како сте?" };
+
+    const reply = inReaderScript(
+      { cue: "Say hello.", partner: "Милица", thread: [{ ...line, speaker: "them" }] },
+      latin,
+    );
+
+    const spoken = inReaderScript(
+      { language: "sr", prompt: "Say it.", romanization: "Kako ste?", targetText: "Како сте?" },
+      latin,
+    );
+
+    const choice = inReaderScript(
+      { options: [{ ...line, feedback: "Yes.", id: "a", isCorrect: true }] },
+      latin,
+    );
+
+    expect(parseStepContent("reply", reply).thread).toStrictEqual([
+      { speaker: "them", text: "Kako ste?" },
+    ]);
+
+    expect(parseStepContent("spokenAnswer", spoken).targetText).toBe("Kako ste?");
+    expect(parseStepContent("multipleChoice", choice).options[0]?.text).toBe("Kako ste?");
   });
 
   it("changes nothing for a reader of the stored script or another language", () => {

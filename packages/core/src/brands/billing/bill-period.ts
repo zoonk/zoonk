@@ -10,7 +10,7 @@ import type Stripe from "stripe";
 
 const DESCRIPTION: Record<BillLine["kind"], (count: number) => string> = {
   ai: () => "AI usage",
-  lesson: (count) => `Finished lessons (${count})`,
+  lesson: (count) => `Completed lessons (${count})`,
   people: () => "People, by the day",
 };
 

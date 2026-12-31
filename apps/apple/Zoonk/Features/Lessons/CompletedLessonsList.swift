@@ -57,16 +57,16 @@ struct CompletedLessonsList: View {
           }
         }
       }
-      .lonePage()
       .bottomBar {
         Button {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         } label: {
           Text("Continue learning", tableName: "Certificates")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
+      .lonePage()
     case .failed(let error) where chips == nil:
       PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }

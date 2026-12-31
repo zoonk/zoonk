@@ -1,16 +1,19 @@
 import SwiftUI
 
 /// A catalog page's title, at the top of its hero: the page's heading, which tells the bar when
-/// it leaves the screen.
+/// it leaves the screen. `verified` puts the blue check after a name.
 struct HeroTitle: View {
+  @ScaledMetric(relativeTo: .largeTitle) private var checkSize = 20.0
   let title: String
+  let verified: Bool
 
-  init(_ title: String) {
+  init(_ title: String, verified: Bool = false) {
     self.title = title
+    self.verified = verified
   }
 
   var body: some View {
-    let text = Text(title)
+    let text = verified ? titleWithCheck : Text(title)
 
     text
       .typeStyle(.heroTitle)
@@ -18,6 +21,20 @@ struct HeroTitle: View {
       .layoutBlock(.heading, text: text)
       .accessibilityAddTraits(.isHeader)
       .heroTitle()
+  }
+
+  /// Joined to the last word, so the check never starts a line alone.
+  private var titleWithCheck: Text {
+    var pieces = LocalizedStringKey.StringInterpolation(literalCapacity: 0, interpolationCount: 2)
+    pieces.appendInterpolation(Text(verbatim: title + "\u{00A0}"))
+    pieces.appendInterpolation(
+      Text(VerifiedMark.symbol)
+        .font(.system(size: checkSize))
+        // Level with the middle of the title's capitals.
+        .baselineOffset(checkSize / 4)
+        .foregroundStyle(.success)
+        .accessibilityLabel(VerifiedMark.label))
+    return Text(LocalizedStringKey(stringInterpolation: pieces))
   }
 }
 
@@ -40,18 +57,7 @@ extension View {
 
   /// What's inside heads the page itself, so `barTitleAfterHero(_:)` adds no header.
   func headsPage() -> some View {
-    transformPreference(PageHeadKey.self) { $0.headsItself = true }
-  }
-
-  /// The page's one supporting line while a gate stands in its place, drawn under the title the
-  /// frame keeps (`barTitleAfterHero(_:)`).
-  @ViewBuilder
-  func described(by description: LocalizedStringResource?) -> some View {
-    if let description {
-      transformPreference(PageHeadKey.self) { $0.line = String(localized: description) }
-    } else {
-      self
-    }
+    preference(key: PageHeadKey.self, value: true)
   }
 
   /// Names the bar of a page its content heads, for VoiceOver and the next page's Back, without
@@ -77,11 +83,11 @@ private struct BarTitleAfterHero: ViewModifier {
     // the title's place, even an invisible one, takes the room the system Back uses for the
     // previous page's name.
     content
-      .backgroundPreferenceValue(PageHeadKey.self) { head in
-        if !head.headsItself {
+      .backgroundPreferenceValue(PageHeadKey.self) { headsItself in
+        if !headsItself {
           ZoonkList {
             Section {
-              PageHeader(title, supporting: head.line.map { Text($0) })
+              PageHeader(title)
                 .environment(\.isHeroTitleShown, .constant(true))
             }
           }
@@ -97,18 +103,11 @@ private struct BarTitleAfterHero: ViewModifier {
   }
 }
 
-private struct PageHead: Equatable {
-  var headsItself = false
-  var line: String?
-}
-
 private struct PageHeadKey: PreferenceKey {
-  static let defaultValue = PageHead()
+  static let defaultValue = false
 
-  static func reduce(value: inout PageHead, nextValue: () -> PageHead) {
-    let next = nextValue()
-    value.headsItself = value.headsItself || next.headsItself
-    value.line = value.line ?? next.line
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 

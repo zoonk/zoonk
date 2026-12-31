@@ -111,7 +111,7 @@ export async function courseGoalFixture({
         lessonId: lesson.id,
         planId: plan.id,
         position,
-        stage: chapter + 1,
+        stageId: chapter + 1,
         status: statuses[position] ?? "todo",
         titleSnapshot: lesson.title,
       });

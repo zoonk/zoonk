@@ -5,6 +5,7 @@ import {
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { WRONG_OPTION, answer } from "../_test-utils/check-answers";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep, explanationStep } from "../preview/preview-steps";
@@ -45,11 +46,14 @@ function shownText(): string {
 }
 
 describe("lesson grammar tip", () => {
-  it("draws a tip's steps on its screen and in the recap beside a question, never its text list", async () => {
-    const lesson = buildLesson([
-      explanationStep({ text: grammarTipText(tip), tip, title: "Pedir algo com educação" }),
-      contentStep("check", { content: { ...playableStepContent.check, basis: null } }),
-    ]);
+  it("draws a tip's steps on its screen, then beside its question only once that's answered, never its text list", async () => {
+    const lesson = buildLesson(
+      [
+        explanationStep({ text: grammarTipText(tip), tip, title: "Pedir algo com educação" }),
+        contentStep("check", { content: { ...playableStepContent.check, basis: null } }),
+      ],
+      { targetLanguage: "en" },
+    );
 
     renderLessonPlayer({ lesson });
 
@@ -64,6 +68,11 @@ describe("lesson grammar tip", () => {
     expect(shownText()).not.toContain("✗");
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByRole("radio").first()).toBeVisible();
+    await expect.element(aside().getByText(STEP_LINE)).not.toBeInTheDocument();
+
+    await answer(WRONG_OPTION, "Not quite");
 
     await expect.element(aside().getByText(STEP_LINE)).toBeVisible();
     expect(aside().element().textContent).not.toContain("✗");

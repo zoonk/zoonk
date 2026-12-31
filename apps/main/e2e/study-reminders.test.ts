@@ -5,7 +5,7 @@ import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { centerOf, expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
-import { createStudySet, findTodayStart } from "./study-set";
+import { createStudySet, findLearnStart } from "./study-set";
 
 /** Core signs links with this key wherever no secret is set, these servers included. */
 const LOCAL_UNSUBSCRIBE_SECRET = "zoonk-local-study-reminder-unsubscribe";
@@ -73,7 +73,7 @@ test.describe("Study reminders", () => {
     await context.close();
   });
 
-  test("a reminder's link offers its goal on Today and switches only on the learner's click", async ({
+  test("a reminder's link offers its goal on Learn and switches only on the learner's click", async ({
     browser,
   }) => {
     const learner = await createStudySet();
@@ -85,7 +85,7 @@ test.describe("Study reminders", () => {
     );
 
     const page = await openAs(browser, learner.user);
-    await page.goto(`/today?goal=${other.id}`);
+    await page.goto(`/learn?goal=${other.id}`);
 
     const switchGoal = page.getByRole("button", { exact: true, name: "Switch" });
 
@@ -98,10 +98,10 @@ test.describe("Study reminders", () => {
 
     await switchGoal.click();
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
     await expect.poll(() => readActiveGoalId(learner.user.id)).toBe(other.id);
     await expect(switchGoal).toBeHidden();
-    await expect(findTodayStart(page)).toHaveAttribute("href", new RegExp(`goal=${other.id}`, "u"));
+    await expect(findLearnStart(page)).toHaveAttribute("href", new RegExp(`goal=${other.id}`, "u"));
 
     await page.context().close();
   });
@@ -121,9 +121,9 @@ test.describe("Study reminders", () => {
 
     for (const goalId of [stranger.goal.id, archived.id, learner.goal.id, "not-a-goal"]) {
       // oxlint-disable-next-line no-await-in-loop -- One page, one link at a time.
-      await page.goto(`/today?goal=${goalId}`);
+      await page.goto(`/learn?goal=${goalId}`);
       // oxlint-disable-next-line no-await-in-loop -- Waits for the page each link opened.
-      await expectHydrated(findTodayStart(page));
+      await expectHydrated(findLearnStart(page));
 
       // oxlint-disable-next-line no-await-in-loop -- Checks the page each link opened.
       await expect(page.getByRole("button", { exact: true, name: "Switch" })).toHaveCount(0);
@@ -134,17 +134,17 @@ test.describe("Study reminders", () => {
     await page.context().close();
   });
 
-  test("Today can't start the previous goal while a reminder's switch is on its way", async ({
+  test("Learn can't start the previous goal while a reminder's switch is on its way", async ({
     browser,
   }) => {
     const learner = await createStudySet();
     const other = await addOtherGoal(learner.user.id);
 
     const page = await openAs(browser, learner.user);
-    await page.goto(`/today?goal=${other.id}`);
+    await page.goto(`/learn?goal=${other.id}`);
 
     const switchGoal = page.getByRole("button", { exact: true, name: "Switch" });
-    const start = await centerOf(findTodayStart(page));
+    const start = await centerOf(findLearnStart(page));
     await expectHydrated(switchGoal);
 
     const held = Promise.withResolvers<null>();
@@ -167,12 +167,12 @@ test.describe("Study reminders", () => {
       await page.mouse.click(start.x, start.y);
       await page.keyboard.press("Enter");
 
-      await expect(page).toHaveURL(/\/today\?goal=/u);
+      await expect(page).toHaveURL(/\/learn\?goal=/u);
     } finally {
       held.resolve(null);
     }
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
     await expect.poll(() => readActiveGoalId(learner.user.id)).toBe(other.id);
 
     await expect(

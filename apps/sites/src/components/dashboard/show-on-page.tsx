@@ -22,15 +22,16 @@ export function useShowOnPage() {
     onStart?: () => void;
     shown: boolean;
   }) {
+    const change = {
+      id,
+      model: "AcademyCourse" as const,
+      ...(shown ? { show: true as const } : { hide: true as const }),
+    };
+
     publish({
       message: shown ? t("It’s on your page") : t("It’s off your page"),
       onStart,
-      save: () =>
-        publishChangeAction({
-          id,
-          model: "AcademyCourse",
-          ...(shown ? { show: true } : { hide: true }),
-        }),
+      save: (keyOf) => publishChangeAction(change, keyOf(change)),
     });
   }
 

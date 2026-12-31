@@ -43,8 +43,8 @@ interface AccountApi {
 
     suspend fun exportData(session: AuthenticatedSession): JsonElement
 
-    /** A code to the account's own email, proving it's the learner when the session is too old to delete the account. */
-    suspend fun sendDeletionCode(
+    /** A code to the account's own email, proving it's the learner where a session alone isn't enough. */
+    suspend fun sendConfirmationCode(
         session: AuthenticatedSession,
         email: String,
     )
@@ -92,7 +92,7 @@ class LiveAccountApi(
     override suspend fun exportData(session: AuthenticatedSession): JsonElement =
         perform { api.clients(session).account.exportCurrentUserData() }
 
-    override suspend fun sendDeletionCode(
+    override suspend fun sendConfirmationCode(
         session: AuthenticatedSession,
         email: String,
     ) = perform { api.clients(session).sessions.createEmailSignInCode(EmailSignInCodeRequest(email)) }

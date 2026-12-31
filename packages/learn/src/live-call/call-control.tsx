@@ -83,7 +83,12 @@ function useYourTurnDetail({ call, name, tip }: CallTurnProps) {
   return tip ? t("Tip: {goal}", { goal: tip }) : null;
 }
 
-function useTurnState({ call, name, tip }: CallTurnProps): TurnState {
+function useTurnState({
+  call,
+  canType,
+  name,
+  tip,
+}: CallTurnProps & { canType: boolean }): TurnState {
   const t = useExtracted();
   const yourTurn = useYourTurnDetail({ call, name, tip });
   const { turn } = call;
@@ -123,7 +128,7 @@ function useTurnState({ call, name, tip }: CallTurnProps): TurnState {
 
   if (call.muted) {
     return {
-      detail: t("Unmute to answer out loud, or type your reply."),
+      detail: canType ? t("Unmute to answer out loud, or type your reply.") : null,
       mark: <QuietMark icon={<MicOffIcon />} />,
       title: t("Muted"),
     };
@@ -152,13 +157,23 @@ function useTurnState({ call, name, tip }: CallTurnProps): TurnState {
 }
 
 /** Plain text, read on demand: its flips are audible in the call already. */
-export function CallTurn({ call, name, tip }: CallTurnProps) {
-  const state = useTurnState({ call, name, tip });
+export function CallTurn({
+  call,
+  canType = true,
+  className,
+  name,
+  tip,
+}: CallTurnProps & {
+  /** False in a test of speaking, which has no field to type in. */
+  canType?: boolean;
+  className?: string;
+}) {
+  const state = useTurnState({ call, canType, name, tip });
   const wrapUp = useWrapUpLine({ call, name });
   const detail = wrapUp ?? state.detail;
 
   return (
-    <div className="flex min-h-11 items-center gap-3" data-slot="call-turn">
+    <div className={cn("flex min-h-11 items-center gap-3", className)} data-slot="call-turn">
       {state.mark}
       <p className="flex min-w-0 flex-col">
         <span className="text-sm leading-5 font-medium">{state.title}</span>

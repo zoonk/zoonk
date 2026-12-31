@@ -83,6 +83,7 @@ import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.tutor.LocalTutorResources
 import com.zoonk.android.feature.tutor.TutorAccess
 import com.zoonk.android.feature.tutor.TutorConversation
@@ -101,8 +102,9 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalAnswerPick
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.AllowanceItem
@@ -340,15 +342,13 @@ internal fun lessonTutor(
     suggestions: List<TutorSuggestion>,
     canAsk: Boolean,
     asksWhy: Boolean,
-) = LessonTutor(identity, suggestions, canAsk) { context, offeredSuggestions, offer, taken, dismiss ->
+) = LessonTutor(identity, suggestions, canAsk) { context, offeredSuggestions, dismiss ->
     TutorConversation(
         context.scope,
         app,
         navigator,
         identity,
         offeredSuggestions,
-        offer,
-        taken,
         quote = context.quote,
         asksWhy = asksWhy,
         onDismiss = dismiss,
@@ -451,11 +451,11 @@ internal fun GuestGateView(
         bottomBar =
             if (failed) {
                 {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = onLogIn, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.gate_log_in))
+                    TaskActionBar {
+                        TaskActions { main ->
+                            LogInAction(onLogIn)
+                            Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.player_try_again)) }
                         }
-                        Button(onClick = onRetry, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.player_try_again)) }
                     }
                 }
             } else {
@@ -523,7 +523,7 @@ private fun WaitingLesson(
         blockSkip = blockSkip,
         buddy = summary.value?.buddy,
         freeLessons = { freeLessons(app) },
-        lessons = rememberFirstLessonTries(app, goalId, route.lessonId, exits::open),
+        lessons = rememberFirstLessonTries(app, goalId, route.lessonId),
     )
 }
 

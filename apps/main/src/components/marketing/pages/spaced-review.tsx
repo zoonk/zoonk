@@ -70,9 +70,9 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
         scene: (
           <Scene height={820} phone={540}>
             <Piece
-              alt={t("Today’s lessons in a study plan, with a short review in among them.")}
+              alt={t("A study plan with a short review up next.")}
               at={[45, 110, 430, 3]}
-              name="planExam"
+              name="planReview"
               phone={[14, 30, 312, 2]}
             />
             <Prop at={[465, 440, 250, 7]} layer={4} name="psychology" phone={[246, 410, 145, 7]} />

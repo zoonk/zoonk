@@ -10,6 +10,7 @@ import {
   isGptLiveSessionOn,
   recordGptLiveUsage,
 } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
+import { listenToGptLiveSession } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-sideband";
 import { describeGptLiveUsage } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-usage";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -45,6 +46,7 @@ export const gptLive: LiveCallProvider = {
   getCostMicros: getGptLiveCostMicros,
   isAvailable: isGptLiveAvailable,
   isOn: isGptLiveSessionOn,
+  listen: listenToGptLiveSession,
   model: GPT_LIVE_MODEL,
   async open({ instructions, opening, sdp, signal, speaker, spoken, turns, usage }, start) {
     const startedAt = new Date();

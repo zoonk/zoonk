@@ -128,7 +128,7 @@ private struct EditTextSheet: View {
       )
     } else {
       FittedTextInput(text: $editing.text, limit: editing.limit) { text, selection in
-        LabeledTextField(text: text, selection: selection) {
+        LabeledTextField(text: text, selection: selection, prompt: editing.prompt) {
           editing.label
         }
         .textInputAutocapitalization(.sentences)

@@ -5,6 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import {
+  getAllowanceCacheTag,
   getGoalsCacheTag,
   getLearnerModelCacheTag,
   getLearningProfileCacheTag,
@@ -61,12 +62,18 @@ export async function releaseInWrite(
     return { status: "conflict" };
   }
 
+  // One at a time, since each gives a guest's place back before the next is counted.
+  for (const goal of goals) {
+    // oxlint-disable-next-line no-await-in-loop -- One connection archives each goal in turn.
+    await saveMetadataInTransaction(tx, { goal, input: { status: "archived" }, userId });
+  }
+
+  // Counted without the goals just archived; a refusal rolls them back.
   const now = new Date();
-  const counts = await countUsage({ client: tx, kind: "goal", now, userId });
 
   const decision = evaluateUsage({
     costMicros: 0,
-    counts: { ...counts, activeGoals: counts.activeGoals - goals.length },
+    counts: await countUsage({ client: tx, kind: "goal", now, userId }),
     generated: false,
     kind: "goal",
     now,
@@ -80,12 +87,6 @@ export async function releaseInWrite(
   if (goals.length === 0) {
     return { status: "replayed" };
   }
-
-  await Promise.all(
-    goals.map((goal) =>
-      saveMetadataInTransaction(tx, { goal, input: { status: "archived" }, userId }),
-    ),
-  );
 
   foundRow(
     await tx
@@ -102,6 +103,7 @@ export function invalidateReleasedSetup(userId: string) {
   // A refresh in the action response remounts the confirmed card during the edit.
   after(() =>
     revalidateCacheTags([
+      getAllowanceCacheTag(userId),
       getGoalsCacheTag(userId),
       getLearningProfileCacheTag(userId),
       getLearnerModelCacheTag(userId),

@@ -5,6 +5,13 @@ import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload"
 import { getReviewKey } from "../day-keys";
 import { type GoalNext, type GoalStop } from "../goal-next-contract";
 import { buildDailyReview } from "./daily-review";
+import {
+  buildEasyRound,
+  findEasyRoundBlock,
+  getEasyRoundKey,
+  hadEasyRoundToday,
+  isEasyRoundOver,
+} from "./easy-round";
 import { type NextContext } from "./goal-agenda";
 import { toReviewFields } from "./stop-view";
 
@@ -37,10 +44,10 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
 type ReviewStop = NonNullable<Extract<GoalNext, { status: "study" }>["review"]>;
 
 /** The day's Review before it takes its place: `due` is one nobody started. */
-type DayReview = Pick<Parameters<typeof toReviewFields>[0], "block" | "key" | "questions"> & {
-  lessonDone: boolean;
-  status: "active" | "done" | "due";
-};
+type DayReview = Pick<
+  Parameters<typeof toReviewFields>[0],
+  "block" | "easier" | "key" | "questions"
+> & { lessonDone: boolean; status: "active" | "done" | "due" };
 
 /** Puts the day's Review among the block's stops. One that's due waits for the day's first lesson. */
 export function placeReview({
@@ -65,22 +72,70 @@ export function placeReview({
 }
 
 /**
- * The goal's one Review of its local day. Before it's claimed it's worked out from what's due; once
- * started it reads from its block for the rest of the day, and a skipped one is gone.
+ * The round the learner asked for when lessons felt too hard, before any other stop until it's
+ * over.
+ */
+async function loadEasyRound({
+  client,
+  facts,
+  goal,
+  now,
+}: Pick<NextContext, "client" | "facts" | "goal" | "now">): Promise<DayReview | null> {
+  const round = facts.settings.easyRound;
+
+  if (!round) {
+    return null;
+  }
+
+  const block = findEasyRoundBlock({ active: facts.active, round });
+  const fields = { easier: true, key: getEasyRoundKey(round), lessonDone: true };
+
+  if (block) {
+    const questions = getBlockItemIds(block.payload).length;
+    return { ...fields, block, questions, status: "active" };
+  }
+
+  if (await isEasyRoundOver({ client, goalId: goal.id, round })) {
+    return null;
+  }
+
+  const content = await buildEasyRound({
+    client,
+    goal,
+    items: facts.items,
+    now,
+    settings: facts.settings,
+  });
+
+  return content && { ...fields, block: null, questions: content.questions.length, status: "due" };
+}
+
+/**
+ * The goal's one Review of its local day, or in its place the round they asked for, which that day
+ * no Review follows. Before it's
+ * claimed it's worked out from what's due; once started it reads from its block for the rest of the
+ * day, and a skipped one is gone.
  */
 export async function loadDayReview({
   client,
   facts,
   goal,
   longTask,
+  now,
   readReview,
   readReviewClaims,
   readReviewPlan,
   readBlueprint,
-}: Omit<NextContext, "now"> & {
+}: NextContext & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
 }): Promise<DayReview | null> {
+  const easyRound = longTask ? null : await loadEasyRound({ client, facts, goal, now });
+
+  if (easyRound) {
+    return easyRound;
+  }
+
   const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
 
@@ -114,7 +169,12 @@ export async function loadDayReview({
   // The Review follows the day's first finished lesson: a long task has no lesson to follow, and a
   // goal nobody has studied yet has nothing of its own to go back to. A learner who turned it off
   // gets none until they bring it back, while one they already started stays theirs to finish.
-  if (longTask || !studied || isReviewOff({ settings: facts.settings, today: facts.today })) {
+  if (
+    longTask ||
+    !studied ||
+    isReviewOff({ settings: facts.settings, today: facts.today }) ||
+    (await hadEasyRoundToday({ client, facts, goal }))
+  ) {
     return null;
   }
 

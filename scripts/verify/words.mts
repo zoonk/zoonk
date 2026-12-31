@@ -13,7 +13,10 @@ export const WORD_BUDGET = {
 };
 
 type PagePlace = {
+  /** Enabled filled buttons in `main`, outside the bar, an overlay, a notice or a box's own field. */
   primaryOutsideBar?: string[];
+  /** The one of them that is the screen's main action: the bar holds none, and it's in no section or row of the page. */
+  unpinned?: string | null;
   /** Whether the one main action is pinned (fixed or sticky) in the screen's lower half; null without exactly one. */
   actionPinned: boolean | null;
   /**
@@ -111,17 +114,20 @@ export function readWords(): PageText {
     };
   }
 
-  // oxlint-disable-next-line unicorn/consistent-function-scoping -- The probe is sent as one function.
   function pinned(element: Element) {
     const box = element.getBoundingClientRect();
 
-    if (box.top < 0 || box.bottom > innerHeight || box.bottom <= innerHeight / 2) {
+    if (box.top < 0 || box.bottom > innerHeight) {
       return false;
     }
 
     for (let current: Element | null = element; current; current = current.parentElement) {
-      if (["fixed", "sticky"].includes(getComputedStyle(current).position)) {
-        return true;
+      const style = getComputedStyle(current);
+
+      if (["fixed", "sticky"].includes(style.position)) {
+        // At the screen's bottom, or on what's docked there (a phone's tab bar), which `bottom` holds.
+        const end = innerHeight - current.getBoundingClientRect().bottom - pixels(style.bottom);
+        return Math.abs(end) <= 1;
       }
     }
 
@@ -159,6 +165,34 @@ export function readWords(): PageText {
 
   const between = beforeAction(action);
 
+  const isPrimary = (button: HTMLElement) =>
+    button.classList.contains("bg-primary") ||
+    (primaryColor !== null && getComputedStyle(button).backgroundColor === primaryColor);
+
+  const filled = [...main.querySelectorAll<HTMLElement>("button, a")].filter(
+    (button) =>
+      shown(button) &&
+      isPrimary(button) &&
+      !button.matches(":disabled, [aria-disabled=true]:not([aria-busy=true])"),
+  );
+
+  const loose = filled.filter(
+    (button) =>
+      !button.closest(
+        "[data-slot=bottom-bar], [data-slot=goal-field], [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-slot*=notice], [data-slot^=suggestion]",
+      ),
+  );
+
+  // A bar may sit beside `main`, as a company page's step draws it.
+  const inBar = [
+    ...document.querySelectorAll<HTMLElement>("[data-slot=bottom-bar] :is(button, a)"),
+  ].filter((button) => shown(button) && isPrimary(button));
+
+  const unpinned =
+    inBar.length > 0
+      ? inBar.find((button) => !pinned(button))
+      : loose.find((button) => !button.closest("section:not([data-slot=onboarding-column]), li"));
+
   const [only] = actions;
   const bar = only?.closest("[data-slot=bottom-bar]");
 
@@ -171,21 +205,12 @@ export function readWords(): PageText {
     action: action ? globalThis.zoonkPage.label(action, true) : null,
     actionPinned: actions.length === 1 && only ? Boolean(bar && pinned(bar) && pinned(only)) : null,
     buttons: buttons.map((button) => globalThis.zoonkPage.label(button, true)).filter(Boolean),
-    primaryOutsideBar: [...main.querySelectorAll<HTMLElement>("button, a")]
-      .filter(
-        (button) =>
-          shown(button) &&
-          (button.classList.contains("bg-primary") ||
-            (primaryColor && getComputedStyle(button).backgroundColor === primaryColor)) &&
-          !button.closest(
-            "[data-slot=bottom-bar], [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-slot*=notice], [data-slot^=suggestion]",
-          ),
-      )
-      .map((button) => globalThis.zoonkPage.label(button, true)),
+    primaryOutsideBar: loose.map((button) => globalThis.zoonkPage.label(button, true)),
     publicSurface: main.closest("[data-slot=public-page]") !== null,
     // oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- Only `innerText` skips hidden text (`display: none`), which `textContent` would count.
     text: main.innerText,
     titleTop: titlePlace(),
+    unpinned: unpinned ? globalThis.zoonkPage.label(unpinned, true) : null,
   };
 }
 
@@ -198,7 +223,7 @@ export function readWords(): PageText {
 export type PageKind = "app" | "long-form" | "marketing";
 
 const LONG_FORM_PATH =
-  /^(?:\/[a-z]{2})?\/(?:commercial-disclosure|learn|privacy|terms)(?:[/?#]|$)|\/l\/[^/?#]+\/?(?:[?#]|$)/u;
+  /^(?:\/[a-z]{2})?\/(?:commercial-disclosure|learn\/[^/?#]+|privacy|terms)(?:[/?#]|$)|\/l\/[^/?#]+\/?(?:[?#]|$)/u;
 
 const MARKETING_PATH =
   /^(?:\/[a-z]{2})?(?:\/?(?:[?#]|$)|\/(?:b|blog|c|courses|features|plan-link|pricing|solutions)(?:[/?#]|$))/u;
@@ -210,6 +235,7 @@ export function pageKind(app: string, path: string): PageKind {
 
   return app === "blog" ||
     app === "brands" ||
+    app === "people" ||
     app === "teams" ||
     (app === "playground" && /^\/design(?:[/?#]|$)/u.test(path)) ||
     (app === "main" && MARKETING_PATH.test(path))
@@ -237,38 +263,9 @@ export function summarizeWords(page: PageText, kind: PageKind): PageWords {
     kind: page.publicSurface && kind === "app" ? "marketing" : kind,
     longestButton,
     titleTop: page.titleTop,
+    ...(page.unpinned ? { unpinned: page.unpinned } : {}),
     words: countWords(page.text),
   };
-}
-
-/** A screen's one main action is pinned in its bottom bar. */
-export function placeFindings(page: PageWords, surface?: { app: string; path: string }): Finding[] {
-  const signIn =
-    surface?.app === "api" &&
-    /^\/auth\/[^/]+\/(?:login|otp|setup)\/?(?:[?#]|$)/u.test(surface.path);
-
-  if (page.kind === "marketing" || signIn) {
-    return [];
-  }
-
-  const inline = page.kind === "app" ? (page.primaryOutsideBar ?? []) : [];
-
-  return [
-    ...inline.map((label) => ({
-      check: "R2 primary action in page",
-      level: "warn" as const,
-      message: `"${label}" has the primary fill in main, outside the bottom bar, an overlay or a notice`,
-    })),
-    ...(page.actionPinned === false && !inline.includes(page.action ?? "")
-      ? [
-          {
-            check: "R2 main action pinned",
-            level: "warn" as const,
-            message: `"${page.action ?? ""}" is the screen's one main action and isn't pinned in the bottom bar`,
-          },
-        ]
-      : []),
-  ];
 }
 
 /** Shared page headers use the drawn bar; task and centered form tops have their own placement. */

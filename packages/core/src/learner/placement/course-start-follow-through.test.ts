@@ -58,7 +58,7 @@ describe("course placement after completion", () => {
 
     const items = () =>
       db.query.planItems.findMany({
-        columns: { id: true, stage: true, status: true },
+        columns: { id: true, stageId: true, status: true },
         orderBy: { position: "asc" },
         where: { planId: plan.id },
       });
@@ -73,7 +73,7 @@ describe("course placement after completion", () => {
     const result = {
       course: { done: 0, lessons: 5, skipped: 4 },
       nextLesson: { id: planItems[4]!.lessonId },
-      stage: 1,
+      stage: 3,
     };
 
     expect(finished.completion.result).toMatchObject(result);
@@ -96,8 +96,8 @@ describe("course placement after completion", () => {
 
     const after = await items();
 
-    expect(after.map(({ id, stage }) => ({ id, stage }))).toStrictEqual(
-      before.map(({ id, stage }) => ({ id, stage })),
+    expect(after.map(({ id, stageId: stage }) => ({ id, stage }))).toStrictEqual(
+      before.map(({ id, stageId: stage }) => ({ id, stage })),
     );
 
     await decidePathChange({

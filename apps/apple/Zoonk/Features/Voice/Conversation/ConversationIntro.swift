@@ -113,6 +113,7 @@ struct ConversationIntro<Footer: View>: View {
         if let task = intro.speakingTask?.task {
           Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))
             .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
         } else if !intro.callsCharacter {
           Text(studyDuration(minutes: intro.minutes))
             .typeStyle(.note)
@@ -142,6 +143,7 @@ struct ConversationIntro<Footer: View>: View {
         SectionTitle(
           Text("Your task", tableName: "Voice", comment: "The speaking task to do on this call"))
       }
+      LastResultSection()
     } else if !intro.objectives.isEmpty {
       Section {
         ForEach(intro.objectives, id: \.label) { objective in
@@ -258,7 +260,7 @@ struct CallButtonTitle: View {
 struct CallMicrophoneOff: View {
   @Environment(\.openURL) private var openURL
 
-  let onType: () -> Void
+  let onType: (() -> Void)?
 
   static var title: Text {
     Text(
@@ -284,17 +286,47 @@ struct CallMicrophoneOff: View {
     }
     .buttonStyle(.outline)
 
-    Button(action: onType) {
-      Text("Type instead", tableName: "Voice")
+    if let onType {
+      Button(action: onType) {
+        Text("Type instead", tableName: "Voice")
+      }
+      .buttonStyle(.mainAction)
     }
-    .buttonStyle(.mainAction)
   }
 }
 
 struct CharacterRow: View {
-  let intro: CallIntro
-  let isTalking: Bool
+  let symbol: String?
+  let name: String
+  var detail: Text?
+  var facts: [String] = []
+  var isTalking = false
   @ScaledMetric(relativeTo: .subheadline) private var markSize = 32.0
+
+  init(intro: CallIntro, isTalking: Bool) {
+    let role = intro.speakingTask?.task.role
+    symbol = role.map { Self.symbol(isPartner: $0 == .partner) }
+    name = intro.character.name
+    detail = role.flatMap { Self.role($0) }
+    facts = role == nil ? [intro.character.role, intro.character.place].filter { !$0.isEmpty } : []
+    self.isTalking = isTalking
+  }
+
+  /// Whom an exam's task is with, before its card names them; no words for a role this version
+  /// doesn't know.
+  init(role: Components.Schemas.SpeakingPaperTask.RolePayload) {
+    symbol = Self.symbol(isPartner: role == .partner)
+    name =
+      switch role {
+      case .partner: String(localized: "With another candidate (AI)", table: "Voice")
+      case .examiner: String(localized: "With an examiner (AI)", table: "Voice")
+      case .unrecognized: ""
+      }
+  }
+
+  private static func symbol(isPartner: Bool) -> String {
+    isPartner ? "person.2" : "person.badge.checkmark"
+  }
 
   /// Whom the AI plays; nothing for a role this version doesn't know.
   static func role(_ role: Components.Schemas.SpeakingTask.RolePayload) -> Text? {
@@ -312,14 +344,12 @@ struct CharacterRow: View {
   }
 
   var body: some View {
-    let character = intro.character
-
     HStack(spacing: 12) {
       Group {
-        if let role = intro.speakingTask?.task.role {
-          Image(systemName: role == .partner ? "person.2" : "person.badge.clock")
+        if let symbol {
+          Image(systemName: symbol)
         } else {
-          Text(character.name.prefix(1).uppercased())
+          Text(name.prefix(1).uppercased())
         }
       }
       .typeStyle(.note.weight(.medium))
@@ -332,20 +362,18 @@ struct CharacterRow: View {
       .layoutPart(.mark, words: false)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text(character.name)
-          .typeStyle(.body.weight(.semibold))
-          .layoutPart(.label, text: Text(character.name))
+        Text(name)
+          .typeStyle(.body.weight(.medium))
+          .layoutPart(.label, text: Text(name))
 
-        Group {
-          if let role = intro.speakingTask?.task.role {
-            Self.role(role)
-          } else {
-            FactSegments([character.role, character.place].filter { !$0.isEmpty })
+        if detail != nil || !facts.isEmpty {
+          Group {
+            if let detail { detail } else { FactSegments(facts) }
           }
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .layoutPart(.note)
         }
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .layoutPart(.note)
       }
     }
     .accessibilityElement(children: .combine)

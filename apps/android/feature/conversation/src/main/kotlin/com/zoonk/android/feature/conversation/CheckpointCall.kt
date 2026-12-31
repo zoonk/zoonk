@@ -108,7 +108,6 @@ internal fun CheckpointCallContent(
                     PreparingCall(
                         model = model,
                         title = call.value.unitTitle,
-                        topics = call.value.topics.orEmpty(),
                         exits = exits,
                         blockSkip = blockSkip,
                         type = CallLock.Challenge,

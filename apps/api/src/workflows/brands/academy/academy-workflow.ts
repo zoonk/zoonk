@@ -7,6 +7,7 @@ import { waitForRunToken } from "../../_shared/run-token";
 import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import { sendReadyMailStep } from "../steps/setup-mail-steps";
+import { brandWordsWorkflow } from "../words/brand-words-workflow";
 import { firstLessonWorkflow } from "./first-lesson-workflow";
 import {
   checkAcademyGroupStep,
@@ -22,8 +23,8 @@ import {
   translateAcademyStep,
 } from "./steps";
 
-/** One writing, its checks, about 15 pictures and the page's other languages. */
-const ACADEMY_MICROS = 400_000;
+/** One writing, its checks, about 25 pictures and the page's other languages. */
+const ACADEMY_MICROS = 460_000;
 
 const MATERIAL_POLL = "5s";
 /** Past five minutes, the courses are written from what was read by then. */
@@ -33,7 +34,7 @@ type Run = { holdId: string | null; organizationId: string; runId: string };
 type Draft = NonNullable<Awaited<ReturnType<typeof draftAcademyStep>>>;
 type Group = Parameters<typeof checkAcademyGroupStep>[0]["group"];
 
-/** A shelf, or one product's own list, shows as soon as its lines pass. Its pictures follow. */
+/** Some of the page's ideas, or one product's own list, show once their lines pass. Their pictures follow. */
 async function publishGroup({
   draft,
   group,
@@ -145,8 +146,8 @@ async function writeMain(run: Run, work: AcademyWork): Promise<void> {
 
 /**
  * Writes the courses a company's page is owed, from everything it has shared by now: its main
- * language first, then the others from it. Runs for one company take turns, and one that finds
- * nothing owed goes on to its first lesson.
+ * language first, then the others from it, and what the page says about them after. Runs for one
+ * company take turns, and one that finds nothing owed goes on to its first lesson.
  */
 export async function academyWorkflow(organizationId: string): Promise<void> {
   "use workflow";
@@ -171,6 +172,7 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
 
   if (!main && others.length === 0) {
     await start(firstLessonWorkflow, [organizationId]);
+    await start(brandWordsWorkflow, [organizationId]);
     return;
   }
 
@@ -195,6 +197,8 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
       ),
     );
   } finally {
+    await start(brandWordsWorkflow, [organizationId]);
+
     if (holdId) {
       await settleHoldStep(holdId);
     }

@@ -309,6 +309,11 @@ export const TEST_CASES: TestCase<
     userInput: ALPHABET_LESSONS.cyrillic,
   },
   {
+    expected: { verdict: "pass" },
+    id: "en-ja-alphabet-chapter-word",
+    userInput: ALPHABET_LESSONS.hiragana,
+  },
+  {
     expected: { screen: 8, verdict: "fail" },
     id: "pt-ru-alphabet-silent-h",
     userInput: ALPHABET_SLIPS.silentH,

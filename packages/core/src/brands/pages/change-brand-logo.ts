@@ -3,10 +3,8 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { uploadImage } from "../../images/upload-image";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { readSentLogo } from "../logo/read-sent-logo";
+import { type UnusablePicture, readMark } from "../logo/read-mark";
 import { sitePageTags } from "../sites/get-site";
-
-type Refused = { status: "tooSmall" | "unreadable" };
 
 /** Puts a picture an admin chose in every place the company's mark shows; null goes back to its initials. */
 export async function changeBrandLogo({
@@ -15,23 +13,21 @@ export async function changeBrandLogo({
 }: {
   image: Uint8Array | null;
   organizationId?: string;
-}): Promise<BrandRefusal | Refused | { status: "saved" }> {
+}): Promise<BrandRefusal | UnusablePicture | { status: "saved" }> {
   const actor = await getBrandActor({ organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  const read = image && (await readSentLogo(image));
+  const read = image && (await readMark(image));
 
-  if (read && read.status !== "ready") {
+  if (read && "status" in read) {
     return read;
   }
 
   const id = actor.organizationId;
-
-  const uploaded =
-    read && (await uploadImage({ fileName: `brands/${id}/logo.webp`, image: read.image }));
+  const uploaded = read && (await uploadImage({ fileName: `brands/${id}/logo.webp`, image: read }));
 
   if (uploaded?.error) {
     throw uploaded.error;

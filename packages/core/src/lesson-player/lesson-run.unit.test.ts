@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tallyLessonRun } from "./lesson-run";
+import { owesReturn, tallyLessonRun } from "./lesson-run";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 function step(id: string, kind: PlayableLibraryStep["kind"]) {
@@ -142,5 +142,44 @@ describe(tallyLessonRun, () => {
       isComplete: true,
       mistakesFixed: 0,
     });
+  });
+});
+
+describe(owesReturn, () => {
+  const take = { answerKind: null, isCorrect: false };
+  const tiles = { answerKind: "reading", fromMemory: false };
+
+  it.each([
+    ["a line said from memory", "spokenAnswer", [{ ...take, fromMemory: true }], true],
+    ["a line said while reading it", "spokenAnswer", [{ ...take, fromMemory: false }], false],
+    [
+      "tiles put right in place",
+      "reading",
+      [
+        { ...tiles, isCorrect: false },
+        { ...tiles, isCorrect: true },
+      ],
+      true,
+    ],
+    [
+      "tiles asked again since",
+      "reading",
+      [
+        { ...tiles, isCorrect: false },
+        { ...tiles, isCorrect: true },
+        { ...tiles, isCorrect: false },
+      ],
+      false,
+    ],
+    ["a line right at once", "reading", [{ ...tiles, isCorrect: true }], false],
+  ] as const)("decides whether a language lesson asks %s again", (_, kind, tries, expected) => {
+    expect(owesReturn({ kind, targetLanguage: "de", tries })).toBe(expected);
+  });
+
+  it("asks a written answer again only in a language lesson", () => {
+    const tries = [{ answerKind: "typedAnswer", fromMemory: false, isCorrect: false }];
+
+    expect(owesReturn({ kind: "typedAnswer", targetLanguage: "de", tries })).toBe(true);
+    expect(owesReturn({ kind: "typedAnswer", targetLanguage: null, tries })).toBe(false);
   });
 });

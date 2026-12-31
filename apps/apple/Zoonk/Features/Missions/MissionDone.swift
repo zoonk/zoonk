@@ -11,7 +11,7 @@ struct MissionMoment: Hashable, Sendable {
 
 extension OnboardingMissions {
   /// The moment for each mission this write finished, in order. Reads and retries name none. What
-  /// follows is the mission Today's row goes on with, so the two never name different ones.
+  /// follows is the mission Learn's row goes on with, so the two never name different ones.
   var moments: [MissionMoment] {
     let next = current
 
@@ -37,7 +37,7 @@ extension AppRouter {
 }
 
 /// Main's `MissionDone`: on a lesson end's stage, the mission's ring closed in violet with the
-/// buddy inside it, the mission's name, "Mission done" and the next mission as one row. Arriving,
+/// buddy inside it, "Mission done", the mission's name and the next mission as one row. Arriving,
 /// the ring's last arc fills and the buddy cheers; Reduce Motion shows it closed and still.
 struct MissionMomentStage: View {
   let moment: MissionMoment
@@ -53,10 +53,10 @@ struct MissionMomentStage: View {
 
   var body: some View {
     Stage(
-      title: Text(moment.mission.name),
-      detail: Text(
+      title: Text(
         "Mission done", tableName: "Session",
-        comment: "Under the name of the mission the task just finished.")
+        comment: "Over the name of the mission the task just finished."),
+      detail: Text(moment.mission.name)
     ) {
       MissionsRing(
         done: closed || !plays ? moment.steps : moment.steps - 1, total: moment.steps,

@@ -287,7 +287,7 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
   const written = getWrittenRows(points);
 
   return (
-    <ResultSection rows title={t("By test")}>
+    <ResultSection title={t("By test")}>
       <div className="flex flex-col gap-3">
         {(rows.length > 0 || written.length > 0) && (
           <StepRows>

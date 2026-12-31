@@ -100,15 +100,9 @@ test.describe("Language calls written ahead", () => {
     run.failing = false;
 
     await page.goto("/speaking");
-    await page.getByRole("link", { name: "Choose a situation" }).click();
-    await page.getByRole("button", { name: "Order breakfast" }).click();
-
-    const input = page.getByRole("textbox", { name: "Choose a situation" });
-
-    await expect(input).toHaveValue("Order breakfast");
-
-    await input.fill("Renting");
-    await page.getByRole("button", { name: "Get the call ready" }).click();
+    await page.getByRole("link", { name: "Choose another topic" }).click();
+    await page.getByRole("textbox", { name: "What do you want to talk about?" }).fill("Renting");
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page.getByText("Getting your call ready")).toBeVisible();
     await expect(page).not.toHaveURL(/Renting/u);
@@ -158,7 +152,7 @@ test.describe("Language calls written ahead", () => {
     const run = await playCallRuns(page);
 
     await page.goto(`/checkpoint/${block.id}`);
-    await page.getByRole("button", { exact: true, name: "Get the call ready" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
 

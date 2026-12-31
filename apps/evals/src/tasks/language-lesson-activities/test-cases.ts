@@ -16,6 +16,10 @@ export type LanguageLessonActivitiesInput = Omit<
 export type LanguageLessonActivitiesExpected = { conversation?: boolean; patternTable?: boolean };
 
 function published({ lesson, writer }: LanguageLessonCheckInput): LanguageLessonActivitiesInput {
+  if (!lesson.tip) {
+    throw new Error("A published lesson to add activities to has a tip.");
+  }
+
   return {
     ...writer,
     hasPatternTable: false,

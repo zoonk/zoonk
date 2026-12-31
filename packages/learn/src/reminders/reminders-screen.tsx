@@ -4,8 +4,7 @@ import {
   type StudyReminderUpdateInput,
   type StudyReminderView,
 } from "@zoonk/core/reminders/study-reminder-contract";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { Button } from "@zoonk/ui/components/button";
 import { PauseIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
@@ -14,6 +13,7 @@ import { ListGroup } from "../_components/list-group";
 import { NoticeCard } from "../_components/notice-card";
 import { SettingRow, SwitchSettingRow } from "../_components/setting-rows";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
+import { saveThenSignUp } from "./reminder-offer";
 import { ReminderTimeReadout } from "./reminder-schedule";
 
 export type ReminderChange = Pick<StudyReminderUpdateInput, "emailOn" | "pushOn" | "time">;
@@ -27,22 +27,26 @@ function applyChange(reminder: StudyReminderView, change: ReminderChange): Study
   };
 }
 
-function GuestEmailSetting({ signUpHref }: { signUpHref: string }) {
+/** Asking for email is what the account is for, so it's on once they have one. */
+function GuestEmailSetting({ onSignUp }: { onSignUp: () => Promise<boolean> }) {
   const t = useExtracted();
+  const { isPending, run } = useOptimisticSave();
 
   return (
     <SettingRow
       description={t("Create an account to get email reminders")}
       label={t("Email reminders")}
     >
-      <PendingLink
-        className={buttonVariants({ size: "lg", variant: "outline" })}
+      <Button
+        busy={isPending}
         data-account-ask
-        href={signUpHref}
         icon={<UserPlusIcon aria-hidden="true" />}
+        onClick={() => run(null, onSignUp)}
+        size="lg"
+        variant="outline"
       >
         {t("Create a free account")}
-      </PendingLink>
+      </Button>
       <AccountAskMark />
     </SettingRow>
   );
@@ -108,7 +112,9 @@ export function RemindersScreen({
             onCheckedChange={(emailOn) => change({ emailOn })}
           />
         ) : (
-          <GuestEmailSetting signUpHref={signUpHref} />
+          <GuestEmailSetting
+            onSignUp={() => saveThenSignUp({ save: () => save({ emailOn: true }), signUpHref })}
+          />
         )}
 
         {view.push.phone && (

@@ -8,7 +8,7 @@ import { TEST_CASES } from "./test-cases";
 
 export const sourceChangeNoticeTask: Task<SourceChangeNoticeParams, { message: string }> = {
   criteria: [PLAIN_LANGUAGE_CRITERION],
-  description: "Write the one line learners see on Today when a source they study changed",
+  description: "Write the one line learners see on Learn when a source they study changed",
   generate: generateSourceChangeNotice,
   id: "source-change-notice",
   name: "Source change notice",

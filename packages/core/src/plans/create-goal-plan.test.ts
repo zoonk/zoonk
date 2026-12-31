@@ -17,6 +17,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { pick } from "../stops/_test-utils/path-goal";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -528,16 +529,18 @@ describe(getGoalPath, () => {
 
     expect(plan).toMatchObject({
       ready: true,
-      stages: [{ lessonsDone: 0, lessonsTotal: 7, number: 1, state: "current" }],
+      stages: [
+        { lessonsDone: 0, lessonsTotal: 2, number: 1, state: "current" },
+        { lessonsDone: 0, lessonsTotal: 1, number: 2, state: "upcoming" },
+        { lessonsDone: 0, lessonsTotal: 4, number: 3, state: "upcoming" },
+      ],
     });
 
-    expect(plan?.stages[0]?.chapters).toMatchObject([
-      {
-        chapterId: library.chapters[0]?.id,
-        lessonsTotal: 3,
-        state: "current",
-        title: library.chapters[0]?.title,
-      },
+    const { id, title } = pick(library.chapters, 0);
+
+    expect(plan?.stages.flatMap(({ chapters }) => chapters)).toMatchObject([
+      { chapterId: id, lessonsTotal: 2, state: "current", title },
+      { chapterId: id, lessonsTotal: 1, state: "upcoming", title },
       { chapterId: null, lessonsTotal: 4, state: "upcoming", writing: true },
     ]);
   });

@@ -22,13 +22,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.NumberTile
-import com.zoonk.android.feature.plan.lessonCount
-import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.feature.session.learnKind
 import com.zoonk.android.feature.session.lineStop
 import com.zoonk.android.feature.session.setProgressWords
 import com.zoonk.android.feature.session.stopKindName
+import com.zoonk.android.feature.stages.NumberTile
+import com.zoonk.android.feature.stages.lessonCount
+import com.zoonk.android.feature.stages.stageName
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyActor

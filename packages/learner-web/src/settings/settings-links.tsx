@@ -28,15 +28,15 @@ import { type SitePlace, useLearnerSite } from "../components/learn/learner-site
 import { SectionNav, type SectionNavItem } from "../components/learn/section-nav";
 import { usePathname } from "../i18n/navigation";
 import { logout } from "../lib/logout";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 
 export type SettingsPagesShown = { hasAccount: boolean; plus: boolean };
 
-type MenuKey = Parameters<typeof getMenu>[0];
+type MenuKey = keyof typeof MENU_URLS;
 
 type SettingsPage = SectionNavItem<string> & { menu: MenuKey };
 
-function toPage(menu: MenuKey, label: string, url: string = getMenu(menu).url): SettingsPage {
+function toPage(menu: MenuKey, label: string, url: string = MENU_URLS[menu]): SettingsPage {
   return { label, menu, url };
 }
 
@@ -88,14 +88,14 @@ function useSettingsPages({ withProfile }: { withProfile: boolean }) {
 
 /** Someone without an account who opens Profile from a link still sees its tab, marked as the page they're on. */
 export function SettingsNavLinks({ hasAccount }: Pick<SettingsPagesShown, "hasAccount">) {
-  const onProfile = usePathname() === getMenu("profile").url;
+  const onProfile = usePathname() === MENU_URLS.profile;
   const { app, label, plan, yours } = useSettingsPages({ withProfile: hasAccount || onProfile });
-  const ownProfile = yours.some((item) => item.url === getMenu("profile").url);
-  const first = getMenu(ownProfile ? "profile" : "appearance").url;
+  const ownProfile = yours.some((item) => item.url === MENU_URLS.profile);
+  const first = MENU_URLS[ownProfile ? "profile" : "appearance"];
 
   return (
     <SectionNav
-      hubCurrent={{ hub: getMenu("settings").url, url: first }}
+      hubCurrent={{ hub: MENU_URLS.settings, url: first }}
       items={[...yours, ...plan, ...(app ? [app] : [])]}
       label={label}
     />

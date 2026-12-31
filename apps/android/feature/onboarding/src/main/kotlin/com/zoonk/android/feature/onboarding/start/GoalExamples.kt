@@ -1,21 +1,19 @@
 package com.zoonk.android.feature.onboarding.start
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QUICK_EXPLANATION_MINUTES
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
@@ -42,8 +40,7 @@ internal fun GoalExamples(
             GoalExample(R.drawable.ic_menu_book, stringResource(R.string.onboarding_example_subject)),
             GoalExample(R.drawable.ic_bolt, stringResource(R.string.onboarding_example_question), quick = true),
         )
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(stringResource(R.string.onboarding_examples))
+    PageSection(stringResource(R.string.onboarding_examples)) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             examples.forEachIndexed { index, example ->
                 if (index > 0) ListDivider()

@@ -8,8 +8,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { type UsageDecision } from "../contract";
-import { getEstimatedCostMicros } from "../limits";
-import { getCompanyCostMicros } from "./admit-sponsor";
+import { estimateCost } from "./admit-sponsor";
 import { findClaimPayer, findPaidHold, toOwnTier } from "./claim-payer";
 import { type EntitlementViewer, forSubject } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
@@ -179,11 +178,15 @@ async function recordUse({
 type NewUse = {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
+  /** A background run or retry spends without taking another learner slot. */
+  spendOnly?: boolean;
   costMicros?: number;
   generated: boolean;
   kind: UsageKind;
   now: Date;
   preparing?: boolean;
+  /** How many of them the run this starts writes, such as a language lesson and those before it. */
+  pieces?: number;
   /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
   runCostMicros?: number;
   seconds?: number;
@@ -201,6 +204,7 @@ async function decideNewUse({
   generated,
   kind,
   now,
+  pieces = 1,
   preparing = false,
   required,
   runCostMicros,
@@ -215,7 +219,9 @@ async function decideNewUse({
   decision: UsageDecision;
   sponsorId?: string;
 }> {
-  const ownCostMicros = reservedCost ?? getEstimatedCostMicros({ generated, kind, seconds });
+  const ownCostMicros =
+    reservedCost ?? pieces * estimateCost({ company: false, generated, kind, seconds });
+
   const claim = { generated, kind, now, preparing, subject, targetId, transaction, viewer };
 
   const payer = await findClaimPayer({
@@ -238,7 +244,7 @@ async function decideNewUse({
 
   const costMicros =
     isCompanys && reservedCost === undefined
-      ? getCompanyCostMicros({ generated, kind })
+      ? pieces * estimateCost({ company: true, generated, kind })
       : ownCostMicros;
 
   if (continuing || sponsor) {
@@ -260,7 +266,17 @@ export async function claimUsageInTransaction({
   viewer: asked,
   ...use
 }: NewUse & { expiresAt?: Date; tutorRevision?: number }): Promise<UsageClaim> {
-  const { generated, kind, now, preparing = false, seconds, subject, targetId, transaction } = use;
+  const {
+    generated,
+    kind,
+    now,
+    preparing = false,
+    seconds,
+    spendOnly,
+    subject,
+    targetId,
+    transaction,
+  } = use;
 
   const viewer = await forSubject(
     transaction,
@@ -275,6 +291,7 @@ export async function claimUsageInTransaction({
   const { holdTarget, recordTarget, retry, rewritten } = readAttempt({
     existing,
     generated,
+    spendOnly,
     targetId,
     tutorRevision,
   });

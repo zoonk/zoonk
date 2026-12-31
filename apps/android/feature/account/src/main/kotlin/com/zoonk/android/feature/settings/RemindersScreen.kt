@@ -73,13 +73,15 @@ class RemindersViewModel(
 
     val saveFailed = visit.outcome<Unit>()
 
+    val emailAsked = visit.outcome<Unit>()
+
+    var askingForEmail by mutableStateOf(false)
+        private set
+
     var email by mutableStateOf<Boolean?>(null)
         private set
 
     var push by mutableStateOf<Boolean?>(null)
-        private set
-
-    var movingPhone by mutableStateOf(false)
         private set
 
     /** Android refused notifications when this page asked. */
@@ -93,6 +95,15 @@ class RemindersViewModel(
         save({ email = null }) { reminders.update(emailOn = on) }
     }
 
+    /** A guest's email reminder is saved for the account they make next, and shows as off until then. */
+    fun askForEmail() {
+        askingForEmail = true
+        val started = visit.number
+        save({ askingForEmail = false }) {
+            reminders.update(emailOn = true).also { if (it is MutationResult.Done) emailAsked.send(started, Unit) }
+        }
+    }
+
     private var askedBy: AuthenticatedSession? = null
 
     /** The learner tapped to turn push on or use this device: what follows writes for them only. */
@@ -100,11 +111,16 @@ class RemindersViewModel(
         askedBy = reminders.learner
     }
 
-    /** Push goes back on for the device the row names; with none chosen yet, this one is set up first. */
-    fun turnOnPush(setUp: Boolean) {
+    fun turnOnPushHere() {
+        blocked = false
+        push = null
+        viewModelScope.launch { reminders.turnOnPush(learner = askedBy) }
+    }
+
+    fun turnOnPushOnTheOtherPhone() {
         blocked = false
         push = true
-        save({ push = null }) { if (setUp) reminders.turnOnPush(learner = askedBy) else reminders.update(pushOn = true, learner = askedBy) }
+        save({ push = null }) { reminders.update(pushOn = true, learner = askedBy) }
     }
 
     fun turnOffPush() {
@@ -114,8 +130,7 @@ class RemindersViewModel(
 
     fun useThisPhone() {
         blocked = false
-        movingPhone = true
-        save({ movingPhone = false }) { reminders.useThisPhone(askedBy) }
+        viewModelScope.launch { reminders.useThisPhone(askedBy) }
     }
 
     fun blocked() {
@@ -163,7 +178,7 @@ fun RemindersScreen(
             scope.launch { app.reminders.reminder.refresh() }
             scope.launch { app.newsletter.subscribed.refresh() }
         },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { value ->
         SettingsPageScaffold(stringResource(R.string.reminders_title), onBack = { navigator.back() }) {
             ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
@@ -280,19 +295,21 @@ private fun TimeReadout(
     }
 }
 
-/** A guest has no address to email yet. */
+/** A guest has no address to email yet, so asking for it makes an account. */
 @Composable
 private fun EmailRow(
     reminder: StudyReminder,
     viewModel: RemindersViewModel,
     navigator: AppNavigator,
 ) {
+    ActOn(viewModel.emailAsked) { navigator.open(AppRoute.Login) }
     val address = reminder.email.address
     if (address == null) {
         ListRow(
             headline = { Text(stringResource(R.string.reminders_email)) },
             supporting = listRowDescription(stringResource(R.string.reminders_email_needs_account)),
-            onClick = { navigator.open(AppRoute.Login) },
+            onClick = viewModel::askForEmail,
+            busy = viewModel.askingForEmail,
         )
         return
     }
@@ -318,7 +335,7 @@ internal fun PushRows(
     val context = LocalContext.current
     val canShow = rememberCanShowReminders()
     val phone = reminder.push.phone
-    val turnOn = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPush(setUp = phone == null) else viewModel.blocked() }
+    val turnOn = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPushHere() else viewModel.blocked() }
     val move = rememberReminderPermission { allowed -> if (allowed) viewModel.useThisPhone() else viewModel.blocked() }
     val on = viewModel.push ?: reminder.push.on
 
@@ -330,7 +347,7 @@ internal fun PushRows(
             viewModel.asked()
             when {
                 !it -> viewModel.turnOffPush()
-                phone != null && !thisPhone -> viewModel.turnOnPush(setUp = false)
+                phone != null && !thisPhone -> viewModel.turnOnPushOnTheOtherPhone()
                 else -> turnOn()
             }
         },
@@ -343,7 +360,6 @@ internal fun PushRows(
                 viewModel.asked()
                 move()
             },
-            busy = viewModel.movingPhone,
             chevron = false,
         )
     }

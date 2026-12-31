@@ -92,6 +92,12 @@ sealed class AnalyticsEvent(
         val verdict: String,
     ) : AnalyticsEvent("Answer Explained", mapOf("lesson_id" to lessonId, "step_kind" to stepKind, "verdict" to verdict))
 
+    /** The learner pressed the buddy's button in a lesson; [offered] when it was offering help. */
+    data class TutorOpened(
+        val lessonId: String,
+        val offered: Boolean,
+    ) : AnalyticsEvent("Tutor Opened", mapOf("lesson_id" to lessonId, "offered" to offered))
+
     data class ActivityUsed(
         val lessonId: String,
         val template: String,
@@ -146,7 +152,11 @@ sealed class AnalyticsEvent(
 
     data object HomeViewed : AnalyticsEvent("Home Viewed")
 
-    data object TodayViewed : AnalyticsEvent("Today Viewed")
+    data object PracticeViewed : AnalyticsEvent("Practice Viewed")
+
+    data object StagesViewed : AnalyticsEvent("Stages Viewed")
+
+    data object LearnViewed : AnalyticsEvent("Learn Viewed")
 
     data class StudyBlockSkipped(
         val kind: String,
@@ -291,7 +301,7 @@ data class TestContext(
         Focus("focus"),
     }
 
-    /** `plan` includes a test opened from Today. */
+    /** `plan` includes a test opened from Learn. */
     enum class Surface(
         val value: String,
     ) {

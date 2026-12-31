@@ -45,10 +45,8 @@ struct WritingAnswerScreen: View {
           }
         }
       }
-      .taskTitle(
-        isRefused ? nil : Text(attempt.value.map(title) ?? ""),
-        name: Text(attempt.value.map(title) ?? "")
-      )
+      // The answer's steps draw the title themselves, over their dots.
+      .taskTitle(nil, name: Text(attempt.value.map(title) ?? ""))
       .toolbar(removing: isRefused ? .title : nil)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -90,6 +88,7 @@ struct WritingAnswerScreen: View {
 
     return ResultSteps(
       page: ResultPage(after: 0, into: nil, returned: true), steps: walk.steps(),
+      title: title(answer),
       note: answer.blockId.flatMap { _ in note(answer) }
     ) {
       if let rewrite {

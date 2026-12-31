@@ -2,7 +2,7 @@ import "server-only";
 import { type PlanChange, db, matching, tables } from "@zoonk/db";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
@@ -116,7 +116,7 @@ async function acceptChange({
           userId,
         });
       } else if (!deepen) {
-        await oweGoalLessons({ db: tx, goalId, userId });
+        await owePlanStartLessons({ db: tx, goalId, userId });
       }
 
       if (payload.source === FOCUS_TEST_SOURCE) {

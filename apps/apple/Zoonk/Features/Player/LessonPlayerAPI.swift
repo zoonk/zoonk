@@ -9,6 +9,11 @@ struct PlayableLesson: Hashable, Sendable {
   let chapterTitle: String?
   var chapterID: String?
   let steps: [LessonStep]
+  /// Screens of lessons the learner finished, played before this one's first: they bring back the
+  /// words due on the day it was read.
+  var openers: [LessonStep] = []
+  /// The learner's day it was read on.
+  var readOn: String? = nil
   var drawing: LessonDrawing? = nil
   /// By the name its screens give them, where there's no drawing to keep them. Nil while one isn't
   /// drawn.
@@ -177,6 +182,7 @@ struct LessonPlayerAPI: Sendable {
             id: lesson.id, title: lesson.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
             chapterID: lesson.chapter?.id, steps: lesson.steps,
+            openers: ready.openers ?? [], readOn: LessonTodayChoices.standard.today(),
             drawing: lesson.drawing?.value1.wrappedValue,
             icons: lesson.icons?.additionalProperties.lessonIcons,
             summary: lesson.summary?.value1,

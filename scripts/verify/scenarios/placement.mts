@@ -30,7 +30,7 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
     prerequisites: { persona: PEDRO, state: "placement" },
     proof: "Where would you like to start?",
     reach: [{ click: "Continue" }],
-    screen: "/today",
+    screen: "/learn",
   }),
   screen({
     id: "placement-test.offer",
@@ -45,7 +45,7 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
     prerequisites: { persona: PEDRO, state: "placement" },
     proof: "I don’t know yet",
     reach: [{ click: "Continue" }, { click: "Start" }],
-    screen: "/today",
+    screen: "/learn",
   }),
   question({
     evidence: [MATCH],
@@ -53,7 +53,7 @@ export const PLACEMENT_SCENARIOS: Scenario[] = [
     prerequisites: { fixture: "course-match", persona: PEDRO, state: "placement" },
     proof: COURSE_MATCH_PROOF,
     reach: [{ click: "Continue" }],
-    screen: "/today",
+    screen: "/learn",
   }),
   question({
     evidence: [MATCH],

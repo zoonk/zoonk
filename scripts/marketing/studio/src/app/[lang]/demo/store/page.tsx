@@ -5,6 +5,7 @@ import { type ReactNode } from "react";
 import { getCallStory } from "../../../../demo/demo-call-story";
 import { getDuelStory } from "../../../../demo/demo-duel-story";
 import { getMockStory } from "../../../../demo/demo-mock";
+import { getSolutionPlan, toLearn } from "../../../../demo/demo-plan-story";
 import { getMockReviewStory } from "../../../../demo/demo-practice-story";
 import { getStoreExamples } from "../../../../store/store-examples";
 import { type StoreFrame } from "../../../../store/store-frames";
@@ -16,12 +17,13 @@ function em(words: ReactNode) {
 }
 
 export default async function Store() {
-  const [t, locale, call, review, duel] = await Promise.all([
+  const [t, locale, call, review, duel, plan] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
     getCallStory({ completed: false }),
     getMockReviewStory(),
     getDuelStory({ won: false }),
+    getSolutionPlan("learn-anything"),
   ]);
 
   const captions: Record<Exclude<StoreFrame, "exam" | "work" | "examPlan">, ReactNode> = {
@@ -68,6 +70,12 @@ export default async function Store() {
     plan: t.rich({
       description: "[headline] Store picture. Two short lines. Highlight the second with em.",
       message: "Type a goal. <em>Get a study plan.</em>",
+      values: { em },
+    }),
+    progress: t.rich({
+      description:
+        "[headline] Store picture of a finished part of a study plan and the lesson that comes next. Two short lines: a few plain words first, then the ones in em, which always come last.",
+      message: "See how far <em>you’ve come</em>",
       values: { em },
     }),
     reply: t.rich({
@@ -147,6 +155,7 @@ export default async function Store() {
         result={result}
         call={call}
         examples={examples}
+        learn={toLearn(plan)}
         locale={locale}
         plans={plans}
         review={review}

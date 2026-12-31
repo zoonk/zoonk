@@ -9,6 +9,7 @@ import {
 import {
   badRequestResponse,
   conflictResponse,
+  errorResponse,
   forbiddenResponse,
   jsonBody,
   jsonResponse,
@@ -65,6 +66,7 @@ export const accountPaths = {
         "401": unauthorizedResponse,
         "403": forbiddenResponse,
         "409": conflictResponse,
+        "422": errorResponse("The person's page is public, and the name can't be on one"),
       },
       summary: "Update current user",
       tags: ["Account"],

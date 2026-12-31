@@ -1,4 +1,5 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
+import { addMonths, daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
@@ -20,7 +21,6 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
 }));
 
 const PRICE = 1900;
-const MONTH_DAYS = 30;
 
 let fake: ReturnType<typeof createFakeStripe>;
 
@@ -101,12 +101,13 @@ describe("closing a company's month", () => {
     fake.forgetKeys();
     await reconcileCompanyBill(organizationId);
 
-    const personDays = 2 * MONTH_DAYS + 7;
+    const monthDays = daysBetween(daysAgo(29), addMonths(daysAgo(29), 1));
+    const personDays = 2 * monthDays + 7;
 
     expect(lines()).toStrictEqual(
       new Map([
         ["ai", "617 brl"],
-        ["people", `${Math.round((personDays * PRICE) / MONTH_DAYS)} brl`],
+        ["people", `${Math.round((personDays * PRICE) / monthDays)} brl`],
       ]),
     );
 

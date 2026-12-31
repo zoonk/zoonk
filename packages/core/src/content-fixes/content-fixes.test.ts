@@ -8,6 +8,7 @@ import {
   libraryStepFixture,
   mediaAssetFixture,
 } from "@zoonk/testing/fixtures/library-steps";
+import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, itemSetFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -210,7 +211,7 @@ describe(proposeContentFix, () => {
     });
 
     expect(refused).toMatchObject({
-      message: expect.stringContaining("only its title, description and canDo"),
+      message: expect.stringContaining("only its title, description, canDo and cover"),
       status: "invalid",
     });
 
@@ -246,6 +247,60 @@ describe(proposeContentFix, () => {
       contentStatus: "pending",
       description: "Prices in złoty help you discuss a purchase in a Polish shop.",
       title: "Prices in złoty",
+    });
+  });
+
+  it("fixes a lesson's cover before it's written, and has a new one written when its title changes", async () => {
+    const icon = await lessonIconFixture();
+
+    const lesson = await libraryLessonFixture({
+      contentStatus: "pending",
+      coverLine: "Everyone asks what it costs.",
+      setTitle: "At the shop",
+      specStatus: "completed",
+    });
+
+    const readCover = () =>
+      db.query.lessons
+        .findFirst({
+          columns: { coverLine: true, iconId: true, setTitle: true },
+          where: { id: lesson.id },
+        })
+        .then(foundRow);
+
+    const approveSet = async (set: object) => {
+      await signInProposer();
+      const change = { id: lesson.id, model: "Lesson", set };
+      const fix = await proposeFix({ changes: [change], reason: "Say what it is." });
+      const { key } = await signInStaffWithPasskey();
+
+      await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({ status: "decided" });
+
+      return fix;
+    };
+
+    const line = "The tag says 12.99 and the till says more.";
+    await approveSet({ coverLine: line, iconId: icon.id });
+
+    await expect(readCover()).resolves.toStrictEqual({
+      coverLine: line,
+      iconId: icon.id,
+      setTitle: "At the shop",
+    });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lesson.id));
+
+    const renamed = await approveSet({ title: "Sales tax at the till" });
+
+    expect(renamed.effects).toContainEqual({ kind: "coverOwed", lessonId: lesson.id });
+
+    await expect(readCover()).resolves.toStrictEqual({
+      coverLine: null,
+      iconId: null,
+      setTitle: null,
     });
   });
 

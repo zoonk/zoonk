@@ -92,7 +92,7 @@ internal fun ColumnScope.DraftGuide(
         return
     }
     val name = buddy?.let { buddyName(BuddyKind.of(it.kind.value), it.name) } ?: buddyName(BuddyKind.Zu, null)
-    GuideOverview(title, guide, guideWhy(goal.draft.kind.value, name), goal.instrument)
+    GuideOverview(title, guide, guideWhy(guide, goal.draft.kind.value, name), goal.instrument)
     if (plusLimit != null) {
         GoalLimitWall(plusLimit, actions.subscribe, actions.openPlan)
         return

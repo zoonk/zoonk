@@ -1,15 +1,34 @@
 import "server-only";
-import { type LanguageConversation, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import {
+  type LanguageConversation,
+  type SkillTest,
+  type TransactionClient,
+  db,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { getStoredScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
+import { connectedTalkSeconds } from "../../../live-calls/_utils/live-call-money";
 import { type LiveCallOwner, type OwnedCall } from "../../../live-calls/live-call-owner";
 import { readCallNote } from "../../../memory/call-fact";
 import { type StartStudyBlockResult, startStudyBlock } from "../../../sessions/start-study-block";
+import { readHeard, wasHeard } from "../../../skill-tests/heard-calls";
+import { resumeClock } from "../../../skill-tests/resume-clock";
+import { canTalk } from "../../../skill-tests/sitting-close";
+import { holdTalk } from "../../../skill-tests/talk-charge";
 import { inLearnerScript } from "../../reading-script/_utils/learner-script";
 import { getReaderScript, loadReadingScripts } from "../../reading-script/_utils/reader-script";
 import { getLiveCallBuilder } from "./conversation-view";
 import { isPlusOnlyLiveCall } from "./live-call-plus";
+
+const SECONDS_PER_MINUTE = 60;
+
+/** A skill's test whose talk this conversation is; null for any other. */
+type CallTest = Pick<SkillTest, "dueAt" | "finishedAt" | "heard" | "id" | "pausedAt"> | null;
+
+type CallRow = LanguageConversation & { skillTest: CallTest };
 
 export type StudyBlockRefusal = Exclude<
   StartStudyBlockResult,
@@ -59,7 +78,7 @@ async function prepareBrief({
   userId,
 }: {
   now: Date;
-  row: LanguageConversation;
+  row: CallRow;
   transaction: TransactionClient;
   userId: string;
 }): ReturnType<OwnedCall["prepareBrief"]> {
@@ -71,9 +90,21 @@ async function prepareBrief({
   ]);
 
   const readingScript = getReaderScript({ language, scripts });
+  const isSkillTest = row.skillTest !== null;
+
+  if (isSkillTest) {
+    await holdTalk(transaction, { ...row, userId });
+  }
 
   return ({ continuesCall, delegates }) => {
-    const build = getBuilder({ delegates, learnerNote, readingScript, row });
+    const build = getBuilder({
+      delegates,
+      isSkillTest,
+      learnerNote: isSkillTest ? undefined : learnerNote,
+      readingScript,
+      row,
+    });
+
     const { instructions, pace, script, targetRegion } = build(continuesCall);
 
     return {
@@ -85,8 +116,37 @@ async function prepareBrief({
   };
 }
 
-function toOwnedCall(row: LanguageConversation, userId: string): OwnedCall<StudyBlockRefusal> {
+/** A pass is public, so a test's talk counts only as our server heard it, and its minutes are held with the test. */
+function toTestCall(
+  { id: conversationId, minutes }: LanguageConversation,
+  { test, userId }: { test: NonNullable<CallTest>; userId: string },
+): Pick<OwnedCall, "heardOnly" | "money"> {
   return {
+    heardOnly: {
+      canTalk: ({ now, transaction }) =>
+        canTalk(transaction, { conversationId, now, sitting: test, userId }),
+      getTurns: () => readHeard(test.heard).turns,
+      takeTime: async ({ connected, now, transaction }) => {
+        const heard = connected.filter((call) => wasHeard(test.heard, call));
+        const seconds = minutes * SECONDS_PER_MINUTE - connectedTalkSeconds(heard, now);
+
+        if (seconds <= 0) {
+          return null;
+        }
+
+        await resumeClock(transaction, test);
+        return { reconnect: heard.length > 0, seconds };
+      },
+    },
+    money: { holdId: null, payerId: null },
+  };
+}
+
+function toOwnedCall(row: CallRow, userId: string): OwnedCall<StudyBlockRefusal> {
+  const test = row.skillTest;
+
+  return {
+    ...(test && toTestCall(row, { test, userId })),
     afterItsTime: row.kind === "checkpoint" ? "ends" : "startsOver",
     beforeStart: () => startCheckpointBlock(row.studyBlockId),
     getScript: ({ continuesCall }) =>
@@ -95,7 +155,7 @@ function toOwnedCall(row: LanguageConversation, userId: string): OwnedCall<Study
         language: row.targetLanguage,
         userId,
       }),
-    isOpen: getLiveCallBuilder({ row }) !== null && row.reviewRunId === null,
+    isOpen: getLiveCallBuilder({ row }) !== null && row.reviewRunId === null && !test?.finishedAt,
     minutes: row.minutes,
     prepareBrief: ({ now, transaction }) => prepareBrief({ now, row, transaction, userId }),
     refuse: ({ tier }) =>
@@ -121,6 +181,11 @@ export function getLanguageCallOwner({
 
       const row = await client.query.languageConversations.findFirst({
         where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
+        with: {
+          skillTest: {
+            columns: { dueAt: true, finishedAt: true, heard: true, id: true, pausedAt: true },
+          },
+        },
       });
 
       return row ? toOwnedCall(row, userId) : null;

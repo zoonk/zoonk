@@ -14,10 +14,18 @@ export const PIECES = {
   newCourse: "brand-new-course",
   people: "brand-people",
   problems: "brand-problems",
+  products: "brand-products",
   roastery: "brand-roastery",
   robots: "brand-robots",
+  team: "brand-team",
   understood: "brand-understood",
 } as const satisfies Record<string, string>;
+
+/**
+ * The ones that end with their last line instead of the phone's height, since some languages take more.
+ * @lintignore
+ */
+export const ENDS_WITH_ITS_WORDS: ReadonlySet<string> = new Set(["job", "products", "team"]);
 
 export type PieceName = keyof typeof PIECES;
 

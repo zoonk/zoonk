@@ -201,7 +201,7 @@ export const items = pgTable(
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
     mediaAssetId: uuid("media_asset_id"),
-    mockOnly: boolean("mock_only").default(false).notNull(),
+    heldFor: text("held_for", { enum: ["mock", "test"] }),
     model: text().notNull(),
     /** The company whose course it was written for: only its courses ask it. Null for Zoonk's library. */
     organizationId: uuid("organization_id"),
@@ -300,7 +300,7 @@ export const itemSets = pgTable(
     kind: itemSetKind().notNull(),
     language: varchar({ length: 10 }).notNull(),
     mediaAssetId: uuid("media_asset_id"),
-    mockOnly: boolean("mock_only").default(false).notNull(),
+    heldFor: text("held_for", { enum: ["mock", "test"] }),
     model: text().notNull(),
     promptVersion: text("prompt_version").notNull(),
     runId: text("run_id").notNull(),

@@ -18,7 +18,7 @@ import {
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { UseAnotherAccount } from "@zoonk/learner-web/company/use-another-account";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -161,7 +161,7 @@ export function InvitationScreen({
           <p className="wrap-anywhere">
             {t("You’re logged in as {email}.", { email: signedInAs })}
           </p>
-          <UseAnotherAccount nextHref={pageHref} />
+          <UseAnotherAccount isQuiet loginHref={pageHref} />
         </div>
       )}
     </StepPage>

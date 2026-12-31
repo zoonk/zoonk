@@ -123,6 +123,13 @@ async function prepareItem({
         return await prepareIdeaIcon(work, need);
       case "icon": {
         const result = await drawFixIconStep(need);
+
+        if (!result) {
+          const problems = ["The image models refuse to draw this subject."];
+          await failFixMediaStep({ fixId, need, problems });
+          return false;
+        }
+
         return await recordFixMediaStep({ fixId, key: need.key, result });
       }
       case "marks": {

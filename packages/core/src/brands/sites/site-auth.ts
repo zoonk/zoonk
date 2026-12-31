@@ -68,7 +68,7 @@ export async function siteIdentity(request: SiteRequest) {
   return (await isMember({ organizationId, userId: account.user.id })) ? account : null;
 }
 
-async function isMember(organizationUser: { organizationId: string; userId: string }) {
+export async function isMember(organizationUser: { organizationId: string; userId: string }) {
   return (await db.$count(tables.members, matching.members(organizationUser))) > 0;
 }
 

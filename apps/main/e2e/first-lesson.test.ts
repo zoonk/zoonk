@@ -326,7 +326,8 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
   await finishTo(page, page.getByRole("heading", { name: "Lesson 1 done" }));
   await page.getByRole("button", { exact: true, name: "See plan" }).click();
 
-  await expect(page.getByRole("heading", { name: "First steps" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mission done" })).toBeVisible();
+  await expect(page.getByText("First steps", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 

@@ -54,7 +54,7 @@ function renderConversation({
       draft={draft}
       goalId="01a11014-0000-7000-8000-00000000000a"
       greeting="Hi! I'm Zu."
-      identity={{ avatar: null, buddy: null, figure: null, name: "Zu" }}
+      identity={{ avatar: null, figure: null, name: "Zu" }}
       placeholder="Message Zu"
       renderPlanChange={({ change }) => <p data-status={change.status}>Card: {change.reason}</p>}
       renderToolOffer={(offer) => (
@@ -306,7 +306,7 @@ describe("the buddy's conversation", () => {
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
   });
 
-  it("links the app only once the answer's saved text arrives, and opens a block as Today does", async () => {
+  it("links the app only once the answer's saved text arrives, and opens a block as Learn does", async () => {
     const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
     const stream = tutorAnswerStream();
     api.next("answer", () => Promise.resolve(stream.response));

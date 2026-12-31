@@ -113,8 +113,8 @@ export async function GoalsSection() {
           title={<GoalWords goal={goals["school-and-college"]} />}
           tone="sky"
         >
-          <Piece at={[25, 225, 300]} name="planSchool" phone={[25, 205, 300]} />
-          <Cast at={[90, 470, 190, -4]} layer={4} name="zu-happy" phone={[90, 420, 180, -4]} />
+          <Piece at={[25, 225, 300]} name="stageSchool" phone={[25, 211, 300]} />
+          <Cast at={[178, 462, 172, 5]} layer={4} name="zu-happy" phone={[182, 412, 168, 5]} />
         </Poster>
         <Poster
           href={getSolutionHref("learn-anything")}

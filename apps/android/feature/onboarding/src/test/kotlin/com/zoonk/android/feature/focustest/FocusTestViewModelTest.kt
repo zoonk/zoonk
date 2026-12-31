@@ -17,13 +17,14 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.focusSittingOf
 import com.zoonk.android.feature.onboarding.focusTestOf
 import com.zoonk.android.feature.onboarding.placementOf
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanApi
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanChange
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -103,6 +104,7 @@ class FocusTestViewModelTest {
                     override suspend fun startPlacementSitting(
                         session: AuthenticatedSession,
                         goalId: String,
+                        length: PlacementLength?,
                     ): Placement {
                         starts++
                         return answer.await()
@@ -150,7 +152,7 @@ class FocusTestViewModelTest {
     @Test
     fun anAskedStartThatFailedStartsAgainWhenTheLearnerComesBack() = askedStartFailed { _, vm, _ -> vm.also { it.visit.end() } }
 
-    /** A learner who asked for the test, on the level question or Today, never comes back to a spinner with nothing on its way. */
+    /** A learner who asked for the test, on the level question or Learn, never comes back to a spinner with nothing on its way. */
     private fun askedStartFailed(comeBack: TestScope.(FakeOnboardingApi, FocusTestViewModel, SavedStateHandle) -> FocusTestViewModel) =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))

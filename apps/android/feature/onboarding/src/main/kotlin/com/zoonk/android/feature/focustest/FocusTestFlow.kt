@@ -37,16 +37,16 @@ import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.placementtest.TrackFirstQuestion
 import com.zoonk.android.feature.placementtest.asking
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.fillsPage
 import com.zoonk.android.feature.questions.hasPassage
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.api.models.FocusTestSitting
 import kotlinx.coroutines.launch
 
-/** The test opened on a plan the learner already has: its focus sheet once the goal is set up, and whether Today's "Start the test" opened it. */
+/** The test opened on a plan the learner already has: its focus sheet once the goal is set up, and whether Learn's "Start the test" opened it. */
 internal class OnPlan(
     val onChangeFocus: (() -> Unit)?,
     val startOnOpen: Boolean,
@@ -176,7 +176,7 @@ internal fun ColumnScope.FocusTestFlow(
             PlacementWaiting(
                 startFailed = true,
                 run = GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation),
-                onRetry = vm::start,
+                onRetry = { vm.start() },
                 ready = false,
                 onStart = {},
                 pending = vm.busy,
@@ -198,7 +198,6 @@ internal fun ColumnScope.FocusTestFlow(
             if (onboarding) TrackOnboardingQuestion(goalId, "placement")
             FocusTestOffer(
                 test = shown.test,
-                minutes = shown.minutes,
                 onPlan = !onboarding,
                 firstLesson = firstLesson,
                 pressed = vm.pressed,

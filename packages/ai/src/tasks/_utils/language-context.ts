@@ -62,10 +62,12 @@ const BRANDS_LINE =
 
 function formatPackLines({
   country,
+  firstNames,
   locale,
   pack,
 }: {
   country: string;
+  firstNames: boolean;
   locale: SupportedLocale;
   pack: CountryPack;
 }): string[] {
@@ -78,7 +80,7 @@ function formatPackLines({
     `- Place: ${pack.place}`,
     ...(money ? [`- Money: ${money}`] : []),
     `- Numbers, dates and units: ${numbers}; ${pack.units}`,
-    `- Common first names: ${pack.names}`,
+    ...(firstNames ? [`- Common first names: ${pack.names}`] : []),
     `- Cities and places: ${pack.places}`,
     `- Everyday life: ${pack.everydayLife}`,
     `- School: ${pack.school}`,
@@ -132,12 +134,14 @@ function formatReadersLine(country: string): string {
  * reader, so a scene where people talk to each other leaves it out: a stranger at work there may
  * use the polite form a reader never gets. `shared` is false for one learner's own content and for
  * text in the language practiced, set where it's spoken: neither has readers in every country.
+ * `firstNames` is false for text too short to introduce anybody, which copied the names it was given.
  */
 export function formatLocalContext({
+  firstNames = true,
   register = true,
   shared = true,
   ...place
-}: ContentPlace & { register?: boolean; shared?: boolean }): string {
+}: ContentPlace & { firstNames?: boolean; register?: boolean; shared?: boolean }): string {
   const locale = getContentLocale(place.language);
   const settingCountry = resolveContentCountry(place);
 
@@ -148,7 +152,7 @@ export function formatLocalContext({
   const pack = COUNTRY_PACKS[settingCountry];
 
   const lines = pack
-    ? formatPackLines({ country: settingCountry, locale, pack })
+    ? formatPackLines({ country: settingCountry, firstNames, locale, pack })
     : formatDerivedLines({ country: settingCountry, locale });
 
   const variety = getWritingVariety({ country: place.country, locale });

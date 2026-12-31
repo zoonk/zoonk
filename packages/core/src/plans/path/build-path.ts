@@ -4,32 +4,47 @@ import { getKeptBaseChoices, withBaseChoices } from "../path/chosen-bases";
 import { type PlanBase } from "../path/plan-bases";
 import { LEARN_KINDS, isStandIn } from "../path/plan-item-rules";
 import { type ExistingPlanItem } from "../path/plan-items";
-import { type PlanGraph } from "../path/plan-state";
+import { type ChapterMove, type PlanGraph } from "../path/plan-state";
 import { type QueueUnit } from "../path/plan-units";
 import { type SameTitleLinks, withoutRepeatedLessons } from "../path/repeated-lessons";
+import { bringBackMoved, leaveOutChapters, listHeldKeys, readChapterMoves } from "./chapter-moves";
 import { getChapterOrder } from "./chapter-order";
-import { type ChapterOrder, chapterKey } from "./chapter-turns";
+import { type ChapterOrder } from "./chapter-turns";
+import { joinSettled } from "./join-settled";
+import { createRoundOf } from "./lesson-rounds";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
-import { putOpeningFirst } from "./start-lesson";
+import { completesSituation, listSituations } from "./situations";
+import { findStartLesson, putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
 export type BuildPathInput = Omit<TeachingInput, "items"> & {
   bases?: readonly Pick<PlanBase, "choices" | "known" | "skillId">[];
+  /** By lesson key, its place in the course of a language learner who doesn't start from zero. */
+  coursePlaces?: ReadonlyMap<string, number>;
   finishedLessons?: ReadonlyMap<string, Date>;
   heldLessonIds?: ReadonlySet<string>;
   items: readonly ExistingPlanItem[];
   /** The highest stage id the plan ever gave, so a new stage never takes an old one's. */
   lastStage?: number;
+  /** The chapters a change being worked out moves; absent on every other build. */
+  moving?: readonly ChapterMove[];
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
   sameTitleLinks?: SameTitleLinks;
+  /** The plan gets its place in the course now, so what a stage held from before it falls in line. */
+  settlesStart?: boolean;
+  /** What the learner has open, which stays on the path until it's over. */
   startedItemIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
+  /** Of those, the ones that don't hold their place: they wait or leave with their chapter. */
+  waitingItemIds?: ReadonlySet<string>;
 };
 
 export type BuiltPath = {
   graph: PlanGraph;
+  /** The lessons a move of chapters leaves where they are (`listHeldKeys`). */
+  heldKeys: ReadonlySet<string>;
   items: PathItem[];
   lastStage: number;
   settings: BuildPathInput["settings"];
@@ -40,24 +55,22 @@ type Teaching = {
   openingKey?: string | null;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  releasesStages: boolean;
   roundOf: (item: PathItem) => number;
 };
 
-/**
- * A saved checkpoint with neither fact is an older plan's weekly challenge, which has no place on
- * the path.
- */
-function isRetired({ facts, kind }: Pick<PathItem, "facts" | "kind">): boolean {
+/** An older plan's weekly challenge, which has no place on the path. */
+function isRetiredCheckpoint({ facts, kind }: Pick<PathItem, "facts" | "kind">): boolean {
   return kind === "checkpoint" && !facts?.unitCall && !facts?.firstLessonKey;
 }
 
 export function readPathItem(item: ExistingPlanItem): PathItem | null {
-  const { chapterId, completedAt, id, kind, lessonId, skillId, stage, status } = item;
+  const { chapterId, completedAt, id, kind, lessonId, skillId, stageId, status } = item;
   const saved = readPlanItemFacts(item.facts);
   const facts = isStandIn(item) ? { ...saved, offset: saved?.offset ?? 0 } : saved;
-  const identity = { chapterId, facts, id, kind, lessonId, skillId, stage };
+  const identity = { chapterId, facts, id, kind, lessonId, skillId, stageId };
 
-  return isRetired(identity)
+  return isRetiredCheckpoint(identity)
     ? null
     : {
         ...identity,
@@ -69,9 +82,10 @@ export function readPathItem(item: ExistingPlanItem): PathItem | null {
       };
 }
 
-function readSavedItems({ heldLessonIds, items }: BuildPathInput): PathItem[] {
+function readSavedItems({ heldLessonIds, items, moving }: BuildPathInput): PathItem[] {
   return items.flatMap((saved) => {
-    const item = readPathItem(saved);
+    const read = readPathItem(saved);
+    const item = read && bringBackMoved({ item: read, moving });
     const held = item?.lessonId && heldLessonIds?.has(item.lessonId);
 
     return item && !(held && !isWorkFinished(item.status)) ? [item] : [];
@@ -84,7 +98,7 @@ function newItem(completedAt: Date | null) {
     facts: null,
     id: null,
     lessons: null,
-    stage: null,
+    stageId: null,
     status: completedAt ? ("done" as const) : ("todo" as const),
   };
 }
@@ -114,30 +128,10 @@ function toItem({
     lessonId,
     lessons: (finished ? previous.lessons : unit.lessons) ?? null,
     skillId,
-    stage: previous.stage,
+    stageId: previous.stageId,
     status: previous.status,
     title,
   };
-}
-
-function createRoundOf({
-  lessons,
-  rounds,
-  units,
-}: Pick<BuildPathInput, "lessons"> & {
-  rounds: ReadonlyMap<string, number>;
-  units: readonly QueueUnit[];
-}): Teaching["roundOf"] {
-  const unitRounds = new Map(units.map((unit) => [unit.key, unit.round]));
-  const courseRounds = new Map(lessons.map((row) => [row.lessonId, row.courseOrder?.round]));
-  const chapterRounds = new Map(units.map((unit) => [unit.chapterId, unit.round]));
-
-  return (item) =>
-    unitRounds.get(item.key) ??
-    courseRounds.get(item.lessonId ?? "") ??
-    rounds.get(item.skillId ?? "") ??
-    (item.chapterId ? chapterRounds.get(item.chapterId) : undefined) ??
-    0;
 }
 
 function addChosenLessons({
@@ -164,6 +158,13 @@ function addChosenLessons({
   );
 }
 
+function listHoldingItems({
+  startedItemIds = new Set(),
+  waitingItemIds = new Set(),
+}: Pick<BuildPathInput, "startedItemIds" | "waitingItemIds">): Set<string> {
+  return new Set(startedItemIds).difference(waitingItemIds);
+}
+
 function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teaching {
   const isExam = input.goal.kind === "exam";
   const selected = withBaseChoices({ choices: getKeptBaseChoices(input), input });
@@ -179,28 +180,37 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const isStarted = (item: PathItem) =>
     item.id !== null && Boolean(input.startedItemIds?.has(item.id));
 
-  // The lesson written for the learner leads until they skip it.
-  const leads = !saved.some(
-    (item) => item.lessonId === input.startLessonId && item.status === "skipped",
-  );
-
-  // An instrument's course keeps its order, wherever the learner's level starts them.
-  const keepsOrder = Boolean(input.graph.courseOutline?.instrument);
-  const startLessonId = leads && !keepsOrder ? input.startLessonId : null;
-  const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
-  const chosenKeys = new Set(additions.map((item) => item.key));
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
+  const lessonsToTeach = selected.lessons.filter((lesson) => !held(lesson.lessonId));
+  const situations = listSituations(lessonsToTeach);
+
+  const startLessonId = findStartLesson({
+    finishedLessons: input.finishedLessons,
+    isStarted,
+    // An instrument's course keeps its order, wherever the learner's level starts them.
+    lessonId: input.graph.courseOutline?.instrument ? null : input.startLessonId,
+    lessons: lessonsToTeach,
+    saved,
+    situations,
+  });
+
   const previous = new Map(saved.map((item) => [item.key, item]));
 
   const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
-    input: {
-      ...selected,
-      lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
-      startLessonId,
-    },
+    input: { ...selected, lessons: lessonsToTeach, startLessonId },
     preserveCourseOrder: !isExam,
   });
 
+  // A lesson added by hand before the plan had its whole situation goes in its place there.
+  const inPlace = new Set(
+    units.flatMap(({ chapterId, key }) => (situations.has(chapterId ?? "") ? [key] : [])),
+  );
+
+  const additions = saved.filter(
+    ({ key, lessonId }) => lessonId && included.has(lessonId) && !inPlace.has(key),
+  );
+
+  const chosenKeys = new Set(additions.map((item) => item.key));
   const planned = new Set(input.graph.skills.map((skill) => skill.skillId));
 
   // A lesson under way stays until it's over, and a skipped one stays where it was for Add back
@@ -222,6 +232,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const unique = withoutRepeatedLessons({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
     sameTitleLinks: input.sameTitleLinks ?? new Map(),
+    situations,
     units: putOpeningFirst({ lessonId: startLessonId, units }),
   });
 
@@ -233,7 +244,12 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
   );
 
-  const roundOf = createRoundOf({ lessons: input.lessons, rounds, units: teach });
+  const roundOf = createRoundOf({
+    lessons: input.lessons,
+    situations,
+    topicRounds: rounds,
+    units: teach,
+  });
 
   const toLesson = (item: PathItem): BuiltLesson => {
     const round = roundOf(item);
@@ -253,9 +269,16 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   });
 
   const [lead] = teach;
+  const holding = listHoldingItems(input);
+
+  const lessons = leaveOutChapters({
+    chapterMoves: readChapterMoves(input),
+    items: addChosenLessons({ additions, lessons: path }),
+    started: new Set(saved.flatMap(({ id, key }) => (id && holding.has(id) ? [key] : []))),
+  });
 
   return {
-    lessons: addChosenLessons({ additions, lessons: path }),
+    lessons,
     openingKey: startLessonId && lead?.lessonId === startLessonId ? lead.key : null,
     order: getChapterOrder({
       goal: input.goal,
@@ -265,6 +288,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       skills: ordered,
     }),
     prerequisites,
+    releasesStages: completesSituation({ lessons, saved, situations }),
     roundOf,
   };
 }
@@ -284,47 +308,13 @@ function listStudiedSkills({
   );
 }
 
-function visitOf(item: BuiltLesson): string {
-  return `${item.round}:${chapterKey(item)}`;
-}
-
-/**
- * A finished or skipped lesson keeps its place among its chapter's other lessons; one of a chapter
- * with nothing else to teach comes before its round's lessons.
- */
-function joinSettled({
-  saved,
-  settled,
-  taught,
-}: {
-  saved: readonly PathItem[];
-  settled: readonly BuiltLesson[];
-  taught: readonly BuiltLesson[];
-}): BuiltLesson[] {
-  const places = new Map(saved.map((item, index) => [item.key, index]));
-  const placeOf = (item: BuiltLesson) => places.get(item.key) ?? Infinity;
-  const visits = new Set(taught.map((item) => visitOf(item)));
-  const alone = settled.filter((item) => !visits.has(visitOf(item)));
-
-  const lessons = [...alone, ...taught].toSorted((a, b) => a.round - b.round);
-
-  for (const item of settled.filter((row) => visits.has(visitOf(row)))) {
-    const isVisit = (row: BuiltLesson) => visitOf(row) === visitOf(item);
-    const next = lessons.findIndex((row) => isVisit(row) && placeOf(row) > placeOf(item));
-    const last = lessons.findLastIndex((row) => isVisit(row));
-
-    lessons.splice(next === -1 ? last + 1 : next, 0, item);
-  }
-
-  return lessons;
-}
-
 /** An explanation with no graph holds the lessons it was written with. */
 function keepSavedLessons(saved: readonly PathItem[]): Teaching {
   return {
     lessons: saved.filter((item) => item.kind === "lesson").map((item) => ({ ...item, round: 0 })),
     order: { kind: "explain" },
     prerequisites: new Map(),
+    releasesStages: false,
     roundOf: () => 0,
   };
 }
@@ -339,11 +329,14 @@ export function buildPath(input: BuildPathInput): BuiltPath {
 
   const { items, lastStage } = placePathStages({
     ...teaching,
+    chapterMoves: readChapterMoves(input),
+    coursePlaces: input.coursePlaces,
     lastStage: input.lastStage,
     // Only a company's plan ends inside its course: it's one short path to one need.
-    oneStage: Boolean(input.graph.courseOutline?.endChapterId),
+    oneFight: Boolean(input.graph.courseOutline?.endChapterId),
+    releasesStages: teaching.releasesStages || input.moving !== undefined || input.settlesStart,
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
-    startedItemIds: input.startedItemIds,
+    startedItemIds: listHoldingItems(input),
     studiedSkillIds: listStudiedSkills({
       items: [...saved, ...teaching.lessons],
       lessons: input.lessons,
@@ -351,5 +344,11 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     unitCallMinutes: input.unitCallMinutes,
   });
 
-  return { graph: input.graph, items, lastStage, settings: input.settings };
+  return {
+    graph: input.graph,
+    heldKeys: listHeldKeys(input.lessons),
+    items,
+    lastStage,
+    settings: input.settings,
+  };
 }

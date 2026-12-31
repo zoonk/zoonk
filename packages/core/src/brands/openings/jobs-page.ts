@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -11,6 +11,7 @@ import { fetchDocument, toSourceUrl } from "../../library/sources/fetch-document
 import { getBrandEditor } from "../_utils/brand-actor";
 import { sitePageTags } from "../sites/get-site";
 import { findSubscribedBrands } from "../sites/subscription";
+import { getLastOverDay } from "./_utils/opening-facts";
 import {
   MAX_JOBS_PAGE_BYTES,
   findBoardLinks,
@@ -81,16 +82,22 @@ export async function saveJobsPage({
   return { organizationId: id, status: "saved" as const };
 }
 
-/** Companies whose jobs page nobody read today. Reading is for companies that pay for their page. */
-export async function listDueJobsPages(): Promise<string[]> {
+/**
+ * Companies whose jobs page nobody read today, or whose jobs were all added by hand and may still owe
+ * a translation. Both are for companies that pay for their page.
+ */
+export async function listDueJobs(): Promise<string[]> {
   const due = new Date(Date.now() - MS_PER_DAY);
 
   const sites = await db.query.brandSites.findMany({
     columns: { organizationId: true },
     where: {
-      OR: [{ jobsReadAt: { isNull: true } }, { jobsReadAt: { lte: due } }],
+      OR: [
+        { jobsReadAt: { isNull: true }, jobsUrl: { isNotNull: true } },
+        { jobsReadAt: { lte: due }, jobsUrl: { isNotNull: true } },
+        { jobsUrl: { isNull: true }, organization: { brandOpenings: { status: "open" } } },
+      ],
       claimedAt: { isNotNull: true },
-      jobsUrl: { isNotNull: true },
       removedAt: { isNull: true },
     },
   });
@@ -168,13 +175,19 @@ export async function readJobsPage(
     return { due: [], listed: null };
   }
 
-  const fresh = await db.query.sources.findMany({
-    columns: { url: true },
-    where: {
-      fetchedAt: { gt: new Date(jobsReadAt.getTime() - MS_PER_WEEK) },
-      identityKey: { in: listed.map((url) => getPostingKey({ organizationId, url })) },
-    },
-  });
+  const [fresh, unread] = await Promise.all([
+    db.query.sources.findMany({
+      columns: { url: true },
+      where: {
+        fetchedAt: { gt: new Date(jobsReadAt.getTime() - MS_PER_WEEK) },
+        identityKey: { in: listed.map((url) => getPostingKey({ organizationId, url })) },
+      },
+    }),
+    db.query.brandOpenings.findMany({
+      columns: { postingUrl: true },
+      where: { linesSourceHash: { isNull: true }, organizationId, postingUrl: { in: listed } },
+    }),
+  ]);
 
   foundRow(
     await db
@@ -185,6 +198,12 @@ export async function readJobsPage(
   );
 
   const known = new Set(jobsHash === site.jobsHash ? fresh.map((row) => row.url) : []);
+
+  // The text saved for a job nobody read line by line may run all its lines into one.
+  for (const { postingUrl } of unread) {
+    known.delete(postingUrl);
+  }
+
   return { due: listed.filter((url) => !known.has(url)), listed };
 }
 
@@ -209,4 +228,17 @@ export async function closeMissingOpenings({
   }
 
   return count;
+}
+
+/** Jobs whose last day to apply is over, the ones added by hand included. */
+export async function closePastOpenings(): Promise<void> {
+  const closed = await db
+    .update(tables.brandOpenings)
+    .set({ status: "closed" })
+    .where(
+      matching.brandOpenings({ closesOn: { lte: getLastOverDay(new Date()) }, status: "open" }),
+    )
+    .returning({ organizationId: tables.brandOpenings.organizationId });
+
+  revalidateCourseContent(closed.flatMap(({ organizationId }) => sitePageTags(organizationId)));
 }

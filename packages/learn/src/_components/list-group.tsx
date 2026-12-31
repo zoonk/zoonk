@@ -112,11 +112,13 @@ export function ListRowIconLink({
   href,
   icon,
   title,
+  trailing,
 }: {
   className?: string;
   href: string;
   icon: React.ReactNode;
   title: string;
+  trailing?: React.ReactNode;
 }) {
   return (
     <ListRowLink className={className} href={href}>
@@ -126,6 +128,7 @@ export function ListRowIconLink({
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
+      {trailing && <ListRowTrailing>{trailing}</ListRowTrailing>}
     </ListRowLink>
   );
 }
@@ -217,7 +220,7 @@ export function ListRowIcon({ className, ...props }: React.ComponentProps<"span"
     <span
       aria-hidden="true"
       className={cn(
-        "text-muted-foreground flex size-4 shrink-0 items-center justify-center [&_svg]:size-4",
+        "text-muted-foreground flex size-(--row-icon,1rem) shrink-0 items-center justify-center [&_svg]:size-4",
         MARK_ALIGN_CLASS,
         className,
       )}

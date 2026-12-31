@@ -40,9 +40,11 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.MockEntryButton
 import com.zoonk.android.feature.mock.mockEntryRoute
-import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPaperSection
+import com.zoonk.android.feature.stages.examStanding
+import com.zoonk.android.feature.stages.nextStop
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -66,13 +68,13 @@ import java.util.UUID
 fun ExamScreen(
     app: AppContainer,
     navigator: AppNavigator,
-    opensAtSpeaking: Boolean = false,
+    section: AppRoute.Exam.Section? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goalId = summary.value?.planGoal?.id
 
     if (goalId != null) {
-        key(goalId) { GoalExam(goalId, app, navigator, opensAtSpeaking = opensAtSpeaking) }
+        key(goalId) { GoalExam(goalId, app, navigator, section = section) }
         return
     }
 
@@ -81,7 +83,7 @@ fun ExamScreen(
         when {
             summary is LoadState.Failed -> LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
             summary.value == null -> PageLoading()
-            else -> NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) })
+            else -> NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) })
         }
     }
 }
@@ -91,7 +93,7 @@ internal fun GoalExam(
     goalId: UUID,
     app: AppContainer,
     navigator: AppNavigator,
-    opensAtSpeaking: Boolean = false,
+    section: AppRoute.Exam.Section? = null,
 ) {
     val exam = app.exams.exam[goalId]
     val mocks = app.mocks.options[goalId]
@@ -103,14 +105,21 @@ internal fun GoalExam(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     TrackBarEdge(listState)
-    val refresh: () -> Unit = { listOf(exam, mocks).forEach { scope.launch { it.refresh() } } }
+    val refresh: () -> Unit = {
+        listOf(exam, mocks, app.plans.progress[goalId], app.plans.syllabus[goalId]).forEach { scope.launch { it.refresh() } }
+    }
     val loaded = state.value
-    // Main's `?section=speaking`: once, as the exam first shows, its Speaking section is at the top.
-    var landed by rememberSaveable { mutableStateOf(!opensAtSpeaking) }
+    var landed by rememberSaveable { mutableStateOf(section == null) }
     LaunchedEffect(loaded != null) {
         if (landed || loaded == null) return@LaunchedEffect
         landed = true
-        speakingItem(loaded)?.let { listState.scrollToItem(it) }
+        val target =
+            when (section) {
+                AppRoute.Exam.Section.Speaking -> ExamSection.Speaking
+                AppRoute.Exam.Section.Result -> ExamSection.Result
+                null -> return@LaunchedEffect
+            }
+        examSections(loaded).indexOf(target).takeIf { it >= 0 }?.let { listState.scrollToItem(it + 1) }
     }
 
     val runningId =
@@ -146,7 +155,7 @@ internal fun GoalExam(
 
                 current is LoadState.Failed || current is LoadState.Empty -> {
                     NotFoundMessage(
-                        onGoHome = { navigator.showRoot(AppTab.Today) },
+                        onGoHome = { navigator.showRoot(AppTab.Learn) },
                     )
                 }
 
@@ -190,6 +199,13 @@ private fun ExamPage(
     listState: LazyListState,
 ) {
     val sheets = rememberExamSheets()
+    val progress by app.plans.progress[exam.goalId].collectShown()
+    val syllabus by app.plans.syllabus[exam.goalId].collectShown()
+    val next = app.home.nextStop(exam.goalId)
+    val preparation: (@Composable () -> Unit)? =
+        examStanding(exam.goalId, progress.value, syllabus.value)?.let { standing ->
+            { ExamPreparationRow(standing, next, syllabus.value?.subjects.orEmpty(), navigator, sheets.preparation) }
+        }
     // The day before, on the day and after it, the exam leads the page and the mock exams are one row.
     val entry = exam.isLastDays && options?.options?.isNotEmpty() == true
     val mocks: (@Composable () -> Unit)? =
@@ -201,7 +217,7 @@ private fun ExamPage(
     val aside: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
             if (!exam.isLastDays) ExamSubjects(exam)
-            ExamAboutRows(exam, sheets, mocks)
+            ExamAboutRows(exam, preparation, sheets, mocks)
         }
     }
 
@@ -234,7 +250,6 @@ private fun examSections(exam: ExamView): List<ExamSection> =
     }
 
 /** The Speaking section's item, after the hero; null when the exam has none. */
-private fun speakingItem(exam: ExamView): Int? = examSections(exam).indexOf(ExamSection.Speaking).takeIf { it >= 0 }?.plus(1)
 
 private fun LazyListScope.examSections(
     exam: ExamView,
@@ -283,10 +298,8 @@ private fun ExamSpeaking(
         SpeakingPaperSection(
             paper = paper,
             goalId = exam.goalId,
-            openTask = null,
             open = navigator::open,
             openWeb = { openWebPage(context, it) },
-            from = FROM_EXAM,
         )
     } else if (speakingMock != null) {
         SpeakingMockCard(
@@ -294,7 +307,6 @@ private fun ExamSpeaking(
             exam.goalId,
             exam.speakingMockPaused,
             open = navigator::open,
-            from = FROM_EXAM,
         )
     }
 }
@@ -325,5 +337,3 @@ private fun MocksRow(
 /** The day before, on the day and after it, a mock exam isn't the page's main action. */
 internal val ExamView.isLastDays: Boolean
     get() = stage == ExamView.Stage.DAY_BEFORE || stage == ExamView.Stage.EXAM_DAY || stage == ExamView.Stage.AFTER_EXAM
-
-private const val FROM_EXAM = "exam"

@@ -4,7 +4,7 @@ import { type AdminReviewFlag, listOpenReviewFlags } from "@/data/review-flags/l
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, toWords } from "@/lib/format";
 import { getItemLabel } from "@/lib/item-label";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { ReviewFlagActions } from "./review-flag-actions";
 
 const LINK_CLASS = "hit-area relative underline-offset-3 hover:underline";

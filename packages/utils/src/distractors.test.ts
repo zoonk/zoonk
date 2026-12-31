@@ -31,6 +31,15 @@ describe(sanitizeDistractors, () => {
     ).toStrictEqual(["boa tarde", "bom dia", "até amanhã"]);
   });
 
+  it("keeps a whole greeting as one word in a script without spaces, and drops a sentence", () => {
+    expect(
+      sanitizeDistractors({
+        distractors: ["ありがとうございます", "ごはん を食べてから学校へ行きます"],
+        input: "すみません",
+      }),
+    ).toStrictEqual(["ありがとうございます"]);
+  });
+
   it("drops phrase distractors for sentence word-bank inputs", () => {
     expect(
       sanitizeDistractors({

@@ -12,6 +12,8 @@ enum SetupWait: Equatable {
     case notice
   }
 
+  /// What holds lesson 1, so nothing here is worth waiting for.
+  case held(HelpLimit, GenerationWait.FirstLesson?)
   case lesson(LessonPhase)
   case lessonReady(GenerationWait.FirstLesson)
   case plan(PlanPhase)
@@ -30,11 +32,13 @@ enum SetupWait: Equatable {
 
   init(
     firstLesson: GenerationWait.FirstLesson?, plan: PlanReadiness, stop: GenerationFailure?,
-    planRevealed: Bool = false
+    planRevealed: Bool = false, limit: HelpLimit? = nil
   ) {
     let status = firstLesson.map(FirstLessonStatus.init)
 
-    if plan.isDone, planRevealed || status == nil || status == .done || status == .stopped {
+    if let limit, !(plan.isDone && planRevealed) {
+      self = .held(limit, firstLesson)
+    } else if plan.isDone, planRevealed || status == nil || status == .done || status == .stopped {
       self = .planReady
     } else if let firstLesson, status == .ready {
       self = .lessonReady(firstLesson)
@@ -66,18 +70,23 @@ enum SetupWait: Equatable {
       if case .lessonReady = opened { nil } else { .lessonOne }
     case .planReady:
       opened == .planReady ? nil : .plan
-    case .lesson, .plan, .stopped:
+    case .held, .lesson, .plan, .stopped:
       nil
     }
   }
 
   /// Main's `LESSON_ONE_SECONDS`: how long each kind's lesson 1 usually takes after its goal is
-  /// made.
-  static func lessonOneSeconds(_ kind: Components.Schemas.PathGoal.KindPayload) -> Double {
-    switch kind {
-    case .exam: 240
-    case .learn, .language, .explain, .unrecognized: 120
-    }
+  /// made, or the guide's own estimate when that's longer.
+  static func lessonOneSeconds(
+    _ kind: Components.Schemas.PathGoal.KindPayload, preparationMinutes: Int? = nil
+  ) -> Double {
+    let usual: Double =
+      switch kind {
+      case .exam: 240
+      case .learn, .language, .explain, .unrecognized: 120
+      }
+
+    return max(usual, Double(preparationMinutes ?? 0) * 60)
   }
 }
 
@@ -98,6 +107,23 @@ enum FirstLessonStatus: Equatable {
     } else {
       self = .writing
     }
+  }
+}
+
+extension GoalOnboarding {
+  /// What holds lesson 1 before the learner tries it, dropped once its day has come.
+  func lessonLimit(now: Date = .now) -> HelpLimit? {
+    guard let limit = guide.lesson.hold?.limit,
+      let tier = LearnerTier(rawValue: limit.tier.rawValue)
+    else { return nil }
+
+    let held = HelpLimit.reached(
+      period: limit.period.rawValue, tier: tier, availableAt: limit.availableAt)
+    return held.isOpen(at: now) ? nil : held
+  }
+
+  func playsReady(_ allowance: PlanAllowance?) -> Bool {
+    guide.lesson.hold?.playsReady == true || allowance?.unfinishedLesson != nil
   }
 }
 

@@ -20,7 +20,7 @@ export async function getLessonsMetadata(): Promise<Metadata> {
 async function LessonsBar() {
   const t = await getExtracted();
 
-  return <LearnPageBar back={{ href: "/today" }} root title={t("Your lessons")} />;
+  return <LearnPageBar back={{ href: "/practice" }} root title={t("Your lessons")} />;
 }
 
 async function LessonsBody() {

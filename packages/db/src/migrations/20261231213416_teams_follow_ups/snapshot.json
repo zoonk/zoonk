@@ -1,0 +1,80 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "13aaef5b-149f-4c05-9bcf-01778c358bd3",
+  "prevIds": [
+    "0c9bed8c-8e06-4270-bb44-d798ae5f2e8e",
+    "d92e9086-30ea-43e9-b876-fc1009e75d6c",
+    "53407209-83c0-4ee8-b2f1-9c63c65c3665",
+    "c93bd37d-2986-4559-9bd2-30b93cdf8947"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "FollowUpKind"],
+      "writes": ["s|enum|public.FollowUpKind"],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"FollowUpKind\"]",
+      "set": {
+        "values": [
+          "place_exam_skills",
+          "refresh_path",
+          "prepare_goal",
+          "prepare_goal_lessons",
+          "judge_goal_audience",
+          "prepare_mock_supply",
+          "prepare_placement_items",
+          "prepare_level_test_bank",
+          "replenish_level_test_checks",
+          "rebuild_goal_curriculum",
+          "write_lesson",
+          "write_second_take",
+          "classify_mistake_cause",
+          "find_mistake_pattern",
+          "suggest_profile_tools",
+          "draw_tutor_figure",
+          "remember_onboarding",
+          "check_fact_sensitivity",
+          "voice_word",
+          "check_speech_clip",
+          "grade_mock_essays",
+          "write_speaking_paper",
+          "review_alphabet_lesson",
+          "check_upload_visibility",
+          "read_upload",
+          "answer_research_upload",
+          "end_web_plus_beside_store",
+          "ask_to_cancel_second_store_plus",
+          "settle_session_day",
+          "settle_test_out_plans",
+          "expire_person_page",
+          "find_role_brands",
+          "keep_google_photo",
+          "make_chapter_mind_map",
+          "make_mind_map",
+          "prepare_content_fix_media",
+          "voice_content_fix",
+          "write_sentence_orders",
+          "update_lessons_showing",
+          "catch_up_mock_replan",
+          "settle_mock",
+          "research_goal",
+          "repair_exam_graph_plans",
+          "read_brand_document",
+          "write_brand_course",
+          "rewrite_lessons",
+          "read_jobs_page",
+          "write_academy",
+          "teams",
+          "remove_files"
+        ]
+      }
+    }
+  ]
+}

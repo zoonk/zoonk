@@ -8,11 +8,11 @@ import {
   type BuddyConversation,
   type BuddyConversationList,
 } from "@zoonk/learn/buddies/buddy-screen";
-import { safeAsync } from "@zoonk/utils/error";
 import { currentVisit, onNavigationStart } from "@zoonk/utils/page-visit";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "../i18n/navigation";
-import { getFromBrowser, sendFromBrowser } from "../lib/api/browser-api";
+import { sendFromBrowser } from "../lib/api/browser-api";
+import { readFromBrowser } from "../lib/api/read-from-browser";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
 
@@ -26,26 +26,20 @@ const BLANK_PAGE = /\/buddy(?:\/new)?\/?$/u;
 
 const CONVERSATION_PAGE = /\/buddy\/[^/]+\/?$/u;
 
-async function readOlder({
+function readOlder({
   cursor,
   goalId,
 }: {
   cursor: string;
   goalId: string;
 }): Promise<OlderConversations | null> {
-  const contract = safeAsync(() => import("@zoonk/core/lesson-questions/contract"));
-
-  const response = await getFromBrowser(
+  return readFromBrowser(
     `/v1/goals/${encodeURIComponent(goalId)}/buddy/conversations?cursor=${encodeURIComponent(cursor)}`,
+    () =>
+      import("@zoonk/core/lesson-questions/contract").then(
+        ({ buddyConversationsSchema }) => buddyConversationsSchema,
+      ),
   );
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const { data: body } = await safeAsync<unknown>(() => response.json());
-  const { data: schemas } = await contract;
-  return schemas?.buddyConversationsSchema.safeParse(body).data ?? null;
 }
 
 function newestFirst(left: BuddyConversation, right: BuddyConversation) {

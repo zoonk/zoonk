@@ -20,6 +20,7 @@ import { countPracticedMistakes } from "../../sessions/missions/practice-mistake
 import { QUESTION_CAP } from "../../sessions/question-cap";
 import { getMistakesKey } from "../day-keys";
 import { type GoalStop } from "../goal-next-contract";
+import { hadEasyRoundToday } from "./easy-round";
 import { type ActiveBlock, type PathFacts, type StopClient } from "./path-facts";
 import { type StopBlockData } from "./stop-block-plan";
 import { toMistakesStop } from "./stop-view";
@@ -251,6 +252,10 @@ export async function loadDailyMistakes({
   if (block) {
     const answered = await countServed({ block, client, goal });
     return toMistakesStop({ answered, block, key, questions: block.payload.mistakeIds.length });
+  }
+
+  if (await hadEasyRoundToday({ client, facts, goal })) {
+    return null;
   }
 
   const inputs = await loadMistakesInputs({ goal, readPlan });

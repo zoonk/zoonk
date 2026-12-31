@@ -77,7 +77,7 @@ data class ComposerNote(
 )
 
 /**
- * The material in a goal box, shared by Start and the study request on Today. Its requests belong to the host's [visit];
+ * The material in a goal box, shared by Start and the study request on Learn. Its requests belong to the host's [visit];
  * [onSaved] gets the box's chips after each change, for the host's saved state to keep across a reclaimed process. Held
  * text and links are kept on the device until they're registered or leave the box, since a paste can be 200,000
  * characters, past what saved state carries; [restored] chips that were held show as being added until they're read back.

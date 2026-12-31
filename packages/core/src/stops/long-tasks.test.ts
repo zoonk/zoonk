@@ -53,7 +53,7 @@ async function examGoalFixture({
 
   await db
     .update(tables.items)
-    .set({ examBlueprintId: blueprint.id, mockOnly: plus })
+    .set({ examBlueprintId: blueprint.id, heldFor: plus ? "mock" : null })
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
   if (plus) {
@@ -72,8 +72,8 @@ async function examGoalFixture({
   return { ...fixture, nextLessonKey: `lesson:${next.lessonId}` };
 }
 
-describe("a long task between two blocks", () => {
-  it("offers the mock before the next block, and a skip passes it for good", async () => {
+describe("a long task between two stages", () => {
+  it("offers the mock before the next stage, and a skip passes it for good", async () => {
     freezeClock(PATH_NOW);
     const { goal, nextLessonKey } = await examGoalFixture({ plus: true });
     const next = await readNext(goal.id);
@@ -82,7 +82,7 @@ describe("a long task between two blocks", () => {
       block: { kind: "longTask", subject: null, title: null },
       following: { lessons: 3, title: "Algebra 2" },
       nextKey: MOCK_KEY,
-      stage: { lessonsDone: 6, number: 2 },
+      stage: { lessonsDone: 0, number: 6 },
     });
 
     expect(next.block.stops).toMatchObject([

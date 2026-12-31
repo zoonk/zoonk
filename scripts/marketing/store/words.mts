@@ -24,6 +24,7 @@ export function readCaptions(directory: string, market: StoreMarket) {
 
   if (market === "pt-PT") {
     captions.plan = ["O teu objetivo.", "O teu plano."];
+    captions.progress = ["Vê até onde", "chegaste"];
     captions.retry = ["Tenta", "de novo"];
     captions.speaking = ["Pratica", "inglês"];
     captions.intro = ["Treina como", "arrendar casa"];

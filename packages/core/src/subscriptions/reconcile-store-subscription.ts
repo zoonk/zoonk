@@ -1,4 +1,7 @@
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
+import {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  getActiveSubscriptionQuery,
+} from "@zoonk/auth/active-subscription";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { readStorePurchaseLocale } from "@zoonk/auth/stripe/duplicate-plus-emails";
 import {
@@ -17,7 +20,7 @@ import { getCertificatesCacheTag, getUserSubscriptionCacheTag } from "../cache/t
 import { type FollowUp } from "../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { owePlusMocks } from "./owe-plus-mocks";
+import { owePlusEnd, owePlusStart } from "./owe-plus-change";
 import { StoreSubscriptionChangedError } from "./store-subscription-changed-error";
 import { updateSubscriptionVersion } from "./update-subscription-version";
 
@@ -202,13 +205,18 @@ async function findPlusSettlements(
   { chain, existing }: { chain: Subscription | undefined; existing: Subscription | undefined },
 ): Promise<FollowUp[]> {
   if (!chain || !isActiveStoreSubscription(chain)) {
+    // A store says a period ran out only after it did, so this asks what we had saved, not the clock.
+    if (existing && isOpen(existing)) {
+      await owePlusEnd(tx, existing.referenceId);
+    }
+
     return [];
   }
 
   const startsPlus = !existing || !isActiveStoreSubscription(existing);
 
   if (startsPlus) {
-    await owePlusMocks(tx, chain.referenceId);
+    await owePlusStart(tx, chain.referenceId);
   }
 
   const { orderBy, where } = getActiveSubscriptionQuery({
@@ -328,12 +336,16 @@ export async function endStoreSubscription(subscription: Subscription) {
 
   const ended = await writeLearnerChange(
     { planInputs: true, userId: subscription.referenceId },
-    (tx) =>
-      updateSubscriptionVersion(tx, {
+    async (tx) => {
+      const saved = await updateSubscriptionVersion(tx, {
         data: getEndedData({ endedAt, signedAt: endedAt }),
         id: subscription.id,
         signedAt: subscription.providerSignedAt,
-      }),
+      });
+
+      await owePlusEnd(tx, subscription.referenceId);
+      return saved;
+    },
   );
 
   revalidateCacheTags([getUserSubscriptionCacheTag(subscription.referenceId)]);
@@ -362,6 +374,10 @@ export async function reconcileStoreSubscription(
   return subscription;
 }
 
+function isOpen({ endedAt, status }: Subscription): boolean {
+  return endedAt === null && status !== null && ACTIVE_SUBSCRIPTION_STATUSES.includes(status);
+}
+
 /**
  * Whether a reconciled store row grants access now. Apple's lapses at its period end; Google keeps
  * a renewing subscription through its renewal (and the silent grace after a failed payment) until
@@ -372,9 +388,7 @@ export function isActiveStoreSubscription(subscription: Subscription, now = new 
     subscription.provider === "google" && !subscription.cancelAtPeriodEnd;
 
   return Boolean(
-    subscription.status &&
-    ["active", "trialing"].includes(subscription.status) &&
-    subscription.endedAt === null &&
+    isOpen(subscription) &&
     (isRenewingGooglePlay || (subscription.periodEnd && subscription.periodEnd > now)),
   );
 }

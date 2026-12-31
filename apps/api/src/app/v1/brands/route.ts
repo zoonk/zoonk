@@ -4,7 +4,8 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { brandListQuerySchema } from "@/lib/openapi/schemas/brands";
 import { createPaginatedResponse, decodeCursor } from "@/lib/pagination";
 import { readQueryParams } from "@/lib/request-input";
-import { searchBrands } from "@zoonk/core/brands/directory/list-brands";
+import { withBrandKind } from "@/lib/store-brands";
+import { searchBrands, toSummary } from "@zoonk/core/brands/directory/list-brands";
 import { NextResponse } from "next/server";
 
 async function listBrands(request: Request) {
@@ -21,9 +22,7 @@ async function listBrands(request: Request) {
     withApiImageUrls(
       createPaginatedResponse({
         hasMore: brands.length > offset + limit,
-        items: brands
-          .slice(offset, offset + limit)
-          .map(({ isListed: _isListed, productNames: _productNames, ...brand }) => brand),
+        items: brands.slice(offset, offset + limit).map((brand) => withBrandKind(toSummary(brand))),
         offset,
       }),
     ),

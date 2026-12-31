@@ -90,7 +90,11 @@ export async function getStudyBlockStory(input: {
         timeZone: await getStudyTimeZone({ goal: owned.session.goal, timeZone: input.timeZone }),
         userId,
       }),
-      { language: getGoalContentLanguage(owned.session.goal), userId },
+      {
+        language: getGoalContentLanguage(owned.session.goal),
+        learnerText: ["displayName"],
+        userId,
+      },
     ),
   };
 }

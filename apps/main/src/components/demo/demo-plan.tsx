@@ -1,76 +1,27 @@
 "use client";
 
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
-import {
-  NO_TODAY_HOST_NOTICES,
-  type TodayActions,
-  TodayScreenContext,
-} from "@zoonk/learn/today/today-context";
-import { TodayHeading } from "@zoonk/learn/today/today-heading";
-import { TodayPathStage } from "@zoonk/learn/today/today-path-stage";
-import { TodaySet } from "@zoonk/learn/today/today-set";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { HomeContext } from "@zoonk/learn/home/home-context";
+import { HomeList } from "@zoonk/learn/home/home-list";
+import { HomeMain } from "@zoonk/learn/home/home-screen";
+import { STILL_HOME_ACTIONS } from "@zoonk/learn/home/still-home-actions";
 
-const nothing = () => Promise.resolve(false);
-
-/** Today's own actions, none of which does anything on a demo: nothing is saved or started. */
-const DEMO_TODAY_ACTIONS: TodayActions = {
-  acceptNextLevel: nothing,
-  archiveGoal: nothing,
-  chooseExamOption: () => Promise.resolve(null),
-  collectionHref: "#",
-  courseHref: () => "#",
-  dismissFocusTest: nothing,
-  examHref: "#",
-  keepStudying: nothing,
-  lessonAgainHref: () => "#",
-  lessonsHref: "#",
-  missionLinks: {
-    hrefs: {
-      areaPractice: () => "#",
-      buddy: "#",
-      call: () => "#",
-      mistakePractice: "#",
-      mockChooser: "#",
-      pronunciation: "#",
-    },
-    openStop: nothing,
-  },
-  mistakesHref: "#",
-  open: () => ({ href: "#" }),
-  prepare: nothing,
-  readLesson: () => Promise.resolve(null),
-  readWeeklyRecap: () => Promise.resolve(null),
-  refresh: () => null,
-  reread: () => null,
-  retryRebuild: nothing,
-  skip: nothing,
-  startFocusTest: nothing,
-  undoExamChoice: nothing,
-};
-
-/** A plan's next lessons as the learner's Today draws them: its stage, then its block. */
-export function DemoPlan({ today }: { today: GoalTodayView }) {
+/** A plan's next lessons as Learn draws them: the road, the stage with its next lesson first, and the mistakes waiting. */
+export function DemoPlan({ learn }: { learn: GoalLearnView }) {
   return (
-    <TodayScreenContext
+    <HomeContext
       value={{
-        actions: DEMO_TODAY_ACTIONS,
+        actions: STILL_HOME_ACTIONS,
         buddy: null,
-        notices: NO_TODAY_HOST_NOTICES,
-        preparing: false,
-        today,
+        hostRows: { pronunciation: null, uploadRequest: null },
+        learn,
+        person: null,
+        rereading: false,
       }}
     >
       <div className="pb-6">
-        <TodayHeading />
-        {today.next.status === "study" && today.next.stage && today.next.stage.lessonsTotal > 0 && (
-          <TodayPathStage className="mt-7" next={today.next} stage={today.next.stage} />
-        )}
-        {today.next.status === "study" && (
-          <div className="mt-7">
-            <TodaySet next={today.next} />
-          </div>
-        )}
+        <HomeMain picked={null}>{learn.quiet && <HomeList />}</HomeMain>
       </div>
-    </TodayScreenContext>
+    </HomeContext>
   );
 }

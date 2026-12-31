@@ -4,7 +4,7 @@ import {
   checkLessonQuality,
 } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
-import { toAlphabetLessonCheck } from "@zoonk/core/library/language/alphabet/alphabet-lesson-check";
+import { toReadingLessonCheck } from "@zoonk/core/library/language/reading/reading-lesson-check";
 import {
   checkWrittenLesson,
   toReviewedLesson,
@@ -25,14 +25,15 @@ type ModelOptions = Pick<CheckLessonQualityParams, "model" | "reasoning" | "useF
 const WRITER_MODEL = "openai/gpt-6-sol";
 const ALPHABET_WRITER_MODEL = "openai/gpt-6-luna";
 
-function reviewAlphabetLesson({
+function reviewReadingLesson({
   alphabet,
   learnerLanguage,
   targetLanguage,
+  words,
   ...options
 }: AlphabetCheckInput & ModelOptions) {
   return checkLessonQuality({
-    ...toAlphabetLessonCheck({ learnerLanguage, lesson: alphabet, targetLanguage }),
+    ...toReadingLessonCheck({ learnerLanguage, lesson: alphabet, targetLanguage, words }),
     country: null,
     ...options,
     writerModel: ALPHABET_WRITER_MODEL,
@@ -83,7 +84,7 @@ function reviewLesson(
     });
   }
 
-  return "alphabet" in input ? reviewAlphabetLesson(input) : reviewWrittenLesson(input);
+  return "alphabet" in input ? reviewReadingLesson(input) : reviewWrittenLesson(input);
 }
 
 export const lessonQualityCheckTask: Task<

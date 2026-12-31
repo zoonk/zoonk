@@ -9,6 +9,7 @@ import {
   questionUnitSchema,
   questionVisualSchema,
 } from "./common";
+import { lessonReplaySchema } from "./lesson-replay";
 import { mistakeDrillSchema } from "./mistake-drill";
 
 const idSchema = uuidSchema();
@@ -73,6 +74,12 @@ export const studyBlockQuestionSchema = z.object({
         "A real past exam question copied as printed, where its organizer allows it, with its source in `citation`",
     }),
   right: z.array(z.string()).nullable().meta({ description: "Match pairs: the right column" }),
+  screen: lessonReplaySchema
+    .optional()
+    .meta({
+      description:
+        "A lesson's own screen that takes the question's place, bringing back words the learner was taught. Answer it with `POST /study-sessions/{sessionId}/blocks/{blockId}/screen-answers`, or a recording with `POST /steps/{stepId}/spoken-answers`. Either way it is this question's one answer. Absent for a question asked as it is",
+    }),
   select: questionSelectSchema
     .nullable()
     .meta({ description: "Multiple choice: how many options to pick; null otherwise" }),

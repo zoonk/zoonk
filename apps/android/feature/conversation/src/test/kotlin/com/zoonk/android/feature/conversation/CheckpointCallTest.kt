@@ -125,7 +125,7 @@ class CheckpointCallTest {
         harness.api.writings += "run-1"
         show()
 
-        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.waitForIdle()
 
         assertEquals(

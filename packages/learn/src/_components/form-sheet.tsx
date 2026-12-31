@@ -16,6 +16,7 @@ export function FormSheet({
   busy = false,
   children,
   description,
+  isOpen = true,
   onClose,
   onSubmit,
   title,
@@ -24,6 +25,8 @@ export function FormSheet({
   busy?: boolean;
   children: React.ReactNode;
   description?: string;
+  /** For a sheet that stays mounted, so it can slide away. */
+  isOpen?: boolean;
   onClose: () => void;
   onSubmit: () => void;
   title: string;
@@ -35,7 +38,7 @@ export function FormSheet({
           onClose();
         }
       }}
-      open
+      open={isOpen}
     >
       <DrawerPopup>
         <form

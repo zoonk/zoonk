@@ -51,7 +51,7 @@ function GoFurtherRefresh() {
 }
 
 function getHomeHref(explanation: ExplanationView) {
-  return explanation.hasStudyGoal ? "/today" : "/start";
+  return explanation.hasStudyGoal ? "/learn" : "/start";
 }
 
 function DeeperStart({ explanation }: { explanation: ExplanationView }) {
@@ -192,7 +192,7 @@ function ExplainRun({
     explanation.lesson ? "playing" : "outline",
   );
 
-  // The lesson goes by the question's title, as Today and the goal list name it.
+  // The lesson goes by the question's title, as Learn and the goal list name it.
   const lesson = useMemo(
     () => explanation.lesson && { ...explanation.lesson, title: explanation.title },
     [explanation.lesson, explanation.title],

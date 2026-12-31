@@ -9,7 +9,8 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
-import { requestGuestLessonStep } from "../sessions/steps/preparation-decision-step";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
+import { requestPlanLessonStep } from "../sessions/steps/preparation-decision-step";
 import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
@@ -20,6 +21,12 @@ import {
 const OUTLINE_POLL = "5s";
 const MAX_OUTLINE_POLLS = 48;
 const FOLLOW_POLLS = 60;
+
+/**
+ * The goal's own claim pays for its first lessons, so a plan whose start keeps moving gets only
+ * this many more here. Every plan change also owes a preparation, which claims what it writes.
+ */
+const MAX_MOVED_STARTS = 3;
 
 type Opening = PlanOpening & { preparation: GoalPreparation | null };
 
@@ -80,7 +87,7 @@ async function admitForWriter(writer: LessonWriter, lessonIds: string[]): Promis
     return guestId ? [] : lessonIds;
   }
 
-  const admitted = await requestGuestLessonStep({ lessonId: next, userId: guestId });
+  const admitted = await requestPlanLessonStep({ lessonId: next, userId: guestId });
 
   return admitted ? [next] : [];
 }
@@ -173,11 +180,13 @@ export async function followPlanStart({
   const goalId = inputs.goal.id;
   const initial: Followed = { opening: undefined, started };
 
+  await startGoalCovers({ goalId, platform: context.analytics.platform });
+
   await repeatUntil<Followed>({
     // A guest's start is followed once, for placement moving it: later lessons go through the
     // guest's lesson limit as they ask for them.
     done: ({ opening, started: followed }) =>
-      Boolean(opening?.learner?.isGuest) && followed.length > started.length,
+      followed.length - started.length >= (opening?.learner?.isGuest ? 1 : MAX_MOVED_STARTS),
     run: async (previous = initial) => {
       const opening = await readOpening(goalId, previous.opening);
 

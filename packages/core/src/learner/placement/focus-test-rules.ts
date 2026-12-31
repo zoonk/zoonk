@@ -1,5 +1,10 @@
+import { ANSWERS_PER_TOPIC } from "./full-focus-search";
+
 export const FIRST_FOCUS_QUESTIONS = 6;
-const CONTINUATION_QUESTIONS = 10;
+const FULL_FOCUS_QUESTIONS = 30;
+
+/** Shorter than twice the quick test, a full one is no real choice beside it. */
+const MIN_FULL_CHOICE_QUESTIONS = 2 * FIRST_FOCUS_QUESTIONS;
 
 export const MAX_SUBJECT_QUESTIONS = 4;
 
@@ -15,17 +20,31 @@ const FOCUS_CHANGE_MARGIN = 0.1;
 
 export const UNKNOWN_STREAK = 3;
 
+/** `continuation` is the full test, under the name records saved before it could come first. */
 export type SittingKind = "continuation" | "first";
 
-export function getSittingQuestions({
-  kind,
-  quickSubjects,
+export function getQuickTestQuestions(quickSubjects: number): number {
+  return Math.min(FIRST_FOCUS_QUESTIONS, MAX_SUBJECT_QUESTIONS * quickSubjects);
+}
+
+/** At most half the exam's own paper, so it stays well short of a mock. */
+export function getFullTestQuestions({
+  paperQuestions,
+  topics,
 }: {
-  kind: SittingKind;
-  quickSubjects: number;
+  /** Null when the exam doesn't say how many it asks. */
+  paperQuestions: number | null;
+  topics: number;
 }): number {
-  const size = kind === "first" ? FIRST_FOCUS_QUESTIONS : CONTINUATION_QUESTIONS;
-  return Math.min(size, MAX_SUBJECT_QUESTIONS * quickSubjects);
+  return Math.min(
+    FULL_FOCUS_QUESTIONS,
+    ANSWERS_PER_TOPIC * topics,
+    paperQuestions ? Math.max(FIRST_FOCUS_QUESTIONS, Math.floor(paperQuestions / 2)) : Infinity,
+  );
+}
+
+export function isFullTestChoice(questions: number): boolean {
+  return questions >= MIN_FULL_CHOICE_QUESTIONS;
 }
 
 export function hasUnknownStreak(outcomes: readonly ("correct" | "dontKnow" | "wrong")[]): boolean {

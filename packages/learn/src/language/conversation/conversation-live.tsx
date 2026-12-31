@@ -87,6 +87,7 @@ export function ConversationLive({
       language={conversation.targetLanguage}
       onEnd={onEnd}
       onHelp={() => setPhrasesOpen(true)}
+      readingScript={conversation.readingScript}
       saving={<SavingLine grading={grading} />}
       timedMinutes={test ? conversation.minutes : null}
       tip={getNextGoal(conversation, metLabels)}

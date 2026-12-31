@@ -5,13 +5,13 @@ import { isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, companyNameTag } from "../../cache/tags";
+import { finishDomain, oweDomain } from "../../domains/lifecycle";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { owePageAcademy } from "../academy/owe-academy";
 import { endLostPlan } from "../billing/handle-company-event";
-import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
@@ -256,7 +256,7 @@ export async function removeBrandPage({
       );
     }
 
-    return { domain: await oweDomain(tx, organizationId), slug: row.organization.slug };
+    return { domain: await oweDomain(tx, { organizationId }), slug: row.organization.slug };
   });
 
   if (!result) {

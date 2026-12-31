@@ -3,7 +3,7 @@ import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contra
 import { getChapterView } from "@zoonk/core/view-models/chapter/get-chapter-view";
 import { type LessonRouting } from "./lesson-player-client";
 
-const TODAY: LessonRouting = { exit: "/today", exitTo: null, nextLesson: null };
+const TODAY: LessonRouting = { exit: "/learn", exitTo: null, nextLesson: null };
 
 function getChapterHref({
   chapterId,

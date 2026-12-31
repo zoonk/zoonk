@@ -25,7 +25,15 @@ type Props = RouteProps<"blockId">;
 
 export async function getCheckpointMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Today") };
+
+  return {
+    robots: { follow: false, index: false },
+    title: t({
+      description: "The name of the app's home, where the learner's next lesson is. A verb.",
+      id: "learnPage",
+      message: "Learn",
+    }),
+  };
 }
 
 /** Kept for the learner's browser, so a link's prefetch draws a duel or another challenge; progress and plan writes expire it. */

@@ -298,7 +298,7 @@ msgstr "La tua risposta: {answer}"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/page.tsx
 msgctxt "BDHWkf"
 msgid "No courses yet"
-msgstr "Ancora nessun corso"
+msgstr "Nessun corso per ora"
 
 #. The page of what each new person at a company gets in their first month.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/path/[path]/page.tsx
@@ -1537,9 +1537,9 @@ msgctxt "uWF-at"
 msgid "Pay the bill of {dates}"
 msgstr "Paga la fattura del periodo {dates}"
 
-#. A button on a company's bill whose card was refused. It opens Stripe's page.
+#. [pay-bill] A button on a company's bill whose card was refused. It opens Stripe's page.
 #: src/components/billing/bill-lines.tsx
-msgctxt "lD3-8a"
+msgctxt "payBill"
 msgid "Pay"
 msgstr "Paga"
 
@@ -1891,8 +1891,9 @@ msgctxt "pWjhwg"
 msgid "Looks right"
 msgstr "Conferma"
 
+#. [company-found] Over a company we found from its site, to check it is theirs.
 #: src/components/company/check-company.tsx
-msgctxt "le8UtS"
+msgctxt "companyFound"
 msgid "Is this your company?"
 msgstr "È la tua azienda?"
 
@@ -5796,6 +5797,7 @@ msgctxt "vM7I9_"
 msgid "Practice it"
 msgstr "Fai pratica"
 
+#. [course-chapters] The chapters of a course.
 #: src/components/library/course-choice.tsx
 msgctxt "Do1Pfd"
 msgid "Chapters"
@@ -8899,9 +8901,9 @@ msgctxt "Y8E4t2"
 msgid "Only {name} reads it, for 30 days. You can take it back"
 msgstr "La legge solo {name}, per 30 giorni. Puoi ripensarci e non mostrarla più"
 
-#. Title over the lines of a practice a colleague will read.
+#. [shown-practice] Title over the lines of a practice a colleague will read.
 #: src/components/practice/show-screen.tsx
-msgctxt "yno5EH"
+msgctxt "whatTheyRead"
 msgid "What they get"
 msgstr "Cosa riceve"
 
@@ -9415,9 +9417,9 @@ msgctxt "tePsCx"
 msgid "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
 msgstr "Giulia Rossi, Primo soccorso, 20/03/2026\nMarco Bianchi, Carrelli elevatori, 04/11/2025"
 
-#. Label of a field: what a certificate is for, such as First aid.
+#. [certificate-subject] Label of a field: what a certificate is for, such as First aid.
 #: src/components/required/certificate-fields.tsx
-msgctxt "gy4m8V"
+msgctxt "certificateSubject"
 msgid "What it is"
 msgstr "Di cosa si tratta"
 
@@ -11717,8 +11719,9 @@ msgctxt "PIQKMo"
 msgid "Change your line"
 msgstr "Modifica la tua frase"
 
+#. [notice-line] Adds a company's own words to a notice.
 #: src/components/settings/notice-settings.tsx
-msgctxt "wG3DMI"
+msgctxt "addNoticeLine"
 msgid "Add a line"
 msgstr "Aggiungi una frase"
 

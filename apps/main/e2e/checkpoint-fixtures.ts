@@ -65,7 +65,11 @@ export async function createCheckpointLearner() {
         status: "done" as const,
         titleSnapshot: lesson.title,
       })),
-      { kind: "boss" as const, titleSnapshot: "" },
+      {
+        facts: { firstLessonKey: `lesson:${lessons.at(-1)?.id}` },
+        kind: "boss" as const,
+        titleSnapshot: "",
+      },
     ],
   });
 

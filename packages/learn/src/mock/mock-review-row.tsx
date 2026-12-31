@@ -11,6 +11,7 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, CircleIcon, ContrastIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -26,7 +27,6 @@ import {
   ListRowTitle,
   ROW_FOLD_CLASS,
 } from "../_components/list-group";
-import { FactSegments } from "../_components/task-meta";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemLine, ItemSupport, ItemText } from "../questions/item-text";

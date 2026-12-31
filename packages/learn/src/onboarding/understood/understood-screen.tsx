@@ -100,7 +100,7 @@ function GoalCard({
 
 /**
  * A goal the card can't start yet shows only its name, with what unlocks it right under it: the
- * card can't change its details, which its own setup and Plan show once it starts.
+ * card can't change its details, which its own setup and Full plan show once it starts.
  */
 function LockedGoals({
   children,

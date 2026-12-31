@@ -6,6 +6,7 @@ import { type PlanOperation } from "../plan-contract";
 
 /** Operations that each move one lever whatever they carry. */
 const SINGLE_LEVERS = {
+  addEasyRound: "easyRound",
   followNotice: "notice",
   setAim: "aim",
   setAudience: "audience",
@@ -73,6 +74,8 @@ function toLevers(
       return operation.activities.map((activity) => `activity:${activity}`);
     case "deepenTopic":
       return [`deepen:${operation.skillId}`];
+    case "moveChapters":
+      return ["chapters"];
     case "addSkills":
       return operation.skills.map((skill) => `skill:${skill.skillId}`);
     case "setExamChoice":

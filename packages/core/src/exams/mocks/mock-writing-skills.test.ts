@@ -47,7 +47,7 @@ describe(loadMockWritingSkills, () => {
       itemFixture({
         content: choiceItemContent(prompt),
         examBlueprintId: blueprint.id,
-        mockOnly: true,
+        heldFor: "mock",
         skillId: skill.id,
       }),
       itemFixture({
@@ -83,7 +83,7 @@ describe(loadMockWritingSkills, () => {
 
     await itemFixture({
       content: choiceItemContent("New reserve?"),
-      mockOnly: true,
+      heldFor: "mock",
       skillId: skill.id,
     });
 

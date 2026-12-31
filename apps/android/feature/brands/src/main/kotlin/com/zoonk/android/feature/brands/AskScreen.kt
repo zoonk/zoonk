@@ -49,8 +49,8 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ProductMark
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
@@ -119,23 +119,23 @@ private fun Ask(
 ) {
     val id = request.id.toString()
     val ask = viewModel { AskViewModel(id, app.brandRequests, app.onboarding.generations, createSavedStateHandle()) }
-    val plan = viewModel { CompanyPlanViewModel(createSavedStateHandle()) { agreed -> app.brandRequests.start(id, agreed) } }
+    val plan = viewModel { CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ -> app.brandRequests.start(id, agreed) } }
     val run by ask.run.collectAsStateWithLifecycle()
     LaunchedEffect(request.status, request.generationId) { ask.follow(request) }
     VisitOf(ask.visit)
-    CompanyPlanVisit(plan, request.company.mark, app, navigator)
+    val company by app.brands.profile[BrandInLanguage(request.company.slug, currentLocale().language)].collectShown()
+    CompanyPlanVisit(plan, request.company.mark, isHiring = company.value?.hasJobs == true, app, navigator)
 
     val status = ask.status(request, run)
     if (ask.changing || status == BrandRequest.Status.UNCLEAR) {
-        val brand by app.brands.profile[BrandInLanguage(request.company.slug, currentLocale().language)].collectShown()
         AskPage(
             title = stringResource(if (ask.changing) R.string.brands_change_title else R.string.brands_unclear),
             company = request.company.mark,
             onClose = navigator::closeTask,
         ) {
-            CompanyBox(request.company.slug, brand.value?.example.orEmpty(), app, navigator, sent = request) { sent ->
+            ChangeRequestBox(request, app, navigator) { sent ->
                 navigator.closeTask()
-                navigator.open(AppRoute.Ask(sent))
+                navigator.open(sent)
             }
         }
         return
@@ -363,7 +363,6 @@ private fun Products(products: List<BrandRequestProductsInner>) {
         ListRow(
             headline = { Text(product.name) },
             leading = { ProductMark(product.name, product.imageUrl) },
-            leadingIsGlyph = false,
             supporting = listRowDescription(product.line),
         )
     }
@@ -375,7 +374,6 @@ private fun PendingProducts() =
         ListRow(
             headline = { PendingLine(width) },
             leading = { Skeleton(Modifier.size(companyMarkSize()), RoundedCornerShape(9.dp)) },
-            leadingIsGlyph = false,
             supporting = { PendingLine(176.dp) },
         )
     }
@@ -386,8 +384,7 @@ private fun <T> ProductList(
     modifier: Modifier = Modifier,
     row: @Composable (T) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(stringResource(R.string.brands_products))
+    PageSection(stringResource(R.string.brands_products)) {
         Column(modifier.bleed(LIST_ITEM_INSET)) {
             items.forEachIndexed { index, item ->
                 if (index > 0) ListDivider()

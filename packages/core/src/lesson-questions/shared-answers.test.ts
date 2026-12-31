@@ -220,7 +220,13 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
 
     const claim = await answerQuestion({ questionId: asked.id, text: "A simpler take." });
 
-    expect(claim).toMatchObject({ learnerMemory: [], priorTurns: [], shareAnswer: true });
+    expect(claim).toMatchObject({
+      learnerMemory: [],
+      priorTurns: [],
+      shareAnswer: true,
+      suggestion: "simpler",
+    });
+
     expect(wordSuggestion).toHaveBeenCalledWith({ language: "en", suggestion: "simpler" });
     expect(findMemoryForTask).not.toHaveBeenCalled();
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();

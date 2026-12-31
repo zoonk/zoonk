@@ -59,7 +59,7 @@ fun MockEntryButton(
     runningId: String? = null,
 ) {
     val route = mockEntryRoute(options, runningId) ?: return
-    val label = if (route is AppRoute.Mock) R.string.today_continue_mock else R.string.mock_take_exam
+    val label = if (route is AppRoute.Mock) R.string.learn_continue_mock else R.string.mock_take_exam
 
     Button(onClick = { onOpen(route) }, modifier = modifier) {
         Text(stringResource(label))

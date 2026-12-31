@@ -60,6 +60,7 @@ export async function updateLessonPlace({
       tx.query.steps.findFirst({
         columns: { version: true },
         where: { id: place.stepId, lessonId, staged: false },
+        with: { lesson: { columns: { targetLanguage: true } } },
       }),
       findSittingVersion({
         client: tx,
@@ -81,7 +82,8 @@ export async function updateLessonPlace({
       where: { lessonId, ...stepsOfVersion(placed.version) },
     });
 
-    const next = advanceLessonPlace({ place, places, steps });
+    const { targetLanguage } = placed.lesson;
+    const next = advanceLessonPlace({ place, places, steps, targetLanguage });
 
     if (!next) {
       return unchanged({ status: "ignored" });

@@ -57,7 +57,7 @@ export async function savePathItems({
         lessons = value.lessons,
         position = value.position,
         skill_id = value.skill_id,
-        stage = value.stage,
+        stage_id = value.stage_id,
         status = value.status::"PlanItemStatus",
         title_snapshot = value.title_snapshot,
         updated_at = now()
@@ -70,10 +70,10 @@ export async function savePathItems({
         ${sql.param(retained.map((item) => item.lessons))}::smallint[],
         ${sql.param(retained.map((item) => item.position))}::int[],
         ${sql.param(retained.map((item) => item.skillId))}::uuid[],
-        ${sql.param(retained.map((item) => item.stage))}::smallint[],
+        ${sql.param(retained.map((item) => item.stageId))}::smallint[],
         ${sql.param(retained.map(({ status }) => (status === "testedOut" ? "tested_out" : status)))}::text[],
         ${sql.param(retained.map((item) => item.titleSnapshot))}::text[]
-      ) AS value(id, chapter_id, completed_at, facts, kind, lessons, position, skill_id, stage, status, title_snapshot)
+      ) AS value(id, chapter_id, completed_at, facts, kind, lessons, position, skill_id, stage_id, status, title_snapshot)
       WHERE item.plan_id = ${planId}::uuid AND item.id = value.id
     `);
   }
@@ -93,7 +93,7 @@ export async function savePathItems({
           planId,
           position: item.position,
           skillId: item.skillId,
-          stage: item.stage,
+          stageId: item.stageId,
           status: item.status,
           titleSnapshot: item.titleSnapshot,
         })),

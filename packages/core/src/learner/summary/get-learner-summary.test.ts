@@ -26,6 +26,7 @@ import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { PATH_NOW, pathGoalFixture } from "../../stops/_test-utils/path-goal";
 import { startedStop } from "../../stops/_test-utils/play-stop";
+import { getLearn } from "../../view-models/learn/get-learn";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { getLearnerSummary } from "./get-learner-summary";
 
@@ -123,6 +124,17 @@ describe(getLearnerSummary, () => {
     await startedStop({ goalId: goal.id, stopKey });
 
     await expect(getLearnerSummary()).resolves.toMatchObject({ next: before?.next });
+  });
+
+  it("says how much of the active goal's plan is done, as Learn does", async () => {
+    vi.setSystemTime(PATH_NOW);
+    const { goal, user } = await pathGoalFixture();
+    signIn(user);
+
+    const [summary, page] = await Promise.all([getLearnerSummary(), getLearn({ goalId: goal.id })]);
+
+    expect(summary?.progress).toStrictEqual(page.status === "ready" && page.learn.progress);
+    expect(summary?.progress?.total).toBeGreaterThan(0);
   });
 
   it("names the company a goal was started with, and when its lessons are back", async () => {

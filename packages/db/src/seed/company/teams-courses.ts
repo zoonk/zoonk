@@ -40,6 +40,8 @@ function ownCourse({
         title,
       },
     ],
+    // Teams draws its lessons as a list.
+    covers: null,
     description: title,
     format: "core",
     items: [],
@@ -293,6 +295,7 @@ export async function writeSeedTeamsCourse(
     course,
     db,
     organizationId,
+    pictureIds: new Map(),
   });
 
   return {

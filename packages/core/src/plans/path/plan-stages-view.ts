@@ -1,19 +1,14 @@
-import { countLessonProgress } from "../_utils/work-progress";
 import { type PlanPathFields } from "../plan-path-view-contract";
 import { type PlanUnitCallView } from "../plan-view-contract";
-import { chapterKey } from "./chapter-turns";
-import { runsOf } from "./lesson-blocks";
-import { type PathItem, isCloser } from "./path-item";
+import { type PathItem } from "./path-item";
+import { findNextItem, isPathLesson } from "./path-stages";
 import {
-  type PathBlock,
-  type PathStageRows,
-  findNextItem,
-  getCloserKind,
-  isPathLesson,
-  listPathStages,
-  toCloserView,
+  type NumberedStage,
+  listNumberedStages,
+  listStageRows,
+  listStages,
   toPathStage,
-} from "./path-stages";
+} from "./stages";
 
 type PlanStage = PlanPathFields["stages"][number];
 type PlanChapter = PlanStage["chapters"][number];
@@ -71,57 +66,44 @@ function getTitle({
   return chapterTitles.get(item.chapterId ?? "") ?? item.title;
 }
 
+/** The one chapter a stage teaches. A set to play or a fight that comes next is a place of its own. */
 function toChapter({
-  blocks,
   context: { chapterTitles, isExam, next, unitCalls },
   stage,
 }: {
-  blocks: readonly PathBlock<PathItem>[];
   context: ChapterContext;
-  stage: PathStageRows<PathItem>;
+  stage: NumberedStage<PathItem>;
 }): PlanChapter[] {
-  const lessons = blocks.flatMap((block) => block.lessons.filter((item) => isPathLesson(item)));
-
-  const closers = blocks.flatMap(({ closer }) => (closer && isCloser(closer) ? [closer] : []));
-
+  const lessons = stage.lessons.filter((item) => isPathLesson(item));
   const [first] = lessons;
 
   if (!first) {
     return [];
   }
 
-  const { known, studied, total } = countLessonProgress(lessons);
-
-  // What ends the stage is a place of its own, except a call, which its unit's row holds.
-  const endsStage =
-    next !== undefined &&
-    next === stage.end &&
-    isCloser(next) &&
-    getCloserKind(next.kind) !== "call";
-
-  const current = !endsStage && [...lessons, ...closers].some((item) => item === next);
+  const { closer, lessonsDone, lessonsKnown, lessonsTotal } = stage;
+  const call = closer?.kind === "checkpoint" ? closer : null;
+  const current = [...lessons, call].some((item) => item !== null && item === next);
   const writing = lessons.some((item) => !item.lessonId && item.status === "todo");
   const far = writing && !current;
-  const over = known + studied === total ? "done" : "upcoming";
+  const over = lessonsDone === lessonsTotal ? "done" : "upcoming";
 
   return [
     {
       cells: current ? toCells({ lessons, next }) : null,
       chapterId: first.chapterId,
-      closers: closers
-        .filter((item) => item !== stage.end && item.status !== "testedOut")
-        .map((item) => toCloserView(item)),
+      closers: [],
       far,
       key: `${stage.id}:${first.key}`,
-      lessonsDone: known + studied,
-      ...(known > 0 && { lessonsKnown: known }),
-      lessonsTotal: total,
+      lessonsDone,
+      ...(lessonsKnown > 0 && { lessonsKnown }),
+      lessonsTotal,
       skillId: far ? first.skillId : null,
-      skills: !first.chapterId && known === total ? [first.title] : [],
+      skills: !first.chapterId && lessonsKnown === lessonsTotal ? [first.title] : [],
       state: current ? "current" : over,
       subject: isExam ? first.facts?.subject?.area || null : null,
       title: getTitle({ chapterTitles, item: first }),
-      unitCall: toUnitCall(closers.map((item) => unitCalls.get(item.key)).find(Boolean)),
+      unitCall: toUnitCall(call ? unitCalls.get(call.key) : undefined),
       writing,
     },
   ];
@@ -133,34 +115,22 @@ export function toPlanStages({
 }: Omit<ChapterContext, "next"> & { items: readonly PathItem[] }): PlanStage[] {
   const next = findNextItem(items);
 
-  return listPathStages(items).flatMap((stage): PlanStage[] => {
+  return listNumberedStages(listStages(items)).flatMap((stage): PlanStage[] => {
     const view = toPathStage(stage);
 
     if (!view) {
       return [];
     }
 
-    const taught = stage.blocks.flatMap((block) => {
-      const first = block.lessons.find((item) => isPathLesson(item));
-      return first ? [{ block, key: chapterKey(first) }] : [];
-    });
-
-    const visits = runsOf(taught, ({ key }) => key);
-
-    const open = stage.items.some((item) => item === next) ? "current" : "upcoming";
+    const rows = listStageRows(stage);
+    const open = rows.some((item) => item === next) ? "current" : "upcoming";
 
     return [
       {
         ...view,
-        chapters: visits.flatMap((parts) =>
-          toChapter({
-            blocks: parts.map(({ block }) => block),
-            context: { ...context, next },
-            stage,
-          }),
-        ),
+        chapters: toChapter({ context: { ...context, next }, stage }),
         ...(stage.lessonsKnown > 0 && { lessonsKnown: stage.lessonsKnown }),
-        state: stage.complete ? "done" : open,
+        state: rows.every((item) => item.status !== "todo") ? "done" : open,
       },
     ];
   });

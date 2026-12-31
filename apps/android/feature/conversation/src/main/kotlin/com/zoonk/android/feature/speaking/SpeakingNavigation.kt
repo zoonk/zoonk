@@ -10,5 +10,7 @@ fun EntryProviderScope<NavKey>.speakingEntries(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    entry<AppRoute.Speaking> { route -> SpeakingScreen(route, app, navigator) }
+    entry<AppRoute.Speaking> { SpeakingScreen(app, navigator) }
+    entry<AppRoute.SpeakingExam> { SpeakingExamScreen(app, navigator) }
+    entry<AppRoute.YourCalls> { YourCallsScreen(app, navigator) }
 }

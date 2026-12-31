@@ -1,14 +1,7 @@
-import { normalizeDistractorKey } from "@zoonk/utils/distractors";
-import { segmentWords } from "@zoonk/utils/string";
+import { listWordKeys } from "@zoonk/utils/distractors";
 
 /** Shorter words start too many others ("pat" in "pattern") to count a longer word as a form of them. */
 const MIN_STEM_LENGTH = 4;
-
-function toKeys(text: string): string[] {
-  return segmentWords(text)
-    .map((word) => normalizeDistractorKey(word))
-    .filter(Boolean);
-}
 
 function containsRun({ keys, run }: { keys: readonly string[]; run: readonly string[] }): boolean {
   return keys.some((_, start) => run.every((key, offset) => keys[start + offset] === key));
@@ -25,8 +18,8 @@ export function definitionNamesWord({
   definition: string;
   word: string;
 }): boolean {
-  const run = toKeys(word);
-  const keys = toKeys(definition);
+  const run = listWordKeys(word);
+  const keys = listWordKeys(definition);
   const [single] = run;
 
   if (run.length === 0 || keys.length === 0) {

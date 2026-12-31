@@ -32,7 +32,7 @@ extension GoalOnboarding {
     languageAim.flatMap { try? PracticeJSON.recode($0, as: LanguageAimView.self) }
   }
 
-  /// A plan is revealed once: with nothing left to ask, its goal lives on Today. A question the
+  /// A plan is revealed once: with nothing left to ask, its goal lives on Learn. A question the
   /// server still asks, such as a shared plan's country, keeps setup open, as on main.
   func livesOnToday(tailor: Bool) -> Bool {
     planRevealed && (steps.first ?? .plan) == .plan && !tailor
@@ -193,10 +193,11 @@ private struct BlobPresignRequest: Encodable {
   struct Payload: Encodable {
     let pathname: String
     let sketch: Components.Schemas.SketchUpload?
+    let forPage: Bool
     let multipart = false
 
     private enum CodingKeys: String, CodingKey {
-      case pathname, clientPayload, multipart, sketch
+      case pathname, clientPayload, multipart, sketch, purpose
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -204,6 +205,7 @@ private struct BlobPresignRequest: Encodable {
       try container.encode(pathname, forKey: .pathname)
       try container.encodeNil(forKey: .clientPayload)
       try container.encodeIfPresent(sketch, forKey: .sketch)
+      if forPage { try container.encode("page", forKey: .purpose) }
       try container.encode(multipart, forKey: .multipart)
     }
   }
@@ -665,10 +667,16 @@ struct OnboardingAPI: Sendable {
   }
 
   /// Opens an exam goal's next Focus test sitting; asked again, it answers with the one open.
-  func startPlacementSitting(goalID: String, token: String) async throws -> GoalPlacement {
+  func startPlacementSitting(goalID: String, length: FocusTest.Length?, token: String) async throws
+    -> GoalPlacement
+  {
     let output = try await clients.perform(token: token) { client in
       try await client.createPlacementSitting(
-        path: .init(goalId: goalID), body: .json(.init(timeZone: TimeZone.current.identifier)))
+        path: .init(goalId: goalID),
+        body: .json(
+          .init(
+            length: length.map { .init(value1: $0 == .quick ? .quick : .wholeCourse) },
+            timeZone: TimeZone.current.identifier)))
     }
 
     switch output {
@@ -749,7 +757,8 @@ struct OnboardingAPI: Sendable {
   /// it), since requests to the API are capped at 4.5 MB; then it's saved like pasted text. The
   /// storage request is Vercel Blob's presigned upload, as its browser client sends it.
   func upload(
-    file: URL, pathname: String, token: String, sketch: Components.Schemas.SketchUpload? = nil
+    file: URL, pathname: String, token: String, sketch: Components.Schemas.SketchUpload? = nil,
+    forPage: Bool = false
   ) async throws {
     let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
 
@@ -761,18 +770,21 @@ struct OnboardingAPI: Sendable {
       throw OnboardingError.unsupported
     }
 
-    let presigned = try await presign(pathname: pathname, sketch: sketch, token: token)
+    let presigned = try await presign(
+      pathname: pathname, sketch: sketch, token: token, forPage: forPage)
 
     try await BlobUpload.put(
       file: file, pathname: pathname, delegationToken: presigned.delegationToken,
       signature: presigned.signature, params: presigned.params.additionalProperties)
   }
 
-  func presign(pathname: String, sketch: Components.Schemas.SketchUpload?, token: String)
+  func presign(
+    pathname: String, sketch: Components.Schemas.SketchUpload?, token: String, forPage: Bool = false
+  )
     async throws -> Components.Schemas.UploadToken.PresignedUrlPayloadPayload
   {
     let request = try PracticeJSON.recode(
-      BlobPresignRequest(payload: .init(pathname: pathname, sketch: sketch)),
+      BlobPresignRequest(payload: .init(pathname: pathname, sketch: sketch, forPage: forPage)),
       as: Components.Schemas.UploadTokenRequest.self)
     // The route requires `clientPayload`, which the generated client would leave out as nil.
     let output = try await clients.perform(token: token, sendingNull: ["payload.clientPayload"]) {

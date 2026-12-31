@@ -281,10 +281,7 @@ export const findingsLeave = defineFixHandler({
       .set({ archivedAt: now })
       .where(matching.products({ id: { in: [...ids] } }));
 
-    await dropFoundLines(tx, {
-      organizationId: stored.organizationId,
-      products: listTaken(stored),
-    });
+    await dropFoundLines(tx, { products: listTaken(stored) });
 
     foundRow(
       await tx

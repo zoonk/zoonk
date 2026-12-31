@@ -1,13 +1,17 @@
 import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
+import { getSceneKey } from "../language/scene-lesson-identity";
 import { uniqueWord } from "./_test-utils/identity-mocks";
 import { toTextSearch } from "./_utils/text-search-sql";
 import { getChapterIdentitySearch } from "./kinds/chapter-identity";
@@ -17,7 +21,7 @@ import { getLessonIdentitySearch } from "./kinds/lesson-identity";
 const scope = { language: "pt", ownerId: null, targetLanguage: "es", teamId: null };
 
 describe("a language's own course", () => {
-  it("shares nothing with an exam's course on that language, either way", async () => {
+  it("shares nothing with an exam's course on that language, either way, and nothing outlined before its chapters were scenes", async () => {
     const organization = await aiOrganizationFixture();
     const title = `Espanhol ${uniqueWord()}`;
     const search = toTextSearch({ language: "pt", terms: [title] });
@@ -39,8 +43,8 @@ describe("a language's own course", () => {
       courseFixture({ ...attrs, format: "core" }),
     ]);
 
-    const [ownChapter, examChapter] = await Promise.all(
-      [own, exam].map((course) =>
+    const [ownChapter, examChapter, oldChapter] = await Promise.all(
+      [own, exam, own].map((course) =>
         libraryChapterFixture({
           homeCourseId: course.id,
           language: "pt",
@@ -51,7 +55,7 @@ describe("a language's own course", () => {
     );
 
     const [ownLesson, examLesson] = await Promise.all(
-      [ownChapter, examChapter].map((chapter) =>
+      [ownChapter, examChapter, oldChapter].map((chapter) =>
         libraryLessonFixture({
           homeChapterId: chapter?.id,
           language: "pt",
@@ -60,6 +64,15 @@ describe("a language's own course", () => {
         }),
       ),
     );
+
+    const scene = await libraryLessonFixture({
+      identityKey: getSceneKey(ownChapter?.id ?? ""),
+      language: "pt",
+      targetLanguage: "es",
+      title: "Cena",
+    });
+
+    await chapterLessonFixture({ chapterId: ownChapter?.id ?? "", lessonId: scene.id });
 
     // Another course asks, since a course never borrows what it already teaches.
     const [asking, examAsking] = await Promise.all([

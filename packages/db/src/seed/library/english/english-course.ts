@@ -1,5 +1,6 @@
 import { pt } from "../../_utils/localize";
 import { bankOption } from "../content";
+import { englishCovers } from "../covers/english-covers";
 import { type SeedCourse, type SeedItem } from "../types";
 import { englishLevelTest } from "./english-level-test";
 import { englishSkills } from "./english-skills";
@@ -89,6 +90,7 @@ const englishItems: SeedItem[] = [
 export const englishCourse: SeedCourse = {
   category: "languages",
   chapters: englishUnits,
+  covers: englishCovers,
   description: pt(
     "Inglês para situações reais, do aeroporto ao aluguel, com dicas de pronúncia para quem fala português.",
   ),
@@ -103,6 +105,8 @@ export const englishCourse: SeedCourse = {
     { text: "Is the apartment still available?" },
     { text: "There are two bedrooms." },
     { text: "There is a small balcony." },
+    { text: "The lease is for twelve months." },
+    { text: "Am I allowed to have a cat?" },
   ],
   skills: englishSkills,
   slug: pt("ingles-americano-pt"),
@@ -144,6 +148,7 @@ export const englishCourse: SeedCourse = {
       tip: pt("No th, ponha a ponta da língua entre os dentes e sopre o ar, sem virar f nem t."),
     },
     { pronunciation: pt("TÉ-nant"), text: "tenant" },
+    { pronunciation: pt("a-LÁUD"), text: "allowed" },
     { pronunciation: pt("KI-tchin"), text: "kitchen" },
   ],
 };

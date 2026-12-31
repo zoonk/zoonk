@@ -247,6 +247,42 @@ describe("the keeper of presses made before React owns a control", () => {
     expect(page.document.querySelectorAll("[data-held], [aria-busy]")).toHaveLength(0);
   });
 
+  it("moves a press to the control that takes its place when the page swaps in the part it's in", async () => {
+    const { commit, find, frame, page, press, reached } = openPage(
+      '<div id="bar"><div><button>More</button><button>Goal</button><button><i aria-hidden="true">AB</i>More</button></div></div>',
+    );
+
+    press(find("button:last-child"), { pointerType: "mouse" });
+    commit();
+    frame();
+
+    const live = page.document.createElement("div");
+    live.innerHTML = "<button>Goal</button><button>More</button><button>More</button>";
+    const [goal, first, second] = live.querySelectorAll("button");
+    own(goal!, first!, second!);
+    find("#bar").replaceChildren(live);
+    await Promise.resolve();
+
+    expect(second!.dataset.held).toBe("");
+    expect(second!.getAttribute("aria-busy")).toBe("true");
+    expect("held" in first!.dataset).toBe(false);
+
+    press(second!);
+
+    expect(reached).toHaveLength(0);
+
+    frame(2);
+
+    expect(reached).toHaveLength(1);
+    expect(reached[0]?.target).toBe(second);
+    expect(reached[0]).toMatchObject({ pointerType: "mouse" });
+
+    frame(2);
+
+    expect("held" in second!.dataset).toBe(false);
+    expect(second!.hasAttribute("aria-busy")).toBe(false);
+  });
+
   it("moves a press to the same button in the part that streams in over a stand-in", async () => {
     const { commit, find, frame, page, press, reached } = openPage(
       "<nav><button>Search</button><button>Search</button><button>Menu</button></nav>",
