@@ -1,6 +1,7 @@
 "use client";
 
 import { addTownSchoolsAction, inviteTownLeadersAction } from "@/lib/town-actions";
+import { SCHOOLS_PATH } from "@/lib/town-paths";
 import { useChange } from "@/lib/use-change";
 import { showCode } from "@zoonk/core/schools/keys/key-code";
 import { type TownInvited } from "@zoonk/core/schools/town/invite-leaders";
@@ -180,7 +181,7 @@ export function InviteLeaders({
         }
 
         if (only && emailed > 0) {
-          router.push("/today");
+          router.push(SCHOOLS_PATH);
         }
       },
     });

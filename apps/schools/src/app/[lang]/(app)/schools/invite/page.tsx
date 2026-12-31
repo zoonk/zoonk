@@ -4,7 +4,7 @@ import { InviteLeaders } from "@/components/town/invite-leaders";
 import { canAddSchools } from "@/lib/can-open";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getInviteLeadersPath } from "@/lib/town-paths";
+import { SCHOOLS_PATH, getInviteLeadersPath } from "@/lib/town-paths";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -44,7 +44,10 @@ export default async function InviteLeadersPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={t("Who runs each school?")}>
+    <PlaceChildPage
+      back={{ href: SCHOOLS_PATH, label: t("Schools") }}
+      title={t("Who runs each school?")}
+    >
       <Suspense fallback={<ListSkeleton />}>
         <SchoolOnly can={canAddSchools} next={getInviteLeadersPath()}>
           {({ school }) => <Leaders searchParams={searchParams} town={school} />}
