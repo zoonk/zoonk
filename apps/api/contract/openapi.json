@@ -104872,7 +104872,7 @@
           },
           "settling": {
             "type": "boolean",
-            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
+            "description": "True from the hand-in until what the mock earned is recorded and the plan has followed it, usually a few seconds: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` and `movedTopics` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
           },
           "shape": {
             "nullable": true,
@@ -105274,7 +105274,7 @@
             "type": "number"
           },
           "movedTopics": {
-            "description": "Up to three topics this mock missed that the plan hadn't taught yet and moved earlier after it finished, soonest first; absent when nothing moved",
+            "description": "Up to three topics this mock missed whose next lessons the plan moved earlier after it finished, soonest first; absent when nothing moved",
             "minItems": 1,
             "type": "array",
             "items": {

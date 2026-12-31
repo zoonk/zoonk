@@ -15,6 +15,8 @@ type PathUpdate = {
   items?: PlanContext["items"];
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanContext["state"];
+  /** What the new path changes elsewhere, saved with it. */
+  write?: (tx: TransactionClient, computed: ComputedPath) => Promise<unknown>;
 };
 
 export type PathRefreshResult = {
@@ -76,7 +78,10 @@ export async function refreshGoalPath({
       change: typeof update.change === "function" ? update.change(computed.effect) : update.change,
       computed,
       context,
-      extraWrites,
+      extraWrites: async (tx) => {
+        await extraWrites?.(tx);
+        await update.write?.(tx, computed);
+      },
       keepsOpenUndo: keepsOpenUndo ?? (!selectUpdate || !hasCurrentPath(context.plan.inputsKey)),
     });
 

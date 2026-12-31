@@ -32,6 +32,7 @@ export async function adaptPlanFromMock({
 
   const offers = await loadMockPlanOffers({
     blueprint,
+    conditions: mock.conditions,
     goal,
     result: readStoredMockResult(mock.result),
   });

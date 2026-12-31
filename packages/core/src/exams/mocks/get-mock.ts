@@ -1,4 +1,5 @@
 import "server-only";
+import { db } from "@zoonk/db";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
@@ -48,6 +49,18 @@ async function getMockNumber(owned: OwnedMock): Promise<number> {
   });
 
   return earlier + 1;
+}
+
+/** The plan follows a mock right after it settles, and its result says what that moved. */
+async function isPlanFollowing({ goal, userId }: OwnedMock): Promise<boolean> {
+  const owed = goal
+    ? await db.query.followUps.findFirst({
+        columns: { id: true },
+        where: { failedAt: { isNull: true }, key: goal.id, kind: "catchUpMockReplan", userId },
+      })
+    : null;
+
+  return Boolean(owed);
 }
 
 function getStatus(mock: MockSitting): MockView["status"] {
@@ -199,6 +212,7 @@ export async function buildMockView({
     missionMoment,
     moments,
     week,
+    planFollowing,
   ] = await Promise.all([
     loadAreaParts({ breakUntil, known, owned, running }),
     getMockNumber(owned),
@@ -209,6 +223,7 @@ export async function buildMockView({
       ? loadResultMoments(owned.userId, prefersGlasses(mock.result, "goggles"))
       : NO_RESULT_MOMENTS,
     loadMockWeek(mock),
+    mock.status === "finished" ? isPlanFollowing(owned) : false,
   ]);
 
   const names = sharedWrittenNames({ day: conditions.day, structure: owned.structure });
@@ -249,7 +264,7 @@ export async function buildMockView({
       finished: isHandedIn(mock),
       writtenName,
     }),
-    settling: mock.status === "handedIn",
+    settling: mock.status === "handedIn" || planFollowing,
     shape: nameMockShape(conditions.shape, nameOf),
     speaking,
     startTime: conditions.startTime,

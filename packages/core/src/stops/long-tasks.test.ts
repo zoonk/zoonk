@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
-import { catchUpMockReplan } from "../plans/replan-after-mock";
 import { readBlockPayload } from "../sessions/block-payload";
 import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
@@ -284,14 +283,6 @@ describe("a long task between two stages", () => {
     await expect(
       finishAndSettle({ blockId, input: { timeZone: PATH_ZONE } }),
     ).resolves.toMatchObject({ status: "finished" });
-
-    const owed = foundRow(
-      await db.query.followUps.findFirst({
-        where: { kind: "catchUpMockReplan", userId: goal.userId },
-      }),
-    );
-
-    await catchUpMockReplan({ goalId: goal.id, userId: owed.userId });
 
     const [mock, plan] = await Promise.all([
       db.query.mockExams.findFirst({ where: { goalId: goal.id } }).then(foundRow),

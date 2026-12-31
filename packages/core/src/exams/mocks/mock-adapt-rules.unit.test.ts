@@ -20,6 +20,18 @@ function area(name: string, correct: number, total: number) {
   };
 }
 
+const FIVE_OPTIONS = 1 / 5;
+const TRUE_OR_FALSE = 1 / 2;
+
+function asked(topics: Record<string, { chance: number; questions: number }>) {
+  return new Map(
+    Object.entries(topics).map(([skillId, { chance, questions }]) => [
+      skillId,
+      Array.from({ length: questions }, () => chance),
+    ]),
+  );
+}
+
 const P1 = "Conhecimentos básicos (P1)";
 const P2 = "Conhecimentos complementares (P2)";
 
@@ -88,19 +100,39 @@ function byTest(parts: ReturnType<typeof tested>[]) {
 }
 
 describe(getAcedSkillIds, () => {
-  it("vouches for a topic answered right every time, three times or more, as a test-out would", () => {
+  it("vouches for a topic answered right every time, more often than luck explains", () => {
     const aced = getAcedSkillIds({
-      items: [...lessons("fractions", 2), ...lessons("ratios", 1), ...lessons("guessed", 1)],
-      result: { topics: [topic("fractions", 3, 3), topic("ratios", 3, 4), topic("guessed", 2, 2)] },
+      chances: asked({
+        crimes: { chance: TRUE_OR_FALSE, questions: 3 },
+        fractions: { chance: FIVE_OPTIONS, questions: 3 },
+        guessed: { chance: FIVE_OPTIONS, questions: 2 },
+        penalties: { chance: TRUE_OR_FALSE, questions: 7 },
+      }),
+      items: ["crimes", "fractions", "guessed", "penalties", "ratios"].flatMap((skillId) =>
+        lessons(skillId, 1),
+      ),
+      result: {
+        topics: [
+          topic("crimes", 3, 3),
+          topic("fractions", 3, 3),
+          topic("guessed", 2, 2),
+          topic("penalties", 7, 7),
+          topic("ratios", 3, 4),
+        ],
+      },
     });
 
-    expect([...aced]).toStrictEqual(["fractions"]);
+    expect([...aced]).toStrictEqual(["fractions", "penalties"]);
   });
 
   it("leaves a topic in the plan when it has more lessons than its answers vouch for", () => {
     const items = [...lessons("fractions", 7), ...lessons("ratios", 6)];
 
     const aced = getAcedSkillIds({
+      chances: asked({
+        fractions: { chance: FIVE_OPTIONS, questions: 3 },
+        ratios: { chance: FIVE_OPTIONS, questions: 3 },
+      }),
       items,
       result: { topics: [topic("fractions", 3, 3), topic("ratios", 3, 3)] },
     });
