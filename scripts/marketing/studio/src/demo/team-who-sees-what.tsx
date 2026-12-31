@@ -13,7 +13,7 @@ export async function WhoSeesWhat() {
       person={NINA}
       title={t("Who sees what")}
     >
-      <WhatTheySee companyName={FINCH_HOME.name} line={null} />
+      <WhatTheySee company={{ ...FINCH_HOME, logo: null }} line={null} />
     </TeamChildPage>
   );
 }

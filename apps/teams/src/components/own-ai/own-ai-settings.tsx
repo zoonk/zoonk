@@ -8,7 +8,6 @@ import {
 } from "@/lib/actions/proposal-actions";
 import { type seeOwnAi } from "@zoonk/core/teams/ai/own-ai";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -96,21 +95,13 @@ function NamesSwitch({
 }
 
 export function OwnAiSettings({ ai, company }: { ai: OwnAi; company: string }) {
-  const t = useExtracted();
-
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({
-          description: "Title over what a company lets its own AI, such as Claude, do.",
-          message: "Your own AI",
-        })}
-      </PageSectionTitle>
+    <>
       <ConnectOwnAi />
       <ListGroup>
         <SuggestSwitch ai={ai} company={company} />
         <NamesSwitch ai={ai} company={company} />
       </ListGroup>
-    </PageSection>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
 import { earliest, latest } from "@zoonk/utils/calendar-day";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { listPlanStays } from "./_utils/charge-people";
 import { countDays, countDaysOfEach, countFreeDays, splitPeopleCents } from "./_utils/people-days";
 import { type TeamMonth, readTeamMonths } from "./_utils/read-team-month";
@@ -12,18 +12,16 @@ import { listStays } from "./_utils/teams-bill-settings";
 
 const cents = z.int().nonnegative();
 
-const listedSchema = z.object({
+const listedSchema = shownPersonSchema.extend({
   cents,
   days: z.int().positive().describe("The ones charged: a day one person was alone is free"),
   firstDay: z.date(),
-  id: uuidSchema(),
   /** Every day this bill is for. */
   isWhole: z.boolean(),
   lastDay: z.date(),
-  name: z.string(),
 });
 
-type Listed = z.infer<typeof listedSchema>;
+type Listed = Omit<z.infer<typeof listedSchema>, "look">;
 
 type Stay = Awaited<ReturnType<typeof listStays>>[number];
 
@@ -126,6 +124,8 @@ export const seePeopleBill = defineTeamsRead({
       { nameOf: new Map(named.map(({ id, name }) => [id, name])), stays },
     );
 
+    const lookOf = await client.findLooks(people.map(({ id }) => id));
+
     return {
       cents: month.people.cents,
       closedDays: month.closedDays,
@@ -135,7 +135,9 @@ export const seePeopleBill = defineTeamsRead({
       lastDay: month.lastDay,
       monthDays: countDays(month.peopleDays.month),
       otherCents: month.people.cents - people.reduce((sum, one) => sum + one.cents, 0),
-      people: people.toSorted((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)),
+      people: people
+        .map((person) => ({ ...person, look: lookOf(person.id) }))
+        .toSorted((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)),
       personCents,
     };
   },

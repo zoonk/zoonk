@@ -1,6 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { CompanyName } from "@/components/steps/company-name";
-import { StepPage } from "@/components/steps/step-page";
+import { DoorPage, DoorSkeleton } from "@/components/join/door-page";
 import {
   MY_COMPANY_PATH,
   NEW_COMPANY_PATH,
@@ -8,11 +7,11 @@ import {
   getCompanyPath,
 } from "@/lib/company-paths";
 import { type MyCompanies, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type Metadata } from "next";
@@ -70,10 +69,14 @@ async function WaitsFor({ waitsFor, ...company }: Waiting) {
   }[waitsFor.for];
 
   return (
-    <StepPage mark={<CompanyName {...company} />} title={words.title}>
-      <p>{words.line}</p>
+    <DoorPage
+      company={company}
+      line={words.line}
+      picture={waitsFor.for === "day" ? getSticker("calendar") : null}
+      title={words.title}
+    >
       {waitsFor.for !== "day" && <RefreshUntilReady again={t("Check again")} />}
-    </StepPage>
+    </DoorPage>
   );
 }
 
@@ -110,21 +113,17 @@ async function Waits({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   return (
-    <StepPage title={t("You’re not in a company yet")}>
-      <LearnLink
-        className={buttonVariants({ className: "self-start", size: "lg" })}
-        href={NEW_COMPANY_PATH}
-        prefetch={false}
-      >
+    <DoorPage picture={getSticker("id badge")} title={t("You’re not in a company yet")}>
+      <EnterLink href={NEW_COMPANY_PATH} prefetch={false} size="lg">
         {t("Add a company")}
-      </LearnLink>
-    </StepPage>
+      </EnterLink>
+    </DoorPage>
   );
 }
 
 export default function WaitingPage({ searchParams }: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<DoorSkeleton />}>
       <Waits searchParams={searchParams} />
     </Suspense>
   );

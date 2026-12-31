@@ -1,10 +1,11 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
+import { JoinLinks } from "@/components/people/join-links";
 import { SendLink } from "@/components/people/send-link";
 import { StepSkeleton } from "@/components/steps/step-page";
 import { getOffer } from "@/lib/billing";
 import { getMyCompany } from "@/lib/my-company";
 import { getPlaces } from "@/lib/places";
-import { getGroups } from "@/lib/reads";
+import { getGroups, getJoinLinks } from "@/lib/reads";
 import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -26,14 +27,17 @@ async function Link({ params }: Pick<Props, "params">) {
 
   const runs = getPlaces(company).includes("people");
 
-  const [groups, offer] = await Promise.all([
+  const [groups, links, offer] = await Promise.all([
     getGroups(company.address),
+    runs ? getJoinLinks(company.address) : [],
     runs ? getOffer(params) : null,
   ]);
 
   return (
     <FreshVisit>
-      <SendLink company={company} groups={groups} offer={offer} />
+      <SendLink company={company} groups={groups} offer={offer}>
+        <JoinLinks company={company.address} links={links} />
+      </SendLink>
     </FreshVisit>
   );
 }

@@ -341,18 +341,19 @@ describe("an invitation", () => {
       { status: "signIn" },
     );
 
-    await expect(signedInAs(null, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
-      address: world.address,
-      status: "in",
-    });
+    await expect(
+      signedInAs(null, () => acceptInvitation(token, "en", "juniper")),
+    ).resolves.toStrictEqual({ address: world.address, status: "in" });
 
     await expect(signedInAs(null, () => readInvitation(token))).resolves.toStrictEqual({
       status: "ended",
     });
 
-    const { userId } = foundRow(
+    const { drawnFace, userId } = foundRow(
       await world.db.query.teamsPeople.findFirst({ where: { id: person.id } }),
     );
+
+    expect(drawnFace).toBe("juniper");
 
     const forwarded = await provenUser();
 
@@ -393,7 +394,7 @@ describe("an invitation", () => {
     const opened = await signedInAs(null, () => readInvitation(token));
 
     expect(opened).toMatchObject({
-      waits: [{ kind: "training", minutes: expect.any(Number), title: "Refunds after 30 days" }],
+      waits: [{ kind: "training", title: "Refunds after 30 days" }],
       who: null,
     });
 
