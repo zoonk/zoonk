@@ -49,6 +49,8 @@ struct ProductPicture: View {
         ProductRing(name: ringName, isInView: isInView, pressRing: pressRing)
           .frame(width: place.width, height: place.height)
           .offset(x: place.minX, y: place.minY)
+          .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+          .clipShape(shape)
       }
     }
   }
