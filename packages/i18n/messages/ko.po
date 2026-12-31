@@ -1233,6 +1233,7 @@ msgid "You’ll get feedback on what you said so far."
 msgstr "지금까지 말한 내용에 대한 피드백을 받을 수 있어요."
 
 #. Legal agreement below the sign-in methods; the arguments are the links to the terms of service and the privacy policy
+#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "계속하면 {arg1} 및 {arg2}에 동의하게 돼요."
@@ -3107,11 +3108,6 @@ msgstr "제가 말해요: {arg1}"
 msgctxt "uWY0vd"
 msgid "skill to go"
 msgstr "남은 기술"
-
-#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
-msgctxt "uYthMf"
-msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
-msgstr "계속하면 Zoonk의 {arg1} 및 {arg2}에 동의하게 돼요."
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"
