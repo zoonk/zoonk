@@ -53,6 +53,7 @@ import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab

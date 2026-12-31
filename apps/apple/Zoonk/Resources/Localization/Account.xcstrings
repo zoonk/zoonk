@@ -274,6 +274,7 @@
     "That wasn’t confirmed with one of your passkeys." : {},
     "That wasn’t confirmed with one of your passkeys. Try again." : {},
     "This device already has a passkey for your account." : {},
+    "This device can’t use passkeys right now. Log in another way." : {},
     "unnamedPasskey" : {
       "comment" : "The name of a passkey the person hasn't named yet, in their list of passkeys.",
       "extractionState" : "extracted_with_value",

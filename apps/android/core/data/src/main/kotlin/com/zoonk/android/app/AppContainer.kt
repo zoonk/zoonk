@@ -190,11 +190,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -297,7 +299,7 @@ class AppContainer private constructor(
     val learningProfile = LearningProfileStore(LiveLearningProfileApi(api), cache)
     val push = FirebasePush(context, scope)
     val reminders =
-        StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions) {
+        StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions, drafts) {
             context.resources.configuration
                 .shownLocale()
                 .language
@@ -481,6 +483,7 @@ class AppContainer private constructor(
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }
+        scope.launch { merge(sessions.state, isForeground, networkAvailable).conflate().collect { reminders.finishPush() } }
         scope.launch { isForeground.collect { if (!it) updates.left() } }
         scope.launch {
             isForeground

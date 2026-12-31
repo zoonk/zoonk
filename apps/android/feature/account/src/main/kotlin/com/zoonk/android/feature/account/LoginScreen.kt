@@ -493,6 +493,7 @@ internal fun failureString(failure: AccountFailure): Int =
         AccountFailure.Delete -> R.string.settings_delete_failed
         AccountFailure.PasskeyDeleted -> R.string.account_failure_passkey_deleted
         AccountFailure.NoPasskeyHere -> R.string.account_failure_no_passkey
+        AccountFailure.PasskeyUnavailable -> R.string.account_failure_passkey_unavailable
         AccountFailure.PasskeyChange -> R.string.account_failure_passkey_change
         else -> R.string.account_failure_sign_in
     }

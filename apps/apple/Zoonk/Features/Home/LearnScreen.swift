@@ -13,6 +13,16 @@ struct LearnScreen: View {
       .pageGoalSwitch()
       .hostsRevealStart()
       .barTitleAfterHero(String(localized: title))
+      .fillsPageRoom(fillsRoom)
+  }
+
+  /// While it loads too, so the title over it starts on the edge the road will.
+  private var fillsRoom: Bool {
+    if case .signedOut = session.state { return false }
+    switch store.learn.state {
+    case .idle, .loading, .loaded(.goal): return true
+    default: return false
+    }
   }
 
   /// A visitor's Learn is the app's front door, titled as main's `/start` is.
@@ -364,28 +374,30 @@ private struct LearnSetupWait: View {
     ZoonkList {
       Section {
         VStack(alignment: .leading, spacing: 0) {
-          LearnHeading {
+          LearnHeading { style in
             if cover == nil {
               Spacer(minLength: 0)
             } else {
               Text(OnboardingCopy.lessonOne)
-                .typeStyle(.snugReading.weight(.semibold))
+                .typeStyle(style)
                 .accessibilityAddTraits(.isHeader)
             }
           }
 
           if let cover {
-            NextCover(cover: cover) {
-              if let ready {
-                Button {
-                  start(ready)
-                } label: {
-                  Text("Start", tableName: "Session")
+            CoverShelf {
+              NextCover(cover: cover) {
+                if let ready {
+                  Button {
+                    start(ready)
+                  } label: {
+                    Text("Start", tableName: "Session")
+                  }
+                  // main-action-in-page -- The next lesson starts from under its picture.
+                  .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+                } else if let limit {
+                  HeldCoverActions(limit: limit)
                 }
-                // main-action-in-page -- The next lesson starts from under its picture.
-                .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
-              } else if let limit {
-                HeldCoverActions(limit: limit)
               }
             }
           }

@@ -35,7 +35,7 @@ val localApiBaseUrl =
         .orElse("http://localhost:4000")
 
 // Firebase's config for study reminder pushes, from the project's console with com.zoonk and com.zoonk.debug
-// registered. Builds without it start no Firebase, and turning push on fails as offline would.
+// registered. Builds without it start no Firebase, and turning push on waits as offline would.
 if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 
 android {

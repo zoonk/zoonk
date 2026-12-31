@@ -68,6 +68,7 @@ import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
 import com.zoonk.android.feature.session.HeldLessonCover
 import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -706,9 +707,10 @@ private fun LearnPreparing(
         val name = stringResource(R.string.wait_lesson_one)
         LearnHeading(name.takeIf { title != null || !waits }, allStages)
         val cover = Cover(title ?: name, lesson?.line.orEmpty(), LearnKind.Lesson, lesson?.picture)
+        val action = ready?.let { CoverAction(cover.startLabel(), guard.guarded { start(it.lesson.id) }) }
         when {
-            wait is SetupWait.Held -> HeldLessonCover(cover, wait.limit, navigator::open)
-            title != null -> LearnCover(cover, ready?.let { CoverAction(cover.startLabel(), guard.guarded { start(it.lesson.id) }) })
+            wait is SetupWait.Held -> CoverShelf(emptyList()) { HeldLessonCover(cover, wait.limit, navigator::open) }
+            title != null -> CoverShelf(emptyList()) { LearnCover(cover, action) }
         }
         if (waits) {
             LessonOneReadyStatus(false) {

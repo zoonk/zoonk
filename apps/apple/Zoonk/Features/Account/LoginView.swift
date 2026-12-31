@@ -225,6 +225,10 @@ struct AccountFailureMessage: View {
       LocalizedStringResource(
         "That passkey was deleted. Log in another way.",
         table: "Account")
+    case .passkeyUnavailable:
+      LocalizedStringResource(
+        "This device can’t use passkeys right now. Log in another way.",
+        table: "Account")
     case .passkeyUnconfirmed:
       LocalizedStringResource(
         "That wasn’t confirmed with one of your passkeys. Try again.",

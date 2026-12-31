@@ -4,6 +4,7 @@ import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
+import { CoverShelf } from "../_components/cover";
 import { EnterLink } from "../_components/enter-button";
 import { type LessonLimit } from "../_components/help-limit-notice";
 import { Page, PageTitle } from "../_components/page";
@@ -99,14 +100,18 @@ export function HomePreparing({
           {goalKind !== "explain" && <AllStagesLink className="ms-auto" />}
         </div>
         {isHeld && (
-          <HeldCover
-            limit={wait.limit}
-            subject={{ held: true, kind: "lesson", picture: lesson?.picture ?? null }}
-            title={lesson?.title ?? name}
-          />
+          <CoverShelf>
+            <HeldCover
+              limit={wait.limit}
+              subject={{ held: true, kind: "lesson", picture: lesson?.picture ?? null }}
+              title={lesson?.title ?? name}
+            />
+          </CoverShelf>
         )}
         {!isHeld && lesson && (
-          <LessonOneCover href={isReady ? lessonHref(lesson.id) : null} lesson={lesson} />
+          <CoverShelf>
+            <LessonOneCover href={isReady ? lessonHref(lesson.id) : null} lesson={lesson} />
+          </CoverShelf>
         )}
         {!isHeld && !isReady && (
           <SetupStrip

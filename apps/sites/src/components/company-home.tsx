@@ -4,7 +4,7 @@ import { type LiveSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { getSiteProfile } from "@zoonk/core/brands/sites/site-content";
 import { KeepFirst } from "@zoonk/learner-web/company/keep-first";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { SocialLinks } from "@zoonk/learner-web/profile/profile-facts";
+import { CompanyLinks } from "@zoonk/learner-web/profile/profile-facts";
 import {
   CompanyPageCoursesRoom,
   CompanyPageMain,
@@ -33,7 +33,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
   return (
     <CompanyPageMain>
       <KeepFirst arriving={arriving}>
-        <CompanyPageTitle end={<SocialLinks className="shrink-0" links={links} />}>
+        <CompanyPageTitle end={<CompanyLinks className="shrink-0" links={links} />}>
           {page?.line ?? name}
         </CompanyPageTitle>
       </KeepFirst>

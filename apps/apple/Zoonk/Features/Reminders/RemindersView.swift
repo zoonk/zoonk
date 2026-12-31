@@ -14,8 +14,7 @@ struct RemindersView: View {
   @State private var timeSave = VisitRequest<Bool>()
   @State private var emailSave = VisitRequest<Bool>()
   @State private var newsletterSave = VisitRequest<Bool>()
-  /// Denied when turning push on here just met blocked notifications; nil when no setup ran and the
-  /// plain change saved.
+  /// Denied when turning push on here just met blocked notifications; nil when nothing went wrong.
   @State private var pushSetup = VisitRequest<PushSetup>()
 
   var body: some View {
@@ -178,7 +177,7 @@ struct RemindersView: View {
 
     if reminder.phone != nil, !isThisPhone {
       BusyButton(isBusy: pushSetup.isRunning, icon: .notify) {
-        setUpPush { [reminders] in await reminders.useThisPhone() }
+        setUpPush { [reminders] in await reminders.useThisPhone() ? nil : .denied }
       } label: {
         Text(
           "Use this device", tableName: "Reminders",

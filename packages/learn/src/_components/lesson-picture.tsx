@@ -12,12 +12,15 @@ export function LessonPicture({
   drawn = false,
   picture,
   size,
+  sizes,
 }: {
   className?: string;
   /** As a line drawing. */
   drawn?: boolean;
   picture: LessonIcon | null;
   size: number;
+  /** For one in color that some screens draw smaller. */
+  sizes?: string;
 }) {
   if (!picture) {
     return (
@@ -31,6 +34,6 @@ export function LessonPicture({
     );
   }
 
-  const Picture = drawn ? LessonIconDrawing : LessonIconImage;
-  return <Picture className={cn("object-contain", className)} icon={picture} size={size} />;
+  const props = { className: cn("object-contain", className), icon: picture, size };
+  return drawn ? <LessonIconDrawing {...props} /> : <LessonIconImage sizes={sizes} {...props} />;
 }
