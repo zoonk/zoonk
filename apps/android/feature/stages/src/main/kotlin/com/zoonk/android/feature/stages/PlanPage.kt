@@ -28,9 +28,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.goalcontent.PlanSyllabusSection
-import com.zoonk.android.feature.goalcontent.WriteNow
 import com.zoonk.android.feature.goalcontent.hasSubjectPages
-import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.home.LearnRead
 import com.zoonk.android.feature.home.LearnWeekSheet
 import com.zoonk.android.feature.home.daysThisWeek
@@ -73,8 +71,6 @@ class PlanLinks(
     private val navigator: AppNavigator,
     private val page: PlanPageState,
     private val openFarTopic: ((FarTopic) -> Unit)? = null,
-    /** "Write" where the estimate waits on the written part. */
-    val writeNow: WriteNow? = null,
     private val leaving: () -> Unit = {},
 ) : PathListLinks {
     val hasExam: Boolean get() = page.isExam
@@ -113,6 +109,8 @@ class PlanLinks(
 
     fun exam() = open(AppRoute.Exam())
 
+    fun learn() = open(AppRoute.Learn)
+
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))
 
     fun buddy() = open(AppRoute.Buddy())
@@ -141,7 +139,6 @@ class PlanLinks(
             navigator,
             page,
             openFarTopic,
-            writeNow,
         ) { close() }
 
     fun open(route: AppRoute) {
@@ -218,7 +215,7 @@ internal fun PlanPage(
         )
     }
     var choosingFocus by rememberSaveable { mutableStateOf(focus == CHOOSE_FOCUS) }
-    val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator))
+    val links = PlanLinks(navigator, page, farTopics::open)
     val edits =
         planEdits(viewModel, onCreateAccount = {
             editing = false
@@ -359,7 +356,12 @@ internal fun PlanPage(
         }
 
         StagesSheet.Standing -> {
-            standing?.let { StandingSheet(page, it, leaving, close) }
+            val learn =
+                app.home.learn
+                    .collectShown()
+                    .value.value as? LearnRead.Day
+            val next = learn?.takeIf { it.learn.goal.id == page.goal.id }?.next?.next
+            standing?.let { StandingSheet(page, it, next, syllabus.value?.subjects.orEmpty(), leaving, close) }
         }
 
         StagesSheet.Week -> {

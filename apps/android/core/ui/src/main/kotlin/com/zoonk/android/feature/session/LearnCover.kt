@@ -64,7 +64,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
-import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.busyClickable
@@ -463,6 +462,21 @@ fun LessonPicture(
     }
 }
 
+/** A stop in a list: a lesson by its picture, and what isn't one, such as a set to play, by its kind's mark. */
+@Composable
+fun StopPicture(
+    kind: LearnKind,
+    picture: LessonIcon?,
+    size: Dp,
+    outline: Boolean,
+) {
+    when (kind) {
+        LearnKind.Lesson -> LessonPicture(picture, size, outline)
+        LearnKind.Challenge -> Trickster(Modifier.size(size), face = true)
+        else -> Box(Modifier.size(size), contentAlignment = Alignment.Center) { KindMark(kind) }
+    }
+}
+
 /** A lesson of a stage, or what isn't one, such as a fight, which goes by its kind's mark. */
 data class StageLesson(
     val title: String,
@@ -483,13 +497,7 @@ private fun StageRows(lessons: List<StageLesson>) {
                 headline = {
                     Text(lesson.title, color = if (lesson.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
                 },
-                leading = {
-                    when (lesson.kind) {
-                        LearnKind.Lesson -> LessonPicture(lesson.picture, ROW_PICTURE_SIZE, !lesson.done)
-                        LearnKind.Challenge -> Trickster(Modifier.size(ROW_PICTURE_SIZE), face = true)
-                        else -> RowPicture { KindMark(lesson.kind) }
-                    }
-                },
+                leading = { StopPicture(lesson.kind, lesson.picture, ROW_PICTURE_SIZE, outline = !lesson.done) },
                 leadingIsGlyph = false,
                 stateDescription = if (lesson.done) stringResource(R.string.plan_done) else null,
                 meta = lesson.detail?.let { { Text(it) } },
