@@ -38,7 +38,7 @@ export function LessonBoard({
 }) {
   return (
     <>
-      <div className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:flex sm:flex-wrap sm:gap-x-10">
         {facts.map((item, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
           <ChangeItem item={item} key={index} words={words} />
