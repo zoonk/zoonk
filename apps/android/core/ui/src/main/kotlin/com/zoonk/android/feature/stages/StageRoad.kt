@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -35,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,10 +43,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.ActReaction
@@ -69,6 +72,10 @@ import com.zoonk.api.models.GoalNumber
 
 /** From the middle of the buddy to the number beside it. */
 private val BUDDY_SIDE = 32.dp
+
+/** From the buddy's feet to the bottom of its bubble, clear of the marks beside it. */
+private val SAID_ABOVE = 35.dp
+private val SAID_PADDING = DpSize(10.dp, 4.dp)
 
 /** The buddy's bubble, whose small corner is on the side it stands. */
 private val SAID_AHEAD = RoundedCornerShape(14.dp, 14.dp, 14.dp, 4.dp)
@@ -227,7 +234,14 @@ internal fun RoadStrip(
         val landed by remember(jump) { derivedStateOf { jump() >= 1f } }
         val feet = if (large) 32.dp else 24.dp
         val below = half + 8.dp
-        val height =
+        val said = progress?.takeIf { it.total > 0 }?.words()
+        val saidStyle =
+            MaterialTheme.typography.titleSmall
+                .copy(fontWeight = FontWeight.SemiBold)
+                .withTabularFigures()
+        val saidText = rememberTextMeasurer().measure(said.orEmpty(), saidStyle, softWrap = false, maxLines = 1).size
+        val saidSize = with(LocalDensity.current) { saidText.toSize().toDpSize() } + SAID_PADDING * 2
+        val drawing =
             (
                 if (tall) {
                     288.dp
@@ -237,6 +251,7 @@ internal fun RoadStrip(
                     132.dp
                 }
             ) + (half - 24.dp) * 2
+        val height = if (said == null) drawing else maxOf(drawing, below + feet + SAID_ABOVE + saidSize.height)
         val marks = remember(layout) { layout.visible() }
         val slide = { travel * (1f - jump()) }
         Column {
@@ -309,32 +324,25 @@ internal fun RoadStrip(
                             reaction = if (story && layout.finished < 0) ActReaction(BuddyAct.Hop) else null,
                         )
                     }
-                    if (progress != null && progress.total > 0) {
+                    if (said != null) {
                         // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is toward
                         // who says it.
-                        val behind = width - layout.here < 116.dp
-                        val start = if (behind) 0.dp else layout.here + BUDDY_SIDE
-                        Box(
+                        val ahead = layout.here + BUDDY_SIDE
+                        val back = layout.here - BUDDY_SIDE - saidSize.width
+                        val behind = ahead + saidSize.width > width - margin && back >= 0.dp
+                        val start = if (behind) back else minOf(ahead, width - saidSize.width)
+                        Text(
+                            said,
                             Modifier
                                 .align(Alignment.BottomStart)
-                                .offset(start, -below - (if (layout.onRoad || layout.atGoal) 0.dp else feet) - 35.dp)
-                                .width(if (behind) layout.here - BUDDY_SIDE else width - start),
-                            contentAlignment = if (behind) Alignment.CenterEnd else Alignment.CenterStart,
-                        ) {
-                            Text(
-                                progress.words(),
-                                Modifier
-                                    .background(colors.tertiary.copy(alpha = 0.15f), if (behind) SAID_BEHIND else SAID_AHEAD)
-                                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                                maxLines = 1,
-                                softWrap = false,
-                                style =
-                                    MaterialTheme.typography.titleSmall
-                                        .copy(fontWeight = FontWeight.SemiBold)
-                                        .withTabularFigures(),
-                                color = colors.onTertiaryContainer,
-                            )
-                        }
+                                .offset(start, -below - (if (layout.onRoad || layout.atGoal) 0.dp else feet) - SAID_ABOVE)
+                                .background(colors.tertiary.copy(alpha = 0.15f), if (behind) SAID_BEHIND else SAID_AHEAD)
+                                .padding(SAID_PADDING.width, SAID_PADDING.height),
+                            maxLines = 1,
+                            softWrap = false,
+                            style = saidStyle,
+                            color = colors.onTertiaryContainer,
+                        )
                     }
                 }
             }
