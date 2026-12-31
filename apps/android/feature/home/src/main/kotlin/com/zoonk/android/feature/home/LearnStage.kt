@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -78,12 +79,35 @@ import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
 
-/** No room at its sides: it ends the stage's row and, where the name is long, starts the line under it. */
+/** No room at its sides: it ends the stage's row and, at a large text size, starts the line under a long name. */
 @Composable
-internal fun AllStagesLink(onClick: () -> Unit) {
-    TextButton(onClick = onClick, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
+internal fun AllStagesLink(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TextButton(onClick = onClick, modifier = modifier, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
         Text(stringResource(R.string.navigation_plan), Modifier.weight(1f, fill = false))
         ListRowChevron()
+    }
+}
+
+/** The way to every stage stays on the name's first line, however many lines the name takes. */
+@Composable
+private fun StageHeader(
+    onAllStages: () -> Unit,
+    name: @Composable (Modifier) -> Unit,
+) {
+    val modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        FlowRow(modifier, horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            name(Modifier.padding(end = 8.dp))
+            AllStagesLink(onAllStages)
+        }
+    } else {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            name(Modifier.weight(1f).alignByBaseline())
+            AllStagesLink(onAllStages, Modifier.alignByBaseline())
+        }
     }
 }
 
@@ -121,13 +145,9 @@ internal fun LearnStage(
         }
         Column(Modifier.pageItem()) {
             if (road != null) {
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
+                StageHeader(onAllStages = all) { modifier ->
                     FlowRow(
-                        modifier = Modifier.padding(end = 8.dp),
+                        modifier = modifier,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -142,7 +162,6 @@ internal fun LearnStage(
                             if (stage?.askedOften == true) FrequencyChip()
                         }
                     }
-                    AllStagesLink(all)
                 }
             }
             if (picked == null) {
