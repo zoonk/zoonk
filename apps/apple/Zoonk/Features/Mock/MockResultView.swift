@@ -339,7 +339,7 @@ struct MockResultView: View {
           if settling {
             MockReadoutPending(title: MockPlanWords.preparationTitle, isTitled: true)
           } else if let preparation {
-            MockPreparationRow(preparation: preparation)
+            MockPreparationRow(preparation: preparation, isTitled: true)
           }
         } header: {
           SectionTitle(MockPlanWords.preparation)
@@ -1406,16 +1406,21 @@ private struct PendingHeading: ViewModifier {
 
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
+  /// Its section's title already says what it is, so the number stands alone.
+  var isTitled = false
 
   var body: some View {
 
     VStack(alignment: .leading, spacing: 12) {
+      let after = percent(preparation.after)
       let figure = BigQuantity(
-        String(
-          localized: "\(percent(preparation.after)) prepared", table: "Mock",
-          comment:
-            "How ready the learner is for their exam, in the words of “Your preparation”, like “18% prepared”."
-        ))
+        isTitled
+          ? after
+          : String(
+            localized: "\(after) prepared", table: "Mock",
+            comment:
+              "How ready the learner is for their exam, in the words of “Your preparation”, like “18% prepared”."
+          ))
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {

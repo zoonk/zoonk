@@ -108,7 +108,6 @@ function HomeStage() {
   return (
     <>
       <StageHeading
-        askedOften={stage?.askedOften}
         hasStages={road !== null}
         subject={stage?.subject}
         title={stage?.title ?? goal.displayName}

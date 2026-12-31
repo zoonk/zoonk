@@ -4162,7 +4162,6 @@ msgid "New mock exam"
 msgstr "新しい模試"
 
 #: src/exam/exam-screen.tsx
-#: src/stages/stages-menu.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "試験について"
@@ -10172,6 +10171,8 @@ msgid "Your role"
 msgstr "仕事での役割"
 
 #: src/onboarding/use-step-label.ts
+#: src/practice/practice-screen.tsx
+#: src/stages/stages-menu.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "試験"

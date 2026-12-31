@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.goalcontent.FrequencyChip
 import com.zoonk.android.feature.player.steps.LessonIconImage
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.BusyContent
@@ -78,6 +79,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonIcon
@@ -195,7 +197,10 @@ private val CARD_PADDING = 32.dp
 /** The most a card's words take. */
 private val CARD_WORDS = 512.dp
 
-/** [note] goes under the actions: what a press couldn't do, or that it's still on its way. */
+/**
+ * [note] goes under the actions: what a press couldn't do, or that it's still on its way. "Asked a lot" sits on the
+ * picture's corner, where it takes no line from what's under it.
+ */
 @Composable
 fun LearnCover(
     cover: Cover,
@@ -203,6 +208,7 @@ fun LearnCover(
     modifier: Modifier = Modifier,
     second: CoverAction? = null,
     progress: Float? = null,
+    askedOften: Boolean = false,
     note: (@Composable () -> Unit)? = null,
 ) {
     if (LocalCoverCard.current) {
@@ -222,6 +228,7 @@ fun LearnCover(
                 if (action != null) CoverActions(action, second, least = 192.dp)
                 note?.invoke()
             }
+            if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(12.dp))
         }
         return
     }
@@ -234,19 +241,27 @@ fun LearnCover(
             ).coerceIn(104.dp, 152.dp)
         }
     Column(modifier.fillMaxWidth()) {
-        CoverArt(
-            cover,
-            Modifier.bleed(pageMargin()).fillMaxWidth().height(height),
-            progress,
-            size = minOf(112.dp, height * 0.82f),
-            tilt = STICKER_TILT,
-        )
+        Box {
+            CoverArt(
+                cover,
+                Modifier.bleed(pageMargin()).fillMaxWidth().height(height),
+                progress,
+                size = minOf(112.dp, height * 0.82f),
+                tilt = STICKER_TILT,
+            )
+            if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(vertical = 12.dp))
+        }
         Spacer(Modifier.height(16.dp))
         CoverWords(cover, isCard = false)
         Spacer(Modifier.height(14.dp))
         if (action != null) CoverActions(action, second)
         note?.invoke()
     }
+}
+
+@Composable
+private fun CoverTag(modifier: Modifier) {
+    FrequencyChip(modifier.background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.chip))
 }
 
 @Composable

@@ -96218,6 +96218,10 @@
               }
             ]
           },
+          "exam": {
+            "description": "True when the goal is an exam, which has a page of its own",
+            "type": "boolean"
+          },
           "goalId": {
             "nullable": true,
             "description": "Null without a goal, when everything of the learner's is counted",

@@ -278,6 +278,7 @@ struct LearnGoalView: View {
         NextCover(
           cover: stop.cover(title: unwritten),
           progress: stop.status == .active && stop.answeredShare > 0 ? stop.answeredShare : nil,
+          askedOften: stop.kind == .lesson && view.stage?.askedOften == true,
           failure: coverFailure
         ) {
           actions
@@ -400,7 +401,8 @@ struct LearnGoalView: View {
       return examOver.request.outcome == true ? BarNote(.didntSave) : nil
     }
 
-    return SkipUndo.note(home: store, plans: plans, undo: undoSkip)
+    // A skipped topic's own page brings it back with "Add back".
+    return isPicking ? nil : SkipUndo.note(home: store, plans: plans, undo: undoSkip)
   }
 
   private var coverFailure: LocalizedStringResource? {

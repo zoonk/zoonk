@@ -277,6 +277,8 @@ private struct ShelfLayout: Layout {
 struct NextCover<Actions: View>: View {
   let cover: StudyCover
   var progress: Double?
+  /// "Asked a lot" on the picture's corner, where it takes no line from what's under it.
+  var askedOften = false
   /// Why the last press didn't go through, under the buttons it was made on.
   var failure: LocalizedStringResource?
   @ViewBuilder let actions: () -> Actions
@@ -297,13 +299,25 @@ struct NextCover<Actions: View>: View {
         .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .bottomLeading)
         .background { cover.art.face(side: 160, width: coverArtWidth, progress: progress) }
         .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+        .overlay(alignment: .topTrailing) { tag.padding(12) }
     } else {
       VStack(spacing: 16) {
         cover.art.face(side: min(112, height * 0.82), progress: progress)
           .frame(height: height)
           .padding(.horizontal, -gutter)
+          .overlay(alignment: .topTrailing) { tag.padding(.vertical, 12) }
         words(wide: false)
       }
+    }
+  }
+
+  @ViewBuilder private var tag: some View {
+    if askedOften {
+      FrequencyChip()
+        .background(
+          Color(.background), in: .rect(cornerRadius: Radius.sm, style: .continuous)
+        )
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
   }
 

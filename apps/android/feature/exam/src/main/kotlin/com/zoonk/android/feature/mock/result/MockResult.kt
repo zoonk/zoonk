@@ -432,7 +432,7 @@ private fun ResultAside(
         summary?.invoke()
         if (preparation != null) {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                PreparationReadout(preparation)
+                PreparationReadout(preparation, isNamed = true)
                 PreparationMeter(preparation)
             }
         } else if (measuring) {

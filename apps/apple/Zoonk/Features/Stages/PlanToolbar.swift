@@ -60,7 +60,7 @@ struct PlanToolbar: ViewModifier {
           router.open(.exam())
         } label: {
           Label {
-            Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")
+            Text(AppTab.exam.title)
           } icon: {
             Image(systemName: "graduationcap")
           }

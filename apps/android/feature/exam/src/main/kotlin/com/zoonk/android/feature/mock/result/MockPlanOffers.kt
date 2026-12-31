@@ -46,6 +46,7 @@ import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PendingReadout
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
@@ -153,7 +154,7 @@ internal fun PlanStep(
     }
     if (movedTopics != null) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (!movedIsTitle) PlanTitle(stringResource(R.string.mock_result_plan_moved))
+            if (!movedIsTitle) SectionHeader(stringResource(R.string.mock_result_plan_moved))
             MovedTopics(movedTopics)
         }
     }
@@ -175,14 +176,19 @@ internal fun ReadoutSkeleton() {
     }
 }
 
+/** Under a section's title that already says what it is ([isNamed]), the number stands alone. */
 @Composable
-internal fun PreparationReadout(preparation: MockResultPreparation) {
+internal fun PreparationReadout(
+    preparation: MockResultPreparation,
+    isNamed: Boolean = false,
+) {
     val locale = currentLocale()
     val before = formatPercent(preparation.before, locale)
-    val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
+    val after = formatPercent(preparation.after, locale)
+    val shown = if (isNamed) after else stringResource(R.string.plan_readout_study, after)
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
-    val moved = before != formatPercent(preparation.after, locale)
+    val moved = before != after
     val said = if (moved) "$shown, $from" else shown
 
     FlowRow(

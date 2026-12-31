@@ -178,7 +178,7 @@ function useResultAside({
         {preparation && (
           <TaskAsideSection title={t("Your preparation")}>
             <p className="w-full">
-              <PreparationReadout change={preparation} />
+              <PreparationReadout change={preparation} isNamed />
             </p>
             <PreparationMeter change={preparation} />
           </TaskAsideSection>

@@ -30,7 +30,6 @@ import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.exam.ExamChecklist
 import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
-import com.zoonk.android.feature.goalcontent.FrequencyChip
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
 import com.zoonk.android.feature.session.CoverShelf
@@ -165,7 +164,6 @@ internal fun LearnStage(
                                 modifier = Modifier.semantics { heading() },
                                 style = if (wide) type.titleLarge else type.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
-                            if (stage?.askedOften == true) FrequencyChip()
                             stage?.subject?.let { Eyebrow(it) }
                         }
                     }
@@ -210,7 +208,13 @@ internal fun LearnStage(
             val wait = rememberWaitState(viewModel.pending is LearnTap.Next)
             when {
                 picked != null -> CoverShelf(lessons)
-                day.cover == Turn.STOP -> lead?.let { CoverShelf(lessons) { StopCover(it, model, viewModel, actions, skipping, wait) } }
+                day.cover == Turn.STOP -> {
+                    lead?.let {
+                        val askedOften = it.kind == StopKind.Lesson && stage?.askedOften == true
+                        CoverShelf(lessons) { StopCover(it, model, viewModel, actions, skipping, wait, askedOften) }
+                    }
+                }
+
                 day.cover == Turn.EXAM_DAY -> day.exam?.let { CoverShelf(lessons) { ExamDayCover(it, ticks, actions) } }
                 day.cover == Turn.EXAM_OVER -> CoverShelf(lessons) { ExamOverCover(model, viewModel, actions) }
                 day.cover == Turn.FINISHED -> Finished(model, viewModel, actions, skipping, wait)
@@ -233,6 +237,7 @@ private fun StopCover(
     actions: LearnActions,
     skipping: Boolean,
     wait: WaitState,
+    askedOften: Boolean,
 ) {
     val cover = stop.cover()
     val limit = stop.hold
@@ -298,7 +303,13 @@ private fun StopCover(
         } else {
             null
         }
-    LearnCover(shown, action, second = skip, progress = stop.answeredShare.takeIf { active && it > 0 }) {
+    LearnCover(
+        shown,
+        action,
+        second = skip,
+        progress = stop.answeredShare.takeIf { active && it > 0 },
+        askedOften = askedOften && limit == null,
+    ) {
         OpeningWaitLine(wait)
         if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
     }

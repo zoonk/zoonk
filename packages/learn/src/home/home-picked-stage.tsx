@@ -91,12 +91,7 @@ export function PickedStageView({
 
   return (
     <>
-      <StageHeading
-        askedOften={view?.stage.askedOften}
-        hasStages
-        subject={view?.stage.subject}
-        title={title}
-      />
+      <StageHeading hasStages subject={view?.stage.subject} title={title} />
       <CoverShelf>{view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}</CoverShelf>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <BackToStage number={road.current?.number} onReturn={onReturn} />

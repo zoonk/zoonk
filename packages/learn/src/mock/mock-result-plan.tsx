@@ -16,6 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { PageSectionTitle } from "../_components/page";
 import { PendingMeter, PendingReadout } from "../_components/pending-readout";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
@@ -122,8 +123,6 @@ function useOfferCopy(adapt: MockAdaptView) {
 
 type OpenPlanChange = PlanChange & { adapt: MockAdaptView };
 
-const PLAN_TITLE_CLASS = "text-lg font-semibold text-balance";
-
 /** What the mock does to each topic's lessons: they leave the plan, or already come sooner. */
 const TOPIC_MARKS = {
   skip: { className: "text-warning", icon: <MinusIcon /> },
@@ -185,7 +184,7 @@ export function MockPlanChange({
           role="group"
         >
           {showTitle && (
-            <p className={PLAN_TITLE_CLASS} id={titleId}>
+            <p className="text-lg font-semibold text-balance" id={titleId}>
               {copy.title}
             </p>
           )}
@@ -314,7 +313,7 @@ export function MockPlanStep({
 
       {movedTopics && (
         <div className="flex w-full flex-col items-start gap-3">
-          {!movedIsTitle && <p className={PLAN_TITLE_CLASS}>{movedTitle()}</p>}
+          {!movedIsTitle && <PageSectionTitle>{movedTitle()}</PageSectionTitle>}
           <MockMovedTopics topics={movedTopics} />
         </div>
       )}

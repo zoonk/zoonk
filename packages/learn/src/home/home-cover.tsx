@@ -13,6 +13,7 @@ import {
   CoverLine,
   CoverProgress,
   type CoverSubject,
+  CoverTag,
   CoverTitle,
 } from "../_components/cover";
 import { EnterButton, EnterLink } from "../_components/enter-button";
@@ -32,6 +33,7 @@ import { useLearnRoutes } from "../learn-context";
 import { getStopKind } from "../session/set-stops";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/use-goal-switch";
+import { FrequencyChip } from "../syllabus/frequency-chip";
 import { useHome } from "./home-context";
 import { useCoverWords } from "./use-cover-words";
 import { useHeldLessonLine } from "./use-held-lesson-line";
@@ -49,6 +51,7 @@ export function CoverFrame({
   note,
   share = 0,
   subject,
+  tag,
   title,
 }: {
   /** The actions, the main one last. */
@@ -58,11 +61,13 @@ export function CoverFrame({
   note?: React.ReactNode;
   share?: number;
   subject: CoverSubject;
+  tag?: React.ReactNode;
   title: string;
 }) {
   return (
     <Cover>
       <CoverArt subject={subject}>{share > 0 && <CoverProgress share={share} />}</CoverArt>
+      {tag && <CoverTag>{tag}</CoverTag>}
       <CoverBody>
         <CoverTitle>{title}</CoverTitle>
         <CoverLine>{line}</CoverLine>
@@ -105,7 +110,7 @@ const LINE_CLASS =
 
 function StopCover({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
-  const { actions, rereading } = useHome();
+  const { actions, learn, rereading } = useHome();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
   const switching = useGoalSwitchPending();
@@ -145,6 +150,7 @@ function StopCover({ stop }: { stop: GoalStop }) {
       }
       share={stop.status === "active" ? stop.answeredShare : 0}
       subject={getSubject(stop)}
+      tag={stop.kind === "lesson" && learn.stage?.askedOften && <FrequencyChip frequency="high" />}
       title={words.title}
     >
       {(offersSkip(stop) || (stop.canSkip && start.failed)) && (

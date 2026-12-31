@@ -257,16 +257,8 @@ struct LearnStageView<Cover: View>: View {
   }
 
   @ViewBuilder private func subject(_ stage: LearnStage) -> some View {
-    if stage.subject != nil || stage.askedOften == true {
-      FlowLayout(spacing: 8, rowSpacing: 4) {
-        if stage.askedOften == true {
-          FrequencyChip()
-        }
-        if let subject = stage.subject {
-          Text(subject).chip(wraps: true)
-        }
-      }
-      .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    if let subject = stage.subject {
+      Text(subject).chip(wraps: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
   }
 }
