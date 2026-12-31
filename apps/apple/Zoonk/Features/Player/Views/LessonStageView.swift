@@ -589,10 +589,7 @@ struct LessonAskButton: View {
         }
 
         if let lessonId = store.lesson?.id {
-          UsageAnalytics.track(
-            .tutorOpened(
-              lessonID: lessonId, offered: offers,
-              stepKind: store.state?.currentStep?.kind.rawValue))
+          UsageAnalytics.track(.tutorOpened(lessonID: lessonId, offered: offers))
         }
 
         if isInExplain {

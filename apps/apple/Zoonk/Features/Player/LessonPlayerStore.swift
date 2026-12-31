@@ -106,6 +106,10 @@ final class LessonPlayerStore {
       if let offer = askingOffer, offer.stepId != state?.currentStep?.id {
         askingOffer = nil
       }
+      if state?.currentStep?.id != oldValue?.currentStep?.id {
+        helpSeen = false
+        isPaused = false
+      }
     }
   }
   private(set) var soundsEnabled = true
@@ -160,10 +164,10 @@ final class LessonPlayerStore {
   var openRecap: String?
   private(set) var explaining: String?
   private var asksAfterExplain = false
-  /// The screen whose help the learner already opened, which has nothing left to offer there.
-  private var helpSeen: String?
-  /// The screen they've stayed on without touching anything for long past its reading time.
-  var pausedOn: String?
+  /// On this visit to the screen: the learner opened the buddy, which has nothing left to offer.
+  private var helpSeen = false
+  /// On this visit to the screen: they've touched nothing for long past its reading time.
+  var isPaused = false
   /// Any touch or scroll on the screen: a learner who touches it isn't stuck.
   var touches = 0
   var isAsking = false
@@ -345,7 +349,7 @@ final class LessonPlayerStore {
   }
 
   func ask(suggestionId: String? = nil) {
-    helpSeen = state?.currentStep?.id
+    helpSeen = true
     askingOffer = lesson?.tutorSuggestions.first { $0.id.rawValue == suggestionId }.map {
       LessonTutorOffer(suggestion: $0, stepId: state?.currentStep?.id)
     }
@@ -1385,8 +1389,8 @@ final class LessonPlayerStore {
 
   /// The learner looks stuck on the screen in view and hasn't opened the buddy there.
   var offersHelp: Bool {
-    guard let state, let id = state.currentStep?.id, helpSeen != id else { return false }
-    return state.isStruggling || (pausedOn == id && state.quickCheck == nil)
+    guard let state, !helpSeen else { return false }
+    return state.isStruggling || (isPaused && state.quickCheck == nil)
   }
 
   private func savePlace() {

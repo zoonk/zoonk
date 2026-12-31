@@ -122,7 +122,7 @@ enum AnalyticsEvent: Equatable {
   /// "Not now" outside onboarding; onboarding's skips are the server's.
   case testSkipped(TestContext)
   case learnViewed, stagesViewed, practiceViewed
-  case tutorOpened(lessonID: String, offered: Bool, stepKind: String?)
+  case tutorOpened(lessonID: String, offered: Bool)
   /// A written question's wait came on screen: `surface` is `practice` or `mock`.
   case writingPromptWaitViewed(generationID: String, surface: String)
 
@@ -179,8 +179,8 @@ enum AnalyticsEvent: Equatable {
       ["lesson_id": lessonID, "template": template]
     case .answerExplained(let lessonID, let stepKind, let verdict):
       ["lesson_id": lessonID, "step_kind": stepKind, "verdict": verdict]
-    case .tutorOpened(let lessonID, let offered, let stepKind):
-      ["lesson_id": lessonID, "offered": offered, "step_kind": orNull(stepKind)]
+    case .tutorOpened(let lessonID, let offered):
+      ["lesson_id": lessonID, "offered": offered]
     case .callEnded(let call):
       [
         "conversation_kind": call.conversationKind.analyticsName,

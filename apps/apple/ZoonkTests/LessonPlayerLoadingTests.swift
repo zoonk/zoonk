@@ -1546,6 +1546,23 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNil(store.startingOffer(about: "first"))
   }
 
+  /// A long pause offers the buddy's help on that visit to the screen, until the learner opens it.
+  func testAPauseOffersHelpUntilTheLearnerOpensTheBuddyOrLeavesTheScreen() async throws {
+    let store = try openingPlayer(
+      markedLesson(), transport: HeldAnswersTransport(runAnswers: "[]"))
+    await store.load()
+    store.isPaused = true
+    XCTAssertTrue(store.offersHelp)
+
+    store.continueLesson()
+    store.goBack()
+    XCTAssertFalse(store.offersHelp, "coming back starts a new pause")
+
+    store.isPaused = true
+    store.ask()
+    XCTAssertFalse(store.offersHelp)
+  }
+
   /// Loading the lesson again (a session renewed for the same learner) starts every answer over,
   /// so what was done on a canvas starts over with it.
   func testALessonLoadedAgainStartsItsCanvasWorkOver() async throws {

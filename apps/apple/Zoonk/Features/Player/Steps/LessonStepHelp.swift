@@ -136,7 +136,7 @@ private struct BuddyHelpOffer: ViewModifier {
       .task(id: Pause(stepId: step.id, isActive: scenePhase == .active, touches: store.touches)) {
         guard scenePhase == .active, let delay = step.strugglePause else { return }
         try? await Task.sleep(for: delay)
-        if !Task.isCancelled { store.pausedOn = step.id }
+        if !Task.isCancelled { store.isPaused = true }
       }
   }
 
