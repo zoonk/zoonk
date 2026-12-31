@@ -1,6 +1,8 @@
 import { getCompanyPath } from "./company-paths";
 
 export const NEW_COURSE_PATH = "/courses/new";
+/** The company's own AI, for whoever writes and has no Settings. */
+export const WRITERS_AI_PATH = "/courses/new/your-ai";
 export const DOCUMENTS_PATH = "/courses/documents";
 type OfTraining = { company: string; trainingId: string };
 

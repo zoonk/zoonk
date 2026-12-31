@@ -2,7 +2,7 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { CourseField } from "@/components/courses/need/course-field";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany, getMyPlace } from "@/lib/my-company";
-import { getPlaces } from "@/lib/places";
+import { getPlaces, runsCompany } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -31,7 +31,11 @@ function ShelfSkeleton() {
 async function Menu({ params }: { params: Params }) {
   const mine = await getMyCompany(params);
 
-  return mine && mine.role !== "learns" && !mine.isClosed && <CoursesMenu company={mine.address} />;
+  return (
+    mine &&
+    mine.role !== "learns" &&
+    !mine.isClosed && <CoursesMenu company={mine.address} hasSettings={runsCompany(mine)} />
+  );
 }
 
 async function Content({

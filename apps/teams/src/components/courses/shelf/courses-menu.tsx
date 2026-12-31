@@ -4,11 +4,13 @@ import { MoreMenu } from "@/components/more-menu";
 import { NewMonth } from "@/components/path/new-month";
 import { useChange } from "@/components/use-change";
 import { startBlankAction } from "@/lib/actions/training-actions";
-import { getCoursePath } from "@/lib/training-paths";
+import { getCompanyPath } from "@/lib/company-paths";
+import { WRITERS_AI_PATH, getCoursePath } from "@/lib/training-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { FlagIcon, NotebookPenIcon } from "lucide-react";
+import { FlagIcon, NotebookPenIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { useCourseRefusals } from "../use-refusals";
@@ -52,7 +54,14 @@ function EmptyCourse({ company, onClose }: { company: string; onClose: () => voi
 }
 
 /** What the field doesn't start: a course somebody writes themselves, and a new person's first month. */
-export function CoursesMenu({ company }: { company: string }) {
+export function CoursesMenu({
+  company,
+  hasSettings,
+}: {
+  company: string;
+  /** Whoever has them finds the company's own AI there. */
+  hasSettings: boolean;
+}) {
   const t = useExtracted();
   const [opened, setOpened] = useState<"empty" | "month" | null>(null);
   const close = () => setOpened(null);
@@ -76,6 +85,15 @@ export function CoursesMenu({ company }: { company: string }) {
             message: "Write one yourself",
           })}
         </DropdownMenuItem>
+        {!hasSettings && (
+          <DropdownMenuItem render={<LearnLink href={getCompanyPath(company, WRITERS_AI_PATH)} />}>
+            <SparklesIcon aria-hidden="true" />
+            {t({
+              description: "Title over what a company lets its own AI, such as Claude, do.",
+              message: "Your own AI",
+            })}
+          </DropdownMenuItem>
+        )}
       </MoreMenu>
       {opened === "empty" && <EmptyCourse company={company} onClose={close} />}
       {opened === "month" && <NewMonth company={company} onClose={close} />}
