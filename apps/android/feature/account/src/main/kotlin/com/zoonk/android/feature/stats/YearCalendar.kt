@@ -381,7 +381,11 @@ internal fun energyLook(): CalendarLook {
 }
 
 /** A day before the learner's first activity has no Energy, which isn't the same as an empty battery. */
-private fun energyBand(energy: Double?): Int = if (energy == null) 0 else 1 + (energy / FULL_ENERGY * ENERGY_TENTHS).toInt().coerceIn(0, ENERGY_TENTHS)
+internal fun energyBand(energy: Double?): Int {
+    if (energy == null) return 0
+
+    return 1 + (energy / FULL_ENERGY * ENERGY_TENTHS).toInt().coerceIn(0, ENERGY_TENTHS)
+}
 
 /**
  * Main's relative bands of time studied: a shorter day reads apart from a longer one even while the
