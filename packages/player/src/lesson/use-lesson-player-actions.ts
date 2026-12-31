@@ -2,6 +2,7 @@
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer, needsPrivateCheck } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
+import { createUuid } from "@zoonk/utils/uuid";
 import { type Dispatch, use, useEffect, useEffectEvent } from "react";
 import { isMissedTry } from "../activities/_utils/hands-on-tools";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
@@ -175,7 +176,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     }
 
     const event = analyticsFor({ answer, step }, state.lessonId);
-    const attemptId = crypto.randomUUID();
+    const attemptId = createUuid();
 
     if (event) {
       track(event);

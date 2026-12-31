@@ -7,6 +7,7 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { Button } from "@zoonk/ui/components/button";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { OWN_FILES_WEB_PATH, isPrivateFileUrl, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { PauseIcon, PlayIcon } from "lucide-react";
@@ -24,6 +25,18 @@ const COLUMN_WIDTH = 560;
 
 function getSize({ height, width }: PlayableStepImage): { height: number; width: number } {
   return height && width ? { height, width } : DRAWN_PICTURE_SIZE.scene;
+}
+
+/** What the box holds of the picture, in its own pixels. */
+export function getShownSize({
+  frame = WHOLE_PICTURE,
+  image,
+}: {
+  frame?: PictureArea;
+  image: PlayableStepImage;
+}): { height: number; width: number } {
+  const { height, width } = getSize(image);
+  return { height: height * frame.height, width: width * frame.width };
 }
 
 /** A part of the picture shows as large as a whole one would, so it's asked for that much larger. */
@@ -163,7 +176,13 @@ export function ProductPicture({
   ringName: string | null;
 }) {
   const t = useExtracted();
-  const { height, width } = getSize(image);
+  const shown = getShownSize({ frame, image });
+
+  const boxStyle: CSSPropertiesWithVariables = {
+    ...pictureBoxStyle(shown),
+    "--picture-height": `${String(shown.height)}px`,
+  };
+
   const [lostUrl, setLostUrl] = useState<string | null>(null);
   const isLost = lostUrl === image.url && !image.clip;
 
@@ -175,7 +194,7 @@ export function ProductPicture({
       )}
       data-last={isLast || undefined}
       data-slot="product-picture"
-      style={pictureBoxStyle({ height: height * frame.height, width: width * frame.width })}
+      style={boxStyle}
     >
       {image.clip && <Clip clip={image.clip} image={image} style={placePicture(frame)} />}
       {!image.clip && !isLost && (

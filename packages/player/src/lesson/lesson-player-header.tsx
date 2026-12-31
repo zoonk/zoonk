@@ -121,7 +121,7 @@ function getProgressValue(segments: readonly string[], current: number): number 
   return segments.length === 0 ? 0 : Math.round((current / segments.length) * 100);
 }
 
-function LessonProgress() {
+export function LessonProgress() {
   const t = useExtracted();
   const { played, screen } = useLessonPlayer();
   const label = t("Lesson progress");

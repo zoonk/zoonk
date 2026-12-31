@@ -17,6 +17,7 @@
     "./lesson/_components/ways-compared": "./src/lesson/_components/ways-compared.tsx",
     "./lesson/_utils/picture-place": "./src/lesson/_utils/picture-place.ts",
     "./lesson/block-screen": "./src/lesson/block-screen.tsx",
+    "./lesson/embed/lesson-embed-shell": "./src/lesson/embed/lesson-embed-shell.tsx",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
     "./lesson/lesson-player-shell": "./src/lesson/lesson-player-shell.tsx",
