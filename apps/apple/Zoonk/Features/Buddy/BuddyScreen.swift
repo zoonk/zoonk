@@ -345,7 +345,7 @@ private struct BuddyContent: View {
   /// Before that it stands over them in the conversation's head, as main's `BuddyHeader`.
   private var hasAsked: Bool {
     guard let conversation else {
-      return goalId == nil
+      return false
     }
 
     return !conversation.turns.isEmpty || conversation.asking != nil
@@ -416,8 +416,14 @@ private struct BuddyContent: View {
       }
     } else {
       BuddyGoalStart(name: name, goal: $goalDraft) {
-        if isStacked {
-          compactHeader(listsBeside: listsBeside)
+        StandingBuddy(look: look, cue: faceCue) {
+          Text(name)
+            .typeStyle(.section)
+            .frame(minHeight: 44)
+            .heroTitle()
+            .accessibilityAddTraits(.isHeader)
+        } energy: {
+          EmptyView()
         }
       }
     }
