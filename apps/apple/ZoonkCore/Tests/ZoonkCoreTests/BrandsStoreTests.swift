@@ -126,8 +126,8 @@ final class BrandsStoreTests: XCTestCase {
 
   func testFindingALessonLooksAtEverythingThePageTeaches() {
     let mill = CompanyCourse(
-      id: "mill", slug: "mill", kind: .howTo, title: "Choose a tool", cover: nil, language: "en",
-      lessons: [.init(id: "1", title: "Acabamento de peças")], minutes: 1, productID: "mill",
+      id: "mill", slug: "mill", title: "Choose a tool", cover: nil, language: "en",
+      lessons: [.init(id: "1", title: "Acabamento de peças")], productID: "mill",
       productName: "Mill", topicID: "parts", words: "Press **Chamfer**.")
     let finder = BrandFinder(
       lessons: [mill], courses: (1...7).map { course("Your drawing \($0)") },
@@ -244,9 +244,9 @@ final class BrandsStoreTests: XCTestCase {
 
 private func companyCourse(_ slug: String, lessons: [String]) -> CompanyCourse {
   CompanyCourse(
-    id: slug, slug: slug, kind: .howTo, title: slug, cover: nil, language: "en",
-    lessons: lessons.map { .init(id: $0, title: $0) }, minutes: 1, productID: slug,
-    productName: slug, topicID: nil, words: "")
+    id: slug, slug: slug, title: slug, cover: nil, language: "en",
+    lessons: lessons.map { .init(id: $0, title: $0) }, productID: slug, productName: slug,
+    topicID: nil, words: "")
 }
 
 private actor BrandsAPIStub: BrandsAPIClient {

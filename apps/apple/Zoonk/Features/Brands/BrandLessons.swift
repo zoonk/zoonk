@@ -20,39 +20,20 @@ struct BrandLessonList: View {
     }
   }
 
-  private static let howTosWithHeading = 3
-
   var body: some View {
     let parts = parts
 
     ForEach(parts) { part in
-      let isFirst = part.id == parts.first?.id
-      // The page's own name is over all of it already.
-      let isNamed = parts.count > 1 && !(isFirst && part.name == brand.name)
-      let howTo = part.lessons.filter { $0.kind == .howTo }
-      let isAllHowTo = isNamed && howTo.count == part.lessons.count
-      let isOneList = isAllHowTo || (!isFirst && howTo.count < Self.howTosWithHeading)
-      let whys = isOneList ? part.lessons : part.lessons.filter { $0.kind == .why }
-      let howTos = isOneList ? [] : howTo
+      let hasPhotos = part.lessons.contains(where: \.hasPhoto)
 
-      if !whys.isEmpty {
-        Section {
-          rows(of: whys)
-        } header: {
-          if isNamed { productTitle(part.name) }
+      Section {
+        ForEach(part.lessons) {
+          CompanyLessonRow(course: $0, brandSlug: brand.slug, hasPhotos: hasPhotos)
         }
-      }
-
-      if !howTos.isEmpty {
-        Section {
-          rows(of: howTos)
-        } header: {
-          SectionTitle(
-            Text(
-              "How to", tableName: "Brands",
-              comment:
-                "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words."
-            ), role: .section)
+      } header: {
+        // The page's own name is over all of it already.
+        if parts.count > 1, part.id != parts.first?.id || part.name != brand.name {
+          SectionTitle(Text(verbatim: part.name), role: .section)
         }
       }
     }
@@ -72,14 +53,6 @@ struct BrandLessonList: View {
       }
     }
   }
-
-  private func rows(of lessons: [CompanyCourse]) -> some View {
-    ForEach(lessons) { CompanyLessonRow(course: $0, brandSlug: brand.slug) }
-  }
-
-  private func productTitle(_ name: String) -> some View {
-    SectionTitle(Text(verbatim: name), role: .section)
-  }
 }
 
 struct FoundLessons: View {
@@ -88,13 +61,14 @@ struct FoundLessons: View {
 
   var body: some View {
     let hasSeveralProducts = Set(lessons.map(\.productID)).count > 1
+    let hasPhotos = lessons.contains(where: \.hasPhoto)
 
     Section {
       ForEach(lessons) { lesson in
         switch lesson {
         case .company(let course):
           CompanyLessonRow(
-            course: course, brandSlug: brand.slug,
+            course: course, brandSlug: brand.slug, hasPhotos: hasPhotos,
             group: hasSeveralProducts ? course.productName : nil)
         case .zoonk(let course):
           BrandCourseRow(course: course, company: brand)

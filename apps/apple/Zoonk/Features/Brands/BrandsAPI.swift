@@ -386,10 +386,9 @@ extension BrandCourse {
 extension CompanyCourse {
   fileprivate init(_ course: Components.Schemas.CompanyCourse) {
     self.init(
-      id: course.id, slug: course.slug, kind: course.kind == .howTo ? .howTo : .why,
-      title: course.title, cover: Cover(course.cover),
+      id: course.id, slug: course.slug, title: course.title, cover: Cover(course.cover),
       language: course.language,
-      lessons: course.lessons.map { Lesson(id: $0.id, title: $0.title) }, minutes: course.minutes,
+      lessons: course.lessons.map { Lesson(id: $0.id, title: $0.title) },
       productID: course.product.id, productName: course.product.name, topicID: course.topicId,
       words: course.words)
   }
@@ -397,8 +396,8 @@ extension CompanyCourse {
 
 extension CompanyCourse.Cover {
   fileprivate init?(_ cover: Components.Schemas.LessonCover) {
-    if let drawing = cover.drawing {
-      self = .drawing(drawing.url)
+    if let line = cover.icon {
+      self = .icon(line)
     } else if let picture = cover.picture?.value1, let url = URL(string: picture.url) {
       let size = picture.width.flatMap { width in
         picture.height.map { CGSize(width: width, height: $0) }

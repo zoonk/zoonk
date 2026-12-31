@@ -45,7 +45,8 @@ struct CompanyCourseScreen: View {
 private struct CompanySeries: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
-  @ScaledMetric(relativeTo: .largeTitle) private var side = 56.0
+  @ScaledMetric(relativeTo: .largeTitle) private var photoSide = 56.0
+  @ScaledMetric(relativeTo: .largeTitle) private var iconSide = 32.0
 
   let course: CompanyCourse
   let brandSlug: String
@@ -54,7 +55,7 @@ private struct CompanySeries: View {
     ZoonkList {
       Section {
         AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-          LessonCover(cover: course.cover, side: side)
+          LessonCover(cover: course.cover, photoSide: photoSide, iconSide: iconSide)
           HeroTitle(course.title)
         }
         .listRowSeparator(.hidden)

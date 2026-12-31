@@ -2,14 +2,10 @@ import CoreGraphics
 import Foundation
 
 public struct CompanyCourse: Equatable, Identifiable, Sendable {
-  public enum Kind: Sendable {
-    case howTo
-    case why
-  }
-
   public enum Cover: Equatable, Sendable {
-    /// One of our drawings, by its file's address.
-    case drawing(String)
+    /// A thin icon: the path of its line, on a 24 by 24 grid.
+    case icon(String)
+    /// The lesson's own photo.
     case picture(Picture)
   }
 
@@ -38,33 +34,27 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
 
   public let id: String
   public let slug: String
-  public let kind: Kind
   public let title: String
-  /// Nil for a lesson with neither a drawing nor a picture.
   public let cover: Cover?
   /// What it's written in, which can be another language than the page's.
   public let language: String
   /// One as a rule: only what's learned in order has more.
   public let lessons: [Lesson]
-  public let minutes: Int
   public let productID: String
   public let productName: String
   public let topicID: String?
   public let words: String
 
   public init(
-    id: String, slug: String, kind: Kind, title: String, cover: Cover?, language: String,
-    lessons: [Lesson], minutes: Int, productID: String, productName: String, topicID: String?,
-    words: String
+    id: String, slug: String, title: String, cover: Cover?, language: String, lessons: [Lesson],
+    productID: String, productName: String, topicID: String?, words: String
   ) {
     self.id = id
     self.slug = slug
-    self.kind = kind
     self.title = title
     self.cover = cover
     self.language = language
     self.lessons = lessons
-    self.minutes = minutes
     self.productID = productID
     self.productName = productName
     self.topicID = topicID
@@ -72,6 +62,10 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   }
 
   public var isSeries: Bool { lessons.count > 1 }
+
+  public var hasPhoto: Bool {
+    if case .picture = cover { true } else { false }
+  }
 }
 
 /// A lesson's address: its course on a company's page and its place there, from 1.

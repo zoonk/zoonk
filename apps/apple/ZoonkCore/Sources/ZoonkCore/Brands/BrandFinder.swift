@@ -18,6 +18,13 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
     }
   }
 
+  public var hasPhoto: Bool {
+    switch self {
+    case .company(let course): course.hasPhoto
+    case .zoonk: true
+    }
+  }
+
   fileprivate var title: String {
     switch self {
     case .company(let course): course.title

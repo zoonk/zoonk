@@ -1,13 +1,17 @@
 import SwiftUI
 
-/// Main's `LessonRow`: people look for its title, so that leads, and the picture stays small.
+/// Main's `LessonRow`: people look for its title, so that leads. In a list with a photo, every row
+/// has a photo's room, so the titles start on one edge.
 struct CompanyLessonRow: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
-  @ScaledMetric(relativeTo: .body) private var side = 48.0
+  @ScaledMetric(relativeTo: .body) private var photoSide = 48.0
+  /// As tall as a line of the title, so an icon stands level with the first one.
+  @ScaledMetric(relativeTo: .callout) private var lineHeight = 24.0
 
   let course: CompanyCourse
   let brandSlug: String
+  let hasPhotos: Bool
   var group: String?
 
   private var first: CompanyLessonPlace {
@@ -28,24 +32,37 @@ struct CompanyLessonRow: View {
   }
 
   private var row: some View {
-    AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-      LessonCover(cover: course.cover, side: side)
+    Group {
+      if hasPhotos {
+        AccessibilityStack(spacing: 16, stackedSpacing: 12) { cells }
+      } else {
+        HStack(alignment: .top, spacing: 14) { cells }
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
 
-      VStack(alignment: .leading, spacing: 4) {
-        Text(withSigns: course.title)
-          .typeStyle(.reading.weight(.semibold))
-          .foregroundStyle(Color(.foreground))
+  @ViewBuilder private var cells: some View {
+    LessonCover(
+      cover: course.cover, photoSide: photoSide, iconSide: lineHeight, isAmongPhotos: hasPhotos)
+
+    VStack(alignment: .leading, spacing: 4) {
+      Text(withSigns: course.title)
+        .typeStyle(.reading.weight(.medium))
+        .foregroundStyle(Color(.foreground))
+      if !facts.isEmpty {
         FactSegments(facts)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
       }
-      .multilineTextAlignment(.leading)
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      if store.finishedLessons.hasAll(of: course) { FinishedLessonMark() }
     }
-    .accessibilityElement(children: .combine)
+    .multilineTextAlignment(.leading)
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: .infinity, alignment: .leading)
+
+    if store.finishedLessons.hasAll(of: course) {
+      FinishedLessonMark().frame(height: lineHeight)
+    }
   }
 
   private var facts: [String] {
@@ -54,9 +71,6 @@ struct CompanyLessonRow: View {
     return [
       group,
       course.isSeries ? planLessonCount(course.lessons.count) : nil,
-      String(
-        localized: "\(course.minutes) min", table: "Voice", locale: .appLanguage,
-        comment: "A task's length"),
       course.language == pageLanguage ? nil : Locale.appLanguage.languageTitle(course.language),
     ].compactMap(\.self)
   }

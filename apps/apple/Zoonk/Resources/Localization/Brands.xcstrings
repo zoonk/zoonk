@@ -226,9 +226,6 @@
     "Finished" : {
       "comment" : "Read by screen readers for the check on a lesson finished on this device."
     },
-    "How to" : {
-      "comment" : "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words."
-    },
     "Lessons" : {},
     "Looking for something else?" : {
       "comment" : "Over the field at the end of a company's page, for someone who didn't find what they came for."

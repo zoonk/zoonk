@@ -61,7 +61,7 @@ struct BrandCourseRow: View {
           .frame(width: side, height: side)
         VStack(alignment: .leading, spacing: 4) {
           Text(verbatim: course.title)
-            .typeStyle(.reading.weight(.semibold))
+            .typeStyle(.reading.weight(.medium))
             .foregroundStyle(Color(.foreground))
           if let count = course.lessonCount {
             Text(verbatim: planLessonCount(count))
