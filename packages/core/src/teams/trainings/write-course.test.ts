@@ -9,6 +9,7 @@ import { MAX_NAMINGS_A_DAY } from "../writing/course-work";
 import { requestNaming } from "../writing/request-writing";
 import { changeBrief } from "./brief";
 import { createTraining } from "./create-training";
+import { BY_HAND } from "./find-teachable-course";
 import { seeTraining } from "./see-training";
 import { writeCourse } from "./write-course";
 
@@ -144,10 +145,10 @@ describe("a course whose lessons are named", () => {
     await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
   });
 
-  it("is one of at most thirty a day the company never wrote, even asked at once", async () => {
+  it("is one of at most thirty a day the company never paid to write, even asked at once", async () => {
     const { lessonIds, trainingId, world } = await namedCourse();
     const { organizationId } = world;
-    const [first = ""] = lessonIds;
+    const [first = "", ...rest] = lessonIds;
     const [one, another, later] = await Promise.all([1, 2, 3].map(() => ownCourse(world)));
 
     await db.transaction((tx) =>
@@ -166,10 +167,17 @@ describe("a course whose lessons are named", () => {
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["namedEnough", "owed"]);
 
+    // One typed by hand pays for nothing.
     await db
       .update(tables.lessons)
-      .set({ contentStatus: "completed" })
+      .set({ contentStatus: "completed", promptVersion: BY_HAND })
       .where(eq(tables.lessons.id, first));
+
+    await expect(askForNames(world, foundRow(later))).resolves.toStrictEqual({
+      status: "namedEnough",
+    });
+
+    await write(world, { lessonIds: rest, trainingId });
 
     await expect(askForNames(world, foundRow(later))).resolves.toStrictEqual({ status: "owed" });
   });

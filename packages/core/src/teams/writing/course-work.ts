@@ -67,9 +67,10 @@ export async function isAtWork(tx: TransactionClient, course: Course): Promise<b
 export const MAX_NAMINGS_A_DAY = 30;
 
 /**
- * Whether a company had us name as many courses today as it can without writing any lesson of them. Each ask is one,
- * another try of the same course included. The caller's write adds its own (`namings`), and asks of one company take
- * turns until then, so many at once can't pass it together.
+ * Whether a company had us name as many courses today as it can without paying for any lesson of them. Each ask is one,
+ * another try of the same course included, and only `writeCourse` after it takes it off: a lesson somebody typed
+ * themselves pays for nothing. The caller's write adds its own (`namings`), and asks of one company take turns until
+ * then, so many at once can't pass it together.
  */
 export async function hasNamedEnough(
   tx: TransactionClient,
@@ -82,30 +83,15 @@ export async function hasNamedEnough(
   const trainings = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
     columns: { brief: true },
     where: { updatedAt: { gte: since } },
-    with: { editions: { columns: { courseId: true } } },
   });
 
-  const written = await tx.query.lessons.findMany({
-    columns: { id: true },
-    where: {
-      contentStatus: { in: ["running", "completed"] },
-      homeChapter: {
-        homeCourseId: {
-          in: trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId)),
-        },
-      },
-    },
-    with: { homeChapter: { columns: { homeCourseId: true } } },
+  const unpaid = trainings.flatMap(({ brief }) => {
+    const { askedToWrite, namings } = readBrief(brief);
+    const today = namings.filter((at) => Date.parse(at) >= since.getTime());
+    return today.filter((at) => askedToWrite === null || askedToWrite <= at);
   });
 
-  const begun = new Set(written.map(({ homeChapter }) => homeChapter?.homeCourseId));
-
-  const asked = trainings
-    .filter(({ editions }) => !editions.some(({ courseId }) => begun.has(courseId)))
-    .flatMap(({ brief }) => readBrief(brief).namings)
-    .filter((at) => Date.parse(at) >= since.getTime());
-
-  return asked.length >= MAX_NAMINGS_A_DAY;
+  return unpaid.length >= MAX_NAMINGS_A_DAY;
 }
 
 /** In the write that asks, so it shows from the press on. */
