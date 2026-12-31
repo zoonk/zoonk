@@ -35,6 +35,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
@@ -63,30 +64,31 @@ internal fun TopicMarkIcon(
     mark: TopicMark?,
     small: Boolean = false,
 ) {
-    val scale = if (small) SMALL_MARK else 1f
+    // As wide as every row's mark, so its words start where theirs do. An item inside has no row of its own.
+    val size = if (small) markSize() * SMALL_MARK else rowMarkSize()
     when (mark) {
         null -> {
-            Box(Modifier.size(markSize()))
+            Box(Modifier.size(size))
         }
 
         TopicMark.Studied, TopicMark.Known -> {
-            StatusMark(MarkStatus.Done, Modifier.size(markSize() * scale))
+            StatusMark(MarkStatus.Done, Modifier.size(size))
         }
 
         TopicMark.ToStudy -> {
-            StatusMark(MarkStatus.Todo, Modifier.size(markSize() * scale))
+            StatusMark(MarkStatus.Todo, Modifier.size(size))
         }
 
         is TopicMark.InProgress -> {
-            ProgressMark(mark.share.coerceAtLeast(MIN_RING_SHARE).toFloat(), Modifier.size(markSize() * scale))
+            ProgressMark(mark.share.coerceAtLeast(MIN_RING_SHARE).toFloat(), Modifier.size(size))
         }
 
         TopicMark.NotPlanned -> {
-            Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(size), contentAlignment = Alignment.Center) {
                 Icon(
                     painter = painterResource(R.drawable.ic_do_not_disturb_on),
                     contentDescription = null,
-                    modifier = Modifier.size(markSize() * MINUS_SHARE * scale),
+                    modifier = Modifier.size(if (small) size * MINUS_SHARE else size),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

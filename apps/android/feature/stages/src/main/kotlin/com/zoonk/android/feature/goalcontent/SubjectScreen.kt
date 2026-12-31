@@ -310,7 +310,7 @@ private fun SubjectHero(
         )
 
         val lead = if (written != null) listOfNotNull(writtenCount(written)) else subjectLead(syllabus, subject)
-        (lead + subjectScore(subject.share, subject.qualifyingParts) + listOfNotNull(writtenMinimum(subject, written)))
+        (lead + subjectScore(subject.share, subject.qualifyingParts))
             .takeIf { it.isNotEmpty() }
             ?.let { Facts(it) }
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
@@ -327,16 +327,6 @@ private fun writtenCount(written: WrittenPracticeSubjectsInner): String? =
         ?.toInt()
         ?.takeIf { it > 1 }
         ?.let { pluralStringResource(R.plurals.goalcontent_written_question_count, it, it) }
-
-/**
- * The least to earn in the written test, until an estimated score marks it on its own scale. A test that only has to be
- * passed says it where the others say their share.
- */
-@Composable
-private fun writtenMinimum(
-    subject: PathSyllabusSubject,
-    written: WrittenPracticeSubjectsInner?,
-): String? = written?.points?.takeIf { it.range == null && subject.qualifyingParts.isNullOrEmpty() }?.let { minimumLine(it) }
 
 @Composable
 internal fun factsStyle() = MaterialTheme.zoonkType.data

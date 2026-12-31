@@ -127,7 +127,8 @@ private struct SubjectContent: View {
     .presentsSheet(isPresented: $showsTopics) {
       SubjectTopicsSheet(
         goal: goal, syllabus: syllabus, subject: subject,
-        questions: written?.tasks?.map(\.label) ?? [], open: $openTopics)
+        questions: written?.tasks?.map(\.label) ?? [], minimum: writtenMinimum,
+        open: $openTopics)
     }
     .bottomBar(
       note: writeNote,
@@ -243,7 +244,7 @@ private struct SubjectContent: View {
   private var facts: [String] {
     let score = subjectScore(share: subject.share, qualifyingParts: subject.qualifyingParts)
     let lead = written == nil ? origin : writtenCount
-    return [lead].compactMap(\.self) + score + [writtenMinimum].compactMap(\.self)
+    return [lead].compactMap(\.self) + score
   }
 
   /// How many questions the written test has, when it's more than one.
@@ -257,14 +258,12 @@ private struct SubjectContent: View {
     )
   }
 
-  /// The least to earn in the written test, until an estimated score marks it on its own scale. A
-  /// test that only has to be passed says it where the others say their share.
+  /// The least to earn in the written test, said with the exam's words and never over the
+  /// percentage: how ready someone is isn't points, so it would read as a pass.
   private var writtenMinimum: String? {
-    guard let points = written?.points, points.range == nil,
-      subject.qualifyingParts?.isEmpty != false
-    else { return nil }
-
-    return points.minimum.map { minimumText($0, max: points.max) }
+    written.flatMap { written in
+      written.points.minimum.map { minimumText($0, max: written.points.max) }
+    }
   }
 
   private var origin: String? {
@@ -372,7 +371,7 @@ private struct SubjectContent: View {
   }
 
   private var asksAnything: Bool {
-    !subject.topics.isEmpty || written?.tasks?.isEmpty == false
+    !subject.topics.isEmpty || written?.tasks?.isEmpty == false || writtenMinimum != nil
   }
 
   private var topicsCount: Text {
@@ -516,8 +515,7 @@ private struct SubjectChapterRow: View {
   }
 
   private var isQuiet: Bool {
-    chapter.state == .done || chapter.writing
-      || (chapter.chapterId == nil && chapter.skillId == nil)
+    chapter.state == .done || (chapter.chapterId == nil && chapter.skillId == nil)
   }
 
   private var content: some View {
@@ -540,11 +538,6 @@ private struct SubjectChapterRow: View {
   @ViewBuilder private var mark: some View {
     if chapter.state == .current {
       StatusMark(status: .next)
-    } else if chapter.writing {
-      ProgressView()
-        .controlSize(.mini)
-        .markColumn()
-        .accessibilityHidden(true)
     } else if isStarted {
       GoalRing(share: Double(chapter.lessonsDone) / Double(chapter.lessonsTotal), size: ring) {}
         .markColumn()
@@ -557,7 +550,8 @@ private struct SubjectChapterRow: View {
   }
 
   private var isStarted: Bool {
-    chapter.state != .done && chapter.lessonsDone > 0 && chapter.lessonsTotal > 0
+    chapter.state != .done && !chapter.writing && chapter.lessonsDone > 0
+      && chapter.lessonsTotal > 0
   }
 
   /// What the mark says, read before the title.
@@ -567,10 +561,6 @@ private struct SubjectChapterRow: View {
         LocalizedStringResource(
           "chapterMarkNext", defaultValue: "Up next", table: "Plan",
           comment: "Spoken on the path's next chapter, before its title"))
-    }
-
-    if chapter.writing {
-      return writingLine(far: chapter.far, lessons: chapter.plannedLessons)
     }
 
     if isStarted {
@@ -675,7 +665,9 @@ private struct SubjectReadouts: View {
 
   var body: some View {
     if subject.preparation != nil || subject.notPlannedReason == nil {
-      VStack(alignment: .leading, spacing: 12) {
+      // The number's line stands taller than its figures, where main's is as tall as they are: the
+      // room over and under it gives that back.
+      VStack(alignment: .leading, spacing: 8) {
         AccessibilityStack(alignment: .lastTextBaseline, spacing: 12, stackedSpacing: 4) {
           FigureLine(share: share, said: said)
             .fixedSize(horizontal: false, vertical: true)
@@ -695,8 +687,9 @@ private struct SubjectReadouts: View {
           }
         }
 
-        CoverageBar(studied: coverage.studied, known: coverage.known)
+        CoverageBar(studied: coverage.studied, known: coverage.known, height: 8)
       }
+      .padding(.top, -6)
       .layoutBlock(.readout)
       .accessibilityElement(children: .combine)
       .listRowSeparator(.hidden)
@@ -843,6 +836,8 @@ private struct SubjectTopicsSheet: View {
   let subject: SyllabusSubject
   /// The questions answered in writing, in the exam's own words: their kind, length and marks.
   let questions: [String]
+  /// The least to earn in them.
+  let minimum: String?
   @Binding var open: Set<SyllabusSubject.Topic.ID>
 
   @State private var farTopic: FarTopic?
@@ -854,7 +849,7 @@ private struct SubjectTopicsSheet: View {
 
     NavigationStack {
       ZoonkList {
-        if !questions.isEmpty {
+        if asksInWriting {
           Section {
             ForEach(questions, id: \.self) { ListRow(Text($0)) }
           } header: {
@@ -864,6 +859,8 @@ private struct SubjectTopicsSheet: View {
                   "Written questions", tableName: "Plan",
                   comment: "Labels an exam subject's questions that are answered in writing"))
             }
+          } footer: {
+            if let minimum { SectionFooter { Text(verbatim: minimum) } }
           }
         }
 
@@ -885,7 +882,7 @@ private struct SubjectTopicsSheet: View {
           } header: {
             if let heading = run.heading {
               SectionLabel(Text(heading))
-            } else if index == 0, !questions.isEmpty {
+            } else if index == 0, asksInWriting {
               SectionLabel(
                 Text(
                   "Topics", tableName: "Plan",
@@ -908,6 +905,8 @@ private struct SubjectTopicsSheet: View {
     .presentationDetents([.medium, .large])
     .zoonkSheet()
   }
+
+  private var asksInWriting: Bool { !questions.isEmpty || minimum != nil }
 
   private var headingRuns: [(heading: String?, groups: [TopicGroup<SyllabusSubject.Topic>])] {
     let runs: [(heading: String?, topics: [SyllabusSubject.Topic])] =
