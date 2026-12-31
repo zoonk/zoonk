@@ -41,16 +41,6 @@ export function LessonItems({
         </DropdownMenuItem>
       )}
       <MoveItems {...moves} />
-      <DropdownMenuItem onClick={onRemove}>
-        {isElsewhere ? <ListMinusIcon aria-hidden="true" /> : <Trash2Icon aria-hidden="true" />}
-        {isElsewhere
-          ? t({
-              description:
-                "In a lesson's menu on a course: it leaves this course and stays where else it is.",
-              message: "Take out of this course",
-            })
-          : t("Delete")}
-      </DropdownMenuItem>
       {others.length > 0 && (
         <>
           <DropdownMenuSeparator />
@@ -70,6 +60,17 @@ export function LessonItems({
           </DropdownMenuGroup>
         </>
       )}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onClick={onRemove}>
+        {isElsewhere ? <ListMinusIcon aria-hidden="true" /> : <Trash2Icon aria-hidden="true" />}
+        {isElsewhere
+          ? t({
+              description:
+                "In a lesson's menu on a course: it leaves this course and stays where else it is.",
+              message: "Take out of this course",
+            })
+          : t("Delete")}
+      </DropdownMenuItem>
     </ChangeMenu>
   );
 }

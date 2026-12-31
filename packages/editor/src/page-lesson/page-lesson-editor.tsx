@@ -257,7 +257,9 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   const { files, place, publish, screen, takeHere, written } = maker;
   const { draft } = written;
   const { screens } = draft;
-  const { canEdit } = props.lesson;
+  const { canEdit, course, isTranslation } = props.lesson;
+  // A course has one cover, which its own screen picks.
+  const hasCover = screens.length > 0 && !isTranslation && !course?.isSeries;
   const { isAsked, problems, publishing } = publish;
   const tell = useTell({ asked: isAsked, problems, screenId: null });
   const goOn = () => place.go(screens[place.index + 1]?.id ?? END);
@@ -265,11 +267,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   return (
     <>
       <div className="flex flex-col gap-4 sm:gap-5" ref={box}>
-        <Heading
-          disabled={!canEdit}
-          hasCover={screens.length > 0 && !props.lesson.isTranslation}
-          maker={maker}
-        />
+        <Heading disabled={!canEdit} hasCover={hasCover} maker={maker} />
         <fieldset className="contents" disabled={!canEdit || publishing}>
           {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}

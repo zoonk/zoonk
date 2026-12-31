@@ -5,6 +5,7 @@ import {
   type OutlineLesson,
 } from "@zoonk/core/brands/courses/get-brand-course";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useTransition } from "react";
 import { MISSING_PARAM, toLessonHref } from "./lesson-href";
 import { useAddPart } from "./use-add-part";
 
@@ -12,12 +13,13 @@ import { useAddPart } from "./use-add-part";
 export function useOpenLesson({ chapters, id: courseId }: BrandCourseDetail) {
   const router = useRouter();
   const { add, adding } = useAddPart();
+  const [leaving, startTransition] = useTransition();
   const own = chapters.find(({ isNamed }) => isNamed);
 
   function open({ id, isNamed, originalId, title }: OutlineLesson) {
     if (isNamed) {
       const href = toLessonHref({ courseId, id, teamOnly: false });
-      router.push(`${href}&${MISSING_PARAM}=1`);
+      startTransition(() => router.push(`${href}&${MISSING_PARAM}=1`));
     } else if (own && originalId) {
       add({
         courseId,
@@ -29,5 +31,5 @@ export function useOpenLesson({ chapters, id: courseId }: BrandCourseDetail) {
     }
   }
 
-  return { open, opening: adding };
+  return { open, opening: adding || leaving };
 }

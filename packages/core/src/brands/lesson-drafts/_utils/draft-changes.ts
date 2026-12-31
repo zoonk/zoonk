@@ -136,10 +136,10 @@ export function toLessonEdits({
   // One lesson and its course go by one name, and the course's change renames both.
   const renames = isRenamed && !course.isSeries && title !== course.title;
 
-  // Every language shows the cover of the one in the page's main language.
+  // Every language shows the cover of the one in the page's main language, and a course has its own.
   const placed = [
     ...(renames ? [{ id: course.id, set: { title } }] : []),
-    ...(draft.cover && draft.cover !== live?.cover
+    ...(draft.cover && draft.cover !== live?.cover && !course.isSeries
       ? [{ id: course.placeId, set: { cover: draft.cover } }]
       : []),
   ];

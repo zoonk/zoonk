@@ -1,8 +1,10 @@
 import { db, eq, tables } from "@zoonk/db";
 import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
+import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
@@ -164,6 +166,9 @@ async function published() {
   return made;
 }
 
+/** As anyone who has the lesson's id reads it. */
+const open = (lessonId: string) => getPlayableLibraryLesson({ lessonId });
+
 const listTitles = async (organizationId: string, language = "en") =>
   (await listCompanyCourses({ language, organizationId })).map(({ title }) => title);
 
@@ -267,6 +272,16 @@ describe("a course on the page, made by hand", () => {
     });
 
     await expect(listTitles(organizationId)).resolves.toStrictEqual(["Add a customer"]);
+
+    // Its lessons are written, and still only the team's.
+    await signInAs(await userFixture());
+
+    await expect(open(lessons.send)).resolves.toBeNull();
+    await expect(open(lessons.picked)).resolves.not.toBeNull();
+
+    await signInAs(theirs.owner);
+
+    await expect(open(lessons.send)).resolves.not.toBeNull();
 
     // Its words stay, so the next press has nothing left to write.
     await expect(press(place)).resolves.toMatchObject({ status: "published" });
