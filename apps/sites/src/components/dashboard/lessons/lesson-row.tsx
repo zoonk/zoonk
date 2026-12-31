@@ -4,6 +4,9 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted, useFormatter } from "next-intl";
 import { LessonCover } from "./lesson-cover";
 
+/** Mixed with the bar's own gray, so the legend's dot is the color people see in the bar. */
+const FINISHED_CLASS = "bg-[color-mix(in_srgb,var(--success)_40%,var(--surface-3))]";
+
 function LessonMeter({
   counts: { finished, opened, wentOn },
 }: {
@@ -12,7 +15,11 @@ function LessonMeter({
   return (
     <span className="relative block h-1.5" data-slot="list-row-description">
       <Meter as="span">
-        <MeterFill as="span" className="bg-success/40" share={opened > 0 ? finished / opened : 0} />
+        <MeterFill
+          as="span"
+          className={FINISHED_CLASS}
+          share={opened > 0 ? finished / opened : 0}
+        />
       </Meter>
       <Meter as="span" className="absolute inset-0 bg-transparent">
         <MeterFill as="span" className="bg-success" share={opened > 0 ? wentOn / opened : 0} />
@@ -83,7 +90,7 @@ export function LessonLegend() {
       }),
     },
     {
-      className: "bg-success/40",
+      className: FINISHED_CLASS,
       name: t({
         description:
           "In a legend of what people did with a lesson, beside “Went to your product” and “Opened it”. “They” is the people, so the three are verbs in the plural.",
