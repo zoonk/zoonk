@@ -108,6 +108,7 @@ function RowFields({
 export function RowSheet({
   choices,
   company,
+  day,
   onClose,
   pathId,
   people,
@@ -120,6 +121,8 @@ export function RowSheet({
   people: number;
   /** Null: a new one. */
   row: PathRow | null;
+  /** When a new one starts, until somebody picks another day. */
+  day?: number;
 }) {
   const t = useExtracted();
   const titleOf = useRowTitle();
@@ -228,7 +231,14 @@ export function RowSheet({
             </DrawerFooter>
           </>
         ) : (
-          <PickKind onPick={(kind) => setDraft({ thing: FIRST[kind], whoName: null })} />
+          <PickKind
+            onPick={(kind) =>
+              setDraft({
+                thing: { ...FIRST[kind], ...(day !== undefined && { day }) },
+                whoName: null,
+              })
+            }
+          />
         )}
       </DrawerPopup>
     </Drawer>

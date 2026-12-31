@@ -5,14 +5,12 @@ import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import { changePathAction, dropPathAction, stopPathAction } from "@/lib/actions/path-actions";
 import { getCompanyPath } from "@/lib/company-paths";
-import { PATHS_PATH } from "@/lib/month-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { PencilIcon, Trash2Icon, UndoIcon, UserPlusIcon } from "lucide-react";
+import { PencilIcon, Trash2Icon, UndoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { useGiveMonth } from "./open-give-month";
 import { type SeenPath, usePathRefusals } from "./row-words";
 
 const MAX_TITLE = 80;
@@ -20,7 +18,7 @@ const MAX_TITLE = 80;
 export function PathMenu({
   canGive,
   company,
-  path: { givenTo, id: pathId, isGiven, title, today },
+  path: { givenTo, id: pathId, isGiven, title },
 }: {
   canGive: boolean;
   company: string;
@@ -30,7 +28,6 @@ export function PathMenu({
   const router = useRouter();
   const refusals = usePathRefusals();
   const { change, pending, save } = useChange();
-  const giveMonth = useGiveMonth({ company, path: { id: pathId, title }, today });
   const [opened, setOpened] = useState<"delete" | "name" | null>(null);
 
   const stops = [
@@ -65,12 +62,6 @@ export function PathMenu({
           <PencilIcon aria-hidden="true" />
           {t("Rename")}
         </DropdownMenuItem>
-        {canGive && stops.length > 0 && (
-          <DropdownMenuItem onClick={giveMonth.open}>
-            <UserPlusIcon aria-hidden="true" />
-            {giveMonth.label}
-          </DropdownMenuItem>
-        )}
         {canGive &&
           stops.map(({ from, key, label }) => (
             <DropdownMenuItem
@@ -88,7 +79,6 @@ export function PathMenu({
           </DropdownMenuItem>
         )}
       </MoreMenu>
-      {giveMonth.sheet}
       {opened === "name" && (
         <EditTextDialog
           label={t({
@@ -116,7 +106,7 @@ export function PathMenu({
           onClose={() => setOpened(null)}
           onConfirm={() =>
             change(() => dropPathAction(company, { pathId }), {
-              onReady: () => router.push(getCompanyPath(company, PATHS_PATH)),
+              onReady: () => router.push(getCompanyPath(company, "/courses")),
               refusals,
             })
           }

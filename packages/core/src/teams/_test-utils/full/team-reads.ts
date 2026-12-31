@@ -117,6 +117,7 @@ async function placeOfCida({ db }: TeamsWorld) {
 }
 
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listToRemind: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeHome: [inOwnWorld({ input: (world) => leaveUnsigned(world, ["nina"]).then(() => ({})) })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
