@@ -1233,6 +1233,9 @@ importers:
       '@zoonk/learner-web':
         specifier: workspace:*
         version: link:../../packages/learner-web
+      '@zoonk/page-markdown':
+        specifier: workspace:*
+        version: link:../../packages/page-markdown
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player

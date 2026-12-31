@@ -216,6 +216,38 @@ test("every screen of a lesson is in its page's HTML and on paper", async ({ pag
   await expect(page.getByRole("img", { name: "A lamp beside its switch" })).toBeVisible();
 });
 
+test("an AI agent reads a course and its lessons as text", async ({ request }) => {
+  const company = await visitedCompany({ name: "Hazel Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    chapters: 2,
+    lessons: 4,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Wire a lamp",
+  });
+
+  const second = foundRow(lessons[1]);
+  const code = '```ts title="lamp.ts" {2}\nconst lamp = open();\nawait lamp.on();\n```';
+
+  await db
+    .update(tables.steps)
+    .set({ content: { text: `Turn it on.\n\n${code}` } })
+    .where(matching.steps({ lessonId: second.id, position: 1 }));
+
+  const path = `/lessons/${course.slug}/${second.slug}`;
+  const index = await request.get(`${company.url}/llms.txt`);
+
+  expect(index.headers()["content-type"]).toContain("text/markdown");
+  await expect(index.text()).resolves.toContain(`${path}.md`);
+
+  const asked = await request.get(`${company.url}${path}`, {
+    headers: { accept: "text/markdown" },
+  });
+
+  await expect(asked.text()).resolves.toContain(code);
+});
+
 test("a team plays its page's lessons before the page is live, and nobody else can", async ({
   browser,
   page,

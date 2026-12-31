@@ -8,6 +8,7 @@ import {
   siteHeaders,
 } from "@zoonk/core/brands/sites/request";
 import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
+import { MARKDOWN_TYPE } from "@zoonk/page-markdown/site";
 import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
@@ -40,6 +41,25 @@ function toCompanyFile(pathname: string): string | null {
 }
 
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
+
+/** Everything a company teaches, as text. Without a language, it's in the page's own. */
+const TEXT_INDEX = /^(?:\/(?<language>[a-z]{2}))?\/llms\.txt$/u;
+
+const TEXT_PAGE =
+  /^(?:\/(?<language>[a-z]{2}))?(?<page>\/courses\/[^/.]+|\/lessons\/[^/.]+(?:\/[^/.]+)?)(?<end>\.md)?$/u;
+
+/** A course or a lesson as text: at its address with `.md`, or for an agent that asks for Markdown. */
+function toTextFile({ headers, nextUrl: { pathname } }: NextRequest): string | null {
+  const index = TEXT_INDEX.exec(pathname)?.groups;
+
+  if (index) {
+    return `/api/text/${index.language ?? "main"}`;
+  }
+
+  const { end, language = routing.defaultLocale, page } = TEXT_PAGE.exec(pathname)?.groups ?? {};
+  const isAsked = end !== undefined || headers.get("accept")?.includes(MARKDOWN_TYPE);
+  return page && isAsked ? `/api/text/${language}${page}` : null;
+}
 
 const PERMANENT = 308;
 
@@ -238,7 +258,7 @@ function routeSite({
     return NextResponse.next({ request: { headers } });
   }
 
-  const companyFile = toCompanyFile(pathname);
+  const companyFile = toCompanyFile(pathname) ?? toTextFile(request);
 
   if (companyFile) {
     return NextResponse.rewrite(new URL(companyFile, request.url), { request: { headers } });

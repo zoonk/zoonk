@@ -60,6 +60,7 @@
     "./company/lesson-list": "./src/company/lesson-list.tsx",
     "./company/lesson-words": "./src/company/lesson-words.ts",
     "./company/lessons-back": "./src/company/lessons-back.tsx",
+    "./company/page-markdown": "./src/company/page-markdown.ts",
     "./company/product-rows": "./src/company/product-rows.tsx",
     "./company/profile-empties": "./src/company/profile-empties.tsx",
     "./company/update-rows": "./src/company/update-rows.tsx",
