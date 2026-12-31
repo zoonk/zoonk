@@ -53,7 +53,7 @@ async function dueLearner() {
   });
 
   const [plan, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, inputsKey: "stages:2:test" }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:3:test" }),
     libraryLessonFixture({ contentStatus: "completed", title: "Ordering coffee" }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     db

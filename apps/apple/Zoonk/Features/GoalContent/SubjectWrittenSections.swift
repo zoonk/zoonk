@@ -6,44 +6,23 @@ struct SubjectWrittenSections: View {
   let written: GoalPlan.WrittenPractice.Subject
 
   var body: some View {
-    switch written.shownScale {
-    case .points:
+    if let range = written.points.range {
       SubjectWrittenPoints(
-        points: written.points, decimals: written.points.decimals ?? written.decimals)
-    case .levels:
-      SubjectWrittenLevels(points: written.points)
+        points: written.points, range: range,
+        decimals: written.points.decimals ?? written.decimals)
     }
     SubjectWrittenTrend(samples: written.trend)
     SubjectWrittenAnswers(answers: written.answers)
   }
 }
 
-/// No points estimate for this test yet: how answers are graded, instead of "not measured".
-private struct SubjectWrittenLevels: View {
-  let points: WrittenPartPoints
-
-  var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "Your answers are graded by level. A points estimate isn’t available for this test yet.",
-          tableName: "Plan")
-        if let minimum = points.minimum {
-          Text(minimumText(minimum, max: points.max))
-        }
-      }
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-    }
-  }
-}
-
 /// The part's estimated points, its own minimum, and each question's share of them.
 private struct SubjectWrittenPoints: View {
   let points: WrittenPartPoints
+  let range: WritingRange
   let decimals: Int?
 
-  /// One question is the part itself, and with none measured the headline already says so.
+  /// One question is the part itself.
   private var showsTasks: Bool {
     points.tasks.count > 1 && points.tasks.contains { $0.range != nil }
   }
@@ -55,32 +34,19 @@ private struct SubjectWrittenPoints: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
-        if let range = points.range {
-          PointsReadout(range: range, max: points.max, decimals: decimals)
-        } else {
-          Text("Not measured yet", tableName: "Plan")
-            .typeStyle(.stepHeading)
-        }
+        PointsReadout(range: range, max: points.max, decimals: decimals)
 
         if let max = points.max {
-          let minimum = points.minimum.flatMap { minimumShare($0, max: max) }.map { $0 * max }
-
-          RangeBar(range: points.range, max: max, minimum: minimum)
+          RangeBar(range: range, max: max, minimum: points.minimumPoints)
         }
 
-        if points.range != nil, points.minimumPoints != nil,
+        if points.minimumPoints != nil,
           points.standing == .met || points.standing == .unmeasured
         {
           WrittenStandingLine(part: points)
             .typeStyle(.note)
         } else if let minimum = points.minimum {
-          let text = Text(minimumText(minimum, max: points.max))
-
-          if points.range != nil {
-            MinimumLegend(text)
-          } else {
-            text.typeStyle(.note).foregroundStyle(.mutedForeground)
-          }
+          MinimumLegend(Text(minimumText(minimum, max: points.max)))
         }
       }
       .padding(.vertical, 4)
@@ -102,11 +68,6 @@ private struct SubjectWrittenPoints: View {
       }
     }
   }
-}
-
-/// Where a minimum falls on a scale, as a share of it.
-private func minimumShare(_ minimum: PointsMinimum, max: Double) -> Double? {
-  minimum.unit == .percent ? minimum.value / 100 : max > 0 ? minimum.value / max : nil
 }
 
 /// How each measure moved over the latest answers that assessed it, so a question without it leaves

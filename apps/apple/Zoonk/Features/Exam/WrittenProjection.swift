@@ -27,13 +27,9 @@ struct WrittenPartPoints: Hashable, Decodable, Sendable {
   var name: String
   var pending: Bool?
   var range: WritingRange?
-  /// Nil from a server before it said; then a part measured in points is in points.
-  var scale: WritingScale?
   /// Nil when the part has no minimum.
   var standing: Standing?
   var tasks: [Task]
-
-  var shownScale: WritingScale { scale ?? (range != nil ? .points : .levels) }
 
   /// The minimum in the part's points, which its range is in: a share of the part becomes points.
   var minimumPoints: Double? {
@@ -41,13 +37,6 @@ struct WrittenPartPoints: Hashable, Decodable, Sendable {
     guard minimum.unit == .percent else { return minimum.value }
     return max.map { minimum.value / 100 * $0 }
   }
-}
-
-/// Whether a written part can be estimated in points yet, or its answers are graded by level. A
-/// scale this version doesn't know reads as not said, so the part falls back on its range.
-enum WritingScale: String, OmittableAPIContent, Sendable {
-  case levels
-  case points
 }
 
 /// The exam's projected score with its written part: a total once every part is measured.
@@ -280,8 +269,8 @@ struct WrittenStandingLine: View {
   }
 }
 
-/// "Write": starts a written task the learner asked for and opens it, as one tap. `failed` says
-/// the last tap didn't go through, for its screen to say where its notes go.
+/// "Write": starts a written task the learner asked for and opens it, as one tap. Its screen styles
+/// it, and says where its notes go that the last tap didn't go through (`failed`).
 struct WriteNowButton: View {
   @Environment(ExamStore.self) private var store
   @Environment(AppRouter.self) private var router
@@ -315,7 +304,6 @@ struct WriteNowButton: View {
         Text("Write", tableName: "Plan")
       }
     }
-    .buttonStyle(.mainAction)
     .onVisitEnd { writing.leave() }
   }
 }

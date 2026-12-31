@@ -12,6 +12,7 @@ export function PracticeClient({ practice }: { practice: PracticeView }) {
     <PracticeScreen
       hrefs={{
         calls: MENU_URLS.speaking,
+        exam: MENU_URLS.exam,
         lessons: MENU_URLS.lessons,
         mindMaps: places.mindMaps ?? null,
         mistakes: MENU_URLS.mistakes,

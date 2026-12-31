@@ -410,23 +410,6 @@
   --subject-chroma: 0.92;
 }
 
-/* Behind a person's initials: `--face-hue` is one of eight, theirs by their id (`getFaceHue`), all at one soft strength. */
-[data-face] {
-  --face-ground: oklch(0.92 0.028 var(--face-hue));
-
-  @variant dark {
-    --face-ground: oklch(0.36 0.034 var(--face-hue));
-  }
-
-  @media (prefers-contrast: more) {
-    --face-ground: oklch(0.88 0.06 var(--face-hue));
-
-    @variant dark {
-      --face-ground: oklch(0.3 0.06 var(--face-hue));
-    }
-  }
-}
-
 /* Overlays keep their fade but drop tw-animate-css's zoom, slide and spin, which read these variables. */
 @media (prefers-reduced-motion: reduce) {
   :root {

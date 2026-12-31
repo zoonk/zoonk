@@ -2,6 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { listTrainingCoursesById } from "../../courses/training-courses";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -54,6 +55,7 @@ const subjectLessonSchema = z.object({
   /** Null for one the class hasn't reached. */
   item: dayItemSchema.nullable(),
   key: z.string(),
+  picture: lessonIconSchema,
   state: z.enum(["ahead", "done", "next", "open"]),
   title: z.string(),
 });
@@ -153,6 +155,7 @@ export async function getMySubject({
         minutes: null,
         opens: { assignmentId: given.id },
         opensOn: given.opensOn,
+        picture: library.lessons.get(given.lessonId ?? "")?.picture ?? null,
         subject,
         title: given.title ?? (given.lessonId && library.lessons.get(given.lessonId)?.title) ?? "",
       })),
@@ -168,6 +171,7 @@ export async function getMySubject({
                 ? null
                 : toLessonItem({ courseId: opened.courseId, lesson, library, mine, subject }),
             key: lesson.id,
+            picture: lesson.picture,
             state,
             title: lesson.title,
           };

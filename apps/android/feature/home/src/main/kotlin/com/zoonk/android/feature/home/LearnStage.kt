@@ -1,8 +1,9 @@
 package com.zoonk.android.feature.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,10 +61,13 @@ import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
 
-/** No room at its sides: it ends the stage's row and, where the name is long, starts the line under it. */
+/** No room at its sides: it ends the stage's row and, at a large text size, starts the line under a long name. */
 @Composable
-internal fun AllStagesLink(onClick: () -> Unit) {
-    TextButton(onClick = onClick, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
+internal fun AllStagesLink(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TextButton(onClick = onClick, modifier = modifier, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
         Text(stringResource(R.string.navigation_plan), Modifier.weight(1f, fill = false))
         ListRowChevron()
     }
@@ -105,7 +109,9 @@ internal fun LearnStage(
         Column(Modifier.pageItem()) {
             if (road != null) {
                 val title = stage?.title ?: day.goal.displayName
-                LearnHeading(title.takeIf { day.cover != Turn.EXAM_OVER || picked != null }, all, stage?.subject, underRoad = true)
+                // A mock, a test or an essay comes before the stage's lessons, and isn't on their subject.
+                val subject = stage?.subject.takeUnless { lead?.kind?.isLong == true }
+                LearnHeading(title.takeIf { day.cover != Turn.EXAM_OVER || picked != null }, all, subject, underRoad = true)
             }
             val rows =
                 stage
@@ -129,6 +135,7 @@ internal fun LearnStage(
                                     stop.canStart -> ({ actions.start(stop, LearnTap.Stop(stop.key)) })
                                     else -> null
                                 },
+                            known = stop.status == StopStatus.Known,
                         )
                     }
             val closer =
@@ -174,6 +181,7 @@ private fun StopCover(
         HeldLessonCover(cover, it, actions.navigate)
         return
     }
+    val stage = model.read.learn.stage
     val active = stop.status == StopStatus.Active
     val waiting = stop.kind == StopKind.Lesson && stop.lessonId == null
     val busy = viewModel.pending
@@ -211,20 +219,58 @@ private fun StopCover(
                 )
             }
         }
+    // What takes a while, what the learner may not want now, and a topic they've shown they know.
     val skip =
-        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || failed)) {
-            CoverAction(stringResource(R.string.learn_skip), { actions.skip(stop) }, skipping, busy == null)
+        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || stop.canSkipTopic || failed)) {
+            val label = if (stop.canSkipTopic) R.string.learn_skip_topic else R.string.learn_skip
+            CoverAction(stringResource(label), { actions.skip(stop) }, skipping, busy == null)
         } else {
             null
         }
-    LearnCover(shown, action, second = skip, progress = stop.answeredShare.takeIf { active && it > 0 }) {
+    LearnCover(
+        shown,
+        action,
+        second = skip,
+        progress = stop.answeredShare.takeIf { active && it > 0 },
+        askedOften = stop.kind == StopKind.Lesson && stage?.askedOften == true,
+    ) {
         OpeningWaitLine(wait)
         if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
     }
 }
 
+/** Back to the learner's own stage, and "Add back" on one that left the plan as known. */
 @Composable
-internal fun BackToStage(
+internal fun StageWaysOn(
+    model: LearnModel,
+    viewModel: LearnViewModel,
+    actions: LearnActions,
+) {
+    val known =
+        model.picked
+            ?.stage
+            ?.takeIf { it.known == true }
+            ?.stops
+            ?.firstNotNullOfOrNull { stop -> stop.toPathStop()?.takeIf { it.status == StopStatus.Known } }
+
+    Column(Modifier.pageItem().padding(top = 24.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BackToStage(model, actions)
+            if (known != null) {
+                val adding = viewModel.pending == LearnTap.AddBack
+                OutlinedButton(onClick = { viewModel.addBack(model.read, known.key) }, busy = adding, enabled = viewModel.pending == null) {
+                    Text(stringResource(R.string.plan_add_back))
+                }
+            }
+        }
+        if (viewModel.failed == LearnTap.AddBack) {
+            InlineFailure(stringResource(R.string.learn_save_failed), Modifier.revealWhenShown().padding(top = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun BackToStage(
     model: LearnModel,
     actions: LearnActions,
 ) {
@@ -232,16 +278,14 @@ internal fun BackToStage(
         model.read.learn.road
             ?.current
             ?.number
-    Row(Modifier.pageItem().padding(top = 24.dp)) {
-        OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
-            Text(
-                if (number != null) {
-                    stringResource(R.string.learn_back_to_stage, number)
-                } else {
-                    stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
-                },
-            )
-        }
+    OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
+        Text(
+            if (number != null) {
+                stringResource(R.string.learn_back_to_stage, number)
+            } else {
+                stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
+            },
+        )
     }
 }
 

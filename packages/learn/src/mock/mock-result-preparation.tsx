@@ -8,11 +8,19 @@ import { useFormatShare } from "../_utils/percent";
 
 type Preparation = NonNullable<MockResult["preparation"]>;
 
-export function PreparationReadout({ change }: { change: Preparation }) {
+export function PreparationReadout({
+  change,
+  isNamed = false,
+}: {
+  change: Preparation;
+  /** Its section's title already says what it is, so the number stands alone. */
+  isNamed?: boolean;
+}) {
   const t = useExtracted();
   const formatShare = useFormatShare();
   const before = formatShare(change.before);
-  const moved = before !== formatShare(change.after);
+  const after = formatShare(change.after);
+  const moved = before !== after;
 
   return (
     <span className="flex w-full flex-wrap items-baseline gap-x-3">
@@ -30,11 +38,14 @@ export function PreparationReadout({ change }: { change: Preparation }) {
         </span>
       )}
       <BigQuantity>
-        {t({
-          description: 'The exam preparation readout. {percent} is like "14%".',
-          message: "{percent} study progress",
-          values: { percent: formatShare(change.after) },
-        })}
+        {isNamed
+          ? after
+          : t({
+              description:
+                'How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".',
+              message: "{percent} prepared",
+              values: { percent: after },
+            })}
       </BigQuantity>
     </span>
   );

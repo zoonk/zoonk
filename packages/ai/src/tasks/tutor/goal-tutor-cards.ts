@@ -65,14 +65,13 @@ export type ProposeGoalPlanChange = (
 export type GoalTutorAppToolResult =
   | {
       offered: {
-        cadence?: "biweekly" | "finalWeeks" | "weekly";
         callAvailableAt?: string | null;
         callTimeUsed?: "day" | "rolling30Days" | "total";
         chapter?: string;
         /** For a variety, a content country or a home country: the country, a two-letter code. */
         country?: string;
         course?: string;
-        /** For an essay: about how many lessons apart the plan practices it; null for `finalWeeks`. */
+        /** For an essay: about how many lessons apart the plan practices it; null when only close to the exam. */
         lessonsBetween?: number | null;
         lessonsLeft?: number;
         minutes?: number[];

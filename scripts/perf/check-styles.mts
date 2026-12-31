@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import {
-  siteSheetList as mainList,
+  sheetLists as mainLists,
   writeSiteSheetSources as writeMainSheet,
 } from "../../apps/main/site-sheet.ts";
 import {
@@ -83,7 +83,7 @@ function restoreAtExit(lists: string[]) {
 
 /** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
 const SCOPED_SHEETS = [
-  { lists: [mainList], write: writeMainSheet },
+  { lists: mainLists, write: writeMainSheet },
   { lists: schoolsLists, write: writeSchoolsSheet },
   { lists: [sitesList], write: writeSitesSheet },
 ];

@@ -44,7 +44,7 @@ async function sessionWithLesson() {
   });
 
   const [plan, session, chapter, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, inputsKey: "stages:2:test" }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:3:test" }),
     studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id }),
     libraryChapterFixture(),
     libraryLessonFixture(),

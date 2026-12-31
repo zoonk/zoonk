@@ -238,11 +238,13 @@ final class LearnStore {
     return result
   }
 
-  func skip(_ request: StopPlace, kind: GoalStop.Kind) async -> MutationResult<StopSkip> {
+  func skip(
+    _ request: StopPlace, kind: GoalStop.Kind, topic: Bool = false
+  ) async -> MutationResult<StopSkip> {
     let owner = cache.session.authenticatedSession
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in
-        try await api.skipStop(token: identity.bearerToken, request: request)
+        try await api.skipStop(token: identity.bearerToken, request: request, topic: topic)
       }
     }
 
@@ -252,7 +254,7 @@ final class LearnStore {
 
       skippedLesson =
         skip.skipped && kind == .lesson
-        ? owner.map { SkippedLesson(owner: $0, place: request) } : nil
+        ? owner.map { SkippedLesson(owner: $0, place: request, topic: topic) } : nil
     }
 
     return result

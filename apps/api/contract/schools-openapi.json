@@ -12072,6 +12072,9 @@
             "nullable": true,
             "type": "string"
           },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
           "subject": {
             "$ref": "#/components/schemas/OwnSubject"
           },
@@ -12091,6 +12094,7 @@
           "minutes",
           "opens",
           "opensOn",
+          "picture",
           "subject",
           "title"
         ],
@@ -19568,6 +19572,9 @@
                     "format": "date",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                   },
+                  "picture": {
+                    "$ref": "#/components/schemas/LessonIcon"
+                  },
                   "title": {
                     "nullable": true,
                     "type": "string"
@@ -19579,6 +19586,7 @@
                   "lessonId",
                   "name",
                   "opensOn",
+                  "picture",
                   "title"
                 ],
                 "additionalProperties": false
@@ -20206,6 +20214,75 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classId": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "next": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/NextTime"
+                    }
+                  ]
+                },
+                "schoolId": {
+                  "type": "string"
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "classSubjectId": {
+                        "type": "string"
+                      },
+                      "next": {
+                        "nullable": true,
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/NextTime"
+                          }
+                        ]
+                      },
+                      "subjectKey": {
+                        "type": "string"
+                      },
+                      "subjectName": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "classSubjectId",
+                      "next",
+                      "subjectKey",
+                      "subjectName"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "classId",
+                "className",
+                "next",
+                "schoolId",
+                "subjects"
+              ],
+              "additionalProperties": false
+            }
+          },
           "fixedTests": {
             "type": "array",
             "items": {
@@ -20283,6 +20360,9 @@
                       "itemId": {
                         "type": "string"
                       },
+                      "picture": {
+                        "$ref": "#/components/schemas/LessonIcon"
+                      },
                       "title": {
                         "nullable": true,
                         "type": "string"
@@ -20291,6 +20371,7 @@
                     "required": [
                       "id",
                       "itemId",
+                      "picture",
                       "title"
                     ],
                     "additionalProperties": false
@@ -20472,6 +20553,9 @@
                     "itemId": {
                       "type": "string"
                     },
+                    "picture": {
+                      "$ref": "#/components/schemas/LessonIcon"
+                    },
                     "title": {
                       "nullable": true,
                       "type": "string"
@@ -20480,6 +20564,7 @@
                   "required": [
                     "id",
                     "itemId",
+                    "picture",
                     "title"
                   ],
                   "additionalProperties": false
@@ -20600,13 +20685,40 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "work": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "$ref": "#/components/schemas/AssignmentKind"
+                    },
+                    "lessonId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "picture": {
+                      "$ref": "#/components/schemas/LessonIcon"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "lessonId",
+                    "picture",
+                    "title"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
                 "assignmentId",
                 "classId",
                 "className",
-                "count"
+                "count",
+                "work"
               ],
               "additionalProperties": false
             }
@@ -20620,6 +20732,7 @@
         },
         "required": [
           "asOf",
+          "classes",
           "fixedTests",
           "hasClasses",
           "meetings",
@@ -21109,6 +21222,9 @@
               "type": "string"
             }
           },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
           "sessionId": {
             "type": "string"
           },
@@ -21122,9 +21238,34 @@
         },
         "required": [
           "photos",
+          "picture",
           "sessionId",
           "subject",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "NextTime": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "starts": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "day",
+          "starts",
+          "startsAt"
         ],
         "additionalProperties": false
       },
@@ -21570,6 +21711,9 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "picture": {
+                  "$ref": "#/components/schemas/LessonIcon"
+                },
                 "subject": {
                   "$ref": "#/components/schemas/OwnSubject"
                 },
@@ -21592,6 +21736,7 @@
                 "minutes",
                 "opens",
                 "opensOn",
+                "picture",
                 "subject",
                 "title",
                 "isDone"
@@ -21626,6 +21771,9 @@
                       "key": {
                         "type": "string"
                       },
+                      "picture": {
+                        "$ref": "#/components/schemas/LessonIcon"
+                      },
                       "state": {
                         "type": "string",
                         "enum": [
@@ -21642,6 +21790,7 @@
                     "required": [
                       "item",
                       "key",
+                      "picture",
                       "state",
                       "title"
                     ],
@@ -36485,12 +36634,16 @@
                 "id": {
                   "type": "string"
                 },
+                "picture": {
+                  "$ref": "#/components/schemas/LessonIcon"
+                },
                 "title": {
                   "type": "string"
                 }
               },
               "required": [
                 "id",
+                "picture",
                 "title"
               ],
               "additionalProperties": false
@@ -36537,11 +36690,15 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "picture": {
+                  "$ref": "#/components/schemas/LessonIcon"
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "picture"
               ],
               "additionalProperties": false
             }
@@ -36554,12 +36711,16 @@
                 "id": {
                   "type": "string"
                 },
+                "picture": {
+                  "$ref": "#/components/schemas/LessonIcon"
+                },
                 "title": {
                   "type": "string"
                 }
               },
               "required": [
                 "id",
+                "picture",
                 "title"
               ],
               "additionalProperties": false
@@ -37224,11 +37385,15 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "picture": {
+                  "$ref": "#/components/schemas/LessonIcon"
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "picture"
               ],
               "additionalProperties": false
             }
@@ -37541,6 +37706,9 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "picture": {
+                  "$ref": "#/components/schemas/LessonIcon"
+                },
                 "subjectKey": {
                   "type": "string"
                 },
@@ -37585,6 +37753,7 @@
                 "id",
                 "kind",
                 "lessonId",
+                "picture",
                 "subjectKey",
                 "title",
                 "done",
@@ -38673,6 +38842,9 @@
             "nullable": true,
             "type": "string"
           },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
           "title": {
             "type": "string"
           },
@@ -38685,6 +38857,7 @@
           "isDone",
           "kind",
           "lessonId",
+          "picture",
           "title",
           "words"
         ],

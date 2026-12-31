@@ -470,8 +470,14 @@ async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: 
   });
 }
 
+/** What each lesson of Brazil's two units shows, in order. */
+const PICTURES = { ef06ma22: ["ruler", "set square"], ef06ma33: ["notepad", "bar chart"] };
+
 /** Two units the writer made for Brazil's grade 6 math, and one class in English. */
-export async function seedUnits(ratios: { courseId: string; lessonId: string }): Promise<void> {
+export async function seedUnits(ratios: {
+  courseId: string;
+  lessonId: string;
+}): Promise<{ lessonId: string; picture: string }[]> {
   const brazil = {
     course: { language: "pt", title: "Matemática, 6º ano" },
     curriculum: "bncc-2018",
@@ -483,4 +489,8 @@ export async function seedUnits(ratios: { courseId: string; lessonId: string }):
   await seedUnit({ ...brazil, file: "ef06ma22" });
   await seedUnit({ ...brazil, file: "ef06ma33" });
   await seedRatios(ratios);
+
+  return Object.entries(PICTURES).flatMap(([file, pictures]) =>
+    pictures.map((picture, index) => ({ lessonId: toId("lesson", file, String(index)), picture })),
+  );
 }

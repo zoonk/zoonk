@@ -328,7 +328,7 @@ class GoalSetupFlowTest {
 
     private fun tapUnknownExamDate() {
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
+        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_dont_know_yet))
         rule.onNode(unknown).performTouchInput { click() }
     }
 
