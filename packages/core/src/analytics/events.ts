@@ -165,7 +165,7 @@ type LearningEvents = {
    * The learner pressed the buddy's button in a lesson; `offered` when it was offering help. A wide
    * screen has no button: the buddy sits open beside the lesson.
    */
-  "Tutor Opened": { lesson_id: string; offered: boolean; step_kind: string | null };
+  "Tutor Opened": { lesson_id: string; offered: boolean };
   "Tutor Asked":
     | { chapter_id: string; scope: "chapter" }
     | { goal_id: string; scope: "plan" }

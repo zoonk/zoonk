@@ -45,10 +45,7 @@ export function LessonStepActions({
         <TutorAskButton
           offers={!deferred && (isStruggling || isPaused)}
           onOpen={(offered) =>
-            track({
-              name: "Tutor Opened",
-              properties: { lesson_id: lesson.id, offered, step_kind: step?.kind ?? null },
-            })
+            track({ name: "Tutor Opened", properties: { lesson_id: lesson.id, offered } })
           }
         />
       }

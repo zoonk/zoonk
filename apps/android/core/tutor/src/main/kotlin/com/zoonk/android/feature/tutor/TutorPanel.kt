@@ -339,21 +339,12 @@ fun TutorConversation(
     navigator: AppNavigator,
     identity: TutorIdentity,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
-    offer: TutorSuggestion? = null,
-    onOfferTaken: () -> Unit = {},
     quote: TutorQuote? = null,
     asksWhy: Boolean = false,
     onDismiss: (() -> Unit)? = null,
 ) {
     val vm = rememberTutor(scope, app)
     val access = rememberTutorAccess(app)
-    // Taken once, so a sheet made again by a fold keeps what the learner made of it.
-    LaunchedEffect(vm, offer) {
-        if (offer != null && access == TutorAccess.Ask) {
-            vm.offer(offer)
-            onOfferTaken()
-        }
-    }
     val open: (AppRoute) -> Unit = { route ->
         onDismiss?.invoke()
         navigator.open(route)

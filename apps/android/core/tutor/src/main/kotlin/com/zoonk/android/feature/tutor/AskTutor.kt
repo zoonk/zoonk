@@ -12,6 +12,7 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +31,10 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.characters.BuddyAct
+import com.zoonk.android.ui.characters.BuddyActor
+import com.zoonk.android.ui.characters.BuddyCrop
+import com.zoonk.android.ui.characters.rememberBuddyActorState
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TooltipBox
 
@@ -92,7 +97,7 @@ fun TutorAskButton(
                         }
                     },
             ) {
-                TutorAskIcon(identity)
+                TutorAskIcon(identity, nudged)
             }
         }
     }
@@ -121,11 +126,21 @@ private fun TutorAskMark(isFilled: Boolean) {
 }
 
 @Composable
-private fun TutorAskIcon(identity: TutorIdentity) {
-    if (identity.look == null) {
+private fun TutorAskIcon(
+    identity: TutorIdentity,
+    nudged: Boolean,
+) {
+    val look = identity.look
+    val face = rememberBuddyActorState()
+
+    LaunchedEffect(nudged) {
+        if (nudged) face.play(BuddyAct.Glance)
+    }
+
+    if (look == null) {
         Icon(painterResource(R.drawable.ic_contact_support), contentDescription = null)
     } else {
-        TutorAvatar(identity, BUTTON_AVATAR_SIZE)
+        BuddyActor(look, Modifier.size(BUTTON_AVATAR_SIZE), crop = BuddyCrop.Face, state = face)
     }
 }
 

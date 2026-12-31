@@ -178,7 +178,6 @@ import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.tutor.TutorAskButton
-import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.thread
 import com.zoonk.android.feature.wait.WaitingGoalRead
 import com.zoonk.android.navigation.AppNavigator
@@ -424,18 +423,12 @@ fun LessonPlayer(
         }
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
-    var pending by remember(stepId) { mutableStateOf<TutorSuggestion?>(null) }
-    // The screen whose help the learner already opened, which has nothing left to offer there.
-    var helpSeen by rememberSaveable { mutableStateOf<String?>(null) }
+    // The learner opened the buddy on this visit to the screen, so it has nothing left to offer.
+    var helpSeen by rememberSaveable(stepId, state?.position) { mutableStateOf(false) }
     val touches = remember { mutableIntStateOf(0) }
     val paused = rememberStrugglePause(screen?.step.takeIf { deferred == null }, state?.position ?: 0, touches)
     val offersHelp =
-        deferred == null && stepId != helpSeen && (screen?.isStruggling == true || (paused && screen?.quickCheck == null))
-    val ask = { suggestion: TutorSuggestion? ->
-        pending = suggestion.takeIf { tutor.canAsk }
-        asking = true
-        helpSeen = stepId
-    }
+        deferred == null && !helpSeen && (screen?.isStruggling == true || (paused && screen?.quickCheck == null))
     val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -467,8 +460,9 @@ fun LessonPlayer(
     val askButton: @Composable () -> Unit = {
         if (context != null && !(beside && spreadShows())) {
             TutorAskButton(context.scope, tutor.identity, nudged = offersHelp) {
-                tracker.track(AnalyticsEvent.TutorOpened(lesson.id, offersHelp, shownStep?.kind?.mainName()))
-                ask(null)
+                tracker.track(AnalyticsEvent.TutorOpened(lesson.id, offersHelp))
+                asking = true
+                helpSeen = true
             }
         }
     }
@@ -508,14 +502,14 @@ fun LessonPlayer(
             if (docked && context != null) {
                 {
                     key(context.scope.thread) {
-                        tutor.conversation(context, tutor.suggestions, pending, { pending = null }, null)
+                        tutor.conversation(context, tutor.suggestions, null)
                     }
                 }
             } else {
                 null
             }
         if (asking && !docked && context != null) {
-            tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
+            tutor.conversation(context, tutor.suggestions) { asking = false }
         }
         if (state != null && state.run !is LessonRun.Refused && deferred != null && sketch != null) {
             key(exercise.id, deferred.runId) {

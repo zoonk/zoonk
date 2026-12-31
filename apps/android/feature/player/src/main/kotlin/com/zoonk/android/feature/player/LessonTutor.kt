@@ -36,8 +36,6 @@ class LessonTutor(
     val conversation: @Composable (
         context: LessonTutorContext,
         suggestions: List<TutorSuggestion>,
-        offer: TutorSuggestion?,
-        onOfferTaken: () -> Unit,
         onDismiss: (() -> Unit)?,
     ) -> Unit,
 )
