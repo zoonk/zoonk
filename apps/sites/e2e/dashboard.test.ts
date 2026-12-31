@@ -18,7 +18,10 @@ const recordRoutes = dashboardRoutes.filter((route) => /\[(?!tool)/u.test(route)
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
 
 /** One of everything a company's team opens, all of it with the same words in its name. */
-async function nameRecords({ answer, organization, problem, product }: Company, words: string) {
+async function nameRecords(
+  { answer, organization, page, problem, product }: Company,
+  words: string,
+) {
   const organizationId = organization.id;
   const courseId = answer.course.id;
   const [first] = answer.lessons;
@@ -56,6 +59,13 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
             id: courseId,
             model: "Course",
             op: "set",
+            roots: {},
+          },
+          {
+            fields: [{ after: [courseId], before: [], field: "courses" }],
+            id: page.id,
+            model: "BrandPage",
+            op: "setCourses",
             roots: {},
           },
         ],
@@ -225,11 +235,13 @@ test.describe("someone on the team of two companies", () => {
       page: "/dashboard/settings",
     },
     { links: [""], page: "/dashboard/people" },
+    { links: ["changes/[batchId]"], page: "/dashboard/changes" },
   ].forEach(({ links, page: from }) => {
     links.forEach((link) => {
-      const to = ["/dashboard", link].filter(Boolean).join("/");
+      const route = ["/dashboard", link].filter(Boolean).join("/");
 
-      test(`shows ${to} at once from ${from}`, async ({ page, visitSite }) => {
+      test(`shows ${route} at once from ${from}`, async ({ page, visitSite }) => {
+        const to = fillRoute(route, ours);
         const origin = await visitSite({ cookie: account.cookies, host });
         const prefetched = waitForFullPrefetch(page, to);
         await page.goto(`${origin}${from}`);
