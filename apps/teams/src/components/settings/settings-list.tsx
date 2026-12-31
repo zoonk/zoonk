@@ -1,6 +1,7 @@
 "use client";
 
 import { AfterPage } from "@/components/app/company-context";
+import { usePlaceNames } from "@/components/app/company-places";
 import { getCompanyPath } from "@/lib/company-paths";
 import {
   ListRow,
@@ -103,39 +104,21 @@ function PendingRows() {
 }
 
 function BackHome() {
-  const t = useExtracted();
+  const { home } = usePlaceNames();
   const { company } = useParams<{ company: string }>();
-  return (
-    <PlaceBack
-      href={getCompanyPath(company)}
-      label={t({ description: "[app-home] The first page of a company's app.", message: "Home" })}
-    />
-  );
+  return <PlaceBack href={getCompanyPath(company)} label={home} />;
 }
 
 export function SettingsList() {
   const t = useExtracted();
+  const { home } = usePlaceNames();
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <PageTopBar
         back={
           <div className={NO_WAY_BACK.computer.back}>
-            <AfterPage
-              fallback={
-                <BackLink
-                  aria-label={t({
-                    description: "[app-home] The first page of a company's app.",
-                    message: "Home",
-                  })}
-                >
-                  {t({
-                    description: "[app-home] The first page of a company's app.",
-                    message: "Home",
-                  })}
-                </BackLink>
-              }
-            >
+            <AfterPage fallback={<BackLink aria-label={home}>{home}</BackLink>}>
               <BackHome />
             </AfterPage>
           </div>

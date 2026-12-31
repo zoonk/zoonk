@@ -70,7 +70,7 @@ export function LookPeople() {
         <Picker />
         <MyFace
           account={{ image: null }}
-          company={{ address: ADDRESS, drawnFace: "juniper", id: ME.id, personName: ME.name }}
+          company={{ address: ADDRESS, drawnFace: "juniper", personId: ME.id, personName: ME.name }}
         />
       </LookSection>
       <LookSection title="Three people, and sixty">

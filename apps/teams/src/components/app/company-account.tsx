@@ -1,5 +1,6 @@
 "use client";
 
+import { getFaceAddress } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { PLACE_PATHS, runsCompany } from "@/lib/places";
 import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
@@ -14,6 +15,7 @@ import { logout } from "@zoonk/learner-web/lib/logout";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@zoonk/ui/components/dropdown-menu";
 import {
   AwardIcon,
+  CircleUserRoundIcon,
   EyeIcon,
   GlobeIcon,
   LanguagesIcon,
@@ -23,12 +25,20 @@ import {
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AfterPage, useCompany } from "./company-context";
+import { FaceSheet } from "./face-sheet";
 import { LanguageSheet } from "./my-language";
 
 /** They go by the name they have at this company; the address and the photo are their account's, for them alone. */
 function useMe() {
   const open = useCompany();
-  return open && { ...open.account, id: open.current.personId, name: open.current.personName };
+
+  if (!open) {
+    return null;
+  }
+
+  const { drawnFace, personId, personName } = open.current;
+  const image = drawnFace ? getFaceAddress(drawnFace) : open.account.image;
+  return { ...open.account, id: personId, image, name: personName };
 }
 
 function PageItem({ icon: Icon, label, path }: { icon: LucideIcon; label: string; path: string }) {
@@ -69,7 +79,7 @@ function Account({
   const t = useExtracted();
   const open = useCompany();
   const me = useMe();
-  const [isPicking, setIsPicking] = useState(false);
+  const [picking, setPicking] = useState<"face" | "language" | null>(null);
 
   return (
     me &&
@@ -100,7 +110,15 @@ function Account({
             path="/courses/certificates"
           />
           <PageItem icon={EyeIcon} label={t("Who sees what")} path="/what-they-see" />
-          <DropdownMenuItem onClick={() => setIsPicking(true)}>
+          <DropdownMenuItem onClick={() => setPicking("face")}>
+            <CircleUserRoundIcon aria-hidden="true" />
+            {t({
+              description:
+                "Names a set of small pictures for a screen reader. Somebody picks which one their team sees beside their name.",
+              message: "Your picture",
+            })}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setPicking("language")}>
             <LanguagesIcon aria-hidden="true" />
             {t({
               description: "[language-label] What language somebody reads the app in.",
@@ -109,7 +127,16 @@ function Account({
           </DropdownMenuItem>
           <TalkToUsItem />
         </Menu>
-        {isPicking && <LanguageSheet company={open.current} onClose={() => setIsPicking(false)} />}
+        {picking === "language" && (
+          <LanguageSheet company={open.current} onClose={() => setPicking(null)} />
+        )}
+        {picking === "face" && (
+          <FaceSheet
+            account={open.account}
+            company={open.current}
+            onClose={() => setPicking(null)}
+          />
+        )}
       </>
     )
   );

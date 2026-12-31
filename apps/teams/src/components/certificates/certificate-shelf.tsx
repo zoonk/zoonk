@@ -22,6 +22,12 @@ type Shown = {
 
 const SEAL_SIZE = 96;
 
+/** Everything on it grows with its card. */
+const PAPER = { height: "76%", padding: "7cqw", width: "82%" };
+const MARK = { height: "11cqw", width: "11cqw" };
+const NAME = { fontSize: "7.5cqw", lineHeight: 1.2, maxWidth: "65%" };
+const SEAL = { bottom: "5cqw", height: "27cqw", insetInlineEnd: "5cqw", width: "27cqw" };
+
 /** The paper itself, small: whose it is, who earned it, and the course's own picture for a seal. */
 function Paper({
   company,
@@ -34,15 +40,17 @@ function Paper({
 }) {
   return (
     <span aria-hidden="true" className="@container absolute inset-0 grid place-items-center">
-      <span className="bg-background relative flex h-[76%] w-[82%] flex-col justify-between rounded-sm p-[7cqw] shadow-sm dark:ring-1 dark:ring-white/10">
-        {company ? <CompanyMark className="size-[11cqw]" {...company} /> : <span />}
-        <span className="flex flex-col gap-[2.5cqw]">
-          <span className="line-clamp-2 max-w-[70%] text-[7.5cqw] leading-tight font-semibold tracking-tight">
-            {name}
-          </span>
-          <span className="bg-surface-3 h-px w-[45%]" />
+      <span
+        className="bg-background relative flex flex-col justify-between rounded-sm shadow-sm dark:ring-1 dark:ring-white/10"
+        style={PAPER}
+      >
+        <span className="flex *:size-full" style={MARK}>
+          {company && <CompanyMark {...company} />}
         </span>
-        <span className="absolute inset-e-[5cqw] bottom-[5cqw] size-[27cqw] rotate-6">
+        <span className="line-clamp-2 font-semibold tracking-tight" style={NAME}>
+          {name}
+        </span>
+        <span className="absolute rotate-6" style={SEAL}>
           <LessonPicture className="size-full" picture={picture} size={SEAL_SIZE} />
         </span>
       </span>

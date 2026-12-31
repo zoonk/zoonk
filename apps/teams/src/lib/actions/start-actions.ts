@@ -6,6 +6,7 @@ import { readCompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { joinByDomain, joinWithLink } from "@zoonk/core/teams/joining/ask-to-join";
 import { enterListed } from "@zoonk/core/teams/joining/enter-listed";
 import { acceptInvitation, sendNewInvitation } from "@zoonk/core/teams/joining/invitation";
+import { type DrawnFace, toDrawnFace } from "@zoonk/core/teams/people/person-look-contract";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 
@@ -32,18 +33,24 @@ async function showJoined<Answer extends { status: string }>(
 }
 
 type Asked = {
+  /** Drawn, in place of their account's photo. Null for that one. */
+  face: DrawnFace | null;
   /** The page's language, which an action can't read by itself. */
   locale: SupportedLocale;
   name: string;
 };
+
+function readFace(face: unknown): DrawnFace | null {
+  return typeof face === "string" ? toDrawnFace(face) : null;
+}
 
 function readAsked(asked: Unchecked<Asked>): Asked | null {
   if (typeof asked !== "object" || !("name" in asked) || typeof asked.name !== "string") {
     return null;
   }
 
-  const { locale, name } = asked;
-  return { locale: isValidLocale(locale) ? locale : DEFAULT_LOCALE, name };
+  const { face, locale, name } = asked;
+  return { face: readFace(face), locale: isValidLocale(locale) ? locale : DEFAULT_LOCALE, name };
 }
 
 export async function joinByDomainAction(address: Unchecked<string>, asked: Unchecked<Asked>) {
@@ -74,9 +81,10 @@ export async function joinWithLinkAction(token: Unchecked<string>, asked: Unchec
 export async function acceptInvitationAction(
   token: Unchecked<string>,
   locale: Unchecked<SupportedLocale>,
+  face: Unchecked<DrawnFace | null>,
 ) {
   return typeof token === "string" && typeof locale === "string" && isValidLocale(locale)
-    ? showJoined(acceptInvitation(token, locale))
+    ? showJoined(acceptInvitation(token, locale, readFace(face)))
     : { status: "ended" as const };
 }
 

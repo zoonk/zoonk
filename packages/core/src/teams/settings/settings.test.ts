@@ -81,6 +81,7 @@ describe("a company's settings", () => {
     const world = await makeTeamsWorld();
 
     const { elena, leo, maya, victor, writer } = world.people;
+    const look = { drawnFace: null, photo: null };
 
     const roles = await world.as("maya", () =>
       askTeams(listRoles, { company: world.address, input: {} }),
@@ -90,14 +91,14 @@ describe("a company's settings", () => {
       data: {
         emailDomain: null,
         roles: [
-          { count: 1, people: [{ id: victor.id, name: "Victor Hale" }], role: "owns" },
-          { count: 1, people: [{ id: maya.id, name: "Maya Torres" }], role: "runs" },
-          { count: 1, people: [{ id: writer.id, name: "Aisha Bello" }], role: "writes" },
+          { count: 1, people: [{ id: victor.id, look, name: "Victor Hale" }], role: "owns" },
+          { count: 1, people: [{ id: maya.id, look, name: "Maya Torres" }], role: "runs" },
+          { count: 1, people: [{ id: writer.id, look, name: "Aisha Bello" }], role: "writes" },
           {
             count: 2,
             people: [
-              { id: elena.id, name: "Elena Petrova" },
-              { id: leo.id, name: "Leo Martins" },
+              { id: elena.id, look, name: "Elena Petrova" },
+              { id: leo.id, look, name: "Leo Martins" },
             ],
             role: "leads",
           },

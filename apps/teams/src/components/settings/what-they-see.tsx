@@ -52,10 +52,7 @@ function Side({
   const { className, style } = getGround(ground);
 
   return (
-    <section
-      className={cn("flex flex-col gap-5 rounded-xl p-5 @3xl/sees:p-7", className)}
-      style={style}
-    >
+    <section className={cn("flex flex-col gap-5 rounded-xl p-5", className)} style={style}>
       <h2 className="text-section flex items-center gap-3">
         {mark}
         {title}

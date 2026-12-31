@@ -31,7 +31,7 @@ export function AlreadyOpen({
       action={t("Ask to join")}
       disabled={name.trim() === ""}
       line={(company) => emailSeen({ company, email })}
-      onJoin={(address) => joinByDomainAction(address, { locale, name })}
+      onJoin={(address) => joinByDomainAction(address, { face: null, locale, name })}
       toTitle={(company) =>
         t({
           description: "{company} is a company somebody else at the same workplace already opened.",

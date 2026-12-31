@@ -1,11 +1,13 @@
 "use client";
 
 import { EmptyPlace } from "@/components/app/empty-place";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { PersonPicker } from "@/components/people/person-picker";
 import { TeamField } from "@/components/people/team-field";
 import { useChange } from "@/components/use-change";
 import { changeGroupPeopleAction, changeRoleAction } from "@/lib/actions/company-actions";
 import { useRoleWords } from "@/lib/role-words";
+import { type PersonLook } from "@zoonk/core/teams/people/person-look-contract";
 import { type GivenRole } from "@zoonk/core/teams/settings/roles";
 import {
   ListGroup,
@@ -23,7 +25,7 @@ import { useState } from "react";
 
 type Named = { id: string; name: string };
 type Group = Named & { leads: Named[] };
-type RolePerson = Named & { teams: Named[] };
+type RolePerson = Named & { look: PersonLook; teams: Named[] };
 
 /** Leading is a mark on a team, so it asks which one. */
 function useRoleChange({
@@ -199,7 +201,7 @@ export function RolePeople({
           {rows.map((person) => (
             <ListRow className="min-h-14" key={`${person.id}-${person.teams[0]?.id ?? ""}`}>
               <ListRowPicture>
-                <PersonFace isNamed person={person} size="100cqw" />
+                <PersonFace isNamed person={toFacePerson(person)} size="100cqw" />
               </ListRowPicture>
               <ListRowContent>
                 <ListRowTitle>{person.name}</ListRowTitle>

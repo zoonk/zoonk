@@ -1,5 +1,6 @@
 "use client";
 
+import { toFacePerson } from "@/components/look/to-face-person";
 import { useNames } from "@/components/people/use-names";
 import { type BillMonth, type PeopleBill } from "@/lib/billing";
 import {
@@ -40,7 +41,13 @@ function WholeRow({ money, people }: { money: (cents: number) => string; people:
 
   return (
     <ListRow className="items-center">
-      <FaceStack className="shrink-0 max-sm:hidden" isNamed most={3} people={people} size={FACE} />
+      <FaceStack
+        className="shrink-0 max-sm:hidden"
+        isNamed
+        most={3}
+        people={people.map((person) => toFacePerson(person))}
+        size={FACE}
+      />
       <ListRowContent>
         <ListRowTitle>
           {t("{count, plural, one {# person} other {# people}}", { count: people.length })}
@@ -62,7 +69,7 @@ function PersonRow({ money, person }: { money: (cents: number) => string; person
   return (
     <ListRow className="items-center">
       <ListRowPicture className="size-7">
-        <PersonFace isNamed person={person} size="100cqw" />
+        <PersonFace isNamed person={toFacePerson(person)} size="100cqw" />
       </ListRowPicture>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>

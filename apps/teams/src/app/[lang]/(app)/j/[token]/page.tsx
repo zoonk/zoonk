@@ -77,6 +77,7 @@ async function Join({ params }: Pick<Props, "params">) {
     <JoinForm
       company={company}
       email={mine.account.email}
+      image={mine.account.image}
       isKnown={isKnown}
       personName={mine.account.name}
       title={title}

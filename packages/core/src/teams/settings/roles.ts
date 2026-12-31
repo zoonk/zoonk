@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { byName } from "../people/_utils/by-name";
+import { shownPersonSchema } from "../people/person-look-contract";
 
 /** From the most. Leading is a mark on a team, beside the others. Everybody learns, so nobody is given that. */
 export const GIVEN = ["owns", "runs", "writes", "leads"] as const;
@@ -39,7 +40,7 @@ export const listRoles = defineTeamsRead({
     roles: z.array(
       z.object({
         count: z.int().nonnegative(),
-        people: z.array(namedSchema).describe("The first ones, by name"),
+        people: z.array(shownPersonSchema).describe("The first ones, by name"),
         role: givenSchema,
       }),
     ),
@@ -52,7 +53,7 @@ export const listRoles = defineTeamsRead({
         GIVEN.map(async (role) => {
           const where = whereRole(role);
 
-          const [count, people] = await Promise.all([
+          const [count, first] = await Promise.all([
             db.$count(tables.teamsPeople, matching.teamsPeople(where)),
             db.query.teamsPeople.findMany({
               limit: MOST_FACES,
@@ -61,12 +62,21 @@ export const listRoles = defineTeamsRead({
             }),
           ]);
 
-          return { count, people: people.map(({ id, name }) => ({ id, name })), role };
+          return { count, first, role };
         }),
       ),
     ]);
 
-    return { emailDomain: company.emailDomain, roles };
+    const lookOf = await db.findLooks(roles.flatMap(({ first }) => first.map(({ id }) => id)));
+
+    return {
+      emailDomain: company.emailDomain,
+      roles: roles.map(({ count, first, role }) => ({
+        count,
+        people: first.map(({ id, name }) => ({ id, look: lookOf(id), name })),
+        role,
+      })),
+    };
   },
   tool: false,
 });
@@ -75,7 +85,7 @@ export const listRolePeople = defineTeamsRead({
   input: z.strictObject({ role: givenSchema }),
   name: "listRolePeople",
   needs: "runs",
-  output: z.array(namedSchema.extend({ teams: z.array(namedSchema) })),
+  output: z.array(shownPersonSchema.extend({ teams: z.array(namedSchema) })),
   reach: "people",
   run: async ({ db }, { role }) => {
     const people = await db.query.teamsPeople.findMany({
@@ -90,8 +100,11 @@ export const listRolePeople = defineTeamsRead({
       },
     });
 
+    const lookOf = await db.findLooks(people.map(({ id }) => id));
+
     return people.map(({ groups, id, name }) => ({
       id,
+      look: lookOf(id),
       name,
       teams: groups.map(({ group }) => group).toSorted(byName),
     }));

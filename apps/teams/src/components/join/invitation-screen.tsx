@@ -3,6 +3,7 @@
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
 import { getPathNext, getWaitingPath } from "@/lib/company-paths";
 import { type Invitation } from "@zoonk/core/teams/joining/invitation";
+import { type DrawnFace } from "@zoonk/core/teams/people/person-look-contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PictureCard } from "@zoonk/learn/_components/picture-card";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -15,8 +16,9 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { DoorPage } from "./door-page";
+import { PickYourFace } from "./pick-your-face";
 
 type Ready = Extract<Invitation, { status: "ready" }>;
 
@@ -49,10 +51,11 @@ export function InvitationScreen({
   const formatDate = useFormatIsoDate();
   const failed = useChangeSaveFailed();
   const [pending, startTransition] = useTransition();
+  const [face, setFace] = useState<DrawnFace | null>(null);
 
   const open = () =>
     startTransition(async () => {
-      const { data: used } = await safeAsync(() => acceptInvitationAction(token, locale));
+      const { data: used } = await safeAsync(() => acceptInvitationAction(token, locale, face));
 
       if (used?.status === "in") {
         router.replace(getPathNext(used.address, next));
@@ -104,6 +107,7 @@ export function InvitationScreen({
 
   return (
     <DoorPage
+      below={<PickYourFace onPick={setFace} person={{ id: token, name }} picked={face} />}
       company={company}
       inside={
         rest.length > 0 &&

@@ -1,6 +1,7 @@
 "use client";
 
 import { useWhoTitle, useWhoWords } from "@/components/library/who-words";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { OWN_COURSES_PATH } from "@/lib/library-paths";
 import { type getRoles } from "@/lib/reads";
@@ -51,7 +52,7 @@ export function RoleRows({
               className="shrink-0 self-center"
               count={count}
               most={3}
-              people={people}
+              people={people.map((person) => toFacePerson(person))}
               size={FACE}
             />
           </ListRowLink>
