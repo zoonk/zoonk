@@ -1,36 +1,28 @@
 import SwiftUI
 
-struct CompanyLessonCard: View {
-  enum Size {
-    case lead
-    case row
-    case tile
-  }
-
+/// Main's `LessonRow`: people look for its title, so that leads, and the picture stays small.
+struct CompanyLessonRow: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
-  @ScaledMetric(relativeTo: .body) private var width = 112.0
+  @ScaledMetric(relativeTo: .body) private var side = 48.0
 
   let course: CompanyCourse
   let brandSlug: String
-  var size = Size.row
   var group: String?
 
   private var first: CompanyLessonPlace {
     CompanyLessonPlace(brandSlug: brandSlug, courseSlug: course.slug)
   }
 
-  private var series: AppRoute { .companyCourse(slug: course.slug, brandSlug: brandSlug) }
-
   var body: some View {
     Group {
-      if course.isSeries, size == .row {
-        PageLink(route: series) { card }
+      if course.isSeries {
+        PageLink(route: .companyCourse(slug: course.slug, brandSlug: brandSlug)) { row }
       } else {
         Button {
-          router.open(course.isSeries ? series : .companyLesson(first))
+          router.open(.companyLesson(first))
         } label: {
-          card.contentShape(.rect)
+          row.contentShape(.rect)
         }
         .buttonStyle(.plain)
         .task { await store.lesson(at: first).prepare() }
@@ -39,28 +31,13 @@ struct CompanyLessonCard: View {
     .listRowSeparator(.hidden)
   }
 
-  @ViewBuilder private var card: some View {
-    switch size {
-    case .lead, .tile:
-      VStack(alignment: .leading, spacing: size == .lead ? 12 : 8) {
-        if let cover = course.cover { LessonCover(cover: cover) }
-        words(size == .lead ? .section : .reading.weight(.semibold))
-      }
-    case .row:
-      AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-        if let cover = course.cover {
-          LessonCover(cover: cover).frame(width: width)
-        }
-        words(.reading.weight(.semibold))
-      }
-    }
-  }
+  private var row: some View {
+    AccessibilityStack(spacing: 16, stackedSpacing: 12) {
+      LessonCover(cover: course.cover, side: side)
 
-  private func words(_ title: TypeStyle) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
         Text(withSigns: course.title)
-          .typeStyle(title)
+          .typeStyle(.reading.weight(.semibold))
           .foregroundStyle(Color(.foreground))
         FactSegments(facts)
           .typeStyle(.data)

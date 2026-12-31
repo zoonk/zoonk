@@ -16,7 +16,7 @@ struct CompanyCourseScreen: View {
 
     Group {
       switch opening {
-      case .series(let course, _):
+      case .series(let course):
         CompanySeries(course: course, brandSlug: brandSlug)
       case .failed:
         BrandPageFailure {
@@ -38,13 +38,14 @@ struct CompanyCourseScreen: View {
   }
 
   private func title(_ opening: CompanyCourseOpening) -> String {
-    if case .series(let course, _) = opening { course.title } else { "" }
+    if case .series(let course) = opening { course.title } else { "" }
   }
 }
 
 private struct CompanySeries: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
+  @ScaledMetric(relativeTo: .largeTitle) private var side = 56.0
 
   let course: CompanyCourse
   let brandSlug: String
@@ -52,8 +53,8 @@ private struct CompanySeries: View {
   var body: some View {
     ZoonkList {
       Section {
-        VStack(alignment: .leading, spacing: 24) {
-          if let cover = course.cover { LessonCover(cover: cover) }
+        AccessibilityStack(spacing: 16, stackedSpacing: 12) {
+          LessonCover(cover: course.cover, side: side)
           HeroTitle(course.title)
         }
         .listRowSeparator(.hidden)

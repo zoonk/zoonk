@@ -105,14 +105,13 @@ final class BrandsStoreTests: XCTestCase {
       return store.opening(ofCourse: slug, brandSlug: "bikes")
     }
 
-    let bikes = Brand(id: "bikes", slug: "bikes", name: "bikes", kind: .company)
     let held = await open("chain")
     let asked = await api.asked
-    XCTAssertEqual(held, .series(chain, bikes))
+    XCTAssertEqual(held, .series(chain))
     XCTAssertEqual(asked, [])
 
     let translated = await open("corrente")
-    XCTAssertEqual(translated, .series(chain, bikes))
+    XCTAssertEqual(translated, .series(chain))
 
     let single = await open("freio")
     XCTAssertEqual(single, .lesson)

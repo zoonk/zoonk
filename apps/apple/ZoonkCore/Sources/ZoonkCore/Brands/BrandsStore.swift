@@ -155,7 +155,7 @@ public final class BrandsStore {
     let first = lesson(at: CompanyLessonPlace(brandSlug: brandSlug, courseSlug: slug))
 
     if let course = page.finder.lessons.first(where: { $0.slug == slug }) ?? first.value?.course {
-      return course.isSeries ? .series(course, page.brand) : .lesson
+      return course.isSeries ? .series(course) : .lesson
     }
 
     if first.state == .failed(.notFound) { return .gone }

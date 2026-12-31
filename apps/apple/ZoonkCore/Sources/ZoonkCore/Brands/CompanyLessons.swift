@@ -7,7 +7,13 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
     case why
   }
 
-  public struct Cover: Equatable, Sendable {
+  public enum Cover: Equatable, Sendable {
+    /// One of our drawings, by its file's address.
+    case drawing(String)
+    case picture(Picture)
+  }
+
+  public struct Picture: Equatable, Sendable {
     public let url: URL
     /// The whole picture's, in pixels; nil when it isn't known.
     public let size: CGSize?
@@ -34,6 +40,7 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let slug: String
   public let kind: Kind
   public let title: String
+  /// Nil for a lesson with neither a drawing nor a picture.
   public let cover: Cover?
   /// What it's written in, which can be another language than the page's.
   public let language: String
@@ -116,5 +123,5 @@ public enum CompanyCourseOpening: Equatable, Sendable {
   case gone
   case lesson
   case loading
-  case series(CompanyCourse, Brand)
+  case series(CompanyCourse)
 }

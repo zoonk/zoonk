@@ -8,9 +8,10 @@ struct BrandCoursePicture: View {
 
   let imageURL: URL?
   let color: BrandColor?
+  var radius = Radius.xl
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
 
     shape
       .fill(base)
@@ -49,15 +50,15 @@ struct BrandCoursePicture: View {
 }
 
 struct BrandCourseRow: View {
-  @ScaledMetric(relativeTo: .body) private var width = 112.0
+  @ScaledMetric(relativeTo: .body) private var side = 48.0
   let course: BrandCourse
   let company: Brand
 
   var body: some View {
     PageLink(route: .course(courseId: course.id, title: course.title)) {
       AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-        BrandCoursePicture(imageURL: course.imageURL, color: company.color)
-          .frame(width: width, height: width / LessonCover.aspectRatio)
+        BrandCoursePicture(imageURL: course.imageURL, color: company.color, radius: Radius.lg)
+          .frame(width: side, height: side)
         VStack(alignment: .leading, spacing: 4) {
           Text(verbatim: course.title)
             .typeStyle(.reading.weight(.semibold))

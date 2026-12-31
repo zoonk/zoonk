@@ -387,7 +387,7 @@ extension CompanyCourse {
   fileprivate init(_ course: Components.Schemas.CompanyCourse) {
     self.init(
       id: course.id, slug: course.slug, kind: course.kind == .howTo ? .howTo : .why,
-      title: course.title, cover: course.cover.flatMap { Cover($0.value1) },
+      title: course.title, cover: Cover(course.cover),
       language: course.language,
       lessons: course.lessons.map { Lesson(id: $0.id, title: $0.title) }, minutes: course.minutes,
       productID: course.product.id, productName: course.product.name, topicID: course.topicId,
@@ -397,15 +397,21 @@ extension CompanyCourse {
 
 extension CompanyCourse.Cover {
   fileprivate init?(_ cover: Components.Schemas.LessonCover) {
-    guard let url = URL(string: cover.url) else { return nil }
-    let size = cover.width.flatMap { width in
-      cover.height.map { CGSize(width: width, height: $0) }
+    if let drawing = cover.drawing {
+      self = .drawing(drawing.url)
+    } else if let picture = cover.picture?.value1, let url = URL(string: picture.url) {
+      let size = picture.width.flatMap { width in
+        picture.height.map { CGSize(width: width, height: $0) }
+      }
+      self = .picture(
+        .init(
+          url: url, size: size,
+          frame: picture.frame.map {
+            PictureArea(x: $0.x, y: $0.y, width: $0.width, height: $0.height)
+          } ?? .whole))
+    } else {
+      return nil
     }
-    self.init(
-      url: url, size: size,
-      frame: cover.frame.map {
-        PictureArea(x: $0.x, y: $0.y, width: $0.width, height: $0.height)
-      } ?? .whole)
   }
 }
 
