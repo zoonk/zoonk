@@ -1,6 +1,6 @@
 import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MessageCircleQuestionMarkIcon } from "lucide-react";
+import { MessageCircleIcon, MessageCircleQuestionMarkIcon } from "lucide-react";
 
 export function AskTutorFace({
   className,
@@ -12,10 +12,7 @@ export function AskTutorFace({
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "flex size-[min(1.5rem,36px)] items-center justify-center *:size-full!",
-        className,
-      )}
+      className={cn("flex size-6 items-center justify-center *:size-full!", className)}
     >
       {identity.avatar}
     </span>
@@ -34,16 +31,24 @@ export function AskTutorIcon({
   className?: string;
   offers?: boolean;
 }) {
+  if (offers) {
+    return (
+      <MessageCircleIcon
+        aria-hidden="true"
+        className={cn("text-warning size-6 fill-current", className)}
+      >
+        <path
+          className="stroke-warning-foreground"
+          d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5M12 17h.01"
+        />
+      </MessageCircleIcon>
+    );
+  }
+
   return (
     <MessageCircleQuestionMarkIcon
       aria-hidden="true"
-      className={cn(
-        "size-6!",
-        offers
-          ? "text-warning [&>path:not(:first-child)]:stroke-warning-foreground fill-current"
-          : "text-muted-foreground",
-        className,
-      )}
+      className={cn("text-muted-foreground size-6", className)}
     />
   );
 }
