@@ -25,10 +25,18 @@ const localizeExplicit = createMiddleware({
 });
 
 /** Each company has its own, so the files Next.js would write for the whole app don't fit. */
-const CRAWLER_ROUTES = new Map([
+const COMPANY_FILES = new Map([
+  ["/look.css", "/api/look"],
   ["/robots.txt", "/api/robots"],
   ["/sitemap.xml", "/api/sitemap"],
 ]);
+
+/** A file of the company's own typeface. */
+const TYPEFACE = /^\/look\/[\da-f-]{36}\/\d$/u;
+
+function toCompanyFile(pathname: string): string | null {
+  return COMPANY_FILES.get(pathname) ?? (TYPEFACE.test(pathname) ? `/api${pathname}` : null);
+}
 
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
 
@@ -197,10 +205,10 @@ function routeSite({
     return NextResponse.next({ request: { headers } });
   }
 
-  const crawlerRoute = CRAWLER_ROUTES.get(pathname);
+  const companyFile = toCompanyFile(pathname);
 
-  if (crawlerRoute) {
-    return NextResponse.rewrite(new URL(crawlerRoute, request.url), { request: { headers } });
+  if (companyFile) {
+    return NextResponse.rewrite(new URL(companyFile, request.url), { request: { headers } });
   }
 
   headers.set(PATH_HEADER, pathname + request.nextUrl.search);

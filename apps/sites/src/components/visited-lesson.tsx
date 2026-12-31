@@ -14,6 +14,7 @@ import { getPathname, redirect } from "@zoonk/learner-web/i18n/navigation";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { type Metadata } from "next";
 import { Suspense } from "react";
+import { CompanyLook } from "./company-look";
 
 type LessonParams = Parameters<typeof readVisitedLesson>[0];
 
@@ -86,8 +87,10 @@ async function Lesson({ params }: { params: LessonParams }) {
 
 export function VisitedLesson({ params }: { params: LessonParams }) {
   return (
-    <Suspense fallback={<CompanyLessonSkeleton />}>
-      <Lesson params={params} />
-    </Suspense>
+    <CompanyLook>
+      <Suspense fallback={<CompanyLessonSkeleton />}>
+        <Lesson params={params} />
+      </Suspense>
+    </CompanyLook>
   );
 }

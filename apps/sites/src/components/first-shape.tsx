@@ -3,6 +3,7 @@
 import { CompanyLessonSkeleton } from "@zoonk/learner-web/company/company-lesson-skeleton";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { ClaimRoom } from "./claim-room";
+import { CompanyLook } from "./company-look";
 import { HomeRoom } from "./home-room";
 
 const HOME_SEGMENTS = new Set([undefined, "start", "topics"]);
@@ -20,7 +21,11 @@ export function FirstShape() {
   }
 
   if (segment === "lessons") {
-    return <CompanyLessonSkeleton />;
+    return (
+      <CompanyLook>
+        <CompanyLessonSkeleton />
+      </CompanyLook>
+    );
   }
 
   return HOME_SEGMENTS.has(segment) ? <HomeRoom /> : null;

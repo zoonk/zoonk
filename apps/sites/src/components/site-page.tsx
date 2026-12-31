@@ -4,6 +4,7 @@ import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { CompanyPage, CompanyPageHeader } from "@zoonk/ui/patterns/company-page/company-page";
 import { ClaimBanner } from "./claim-banner";
+import { CompanyLook } from "./company-look";
 import { PrivateBar } from "./private-bar";
 import { SiteFooter } from "./site-footer";
 import { SiteNavigation } from "./site-menu";
@@ -11,20 +12,22 @@ import { SiteNavigation } from "./site-menu";
 /** A company's public pages: its mark and name, its own pages and a way in. One nobody claimed has just its name. */
 export function SitePageFrame({ children, site }: { children: React.ReactNode; site: LiveSite }) {
   return (
-    <CompanyPage>
-      {isPrivateSite(site) && <PrivateBar over="academy" />}
-      {!site.claimed && (
-        <>
-          <RecordFirstOpen />
-          <ClaimBanner />
-        </>
-      )}
-      <CompanyPageHeader>
-        <CompanyHomeLink />
-        {site.claimed && <SiteNavigation />}
-      </CompanyPageHeader>
-      {children}
-      <SiteFooter site={site} />
-    </CompanyPage>
+    <CompanyLook>
+      <CompanyPage>
+        {isPrivateSite(site) && <PrivateBar over="academy" />}
+        {!site.claimed && (
+          <>
+            <RecordFirstOpen />
+            <ClaimBanner />
+          </>
+        )}
+        <CompanyPageHeader>
+          <CompanyHomeLink />
+          {site.claimed && <SiteNavigation />}
+        </CompanyPageHeader>
+        {children}
+        <SiteFooter site={site} />
+      </CompanyPage>
+    </CompanyLook>
   );
 }
