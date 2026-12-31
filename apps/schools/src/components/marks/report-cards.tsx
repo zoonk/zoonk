@@ -202,7 +202,7 @@ export function ReportCards({
   const name = (one: Term) => readName({ language, languages, name: one.name });
   const line = [className, readName({ language, languages, name: grades.subjectName })].join(" · ");
   const printLabel = papers === "left" ? t("Before the year closes") : t("Print");
-  const showPrint = papers && review.readyToPrint;
+  const showPrint = papers && review.readyToPrint && (papers === "left" || term.closedOn);
 
   return (
     <PlaceChildPage
@@ -236,7 +236,7 @@ export function ReportCards({
             )}
             {papers && !showPrint && (
               <DropdownMenuItem render={<LearnLink href={printHref} />}>
-                {printLabel}
+                {papers === "print" ? t("Closed report cards") : printLabel}
               </DropdownMenuItem>
             )}
           </TaskHeaderMenu>
@@ -286,7 +286,7 @@ export function ReportCards({
           />
         ))}
       </FaceWall>
-      {optional && !required && (
+      {optional && !required && may.changeMarks && !term.closedOn && (
         <LearnLink
           className={buttonVariants({ className: "self-start", variant: "outline" })}
           href={comment(optional.enrollmentId)}
