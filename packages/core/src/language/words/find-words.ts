@@ -121,20 +121,20 @@ export function createWordFinder<TWord extends { text: string }>({
   );
 
   return (line) => {
-    const found = [
-      ...findRuns({
-        pieces: toLineKey({ language, text: line }).trim().split(" "),
-        separator: " ",
-        words: spaced,
-      }),
-      ...(unspaced.longest > 0
-        ? findRuns({
-            pieces: listUnspacedPieces({ language, line }),
-            separator: "",
-            words: unspaced,
-          })
-        : []),
-    ];
+    const key = toLineKey({ language, text: line }).trim();
+    const found = findRuns({ pieces: key.split(" "), separator: " ", words: spaced });
+
+    if (unspaced.longest > 0) {
+      const whole = key.replaceAll(" ", "");
+      const pieces = listUnspacedPieces({ language, line });
+
+      // A symbol such as "½" is no piece, so the words around it would look side by side.
+      found.push(
+        ...findRuns({ pieces, separator: "", words: unspaced }).filter((word) =>
+          whole.includes(word.key),
+        ),
+      );
+    }
 
     return found.toSorted((a, b) => a.index - b.index).map(({ word }) => word);
   };

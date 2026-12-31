@@ -4,7 +4,10 @@ import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { spelledInAnyCase } from "../../library/language/_utils/any-case";
 import { readPhrase } from "../../library/language/_utils/read-phrase";
 import { tellingRespelling } from "../../library/language/_utils/telling-respelling";
-import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
+import {
+  listTargetBankWords,
+  normalizeWordKey,
+} from "../../player/contracts/build-word-bank-options";
 import { readLineSounds } from "../../player/contracts/prepare-lesson-data";
 import { type PlayableWordHints } from "../playable-lesson";
 import { type LessonPairResources, type ScreenRow } from "./playable-step";
@@ -142,10 +145,12 @@ function listOfferedWords({
 function toLessonResources({
   links: { lessonSentences, lessonWords },
   offered,
+  targetLanguage,
   targetWords,
 }: {
   links: LessonLinks;
   offered: readonly string[];
+  targetLanguage: string;
   targetWords: readonly TargetWord[];
 }): LessonPairResources {
   const lineSounds = readLineSounds(lessonSentences.map(({ sentence }) => sentence));
@@ -158,13 +163,13 @@ function toLessonResources({
     }));
 
   const taught = new Set(words.map(({ word }) => word.toLowerCase()));
-  const shown = new Set(offered.map((text) => text.toLowerCase()));
+  const keyOf = (word: string) => normalizeWordKey({ language: targetLanguage, word });
+  const shown = new Set(offered.map((word) => keyOf(word)));
 
   return {
-    distractorWords: targetWords.filter(({ word }) => {
-      const spelling = word.toLowerCase();
-      return shown.has(spelling) && !taught.has(spelling);
-    }),
+    distractorWords: targetWords.filter(
+      ({ word }) => shown.has(keyOf(word)) && !taught.has(word.toLowerCase()),
+    ),
     lessonSentences: lessonSentences.map((link) => ({
       audioUrl: link.sentence.audioUrl,
       distractors: link.distractors,
@@ -214,10 +219,16 @@ export async function loadExerciseResources({
 
   const linked = taught.map(({ lesson, rows }) => {
     const links = linksOf(lesson);
-    return { lesson, links, offered: forCompletion ? [] : listOfferedWords({ links, rows }) };
+
+    return {
+      lessonId: lesson.id,
+      links,
+      offered: forCompletion ? [] : listOfferedWords({ links, rows }),
+      targetLanguage: lesson.targetLanguage ?? "",
+    };
   });
 
-  const byLanguage = Map.groupBy(linked, ({ lesson }) => lesson.targetLanguage ?? "");
+  const byLanguage = Map.groupBy(linked, ({ targetLanguage }) => targetLanguage);
 
   const targetWords = await readDatabaseFacts(
     tx,
@@ -231,12 +242,13 @@ export async function loadExerciseResources({
   const wordsByLanguage = Map.groupBy(targetWords.flat(), (word) => word.targetLanguage);
 
   return new Map(
-    linked.map(({ lesson, links, offered }) => [
-      lesson.id,
+    linked.map(({ lessonId, links, offered, targetLanguage }) => [
+      lessonId,
       toLessonResources({
         links,
         offered,
-        targetWords: wordsByLanguage.get(lesson.targetLanguage ?? "") ?? [],
+        targetLanguage,
+        targetWords: wordsByLanguage.get(targetLanguage) ?? [],
       }),
     ]),
   );
