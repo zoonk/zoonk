@@ -1,8 +1,10 @@
 import { db, eq, tables } from "@zoonk/db";
+import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { clipOf, sendFiles, shot } from "../attachments/_test-utils/attachment-files";
 import { addAttachment } from "../attachments/add-attachment";
@@ -118,6 +120,9 @@ describe("a real picture a company's AI puts on a screen", () => {
     await expect(approve(world, batchId)).resolves.toMatchObject({
       fixes: [{ status: "applied" }],
     });
+
+    // The company's page lists the lesson by its first picture.
+    expect(revalidateTag).toHaveBeenCalledWith(siteTag(world.organizationId), { expire: 0 });
 
     const [asset, sent, shown] = await Promise.all([
       db.query.mediaAssets.findFirst({ where: { id } }),
