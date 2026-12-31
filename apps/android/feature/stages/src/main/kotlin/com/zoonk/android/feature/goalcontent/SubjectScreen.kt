@@ -329,7 +329,11 @@ private fun SubjectHero(
 @Composable
 private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     val locale = currentLocale()
-    val lines = written.points.tasks.map { it.writingTask?.lines?.toInt() }.distinct().singleOrNull()
+    val lines =
+        written.points.tasks
+            .map { it.writingTask?.lines?.toInt() }
+            .distinct()
+            .singleOrNull()
     return listOfNotNull(
         written.questions?.toInt()?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) },
         lines?.let { pluralStringResource(R.plurals.essay_up_to_lines, it, it) },
