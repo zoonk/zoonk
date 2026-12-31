@@ -11,6 +11,8 @@ import { curriculumCountSchema } from "../curricula/curriculum-count";
 import { toItemRow } from "../curricula/curriculum-rows";
 import { listFrameworks } from "../curricula/shared-curricula";
 import { readCurriculumSheet } from "../curricula/sources/spreadsheet";
+import { oweSchoolWork } from "../due/school-due";
+import { startNamingTopics } from "../due/start-due-work";
 import { localizedSchema } from "../places/place-schema";
 import { holdUnclosedYear, readYear, saveYearRules } from "../years/saved-year";
 import { changeSettings } from "./change-settings";
@@ -263,6 +265,7 @@ export const bringCurriculum = defineSchoolChange({
     );
 
     await follow({ chosen, db, schoolId: school.id, yearId });
+    await oweSchoolWork(db, { dueAt: now, kind: "nameTopics", rowId: frameworkId });
 
     return {
       after: { items: teachable.length, name },
@@ -270,6 +273,7 @@ export const bringCurriculum = defineSchoolChange({
       output: { items: teachable.length },
     };
   },
+  starts: () => startNamingTopics(),
   target: yearOf,
 });
 

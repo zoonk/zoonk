@@ -55,7 +55,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "A plant in the dark",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -74,7 +75,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The octopus who escaped",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -93,7 +95,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The Lion and the Mouse",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -112,7 +115,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The Crow and the Pitcher",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -131,7 +135,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The bridge of roots",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -150,7 +155,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "Your street",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -169,7 +175,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "Two plants",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "isInClass": false,
@@ -193,7 +200,8 @@
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
             "title": "Paint that matches",
-            "opensOn": null
+            "opensOn": null,
+            "picture": null
           },
           "goal": { "share": 1 },
           "languages": ["en"],

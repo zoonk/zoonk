@@ -2266,6 +2266,8 @@ export const curriculumItems = pgTable.withRLS(
     text: text().notNull(),
     /** Ours, so it can always be shown. */
     shortTitle: text("short_title"),
+    /** The library's picture (`lessonIcons.name`) it wears until a lesson of its own has one. */
+    picture: text(),
     /** The publisher's word for this kind of item. */
     kind: text().notNull(),
     parentId: uuid("parent_id"),

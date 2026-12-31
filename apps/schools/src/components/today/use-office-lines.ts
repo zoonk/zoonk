@@ -1,16 +1,8 @@
 import { getFamiliesWaitingPath } from "@/lib/school-paths";
 import { getOwnTownPath } from "@/lib/town-paths";
-import {
-  ClipboardClockIcon,
-  FileTextIcon,
-  LandmarkIcon,
-  MessageCircleIcon,
-  UserPlusIcon,
-} from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { nameSome } from "./name-some";
 import { type DrawnLine, type WaitingSchool } from "./use-waiting-lines";
-import { useWhoAnswers } from "./use-who-answers";
 
 export function useDrawPlans() {
   const t = useExtracted();
@@ -26,7 +18,6 @@ export function useDrawPlans() {
             }),
             end: String(count),
             href: "/plans",
-            icon: FileTextIcon,
             quantity: t("{count, plural, one {# lesson plan} other {# lesson plans}}", { count }),
             title: t("Plans to read"),
           },
@@ -45,7 +36,6 @@ export function useDrawJoinAsks() {
             action: t({ description: "Emails an invitation to one person.", message: "Invite" }),
             end: joinAsks.length > 1 ? String(joinAsks.length) : null,
             href: joinAsks.length > 1 ? "/people/invite" : `/people/invite?ask=${first.id}`,
-            icon: UserPlusIcon,
             quantity: null,
             title:
               joinAsks.length > 1
@@ -67,7 +57,6 @@ export function useDrawTownAsks() {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       end: null,
       href: getOwnTownPath(id),
-      icon: LandmarkIcon,
       quantity: null,
       title: t("Is your school part of {town}?", { town: townName }),
     }));
@@ -81,7 +70,6 @@ export function useDrawLate() {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       end: nameSome([...new Set(own.map(({ className }) => className))]),
       href: `/today/late?school=${id}`,
-      icon: ClipboardClockIcon,
       quantity: null,
       title: t({
         description:
@@ -95,24 +83,36 @@ export function useDrawLate() {
 /** A family that waits: which one, on whom and since when, or how many there are. */
 export function useDrawFamilies() {
   const t = useExtracted();
-  const sayWho = useWhoAnswers();
+  const format = useFormatter();
   const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
-  return ({ families: { count, only, today }, id }: WaitingSchool): DrawnLine[] => {
+  return ({ families: { count, only }, id }: WaitingSchool): DrawnLine[] => {
     if (count === 0) {
       return [];
     }
 
-    const waits = { action: open, icon: MessageCircleIcon, quantity: null };
+    const waits = { action: open, quantity: null };
 
     return only
       ? [
           {
             ...waits,
-            end: sayWho({ today, waiting: only }),
+            // Nobody but whoever they wrote to opens it, and the list has a way to remind them.
+            end: only.isMine
+              ? null
+              : t({
+                  description:
+                    "Under a family that wrote. {name} is who they wrote to, who didn't open it yet.",
+                  message: "To {name}",
+                  values: { name: only.to },
+                }),
             href: only.isMine ? `/messages/${only.id}` : getFamiliesWaitingPath(id),
-            remind: only.isMine ? undefined : { ...only, schoolId: id, today },
-            title: only.children.join(", "),
+            title: t({
+              description:
+                "A child's family wrote to the school. {names} is the child, or several of one family.",
+              message: "{names}’s family wrote",
+              values: { names: format.list(only.children) },
+            }),
           },
         ]
       : [

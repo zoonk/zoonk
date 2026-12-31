@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -35,7 +35,37 @@ async function teachItem(itemId: string, lessonIds: readonly string[]) {
 }
 
 describe("the picture of what's taught", () => {
-  it("shows a topic by the first lesson that teaches it, and one nobody wrote by none", async () => {
+  it("shows a topic by its own picture until a lesson has one, and by none when it isn't drawn", async () => {
+    const [{ itemIds }, own, lessons] = await Promise.all([
+      makeCurriculum({ items: 3 }),
+      lessonIconFixture(),
+      lessonIconFixture(),
+    ]);
+
+    const [unwritten = "", taught = "", undrawn = ""] = itemIds;
+
+    await changeSharedLibrary(async (client) => {
+      for (const id of [unwritten, taught, undrawn]) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await client
+          .update(tables.curriculumItems)
+          .set({ picture: id === undrawn ? "a picture nobody drew" : own.name })
+          .where(eq(tables.curriculumItems.id, id));
+      }
+    });
+
+    const lesson = await writtenLesson({ iconId: lessons.id });
+    await teachItem(taught, [lesson.id]);
+
+    const names = await listItemNames(itemIds.toSorted());
+    const urlOf = (itemId: string) => names.find(({ id }) => id === itemId)?.picture?.url;
+
+    expect(urlOf(unwritten)).toBe(own.url);
+    expect(urlOf(taught)).toBe(lessons.url);
+    expect(urlOf(undrawn)).toBeUndefined();
+  });
+
+  it("shows a topic by the first lesson that teaches it, and one with nothing by none", async () => {
     const [{ itemIds }, chapter, first, second] = await Promise.all([
       makeCurriculum({ items: 2 }),
       libraryChapterFixture(),

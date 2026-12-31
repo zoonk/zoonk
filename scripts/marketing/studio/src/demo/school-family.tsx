@@ -111,7 +111,7 @@ export async function FamilyToday() {
 
   return (
     <SchoolApp at="/today" who="family">
-      <SchoolRoot person={{ name: parent }} title={t("Today")}>
+      <SchoolRoot person={{ name: parent }} who="family" title={t("Today")}>
         <div className="flex flex-col gap-10">
           <QuestionCard
             question={{
@@ -142,6 +142,7 @@ export async function FamilyToday() {
                   lessonId: null,
                   name: null,
                   opensOn: null,
+                  picture: null,
                   title: t("Ratios test"),
                 },
                 {
@@ -150,6 +151,7 @@ export async function FamilyToday() {
                   lessonId: null,
                   name: null,
                   opensOn: null,
+                  picture: null,
                   title: t("Ten questions on ratios"),
                 },
               ],
@@ -173,6 +175,7 @@ export async function FamilyToday() {
                   lessonId: null,
                   name: null,
                   opensOn: null,
+                  picture: null,
                   title: t("My street, drawn"),
                 },
               ],
