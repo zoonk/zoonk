@@ -73,10 +73,13 @@ function ownAiProblem({
 function listProblems({
   before,
   entry,
+  isPage,
   path,
 }: {
   before: readonly Screen[];
   entry: Entry;
+  /** On the company's page, whose own rules say how long each part may be: a file is longer. */
+  isPage: boolean;
   path: string;
 }): string[] {
   if (!("kind" in entry)) {
@@ -87,7 +90,7 @@ function listProblems({
         ? ["remark: a company's screens keep the example box that still fits."]
         : []),
       ...ownAiProblem({ content: entry.content, original: original?.content, path }),
-      ...(original?.kind === "activity"
+      ...(isPage || original?.kind === "activity"
         ? []
         : longTextProblem({
             content: entry.content,
@@ -111,7 +114,9 @@ function listProblems({
 
   return [
     ...ownAiProblem({ content: entry.content, path }),
-    ...(entry.kind === "activity" ? [] : longTextProblem({ content: entry.content, path })),
+    ...(isPage || entry.kind === "activity"
+      ? []
+      : longTextProblem({ content: entry.content, path })),
   ];
 }
 
@@ -137,7 +142,12 @@ export function companyScreenProblems({
       ? ["words: a new word or sentence joins every language lesson, so only Zoonk adds one."]
       : []),
     ...list.screens.flatMap((entry, index) =>
-      listProblems({ before: lesson.before.screens, entry, path: `screens[${String(index)}]` }),
+      listProblems({
+        before: lesson.before.screens,
+        entry,
+        isPage: lesson.page !== null,
+        path: `screens[${String(index)}]`,
+      }),
     ),
     ...(isWhole && !lesson.page && !screens.some((screen) => isAnswerableStep(screen))
       ? ["screens: nobody learns without answering. Add a check, better one every 2 or 3 screens."]

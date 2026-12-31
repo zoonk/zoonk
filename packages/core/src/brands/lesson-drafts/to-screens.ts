@@ -2,7 +2,7 @@ import { withoutBold } from "@zoonk/utils/bold-parts";
 import { type StepContentByKind } from "../../library/steps/contract/step-contract";
 import { toActionUrl } from "./action-address";
 import { readBarValue } from "./bar-value";
-import { writeCodeText } from "./code-text";
+import { toLine, writeCodeText } from "./code-text";
 import { type DraftScreen, type LessonDraft, type ScreenOf } from "./draft-contract";
 
 type Explanation = { content: StepContentByKind["explanation"]; kind: "explanation" };
@@ -13,8 +13,6 @@ export type WrittenScreen = (Explanation | Guess) & {
   optionPictures: Record<string, string>;
   pictureId: string | null;
 };
-
-export const toLine = (text: string) => text.trim().replaceAll(/\s+/gu, " ");
 
 /** Nobody drew it, so `prompt` only tells one picture from another. */
 function toImage({ alt, line, pictureId }: { alt: string; line: string; pictureId: string }) {

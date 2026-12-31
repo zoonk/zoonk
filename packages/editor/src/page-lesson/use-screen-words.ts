@@ -3,6 +3,7 @@
 import { type DraftScreen, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { MAX_COMPANY_SCREENS } from "@zoonk/core/brands/lessons/contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
 
@@ -116,25 +117,26 @@ export function useProblemWords() {
   const t = useExtracted();
 
   const words: Record<DraftProblem["code"], string> = {
-    addPicture: t("Add one more picture. A lesson has at least two."),
-    endOnPicture: t("End on a picture. Move this one earlier."),
+    addScreen: t("Add one more screen. A lesson has at least two."),
+    answerNext: t("Put the screen with the answer right after this one."),
+    commandFirst: t("Start with only what it prints. The command comes later."),
+    endOnProduct: t("End on a picture or code. Move this one earlier."),
     fillIn: t("Fill this in."),
     notAddress: t("Type a web address, an email or a phone number."),
     notNumber: t("Type a number, like 35%."),
     oneRight: t("Mark the right one."),
     oneUnit: t("Use the same unit in every bar."),
-    onlyFirst: t("A question to open with goes first. Move it to the start."),
-    openOnPicture: t("Open on a picture. Move this one later."),
+    openOnResult: t("Start with the result: a picture, or what it prints. Move this one later."),
     pickCover: t("Pick a cover."),
     pickPicture: t("Add a picture."),
     tooLong: t("Too long to read at a glance. Cut it down."),
+    tooManyGuesses: t("Take a question out. A lesson has {count} at most.", {
+      count: String(PAGE_LESSON_LIMITS.guesses),
+    }),
     tooManyScreens: t("Take some out: a lesson has {count} screens at most.", {
       count: String(MAX_COMPANY_SCREENS),
     }),
-    tooManyWithoutPicture: t(
-      "Show your product more: at most three screens can go without a picture.",
-    ),
-    wrongKind: t("This kind of lesson doesn’t have one of these. Take it out."),
+    twoButtons: t("The lesson’s own button is here already. Take this link out."),
   };
 
   return ({ code }: DraftProblem) => words[code];

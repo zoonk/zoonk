@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readCodeText, writeCodeText } from "./code-text";
+import { hasOnlyCodeParts, readCodeText, writeCodeText } from "./code-text";
 import { type ScreenOf } from "./draft-contract";
 
 type Parts = Omit<ScreenOf<"code">, "id" | "link" | "type">;
@@ -45,10 +45,24 @@ const PARTS: Parts = {
 
 describe("a screen of code as the text it plays", () => {
   it("comes back as it was written, commands over several lines and code with a fence included", () => {
-    expect(readCodeText(writeCodeText(PARTS, "en"))).toStrictEqual(PARTS);
+    const text = writeCodeText(PARTS, "en");
+
+    expect(readCodeText(text)).toStrictEqual(PARTS);
+    expect(hasOnlyCodeParts(text)).toBe(true);
   });
 
   it("is nothing for words alone", () => {
     expect(readCodeText("Press **Send**, then wait.")).toBeNull();
+  });
+
+  it.each([
+    ["words between two blocks", "Send it.\n\n```ts\na\n```\n\nThen:\n\n```ts\nb\n```"],
+    ["a list under the code", "Send it.\n\n```ts\na\n```\n\n- One\n- Two"],
+    [
+      "a third column",
+      "Send it.\n\n```ts\na\n```\n\n| Says | Do | Why |\n| - | - | - |\n| 1 | 2 | 3 |",
+    ],
+  ])("has no place for %s", (_name, text) => {
+    expect(hasOnlyCodeParts(text)).toBe(false);
   });
 });

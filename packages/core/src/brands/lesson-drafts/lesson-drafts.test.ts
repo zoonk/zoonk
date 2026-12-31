@@ -22,7 +22,17 @@ const EMPTY: LessonDraft = {
 };
 
 function screen(text: string, id: string = crypto.randomUUID()) {
-  return { alt: "", frame: null, id, pictureId: null, ring: null, text, type: "picture" as const };
+  return {
+    alt: "",
+    frame: null,
+    id,
+    link: null,
+    pictureId: null,
+    ring: null,
+    shot: "",
+    text,
+    type: "picture" as const,
+  };
 }
 
 async function picture(organizationId: string) {
