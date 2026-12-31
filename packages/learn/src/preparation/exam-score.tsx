@@ -23,6 +23,7 @@ import { type Preparation } from "./use-preparation-parts";
 
 type WrittenPart = WrittenProjection["parts"][number];
 
+const PERCENT = 100;
 const UNMEASURED = "–";
 
 type ScorePart = Pick<WrittenPart, "decimals" | "max" | "range"> & {
@@ -82,10 +83,16 @@ function useScoreParts({
   };
 }
 
+/** Where the scale ends, which a percent has without the exam giving one. */
+function getScaleEnd({ max, scale }: ScorePart): number | null {
+  return scale === "percent" && max === null ? PERCENT : max;
+}
+
 /** The sheet's one big number: the total once every part has points, else the first part that does. */
 function LeadScore({ part }: { part: ScorePart & { range: NonNullable<ScorePart["range"]> } }) {
   const scoreRange = useScoreRange();
   const { decimals, max, name, range, scale, written } = part;
+  const end = getScaleEnd(part);
 
   return (
     <div className="flex flex-col gap-2" data-slot="lead-score">
@@ -93,16 +100,16 @@ function LeadScore({ part }: { part: ScorePart & { range: NonNullable<ScorePart[
       {max === null ? (
         <BigQuantity>{scoreRange({ ...range, scale: scale ?? "irt" })}</BigQuantity>
       ) : (
-        <>
-          <PointsReadout decimals={decimals} max={max} range={range} />
-          <PointsMeter
-            max={max}
-            minimumShare={
-              written?.minimum ? getMinimumShare({ max, minimum: written.minimum }) : null
-            }
-            range={range}
-          />
-        </>
+        <PointsReadout decimals={decimals} max={max} range={range} />
+      )}
+      {end !== null && (
+        <PointsMeter
+          max={end}
+          minimumShare={
+            written?.minimum ? getMinimumShare({ max: end, minimum: written.minimum }) : null
+          }
+          range={range}
+        />
       )}
       {written && <WrittenStandingLine part={written} />}
     </div>
