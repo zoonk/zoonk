@@ -46,7 +46,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.player.LessonStepActions
 import com.zoonk.android.feature.player.PreloadPictures
-import com.zoonk.android.feature.player.RingedNextButton
+import com.zoonk.android.feature.player.RingedContinueButton
 import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.pictureUrls
@@ -237,7 +237,7 @@ private fun LessonActions(
         }
 
         LessonMove.PassRing -> {
-            RingedNextButton(model::goOn, modifier)
+            RingedContinueButton(model::goOn, modifier)
         }
 
         LessonMove.SeeAnswer -> {

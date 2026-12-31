@@ -724,9 +724,6 @@
     "Good for:" : {
       "comment" : "Read by screen readers before what one way of doing something does well."
     },
-    "Next" : {
-      "comment" : "[navigation-action] Advance to the next question, screen, map, or suggestion."
-    },
     "Play" : {
       "comment" : "[play-clip] Starts a short silent video"
     },

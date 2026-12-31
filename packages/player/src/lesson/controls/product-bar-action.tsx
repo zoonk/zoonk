@@ -58,11 +58,7 @@ export function ProductBarAction({
         id={LESSON_PRIMARY_ID}
         onClick={(event) => pressKeepingFocus(event, actions.continue)}
       >
-        {t({
-          description:
-            "[navigation-action] Advance to the next question, screen, map, or suggestion.",
-          message: "Next",
-        })}
+        {t("Continue")}
       </QuestionSecondAction>
     </MainActionInBar>
   ) : null;

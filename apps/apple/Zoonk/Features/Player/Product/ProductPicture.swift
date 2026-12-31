@@ -106,10 +106,10 @@ extension LessonStep {
   }
 }
 
-/// Three pulses say where to press, and then it holds still.
+/// A thin line that goes out from it three times says where to press, and then it holds still.
 private struct ProductRing: View {
   private nonisolated static let pulses = 3.0
-  private static let pulse = 1.8
+  private static let length = 1.8
   private static let wait = 0.6
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -134,7 +134,7 @@ private struct ProductRing: View {
         .contentShape(MinimumHitArea())
     }
     .buttonStyle(.plain)
-    .background { halo(shape) }
+    .background { pulse(shape) }
     .onChange(of: isInView, initial: true) { if isInView { arrivals += 1 } }
     .accessibilityLabel(
       name.map { Text(verbatim: $0) }
@@ -145,24 +145,21 @@ private struct ProductRing: View {
         ))
   }
 
-  @ViewBuilder private func halo(_ shape: RoundedRectangle) -> some View {
-    if reduceMotion {
-      Self.ring(shape, width: 10).opacity(0.6)
-    } else {
+  /// So thin that what's around the ring stays readable.
+  @ViewBuilder private func pulse(_ shape: RoundedRectangle) -> some View {
+    if !reduceMotion {
       Color.clear
         .keyframeAnimator(initialValue: 0.0, trigger: arrivals) { content, progress in
           let isPulsing = isInView && progress > 0 && progress < Self.pulses
           let part = 1 - pow(1 - progress.truncatingRemainder(dividingBy: 1), 2)
-          content.overlay { Self.ring(shape, width: 14 * part).opacity(isPulsing ? 1 - part : 0) }
+          content.overlay {
+            shape.inset(by: -12 * part).stroke(Color.vizAccent, lineWidth: 2)
+              .opacity(isPulsing ? 0.8 * (1 - part) : 0)
+          }
         } keyframes: { _ in
           LinearKeyframe(0, duration: Self.wait)
-          LinearKeyframe(Self.pulses, duration: Self.pulses * Self.pulse)
+          LinearKeyframe(Self.pulses, duration: Self.pulses * Self.length)
         }
     }
-  }
-
-  /// Outside the button, so what's on it stays clear.
-  private nonisolated static func ring(_ shape: RoundedRectangle, width: Double) -> some View {
-    shape.inset(by: -width / 2).stroke(Color.vizAccent.opacity(0.3), lineWidth: width)
   }
 }

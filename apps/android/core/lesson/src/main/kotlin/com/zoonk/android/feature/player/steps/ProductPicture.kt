@@ -138,7 +138,7 @@ private fun Ring(
 
 /**
  * Main's `product-ring`: a line with a light edge on both sides, since it lies on any picture, a dark app or a photo of a
- * workbench, and a halo that grows out of it three times, then leaves it alone.
+ * workbench. A line so thin that what's around stays readable goes out from it three times, then leaves it alone.
  */
 @Composable
 private fun Modifier.ring(): Modifier {
@@ -157,9 +157,9 @@ private fun Modifier.ring(): Modifier {
     }
 
     return drawBehind {
-        val alpha = HALO_SHARE * if (isStill) STILL_HALO else 1f - grown.value
-        val reach = if (isStill) 0.dp else HALO_REACH * grown.value
-        line(accent.copy(alpha = accent.alpha * alpha), HALO, outside = HALO / 2 + reach)
+        if (grown.value > 0f) {
+            line(accent.copy(alpha = accent.alpha * PULSE_SHARE * (1f - grown.value)), PULSE, outside = PULSE_REACH * grown.value)
+        }
         line(edge, EDGE, outside = EDGE / 2)
         line(accent, LINE, outside = -LINE / 2)
         line(edge, INNER_EDGE, outside = -LINE - INNER_EDGE / 2)
@@ -186,9 +186,8 @@ private val SMALLEST_RING = 36.dp
 private val LINE = 3.dp
 private val EDGE = 2.dp
 private val INNER_EDGE = 1.dp
-private val HALO = 10.dp
-private val HALO_REACH = 8.dp
-private const val HALO_SHARE = 0.3f
-private const val STILL_HALO = 0.6f
+private val PULSE = 2.dp
+private val PULSE_REACH = 12.dp
+private const val PULSE_SHARE = 0.8f
 private const val PULSES = 3
 private const val PULSE_MILLIS = 1800

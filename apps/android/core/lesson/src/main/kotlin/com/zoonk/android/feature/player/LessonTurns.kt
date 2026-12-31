@@ -67,10 +67,10 @@ fun LessonStepActions(
 
 /** On a screen with a ring the picture is what's pressed, so the bar's own way on is quiet. */
 @Composable
-fun RingedNextButton(
+fun RingedContinueButton(
     onClick: () -> Unit,
     modifier: Modifier,
-) = OutlinedButton(onClick, modifier) { Text(stringResource(R.string.player_next)) }
+) = OutlinedButton(onClick, modifier) { Text(stringResource(R.string.player_action_continue)) }
 
 val LessonStep.pictureUrls: List<String> get() = listOfNotNull(image?.url) + optionPictures.values.map { it.url }
 

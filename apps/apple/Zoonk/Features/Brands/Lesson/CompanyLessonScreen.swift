@@ -221,14 +221,7 @@ private struct CompanyLessonPlayer: View {
       Button {
         play.goOn()
       } label: {
-        TaskActionLabel(
-          title: isRinged
-            ? LocalizedStringResource(
-              "Next", table: "Player",
-              comment:
-                "[navigation-action] Advance to the next question, screen, map, or suggestion.")
-            : LocalizedStringResource("Continue", table: "Player")
-        )
+        TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
       }
       .buttonStyle(isRinged ? .outline : .mainAction)
       .keyboardShortcut(.defaultAction)

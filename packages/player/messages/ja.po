@@ -830,6 +830,7 @@ msgstr "まだ音を選んでいません"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/controls/product-bar-action.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -2307,13 +2308,6 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "OK"
 
-#. [navigation-action] Advance to the next question, screen, map, or suggestion.
-#: src/lesson/controls/product-bar-action.tsx
-#: src/mind-maps/mind-map-reader.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "次へ"
-
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
@@ -2715,6 +2709,12 @@ msgstr "ここにはまだ学習できるマップがありません。"
 msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "前のマップ"
+
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
+#: src/mind-maps/mind-map-reader.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "次へ"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "F7hTXT"

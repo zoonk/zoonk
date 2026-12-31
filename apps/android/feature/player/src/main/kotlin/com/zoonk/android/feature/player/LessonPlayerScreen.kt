@@ -1236,7 +1236,7 @@ private fun ActionBar(
             } else if (records && step != null) {
                 SpokenRecordAction(step, actions, width.focusMoveTarget(primaryFocus))
             } else if ((step?.content as? StepContent.Explanation)?.content?.ring != null) {
-                RingedNextButton(onPrimary, width.focusMoveTarget(primaryFocus))
+                RingedContinueButton(onPrimary, width.focusMoveTarget(primaryFocus))
             } else {
                 Button(
                     busy = primary.busy,

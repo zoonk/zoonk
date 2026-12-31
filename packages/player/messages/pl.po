@@ -830,6 +830,7 @@ msgstr "Nie wybrano jeszcze dźwięków"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/controls/product-bar-action.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -2307,13 +2308,6 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Rozumiem"
 
-#. [navigation-action] Advance to the next question, screen, map, or suggestion.
-#: src/lesson/controls/product-bar-action.tsx
-#: src/mind-maps/mind-map-reader.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "Dalej"
-
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
@@ -2715,6 +2709,12 @@ msgstr "Nie ma tu jeszcze map do nauki."
 msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "Przejdź do poprzedniej mapy"
+
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
+#: src/mind-maps/mind-map-reader.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Dalej"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "F7hTXT"
