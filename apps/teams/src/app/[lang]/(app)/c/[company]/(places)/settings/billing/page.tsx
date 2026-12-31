@@ -1,4 +1,3 @@
-import { CompanyChildPage } from "@/components/app/company-child-page";
 import { AiCeiling } from "@/components/billing/ai-ceiling";
 import { MonthLines, PastBills } from "@/components/billing/bill-lines";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
@@ -9,8 +8,8 @@ import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
 import { WhoSeesBills } from "@/components/billing/who-sees-bills";
 import { OpenAgainButton } from "@/components/data/closing";
-import { getBill, getBillPages, getOffer } from "@/lib/billing";
-import { getMyCompany } from "@/lib/my-company";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { getBill, getOffer } from "@/lib/billing";
 import { getClosing } from "@/lib/reads";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -18,7 +17,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/billing">;
 
@@ -54,27 +52,11 @@ async function AddCardBar({ params }: Pick<Props, "params">) {
   );
 }
 
-async function Bills({
-  bills,
-  params,
-  received,
-}: Pick<Props, "params"> & Pick<Awaited<ReturnType<typeof getBill>>, "bills" | "received">) {
-  const { company } = await params;
-  const pages = await getBillPages(company);
-  return <PastBills bills={bills} company={company} pages={pages} received={received} />;
-}
-
 /** Whoever agreed on a plan with us isn't sold another. On a card's last day the next one is, and starts tomorrow. */
 const isForSale = (plan: Awaited<ReturnType<typeof getBill>>["plan"]) =>
   !plan.next && (plan.kind === "none" || (plan.kind === "card" && plan.isLastDay));
 
 async function Bill({ params, searchParams }: Props) {
-  const mine = await getMyCompany(params);
-
-  if (mine && mine.role !== "owns") {
-    return <WhoSeesBills company={mine} />;
-  }
-
   const { company } = await params;
 
   const [t, bill, { closedAt }, search] = await Promise.all([
@@ -94,11 +76,11 @@ async function Bill({ params, searchParams }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <>
       {closedAt && (
-        <div className="flex flex-col items-start gap-5">
-          <p className="text-title text-balance">{t("This company is closed")}</p>
-          <OpenAgainButton company={company} />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="font-medium">{t("This company is closed")}</p>
+          <OpenAgainButton company={company} size="lg" />
         </div>
       )}
       <PlanNotice company={company} currency={currency} plan={plan} />
@@ -125,18 +107,12 @@ async function Bill({ params, searchParams }: Props) {
       {bills.length + received.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Bills")}</PageSectionTitle>
-          <Suspense
-            fallback={
-              <PastBills bills={bills} company={company} pages={new Map()} received={received} />
-            }
-          >
-            <Bills bills={bills} params={params} received={received} />
-          </Suspense>
+          <PastBills bills={bills} company={company} received={received} />
         </PageSection>
       )}
       {plan.kind === "card" && !plan.isLastDay && <PlanActions company={company} plan={plan} />}
       {isOffered && <AddCardBar params={params} />}
-    </div>
+    </>
   );
 }
 
@@ -144,14 +120,18 @@ export default async function BillingPage({ params, searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyChildPage
-      back={{ label: t("Settings"), path: "/settings" }}
-      measure="column"
+    <SettingsPage
+      isForAnybody
       params={params}
       pending={<BillSkeleton />}
+      render={(company) =>
+        company.role === "owns" ? (
+          <Bill params={params} searchParams={searchParams} />
+        ) : (
+          <WhoSeesBills company={company} />
+        )
+      }
       title={t("Plan and bills")}
-    >
-      <Bill params={params} searchParams={searchParams} />
-    </CompanyChildPage>
+    />
   );
 }

@@ -1,6 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ListedAt } from "@/components/company/already-open";
-import { StepPage } from "@/components/steps/step-page";
+import { DoorSkeleton } from "@/components/join/door-page";
 import { NEXT_PARAM, getLeftPath, getPathNext, getWaitingPath } from "@/lib/company-paths";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { findDoor } from "@zoonk/core/teams/joining/find-door";
@@ -56,7 +56,7 @@ async function Door({ params, searchParams }: Props) {
 
 export default function DoorPage(props: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<DoorSkeleton />}>
       <Door {...props} />
     </Suspense>
   );

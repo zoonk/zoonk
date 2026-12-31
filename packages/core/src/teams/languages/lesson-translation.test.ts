@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { translateDrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/translate-drawn-lesson";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { drawLessonFixture } from "../../library/drawings/_test-utils/drawn-lesson";
@@ -69,6 +71,8 @@ async function drawnPair() {
   const course = await findTeachableCourse(db, { courseId, organizationId });
   const { id: spanishId } = foundRow(course?.lessons[0]);
   const workflowRunId = randomUUID();
+  const skill = await skillFixture({ language: "es", organizationId, visibility: "private" });
+  await lessonSkillFixture({ lessonId: spanishId, skillId: skill.id });
 
   await db
     .update(tables.lessons)

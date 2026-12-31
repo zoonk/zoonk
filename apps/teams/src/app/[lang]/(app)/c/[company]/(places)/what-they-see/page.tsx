@@ -32,7 +32,7 @@ async function Sees({ params }: Pick<Props, "params">) {
       }}
       title={t("Who sees what")}
     >
-      <WhatTheySee askedByLaw={askedByLaw} companyName={company.name} line={line} />
+      <WhatTheySee askedByLaw={askedByLaw} company={company} line={line} />
     </PlaceChildPage>
   );
 }

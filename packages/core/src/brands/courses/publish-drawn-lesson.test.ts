@@ -29,6 +29,7 @@ async function drawnLesson() {
     });
 
     const drawing = await db.query.lessonDrawings.findFirst({
+      columns: { book: true, id: true, words: true },
       where: { id: drawingOfScreens(steps) ?? "" },
     });
 

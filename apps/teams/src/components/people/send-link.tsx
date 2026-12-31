@@ -70,10 +70,13 @@ function LinkReady({
 }
 
 export function SendLink({
+  children,
   company,
   groups,
   offer,
 }: {
+  /** Under what makes one: the links there are. */
+  children?: React.ReactNode;
   company: MyCompany;
   groups: readonly { id: string; name: string }[];
   /** For whoever runs it, who answers for the bill. */
@@ -163,6 +166,7 @@ export function SendLink({
             {runs && <NativeSelectOption value="">{t("No team")}</NativeSelectOption>}
           </TeamField>
         )}
+        {children}
       </StepPage>
     </form>
   );

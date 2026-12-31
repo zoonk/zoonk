@@ -1,7 +1,7 @@
-import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { WhoForm } from "@/components/library/who-form";
-import { getMyPlace } from "@/lib/my-company";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { ROLES_PATH } from "@/components/settings/settings-places";
 import { getWhoLearnsAlone } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -26,44 +26,37 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
 }
 
-async function WhoLearns({ params }: Pick<Props, "params">) {
-  const { address } = await getMyPlace({ params, place: "settings" });
-
-  const [t, locale, { groups, who }, { currency, lessonCents }] = await Promise.all([
-    getExtracted(),
-    lang(),
-    getWhoLearnsAlone(address).then(readyOrMissing),
-    getWritingCost(address).then(readyOrMissing),
-  ]);
-
-  return (
-    <>
-      <p className="text-muted-foreground max-w-prose text-sm">
-        {t({
-          description:
-            "On the setting of who may learn any subject at a company. {price} is a price, such as $0.60.",
-          message: "A new lesson costs about {price}, once.",
-          values: { price: formatPrice(lessonCents, currency, locale) },
-        })}
-      </p>
-      <FreshVisit>
-        <WhoForm company={address} groups={groups} who={who} />
-      </FreshVisit>
-    </>
-  );
-}
-
 export default async function OwnCoursesPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyChildPage
-      back={{ label: t("Settings"), path: "/settings" }}
-      measure="column"
+    <SettingsPage
+      inside={{ label: t("Who does what"), path: ROLES_PATH }}
       params={params}
+      render={async ({ address }) => {
+        const [locale, { groups, who }, { currency, lessonCents }] = await Promise.all([
+          lang(),
+          getWhoLearnsAlone(address).then(readyOrMissing),
+          getWritingCost(address).then(readyOrMissing),
+        ]);
+
+        return (
+          <>
+            <FreshVisit>
+              <WhoForm company={address} groups={groups} who={who} />
+            </FreshVisit>
+            <p className="text-muted-foreground text-sm">
+              {t({
+                description:
+                  "On the setting of who may learn any subject at a company. {price} is a price, such as $0.60.",
+                message: "A new lesson costs about {price}, once.",
+                values: { price: formatPrice(lessonCents, currency, locale) },
+              })}
+            </p>
+          </>
+        );
+      }}
       title={await getTitle()}
-    >
-      <WhoLearns params={params} />
-    </CompanyChildPage>
+    />
   );
 }

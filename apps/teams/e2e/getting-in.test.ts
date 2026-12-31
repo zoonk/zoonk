@@ -236,9 +236,9 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}$`, "u"));
 
-  await ivy.goto(`/en/c/${address}/courses/certificates`);
+  await ivy.goto(`/en/c/${address}/practice`);
 
-  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses/certificates$`, "u"));
+  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/practice$`, "u"));
 });
 
 test("an invitation opens for its own email alone, and a list lets in whoever asked with theirs", async ({

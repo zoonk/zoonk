@@ -1,7 +1,7 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
-import { makeLinkAction, stopLinkAction } from "@/lib/actions/company-actions";
+import { stopLinkAction } from "@/lib/actions/company-actions";
 import {
   ListGroup,
   ListRow,
@@ -13,11 +13,8 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
-import { CopyIcon, LinkIcon } from "lucide-react";
+import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
 
 type JoinLink = {
   endsAt: Date;
@@ -43,70 +40,15 @@ function StopLink({ company, id }: { company: string; id: string }) {
   );
 }
 
-/** Room for a big group chat: somebody says yes to each name anyway. */
-const MOST_PEOPLE = 200;
-
-/** Throws what couldn't be made, so nothing is copied in its place. */
-async function makeUrl(company: string): Promise<string> {
-  const made = await makeLinkAction(company, { maxPeople: MOST_PEOPLE });
-
-  if (made.status !== "ready") {
-    throw new Error(made.status);
-  }
-
-  return new URL(made.data.path, globalThis.location.origin).href;
-}
-
-/**
- * A link can't be copied again later, since only its mark is kept. The copy starts with the press
- * and waits for the link, or Safari takes it for one that nobody asked for.
- */
-function CopyNewLink({ company }: { company: string }) {
-  const t = useExtracted();
-  const [pending, startTransition] = useTransition();
-
-  const copy = () =>
-    startTransition(async () => {
-      const { error } = await safeAsync(() =>
-        navigator.clipboard.write([
-          new ClipboardItem({
-            "text/plain": makeUrl(company).then((url) => new Blob([url], { type: "text/plain" })),
-          }),
-        ]),
-      );
-
-      if (error) {
-        showErrorToast(t("Something went wrong. Try again."));
-      } else {
-        showSuccessToast(t("Copied"));
-      }
-    });
-
-  return (
-    <Button
-      busy={pending}
-      className="self-start"
-      icon={<CopyIcon aria-hidden="true" />}
-      onClick={copy}
-      size="lg"
-    >
-      {t({
-        description: "A button. Makes a link that brings people into a company, and copies it.",
-        message: "Copy a new link",
-      })}
-    </Button>
-  );
-}
-
+/** The ones that still work, each with a way to end it. */
 export function JoinLinks({ company, links }: { company: string; links: JoinLink[] }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
 
   return (
-    <PageSection>
-      <PageSectionTitle>{t("Links to join")}</PageSectionTitle>
-      <CopyNewLink company={company} />
-      {links.length > 0 && (
+    links.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>{t("Links to join")}</PageSectionTitle>
         <ListGroup>
           {links.map(({ endsAt, group, id, joined, madeBy }) => (
             <ListRow key={id}>
@@ -132,7 +74,7 @@ export function JoinLinks({ company, links }: { company: string; links: JoinLink
             </ListRow>
           ))}
         </ListGroup>
-      )}
-    </PageSection>
+      </PageSection>
+    )
   );
 }
