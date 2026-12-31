@@ -2,8 +2,10 @@ import { type Filter, asc, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type Clock, getClock } from "../../requirements/clocks";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { readPictures } from "../pictures/read-pictures";
 import { listLoose, looseSchema } from "../proof/loose-records";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
@@ -24,6 +26,7 @@ const rowSchema = roundSchema.extend({
   isGiven: z.boolean().describe("False: nobody was asked, and it only has the records there are"),
   isLaw: z.boolean().describe("A law orders it of somebody, whether or not of this company"),
   isWaiting: z.boolean(),
+  picture: lessonIconSchema.nullable(),
   recorded: z.int().nonnegative().describe("People with a record of it, good or not anymore"),
   taught: wayHereSchema,
   title: z.string(),
@@ -121,6 +124,8 @@ export const listRequired = defineTeamsRead({
     const today = getCompanyDay(company, now);
     const coverage = await readCoverage(db, { today, trainingIds: trainings.map(({ id }) => id) });
 
+    const pictureOf = await readPictures(trainings);
+
     const rows = trainings.map((training) => {
       const { assignments, cardId, id, state, title } = training;
       const law = findLaw(company, training);
@@ -137,6 +142,7 @@ export const listRequired = defineTeamsRead({
         isGiven: isAsked,
         isLaw,
         isWaiting: law !== null && state === "draft",
+        picture: pictureOf(training),
         recorded,
         taught: law ? getWayHere(law.card, { ours, reader: law.reader }) : ("here" as const),
         title,

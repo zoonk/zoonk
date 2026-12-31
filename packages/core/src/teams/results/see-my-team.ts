@@ -1,13 +1,15 @@
-import "server-only";
 import { type TeamsWork, asc, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { type TeamsActor } from "../access/teams-actor";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getEdition } from "../trainings/get-edition";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { readTopics } from "./_utils/read-topics";
@@ -28,6 +30,7 @@ const thingSchema = z.object({
   id: uuidSchema(),
   isRequired: z.boolean(),
   kind: z.enum(["situation", "training"]),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
 });
 
@@ -92,8 +95,8 @@ export const seeMyTeam = defineTeamsRead({
         },
         with: {
           person: { columns: { id: true, name: true } },
-          situation: { columns: { id: true, title: true } },
-          training: { columns: { cardId: true, id: true, title: true } },
+          situation: { columns: { ...PICTURED_SITUATION, id: true, title: true } },
+          training: { columns: { ...PICTURED_TRAINING, id: true, title: true } },
         },
       }),
       readTopics(db, { actor, trainingId: null }),
@@ -114,6 +117,10 @@ export const seeMyTeam = defineTeamsRead({
       .map(([id, given]) => ({ given, id, open: given.filter(({ doneOn }) => !doneOn) }))
       .toSorted((a, b) => Number(b.open.length > 0) - Number(a.open.length > 0));
 
+    const pictureOf = await readPictures(
+      works.flatMap(({ situation, training }) => [training, situation]),
+    );
+
     const toThing = ({ given, id }: { given: typeof works; id: string }) => {
       const [first] = given;
 
@@ -121,6 +128,7 @@ export const seeMyTeam = defineTeamsRead({
         id,
         isRequired: Boolean(first?.training?.cardId),
         kind: first?.trainingId ? ("training" as const) : ("situation" as const),
+        picture: pictureOf(first?.training, first?.situation),
         title: first?.training?.title ?? first?.situation?.title ?? "",
       };
     };

@@ -73,5 +73,6 @@ export const refundAfter45Days: ReadySituation = {
       "Everything he can have, all at once, before anybody asked",
     ],
   },
+  picture: "receipt",
   team: "support",
 };

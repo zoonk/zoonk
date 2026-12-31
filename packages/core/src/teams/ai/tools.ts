@@ -26,6 +26,9 @@ const products = ["teams"] as const;
 
 const daySchema = z.iso.date();
 
+/** For a person's eyes: to an AI it's two long addresses in each row. */
+const NO_PICTURE = { picture: true } as const;
+
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
   notFound: "Nothing of this company has that id.",
@@ -76,7 +79,7 @@ const getTrainings = defineCapability({
   input: listTrainings.input,
   name: "list_trainings",
   open: true,
-  output: z.object({ trainings: listTrainings.output }),
+  output: z.object({ trainings: z.array(listTrainings.output.element.omit(NO_PICTURE)) }),
   path: "/trainings",
   products,
   role: "member",
@@ -106,6 +109,7 @@ const getTraining = defineCapability({
       .nullable()
       .describe("The page with who finished, for the person to open. null: it isn't theirs to see"),
     progress: seeProgress.output
+      .omit(NO_PICTURE)
       .extend({
         dueOn: daySchema
           .nullable()
@@ -113,7 +117,12 @@ const getTraining = defineCapability({
         today: daySchema,
       })
       .nullable(),
-    training: seeTraining.output.extend({ today: daySchema }),
+    training: seeTraining.output
+      .omit(NO_PICTURE)
+      .extend({
+        situation: seeTraining.output.shape.situation.unwrap().omit(NO_PICTURE).nullable(),
+        today: daySchema,
+      }),
   }),
   path: "/trainings/{trainingId}",
   products,
@@ -190,7 +199,10 @@ const getSituations = defineCapability({
   input: listSituations.input,
   name: "list_situations",
   open: true,
-  output: listSituations.output,
+  output: listSituations.output.extend({
+    ready: z.array(listSituations.output.shape.ready.element.omit(NO_PICTURE)),
+    yours: z.array(listSituations.output.shape.yours.element.omit(NO_PICTURE)),
+  }),
   path: "/situations",
   products,
   role: "member",
@@ -206,7 +218,9 @@ const getRequired = defineCapability({
   input: listRequired.input,
   name: "list_required",
   open: true,
-  output: listRequired.output,
+  output: listRequired.output.extend({
+    trainings: z.array(listRequired.output.shape.trainings.element.omit(NO_PICTURE)),
+  }),
   path: "/required",
   products,
   role: "admin",
@@ -224,7 +238,14 @@ const getResults = defineCapability({
   name: "get_results",
   open: true,
   // A practice counts two people as it counts twenty, and this says nothing of so few.
-  output: seeResults.output.omit({ openedOn: true, practices: true }).extend({ today: daySchema }),
+  output: seeResults.output
+    .omit({ openedOn: true, practices: true })
+    .extend({
+      rows: z
+        .array(seeResults.output.shape.rows.element.omit(NO_PICTURE))
+        .describe("Empty while there's nothing to say yet, which never means that all is well"),
+      today: daySchema,
+    }),
   path: "/results",
   products,
   role: "admin",

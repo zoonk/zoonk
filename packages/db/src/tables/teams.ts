@@ -38,6 +38,7 @@ import {
   teamsTextKind,
   teamsTopicsKind,
 } from "./enums";
+import { lessonIcons } from "./library";
 
 export const teamsCompanies = pgTable(
   "teams_companies",
@@ -458,6 +459,8 @@ export const teamsTrainings = pgTable(
     /** What only this company can say. A law's course isn't given without what its card needs. */
     companyFacts: jsonb("company_facts"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Its picture, one of the library's that every lesson is offered. Null: its law's, or none yet. */
+    iconId: uuid("icon_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -495,6 +498,13 @@ export const teamsTrainings = pgTable(
       name: "teams_trainings_organization_id_answerer_id_fkey",
     }).onUpdate("cascade"),
     foreignKey({
+      columns: [t.iconId],
+      foreignColumns: [lessonIcons.id],
+      name: "teams_trainings_icon_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
       columns: [t.organizationId],
       foreignColumns: [teamsCompanies.organizationId],
       name: "teams_trainings_organization_id_fkey",
@@ -521,6 +531,7 @@ export const teamsTrainings = pgTable(
       foreignColumns: [teamsSituations.organizationId, teamsSituations.id],
       name: "teams_trainings_organization_id_situation_id_fkey",
     }).onUpdate("cascade"),
+    index("teams_trainings_icon_id_idx").on(t.iconId),
     index("teams_trainings_organization_id_answerer_id_idx").on(t.organizationId, t.answererId),
     uniqueIndex("teams_trainings_organization_id_card_id_key").on(t.organizationId, t.cardId),
     uniqueIndex("teams_trainings_organization_id_id_key").on(t.organizationId, t.id),
