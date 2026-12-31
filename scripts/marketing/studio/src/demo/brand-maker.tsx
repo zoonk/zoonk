@@ -181,7 +181,7 @@ export function NumbersScreen() {
   );
 }
 
-const ADDRESS = "yourroastery.zoonk.app/lessons/iced";
+const ADDRESS = "yourbooking.zoonk.app/lessons/remind";
 
 export function PublishedScreen() {
   const t = useExtracted("brandDemo");
