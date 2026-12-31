@@ -26,7 +26,7 @@ export function WhomStep({
 
   return (
     <QuestionPage title={t("Who do you teach?")} top={<StepBack onBack={onBack} />}>
-      <Doors aria-busy={opening}>
+      <Doors aria-busy={opening} className="flex-none">
         <Door
           open={{ onClick: openAs(false) }}
           picture={getKindPicture("giveWork")}

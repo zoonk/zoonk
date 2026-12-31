@@ -54,7 +54,8 @@ export function NewClass({
   const isReady =
     name.trim() !== "" &&
     gradeKeys.length > 0 &&
-    (!isAlone || taught.length > 0) &&
+    // A university names its own subjects, so there's none to pick from yet.
+    (!isAlone || offered.length === 0 || taught.length > 0) &&
     areGradesPicked(students, gradeKeys);
 
   function save() {
@@ -66,7 +67,7 @@ export function NewClass({
           name,
           schoolId,
           students: students.names,
-          subjectKeys: isAlone ? taught : undefined,
+          subjectKeys: isAlone && taught.length > 0 ? taught : undefined,
         }),
       {
         onDone: ({ classId }) => {
