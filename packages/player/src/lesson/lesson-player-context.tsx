@@ -94,6 +94,8 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  /** The header's last control, after its menu, on every screen. */
+  headerEnd?: ReactNode;
   /** Beside the menu, for the step on screen: null between steps. */
   renderHeaderItem?: (step: PlayableLibraryStep | null) => ReactNode;
   /** In the menu, under Sounds. */

@@ -1,5 +1,10 @@
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
-import { PictureCard, PictureCards, type PictureOpen } from "@zoonk/learn/_components/picture-card";
+import {
+  PictureCard,
+  PictureCards,
+  type PictureOpen,
+  type PictureState,
+} from "@zoonk/learn/_components/picture-card";
 import { pictureColumns } from "@zoonk/learn/_components/picture-columns";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
@@ -70,6 +75,7 @@ export function Door({
   isLocked = false,
   isPicked = false,
   open,
+  state,
   title,
   ...shown
 }: (
@@ -89,6 +95,8 @@ export function Door({
   isPicked?: boolean;
   /** Left out, it can't be opened. */
   open?: PictureOpen;
+  /** `done` has its check. */
+  state?: PictureState;
   title: string;
 }) {
   const { children } = shown;
@@ -109,6 +117,7 @@ export function Door({
       }
       open={open}
       picture={"picture" in shown ? shown.picture : picture}
+      state={state}
       title={title}
     >
       {children}

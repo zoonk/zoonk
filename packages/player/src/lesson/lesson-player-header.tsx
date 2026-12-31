@@ -97,6 +97,7 @@ function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
       {slots.renderHeaderItem?.(screen.step)}
       {saves && <LessonBookmark saves={saves} />}
       <LessonScreenMenu />
+      {slots.headerEnd}
     </>
   );
 }

@@ -26,3 +26,14 @@ export function StartItem({
     </EnterButton>
   );
 }
+
+/** Opens what the class did while they were away. */
+export function StartCatchUp() {
+  const t = useExtracted();
+
+  return (
+    <EnterLink href="/catch-up" size="lg">
+      {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+    </EnterLink>
+  );
+}

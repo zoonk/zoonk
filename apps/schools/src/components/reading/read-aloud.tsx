@@ -11,7 +11,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { MicIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import { TalkMenu } from "../safety/talk-menu";
+import { TaskHeaderEnd } from "../safety/raised-hand";
 import { EndActions, ReadingEnd } from "./reading-result";
 import { TextToRead } from "./text-to-read";
 import { type ReadingResult, type ReadingStep, useCanReadAloud, useReading } from "./use-reading";
@@ -150,7 +150,7 @@ export function ReadAloud({ assignmentId, task }: { assignmentId: string; task: 
       <TaskFrame
         exitHref="/today"
         footer={<EndActions onAgain={canListen ? () => setResult(null) : null} />}
-        headerEnd={<TalkMenu />}
+        headerEnd={<TaskHeaderEnd />}
         headerTitle={title}
       >
         <ReadingEnd language={language} month={task.thisMonth} months={months} result={result} />
@@ -169,7 +169,7 @@ export function ReadAloud({ assignmentId, task }: { assignmentId: string; task: 
           </p>
         )
       }
-      headerEnd={<TalkMenu />}
+      headerEnd={<TaskHeaderEnd />}
       headerTitle={title}
       progress={
         isReading

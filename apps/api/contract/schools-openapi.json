@@ -12218,6 +12218,12 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "helperId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
@@ -42254,7 +42260,17 @@
                 "nullable": true,
                 "type": "string"
               },
+              "comingId": {
+                "nullable": true,
+                "type": "string"
+              },
               "known": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "knownIds": {
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -42263,7 +42279,9 @@
             },
             "required": [
               "coming",
-              "known"
+              "comingId",
+              "known",
+              "knownIds"
             ],
             "additionalProperties": false
           },
@@ -42293,6 +42311,41 @@
             ],
             "additionalProperties": false
           },
+          "helpers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "initials": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "personId": {
+                  "type": "string"
+                },
+                "place": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "shortName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "initials",
+                "name",
+                "personId",
+                "place",
+                "shortName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "isAnybodyThere": {
+            "type": "boolean"
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -42320,6 +42373,8 @@
         "required": [
           "asked",
           "helper",
+          "helpers",
+          "isAnybodyThere",
           "lines"
         ],
         "additionalProperties": false

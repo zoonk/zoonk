@@ -1,20 +1,18 @@
-import { SignInGate } from "@/components/app/sign-in-gate";
-import { ChildReport } from "@/components/family/child-report";
-import { SchoolLine } from "@/components/family/school-line";
+import { ChildPageFrame, type OwnChild } from "@/components/family/child-page";
+import { ChildReport, HearReport } from "@/components/family/child-report";
+import { ShownPage } from "@/components/family/shown-page";
+import { DaysMissed } from "@/components/student/days-missed";
+import { NoteRows } from "@/components/student/student-notes";
 import { getChildBack } from "@/lib/child-back";
 import { getReportPath } from "@/lib/family-paths";
-import { mustBeId } from "@/lib/must-be-id";
-import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getChildren, getReport } from "@zoonk/core/schools/families/get-family";
+import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
+import { getReport } from "@zoonk/core/schools/families/get-family";
+import { getNotes } from "@zoonk/core/schools/notes/get-notes";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/children/[personId]/report">;
 
@@ -23,65 +21,65 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t({ description: "A family's page about one child.", message: "Your child" }) };
 }
 
-async function Report({ params }: Pick<Props, "params">) {
-  const { personId } = await params;
-
-  mustBeId(personId);
-
-  const [answer, children, mine, back] = await Promise.all([
-    getReport({ personId }),
-    getChildren(),
-    getMySchools(),
-    getChildBack(personId),
+/** Grades once they're shared, and from the first day what teachers wrote and the days at school. */
+async function Report({ child: { id, name, schoolId } }: Pick<OwnChild, "child">) {
+  const [t, language, answer, notes, days, back] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getReport({ personId: id }),
+    getNotes({ personId: id }),
+    getStudentDays({ personId: id }),
+    getChildBack(id),
   ]);
 
-  if (answer.status === "signedOut") {
-    return <SignInGate next={getReportPath(personId)} />;
-  }
-
-  const child =
-    children.status === "ready" ? children.data.find(({ id }) => id === personId) : undefined;
-
-  // Before anything was shared there's no report to open, and nothing links here.
-  const report = readyOrMissing(answer) ?? notFound();
-
-  const wordsHere = child
-    ? await getSchoolWords({ language: await getAppLocale(), schoolId: child.schoolId })
-    : null;
+  const report = answer.status === "ready" ? answer.data : null;
+  const counted = days.status === "ready" ? days.data.days : [];
+  const isTaken = counted.some(({ state }) => state !== "ahead" && state !== "notTaken");
 
   return (
-    <ChildReport
+    <PlaceChildPage
+      action={report && <HearReport report={report} />}
       back={back}
-      name={child?.name ?? ""}
-      personId={personId}
-      report={report}
-      school={
-        <SchoolLine
-          className={child?.className}
-          school={mine?.schools.find(({ id }) => id === child?.schoolId)}
-        />
-      }
-      wordsHere={wordsHere}
-    />
+      className="gap-8"
+      measure="column"
+      title={t({
+        description: "The title of a family's page with how their child is doing at school.",
+        message: "How {name} is doing",
+        values: { name },
+      })}
+    >
+      <ChildReport
+        days={
+          isTaken && (
+            <DaysMissed
+              days={counted.flatMap(({ date, state }) =>
+                state === "away" || state === "late" ? [{ date, state }] : [],
+              )}
+            />
+          )
+        }
+        name={name}
+        notes={
+          notes.status === "ready" &&
+          notes.data.notes.length > 0 && (
+            <NoteRows notes={notes.data.notes} today={notes.data.today} />
+          )
+        }
+        personId={id}
+        report={report}
+        wordsHere={await getSchoolWords({ language, schoolId })}
+      />
+      <ShownPage personId={id} />
+    </PlaceChildPage>
   );
 }
 
-export default async function ReportPage({ params }: Props) {
-  const t = await getExtracted();
-
+export default function ReportPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{ href: "/today", label: t("Your child") }}
-          measure="column"
-          title={<PendingTitle />}
-        >
-          <Skeleton aria-hidden="true" className="h-60 rounded-2xl" />
-        </PlaceChildPage>
-      }
-    >
-      <Report params={params} />
-    </Suspense>
+    <ChildPageFrame
+      renderPage={({ child }) => <Report child={child} />}
+      params={params}
+      toPath={getReportPath}
+    />
   );
 }

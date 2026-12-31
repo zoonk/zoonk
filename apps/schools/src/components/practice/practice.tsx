@@ -24,7 +24,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { BuddyCheer } from "../buddy/school-buddy";
-import { TalkMenu } from "../safety/talk-menu";
+import { TaskHeaderEnd } from "../safety/raised-hand";
 import { SignQuestion } from "../signing/sign-question";
 import { SigningChoice } from "../signing/signing-choice";
 import { AnswerMarks } from "../work/answer-marks";
@@ -52,7 +52,7 @@ function PracticeEnd({
             <TaskClose href="/today" />
           </TaskHeaderSide>
           <TaskHeaderSide align="end">
-            <TalkMenu />
+            <TaskHeaderEnd />
           </TaskHeaderSide>
         </TaskHeaderBar>
       </TaskHeader>
@@ -208,7 +208,7 @@ function PracticeTry({ assignmentId, onAgain, practice }: PracticeProps & { onAg
               questions={practice.questions}
               signed={practice.signed}
             />
-            <TalkMenu />
+            <TaskHeaderEnd />
           </>
         )}
         title={practice.title}
