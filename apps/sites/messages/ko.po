@@ -644,6 +644,7 @@ msgstr "코드 받기"
 #: src/components/claim-code.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/sources/prove-website.tsx
+#: src/components/dashboard/your-page/form-sample.tsx
 #: src/components/describe-page.tsx
 #: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
@@ -970,6 +971,8 @@ msgstr "아직 열려 있어요. 학습자에게는 각자의 Zoonk 요금제가
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-brand-action.ts
+#: src/components/dashboard/your-page/use-add-font.ts
+#: src/components/dashboard/your-page/use-read-look.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "문제가 생겼어요. 다시 시도해 보세요."
@@ -2049,6 +2052,8 @@ msgid "Your monthly limit is full. An owner can raise it in Billing."
 msgstr "월간 한도를 다 사용했어요. 소유자는 결제에서 한도를 높일 수 있어요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+#: src/components/dashboard/your-page/use-add-font.ts
+#: src/components/dashboard/your-page/use-read-look.ts
 msgctxt "6s8YL5"
 msgid "That’s all for today. Try again tomorrow."
 msgstr "오늘은 여기까지예요. 내일 다시 시도해 보세요."
@@ -3541,6 +3546,59 @@ msgctxt "iMM4hm"
 msgid "Another color"
 msgstr "다른 색"
 
+#. The shape of a button's corners.
+#: src/components/dashboard/your-page/corner-field.tsx
+msgctxt "zX9mV_"
+msgid "Square"
+msgstr ""
+
+#. The shape of a button's corners.
+#: src/components/dashboard/your-page/corner-field.tsx
+msgctxt "V55xlZ"
+msgid "Round"
+msgstr ""
+
+#. The shape of a button's corners.
+#: src/components/dashboard/your-page/corner-field.tsx
+msgctxt "HPl5Gq"
+msgid "Slightly round"
+msgstr ""
+
+#. The shape of a button whose ends are half circles.
+#: src/components/dashboard/your-page/corner-field.tsx
+msgctxt "7koxSd"
+msgid "Fully round"
+msgstr ""
+
+#: src/components/dashboard/your-page/corner-field.tsx
+msgctxt "SG1mA2"
+msgid "Corners"
+msgstr ""
+
+#. [typeface] Simple letters, like most screens.
+#: src/components/dashboard/your-page/face-field.tsx
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr ""
+
+#. [typeface] Letters like a printed book's.
+#: src/components/dashboard/your-page/face-field.tsx
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr ""
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/components/dashboard/your-page/face-field.tsx
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr ""
+
+#. Sends the files of a typeface the company has, for its page.
+#: src/components/dashboard/your-page/face-field.tsx
+msgctxt "3fmIfj"
+msgid "Add your own"
+msgstr ""
+
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
@@ -3576,6 +3634,50 @@ msgctxt "pkHKHk"
 msgid "Add logo"
 msgstr "로고 추가"
 
+#: src/components/dashboard/your-page/look-colors.tsx
+msgctxt "6LldJB"
+msgid "Page color"
+msgstr ""
+
+#: src/components/dashboard/your-page/look-colors.tsx
+msgctxt "jGi3Y4"
+msgid "Text color"
+msgstr ""
+
+#: src/components/dashboard/your-page/look-colors.tsx
+msgctxt "cR8TJO"
+msgid "Button color"
+msgstr ""
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/components/dashboard/your-page/look-colors.tsx
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr ""
+
+#: src/components/dashboard/your-page/look-field.tsx
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr ""
+
+#. Over the typeface of a company's page's titles.
+#: src/components/dashboard/your-page/look-field.tsx
+msgctxt "4KEfRY"
+msgid "Titles"
+msgstr ""
+
+#. [page-text] Over the typeface of everything but titles on a company's page.
+#: src/components/dashboard/your-page/look-field.tsx
+msgctxt "pageText"
+msgid "Text"
+msgstr ""
+
+#. Looks at a company's website once more, for its colors and typeface. {website} is like “acme.com”.
+#: src/components/dashboard/your-page/look-field.tsx
+msgctxt "JrxlyK"
+msgid "Read {website} again"
+msgstr ""
+
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"
 msgid "Your page is updated"
@@ -3594,6 +3696,31 @@ msgstr "이름 아래 문구"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "언어"
+
+#: src/components/dashboard/your-page/use-add-font.ts
+msgctxt "3HJlS6"
+msgid "Over {size} KB, so a phone would wait for it."
+msgstr ""
+
+#: src/components/dashboard/your-page/use-add-font.ts
+msgctxt "r_2ArH"
+msgid "We can’t read this one. Use a WOFF2, WOFF, TTF or OTF file."
+msgstr ""
+
+#: src/components/dashboard/your-page/use-add-font.ts
+msgctxt "M6NV_K"
+msgid "Choose up to {count} files of one typeface."
+msgstr ""
+
+#: src/components/dashboard/your-page/use-read-look.ts
+msgctxt "DgiG4r"
+msgid "{website} still looks like this."
+msgstr ""
+
+#: src/components/dashboard/your-page/use-read-look.ts
+msgctxt "ANvAGg"
+msgid "We couldn’t read {website}, so nothing changed."
+msgstr ""
 
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx
