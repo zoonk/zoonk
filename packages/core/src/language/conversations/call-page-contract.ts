@@ -86,6 +86,10 @@ export type UnitCalls = z.infer<typeof unitCallsSchema>;
 export const callHistoryQuerySchema = z.object({ cursor: uuidSchema().optional() });
 const pastCallSchema = z
   .object({
+    activity: z
+      .string()
+      .nullable()
+      .meta({ description: "An exam task's activity to localize, whose official name is `title`" }),
     atLevel: z.int().nullable(),
     bandHigh: z.number().nullable(),
     bandLow: z.number().nullable(),

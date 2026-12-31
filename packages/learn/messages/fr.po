@@ -6159,29 +6159,10 @@ msgid "{time} to prepare"
 msgstr "{time} de préparation"
 
 #: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "j4JxR0"
-msgid "Last try: no estimate"
-msgstr "Dernier essai : aucune estimation"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "PMoeDJ"
-msgid "Last try: at {level} on {count} of {rated} criteria"
-msgstr "Dernier essai : niveau {level} atteint sur {count} des {rated} critères"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "FD6ztN"
-msgid "Last try: near {level} on {count} of {rated} criteria"
-msgstr "Dernier essai : proche du niveau {level} sur {count} des {rated} critères"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "KYNzwA"
-msgid "Last try: below {level}"
-msgstr "Dernier essai : en dessous du niveau {level}"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "3BtroM"
-msgid "Rated on {criteria}."
-msgstr "Évaluation selon {criteria}."
+#: src/mock/mock-option-tiles.tsx
+msgctxt "h0uuWx"
+msgid "Last result"
+msgstr "Dernier résultat"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
@@ -8246,11 +8227,6 @@ msgstr "L’examen complet, sans {names}"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "Jour {day}"
-
-#: src/mock/mock-option-tiles.tsx
-msgctxt "h0uuWx"
-msgid "Last result"
-msgstr "Dernier résultat"
 
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx

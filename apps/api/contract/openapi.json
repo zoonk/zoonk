@@ -77049,6 +77049,11 @@
       "PastCall": {
         "type": "object",
         "properties": {
+          "activity": {
+            "nullable": true,
+            "description": "An exam task's activity to localize, whose official name is `title`",
+            "type": "string"
+          },
           "atLevel": {
             "nullable": true,
             "type": "integer",
@@ -77090,6 +77095,7 @@
           }
         },
         "required": [
+          "activity",
           "atLevel",
           "bandHigh",
           "bandLow",

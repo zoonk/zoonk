@@ -6159,29 +6159,10 @@ msgid "{time} to prepare"
 msgstr "{time} 동안 준비"
 
 #: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "j4JxR0"
-msgid "Last try: no estimate"
-msgstr "지난 시도: 평가 없음"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "PMoeDJ"
-msgid "Last try: at {level} on {count} of {rated} criteria"
-msgstr "지난 시도: {level} 수준에 도달한 평가 항목 {count}개(전체 {rated}개)"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "FD6ztN"
-msgid "Last try: near {level} on {count} of {rated} criteria"
-msgstr "지난 시도: {level} 수준에 가까운 평가 항목 {count}개(전체 {rated}개)"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "KYNzwA"
-msgid "Last try: below {level}"
-msgstr "지난 시도: {level} 미만"
-
-#: src/language/exam-speaking/exam-task-preview.tsx
-msgctxt "3BtroM"
-msgid "Rated on {criteria}."
-msgstr "{criteria} 기준으로 평가해요."
+#: src/mock/mock-option-tiles.tsx
+msgctxt "h0uuWx"
+msgid "Last result"
+msgstr "최근 결과"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
@@ -8246,11 +8227,6 @@ msgstr "시험 전체({names} 제외)"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "{day}일 차"
-
-#: src/mock/mock-option-tiles.tsx
-msgctxt "h0uuWx"
-msgid "Last result"
-msgstr "최근 결과"
 
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx

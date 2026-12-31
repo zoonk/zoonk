@@ -2,7 +2,6 @@
 
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import {
-  type SpeakingPaperTaskView,
   type SpeakingTaskPreview,
   type SpeakingTaskView,
 } from "@zoonk/core/language/exam-speaking/speaking-contract";
@@ -13,9 +12,10 @@ import { ListGroup, ListRowIconLink } from "../../_components/list-group";
 import { useFormatDuration } from "../../_utils/time-format";
 import { TaskFrame } from "../../shell/task-frame";
 import { CharacterRow } from "../conversation/conversation-parts";
-import { useCriterionGloss, useTaskRoleLabel } from "./exam-speaking-labels";
+import { useTaskRoleLabel } from "./exam-speaking-labels";
 import { ExamTaskHead, ExamTaskIntro, useExamTaskTitle } from "./exam-task-intro";
 import { SpeakingRoleIcon } from "./speaking-task-row";
+import { LevelScore } from "./your-calls";
 
 function usePrepFact() {
   const t = useExtracted();
@@ -45,51 +45,26 @@ function usePrepFact() {
   };
 }
 
-function useLastTryText() {
-  const t = useExtracted();
-
-  return (
-    { atLevel, nearLevel, rated }: NonNullable<SpeakingPaperTaskView["lastTry"]>,
-    level: string,
-  ) => {
-    if (rated === 0) {
-      return t("Last try: no estimate");
-    }
-
-    if (atLevel > 0) {
-      return t("Last try: at {level} on {count} of {rated} criteria", {
-        count: String(atLevel),
-        level,
-        rated: String(rated),
-      });
-    }
-
-    return nearLevel > 0
-      ? t("Last try: near {level} on {count} of {rated} criteria", {
-          count: String(nearLevel),
-          level,
-          rated: String(rated),
-        })
-      : t("Last try: below {level}", { level });
-  };
-}
-
-function LastTry({
+function LastResult({
   resultHref,
-  speakingTask: { level, task },
+  speakingTask: {
+    level,
+    task: { lastTry },
+  },
 }: {
   resultHref: (conversationId: string) => string;
   speakingTask: SpeakingTaskPreview;
 }) {
-  const text = useLastTryText();
+  const t = useExtracted();
 
   return (
-    task.lastTry && (
+    lastTry && (
       <ListGroup>
         <ListRowIconLink
-          href={resultHref(task.lastTry.conversationId)}
+          href={resultHref(lastTry.conversationId)}
           icon={<HistoryIcon />}
-          title={text(task.lastTry, level)}
+          title={t("Last result")}
+          trailing={<LevelScore {...lastTry} level={level} />}
         />
       </ListGroup>
     )
@@ -106,17 +81,13 @@ type TaskProps = {
 function UnwrittenTask({
   exitHref,
   footer,
-  lastTry,
+  lastResult,
   note,
   speakingTask,
-}: TaskProps & { lastTry: ReactNode }) {
-  const t = useExtracted();
-  const format = useFormatter();
+}: TaskProps & { lastResult: ReactNode }) {
   const title = useExamTaskTitle();
   const roleName = useTaskRoleLabel();
-  const gloss = useCriterionGloss();
   const preparation = usePrepFact()(speakingTask.task);
-  const { criteria, role } = speakingTask.task;
 
   return (
     <TaskFrame exitHref={exitHref} footer={footer} headerTitle={title(speakingTask)}>
@@ -125,7 +96,7 @@ function UnwrittenTask({
         person={
           <CharacterRow
             icon={<SpeakingRoleIcon task={speakingTask.task} />}
-            name={roleName(role)}
+            name={roleName(speakingTask.task.role)}
           />
         }
       />
@@ -135,15 +106,7 @@ function UnwrittenTask({
           {preparation}
         </p>
       )}
-      <p className="text-muted-foreground">
-        {t("Rated on {criteria}.", {
-          criteria: format.list(
-            criteria.map((criterion) => gloss(criterion)),
-            { type: "conjunction" },
-          ),
-        })}
-      </p>
-      {lastTry}
+      {lastResult}
       {note}
     </TaskFrame>
   );
@@ -159,7 +122,7 @@ export function ExamTaskPreview({
   intro: LanguageConversationIntro | null;
   resultHref: (conversationId: string) => string;
 }) {
-  const lastTry = <LastTry resultHref={resultHref} speakingTask={props.speakingTask} />;
+  const lastResult = <LastResult resultHref={resultHref} speakingTask={props.speakingTask} />;
 
   return intro?.examTask && conversationId ? (
     <ExamTaskIntro
@@ -168,10 +131,10 @@ export function ExamTaskPreview({
       examTask={intro.examTask}
       exitHref={props.exitHref}
       footer={props.footer}
-      lastTry={lastTry}
+      lastResult={lastResult}
       note={props.note}
     />
   ) : (
-    <UnwrittenTask {...props} lastTry={lastTry} />
+    <UnwrittenTask {...props} lastResult={lastResult} />
   );
 }

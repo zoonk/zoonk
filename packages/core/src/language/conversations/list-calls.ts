@@ -24,6 +24,7 @@ function toPastCall(row: LanguageConversation): PastCall[] {
 
   return [
     {
+      activity: view.examTask?.task.activity ?? null,
       atLevel: criteria?.filter((mark) => mark.standing === "at").length ?? null,
       bandHigh: band?.bandHigh ?? null,
       bandLow: band?.bandLow ?? null,

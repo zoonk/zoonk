@@ -56,7 +56,7 @@ describe("a speaking task that cannot start", () => {
     await expect.element(page.getByText("Calls are paused")).toBeVisible();
 
     await expect
-      .element(page.getByRole("link", { name: "Last try" }))
+      .element(page.getByRole("link", { name: "Last result" }))
       .toHaveAttribute("href", "/conversation/result");
 
     await expect.element(page.getByRole("button", { name: "Continue" })).not.toBeInTheDocument();

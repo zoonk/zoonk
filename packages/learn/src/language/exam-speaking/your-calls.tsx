@@ -17,25 +17,31 @@ import { useCountOf } from "../../_utils/count-of";
 import { useFormatMomentDate } from "../../_utils/iso-date";
 import { LearnPageBar } from "../../shell/learn-bar";
 import { useBandRange } from "../conversation/use-band-range";
+import { useTaskActivity } from "./exam-speaking-labels";
 
-function Score({ item }: { item: CallHistory["items"][number] }) {
-  const range = useBandRange();
+type PastCallView = CallHistory["items"][number];
+
+export function LevelScore({
+  atLevel,
+  level,
+  rated,
+}: Pick<PastCallView, "atLevel" | "level" | "rated">) {
   const count = useCountOf();
+
+  return rated && atLevel !== null ? (
+    <span>{[level, count(atLevel, rated)].join(" · ")}</span>
+  ) : null;
+}
+
+function Score({ item }: { item: PastCallView }) {
+  const range = useBandRange();
   const { bandHigh, bandLow } = item;
 
-  if (bandHigh !== null && bandLow !== null) {
-    return range({ bandHigh, bandLow });
-  }
-
-  if (item.rated && item.atLevel !== null) {
-    return (
-      <span>
-        {item.level} {count(item.atLevel, item.rated)}
-      </span>
-    );
-  }
-
-  return null;
+  return bandHigh !== null && bandLow !== null ? (
+    range({ bandHigh, bandLow })
+  ) : (
+    <LevelScore {...item} />
+  );
 }
 
 export function YourCallsScreen({
@@ -103,17 +109,19 @@ export function YourCallsScreen({
   );
 }
 
-function PastCall({ item, href }: { item: CallHistory["items"][number]; href: string }) {
+function PastCall({ item, href }: { item: PastCallView; href: string }) {
   const date = useFormatMomentDate();
+  const activity = useTaskActivity();
+  const { activity: task, title } = item;
 
   return (
     <ListRowLink href={href}>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{item.title}</ListRowTitle>
+          <ListRowTitle>{task ? activity({ activity: task, name: title }) : title}</ListRowTitle>
           <ListRowDescription>
             {item.character}
-            <span aria-hidden="true">{" · "}</span>
+            {" · "}
             <time dateTime={item.endedAt}>{date(item.endedAt)}</time>
           </ListRowDescription>
         </ListRowContent>

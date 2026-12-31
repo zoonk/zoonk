@@ -63,7 +63,7 @@ export function ExamTaskIntro({
   examTask,
   exitHref,
   footer,
-  lastTry,
+  lastResult,
   note,
 }: {
   conversation: LanguageConversationIntro;
@@ -71,7 +71,7 @@ export function ExamTaskIntro({
   examTask: ExamTaskView;
   exitHref: string;
   footer: ReactNode;
-  lastTry?: ReactNode;
+  lastResult?: ReactNode;
   note: ReactNode;
 }) {
   const t = useExtracted();
@@ -109,7 +109,7 @@ export function ExamTaskIntro({
         <PageSectionTitle className="mb-2">{t("Your task")}</PageSectionTitle>{" "}
         <SpeakingCard card={examTask.card} language={conversation.targetLanguage} />
       </TaskAsideContent>
-      {lastTry}
+      {lastResult}
       {note}
     </TaskFrame>
   );
