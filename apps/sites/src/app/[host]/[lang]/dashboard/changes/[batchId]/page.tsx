@@ -17,6 +17,7 @@ import {
 } from "@zoonk/learner-web/brands/reviewed-changes";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
+import { needsBoard } from "@zoonk/review/lesson-board";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -25,15 +26,11 @@ type Props = PageProps<"/[host]/[lang]/dashboard/changes/[batchId]">;
 async function BackToChanges({
   children,
   ...page
-}: Omit<React.ComponentProps<typeof DashboardChildPage>, "back" | "measure">) {
+}: Omit<React.ComponentProps<typeof DashboardChildPage>, "back">) {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
-      back={{ href: "/dashboard/changes", label: t("Changes") }}
-      measure="column"
-      {...page}
-    >
+    <DashboardChildPage back={{ href: "/dashboard/changes", label: t("Changes") }} {...page}>
       {children}
     </DashboardChildPage>
   );
@@ -78,6 +75,7 @@ async function Review({ params }: Props) {
           />
         )
       }
+      measure={needsBoard(review) ? undefined : "column"}
       title={title}
     >
       <ProposedBy {...review} />
@@ -94,7 +92,7 @@ export default function ChangePage(props: Props) {
   return (
     <Suspense
       fallback={
-        <BackToChanges title={<PendingTitle />}>
+        <BackToChanges measure="column" title={<PendingTitle />}>
           <RowsSkeleton />
         </BackToChanges>
       }

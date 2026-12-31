@@ -1,8 +1,8 @@
 import { type ScreenPicture } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { WHOLE_PICTURE, placePicture, placeRing } from "@zoonk/player/lesson/_utils/picture-place";
 
-/** The most of a screen one takes, so a phone's tall picture is read whole. */
-const HEIGHT = "28rem";
+/** The most of a screen one takes, so a phone's tall picture is read whole; less where many are read together. */
+const HEIGHT = "var(--review-picture,28rem)";
 
 /** A lesson's picture as its visitors see it: the part of it, what they press, and moving when it moves. */
 export function ReviewedPicture({

@@ -4,26 +4,32 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 
+/** `reading` has room for something to read before deciding, and `lessons` for lessons' screens side by side. */
+const MEASURES = {
+  lessons: "[--page-measure:60rem]",
+  question: "[--page-measure:24rem]",
+  reading: "[--page-measure:33.5rem]",
+} as const;
+
 /**
  * A page about one decision a signed-in person makes: Zoonk's mark, whose account it is, the question
  * (`AccountContent`) and its answers (`AccountActions`).
  */
 export function AccountFrame({
   children,
+  measure = "question",
   person,
-  wide = false,
 }: {
   children: React.ReactNode;
+  measure?: keyof typeof MEASURES;
   person: { image?: string | null; name: string } | null;
-  /** Room for something to read before deciding. */
-  wide?: boolean;
 }) {
   return (
     <div
       className={cn(
         "flex min-h-dvh flex-col px-(--page-gutter) pt-5",
         FRAME_GUTTER_CLASS,
-        wide ? "[--page-measure:33.5rem]" : "[--page-measure:24rem]",
+        MEASURES[measure],
       )}
     >
       <header className="flex min-h-8 items-center justify-between">

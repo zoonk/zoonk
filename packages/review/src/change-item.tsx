@@ -20,6 +20,7 @@ import { listChanges } from "./list-changes";
 import { MarkedWords } from "./marked-words";
 import { type ReviewWords } from "./review-words";
 import { ScreenChange, ScreenLine } from "./screen-change";
+import { withoutMarks } from "./without-marks";
 
 type Item<Kind extends ReviewItem["kind"]> = Extract<ReviewItem, { kind: Kind }>;
 
@@ -139,18 +140,6 @@ function LessonHeading({ canDo, description, title }: Omit<OutlineLesson, "items
       {canDo && <span className="text-sm font-normal">{canDo}</span>}
     </span>
   );
-}
-
-/** Where everything is new, marking every word as new only hides them. */
-function withoutMarks<Told extends OutlineLesson["items"][number]>(item: Told): Told {
-  return {
-    ...item,
-    lines: item.lines.map((line) => ({
-      ...line,
-      before: line.after,
-      correct: line.correct && { after: line.correct.after, before: line.correct.after },
-    })),
-  };
 }
 
 /** Every screen of a lesson that's new, as one read from top to bottom. */
