@@ -8,7 +8,7 @@ const FILE = '```ts title="send.ts" {2}\nconst a = 1;\nsend(a);\n```';
 const OUTPUT = "```text\nSent\n```";
 const RUN = `\`\`\`bash\nnode send.ts\n\`\`\`\n${OUTPUT}`;
 
-type Sent = { content: object; kind?: "check" | "explanation" | "hook" };
+type Sent = { content: object; kind?: "activity" | "check" | "explanation" | "hook" };
 
 const toStep = ({ content, kind = "explanation" }: Sent, index: number) => ({
   content,
@@ -56,6 +56,21 @@ const pictured = {
   options: guess.options.map((option) => ({ ...option, picture: { ...image, alt: "A list" } })),
 };
 
+const sort = {
+  check: { explanation: "The first is a slip.", kind: "interaction" },
+  fields: {
+    groups: ["wait", "call"].map((id) => ({ id, label: id, rule: id })),
+    items: ["wait", "call", "wait", "call"].map((groupId, index) => ({
+      groupId,
+      id: String(index),
+      text: `Case ${String(index)}`,
+      why: "It's late.",
+    })),
+  },
+  prompt: "What does each late invoice need?",
+  template: "categorize",
+};
+
 describe(pageScreenProblems, () => {
   it.each([
     [
@@ -83,6 +98,7 @@ describe(pageScreenProblems, () => {
       },
       "middle",
     ],
+    ["cases to sort", { content: sort, kind: "activity" }, "middle"],
     ["an end in a terminal", { content: { text: `Run it.\n\n${RUN}` } }, "last"],
   ] as const)("takes %s", (_name, screen, place) => {
     expect(problemsOf(screen, place)).toStrictEqual([]);
@@ -109,6 +125,15 @@ describe(pageScreenProblems, () => {
       "content.text: too long",
     ],
     ["a list under a picture", { content: { image, text: "- One\n- Two" } }, "middle", "one line"],
+    [
+      "too few cases to sort",
+      {
+        content: { ...sort, fields: { ...sort.fields, items: sort.fields.items.slice(0, 3) } },
+        kind: "activity",
+      },
+      "middle",
+      "content.cases: use 4 to 6 cases",
+    ],
     ["a guess with nothing after it", { content: guess, kind: "hook" }, "last", "end on a picture"],
     [
       "a command before its file",

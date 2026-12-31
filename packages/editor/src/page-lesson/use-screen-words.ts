@@ -119,7 +119,12 @@ export function useProblemWords() {
   const words: Record<DraftProblem["code"], string> = {
     addScreen: t("Add one more screen. A lesson has at least two."),
     answerNext: t("Put the screen with the answer right after this one."),
+    caseCount: t("Use {min} to {max} cases.", {
+      max: String(PAGE_LESSON_LIMITS.cases),
+      min: String(PAGE_LESSON_LIMITS.minCases),
+    }),
     commandFirst: t("Start with only what it prints. The command comes later."),
+    emptyGroup: t("Put a case here."),
     endOnProduct: t("End on a picture or code. Move this one earlier."),
     fillIn: t("Fill this in."),
     notAddress: t("Type a web address, an email or a phone number."),
@@ -130,7 +135,7 @@ export function useProblemWords() {
     pickCover: t("Pick a cover."),
     pickPicture: t("Add a picture."),
     tooLong: t("Too long to read at a glance. Cut it down."),
-    tooManyGuesses: t("Take a question out. A lesson has {count} at most.", {
+    tooManyGuesses: t("Take one out. A lesson has {count} guesses at most, or one sort.", {
       count: String(PAGE_LESSON_LIMITS.guesses),
     }),
     tooManyScreens: t("Take some out: a lesson has {count} screens at most.", {
@@ -139,5 +144,5 @@ export function useProblemWords() {
     twoButtons: t("The lesson’s own button is here already. Take this link out."),
   };
 
-  return ({ code }: DraftProblem) => words[code];
+  return (code: DraftProblem["code"]) => words[code];
 }

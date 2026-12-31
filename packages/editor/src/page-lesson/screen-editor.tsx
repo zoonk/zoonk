@@ -1,5 +1,6 @@
 "use client";
 
+import { toActionUrl } from "@zoonk/core/brands/lesson-drafts/action-address";
 import {
   type DraftScreen,
   type LessonDraft,
@@ -8,9 +9,11 @@ import {
 import { FieldError } from "@zoonk/ui/components/field";
 import { useExtracted } from "next-intl";
 import { BarsScreen } from "./bars-screen";
+import { CodeScreen } from "./code-screen";
 import { CompareScreen } from "./compare-screen";
 import { LineField } from "./line-field";
 import { PictureScreen } from "./picture-screen";
+import { SortScreen } from "./sort-screen";
 import { TryScreen } from "./try-screen";
 import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
@@ -51,6 +54,16 @@ function useQuestionWords() {
         message: "What are you comparing?",
       }),
     },
+    sort: {
+      example: t({
+        description: "Example of a question whose answer is putting late invoices into groups.",
+        message: "What does each late invoice need?",
+      }),
+      label: t({
+        description: "Asks for a question people answer by putting cases into groups.",
+        message: "What do they decide?",
+      }),
+    },
     try: {
       example: t({
         description:
@@ -76,7 +89,7 @@ function useQuestionWords() {
 }
 
 function PictureEditor({
-  draft: { kind, language, screens },
+  draft: { action, kind, language, screens },
   edit,
   line,
   onCropClip,
@@ -96,6 +109,7 @@ function PictureEditor({
 }) {
   const index = screens.findIndex(({ id }) => id === screen.id);
   const isLast = index > 0 && index === screens.length - 1;
+  const isUnderButton = isLast && toActionUrl(action.url) !== null;
   const change = toEdit(edit, "picture");
 
   const place = index === 0 ? "first" : "middle";
@@ -117,8 +131,8 @@ function PictureEditor({
         pictures={pictures}
         problem={tell("picture")}
         // Under the last picture there's a button to press, so nothing on it is ringed.
-        screen={isLast ? { ...screen, ring: null } : screen}
-        rings={!isLast}
+        screen={isUnderButton ? { ...screen, ring: null } : screen}
+        rings={!isUnderButton}
         teaches={teaches}
       />
       <LineField
@@ -153,7 +167,7 @@ function WordedEditor({
   tell: Tell;
 }) {
   const words = useQuestionWords();
-  const isGuess = screen.type === "try" || screen.type === "which";
+  const isAsking = "question" in screen;
 
   const field = (
     <LineField
@@ -163,8 +177,8 @@ function WordedEditor({
       onChange={(text) =>
         edit((now) => ({ ...now, ...("question" in now ? { question: text } : { text }) }))
       }
-      problem={tell(isGuess ? "question" : "text")}
-      value={isGuess ? screen.question : screen.text}
+      problem={tell(isAsking ? "question" : "text")}
+      value={isAsking ? screen.question : screen.text}
     />
   );
 
@@ -183,6 +197,14 @@ function WordedEditor({
         <CompareScreen
           language={language}
           onChange={toEdit(edit, "compare")}
+          screen={screen}
+          tell={tell}
+        />
+      )}
+      {screen.type === "sort" && (
+        <SortScreen
+          language={language}
+          onChange={toEdit(edit, "sort")}
           screen={screen}
           tell={tell}
         />
@@ -248,6 +270,18 @@ export function ScreenEditor({
           pictures={pictures}
           screen={screen}
           tell={tell}
+        />
+      )}
+      {screen.type === "code" && (
+        <CodeScreen
+          isFirst={draft.screens[0]?.id === screen.id}
+          key={screen.id}
+          language={draft.language}
+          line={line}
+          onChange={toEdit(edit, "code")}
+          screen={screen}
+          tell={tell}
+          theirsAt={(...path) => theirsAt(screen.id, ...path)}
         />
       )}
       {screen.type !== "picture" && screen.type !== "code" && (

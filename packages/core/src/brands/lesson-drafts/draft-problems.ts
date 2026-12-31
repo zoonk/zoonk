@@ -19,7 +19,9 @@ export type DraftProblem = {
   code:
     | "addScreen"
     | "answerNext"
+    | "caseCount"
     | "commandFirst"
+    | "emptyGroup"
     | "endOnProduct"
     | "fillIn"
     | "notAddress"
@@ -147,6 +149,32 @@ function codeProblems({ blocks, fixes, text, why }: ScreenOf<"code">): Found[] {
   ];
 }
 
+function sortProblems({ cases, groups, question, reveal }: ScreenOf<"sort">): Found[] {
+  const { cases: mostCases, groups: mostGroups, minCases, minGroups } = PAGE_LESSON_LIMITS;
+  const isIn = (id: string) => cases.some(({ groupId }) => groupId === id);
+  const isSomewhere = (groupId: string) => groups.some(({ id }) => id === groupId);
+
+  return [
+    ...wordsProblem("question", question, PAGE_LESSON_LIMITS.line),
+    ...groups.flatMap(({ id, name }): Found[] => [
+      ...wordsProblem(`groups.${id}.name`, name, MAX_NAME),
+      ...(isIn(id) ? [] : [{ code: "emptyGroup" as const, field: `groups.${id}` }]),
+    ]),
+    ...(groups.length < minGroups || groups.length > mostGroups
+      ? [{ code: "fillIn" as const, field: "groups" }]
+      : []),
+    ...cases.flatMap(({ groupId, id, text, why }): Found[] => [
+      ...wordsProblem(`cases.${id}.text`, text, PAGE_LESSON_LIMITS.optionWords),
+      ...wordsProblem(`cases.${id}.why`, why, PAGE_LESSON_LIMITS.line),
+      ...(isSomewhere(groupId) ? [] : [{ code: "fillIn" as const, field: `cases.${id}.groupId` }]),
+    ]),
+    ...(cases.length < minCases || cases.length > mostCases
+      ? [{ code: "caseCount" as const, field: "cases" }]
+      : []),
+    ...wordsProblem("reveal", reveal, PAGE_LESSON_LIMITS.line),
+  ];
+}
+
 function screenProblems(screen: DraftScreen, language: string): Found[] {
   switch (screen.type) {
     case "picture":
@@ -168,6 +196,8 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
           : []),
         ...wayProblems("ours", screen.ours),
       ];
+    case "sort":
+      return sortProblems(screen);
     case "try":
       return guessProblems(screen);
     case "which":
@@ -183,6 +213,11 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
 }
 
 const isGuess = ({ type }: DraftScreen) => type === "try" || type === "which";
+
+/** A sort asks as much of someone as every guess a lesson may have. */
+const countGuesses = (screens: LessonScreens) =>
+  screens.filter((screen) => isGuess(screen)).length +
+  screens.filter(({ type }) => type === "sort").length * PAGE_LESSON_LIMITS.guesses;
 
 /** The first screen shows what they'll have, never a command that can't give it yet. */
 function firstProblem(first: DraftScreen): Found[] {
@@ -211,7 +246,7 @@ function placeProblems(
   return [
     ...(index === 0 ? firstProblem(screen) : []),
     ...(!next && !isProduct ? [{ code: "endOnProduct" as const, field: "screen" }] : []),
-    ...(screen.type === "try" && next && isGuess(next)
+    ...(screen.type === "try" && next && (isGuess(next) || next.type === "sort")
       ? [{ code: "answerNext" as const, field: "screen" }]
       : []),
     ...(!next && isProduct && screen.link && hasButton
@@ -228,7 +263,7 @@ function listProblems(screens: LessonScreens): Found[] {
     ...(screens.length > MAX_COMPANY_SCREENS
       ? [{ code: "tooManyScreens" as const, field: "screens" }]
       : []),
-    ...(screens.filter((screen) => isGuess(screen)).length > PAGE_LESSON_LIMITS.guesses
+    ...(countGuesses(screens) > PAGE_LESSON_LIMITS.guesses
       ? [{ code: "tooManyGuesses" as const, field: "screens" }]
       : []),
   ];

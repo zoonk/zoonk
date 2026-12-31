@@ -14,6 +14,7 @@ import { FirstPictures } from "./first-pictures";
 import { LengthNote } from "./length-note";
 import { LessonEnd } from "./lesson-end";
 import { END, LessonStrip } from "./lesson-strip";
+import { LinkButton, LinkDrawer } from "./link-drawer";
 import { MakerBar } from "./maker-bar";
 import { type PageLessonActions, PageLessonActionsContext } from "./page-lesson-actions";
 import { ScreenEditor } from "./screen-editor";
@@ -44,7 +45,6 @@ function Strip({ maker, numbers }: Pick<EditedPageLesson, "numbers"> & { maker: 
     <LessonStrip
       add={
         <AddMenu
-          kind={draft.kind}
           onAdd={add}
           onFiles={(more) => files.take(more, { after })}
           screens={draft.screens}
@@ -73,36 +73,53 @@ function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => v
   } = maker;
 
   const { draft, editScreen } = written;
+  const [isLinking, setIsLinking] = useState(false);
+  const link = screen && "link" in screen ? screen.link : null;
   const tell = useTell({ asked: isAsked, problems, screenId: screen?.id ?? null });
   const isLater = index < draft.screens.length - 1;
 
   return (
     screen && (
-      <ScreenEditor
-        onCropClip={(crop) => files.cropClip(screen.id, crop)}
-        onEnter={onEnter}
-        onFiles={(more) => files.take(more, { place: screen.id })}
-        onOptionFiles={(optionId, more) => files.take(more, { place: optionId })}
-        pictures={pictures}
-        screen={screen}
-        tell={tell}
-        tools={
-          <ScreenMenu
-            hasPicture={
-              screen.type === "picture" && pictures.at(screen.id, screen.pictureId).picture !== null
+      <>
+        <ScreenEditor
+          onCropClip={(crop) => files.cropClip(screen.id, crop)}
+          onEnter={onEnter}
+          onFiles={(more) => files.take(more, { place: screen.id })}
+          onOptionFiles={(optionId, more) => files.take(more, { place: optionId })}
+          pictures={pictures}
+          screen={screen}
+          tell={tell}
+          tools={
+            <ScreenMenu
+              hasPicture={
+                screen.type === "picture" &&
+                pictures.at(screen.id, screen.pictureId).picture !== null
+              }
+              onAlt={(alt) =>
+                editScreen(screen.id, (now) => (now.type === "picture" ? { ...now, alt } : now))
+              }
+              onEarlier={index > 0 ? () => moves.move(screen.id, -1) : undefined}
+              onLater={isLater ? () => moves.move(screen.id, 1) : undefined}
+              // The last screen opens what the lesson leads to.
+              onLink={"link" in screen && (isLater || link) ? () => setIsLinking(true) : undefined}
+              onRemove={() => moves.remove(screen.id)}
+              onReplace={(more) => files.take(more, { place: screen.id })}
+              screen={screen}
+            />
+          }
+          written={written}
+        />
+        {link && <LinkButton link={link} onOpen={() => setIsLinking(true)} tell={tell} />}
+        {isLinking && (
+          <LinkDrawer
+            link={link}
+            onClose={() => setIsLinking(false)}
+            onSave={(next) =>
+              editScreen(screen.id, (now) => ("link" in now ? { ...now, link: next } : now))
             }
-            onAlt={(alt) =>
-              editScreen(screen.id, (now) => (now.type === "picture" ? { ...now, alt } : now))
-            }
-            onEarlier={index > 0 ? () => moves.move(screen.id, -1) : undefined}
-            onLater={isLater ? () => moves.move(screen.id, 1) : undefined}
-            onRemove={() => moves.remove(screen.id)}
-            onReplace={(more) => files.take(more, { place: screen.id })}
-            screen={screen}
           />
-        }
-        written={written}
-      />
+        )}
+      </>
     )
   );
 }
@@ -250,7 +267,13 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
           <LengthNote kind={draft.kind} screens={screens.length} />
-          {screens.length === 0 && <FirstPictures kind={draft.kind} onFiles={takeHere} />}
+          {screens.length === 0 && (
+            <FirstPictures
+              kind={draft.kind}
+              onCode={() => maker.add("terminal")}
+              onFiles={takeHere}
+            />
+          )}
           <CurrentScreen
             maker={maker}
             onEnter={() => {

@@ -18,10 +18,10 @@ export const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo:
 
 /** Far past any lesson's, so typing is never refused; `findDraftProblems` says what's too long. */
 const MOST_TEXT = 2000;
-const MOST_CODE = 40_000;
+export const MOST_CODE = 40_000;
 const MOST_LINE = 5000;
 const MOST_SCREENS = 40;
-const MOST_ROWS = 20;
+export const MOST_ROWS = 20;
 
 const text = z.string().max(MOST_TEXT);
 const code = z.string().max(MOST_CODE);
@@ -121,6 +121,14 @@ const whichScreenSchema = z.strictObject({
   type: z.literal("which"),
 });
 
+/** Cases someone puts where they go, one at a time. Its groups and cases keep the order they're in here. */
+const sortScreenSchema = z.strictObject({
+  cases: z.array(z.strictObject({ groupId: rowId, id: rowId, text, why: text })).max(MOST_ROWS),
+  groups: z.array(z.strictObject({ id: rowId, name: text })).max(MOST_ROWS),
+  ...guessFields,
+  type: z.literal("sort"),
+});
+
 const draftScreenSchema = z.discriminatedUnion("type", [
   pictureScreenSchema,
   codeScreenSchema,
@@ -128,6 +136,7 @@ const draftScreenSchema = z.discriminatedUnion("type", [
   compareScreenSchema,
   tryScreenSchema,
   whichScreenSchema,
+  sortScreenSchema,
 ]);
 
 export const lessonDraftSchema = z.strictObject({
@@ -166,6 +175,7 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
       case "bars":
       case "code":
       case "compare":
+      case "sort":
       case "try":
         return [];
       default:
@@ -174,6 +184,19 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
   });
 
   return [...new Set(ids.filter((id) => id !== null))];
+}
+
+/** How many pictures its steps still wait for. */
+export function countShots({ screens }: Pick<LessonDraft, "screens">): number {
+  return screens.reduce((count, screen) => {
+    if (screen.type === "picture") {
+      return count + (screen.pictureId ? 0 : 1);
+    }
+
+    return screen.type === "which"
+      ? count + screen.options.filter(({ pictureId }) => !pictureId).length
+      : count;
+  }, 0);
 }
 
 export const saveLessonDraftSchema = z.strictObject({

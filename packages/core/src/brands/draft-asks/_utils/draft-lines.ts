@@ -74,6 +74,17 @@ function writeScreen(
       const others = screen.others.map((way) => ({ ...way, ...writeWay(way, write) }));
       return { ...screen, others, ours: writeWay(screen.ours, write), text };
     }
+    case "sort": {
+      const question = write("question", screen.question);
+      const groups = screen.groups.map((row) => ({ ...row, name: write("answer", row.name) }));
+
+      const cases = screen.cases.map((row) => {
+        const text = write("answer", row.text);
+        return { ...row, text, why: write("reveal", row.why) };
+      });
+
+      return { ...screen, cases, groups, question, reveal: write("reveal", screen.reveal) };
+    }
     case "try": {
       const question = write("question", screen.question);
 

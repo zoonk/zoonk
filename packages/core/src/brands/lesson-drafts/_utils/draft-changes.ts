@@ -57,6 +57,10 @@ function toEntry(
 ): object {
   const name = live ? { id: live.id } : { key: id, kind };
 
+  if (kind === "activity") {
+    return { ...name, content };
+  }
+
   if (kind === "hook") {
     return {
       ...name,

@@ -14,6 +14,7 @@ export function LineField({
   example,
   label,
   language,
+  limit = PAGE_LESSON_LIMITS.line,
   onChange,
   onEnter,
   problem,
@@ -24,6 +25,7 @@ export function LineField({
   example: string;
   label: string;
   language: string;
+  limit?: number;
   onChange: (text: string) => void;
   onEnter: () => void;
   problem?: string;
@@ -32,7 +34,7 @@ export function LineField({
   value: string;
 }) {
   const id = useId();
-  const left = PAGE_LESSON_LIMITS.line - countCharacters(value);
+  const left = limit - countCharacters(value);
 
   const { isBold, ref, toggle, typing } = useBoldField({
     focuses: false,

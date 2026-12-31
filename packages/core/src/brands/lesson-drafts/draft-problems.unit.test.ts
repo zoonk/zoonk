@@ -166,6 +166,39 @@ describe("what keeps a lesson from its page", () => {
     ]);
   });
 
+  it("is a sort with a group nobody fills, beside a guess, or first", () => {
+    const sort: ScreenOf<"sort"> = {
+      cases: ["a", "b", "a", "b"].map((groupId, index) => ({
+        groupId,
+        id: String(index),
+        text: `Case ${String(index)}`,
+        why: "It's late.",
+      })),
+      groups: [
+        { id: "a", name: "Wait" },
+        { id: "b", name: "Call" },
+      ],
+      id: id(),
+      question: "What does each late invoice need?",
+      reveal: "The first is a slip.",
+      type: "sort",
+    };
+
+    const empty = { ...sort, groups: [...sort.groups, { id: "c", name: "Remind them" }] };
+
+    expect(codes({ ...ready, screens: [picture(), sort, picture()] })).toStrictEqual([]);
+
+    expect(codes({ ...ready, screens: [picture(), empty, picture()] })).toStrictEqual([
+      "groups.c: emptyGroup",
+    ]);
+
+    expect(codes({ ...ready, screens: [guess, picture(), sort, picture()] })).toStrictEqual([
+      "screens: tooManyGuesses",
+    ]);
+
+    expect(codes({ ...ready, screens: [sort, picture()] })).toStrictEqual(["screen: openOnResult"]);
+  });
+
   it("is a guess with no answer after it, or a third one", () => {
     const again = { ...guess, id: id() };
 

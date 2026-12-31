@@ -95,6 +95,19 @@ function textForm(text: string, path: string): false | string {
   );
 }
 
+function sortForms(
+  { check, data, fields, image, practice, template }: StepContentByKind["activity"],
+  path: string,
+): string[] {
+  if (template !== "categorize" || check.kind !== "interaction") {
+    return [`${path}: ${NO_QUIZ} Only cases to sort may use an activity, as template: categorize.`];
+  }
+
+  return (data ?? image ?? practice ?? fields.drawn ?? fields.excerpt)
+    ? [`${path}: a sort has only its prompt, groups, items and check. Leave the rest out.`]
+    : [];
+}
+
 /** What a screen may hold elsewhere, and a page's lesson has no place for. */
 function formProblems(
   { content, kind }: Pick<LiveStep, "content" | "kind">,
@@ -112,6 +125,11 @@ function formProblems(
     return (data.image ?? data.visual)
       ? [`${path}: a guess has only its question and options.`]
       : [];
+  }
+
+  if (kind === "activity") {
+    const { data } = safeParseStepContent("activity", content);
+    return data ? sortForms(data, path) : [];
   }
 
   if (kind !== "explanation") {
@@ -134,7 +152,7 @@ function formProblems(
   ].filter((problem) => typeof problem === "string");
 }
 
-const ROW = /^(?<list>bars|blocks|fixes|options|others)\.(?<id>[^.]+)/u;
+const ROW = /^(?<list>bars|blocks|cases|fixes|groups|options|others)\.(?<id>[^.]+)/u;
 
 /** Rows go by their place, since nobody else sees the ids a draft gives them. */
 function toFieldPath(field: string, screen: DraftScreen): string {
@@ -151,11 +169,27 @@ function toFieldPath(field: string, screen: DraftScreen): string {
   return field === "picture" || field === "screen" ? "" : `.${field.replace(/^link/u, "action")}`;
 }
 
-const { bars, codeLines, fixes, guesses, minBars, minScreens, whichPictures } = PAGE_LESSON_LIMITS;
+const {
+  bars,
+  cases,
+  codeLines,
+  fixes,
+  groups,
+  guesses,
+  minBars,
+  minCases,
+  minGroups,
+  minScreens,
+  whichPictures,
+} = PAGE_LESSON_LIMITS;
 
 function fillInWords(field: string, screen?: DraftScreen): string {
   if (field === "bars") {
     return `use ${String(minBars)} to ${String(bars)} bars.`;
+  }
+
+  if (field === "groups") {
+    return `use ${String(minGroups)} or ${String(groups)} groups.`;
   }
 
   if (field === "source") {
@@ -187,8 +221,10 @@ const WORDS: Record<
 > = {
   addScreen: `a lesson on your page has at least ${String(minScreens)}.`,
   answerNext: "a guess goes right before the screen that shows its answer. Put that one next.",
+  caseCount: `use ${String(minCases)} to ${String(cases)} cases.`,
   commandFirst:
     "the first screen shows what they'll have. Show only what it prints, and the command later, after the file it needs.",
+  emptyGroup: "no case goes here. Add one, or leave the group out.",
   endOnProduct: "end on a picture of your product, or on its code.",
   fillIn: fillInWords,
   notAddress: "use an https address, an email or a phone number that opens.",
@@ -199,7 +235,7 @@ const WORDS: Record<
   pickCover: "pick a cover.",
   pickPicture: `words alone don't show anything. ${SHOW_IT}`,
   tooLong: tooLongWords,
-  tooManyGuesses: `${String(guesses)} guesses at most.`,
+  tooManyGuesses: `${String(guesses)} guesses at most, or one sort.`,
   tooManyScreens: `a lesson on your page has ${String(MAX_COMPANY_SCREENS)} at most. Keep one task, and put another in a lesson of its own.`,
   twoButtons: "a screen has one button.",
 };

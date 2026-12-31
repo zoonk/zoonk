@@ -46,6 +46,25 @@ function readGuess(step: LiveStep, id: string): DraftScreen | null {
   };
 }
 
+function readSort(step: LiveStep, id: string): DraftScreen | null {
+  const { data } = safeParseStepContent("activity", step.content);
+
+  if (data?.template !== "categorize" || data.check.kind !== "interaction") {
+    return null;
+  }
+
+  const { groups, items } = data.fields;
+
+  return {
+    cases: items,
+    groups: groups.map(({ id: key, label }) => ({ id: key, name: label })),
+    id,
+    question: data.prompt,
+    reveal: data.check.explanation,
+    type: "sort",
+  };
+}
+
 function readExplanation(step: LiveStep, id: string, language: string): DraftScreen | null {
   const { data } = safeParseStepContent("explanation", step.content);
 
@@ -111,6 +130,10 @@ function readScreen(step: LiveStep, language: string): DraftScreen | null {
 
   if (step.kind === "hook") {
     return readGuess(step, id);
+  }
+
+  if (step.kind === "activity") {
+    return readSort(step, id);
   }
 
   return step.kind === "explanation" ? readExplanation(step, id, language) : null;
