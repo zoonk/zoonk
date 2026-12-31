@@ -194,7 +194,7 @@ test("a visitor of a page with many lessons finds one by a few words or by its t
   ]);
 
   await page.goto(company.url);
-  const lessons = page.getByRole("main").getByRole("link", { name: /min/u });
+  const lessons = page.getByRole("main").getByRole("link", { name: /lamp /u });
 
   await expect(lessons).toHaveCount(8);
 
