@@ -102,7 +102,6 @@
   --selected-tint: color-mix(in srgb, var(--selected) 6%, transparent);
   --warning: oklch(0.74 0.14 70);
   --warning-text: oklch(0.482 0.11 60);
-  --warning-foreground: var(--foreground);
   --success-text: oklch(0.476 0.15 255);
   --ground: oklch(0.975 0.0015 106);
   --energy: oklch(0.782 0.158 72.3);
@@ -166,7 +165,6 @@
     --selected-tint: var(--color-neutral-300);
     --warning: var(--color-amber-800);
     --warning-text: oklch(0.421874 0.118216 46.201);
-    --warning-foreground: var(--background);
     --success-text: var(--success);
     --ground: var(--color-neutral-100);
     --energy: var(--color-amber-700);
@@ -212,7 +210,6 @@
     --selected-tint: color-mix(in srgb, var(--selected) 9%, transparent);
     --warning: oklch(0.83 0.12 80);
     --warning-text: var(--warning);
-    --warning-foreground: var(--background);
     --success-text: var(--success);
     --ground: oklch(0.16 0.003 286);
     --brain: oklch(0.75 0.13 293);
@@ -262,7 +259,6 @@
       --selected-tint: oklch(0.29 0 0);
       --warning: var(--color-amber-300);
       --warning-text: var(--color-amber-50);
-      --warning-foreground: var(--background);
       --success-text: var(--color-blue-50);
       --ground: var(--color-neutral-900);
       --energy: var(--color-amber-200);

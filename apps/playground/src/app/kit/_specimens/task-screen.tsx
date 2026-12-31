@@ -4,9 +4,9 @@ import { TaskHeaderMenu, type TaskSegment } from "@zoonk/learn/_components/task-
 import { TaskBody } from "@zoonk/learn/_components/task-layout";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { TaskFrame, type TaskFrameAside } from "@zoonk/learn/shell/task-frame";
-import { AskTutorIcon } from "@zoonk/player/questions/ask-tutor-face";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { MessageCircleQuestionMarkIcon } from "lucide-react";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
 
 const TITLE = "Why doesn't the electron fall in?";
@@ -68,7 +68,7 @@ export function AskBuddy() {
       size="lg"
       variant="outline"
     >
-      <AskTutorIcon />
+      <MessageCircleQuestionMarkIcon aria-hidden="true" />
       <span className="max-lg:hidden">Ask</span>
     </Button>
   );

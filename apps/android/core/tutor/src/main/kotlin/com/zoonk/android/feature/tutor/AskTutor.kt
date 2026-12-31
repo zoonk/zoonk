@@ -1,8 +1,9 @@
 package com.zoonk.android.feature.tutor
 
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -15,8 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,7 +32,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TooltipBox
-import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.pickedBorderColor
 import com.zoonk.android.ui.theme.zoonk
 
 /**
@@ -93,23 +92,14 @@ fun TutorAskButton(
                         liveRegion = LiveRegionMode.Polite
                     }
                 },
+            colors =
+                IconButtonDefaults.outlinedIconButtonColors(
+                    containerColor = if (nudged) MaterialTheme.zoonk.selectedTint else Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            border = BorderStroke(1.dp, if (nudged) pickedBorderColor() else MaterialTheme.colorScheme.outline),
         ) {
-            Icon(
-                painterResource(if (nudged) R.drawable.ic_contact_support_filled else R.drawable.ic_contact_support),
-                contentDescription = null,
-                Modifier
-                    .size(
-                        ASK_ICON_SIZE * glyphScale(),
-                    ).then(if (nudged) Modifier.questionInk(MaterialTheme.zoonk.warningForeground) else Modifier),
-                tint = if (nudged) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Icon(painterResource(R.drawable.ic_contact_support), contentDescription = null)
         }
     }
 }
-
-/** Fills the hole the bubble's symbol leaves for its question mark. */
-private fun Modifier.questionInk(ink: Color) =
-    drawBehind { drawCircle(ink, radius = size.width * 0.26f, center = Offset(size.width * 0.48f, size.height * 0.46f)) }
-
-/** The symbol keeps more room around its bubble than the web's icon, so it takes 28dp to look as large as its 24px. */
-private val ASK_ICON_SIZE = 28.dp

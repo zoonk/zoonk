@@ -21,7 +21,6 @@ extension ShapeStyle where Self == Color {
   }
   static var warning: Color { Color(.warning) }
   static var warningText: Color { Color(.warningText) }
-  static var warningForeground: Color { Color(.warningForeground) }
   static var brain: Color { Color(.brain) }
   static var brainText: Color { Color(.brainText) }
   static var energy: Color { Color(.energy) }

@@ -211,15 +211,10 @@ struct TutorAskControl: View {
         title
       } icon: {
         // The buddy's face with no name beside it reads as a picture of somebody, not as a way to ask.
-        Image(systemName: offers ? "questionmark.bubble.fill" : "questionmark.bubble")
-          .imageScale(.large)
-          .fontWeight(.semibold)
-          .symbolRenderingMode(.palette)
-          .foregroundStyle(
-            offers ? Color.warningForeground : Color.mutedForeground,
-            offers ? Color.warning : Color.mutedForeground)
+        Image(systemName: "questionmark.bubble")
       }
     }
+    .buttonTone(offers ? .soft : .neutral)
     .accessibilityLabel(spoken ?? title)
     .accessibilityInputLabels([ask, spoken ?? title])
   }

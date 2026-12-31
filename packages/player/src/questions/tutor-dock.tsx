@@ -13,11 +13,10 @@ import { BusyIcon, Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, MessageCircleQuestionMarkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
-import { AskTutorIcon } from "./ask-tutor-face";
 import { QuestionComposer } from "./lesson-question-composer";
 import { isAboutCheckedAnswer } from "./lesson-question-context";
 import { LessonQuestionNavigationContext } from "./lesson-question-navigation";
@@ -307,7 +306,10 @@ export function TutorAskButton({
           onClick={open}
           render={
             <Button
-              className="question-ask with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+              className={cn(
+                "question-ask with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0",
+                isOffering && "bg-selected-tint contrast-more:border-input border-transparent",
+              )}
               data-slot="question-ask"
               size="lg"
               type="button"
@@ -315,7 +317,7 @@ export function TutorAskButton({
             />
           }
         >
-          <AskTutorIcon offers={isOffering} />
+          <MessageCircleQuestionMarkIcon aria-hidden="true" />
           <span className="max-lg:hidden">{t("Ask")}</span>
           <span className="sr-only lg:hidden">{ask}</span>
         </TooltipTrigger>

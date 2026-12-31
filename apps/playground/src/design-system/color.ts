@@ -138,7 +138,7 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         meaning: "A pick's fill, as light as `muted`, in its line's place: never with a ring.",
         name: "selected-tint",
         tint: true,
-        use: "Under a picked answer, choice, card or toggle (`ANSWER_TONE.picked`, `ChoiceList`, `Toggle`).",
+        use: "Under a picked answer, choice, card or toggle (`ANSWER_TONE.picked`, `ChoiceList`, `Toggle`), and the ask button while it offers help.",
       },
       {
         meaning: "A check on a filled pick.",
@@ -190,13 +190,6 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         name: "warning-text",
         text: true,
         use: "A flag's chip, the one thing to improve.",
-      },
-      {
-        meaning: "What's drawn on solid amber.",
-        name: "warning-foreground",
-        on: "warning",
-        text: true,
-        use: "The question mark in the ask bubble once the learner looks stuck.",
       },
       {
         avoid: "Anything that isn't Brain Power.",

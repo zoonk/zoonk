@@ -34,7 +34,6 @@
     "./preview/visit-choices": "./src/preview/visit-choices.tsx",
     "./questions/ask-call-tutor-button": "./src/questions/ask-call-tutor-button.tsx",
     "./questions/ask-tutor": "./src/questions/ask-tutor.tsx",
-    "./questions/ask-tutor-face": "./src/questions/ask-tutor-face.tsx",
     "./questions/call-tutor-drawer": "./src/questions/call-tutor-drawer.tsx",
     "./questions/example-tutor": "./src/questions/example-tutor.ts",
     "./questions/item-tutor": "./src/questions/item-tutor.tsx",

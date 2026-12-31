@@ -26,7 +26,6 @@ export const PALETTE_TOKENS = [
   "destructive-text",
   "warning",
   "warning-text",
-  "warning-foreground",
   "brain",
   "brain-text",
   "energy",

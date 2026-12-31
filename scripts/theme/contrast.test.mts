@@ -249,12 +249,6 @@ const FILLS: { fill: string; modes?: Mode[]; share: number; text: string; where:
   { fill: "brain-text", share: 1, text: "background", where: "the earned missions reward" },
   { fill: "secondary", share: 1, text: "foreground", where: "a secondary button's label" },
   {
-    fill: "warning",
-    share: 1,
-    text: "warning-foreground",
-    where: "the ask bubble's question mark",
-  },
-  {
     fill: "destructive",
     modes: ["dark", "darkMoreContrast"],
     share: 0.3,
