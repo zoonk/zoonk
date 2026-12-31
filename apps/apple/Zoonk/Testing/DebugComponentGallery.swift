@@ -1201,7 +1201,7 @@
             "```java\nclass Exportador extends Servico {\n  Exportador() { Compactador c = new Compactador(); }\n}\n```"
           ), action: {})
 
-        CodeBlock(code: Self.program, language: "javascript")
+        CodeBlock(FencedCode(code: Self.program, language: "javascript"))
           .environment(\.horizontalSizeClass, .regular)
       }
       .padding(.vertical, 8)

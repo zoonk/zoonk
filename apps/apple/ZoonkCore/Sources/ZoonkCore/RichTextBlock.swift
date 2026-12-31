@@ -7,9 +7,9 @@ public struct RichInline {
   public var spoken: String?
   /// A text that is one code block, such as an option that is a program: a view with room draws it
   /// as a `CodeSnippet`, and `text` reads it on one line.
-  public var snippet: CodeFence?
+  public var snippet: FencedCode?
 
-  public init(text: AttributedString, spoken: String? = nil, snippet: CodeFence? = nil) {
+  public init(text: AttributedString, spoken: String? = nil, snippet: FencedCode? = nil) {
     self.text = text
     self.spoken = spoken
     self.snippet = snippet
@@ -43,7 +43,7 @@ public enum RichTextBlock: Equatable {
   /// block or an example's frame number on; `start` is nil for bullets.
   case list(items: [String], start: Int?)
   case table(header: [String], alignments: [ColumnAlignment], rows: [[String]])
-  case code(code: String, language: String?)
+  case code(FencedCode)
 
   public var scrollsSideways: Bool {
     switch self {
@@ -62,7 +62,7 @@ public enum RichTextBlock: Equatable {
 
     while index < lines.count {
       if let fence = CodeFence.read(lines, at: index) {
-        blocks.append(.code(code: fence.code, language: fence.language))
+        blocks.append(.code(fence.block))
         previous = nil
         index = fence.end
         continue
@@ -83,6 +83,23 @@ public enum RichTextBlock: Equatable {
     }
 
     return blocks
+  }
+
+  /// Main's `splitAtFigures`: a text that ends in code or tables, as its words and what they're
+  /// about, for a wide screen to set side by side. Nil for any other text.
+  public static func splitAtFigures(_ text: String) -> (words: String, figures: String)? {
+    let lines = Self.lines(text)
+    guard
+      let start = lines.indices.first(where: {
+        CodeFence.read(lines, at: $0) != nil || Table(lines: lines, at: $0) != nil
+      })
+    else { return nil }
+
+    let words = lines[..<start].joined(separator: "\n")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    let figures = lines[start...].joined(separator: "\n")
+
+    return !words.isEmpty && parse(figures).allSatisfy(\.scrollsSideways) ? (words, figures) : nil
   }
 
   public static var orderedItem: Regex<(Substring, Substring, Substring)> {

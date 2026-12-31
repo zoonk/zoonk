@@ -113,9 +113,7 @@
         }
       }
     },
-    "Back" : {
-
-    },
+    "Back" : {},
     "Cancel" : {
       "comment" : "Closes a sheet that edits a text, without saving it"
     },
@@ -152,15 +150,11 @@
     "Line %lld: blank" : {
       "comment" : "Read by screen readers for an empty line of a program."
     },
-    "Missing: %@" : {
-
-    },
+    "Missing: %@" : {},
     "No characters left" : {
       "comment" : "VoiceOver: a text field took all the characters it can"
     },
-    "Right answer: %@" : {
-
-    },
+    "Right answer: %@" : {},
     "Save" : {
       "comment" : "Saves the text edited in a sheet"
     },
@@ -187,9 +181,7 @@
     "This question comes back another day to make sure." : {
       "comment" : "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."
     },
-    "Tomorrow" : {
-
-    },
+    "Tomorrow" : {},
     "Try again" : {
       "comment" : "Loads a page that didn't load again"
     },
@@ -213,6 +205,9 @@
     },
     "you@example.com" : {
       "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
+    },
+    "Copied" : {
+      "comment" : "The button on a block of program code, right after it copied the code."
     }
   },
   "version" : "1.0"

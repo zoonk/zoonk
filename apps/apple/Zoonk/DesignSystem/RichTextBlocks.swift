@@ -40,16 +40,20 @@ struct RichTextBlocks: View {
   let marks: RichTextMarks?
   /// For the words only, as main's heading holds a question's paragraphs and not its code.
   let wordTraits: AccessibilityTraits
+  /// Its code has a button that copies it, for what someone takes to their own editor.
+  let canCopy: Bool
   let inline: (String) -> RichInline
 
   init(
     _ text: String, mark: String? = nil, marks: RichTextMarks? = nil,
-    wordTraits: AccessibilityTraits = [], inline: @escaping (String) -> RichInline
+    wordTraits: AccessibilityTraits = [], canCopy: Bool = false,
+    inline: @escaping (String) -> RichInline
   ) {
     self.text = text
     self.mark = mark
     self.marks = marks
     self.wordTraits = wordTraits
+    self.canCopy = canCopy
     self.inline = inline
   }
 
@@ -73,12 +77,22 @@ struct RichTextBlocks: View {
             .accessibilityAddTraits(wordTraits)
         case .table(let header, let alignments, let rows):
           RichTable(header: header, alignments: alignments, rows: rows, inline: inline)
-        case .code(let code, let language):
-          CodeBlock(code: code, language: language)
+        case .code(let code):
+          if output(at: index, in: blocks) == nil {
+            CodeBlock(code, output: output(at: index + 1, in: blocks), canCopy: canCopy)
+          }
         }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// What a terminal prints goes with the commands right above it.
+  private func output(at index: Int, in blocks: [RichTextBlock]) -> String? {
+    guard blocks.indices.contains(index), index > 0, case .code(let output) = blocks[index],
+      output.isOutput, case .code(let above) = blocks[index - 1], above.commands != nil
+    else { return nil }
+    return output.code
   }
 
   private func list(
