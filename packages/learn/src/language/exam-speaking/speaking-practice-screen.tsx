@@ -5,203 +5,170 @@ import {
   type UnitCall,
   type UnitCalls,
 } from "@zoonk/core/language/conversations/call-page-contract";
-import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
-import { Button } from "@zoonk/ui/components/button";
-import { PencilIcon, PhoneIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { GraduationCapIcon, HistoryIcon, PencilIcon, TimerIcon } from "lucide-react";
+import { useExtracted, useFormatter } from "next-intl";
+import { toHelpLimit, useLimitSentence } from "../../_components/comes-back-words";
+import { CoverShelf } from "../../_components/cover";
+import { CoverFrame } from "../../_components/cover-frame";
+import { EnterLink } from "../../_components/enter-button";
+import { HeldCover } from "../../_components/held-cover";
 import {
-  ListGroup,
-  ListRowBody,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowIconLink,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "../../_components/list-group";
-import {
-  Page,
-  PageSection,
-  PageSectionHeader,
-  PageSectionTitle,
-  PageTitle,
-} from "../../_components/page";
+  type CallLimit,
+  needsAccount,
+  useCallLimitLine,
+  useLiveLimit,
+} from "../../_components/help-limit-notice";
+import { ListGroup, ListRowIconLink } from "../../_components/list-group";
+import { Page, PageTitle } from "../../_components/page";
 import { LearnPageBar } from "../../shell/learn-bar";
-import { PageWithAside } from "../../shell/learn-shell";
-import { CallLimitReason } from "../conversation/call-limit-message";
-import { CallsPaused } from "../conversation/calls-paused";
-import { SpeakingMockCard } from "../progress/speaking-mock-card";
-import { SpeakingPaperSection } from "./speaking-paper-section";
-import { useTaskMinutes } from "./speaking-task-row";
-import { type HistoryProps, YourCalls } from "./your-calls";
+import { useCallLimitTitle } from "../conversation/call-limit-message";
+import { useRefusalCopy } from "../conversation/call-refusal-copy";
+import { useSpeakingMockTitle } from "../conversation/conversation-labels";
+import { useUnitCallName } from "../conversation/use-unit-call-name";
 
 type Preview = (source: CallSource) => string;
 
-const SHOWN_UNITS = 5;
+const SUBJECT = { kind: "conversation" } as const;
 
-function CallRow({ unit, href, lengths }: { unit: UnitCall; href: string; lengths?: number[] }) {
-  const minutes = useTaskMinutes();
+function useCallWords() {
+  const t = useExtracted();
+  const callName = useUnitCallName();
 
-  const label = lengths?.length
-    ? minutes({ max: Math.max(...lengths), min: Math.min(...lengths) })
-    : null;
+  return (unit: UnitCall | null) => {
+    if (!unit) {
+      return { line: null, title: t("What do you want to talk about?") };
+    }
+
+    return {
+      line: unit.situation,
+      title: unit.character ? callName({ characterName: unit.character }).title : unit.title,
+    };
+  };
+}
+
+function HeldCallLine({ limit }: { limit: CallLimit }) {
+  const sentence = useLimitSentence();
+  const title = useCallLimitTitle(limit);
+  const words = useCallLimitLine(limit);
 
   return (
-    <ListRowLink href={href}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <PhoneIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{unit.title}</ListRowTitle>
-          {unit.character && (
-            <ListRowDescription>
-              {[unit.character, unit.role].filter(Boolean).join(" · ")}
-            </ListRowDescription>
-          )}
-        </ListRowContent>
-        {label && <ListRowTrailing className="font-sans">{label}</ListRowTrailing>}
-      </ListRowBody>
-    </ListRowLink>
+    <span className={words.provisional ? "invisible" : undefined}>
+      {sentence({ ...words, title })}
+    </span>
   );
 }
 
-function SituationLink({ href, saved, title }: { href: string; saved?: boolean; title: string }) {
-  const Icon = saved ? PhoneIcon : PencilIcon;
-
-  return <ListRowIconLink href={href} icon={<Icon />} title={title} />;
-}
-
-function Choices({ calls, preview }: { calls: UnitCalls; preview: Preview }) {
+function CallCover({
+  calls: { call, current },
+  limit,
+  preview,
+}: {
+  calls: UnitCalls;
+  limit: CallLimit | null;
+  preview: Preview;
+}) {
   const t = useExtracted();
-  const [shown, setShown] = useState(SHOWN_UNITS);
-  const { current, earlier, personal } = calls;
-  const unitHref = (chapterId: string) => preview({ chapterId, kind: "practice" });
+  const { callsPaused } = useRefusalCopy();
+  const { line, title } = useCallWords()(current);
+
+  if (call.paused) {
+    return <CoverFrame line={callsPaused.text} subject={SUBJECT} title={callsPaused.title} />;
+  }
+
+  if (limit) {
+    const held = toHelpLimit(limit);
+
+    return (
+      <HeldCover
+        limit={held}
+        line={needsAccount(held) ? line : <HeldCallLine limit={limit} />}
+        subject={SUBJECT}
+        title={title}
+      />
+    );
+  }
 
   return (
-    <>
-      <PageSection>
-        {!calls.call.paused && !calls.call.limit && (
-          <PageSectionHeader>
-            <PageSectionTitle>{t("Call now")}</PageSectionTitle>
-          </PageSectionHeader>
+    <CoverFrame line={line} subject={SUBJECT} title={title}>
+      <EnterLink
+        aria-description={title}
+        href={preview(
+          current ? { chapterId: current.chapterId, kind: "practice" } : { kind: "personal" },
         )}
-        <ListGroup>
-          {current && (
-            <CallRow
-              unit={current}
-              href={unitHref(current.chapterId)}
-              lengths={calls.call.minutes}
-            />
-          )}
-          <SituationLink href={preview({ kind: "personal" })} title={t("Choose a situation")} />
-          {personal && (
-            <SituationLink
-              saved
-              href={preview({ kind: "personal", scenarioId: personal.scenarioId })}
-              title={personal.title}
-            />
-          )}
-        </ListGroup>
-      </PageSection>
-      {earlier.length > 0 && (
-        <PageSection>
-          <PageSectionHeader>
-            <PageSectionTitle>{t("Earlier units")}</PageSectionTitle>
-          </PageSectionHeader>
-          <ListGroup>
-            {earlier.slice(0, shown).map((unit) => (
-              <CallRow key={unit.chapterId} unit={unit} href={unitHref(unit.chapterId)} />
-            ))}
-          </ListGroup>
-          {earlier.length > shown && (
-            <Button
-              className="self-start"
-              variant="outline"
-              size="sm"
-              onClick={() => setShown(shown + SHOWN_UNITS)}
-            >
-              {t("Show more")}
-            </Button>
-          )}
-        </PageSection>
-      )}
-    </>
+        size="lg"
+      >
+        {t({
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
+        })}
+      </EnterLink>
+    </CoverFrame>
   );
 }
 
 export function SpeakingPracticeScreen({
   backHref,
   calls,
-  history,
-  more,
-  openTask,
-  paper,
+  callsHref,
+  examHref,
   preview,
-  resultHref,
-}: HistoryProps & {
+}: {
   backHref: string;
   calls: UnitCalls;
-  openTask: string | null;
-  paper: SpeakingPaperView | null;
+  callsHref: string;
+  examHref: string;
   preview: Preview;
 }) {
   const t = useExtracted();
-  const { call, mock } = calls;
-  const choices = <Choices calls={calls} preview={preview} />;
+  const format = useFormatter();
+  const mockTitle = useSpeakingMockTitle();
+  const limit = useLiveLimit(calls.call.limit);
+  const canCall = !calls.call.paused && !limit;
 
   return (
-    <PageWithAside
-      asideLabel={t("Your calls")}
-      aside={
-        history.items.length > 0 ? (
-          <YourCalls
-            history={history}
-            key={history.items[0]?.conversationId}
-            more={more}
-            resultHref={resultHref}
-          />
-        ) : null
-      }
-    >
-      <article className="flex min-w-0 flex-col">
-        <LearnPageBar back={{ href: backHref }} root title={t("Speaking")} />
-        <Page>
-          <PageTitle>{t("Speaking")}</PageTitle>
-          {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}
-          {paper ? (
-            <SpeakingPaperSection
-              title={t("Speaking exam")}
-              key={openTask}
-              openTask={openTask}
-              paper={paper}
-              taskHref={(task) => preview({ kind: "examSpeaking", task })}
-              resultHref={resultHref}
-              pausedAtHub={call.paused}
-            >
-              {choices}
-            </SpeakingPaperSection>
-          ) : (
-            <>
-              {call.paused && <CallsPaused />}
-              {choices}
-            </>
-          )}
-          {mock && (
-            <SpeakingMockCard
-              exam={mock}
-              href={preview({ kind: "speakingMock" })}
-              paused={call.paused}
-              showPause={false}
+    <article className="flex min-w-0 flex-col">
+      <LearnPageBar back={{ href: backHref }} root title={t("Speaking")} />
+      <Page>
+        <PageTitle>{t("Speaking")}</PageTitle>
+        <CoverShelf>
+          <CallCover calls={calls} limit={limit} preview={preview} />
+        </CoverShelf>
+        <ListGroup className="empty:hidden">
+          {canCall && calls.current && (
+            <ListRowIconLink
+              href={preview({ kind: "personal" })}
+              icon={<PencilIcon />}
+              title={t({
+                description:
+                  "A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.",
+                message: "Choose another topic",
+              })}
             />
           )}
-        </Page>
-      </article>
-    </PageWithAside>
+          {calls.hasPaper && (
+            <ListRowIconLink
+              href={examHref}
+              icon={<GraduationCapIcon />}
+              title={t("Speaking exam")}
+            />
+          )}
+          {canCall && calls.mock && (
+            <ListRowIconLink
+              href={preview({ kind: "speakingMock" })}
+              icon={<TimerIcon />}
+              title={mockTitle(calls.mock)}
+            />
+          )}
+          {calls.finished > 0 && (
+            <ListRowIconLink
+              href={callsHref}
+              icon={<HistoryIcon />}
+              title={t("Your calls")}
+              trailing={format.number(calls.finished)}
+            />
+          )}
+        </ListGroup>
+      </Page>
+    </article>
   );
 }

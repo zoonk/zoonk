@@ -28,8 +28,7 @@ enum class LearnKind(
     /** lucide Swords, SF figure.fencing. */
     Challenge(R.drawable.ic_swords),
 
-    /** lucide MessagesSquare, SF bubble.left.and.bubble.right. */
-    Conversation(R.drawable.ic_forum),
+    Conversation(PlaceIcon.Speaking.icon),
 
     /** lucide PenLine, SF pencil.line. */
     Essay(R.drawable.ic_pencil_line),

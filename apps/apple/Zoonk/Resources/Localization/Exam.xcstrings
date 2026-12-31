@@ -113,9 +113,6 @@
     "A good night’s sleep" : {
       "comment" : "Checklist"
     },
-    "A short speaking test with an examiner. After it, an estimated band for each criterion." : {
-      "comment" : "What the IELTS speaking mock is"
-    },
     "A wrong answer cancels a right one" : {
       "comment" : "Net scoring"
     },
@@ -140,24 +137,18 @@
     "Continue" : {
       "comment" : "A running mock"
     },
-    "Date to be confirmed" : {
-
-    },
+    "Date to be confirmed" : {},
     "Day %lld" : {
       "comment" : "An exam day"
     },
-    "Day not set yet" : {
-
-    },
+    "Day not set yet" : {},
     "Did you pass?" : {
       "comment" : "Asks whether the learner passed"
     },
     "Each right answer counts one point" : {
       "comment" : "Raw scoring"
     },
-    "Easy questions count more" : {
-
-    },
+    "Easy questions count more" : {},
     "Estimated dates" : {
       "comment" : "Tag after estimated exam dates"
     },
@@ -194,9 +185,6 @@
     },
     "How the score works" : {
       "comment" : "The exam's scoring"
-    },
-    "IELTS speaking mock" : {
-      "comment" : "A speaking mock's name"
     },
     "In %lld days" : {
       "comment" : "Under an exam's days, in its last 30: how long until it"
@@ -244,9 +232,6 @@
     "Photo ID and your registration card" : {
       "comment" : "Checklist"
     },
-    "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion." : {
-      "comment" : "What the TOEFL speaking mock is"
-    },
     "Result saved: %@. Thank you for telling us." : {
       "comment" : "A reported result"
     },
@@ -271,9 +256,7 @@
     "Start" : {
       "comment" : "[start-button] Starts the speaking mock exam"
     },
-    "Take a mock exam" : {
-
-    },
+    "Take a mock exam" : {},
     "That didn’t go through. Try again in a moment." : {
       "comment" : "Changing the date failed\nSaving the result failed"
     },
@@ -318,18 +301,13 @@
     "Today" : {
       "comment" : "The exam is today"
     },
-    "TOEFL speaking mock" : {
-      "comment" : "A speaking mock's name"
-    },
     "Tomorrow" : {
       "comment" : "The exam is tomorrow"
     },
     "Use %@" : {
       "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'\n[date-button] The date the plan will use"
     },
-    "We’ll tell you the day once it’s set." : {
-
-    },
+    "We’ll tell you the day once it’s set." : {},
     "What you may use: %@" : {
       "comment" : "The tools the exam allows"
     },
@@ -342,12 +320,8 @@
     "When the gates close and the exam starts" : {
       "comment" : "Checklist"
     },
-    "When you’re not sure, leave it blank: those answers cost more than they earn." : {
-
-    },
-    "When you’re not sure, still answer: those answers earn points." : {
-
-    },
+    "When you’re not sure, leave it blank: those answers cost more than they earn." : {},
+    "When you’re not sure, still answer: those answers earn points." : {},
     "Yes" : {
       "comment" : "[pass-option] Passed"
     },

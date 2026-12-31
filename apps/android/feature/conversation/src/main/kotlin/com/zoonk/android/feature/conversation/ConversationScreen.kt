@@ -70,6 +70,14 @@ interface ConversationExits {
     fun open(route: AppRoute)
 }
 
+/** Another call in this one's place, so leaving it leads where this one was opened from. */
+internal fun ConversationExits.replace(route: AppRoute) {
+    close()
+    open(route)
+}
+
+internal fun ConversationExits.openResult(conversationId: UUID) = replace(AppRoute.Conversation(conversationId.toString()))
+
 @Composable
 internal fun rememberConversationExits(navigator: AppNavigator): ConversationExits =
     remember(navigator) {
@@ -97,7 +105,7 @@ fun ConversationScreen(
         NotFound(exits)
         return
     }
-    ConversationEntry(id, app, exits, ask, from = route.from, mock = route.mock)
+    ConversationEntry(id, app, exits, ask, mock = route.mock)
 }
 
 /** With [startWith], the call starts as soon as it's read, from the tap that opened it (a checkpoint's Start). */
@@ -108,7 +116,6 @@ internal fun ConversationEntry(
     exits: ConversationExits,
     ask: @Composable (TutorScope.Call) -> Unit,
     startWith: Boolean? = null,
-    from: String? = null,
     mock: String? = null,
     expected: LanguageConversationIntro? = null,
     preview: CallPage? = null,
@@ -139,7 +146,6 @@ internal fun ConversationEntry(
         exits,
         ask,
         startWith,
-        fromExam = from == FROM_EXAM,
         fromMock = mock != null,
         expected = expected,
         preview = preview,
@@ -153,7 +159,6 @@ internal fun ConversationContent(
     exits: ConversationExits,
     ask: @Composable (TutorScope.Call) -> Unit,
     startWith: Boolean? = null,
-    fromExam: Boolean = false,
     fromMock: Boolean = false,
     expected: LanguageConversationIntro? = null,
     preview: CallPage? = null,
@@ -183,7 +188,7 @@ internal fun ConversationContent(
         }
 
         is LoadState.Loaded -> {
-            Conversation(state.value, model, speech, exits, ask, startWith, fromExam, fromMock, expected, preview)
+            Conversation(state.value, model, speech, exits, ask, startWith, fromMock, expected, preview)
         }
     }
 }
@@ -196,7 +201,6 @@ private fun Conversation(
     exits: ConversationExits,
     ask: @Composable (TutorScope.Call) -> Unit,
     startWith: Boolean?,
-    fromExam: Boolean,
     fromMock: Boolean,
     expected: LanguageConversationIntro?,
     preview: CallPage?,
@@ -229,25 +233,16 @@ private fun Conversation(
 
     val examTask = conversation.examTask
     val goalId = conversation.goalId
+    val next = examTask?.takeIf { it.sectionId == null }?.nextTask
     val resultActions =
         ResultActions(
             onClose = exits::close,
             nextTask =
-                examTask
-                    ?.takeIf { it.sectionId == null }
-                    ?.nextTask
-                    ?.let { next ->
-                        {
-                            exits.close()
-                            exits.open(
-                                if (fromExam && goalId != null) {
-                                    AppRoute.Call("examSpeaking", goalId.toString(), task = next, from = FROM_EXAM)
-                                } else {
-                                    AppRoute.Speaking(task = next)
-                                },
-                            )
-                        }
-                    },
+                if (goalId == null || next == null) {
+                    null
+                } else {
+                    { exits.replace(AppRoute.Call("examSpeaking", goalId.toString(), task = next)) }
+                },
         )
 
     if (result != null) {
@@ -371,7 +366,15 @@ private fun Conversation(
             }
             if (examTask != null) {
                 val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
-                ExamTaskIntro(conversation, examTask, prepStartedAt, model::startPrep, exits::close, actions = action)
+                ExamTaskIntro(
+                    conversation,
+                    examTask,
+                    prepStartedAt,
+                    model::startPrep,
+                    exits::close,
+                    lastResult = { preview?.speakingTask?.let { lastResult(it, exits::openResult) } },
+                    actions = action,
+                )
             } else {
                 CallIntro(intro, onClose = exits::close, actions = action, objectives = conversation.objectives)
             }
@@ -410,8 +413,6 @@ private fun Conversation(
         }
     }
 }
-
-private const val FROM_EXAM = "exam"
 
 /**
  * A task of a mock still running has no result to show until the mock ends: it goes back to the mock, which opened it, or

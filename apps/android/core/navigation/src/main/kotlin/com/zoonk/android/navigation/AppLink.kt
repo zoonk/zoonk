@@ -178,18 +178,17 @@ object AppLink {
                         val scenario = query["scenarioId"]
                         if (listOfNotNull(goal, chapter, scenario).any { !uuid.matches(it) }) return null
                         if (kind != "practice" && goal == null) return null
-                        val from = query["from"]
                         when (kind) {
-                            "practice" -> AppRoute.Call(kind, goal, chapter ?: return null, from = from)
+                            "practice" -> AppRoute.Call(kind, goal, chapter ?: return null)
                             "personal" -> AppRoute.Call(kind, goal, scenarioId = scenario)
-                            "speakingMock" -> AppRoute.Call(kind, goal, from = from)
-                            "examSpeaking" -> AppRoute.Call(kind, goal, task = query["task"] ?: return null, from = from)
+                            "speakingMock" -> AppRoute.Call(kind, goal)
+                            "examSpeaking" -> AppRoute.Call(kind, goal, task = query["task"] ?: return null)
                             else -> null
                         }
                     }
 
                     "speaking" -> {
-                        AppRoute.Speaking(task = query["task"])
+                        AppRoute.Speaking
                     }
 
                     "settings" -> {
@@ -379,7 +378,7 @@ object AppLink {
                     }
 
                     "conversation" -> {
-                        AppRoute.Conversation(conversationId = second, from = query["from"], mock = query["mock"])
+                        AppRoute.Conversation(conversationId = second, mock = query["mock"])
                     }
 
                     "explain" -> {
@@ -408,6 +407,14 @@ object AppLink {
 
                     "m" -> {
                         AppRoute.SharedMindMap(code = second)
+                    }
+
+                    "speaking" -> {
+                        when (second) {
+                            "calls" -> AppRoute.YourCalls
+                            "exam" -> AppRoute.SpeakingExam
+                            else -> null
+                        }
                     }
 
                     "mind-maps" -> {

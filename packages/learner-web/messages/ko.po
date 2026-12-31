@@ -1636,6 +1636,8 @@ msgid "Mock exam"
 msgstr "모의고사"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -3189,6 +3191,16 @@ msgstr "테스트할 레벨 선택"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "테스트 보기"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "내 대화"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "말하기 시험"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"
