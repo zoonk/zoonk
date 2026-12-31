@@ -99,7 +99,7 @@ final class FocusTestPhaseTests: XCTestCase {
       status: status, focusTest: focusTest, next: next, labels: .trueFalse, opening: opening)
   }
 
-  private let offer = #"{"minutes":6,"questions":6}"#
+  private let offer = #"{"length":"quick","minutes":6,"questions":6}"#
   private let checkpoint = #"{"focus":null,"fromEarlierAnswers":false,"lessonsSkipped":4}"#
 
   private func sitting(answered: Int, id: String = "sitting-1") -> String {
@@ -107,10 +107,10 @@ final class FocusTestPhaseTests: XCTestCase {
   }
 
   private func focusTest(
-    sitting: String = "null", offer: String = "null", checkpoint: String = "null"
+    sitting: String = "null", offer: String = "", checkpoint: String = "null"
   ) throws -> FocusTest {
     let json = #"""
-      {"checkpoint":\#(checkpoint),"offer":\#(offer),
+      {"checkpoint":\#(checkpoint),"offers":[\#(offer)],
       "sitting":\#(sitting),"subjects":[],"suggestsFocus":true}
       """#
 

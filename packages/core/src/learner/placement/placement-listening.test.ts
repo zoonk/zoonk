@@ -3,6 +3,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { askPlacement } from "../_test-utils/exam-test-goal";
@@ -36,12 +37,12 @@ async function answerEveryQuestion({
 }: {
   asked?: string[];
   goalId: string;
-}): Promise<{ asked: string[]; status: string | null }> {
+}): Promise<{ asked: string[] }> {
   const placement = await askPlacement(goalId);
   const next = placement?.next;
 
   if (!next || asked.length >= MAX_QUESTIONS) {
-    return { asked, status: placement?.status ?? null };
+    return { asked };
   }
 
   await answerPlacementQuestion({
@@ -57,8 +58,8 @@ async function answerEveryQuestion({
 }
 
 describe("placement on an exam whose listening is practiced only with recordings", () => {
-  it("never asks or waits for a listening skill, and is done once the rest is placed", async () => {
-    const { goal, listeningSkills, reading } = await setup();
+  it("never asks a listening skill or has questions written for it", async () => {
+    const { goal, listeningSkills, reading, user } = await setup();
     const listening = new Set(listeningSkills.map((skill) => skill.id));
 
     await db
@@ -66,10 +67,16 @@ describe("placement on an exam whose listening is practiced only with recordings
       .set({ placementPreparedAt: new Date() })
       .where(eq(tables.plans.goalId, goal.id));
 
-    const { asked, status } = await answerEveryQuestion({ goalId: goal.id });
+    const { asked } = await answerEveryQuestion({ goalId: goal.id });
 
     expect(asked).toStrictEqual([reading.id]);
-    expect(status).toBe("done");
+
+    await expect(listOwed(user.id)).resolves.toContainEqual(
+      expect.objectContaining({
+        input: expect.objectContaining({ skillIds: [reading.id] }),
+        kind: "preparePlacementItems",
+      }),
+    );
 
     const placement = await getGoalPlacement({ goalId: goal.id });
 

@@ -4,8 +4,8 @@ import { type CompanyProduct } from "../../companies/get-company-editor";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { academyCourseHide, academyCourseSet, academyCourseShow } from "./academy-course";
-import { academyShelfCourses, academyShelfSet } from "./academy-shelf";
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
+import { brandTopicCreate, brandTopicRemoval, brandTopicSet } from "./brand-topics";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
 import { documentArchive, documentCreate, documentSet } from "./company-documents";
 import { buddyAnswerCreate, explanationCreate, questionCreate } from "./company-lesson-parts";
@@ -38,8 +38,12 @@ import { lessonSetScreens } from "./lesson-screens/handler";
 import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
 import { levelTestSet } from "./level-test";
 import { mindMapSet } from "./mind-map";
+import { openingLineCourses } from "./opening-line-courses";
+import { pageCourseOrder, pageProductOrder, pageTopicOrder, productUseOrder } from "./page-orders";
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
+import { productUseCreate, productUseRemoval, productUseSet, productWordSet } from "./product-page";
+import { productPictureSet } from "./product-picture";
 import { pronunciationSet } from "./pronunciation";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
@@ -139,6 +143,7 @@ export const FIX_HANDLERS = [
   productCreate,
   productArchive.archive,
   productArchive.restore,
+  productPictureSet,
   courseRelease,
   lessonRewrite,
   courseCreate,
@@ -158,12 +163,24 @@ export const FIX_HANDLERS = [
   findingsLeave,
   openingCreate,
   openingSet,
+  openingLineCourses,
   problemSet,
   academyCourseSet,
   academyCourseHide,
   academyCourseShow,
-  academyShelfSet,
-  academyShelfCourses,
+  brandTopicCreate,
+  brandTopicSet,
+  brandTopicRemoval.remove,
+  brandTopicRemoval.putBack,
+  pageCourseOrder,
+  pageTopicOrder,
+  pageProductOrder,
+  productWordSet,
+  productUseCreate,
+  productUseSet,
+  productUseRemoval.remove,
+  productUseRemoval.putBack,
+  productUseOrder,
   buddyAnswerCreate,
   buddyAnswerRemoval.remove,
   buddyAnswerRemoval.putBack,

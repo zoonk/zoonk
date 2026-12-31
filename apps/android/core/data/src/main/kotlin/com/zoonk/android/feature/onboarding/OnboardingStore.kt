@@ -48,6 +48,7 @@ import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
@@ -170,7 +171,7 @@ private const val MAX_UPLOAD_BYTES = 20L * 1024 * 1024
 
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
-/** What a goal still owes before Today shows its day (main's `readOnboardingLeft`); its questions never hold it. */
+/** What a goal still owes before Learn shows its day (main's `readOnboardingLeft`); its questions never hold it. */
 enum class OnboardingLeft { Reveal, Test, Result }
 
 fun PathOnboarding.left(): OnboardingLeft? =
@@ -396,7 +397,7 @@ class OnboardingStore(
 
     /**
      * A Library course as the learner's goal, which opens its setup while that still asks something
-     * and Today otherwise; a visitor starts as a guest, and a goal already on the course comes back.
+     * and Learn otherwise; a visitor starts as a guest, and a goal already on the course comes back.
      */
     suspend fun startCourse(
         courseId: String,
@@ -572,13 +573,7 @@ class OnboardingStore(
             return WriteOutcome.Refused(Refusal.Unsupported)
         }
         return attach { session ->
-            val extension =
-                UPLOAD_EXTENSION
-                    .find(sent.name.trim())
-                    ?.value
-                    ?.lowercase()
-                    .orEmpty()
-            val pathname = "sources/${session.accountId}/${UUID.randomUUID()}$extension"
+            val pathname = sent.uploadPathname(session)
             api.uploadFile(session, pathname, sent)
             api.attach(
                 session,
@@ -690,12 +685,15 @@ class OnboardingStore(
         }
 
     /**
-     * Opens an exam's Focus test sitting, whose questions turn on in sessions as the plan and Today say, or a course's
+     * Opens an exam's Focus test sitting, whose questions turn on in sessions as the plan and Learn say, or a course's
      * test taken from the plan.
      */
-    suspend fun startPlacementSitting(goalId: String): WriteOutcome<Placement> =
+    suspend fun startPlacementSitting(
+        goalId: String,
+        length: PlacementLength? = null,
+    ): WriteOutcome<Placement> =
         request(setOf(DataDomain.Goals), replacing = { listOf(placements[goalId].replacing(it)) }) {
-            api.startPlacementSitting(it, goalId)
+            api.startPlacementSitting(it, goalId, length)
         }
 
     /**
@@ -975,4 +973,15 @@ internal fun courseStartBody(
         null -> {}
     }
     put("timeZone", timeZone)
+}
+
+/** A new name in the learner's own folder, with the file's extension. */
+internal fun PickedFile.uploadPathname(session: AuthenticatedSession): String {
+    val extension =
+        UPLOAD_EXTENSION
+            .find(name.trim())
+            ?.value
+            ?.lowercase()
+            .orEmpty()
+    return "sources/${session.accountId}/${UUID.randomUUID()}$extension"
 }

@@ -31,14 +31,23 @@ export function ChoiceStepLayout({
   onSelect,
   options,
   question,
+  reading,
   selectedKey,
 }: {
   context?: string | null;
   image?: ExerciseImage | null;
   result?: StepResult;
   onSelect: (key: string) => void;
-  options: readonly { isCorrect: boolean; key: string; text: string }[];
+  options: readonly {
+    /** Drawn in place of the text alone. */
+    content?: React.ReactNode;
+    isCorrect: boolean;
+    key: string;
+    text: string;
+  }[];
   question?: string | null;
+  /** The context as this screen draws it, when it's what the learner came to read. */
+  reading?: React.ReactNode;
   selectedKey: string | null;
 }) {
   const { data, question: asked } = splitQuestionData(question ?? "");
@@ -46,7 +55,7 @@ export function ChoiceStepLayout({
   const support = (image || context || data) && (
     <div className="flex flex-col gap-3 lg:gap-4">
       {image && <ChoiceStepImage image={image} />}
-      {context && <ContextText>{context}</ContextText>}
+      {reading ?? (context && <ContextText>{context}</ContextText>)}
       {data && <ContextText>{data}</ContextText>}
     </div>
   );
@@ -64,7 +73,9 @@ export function ChoiceStepLayout({
           pickedCorrect={result?.result.isCorrect}
           onSelect={onSelect}
           options={options.map((option) => ({
-            content: <PlayerChoiceSceneOptionText>{option.text}</PlayerChoiceSceneOptionText>,
+            content: option.content || (
+              <PlayerChoiceSceneOptionText>{option.text}</PlayerChoiceSceneOptionText>
+            ),
             isCorrect: option.isCorrect,
             key: option.key,
           }))}

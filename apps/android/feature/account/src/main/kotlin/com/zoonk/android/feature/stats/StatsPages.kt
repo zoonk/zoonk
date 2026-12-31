@@ -64,8 +64,10 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
@@ -354,17 +356,16 @@ private fun LevelProgression(
 
         NextStep(level, nextBelt)
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val next = level.nextBelt
-            SectionHeader(
-                stringResource(R.string.stats_belts),
-                detail =
-                    if (nextBelt != null && next != null) {
-                        stringResource(R.string.stats_belt_at, stringResource(nextBelt.shortLabel), whole(next.startBrainPower, locale))
-                    } else {
-                        null
-                    },
-            )
+        val next = level.nextBelt
+        PageSection(
+            stringResource(R.string.stats_belts),
+            detail =
+                if (nextBelt != null && next != null) {
+                    stringResource(R.string.stats_belt_at, stringResource(nextBelt.shortLabel), whole(next.startBrainPower, locale))
+                } else {
+                    null
+                },
+        ) {
             BeltRack(belt)
         }
     }
@@ -386,15 +387,14 @@ private fun NextStep(
         return
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            if (nextBelt != null && level.level == LEVELS_PER_BELT) {
-                stringResource(nextBelt.label)
-            } else {
-                stringResource(R.string.belt_level_words, whole(level.level + 1, locale))
-            },
-            detail = stringResource(R.string.stats_bp_to_go, whole(level.bpToNextLevel, locale)),
-        )
+    PageSection(
+        if (nextBelt != null && level.level == LEVELS_PER_BELT) {
+            stringResource(nextBelt.label)
+        } else {
+            stringResource(R.string.belt_level_words, whole(level.level + 1, locale))
+        },
+        detail = stringResource(R.string.stats_bp_to_go, whole(level.bpToNextLevel, locale)),
+    ) {
         Meter(
             level.progressInLevel.toFloat() / level.bpPerLevel.coerceAtLeast(1),
             color = MaterialTheme.zoonk.brain,
@@ -509,7 +509,7 @@ private fun EnergyChart(
         }
     val summary = stringResource(R.string.stats_energy_by_day)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

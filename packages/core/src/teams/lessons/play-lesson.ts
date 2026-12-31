@@ -224,6 +224,7 @@ export const keepPlace = defineOwnChange({
             place,
             places: earlier ? [earlier] : [],
             steps: loaded.screens.rows,
+            targetLanguage: loaded.lesson.targetLanguage,
           });
 
     if (!next) {

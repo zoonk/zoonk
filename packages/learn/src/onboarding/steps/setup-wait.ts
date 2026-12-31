@@ -1,8 +1,10 @@
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type LessonLimit } from "../../_components/help-limit-notice";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
 import { type WaitStop } from "./wait-run";
 
 export type SetupWait =
+  | { kind: "held"; lesson: GenerationFirstLesson | null; limit: LessonLimit }
   | { kind: "lesson"; phase: "notice" | "preparing" | "writing" }
   | { kind: "lessonReady"; lesson: GenerationFirstLesson }
   | { kind: "plan"; phase: "building" | "notice" }
@@ -22,13 +24,20 @@ function isPlanDone({ readingNotice, ready }: PlanReadiness): boolean {
   return ready && !readingNotice;
 }
 
+function isLessonOver(status: GenerationFirstLesson["status"] | null): boolean {
+  return status === "done" || status === "stopped";
+}
+
 export function getSetupWait({
   firstLesson,
+  limit = null,
   plan,
   planRevealed = false,
   stop,
 }: {
   firstLesson: GenerationFirstLesson | null;
+  /** What holds lesson 1, so nothing here is worth waiting for. */
+  limit?: LessonLimit | null;
   plan: PlanReadiness;
   planRevealed?: boolean;
   stop: WaitStop | null;
@@ -36,7 +45,11 @@ export function getSetupWait({
   const planDone = isPlanDone(plan);
   const status = firstLesson?.status ?? null;
 
-  if (planDone && (planRevealed || status === null || status === "done" || status === "stopped")) {
+  if (limit && !(planDone && planRevealed)) {
+    return { kind: "held", lesson: firstLesson, limit };
+  }
+
+  if (planDone && (planRevealed || status === null || isLessonOver(status))) {
     return { kind: "planReady" };
   }
 
@@ -48,7 +61,7 @@ export function getSetupWait({
     return { ...stop, kind: "stopped" };
   }
 
-  if (status === "done" || status === "stopped") {
+  if (isLessonOver(status)) {
     return { kind: "plan", phase: plan.readingNotice ? "notice" : "building" };
   }
 
@@ -59,6 +72,8 @@ export function getSetupWait({
   return { kind: "lesson", phase: plan.readingNotice ? "notice" : "preparing" };
 }
 
+const SECONDS_PER_MINUTE = 60;
+
 /** How long each kind's first lesson usually takes after its goal is made. */
 const LESSON_ONE_SECONDS: Readonly<Record<GoalView["kind"], number>> = {
   exam: 240,
@@ -67,8 +82,11 @@ const LESSON_ONE_SECONDS: Readonly<Record<GoalView["kind"], number>> = {
   learn: 120,
 };
 
-export function getLessonOneSeconds(kind: GoalView["kind"]): number {
-  return LESSON_ONE_SECONDS[kind];
+export function getLessonOneSeconds(
+  kind: GoalView["kind"],
+  preparationMinutes: number | null,
+): number {
+  return Math.max(LESSON_ONE_SECONDS[kind], (preparationMinutes ?? 0) * SECONDS_PER_MINUTE);
 }
 
 /** When the run began, on this device's clock; undefined until it reports its first step. */

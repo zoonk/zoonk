@@ -108,6 +108,10 @@ export function getSignInMethod(context: GenericEndpointContext | null): SignInM
     return "otp";
   }
 
+  if (context.path === "/passkey/verify-authentication") {
+    return "passkey";
+  }
+
   const provider = readProvider(context);
 
   return provider === "apple" || provider === "google" ? provider : null;

@@ -1,9 +1,10 @@
 import "server-only";
-import { generateImage } from "ai";
+import { logWarning } from "@zoonk/utils/logger";
+import { getModelFamily } from "../../_utils/model-family";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
-import { runImageChain } from "../_utils/run-image-chain";
+import { ImageRefusedError, runImageChain } from "../_utils/draw-picture";
 import { type IconNeed } from "./icon-need";
 import stylePrompt from "./lesson-icon-style.prompt.md";
 
@@ -12,6 +13,7 @@ import stylePrompt from "./lesson-icon-style.prompt.md";
  * subjects for a fraction of the price.
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
+
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 const ICON_SIZE = "1024x1024";
 
@@ -27,10 +29,13 @@ export type LessonIconImageParams = {
   useFallback?: boolean;
 };
 
+/** The other makers draw the gray checks of an editor when they're asked for a transparent one. */
+const BACKGROUNDS = { others: "plain white, with no pattern", transparent: "fully transparent" };
+
 /**
- * One image call, so its workflow step pays for one drawing per try. Icons are generic objects, so
- * a safety refusal is rare and the drawing is recorded as failed. The prompt keeps the no-training
- * filter: the icon's name may come from a private lesson.
+ * One drawing a try, so its workflow step pays for one. Null when every model refuses the subject,
+ * which asking again doesn't change. It's never rewritten into one they'd draw, as other pictures
+ * are: every lesson that asks for the name would show something else.
  */
 export async function generateLessonIconImage({
   analytics,
@@ -40,25 +45,41 @@ export async function generateLessonIconImage({
   useFallback = true,
 }: LessonIconImageParams) {
   const meaning = need.searchWords.length > 0 ? ` (${need.searchWords.join(", ")})` : "";
-  const prompt = stylePrompt.replace("{{SUBJECT}}", () => `${need.name}${meaning}`);
+  const subject = `${need.name}${meaning}`;
 
-  const { provenance, result } = await runImageTaskGeneration({
-    analytics,
-    generate: ({ promptTraining }) =>
-      runImageChain({
-        background: "transparent",
-        draw: (call) => generateImage({ ...call, maxImagesPerCall: 1, prompt, size: ICON_SIZE }),
-        model,
-        promptTraining,
-        quality,
-        size: ICON_SIZE,
-        useFallback,
-      }),
-    promptVersion: `icon-style-v${LESSON_ICON_STYLE_VERSION}`,
-    requestedModel: model,
-    systemPrompt: stylePrompt,
-    task: "lesson-icon",
-  });
+  const buildPrompt = (drawnBy: string) =>
+    stylePrompt
+      .replace(
+        "{{BACKGROUND}}",
+        getModelFamily(drawnBy) === "openai" ? BACKGROUNDS.transparent : BACKGROUNDS.others,
+      )
+      .replace("{{SUBJECT}}", () => subject);
 
-  return { data: { image: result.image }, prompt, provenance };
+  try {
+    const { provenance, result } = await runImageTaskGeneration({
+      analytics,
+      generate: () =>
+        runImageChain({
+          background: "transparent",
+          model,
+          prompt: (call) => buildPrompt(call.model),
+          quality,
+          size: ICON_SIZE,
+          useFallback,
+        }),
+      promptVersion: `icon-style-v${LESSON_ICON_STYLE_VERSION}`,
+      requestedModel: model,
+      systemPrompt: stylePrompt,
+      task: "lesson-icon",
+    });
+
+    return { data: { image: result.image }, prompt: buildPrompt(provenance.model), provenance };
+  } catch (error) {
+    if (!(error instanceof ImageRefusedError)) {
+      throw error;
+    }
+
+    logWarning("Every image model refused a lesson icon");
+    return null;
+  }
 }

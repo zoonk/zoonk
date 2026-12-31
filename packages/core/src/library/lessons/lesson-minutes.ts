@@ -1,4 +1,4 @@
-import { ALPHABET_IDENTITY_PREFIX } from "../language/alphabet/alphabet-identity";
+import { isReadingLesson } from "../language/reading/reading-lesson-identity";
 
 const LANGUAGE_LESSON_TIME_FACTOR = 0.84;
 
@@ -11,7 +11,7 @@ export function getDefaultLessonMinutes({
   identityKey: string;
   targetLanguage: string | null;
 }): number {
-  if (targetLanguage === null || identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
+  if (targetLanguage === null || isReadingLesson({ identityKey })) {
     return estimatedMinutes;
   }
 

@@ -10,12 +10,12 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.MainDispatcherRule
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.CompletedLanguageConversationReached
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.PathPlanChangeDecisionInput

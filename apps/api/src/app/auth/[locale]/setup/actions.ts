@@ -1,5 +1,6 @@
 "use server";
 
+import { getBrowserLocale } from "@/i18n/locale";
 import { getAuthError } from "@zoonk/auth/errors";
 import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { suggestCurrentUsername, updateCurrentUser } from "@zoonk/core/users/current-user";
@@ -8,18 +9,23 @@ import { parseFormField } from "@zoonk/utils/form";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { redirect } from "next/navigation";
-import { getCallbackHref } from "../../_utils/auth-redirect";
+import { getCallbackHref, getPasskeyHref } from "../../_utils/auth-redirect";
+import { OFFER_PASSKEY_FIELD } from "./offer-passkey";
 
-export type SetupState = { status: "error" | "idle" | "nameTooLong" };
+export type SetupState =
+  | { status: "error" | "idle" | "nameTooLong" }
+  | { status: "usernameTaken"; username: string };
 
 export async function setupProfileAction(
   redirectTo: Unchecked<string | null>,
+  suggested: Unchecked<string | null>,
   _prevState: SetupState,
   formData: FormData,
 ): Promise<SetupState> {
   const name = parseFormField(formData, "name");
-  // Picked here, not on the page: a username taken since then gets a new one on the next try.
-  const username = await suggestCurrentUsername();
+  const typed = parseFormField(formData, "username");
+  // One they didn't choose is picked again here, since somebody may have taken it meanwhile.
+  const username = typed && typed !== suggested ? typed : await suggestCurrentUsername();
 
   if (!name || !username) {
     return { status: "error" };
@@ -32,10 +38,20 @@ export async function setupProfileAction(
     return { status: "nameTooLong" };
   }
 
+  if (errorCode === "USERNAME_IS_ALREADY_TAKEN" && typed === username) {
+    return { status: "usernameTaken", username };
+  }
+
   if (error || !data) {
     reportFailure("Profile setup failed", { error, key: errorCode });
     return { status: "error" };
   }
 
-  redirect(getCallbackHref(typeof redirectTo === "string" ? redirectTo : null));
+  const returnTo = typeof redirectTo === "string" ? redirectTo : null;
+
+  redirect(
+    parseFormField(formData, OFFER_PASSKEY_FIELD)
+      ? getPasskeyHref({ locale: await getBrowserLocale(), redirectTo: returnTo })
+      : getCallbackHref(returnTo),
+  );
 }

@@ -10,14 +10,7 @@ const TAILWIND_DIR = join(process.cwd(), "../../packages/core/node_modules/tailw
 const SOURCE = `@import "./globals.css";
 :root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; --text-xs: 13px; }`;
 
-const PAGE_CLASSES = [
-  "bg-background",
-  "bg-muted/50",
-  "rounded-2xl",
-  "text-foreground",
-  "text-muted-foreground",
-  "text-xs",
-];
+const PAGE_CLASSES = ["bg-background", "text-foreground", "text-muted-foreground", "text-xs"];
 
 /** Nothing on this page moves, so what only animates is left out. */
 const ANIMATIONS = "tw-animate-css";

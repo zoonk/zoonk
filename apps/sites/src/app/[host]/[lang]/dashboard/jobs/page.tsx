@@ -72,19 +72,20 @@ async function AddAction({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function JobsPage({ searchParams }: Props) {
   const t = await getExtracted();
-  const title = t("Jobs");
 
   return (
-    <Suspense
-      fallback={
-        <DashboardRootPage title={title}>
-          <RowsSkeleton />
-        </DashboardRootPage>
+    <DashboardRootPage
+      action={
+        <Suspense fallback={null}>
+          <AddAction searchParams={searchParams} />
+        </Suspense>
       }
+      measure="column"
+      title={t("Jobs")}
     >
-      <DashboardRootPage action={<AddAction searchParams={searchParams} />} title={title}>
+      <Suspense fallback={<RowsSkeleton />}>
         <Jobs searchParams={searchParams} />
-      </DashboardRootPage>
-    </Suspense>
+      </Suspense>
+    </DashboardRootPage>
   );
 }

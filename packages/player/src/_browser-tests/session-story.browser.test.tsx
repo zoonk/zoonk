@@ -49,7 +49,7 @@ describe("a lesson's story", () => {
         <SessionStory
           beats={[DONE, glasses, { id: "energy", kind: "energy", reached: 100 }]}
           buddy={null}
-          exitHref="/today"
+          exitHref="/learn"
           moment={ENDED}
         />
       </StoryHostProvider>,
@@ -81,7 +81,7 @@ describe("a lesson's story", () => {
       <SessionStory
         beats={[DONE]}
         buddy={null}
-        exitHref="/today"
+        exitHref="/learn"
         moment={ENDED}
         offer={
           <LevelCheckOfferCard

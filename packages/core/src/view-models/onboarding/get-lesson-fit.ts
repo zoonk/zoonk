@@ -8,6 +8,7 @@ import {
   getLibraryChapterCacheTag,
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
+import { inSessionReadingScript } from "../../language/reading-script/_utils/learner-script";
 
 /** startChapterId begins Build my plan at the played chapter; null lets normal level/placement choose from the course beginning. */
 export type LessonFit = {
@@ -47,8 +48,9 @@ async function findHomeCourse({
     : null;
 }
 
-/** Shared cached read of public content only. */
-export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<LessonFit | null> {
+async function getCachedLessonFit(
+  lessonId: string,
+): Promise<{ fit: LessonFit; targetLanguage: string | null } | null> {
   "use cache";
   cacheLife("catalog");
 
@@ -59,7 +61,7 @@ export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
   const lesson = await db.query.lessons.findFirst({
-    columns: {},
+    columns: { targetLanguage: true },
     where: { id: lessonId, visibility: "public" },
     with: {
       homeChapter: {
@@ -78,12 +80,21 @@ export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<
   cacheTag(getLibraryChapterCacheTag(chapter.id));
 
   return {
-    chapter: {
-      id: chapter.id,
-      lessonCount: chapter.lessons.length,
-      lessonNumber: chapter.lessons.findIndex((item) => item.lessonId === lessonId) + 1,
-      title: chapter.title,
+    fit: {
+      chapter: {
+        id: chapter.id,
+        lessonCount: chapter.lessons.length,
+        lessonNumber: chapter.lessons.findIndex((item) => item.lessonId === lessonId) + 1,
+        title: chapter.title,
+      },
+      course: await findHomeCourse({ chapterId: chapter.id, courseId: chapter.homeCourseId }),
     },
-    course: await findHomeCourse({ chapterId: chapter.id, courseId: chapter.homeCourseId }),
+    targetLanguage: lesson.targetLanguage,
   };
+}
+
+/** Public content only, as whoever asks reads it. */
+export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<LessonFit | null> {
+  const cached = await getCachedLessonFit(lessonId);
+  return cached && inSessionReadingScript(cached.fit, cached.targetLanguage);
 }

@@ -19,6 +19,7 @@ import { TaskMeta } from "../_components/task-meta";
 import { useFormatDuration } from "../_utils/time-format";
 import { ESSAY_QUOTE_CLASS, useFormatScore } from "../essay/essay-labels";
 import { ItemText } from "../questions/item-text";
+import { useWritingLengthFact } from "./use-writing-length";
 
 export type WritingQuestion = Pick<EssayView, "context" | "question"> & {
   pacing?: WritingPacing;
@@ -29,11 +30,11 @@ function useWritingFacts({ pacing, writing }: Pick<WritingQuestion, "pacing" | "
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const formatScore = useFormatScore();
+  const formatLength = useWritingLengthFact();
   const time = pacing ? formatDuration(pacing.minutes) : null;
 
   return [
-    writing.lines !== null &&
-      t("{lines, plural, one {Up to # line} other {Up to # lines}}", { lines: writing.lines }),
+    writing.answerLength && formatLength(writing.answerLength),
     writing.points !== null && t("{points} points", { points: formatScore(writing.points) }),
     time && (pacing?.source === "official" ? time : t("about {time}", { time })),
   ];

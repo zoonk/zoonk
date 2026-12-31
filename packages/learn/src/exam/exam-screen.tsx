@@ -16,17 +16,21 @@ import { SpeakingMockCard } from "../language/progress/speaking-mock-card";
 import { LearnLink } from "../learn-link";
 import { NoticeDatesCard } from "../plan/notice-day";
 import { LearnPageBar, LearnTitleEnd } from "../shell/learn-bar";
+import { SyllabusSection } from "../syllabus/syllabus-section";
+import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { ExamChecklist } from "./exam-checklist";
 import { type ExamActions, type ExamHrefs, ExamScreenContext, useExamScreen } from "./exam-context";
 import { ExamFormatList, useExamFormatRow } from "./exam-format-section";
 import { ExamHero } from "./exam-hero";
 import { ExamMapSection } from "./exam-map-section";
+import { ExamPreparation, type ExamPreparationView } from "./exam-preparation";
 import { ExamResultSection } from "./exam-result-section";
 import { ExamScoringList, useExamScoringRow } from "./exam-scoring-section";
 import { ExamSubjects } from "./exam-subjects";
 import { MockColumns, MockColumnsChart, hasMockColumns } from "./mock-columns";
 
 export type { ExamActions, ExamHrefs } from "./exam-context";
+export type { ExamPreparationView } from "./exam-preparation";
 
 /** The exam page's "…", in its bar and its placeholder's, so the bar's row is there from the start. */
 export function ExamOptionsMenu() {
@@ -72,7 +76,7 @@ function ExamMoment() {
 
 function MocksRow({ entry }: { entry: boolean }) {
   const t = useExtracted();
-  const { exam } = useExamScreen();
+  const { exam, hrefs } = useExamScreen();
 
   if (!hasMockColumns(exam) && !entry) {
     return null;
@@ -102,7 +106,7 @@ function MocksRow({ entry }: { entry: boolean }) {
         {entry && (
           <LearnLink
             className={cn(buttonVariants({ size: "sm", variant: "outline" }), "self-start")}
-            href="/mock/new"
+            href={hrefs.newMock}
           >
             {t({
               description: "Opens the mock exam chooser, from the exam page.",
@@ -115,12 +119,23 @@ function MocksRow({ entry }: { entry: boolean }) {
   );
 }
 
-function ExamAbout({ entry, lastDays }: { entry: boolean; lastDays: boolean }) {
+function ExamAbout({
+  entry,
+  lastDays,
+  preparation,
+  syllabus,
+}: {
+  entry: boolean;
+  lastDays: boolean;
+  preparation: ExamPreparationView | null;
+  syllabus: SyllabusSectionView | null;
+}) {
   const format = useExamFormatRow();
   const scoring = useExamScoringRow();
 
   return (
     <ListGroup data-slot="exam-about">
+      {preparation && <ExamPreparation syllabus={syllabus} view={preparation} />}
       {lastDays && <MocksRow entry={entry} />}
       {format && !lastDays && (
         <SheetRow
@@ -174,18 +189,10 @@ function ExamSpeaking({ opens }: { opens: boolean }) {
 }
 
 function ExamSpeakingContent() {
-  const { exam, hrefs, openSpeakingTask } = useExamScreen();
+  const { exam, hrefs } = useExamScreen();
 
   if (exam.speaking) {
-    return (
-      <SpeakingPaperSection
-        key={openSpeakingTask}
-        taskHref={hrefs.callTask}
-        openTask={openSpeakingTask}
-        paper={exam.speaking}
-        resultHref={hrefs.examTask}
-      />
-    );
+    return <SpeakingPaperSection paper={exam.speaking} taskHref={hrefs.callTask} />;
   }
 
   if (!exam.speakingMock) {
@@ -207,7 +214,8 @@ export function ExamScreen({
   hrefs,
   mockAction = null,
   opensAt = null,
-  openSpeakingTask = null,
+  preparation,
+  syllabus,
 }: {
   actions: ExamActions;
   exam: ExamView;
@@ -215,19 +223,27 @@ export function ExamScreen({
   mockAction?: React.ReactNode;
   /** The section the page was opened at, scrolled into view. */
   opensAt?: "speaking" | null;
-  openSpeakingTask?: string | null;
+  /** How ready the learner is; null before there's anything to measure. */
+  preparation: ExamPreparationView | null;
+  /** The exam's subjects, each to its own page; null while the plan is being made. */
+  syllabus: SyllabusSectionView | null;
 }) {
   const t = useExtracted();
   const lastDays = isLastDays(exam.stage);
   const barAction = lastDays ? null : mockAction;
 
   return (
-    <ExamScreenContext value={{ actions, exam, hrefs, openSpeakingTask }}>
+    <ExamScreenContext value={{ actions, exam, hrefs }}>
       <DetailLayout
         aside={
           <div className="flex flex-col gap-8">
             {!lastDays && <ExamSubjects />}
-            <ExamAbout entry={lastDays && mockAction !== null} lastDays={lastDays} />
+            <ExamAbout
+              entry={lastDays && mockAction !== null}
+              lastDays={lastDays}
+              preparation={preparation}
+              syllabus={syllabus}
+            />
           </div>
         }
         asideLabel={t("About the exam")}
@@ -254,6 +270,7 @@ export function ExamScreen({
           <ExamMoment />
           <ExamResultSection />
           {!lastDays && <MockColumns />}
+          {syllabus && <SyllabusSection subjectHref={hrefs.subject} syllabus={syllabus} />}
           {exam.format.length === 0 && <ExamMapSection />}
           <ExamSpeaking opens={opensAt === "speaking"} />
         </DetailContent>

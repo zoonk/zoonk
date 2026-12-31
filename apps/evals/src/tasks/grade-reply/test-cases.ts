@@ -9,7 +9,8 @@ type Turn = Omit<GradeReplyInput, "reply">;
  * Turns of saved language-lesson conversations (`language-lesson` and `language-lesson-activities`
  * outputs, 18 Dec 2026). Each reply below is one the turn's own tiles build, written as its tiles
  * show it, and no sentence order the lesson writes lists; the verdicts were read by hand after Opus 5.5 and GPT-6.2 Sol labeled
- * every reply those tiles build near the model reply.
+ * every reply those tiles build near the model reply. The `line-` ones are lines on their own, written by hand: a tile keeps the
+ * capital its own line opens with.
  */
 const TURNS = {
   "de-en-a1-weather-turn-1": {
@@ -528,6 +529,151 @@ const TURNS = {
     partner: "친구와 금요일 약속 잡기",
     targetLanguage: "en",
   },
+  // Lines on their own, asked before their other right orders are written.
+  "line-de-it-coffee-heard": {
+    cue: "Vorrei un caffè",
+    exampleReply: "Ich hätte gern einen Kaffee",
+    learnerLanguage: "de",
+    targetLanguage: "de",
+  },
+  "line-en-ar-good-morning": {
+    cue: "Good morning, Mr. Karim",
+    exampleReply: "صباح الخير يا أستاذ كريم",
+    learnerLanguage: "en",
+    targetLanguage: "ar",
+  },
+  "line-en-ja-name-heard": {
+    cue: "わたしは アンナです",
+    exampleReply: "I'm Anna",
+    learnerLanguage: "en",
+    targetLanguage: "en",
+  },
+  "line-en-ja-tokyo": {
+    cue: "I'm going to Tokyo tomorrow",
+    exampleReply: "あした とうきょうに いきます",
+    learnerLanguage: "en",
+    targetLanguage: "ja",
+  },
+  "line-en-ko-greeting": {
+    cue: "Hello, Minsu",
+    exampleReply: "민수 씨, 안녕하세요",
+    learnerLanguage: "en",
+    targetLanguage: "ko",
+  },
+  "line-en-nl-coffee": {
+    cue: "I drink coffee here",
+    exampleReply: "Ik drink hier koffie",
+    learnerLanguage: "en",
+    targetLanguage: "nl",
+  },
+  "line-en-sr-tired": {
+    cue: "I'm tired today",
+    exampleReply: "Данас сам уморна",
+    learnerLanguage: "en",
+    targetLanguage: "sr",
+  },
+  "line-en-tr-ankara": {
+    cue: "Tomorrow I'm going to Ankara",
+    exampleReply: "Yarın Ankara'ya gidiyorum",
+    learnerLanguage: "en",
+    targetLanguage: "tr",
+  },
+  "line-en-zh-going-home": {
+    cue: "I'm going home tomorrow",
+    exampleReply: "我明天回家",
+    learnerLanguage: "en",
+    targetLanguage: "zh",
+  },
+  "line-es-en-sister-heard": {
+    cue: "My sister lives here",
+    exampleReply: "Mi hermana vive aquí",
+    learnerLanguage: "es",
+    targetLanguage: "es",
+  },
+  "line-fr-es-madrid-heard": {
+    cue: "Mañana voy a Madrid",
+    exampleReply: "Demain, je vais à Madrid",
+    learnerLanguage: "fr",
+    targetLanguage: "fr",
+  },
+  "line-it-en-tired-heard": {
+    cue: "I'm tired today",
+    exampleReply: "Oggi sono stanca",
+    learnerLanguage: "it",
+    targetLanguage: "it",
+  },
+  "line-ja-en-coffee-heard": {
+    cue: "I drink coffee every day",
+    exampleReply: "毎日コーヒーを飲みます",
+    learnerLanguage: "ja",
+    targetLanguage: "ja",
+  },
+  "line-ja-en-heard": {
+    cue: "たなかさん、 こんにちは",
+    exampleReply: "Hello, Tanaka",
+    learnerLanguage: "en",
+    targetLanguage: "en",
+  },
+  "line-ko-en-name-heard": {
+    cue: "My name is Mina",
+    exampleReply: "제 이름은 미나예요",
+    learnerLanguage: "ko",
+    targetLanguage: "ko",
+  },
+  "line-pl-en-warsaw-heard": {
+    cue: "I live in Warsaw",
+    exampleReply: "Mieszkam w Warszawie",
+    learnerLanguage: "pl",
+    targetLanguage: "pl",
+  },
+  "line-pt-de-friends-heard": {
+    cue: "Ich habe Freunde besucht",
+    exampleReply: "Eu visitei amigos",
+    learnerLanguage: "pt",
+    targetLanguage: "pt",
+  },
+  "line-pt-de-greeting": {
+    cue: "Boa noite, senhora Weber",
+    exampleReply: "Guten Abend, Frau Weber",
+    learnerLanguage: "pt",
+    targetLanguage: "de",
+  },
+  "line-pt-de-home": {
+    cue: "Eu estava em casa",
+    exampleReply: "Ich war zu Hause",
+    learnerLanguage: "pt",
+    targetLanguage: "de",
+  },
+  "line-pt-de-very-nice": {
+    cue: "Foi muito bom",
+    exampleReply: "Es war sehr schön",
+    learnerLanguage: "pt",
+    targetLanguage: "de",
+  },
+  "line-pt-en-help-heard": {
+    cue: "Could you help me?",
+    exampleReply: "Você poderia me ajudar?",
+    learnerLanguage: "pt",
+    targetLanguage: "pt",
+  },
+  "line-pt-it-name": {
+    cue: "Eu me chamo Anna",
+    exampleReply: "Mi chiamo Anna",
+    learnerLanguage: "pt",
+    targetLanguage: "it",
+  },
+  "line-pt-it-well-thanks": {
+    cue: "Bem, obrigada. E o senhor?",
+    exampleReply: "Bene, grazie. E Lei?",
+    learnerLanguage: "pt",
+    targetLanguage: "it",
+  },
+  "line-tr-en-school-heard": {
+    cue: "I'm at school",
+    exampleReply: "Okuldayım",
+    learnerLanguage: "tr",
+    targetLanguage: "tr",
+  },
   "pl-ja-a1-shop-greetings-turn-2": {
     conversation: [
       { speaker: "partner", text: "いらっしゃいませ" },
@@ -928,6 +1074,44 @@ const REPLIES: [turn: keyof typeof TURNS, reply: string, isCorrect: boolean][] =
   ["en-zh-polite-you-turn-2", "谢谢", false],
   ["pt-fr-same-to-you-turn-1", "merci à toi aussi", true],
   ["pt-it-film-me-too-turn-3", "per me anche grazie", false],
+  ["line-en-ko-greeting", "안녕하세요 민수 씨", true],
+  ["line-en-sr-tired", "уморна сам данас", true],
+  ["line-en-sr-tired", "сам уморна данас", false],
+  ["line-pt-de-greeting", "Frau Weber guten Abend", true],
+  ["line-pt-de-greeting", "Weber Frau guten Abend", false],
+  ["line-ja-en-heard", "Tanaka, hello", true],
+  ["line-de-it-coffee-heard", "einen Kaffee hätte Ich gern", true],
+  ["line-de-it-coffee-heard", "Ich hätte gern einen Kaffee und Wasser", false],
+  ["line-en-ar-good-morning", "يا أستاذ كريم صباح الخير", true],
+  ["line-en-ja-name-heard", "hello I'm Anna", false],
+  ["line-en-ja-tokyo", "とうきょうに あした いきます", true],
+  ["line-en-ja-tokyo", "いきます あした とうきょうに", false],
+  ["line-en-nl-coffee", "hier drink Ik koffie", true],
+  ["line-en-nl-coffee", "hier Ik drink koffie", false],
+  ["line-en-tr-ankara", "Ankara'ya Yarın gidiyorum", true],
+  ["line-en-zh-going-home", "明天我回家", true],
+  ["line-en-zh-going-home", "我回家明天", false],
+  ["line-es-en-sister-heard", "aquí vive Mi hermana", true],
+  ["line-es-en-sister-heard", "Mi hermana vive aquí ahora", false],
+  ["line-fr-es-madrid-heard", "je vais à Madrid Demain", true],
+  ["line-fr-es-madrid-heard", "Demain je vais à Madrid en train", false],
+  ["line-it-en-tired-heard", "sono stanca Oggi", true],
+  ["line-it-en-tired-heard", "Oggi sono molto stanca", false],
+  ["line-ja-en-coffee-heard", "コーヒーを毎日飲みます", true],
+  ["line-ja-en-coffee-heard", "毎日家でコーヒーを飲みます", false],
+  ["line-ko-en-name-heard", "안녕하세요 제 이름은 미나예요", false],
+  ["line-pl-en-warsaw-heard", "w Warszawie Mieszkam", true],
+  ["line-pl-en-warsaw-heard", "Mieszkam w Warszawie z bratem", false],
+  ["line-pt-de-friends-heard", "Eu visitei amigos em casa", false],
+  ["line-pt-de-home", "zu Hause war Ich", true],
+  ["line-pt-de-home", "zu Hause Ich war", false],
+  ["line-pt-de-very-nice", "sehr schön war Es", true],
+  ["line-pt-en-help-heard", "Você pode me ajudar por favor", true],
+  ["line-pt-it-name", "buongiorno Mi chiamo Anna", false],
+  ["line-pt-it-well-thanks", "grazie Bene E Lei", true],
+  ["line-pt-it-well-thanks", "Bene E grazie Lei", false],
+  ["line-tr-en-school-heard", "ben Okuldayım", true],
+  ["line-tr-en-school-heard", "bugün Okuldayım", false],
 ];
 
 export const TEST_CASES: TestCase<GradeReplyExpected, GradeReplyInput>[] = REPLIES.map(

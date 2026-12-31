@@ -15,7 +15,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LogoField } from "@zoonk/learn/company/logo-field";
+import { LogoField } from "@zoonk/learner-web/company/logo-field";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 

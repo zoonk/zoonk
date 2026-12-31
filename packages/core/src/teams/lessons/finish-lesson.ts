@@ -46,7 +46,12 @@ function withPlace(held: HeldPart, place: LessonPlace | undefined, loaded: Loade
 
   const next =
     place &&
-    advanceLessonPlace({ place, places: earlier ? [earlier] : [], steps: loaded.screens.rows });
+    advanceLessonPlace({
+      place,
+      places: earlier ? [earlier] : [],
+      steps: loaded.screens.rows,
+      targetLanguage: loaded.lesson.targetLanguage,
+    });
 
   return next ? { ...held, part: { ...held.part, place: toJson(next) } } : held;
 }

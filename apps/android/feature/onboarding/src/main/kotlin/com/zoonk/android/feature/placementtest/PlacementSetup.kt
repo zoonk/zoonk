@@ -19,7 +19,7 @@ import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf

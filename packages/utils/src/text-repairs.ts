@@ -1,8 +1,8 @@
 import { editProse, findCodeFenceLines, findCodeFences } from "./code-fence";
+import { replaceEmDashes } from "./em-dashes";
 import { type InlineMarkupRange, parseInlineMarkupRanges } from "./inline-markup";
 import { findMarkdownTableLines, splitTableCells } from "./markdown-table";
 import { splitAtMath } from "./math-spans";
-import { replaceEmDashes } from "./string";
 import {
   AUTOLINK,
   MARKDOWN_LINK,

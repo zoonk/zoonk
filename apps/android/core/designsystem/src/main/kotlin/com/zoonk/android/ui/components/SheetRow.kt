@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -19,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -26,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.theme.zoonkType
 
 /**
- * Main's `SheetRow`: a row that opens a sheet titled [title], as Today's limit, missions and week rows do. [row] draws
+ * Main's `SheetRow`: a row that opens a sheet titled [title], as Learn's limit, missions and week rows do. [row] draws
  * the row with the tap it's given; [footer] is the sheet's one action, pinned under what scrolls. A row that unfolding
  * moves to another pane takes its [opened] from above the panes, so its sheet stays open.
  */
@@ -83,6 +85,10 @@ fun TitledSheet(
     footer: (@Composable () -> Unit)? = null,
     mark: (@Composable () -> Unit)? = null,
     line: String? = null,
+    /** Right after the title: what marks it. */
+    beside: (@Composable () -> Unit)? = null,
+    /** What else there is to do with what's open, at the sheet's end. */
+    menu: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -94,7 +100,17 @@ fun TitledSheet(
         ) {
             mark?.let { Box(Modifier.padding(horizontal = SHEET_MARGIN)) { it() } }
             Column(Modifier.padding(horizontal = SHEET_MARGIN), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.semantics { heading() })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f, fill = false).semantics { heading() })
+                        beside?.invoke()
+                    }
+                    menu?.invoke()
+                }
                 line?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
             }
             Column(

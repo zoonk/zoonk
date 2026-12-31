@@ -27,7 +27,7 @@ import { loadQuestionFacts } from "./_utils/topic-test";
 
 type Asked = { request: ChallengeQuestionsRequest; targetId: string };
 
-/** The questions the fight that closes the goal's current block still needs, so its Start rarely waits. */
+/** The questions the fight that follows the goal's current stage still needs, so its Start rarely waits. */
 async function askForFight({
   facts,
   goal,
@@ -38,7 +38,7 @@ async function askForFight({
   now: Date;
 }): Promise<Asked | null> {
   const current = findCurrentBlock(facts);
-  const fight = current.kind === "lessons" ? current.block.closer : null;
+  const fight = current.kind === "lessons" ? current.stage.closer : null;
 
   if (fight?.kind !== "boss" || fight.status !== "todo") {
     return null;
@@ -59,13 +59,7 @@ async function askForFight({
   const { skillIds } = plan.block.payload;
 
   return {
-    request: await planStopQuestions({
-      goal,
-      platform: null,
-      skillIds,
-      target: FIGHT_QUESTIONS,
-      targetId,
-    }),
+    request: await planStopQuestions({ goal, platform: null, skillIds, target: FIGHT_QUESTIONS }),
     targetId,
   };
 }
@@ -119,7 +113,6 @@ async function askForReview({
       picks,
       since: getLatelySince(horizon.todayStart),
       skillIds: skills.map(({ skillId }) => skillId),
-      targetId,
     }),
     targetId,
   };
@@ -133,7 +126,7 @@ function toChallenges(asked: Asked | null, later: boolean) {
 
 /**
  * Internal, for a goal's preparation: what its next fight and its coming Reviews still need written.
- * `userId` must come from the learner's own write. Each claims AI help once, and a guest asks for a
+ * `userId` must come from the learner's own write. The run writing each claims it, and a guest asks for a
  * fight's on Start instead.
  */
 export async function requestAheadQuestionsFor({

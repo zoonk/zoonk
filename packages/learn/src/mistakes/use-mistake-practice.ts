@@ -171,7 +171,7 @@ function practicePlace(
   };
 }
 
-/** A day's block (`dayBlock`) is over only once its finish is acknowledged: it completes Today's row. */
+/** A day's block (`dayBlock`) is over only once its finish is acknowledged: it completes Learn's row. */
 export function useMistakePractice({
   actions,
   dayBlock,

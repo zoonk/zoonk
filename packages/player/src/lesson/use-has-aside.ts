@@ -1,4 +1,4 @@
-import { useTutorBuddy } from "../questions/tutor-buddy";
+import { useTutorBuddy } from "../questions/tutor-buddy-context";
 import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 

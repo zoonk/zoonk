@@ -7,8 +7,11 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { oweAcademy } from "../academy/owe-academy";
+import { writeProductLines } from "../products/product-lines";
+import { placeProducts, putFirst } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
+import { saveFoundLinks } from "../words/save-found-links";
 import { isTrueLine, keepProductClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
 import { type BrandSite, readBrandSite, searchForBrandSite } from "./read-brand-site";
@@ -71,6 +74,7 @@ export async function beginPage(run: PageRun) {
       site: {
         domain,
         linked: [],
+        links: null,
         pages: described.extractedText,
         siteName: null,
         url: `https://${domain}/`,
@@ -230,12 +234,22 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
 
     const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
 
-    const productLines = await saveProducts(tx, input, {
+    const lines = await saveProducts(tx, input, {
       sourceId: source.id,
       websiteDocumentId: website.id,
     });
 
-    await tx.insert(tables.brandPages).values({ ...key, ...provenance, example: "", productLines });
+    await tx.insert(tables.brandPages).values({ ...key, ...provenance, example: "" });
+    await writeProductLines(tx, { language, lines });
+
+    await placeProducts(tx, {
+      arrange: (all) =>
+        putFirst(
+          lines.map(({ productId }) => productId),
+          all,
+        ),
+      organizationId,
+    });
 
     foundRow(
       await tx
@@ -245,6 +259,10 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
         .returning({ id: tables.organizations.id }),
     );
 
+    if (site.links) {
+      await saveFoundLinks(tx, { links: site.links, organizationId });
+    }
+
     foundRow(
       await tx
         .update(tables.brandSites)
@@ -253,10 +271,7 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
         .returning({ id: tables.brandSites.id }),
     );
 
-    await oweAcademy(tx, {
-      organizationId,
-      productIds: productLines.map((product) => product.productId),
-    });
+    await oweAcademy(tx, { organizationId, productIds: lines.map((product) => product.productId) });
 
     return true;
   });

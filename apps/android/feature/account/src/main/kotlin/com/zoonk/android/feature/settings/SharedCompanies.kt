@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.settings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,15 +25,19 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.brands.BrandActionRow
 import com.zoonk.android.feature.brands.BrandsStore
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.CompanyMark
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.companyMarkSize
+import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.SharedCompany
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -96,7 +102,7 @@ internal fun SharedCompanyList(
 ) = SettingsSection(stringResource(R.string.settings_companies)) {
     companies.forEach { company ->
         val spoken = stringResource(R.string.settings_stop_sharing_named, company.name)
-        BrandActionRow(company.mark) {
+        ActionRow(company.name, mark = { CompanyMark(company.mark) }) {
             OutlinedButton(
                 onClick = { onStop(company.id) },
                 modifier = Modifier.semantics { contentDescription = spoken },
@@ -104,6 +110,28 @@ internal fun SharedCompanyList(
             ) { Text(stringResource(R.string.settings_stop_sharing), Modifier.clearAndSetSemantics {}) }
         }
     }
+}
+
+/**
+ * A company or a person with the one thing to do about them ([action], a button) at its end. At large text the button goes
+ * under the words, so a long name keeps its words whole.
+ */
+@Composable
+internal fun ActionRow(
+    name: String,
+    mark: @Composable () -> Unit,
+    action: @Composable () -> Unit,
+) {
+    val stacked = isLargeText()
+    // A row's footer starts after a symbol, and a mark is wider.
+    val wordsStart = companyMarkSize() - rowMarkSize()
+    ListRow(
+        headline = { Text(name) },
+        leading = mark,
+        footer = if (stacked) ({ Box(Modifier.padding(start = wordsStart)) { action() } }) else null,
+        trailing = action.takeUnless { stacked },
+        chevron = false,
+    )
 }
 
 @Composable

@@ -161,7 +161,7 @@ test.describe("Starting a course from its page", () => {
     const beforeLeaving = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
     await page.goto("/");
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
 
@@ -218,7 +218,7 @@ test.describe("Starting a course from its page", () => {
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
   });
 
-  test("adding a course keeps the previous plan reachable from Today", async ({
+  test("adding a course keeps the previous plan reachable from Learn", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -250,7 +250,7 @@ test.describe("Starting a course from its page", () => {
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: added });
 
-    await page.goto("/today");
+    await page.goto("/learn");
     await page.getByRole("button", { name: /^E2E Robotics .*Switch goal$/u }).click();
     await page.getByRole("menuitemradio", { name: goal.title }).click();
 
@@ -280,7 +280,11 @@ test.describe("Starting a course from its page", () => {
     await startFromHero(page, { name: course.title });
 
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
-    await expect(page.getByRole("status").getByText(/Pause one in your Plan/u)).toBeVisible();
+
+    await expect(
+      page.getByRole("status").getByText(/Pause a goal in its full plan/u),
+    ).toBeVisible();
+
     await expect(page.getByRole("radio")).toHaveCount(0);
   });
 

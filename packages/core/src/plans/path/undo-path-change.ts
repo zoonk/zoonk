@@ -2,7 +2,7 @@ import "server-only";
 import { type PlanChange, db, matching, tables } from "@zoonk/db";
 import { type TestEventContext } from "../../analytics/test-event-catalog";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
-import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { forgetAssumedSkills, loadPlanItemSkillIds } from "../../learner/_utils/known-skills";
 import { findOldTestFocus, keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
@@ -16,11 +16,46 @@ import { undoTestOutResult } from "../_utils/undo-test-out-result";
 import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
+import { getMovingChapters } from "./chapter-moves";
 import { commitPath } from "./commit-path";
 import { computePath } from "./compute-path";
 import { isPathProposal } from "./path-operations";
 import { type PlanState } from "./plan-state";
 import { getMockTurnId } from "./study-operations";
+
+/**
+ * Puts back the items the change took out, each after the one it followed. A stage that's still on
+ * the path keeps the id it has there.
+ */
+function putBackItems({
+  live,
+  snapshot,
+}: {
+  live: readonly ContextPlanItem[];
+  snapshot: PlanSnapshot;
+}): ContextPlanItem[] {
+  const stageIds = new Map(live.map((item) => [item.id, item.stageId]));
+
+  const moved = new Map(
+    snapshot.items.flatMap(({ id, stageId }) => {
+      const now = stageIds.get(id);
+      return now && stageId ? [[stageId, now] as const] : [];
+    }),
+  );
+
+  return snapshot.items.reduce<ContextPlanItem[]>(
+    (items, item, index) => {
+      if (stageIds.has(item.id)) {
+        return items;
+      }
+
+      const before = items.findIndex(({ id }) => id === snapshot.items[index - 1]?.id);
+      const stageId = moved.get(item.stageId ?? 0) ?? item.stageId;
+      return items.toSpliced(before + 1, 0, { ...item, stageId });
+    },
+    [...live],
+  );
+}
 
 function restorePathStatuses({
   context,
@@ -34,20 +69,12 @@ function restorePathStatuses({
   const saved = new Map(snapshot.items.map((item) => [item.id, item]));
   const learned = new Set(payload.planItemIds);
 
-  const restored = new Map(
-    context.items.map((item) => {
-      const prior = item.status === "done" ? undefined : saved.get(item.id);
-      return [item.id, prior ? { ...prior, position: item.position, stage: item.stage } : item];
-    }),
-  );
-
-  snapshot.items.forEach((item) => {
-    if (!restored.has(item.id)) {
-      restored.set(item.id, item);
-    }
+  const live = context.items.map((item) => {
+    const prior = item.status === "done" ? undefined : saved.get(item.id);
+    return prior ? { ...prior, position: item.position, stageId: item.stageId } : item;
   });
 
-  return [...restored.values()].map((item) =>
+  return putBackItems({ live, snapshot }).map((item) =>
     item.status === "testedOut" && learned.has(item.id)
       ? { ...item, completedAt: null, status: "todo" }
       : item,
@@ -157,6 +184,7 @@ export async function undoPathChange({
   const [computed, skillIds] = await Promise.all([
     computePath({
       context: { ...context, items },
+      moving: getMovingChapters(payload.operations),
       state: testedOut
         ? context.state
         : keepLiveTurns({
@@ -224,7 +252,7 @@ export async function undoPathChange({
         });
       }
 
-      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      await owePlanStartLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
   });
 

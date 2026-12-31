@@ -45,7 +45,7 @@ private struct SpokenStepRecorder: View {
           }
           return await voice.gradeSpokenStep(
             stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
-            mistake: held?.target)
+            openedRunId: context.openedRunId(), usedHelp: context.usedHelp, mistake: held?.target)
         },
         onGraded: { grade, recording in
           if let practice = grade.practice { context.onPracticeGraded?(practice.value1) }
@@ -77,11 +77,13 @@ extension SpokenHeard {
       },
       wordsToPractice: grade.wordsToPractice.map {
         PracticeWord(
-          text: $0.text, audioUrl: $0.audioUrl, respelling: $0.respelling, tip: $0.tip,
+          text: $0.text, audioUrl: $0.audioUrl, respelling: $0.respelling,
+          romanization: $0.romanization, tip: $0.tip,
           takeClip: $0.takeClip.flatMap {
             let clip = $0.value1
             return clip.startMs >= 0 && clip.startMs < clip.endMs ? clip.startMs..<clip.endMs : nil
           })
-      })
+      },
+      transcriptRomanization: grade.transcriptRomanization)
   }
 }

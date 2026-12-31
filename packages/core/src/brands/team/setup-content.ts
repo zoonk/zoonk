@@ -38,10 +38,7 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
       }),
     );
 
-  await tx
-    .update(tables.academyShelves)
-    .set(data)
-    .where(eq(tables.academyShelves.organizationId, from));
+  await tx.update(tables.brandTopics).set(data).where(eq(tables.brandTopics.organizationId, from));
 
   const courses = (
     await tx.execute<{ id: string }>(sql`
@@ -54,6 +51,19 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
     RETURNING course.id
   `)
   ).rows;
+
+  // What stays was grouped by the topics that left.
+  await tx
+    .update(tables.courses)
+    .set({ brandTopicId: null })
+    .where(matching.courses({ brandTopicId: { isNotNull: true }, organizationId: from }));
+
+  await tx
+    .update(tables.productUses)
+    .set({ topicId: null })
+    .where(
+      matching.productUses({ product: { organizationId: from }, topicId: { isNotNull: true } }),
+    );
 
   // Whoever runs the page next would read, list and ask them.
   const ofCourse = {
@@ -169,9 +179,7 @@ export async function deleteSetup(
   await tx.delete(tables.courses).where(matching.courses(courses));
   await tx.delete(tables.items).where(eq(tables.items.organizationId, organizationId));
 
-  await tx
-    .delete(tables.academyShelves)
-    .where(eq(tables.academyShelves.organizationId, organizationId));
+  await tx.delete(tables.brandTopics).where(eq(tables.brandTopics.organizationId, organizationId));
 
   await tx
     .delete(tables.brandDocuments)

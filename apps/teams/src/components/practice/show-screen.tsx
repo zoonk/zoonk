@@ -81,7 +81,9 @@ export function ShowScreen({
           <section className="flex flex-col gap-4">
             <PageSectionTitle>
               {t({
-                description: "Title over the lines of a practice a colleague will read.",
+                description:
+                  "[shown-practice] Title over the lines of a practice a colleague will read.",
+                id: "whatTheyRead",
                 message: "What they get",
               })}
             </PageSectionTitle>

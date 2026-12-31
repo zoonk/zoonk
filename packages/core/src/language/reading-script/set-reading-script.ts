@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, tables } from "@zoonk/db";
+import { type TransactionClient, db, tables } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { type ReadingScript, isReadingScriptOf } from "@zoonk/utils/reading-script";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -7,6 +7,7 @@ import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { type LearnerReadingScript, type ReadingScriptInput } from "./reading-script-contract";
 
 export type SetReadingScriptResult =
@@ -45,6 +46,22 @@ export async function saveDraftReadingScript(
   if (kind === "language" && targetLanguage && readingScript) {
     await saveReadingScript(tx, { language: targetLanguage, readingScript, userId });
   }
+}
+
+/** Reading lessons teach the stored script, so they come and go with the one the learner reads. */
+async function refreshReadingPlans({ language, userId }: { language: string; userId: string }) {
+  const goals = await db.query.goals.findMany({
+    columns: { id: true, targetLanguage: true },
+    where: { kind: "language", status: "active", userId },
+  });
+
+  await Promise.all(
+    goals.flatMap((goal) =>
+      goal.targetLanguage && getBaseLanguage(goal.targetLanguage) === language
+        ? [refreshGoalPath({ goalId: goal.id, keepsOpenUndo: true, onConflict: "yield" })]
+        : [],
+    ),
+  );
 }
 
 /** Sending the saved script again changes nothing and answers the same; a first choice is always saved. */
@@ -87,6 +104,7 @@ export async function setReadingScript({
   });
 
   if (changed) {
+    await refreshReadingPlans({ language, userId });
     revalidateCacheTags([getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]);
   }
 

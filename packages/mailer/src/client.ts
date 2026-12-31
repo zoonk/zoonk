@@ -11,8 +11,12 @@ const SENDERS = {
   reminders: { address: "reminders@zoonk.com", apiKeyName: "MAILER_REMINDERS_API_KEY" },
 } as const;
 
-/** RFC 2606 and RFC 6761 reserve these top-level domains, so no mail to them can arrive; sending one only bounces and hurts our sender reputation. */
-const UNDELIVERABLE_TLDS = new Set(["example", "invalid", "localhost", "test"]);
+/**
+ * Domains that never take mail: the ones RFC 2606 and RFC 6761 reserve, and the accounts Google
+ * Play's pre-launch robots sign in with. ZeptoMail blocks an account whose hard bounces pass 5%.
+ */
+const UNDELIVERABLE_DOMAIN =
+  /(?:^|\.)(?:example|invalid|localhost|test|example\.(?:com|net|org)|cloudtestlabaccounts\.com)$/u;
 
 type SendEmailParams = {
   to: string;
@@ -91,10 +95,19 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
   }
 }
 
+/**
+ * The store reviewers' login has no mailbox, and a preview sends through production's account, so
+ * a made-up address there would count against learners' sign-in codes.
+ */
 function isUndeliverable(address: string): boolean {
-  const tld = address.trim().toLowerCase().split("@").at(-1)?.split(".").at(-1);
+  const email = address.trim().toLowerCase();
+  const domain = email.split("@").at(-1) ?? "";
 
-  return Boolean(tld && UNDELIVERABLE_TLDS.has(tld));
+  return (
+    UNDELIVERABLE_DOMAIN.test(domain) ||
+    email === process.env.STORE_REVIEW_EMAIL?.toLowerCase() ||
+    (getEnvironment() === "preview" && domain !== "zoonk.com")
+  );
 }
 
 /** Outside development, a missing key fails instead of logging the email, so sign-in codes never reach logs. */

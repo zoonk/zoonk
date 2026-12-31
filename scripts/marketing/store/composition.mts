@@ -116,7 +116,7 @@ function background(scene: Artwork): Ground {
     return "mint";
   }
 
-  if (scene === "earth") {
+  if (scene === "earth" || scene === "progress") {
     return "peach";
   }
 

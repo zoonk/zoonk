@@ -20,6 +20,7 @@ export const instant = {
       ],
       headers: [
         ["accept-language", null],
+        ["authorization", null],
         ["host", "admin.zoonk.com"],
         ["next-action", null],
         ["rsc", null],

@@ -8,13 +8,13 @@ export type ChangedWords = { after: string | null; before: string | null };
 
 /** Fields whose new text says what changed. Any other, such as a link, means nothing without its name. */
 const TEXT_PARTS: ReadonlySet<ReviewPart | null> = new Set([
+  "brandTopic",
   "canDo",
   "description",
   "example",
   "line",
   "name",
   "question",
-  "shelf",
   "title",
   null,
 ]);
@@ -64,6 +64,7 @@ export type ChangeKind =
   | "created"
   | "hidden"
   | "highlight"
+  | "links"
   | "merged"
   | "order"
   | "picture"
@@ -94,12 +95,20 @@ export function readChangeKind(
     return merge.into === null ? "separated" : "merged";
   }
 
+  if (items.some((item) => item.kind === "picture")) {
+    return "picture";
+  }
+
   if (items.some((item) => item.kind === "release")) {
     return "release";
   }
 
   if (items.some((item) => item.kind === "rewrite")) {
     return "rewrite";
+  }
+
+  if (items.some((item) => item.kind === "list" && item.of === "links")) {
+    return "links";
   }
 
   if (

@@ -177,6 +177,7 @@ private struct ZoonkButton: View {
   @Environment(\.controlsShareHeight) private var sharesHeight
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.buttonTone) private var tone
+  @Environment(\.colorSchemeContrast) private var contrast
 
   let configuration: ButtonStyleConfiguration
   let variant: ZoonkButtonStyle.Variant
@@ -213,11 +214,11 @@ private struct ZoonkButton: View {
           .frame(width: isIcon && edge != nil ? side : nil)
       }
       .overlay {
-        if variant == .outline && !isDestructive {
+        if variant == .outline && !isDestructive && (tone != .soft || contrast == .increased) {
           shape.strokeBorder(tone == .warning ? Color.warning : Color(.input))
         }
       }
-      .opacity(isEnabled || variant == .main ? 1 : 0.5)
+      .opacity(isEnabled || (variant == .main && !isDestructive) ? 1 : 0.5)
       .opacity(isPressed && reduceMotion ? 0.8 : 1)
       .scaleEffect(isPressed && !reduceMotion ? 0.97 : 1)
       .animation(.easeOut(duration: 0.15), value: isPressed)
@@ -268,7 +269,7 @@ private struct ZoonkButton: View {
     switch tone {
     case .warning: return .warningText
     case .quiet: return .mutedForeground
-    case .neutral: return Color(.foreground)
+    case .neutral, .soft: return Color(.foreground)
     }
   }
 
@@ -281,7 +282,7 @@ private struct ZoonkButton: View {
     case .main:
       return isEnabled ? Color(.primary).opacity(isPressed ? 0.8 : 1) : Color(.secondary)
     case .outline, .ghost:
-      return isPressed ? .muted : .clear
+      return isPressed ? .muted : tone == .soft ? .selectedTint : .clear
     }
   }
 }
@@ -319,6 +320,18 @@ struct MinimumHitArea: Shape {
   }
 }
 
+/// For links closer together than that, as main's `hit-area-nearest`: a tap between two opens the
+/// nearest. Each reaches back halfway to the one before it and on until it has its 44pt, and the
+/// next one lies over the rest. They sit 16 to 20pt apart side by side and 6pt from line to line.
+struct NearestHitArea: Shape {
+  func path(in rect: CGRect) -> Path {
+    Path(
+      CGRect(
+        x: rect.minX - 9, y: rect.minY - 3, width: max(rect.width + 18, 44),
+        height: max(rect.height + 6, 44)))
+  }
+}
+
 extension View {
   /// Controls side by side are one height: when a button's label wraps or a field beside it is
   /// taller, the row's buttons grow with it.
@@ -330,11 +343,13 @@ extension View {
 
 /// Main's toned outline (`border-warning text-warning-text`), for a toggle whose on state is a
 /// warning, such as a mock exam question the learner isn't sure of. `quiet` is onboarding's one
-/// other action, muted text over the main one.
+/// other action, muted text over the main one. `soft` is main's `bg-selected-tint`, a quiet fill in
+/// the line's place, for the buddy's button while it offers help.
 enum ButtonTone {
   case neutral
   case warning
   case quiet
+  case soft
 }
 
 extension View {

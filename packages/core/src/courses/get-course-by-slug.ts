@@ -2,6 +2,7 @@ import "server-only";
 import { db, getCourseRouteWhere } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { companyNameTag, getCourseCacheTag, getCourseRouteCacheTag, siteTag } from "../cache/tags";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { decodeRouteParam } from "../navigation/decode-route-param";
 import { SAVED_SUBJECTS } from "./_utils/saved-subjects";
 
@@ -33,10 +34,12 @@ async function getCachedCourse(params: { brandSlug: string; courseSlug: string }
 
 /** Accepts encoded route slugs and normalizes them before caching. */
 export async function getCourse(params: { brandSlug: string; courseSlug: string }) {
-  return getCachedCourse({
+  const course = await getCachedCourse({
     brandSlug: decodeRouteParam(params.brandSlug),
     courseSlug: decodeRouteParam(params.courseSlug),
   });
+
+  return course && inDefaultScript(course, course.targetLanguage);
 }
 
 export type CourseWithDetails = NonNullable<Awaited<ReturnType<typeof getCourse>>>;

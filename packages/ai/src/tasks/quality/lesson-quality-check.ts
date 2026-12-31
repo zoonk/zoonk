@@ -5,6 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { type ReadingWord, formatReadingWords } from "../language/alphabet-lesson";
 import {
   type LessonWritingContext,
   formatLesson,
@@ -20,8 +21,8 @@ export { type LessonQualityIssue } from "./lesson-issues";
 type ReviewedLesson = { screens: { kind: string; content: unknown }[]; summary: LessonMap | null };
 
 export type CheckLessonQualityParams = LessonWritingContext & {
-  /** A script's first letters, shown as letter cards instead of planned screens. */
-  alphabet?: boolean;
+  /** A reading lesson: letter cards instead of planned screens, for the words its chapter taught. */
+  alphabet?: { words: readonly ReadingWord[] };
   lesson: ReviewedLesson;
   writerModel: string;
   model?: string;
@@ -120,7 +121,7 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
   });
 
   const userPrompt = `${formatLessonPlan(params)}
-LESSON:
+${params.alphabet ? `${formatReadingWords(params.alphabet.words)}\n\n` : ""}LESSON:
 ${formatLesson(lesson)}
 `;
 

@@ -12,6 +12,7 @@ export async function getUser(id: string) {
       with: {
         accounts: { columns: { providerId: true } },
         members: { with: { organization: { columns: { name: true, slug: true } } } },
+        profile: { columns: { adultOn: true, publishedAt: true } },
         progress: true,
         sessions: { columns: { updatedAt: true }, limit: 1, orderBy: { updatedAt: "desc" } },
       },

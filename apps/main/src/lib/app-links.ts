@@ -5,7 +5,10 @@ const HANDLE_ALL_URLS = "delegate_permission/common.handle_all_urls";
 /**
  * The links that open in the native apps instead of the browser, in any locale: a plan someone
  * shared, a public mind map, a map shared by link and the learner's own map. Everything else stays
- * on the web until the apps have a place for it. Apple's `apple-app-site-association` and Android's
+ * on the web until the apps have a place for it. Every installed version obeys this list at once,
+ * and one that can't place a link shows nothing, so a path joins it only when the oldest version we
+ * keep (`oldest`) opens it: people's (`/@*`) and companies' pages wait for that, and a company's
+ * public course pages (those under `/c/`) stay out. Apple's `apple-app-site-association` and Android's
  * `assetlinks.json` read paths the same way.
  */
 export const APP_LINK_COMPONENTS = [

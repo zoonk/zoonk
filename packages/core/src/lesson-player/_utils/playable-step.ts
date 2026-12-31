@@ -1,5 +1,4 @@
-import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
-import { type Step, type StepKind } from "@zoonk/db";
+import { type CourseLevel, type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
 import { withExampleLineSlot } from "../../library/example-lines/_utils/example-line-slot";
@@ -10,7 +9,6 @@ import { type ExerciseKind, isExerciseKind } from "../../player/contracts/exerci
 import {
   type ExerciseResources,
   type SerializedStep,
-  readsItself,
   serializeExerciseSteps,
 } from "../../player/contracts/prepare-lesson-data";
 import {
@@ -24,8 +22,10 @@ import {
   type PlayableWordHints,
   type TeachingStepKind,
 } from "../playable-lesson";
+import { withLinesFromMemory } from "./lines-met";
 import { reportUnplayableStep } from "./report-unplayable-step";
 import { getScreenPictures } from "./screen-pictures";
+import { showsOwnAnswer } from "./shows-own-answer";
 import { type CitedRow, getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
 
 export type ScreenRow = Omit<Step, "marks" | "stagedItem"> &
@@ -171,41 +171,6 @@ function toTeachingStep({
   }
 }
 
-type ExerciseText = {
-  kind: ExerciseKind;
-  /** The lesson is in the learner's own language (see `isSameLanguage`). */
-  sameLanguage: boolean;
-  sentence: ExerciseResources["lessonSentences"][number] | null;
-  word: ExerciseResources["lessonWords"][number] | null;
-};
-
-function showsOwnAnswer({ kind, sameLanguage, sentence, word }: ExerciseText): boolean {
-  const namesItself = word
-    ? definitionNamesWord({ definition: word.translation, word: word.word })
-    : false;
-
-  const showsItself = sentence ? readsItself(sentence) : false;
-
-  switch (kind) {
-    case "vocabulary":
-      return sameLanguage && namesItself;
-    case "translation":
-      return namesItself;
-    case "reading":
-      return showsItself;
-    case "listening":
-      return showsItself && !sentence?.audioUrl;
-    case "alphabet":
-    case "fillBlank":
-    case "matchColumns":
-    case "reply":
-    case "multipleChoice":
-      return false;
-    default:
-      return false;
-  }
-}
-
 export function isExerciseRow<TRow extends ScreenRow>(
   row: TRow,
 ): row is TRow & { kind: ExerciseKind } {
@@ -287,12 +252,15 @@ function toExerciseSteps({
   );
 }
 
-function toListeningFallbacks({
+/** Each spoken screen's sentence as another exercise on it: heard, or built from tiles. */
+function toSpokenFallbacks({
+  kind,
   languages,
   resources,
   rows,
   sameLanguage,
 }: {
+  kind: "listening" | "reading";
   languages: LessonLanguages;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
@@ -303,17 +271,8 @@ function toListeningFallbacks({
 
     return row.kind === "spokenAnswer" &&
       sentence &&
-      !showsOwnAnswer({ kind: "listening", sameLanguage, sentence, word: null })
-      ? [
-          {
-            content: {},
-            id: row.id,
-            kind: "listening" as const,
-            position: row.position,
-            sentence,
-            word: null,
-          },
-        ]
+      !showsOwnAnswer({ kind, sameLanguage, sentence, word: null })
+      ? [{ content: {}, id: row.id, kind, position: row.position, sentence, word: null }]
       : [];
   });
 
@@ -324,17 +283,22 @@ function toListeningFallbacks({
 /** Omits unservable screens; reads, checks, and completion must share this selection. */
 export function toPlayableSteps({
   languages,
+  level,
+  metBefore = false,
   resources,
   rows,
   sameLanguage,
 }: {
   languages: LessonLanguages;
+  level: CourseLevel;
+  metBefore?: boolean;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
   sameLanguage: boolean;
 }): PlayableLibraryStep[] {
   const exercises = toExerciseSteps({ languages, resources, rows, sameLanguage });
-  const listening = toListeningFallbacks({ languages, resources, rows, sameLanguage });
+  const spoken = { languages, resources, rows, sameLanguage };
+  const listening = toSpokenFallbacks({ ...spoken, kind: "listening" });
 
   const steps = rows.flatMap((row) => {
     const step = isTeachingKind(row.kind)
@@ -344,5 +308,13 @@ export function toPlayableSteps({
     return step ? [step] : [];
   });
 
-  return markExplanationsNotInMaterial({ rows, steps });
+  return markExplanationsNotInMaterial({
+    rows,
+    steps: withLinesFromMemory({
+      building: toSpokenFallbacks({ ...spoken, kind: "reading" }),
+      level,
+      metBefore,
+      steps,
+    }),
+  });
 }

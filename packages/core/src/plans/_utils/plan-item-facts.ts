@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const planItemFactsSchema = z.object({
-  /** A closer's: the key of the lesson its block starts with, which names it once saved. */
+  /** A closer's: the key of the first lesson of the stage it follows, which names it once saved. */
   firstLessonKey: z.string().optional(),
   /** A lesson written for this one person that opens the plan and is in no course, so it stays first. */
   firstStop: z.literal(true).optional(),

@@ -56,6 +56,15 @@ const RECRUITER_MESSAGE = {
   sampleAnswer: "Could you tell me who I should contact about registration requirements?",
 };
 
+const INTRODUCTION = {
+  acceptedAnswers: ["Buongiorno, mi chiamo Anna."],
+  keyPoints: ["Cumprimenta com `Buongiorno`", "Diz que se chama Anna com `mi chiamo`"],
+  language: "pt",
+  practicedLanguage: "it",
+  question: "Bom dia, eu me chamo Anna",
+  sampleAnswer: "Buongiorno, mi chiamo Anna.",
+};
+
 const PARTY_INVITATION = {
   acceptedAnswers: ["¿Quieres venir a la fiesta el sábado?"],
   keyPoints: ["Pergunta se a pessoa quer vir à festa", "Diz que a festa é no sábado"],
@@ -332,6 +341,21 @@ export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInpu
       sampleAnswer:
         "Com a energia da luz, a planta transforma gás carbônico e água em açúcar e libera oxigênio.",
     },
+  },
+  {
+    expected: { isCorrect: true, keyPoints: [true, true] },
+    id: "pt-language-name-spelled-their-way",
+    userInput: { ...INTRODUCTION, answer: "Buongiorno, mi chiamo Ana" },
+  },
+  {
+    expected: { isCorrect: true, keyPoints: [true, true] },
+    id: "pt-language-own-name",
+    userInput: { ...INTRODUCTION, answer: "buongiorno mi chiamo Carla" },
+  },
+  {
+    expected: { corrections: ["mi"], isCorrect: false, keyPoints: [true, false] },
+    id: "pt-language-another-person-beside-the-name",
+    userInput: { ...INTRODUCTION, answer: "Buongiorno, ti chiamo Ana" },
   },
   {
     expected: { corrections: ["bonita"], isCorrect: false, keyPoints: [false] },

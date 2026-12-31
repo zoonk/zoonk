@@ -5,6 +5,7 @@ import { findMistakePattern } from "@zoonk/ai/tasks/language/mistake-pattern";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
+import { deliverPageNotice } from "@zoonk/core/people/publish/page-notice";
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -40,15 +41,16 @@ vi.mock("@zoonk/core/language/level-test/prepare-level-test-audio", () => ({
   voiceLevelTestPassage: vi.fn(),
 }));
 
+vi.mock("@zoonk/core/people/publish/page-notice", () => ({ deliverPageNotice: vi.fn() }));
+
 const WAIT = { interval: 200, timeout: 10_000 };
 
 function classified() {
   return taskResult({ cause: "trap" as const });
 }
 
-async function owedCause() {
-  const user = await userFixture();
-  const mistake = await mistakeFixture({ cause: null, userId: user.id });
+async function oweCause(userId: string) {
+  const mistake = await mistakeFixture({ cause: null, userId });
 
   await db
     .insert(tables.followUps)
@@ -56,10 +58,15 @@ async function owedCause() {
       input: { cause: MISTAKE_CAUSE, mistakeId: mistake.id },
       key: mistake.id,
       kind: "classifyMistakeCause",
-      userId: user.id,
+      userId,
     });
 
-  return { mistakeId: mistake.id, userId: user.id };
+  return mistake.id;
+}
+
+async function owedCause() {
+  const user = await userFixture();
+  return { mistakeId: await oweCause(user.id), userId: user.id };
 }
 
 function noPattern() {
@@ -270,6 +277,35 @@ describe(followUpsWorkflow, () => {
         db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
       ).resolves.toMatchObject({ sensitive: true });
     }, WAIT);
+  });
+
+  it("runs a learner's other owed work, and what's asked for meanwhile, when one fails for good", async () => {
+    const { mistakeId, userId } = await owedCause();
+    const askedMeanwhile = Promise.withResolvers<string>();
+
+    vi.mocked(deliverPageNotice).mockImplementationOnce(async () => {
+      askedMeanwhile.resolve(await oweCause(userId));
+      throw new FatalError("The people app didn't answer");
+    });
+
+    await db
+      .insert(tables.followUps)
+      .values({ input: {}, key: "page", kind: "expirePersonPage", userId });
+
+    await runFollowUps(userId);
+
+    await expect(
+      db.query.followUps.findMany({ columns: { kind: true }, where: { userId } }),
+    ).resolves.toStrictEqual([{ kind: "expirePersonPage" }]);
+
+    await vi.waitFor(async () => {
+      await expect(readCause(mistakeId)).resolves.toBe("trap");
+      await expect(readCause(await askedMeanwhile.promise)).resolves.toBe("trap");
+    }, WAIT);
+
+    await runFollowUps(userId);
+
+    await expect(countOwed(userId)).resolves.toBe(0);
   });
 
   it("runs each owed work in its own run and ends its row", async () => {

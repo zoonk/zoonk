@@ -4,7 +4,11 @@ import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type Dispatch, useRef } from "react";
 import { moveVisitorWork } from "./_utils/device-owner";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
-import { type LessonPlayerAdapters, type LessonViewer } from "./lesson-player-types";
+import {
+  type LessonPlayerAdapters,
+  type LessonRunRefusal,
+  type LessonViewer,
+} from "./lesson-player-types";
 import {
   type HeldAnswer,
   type HeldLesson,
@@ -15,6 +19,12 @@ import {
 } from "./use-held-answers";
 import { useLessonClock } from "./use-lesson-clock";
 import { useLessonPlace } from "./use-lesson-place";
+
+function toNotStarted(outcome: LessonRunRefusal | { reason: "failed" }): LessonPlayerAction {
+  return outcome.reason === "failed"
+    ? { type: "runFailed" }
+    : { refusal: outcome, type: "runRefused" };
+}
 
 export function useLessonRun({
   adapters,
@@ -100,7 +110,8 @@ export function useLessonRun({
       }
 
       runRef.current = null;
-      dispatch({ refusal: outcome, type: "runRefused" });
+
+      dispatch(toNotStarted(outcome));
       return null;
     });
 

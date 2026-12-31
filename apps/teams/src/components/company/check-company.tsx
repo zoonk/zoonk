@@ -108,7 +108,16 @@ export function CheckCompany({
           </BottomBar>
         }
         mark={facts.name && <CompanyName color={facts.color} logo={found.logo} name={facts.name} />}
-        title={isRead ? t("Is this your company?") : t("Your company")}
+        title={
+          isRead
+            ? t({
+                description:
+                  "[company-found] Over a company we found from its site, to check it is theirs.",
+                id: "companyFound",
+                message: "Is this your company?",
+              })
+            : t("Your company")
+        }
       >
         <FactRows
           description={found.description}

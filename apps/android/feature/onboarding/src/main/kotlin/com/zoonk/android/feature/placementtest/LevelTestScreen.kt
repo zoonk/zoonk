@@ -30,9 +30,9 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.onboarding.setup.savedResult
-import com.zoonk.android.feature.plan.LevelRanges
-import com.zoonk.android.feature.plan.levelLabel
-import com.zoonk.android.feature.plan.levelTestName
+import com.zoonk.android.feature.stages.LevelRanges
+import com.zoonk.android.feature.stages.levelLabel
+import com.zoonk.android.feature.stages.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf

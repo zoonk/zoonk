@@ -12,10 +12,10 @@ export type AlphabetLessonFixInput = Omit<
 >;
 
 function toInput(
-  { alphabet, learnerLanguage, targetLanguage }: AlphabetCheckInput,
+  { alphabet, learnerLanguage, targetLanguage, words }: AlphabetCheckInput,
   problems: FixAlphabetLessonParams["problems"],
 ): AlphabetLessonFixInput {
-  return { learnerLanguage, lesson: alphabet, problems, targetLanguage };
+  return { learnerLanguage, lesson: alphabet, problems, targetLanguage, words };
 }
 
 const { cyrillic, hangul } = ALPHABET_LESSONS;

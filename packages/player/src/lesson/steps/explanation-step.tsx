@@ -13,7 +13,6 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
-import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
 import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
@@ -92,7 +91,6 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         {content.exampleLineSlot && (
           <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
         )}
-        <ExplainingScreenHelp step={step} />
       </QuestionPages>
     </PlayerReadScene>
   );

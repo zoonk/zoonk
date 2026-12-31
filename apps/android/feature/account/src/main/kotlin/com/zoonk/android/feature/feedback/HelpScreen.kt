@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.feature.social.SocialNetwork
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -124,19 +125,21 @@ private data class Social(
     val url: String,
     val urlPt: String = url,
     @param:StringRes val label: Int? = null,
-)
+) {
+    constructor(network: SocialNetwork, url: String, urlPt: String = url) : this(network.label, network.icon, url, urlPt)
+}
 
 /** Where Zoonk posts: the blog, then `getSocialProfiles` in its order, with the Brazilian profiles in Portuguese. */
 private val SOCIALS =
     listOf(
         Social("Blog", R.drawable.ic_article, AppLink.BLOG_URL, label = R.string.search_blog),
-        Social("X", R.drawable.ic_brand_x, "https://x.com/zoonkcom", "https://x.com/zoonkbr"),
-        Social("LinkedIn", R.drawable.ic_brand_linkedin, "https://www.linkedin.com/company/zoonk"),
-        Social("GitHub", R.drawable.ic_brand_github, "https://github.com/zoonk"),
-        Social("Instagram", R.drawable.ic_brand_instagram, "https://www.instagram.com/zoonkcom", "https://www.instagram.com/zoonkbr"),
-        Social("YouTube", R.drawable.ic_brand_youtube, "https://www.youtube.com/@zoonkcom", "https://www.youtube.com/@zoonkbr"),
-        Social("Threads", R.drawable.ic_brand_threads, "https://www.threads.net/@zoonkcom", "https://www.threads.net/@zoonkbr"),
-        Social("Reddit", R.drawable.ic_brand_reddit, "https://www.reddit.com/r/zoonk", "https://www.reddit.com/r/ZoonkBrasil"),
-        Social("TikTok", R.drawable.ic_brand_tiktok, "https://www.tiktok.com/@zoonkcom", "https://www.tiktok.com/@zoonkbr"),
-        Social("Facebook", R.drawable.ic_brand_facebook, "https://www.facebook.com/zoonkcom", "https://www.facebook.com/zoonkbr"),
+        Social(SocialNetwork.X, "https://x.com/zoonkcom", "https://x.com/zoonkbr"),
+        Social(SocialNetwork.LinkedIn, "https://www.linkedin.com/company/zoonk"),
+        Social(SocialNetwork.GitHub, "https://github.com/zoonk"),
+        Social(SocialNetwork.Instagram, "https://www.instagram.com/zoonkcom", "https://www.instagram.com/zoonkbr"),
+        Social(SocialNetwork.YouTube, "https://www.youtube.com/@zoonkcom", "https://www.youtube.com/@zoonkbr"),
+        Social(SocialNetwork.Threads, "https://www.threads.net/@zoonkcom", "https://www.threads.net/@zoonkbr"),
+        Social(SocialNetwork.Reddit, "https://www.reddit.com/r/zoonk", "https://www.reddit.com/r/ZoonkBrasil"),
+        Social(SocialNetwork.TikTok, "https://www.tiktok.com/@zoonkcom", "https://www.tiktok.com/@zoonkbr"),
+        Social(SocialNetwork.Facebook, "https://www.facebook.com/zoonkcom", "https://www.facebook.com/zoonkbr"),
     )

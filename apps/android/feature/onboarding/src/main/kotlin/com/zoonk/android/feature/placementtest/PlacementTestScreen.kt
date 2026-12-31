@@ -48,9 +48,9 @@ import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.onboarding.setup.labelCase
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.withPoll
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.fillsPage
 import com.zoonk.android.feature.questions.hasPassage
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -99,7 +99,7 @@ fun PlacementTestScreen(
 /**
  * The frame the tests from the plan share, a task: a question's title and segments, a ✕ that leaves or offers the
  * test's ways out, and the goal in the route or the switcher. A goal whose test is another route ([elsewhere]) goes
- * there; without one, Today.
+ * there; without one, Learn.
  */
 @Composable
 internal fun TestTask(
@@ -146,7 +146,7 @@ internal fun TestTask(
                     }
 
                     summary is LoadState.Loaded || summary == LoadState.Empty -> {
-                        LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
+                        LaunchedEffect(Unit) { navigator.showRoot(AppTab.Learn) }
                         PageLoading()
                     }
 

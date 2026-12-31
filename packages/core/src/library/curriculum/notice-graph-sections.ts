@@ -11,6 +11,7 @@ import {
 import { normalizeNoticeSections } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
 import { normalizeString } from "@zoonk/utils/string";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
+import { namesOnlyObjectiveTest } from "../exams/objective-test";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 import { isAskedSubject } from "./prune-notice-skills";
@@ -31,7 +32,9 @@ export function listMissingNoticeSubjects({
 
   return outline.subjects.flatMap((subject, index) =>
     !taught.has(index) &&
-    (subject.topics.length > 0 || subject.writtenTasks?.length || isAskedSubject(subject))
+    (subject.topics.length > 0 ||
+      subject.writtenTasks?.length ||
+      (isAskedSubject(subject) && !namesOnlyObjectiveTest(subject)))
       ? [`S${index + 1}`]
       : [],
   );

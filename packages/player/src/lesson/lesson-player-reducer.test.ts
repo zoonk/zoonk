@@ -6,6 +6,7 @@ import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activi
 import { describe, expect, it } from "vitest";
 import { recordLessonScenarios } from "./_test-utils/lesson-scenarios";
 import {
+  builtStep,
   checkStep,
   explanationStep,
   fillBlankStep,
@@ -91,7 +92,10 @@ function playOn(state: LessonPlayerState, actions: LessonPlayerAction[]): Lesson
 }
 
 function play(steps: PlayableLibraryStep[], actions: LessonPlayerAction[]): LessonPlayerState {
-  return playOn(scenarios.open({ hasMap: false, id: "lesson", steps }), actions);
+  return playOn(
+    scenarios.open({ hasMap: false, id: "lesson", steps, targetLanguage: null }),
+    actions,
+  );
 }
 
 function answerCheck(
@@ -112,6 +116,10 @@ function answerCheck(
       type: "checkResolved",
     },
   ];
+}
+
+function verdict(stepId: string, isCorrect: boolean): LessonPlayerAction {
+  return { counts: true, result: stepResult(isCorrect), stepId, type: "checkResolved" };
 }
 
 function blank(id: string, words: { answer: string; sentence: string }) {
@@ -325,7 +333,8 @@ describe(lessonPlayerReducer, () => {
 
   it("un-counts a spoken take the learner disputed, keeping its recording only while its verdict shows", () => {
     const audio = new Blob(["take"]);
-    const steps = [checkStep("quiz"), spokenAnswerStep("say"), explanationStep("tip")];
+    const say: PlayableLibraryStep = { ...heardInsteadStep("say"), fromMemory: { tiles: [] } };
+    const steps = [checkStep("quiz"), say, explanationStep("tip")];
 
     const spoken: LessonPlayerAction = {
       counts: true,
@@ -334,8 +343,12 @@ describe(lessonPlayerReducer, () => {
       type: "checkResolved",
     };
 
-    const missed = play(steps, [...answerCheck("quiz", false), { type: "continue" }, spoken]);
+    const missed = playOn(
+      scenarios.open({ hasMap: false, id: "lesson", steps, targetLanguage: "de" }),
+      [...answerCheck("quiz", false), { type: "continue" }, spoken],
+    );
 
+    expect(missed.queue).toStrictEqual(["quiz", "say", "tip", "quiz", "say"]);
     expect(missed.firstVerdicts).toStrictEqual({ quiz: false, say: false });
 
     const accepted: SpokenDispute = {
@@ -355,6 +368,7 @@ describe(lessonPlayerReducer, () => {
 
     const disputed = scenarios.act(sending, disputeAnswered(accepted));
 
+    expect(disputed.queue).toStrictEqual(["quiz", "say", "tip", "quiz"]);
     expect(disputed.firstVerdicts).toStrictEqual({ quiz: false });
     expect(disputed.misses.map((miss) => miss.stepId)).toStrictEqual(["quiz"]);
     expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "done"]);
@@ -938,10 +952,9 @@ describe(lessonPlayerReducer, () => {
   });
 
   it("opens an empty lesson ready to finish, without saving on entry", () => {
-    expect(createInitialState({ hasMap: false, id: "empty", steps: [] })).toMatchObject({
-      completion: { status: "ready" },
-      phase: "completed",
-    });
+    expect(
+      createInitialState({ hasMap: false, id: "empty", steps: [], targetLanguage: null }),
+    ).toMatchObject({ completion: { status: "ready" }, phase: "completed" });
   });
 
   it("reveals a worked example one step at a time before moving on", () => {
@@ -1058,6 +1071,162 @@ describe(lessonPlayerReducer, () => {
 
     expect([cleared.missedTry, cleared.answers.order]).toStrictEqual([null, undefined]);
     expect(getLessonScreen(cleared).primary).toMatchObject({ action: "check", disabled: true });
+  });
+
+  it("asks a line missed both built and said once at the end, in a resumed lesson too", () => {
+    const said: PlayableLibraryStep = { ...heardInsteadStep("said"), fromMemory: { tiles: [] } };
+    const steps = [builtStep("built"), said, checkStep("quiz")];
+    const answer: LessonPlayerAnswer = { arrangedWords: ["The", "cloud"], kind: "reading" };
+    const start = { hasMap: false, id: "lesson", steps, targetLanguage: "de" };
+
+    const missed = playOn(scenarios.open(start), [
+      { answer, stepId: "built", type: "selectAnswer" },
+      verdict("built", false),
+      { type: "tryAgain" },
+      verdict("built", true),
+      { type: "continue" },
+      verdict("said", false),
+    ]);
+
+    expect(missed.queue).toStrictEqual(["built", "said", "quiz", "built"]);
+
+    const built = (isCorrect: boolean) => ({
+      answer,
+      answeredAt: ANSWERED_AT,
+      isCorrect,
+      result: stepResult(isCorrect),
+      stepId: "built",
+    });
+
+    const tries = [built(false), built(true), { ...built(false), answer: null, stepId: "said" }];
+
+    const resume = (answers: LessonRunAnswers) =>
+      scenarios.act(scenarios.open(start), runStarted({ answers, held: [] }));
+
+    expect(resume(tries).queue).toStrictEqual(missed.queue);
+    expect(resume([...tries, built(true)]).queue).toStrictEqual(["built", "said", "quiz"]);
+  });
+
+  it("brings each missed line of a language lesson back once at its end, one said from memory as tiles", () => {
+    const covered: PlayableLibraryStep = {
+      ...heardInsteadStep("covered"),
+      fromMemory: { tiles: [] },
+    };
+
+    const steps = [
+      spokenAnswerStep("in-view"),
+      covered,
+      fillBlankStep("blank"),
+      typedAnswerStep("write"),
+      checkStep("quiz"),
+    ];
+
+    const next: LessonPlayerAction = { type: "continue" };
+
+    const start = scenarios.open({ hasMap: false, id: "lesson", steps, targetLanguage: "de" });
+
+    const reachedEnd = playOn(start, [
+      verdict("in-view", false),
+      next,
+      verdict("covered", false),
+      next,
+      verdict("blank", false),
+      { type: "tryAgain" },
+      verdict("blank", true),
+      next,
+      verdict("write", false),
+      next,
+      ...answerCheck("quiz", true),
+      next,
+    ]);
+
+    expect(reachedEnd.queue.slice(steps.length)).toStrictEqual(["covered", "blank", "write"]);
+    expect(getLessonScreen(reachedEnd)).toMatchObject({ secondTry: true, step: { id: "covered" } });
+
+    const built: LessonPlayerAnswer = { arrangedWords: ["The", "cloud"], kind: "reading" };
+
+    const again = playOn(reachedEnd, [
+      { answer: built, stepId: "covered", type: "selectAnswer" },
+      verdict("covered", false),
+    ]);
+
+    expect(again).toMatchObject({ missedTry: { isCorrect: false }, phase: "playing" });
+
+    const finished = playOn(again, [
+      { type: "tryAgain" },
+      verdict("covered", false),
+      next,
+      verdict("blank", true),
+      next,
+      verdict("write", true),
+      next,
+    ]);
+
+    expect(finished).toMatchObject({
+      firstVerdicts: { blank: false, covered: false, "in-view": false, quiz: true, write: false },
+      phase: "completed",
+    });
+  });
+
+  it("plays another lesson's screens first and asks a missed one again at the end, without counting it", () => {
+    const openers = [fillBlankStep("opener"), checkStep("quiz-opener")];
+    const steps = [checkStep("q1"), checkStep("q2"), checkStep("q3")];
+
+    const start = scenarios.open({
+      hasMap: false,
+      id: "lesson",
+      openers,
+      steps,
+      targetLanguage: "de",
+    });
+
+    const inLesson = playOn(start, [
+      verdict("opener", false),
+      { type: "tryAgain" },
+      verdict("opener", false),
+      { type: "continue" },
+      ...answerCheck("quiz-opener", true),
+      { type: "continue" },
+      ...answerCheck("q1", true),
+      { type: "continue" },
+      ...answerCheck("q2", true),
+    ]);
+
+    expect(getLessonScreen(inLesson)).toMatchObject({ hyperdriveStreak: null });
+
+    const back = playOn(inLesson, [
+      { type: "continue" },
+      ...answerCheck("q3", true),
+      { type: "continue" },
+    ]);
+
+    expect(getLessonScreen(back)).toMatchObject({ secondTry: true, step: { id: "opener" } });
+    expect(countLessonAnswers(back)).toStrictEqual({ correctCount: 3, incorrectCount: 0 });
+
+    const underWay = scenarios.act(
+      start,
+      runStarted({ answers: [runAnswer("q1", true)], held: [] }),
+    );
+
+    expect(underWay.queue).toStrictEqual(["q1", "q2", "q3"]);
+  });
+
+  it("brings a line put right in place back when the learner reopens the lesson, until they answer it there", () => {
+    const steps = [fillBlankStep("blank"), checkStep("quiz")];
+    const open = () => scenarios.open({ hasMap: false, id: "lesson", steps, targetLanguage: "de" });
+    const fixed = [blankAnswer("rent", false), blankAnswer("pay", true, LATER)];
+    const quiz = runAnswer("quiz", true, LATER);
+
+    const reopened = scenarios.act(open(), { answers: [...fixed, quiz], type: "unsentPlaced" });
+
+    expect(getLessonScreen(reopened)).toMatchObject({ secondTry: true, step: { id: "blank" } });
+
+    const done = scenarios.act(open(), {
+      answers: [...fixed, quiz, blankAnswer("rent", false, LATER)],
+      type: "unsentPlaced",
+    });
+
+    expect(done).toMatchObject({ phase: "completed", queue: ["blank", "quiz"] });
   });
 
   it("draws a missed question's return as its own segment and marks it as asked again", () => {
@@ -1771,7 +1940,7 @@ describe(lessonPlayerReducer, () => {
     const steps = [explanationStep("e1"), checkStep("q1")];
 
     const finished = scenarios.act(
-      scenarios.open({ hasMap: true, id: "lesson", steps }),
+      scenarios.open({ hasMap: true, id: "lesson", steps, targetLanguage: null }),
       runStarted({ answers: [runAnswer("q1", false), runAnswer("q1", true)], held: [] }),
     );
 
@@ -2567,6 +2736,7 @@ describe(lessonPlayerReducer, () => {
       hasMap: true,
       id: "lesson",
       steps: [explanationStep("tip"), checkStep("quiz")],
+      targetLanguage: null,
     });
 
     const onMap = playOn(start, [
@@ -2605,7 +2775,7 @@ describe(lessonPlayerReducer, () => {
     const answers = [runAnswer("quiz", true)];
 
     const onMap = scenarios.act(
-      scenarios.open({ hasMap: true, id: "lesson", steps }),
+      scenarios.open({ hasMap: true, id: "lesson", steps, targetLanguage: null }),
       runStarted({ answers, held: [] }),
     );
 
@@ -2640,25 +2810,43 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(missed).hyperdriveStreak).toBeNull();
   });
 
-  it("offers the last explanation before the second question missed in a row", () => {
-    const steps = [
-      explanationStep("first"),
-      checkStep("q1"),
-      explanationStep("second"),
-      checkStep("q2"),
-    ];
+  it("offers help at the second question missed in a row, and only there", () => {
+    const once = play(
+      [checkStep("q1"), checkStep("q2"), checkStep("q3")],
+      answerCheck("q1", false),
+    );
 
-    const once = play(steps, [{ type: "continue" }, ...answerCheck("q1", false)]);
+    expect(getLessonScreen(once).isStruggling).toBe(false);
 
-    expect(getLessonScreen(once).struggleOffer).toBeNull();
+    const twice = playOn(once, [{ type: "continue" }, ...answerCheck("q2", false)]);
 
-    const twice = playOn(once, [
-      { type: "continue" },
-      { type: "continue" },
-      ...answerCheck("q2", false),
-    ]);
+    expect(getLessonScreen(twice).isStruggling).toBe(true);
+    expect(getLessonScreen(playOn(twice, [{ type: "continue" }])).isStruggling).toBe(false);
+  });
 
-    expect(getLessonScreen(twice).struggleOffer?.id).toBe("second");
+  it("offers help when the second try of one answer is missed too", () => {
+    const first = play([fillBlankStep("tiles"), checkStep("q")], answerCheck("tiles", false));
+
+    expect([first.phase, getLessonScreen(first).isStruggling]).toStrictEqual(["playing", false]);
+
+    const second = playOn(first, [{ type: "tryAgain" }, ...answerCheck("tiles", false)]);
+
+    expect([second.phase, getLessonScreen(second).isStruggling]).toStrictEqual(["feedback", true]);
+  });
+
+  it("starts counting misses over after a right answer", () => {
+    const recovered = play(
+      [checkStep("q1"), checkStep("q2"), checkStep("q3")],
+      [
+        ...answerCheck("q1", false),
+        { type: "continue" },
+        ...answerCheck("q2", true),
+        { type: "continue" },
+        ...answerCheck("q3", false),
+      ],
+    );
+
+    expect(getLessonScreen(recovered).isStruggling).toBe(false);
   });
 
   it("leaves out a speaking screen heard instead only once the learner can't listen either", () => {

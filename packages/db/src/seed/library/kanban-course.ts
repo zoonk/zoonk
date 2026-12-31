@@ -1,5 +1,6 @@
 import { t } from "../_utils/localize";
 import { option } from "./content";
+import { kanbanCovers } from "./covers/kanban-covers";
 import { type SeedCourse, type SeedLesson } from "./types";
 
 const firstBoard: SeedLesson = {
@@ -422,6 +423,7 @@ export const kanbanCourse: SeedCourse = {
       title: t("Work in progress", "Trabalho em andamento"),
     },
   ],
+  covers: kanbanCovers,
   description: t(
     "Track jobs as they move from a queue to delivery.",
     "Acompanhe tarefas da fila até a entrega.",

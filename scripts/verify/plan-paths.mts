@@ -38,7 +38,7 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
 }
 
 function e2eChecks(paths: string[]): PlannedCheck[] {
-  return (["main", "api", "sites"] as const).flatMap((app) => {
+  return (["main", "api", "people", "sites"] as const).flatMap((app) => {
     const specs = paths.filter(
       (path) => path.startsWith(`apps/${app}/e2e/`) && /\.(?:spec|test)\.ts$/u.test(path),
     );
@@ -102,7 +102,7 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
           check(
             "apple:iphone",
             "make -C apps/apple test",
-            "the tests that read a screen as VoiceOver does (a board keeping its place, what a page says) skip on Mac, and no check on GitHub runs them",
+            "the tests that read a screen as VoiceOver does (a board keeping its place, what a page says) skip on Mac, and no check on a pull request runs them",
             {
               needs: ["Xcode", "a free iPhone simulator, which `make test` leases"],
               stage: "ready",

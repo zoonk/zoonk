@@ -64,10 +64,10 @@ import com.zoonk.android.feature.placementtest.TestTitle
 import com.zoonk.android.feature.placementtest.TestWaysOut
 import com.zoonk.android.feature.placementtest.closeTest
 import com.zoonk.android.feature.placementtest.rememberWaysOut
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.feature.wait.LessonOne
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.rememberGoalTries
@@ -138,8 +138,8 @@ fun GoalSetupScreen(
             app.onboarding,
             app.plans,
             navigator,
-            tries = rememberGoalTries(app, route.goalId, navigator::open),
-            prepareToday = { app.today.today.refresh() },
+            tries = rememberGoalTries(app, route.goalId),
+            prepareLearn = { app.home.learn.refresh() },
             stops = app.goalStops,
             onReportPlacement = placementReport::open,
             onReportLevelTest = levelTestReport::open,
@@ -155,7 +155,7 @@ fun GoalSetupScreen(
     plans: PlanStore,
     navigator: AppNavigator,
     tries: TryLessons? = null,
-    prepareToday: suspend () -> Unit = {},
+    prepareLearn: suspend () -> Unit = {},
     stops: GoalStopStore? = null,
     onReportPlacement: () -> Unit = {},
     onReportLevelTest: () -> Unit = {},
@@ -193,7 +193,7 @@ fun GoalSetupScreen(
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     view?.let { LaunchedEffect(it.steps, it.required) { vm.read(it) } }
-    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today, unless lesson 1's "See plan" led
+    // A plan is revealed once: opened with nothing left to ask, its goal lives on Learn, unless lesson 1's "See plan" led
     // here to its reveal. Decided on the read the screen opened with, so Start on this reveal still opens its lesson.
     var openedRevealed by rememberSaveable(vm.goalId) { mutableStateOf<Boolean?>(null) }
     view?.takeIf { fresh is LoadState.Loaded }?.let { opened ->
@@ -207,7 +207,7 @@ fun GoalSetupScreen(
     if (openedRevealed == true) {
         LaunchedEffect(Unit) {
             navigator.closeSection()
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         }
     }
     if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
@@ -226,7 +226,7 @@ fun GoalSetupScreen(
             if (pastCard) navigator.closeSection() else navigator.back()
         } else {
             if (exit == SetupExit.CloseTest) testing?.asking?.let { tracker.track(it.left) }
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         }
     }
     val waysOut = rememberWaysOut()
@@ -324,7 +324,7 @@ fun GoalSetupScreen(
                                         store,
                                         plans,
                                         navigator,
-                                        RevealDoors(prepareToday, stops),
+                                        RevealDoors(prepareLearn, stops),
                                         announce,
                                         run,
                                         lessonOne,
@@ -339,7 +339,7 @@ fun GoalSetupScreen(
                             is LoadState.Failed -> {
                                 SetupContent {
                                     if (shown.error == ApiError.NotFound) {
-                                        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) })
+                                        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) })
                                     } else {
                                         LoadFailedMessage(onRetry = { vm.reload() })
                                     }
@@ -351,7 +351,7 @@ fun GoalSetupScreen(
                             }
 
                             LoadState.Empty -> {
-                                SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }) }
+                                SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) }) }
                             }
                         }
                     }
@@ -380,7 +380,7 @@ private fun ColumnScope.SetupStep(
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
-    // One name for a goal, as the overview, the switcher, Today and Plan show it.
+    // One name for a goal, as the overview, the switcher, Learn and Plan show it.
     val subject = view.goal.displayName
     val pending = vm.answerPending
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
@@ -400,7 +400,8 @@ private fun ColumnScope.SetupStep(
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, view.guide),
+        LocalSetupWait provides
+            SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, lessonOne.limit, view.guide),
         LocalOnboardingAnnounce provides announce,
         LocalRequired provides (frame == SetupFrame.Required && vm.isRequired(step, view)),
     ) {
@@ -415,7 +416,7 @@ private fun ColumnScope.SetupStep(
                 SetupContent {
                     val buddy = LocalOwnBuddy.current
                     val name = buddyName(BuddyKind.of(buddy?.kind?.value ?: BuddyKind.Zu.key), buddy?.name)
-                    GuideOverview(subject, view.guide, guideWhy(view.goal.kind.value, name), view.instrument)
+                    GuideOverview(subject, view.guide, guideWhy(view.guide, view.goal.kind.value, name), view.instrument)
                     GuideActions(
                         view.guide,
                         busy = GuideChoice.LessonFirst.takeIf { vm.puttingOff },
@@ -579,6 +580,7 @@ private fun ColumnScope.QuestionStep(
                     pending,
                     vm::answer,
                     view.instrument,
+                    isLanguage = view.goal.kind == PathGoal.Kind.LANGUAGE,
                 )
             }
         }

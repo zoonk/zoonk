@@ -4,11 +4,11 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 import { TaskAsideScroll } from "./aside-scroll";
-import { PageSectionTitle } from "./page";
+import { PageSection, PageSectionTitle } from "./page";
 
 /** A column inside a task's body, such as a lesson step in mistake practice, is already in its gutter. */
 export const TASK_COLUMN_CLASS =
-  "max-w-column mx-auto w-full px-[16px] in-data-[slot=task-body]:px-0";
+  "task-column max-w-column mx-auto w-full px-[16px] in-data-[slot=task-body]:px-0";
 
 /**
  * A task's gutter: 16px, and the frame's inset from `lg` (`--spacing-frame`). Set on the bar's row and
@@ -224,10 +224,10 @@ export function TaskAsideSection({
   title?: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-2" data-slot="task-aside-section">
+    <PageSection data-slot="task-aside-section">
       {title && <PageSectionTitle>{title}</PageSectionTitle>}
       {children}
-    </section>
+    </PageSection>
   );
 }
 

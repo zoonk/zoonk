@@ -7,7 +7,9 @@ import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-r
 import { getLessonOutlineCacheTags } from "../../chapters/chapter-cache-tags";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
+import { isSameText } from "./grammar-tip";
 import { type LanguageStepToSave } from "./language-lesson-steps";
+import { computesRomanization } from "./romanization";
 
 type SaveLanguageLessonInput = {
   content: LanguageLessonContent;
@@ -16,6 +18,7 @@ type SaveLanguageLessonInput = {
   sentenceIds: readonly string[];
   skillId: string | null;
   steps: readonly LanguageStepToSave[];
+  targetLanguage: string;
   wordIds: readonly string[];
   workflowRunId: string;
 };
@@ -57,6 +60,8 @@ function toLessonSentences({
             distractors: sentence.distractors,
             explanation: sentence.explanation,
             lessonId,
+            // Nobody arranges the words of a lesson's text, so it has no other orders to accept.
+            ...(sentence.sentence === content.passage?.text ? { ordersOwedAt: null } : {}),
             position,
             sentenceId,
             translation: sentence.translation,
@@ -66,6 +71,34 @@ function toLessonSentences({
         ]
       : [];
   });
+}
+
+/**
+ * What the lesson ends on: each new word and what the learner now says it for, or a scene's lines.
+ * A word in a script they're still learning has its reading; Serbian's is the reader's own choice.
+ */
+function toLessonMap({
+  content,
+  targetLanguage,
+}: Pick<SaveLanguageLessonInput, "content" | "targetLanguage">) {
+  const toLabel = (text: string, romanization?: string | null) =>
+    romanization && !computesRomanization(targetLanguage) ? `${text} (${romanization})` : text;
+
+  const words = content.words.map(({ romanization, translation, use, word }) => ({
+    label: toLabel(word, romanization),
+    text: use ?? translation,
+  }));
+
+  const lines = (content.keyLines ?? []).map(({ line, use }) => ({
+    label: toLabel(
+      line,
+      content.sentences.find(({ sentence }) => isSameText(sentence, line))?.romanization,
+    ),
+    text: use,
+  }));
+
+  const ideas = [...words, ...lines];
+  return ideas.length > 0 ? { ideas } : null;
 }
 
 export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promise<boolean> {
@@ -80,7 +113,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
         contentStatus: "completed",
         description: content.description,
         sentenceOrdersAttempts: 0,
-        summary: { ideas: content.summary.map((text) => ({ text })) },
+        summary: toLessonMap({ content, targetLanguage: input.targetLanguage }),
       })
       .where(
         matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),

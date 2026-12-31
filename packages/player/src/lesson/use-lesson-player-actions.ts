@@ -80,16 +80,19 @@ function useCompletionSave({
 }: Pick<ActionsInput, "adapters" | "dispatch" | "state"> &
   Pick<ReturnType<typeof useLessonRun>, "closeClock" | "ensureRun" | "flushUnsaved" | "startRun">) {
   const saveCompletion = useEffectEvent(async () => {
-    const [allSaved, run] = await Promise.all([flushUnsaved(), ensureRun()]);
+    const run = await ensureRun();
+    const allSaved = run !== null && (await flushUnsaved());
+
+    const skippedWritingStepIds = state.skippedWritingStepIds.filter(
+      (id) => !state.openerIds.includes(id),
+    );
 
     const outcome =
       allSaved && run
         ? await adapters
             .completeLesson({
               runId: run.runId,
-              ...(state.skippedWritingStepIds.length > 0 && {
-                skippedWritingStepIds: state.skippedWritingStepIds,
-              }),
+              ...(skippedWritingStepIds.length > 0 && { skippedWritingStepIds }),
             })
             .catch(() => null)
         : null;
@@ -229,6 +232,13 @@ export function useLessonPlayerActions(options: ActionsInput) {
 
   const kept = use(KeptChoicesContext);
 
+  /** For what comes many times a second, such as typing: a start that failed waits for an answer. */
+  const startOnce = () => {
+    if (state.run.status === "idle") {
+      void ensureRun();
+    }
+  };
+
   const actions: LessonPlayerActions = {
     acceptRecording: recordingHandler(state, dispatch),
     check,
@@ -266,21 +276,19 @@ export function useLessonPlayerActions(options: ActionsInput) {
         dispatch({ stepId, type: "skipWriting" });
       }
     },
-    ...practiceActions(adapters, dispatch, ensureRun),
+    ...practiceActions({ adapters, dispatch, ensureRun, startOnce }),
     engage: () => {
       dispatch({ type: "engaged" });
-
-      if (state.run.status === "idle") {
-        void ensureRun();
-      }
+      startOnce();
     },
     explainFirst: () => dispatch({ type: "explainFirst" }),
-    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed" }),
+    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: true }),
     goBack: () => {
       writeExampleLines();
       dispatch({ direction: "prev", type: "navigate" });
     },
     knowThis: () => dispatch({ type: "knowThis" }),
+    missDrawnTry: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: false }),
     restoreSkipped: () => {
       const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
       setChosenToday(choice, false, kept);
@@ -289,7 +297,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     retryCompletion: () => dispatch({ type: "completionRetried" }),
     retryStart: () => void ensureRun(),
     selectAnswer: (stepId, answer) => {
-      void ensureRun();
+      startOnce();
       dispatch({ answer, stepId, type: "selectAnswer" });
     },
     skipSpeaking: (stepIds, { opening }) => dispatch({ opening, stepIds, type: "skipSpeaking" }),

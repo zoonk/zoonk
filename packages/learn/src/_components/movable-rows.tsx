@@ -15,8 +15,7 @@ import { GripVerticalIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { ListGroup } from "./list-group";
-import { useDragSensors } from "./use-drag-sensors";
-import { useDragWords } from "./use-drag-words";
+import { useDragInstructions, useRowSensors } from "./sortable-list-drag";
 
 const PART = "part:";
 
@@ -27,7 +26,8 @@ const labelOf = (thing: { data: DataRef } | null) => String(thing?.data.current?
 
 function useAnnouncements(): Announcements {
   const t = useExtracted();
-  const { cancelled } = useDragWords();
+
+  const cancelled = (item: string) => t("Stopped moving {item}. It stays where it was.", { item });
 
   return {
     onDragCancel: ({ active }) => cancelled(labelOf(active)),
@@ -50,9 +50,8 @@ export function MovableRows({
 }) {
   const id = useId();
   const announcements = useAnnouncements();
-  const { instructions } = useDragWords();
-
-  const sensors = useDragSensors();
+  const instructions = useDragInstructions();
+  const sensors = useRowSensors();
 
   const drop = ({ active, over }: DragEndEvent) => {
     const overId = over && String(over.id);

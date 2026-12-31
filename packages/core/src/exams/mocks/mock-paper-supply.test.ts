@@ -105,7 +105,7 @@ async function bankWrittenSkillQuestions({
 }) {
   await Promise.all(
     [...written].flatMap((skillId) =>
-      Array.from({ length: 10 }, () => itemFixture({ examBlueprintId, mockOnly: true, skillId })),
+      Array.from({ length: 10 }, () => itemFixture({ examBlueprintId, heldFor: "mock", skillId })),
     ),
   );
 }
@@ -122,7 +122,7 @@ async function writeQuestions({
     writes.flatMap((write) =>
       write.skillIds.flatMap((skillId) =>
         Array.from({ length: write.questionsPerSkill }, () =>
-          itemFixture({ examBlueprintId, mockOnly: true, skillId }),
+          itemFixture({ examBlueprintId, heldFor: "mock", skillId }),
         ),
       ),
     ),

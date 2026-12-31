@@ -70,18 +70,20 @@ fun stopTitle(stop: PathStop): String =
     if (stop.title == null && stop.kind == StopKind.Call) {
         unitCallName(stop.characterName, scenarioTitle = null).title
     } else {
-        stopTitle(stop.kind, stop.title, stop.number)
+        stopTitle(stop.kind, stop.title, stop.number, stop.easier)
     }
 
-/** A stop's own title, or the name Today's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
+/** A stop's own title, or the name Learn's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
 @Composable
 fun stopTitle(
     kind: StopKind,
     title: String?,
     number: Int?,
+    easier: Boolean = false,
 ): String =
     when {
         title != null -> title
+        easier -> stringResource(R.string.session_stop_easier_round)
         kind == StopKind.Mock && number != null -> stringResource(R.string.session_stop_mock_number, number)
         else -> stopKindName(kind)
     }

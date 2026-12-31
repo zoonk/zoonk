@@ -104,7 +104,7 @@ internal sealed interface CourseContinue {
         val goalId: String,
     ) : CourseContinue
 
-    data object Today : CourseContinue
+    data object Learn : CourseContinue
 
     /** Another goal is the active one: make this one active first, as the goal switcher does. */
     data class Switch(
@@ -115,12 +115,12 @@ internal sealed interface CourseContinue {
 internal fun courseContinue(goal: LearnerSummaryGoal): CourseContinue =
     when {
         goal.isSettingUp -> CourseContinue.Setup(goal.id.toString())
-        goal.isActive -> CourseContinue.Today
+        goal.isActive -> CourseContinue.Learn
         else -> CourseContinue.Switch(goal.id)
     }
 
 /**
- * Main's `CourseContinueLink` switch: Today opens once the goal is saved, on the visit that tapped. The save runs in the
+ * Main's `CourseContinueLink` switch: Learn opens once the goal is saved, on the visit that tapped. The save runs in the
  * app's scope, so leaving the page doesn't cut it short; what it leads to ([switched]: saved or not) belongs to the
  * page's visit, so leaving first opens nothing and says nothing.
  */
@@ -225,6 +225,7 @@ internal fun PlanLine(startsHere: Boolean) {
  * "Try a lesson" where the page has one to scroll to, and the visitor's note under them.
  */
 @Composable
+@Suppress("MainActionInPage") // A public course's page, whose bar shows once this scrolled away.
 internal fun StartActions(
     app: AppContainer,
     navigator: AppNavigator,
@@ -259,8 +260,8 @@ internal fun StartActions(
                         navigator.open(AppRoute.GoalSetup(next.goalId))
                     }
 
-                    CourseContinue.Today -> {
-                        navigator.showRoot(AppTab.Today)
+                    CourseContinue.Learn -> {
+                        navigator.showRoot(AppTab.Learn)
                     }
 
                     is CourseContinue.Switch -> {
@@ -420,6 +421,7 @@ internal fun FirstQuestion(
 }
 
 @Composable
+@Suppress("MainActionInPage") // A public lesson's page, whose bar shows once this scrolled away.
 private fun ContinueLesson(
     onContinue: () -> Unit,
     secondary: Boolean,

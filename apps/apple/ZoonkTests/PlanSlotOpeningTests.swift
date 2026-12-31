@@ -66,7 +66,7 @@ private struct PlanOrElsewhere: View {
 
   var body: some View {
     if pages.showsPlan {
-      NavigationStack { PlanScreen() }
+      NavigationStack { StagesScreen(chapters: false) }
     } else {
       Text(verbatim: "Elsewhere")
     }

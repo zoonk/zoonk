@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip-alphabet-intro";
+import { skipReadingLessons } from "@zoonk/core/language/reading-lessons/skip-reading-lessons";
 import { NextResponse } from "next/server";
 
 async function skipAlphabet(
@@ -11,7 +11,7 @@ async function skipAlphabet(
 ) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
-  const result = await skipAlphabetIntro(path.goalId);
+  const result = await skipReadingLessons(path.goalId);
 
   if (result.status !== "skipped") {
     return languageError(result.status, "Goal not found");

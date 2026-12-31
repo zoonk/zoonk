@@ -18,7 +18,7 @@ export type OnboardingMissionFacts = {
 };
 
 /**
- * A whole onboarding mission finished: its ring from Today's row, closed in violet with the buddy
+ * A whole onboarding mission finished: its ring from Learn's row, closed in violet with the buddy
  * cheering inside it, its name, and the mission that follows. A beat, never a burst.
  */
 export function OnboardingMissionScreen({
@@ -52,9 +52,9 @@ export function OnboardingMissionScreen({
           />
         </MissionsRing>
       </StageObject>
-      <StageTitle>{missionName(beat.mission)}</StageTitle>
+      <StageTitle>{t("Mission done")}</StageTitle>
       <div className="row-start-5 flex w-full flex-col items-center gap-8 self-start [@media(height<36em)]:gap-4">
-        <StageLabel className="self-center">{t("Mission done")}</StageLabel>
+        <StageLabel className="self-center">{missionName(beat.mission)}</StageLabel>
         {beat.next && (
           <Surface className="flex w-full max-w-sm items-center gap-3 p-4 text-start">
             <MissionsRing

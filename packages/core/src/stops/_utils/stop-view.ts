@@ -1,12 +1,11 @@
 import { type StudySessionBlock } from "@zoonk/db";
+import { type LessonCover } from "../../library/lessons/lesson-covers";
 import { type PathItem } from "../../plans/path/path-item";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../goal-next-contract";
 import { type ActiveBlock } from "./path-facts";
 import { canSkipCloser } from "./shown-block";
-
-export type StopLesson = { description: string; title: string; writing: boolean };
 
 export type StopBlock = Pick<ActiveBlock, "estimatedMinutes" | "id" | "payload" | "sessionId"> &
   Pick<StudySessionBlock, "startedAt" | "status">;
@@ -22,8 +21,10 @@ const PLAIN: Omit<GoalStop, "key" | "kind"> = {
   fullPaper: false,
   hold: null,
   lessonId: null,
+  line: null,
   minutes: null,
   number: null,
+  picture: null,
   planItemId: null,
   practiceKey: null,
   questions: null,
@@ -77,7 +78,7 @@ export function toLessonStop({
   hold: HeldStart | null;
   item: Pick<PathItem, "id" | "status"> | null;
   key: string;
-  lesson: StopLesson | null;
+  lesson: LessonCover | null;
   lessonId: string | null;
   title: string;
 }): GoalStop {
@@ -94,6 +95,8 @@ export function toLessonStop({
     key,
     kind: "lesson",
     lessonId,
+    line: lesson?.line ?? null,
+    picture: lesson?.picture ?? null,
     planItemId: item?.id ?? null,
     summary: lesson?.description ?? null,
     title: lesson?.title ?? title,
@@ -104,16 +107,20 @@ export function toLessonStop({
 export function toCloserStop({
   callMinutes,
   characterName,
-  closes,
   item,
   kind,
+  line,
+  stageNumber,
   ...work
 }: Work & {
   callMinutes: number | null;
   characterName: string | null;
-  closes: GoalStop["closes"];
   item: PathItem;
   kind: Extract<StopKind, "call" | "practice" | "trickster">;
+  /** A call's situation. */
+  line: string | null;
+  /** The stage it follows. */
+  stageNumber: number | null;
 }): GoalStop {
   const status = ITEM_STATUS[item.status];
   const over = status === "done" || status === "known";
@@ -124,13 +131,14 @@ export function toCloserStop({
     ...(over ? { answeredShare: 1, status } : { status, ...toWorkFields(work, questions) }),
     canSkip: canSkipCloser(item),
     characterName: kind === "call" ? characterName : null,
-    closes,
+    closes: "stage",
     key: item.key,
     kind,
+    line,
     minutes: kind === "call" ? (work.block?.estimatedMinutes ?? callMinutes) : null,
     planItemId: item.id,
     questions,
-    stage: kind === "trickster" ? item.stage : null,
+    stage: kind === "trickster" ? stageNumber : null,
   };
 }
 
@@ -171,11 +179,14 @@ export function toLongTaskStop({
 
 export function toReviewFields({
   block,
+  easier = false,
   key,
   questions,
   status,
 }: {
   block: Pick<StopBlock, "id" | "sessionId"> | null;
+  /** The round the learner asked for when lessons felt too hard. */
+  easier?: boolean;
   key: string;
   questions: number | null;
   status: GoalStop["status"];
@@ -185,6 +196,7 @@ export function toReviewFields({
     answeredShare: status === "done" ? 1 : 0,
     blockId: block?.id ?? null,
     canSkip: status !== "done",
+    ...(easier && { easier }),
     key,
     kind: "review",
     questions,

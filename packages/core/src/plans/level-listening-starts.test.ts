@@ -3,21 +3,48 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningBlueprintFixture } from "@zoonk/testing/fixtures/listening";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { holdPlanLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
 import { loadClaimEvents } from "../learner/_utils/load-skill-claims";
+import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { readSkillClaims } from "../learner/_utils/skill-claims";
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";
 import { type OwnLevel } from "../learner/placement/placement-steps";
-import { markPlanInputsUntil } from "./_test-utils/mark-plan-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { parsePlanSettings } from "./path/plan-state";
 import { refreshGoalPath } from "./refresh-goal-path";
 
+/** Builds the plan while another write of the learner's changes its inputs after it read them. */
+async function buildAsInputsChange({
+  build,
+  planId,
+}: {
+  build: () => Promise<unknown>;
+  planId: string;
+}) {
+  const writer = holdPlanLock({
+    beforeCommit: (tx) => markPlansChanged(tx, { planIds: [planId] }),
+    planId,
+  });
+
+  const pid = await writer.pid;
+  const building = build();
+
+  try {
+    await waitForBlockedStatement(pid, /FOR UPDATE/u);
+  } finally {
+    writer.release();
+    await writer.done;
+  }
+
+  await building;
+}
+
 async function settledLearner(
   details: { knownSubjects?: string[]; level: OwnLevel | null },
-  duringBurst = false,
+  { inputsChange = false } = {},
 ) {
   const user = await userFixture();
 
@@ -48,23 +75,11 @@ async function settledLearner(
   });
 
   mockSession(user.id);
-  await createGoalPath({ goalId: goal.id, graph: library.graph });
-  const stop = new AbortController();
 
-  if (!duringBurst) {
-    stop.abort();
-  }
+  const build = () => createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  const marking = markPlanInputsUntil({ planId: plan.id, signal: stop.signal });
-
-  let marks = 0;
-
-  try {
-    await refreshGoalPath({ goalId: goal.id });
-  } finally {
-    stop.abort();
-    marks = await marking;
-  }
+  await (inputsChange ? buildAsInputsChange({ build, planId: plan.id }) : build());
+  await refreshGoalPath({ goalId: goal.id });
 
   const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
@@ -79,21 +94,13 @@ async function settledLearner(
       }),
     );
 
-  return {
-    goal,
-    marks,
-    settings: parsePlanSettings(saved.settings),
-    skills: library.skills,
-    todo,
-    user,
-  };
+  return { goal, settings: parsePlanSettings(saved.settings), skills: library.skills, todo, user };
 }
 
 describe("a language exam's listening basics at the learner's own level", () => {
-  it("keeps the inferred starts as inputs when background marks win the layout save", async () => {
-    const { marks, settings } = await settledLearner({ level: "intermediate" }, true);
+  it("are still inferred when another write changes the plan's inputs as it's built", async () => {
+    const { settings } = await settledLearner({ level: "intermediate" }, { inputsChange: true });
 
-    expect(marks).toBeGreaterThan(1);
     expect(settings.pastBasicsAreas).toStrictEqual(["Listening"]);
   });
 

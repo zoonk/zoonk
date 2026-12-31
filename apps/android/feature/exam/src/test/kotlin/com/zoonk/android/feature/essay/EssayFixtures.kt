@@ -66,7 +66,7 @@ internal const val ZEROED_RESULT =
     "zeroReason":"An answer off the topic asked gets zero.","rows":[{"id":"a1","earned":0,"max":9.5,"decimals":1}]}"""
 
 internal const val WRITING =
-    """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":30,"taskKey":"short",
+    """{"charactersPerLine":87,"keySource":"practiceKey","answerLength":{"max":30,"min":null,"unit":"lines"},"lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":30,"taskKey":"short",
     "title":"Internal and external control","partMinimum":{"max":100,"minimum":{"unit":"points","value":50}},
     "criteria":[{"id":"a1","name":"Internal and external control","points":9.5},{"id":"a2","name":"The TCU's powers","points":9.5},
     {"id":"presentation","name":"Presentation and structure","points":11}]}"""
@@ -204,7 +204,7 @@ internal fun essayViewModel(
             api.read.sessionId,
             store,
             null,
-            { AppRoute.Today },
+            { AppRoute.Learn },
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         )
     runBlocking { viewModel.essay.refresh() }

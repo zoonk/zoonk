@@ -51,10 +51,10 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.levelTitle
 import com.zoonk.android.feature.onboarding.levelWords
-import com.zoonk.android.feature.plan.ExamOptionChecks
-import com.zoonk.android.feature.plan.ExamPickLimit
-import com.zoonk.android.feature.plan.UnavailableChoice
-import com.zoonk.android.feature.plan.examChoiceQuestion
+import com.zoonk.android.feature.stages.ExamOptionChecks
+import com.zoonk.android.feature.stages.ExamPickLimit
+import com.zoonk.android.feature.stages.UnavailableChoice
+import com.zoonk.android.feature.stages.examChoiceQuestion
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.characters.customBuddyName
@@ -67,8 +67,8 @@ import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -216,6 +216,7 @@ internal fun ColumnScope.LevelStep(
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
     instrument: InstrumentChoice? = null,
+    isLanguage: Boolean = false,
 ) {
     var level by remember { mutableStateOf(initial) }
     val answer = { picked: LevelChoice ->
@@ -244,7 +245,14 @@ internal fun ColumnScope.LevelStep(
             )
         },
     ) {
-        LevelChoiceList(level, testMinutes, onChange = { level = it }, readOnly = pending, instrument = instrument)
+        LevelChoiceList(
+            level,
+            testMinutes,
+            onChange = { level = it },
+            readOnly = pending,
+            instrument = instrument,
+            isLanguage = isLanguage,
+        )
     }
 }
 
@@ -257,6 +265,8 @@ internal fun LevelChoiceList(
     readOnly: Boolean = false,
     /** What the learner will play, whose three answers take the place of what they know. */
     instrument: InstrumentChoice? = null,
+    /** A language asks what the learner can do with it. */
+    isLanguage: Boolean = false,
 ) {
     val label = stringResource(R.string.onboarding_level_label)
 
@@ -266,6 +276,19 @@ internal fun LevelChoiceList(
                 instrument.levelWords(level.value)?.let { Choice<LevelChoice>(LevelChoice.Own(level), stringResource(it)) }
             }
         ChoiceList(played, value, label, onChange = onChange, readOnly = readOnly)
+        return
+    }
+
+    val test =
+        Choice<LevelChoice>(
+            LevelChoice.QuickTest,
+            stringResource(R.string.onboarding_level_test),
+            stringResource(R.string.onboarding_level_test_description, formatMinutes(testMinutes, currentLocale())),
+        )
+
+    if (isLanguage) {
+        val spoken = SPOKEN_LEVELS.map { (level, words) -> Choice<LevelChoice>(LevelChoice.Own(level), stringResource(words)) }
+        ChoiceList(spoken + test, value, label, onChange = onChange, readOnly = readOnly)
         return
     }
 
@@ -291,14 +314,19 @@ internal fun LevelChoiceList(
                 stringResource(R.string.onboarding_level_advanced),
                 stringResource(R.string.onboarding_level_advanced_description),
             ),
-            Choice(
-                LevelChoice.QuickTest,
-                stringResource(R.string.onboarding_level_test),
-                stringResource(R.string.onboarding_level_test_description, formatMinutes(testMinutes, currentLocale())),
-            ),
+            test,
         )
     ChoiceList(choices, value, label, onChange = onChange, readOnly = readOnly)
 }
+
+private val SPOKEN_LEVELS =
+    listOf(
+        PathOnboardingAnswerInputLevel.Level.NONE to R.string.onboarding_level_none,
+        PathOnboardingAnswerInputLevel.Level.BASIC to R.string.onboarding_level_spoken_words,
+        PathOnboardingAnswerInputLevel.Level.CONVERSATIONAL to R.string.onboarding_level_spoken_simple,
+        PathOnboardingAnswerInputLevel.Level.INTERMEDIATE to R.string.onboarding_level_spoken_most,
+        PathOnboardingAnswerInputLevel.Level.ADVANCED to R.string.onboarding_level_spoken_well,
+    )
 
 private val PLAYED_LEVELS =
     listOf(
@@ -593,7 +621,7 @@ internal fun goalZone(timeZone: String?): ZoneId = timeZone?.let { runCatching {
 
 /** From tomorrow to ten years ahead, the deadlines core accepts. */
 internal fun targetDateBounds(today: LocalDate): ClosedRange<LocalDate> =
-    today.plusDays(1)..today.plusDays(com.zoonk.android.feature.plan.MAX_PLAN_DAYS)
+    today.plusDays(1)..today.plusDays(com.zoonk.android.feature.stages.MAX_PLAN_DAYS)
 
 @Composable
 internal fun TargetDatePicker(
@@ -693,8 +721,7 @@ internal fun ColumnScope.ExamChoiceStep(
                 choice.options.map { option ->
                     Choice(option.name, option.shortName ?: option.name)
                 }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (asked == null) SectionHeader(examChoiceQuestion(choice))
+            PageSection(if (asked == null) examChoiceQuestion(choice) else null, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice)

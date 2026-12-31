@@ -28,18 +28,18 @@ class FollowViewModelTest {
     @Test
     fun anAgreementThisBuildCannotGiveSaysTheFollowDidNotSaveInsteadOfAskingAgain() =
         runTest(dispatcher) {
-            val halden = UUID.fromString("00000000-0000-4000-8000-0000000000b1")
+            val halden = FollowTarget(UUID.fromString("00000000-0000-4000-8000-0000000000b1"), FollowTarget.Kind.Brand)
             val cache = AppCache(FakeSession(AuthenticatedSession(ANA, "token", "local")), CoroutineScope(SupervisorJob() + dispatcher))
-            val follows = FollowViewModel(BrandsStore(alwaysAsks(), cache), SavedStateHandle())
+            val follows = FollowViewModel(halden, BrandsStore(alwaysAsks(), cache), SavedStateHandle())
 
-            follows.press(halden, Follow())
+            follows.press(Follow())
             advanceUntilIdle()
-            assertEquals(halden, follows.asking)
+            assertEquals(true, follows.asksAgreement)
             assertEquals(null, follows.failed.value)
 
             follows.agree()
             advanceUntilIdle()
-            assertEquals(null, follows.asking)
+            assertEquals(false, follows.asksAgreement)
             assertEquals(Unit, follows.failed.value)
         }
 }

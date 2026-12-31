@@ -16,7 +16,7 @@ import { useRouter } from "../i18n/navigation";
 import { TEST_OUT_RUN_PARAM } from "../lib/test-out/test-out-params";
 import { type TestOutOpening, openTestOutFromBrowser } from "../lib/test-out/test-out-writing";
 import { useWorkflowRun } from "../lib/workflow/use-workflow-run";
-import { decidePlanChangeAction } from "../plan/journey-actions";
+import { decidePlanChangeAction } from "../plan/plan-actions";
 import { answerTestOutAction, finishTestOutAction } from "./test-out-actions";
 
 type TestOutPage = {

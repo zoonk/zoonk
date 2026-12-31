@@ -6,9 +6,10 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GripVertical } from "lucide-react";
-import { createContext, use, useCallback, useRef } from "react";
+import { createContext, use, useCallback, useEffect, useRef } from "react";
 import { focusWhenLost } from "../_utils/is-focus-lost";
 import { SpokenMath } from "../rich-text/spoken-math";
+import { PressMovesProvider, PressedRow, usePressMoves } from "./pressed-row";
 
 export type SortableItem = { id: string; label: string };
 
@@ -17,6 +18,22 @@ export type SortableItem = { id: string; label: string };
  * and the server's rows hydrate as they are.
  */
 const sortableDrag = createOnDemand(() => import("./sortable-list-drag"));
+
+/** A load that failed is asked for again. */
+function loadDrag() {
+  void sortableDrag.load();
+}
+
+/** Asks for the drag code at a run's start, so a question to put in order later finds it here. */
+export function usePreloadSorting(questions: readonly { format: string }[]) {
+  const sorts = questions.some(({ format }) => format === "order");
+
+  useEffect(() => {
+    if (sorts) {
+      loadDrag();
+    }
+  }, [sorts]);
+}
 
 const ROW_CLASS = "bg-background rounded-xl border";
 const ROW_FACE_CLASS = "flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-2 text-left";
@@ -46,11 +63,11 @@ export function SortedRow({
 }
 
 export type RowDrag = {
-  attributes: DraggableAttributes;
+  attributes: DraggableAttributes | { "aria-pressed": boolean };
   isDragging: boolean;
   listeners: DraggableSyntheticListeners;
-  setNodeRef: (node: HTMLElement | null) => void;
-  style: React.CSSProperties;
+  setNodeRef?: (node: HTMLElement | null) => void;
+  style?: React.CSSProperties;
 };
 
 export function SortableRow({
@@ -93,7 +110,11 @@ const RowDragContext = createContext<RowDrag | null>(null);
 function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
   return (
     <li
-      className={cn("group/row", drag?.isDragging && "bg-background relative z-10 shadow-md")}
+      className={cn(
+        // A little past the row, whose grip hangs over its edge.
+        drag?.isDragging &&
+          "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md",
+      )}
       data-slides={id}
       ref={drag?.setNodeRef}
       style={drag?.style}
@@ -103,7 +124,7 @@ function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow
   );
 }
 
-/** What a row is dragged by. With a mouse it shows on the row being pointed at. */
+/** What a row is dragged by, first in it. */
 export function SortableGrip({ label }: { label: string }) {
   const drag = use(RowDragContext);
 
@@ -112,7 +133,8 @@ export function SortableGrip({ label }: { label: string }) {
       {...drag?.attributes}
       {...drag?.listeners}
       aria-label={label}
-      className="text-muted-foreground shrink-0 cursor-grab touch-none group-hover/row:opacity-100 focus-visible:opacity-100 active:cursor-grabbing pointer-fine:opacity-0"
+      className="text-muted-foreground shrink-0 cursor-grab touch-none active:cursor-grabbing"
+      edge="start"
       size="icon"
       variant="ghost"
     >
@@ -161,28 +183,71 @@ export function SortableRows({
   );
 }
 
-export function SortableList(props: Omit<SortableListProps, "ref">) {
-  const DraggableList = sortableDrag.useModule({ enabled: useIsMounted() })?.DraggableList;
-  const focusedRow = useRef(-1);
+const CONTROLS = "button, input, textarea, select";
 
-  // The drag code replaces every row, including the one a new question just focused.
-  const keepRow = useCallback((list: HTMLOListElement | null) => {
-    if (!list) {
+function hasCaret(element: Element | null | undefined) {
+  return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
+}
+
+/**
+ * Goes on what holds the rows: the drag code replaces every one, the one in focus included, with the
+ * field someone is typing in and where they are in it.
+ */
+export function useKeptRow() {
+  const kept = useRef<{ caret: [number, number] | null; index: number } | null>(null);
+
+  return useCallback((rows: HTMLElement | null) => {
+    if (!rows) {
       return;
     }
 
-    focusWhenLost(list.querySelectorAll("button")[focusedRow.current] ?? null);
+    if (kept.current) {
+      const { caret, index } = kept.current;
+      const control = rows.querySelectorAll<HTMLElement>(CONTROLS)[index] ?? null;
+      focusWhenLost(control);
+
+      if (caret && hasCaret(control) && control === document.activeElement) {
+        control.setSelectionRange(...caret);
+      }
+    }
 
     return () => {
       const active = document.activeElement;
+      const index = active ? [...rows.querySelectorAll(CONTROLS)].indexOf(active) : -1;
 
-      focusedRow.current =
-        active instanceof HTMLButtonElement
-          ? [...list.querySelectorAll("button")].indexOf(active)
-          : -1;
+      const caret =
+        hasCaret(active) && active.selectionStart !== null && active.selectionEnd !== null
+          ? ([active.selectionStart, active.selectionEnd] satisfies [number, number])
+          : null;
+
+      kept.current = index === -1 ? null : { caret, index };
     };
   }, []);
+}
 
-  const Rows = DraggableList ?? SortableRows;
-  return <Rows {...props} ref={keepRow} />;
+export function SortableList(props: Omit<SortableListProps, "ref">) {
+  const { items, onReorder, ...rest } = props;
+  const DraggableList = sortableDrag.useModule({ enabled: useIsMounted() })?.DraggableList;
+  const keepRow = useKeptRow();
+  const moves = usePressMoves({ ids: items.map(({ id }) => id), onReorder });
+
+  // A row picked up before the drag code came is put down first.
+  if (DraggableList && moves.heldId === null) {
+    return <DraggableList {...props} ref={keepRow} />;
+  }
+
+  return (
+    <PressMovesProvider
+      value={{
+        ...moves,
+        onPointerLeave: loadDrag,
+        onPress: (id) => {
+          loadDrag();
+          moves.onPress(id);
+        },
+      }}
+    >
+      <SortableRows {...rest} items={items} ref={keepRow} wrap={PressedRow} />
+    </PressMovesProvider>
+  );
 }

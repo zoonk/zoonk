@@ -9,7 +9,7 @@ import { claimLiveCall } from "./_utils/claim-live-call";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
 import { type LiveCallProvider } from "./_utils/live-call-provider";
-import { getProvidersFor } from "./_utils/live-call-providers";
+import { getProvidersFor, heardProviders } from "./_utils/live-call-providers";
 import { endLiveCall } from "./end-live-call";
 import { type LiveCallDeadlineScheduler, type LiveCallRefusal } from "./live-call-contract";
 import { type LiveCallOwner } from "./live-call-owner";
@@ -84,7 +84,8 @@ export async function connectLiveCall<Refusal = never>({
     return refused;
   }
 
-  const provider = providers.find((candidate) => candidate.isAvailable());
+  const takers = call.heardOnly ? heardProviders(providers) : providers;
+  const provider = takers.find((candidate) => candidate.isAvailable());
 
   if (!provider) {
     return { status: "callsPaused" };

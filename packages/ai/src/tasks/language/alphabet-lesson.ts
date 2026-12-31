@@ -1,20 +1,25 @@
 import "server-only";
+import { getBaseLanguage } from "@zoonk/utils/languages";
+import { listBasicSigns } from "@zoonk/utils/script-sign-sets";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import fixPrompt from "./alphabet-lesson-fix.prompt.md";
 import promptTemplate from "./alphabet-lesson.prompt.md";
 
 /**
- * Written once per script and learner language and shared: in its eval, Luna scored close to Terra
- * for a fraction of the price, also at fixing a flagged lesson. No other family passed the
- * Portuguese floor, so Flash is only an outage route.
+ * Writes a script's reading lessons, under the name its calls and eval results are stored by. Few
+ * are ever written and every learner of the script reads them, so quality wins: readers from two
+ * makers preferred Terra's sounds and intros over Luna's (`alphabet-lesson/reading-lessons-terra`).
+ * No other family passed the Portuguese floor, so Flash is only an outage route.
  */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
+const defaultModel = "openai/gpt-6.1-terra";
+const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the script and what the lesson covers come before its screens, and a letter's sound and audio before the cue that describes them. */
 const letterSchema = z.object({
@@ -46,7 +51,9 @@ export type PublishedAlphabetLesson = Omit<AlphabetLessonContent, "letters" | "s
   letters: Omit<WrittenLetter, "ipa">[];
 };
 
-export type GenerateAlphabetLessonParams = {
+export type ReadingWord = { romanization: string | null; translation: string; word: string };
+
+type AlphabetTaskParams = {
   targetLanguage: string;
   learnerLanguage: string;
   model?: string;
@@ -55,6 +62,57 @@ export type GenerateAlphabetLessonParams = {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+export type AlphabetLessonInputs = {
+  /** The script's whole basic set is taught once this lesson is done. */
+  completes: boolean;
+  lesson: number;
+  reads: string[];
+  /** What the lesson teaches, chosen by code, as each card shows it. */
+  signs: string[];
+  words: readonly ReadingWord[];
+};
+
+export type GenerateAlphabetLessonParams = AlphabetTaskParams & AlphabetLessonInputs;
+
+function formatWord({ romanization, translation, word }: ReadingWord): string {
+  return `${word}${romanization ? ` (${romanization})` : ""}: ${translation}`;
+}
+
+/** The words the chapter taught by sound, for whoever writes, reviews or fixes its reading lesson. */
+export function formatReadingWords(words: readonly ReadingWord[]): string {
+  return `WORDS:\n${toBullets(words.map((word) => formatWord(word)))}`;
+}
+
+function formatInputs({ lesson, reads, signs, words }: AlphabetLessonInputs): string {
+  return `
+    LESSON_NUMBER: ${lesson}
+    SIGNS: ${signs.join(" | ")}
+    ${formatReadingWords(words)}
+    READS: ${reads.join(" | ") || "none"}
+  `;
+}
+
+function selectRules({
+  completes = false,
+  learnerLanguage,
+  lesson,
+  targetLanguage,
+  template,
+}: Pick<AlphabetTaskParams, "learnerLanguage" | "targetLanguage"> &
+  Partial<AlphabetLessonInputs> & { template: string }): string {
+  const wholeWords = listBasicSigns(targetLanguage) === null;
+
+  return selectPromptVariants({
+    template,
+    variants: {
+      completes,
+      first: lesson === 1,
+      sharedCharacters: wholeWords && getBaseLanguage(learnerLanguage) === "ja",
+      wholeWords,
+    },
+  });
+}
 
 function formatLanguages(params: { learnerLanguage: string; targetLanguage: string }): string {
   const languages = getLanguagePromptContext({
@@ -74,7 +132,7 @@ async function runAlphabetLessonTask({
   task,
   userPrompt,
 }: {
-  params: GenerateAlphabetLessonParams;
+  params: AlphabetTaskParams;
   task: string;
   template: string;
   userPrompt: string;
@@ -103,8 +161,8 @@ export async function generateAlphabetLesson(params: GenerateAlphabetLessonParam
   return runAlphabetLessonTask({
     params,
     task: "alphabet-lesson",
-    template: promptTemplate,
-    userPrompt: formatLanguages(params),
+    template: selectRules({ ...params, template: promptTemplate }),
+    userPrompt: `${formatLanguages(params)}${formatInputs(params)}`,
   });
 }
 
@@ -181,16 +239,19 @@ function applyAlphabetFixes({
   };
 }
 
-export type FixAlphabetLessonParams = GenerateAlphabetLessonParams & {
+export type FixAlphabetLessonParams = AlphabetTaskParams & {
   lesson: PublishedAlphabetLesson;
   /** `screen` indexes `listAlphabetScreens(lesson)`, or is null for the whole lesson. */
   problems: LessonProblem[];
+  words: readonly ReadingWord[];
 };
 
 export async function fixAlphabetLesson(params: FixAlphabetLessonParams) {
-  const { lesson, problems } = params;
+  const { lesson, problems, words } = params;
 
   const userPrompt = `${formatLanguages(params)}
+${formatReadingWords(words)}
+
 PUBLISHED_LESSON:
 ${formatPublishedLesson(lesson)}
 
@@ -201,7 +262,7 @@ ${formatLessonProblems(problems)}
   const fix = await runAlphabetLessonTask({
     params,
     task: "alphabet-lesson-fix",
-    template: `${promptTemplate}\n${fixPrompt}`,
+    template: `${selectRules({ ...params, lesson: undefined, template: promptTemplate })}\n${fixPrompt}`,
     userPrompt,
   });
 

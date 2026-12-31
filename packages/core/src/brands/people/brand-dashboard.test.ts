@@ -3,6 +3,7 @@ import { type Goal, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { followFixture } from "@zoonk/testing/fixtures/products";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
@@ -331,8 +332,9 @@ describe("what a company reads about its learners", () => {
         .where(eq(tables.users.id, user.id)),
       db
         .update(tables.brandPeople)
-        .set({ followAgreedAt: new Date(), followedAt: new Date() })
+        .set({ followAgreedAt: new Date() })
         .where(matching.brandPeople({ organizationId, userId: user.id })),
+      followFixture({ productId: company.product.id, userId: user.id }),
     ]);
 
     await signInAs(company.owner);
@@ -365,10 +367,7 @@ describe("what a company reads about its learners", () => {
     expect(secrets.filter((secret) => read.includes(secret))).toStrictEqual([]);
 
     // Unfollowing takes the name back.
-    await db
-      .update(tables.brandPeople)
-      .set({ followAgreedAt: null, followedAt: null })
-      .where(matching.brandPeople({ organizationId, userId: user.id }));
+    await db.delete(tables.follows).where(eq(tables.follows.userId, user.id));
 
     await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toStrictEqual({
       status: "notFound",

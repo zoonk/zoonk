@@ -26,9 +26,36 @@ enum FocusTestCopy {
         comment: "What the Focus test is and why, for an exam with one subject")
   }
 
+  static func name(of length: FocusTest.Length) -> LocalizedStringResource {
+    switch length {
+    case .quick:
+      LocalizedStringResource(
+        "Quick test", table: "FocusTest",
+        comment: "The shorter of the Focus test's two lengths, on the card that offers it.")
+    case .wholeCourse:
+      LocalizedStringResource(
+        "Full test", table: "FocusTest",
+        comment: "The longer of the Focus test's two lengths, on the card or row that offers it.")
+    }
+  }
+
+  static let fullLine = LocalizedStringResource(
+    "Also finds lessons you can skip", table: "FocusTest",
+    comment:
+      "What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name."
+  )
+
+  /// One of the two lengths: the minutes say its size, and the full one's line what it adds.
+  static func choiceCard(_ offer: FocusTest.Offer) -> TestOfferCard {
+    TestOfferCard(
+      id: offer.length.row, label: String(localized: name(of: offer.length)),
+      line: offer.length == .wholeCourse ? String(localized: fullLine) : nil,
+      minutes: offer.minutes)
+  }
+
   static let start = LocalizedStringResource("Start the test", table: "FocusTest")
 
-  /// The test's actions, from its own table wherever they show, Today included, so each language
+  /// The test's actions, from its own table wherever they show, Learn included, so each language
   /// words them one way.
   static let continueLabel = LocalizedStringResource(
     "Continue", table: "FocusTest", comment: "Goes on from a Focus test screen")
@@ -62,9 +89,7 @@ enum FocusTestCopy {
   static func planLine(_ summary: FocusTestSummary) -> [String] {
     switch summary.state {
     case .notStarted:
-      return
-        ([String(localized: title(findsFocus: summary.suggestsFocus))]
-        + (summary.offer.map { [TestCopy.about(minutes: $0.minutes)] } ?? []))
+      return [String(localized: title(findsFocus: summary.suggestsFocus))]
     case .sitting where summary.offer != nil:
       let inProgress = String(
         localized: "In progress", table: "FocusTest",
@@ -122,6 +147,16 @@ enum FocusTestCopy {
           localized: "Practical part: not in this test", table: "FocusTest",
           comment: "A practical part of the exam that the Focus test can't ask about")
       }
+    }
+  }
+}
+
+extension FocusTest.Length {
+  /// How the test events name it.
+  var row: AnalyticsEvent.TestRow {
+    switch self {
+    case .quick: .quick
+    case .wholeCourse: .wholeCourse
     }
   }
 }

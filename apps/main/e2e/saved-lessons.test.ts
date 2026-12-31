@@ -82,7 +82,7 @@ test.describe("Saved lessons", () => {
     await page.setViewportSize({ height: 900, width: 1440 });
 
     try {
-      await page.goto("/today");
+      await page.goto("/learn");
       await expectHydrated(page.getByRole("link", { name: "Mistakes notebook" }));
 
       const started = waitForLessonStart(page, unfinished.id);

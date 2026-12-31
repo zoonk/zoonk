@@ -16,6 +16,7 @@ Compare it with what you know of the world, and list in `problems`, in a few wor
 
 - a text whose code or coordinates are another place's: a city more than about half a degree off, a sea's name on land or on another sea, two names swapped
 - a color, highlight or legend on a place, mark or line other than the one SCENE or ALT says
+- a mark of another shape than SCENE or ALT names, such as a `dot` where they say a star or a striped disc
 - a route that starts or ends at the wrong place, or runs the wrong way. A ship's starts and ends on the water by its port, and a crossing's by the shore.
 - a route that stands for a river or the way it flows: the river is already drawn, so the line looks like another one
 - a place, route or enlarged part SCENE or ALT names that neither the labels, the colors nor the view shows

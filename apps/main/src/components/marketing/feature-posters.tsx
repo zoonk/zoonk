@@ -23,6 +23,7 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
   "mind-maps": <MapPiece at={[-40, 215, 420, -4]} id="percent" phone={[-30, 205, 400, -4]} />,
   "mistake-review": <Piece at={[25, 210, 300, 2]} name="notebook" phone={[25, 200, 300, 2]} />,
   "mock-exams": <Piece at={[30, 205, 290]} name="mock" phone={[30, 195, 290]} />,
+  "personal-page": <Piece at={[25, 210, 300, 3]} name="personPage" phone={[25, 200, 300, 3]} />,
   "personal-tutor": (
     <>
       <Piece at={[10, 200, 240, -8]} name="drawingMolecule" phone={[10, 190, 230, -8]} />
@@ -38,7 +39,7 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
     </>
   ),
   "spaced-review": <Piece at={[25, 215, 300, -2]} name="lessonReview" phone={[25, 205, 300, -2]} />,
-  "study-plan": <Piece at={[25, 210, 300, 2]} name="planPhysics" phone={[25, 200, 300, 2]} />,
+  "study-plan": <Piece at={[25, 205, 300, 2]} name="stagePhysics" phone={[40, 188, 270, 2]} />,
   "study-reminders": (
     <>
       <Piece at={[15, 215, 320, -3]} name="reminders" phone={[15, 205, 320, -3]} />

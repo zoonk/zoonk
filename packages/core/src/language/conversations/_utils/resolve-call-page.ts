@@ -4,8 +4,10 @@ import {
   findExamSpeakingSetup,
   hasSpeakingAccess,
 } from "../../exam-speaking/_utils/exam-speaking-setup";
+import { loadLastTries } from "../../exam-speaking/_utils/speaking-last-tries";
 import { findWaitingExamTask } from "../../exam-speaking/_utils/start-exam-task";
 import { getSpeakingTask } from "../../exam-speaking/speaking-formats";
+import { toSpeakingTaskPreview } from "../../exam-speaking/speaking-views";
 import { inLearnerScript } from "../../reading-script/_utils/learner-script";
 import { type CallPage, type CallSource } from "../call-page-contract";
 import { type CallWriting } from "../call-writing-contract";
@@ -17,16 +19,13 @@ import { loadCallLengths } from "./practice-call";
 import { personalGoal, practiceSource } from "./practice-source";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./speaking-mock";
 
-type SourceDetails = {
-  activity?: string;
-  title: string;
-  topics?: string[];
-  conversationId?: string;
-  intro?: LanguageConversationIntro;
-  plusRequired?: boolean;
-  previewId?: string | null;
-  writing?: CallWriting;
-};
+type SourceDetails = Pick<CallPage, "title"> &
+  Partial<
+    Pick<
+      CallPage,
+      "activity" | "intro" | "mock" | "plusRequired" | "previewId" | "speakingTask" | "topics"
+    >
+  > & { conversationId?: string; writing?: CallWriting };
 
 type Request = { source: CallSource; userId: string };
 
@@ -86,6 +85,7 @@ async function readExam({ source, userId }: Request): Promise<SourceDetails | nu
 
     return {
       conversationId: waiting?.id,
+      mock: setup.exam,
       title: setup.goal.title,
       topics: [setup.exam.toUpperCase()],
       writing: waiting ? undefined : { goalId, kind: "speakingMock", userId },
@@ -101,15 +101,17 @@ async function readExam({ source, userId }: Request): Promise<SourceDetails | nu
     return null;
   }
 
-  const [waiting, open] = await Promise.all([
+  const [waiting, open, lastTries] = await Promise.all([
     findWaitingExamTask({ ...setup, task }),
     hasSpeakingAccess(goalId),
+    loadLastTries(setup),
   ]);
 
   return {
     activity: task.activity,
     conversationId: waiting?.id,
     plusRequired: !open,
+    speakingTask: toSpeakingTaskPreview({ format: setup.format, lastTries, task }),
     title: setup.format.title,
     topics: [task.name],
     writing: waiting ? undefined : { goalId, kind: "examTask", task: task.key, userId },
@@ -184,8 +186,10 @@ export async function resolveCallPage(request: Request) {
     },
     conversationId: data.conversationId ?? null,
     intro: data.intro ?? null,
+    mock: data.mock ?? null,
     plusRequired: data.plusRequired ?? false,
     previewId: data.previewId ?? null,
+    speakingTask: data.speakingTask ?? null,
     title: data.title,
     topics: data.topics ?? [],
   };

@@ -95,14 +95,6 @@ final class GoalPlanTests: XCTestCase {
 
     XCTAssertEqual(plan.stages.map(\.progress), [.started, .started, .notStarted, .finished])
   }
-
-  func testADaysYearIsSetApart() throws {
-    let parts = PlanDate.dayAndYear("2027-11-14", locale: Locale(identifier: "en_US"))
-    let year = try XCTUnwrap(parts.year)
-
-    XCTAssertEqual(parts.text, "Nov 14 2027", "the comma joining the year goes")
-    XCTAssertEqual(String(parts.text[year]), "2027")
-  }
 }
 
 func stageFixture(

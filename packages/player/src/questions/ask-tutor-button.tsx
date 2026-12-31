@@ -1,6 +1,7 @@
 import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { MessageCircleQuestionMarkIcon } from "lucide-react";
 import { AskTutorFace } from "./ask-tutor-face";
 import { useTutorWords } from "./use-tutor-words";
 
@@ -35,7 +36,8 @@ export function AskTutorButton({
       type="button"
       variant="outline"
     >
-      <AskTutorFace identity={identity} />
+      <MessageCircleQuestionMarkIcon aria-hidden="true" className="lg:hidden" />
+      <AskTutorFace className="max-lg:hidden" identity={identity} />
       <span className="truncate max-lg:sr-only">{name}</span>
     </Button>
   );

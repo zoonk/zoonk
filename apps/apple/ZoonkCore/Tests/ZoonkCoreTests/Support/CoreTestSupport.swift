@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import Testing
 import XCTest
 
 @testable import ZoonkCore
@@ -12,25 +13,41 @@ func repoRootURL() -> URL {
   URL(filePath: #filePath).appending(path: "../../../../../../../").standardizedFileURL
 }
 
+func ownDefaults() -> UserDefaults { MemoryDefaults() }
+
+private final class MemoryDefaults: UserDefaults {
+  private var values: [String: Any] = [:]
+
+  override func object(forKey key: String) -> Any? { values[key] }
+  override func set(_ value: Any?, forKey key: String) { values[key] = value }
+  override func removeObject(forKey key: String) { values[key] = nil }
+}
+
 private struct CoreWaitTimeout: Error {}
 
+/// Gives up after `turns` looks, a millisecond or more apart, and not at a time: when something else
+/// keeps the main actor busy, neither this nor what it waits for gets to run.
 @MainActor
 @discardableResult
 func waitForTestCondition(
   _ message: @autoclosure () -> String = "Expected condition did not arrive",
-  timeout: Duration = .seconds(10),
+  turns: Int = 10_000,
   file: StaticString = #filePath, line: UInt = #line,
   _ condition: @MainActor () async throws -> Bool
 ) async throws -> Bool {
-  let deadline = ContinuousClock.now + timeout
-  var yields = 0
+  var turn = 0
   while try await !condition() {
-    guard ContinuousClock.now < deadline else {
-      XCTFail(message(), file: file, line: line)
+    guard turn < turns else {
+      // `XCTFail` only warns in a Swift Testing test, which then passes if its caller drops the error.
+      if Test.current == nil {
+        XCTFail(message(), file: file, line: line)
+      } else {
+        Issue.record("\(message()) at \(file):\(line)")
+      }
       throw CoreWaitTimeout()
     }
-    if yields < 8 {
-      yields += 1
+    turn += 1
+    if turn <= 8 {
       await Task.yield()
     } else {
       try await Task.sleep(for: .milliseconds(1))
@@ -40,63 +57,17 @@ func waitForTestCondition(
 }
 
 final class TestContinuation<Value: Sendable>: Sendable {
-  private struct State {
-    var result: Result<Value, any Error>?
-    var waiters: [CheckedContinuation<Result<Value, any Error>?, Never>] = []
-  }
+  private let stored = Mutex<Result<Value, any Error>?>(nil)
 
-  private let state = Mutex(State())
-
-  nonisolated var result: Result<Value, any Error>? { state.withLock { $0.result } }
+  nonisolated var result: Result<Value, any Error>? { stored.withLock { $0 } }
 
   nonisolated func resume(returning value: Value) { resume(with: .success(value)) }
   nonisolated func resume(throwing error: any Error) { resume(with: .failure(error)) }
 
   nonisolated func resume(with result: Result<Value, any Error>) {
-    let waiters = state.withLock {
-      state -> [CheckedContinuation<Result<Value, any Error>?, Never>] in
-      guard state.result == nil else { preconditionFailure("Fixture resumed twice") }
-      state.result = result
-      let pending = state.waiters
-      state.waiters = []
-      return pending
-    }
-    for waiter in waiters {
-      waiter.resume(returning: result)
-    }
-  }
-
-  nonisolated func wait(timeout: Duration = .seconds(60)) async -> Result<Value, any Error>? {
-    if let result = state.withLock({ $0.result }) {
-      return result
-    }
-
-    let timeoutTask = Task {
-      try? await Task.sleep(for: timeout)
-      let waiters = self.state.withLock {
-        state -> [CheckedContinuation<Result<Value, any Error>?, Never>] in
-        guard state.result == nil else { return [] }
-        let pending = state.waiters
-        state.waiters = []
-        return pending
-      }
-      for waiter in waiters {
-        waiter.resume(returning: nil)
-      }
-    }
-    defer { timeoutTask.cancel() }
-
-    return await withCheckedContinuation { continuation in
-      let immediate = state.withLock { state -> Result<Value, any Error>? in
-        if let result = state.result {
-          return result
-        }
-        state.waiters.append(continuation)
-        return nil
-      }
-      if let immediate {
-        continuation.resume(returning: immediate)
-      }
+    stored.withLock { stored in
+      guard case nil = stored else { preconditionFailure("Fixture resumed twice") }
+      stored = result
     }
   }
 }
@@ -123,6 +94,7 @@ extension TestContinuation where Value == Void {
   nonisolated func resume() { resume(returning: ()) }
 }
 
+// copied-on-purpose: ZoonkTests is the app's target, and neither test target can import the other.
 func withTestContinuation<Value: Sendable>(
   isolation: isolated (any Actor)? = #isolation,
   file: StaticString = #filePath, line: UInt = #line,
@@ -130,11 +102,15 @@ func withTestContinuation<Value: Sendable>(
 ) async throws -> Value {
   let continuation = TestContinuation<Value>()
   register(continuation)
-  guard let result = await continuation.wait(timeout: .seconds(60)) else {
-    XCTFail("Fixture continuation was never resumed", file: file, line: line)
-    throw CoreWaitTimeout()
+  // Held responses model a sent request that still answers after its caller is canceled. A hold
+  // spans several of the test's steps, each with its own wait, so it only guards against a hang.
+  let response = Task { @MainActor in
+    try await waitForTestCondition(
+      "Fixture continuation was never resumed", turns: 60_000, file: file, line: line
+    ) { continuation.result != nil }
   }
-  return try result.get()
+  _ = try await response.value
+  return try XCTUnwrap(continuation.result, file: file, line: line).get()
 }
 
 func withTestVoidContinuation(
@@ -145,7 +121,10 @@ func withTestVoidContinuation(
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
-private struct UnimplementedAccountAPI: AccountAPIClient {
+private struct UnimplementedAccountAPI: AccountAPIClient {}
+
+@MainActor
+extension AccountAPIClient {
   func deleteAccount(
     token: String, appleCredentials: AppleSignInCredentials?,
     emailCredentials: EmailReauthenticationCredentials?
@@ -163,7 +142,11 @@ private struct UnimplementedAccountAPI: AccountAPIClient {
   func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
     throw AccountAPIError.invalidResponse
   }
+  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
+    async throws -> String
+  { throw AccountAPIError.invalidResponse }
   func signOut(token: String) async throws {}
+  func startPasskeySignIn() async throws -> PasskeyAttempt { throw AccountAPIError.invalidResponse }
   func synchronizeAppleSubscription(token: String, signedTransaction: String) async throws
     -> AppleSubscriptionSynchronization
   { throw AccountAPIError.invalidResponse }

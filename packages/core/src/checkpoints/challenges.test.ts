@@ -14,7 +14,7 @@ async function bossSetup(options?: { itemsPerSkill: number }) {
 
   await db
     .update(tables.plans)
-    .set({ inputsKey: "stages:test" })
+    .set({ inputsKey: "stages:2:test" })
     .where(eq(tables.plans.id, fixture.plan.id));
 
   return fixture;

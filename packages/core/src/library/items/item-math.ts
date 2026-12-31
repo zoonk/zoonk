@@ -195,7 +195,7 @@ function fillMathVersion({
   };
 }
 
-function checkedVersion(text: MathText): MathVersion {
+export function checkedVersion(text: MathText): MathVersion {
   const values = getValues(text.math);
   const solution = evaluateFormula(text.math.solution, values);
 

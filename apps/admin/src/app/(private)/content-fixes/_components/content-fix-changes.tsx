@@ -3,61 +3,30 @@ import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-conten
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { iconMediaKey, stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import { CollectionChange } from "./content-fix-collection";
-import { IconDrawings, IconPicture } from "./content-fix-icon";
+import { CoverPictures, IconDrawings, IconPicture } from "./content-fix-icon";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type MediaItem, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
 import { ScreenListChange } from "./content-fix-screens";
 import { type FieldChange, FieldChanges, type Names } from "./content-fix-values";
+import { MODEL_LABELS } from "./model-labels";
 
 /** A lesson's plan and screen list each have their own view; every other change reads as fields. */
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
-const MODEL_LABELS: Record<StoredChange["model"], string> = {
-  AcademyCourse: "Course on the page",
-  AcademyShelf: "Group of courses",
-  AnswerExplanation: "Answer explanation",
-  BrandDocument: "Document",
-  BrandOpening: "Job opening",
-  BrandPage: "Brand page",
-  BrandProblem: "Problem",
-  BrandSite: "Brand page settings",
-  Chapter: "Chapter",
-  ChapterMindMap: "Chapter mind map",
-  ConversationScenario: "Conversation scenario",
-  Course: "Course",
-  ExamBlueprint: "Exam blueprint",
-  ExamBlueprintWords: "Exam words",
-  ExamCourseWeights: "Exam course weights",
-  ExamSkillGraph: "Exam skill graph",
-  Item: "Practice question",
-  ItemSet: "Question set",
-  LanguageLevelTest: "Level test",
-  LanguageSkillGraph: "Language skill graph",
-  Lesson: "Lesson",
-  LessonIcon: "Lesson icon",
-  LessonSentence: "Lesson sentence",
-  LessonSource: "Lesson citations",
-  LessonWord: "Lesson word",
-  MediaAsset: "Media asset",
-  MindMap: "Topic mind map",
-  Organization: "Brand",
-  Product: "Product",
-  ProductRelease: "Product release",
-  Sentence: "Sentence",
-  SharedGrade: "Saved grade",
-  Skill: "Skill",
-  Source: "Source",
-  SourceChangeNotice: "Source notice",
-  Step: "Screen",
-  StepSource: "Screen citations",
-  TargetCutoff: "Target cutoff",
-  TutorFigure: "Tutor drawing",
-  TutorSharedAnswer: "Shared tutor answer",
-  Word: "Word",
-  WordPronunciation: "Pronunciation guide",
-};
+type PageOrder = "setCourses" | "setProducts" | "setTopics" | "setUses";
+
+const PAGE_ORDERS: ReadonlySet<string> = new Set<PageOrder>([
+  "setCourses",
+  "setProducts",
+  "setTopics",
+  "setUses",
+]);
+
+function isPageOrder(change: FieldsChange): change is Extract<FieldsChange, { op: PageOrder }> {
+  return PAGE_ORDERS.has(change.op);
+}
 
 const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
 
@@ -95,7 +64,7 @@ function ChangeBody({
     );
   }
 
-  if (change.op === "setCourses") {
+  if (isPageOrder(change)) {
     return change.fields.map((field) => (
       <CollectionChange field={field} isOrdered key={field.field} names={names} />
     ));
@@ -156,7 +125,7 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }>;
+  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: PageOrder | "mergeInto" }>;
   compact: boolean;
   media: ReviewMedia;
   names: Names;
@@ -197,7 +166,10 @@ function OperationChange({
       return (
         <>
           {icon && <IconPicture url={icon.url} />}
-          {fieldChanges(change.fields)}
+          {change.model === "Lesson" && (
+            <CoverPictures fields={change.fields} pictures={pictures} />
+          )}
+          {fieldChanges(change.fields.filter(({ field }) => field !== "iconId"))}
           <Restored change={change} />
         </>
       );
@@ -247,6 +219,7 @@ function OperationChange({
     case "putBack":
     case "remove":
     case "rewrite":
+    case "setPicture":
     case "show":
     case "takeFindings":
       return null;
@@ -255,11 +228,8 @@ function OperationChange({
   }
 }
 
-/**
- * Cached here, not only in its read: jsdiff reads the clock for its time limit, which a prefetch allows only inside a cache.
- * `compact` shows only the values that change, without each JSON field's whole before and after.
- */
-export async function ContentFixChanges({
+/** `compact` shows only the values that change, without each JSON field's whole before and after. */
+export function ContentFixChanges({
   compact = false,
   fix,
 }: {
@@ -269,8 +239,6 @@ export async function ContentFixChanges({
     "changes" | "drawings" | "location" | "media" | "names" | "pictures" | "rowLabels"
   >;
 }) {
-  "use cache: private";
-
   const media = new Map(fix.media.map((item) => [item.need.key, item]));
   const lang = fix.location.targetLanguage ?? fix.location.language ?? undefined;
 

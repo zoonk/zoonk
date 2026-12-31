@@ -1,9 +1,9 @@
 "use client";
 
+import { ConfirmDialog } from "@zoonk/learner-web/components/confirm-dialog";
 import { Switch } from "@zoonk/ui/components/switch";
 import { useExtracted } from "next-intl";
 import { useId, useOptimistic, useState } from "react";
-import { ConfirmDialog } from "../confirm-dialog";
 import { useBrandAction } from "../use-brand-action";
 
 /** Only an owner gets it. What a tool has read can't be taken back, so turning it on asks first. */

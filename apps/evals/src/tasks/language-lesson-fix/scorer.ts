@@ -24,9 +24,9 @@ function countChangedItems(before: LanguageLessonContent, after: LanguageLessonC
     ),
   );
 
-  const parts = (
-    ["tip", "patternTable", "conversation", "writing", "summary", "description"] as const
-  ).map((part) => !isDeepStrictEqual(before[part], after[part]));
+  const parts = (["tip", "patternTable", "conversation", "writing", "description"] as const).map(
+    (part) => !isDeepStrictEqual(before[part], after[part]),
+  );
 
   return [...items, ...parts].filter(Boolean).length;
 }

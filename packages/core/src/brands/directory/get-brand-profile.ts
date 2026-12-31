@@ -1,67 +1,24 @@
 import "server-only";
-import { db, desc, getAddressWhere } from "@zoonk/db";
-import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { db, getAddressWhere } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
-import { getAcademy } from "../academy/get-academy";
-import { isPrivateSite } from "../sites/private-site";
+import { getMarkColor } from "../logo/mark-color";
 import { siteUrl } from "../sites/site-url";
-import { toBrandCourse } from "./_utils/brand-course";
+import { findBrandSubscription } from "../sites/subscription";
+import { getPageLine, pageFactsIn } from "./_utils/page-line";
+import { readPageParts } from "./_utils/page-parts";
 import { type BrandProfile } from "./contract";
-import { getProductCourseWhere } from "./list-brands";
-
-const MAX_COURSES = 24;
+import { getPublicBrandWhere } from "./list-brands";
 
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
   return db.query.organizations
     .findFirst({
-      where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { ne: AI_ORG_SLUG } },
-      with: {
-        brandPages: {
-          where: {
-            language,
-            organization: { brandSite: { languages: { arrayContains: [language] } } },
-          },
-        },
-        brandSite: true,
-        courses: {
-          columns: { id: true, slug: true, title: true },
-          limit: MAX_COURSES,
-          orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-          where: getProductCourseWhere(language),
-        },
-        products: {
-          columns: { id: true, name: true },
-          orderBy: { id: "asc" },
-          where: { archivedAt: { isNull: true } },
-        },
-      },
+      where: { AND: [getAddressWhere(brandSlug), getPublicBrandWhere()] },
+      with: { ...pageFactsIn(language), brandSite: true },
     })
     .then((row) => row ?? null);
 }
 
-/** The company's courses, as its own page groups them. */
-async function readPageCourses(place: { language: string; organizationId: string }) {
-  const { firstCourses, shelves } = await getAcademy(place);
-
-  return {
-    firstCourses: firstCourses.map((course) => toBrandCourse(course)),
-    shelves: shelves.map(({ courses, guides, id, title }) => ({
-      courses: courses.map((course) => toBrandCourse(course)),
-      guides: guides.map((guide) => ({
-        courses: guide.courses.map((course) => toBrandCourse(course)),
-        product: guide.product,
-      })),
-      id,
-      title,
-    })),
-  };
-}
-
-/**
- * A brand as anyone sees it. A page nobody claimed is private, so without courses of ours its brand
- * isn't found, and with them nothing of that page shows. A page taken down stays down.
- */
 export async function getBrandProfile({
   brandSlug,
   language,
@@ -78,51 +35,28 @@ export async function getBrandProfile({
     return null;
   }
 
-  cacheTag(siteTag(brand.id));
+  const { brandOpenings, brandPages, brandSite, domain, id, logo, name, slug } = brand;
+  cacheTag(siteTag(id));
 
-  const { brandSite, courses, id, name, products, slug } = brand;
+  const isClaimed = Boolean(brandSite?.claimedAt);
 
-  if (brandSite?.removedAt) {
-    return null;
-  }
+  const [parts, subscription] = await Promise.all([
+    readPageParts({ from: { company: isClaimed, zoonk: true }, language, organizationId: id }),
+    isClaimed ? findBrandSubscription({ organizationId: id }) : null,
+  ]);
 
-  if (
-    brandSite &&
-    isPrivateSite({ claimed: Boolean(brandSite.claimedAt), state: brandSite.state })
-  ) {
-    return null;
-  }
-
-  const shared = { courses, id, name, products, slug };
-
-  if (brandSite?.claimedAt && brandSite.state === "ready") {
-    const [page] = brand.brandPages;
-
-    return {
-      ...shared,
-      ...(await readPageCourses({ language, organizationId: id })),
-      color: brandSite.color,
-      domain: brand.domain,
-      example: page?.example ?? null,
-      kind: "company",
-      line: page?.line ?? null,
-      logo: brand.logo,
-      url: siteUrl({ path: "/", slug }),
-    };
-  }
-
-  return courses.length > 0
-    ? {
-        ...shared,
-        color: null,
-        domain: null,
-        example: null,
-        firstCourses: [],
-        kind: "zoonk",
-        line: null,
-        logo: null,
-        shelves: [],
-        url: null,
-      }
-    : null;
+  return {
+    ...parts,
+    color: getMarkColor(brand),
+    domain,
+    hasJobs: isClaimed && brandOpenings.length > 0,
+    id,
+    isClaimed,
+    isVerified: domain !== null && subscription !== null,
+    line: getPageLine({ page: brandPages[0], products: parts.products }),
+    logo,
+    name,
+    slug,
+    url: isClaimed ? siteUrl({ path: "/", slug }) : null,
+  };
 }

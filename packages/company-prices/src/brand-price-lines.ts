@@ -39,12 +39,12 @@ export function useBrandPriceLines(
     lesson: {
       name: t({
         description:
-          "On a company's prices: what it pays the first time each person finishes one of its lessons.",
-        message: "Each finished lesson",
+          "On a company's prices: what it pays the first time each person completes one of its lessons.",
+        message: "Each completed lesson",
       }),
       note: t({
         description:
-          "Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.",
+          "Under the price of each completed lesson on a company's prices: the same person completing it again costs nothing.",
         message: "Once per person",
       }),
       price: price(amounts.finishedLesson),

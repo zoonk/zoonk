@@ -5,50 +5,41 @@ import SwiftUI
 struct CompanyBox: View {
   @Environment(OnboardingStore.self) private var onboarding
 
-  /// Over the box, on a page that says something else first.
-  var title: Text?
   @Binding var words: String
   let composer: MaterialComposer
-  let example: String
-  var notesFreeStart = false
+  var example: String?
   /// The words, and the material once all of it is added.
   let send: (String, [BrandRequest.File]) -> Void
 
   var body: some View {
-    Section {
-      let label = Text("I want to", tableName: "Onboarding")
+    let label =
+      example == nil
+      ? Text(
+        "What do you want to do?", tableName: "Brands", comment: "Search courses or ask for a plan."
+      ) : Text("I want to", tableName: "Onboarding")
 
-      MaterialBox(
-        words: $words, composer: composer,
-        lead: composer.items.isEmpty ? label : nil, prompt: Text(verbatim: example), label: label,
-        isReadOnly: composer.isSending, onSubmit: submit
-      ) {
-        BusyButton(isBusy: composer.isSending, action: submit) {
-          Text("Build my plan", tableName: "Brands")
-        }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-      }
-      .layoutBlock(.card)
-      .keepsOffFold()
-      .listRowSeparator(.hidden)
+    MaterialBox(
+      words: $words, composer: composer,
+      lead: example != nil && composer.items.isEmpty ? label : nil,
+      prompt: example.map { Text(verbatim: $0) } ?? label, label: label,
+      style: example == nil ? .body : .lead, isFinder: example == nil,
+      isReadOnly: composer.isSending, onSubmit: submit
+    ) {
 
-      MaterialBoxNotes(composer: composer)
-        .listRowSeparator(.hidden)
-        .rowInsets(.top, 4)
-
-      if notesFreeStart {
-        Text("Start free, no account needed.", tableName: "Onboarding")
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-          .rowInsets(.top, 4)
+      BusyButton(isBusy: composer.isSending, action: submit) {
+        Text("Build my plan", tableName: "Brands")
       }
-    } header: {
-      if let title {
-        SectionTitle(title, role: .section)
-      }
+      .buttonStyle(.mainAction)
+      .controlSize(.large)
     }
+    .layoutBlock(.card)
+    .keepsOffFold()
+    .listRowSeparator(.hidden)
+
+    MaterialBoxNotes(composer: composer)
+      .listRowSeparator(.hidden)
+      .rowInsets(.top, 4)
+
   }
 
   /// Pressed with nothing to send, it puts the caret in the words.

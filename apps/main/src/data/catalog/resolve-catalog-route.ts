@@ -1,5 +1,6 @@
 import "server-only";
 import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-course-by-slug";
+import { inDefaultScript } from "@zoonk/core/language/reading-script/in-default-script";
 import { getPublicCourseChapter } from "@zoonk/core/library/courses/course-chapters";
 import {
   getLibraryCourse,
@@ -58,7 +59,12 @@ export async function resolveCourseRoute(params: CourseParams): Promise<CourseRo
     return { kind: "notFound" };
   }
 
-  return { course, isListed: isListedCourse(course), kind: "library", outline };
+  return {
+    course,
+    isListed: isListedCourse(course),
+    kind: "library",
+    outline: inDefaultScript(outline, course.targetLanguage),
+  };
 }
 
 /** Old links and search results to a missing chapter or lesson keep working. */
@@ -86,7 +92,12 @@ export async function resolveChapterRoute(params: ChapterParams): Promise<Chapte
     return redirectToCourse(params);
   }
 
-  return { ...found, course, isListed: isListedCourse(course), kind: "library" };
+  return {
+    ...inDefaultScript(found, course.targetLanguage),
+    course,
+    isListed: isListedCourse(course),
+    kind: "library",
+  };
 }
 
 export async function resolveLessonRoute(params: LessonParams): Promise<LessonRoute> {

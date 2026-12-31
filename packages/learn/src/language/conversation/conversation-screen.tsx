@@ -65,7 +65,11 @@ function LiveConversation({
   const onEnded = useTrackCallEnded(kind);
 
   const save = useCallback(
-    async (summary: CallSummary) => {
+    async (summary: CallSummary | null) => {
+      if (!summary) {
+        return "failed";
+      }
+
       const completion = await actions.complete(summary).catch(() => REFUSED);
 
       if (completion.status !== "completed") {
@@ -189,12 +193,10 @@ export function ConversationScreen({
   const earned = getEarnedBeats({
     ceremony: view.ceremony,
     certificates: view.certificates,
-    finishedBlock: view.finishedBlock,
     id: view.id,
     missions: view.missionMoment,
     onboardingMissions: view.onboardingMissions,
     reached: view.reached,
-    stageWon: view.stageWon,
   });
 
   if (result && view.kind === "speakingMock") {

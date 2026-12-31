@@ -147,6 +147,7 @@ async function createChapterGuest(browser: Browser) {
     first: first.lesson,
     firstItemId: firstItem?.id ?? "",
     page,
+    userId,
   };
 }
 
@@ -215,10 +216,10 @@ test.describe("Library lesson player", () => {
       .toStrictEqual({ correctAnswers: 2 });
   });
 
-  test("a guest can sign up from the first lesson's reminder and return to reminders in Portuguese", async ({
+  test("a guest who signs up from the first lesson's reminder keeps the time they picked, in Portuguese", async ({
     browser,
   }) => {
-    const { context, first, page } = await createChapterGuest(browser);
+    const { context, first, page, userId } = await createChapterGuest(browser);
 
     try {
       await page.goto(`/pt/learn/${first.id}`);
@@ -227,9 +228,22 @@ test.describe("Library lesson player", () => {
       await expect(page.getByRole("heading", { name: "Aula concluída" })).toBeVisible();
 
       await primary(page, /^Continuar/u).click();
-      const signUp = page.getByRole("main").getByRole("link", { name: "Criar uma conta grátis" });
 
-      await expect(signUp).toHaveAttribute("href", "/pt/login?next=%2Fpt%2Fsettings%2Freminders");
+      const login = page.waitForRequest(
+        (request) => new URL(request.url()).pathname === "/pt/login",
+      );
+
+      await page.getByRole("main").getByRole("combobox").selectOption("06:45");
+
+      await primary(page, /^Criar uma conta grátis/u)
+        .last()
+        .click();
+
+      expect(new URL((await login).url()).searchParams.get("next")).toBe("/pt/learn");
+
+      await expect(db.query.studyReminders.findFirst({ where: { userId } })).resolves.toMatchObject(
+        { emailOn: true, locale: "pt", time: "06:45" },
+      );
     } finally {
       await context.close();
     }
@@ -409,7 +423,7 @@ test.describe("Library lesson player", () => {
     expect(await attempts()).toBe(1);
   });
 
-  test("keeps a signed-in learner when the session check fails, and opens the lesson on a retry", async ({
+  test("keeps a signed-in learner and the lesson on screen when the session check fails, and starts it on Continue", async ({
     userWithoutProgress: page,
   }) => {
     const { lesson } = await playableLessonFixture({ steps: ["explanation", "check"] });
@@ -439,15 +453,19 @@ test.describe("Library lesson player", () => {
 
     const explanation = page.getByText("A cloud, not a little ball");
     await expectHydrated(primary(page, /^Continue/u));
+    const checked = page.waitForResponse("**/api/auth/get-session**");
     await explanation.click();
+    await checked;
 
-    await expect(page.getByRole("heading", { name: "We couldn’t open this lesson" })).toBeVisible();
+    await expect(explanation).toBeVisible();
     expect(guestSignIns).toStrictEqual([]);
 
     await page.unroute("**/api/auth/get-session**");
-    await page.getByRole("button", { name: "Try again" }).click();
+    const started = page.waitForResponse(`**/api/library/lessons/${lesson.id}/starts`);
+    await primary(page, /^Continue/u).click();
 
-    await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
+    expect((await started).ok()).toBe(true);
+
     expect(guestSignIns).toStrictEqual([]);
     await expect.poll(sessionCookie).toBe(signedIn);
   });

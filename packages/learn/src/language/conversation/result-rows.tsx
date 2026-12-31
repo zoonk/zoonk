@@ -1,6 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { ListGroup } from "../../_components/list-group";
-import { PageSectionTitle } from "../../_components/page";
+import { PageSection, PageSectionTitle } from "../../_components/page";
 
 export function ResultRows({
   className,
@@ -36,10 +36,10 @@ export function ResultGroup({
   label: string;
 }) {
   return (
-    <section aria-labelledby={id} className="flex w-full flex-col gap-1 text-left">
+    <PageSection aria-labelledby={id} className="w-full text-left">
       <PageSectionTitle id={id}>{label}</PageSectionTitle>
       {children}
-    </section>
+    </PageSection>
   );
 }
 

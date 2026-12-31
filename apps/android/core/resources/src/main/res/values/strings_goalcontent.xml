@@ -90,6 +90,7 @@
     <string name="goalcontent_details">Details</string>
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Questions</string>
+    <!-- [course-chapters] The chapters of a learning plan, or of one subject. -->
     <string name="goalcontent_chapters">Chapters</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Skipped</string>

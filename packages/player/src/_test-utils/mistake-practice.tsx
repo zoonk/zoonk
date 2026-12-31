@@ -9,7 +9,7 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
-import { LessonPracticeStep } from "../lesson/lesson-practice-step";
+import { NotebookStep } from "../lesson/notebook-step";
 import { renderLearnScreen } from "./learn-screen";
 import { speechClips } from "./speech-clips";
 
@@ -156,7 +156,7 @@ export function openPractice(
             practice={practice}
             progress={progress}
             roundId={ROUND_ID}
-            renderLesson={(props) => <LessonPracticeStep {...props} />}
+            renderLesson={(props) => <NotebookStep {...props} />}
             trueFalseLabels="trueFalse"
           />
         </main>

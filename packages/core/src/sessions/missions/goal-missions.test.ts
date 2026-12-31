@@ -211,7 +211,7 @@ describe("a goal's missions", () => {
       total: 10,
     });
 
-    // With nothing on Today to open, the notebook's own practice still completes it.
+    // With nothing on Learn to open, the notebook's own practice still completes it.
     const next = await readNext(goal);
 
     const skipped = { ...next, mistakes: null };

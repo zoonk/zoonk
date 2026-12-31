@@ -53,7 +53,7 @@ async function FilesScene({ file }: { file: string }) {
         phone={[45, 130, 300, 0]}
       />
       <Piece
-        alt={t("Today’s lessons in the plan made from that biology chapter.")}
+        alt={t("The next lesson in the plan made from that biology chapter.")}
         at={[950, 110, 400, 5]}
         layer={3}
         name="planMaterial"

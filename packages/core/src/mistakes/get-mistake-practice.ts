@@ -30,7 +30,7 @@ import { findTeachingLessonIds, loadDrillLessons, toDrillView, toRuleDrill } fro
 import { getPracticeTimeZone } from "./mistake-availability";
 import { type DrillView, getDrillKind, getIdeasId } from "./mistake-drills";
 import { getMistakeShowing, toMistakeQuestion } from "./mistake-item";
-import { type MistakeLessonReplay } from "./mistake-replay";
+import { type LessonReplay } from "./mistake-replay";
 import { type MistakeSnapshot, toMistakeSnapshotView } from "./mistake-snapshot";
 import { type MistakePracticeFeedback } from "./practice-feedback";
 
@@ -40,7 +40,7 @@ type MistakePracticeEntry = {
   cause: Mistake["cause"];
   drill: DrillView;
   ideasFirst: boolean;
-  lesson: MistakeLessonReplay | null;
+  lesson: LessonReplay | null;
   mistakeId: string;
   /** The order this entry laid out its options in; an item answer sends it back. */
   showing: string;

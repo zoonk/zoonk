@@ -5,10 +5,10 @@ import {
   subscribeToLearnerSummary,
 } from "@zoonk/learner-web/lib/learner/learner-store";
 import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
-import { createPaletteOnDemand } from "@zoonk/ui/lib/palette-on-demand";
+import { createOnDemandPalette } from "@zoonk/ui/lib/on-demand-palette";
 import { useEffect, useSyncExternalStore } from "react";
 
-const usePaletteDialog = createPaletteOnDemand(() => import("./app-command-palette-dialog"));
+const usePaletteDialog = createOnDemandPalette(() => import("./app-command-palette-dialog"));
 
 const frameScopes = { count: 0, listeners: new Set<() => void>() };
 
@@ -47,6 +47,12 @@ export function usePaletteAllowed(): boolean {
 
 export function AppCommandPalette() {
   const allowed = usePaletteAllowed();
-  const Dialog = usePaletteDialog({ allowed, canOpen: canOpenPalette })?.default;
+
+  const Dialog = usePaletteDialog({
+    canOpen: canOpenPalette,
+    isAllowed: allowed,
+    shouldPreload: canOpenPalette,
+  })?.default;
+
   return Dialog ? <Dialog /> : null;
 }

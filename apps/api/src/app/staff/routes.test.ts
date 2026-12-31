@@ -7,7 +7,6 @@ import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cl
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
-import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as keepLawCourses } from "./law-courses/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
@@ -43,17 +42,6 @@ const routes: { call: () => Promise<Response>; path: string; scopes?: string[] }
         }),
       ),
     path: "/staff/exam-reading-repair",
-  },
-  {
-    // After the last possible id, so the page reads no plan.
-    call: () =>
-      repairLanguagePlanSizes(
-        staffRequest({
-          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
-          path: "/staff/language-plan-size-repair",
-        }),
-      ),
-    path: "/staff/language-plan-size-repair",
   },
   {
     call: () => keepLawCourses(),

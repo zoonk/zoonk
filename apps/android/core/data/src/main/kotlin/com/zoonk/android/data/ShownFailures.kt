@@ -10,7 +10,6 @@ enum class ShownFailure(
     ChangeNotSaved("a change that didn't save"),
     AnswersNotSent("answers that didn't go through"),
     ContentNotLoaded("content that didn't load"),
-    LessonNotOpened("a lesson that didn't open"),
     PreparationFailed("something being prepared that failed"),
     PreparationNotStarted("something being prepared that never started"),
     SignInFailed("a sign-in that didn't go through"),
@@ -22,6 +21,7 @@ enum class SignInProvider(
 ) {
     Apple("Sign in with Apple"),
     Google("Sign in with Google"),
+    Passkey("Log in with passkey"),
 }
 
 /**

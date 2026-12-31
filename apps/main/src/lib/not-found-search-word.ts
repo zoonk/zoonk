@@ -10,6 +10,11 @@ function isWord(segment: string): boolean {
   return LETTERS.test(segment) && !MIXED.test(segment) && !ID_LIKE.test(segment);
 }
 
+/** A person is found by it as it's written. */
+function isUsername(segment: string): boolean {
+  return /^@\w+$/u.test(segment);
+}
+
 /**
  * The words a missing page's path was looking for, read from its last segment that isn't an id,
  * such as "exam" from `/plan/exam` or "light waves" from `/courses/light-waves/42`.
@@ -17,12 +22,11 @@ function isWord(segment: string): boolean {
 export function getNotFoundSearchWord(pathname: string): string {
   const word = pathname
     .split("/")
+    .map((segment) => decodeRouteParam(segment))
     .map((segment) =>
-      decodeRouteParam(segment)
-        .replaceAll(/[-_+.\s]+/gu, " ")
-        .trim(),
+      isUsername(segment) ? segment : segment.replaceAll(/[-_+.\s]+/gu, " ").trim(),
     )
-    .findLast((segment) => isWord(segment));
+    .findLast((segment) => isUsername(segment) || isWord(segment));
 
   return word ? word.slice(0, LONGEST_WORD).trim() : "";
 }

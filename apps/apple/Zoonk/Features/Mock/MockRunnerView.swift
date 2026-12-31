@@ -57,12 +57,11 @@ struct MockRunnerView: View {
       }
     } message: {
       Text(
-        verbatim: [
-          MockSectionCounts(run: run).leftOpen,
+        verbatim: (MockSectionCounts(run: run).leftOpen + [
           String(
             localized: "After this, your answers can’t change.", table: "Mock",
-            comment: "Handing in is final"),
-        ].joinedSentences()
+            comment: "Handing in is final")
+        ]).joinedSentences()
       )
     }
   }
@@ -389,9 +388,9 @@ enum MockEssayCount {
     var text = ""
     if case .text(let typed) = run.answerBinding(for: question).wrappedValue { text = typed }
 
-    if let writing = question.writing { return WritingLabels.lineCount(text, writing: writing) }
+    if let writing = question.writing { return WritingLabels.lengthCount(text, writing: writing) }
 
-    let count = WritingLabels.lineCount(text, writing: nil)
+    let count = WritingLabels.lengthCount(text, writing: nil)
     return WordCount.count(text) > 0 ? count : nil
   }
 }
@@ -609,7 +608,7 @@ struct MockSectionCounts {
     }
   }
 
-  var leftOpen: String {
+  var leftOpen: [String] {
     var parts: [String] = []
 
     if blank > 0, unsure > 0 {
@@ -640,13 +639,6 @@ struct MockSectionCounts {
       )
     }
 
-    if blank == 0, unsure == 0, total > essays {
-      parts.append(
-        String(
-          localized: "All questions answered", table: "Mock",
-          comment: "Nothing left open when handing in"))
-    }
-
     if blankEssays > 0 {
       parts.append(
         String(
@@ -658,7 +650,7 @@ struct MockSectionCounts {
       )
     }
 
-    return parts.joinedSentences()
+    return parts
   }
 }
 

@@ -83,6 +83,7 @@ function toShown(state: LessonPlayerState): Shown {
     firstVerdicts: state.firstVerdicts,
     helped: Object.keys(state.steps).filter((id) => state.helped.includes(id)),
     hyperdriveStreak: screen.hyperdriveStreak,
+    isStruggling: screen.isStruggling,
     notice: state.notice,
     phase: state.phase,
     position: screen.step && state.position,
@@ -99,7 +100,6 @@ function toShown(state: LessonPlayerState): Shown {
     shownAnswer: inView?.answers[screen.step?.id ?? ""] ?? null,
     shownResult: result ? toShownResult(result) : null,
     skippedWritingStepIds: state.skippedWritingStepIds,
-    struggleOffer: screen.struggleOffer?.id ?? null,
     tryAgain: state.missedTry !== null,
     unavailableStepIds: state.unavailableStepIds.filter((id) => !state.queue.includes(id)),
   };
@@ -156,7 +156,14 @@ function toAction(state: LessonPlayerState, action: LessonPlayerAction) {
 /** `restarted`: the screens whose canvas starts over with this action, where every app decides it alike. */
 type Move = { action: unknown; after: Shown; from: number; restarted?: string[] };
 
-type Lesson = { hasMap: boolean; moves: Move[]; opens: Shown; steps: PlayableLibraryStep[] };
+type Lesson = {
+  hasMap: boolean;
+  moves: Move[];
+  openers?: readonly PlayableLibraryStep[];
+  opens: Shown;
+  steps: PlayableLibraryStep[];
+  targetLanguage?: string;
+};
 
 type Place = { index: number; lesson: Lesson; shown: Shown };
 
@@ -233,8 +240,10 @@ export function recordLessonScenarios() {
       const opened: Lesson = {
         hasMap: lesson.hasMap,
         moves: [],
+        ...(lesson.openers && { openers: lesson.openers }),
         opens: shown,
         steps: lesson.steps,
+        ...(lesson.targetLanguage && { targetLanguage: lesson.targetLanguage }),
       };
 
       scenarios.set(title, [...(scenarios.get(title) ?? []), opened]);

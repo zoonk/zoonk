@@ -228,10 +228,11 @@ fun MissingPage(
     }
 }
 
+/** Main's `Empty`: what a page with nothing to list yet, or a gate, says right under its title, on the page's edge. */
 @Composable
 fun EmptyState(
     title: String,
-    description: String,
+    description: String?,
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
@@ -245,12 +246,14 @@ fun EmptyState(
         )
         Spacer(Modifier.size(12.dp))
         Text(text = title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.zoonkType.sectionTitle)
-        Spacer(Modifier.size(4.dp))
-        Text(
-            text = description,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.compact,
-        )
+        if (description != null) {
+            Spacer(Modifier.size(4.dp))
+            Text(
+                text = description,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.compact,
+            )
+        }
 
         if (action != null) {
             Spacer(Modifier.size(16.dp))

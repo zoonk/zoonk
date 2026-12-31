@@ -1,44 +1,33 @@
 "use client";
 
-import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { type JourneyPathLinks } from "@zoonk/learn/journey/journey-links";
-import { JourneyPathList } from "@zoonk/learn/journey/journey-path-list";
-import { PlanSkipped } from "@zoonk/learn/journey/plan-skipped";
-import { type PlanActions, PlanScreenProvider } from "@zoonk/learn/plan/plan-context";
+import {
+  StageList,
+  StageListEnd,
+  StageListPlace,
+  getPlaceKey,
+} from "@zoonk/learn/stages/stage-list";
+import { type StageRow, findHere, listStagePlaces } from "@zoonk/learn/stages/stage-rows";
 
-const nothing = () => Promise.resolve(null);
-
-const DEMO_PLAN_ACTIONS: PlanActions = {
-  addBack: () => Promise.resolve(null),
-  adviseOnBases: nothing,
-  change: nothing,
-  chooseExamOption: nothing,
-  decide: nothing,
-  preview: nothing,
-};
-
-const DEMO_PATH_LINKS: JourneyPathLinks = {
-  call: () => "#",
-  challenge: () => "#",
-  chapter: () => "#",
-  exam: null,
-};
-
-/** A plan's path as the Plan draws it: its numbered stages, the goal's flag, then what it skipped. */
-export function DemoPlanPath({ goal, plan }: { goal: string; plan: PlanPathView }) {
+/** A plan as Full plan draws it: its stages down one line to the goal's flag, `children` beside it. */
+export function DemoPlanPath({
+  children = null,
+  stages,
+}: {
+  children?: React.ReactNode;
+  stages: readonly StageRow[];
+}) {
   return (
-    <PlanScreenProvider
-      value={{
-        actions: DEMO_PLAN_ACTIONS,
-        goal: { displayName: goal, kind: "learn", timeZone: null },
-        plan,
-        shareHref: "#",
-      }}
-    >
-      <div className="flex flex-col gap-6 pb-6">
-        <JourneyPathList links={DEMO_PATH_LINKS} />
-        <PlanSkipped />
-      </div>
-    </PlanScreenProvider>
+    <StageList>
+      {listStagePlaces({ here: findHere(stages), stages }).map((place, index) => (
+        <StageListPlace
+          hrefFor={() => null}
+          isFirst={index === 0}
+          key={getPlaceKey(place)}
+          place={place}
+          showSubject={false}
+        />
+      ))}
+      <StageListEnd isReached={false}>{children}</StageListEnd>
+    </StageList>
   );
 }

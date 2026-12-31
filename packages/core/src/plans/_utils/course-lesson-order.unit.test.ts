@@ -124,12 +124,12 @@ describe("a course level whose chapters only repeat earlier skills", () => {
 
     return {
       levels: plan.items.flatMap((item) =>
-        item.kind === "lesson" || item.kind === "boss" ? [`${item.key}@${item.stage}`] : [],
+        item.kind === "lesson" || item.kind === "boss" ? [`${item.key}@${item.stageId}`] : [],
       ),
     };
   }
 
-  it("keeps each level's lessons and fight in a stage of its own", () => {
+  it("ends each level's lessons in a fight of their own", () => {
     expect(planCourseStart()).toStrictEqual({
       levels: [
         "lesson:b-0@1",

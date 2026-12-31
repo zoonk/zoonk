@@ -54,6 +54,7 @@ struct CertificateNameEditor: View {
         BusyButton(isBusy: session.isWorking, action: save) {
           Text("Save", tableName: "Certificates", comment: "Saves the name on the certificates")
         }
+        // main-action-in-page -- The field's own Save, at its end.
         .buttonStyle(.mainAction)
         .disabled(!canSave && !session.isWorking)
       }

@@ -157,7 +157,7 @@ test.describe("Coming back", () => {
     await expect(db.$count(tables.goals, eq(tables.goals.prompt, question))).resolves.toBe(1);
   });
 
-  test("a guest returning to Today can start fresh or continue the same goal", async ({ page }) => {
+  test("a guest returning to Learn can start fresh or continue the same goal", async ({ page }) => {
     const goal = uniqueWords("understand quantum physics, back later");
     const box = page.getByRole("textbox", { name: "I want to" });
     const offer = page.getByRole("region", { name: "A goal you started" });
@@ -165,12 +165,12 @@ test.describe("Coming back", () => {
 
     await page.goto("/");
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     await box.fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
-    await expect(page).toHaveURL(/\/today\?draft=[0-9a-f-]{36}$/u);
+    await expect(page).toHaveURL(/\/learn\?draft=[0-9a-f-]{36}$/u);
 
     await reachGoalOverview(page);
 
@@ -191,12 +191,12 @@ test.describe("Coming back", () => {
 
     await page.goto("/");
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
     await expect(box).toHaveValue("");
-    // The card starts their words with a capital.
+    // The row starts their words with a capital.
     await expect(offer.getByText(goal)).toBeVisible();
 
-    await offer.getByRole("link", { name: "Continue" }).click();
+    await offer.getByRole("link").click();
 
     await expect(page).toHaveURL(`/start?draft=${draft.id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();

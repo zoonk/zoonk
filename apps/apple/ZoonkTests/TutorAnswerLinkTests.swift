@@ -10,7 +10,7 @@ final class TutorAnswerLinkTests: XCTestCase {
     try await activate("Open lesson", in: window)
     try await api.waitForHeldCall()
     tabs.selected = 1
-    router.select(.plan)
+    router.select(.practice)
     try await waitForTestCondition("Buddy did not disappear") {
       spoken(in: window).contains("Elsewhere")
     }
@@ -65,12 +65,12 @@ final class TutorAnswerLinkTests: XCTestCase {
       StudyBlockOpening.self,
       from: Data(#"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#.utf8))
     let view = try underWay()
-    let start = StopStart.started(opening, next: view.next)
+    let start = StopStart.started(opening, next: view.sessionNext)
     let api = StudyAPIStub(
-      today: .goal(view), starts: [.success(start), .success(start)], holdsStarts: true)
+      home: .goal(view), starts: [.success(start), .success(start)], holdsStarts: true)
     let cache = AppCache(session: .preview(account: .planTestAccount))
     let router = AppRouter(
-      openBlock: AppRouter.openingTodayBlocks(today: TodayStore(api: api, cache: cache)))
+      openBlock: AppRouter.openingStudyBlocks(home: LearnStore(api: api, cache: cache)))
     router.select(.buddy)
     let tabs = AnswerTabs()
     try await readsWhatVoiceOverReads()

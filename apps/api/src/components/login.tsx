@@ -1,4 +1,3 @@
-import { type BrandIconComponent } from "@zoonk/ui/components/brand-icons";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
@@ -19,12 +18,12 @@ export function LoginDivider({ children, className }: React.ComponentProps<"div"
 }
 
 export function LoginSocial({ children, className }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-2", className)}>{children}</div>;
+  return <div className={cn("flex flex-col gap-3", className)}>{children}</div>;
 }
 
 type LoginWithProviderProps = React.ComponentProps<"button"> & {
   isLoading?: boolean;
-  icon?: BrandIconComponent;
+  icon?: React.ComponentType<{ "aria-hidden": "true" }>;
 };
 
 export function LoginWithProvider({
@@ -56,11 +55,12 @@ export function LoginEmailLabel({ children, ...props }: React.ComponentProps<"la
   );
 }
 
+/** `webauthn` puts the person's passkeys among the field's suggestions. */
 export function LoginEmailInput({ ...props }: React.ComponentProps<"input">) {
   return (
     <Input
       autoCapitalize="none"
-      autoComplete="email"
+      autoComplete="username webauthn"
       id="email"
       name="email"
       required

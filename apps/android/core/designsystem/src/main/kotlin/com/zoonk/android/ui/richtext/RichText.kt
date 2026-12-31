@@ -208,6 +208,9 @@ private fun typeset(
         if (STARTS_WITH_WORD.containsMatchIn(after)) {
             text = text.replace(NUMBER_AT_END, "\u00A0")
         }
+        if (STARTS_WITH_AMOUNT.containsMatchIn(after)) {
+            text = text.replace(EQUALS_AT_END, "\u00A0")
+        }
         segment.copy(text = keepSpacedMarks(text))
     }
 
@@ -217,6 +220,8 @@ private val RichSegment.isProse: Boolean
 private val STARTS_WITH_WORD = Regex("^[\\p{L}%°]")
 private val LEADING_SPACE = Regex("^[ \t]+")
 private val NUMBER_AT_END = Regex("(?<=[0-9])[ \t]+$")
+private val EQUALS_AT_END = Regex("(?<=[=≈])[ \t]+$")
+private val STARTS_WITH_AMOUNT = Regex("^[−-]?(?:\\p{Lu}{0,2}\\p{Sc}[ \\u00A0]?)?[0-9]")
 
 /** Keep a question's digits as written while keeping its numbers with their words. */
 fun typesetMoney(

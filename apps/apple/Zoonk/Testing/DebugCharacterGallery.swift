@@ -277,7 +277,7 @@
         .duelOutcome(
           StoryBeat.DuelOutcome(
             id: "debug-duel-won-\(round)", answered: 7, badgeId: nil, brainPower: 450, correct: 6,
-            outcome: .won, passMark: 5, wins: 1, completes: won)),
+            outcome: .won, passMark: 5, wins: 1)),
         .duelOutcome(
           StoryBeat.DuelOutcome(
             id: "debug-duel-lost-\(round)", answered: 7, badgeId: nil, brainPower: 0, correct: 0,

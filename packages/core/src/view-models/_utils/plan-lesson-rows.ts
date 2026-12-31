@@ -42,7 +42,7 @@ export function buildPlanLessonRows({
   // A skipped item left the path, so its lessons read as ones the plan leaves out.
   const path = items.filter((item) => item.status !== "skipped");
   const chapterItem = path.find((item) => item.kind === "chapter" && item.chapterId === chapterId);
-  // A lesson placed in several chapters counts only in the chapter its plan item names, as on the Plan.
+  // A lesson placed in several chapters counts only in the chapter its plan item names, as on Full plan.
   const lessonItems = new Map(
     path.flatMap((item) =>
       item.kind === "lesson" && item.lessonId && item.chapterId === chapterId

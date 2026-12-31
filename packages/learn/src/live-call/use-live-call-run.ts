@@ -32,8 +32,11 @@ export function useLiveCallRun({
   ...input
 }: Parameters<typeof useLiveCall>[0] & {
   onRestart: ReturnType<typeof useCallRuns>["restart"];
-  /** `saved` once the screen is about to show the result instead of the call. */
-  save: (summary: CallSummary) => Promise<"ended" | "failed" | "saved">;
+  /**
+   * `saved` once the screen is about to show the result instead of the call. Gets null when no
+   * connection of it ever went live.
+   */
+  save: (summary: CallSummary | null) => Promise<"ended" | "failed" | "saved">;
   startWith: RunStart;
 }) {
   const call = useLiveCall(input);
@@ -71,7 +74,7 @@ export function useLiveCallRun({
   const saveCall = useCallback(async () => {
     setSaving("saving");
     const summary = await finish();
-    const outcome = summary ? await save(summary).catch(() => "failed" as const) : "failed";
+    const outcome = await save(summary).catch(() => "failed" as const);
 
     if (outcome !== "saved") {
       setSaving(outcome);

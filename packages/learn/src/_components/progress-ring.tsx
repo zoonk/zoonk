@@ -1,6 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
 const RADIUS = 42;
+const STROKE = 9;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /** How much of the ring a wait past its usual time draws while it turns. */
@@ -11,6 +12,7 @@ export function ProgressRing({
   className,
   moving = false,
   share,
+  strokeWidth = STROKE,
 }: {
   children?: React.ReactNode;
   className?: string;
@@ -18,6 +20,8 @@ export function ProgressRing({
   moving?: boolean;
   /** Between 0 and 1. */
   share: number;
+  /** In the ring's 100-unit box: one the size of a letter needs a heavier line. */
+  strokeWidth?: number;
 }) {
   const shown = moving ? MOVING_SHARE : Math.min(1, Math.max(0, share));
   const offset = (1 - shown) * CIRCUMFERENCE;
@@ -42,19 +46,21 @@ export function ProgressRing({
           cy="50"
           fill="none"
           r={RADIUS}
-          strokeWidth="9"
+          strokeWidth={strokeWidth}
         />
-        <circle
-          className="stroke-success"
-          cx="50"
-          cy="50"
-          fill="none"
-          r={RADIUS}
-          strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          strokeWidth="9"
-        />
+        {shown > 0 && (
+          <circle
+            className="stroke-success"
+            cx="50"
+            cy="50"
+            fill="none"
+            r={RADIUS}
+            strokeDasharray={CIRCUMFERENCE}
+            strokeDashoffset={offset}
+            strokeLinecap="round"
+            strokeWidth={strokeWidth}
+          />
+        )}
       </svg>
       {children}
     </span>

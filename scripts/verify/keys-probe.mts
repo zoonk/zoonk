@@ -335,7 +335,10 @@ export function readPanel({
   };
 }
 
-/** Whether Esc closed a panel or menu and restored its opener's focus. */
+/**
+ * Whether Esc closed a panel or menu and restored its opener's focus. A task's "…" sends focus on to
+ * the task instead (`getFocusAfterMenu`), from its rows that keep the menu open too, such as a switch.
+ */
 export function focusReturned({ opener, returnTo }: { opener: string; returnTo?: string }) {
   const panel = document.querySelector(`[data-zoonk-popup="${opener}"]`);
 
@@ -345,12 +348,20 @@ export function focusReturned({ opener, returnTo }: { opener: string; returnTo?:
 
   const focused = document.activeElement;
   const trigger = document.querySelector(`[data-zoonk-act="${opener}"]`);
+  const parent = returnTo ? document.querySelector(`[data-zoonk-act="${returnTo}"]`) : null;
 
-  if (trigger?.closest("[data-task-header]") && trigger.matches("[aria-haspopup=menu]")) {
-    return Boolean(focused?.closest("[data-enter], [data-slot=task-frame-body]"));
+  const isTaskMenu = (control: Element | null) =>
+    Boolean(control?.closest("[data-task-header]") && control.matches("[aria-haspopup=menu]"));
+
+  const inTask =
+    focused !== null && focused !== document.body && !focused.closest("[data-task-header]");
+
+  if (isTaskMenu(trigger)) {
+    return inTask;
   }
 
-  return [trigger, returnTo ? document.querySelector(`[data-zoonk-act="${returnTo}"]`) : null].some(
-    (target) => target && (target === focused || target.contains(focused)),
+  return (
+    (isTaskMenu(parent) && inTask) ||
+    [trigger, parent].some((target) => target && (target === focused || target.contains(focused)))
   );
 }

@@ -5,6 +5,7 @@ import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
+import { toLineRecall } from "../../language/words/line-recall";
 import { recordAnswerOnce } from "../../learner/_utils/answer-once";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
@@ -62,7 +63,7 @@ export async function recordCheck({
   const evidence = await loadLanguageStepEvidence({
     isCorrect: verdict.isCorrect,
     lesson: row.lesson,
-    step: { ...row, kind: answeredKind },
+    step: { kind: answeredKind },
     userId,
   });
 
@@ -84,6 +85,14 @@ export async function recordCheck({
       lessonRun: { lessonId: row.lessonId, startedAt: run.startedAt },
       mistake: snapshot ? { questionText: snapshot.question, snapshot } : null,
       purpose: "learning",
+      recall: toLineRecall({
+        answer: input.answer,
+        isCorrect: verdict.isCorrect,
+        language: row.lesson.targetLanguage,
+        looked: input.usedHelp,
+        spelling: verdict.spelling,
+        step,
+      }),
       skillId,
       stepId: row.id,
       studySessionId: getRunStudySessionId(run),

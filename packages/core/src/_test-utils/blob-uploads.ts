@@ -3,6 +3,7 @@ import {
   type GetBlobResult,
   type PutBlobResult,
   get,
+  head,
   issueSignedToken,
   presignUrl,
   put,
@@ -89,7 +90,18 @@ export function mockUploadedFile(file: {
   size?: number;
 }): string {
   const url = `https://store.private.blob.vercel-storage.com/${file.pathname}`;
+  const { contentType, pathname, size = file.bytes.byteLength } = file;
+
+  const stored = {
+    ...storedAt({ pathname, url }),
+    cacheControl: "",
+    contentType,
+    size,
+    uploadedAt: new Date(),
+  };
+
   vi.mocked(get).mockImplementation(async () => toGetResult({ ...file, url }));
+  vi.mocked(head).mockResolvedValue(stored);
   return url;
 }
 

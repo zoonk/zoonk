@@ -1,6 +1,5 @@
 "use client";
 
-import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -22,7 +21,7 @@ import { CourseWeightsNote, QuestionsSourceNote } from "./syllabus-notes";
 import { type SyllabusSectionSubject, type SyllabusSectionView } from "./syllabus-section-view";
 import { getSubjectShare, useSubjectProgress } from "./use-subject-progress";
 
-const SECTION_TITLE_ID = "journey-syllabus-title";
+const SECTION_TITLE_ID = "syllabus-title";
 
 /** From this width a row shows its exam's question count in a column of its own. */
 const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_minmax(8rem,14rem)]";
@@ -117,11 +116,9 @@ function SubjectRow({
 }
 
 export function SyllabusSection({
-  choices,
   subjectHref,
   syllabus,
 }: {
-  choices: readonly ExamChoiceView[];
   subjectHref: (key: string) => string;
   syllabus: SyllabusSectionView;
 }) {
@@ -151,7 +148,6 @@ export function SyllabusSection({
       <SharedExamsNote sharedExams={syllabus.sharedExams} />
 
       <SubjectGroups
-        choices={choices}
         renderSubject={(subject) => (
           <SubjectRow
             href={subjectHref(subject.key)}

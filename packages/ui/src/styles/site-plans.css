@@ -115,6 +115,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, calc(480 * var(--u))));
   justify-content: center;
+  align-items: start;
   gap: calc(20 * var(--u));
   margin-top: calc(56 * var(--u));
 
@@ -151,7 +152,7 @@
 
   & > div {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(min-content, 1fr) auto;
     column-gap: 16px;
     align-items: baseline;
   }
@@ -177,7 +178,12 @@
     color: var(--st-muted);
   }
 
-  & > :last-child {
+  /* A total too wide to sit beside its label goes under it, never over it. */
+  & > .st-plan-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
     padding-top: 20px;
     border-top: 1px solid var(--st-line);
 
@@ -187,7 +193,8 @@
     }
 
     & dd {
-      font-size: 34px;
+      margin-inline-start: auto;
+      font-size: min(34px, 8.2vw);
       line-height: 1;
       font-weight: 730;
       letter-spacing: -0.05em;

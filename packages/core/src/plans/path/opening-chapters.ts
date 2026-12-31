@@ -11,7 +11,7 @@ export type Closer = {
   status: ChapterLesson["status"];
 };
 
-export type SavedStop = (SavedLesson | Closer) & { stage: number | null; started?: boolean };
+export type SavedStop = (SavedLesson | Closer) & { stageId: number | null; started?: boolean };
 
 function visitKey(item: Pick<SavedLesson, "chapterId" | "key" | "round" | "skillId">): string {
   return `${item.round}:${chapterKey(item)}`;
@@ -40,7 +40,7 @@ export function listOpeningChapters({
   );
 
   const end = lessons.findIndex(
-    (item) => !begun.has(visitKey(item)) && !(item.stage !== null && kept.has(item.stage)),
+    (item) => !begun.has(visitKey(item)) && !(item.stageId !== null && kept.has(item.stageId)),
   );
 
   const opened = end === -1 ? lessons : lessons.slice(0, end);

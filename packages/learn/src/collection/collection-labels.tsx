@@ -20,7 +20,7 @@ export function useGlassesActionLabel(
     if (opens?.kind === "today" && glasses !== "catEye") {
       return t({
         description:
-          "A button on the learner's collection that opens Today, where their next lesson is.",
+          "A button on the learner's collection that opens Learn, where their next lesson is.",
         message: "Continue your lessons",
       });
     }
@@ -71,7 +71,7 @@ export function useChallengeWinKindName(): (kind: ChallengeWinKind | null) => st
     kind === "finalBoss"
       ? t({
           description:
-            "A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage.",
+            "A win on the learner's list of fights won against the Trickster: the one after the plan's last numbered stage.",
           message: "Last stage",
         })
       : t("The Trickster");

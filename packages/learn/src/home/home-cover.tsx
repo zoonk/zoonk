@@ -1,0 +1,196 @@
+"use client";
+
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { Button } from "@zoonk/ui/components/button";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { type CoverSubject } from "../_components/cover";
+import { CoverFrame } from "../_components/cover-frame";
+import { EnterButton, EnterLink } from "../_components/enter-button";
+import { HeldCover } from "../_components/held-cover";
+import { HeldLessonLine } from "../_components/held-lesson-line";
+import { toLessonLimit } from "../_components/help-limit-notice";
+import { OpeningWaitLine } from "../_components/opening-wait-line";
+import { ChangeSaveError } from "../_components/save-error";
+import { isLongStop } from "../_components/stop-copy";
+import { useSlowWait } from "../_utils/use-slow-wait";
+import { useStopFocus } from "../_utils/use-stop-focus";
+import { getStopKind } from "../session/set-stops";
+import { useSessionAction } from "../session/use-session-action";
+import { useGoalSwitchPending } from "../shell/use-goal-switch";
+import { useHome } from "./home-context";
+import { useCoverWords } from "./use-cover-words";
+
+function getSubject(stop: GoalStop): CoverSubject {
+  const kind = getStopKind(stop);
+
+  return kind === "lesson" ? { held: stop.hold !== null, kind, picture: stop.picture } : { kind };
+}
+
+function useStartLabel({ kind, status }: GoalStop): string {
+  const t = useExtracted();
+
+  if (status === "active") {
+    return t("Continue");
+  }
+
+  return kind === "trickster"
+    ? t({ description: "Button that starts the fight with the Trickster.", message: "Fight" })
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
+}
+
+/** What takes a while, or what the learner may not want now, can be passed over from here. */
+function offersSkip(stop: GoalStop): boolean {
+  return stop.canSkip && (isLongStop(stop) || stop.kind === "review");
+}
+
+/**
+ * What a lesson teaches can run past the line's room, and the button under it never moves. Text set
+ * larger, which leaves the cover fewer `rem`, gets the lines it needs.
+ */
+const LINE_CLASS =
+  "line-clamp-2 @max-[20rem]/cover:line-clamp-none @min-[32rem]/cover:line-clamp-3";
+
+function StopCover({ stop }: { stop: GoalStop }) {
+  const t = useExtracted();
+  const { actions, rereading } = useHome();
+  const label = useStartLabel(stop);
+  const focus = useStopFocus();
+  const switching = useGoalSwitchPending();
+  const words = useCoverWords()(stop);
+  const [skipped, setSkipped] = useState(false);
+  const open = actions.open(stop);
+
+  const start = useSessionAction({
+    action: "start" in open ? open.start : () => Promise.resolve(true),
+  });
+
+  const skip = useSessionAction({
+    action: async () => {
+      const saved = await actions.skip(stop);
+      setSkipped(saved);
+      return saved;
+    },
+  });
+
+  const wait = useSlowWait(start.isPending);
+  // The next cover comes with the page's next read, so the press stays busy until then.
+  const isSkipping = skip.isPending || (skipped && rereading);
+
+  return (
+    <CoverFrame
+      line={words.line && <span className={LINE_CLASS}>{words.line}</span>}
+      note={
+        (start.failed || skip.failed || wait !== "none") && (
+          <>
+            <OpeningWaitLine wait={wait} />
+            {start.failed && (
+              <ChangeSaveError>{t("We couldn’t open the next step. Try again.")}</ChangeSaveError>
+            )}
+            {skip.failed && <ChangeSaveError />}
+          </>
+        )
+      }
+      share={stop.status === "active" ? stop.answeredShare : 0}
+      subject={getSubject(stop)}
+      title={words.title}
+    >
+      {(offersSkip(stop) || (stop.canSkip && start.failed)) && (
+        <Button
+          busy={isSkipping}
+          disabled={start.isPending}
+          focusableWhenDisabled
+          onClick={skip.run}
+          size="lg"
+          variant="outline"
+        >
+          {t("Skip")}
+        </Button>
+      )}
+
+      {"href" in open ? (
+        <EnterLink
+          aria-description={words.title}
+          enabled={!switching}
+          href={open.href}
+          lessonWritten={open.lessonWritten}
+          ref={focus}
+          size="lg"
+        >
+          {label}
+        </EnterLink>
+      ) : (
+        <EnterButton
+          aria-description={words.title}
+          busy={start.isPending}
+          disabled={isSkipping}
+          onClick={start.run}
+          ref={focus}
+          size="lg"
+        >
+          {start.failed ? t("Try again") : label}
+        </EnterButton>
+      )}
+    </CoverFrame>
+  );
+}
+
+/** The goal has lessons left and the next ones aren't outlined: being got ready, or asked for here. */
+function OutlineCover({ stop }: { stop: GoalStop }) {
+  const t = useExtracted();
+  const { actions, rereading } = useHome();
+  const [asked, setAsked] = useState(false);
+
+  const { failed, isPending, run } = useSessionAction({
+    action: async () => {
+      const prepared = await actions.prepare();
+      setAsked(prepared);
+      return prepared;
+    },
+  });
+
+  const isWriting = stop.wait === "writing";
+
+  return (
+    <CoverFrame
+      line={<span role="status">{isWriting ? t("Getting your next lessons ready…") : null}</span>}
+      note={failed && <ChangeSaveError />}
+      subject={getSubject(stop)}
+      title={t("Your next lessons")}
+    >
+      <EnterButton busy={isWriting || isPending || (asked && rereading)} onClick={run} size="lg">
+        {t({
+          description: "Button that asks for the next lessons to be made ready.",
+          message: "Get lessons",
+        })}
+      </EnterButton>
+    </CoverFrame>
+  );
+}
+
+/** What comes next in the goal, whatever it is, with its one button. */
+export function NextCover({ stop }: { stop: GoalStop }) {
+  const words = useCoverWords();
+
+  if (stop.hold) {
+    const limit = toLessonLimit(stop.hold);
+
+    return (
+      <HeldCover
+        limit={limit}
+        line={<HeldLessonLine limit={limit} />}
+        subject={getSubject(stop)}
+        title={words(stop).title}
+      />
+    );
+  }
+
+  return stop.kind === "lesson" && !stop.lessonId ? (
+    <OutlineCover stop={stop} />
+  ) : (
+    <StopCover stop={stop} />
+  );
+}

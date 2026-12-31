@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
+import { useChapterWords } from "./use-chapter-words";
 import { useActivityNames, useAreaNames } from "./use-operation-names";
 import { useStudyWords } from "./use-study-words";
 
@@ -145,6 +146,7 @@ export function useOperationQuestion() {
   const difficultyQuestion = useDifficultyQuestion();
   const lessonsQuestion = useLessonsQuestion();
   const studyWords = useStudyWords();
+  const chapterWords = useChapterWords();
 
   return function operationQuestion(operation: PathOperation): string | null {
     return (
@@ -152,6 +154,7 @@ export function useOperationQuestion() {
       dateQuestion(operation) ??
       difficultyQuestion(operation) ??
       lessonsQuestion(operation) ??
+      chapterWords.question(operation) ??
       studyWords.question(operation)
     );
   };

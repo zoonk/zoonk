@@ -1,10 +1,14 @@
-import { type ChallengeQuestionWrite } from "@zoonk/core/checkpoints/checkpoint-rules";
+import {
+  type ChallengeQuestionWrite,
+  countWrittenQuestions,
+} from "@zoonk/core/checkpoints/checkpoint-rules";
 import {
   CHALLENGE_QUESTIONS_READY_STEP,
   type ChallengeQuestionsStepName,
 } from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { writeClaimedQuestions } from "./claimed-question-writing";
 import { type PlacementItemsWritten, preparePlacementItems } from "./placement-items";
 import { type QuestionWritingResult, runQuestionWriting } from "./question-writing-run";
 
@@ -42,25 +46,34 @@ export async function challengeQuestionsWorkflow(
   return runQuestionWriting<ChallengeQuestionsStepName>({
     steps: { ready: CHALLENGE_QUESTIONS_READY_STEP, write: "writeChallengeQuestions" },
     write: async () => {
-      const results = await Promise.all(
-        writes.map((write) =>
-          preparePlacementItems({
-            analytics,
-            formats: [quickFormat],
-            goalId,
-            later,
-            quickCount: write.questionsPerSkill,
-            quickNeeded: write.target,
-            review: true,
-            skillIds: write.skillIds,
-            workflowRunId,
-          }),
-        ),
-      );
+      const delivered = await writeClaimedQuestions({
+        analytics,
+        goalId,
+        questions: countWrittenQuestions(writes),
+        runId: workflowRunId,
+        write: async (paid) => {
+          const results = await Promise.all(
+            writes.map((write) =>
+              preparePlacementItems({
+                analytics: paid,
+                formats: [quickFormat],
+                goalId,
+                later,
+                quickCount: write.questionsPerSkill,
+                quickNeeded: write.target,
+                review: true,
+                skillIds: write.skillIds,
+                workflowRunId,
+              }),
+            ),
+          );
 
-      const { failed, written } = sumWritten(results);
+          const { failed, written } = sumWritten(results);
+          return written > 0 || failed === 0;
+        },
+      });
 
-      return written === 0 && failed > 0 ? "failed" : "written";
+      return delivered ? "written" : "failed";
     },
   });
 }

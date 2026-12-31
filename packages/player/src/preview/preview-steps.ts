@@ -225,7 +225,9 @@ export function languageStep(
         id,
         kind,
         position: 0,
-        sentence: SENTENCE_KINDS.has(kind) ? sentence : null,
+        // A choice about a text plays it through a sentence of its own.
+        sentence:
+          SENTENCE_KINDS.has(kind) || (sound && kind === "multipleChoice") ? sentence : null,
         word: WORD_KINDS.has(kind) ? word : null,
       },
     ],
@@ -254,7 +256,15 @@ export function spokenSentenceStep(options: StepOptions = {}): PlayableSpokenAns
       targetText: "How much is the rent?",
       translation: "Quanto é o aluguel?",
     }),
-    listening: languageStep("listening").exercise,
+    listening: languageStep("listening", {}, { sound: true }).exercise,
+  };
+}
+
+/** The same line once the lesson has shown it: covered, or built from tiles by who can't talk. */
+export function spokenFromMemoryStep(options: StepOptions = {}): PlayableSpokenAnswerStep {
+  return {
+    ...spokenSentenceStep(options),
+    fromMemory: { tiles: languageStep("reading").exercise.wordBankOptions },
   };
 }
 

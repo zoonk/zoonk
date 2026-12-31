@@ -1,6 +1,6 @@
 import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
-import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { findOfficialDate } from "../_utils/official-date-conflict";
 import { findOwnedPlan } from "../_utils/owned-plan";
@@ -18,8 +18,12 @@ import { type PlanOperationError } from "../path/plan-operations";
 import { withPlanRetry } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
 import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
+import { getMovingChapters } from "./chapter-moves";
+import { readChaptersMoved } from "./chapters-moved";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
+import { keepShownLevel } from "./keep-shown-level";
+import { passOwedCalls } from "./pass-owed-calls";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
@@ -37,7 +41,7 @@ export type PathEditRefusal = PlanOperationError | "retiredOperation";
 type InvalidEdit = { error: PathEditRefusal; status: "invalid" };
 
 async function evaluatePathEdit({
-  context,
+  context: given,
   operations,
   writes,
 }: {
@@ -47,10 +51,12 @@ async function evaluatePathEdit({
 }) {
   if (
     operations.length === 0 ||
-    !operations.every((operation) => isPathOperation(operation, context.goal.kind))
+    !operations.every((operation) => isPathOperation(operation, given.goal.kind))
   ) {
     return { error: "retiredOperation", status: "invalid" } as const;
   }
+
+  const context = await keepShownLevel({ context: given, operations });
 
   assertPlanTargetDates({ context, operations });
 
@@ -102,15 +108,31 @@ async function evaluatePathEdit({
     await ensureQuickBaseLessons({ goal: context.goal, state: applied.state });
   }
 
-  const computed = await computePath({ context, now, preview: !writes, state: applied.state });
+  const { operations: asked } = applied;
+
+  const computed = await computePath({
+    context: { ...context, items: passOwedCalls({ items: context.items, operations: asked }) },
+    moving: getMovingChapters(asked),
+    now,
+    preview: !writes,
+    state: applied.state,
+  });
 
   const previousPath = before.built.items;
-  const { operations: asked } = applied;
+
+  const chapters = await readChaptersMoved({
+    after: computed.built,
+    before: before.built,
+    operations: asked,
+  });
 
   return {
     computed: {
       ...computed,
-      effect: getPathEffect({ built: computed.built, context, previousPath }),
+      effect: {
+        ...getPathEffect({ built: computed.built, context, previousPath }),
+        ...(chapters && { chapters }),
+      },
     },
     operations: asked,
     status: "evaluated" as const,
@@ -184,7 +206,7 @@ async function commitPathEdit({
       });
 
       await extraWrites?.(tx);
-      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      await owePlanStartLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
   });
 }

@@ -28,7 +28,7 @@ type ItemRows = {
   contentOwner: ContentOwner;
   examBlueprintId: string | null;
   field: string | null;
-  mockOnly: boolean;
+  heldFor: Item["heldFor"];
   format: ItemFormat;
   language: string;
   provenance: LibraryProvenance;
@@ -132,7 +132,7 @@ export async function storePlainItems({
   entry: entryMode,
   examBlueprintId = null,
   field = null,
-  mockOnly = false,
+  heldFor = null,
   format,
   items,
   language,
@@ -151,7 +151,7 @@ export async function storePlainItems({
     contentOwner?: ContentOwner;
     examBlueprintId?: string | null;
     field?: string | null;
-    mockOnly?: boolean;
+    heldFor?: "mock" | "test" | null;
     language: string;
     optionCount?: number | null;
     provenance: LibraryProvenance;
@@ -192,8 +192,8 @@ export async function storePlainItems({
     examBlueprintId,
     field,
     format,
+    heldFor,
     language,
-    mockOnly,
     provenance,
     skillId,
     source,

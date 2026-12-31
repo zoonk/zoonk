@@ -32,6 +32,7 @@ function useProblemWords() {
         message: "They’re already on the team.",
       }),
       alreadySubscribed: t("You’re already subscribed."),
+      domainTaken: t("Another page already uses this address."),
       gone: t("This changed since you opened the page. Try again."),
       languageAdded: t("Your page is already in this language."),
       lastOwner: t("Make someone else an owner first."),

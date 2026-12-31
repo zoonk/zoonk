@@ -9,7 +9,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,14 +18,11 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
+import com.zoonk.android.feature.home.StudiedDay
+import com.zoonk.android.feature.home.StudiedWeek
 import com.zoonk.android.feature.reminders.StudyReminderStore
-import com.zoonk.android.feature.today.StudiedDay
-import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.registerTestActivity
-import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +37,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -50,6 +47,9 @@ import org.robolectric.annotation.Config
 class StoryReminderTest {
     @get:Rule
     val compose = createEmptyComposeRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val app = ApplicationProvider.getApplicationContext<Application>()
@@ -67,10 +67,10 @@ class StoryReminderTest {
 
     private fun story(
         reminders: FakeReminders,
-        test: (ActivityScenario<ReminderStoryActivity>) -> Unit,
+        test: () -> Unit,
     ) {
-        ReminderStoryFixture.reminders = reminders.store(scope)
-        ActivityScenario.launch(ReminderStoryActivity::class.java).use(test)
+        ReminderStoryFixture.reminders = reminders.store(scope, folder.root)
+        ActivityScenario.launch(ReminderStoryActivity::class.java).use { test() }
     }
 
     private fun remindMe() = compose.onNodeWithText(appString(R.string.reminders_remind_me)).performClick()
@@ -79,35 +79,21 @@ class StoryReminderTest {
         compose.onAllNodesWithText(appString(R.string.player_lesson_complete)).assertCountEquals(if (shown) 1 else 0)
 
     @Test
-    fun remindMeSavesTheTimeOnceAndGoesOnThroughARecreation() = saving(succeeds = true)
-
-    @Test
-    fun aReminderThatDidntSaveSaysSoAndCanBeAskedAgain() = saving(succeeds = false)
-
-    private fun saving(succeeds: Boolean) {
-        val held = CompletableDeferred<Unit>()
-        val reminders =
-            FakeReminders {
-                held.await()
-                if (!succeeds) throw ApiException(ApiError.Network)
-            }
-        story(reminders) { scenario ->
+    fun remindMeGoesOnBeforeThePhoneHasATokenAndSavesTheTimeOnceItDoes() {
+        val token = CompletableDeferred<Unit>()
+        val reminders = FakeReminders { token.await() }
+        story(reminders) {
             remindMe()
             compose.waitForIdle()
-            listOf("w800dp-h900dp", "w390dp-h850dp").forEach {
-                setWindowQualifiers(it)
-                scenario.recreate()
-                compose.waitForIdle()
-                compose.onNodeWithText(appString(R.string.ceremony_not_now)).assertIsNotEnabled()
-            }
 
-            held.complete(Unit)
+            assertOnNextScreen(true)
+            assertEquals(emptyList<String>(), reminders.turnedOnAt)
+
+            token.complete(Unit)
             compose.waitForIdle()
 
-            assertOnNextScreen(succeeds)
-            assertEquals(if (succeeds) listOf("19:15") else emptyList<String>(), reminders.turnedOnAt)
+            assertEquals(listOf("19:15"), reminders.turnedOnAt)
             assertEquals(1, reminders.claims)
-            if (!succeeds) compose.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         }
     }
 

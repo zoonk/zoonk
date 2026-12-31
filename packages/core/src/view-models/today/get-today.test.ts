@@ -26,7 +26,7 @@ describe(getToday, () => {
     expect(today).toMatchObject({
       exam: null,
       goal: { id: goal.id, kind: "learn" },
-      lessonStatus: Object.fromEntries(lessons.slice(0, 3).map((lesson) => [lesson.id, "ready"])),
+      lessonStatus: Object.fromEntries(lessons.slice(0, 2).map((lesson) => [lesson.id, "ready"])),
       next: { nextKey: `lesson:${pick(lessons, 0).id}`, status: "study" },
       notice: null,
       progress: { lessons: { done: 0, total: 9 }, measure: "lessons", value: 0 },

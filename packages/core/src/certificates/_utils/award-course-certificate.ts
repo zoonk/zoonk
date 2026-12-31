@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanItem, type TransactionClient, sql, tables } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, sql } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -13,6 +13,7 @@ import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { CERTIFICATE_CODE_LENGTH, type CourseCertificateDetails } from "../certificate-contract";
 import { COURSE_GOALS, type CertificateUnit } from "./certificate-units";
+import { completeCertificates } from "./complete-certificates";
 import { issueCertificates } from "./issue-certificates";
 import {
   UNIT_PLAN_SELECT,
@@ -54,6 +55,10 @@ export function getLastFinishedAt(
   );
 
   return times.length > 0 ? new Date(Math.max(...times)) : new Date();
+}
+
+export function completionDate(completedAt: Date, timeZone: string) {
+  return { completedAt, completedOn: getDateInTimeZone({ date: completedAt, timeZone }) };
 }
 
 async function loadChapters(tx: TransactionClient, units: readonly CertificateUnit[]) {
@@ -140,7 +145,7 @@ export async function writeFinishedUnits(
 
   const rows = due.map((unit) => ({
     code: createRandomCode(CERTIFICATE_CODE_LENGTH),
-    completedOn: getDateInTimeZone({ date: getLastFinishedAt(unit.items), timeZone }),
+    ...completionDate(getLastFinishedAt(unit.items), timeZone),
     courseId: goal.primaryCourseId,
     courseLevel: unit.courseLevel,
     details: buildDetails({
@@ -158,7 +163,7 @@ export async function writeFinishedUnits(
   }));
 
   if (rows.length > 0) {
-    await tx.insert(tables.certificates).values(rows);
+    await completeCertificates(tx, rows);
   }
 
   await issueCertificates(tx, { now: new Date(), userId: goal.userId });
@@ -219,7 +224,7 @@ async function listPlansWithUnitsOver(
     GROUP BY plan_id, user_id, course_id, level
     HAVING bool_and(over) AND NOT EXISTS (
       SELECT 1 FROM certificates held
-      WHERE held.user_id = lessons.user_id AND held.kind = 'course'
+      WHERE held.user_id = lessons.user_id AND held.kind = 'course' AND held.completed_on IS NOT NULL
         AND held.key = lessons.course_id::text || ':' || lessons.level
     )
     UNION
@@ -233,7 +238,7 @@ async function listPlansWithUnitsOver(
       )
       AND NOT EXISTS (
         SELECT 1 FROM certificates held
-        WHERE held.user_id = known.user_id AND held.kind = 'course'
+        WHERE held.user_id = known.user_id AND held.kind = 'course' AND held.completed_on IS NOT NULL
           AND held.key = known.course_id::text || ':' || levels.level
       )`)
   ).rows;

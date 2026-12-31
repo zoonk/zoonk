@@ -30,6 +30,15 @@ struct GateWords: View {
   }
 }
 
+extension BarNote {
+  /// What needs a subscription, over a bar whose main action is `SubscribeButton`.
+  static func gate(_ title: LocalizedStringResource) -> BarNote {
+    BarNote {
+      GateWords(title: Text(title)).announcesAlert(String(localized: title))
+    }
+  }
+}
+
 struct SubscribeButton: View {
   @Environment(AppRouter.self) private var router
 
@@ -122,7 +131,7 @@ struct LimitWords {
     return LocalizedStringResource(
       "\(title). \(line)", table: "Subscriptions",
       comment:
-        "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\""
+        "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22.\""
     )
   }
 
@@ -137,6 +146,8 @@ struct LimitWords {
 /// so the words are the row's. A guest creates an account, a free learner subscribes, and a
 /// subscriber or a short break has no way on.
 struct LimitNotice: View {
+  @Environment(\.legibilityWeight) private var legibility
+
   let limit: HelpLimit
   /// Read at the gate's clock, so words about a day or a short break's wait follow it while the
   /// notice is open.
@@ -201,7 +212,9 @@ struct LimitNotice: View {
     switch (words.title, words.line) {
     case (let title?, let line?):
       muted
-        ? Text("\(Text(title))\n\(Text(line).font(nil).foregroundStyle(.mutedForeground))")
+        ? Text(
+          "\(Text(title))\n\(Text(line).typeWeight(.regular, legibility: legibility).foregroundStyle(.mutedForeground))"
+        )
         : Text("\(Text(title)) \(Text(line))")
     case (let title?, nil): Text(title)
     case (nil, let line?): Text(line)
@@ -272,10 +285,13 @@ extension HelpLimit {
   }
 
   /// Main's limit words: what ran out as the title, when more comes back as the line. A monthly
-  /// cap's day comes from `availableAt`, read at `now` in the learner's own time zone.
-  func words(_ kind: Kind? = nil, now: Date = .now, calendar: Calendar = .current) -> LimitWords {
-    let mentionSubscription = offersSubscription && kind != .previews
-    return switch self {
+  /// cap's day comes from `availableAt`, read at `now` in the learner's own time zone. Subscribing is
+  /// the button beside them, so only a `sentence` with no button mentions it.
+  func words(
+    _ kind: Kind? = nil, now: Date = .now, calendar: Calendar = .current,
+    mentionSubscription: Bool = false
+  ) -> LimitWords {
+    switch self {
     case .slowDown(let until):
       LimitWords(line: Self.waitLine(seconds: Int(until.timeIntervalSince(now).rounded(.up))))
     case .signUpRequired:
@@ -307,6 +323,18 @@ extension HelpLimit {
         title: Self.todayTitle(kind),
         line: Self.moreTomorrow(mentionSubscription: mentionSubscription))
     }
+  }
+
+  /// Main's `useHeldLessonLine`: what holds a lesson as one line, beside a button that already says
+  /// the way on.
+  var heldLessonLine: String {
+    needsAccount
+      ? String(
+        localized: "Keep going with a free account. Everything you learned comes with you.",
+        table: "Session",
+        comment:
+          "On a guest's next lesson once their lessons without an account are used, over Create a free account"
+      ) : words(.lessons).said
   }
 
   /// Main's `useComesBackDay`: the day a used-up cap comes back, in a word or two for a limit's
@@ -436,9 +464,10 @@ extension HelpLimit {
     }
   }
 
-  /// `words` as one sentence, where a gate is one line.
+  /// `words` as one sentence with no button beside it, so it also says that subscribing lifts the cap.
   func sentence(_ kind: Kind? = nil, now: Date = .now) -> LocalizedStringResource {
-    words(kind, now: now).sentence ?? Self.usedUpTitle(kind)
+    words(kind, now: now, mentionSubscription: offersSubscription).sentence
+      ?? Self.usedUpTitle(kind)
   }
 
   static let freeLessonReady = LimitWords(
@@ -708,7 +737,7 @@ extension HelpLimit {
       return LimitWords(
         title: title,
         line: LocalizedStringResource(
-          "You’ll have enough later today, or subscribe to create it now.", table: "Subscriptions",
+          "You’ll have enough later today.", table: "Subscriptions",
           comment:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
         ))
@@ -716,7 +745,7 @@ extension HelpLimit {
       return LimitWords(
         title: title,
         line: LocalizedStringResource(
-          "You’ll have enough tomorrow, or subscribe to create it now.", table: "Subscriptions",
+          "You’ll have enough tomorrow.", table: "Subscriptions",
           comment:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
         ))
@@ -724,7 +753,7 @@ extension HelpLimit {
       return LimitWords(
         title: title,
         line: LocalizedStringResource(
-          "You’ll have enough on \(date), or subscribe to create it now.", table: "Subscriptions",
+          "You’ll have enough on \(date).", table: "Subscriptions",
           comment:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English."
         ))

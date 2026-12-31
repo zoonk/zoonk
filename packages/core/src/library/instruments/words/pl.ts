@@ -812,6 +812,7 @@ export const pl: LanguageWords = {
       title: "Od niskich do wysokich",
     },
   },
+  secondStage: "Od dźwięków do melodii",
   tunes: {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",

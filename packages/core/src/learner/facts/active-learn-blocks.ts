@@ -5,9 +5,9 @@ import { readBlockPayload } from "../../sessions/block-payload";
 export async function readActiveLearnBlocks(
   userId: string,
   goalId: string,
-): Promise<ActiveLearnBlock[]> {
+): Promise<(ActiveLearnBlock & { startedAt: Date | null })[]> {
   const blocks = await db.query.studySessionBlocks.findMany({
-    columns: { lessonId: true, payload: true },
+    columns: { lessonId: true, payload: true, startedAt: true },
     orderBy: { startedAt: "desc" },
     where: { kind: "learn", session: { goalId, userId }, status: "active" },
   });
@@ -15,5 +15,6 @@ export async function readActiveLearnBlocks(
   return blocks.map((block) => ({
     lessonId: block.lessonId,
     planItemId: readBlockPayload(block).planItemId,
+    startedAt: block.startedAt,
   }));
 }

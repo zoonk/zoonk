@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type Listen, ListenButtons } from "@zoonk/learn/speech/listen-buttons";
 import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
@@ -7,11 +8,15 @@ import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { AudioLinesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { type SpokenAnswerHeard } from "../lesson-player-types";
+import {
+  type LessonStepResult,
+  type PlayableLibraryStep,
+  type SpokenAnswerHeard,
+} from "../lesson-player-types";
+import { Transcript } from "./heard-transcript";
 import { usePracticeWordAudio } from "./use-practice-word-audio";
 
 type PracticeWord = SpokenAnswerHeard["wordsToPractice"][number];
@@ -41,6 +46,9 @@ function PracticeWordButton({
       type="button"
     >
       {word.text}
+      {word.romanization && (
+        <span className="text-muted-foreground block text-sm">{word.romanization}</span>
+      )}
     </button>
   );
 }
@@ -68,7 +76,12 @@ function PracticePanel({
       role="region"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SoundsLike language={language} respelling={word.respelling} word={word.text} />
+        <SoundsLike
+          language={language}
+          respelling={word.respelling}
+          romanization={word.romanization}
+          word={word.text}
+        />
         <span className="flex flex-wrap gap-1.5">
           {onReplay && (
             <Button onClick={onReplay} size="sm" variant="outline">
@@ -101,16 +114,16 @@ export function localTake(dispute: SpokenDispute | null | undefined, visible = t
     : null;
 }
 
-export function LessonSpokenWords({
+function SpokenWords({
   heard,
-  language,
+  step,
   take,
 }: {
   take?: Blob | null;
   heard: SpokenAnswerHeard;
-  language: string;
+  step: PlayableSpokenAnswerStep;
 }) {
-  const t = useExtracted();
+  const { language } = step.content;
   const panelId = useId();
   const practice = heard.wordsToPractice;
   const [selected, setSelected] = useState(0);
@@ -131,14 +144,7 @@ export function LessonSpokenWords({
 
   return (
     <div className="flex flex-col gap-2" data-slot="lesson-spoken-words">
-      {heard.transcript && (
-        <>
-          <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
-          <p className="text-lg leading-relaxed" lang={language}>
-            {keepSpacedMarks(heard.transcript)}
-          </p>
-        </>
-      )}
+      <Transcript heard={heard} missed step={step} />
       {(practice.length > 1 || canCompare) && (
         <div className="flex flex-wrap gap-1.5" lang={language}>
           {practice.map((item, index) => (
@@ -167,4 +173,24 @@ export function LessonSpokenWords({
       )}
     </div>
   );
+}
+
+/** What we heard in a miss said out loud and the words to practice, until the learner disputes it. */
+export function LessonSpokenWords({
+  result,
+  step,
+  take,
+}: {
+  result: LessonStepResult | null | undefined;
+  step: PlayableLibraryStep;
+  take?: Blob | null;
+}) {
+  return result?.heard && !result.isCorrect && !result.disputed && step.kind === "spokenAnswer" ? (
+    <SpokenWords
+      heard={result.heard}
+      key={result.dispute?.takeId ?? step.id}
+      step={step}
+      take={take}
+    />
+  ) : null;
 }

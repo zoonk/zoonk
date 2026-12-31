@@ -119,6 +119,7 @@
         json = """
           {"tier": "free", "activeGoals": {"limit": 1, "used": 1},
            "coveredBy": null, "examPrep": {"includesMockExams": false}, "generatedLessons": null,
+           "unfinishedLesson": null,
            "resets": {"day": "2026-12-15T00:00:00.000Z"},
            "items": [
              \(Self.item("lessonStart", remaining: 12, daily: nil, rolling: 30)),

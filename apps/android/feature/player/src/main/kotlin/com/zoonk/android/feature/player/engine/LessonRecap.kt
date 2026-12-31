@@ -17,8 +17,11 @@ fun LessonPlayerState.recap(): LessonStep? {
 
     val isChecked = phase == LessonPhase.Feedback && current.id in results
 
-    // Nothing offers help with a try before it's made.
-    if ((current.content as? StepContent.Activity)?.frame?.isHandsOn == true && !isChecked) return null
+    val isTry = (current.content as? StepContent.Activity)?.frame?.isHandsOn == true
+
+    // Nothing offers help with a try before it's made, and what a language lesson explains is made of the lines its
+    // questions ask the learner to remember.
+    if (!isChecked && (isTry || targetLanguage != null)) return null
 
     val read =
         queue

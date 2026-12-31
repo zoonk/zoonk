@@ -37,7 +37,7 @@ export function useAnswerQueue({
   tailor,
 }: {
   actions: Pick<OnboardingActions, "answer" | "startOver">;
-  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
+  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toLearn">;
   onboarding: OnboardingView;
   onBackToCard?: () => void;
   tailor: boolean;
@@ -125,7 +125,7 @@ export function useAnswerQueue({
     }
 
     if (!goBackToApp()) {
-      navigation.toToday();
+      navigation.toLearn();
     }
   });
 

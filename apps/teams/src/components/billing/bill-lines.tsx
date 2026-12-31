@@ -225,7 +225,8 @@ function BillPages({
       >
         {t({
           description:
-            "A button on a company's bill whose card was refused. It opens Stripe's page.",
+            "[pay-bill] A button on a company's bill whose card was refused. It opens Stripe's page.",
+          id: "payBill",
           message: "Pay",
         })}
       </a>

@@ -118,7 +118,7 @@ private struct StatsOverview: View {
       } else {
         page.bottomBar {
           Button {
-            router.showRoot(of: .today)
+            router.showRoot(of: .learn)
           } label: {
             Text(
               "Start a lesson", tableName: "Progress",

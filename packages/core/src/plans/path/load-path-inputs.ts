@@ -17,24 +17,30 @@ import { shapePlannerInputs } from "../_utils/replan-input";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
 import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
-import { type PlanState } from "../path/plan-state";
+import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
+import { holdsPlace } from "./chapter-moves";
 import { withLessonSubjects } from "./lesson-subject";
 import { type SameTitleLinks, listSameTitleLessons } from "./repeated-lessons";
 
-export async function loadStartedItemIds(
+/** The plan's items the learner has open, with when they opened each. */
+export async function loadStartedItems(
   client: TransactionClient,
   goalId: string,
-): Promise<string[]> {
+): Promise<ReadonlyMap<string, Date>> {
   const blocks = await client.query.studySessionBlocks.findMany({
-    columns: { id: true, payload: true },
+    columns: { id: true, payload: true, startedAt: true },
+    orderBy: { startedAt: "asc" },
     where: { session: { goalId }, startedAt: { isNotNull: true }, status: "active" },
   });
 
-  return [
-    ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
-  ].toSorted();
+  return new Map(
+    blocks.flatMap((block) => {
+      const { planItemId } = readBlockPayload(block);
+      return planItemId && block.startedAt ? [[planItemId, block.startedAt] as const] : [];
+    }),
+  );
 }
 
 async function loadHeldLessons({
@@ -136,10 +142,22 @@ export async function loadSavedPathBases({
   return loaded.bases;
 }
 
+/** Settings with the plan's place in its course, or none once it starts from zero again. */
+function withStart({
+  settings: { startChapterId: _before, ...settings },
+  startChapterId,
+}: {
+  settings: PlanState["settings"];
+  startChapterId: string | null | undefined;
+}): PlanState["settings"] {
+  return startChapterId ? { ...settings, startChapterId } : settings;
+}
+
 export async function loadPathInputs({
   client = db,
   context,
   known,
+  moving,
   now,
   quickLessonStandIns = false,
   relearnSkillIds,
@@ -152,6 +170,7 @@ export async function loadPathInputs({
     resolved: PlanState["graph"];
     sources: NonNullable<Parameters<typeof loadPlannerInputs>[0]["sources"]>;
   };
+  moving?: readonly ChapterMove[];
   now: Date;
   relearnSkillIds?: ReadonlySet<string>;
   state: PlanState;
@@ -162,9 +181,9 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, startedItemIds, quickLessons] = await Promise.all([
+  const [{ resolved }, startedItems, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
-    loadStartedItemIds(client, goal.id),
+    loadStartedItems(client, goal.id),
     loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
 
@@ -182,6 +201,8 @@ export async function loadPathInputs({
       mockReplan: state.settings.mockReplan,
       now,
       sources: known?.sources,
+      // An undone change brings back settings from before the plan kept its place.
+      startChapterId: state.settings.startChapterId ?? context.state.settings.startChapterId,
       timeZone: context.timeZone,
       userId: goal.userId,
     }),
@@ -223,7 +244,10 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels,
   });
 
-  const settings = { ...state.settings, writtenSkillIds: loaded.writtenSkillIds };
+  const settings = withStart({
+    settings: { ...state.settings, writtenSkillIds: loaded.writtenSkillIds },
+    startChapterId: loaded.courseStart?.startChapterId,
+  });
 
   const bases = findPathBases({
     ...inputs,
@@ -272,11 +296,18 @@ export async function loadPathInputs({
     heldLessonIds,
     items,
     lastStage: context.plan.lastStage,
+    moving,
     quickLessons,
     sameTitleLinks,
     settings,
-    startedItemIds: new Set(startedItemIds),
+    settlesStart: !state.settings.startChapterId && Boolean(settings.startChapterId),
+    startedItemIds: new Set(startedItems.keys()),
     unitCallMinutes,
+    waitingItemIds: new Set(
+      [...startedItems].flatMap(([id, startedAt]) =>
+        holdsPlace({ settings, startedAt }) ? [] : [id],
+      ),
+    ),
   };
 
   return {
@@ -285,6 +316,6 @@ export async function loadPathInputs({
     fullGraph,
     input,
     reopenedItemIds,
-    startedItemIds,
+    startedItems,
   };
 }

@@ -1,6 +1,6 @@
 import { MeterFill, MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { CEFR_LEVELS, type CefrLevel } from "@zoonk/utils/cefr";
-import { DaySegment } from "../today/day-segments";
+import { DaySegment } from "../_components/day-segments";
 import { getBandFill, getRangeStates } from "./_utils/level-scale";
 
 type LevelBarValue =

@@ -1832,5 +1832,15 @@
         "title": "Missed one? Meet the next"
       }
     ]
+  },
+  "pt-herois-dragon-ball": {
+    "ideas": [
+      { "label": "Goku", "text": "Goku é um saiyajin criado na Terra." },
+      { "label": "Vegeta", "text": "Vegeta é o príncipe dos saiyajins e rival de Goku." },
+      { "label": "Bulma", "text": "Bulma inventa o radar do dragão." }
+    ],
+    "language": "pt",
+    "lessonTitle": "Os heróis de Dragon Ball",
+    "screens": []
   }
 }

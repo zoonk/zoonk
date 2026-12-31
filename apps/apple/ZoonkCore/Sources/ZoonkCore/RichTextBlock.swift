@@ -144,18 +144,34 @@ public enum RichTextBlock: Equatable {
 
     for (index, block) in blocks.enumerated() {
       switch block {
-      case .paragraph(let lines) where shown(lines.joined(separator: "\n")).contains(text):
-        return Mark(block: index, item: 0, text: text)
-      case .list(let items, _):
-        if let item = items.firstIndex(where: { shown($0).contains(text) }) {
-          return Mark(block: index, item: item, text: text)
+      case .paragraph(let lines):
+        if let found = displayed(text, in: shown(lines.joined(separator: "\n"))) {
+          return Mark(block: index, item: 0, text: found)
         }
-      case .paragraph, .table, .code:
+      case .list(let items, _):
+        for (item, line) in items.enumerated() {
+          if let found = displayed(text, in: shown(line)) {
+            return Mark(block: index, item: item, text: found)
+          }
+        }
+      case .table, .code:
         break
       }
     }
 
     return nil
+  }
+
+  /// The quote as the text draws it: a calculation keeps its spaces from breaking by what's around it,
+  /// so the same words can be spaced differently in the quote and in the text.
+  private static func displayed(_ quote: String, in text: String) -> String? {
+    let pattern =
+      quote
+      .split { " \u{00A0}\u{2060}".contains($0) }
+      .map { NSRegularExpression.escapedPattern(for: String($0)) }
+      .joined(separator: "[ \u{00A0}\u{2060}]+")
+
+    return text.range(of: pattern, options: .regularExpression).map { String(text[$0]) }
   }
 
   private static func appending(_ line: Line, after previous: Line?, to blocks: [RichTextBlock])

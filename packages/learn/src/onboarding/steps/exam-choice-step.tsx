@@ -4,7 +4,7 @@ import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contr
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { PageSectionTitle } from "../../_components/page";
+import { PageSection, PageSectionTitle } from "../../_components/page";
 import { ExamOptionChecks, ExamPickLimit, UnavailableChoice } from "../../plan/exam-choice-picks";
 import { useExamChoiceQuestion } from "../../plan/exam-choice-question";
 import { ChoiceList } from "../choice-list";
@@ -84,7 +84,7 @@ function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
         }));
 
         return (
-          <section className="flex flex-col gap-1" key={choice.group}>
+          <PageSection key={choice.group}>
             {!asked && <PageSectionTitle>{question(choice)}</PageSectionTitle>}
             <UnavailableChoice choice={choice} />
 
@@ -110,7 +110,7 @@ function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
                 value={picks[choice.group]?.[0] ?? null}
               />
             )}
-          </section>
+          </PageSection>
         );
       })}
     </StepForm>

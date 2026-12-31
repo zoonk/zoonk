@@ -36,7 +36,7 @@ export const placementPaths = {
     },
     patch: {
       description:
-        "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
+        "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Learn's suggestion of the test. 404 for a goal that isn't an exam.",
       operationId: "updateGoalFocusTest",
       requestBody: jsonBody(focusTestControlsInputSchema),
       requestParams: { path: goalPathParamsSchema },

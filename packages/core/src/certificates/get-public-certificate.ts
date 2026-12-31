@@ -17,7 +17,7 @@ export async function getPublicCertificate(code: string): Promise<CertificateFac
 
   const row = await db.query.certificates.findFirst({
     ...CERTIFICATE_FACTS_INCLUDE,
-    where: { code: normalized, issuedAt: { isNotNull: true } },
+    where: { code: normalized, completedOn: { isNotNull: true }, issuedAt: { isNotNull: true } },
   });
 
   return row ? toCertificateFacts(row) : null;

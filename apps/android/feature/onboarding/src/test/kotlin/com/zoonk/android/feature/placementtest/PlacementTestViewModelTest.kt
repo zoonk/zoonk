@@ -19,6 +19,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementCompletion
+import com.zoonk.api.models.PlacementLength
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -172,9 +173,10 @@ class PlacementTestViewModelTest {
                     override suspend fun startPlacementSitting(
                         session: AuthenticatedSession,
                         goalId: String,
+                        length: PlacementLength?,
                     ): Placement {
                         answer.await()
-                        return fake.startPlacementSitting(session, goalId)
+                        return fake.startPlacementSitting(session, goalId, length)
                     }
                 }
             val (vm, store) = viewModel(api)

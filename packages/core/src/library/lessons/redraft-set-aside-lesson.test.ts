@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -63,13 +62,12 @@ describe(approveSetAsideRedraft, () => {
     });
   });
 
-  it("refuses a learner's own lesson, a published one and an alphabet lesson", async () => {
+  it("refuses a learner's own lesson and a published one", async () => {
     const owner = await userFixture();
 
     const lessons = await Promise.all([
       setAsideLesson({ ownerId: owner.id, visibility: "private" }),
       libraryLessonFixture({ contentStatus: "completed" }),
-      setAsideLesson({ identityKey: `alphabet:ja-Jpan-${randomUUID()}` }),
     ]);
 
     const { key } = await signInStaffWithPasskey();
@@ -80,11 +78,7 @@ describe(approveSetAsideRedraft, () => {
       ),
     );
 
-    expect(results).toStrictEqual([
-      { status: "notFound" },
-      { status: "notFound" },
-      { status: "notFound" },
-    ]);
+    expect(results).toStrictEqual([{ status: "notFound" }, { status: "notFound" }]);
   });
 });
 

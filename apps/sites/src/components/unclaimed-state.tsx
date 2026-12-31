@@ -4,14 +4,12 @@ import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
-import { IsThisYou } from "./setup/is-this-you";
-import { WebsiteArriving } from "./setup/website-arriving";
+import { IsThisYou, WebsiteArriving } from "./setup/setup-steps";
 
 /**
  * A website we couldn't read. Whoever shows it's theirs tells us about the company in its place;
@@ -24,10 +22,7 @@ async function Unreadable({ mark, website }: { mark: React.ReactNode; website: s
     <StepScreen
       actions={
         <>
-          <DocumentLink
-            className={cn(buttonVariants({ size: "lg", variant: "outline" }), "grow lg:grow-0")}
-            href={BRANDS_URL}
-          >
+          <DocumentLink className={QUIET_ACTION_LINK_CLASS} href={BRANDS_URL}>
             {t("Try another website")}
           </DocumentLink>
           <EnterLink className="grow lg:grow-0" href="/claim" size="lg">

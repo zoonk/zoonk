@@ -12,7 +12,7 @@ import { ListGroup, ListRowIcon } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { type TestOutStart, TestOutStartRow } from "../../_components/test-out-start-link";
 import { type AreaPracticeOutcome } from "../../_utils/use-practice-run";
-import { PronunciationRow } from "../today/language-today-section";
+import { PronunciationRow } from "../pronunciation-row";
 import { PracticeConversation } from "./practice-conversation";
 import { UnitBar, UnitBottomBar, UnitHeader } from "./unit-header";
 import { UnitMistakes } from "./unit-mistakes";

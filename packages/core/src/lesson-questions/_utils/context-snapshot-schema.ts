@@ -38,6 +38,13 @@ const snapshotMocksSchema = z.object({
 
 const planScopeSnapshotSchema = z.object({
   challenges: z.array(z.object({ link: tutorLinkSchema })),
+  chapters: z
+    .object({
+      ahead: z.array(z.string()),
+      easier: z.array(z.string()),
+      leftOut: z.array(z.string()),
+    })
+    .optional(),
   course: courseOutlineSchema.nullable(),
   exam: z
     .object({

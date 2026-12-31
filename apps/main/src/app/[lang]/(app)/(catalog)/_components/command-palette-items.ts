@@ -1,10 +1,11 @@
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type AppRoute } from "@zoonk/learner-web/i18n/navigation";
 import { type getMenu } from "@zoonk/learner-web/lib/menu";
-import { normalizeString } from "@zoonk/utils/string";
+import { type MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import {
   ArrowLeftRightIcon,
   BookOpenIcon,
+  CircleUserRoundIcon,
   KeyboardIcon,
   LayersIcon,
   LightbulbIcon,
@@ -16,11 +17,15 @@ import {
   PlusIcon,
   TimerIcon,
 } from "lucide-react";
+import { type BrandPaletteItem, type ProductPaletteItem } from "./command-palette-brand-items";
 import { type ChapterPaletteItem, type CoursePaletteItem } from "./command-palette-catalog-items";
 
-type PaletteRoute = AppRoute<ReturnType<typeof getMenu>["url"]>;
+/** `/page` is one the proxy answers, so Next's route list doesn't have it. */
+type PaletteRoute =
+  | AppRoute<Exclude<ReturnType<typeof getMenu>["url"], typeof MENU_URLS.page>>
+  | typeof MENU_URLS.page;
 
-type PaletteRow = {
+export type PaletteRow = {
   /** Drawn as the buddy's face, as its tab is, in the icon's place. */
   buddy?: LearnBuddy;
   chip?: string;
@@ -44,7 +49,7 @@ type GoalPaletteItem = PaletteRow & { goalId: string; kind: "goal" };
 
 type ExplanationPaletteItem = PaletteRow & { goalId: string; kind: "explanation" };
 
-/** The active goal's next stop, started as a tap on Today starts it. */
+/** The active goal's next stop, started as a tap on Learn starts it. */
 type ContinuePaletteItem = PaletteRow & { goalId: string; kind: "continue"; stopKey: string };
 
 type AskPaletteItem = PaletteRow & { kind: "ask"; question: string };
@@ -59,10 +64,13 @@ type PlanChapterPaletteItem = PaletteRow & {
   unit: boolean;
 };
 
+type PersonPaletteItem = PaletteRow & { kind: "person"; username: string };
+
 type MockPaletteItem = PaletteRow & { blockId: string; kind: "mockResult" };
 
 export type PaletteItem =
   | AskPaletteItem
+  | BrandPaletteItem
   | ChapterPaletteItem
   | ContinuePaletteItem
   | CoursePaletteItem
@@ -73,7 +81,9 @@ export type PaletteItem =
   | LogoutPaletteItem
   | MockPaletteItem
   | NavigationPaletteItem
+  | PersonPaletteItem
   | PlanChapterPaletteItem
+  | ProductPaletteItem
   | StartGoalPaletteItem
   | SubjectPaletteItem;
 
@@ -195,6 +205,27 @@ export function createContinuePaletteItem({
   };
 }
 
+/** Many people share a name, so each says what they do, or else their username. */
+export function createPersonPaletteItem({
+  job,
+  name,
+  username,
+}: {
+  job: string | null;
+  name: string;
+  username: string;
+}): PersonPaletteItem {
+  return {
+    icon: CircleUserRoundIcon,
+    id: `person-${username}`,
+    kind: "person",
+    label: name,
+    meta: job ?? `@${username}`,
+    searchValue: `${name} ${username}`,
+    username,
+  };
+}
+
 export function createAskPaletteItem({
   label,
   meta,
@@ -282,37 +313,4 @@ export function createMockPaletteItem({
     label,
     searchValue: label,
   };
-}
-
-export function getVisiblePaletteGroups({
-  groups,
-  query,
-}: {
-  groups: PaletteGroup[];
-  query: string;
-}) {
-  return groups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) =>
-        matchesPaletteSearch({ query, value: getPaletteItemSearchValue(item) }),
-      ),
-    }))
-    .filter((group) => group.items.length > 0);
-}
-
-/** A command's detail describes its destination: searching the next block's name must keep Continue available. */
-export function getPaletteItemSearchValue(item: PaletteItem) {
-  return [item.searchValue, "meta" in item ? item.meta : undefined].filter(Boolean).join(" ");
-}
-
-/** Accent-insensitive, as the catalog search is. */
-export function matchesPaletteSearch({ query, value }: { query: string; value: string }) {
-  const normalizedQuery = normalizeString(query.trim());
-
-  if (!normalizedQuery) {
-    return true;
-  }
-
-  return normalizeString(value).includes(normalizedQuery);
 }

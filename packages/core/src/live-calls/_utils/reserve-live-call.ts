@@ -56,6 +56,10 @@ async function requestCall({
     },
   });
 
+  if (call.heardOnly) {
+    return call.heardOnly.takeTime({ connected, now, transaction });
+  }
+
   const windowEndsAt = connected.reduce<number | null>(
     (endsAt, connection) =>
       endsAt !== null && connection.createdAt.getTime() < endsAt
@@ -165,6 +169,10 @@ export async function reserveLiveCall({
 
   if (refused) {
     return refused;
+  }
+
+  if (call.heardOnly && !(await call.heardOnly.canTalk({ now, transaction }))) {
+    return { status: "conversationEnded" };
   }
 
   const open = await clearOpenConnection({

@@ -19,7 +19,7 @@ import { type StoryBeat } from "./story-beats";
 import { useStoryHost } from "./story-host";
 
 /** A result's own page is the task's Done: it plays Done's sound once, for the press that opened it. */
-function DoneSound() {
+export function DoneSound() {
   const arrives = useCelebration();
   const silent = !useStoryHost()?.soundsEnabled;
 

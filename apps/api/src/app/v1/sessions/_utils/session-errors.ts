@@ -128,6 +128,32 @@ export function getAppleSessionErrorResponse(error: unknown) {
   return null;
 }
 
+export function getPasskeySessionErrorResponse(error: unknown) {
+  const sharedError = getSharedSessionErrorResponse(error);
+  const authError = getAuthError(error);
+
+  if (sharedError || !authError) {
+    return sharedError;
+  }
+
+  if (authError.code === sessionErrorCodes.passkeyNotFound) {
+    return createErrorResponse({
+      code: sessionErrorCodes.passkeyNotFound,
+      message: "This passkey was deleted from its account",
+      status: httpStatus.unauthorized,
+    });
+  }
+
+  return authError.statusCode === httpStatus.badRequest ||
+    authError.statusCode === httpStatus.unauthorized
+    ? createErrorResponse({
+        code: sessionErrorCodes.passkeyInvalid,
+        message: "This passkey's answer isn't valid, or came too late. Start again",
+        status: httpStatus.badRequest,
+      })
+    : null;
+}
+
 const restoreKeyErrorCodes = new Set<string>(Object.values(RESTORE_KEY_ERROR_CODES));
 
 function getRestoreKeyRefusal(error: unknown) {

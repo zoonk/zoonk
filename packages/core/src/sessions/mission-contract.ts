@@ -25,7 +25,10 @@ const missionOpensSchema = z
 const missionDetailSchema = z
   .object({
     areaTitle: z.string().optional(),
-    chapterTitle: z.string().optional(),
+    chapterTitle: z
+      .string()
+      .optional()
+      .meta({ description: "The stage `finishChapter` finishes, or the unit a call is about" }),
     count: countSchema.optional(),
     rematch: z.boolean().optional(),
   })

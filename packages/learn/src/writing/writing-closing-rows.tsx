@@ -4,9 +4,9 @@ import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
+import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Disclosure } from "../_components/disclosure";
 import {
   ListRowContent,
@@ -14,6 +14,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "../_components/list-group";
+import { useWritingCount } from "./use-writing-length";
 import { WritingMarkedText } from "./writing-text";
 
 const questionBody = createOnDemand(() => import("./writing-question"));
@@ -26,9 +27,7 @@ function QuestionRow({ prompt, question }: { prompt: WritingPrompt; question: An
   const [asked, setAsked] = useState(false);
   const Body = questionBody.useModule({ enabled: asked })?.WritingQuestionBody;
 
-  useEffect(() => {
-    void afterPageLoad().then(() => questionBody.load());
-  }, []);
+  questionBody.useLoadAfterPage();
 
   const toggle = async (open: boolean) => {
     setAsked(open);
@@ -73,7 +72,10 @@ export function WritingClosingRows({
 }) {
   const t = useExtracted();
 
-  const used =
+  const formatCount = useWritingCount();
+  const unit = prompt.answerLength?.unit ?? "lines";
+
+  const lines =
     grade.estimatedLines ??
     estimateWritingLines({ charactersPerLine: prompt.charactersPerLine, text });
 
@@ -81,14 +83,11 @@ export function WritingClosingRows({
     <>
       {question && <QuestionRow prompt={prompt} question={question} />}
       <Disclosure
-        aside={
-          prompt.lines === null
-            ? t("{count, plural, one {about # line} other {about # lines}}", { count: used })
-            : t("about {used} of {lines} lines", {
-                lines: String(prompt.lines),
-                used: String(used),
-              })
-        }
+        aside={formatCount({
+          length: prompt.answerLength,
+          unit,
+          used: unit === "lines" ? lines : countWords(text),
+        })}
         icon={null}
         title={t("Your text")}
       >

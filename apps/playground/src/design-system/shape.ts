@@ -78,7 +78,7 @@ export const MEASURES: readonly ShapeRule[] = [
 ];
 
 export const SHAPE_RULES: readonly string[] = [
-  "Space between blocks is a multiple of 4px; 2px steps (2, 6, 10) belong inside a control. A row is at least 44px tall on touch and 36px with a mouse; everything tappable takes 44px to press (`hit-area`).",
+  "Space between blocks is a multiple of 4px; 2px steps (2, 6, 10) belong inside a control. A row is at least 44px tall on touch and 36px with a mouse, and everything tappable takes as much to press (`hit-area`).",
   "Content is flat: no shadows. A panel reads by its tone and one hairline; only overlays (menus, the palette, sheets) cast one soft shadow.",
   "Meters are 6px in the app and 8px on public pages, parts 2px apart with 3px corners (`MeterParts`); a task header's segments are 4px.",
   "Public bands keep 96px above and below on a laptop and 48px on a phone; an app page has no bands.",

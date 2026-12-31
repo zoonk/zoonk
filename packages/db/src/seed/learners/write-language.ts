@@ -1,4 +1,5 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { foundRow, tables } from "../../index";
 import { daysFrom } from "../_utils/dates";
 import { SEED_PROVENANCE } from "../_utils/provenance";
@@ -37,7 +38,16 @@ async function writeWords({ language, learner, now, db, userId }: LanguageScope)
   await Promise.all(
     words.map((word) => {
       const wordId = seedId(`word:${language}:${word.text}`);
-      const data = { language, learnedAt: daysFrom(now, word.day), text: word.text };
+      const learnedAt = daysFrom(now, word.day);
+
+      const data = {
+        dueOn: learner.languageHistory?.schedulesWords
+          ? getDateInTimeZone({ date: daysFrom(learnedAt, 1), timeZone: learner.timeZone })
+          : null,
+        language,
+        learnedAt,
+        text: word.text,
+      };
 
       return db
         .insert(tables.learnerWords)

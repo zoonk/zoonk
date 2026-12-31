@@ -20,7 +20,7 @@ export type FocusTestControlsResult =
   | { status: "unavailable" };
 
 /**
- * The learner's own switch on an exam goal's Focus test: Today's suggestion of it. `unavailable`:
+ * The learner's own switch on an exam goal's Focus test: Learn's suggestion of it. `unavailable`:
  * the goal isn't an exam.
  */
 export async function updateFocusTest({

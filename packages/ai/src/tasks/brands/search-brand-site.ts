@@ -74,12 +74,14 @@ export async function searchBrandSite({
     task: "search-brand-site",
   });
 
-  const pages = result.steps
-    .flatMap((step) => step.toolResults)
-    .flatMap((found) => {
-      const parsed = searchOutput.safeParse(found.output);
-      return parsed.success ? parsed.data.results : [];
-    })
+  const searches = result.steps.flatMap((step) => step.toolResults);
+
+  if (searches.length === 0) {
+    throw new Error("The site search returned no response");
+  }
+
+  const pages = searches
+    .flatMap((found) => searchOutput.parse(found.output).results)
     .map((page): SearchedBrandPage => ({
       text: page.excerpts.join("\n"),
       title: page.title ?? "",

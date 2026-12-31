@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { openingFixture } from "@zoonk/testing/fixtures/brands";
 import { planFixture } from "@zoonk/testing/fixtures/goals";
 import { SITE_URL } from "@zoonk/utils/url";
 import { siteAccount } from "./site-account";
@@ -23,16 +24,12 @@ async function applicant({
       .update(tables.brandSites)
       .set({ monthlyLimitMicros: isFull ? FULL_LIMIT_MICROS : null, paysJobPrep })
       .where(eq(tables.brandSites.organizationId, organizationId)),
-    db.insert(tables.brandOpenings).values(
-      [
-        { asks: { en: ["Repair brakes"] }, slug: "mechanic", title: "Workshop Mechanic" },
-        { slug: "buyer", status: "closed" as const, title: "Parts Buyer" },
-      ].map((opening) => ({
-        ...opening,
-        applyUrl: "https://halden.example/apply",
-        organizationId,
-      })),
-    ),
+    openingFixture({
+      lines: { asks: ["Two years in a shop"], does: ["Repair brakes"] },
+      organizationId,
+      slug: "mechanic",
+    }),
+    openingFixture({ organizationId, slug: "buyer", status: "closed", title: "Parts Buyer" }),
   ]);
 
   return { ...account, organizationId };
@@ -58,33 +55,38 @@ test("a company that pays gives anyone the plan for its open job, on its own sit
   await page.getByRole("link", { name: "Workshop Mechanic" }).click();
 
   await expect(page.getByRole("heading", { name: "Workshop Mechanic" })).toBeVisible();
-  await expect(page.getByText("Repair brakes")).toBeVisible();
+  await expect(page.getByRole("list").filter({ hasText: "Repair brakes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "They ask for" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Prepare for it" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await expect(
+    page.getByText("pays for your lessons and will see that you’re preparing."),
+  ).toBeVisible();
 
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await page.getByRole("button", { name: "Get ready" }).click();
+  await page.waitForURL(`${origin}/learn`);
+
+  await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
   expect(await countPlans(organizationId)).toBe(1);
 
   await page.goto(`${origin}/jobs/buyer`);
 
   await expect(page.getByText("This job is closed.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Prepare for it" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Get ready" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "See open jobs" }).click();
 
   await expect(page.getByRole("link", { name: "Workshop Mechanic" })).toBeVisible();
 });
 
-test("a job's finished plan can be started from the Plan tab, not only from Today", async ({
+test("a job's finished plan can be started from the Plan tab, not only from Learn", async ({
   page,
   visitSite,
 }) => {
   const { cookies, ids, organizationId, subdomain } = await applicant({ paysJobPrep: true });
   const origin = await visitSite({ cookie: cookies, host: subdomain });
   await page.goto(`${origin}/jobs/mechanic`);
-  await page.getByRole("button", { name: "Prepare for it" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.getByRole("button", { name: "Get ready" }).click();
+  await page.waitForURL(`${origin}/learn`);
 
   const goal = foundRow(
     await db.query.goals.findFirst({
@@ -115,7 +117,7 @@ test("once the company's month is full, someone with three goals reads what make
   const { organizationId, outside } = account;
   const origin = await visitSite({ cookie: account.cookies, host: account.subdomain });
   await page.goto(`${origin}/jobs/mechanic`);
-  await page.getByRole("button", { name: "Prepare for it" }).click();
+  await page.getByRole("button", { name: "Get ready" }).click();
 
   await expect(page.getByText("That’s all the goals you can study at once")).toBeVisible();
 
@@ -132,8 +134,8 @@ test("once the company's month is full, someone with three goals reads what make
     .set({ status: "paused" })
     .where(matching.goals({ id: { in: [...outside] } }));
 
-  await page.getByRole("button", { name: "Prepare for it" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.getByRole("button", { name: "Get ready" }).click();
+  await page.waitForURL(`${origin}/learn`);
 
   expect(await countPlans(organizationId)).toBe(1);
 });
@@ -145,9 +147,43 @@ test("a company that doesn't pay for job plans leaves them to the person's own s
   const { cookies, organizationId, subdomain } = await applicant({ paysJobPrep: false });
   const origin = await visitSite({ cookie: cookies, host: subdomain });
   await page.goto(`${origin}/jobs/mechanic`);
-  await page.getByRole("button", { name: "Prepare for it" }).click();
+
+  await expect(page.getByText("will see that you’re preparing.")).toBeVisible();
+  await expect(page.getByText("pays for your lessons")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Get ready" }).click();
 
   await expect(page.getByText("Subscribe to prepare for this job.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
   expect(await countPlans(organizationId)).toBe(0);
+});
+
+test("a job in two places asks which one before it prepares anyone", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookies, organizationId, subdomain } = await applicant({ paysJobPrep: true });
+
+  const job = { organizationId, title: "Trainer" };
+  await openingFixture({ ...job, place: "Porto", slug: "porto" });
+  await openingFixture({ ...job, place: "Braga", slug: "braga" });
+
+  const origin = await visitSite({ cookie: cookies, host: subdomain });
+  await page.goto(`${origin}/jobs`);
+  const row = page.getByRole("link", { name: "Trainer" });
+
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("Porto · Braga");
+
+  await row.click();
+  await page.getByRole("button", { name: "Get ready" }).click();
+  await page.getByRole("menuitem", { name: "Porto" }).click();
+  await page.waitForURL(`${origin}/learn`);
+
+  await expect(
+    db.query.goals.findMany({
+      where: { brandOpening: { title: "Trainer" }, organizationId },
+      with: { brandOpening: true },
+    }),
+  ).resolves.toMatchObject([{ brandOpening: { slug: "porto" } }]);
 });

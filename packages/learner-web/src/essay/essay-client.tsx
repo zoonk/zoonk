@@ -82,7 +82,7 @@ function EssayVisit({ answersHref, essay }: EssayProps) {
     <WritingScreen
       actions={actions}
       essay={essay}
-      hrefs={{ answers: answersHref, exit: "/today" }}
+      hrefs={{ answers: answersHref, exit: "/learn" }}
     />
   );
 }

@@ -22,7 +22,7 @@ Before you write a string, a component or a brief, write the screen's sketch: a 
 
 4. **What it leaves out,** and where each of those goes instead.
 
-On the [finished block](study-loop.md#a-tasks-end-is-a-story), the line of checks runs on to the next stop. The learner can see what comes next without a sentence.
+At a [stage's end](study-loop.md#a-tasks-end-is-a-story), the buddy hops on to the next place on the road. The learner can see what comes next without a sentence.
 
 ## Words belong to something
 

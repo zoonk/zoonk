@@ -69,6 +69,10 @@ fun blockTitle(block: StudyBlock): String {
             }
         }
 
+        block.easier == true -> {
+            stringResource(R.string.session_stop_easier_round)
+        }
+
         block.kind == StudyBlock.Kind.REVIEW -> {
             stringResource(R.string.session_block_review)
         }
@@ -120,7 +124,7 @@ private fun practiceTitle(block: StudyBlock): String {
 @Composable
 fun StepOpenFailed() {
     Text(
-        text = stringResource(R.string.today_step_open_failed),
+        text = stringResource(R.string.learn_step_open_failed),
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodySmall,

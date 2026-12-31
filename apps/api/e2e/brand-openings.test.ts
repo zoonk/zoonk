@@ -3,7 +3,7 @@ import { request } from "@playwright/test";
 import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { brandSiteFixture, openingFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { z } from "zod";
 import { brandOpeningListSchema } from "../src/lib/openapi/schemas/brands";
@@ -20,18 +20,13 @@ async function hiringCompany() {
 
   await Promise.all([
     subscriptionFixture({ plan: "brand", referenceId: organizationId }),
-    db
-      .insert(tables.brandOpenings)
-      .values(
-        ["guide", "closed"].map((slug) => ({
-          applyUrl: "https://harbor.example/apply",
-          asks: { en: ["Clear writing"] },
-          organizationId,
-          slug,
-          status: slug === "closed" ? ("closed" as const) : ("open" as const),
-          title: "Kayak Guide",
-        })),
-      ),
+    openingFixture({
+      lines: { asks: ["Clear writing"], does: ["Take people out on the water"] },
+      organizationId,
+      slug: "guide",
+      title: "Kayak Guide",
+    }),
+    openingFixture({ organizationId, slug: "closed", status: "closed", title: "Kayak Guide" }),
   ]);
 
   return {
@@ -60,7 +55,22 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
     schema: brandOpeningSchema,
   });
 
-  expect(opening).toMatchObject({ asks: ["Clear writing"], isOpen: true, isPaidByCompany: false });
+  expect(opening).toMatchObject({
+    asks: ["Clear writing"],
+    isOpen: true,
+    isPaidByCompany: false,
+    isSharedWithCompany: true,
+    sections: [
+      { kind: "does", lines: [{ text: "Take people out on the water" }] },
+      { kind: "asks", lines: [{ lessons: 0, text: "Clear writing" }] },
+    ],
+  });
+
+  const known = `/v1/me/openings/${opening.id}/known-lines`;
+  const [own, signedOutKnown] = await Promise.all([apiContext.get(known), visitor.get(known)]);
+
+  expect(await own.json()).toEqual({ lineIds: [] });
+  expect(signedOutKnown.status()).toBe(401);
 
   const data = { language: "en" };
   const signedOut = await visitor.post(`${path}/guide/goals`, { data });

@@ -8,7 +8,7 @@ import { type StartStopInput } from "@zoonk/core/stops/stop-action-contract";
 
 /**
  * Starts the stop a lesson's page was opened for, then the lesson inside it. A stop that's over, or
- * gone from its path, sends the learner to Today instead of starting the lesson on its own.
+ * gone from its path, sends the learner to Learn instead of starting the lesson on its own.
  */
 export async function startStopLesson({
   lessonId,

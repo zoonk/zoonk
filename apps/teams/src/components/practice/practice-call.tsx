@@ -157,8 +157,12 @@ function CallRun({
   const { actions, linesAt, task } = usePracticeTask({ company, onGoals: onHeard, runId });
 
   const save = useCallback(
-    ({ turns }: CallSummary) => {
-      const last = turns.at(-1);
+    async (summary: CallSummary | null) => {
+      if (!summary) {
+        return "failed";
+      }
+
+      const last = summary.turns.at(-1);
       return onSave(last?.speaker === "character" ? last.text : "");
     },
     [onSave],

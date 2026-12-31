@@ -42,6 +42,7 @@ import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.stages.toRoad
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -66,6 +67,8 @@ import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
+import com.zoonk.api.models.OwnedCertificateFacts
+import com.zoonk.api.models.StudyStoryGoalShare
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
@@ -85,6 +88,8 @@ class StoryHost(
     /** Starts an offered next level, and says whether it did; [openNextLevel] then leaves the story for it. */
     val keepGoing: (suspend (NextLevel) -> Boolean)? = null,
     val openNextLevel: () -> Unit = {},
+    /** The test of the level a certificate is for, until it's passed. */
+    val certificateTest: @Composable (OwnedCertificateFacts) -> AppRoute? = { null },
 )
 
 val LocalStoryHost = staticCompositionLocalOf { StoryHost() }
@@ -299,7 +304,7 @@ fun Story(
                             busy = isLast && doneBusy,
                             lastActions = lastActions.takeIf { isLast },
                             choice = choice,
-                            onView = { navigate(AppRoute.Certificate(it)) },
+                            navigate = navigate,
                             rematch = duelRematch?.onOpen?.takeIf { beat is StoryBeat.DuelOutcome && !beat.won },
                         )
                     }
@@ -353,7 +358,25 @@ fun Story(
                                 }
 
                                 is StoryBeat.Block -> {
-                                    BlockDoneScreen(beat)
+                                    val stage = beat.stage
+                                    if (stage == null) {
+                                        BlockDoneScreen(beat)
+                                    } else {
+                                        val goal = stage.goal
+                                        val level = goal.level?.takeUnless { it == StudyStoryGoalShare.Level.UNKNOWN_DEFAULT_OPEN_API }
+                                        StageEnd(
+                                            stage.number,
+                                            stage.road.toRoad(level?.value ?: goal.displayName),
+                                            buddy.look,
+                                            goal.before,
+                                            goal.after,
+                                            when {
+                                                goal.kind == StudyStoryGoalShare.Kind.EXAM -> ShareOf.Exam(goal.displayName)
+                                                level != null -> ShareOf.Level(level.value)
+                                                else -> ShareOf.Goal
+                                            },
+                                        )
+                                    }
                                 }
 
                                 is StoryBeat.StageWon -> {
@@ -441,7 +464,7 @@ private fun BeatBar(
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
     choice: BeatChoice?,
-    onView: (String) -> Unit,
+    navigate: (AppRoute) -> Unit,
     rematch: (() -> Unit)? = null,
 ) {
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
@@ -476,10 +499,16 @@ private fun BeatBar(
             if (rematch != null && open == null) {
                 OutlinedButton(onClick = onNext) { Text(stringResource(R.string.checkpoint_later)) }
             }
+            // The certificate stays in their certificates, so until its level's test is passed the test is what's offered.
             if (beat is StoryBeat.Certificate) {
                 val view = stringResource(R.string.certificates_view)
-                OutlinedButton(onClick = { onView(beat.code) }) {
-                    Text(stringResource(R.string.story_view), Modifier.semantics { contentDescription = view })
+                val test = LocalStoryHost.current.certificateTest(beat.facts)
+                OutlinedButton(onClick = { navigate(test ?: AppRoute.Certificate(beat.code)) }) {
+                    if (test == null) {
+                        Text(stringResource(R.string.story_view), Modifier.semantics { contentDescription = view })
+                    } else {
+                        Text(stringResource(R.string.skilltest_take))
+                    }
                 }
             }
             when {

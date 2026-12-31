@@ -461,7 +461,7 @@ class EssayStore(
         }
 
     /**
-     * A start or a saved draft changes the block's row on Today ("Your draft is saved"), so the day
+     * A start or a saved draft changes the block's row on Learn ("Your draft is saved"), so the day
      * reads again when shown. The save response updates the essay cache before the device copy is cleared.
      */
     private fun dayChanged(blockId: UUID) = cache.invalidate(setOf(DataDomain.UserSession), except = setOf(essays[blockId]))

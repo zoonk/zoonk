@@ -680,6 +680,7 @@ export const ko: LanguageWords = {
       title: "낮은 음에서 높은 음으로",
     },
   },
+  secondStage: "음에서 곡으로",
   tunes: {
     "amazing-grace": "어메이징 그레이스",
     "au-clair-de-la-lune": "달빛 아래에서",

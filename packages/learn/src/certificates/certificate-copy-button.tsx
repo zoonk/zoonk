@@ -1,14 +1,14 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { getCertificateDisplayUrl } from "@zoonk/utils/certificate-links";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useCopy } from "../_utils/use-copy";
 
 export function CopyButton({ label, text }: { label: string; text: string }) {
   const t = useExtracted();
-  const { copy, isCopied } = useClipboard();
+  const { copy, isCopied } = useCopy();
 
   return (
     <Button

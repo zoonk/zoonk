@@ -9,6 +9,8 @@ const MAIN_APP_CSS_BYTES = 77_500;
 const PUBLIC_PAGE_CSS_BYTES = 60_000;
 // A company's pages, whose interactive piece is always a formula model, never the whole activity registry.
 const COMPANY_PAGE_CSS_BYTES = 40_000;
+// Somebody's own page, which draws only words, pictures and rows.
+const PERSON_PAGE_CSS_BYTES = 10_000;
 // The blog and the sign-in pages, which scan only the kit files they import.
 const DEFAULT_CSS_BYTES = 30_000;
 const FONT_BYTES = 32_000;
@@ -66,6 +68,10 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
   // A company site's learner screens are Main's, so they get Main's room; the company's own page doesn't.
   if (app === "sites") {
     return where.endsWith(`${sep}site.css`) ? COMPANY_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
+  }
+
+  if (app === "people") {
+    return PERSON_PAGE_CSS_BYTES;
   }
 
   return ["admin", "mailbox", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;

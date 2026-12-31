@@ -35,6 +35,28 @@ final class GenerationEventsTests: XCTestCase {
       ])
   }
 
+  func testACVsReadingEndsOnceThePageIsFilledOrSaysWhyItStopped() async throws {
+    let found = #"data: {"status":"started","step":"findWork"}"# + "\n\n"
+    let filled = found + #"data: {"status":"completed","step":"cvReady"}"# + "\n\n"
+    let events = try await collect(
+      clients(GenerationEventsTransport(responses: [.events(filled)])).generationEvents(
+        id: "run-1", token: "learner-token"))
+    XCTAssertEqual(events.map(\.step), ["findWork", "cvReady"])
+
+    let empty =
+      found
+      + #"data: {"reason":"contentValidationFailed","status":"error","step":"workflowError"}"#
+      + "\n\n"
+    do {
+      _ = try await collect(
+        clients(GenerationEventsTransport(responses: [.events(empty)])).generationEvents(
+          id: "run-1", token: "learner-token"))
+      XCTFail("A CV with no jobs in it read as filled")
+    } catch let stopped as GenerationStopped {
+      XCTAssertEqual(stopped.reason, "contentValidationFailed")
+    }
+  }
+
   func testAReadyPlanKeepsReadingUntilItsFirstLessonIsReady() async throws {
     let written =
       [

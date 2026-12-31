@@ -10,7 +10,7 @@ import { OwnMindMapsScreen } from "@zoonk/learn/mind-maps/own-mind-maps-list";
 import { useMindMapActions } from "@zoonk/learner-web/lib/mind-maps/use-mind-map-actions";
 import { useSearchParams } from "next/navigation";
 
-const HREFS = { back: "/plan", page: "/mind-maps", study: "/mind-maps/study" };
+const HREFS = { back: "/practice", page: "/mind-maps", study: "/mind-maps/study" };
 
 function ownMapHref(id: string) {
   return `/mind-maps/${id}`;

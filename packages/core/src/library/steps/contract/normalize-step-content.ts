@@ -1,5 +1,6 @@
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { mapJsonStrings } from "@zoonk/utils/json";
-import { dropNullCharacters, replaceEmDashes } from "@zoonk/utils/string";
+import { dropNullCharacters } from "@zoonk/utils/string";
 
 const malformedJsonBackslashEscape = "\u00005c";
 

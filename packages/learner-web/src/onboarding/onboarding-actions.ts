@@ -5,6 +5,7 @@ import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import {
   type FocusTestView,
+  type PlacementSittingInput,
   placementSittingInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
@@ -98,7 +99,7 @@ export async function getPlacementAction(
  * already open.
  */
 export async function startPlacementSittingAction(
-  input: Unchecked<{ goalId: string; timeZone: string }>,
+  input: Unchecked<{ goalId: string; timeZone: string } & Pick<PlacementSittingInput, "length">>,
 ): Promise<PlacementOutcome> {
   const parsed = sittingSchema.safeParse(input);
 

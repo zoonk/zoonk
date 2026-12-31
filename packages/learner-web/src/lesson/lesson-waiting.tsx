@@ -14,7 +14,7 @@ import {
 import { GenerationSteps } from "@zoonk/learn/generation/generation-steps";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
-import { useReadyLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
+import { usePlaysReadyLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "@zoonk/learn/ready-lessons/ready-lessons-sheet";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
@@ -133,7 +133,7 @@ function WritingWait({
       ? { failure: "generation", retry: writing.retry, status: "failed", steps: {} }
       : toAwaitedRun(readiness.generationId || readiness.written ? followed : UNNAMED_RUN);
 
-  const offersLessons = useReadyLessons() !== null;
+  const offersLessons = usePlaysReadyLessons();
   const [started, setStarted] = useState(false);
   // A run's own "done" is a claim (an old run replays to its end): only the lesson's read opens it.
   const opening = useOpenWhenReady(readiness.written && (!offersLessons || started));

@@ -1,11 +1,11 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_GALLERY=finished` (`finishedPlain`, `finishedRelated`): a finished goal's Today.
+  /// `ZOONK_DEBUG_GALLERY=finished` (`finishedPlain`, `finishedRelated`): a finished goal's Learn.
   /// `=duelLost`: a lost Trickster fight. `=examCalendar`: the exam date sheet's empty calendar,
-  /// open on an offered date's month. `=reviewNext`: a Review as Today's tile and as Up next.
+  /// open on an offered date's month. `=reviewNext`: a Review as Learn's tile and as Up next.
   /// `=switches`: a settings switch on and off. `=alphabet`: the Plan's path under a language's
-  /// alphabet lesson, not yet skipped.
+  /// reading lessons, not yet skipped.
   enum DebugPlanStates {
     static let sections: Set<String> = [
       "finished", "finishedPlain", "finishedRelated", "duelLost", "examCalendar",
@@ -17,7 +17,7 @@
     static func view(_ section: String) -> some View {
       switch section {
       case "finished", "finishedPlain", "finishedRelated":
-        DebugFinishedToday(section: section)
+        DebugFinishedGoal(section: section)
       case "duelLost":
         DebugDuelLost()
       case "examCalendar", "examCalendarToday":
@@ -70,20 +70,19 @@
     }
   }
 
-  private struct DebugFinishedToday: View {
+  private struct DebugFinishedGoal: View {
     let section: String
     var body: some View {
       ZoonkList {
         Section {
           PageHeader(
-            LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"))
+            LocalizedStringResource("Learn", table: "Home", comment: "Learn tab's title"))
         }
         .sectionSpacing(0)
 
-        TodayFinished(
-          next: FinishedNext(offer: DebugPlanStates.offer(section)), busy: nil, failed: nil,
-          start: { _ in })
-
+        if let offer = DebugPlanStates.offer(section) {
+          NextLevelStage(offer: offer)
+        }
         Section {
           WeekRow(week: DebugGoalNext.week) {}
         }

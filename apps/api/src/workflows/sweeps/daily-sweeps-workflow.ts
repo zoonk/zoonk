@@ -7,11 +7,12 @@ import { settleEach } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { checkOwedDocuments, readDueDocuments } from "../brands/documents/start-document-reading";
 import { startDueOpenings } from "../brands/openings/start-openings";
-import { checkBrandDomains } from "../brands/pages/domain-sweep";
 import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
+import { writeOwedBrandWords } from "../brands/words/start-brand-words";
 import { writeOwedSearchTexts } from "../courses/course-details-workflow";
 import { writeOwedCourseLevels } from "../courses/course-outline-workflow";
+import { checkOwnDomains } from "../domains/domain-sweep";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -40,6 +41,7 @@ import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraw
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
 import { startExamPages } from "../pages/start-exam-pages";
 import { startOwedPageRequests } from "../pages/start-page-request";
+import { startOwedPageRemovals } from "../people/page-removal-workflow";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -253,11 +255,11 @@ function sweep() {
     access: purgeExpiredAuthRecordsStep(),
     brandDocumentChecks: checkOwedDocuments(),
     brandDocuments: readDueDocuments(),
-    brandDomains: checkBrandDomains(),
     brandHandovers: sweepHandoversStep(),
     brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
+    brandWords: writeOwedBrandWords(),
     checks: checkFreshness(),
     courseLevels: writeOwedCourseLevels(),
     courseReleases: updateCoursesBehind(),
@@ -282,6 +284,8 @@ function sweep() {
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),
+    ownDomains: checkOwnDomains(),
+    pageRemovals: startOwedPageRemovals(),
     pageRequests: startOwedPageRequests(),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),

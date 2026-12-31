@@ -14,7 +14,7 @@ const OWED_PLANS_PER_SWEEP = 200;
 
 /**
  * A plan owes its sentences while it's unmarked and its goal asks one narrow question: an active
- * learn goal read as bounded, with a graph. Guests are included: they see Today and chapters too.
+ * learn goal read as bounded, with a graph. Guests are included: they see Learn and chapters too.
  */
 const OWES_CONNECTIONS = sql`
   plan.connections_checked_at IS NULL

@@ -1,9 +1,7 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { startListeningSets } from "@/lib/listening-sets";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
-import { asGoalLearner } from "../_shared/as-goal-learner";
 import { settle } from "../_shared/workflow-report";
-import { writeAlphabetLesson } from "../language/alphabet-lesson";
 import { type LikelyLessons, startLikelyLessons } from "./goal-lookahead";
 import { type GoalRunContext } from "./goal-run-context";
 import {
@@ -98,32 +96,6 @@ async function preparePastQuestions({
   );
 }
 
-async function prepareAlphabetLesson({
-  context,
-  goal,
-}: {
-  context: GoalRunContext;
-  goal: GoalCurriculumInputs["goal"];
-}) {
-  const { targetLanguage } = goal;
-
-  if (goal.kind !== "language" || !targetLanguage) {
-    return;
-  }
-
-  const write = (userId: string) =>
-    writeAlphabetLesson({ ...context, learnerLanguage: goal.language, targetLanguage, userId });
-
-  await settle("alphabetLesson", [
-    asGoalLearner({
-      again: write,
-      goalId: goal.id,
-      run: () => write(goal.userId),
-      userId: goal.userId,
-    }),
-  ]);
-}
-
 export async function startPairLevelTest({
   context,
   goal,
@@ -191,6 +163,5 @@ export function prepareAhead({
     preparePastQuestions({ context, goalId }),
     prepareStatuteDrills({ context, goalId }),
     prepareListeningSets({ context, inputs }),
-    rebuild ? null : prepareAlphabetLesson({ context, goal: inputs.goal }),
   ]);
 }

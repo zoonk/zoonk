@@ -152,7 +152,7 @@ class ProfileQuestionTestActivity : ComponentActivity() {
                 val navigator = rememberAppNavigator()
                 ProfileQuestionWindow.navigator = navigator
                 androidx.compose.runtime.LaunchedEffect(Unit) {
-                    if (navigator.currentRoute == AppRoute.Today) {
+                    if (navigator.currentRoute == AppRoute.Learn) {
                         navigator.open(AppRoute.AboutYou)
                         navigator.open(AppRoute.ProfileQuestionEdit(ProfileQuestion.TOOLS.value))
                     }

@@ -52,7 +52,7 @@ async function chapterTest() {
   return { before, first, goalId, lessons, next, pass, row: pick(rows, 0), userId: user.id };
 }
 
-describe("a chapter test with its lessons on Today", () => {
+describe("a chapter test with its lessons on Learn", () => {
   it("restores the original lessons on Undo after a pass leaves the block with nothing to do", async () => {
     const { before, first, goalId, next, pass } = await chapterTest();
     const { undo } = await pass();

@@ -326,7 +326,7 @@ describe(writeLessonContent, () => {
     const goal = await goalFixture({ userId: user.id });
     const plan = await planFixture({ goalId: goal.id });
     const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
-    const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id, stage: 1 });
+    const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id, stageId: 1 });
 
     const filler = withScreen(
       writtenTemperatureLesson(),
@@ -631,7 +631,7 @@ describe(writeLessonContent, () => {
         title: "Class 3",
         visibility: "private",
       }),
-      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stage: 1 }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stageId: 1 }),
     ]);
 
     const other = await goalFixture({ userId: user.id });

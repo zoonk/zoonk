@@ -5,10 +5,12 @@ import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-m
 import { type OwnedPlan, findOwnedPlan } from "./_utils/owned-plan";
 import { type PlanContext } from "./_utils/plan-context";
 import { readPathItem } from "./path/build-path";
+import { dropMovedSkills } from "./path/chapter-moves";
 import { commitPath } from "./path/commit-path";
-import { computePath, hasSavedPath } from "./path/compute-path";
+import { computePath } from "./path/compute-path";
 import { applyPathEdit } from "./path/edit-path";
 import { loadSkippedEntries } from "./path/load-skipped-entries";
+import { hasShortStages } from "./path/path-key";
 import { type PlanState } from "./path/plan-state";
 import { type AddBack } from "./path/skipped-rows";
 import { withPlanRetry } from "./plan-conflict";
@@ -74,6 +76,29 @@ function includeLessons({
   };
 }
 
+/** A chapter the learner left out would leave the plan again on its next build. */
+function withoutLeftOutChapters({
+  skillIds,
+  state,
+}: {
+  skillIds: readonly string[];
+  state: PlanState;
+}): PlanState {
+  const { chapterMoves, ...settings } = state.settings;
+
+  return chapterMoves
+    ? {
+        ...state,
+        settings: {
+          ...settings,
+          chapterMoves: chapterMoves.flatMap((move) =>
+            move.to === "out" ? dropMovedSkills({ moves: [move], skillIds }) : [move],
+          ),
+        },
+      }
+    : state;
+}
+
 async function addItemsBack({
   context,
   itemKeys,
@@ -90,7 +115,15 @@ async function addItemsBack({
     ids.has(item.id) ? { ...item, completedAt: null, status: "todo" as const } : item,
   );
 
-  const restored = { ...context, items };
+  const restored = {
+    ...context,
+    items,
+    state: withoutLeftOutChapters({
+      skillIds: left.flatMap((item) => item.skillId ?? []),
+      state: context.state,
+    }),
+  };
+
   const planned = await computePath({ context: restored });
   const onPath = new Set(planned.built.items.map((item) => item.lessonId));
 
@@ -102,7 +135,7 @@ async function addItemsBack({
     leftOut.length > 0
       ? await computePath({
           context: restored,
-          state: includeLessons({ lessons: leftOut, state: context.state }),
+          state: includeLessons({ lessons: leftOut, state: restored.state }),
         })
       : planned;
 
@@ -126,6 +159,16 @@ function toOperation(addBack: Exclude<AddBack, { kind: "items" }>): PlanOperatio
         choices: [{ choice: "essential", skillId: addBack.skillId }],
         kind: "setBaseChoices",
       };
+    case "chapter": {
+      const { chapterId, skillIds, title } = addBack;
+
+      return {
+        kind: "moveChapters",
+        moves: [
+          { afterCurrent: true, ...(chapterId && { chapterId }), skillIds, title, to: "next" },
+        ],
+      };
+    }
     case "basics":
       return { areas: [addBack.area], kind: "setAreaStart", start: "basics" };
     default:
@@ -157,7 +200,7 @@ async function applyAddBack({
 async function findSavedPlan(goalId: string): Promise<OwnedPlan> {
   const owned = await findOwnedPlan({ goalId });
 
-  if (owned.status !== "ready" || hasSavedPath(owned.context.plan.inputsKey)) {
+  if (owned.status !== "ready" || hasShortStages(owned.context.plan.inputsKey)) {
     return owned;
   }
 

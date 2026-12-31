@@ -1,11 +1,6 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
 import { MeterTick } from "@zoonk/ui/components/meter";
 import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";
 import {
@@ -18,11 +13,9 @@ import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
 import { PINNED_TOP_PROPS } from "@zoonk/ui/lib/pinned-top";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
 import { useAppLocale } from "../_utils/locale";
-import { getFocusAfterMenu } from "../_utils/task-focus";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
   TASK_ASIDE_TOGGLE_ROOM_CLASS,
@@ -33,6 +26,7 @@ import {
 } from "./task-layout";
 
 export { getTaskMainAction } from "../_utils/task-focus";
+export { TaskHeaderMenu } from "./task-header-menu";
 
 export function TaskHeader({ className, ...props }: Omit<React.ComponentProps<"div">, "ref">) {
   const scrolled = useScrolled();
@@ -99,43 +93,6 @@ export function TaskHeaderAction({
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
   return <Button className={cn("shrink-0", className)} size="bar" variant="outline" {...props} />;
-}
-
-/**
- * The bare "…" that ends a task's header, a bar or a line. `label` names the menu when it isn't
- * about the screen.
- */
-export function TaskHeaderMenu({
-  children,
-  label,
-  onOpenChange,
-}: {
-  children: React.ReactNode;
-  label?: string;
-  onOpenChange?: (open: boolean) => void;
-}) {
-  const t = useExtracted();
-  const trigger = useRef<HTMLButtonElement>(null);
-
-  return (
-    <DropdownMenu onOpenChange={onOpenChange}>
-      <DropdownMenuTrigger
-        ref={trigger}
-        render={<Button className="shrink-0" edge="end" size="icon-bar" variant="ghost" />}
-      >
-        <EllipsisIcon aria-hidden="true" />
-        <span className="sr-only">{label ?? t("Screen options")}</span>
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent
-        align="end"
-        finalFocus={() => getFocusAfterMenu(trigger.current)}
-        className="w-64"
-      >
-        {children}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 }
 
 export function TaskHeaderTitle({

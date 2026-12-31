@@ -5,7 +5,7 @@
     try! JSONDecoder().decode(Value.self, from: Data(json.utf8))
   }
 
-  /// The states of core's `goal-next.json`, `today.json` and `completion-stories.json` fixtures the
+  /// The states of core's `goal-next.json`, `learn.json` and `completion-stories.json` fixtures the
   /// galleries draw.
   enum DebugGoalNext {
     private static func stop(
@@ -160,19 +160,16 @@
         }
       }
 
-      if let following = next.following {
-        FollowingRow(following: following)
-      }
     }
   }
 
-  /// A goal's block as Today lists it, with the missions and the week under it.
-  struct DebugTodaySet: View {
+  /// A goal's block as Learn lists it, with the missions and the week under it.
+  struct DebugStudySet: View {
     private let next = DebugGoalNext.midBlock
 
     var body: some View {
       ZoonkList {
-        PageHeader(Text(verbatim: "Today"))
+        PageHeader(Text(verbatim: "Learn"))
 
         Section {
           PathStageBar(stage: DebugGoalNext.stage)

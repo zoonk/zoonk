@@ -62,8 +62,7 @@ export async function planReviewQuestions({
   picks,
   since,
   skillIds,
-  targetId,
-}: Pick<StopQuestions, "goal" | "skillIds" | "targetId"> & {
+}: Pick<StopQuestions, "goal" | "skillIds"> & {
   bank: QuestionBank;
   /** How many questions already on their way each skill gets. */
   coming: ReadonlyMap<string, number>;
@@ -134,7 +133,6 @@ export async function planReviewQuestions({
         // Learners short of the same questions share one run, and no other request joins it.
         key: `review:${toKey([bank.owner.organizationId, goal.examBlueprintId, quickFormat, writes])}`,
         platform: null,
-        targetId,
         writes,
       });
 }

@@ -92,7 +92,7 @@ describe(getGoalPath, () => {
     expect(after.result).toMatchObject({ plan: { numbers: fields.numbers }, status: "ready" });
   });
 
-  it("lists every stop of the path in its order, and starts where Today does", async () => {
+  it("lists every stop of the path in its order, and starts where Learn does", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items, plan } = await pathGoalFixture({
@@ -113,9 +113,7 @@ describe(getGoalPath, () => {
 
     const { numbers, stages } = result.plan;
 
-    const closers = stages.flatMap(({ chapters, end }) =>
-      [...chapters.flatMap((chapter) => chapter.closers), end].map((closer) => closer?.planItemId),
-    );
+    const closers = stages.flatMap(({ end }) => end?.planItemId ?? []);
 
     const saved = await listItems(plan.id);
 
@@ -129,8 +127,12 @@ describe(getGoalPath, () => {
         state,
       ]),
     ).toStrictEqual([
-      [1, 4, 9, "current"],
-      [2, 0, 6, "upcoming"],
+      [1, 2, 2, "done"],
+      [2, 2, 2, "done"],
+      [3, 0, 2, "current"],
+      [4, 0, 3, "upcoming"],
+      [5, 0, 3, "upcoming"],
+      [6, 0, 3, "upcoming"],
     ]);
 
     expect(numbers).toMatchObject({ studied: 4, total: 15 });
@@ -140,16 +142,19 @@ describe(getGoalPath, () => {
     expect(next.nextKey).toBe(`lesson:${saved.find(({ status }) => status === "todo")?.lessonId}`);
 
     expect(next.stage).toStrictEqual({
-      end: stages[0]?.end,
-      lessonsDone: 4,
-      lessonsTotal: 9,
-      number: 1,
+      end: stages[2]?.end,
+      lessonsDone: 0,
+      lessonsTotal: 2,
+      number: 3,
     });
 
     expect(
       stages.flatMap((stage) => stage.chapters.map(({ state, title }) => [title, state])),
     ).toStrictEqual([
+      ["What a stock is", "done"],
+      ["What a stock is", "done"],
       ["What a stock is", "current"],
+      ["How trading works", "upcoming"],
       ["How trading works", "upcoming"],
       ["How trading works", "upcoming"],
     ]);
@@ -171,13 +176,10 @@ describe(getGoalPath, () => {
     });
 
     const lessons = items.filter((item) => item.kind === "lesson");
-    const known = lessons.filter((item) => item.stage === 2);
+    const known = items.filter((item) => item.stageId === 4);
     const unwritten = pick(lessons, 6);
 
-    await settleItems({
-      ids: items.filter((item) => item.stage === 2).map((item) => item.id),
-      status: "testedOut",
-    });
+    await settleItems({ ids: known.map((item) => item.id), status: "testedOut" });
 
     await settleItems({ ids: [pick(lessons, 0).id] });
 
@@ -192,9 +194,9 @@ describe(getGoalPath, () => {
       throw new Error("Expected the goal's path");
     }
 
-    const [first, second] = result.plan.stages;
+    const [first, , third, fourth] = result.plan.stages;
 
-    expect(second).toMatchObject({
+    expect(fourth).toMatchObject({
       lessonsDone: known.length,
       lessonsKnown: known.length,
       lessonsTotal: known.length,
@@ -203,22 +205,14 @@ describe(getGoalPath, () => {
 
     expect(first?.lessonsKnown).toBeUndefined();
 
-    expect(first?.chapters[0]?.cells).toStrictEqual([
-      "done",
-      "next",
-      "todo",
-      "todo",
-      "todo",
-      "todo",
-    ]);
-
-    expect(first?.chapters[1]).toMatchObject({ far: true, lessonsTotal: 1, writing: true });
+    expect(first?.chapters[0]?.cells).toStrictEqual(["done", "next"]);
+    expect(third?.chapters).toMatchObject([{ far: true, lessonsTotal: 2, writing: true }]);
   });
 
-  it("marks one place: the chapter with a lesson left, then the fight that ends the stage", async () => {
+  it("marks one place: the chapter with a lesson left, then the fight that follows its stage", async () => {
     freezeClock(PATH_NOW);
 
-    const { goal, plan } = await pathGoalFixture({ chapters: [{ lessons: 9, title: "Stocks" }] });
+    const { goal, plan } = await pathGoalFixture({ chapters: [{ lessons: 2, title: "Stocks" }] });
     const saved = await listItems(plan.id);
     const idsOf = (kind: string) => saved.flatMap((item) => (item.kind === kind ? [item.id] : []));
 

@@ -17,6 +17,7 @@ import {
   publishLearnerAnswer,
 } from "../record-learner-answer";
 import { loadWritingSkillIds } from "../writing-skills";
+import { isQuestionAsked } from "./_utils/is-question-asked";
 import { type PlacementState, loadPlacementWithSummary } from "./_utils/load-placement-state";
 import { SITTING_ANSWER_FILTER } from "./_utils/placement-answers";
 import { matchesAttempt, readPlacementAttempt } from "./_utils/placement-attempt-record";
@@ -206,7 +207,7 @@ async function recordPlacementAnswer({
     const current =
       attempt || sitting ? await loadPlacementWithSummary({ goalId, tx, userId }) : null;
 
-    if (current && current.state.next?.itemId !== itemId) {
+    if (current && !isQuestionAsked({ current, itemId })) {
       return unchanged(null);
     }
 

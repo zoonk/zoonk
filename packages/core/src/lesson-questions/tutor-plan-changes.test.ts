@@ -28,25 +28,14 @@ import { loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
-import { askBuddy } from "./_test-utils/ask-buddy";
+import { BUDDY_ANSWER, askBuddy, endBuddyAnswer } from "./_test-utils/ask-buddy";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
-import { completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
-
-const ANSWER_RUN = {
-  answer: "Prepared it: nothing changes until you confirm it on the card.",
-  finishReason: "stop",
-  generatedAt: NOW.toISOString(),
-  model: "google/gemini-3.8-flash",
-  promptVersion: "goal-tutor-test",
-  provider: "google",
-  runId: "run-goal-tutor",
-};
 
 function mockWords(data: Awaited<ReturnType<typeof interpretPlanEdit>>["data"]) {
   vi.mocked(interpretPlanEdit).mockResolvedValue(taskResult(data));
@@ -99,7 +88,7 @@ async function proposeInAnswer({
 }) {
   const asked = await askBuddy({ goalId, question });
   const result = await proposeTutorPlanChange({ ...asked, requests: [planRequest(request)] });
-  await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+  await endBuddyAnswer(asked);
 
   if (result.status !== "proposed") {
     throw new Error(`Expected a proposal, received ${result.status}`);
@@ -381,11 +370,11 @@ describe("plan changes the buddy proposes", () => {
 
     const changeId = result.status === "proposed" ? result.change.id : "";
 
-    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+    await endBuddyAnswer(asked);
 
     await expect(readThread(goal.id)).resolves.toMatchObject([
       {
-        answer: ANSWER_RUN.answer,
+        answer: BUDDY_ANSWER,
         planChange: { id: changeId, status: "proposed" },
         status: "completed",
       },
@@ -616,7 +605,7 @@ describe("plan changes the buddy proposes", () => {
       status: "proposed",
     });
 
-    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+    await endBuddyAnswer(asked);
 
     const again = await askBuddy({
       goalId: goal.id,
@@ -941,7 +930,7 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const changeId = result.status === "proposed" ? result.change.id : "";
-    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+    await endBuddyAnswer(asked);
 
     await applyProposal({ changeId, goalId: goal.id });
 

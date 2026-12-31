@@ -1,3 +1,4 @@
+import { type OpeningSection } from "@zoonk/db/enums";
 import { type ReviewPicture } from "./review-names";
 import { type ReviewLine } from "./screen-lines";
 
@@ -5,12 +6,15 @@ export const FIELD_PARTS = [
   "applicantsKnow",
   "applyUrl",
   "audience",
+  "brandTopic",
   "canDo",
   "chapter",
+  "closesOn",
   "color",
   "course",
   "customersKnow",
   "description",
+  "employment",
   "example",
   "explorer",
   "highlight",
@@ -19,11 +23,16 @@ export const FIELD_PARTS = [
   "line",
   "name",
   "origin",
+  "pay",
+  "payCurrency",
+  "payMax",
+  "payMin",
+  "payPeriod",
   "place",
+  "postedOn",
   "problem",
   "product",
   "question",
-  "shelf",
   "source",
   "status",
   "suggestion",
@@ -31,6 +40,7 @@ export const FIELD_PARTS = [
   "title",
   "topic",
   "website",
+  "workMode",
 ] as const;
 
 /** What a changed text is, for a screen to name in the reader's language. */
@@ -45,7 +55,16 @@ export type ReviewItem =
       after: string[];
       before: string[];
       kind: "list";
-      of: "chapters" | "courses" | "languages" | "lessons" | "products";
+      of:
+        | OpeningSection
+        | "chapters"
+        | "courses"
+        | "languages"
+        | "lessons"
+        | "links"
+        | "products"
+        | "topics"
+        | "uses";
     }
   | {
       change: "added" | "changed" | "removed";
@@ -75,6 +94,8 @@ export type ReviewItem =
     }
   /** What our AI explained for answers people typed goes, and nobody at the company reads their words. */
   | { kind: "forgotten" }
+  /** The picture beside a product's name, by its address. */
+  | { after: string | null; before: string | null; kind: "picture" }
   /** Something changes that no other line shows, so nobody approves it without knowing. */
   | { kind: "unseen" }
   /** The course starts teaching a release, with the chapter it adds about what's new. */

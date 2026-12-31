@@ -10,7 +10,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { logRefusedInput } from "../refused-input";
 
 /**
- * The learner's switch for an exam goal's Focus test: Today's suggestion of it. Resolves the test
+ * The learner's switch for an exam goal's Focus test: Learn's suggestion of it. Resolves the test
  * as it stands after the switch, or null when it wasn't saved.
  */
 export async function updateFocusTestAction(

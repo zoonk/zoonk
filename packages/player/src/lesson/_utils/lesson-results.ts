@@ -94,6 +94,7 @@ export function fromSpokenGrade({
     feedback: grade.explanation,
     heard: {
       transcript: grade.transcript,
+      transcriptRomanization: grade.transcriptRomanization,
       words: grade.words,
       wordsToPractice: grade.wordsToPractice,
     },

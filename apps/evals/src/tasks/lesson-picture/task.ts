@@ -89,7 +89,7 @@ async function drawAndCheck({ model, runId, ...input }: Draw & DrawScene): Promi
 
 /**
  * Mirrors a lesson picture's life: a drawing code refuses is drawn once more, `checkPicture` (the API's picture-check workflow) plans a rejected picture again from its
- * alt and what the check found, and keeps the redraw only if it passes. `model` plans the scene;
+ * first scene, its alt and what the check found, and keeps the redraw only if it passes. `model` plans the scene;
  * every other call runs its production model.
  */
 async function generate({

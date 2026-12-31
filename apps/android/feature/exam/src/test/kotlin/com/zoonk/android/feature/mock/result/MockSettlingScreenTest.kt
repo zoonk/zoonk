@@ -168,8 +168,8 @@ class MockSettlingScreenTest {
                         DraftStore(folder.root, scope),
                     ) { "UTC" }
                 }
-            navigator = rememberAppNavigator()
-            remember { navigator.open(AppRoute.Mock(RUN_BLOCK)) }
+            val opened = rememberAppNavigator()
+            navigator = remember { opened.apply { open(AppRoute.Mock(RUN_BLOCK)) } }
             ZoonkTheme { Surface { MockScreen(AppRoute.Mock(RUN_BLOCK), app, navigator, store) } }
         }
         compose.waitForIdle()

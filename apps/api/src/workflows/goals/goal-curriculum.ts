@@ -15,7 +15,7 @@ import {
 import { isPrivateScope } from "@zoonk/core/library/private-to";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
-import { startOnce } from "../_shared/run-token";
+import { startOnce, waitForRun } from "../_shared/run-token";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import {
   getGoalConnectionsToken,
@@ -30,7 +30,11 @@ import { preparePlanPlacement } from "./goal-placement-items";
 import { type GoalRunContext } from "./goal-run-context";
 import { setUpPlan } from "./plan-setup";
 import { type SavedCurriculum, openPrepared, prepareCurriculum } from "./prepared-curriculum";
-import { readSkillLevelsStep, saveExamSkillGraphStep } from "./steps/goal-curriculum-steps";
+import {
+  readSkillLevelsStep,
+  saveExamSkillGraphStep,
+  startsInsideBandStep,
+} from "./steps/goal-curriculum-steps";
 import { listStandInSkillsStep, readPlanFirstSkillStep } from "./steps/goal-lookahead-steps";
 import { createGoalPlanStep, linkGoalCourseEditionStep } from "./steps/goal-plan-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
@@ -128,6 +132,31 @@ async function createPlanAndOutlines({
   return { courseIdsByKey, idsByKey };
 }
 
+/**
+ * A language graph's new skills get their levels. The plan of a learner who starts inside a band
+ * waits for them, since they say where; a failed start leaves them to the daily sweep.
+ */
+async function tagNewSkills({
+  context,
+  goalId,
+  skillIds,
+}: {
+  context: GoalRunContext;
+  goalId: string;
+  skillIds: string[];
+}): Promise<void> {
+  const waits = await startsInsideBandStep(goalId);
+
+  const tagging = startOnce(
+    skillLevelsWorkflow,
+    [{ analytics: context.analytics, skillIds, wait: waits ? "learner" : "soon" }],
+    getSkillLevelsToken(context.workflowRunId),
+  );
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep tags the levels of skills a failed start left.
+  await Promise.allSettled([waits ? tagging.then((runId) => waitForRun(runId, "1s")) : tagging]);
+}
+
 export async function buildCurriculum({
   context,
   followUp,
@@ -164,16 +193,8 @@ export async function buildCurriculum({
     readOwnOpening,
   });
 
-  // A language graph's new skills get their levels; a failed start leaves them to the daily sweep.
   if (!reused && inputs.goal.kind === "language") {
-    // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep tags the levels of skills a failed start left.
-    await Promise.allSettled([
-      startOnce(
-        skillLevelsWorkflow,
-        [{ analytics: context.analytics, skillIds: Object.values(saved.idsByKey), wait: "soon" }],
-        getSkillLevelsToken(context.workflowRunId),
-      ),
-    ]);
+    await tagNewSkills({ context, goalId, skillIds: Object.values(saved.idsByKey) });
   }
 
   const waitsForNotice = !rebuild && isBuiltBeforeResearch({ inputs, researchId });

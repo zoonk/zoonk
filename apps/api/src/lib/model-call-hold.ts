@@ -1,3 +1,6 @@
+import { createStepStream } from "@/workflows/_shared/stream-status";
+import { LESSON_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
+import { waitForFinishedWriting } from "@zoonk/core/seed/finish-seeded-lesson-writing";
 import { getWorkflowMetadata } from "workflow";
 import { parseWorkflowName } from "workflow/observability";
 
@@ -22,9 +25,28 @@ function isHeld(): boolean {
 }
 
 /**
+ * `pnpm dev:persona --finish-writing` finishes a held run's lesson from another process. The apps
+ * follow the run's stream, which only this process can write to, so it ends as a written lesson's does.
+ */
+async function endStreamOnceWritten(): Promise<void> {
+  const lessonId = await waitForFinishedWriting(getWorkflowMetadata().workflowRunId);
+
+  if (lessonId) {
+    await using stream = createStepStream();
+    await stream.status({ entityId: lessonId, status: "completed", step: LESSON_READY_STEP });
+    await stream.close();
+  }
+}
+
+async function holdCall(): Promise<never> {
+  await endStreamOnceWritten();
+  return NO_ANSWER;
+}
+
+/**
  * A model call inside a workflow run never answers, so the run stays in progress instead of failing
  * and retrying in the server log; a call anywhere else fails as `fail` does, as an outage would.
  */
 export function holdInsideRuns(fail: typeof fetch): typeof fetch {
-  return async (...args) => (isHeld() ? NO_ANSWER : fail(...args));
+  return async (...args) => (isHeld() ? holdCall() : fail(...args));
 }

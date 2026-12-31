@@ -1,6 +1,5 @@
-import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
-import { Link } from "@/components/link";
-import { Button } from "@zoonk/ui/components/button";
+import { AdminPage, AdminPageHeader } from "@/components/admin-page";
+import { MainActionBar } from "@/components/main-action-bar";
 
 export default function NotFound() {
   return (
@@ -9,11 +8,7 @@ export default function NotFound() {
         The link may be wrong, or what it pointed to was deleted.
       </AdminPageHeader>
 
-      <AdminPageBody>
-        <Button className="w-max" nativeButton={false} render={<Link href="/" />}>
-          Go to Home
-        </Button>
-      </AdminPageBody>
+      <MainActionBar href="/">Go to Home</MainActionBar>
     </AdminPage>
   );
 }

@@ -1,0 +1,36 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1661f93e-db74-41c9-b369-55b30dd0a264",
+  "prevIds": ["eecc4767-c476-4e05-abd6-e5f4feb7e256"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "study_session_blocks", "mistakes_plan_id"],
+      "writes": [
+        "s|col|public.study_session_blocks.mistakes_plan_id",
+        "n|col|public.study_session_blocks.mistakes_plan_id",
+        "e|col|public.study_session_blocks.mistakes_plan_id"
+      ],
+      "reads": ["n|tbl|public.study_session_blocks", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "study_session_blocks", "mistakes_stage"],
+      "writes": [
+        "s|col|public.study_session_blocks.mistakes_stage",
+        "n|col|public.study_session_blocks.mistakes_stage",
+        "e|col|public.study_session_blocks.mistakes_stage"
+      ],
+      "reads": ["n|tbl|public.study_session_blocks", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"study_session_blocks\",\"mistakes_plan_id\"]"
+    },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"study_session_blocks\",\"mistakes_stage\"]" }
+  ]
+}

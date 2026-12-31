@@ -14,7 +14,14 @@ export async function redrawPhoto({
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   const context = canvas.getContext("2d");
-  context?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+  if (context) {
+    // A JPEG has no see-through pixels, and would draw them black.
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  }
+
   bitmap.close();
 
   return context

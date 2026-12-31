@@ -1,81 +1,40 @@
 import { en } from "../../_utils/localize";
 import { outlineLesson, skill } from "../content";
-import { type SeedChapter, type SeedCourse, type SeedLesson } from "../types";
-
-/**
- * Written in Cyrillic, as Serbian lessons are stored; a learner who reads Latin gets it converted.
- * The course is for English speakers, so only the English text is stored.
- */
-const helloAndThanksLesson: SeedLesson = {
-  canDo: en("You'll greet people and thank them in Serbian."),
-  description: en("Hello, good afternoon and thank you: the words you'll say on your first day."),
-  key: "hello-and-thanks",
-  minutes: 5,
-  sentences: [
-    {
-      distractors: ["ноћ", "добро"],
-      explanation: en("Добар дан is the everyday greeting from late morning until evening."),
-      sentence: "Добар дан, како сте?",
-      translation: en("Good afternoon, how are you?"),
-      translationDistractors: [en("night"), en("goodbye")],
-    },
-  ],
-  skills: ["greetings", "thanks"],
-  steps: [
-    {
-      content: {
-        text: en(
-          "**Здраво** is the hello you say to friends and family. To someone you don't know, or someone older, say **Добар дан**: good afternoon.",
-        ),
-        title: en("Здраво means hello"),
-      },
-      kind: "explanation",
-    },
-    { content: {}, kind: "vocabulary", word: "здраво" },
-    { content: {}, kind: "vocabulary", skill: "thanks", word: "хвала" },
-    { content: {}, kind: "translation", skill: "thanks", word: "хвала" },
-    { content: {}, kind: "reading", sentence: "Добар дан, како сте?" },
-    {
-      content: {
-        answers: ["Хвала"],
-        distractors: ["Здраво"],
-        feedback: en("Хвала is thank you: “Thanks, I'm fine.”"),
-        question: en("Fill in the blank"),
-        romanizations: {
-          Здраво: "Zdravo",
-          Хвала: "Hvala",
-          "Хвала, добро сам.": "Hvala, dobro sam.",
-        },
-        template: "[BLANK], добро сам.",
-      },
-      kind: "fillBlank",
-      skill: "thanks",
-    },
-  ],
-  title: en("Hello and thank you"),
-  words: [
-    { distractors: ["хвала", "дан"], translation: en("hello"), word: "здраво" },
-    { distractors: ["здраво", "дан"], translation: en("thank you"), word: "хвала" },
-  ],
-};
+import { serbianCovers } from "../covers/serbian-covers";
+import { type SeedChapter, type SeedCourse } from "../types";
+import { askANameLesson } from "./lessons/ask-a-name";
+import { didntUnderstandLesson } from "./lessons/didnt-understand";
+import { pleaseAndThankYouLesson } from "./lessons/hello-and-thanks";
+import { introduceYourselfLesson } from "./lessons/introduce-yourself";
+import { meetingSomeoneNewLesson } from "./lessons/meeting-someone-new";
+import { serbianSentences, serbianWords } from "./serbian-vocabulary";
 
 function lesson(key: string, title: string, description: string, skills: string[]) {
   return outlineLesson(key, { description: en(description), title: en(title) }, skills, 5);
 }
 
+/**
+ * Written in Cyrillic, as Serbian lessons are stored; a learner who reads Latin gets it converted.
+ * The course is for English speakers, so only the English text is stored.
+ */
 const serbianUnits: SeedChapter[] = [
   {
-    description: en("Greetings, thanks and how to say who you are."),
+    description: en("A first meeting with a new neighbor, from hello to goodbye."),
     key: "first-words",
     lessons: [
-      helloAndThanksLesson,
-      lesson("introduce-yourself", "Introduce yourself", "Your name and where you're from.", [
-        "introductions",
-      ]),
+      introduceYourselfLesson,
+      askANameLesson,
+      pleaseAndThankYouLesson,
+      didntUnderstandLesson,
+      meetingSomeoneNewLesson,
     ],
     level: "beginner",
-    objectives: [en("I can greet people and thank them"), en("I can say who I am")],
-    title: en("First words"),
+    objectives: [
+      en("I can greet someone and say my name"),
+      en("I can ask someone's name and how they are"),
+      en("I can thank someone and say I didn't follow"),
+    ],
+    title: en("Meet someone for the first time"),
   },
   {
     description: en("Asking for the way, the bus and the price of a ticket."),
@@ -94,6 +53,7 @@ const serbianUnits: SeedChapter[] = [
 export const serbianCourse: SeedCourse = {
   category: "languages",
   chapters: serbianUnits,
+  covers: serbianCovers,
   description: en(
     "Serbian for everyday life, from the first hello to finding your way in Belgrade.",
   ),
@@ -101,10 +61,10 @@ export const serbianCourse: SeedCourse = {
   items: [],
   key: "serbian",
   languages: ["en"],
-  sentences: [{ romanization: "Dobar dan, kako ste?", text: "Добар дан, како сте?" }],
+  sentences: serbianSentences,
   skills: [
     skill("greetings", "beginner", {
-      description: en("Здраво with friends, Добар дан with everyone else."),
+      description: en("Say Добар дан and ask how someone is."),
       name: en("Greet people"),
     }),
     skill("thanks", "beginner", {
@@ -112,8 +72,12 @@ export const serbianCourse: SeedCourse = {
       name: en("Thank people"),
     }),
     skill("introductions", "beginner", {
-      description: en("Say your name and where you're from."),
+      description: en("Say your name and ask someone else's."),
       name: en("Introduce yourself"),
+    }),
+    skill("not-following", "beginner", {
+      description: en("Say you didn't understand and ask to hear it again, slower."),
+      name: en("Say you didn't follow"),
     }),
     skill("directions", "beginner", {
       description: en("Ask where a place is and follow the answer."),
@@ -123,8 +87,5 @@ export const serbianCourse: SeedCourse = {
   slug: en("serbian-en"),
   targetLanguage: "sr",
   title: en("Serbian"),
-  words: [
-    { pronunciation: en("ZDRAH-vo"), romanization: "zdravo", text: "здраво" },
-    { pronunciation: en("HVAH-lah"), romanization: "hvala", text: "хвала" },
-  ],
+  words: serbianWords,
 };

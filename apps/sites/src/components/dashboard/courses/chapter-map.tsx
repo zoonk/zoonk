@@ -11,6 +11,7 @@ import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { usePublish } from "../use-publish";
 import { PartDrawer } from "./part-drawer";
+import { type SheetState } from "./use-sheets";
 
 type ChapterMap = NonNullable<BrandCourseDetail["chapters"][number]["map"]>;
 type Structure = ChapterMap["structure"];
@@ -100,7 +101,7 @@ function BranchFields({
 }
 
 /** Everything a chapter's mind map says. It keeps its shape, since its words are what people read. */
-export function ChapterMapDrawer({ map, onClose }: { map: ChapterMap; onClose: () => void }) {
+export function ChapterMapDrawer({ map, sheet }: { map: ChapterMap; sheet: SheetState }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
   const saved = { structure: map.structure };
@@ -113,7 +114,7 @@ export function ChapterMapDrawer({ map, onClose }: { map: ChapterMap; onClose: (
   return (
     <PartDrawer
       busy={publishing}
-      actions={
+      footer={
         <>
           <EnterButton busy={publishing} disabled={!isReady} size="lg" type="submit">
             {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
@@ -123,7 +124,7 @@ export function ChapterMapDrawer({ map, onClose }: { map: ChapterMap; onClose: (
             onClick={() =>
               publish({
                 message: t("Mind map deleted"),
-                onPublished: onClose,
+                onPublished: sheet.onDone,
                 save: () =>
                   publishEditAction({
                     id: map.id,
@@ -140,16 +141,16 @@ export function ChapterMapDrawer({ map, onClose }: { map: ChapterMap; onClose: (
           </Button>
         </>
       }
-      onClose={onClose}
       onSubmit={() => {
         if (isReady && !publishing) {
           publish({
             message: t("Updated"),
-            onPublished: onClose,
+            onPublished: sheet.onDone,
             save: () => publishEditAction({ id: map.id, model: "ChapterMindMap", set, was }),
           });
         }
       }}
+      sheet={sheet}
       title={t({
         description: "A drawing of a chapter's main ideas and how they connect.",
         message: "Mind map",

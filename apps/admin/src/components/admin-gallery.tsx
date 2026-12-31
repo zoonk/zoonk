@@ -1,6 +1,6 @@
 import { Link } from "@/components/link";
 import { PICTURE_SHAPE_CLASS, type PictureShape } from "@/components/media-preview";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Route } from "next";

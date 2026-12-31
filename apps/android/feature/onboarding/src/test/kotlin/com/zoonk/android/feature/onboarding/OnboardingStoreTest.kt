@@ -11,7 +11,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
@@ -188,7 +188,7 @@ class OnboardingStoreTest {
         ): AllowanceResponse =
             ApiJson.decodeFromString(
                 """
-                {"tier":"$tier","activeGoals":$activeGoals,"coveredBy":null,"examPrep":{"includesMockExams":false},"generatedLessons":null,"resets":{"day":"2026-10-29T00:00:00Z"},
+                {"tier":"$tier","activeGoals":$activeGoals,"coveredBy":null,"examPrep":{"includesMockExams":false},"generatedLessons":null,"unfinishedLesson":null,"resets":{"day":"2026-10-29T00:00:00Z"},
                  "items":[{"kind":"goal",$goal,"fairUseDailyLimit":null,"remaining":null,"availableAt":$availableAt}]}
                 """.trimIndent(),
             )

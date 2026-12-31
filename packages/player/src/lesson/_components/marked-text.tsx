@@ -2,11 +2,11 @@
 
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
+import { LessonIconImage } from "@zoonk/learn/_components/lesson-icon";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
-import { LessonIconImage } from "./lesson-icon";
 
 type TextPart = { isExample: boolean; text: string };
 

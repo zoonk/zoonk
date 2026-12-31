@@ -153,6 +153,7 @@ msgctxt "kUtq62"
 msgid "No fingers"
 msgstr "No fingers"
 
+#. [play-sound] A button that plays a sound.
 #: src/activities/_components/listen-action.tsx
 #: src/activities/notation-player/notation-player-activity.tsx
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -250,7 +251,6 @@ msgstr "Running…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -625,6 +625,7 @@ msgctxt "I-ece6"
 msgid "Empty line"
 msgstr "Empty line"
 
+#. [line-was-read] For screen readers: the program already read this line of its input.
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "filwqD"
 msgid "Read"
@@ -1925,21 +1926,6 @@ msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "{year} CE"
 
-#: src/components/alphabet-step.tsx
-msgctxt "V08Uj0"
-msgid "In Latin letters"
-msgstr "In Latin letters"
-
-#: src/components/alphabet-step.tsx
-msgctxt "hd_Nz8"
-msgid "Hiragana"
-msgstr "Hiragana"
-
-#: src/components/alphabet-step.tsx
-msgctxt "74gN_v"
-msgid "Katakana"
-msgstr "Katakana"
-
 #. [alphabet-step] A lesson step that teaches one letter of an alphabet.
 #: src/components/alphabet-step.tsx
 msgctxt "alphabetStep"
@@ -2159,16 +2145,6 @@ msgid "Everything you learned comes with you."
 msgstr "Everything you learned comes with you."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "EY8lh9"
-msgid "Nothing was lost. Try again in a moment."
-msgstr "Nothing was lost. Try again in a moment."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "PW2aYb"
-msgid "We couldn’t open this lesson"
-msgstr "We couldn’t open this lesson"
-
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -2268,11 +2244,6 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Finish"
 
-#: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "c-JYNI"
-msgid "No thanks"
-msgstr "No thanks"
-
 #. Button the learner taps to see the lesson's explanation before answering this question.
 #: src/lesson/controls/explain-first-button.tsx
 msgctxt "cd_q95"
@@ -2319,6 +2290,11 @@ msgctxt "yiuZKW"
 msgid "“{card}”"
 msgstr "“{card}”"
 
+#: src/lesson/feedback/heard-transcript.tsx
+msgctxt "Jj2ROA"
+msgid "What we heard"
+msgstr "What we heard"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -2328,11 +2304,6 @@ msgstr "{met} of {total, plural, =0 {# key points} one {# key point} other {# ke
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "How to say {word}"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "Jj2ROA"
-msgid "What we heard"
-msgstr "What we heard"
 
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -2409,25 +2380,6 @@ msgstr "Try sending again"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Change your answer, then check it again."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Steps"
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Result"
-
-#. Heading of the panel that recaps the lesson, not a button.
-#: src/lesson/lesson-aside.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "C9sbYe"
-msgid "From the lesson"
-msgstr "From the lesson"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "aEhjYg"
@@ -2531,6 +2483,25 @@ msgctxt "ZHEKO0"
 msgid "Lesson content"
 msgstr "Lesson content"
 
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Steps"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Result"
+
+#. Heading of the panel that recaps the lesson, not a button.
+#: src/lesson/lesson-recap.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "C9sbYe"
+msgid "From the lesson"
+msgstr "From the lesson"
+
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"
 msgid "Made with AI. It may contain mistakes."
@@ -2578,6 +2549,12 @@ msgctxt "cSoCkw"
 msgid "Just a guess, it doesn’t count"
 msgstr "Just a guess, it doesn’t count"
 
+#. Asks a language learner to write a line, in the same tone as “Write your answer”. {language} is the language they're learning.
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "Tnl8zd"
+msgid "Write in {language}"
+msgstr "Write in {language}"
+
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
@@ -2604,6 +2581,12 @@ msgstr "I can talk now"
 msgctxt "2Ti7Hb"
 msgid "This device can’t record your voice."
 msgstr "This device can’t record your voice."
+
+#. Button beside a sentence the learner has to say from memory. It shows the hidden sentence.
+#: src/lesson/steps/spoken-line.tsx
+msgctxt "kPYFKc"
+msgid "Show the sentence"
+msgstr "Show the sentence"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"
@@ -3265,11 +3248,6 @@ msgid "Help"
 msgstr "Help"
 
 #: src/questions/use-tutor-words.ts
-msgctxt "5aMSC6"
-msgid "Taking your time? This can be explained another way."
-msgstr "Taking your time? This can be explained another way."
-
-#: src/questions/use-tutor-words.ts
 msgctxt "hX85Fp"
 msgid "Your questions"
 msgstr "Your questions"
@@ -3303,11 +3281,6 @@ msgstr "Ask {name} about this question"
 msgctxt "_Kuebo"
 msgid "Ask {name} about this screen"
 msgstr "Ask {name} about this screen"
-
-#: src/questions/use-tutor-words.ts
-msgctxt "zd4MuO"
-msgid "Taking your time? {name} can explain it another way."
-msgstr "Taking your time? {name} can explain it another way."
 
 #: src/questions/use-tutor-words.ts
 msgctxt "LxqaIF"

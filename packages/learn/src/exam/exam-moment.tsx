@@ -8,7 +8,6 @@ import {
   MoonIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useExamDayText } from "./exam-labels";
 
 /** Says only what was done: a zero would read as a shortfall the night before. */
 function useWorkLine(moment: ExamMomentView): string | null {
@@ -62,11 +61,4 @@ export function useExamMomentCopy(moment: ExamMomentView): MomentCopy {
     default:
       return moment.stage satisfies never;
   }
-}
-
-export function ExamMomentDay({ moment }: { moment: ExamMomentView }) {
-  const dayText = useExamDayText();
-  const day = moment.stage === "afterExam" ? null : moment.day;
-
-  return day && <p className="text-compact font-mono font-medium tabular-nums">{dayText(day)}</p>;
 }

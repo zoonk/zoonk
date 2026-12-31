@@ -161,16 +161,33 @@ export function StepsFlow({
   const { setState, state } = queue;
   const { view } = state;
 
-  const { firstLesson, run: followed } = useFirstLesson({
+  const {
+    firstLesson,
+    limit,
+    run: followed,
+  } = useFirstLesson({
     generation,
-    onRead: ({ firstLesson: read, generationId }) =>
+    onRead: ({ firstLesson: read, generationId, hold }) =>
       setState((current) =>
         current.view === view
-          ? { ...current, view: { ...view, firstLesson: read, generationId } }
+          ? {
+              ...current,
+              view: {
+                ...view,
+                firstLesson: read,
+                generationId,
+                guide: { ...view.guide, lesson: { ...view.guide.lesson, hold } },
+              },
+            }
           : current,
       ),
     onRequired: (required) => setState((current) => askRequired({ required, state: current })),
-    read: { firstLesson: view.firstLesson, generationId: view.generationId, goalId: view.goal.id },
+    read: {
+      firstLesson: view.firstLesson,
+      generationId: view.generationId,
+      goalId: view.goal.id,
+      hold: view.guide.lesson.hold,
+    },
     readFirstLesson: actions.readFirstLesson,
   });
 
@@ -187,7 +204,7 @@ export function StepsFlow({
   };
 
   const required = state.view.required.includes(state.current);
-  // One goal has one name: the one the choice, Today and the Plan show.
+  // One goal has one name: the one the choice, Learn and Full plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const asksProfile = isProfileQuestion(state.current);
@@ -249,6 +266,7 @@ export function StepsFlow({
               firstLesson={firstLesson}
               given={state.queue.given}
               initialTest={state.view === onboarding ? initialTest : null}
+              lessonLimit={limit}
               lessonStop={getRunStop(followed)}
               onAnswer={answer}
               onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
@@ -266,7 +284,7 @@ export function StepsFlow({
               run={generation}
               step={state.current}
               subject={subject}
-              toToday={navigation.toToday}
+              toLearn={navigation.toLearn}
               view={shown.view}
             />
           )}

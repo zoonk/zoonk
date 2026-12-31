@@ -11,10 +11,19 @@ const ACTIVITY_STEP_KINDS: Readonly<Record<LanguageActivityType, readonly StepKi
   writing: ["typedAnswer"],
 };
 
-function getSkippedStepKinds(activities: readonly LanguageActivityType[]): Set<StepKind> {
-  return new Set(activities.flatMap((activity) => ACTIVITY_STEP_KINDS[activity]));
+/** Screens played outside their lesson, so what the learner turned off never comes, even alone. */
+export function withoutSkippedSteps<TStep extends { kind: StepKind }>({
+  activities,
+  steps,
+}: {
+  activities: readonly LanguageActivityType[];
+  steps: readonly TStep[];
+}): TStep[] {
+  const skipped = new Set(activities.flatMap((activity) => ACTIVITY_STEP_KINDS[activity]));
+  return steps.filter((step) => !skipped.has(step.kind));
 }
 
+/** A lesson with nothing else in it keeps its screens, so it can still be played. */
 export function filterSkippedSteps<TStep extends { kind: StepKind }>({
   activities,
   steps,
@@ -22,8 +31,7 @@ export function filterSkippedSteps<TStep extends { kind: StepKind }>({
   activities: readonly LanguageActivityType[];
   steps: readonly TStep[];
 }): TStep[] {
-  const skipped = getSkippedStepKinds(activities);
-  const kept = steps.filter((step) => !skipped.has(step.kind));
+  const kept = withoutSkippedSteps({ activities, steps });
 
   return kept.some((step) => step.kind !== "summary") ? kept : [...steps];
 }

@@ -119,6 +119,7 @@ fun certificateNameModel(app: AppContainer): CertificateNameModel =
  * can't skip here; with a name, Cancel (or Back) leaves it unchanged.
  */
 @Composable
+@Suppress("MainActionInPage") // The field's own Save, at its end.
 fun CertificateNameField(
     current: String?,
     model: CertificateNameModel,

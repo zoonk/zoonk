@@ -3,6 +3,7 @@
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import {
   DetailAside,
@@ -10,7 +11,6 @@ import {
   DetailContinueLink,
   DetailLayout,
 } from "../_components/detail-page";
-import { FactSegments } from "../_components/task-meta";
 import { useSubjectScore } from "../exam/use-subject-score";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
@@ -54,6 +54,8 @@ type SubjectHrefs = {
   /** A past written answer's page; without it the written part lists no answers. */
   answer?: (attemptId: string) => string;
   back: string;
+  /** The name of the page `back` leads to, when it isn't Full plan. */
+  backLabel?: string;
   chapter: (chapterId: string) => string;
   /** An unfinished written task the learner asked for. */
   essay: (blockId: string) => string;
@@ -197,7 +199,7 @@ export function SubjectScreen({
       asideLabel={isModule ? t("About this module") : t("About this subject")}
       bar={
         <LearnPageBar
-          back={{ href: hrefs.back, label: t("Plan") }}
+          back={{ href: hrefs.back, label: hrefs.backLabel ?? t("Full plan") }}
           title={subject.shortName ?? subject.name}
         >
           <ReportProblemMenu

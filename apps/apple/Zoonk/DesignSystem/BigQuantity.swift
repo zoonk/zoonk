@@ -53,7 +53,8 @@ struct BigQuantity: View {
   }
 
   /// Main's `splitQuantity`: a number keeps its sign, its separators and a percent sign, or a
-  /// plus after it ("10+"). A range's en dash joins its ends ("450–570").
+  /// plus after it ("10+"). A space between thousands is a separator ("3 000" in French). A
+  /// range's en dash joins its ends ("450–570", "24%–41%").
   nonisolated static func parts(_ text: String) -> [(text: String, isNumber: Bool)] {
     var parts: [(text: String, isNumber: Bool)] = []
     var rest = Substring(text)
@@ -61,8 +62,8 @@ struct BigQuantity: View {
     while let match = rest.firstMatch(
       of:
         #/
-        [~≈+\-−]?\d[\d.,:]*
-        (?:–\d[\d.,:]*)?
+        [~≈+\-−]?\d(?:[\d.,:]|[\u{00A0}\u{202F}](?=\d{3}(?!\d)))*
+        (?:(?:[\u{00A0}\u{202F}]?%)?–\d[\d.,:]*)?
         (?:[\u{00A0}\u{202F}]?%|\+)?
         /#
     ) {

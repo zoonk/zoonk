@@ -1,6 +1,12 @@
 import { type UsageDecision } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { createErrorResponse, errors, httpStatus, slowDownError } from "./api-errors";
+import {
+  createErrorResponse,
+  errors,
+  httpStatus,
+  quietServerError,
+  slowDownError,
+} from "./api-errors";
 
 type RefusedUsage = Exclude<UsageDecision, { status: "allowed" }>;
 
@@ -52,7 +58,7 @@ export function usageDecisionError(decision: RefusedUsage) {
 export function plusRequiredError() {
   return createErrorResponse({
     code: LESSON_PLAYER_ERROR_CODES.plusRequired,
-    message: "The rest of this exam plan comes with Plus",
+    message: "This comes with Plus",
     status: httpStatus.paymentRequired,
   });
 }
@@ -71,4 +77,15 @@ export function runEndedError() {
     message: "This lesson run already finished",
     status: httpStatus.conflict,
   });
+}
+
+export function answerPendingError() {
+  const response = createErrorResponse({
+    code: "ANSWER_PENDING",
+    message: "This answer is still being checked. Retry with the same attemptId.",
+    status: httpStatus.serviceUnavailable,
+  });
+
+  response.headers.set("Retry-After", "1");
+  return quietServerError(response);
 }

@@ -5,6 +5,7 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
+import { opensOnUnwrittenPlan } from "../../goals/find-opening";
 import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
@@ -13,6 +14,7 @@ import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
+import { isFirstLessonComing, opensOnPlanLesson } from "../../plans/_utils/first-lesson-coming";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
@@ -21,6 +23,7 @@ import {
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
 import { getDateProblem } from "./_utils/date-problem";
+import { readLessonOneHold } from "./_utils/lesson-one-hold";
 import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
@@ -140,6 +143,29 @@ async function readGoalInstrument({
   return findInstrumentChoice({ id: course?.instrument ?? null, language });
 }
 
+/** Whether the plan can be called ready yet, and whether lesson 1 comes only after it. */
+async function readLessonWait({
+  firstLesson,
+  goal,
+  planReadiness,
+}: {
+  firstLesson: OnboardingView["firstLesson"];
+  goal: Goal;
+  planReadiness: Awaited<ReturnType<typeof readPlanReadiness>>;
+}): Promise<{ readiness: OnboardingView["planReadiness"]; waitsForPlan: boolean }> {
+  const [isPending, waitsForPlan] = await Promise.all([
+    planReadiness?.ready ? isFirstLessonComing({ firstLesson, goal }) : true,
+    firstLesson
+      ? opensOnPlanLesson(goal)
+      : goal.openingSkill === null && opensOnUnwrittenPlan({ ...goal, hasMaterial: false }),
+  ]);
+
+  return {
+    readiness: { readingNotice: planReadiness?.readingNotice ?? false, ready: !isPending },
+    waitsForPlan,
+  };
+}
+
 type OnboardingOptions = {
   includeCurrentTest?: boolean;
   locale?: SupportedLocale;
@@ -195,7 +221,7 @@ export async function readPathOnboarding({
     readGoalInstrument(goal),
   ]);
 
-  const [earlierGoals, [view]] = await Promise.all([
+  const [earlierGoals, [view], hold] = await Promise.all([
     db.$count(
       tables.goals,
       matching.goals({
@@ -211,11 +237,14 @@ export async function readPathOnboarding({
       readRecentCountries,
       readScripts: readReadingScripts,
     }),
+    readLessonOneHold({ firstLesson, goal }),
   ]);
 
   if (!view) {
     return { status: "notFound" };
   }
+
+  const { readiness, waitsForPlan } = await readLessonWait({ firstLesson, goal, planReadiness });
 
   const dateProblem = getDateProblem({ goalDate, noSitting: notice.noSitting, today });
   const bookedExam = isBookedExam({ details, kind: goal.kind });
@@ -249,6 +278,7 @@ export async function readPathOnboarding({
   const required = plannedSteps.filter((step) => isRequiredStep({ goal: stepGoal, step }));
   const setup = readSetup({ goal, plannedSteps, required, started, tailor, test });
   const { placement, steps } = setup;
+  const profileQuestions = toProfileQuestionsView({ locale, state: profileState });
   const quickTestMinutes = readQuickTestMinutes({ kind: goal.kind, placement });
 
   return {
@@ -275,10 +305,13 @@ export async function readPathOnboarding({
         earlierGoals,
         firstLesson,
         goal,
+        hold,
         pickedCountry: readPickedCountry(goal),
         plannedSteps,
+        profile: profileQuestions,
         required,
         testMinutes: readLevelTestMinutes({ goal, steps: plannedSteps }),
+        waitsForPlan,
       }),
       instrument,
       languageAim:
@@ -288,8 +321,8 @@ export async function readPathOnboarding({
               reasons: LANGUAGE_REASON_VIEWS,
             }
           : null,
-      planReadiness: planReadiness ?? { readingNotice: false, ready: false },
-      profile: toProfileQuestionsView({ locale, state: profileState }),
+      planReadiness: readiness,
+      profile: profileQuestions,
       quickTestMinutes,
       required: required.filter((step) => steps.includes(step)),
     },

@@ -4,6 +4,8 @@ import SwiftUI
 struct AppDependencies {
   let baseMapStore: BaseMapStore
   let brandRequestsStore: BrandRequestsStore
+  let skillTests: SkillTestStore
+  let peopleStore: PeopleStore
   let brandsStore: BrandsStore
   let buddyStore: BuddyStore
   let cache: AppCache
@@ -21,6 +23,7 @@ struct AppDependencies {
   let mindMapsStore: MindMapsStore
   let ownMindMapsStore: OwnMindMapsStore
   let onboardingStore: OnboardingStore
+  let passkeysStore: PasskeysStore
   let planStore: PlanStore
   let practiceStore: PracticeStore
   let progressStore: ProgressStore
@@ -30,7 +33,7 @@ struct AppDependencies {
   let studyRemindersStore: StudyRemindersStore
   let studySessionStore: StudySessionStore
   let subscriptionStore: AppStoreSubscriptionStore
-  let todayStore: TodayStore
+  let learnStore: LearnStore
   let tutorStore: TutorStore
   let voice: VoiceServices
   let readyLessonsStore: ReadyLessonsStore
@@ -44,7 +47,8 @@ struct AppDependencies {
       api: AccountAPI(clients: clients),
       credentialStore: SessionCredentialStore(),
       googleAuthentication: GoogleAuthenticationClient(),
-      buddyTabMemory: BuddyTabMemory(defaults: .standard))
+      buddyTabMemory: BuddyTabMemory(defaults: .standard),
+      lastLogin: LastLoginMemory(defaults: .standard))
     let codeLanguageAPI = CodeLanguageAPI(clients: clients)
     CodeLanguages.shared.connect { await codeLanguageAPI.fetch() }
 
@@ -74,6 +78,8 @@ struct AppDependencies {
     clients.baseMaps.connect { await baseMapStore.load($0) }
     brandRequestsStore = BrandRequestsStore(
       api: BrandRequestsAPI(clients: clients), cache: cache)
+    skillTests = SkillTestStore(clients: clients, cache: cache)
+    peopleStore = PeopleStore(api: PeopleAPI(clients: clients), cache: cache)
     brandsStore = BrandsStore(
       api: BrandsAPI(clients: clients), language: currentCourseCatalogLanguage(), cache: cache)
     buddyStore = BuddyStore(api: buddyAPI ?? BuddyAPI(clients: clients), cache: cache)
@@ -97,11 +103,11 @@ struct AppDependencies {
       api: SettingsAPI(clients: clients, moments: moments), cache: cache)
     self.settingsStore = settingsStore
     let studyAPI = StudyAPI(clients: clients, moments: moments)
-    let todayStore = TodayStore(api: studyAPI, cache: cache)
-    self.todayStore = todayStore
+    let learnStore = LearnStore(api: studyAPI, cache: cache)
+    self.learnStore = learnStore
     onboardingMissionsStore = OnboardingMissionsStore(
-      api: OnboardingMissionsAPI(clients: clients), cache: cache, today: todayStore)
-    let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, today: todayStore)
+      api: OnboardingMissionsAPI(clients: clients), cache: cache, home: learnStore)
+    let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, home: learnStore)
     self.studySessionStore = studySessionStore
     let savedLessonsStore = SavedLessonsStore(
       api: SavedLessonsAPI(clients: clients, moments: moments), cache: cache)
@@ -114,7 +120,7 @@ struct AppDependencies {
       saveReadingScript: { await learnerSummaryStore.setReadingScript($0, language: $1) },
       blockFinished: { studySessionStore.finished($1) },
       runStarting: { savedLessonsStore.runStarting(lessonId: $0) },
-      startStop: { await todayStore.start($0) })
+      startStop: { await learnStore.start($0) })
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)
@@ -122,6 +128,7 @@ struct AppDependencies {
       api: OwnMindMapsAPI(clients: clients, moments: moments), cache: cache)
     onboardingStore = OnboardingStore(
       clients: clients, cache: cache, session: session, moments: moments)
+    passkeysStore = PasskeysStore(api: PasskeysAPI(clients: clients), cache: cache)
     planStore = PlanStore(api: PlanAPI(clients: clients, moments: moments), cache: cache)
     practiceStore = PracticeStore(api: PracticeAPI(clients: clients), cache: cache)
     progressStore = ProgressStore(
@@ -151,6 +158,8 @@ extension View {
       self
       .environment(dependencies.baseMapStore)
       .environment(dependencies.brandRequestsStore)
+      .environment(dependencies.skillTests)
+      .environment(dependencies.peopleStore)
       .environment(dependencies.brandsStore)
       .environment(dependencies.buddyStore)
       .environment(dependencies.certificatesStore)
@@ -163,6 +172,7 @@ extension View {
       .environment(dependencies.learnerSummaryStore)
       .environment(dependencies.mindMapsStore)
       .environment(dependencies.ownMindMapsStore)
+      .environment(dependencies.passkeysStore)
       .environment(dependencies.planStore)
       .environment(dependencies.onboardingStore)
       .environment(dependencies.practiceStore)
@@ -175,7 +185,7 @@ extension View {
       .environment(PushNotifications.shared)
       .environment(dependencies.studySessionStore)
       .environment(dependencies.subscriptionStore)
-      .environment(dependencies.todayStore)
+      .environment(dependencies.learnStore)
       .environment(dependencies.tutorStore)
       .environment(dependencies.voice)
       .environment(dependencies.readyLessonsStore)

@@ -2,18 +2,16 @@ package com.zoonk.android.feature.story
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.home.StudiedDay
+import com.zoonk.android.feature.home.StudiedWeek
 import com.zoonk.android.feature.missions.current
 import com.zoonk.android.feature.missions.known
-import com.zoonk.android.feature.plan.PathStageView
-import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.stopStatus
 import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.session.toStopKind
-import com.zoonk.android.feature.today.StudiedDay
-import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.Belt
@@ -34,6 +32,8 @@ import com.zoonk.api.models.StudyStoryBeatDone
 import com.zoonk.api.models.StudyStoryBeatDuelOutcome
 import com.zoonk.api.models.StudyStoryBeatMilestone
 import com.zoonk.api.models.StudyStoryBeatStageWon
+import com.zoonk.api.models.StudyStoryStage
+import com.zoonk.api.models.StudyStoryStageEnd
 import com.zoonk.api.models.StudyStoryStop
 import com.zoonk.api.models.StudyStoryWonStage
 import com.zoonk.api.models.StudyWeekBeat
@@ -57,14 +57,10 @@ sealed interface StoryBeat {
         val netScore: Long? = null,
         val marks: List<AnswerMark>? = null,
         val mistakesFixed: Int = 0,
-        /** The stage the activity belongs to, as it stands after it; null outside a goal's path. */
-        val stage: PathStageView? = null,
-        /** The stage's lessons done before this activity. */
-        val stageBefore: Int = 0,
-    ) : StoryBeat {
-        /** A lesson that moved its stage on shows the stage. */
-        val movedStage: Boolean get() = stage != null && stage.lessonsDone > stageBefore
-    }
+        val stage: StudyStoryStage? = null,
+        /** The review was one the learner asked for when lessons felt too hard. */
+        val easier: Boolean = false,
+    ) : StoryBeat
 
     data class DuelOutcome(
         override val id: String,
@@ -141,6 +137,7 @@ sealed interface StoryBeat {
         val lessonsDone: Int,
         val brainPower: Long,
         val nextKind: StopKind?,
+        val stage: StudyStoryStageEnd? = null,
     ) : StoryBeat
 
     /** A stage of the plan completed by a practice, a call or its last lesson; a fight's win has its own showdown. */
@@ -314,6 +311,7 @@ private fun StudyStoryBeatBlock.toBeat(): StoryBeat.Block =
         lessonsDone = lessonsDone.toInt(),
         brainPower = brainPower,
         nextKind = nextKind?.toStopKind(),
+        stage = stage,
     )
 
 private fun StudyStoryBeatStageWon.toBeat() = StoryBeat.StageWon(id, WonPathStage(number, lessonsDone.toInt(), brainPower, next?.toNext()))
@@ -328,6 +326,7 @@ fun CompletedLanguageConversation.ending(): StoryBeat? {
             lessonsDone = block.lessonsDone.toInt(),
             brainPower = block.brainPower,
             nextKind = block.nextKind?.toStopKind(),
+            stage = block.stage,
         )
     }
 }
@@ -360,8 +359,8 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
                 }
             },
         mistakesFixed = mistakesFixed?.toInt() ?: 0,
-        stage = stage?.toView(),
-        stageBefore = stage?.before?.toInt() ?: 0,
+        stage = stage,
+        easier = easier == true,
     )
 }
 
@@ -520,7 +519,7 @@ fun LibraryLessonCompletion.storyBeats(
 }
 
 /**
- * The onboarding missions a write finished ([OnboardingMissions.finished]), one screen each, with the mission Today's
+ * The onboarding missions a write finished ([OnboardingMissions.finished]), one screen each, with the mission Learn's
  * row goes on to ([current]). Only a write's own answer names them, so a read never plays one.
  */
 fun OnboardingMissions?.doneBeats(id: String): List<StoryBeat.MissionDone> {

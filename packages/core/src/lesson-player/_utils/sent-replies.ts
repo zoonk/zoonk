@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { writeSentReply } from "../../player/contracts/sent-reply";
 import { lessonStepAnswerSchema } from "../contract";
@@ -31,7 +31,7 @@ export async function loadSentReplies({
     columns: { answer: true, stepId: true },
     orderBy: { answeredAt: "asc" },
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       answeredAt: { gte: since },
       isCorrect: true,
       step: { id: { ne: row.id }, kind: "reply", lessonId: row.lessonId },
@@ -60,7 +60,7 @@ export async function loadSentReplies({
       }
 
       const exercise = withTileWords({ exercise: step.exercise, lesson: row.lesson });
-      const sent = writeSentReply({ arrangedWords: answer.arrangedWords, exercise });
+      const sent = writeSentReply({ arrangedWords: answer.arrangedWords, exercise })?.text;
 
       return sent ? [[step.exercise.sentence.sentence, sent] as const] : [];
     }),

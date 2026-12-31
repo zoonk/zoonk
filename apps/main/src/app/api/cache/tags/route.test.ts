@@ -48,6 +48,33 @@ describe("course cache notifications", () => {
     expect(revalidateTag).toHaveBeenCalledWith("exam-blueprint:abc", { expire: 0 });
   });
 
+  it("drops the resized copies of every deleted picture", async () => {
+    vi.stubEnv("APP_CACHE_SECRET", "expected");
+    const dangerouslyDeleteBySrcImage = vi.fn(async (_urls: string[]) => null);
+
+    // Where Vercel puts what its functions can call.
+    vi.stubGlobal(Symbol.for("@vercel/request-context") as unknown as string, {
+      get: () => ({ purge: { dangerouslyDeleteBySrcImage } }),
+    });
+
+    const pictures = Array.from({ length: 20 }, (_, index) => `https://store.test/${index}.webp`);
+
+    const response = await postCacheTags(
+      new Request("http://main/api/cache/tags", {
+        body: JSON.stringify({ pictures, tags: ["catalog-courses"] }),
+        headers: { "x-app-cache-secret": "expected" },
+        method: "POST",
+      }),
+    );
+
+    vi.unstubAllGlobals();
+
+    const dropped = dangerouslyDeleteBySrcImage.mock.calls.flatMap(([urls]) => urls);
+
+    expect(response.status).toBe(200);
+    expect(dropped).toStrictEqual(pictures);
+  });
+
   it.each(["user-progress:abc"])("rejects %s", async (tag) => {
     vi.stubEnv("APP_CACHE_SECRET", "expected");
 

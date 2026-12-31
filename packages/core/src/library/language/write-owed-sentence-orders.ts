@@ -40,6 +40,7 @@ class SentencesChangedError extends Error {
   override name = "SentencesChangedError";
 }
 
+/** The sentences learners arrange: a text they only read (a choice screen's) has no other order. */
 async function readSentences(client: TransactionClient, lessonId: string): Promise<OwedSentence[]> {
   const rows = await client.query.lessonSentences.findMany({
     columns: {
@@ -49,7 +50,7 @@ async function readSentences(client: TransactionClient, lessonId: string): Promi
       translationDistractors: true,
     },
     orderBy: { position: "asc" },
-    where: { lessonId },
+    where: { lessonId, sentence: { NOT: { librarySteps: { kind: "multipleChoice", lessonId } } } },
     with: { sentence: { columns: { sentence: true } } },
   });
 

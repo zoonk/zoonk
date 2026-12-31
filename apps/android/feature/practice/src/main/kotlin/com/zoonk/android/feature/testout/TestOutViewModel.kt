@@ -10,11 +10,11 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionClock
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.FinishedChapter

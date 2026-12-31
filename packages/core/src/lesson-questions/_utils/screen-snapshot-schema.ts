@@ -31,7 +31,7 @@ const lessonScopeSnapshotSchema = z.object({
     .object({
       correctAnswer: z.string().nullable(),
       feedback: z.string().nullable(),
-      isCorrect: z.boolean(),
+      isCorrect: z.boolean().nullable(),
       selectedAnswer: z.string(),
     })
     .nullable()

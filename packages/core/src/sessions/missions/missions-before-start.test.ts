@@ -87,12 +87,12 @@ function answerWord({
   });
 }
 
-describe("an activity done from Today before the learner starts the day", () => {
+describe("an activity done from Learn before the learner starts the day", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: SESSION_NOW, toFake: ["Date"] });
   });
 
-  it("credits a question to the buddy to the day Today showed", async () => {
+  it("credits a question to the buddy to the day Learn showed", async () => {
     const [{ goal, user }, { lesson }] = await Promise.all([
       languageGoalFixture(),
       playableLessonFixture(),

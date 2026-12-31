@@ -29,10 +29,10 @@ import com.zoonk.android.feature.onboarding.levelWords
 import com.zoonk.android.feature.onboarding.start.UnderstoodRows
 import com.zoonk.android.feature.onboarding.start.facts
 import com.zoonk.android.feature.onboarding.start.text
-import com.zoonk.android.feature.plan.CEFR_LEVELS
-import com.zoonk.android.feature.plan.levelRangeFacts
-import com.zoonk.android.feature.plan.levelTestName
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.feature.stages.CEFR_LEVELS
+import com.zoonk.android.feature.stages.levelRangeFacts
+import com.zoonk.android.feature.stages.levelTestName
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -167,11 +167,11 @@ internal fun PlanSoFar(
 
     BoxWithConstraints {
         val labelWidth = minOf(widest, (maxWidth - pageMargin() * 2) / 2)
-        Column(
+        PageSection(
+            stringResource(R.string.onboarding_plan_so_far),
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SectionHeader(stringResource(R.string.onboarding_plan_so_far))
             facts.forEachIndexed { index, fact ->
                 if (index > 0) HorizontalDivider()
                 Row(

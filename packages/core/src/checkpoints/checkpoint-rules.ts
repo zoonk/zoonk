@@ -68,25 +68,25 @@ export function selectCheckpointItems({
 
 type FightLesson = Pick<
   PathItem,
-  "chapterId" | "id" | "kind" | "lessonId" | "lessons" | "skillId" | "stage"
+  "chapterId" | "id" | "kind" | "lessonId" | "lessons" | "skillId" | "stageId"
 >;
 
 /**
- * Leaves out a skill whose first lessons come after the fight's stage, so it never asks what nobody
+ * Leaves out a skill whose first lessons come after the stage the fight follows, so it never asks what nobody
  * taught yet, unless that's every skill it could ask about.
  */
 export function listTaughtSkills({
   graphSkills,
   items,
   skillIds,
-  stage,
+  stageId,
 }: {
   graphSkills: readonly { lessons: number; skillId: string }[];
   items: readonly FightLesson[];
   skillIds: readonly string[];
-  stage: number | null;
+  stageId: number | null;
 }): string[] {
-  const after = new Set(items.slice(items.findLastIndex((item) => item.stage === stage) + 1));
+  const after = new Set(items.slice(items.findLastIndex((item) => item.stageId === stageId) + 1));
   const core = listCoreLessonItems({ graphSkills, items });
 
   const taught = skillIds.filter(
@@ -128,6 +128,10 @@ export type ChallengeQuestionWrite = {
   skillIds: string[];
   target: number;
 };
+
+export function countWrittenQuestions(writes: readonly ChallengeQuestionWrite[]): number {
+  return writes.reduce((sum, write) => sum + write.questionsPerSkill * write.skillIds.length, 0);
+}
 
 /** Input order breaks ties between equally short skills. */
 export function planChallengeWrites(

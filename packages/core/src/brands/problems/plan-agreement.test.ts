@@ -40,7 +40,7 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
 
   await Promise.all([
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({
         challenge: randomUUID(),
         hostname: ownDomain,

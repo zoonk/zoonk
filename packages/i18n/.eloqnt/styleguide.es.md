@@ -58,7 +58,7 @@
 - “passkey”: “llave de acceso”, never “clave de acceso”, which is a password
 - “jobs” (a company's openings): “empleos”; one opening: “vacante”; “apply”: “postularse”, not “solicitar” or “aplicar”
 - A person's “own Zoonk plan”, beside a company's: “el propio plan de Zoonk de cada persona”; “support ticket”: “ticket”, never “solicitud”, which is an application
-- On a company's bill, “finished lesson”: “lección completada”; “AI usage”: “uso de IA”; “billing month”: “mes de facturación”
+- On a company's bill, “completed lesson”: “lección completada”; “AI usage”: “uso de IA”; “billing month”: “mes de facturación”
 
 ## Feature names and states
 

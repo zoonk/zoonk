@@ -38,7 +38,9 @@ export function CertificateFields({
     {
       key: "title",
       label: t({
-        description: "Label of a field: what a certificate is for, such as First aid.",
+        description:
+          "[certificate-subject] Label of a field: what a certificate is for, such as First aid.",
+        id: "certificateSubject",
         message: "What it is",
       }),
     },

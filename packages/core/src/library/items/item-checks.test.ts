@@ -36,6 +36,12 @@ const multipleChoice: MultipleChoice = {
 };
 
 describe(checkItem, () => {
+  it("rejects a formula with a lost backslash even inside math delimiters", () => {
+    const item = { ...multipleChoice, context: "The angle is $\frac{π}{2}$." };
+
+    expect(checkItem({ item, language: "en" })).toContain("A control character breaks the text.");
+  });
+
   it("refuses a source credit in the alt text of a question's picture", () => {
     const item = {
       ...multipleChoice,

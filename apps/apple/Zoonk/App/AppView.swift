@@ -6,7 +6,7 @@ struct AppView: View {
   @Environment(BuddyStore.self) private var buddy
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(MessageLanguage.self) private var messageLanguage
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(PushNotifications.self) private var notifications
   @Environment(SessionStore.self) private var session
   @Environment(StudyRemindersStore.self) private var reminders
@@ -38,6 +38,7 @@ struct AppView: View {
         }
       }
       .task(id: session.account?.user.id) {
+        reminders.finishPush()
         await messageLanguage.followApp()
       }
       // A purchase's alert is for the sign-in it was made for, even when it came while another
@@ -46,7 +47,7 @@ struct AppView: View {
         subscriptions.clearAlert()
       }
       .onChange(of: timeZone.identifier) {
-        today.today.invalidate()
+        home.learn.invalidate()
         learner.summary.invalidate()
         buddy.status.invalidate()
       }
@@ -73,6 +74,7 @@ struct AppView: View {
 
       Task {
         await session.reconcileSynchronizedCredential()
+        reminders.finishPush()
         await messageLanguage.followApp()
 
         await subscriptions.reconcileUnfinishedTransactions(

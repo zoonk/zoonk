@@ -86,7 +86,7 @@ export async function loadScreen(stepId: string) {
   }
 
   const [loaded, fixed] = await Promise.all([
-    loadStepToCheck({ row, saved: null }),
+    loadStepToCheck({ covered: false, row, saved: null, userId: null }),
     findFixedScreens({ screens: [row], startedAt: row.generatedAt }),
   ]);
 

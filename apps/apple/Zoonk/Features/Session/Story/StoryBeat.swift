@@ -30,7 +30,9 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let before: Int
     let stage: PathStage
 
-    private enum CodingKeys: String, CodingKey { case before }
+    var goalLessonsDone: Int?
+
+    private enum CodingKeys: String, CodingKey { case before, goalLessonsDone }
   }
 
   struct Done: Decodable, Hashable, Sendable {
@@ -43,9 +45,12 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     var marks: [Mark]?
     var mistakesFixed: Int?
     var stage: LessonStage?
+    /// The review was one the learner asked for when lessons felt too hard.
+    var easier: Bool?
 
     private enum CodingKeys: String, CodingKey {
-      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage
+      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage,
+        easier
     }
 
     /// A lesson that moved its stage on shows the stage; any other task, what it was.
@@ -67,8 +72,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let outcome: Outcome
     let passMark: Int
     let wins: Int?
-    /// The stage this win completed.
-    var completes: WonStage?
 
     var won: Bool { outcome == .won }
   }
@@ -155,6 +158,22 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
   /// A finished block of a goal's path.
   struct Block: Decodable, Hashable, Sendable {
+    struct End: Decodable, Hashable, Sendable {
+      struct Goal: Decodable, Hashable, Sendable {
+        let before: Double
+        let after: Double
+        let displayName: String
+        let kind: String
+        let level: String?
+      }
+
+      let goal: Goal
+      let number: Int
+      let road: Components.Schemas.Road
+    }
+
+    var stage: End?
+
     struct Stop: OmittableAPIContent, Hashable, Sendable {
       enum Status: String, Decodable, Sendable { case done, skipped, known }
 
@@ -279,7 +298,9 @@ extension StoryBeat: Decodable {
 
 extension StoryBeat.LessonStage {
   init(from decoder: any Decoder) throws {
-    before = try decoder.container(keyedBy: CodingKeys.self).decode(Int.self, forKey: .before)
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    before = try fields.decode(Int.self, forKey: .before)
+    goalLessonsDone = try fields.decodeIfPresent(Int.self, forKey: .goalLessonsDone)
     stage = try PathStage(from: decoder)
   }
 }
@@ -297,6 +318,7 @@ extension StoryBeat.Done {
       .compactMap(StoryBeat.Mark.init)
     mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
     stage = try fields.decodeIfPresent(StoryBeat.LessonStage.self, forKey: .stage)
+    easier = try fields.decodeIfPresent(Bool.self, forKey: .easier)
   }
 }
 

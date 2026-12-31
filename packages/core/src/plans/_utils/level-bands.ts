@@ -5,7 +5,7 @@ import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 
-export function getLevelFloor(level: OwnLevel | null): CourseLevel | null {
+export function getLevelFloor(level: CourseLevel | OwnLevel | null): CourseLevel | null {
   if (level === "intermediate" || level === "advanced") {
     return level;
   }

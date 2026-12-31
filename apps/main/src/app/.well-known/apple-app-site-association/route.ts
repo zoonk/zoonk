@@ -1,9 +1,8 @@
 import { APP_LINK_COMPONENTS } from "@/lib/app-links";
-
-const APP_IDS = ["CGXYKAQUT9.com.zoonk", "CGXYKAQUT9.com.zoonk.dev"];
+import { APPLE_APP_IDS } from "@zoonk/utils/apple-apps";
 
 export function GET() {
   return Response.json({
-    applinks: { details: [{ appIDs: APP_IDS, components: APP_LINK_COMPONENTS }] },
+    applinks: { details: [{ appIDs: APPLE_APP_IDS, components: APP_LINK_COMPONENTS }] },
   });
 }

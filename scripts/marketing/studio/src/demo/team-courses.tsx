@@ -115,7 +115,6 @@ function OwnStart() {
           defaultGoal=""
           error={null}
           goal={useGoalFieldAction({ onSend: ignore })}
-          hasAccount
           material={MATERIAL}
           signUpHref="#"
         />

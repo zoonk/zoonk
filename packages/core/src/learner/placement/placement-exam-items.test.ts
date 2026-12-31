@@ -28,7 +28,7 @@ async function examGoalFixture() {
 
   const [general] = await Promise.all([
     itemFixture({ content: choiceItemContent("A bus timetable?"), skillId: skill.id }),
-    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, stage: 1 }),
+    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, stageId: 1 }),
   ]);
 
   mockSession(user.id);
@@ -229,8 +229,8 @@ describe("placement questions for an exam goal", () => {
     const [ethicsItem] = await Promise.all([
       examItemFixture({ blueprintId: blueprint.id, skillId: ethics.id }),
       examItemFixture({ blueprintId: blueprint.id, skillId: civil.id }),
-      planItemFixture({ planId: plan.id, position: 0, skillId: civil.id, stage: 1 }),
-      planItemFixture({ planId: plan.id, position: 1, skillId: ethics.id, stage: 1 }),
+      planItemFixture({ planId: plan.id, position: 0, skillId: civil.id, stageId: 1 }),
+      planItemFixture({ planId: plan.id, position: 1, skillId: ethics.id, stageId: 1 }),
     ]);
 
     mockSession(user.id);

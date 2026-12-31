@@ -38,10 +38,12 @@ async function BusinessHero() {
           <Prop eager at={[238, 200, 195, 4]} name="economics" phone={[144, 112, 110, 4]} />
           <Piece
             eager
-            alt={t("Today’s lessons in a plan about a restaurant’s costs and prices.")}
+            alt={t(
+              "A few lessons of a plan about a restaurant’s costs and prices, the next one ready to start.",
+            )}
             at={[212, 380, 240]}
             layer={4}
-            name="planMistakes"
+            name="stageCosts"
             phone={[122, 210, 150]}
           />
           <Cast eager at={[458, -8, 224, 6]} name="zu-cheer" phone={[262, -4, 124, 6]} />
@@ -130,7 +132,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the Grow your business page, over today's lessons in a plan. <em> marks the part on its own line.",
+            "On the Grow your business page, over a few lessons of a plan. <em> marks the part on its own line.",
           message: "Your next step, <em>a few lessons at a time.</em>",
           values: { em },
         }),
@@ -138,14 +140,16 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
           "Tell us the step you’re on, like your first customers. Your plan gives you a few short lessons on what it takes.",
         ),
         scene: (
-          <Scene height={820} phone={560}>
+          <Scene height={820} phone={614}>
             <Piece
-              alt={t("Today’s lessons in a plan to find a business’s first customers.")}
+              alt={t(
+                "A few lessons of a plan to find a business’s first customers, the next one ready to start.",
+              )}
               at={[180, 110, 440, 3]}
-              name="planBusiness"
+              name="stageBusiness"
               phone={[40, 30, 320, 2]}
             />
-            <Cast at={[-30, 450, 250, -6]} layer={4} name="zu-happy" phone={[248, 392, 138, 6]} />
+            <Cast at={[-45, 460, 245, -6]} layer={4} name="zu-happy" phone={[248, 446, 138, 6]} />
           </Scene>
         ),
         tone: "blue",

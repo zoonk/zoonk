@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, db, matching, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
-import { claimUsageFor } from "../entitlements/claim-usage";
+import { findQuestionWritingRefusalFor } from "../entitlements/question-writing";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadQuestionBank } from "../library/items/load-question-bank";
@@ -18,6 +18,7 @@ import { type ChallengeQuestionsRequest } from "./challenge-questions";
 import { getFightQuestionSkills } from "./checkpoint-minutes";
 import {
   type ChallengeQuestionWrite,
+  countWrittenQuestions,
   listTaughtSkills,
   orderFightSkills,
   planChallengeWrites,
@@ -56,14 +57,14 @@ export async function loadFightSkillIds({
   items,
   lessonIds,
   settings,
-  stage,
+  stageId,
 }: {
   goal: Goal;
   graph: PlanGraph;
   items: readonly PathItem[];
   lessonIds: readonly string[];
   settings: PlanSettings;
-  stage: number | null;
+  stageId: number | null;
 }): Promise<string[]> {
   const rows =
     lessonIds.length > 0
@@ -82,7 +83,7 @@ export async function loadFightSkillIds({
     graphSkills: graph.skills,
     items,
     skillIds: kept.length > 0 ? kept : all,
-    stage,
+    stageId,
   });
 
   const { skillIds } = getFightQuestionSkills({
@@ -133,54 +134,29 @@ export function toKey(parts: readonly unknown[]): string {
   return sha256(JSON.stringify(parts)).slice(0, KEY_LENGTH);
 }
 
-async function claimWriting({
-  goalId,
-  planItemId,
-  userId,
-}: {
-  goalId: string;
-  planItemId: string;
-  userId: string;
-}): Promise<
-  | Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }>
-  | { holdId?: string; status: "allowed" }
-> {
-  const decision = await claimUsageFor({
-    kind: "assist",
-    subject: { goalId },
-    targetId: planItemId,
-    userId,
-  });
-
-  return decision.status === "allowed" || decision.status === "unauthorized"
-    ? decision
-    : { decision, status: "refused" };
-}
-
 export async function admitWriting({
   goal,
   key,
   platform,
-  targetId,
   writes,
-}: Pick<StopQuestions, "goal" | "platform" | "targetId"> & {
+}: Pick<StopQuestions, "goal" | "platform"> & {
   key: string;
   writes: ChallengeQuestionWrite[];
 }): Promise<ChallengeQuestionsRequest> {
-  const { userId } = goal;
-  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
+  const { id: goalId, userId } = goal;
 
-  if (claim.status !== "allowed") {
-    return claim;
+  const refusal = await findQuestionWritingRefusalFor({
+    goalId,
+    questions: countWrittenQuestions(writes),
+    userId,
+  });
+
+  if (refusal) {
+    return refusal;
   }
 
   return {
-    analytics: {
-      distinctId: userId,
-      goalId: goal.id,
-      ...(claim.holdId && { holdId: claim.holdId }),
-      platform,
-    },
+    analytics: { distinctId: userId, goalId, platform },
     key,
     quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
     status: "start",
@@ -194,7 +170,6 @@ export type StopQuestions = {
   platform: AnalyticsPlatform | null;
   skillIds: readonly string[];
   target: number;
-  targetId: string;
 };
 
 /** The questions a stop's fight or practice still needs written; `ready` when there's nothing to write. */
@@ -203,7 +178,6 @@ export async function planStopQuestions({
   platform,
   skillIds,
   target,
-  targetId,
 }: StopQuestions): Promise<ChallengeQuestionsRequest> {
   const written = await listWrittenSkills({ goal, skillIds });
 
@@ -232,7 +206,7 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  return admitWriting({ goal, key: toKey(written.toSorted()), platform, targetId, writes });
+  return admitWriting({ goal, key: toKey(written.toSorted()), platform, writes });
 }
 
 /**

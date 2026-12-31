@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type TransactionClient, db, sql, tables } from "@zoonk/db";
+import { type Milestone, type TransactionClient, db, tables } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import {
@@ -8,6 +8,7 @@ import {
 } from "../checkpoints/_utils/checkpoint-results";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
+import { listNumberedStages, listStageGroups, listStages } from "../plans/path/stages";
 import { LEARNING_DAY_WHERE } from "../progress/progress-metrics";
 import { type BrainPowerReward } from "./milestone-reward";
 import {
@@ -64,30 +65,40 @@ async function countFightsWon(userId: string, client: TransactionClient): Promis
   };
 }
 
-/** A language's path has no fights, so the stages the learner completed by studying stand for them. */
-async function countLanguageStages(
+/** A language's path has no fights, so the stages a call comes after, once studied, stand for one. */
+async function countLanguageGroups(
   userId: string,
   client: TransactionClient,
 ): Promise<StageCounts> {
-  const {
-    rows: [row],
-  } = await client.execute<StageCounts>(sql`
-    WITH stages AS (
-      SELECT bool_and(item.status <> 'todo')
-          AND bool_or(item.kind = 'lesson' AND item.status = 'done') AS complete,
-        max(item.position) = max(max(item.position)) OVER (PARTITION BY item.plan_id) AS final
-      FROM plan_items item
-      JOIN plans plan ON plan.id = item.plan_id
-      JOIN goals goal ON goal.id = plan.goal_id
-      WHERE goal.user_id = ${userId}::uuid AND goal.kind = 'language' AND item.stage IS NOT NULL
-      GROUP BY item.plan_id, item.stage
-    )
-    SELECT count(*) FILTER (WHERE complete AND final)::int AS "finalStages",
-      count(*) FILTER (WHERE complete)::int AS stages
-    FROM stages
-  `);
+  const plans = await client.query.plans.findMany({
+    columns: { id: true },
+    where: { goal: { kind: "language", userId } },
+    with: {
+      items: {
+        columns: { kind: true, lessons: true, stageId: true, status: true },
+        orderBy: { position: "asc" },
+      },
+    },
+  });
 
-  return row ?? { finalStages: 0, stages: 0 };
+  const groups = plans.map((plan) =>
+    listStageGroups(listStages(plan.items)).flatMap(({ closer, stages }) => {
+      const lessons = listNumberedStages(stages).flatMap((stage) => stage.lessons);
+
+      return lessons.length === 0
+        ? []
+        : [
+            closer?.status !== "todo" &&
+              lessons.some((item) => item.status === "done") &&
+              lessons.every((item) => item.status !== "todo"),
+          ];
+    }),
+  );
+
+  return {
+    finalStages: groups.filter((own) => own.at(-1)).length,
+    stages: groups.flat().filter(Boolean).length,
+  };
 }
 
 export async function loadMilestoneCounts(
@@ -96,7 +107,7 @@ export async function loadMilestoneCounts(
 ): Promise<MilestoneCounts> {
   const [fights, language, capsulesOpened, daysStudied] = await Promise.all([
     countFightsWon(userId, client),
-    countLanguageStages(userId, client),
+    countLanguageGroups(userId, client),
     client.query.learningEvents.findMany({
       columns: { id: true },
       limit: GLASSES_TARGETS.capsulesOpened,

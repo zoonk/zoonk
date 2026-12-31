@@ -4,7 +4,8 @@ import { type PlanItem, type TransactionClient, db } from "@zoonk/db";
 export type PlanItemRow = Pick<
   PlanItem,
   "chapterId" | "id" | "kind" | "lessonId" | "skillId" | "status" | "titleSnapshot"
->;
+> &
+  Partial<Pick<PlanItem, "lessons">>;
 
 export type GoalPlanSource = { graph: unknown; items: PlanItemRow[]; settings: unknown };
 
@@ -17,6 +18,7 @@ const SOURCE = {
         id: true,
         kind: true,
         lessonId: true,
+        lessons: true,
         skillId: true,
         status: true,
         titleSnapshot: true,

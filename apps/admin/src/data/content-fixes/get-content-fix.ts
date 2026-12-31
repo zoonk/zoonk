@@ -9,6 +9,7 @@ import {
 import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
 import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
 import { loadDrawing } from "@zoonk/core/library/drawings/load-lesson-drawing";
+import { toLessonIcon } from "@zoonk/core/library/icons/to-lesson-icon";
 import { type Filter, db, eq, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -104,6 +105,17 @@ function idsIn(value: unknown): string[] {
   return isJsonObject(value) ? Object.values(value).flatMap((entry) => idsIn(entry)) : [];
 }
 
+/** The icons a lesson's cover changes from and to, by id. */
+function coverIconIds(changes: readonly StoredChange[]): string[] {
+  return changes.flatMap((change) =>
+    change.model === "Lesson" && change.op === "set"
+      ? change.fields.flatMap(({ after, before, field }) =>
+          field === "iconId" ? idsIn([before, after]) : [],
+        )
+      : [],
+  );
+}
+
 /** The title of each chapter, lesson, skill and course a structure fix lists by id. */
 async function loadStructureNames(changes: readonly StoredChange[]): Promise<Map<string, string>> {
   const ids = [
@@ -195,9 +207,12 @@ async function loadPictures(changes: readonly StoredChange[]) {
     ),
   ];
 
-  const rewordedIcons = changes.flatMap((change) =>
-    change.model === "LessonIcon" && change.op === "set" ? [change.id] : [],
-  );
+  const shownIcons = [
+    ...coverIconIds(changes),
+    ...changes.flatMap((change) =>
+      change.model === "LessonIcon" && change.op === "set" ? [change.id] : [],
+    ),
+  ];
 
   const [assets, icons] = await Promise.all([
     ids.length > 0
@@ -206,17 +221,20 @@ async function loadPictures(changes: readonly StoredChange[]) {
           where: { id: { in: [...ids] } },
         })
       : [],
-    rewordedIcons.length > 0
+    shownIcons.length > 0
       ? db.query.lessonIcons.findMany({
-          columns: { id: true, url: true },
-          where: { id: { in: rewordedIcons } },
+          columns: { id: true, smallUrl: true, url: true },
+          where: { id: { in: shownIcons } },
         })
       : [],
   ]);
 
   return new Map([
     ...assets.map((asset) => [asset.id, asset] as const),
-    ...icons.flatMap(({ id, url }) => (url ? [[id, { alt: null, id, url }] as const] : [])),
+    ...icons.flatMap(({ id, ...urls }) => {
+      const url = toLessonIcon(urls)?.url;
+      return url ? [[id, { alt: null, id, url }] as const] : [];
+    }),
   ]);
 }
 

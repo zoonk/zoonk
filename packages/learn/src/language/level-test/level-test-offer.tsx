@@ -86,7 +86,7 @@ function OnboardingLevelTestOffer({
   );
 }
 
-/** The Plan offers the test alone or beside a test-out. */
+/** Full plan offers the test alone or beside a test-out. */
 export function LevelTestOfferStep({
   analytics,
   offer,

@@ -22,7 +22,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { FileTextIcon, GitBranchIcon, GlobeIcon, type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { DashboardFrame, Face, ProblemBox } from "./brand-frame";
+import { CourseBox, DashboardFrame, Face } from "./brand-frame";
 
 function Head({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
@@ -241,7 +241,7 @@ export function NewCoursePage() {
   return (
     <DashboardFrame current="courses">
       <Head>{t("New course")}</Head>
-      <ProblemBox
+      <CourseBox
         example={t({
           description: "Finishes “People will be able to”, as an example of a course to ask for.",
           message: "schedule meetings across time zones…",

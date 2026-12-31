@@ -2,6 +2,7 @@
 
 import { type SavedMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 import { NetworkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -16,7 +17,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { FactSegments } from "../_components/task-meta";
 import { SavedBookmarkIcon } from "../saves/save-button";
 import { buildStudyHref } from "./_utils/mind-map-urls";
 import { type MindMapsPage, type MindMapsPageChapter } from "./_utils/mind-maps-page";
