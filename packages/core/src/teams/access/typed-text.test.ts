@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
-import { signedInAs } from "../_test-utils/sign-in";
+import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { getMyCompanies } from "../company/my-companies";
 import { openCompany } from "../company/open-company";
@@ -26,7 +25,7 @@ async function pasteList({ address: company, as }: TeamsWorld) {
 
 async function joinByLink(world: TeamsWorld): Promise<string | undefined> {
   const { path } = await get(world, { capability: makeJoinLink, sent: { maxPeople: 5 } });
-  const { id: userId } = await userFixture();
+  const { id: userId } = await provenUser();
   const token = path.slice("/j/".length);
   await signedInAs(userId, () => joinWithLink({ locale: "en", name: TYPED, token }));
   const person = await world.db.query.teamsPeople.findFirst({ where: { userId } });
@@ -41,7 +40,7 @@ describe("a null character in what somebody sends", () => {
     await expect(pasteList(world)).resolves.toMatchObject({ data: { added: [{ name: KEPT }] } });
     await expect(joinByLink(world)).resolves.toBe(KEPT);
 
-    const { id: userId } = await userFixture();
+    const { id: userId } = await provenUser();
     const company = `Finch\u0000 ${randomUUID()}`;
 
     const opened = await signedInAs(userId, () =>

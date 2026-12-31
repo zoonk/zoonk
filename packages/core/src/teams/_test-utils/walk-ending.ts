@@ -8,6 +8,7 @@ import { undoLot } from "../joining/_utils/undo-lot";
 import { joinByDomain } from "../joining/ask-to-join";
 import { authorizePayer } from "../money/change-plan";
 import { bringBack, endStay, openStay } from "../people/stays";
+import { anEmail } from "./an-email";
 import { deleteAccount } from "./delete-account";
 import { type EndingCase, endsAtOnce } from "./ending-cases";
 import { CARD_CENTS } from "./model-plans";
@@ -55,7 +56,10 @@ async function makeEndingWorld() {
     signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Zoe" }));
 
   const letKimIn = async () => {
-    await client.insert(tables.teamsPeople).values({ approvedAt: new Date(), name: "Kim" });
+    await client
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: new Date(), email: anEmail(), name: "Kim" });
+
     await run((given) => openStay(...given), "Kim");
   };
 
@@ -63,7 +67,7 @@ async function makeEndingWorld() {
 
   const undoImport = async () => {
     const added = [await findPerson("Kim")];
-    const made = { ...NOTHING_MADE, added };
+    const made = { ...NOTHING_MADE, added, addedCount: 1 };
     const now = new Date();
     await db.transaction((tx) => undoLot(tx, { made, now, organizationId, since: now, size: 100 }));
   };

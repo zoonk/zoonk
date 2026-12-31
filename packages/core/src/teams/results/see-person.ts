@@ -1,7 +1,8 @@
 import { type TeamsProof, asc, desc, db as everyCompany } from "@zoonk/db";
-import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import "server-only";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
@@ -10,6 +11,7 @@ import { byName } from "../people/_utils/by-name";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getProofFile } from "../proof/_utils/proof-file";
 import { findWhatWaits } from "../work/give-missing";
 import { toState, workStateSchema } from "./_utils/work-state";
@@ -28,6 +30,7 @@ const workSchema = z.object({
   kind: z.enum(KINDS),
   language: z.string().nullable(),
   passed: z.enum(["notYet", "passed"]).nullable(),
+  picture: lessonIconSchema.nullable(),
   state: workStateSchema,
   title: z.string().nullable(),
 });
@@ -37,6 +40,7 @@ const waitSchema = workSchema.pick({
   isRequired: true,
   kind: true,
   language: true,
+  picture: true,
   title: true,
 });
 
@@ -82,10 +86,14 @@ async function readWaits(
     columns: { id: true, language: true, words: true },
     where: { id: { in: waits.map(({ assignmentId }) => assignmentId) } },
     with: {
-      situation: { columns: { title: true } },
-      training: { columns: { cardId: true, title: true } },
+      situation: { columns: { ...PICTURED_SITUATION, title: true } },
+      training: { columns: { ...PICTURED_TRAINING, title: true } },
     },
   });
+
+  const pictureOf = await readPictures(
+    assignments.flatMap(({ situation, training }) => [training, situation]),
+  );
 
   const byId = new Map(assignments.map((assignment) => [assignment.id, assignment]));
 
@@ -99,6 +107,7 @@ async function readWaits(
             isRequired: Boolean(given.training?.cardId),
             kind,
             language: given.language,
+            picture: pictureOf(given.training, given.situation),
             title: given.training?.title ?? given.situation?.title ?? given.words,
           },
         ]
@@ -165,8 +174,8 @@ export const seePerson = defineTeamsRead({
             columns: { forEveryone: true, language: true, pathId: true, words: true },
             with: { targets: { where: { personId } } },
           },
-          situation: { columns: { title: true } },
-          training: { columns: { cardId: true, title: true } },
+          situation: { columns: { ...PICTURED_SITUATION, title: true } },
+          training: { columns: { ...PICTURED_TRAINING, title: true } },
         },
       }),
       client.query.teamsShownPractices.findMany({
@@ -193,6 +202,10 @@ export const seePerson = defineTeamsRead({
 
     const { organizationId } = actor;
     const waits = await readWaits(client, { now, organizationId, person, today });
+
+    const pictureOf = await readPictures(
+      works.flatMap(({ situation, training }) => [training, situation]),
+    );
 
     // One that ended is still what somebody typed from an old list, so it says until when it was good.
     const kept = proofs.filter(
@@ -232,6 +245,7 @@ export const seePerson = defineTeamsRead({
           kind,
           language: assignment.language,
           passed: result,
+          picture: pictureOf(training, situation),
           state: toState([work]),
           title: training?.title ?? situation?.title ?? assignment.words,
         })),

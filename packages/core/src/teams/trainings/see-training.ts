@@ -1,6 +1,7 @@
 import { asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
@@ -8,6 +9,7 @@ import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
+import { readPictures } from "../pictures/read-pictures";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { findLaw } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
@@ -70,6 +72,7 @@ export const seeTraining = defineTeamsRead({
     }),
     notYet: reasonSchema.nullable(),
     official: z.array(z.object({ title: z.string(), url: z.string().nullable() })).nullable(),
+    picture: lessonIconSchema.nullable(),
     points: z.object({ all: z.int(), leftOut: z.int() }),
     policy: policySchema,
     questions: z.array(questionSchema),
@@ -93,7 +96,7 @@ export const seeTraining = defineTeamsRead({
           editions: EDITIONS_IN_ORDER,
           keeper: { columns: { id: true, name: true } },
           policy: true,
-          situation: { columns: { id: true, state: true, title: true } },
+          situation: { columns: { id: true, readyId: true, state: true, title: true } },
         },
       }),
       findWhatsLeft(db, { organizationId, trainingId }),
@@ -163,6 +166,7 @@ export const seeTraining = defineTeamsRead({
     const counts = new Map(points.map(({ count, state }) => [state, count]));
     const { id, isOpen, keeper, situation, state, title, version } = training;
     const law = findLaw(company, training);
+    const pictureOf = await readPictures([training, situation]);
 
     return {
       documents: documents.map((document) => ({
@@ -206,6 +210,7 @@ export const seeTraining = defineTeamsRead({
       },
       notYet: findNotYet(left),
       official: words !== "" && documents.length === 0 ? official : null,
+      picture: pictureOf(training),
       points: {
         all: points.reduce((sum, { count }) => sum + count, 0),
         leftOut: counts.get("leftOut") ?? 0,
@@ -223,6 +228,7 @@ export const seeTraining = defineTeamsRead({
         id: situation.id,
         isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
         isTested: situation.state === "ready",
+        picture: pictureOf(situation),
         title: situation.title,
       },
       state,

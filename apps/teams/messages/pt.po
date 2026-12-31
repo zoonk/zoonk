@@ -179,9 +179,11 @@ msgstr "Ninguém aqui"
 
 #. [navigation-action] Goes to a list's next page.
 #. [navigation-action] Leads to the next people of a long list.
+#. [navigation-action] Beside a sentence somebody finished, such as “Our team needs to handle refunds”: goes on to what it could be, before anything is made or paid.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
+#: src/components/look/need-field-parts.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Próximo"
@@ -785,7 +787,6 @@ msgstr "Traga sua equipe"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/people/link/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(steps)/send/page.tsx
-#: src/components/hears/use-tell-sent.tsx
 msgctxt "mYZMh5"
 msgid "Send a link"
 msgstr "Enviar um link"
@@ -910,6 +911,12 @@ msgctxt "4IVFWL"
 msgid "Go to Today"
 msgstr "Ir para Hoje"
 
+#. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
+#: src/app/[lang]/(app)/i/[token]/page.tsx
+msgctxt "YdFUW6"
+msgid "This invitation is for {email}"
+msgstr ""
+
 #. Title of the page a link in a group chat opens.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
 msgctxt "PEe7iD"
@@ -921,11 +928,18 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "Entrar na empresa {company}"
 
-#. On the page a company's link opens, for somebody who may have no email from work.
+#. On the page a company's link opens. {domain} is what the company's emails end with, such as finch.com.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
-msgctxt "ZjaYxx"
-msgid "Log in with Google, Apple or any email of your own."
-msgstr "Entre com Google, Apple ou qualquer e-mail seu."
+#: src/components/join/use-join.ts
+msgctxt "h-5rpY"
+msgid "Log in with your {domain} email"
+msgstr ""
+
+#. On the page a company's link opens, for a company whose emails can end with anything.
+#: src/app/[lang]/(app)/j/[token]/page.tsx
+msgctxt "DzOwJk"
+msgid "Log in with the email you use at work"
+msgstr ""
 
 #: src/app/[lang]/(app)/layout.tsx
 #: src/components/billing/limit-row.tsx
@@ -1272,8 +1286,6 @@ msgstr "Adicionar chave de acesso"
 #. [pass-option] Answers a question with yes or no.
 #: src/components/approve/decision-bar.tsx
 #: src/components/lesson/did-it-help.tsx
-#: src/components/people/same-people.tsx
-#: src/components/people/same-person-question.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "oUWADl"
 msgid "No"
@@ -2107,6 +2119,7 @@ msgstr "É de lá que tiramos o nome, o logo e a cor da sua empresa."
 
 #. The empty field's example of somebody's email at work.
 #: src/components/company/work-email.tsx
+#: src/components/people/need-emails.tsx
 msgctxt "VvR2rk"
 msgid "you@company.com"
 msgstr "voce@empresa.com"
@@ -3056,6 +3069,7 @@ msgid "Our team needs"
 msgstr "Nossa equipe precisa de"
 
 #: src/components/courses/new-course.tsx
+#: src/components/look/need-field-parts.tsx
 msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "Adicionar um arquivo"
@@ -3642,12 +3656,6 @@ msgctxt "yaE-yX"
 msgid "{count, plural, one {# person has it already} other {# people have it already}}"
 msgstr "{count, plural, one {# pessoa já tem} other {# pessoas já têm}}"
 
-#. Under who gets a course, before it's given. {names} are the ones among them who haven't come in and have no email.
-#: src/components/give/give-notes.tsx
-msgctxt "Dqa0up"
-msgid "{count, plural, one {{names} has no email here, and finds it once they come in with your link} other {{names} have no email here, and find it once they come in with your link}}"
-msgstr "{count, plural, one {{names} não tem e-mail aqui e vai encontrar tudo quando entrar pelo seu link} other {{names} não têm e-mail aqui e vão encontrar tudo quando entrarem pelo seu link}}"
-
 #. A field: something to do at work.
 #: src/components/give/give-what.tsx
 #: src/components/path/row-fields.tsx
@@ -3983,6 +3991,7 @@ msgstr "Dispensado"
 #. [completion-status] Where somebody is in something they were given: they finished it.
 #: src/components/given/given-lessons.tsx
 #: src/components/given/my-courses.tsx
+#: src/components/look/month-road.tsx
 #: src/components/practice/call-goals.tsx
 #: src/components/practice/practice-parts.tsx
 #: src/components/required/duties.tsx
@@ -4186,12 +4195,6 @@ msgstr "Horário de trabalho"
 msgctxt "15bRzN"
 msgid "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}"
 msgstr "{count, plural, one {O e-mail sai {when}} other {Os e-mails saem {when}}}"
-
-#. After something was given or written to people of a company. {names} are the ones nothing we write reaches.
-#: src/components/hears/use-tell-sent.tsx
-msgctxt "hGAJe0"
-msgid "No email here: {names}"
-msgstr "Sem e-mail aqui: {names}"
 
 #. On the teams' site: a company asks for training on any subject. <em> marks the part on its own line.
 #. On the page about courses: a company asks for training on any subject. <em> marks the part on its own line.
@@ -4441,6 +4444,12 @@ msgctxt "_i4ILf"
 msgid "Minutes for payroll"
 msgstr "Minutos para a folha de pagamento"
 
+#. Where somebody asks to join a company's training. {company} is its name, and {email} the one they logged in with.
+#: src/components/join/email-seen.tsx
+msgctxt "tRdwHy"
+msgid "{company} sees the email you log in with: {email}"
+msgstr ""
+
 #: src/components/join/invitation-screen.tsx
 #: src/components/join/use-join.ts
 msgctxt "UvMMs-"
@@ -4470,11 +4479,6 @@ msgstr "{name} convidou você para a equipe {team}"
 msgctxt "AFJmdv"
 msgid "{name} invited you"
 msgstr "{name} convidou você"
-
-#: src/components/join/invitation-screen.tsx
-msgctxt "aK9sUS"
-msgid "You’re logged in as {email}."
-msgstr "Você entrou como {email}."
 
 #: src/components/join/link-ended.tsx
 #: src/components/site-header.tsx
@@ -4522,6 +4526,11 @@ msgstr "Receber um novo por e-mail"
 msgctxt "Ja_v1F"
 msgid "There’s a newer link in your email"
 msgstr "Tem um link mais novo no seu e-mail"
+
+#: src/components/join/other-account.tsx
+msgctxt "aK9sUS"
+msgid "You’re logged in as {email}."
+msgstr "Você entrou como {email}."
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -5637,11 +5646,11 @@ msgctxt "mB2cWx"
 msgid "What you learn for yourself"
 msgstr "O que você aprende por conta própria"
 
-#. Under what somebody learns for themselves, on their last day at a company: they keep it.
+#. Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.
 #: src/components/leaving/leaving.tsx
-msgctxt "hWA3zn"
-msgid "It stays yours"
-msgstr "Continua sendo seu"
+msgctxt "Tbu9vj"
+msgid "You log in with {email}. Add a passkey, and you can without it."
+msgstr ""
 
 #. Title of what a company keeps when somebody leaves it.
 #: src/components/leaving/leaving.tsx
@@ -5670,7 +5679,6 @@ msgstr "Isso te ajudou?"
 #. [pass-option] How much a team knows of a subject: all they need.
 #: src/components/lesson/did-it-help.tsx
 #: src/components/path/round-tick.tsx
-#: src/components/people/same-people.tsx
 #: src/components/results/results.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "a5msuh"
@@ -5872,6 +5880,24 @@ msgstr "Quais equipes"
 msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "Algumas equipes"
+
+#. Somebody's own words in quotation marks. {words} is a sentence such as “It’s too expensive.”
+#: src/components/look/practice-face.tsx
+msgctxt "xzyLv5"
+msgid "“{words}”"
+msgstr ""
+
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
+#: src/components/look/thing-head.tsx
+msgctxt "boNMn9"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}"
+msgstr ""
+
+#. Under a course's name: how many of its people have finished it. The first number is large.
+#: src/components/look/thing-head.tsx
+msgctxt "9Htyxq"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}"
+msgstr ""
 
 #. Over a slider that sets how many people a team has, at its start.
 #: src/components/month-card.tsx
@@ -6426,6 +6452,12 @@ msgctxt "GUh7sN"
 msgid "Whether somebody is under 18, where a law asks"
 msgstr "Se a pessoa tem menos de 18 anos, quando a lei pede"
 
+#. In the list of what a company sees about each person.
+#: src/components/pages/privacy-page.tsx
+msgctxt "LQ4yEB"
+msgid "The email each person logs in with"
+msgstr "O e-mail com que cada pessoa entra na conta"
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -6518,9 +6550,9 @@ msgstr "Podemos usar isso para decidir uma promoção?"
 
 #. Answers “Could someone in our IT open a person’s practice?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "zMtm2n"
-msgid "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can join with an email of their own instead."
-msgstr "Nenhuma página nossa mostra isso. Quem administra o e-mail da empresa poderia entrar na conta de alguém, como em qualquer ferramenta de trabalho. Por isso, cada pessoa pode usar um e-mail próprio para participar."
+msgctxt "_uZqpm"
+msgid "No page of ours shows it. But people log in with their work email, so whoever runs that email could log in as somebody, as with any tool at work."
+msgstr "Nenhuma página nossa mostra isso. Mas cada pessoa entra com o e-mail do trabalho, então quem administra esse e-mail poderia entrar na conta de alguém, como em qualquer ferramenta de trabalho."
 
 #. Asks whether the people who run a company's computers could read what someone practiced.
 #: src/components/pages/privacy-page.tsx
@@ -6566,9 +6598,9 @@ msgstr "Onde nossos dados ficam guardados?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "Tp8b4J"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
-msgstr "Seus cursos fecham para a pessoa no dia em que você remove ela. O que ela concluiu e os comprovantes ficam com você até você apagar, e a gente avisa quais deles uma lei ainda exige. O que ela respondeu e praticou é apagado 30 dias depois. Ela pode abrir os certificados enquanto você guardar os comprovantes, e fica com os que salvar e com tudo o que aprendeu por conta própria."
+msgctxt "V-MRLq"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first."
+msgstr "Seus cursos fecham para a pessoa no dia em que você remove ela. O que ela concluiu e os comprovantes ficam com você até você apagar, e a gente avisa quais deles uma lei ainda exige. O que ela respondeu e praticou é apagado 30 dias depois. Ela pode abrir os certificados enquanto você guardar os comprovantes, e fica com os que salvar. O que ela aprendeu por conta própria fica na conta dela, que abre com o e-mail do trabalho, então ela pode perder a conta quando você fechar esse e-mail, a não ser que antes adicione uma chave de acesso."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7287,10 +7319,9 @@ msgid "Send a link to your group chat"
 msgstr "Envie um link no grupo da equipe"
 
 #: src/components/people/bring-people.tsx
-#: src/components/required/bring-past.tsx
-msgctxt "4QAMWH"
-msgid "We couldn’t find any names there. Try a list with a name on each line."
-msgstr "A gente não encontrou nenhum nome aí. Tente uma lista com um nome em cada linha."
+msgctxt "Fo9Rg9"
+msgid "We couldn’t find anybody there. Try a list with a name and an email on each line."
+msgstr ""
 
 #: src/components/people/bring-people.tsx
 #: src/components/required/bring-past.tsx
@@ -7320,15 +7351,48 @@ msgid "Later"
 msgstr "Depois"
 
 #: src/components/people/bring-people.tsx
-msgctxt "1lirAT"
-msgid "Or paste their names"
-msgstr "Ou cole os nomes"
+msgctxt "zZjldm"
+msgid "Or paste their names and emails"
+msgstr ""
 
 #. The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.
 #: src/components/people/bring-people.tsx
 msgctxt "XoVOJz"
 msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
 msgstr "Ana Souza, ana@empresa.com, Vendas\nLeo Martins, leo@empresa.com"
+
+#. Somebody's email can't be changed anymore, since they logged in with it.
+#: src/components/people/change-email.tsx
+msgctxt "0SCBAD"
+msgid "They logged in with it already."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "CvB1YK"
+msgid "That isn’t an email."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "xfTRHz"
+msgid "Only an owner can change an owner’s email."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "13wp8Z"
+msgid "Somebody here has that email."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr ""
+
+#. Menu item: puts right the email of somebody who never logged in.
+#: src/components/people/change-email.tsx
+#: src/components/people/person-actions.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr ""
 
 #: src/components/people/coming-people.tsx
 msgctxt "B3tW-p"
@@ -7340,6 +7404,17 @@ msgstr "{count, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}"
 msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} para adicionar"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "mais {count, number}"
 
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
@@ -7473,18 +7548,6 @@ msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
 msgstr "Quem abrir seu link aparece aqui"
 
-#: src/components/people/list-doubts.tsx
-msgctxt "lkqd2O"
-msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
-msgstr "{count, plural, one {Esta é a mesma equipe?} other {Estas são as mesmas equipes?}}"
-
-#: src/components/people/list-doubts.tsx
-#: src/components/people/same-people.tsx
-#: src/components/required/past-found.tsx
-msgctxt "JkJX3R"
-msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
-msgstr "{count, plural, one {Esta é a mesma pessoa?} other {Estas são as mesmas pessoas?}}"
-
 #. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
 #: src/components/people/list-notes.tsx
 msgctxt "iRmf87"
@@ -7515,12 +7578,6 @@ msgctxt "BQuCcw"
 msgid "Leading a team: {people}"
 msgstr "Na liderança de equipes: {people}"
 
-#. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
-#: src/components/people/list-notes.tsx
-msgctxt "yfUUxj"
-msgid "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
-msgstr "{count, plural, one {Este e-mail está com erro de digitação: {people}. Corrija na sua lista ou envie um link para a pessoa.} other {Estes e-mails estão com erro de digitação: {people}. Corrija na sua lista ou envie um link para as pessoas.}}"
-
 #. A list of people had columns with no name over them that we couldn't read, such as a role.
 #: src/components/people/list-notes.tsx
 msgctxt "ghnicP"
@@ -7533,16 +7590,23 @@ msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, one {# pessoa continua como está} other {# pessoas continuam como estão}}"
 
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people who left a company.
-#: src/components/people/listed-people.tsx
-#: src/components/people/use-names.ts
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "mais {count, number}"
+#. Under somebody's name on a list, whose email there belongs to another person. {name} is that other person.
+#: src/components/people/need-emails.tsx
+msgctxt "z7CVZc"
+msgid "{email} is {name}’s"
+msgstr ""
+
+#. Under a field with an email from a list that has a slip in it.
+#: src/components/people/need-emails.tsx
+msgctxt "1HjHCB"
+msgid "This email isn’t complete"
+msgstr ""
+
+#. Over the people of a list who have no email of their own on it, so they aren't added. Under it, a field for each one's email.
+#: src/components/people/need-emails.tsx
+msgctxt "frHzBX"
+msgid "{count, plural, one {# person won’t be added without an email} other {# people won’t be added without an email}}"
+msgstr ""
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -7554,18 +7618,6 @@ msgstr "Nova equipe"
 msgctxt "997fBe"
 msgid "{count, plural, one {New team} other {New teams}}"
 msgstr "{count, plural, one {Nova equipe} other {Novas equipes}}"
-
-#. On the page of somebody with no email who never logged in: opens the page that makes a link. {name} is their first name.
-#: src/components/people/not-in-yet.tsx
-msgctxt "_5I12e"
-msgid "Send {name} a link to get in"
-msgstr "Enviar um link para {name} entrar"
-
-#. Under “Send Nina a link to get in”.
-#: src/components/people/not-in-yet.tsx
-msgctxt "qXpZMl"
-msgid "They log in with Google, Apple or any email of their own"
-msgstr "A pessoa entra com Google, Apple ou qualquer e-mail dela"
 
 #: src/components/people/not-in-yet.tsx
 #: src/components/people/use-invite.ts
@@ -7622,6 +7674,7 @@ msgstr "{count, plural, one {Adicionar # pessoa} other {Adicionar # pessoas}}"
 
 #: src/components/people/people-found.tsx
 #: src/components/required/past-found.tsx
+#: src/components/required/past-strangers.tsx
 msgctxt "Vb57ns"
 msgid "Somebody added this list a moment ago."
 msgstr "Alguém acabou de adicionar essa lista."
@@ -7632,6 +7685,12 @@ msgstr "Alguém acabou de adicionar essa lista."
 msgctxt "_ELOui"
 msgid "{price} more a month"
 msgstr "Mais {price} por mês"
+
+#. A button. Saves the emails somebody typed for people of their list, before the list is added.
+#: src/components/people/people-found.tsx
+msgctxt "3TfvKk"
+msgid "Save emails"
+msgstr ""
 
 #: src/components/people/people-found.tsx
 msgctxt "iPNknn"
@@ -7691,12 +7750,6 @@ msgctxt "vDpa41"
 msgid "Everyone it added leaves, and everyone it changed goes back to how they were. You can do this until {day}."
 msgstr "Todo mundo que a lista adicionou sai, e quem ela mudou volta a ficar como antes. Você pode fazer isso até {day}."
 
-#. A list of people was just undone. {people} is one name or more, whoever it left as they were.
-#: src/components/people/people-lists.tsx
-msgctxt "K4WBh6"
-msgid "Undone. Nothing changed for {people}."
-msgstr "Desfeito. Nada mudou para {people}."
-
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
@@ -7722,12 +7775,6 @@ msgctxt "SDWnqc"
 msgid "Undo this list?"
 msgstr "Desfazer esta lista?"
 
-#. Before undoing a list of people. {people} is one name or more, whoever stays as they are since their two entries became one. You can still put them in another team by hand.
-#: src/components/people/people-lists.tsx
-msgctxt "25GrvT"
-msgid "Nothing changes for {people}. You can move them by hand."
-msgstr "Nada muda para {people}. Você pode fazer a troca de equipe manualmente."
-
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"
 msgid "Set their last day"
@@ -7739,9 +7786,9 @@ msgid "They go on until then, and see what goes with them."
 msgstr "A pessoa continua até lá e vê o que vai com ela."
 
 #: src/components/people/person-actions.tsx
-msgctxt "YTvDE-"
-msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it, and their own Zoonk stays theirs."
-msgstr "Essa pessoa perde o acesso aos cursos da empresa na próxima ação que fizer. O que ela concluiu fica com vocês até alguém excluir, e o Zoonk pessoal dela continua sendo dela."
+msgctxt "8rtcBb"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it."
+msgstr ""
 
 #. Somebody was just taken out of a company.
 #: src/components/people/person-actions.tsx
@@ -7809,12 +7856,6 @@ msgctxt "RpRV8e"
 msgid "Change teams"
 msgstr "Mudar equipes"
 
-#. Menu item about somebody a company has twice: opens its people, to say which other one they are.
-#: src/components/people/person-actions.tsx
-msgctxt "o4T1zZ"
-msgid "Same person as…"
-msgstr "Mesma pessoa que…"
-
 #: src/components/people/person-actions.tsx
 msgctxt "3RM-aR"
 msgid "Take out"
@@ -7866,58 +7907,6 @@ msgctxt "YiA6kM"
 msgid "Only an owner can rename an owner."
 msgstr "Só um proprietário pode mudar o nome de outro proprietário."
 
-#: src/components/people/same-as-sheet.tsx
-msgctxt "-D-AuX"
-msgid "Who else is {name}?"
-msgstr "Quem mais é {name}?"
-
-#. A button. Makes two entries of a company's people one person.
-#: src/components/people/same-as-sheet.tsx
-msgctxt "D-zKSR"
-msgid "Make them one"
-msgstr "Juntar em uma só"
-
-#: src/components/people/same-as-sheet.tsx
-msgctxt "i4PWCD"
-msgid "What each was given stays, and they count once. You can’t undo this."
-msgstr "O que cada uma recebeu continua, e elas contam uma vez só. Não dá para desfazer isso."
-
-#. Asked before two entries of a company's people become one.
-#: src/components/people/same-as-sheet.tsx
-msgctxt "KMut9U"
-msgid "Are {name} and {other} the same person?"
-msgstr "{name} e {other} são a mesma pessoa?"
-
-#. Under the name of somebody who came in by a link: {listed} is a name on the company's list, sometimes with a team, that nobody logged in as.
-#: src/components/people/same-people.tsx
-msgctxt "wnkNR-"
-msgid "On your list: {listed}"
-msgstr "Na sua lista: {listed}"
-
-#. Names the button “No” for a screen reader.
-#: src/components/people/same-people.tsx
-msgctxt "CU5ZxR"
-msgid "No, {person} and {listed} are two people"
-msgstr "Não, {person} e {listed} são duas pessoas"
-
-#. Names the button “Yes” for a screen reader.
-#: src/components/people/same-people.tsx
-msgctxt "FKfKNP"
-msgid "Yes, {person} and {listed} are one person"
-msgstr "Sim, {person} e {listed} são a mesma pessoa"
-
-#. Under somebody who asked to join a company, over the names of its list they may be.
-#: src/components/people/same-person-question.tsx
-msgctxt "jSIBic"
-msgid "Is this somebody on your list?"
-msgstr "É alguém da sua lista?"
-
-#. Names a choice for a screen reader. {name} asked to join a company, and the choice is who they are on its list.
-#: src/components/people/same-person-question.tsx
-msgctxt "faUuy2"
-msgid "Who {name} is on your list"
-msgstr "Quem é {name} na sua lista"
-
 #: src/components/people/search-failed.tsx
 msgctxt "eFuLTR"
 msgid "Couldn’t load the list."
@@ -7965,12 +7954,6 @@ msgctxt "G2BS-D"
 msgid "How many people will join?"
 msgstr "Quantas pessoas vão entrar?"
 
-#. Beside how many people will join by a link, when the company has that many on its list with no email and pays for them.
-#: src/components/people/send-link.tsx
-msgctxt "WGgaWy"
-msgid "On your list already, so nothing is added"
-msgstr "Já na sua lista, então nada é acrescentado"
-
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
 msgid "Their team"
@@ -7980,6 +7963,11 @@ msgstr "Equipe dessas pessoas"
 msgctxt "zUJjPA"
 msgid "No team"
 msgstr "Sem equipe"
+
+#: src/components/people/team-doubts.tsx
+msgctxt "lkqd2O"
+msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
+msgstr "{count, plural, one {Esta é a mesma equipe?} other {Estas são as mesmas equipes?}}"
 
 #. Under a team somebody just unticked: whoever is in it is taken out of it.
 #: src/components/people/teams-sheet.tsx
@@ -8077,21 +8065,6 @@ msgctxt "XPC-y9"
 msgid "You invited them today. Ask them to look in their spam."
 msgstr "Você já convidou essa pessoa hoje. Peça para ela olhar a caixa de spam."
 
-#: src/components/people/use-join-people.ts
-msgctxt "EPMmD-"
-msgid "Both of them logged in, so they stay two people."
-msgstr "As duas já fizeram login, então continuam sendo duas pessoas."
-
-#: src/components/people/use-join-people.ts
-msgctxt "IHRCfb"
-msgid "Only an owner can change an owner."
-msgstr "Só um proprietário pode fazer mudanças em outro proprietário."
-
-#: src/components/people/use-join-people.ts
-msgctxt "wenUM5"
-msgid "They’re one person now"
-msgstr "Agora são uma pessoa só"
-
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 msgctxt "HJemSB"
@@ -8163,36 +8136,6 @@ msgstr "{count, plural, one {{names} quer entrar} other {{names} querem entrar}}
 msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# pessoa quer entrar} many {# de pessoas querem entrar} other {# pessoas querem entrar}}"
-
-#. Over the people of a list who have no email on it.
-#: src/components/people/without-email.tsx
-msgctxt "HTxBBR"
-msgid "{count, plural, one {# has no email} other {# have no email}}"
-msgstr "{count, plural, one {# não tem e-mail} other {# não têm e-mail}}"
-
-#. Opens every name of the people of a list who have no email.
-#: src/components/people/without-email.tsx
-msgctxt "Qdp1Lo"
-msgid "Everyone without an email"
-msgstr "Todas as pessoas sem e-mail"
-
-#. How people of a company's list who have no email on it get in.
-#: src/components/people/without-email.tsx
-msgctxt "py8bdC"
-msgid "You send them a link, and they log in with Google, Apple or any email of their own."
-msgstr "Você envia um link, e cada pessoa entra com o Google, a Apple ou qualquer e-mail que tiver."
-
-#. After how people log in. Of whoever has no Google or Apple account and no email at all.
-#: src/components/people/without-email.tsx
-msgctxt "_4SSNR"
-msgid "With none of those they can’t take lessons here. You can still record what they’re taught in person."
-msgstr "Sem nenhuma dessas opções, a pessoa não consegue fazer aulas aqui. Você ainda pode registrar o que ela aprender presencialmente."
-
-#. Of people with no email, before a company adds them to its bill.
-#: src/components/people/without-email.tsx
-msgctxt "Eg7tK2"
-msgid "They count in the price like everyone else."
-msgstr "Essas pessoas contam no preço como todas as outras."
 
 #. A button. Sends a message to the people counted beside it.
 #: src/components/people/write-sheet.tsx
@@ -9400,6 +9343,11 @@ msgid "We couldn’t find the day of any training there. Add a column with the d
 msgstr "Não encontramos a data de nenhum treinamento aí. Adicione uma coluna com as datas."
 
 #: src/components/required/bring-past.tsx
+msgctxt "4QAMWH"
+msgid "We couldn’t find any names there. Try a list with a name on each line."
+msgstr "A gente não encontrou nenhum nome aí. Tente uma lista com um nome em cada linha."
+
+#: src/components/required/bring-past.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "oNfysA"
 msgid "That file is over 4 MB. Leave only the list in it."
@@ -10394,12 +10342,6 @@ msgctxt "UqNbb4"
 msgid "Where each one goes"
 msgstr "Para onde vai cada um"
 
-#. Under somebody's name: how a list writes the person who may be them.
-#: src/components/required/past-found.tsx
-msgctxt "zcqrr3"
-msgid "{name}, on the list"
-msgstr "{name}, na lista"
-
 #. A button. Adds trainings people took before to the company's records.
 #: src/components/required/past-found.tsx
 msgctxt "oNcvYC"
@@ -10448,12 +10390,6 @@ msgctxt "QtGX6t"
 msgid "Not used yet"
 msgstr "Ainda não usado"
 
-#. Under names on a list of past training that nobody on the company's own list has.
-#: src/components/required/past-left-out.tsx
-msgctxt "VEb-Et"
-msgid "Not in your company here"
-msgstr "Não estão na sua empresa aqui"
-
 #. Under names on a list of past training whose lines have no date, or one in the future.
 #: src/components/required/past-left-out.tsx
 msgctxt "h3GFf9"
@@ -10483,6 +10419,18 @@ msgstr "Aguardando as pessoas entrarem"
 msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Adicionado"
+
+#. Over names on a list of past training that nobody at the company has. A press on one picks which person of the company it is.
+#: src/components/required/past-strangers.tsx
+msgctxt "Kf1hGd"
+msgid "{count, plural, one {Who is this?} other {Who are they?}}"
+msgstr ""
+
+#. Title of a sheet that picks one person of the company. {name} is how a list of past training writes them.
+#: src/components/required/past-strangers.tsx
+msgctxt "WX-k8K"
+msgid "Who is {name}?"
+msgstr ""
 
 #. Somebody sent a file that isn't a photo or a PDF, or is too big.
 #: src/components/required/photo-field.tsx
@@ -12603,6 +12551,12 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "disse que ninguém acompanha {name}"
 
+#. A line of a company's history, in the past: somebody put right the email of a person who hadn't logged in yet.
+#: src/lib/history/people-words.ts
+msgctxt "history.mZYCWu"
+msgid "changed {name}’s email to {email}"
+msgstr ""
+
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"
 msgid "changed who leads {team}"
@@ -12676,12 +12630,6 @@ msgctxt "history.6Qn-3o"
 msgid "invited {name} again"
 msgstr "convidou {name} de novo"
 
-#. A line of a company's history, in the past: {names} were two entries of one person, and somebody made them one.
-#: src/lib/history/people-words.ts
-msgctxt "history.LA98h9"
-msgid "said {names} are one person"
-msgstr "disse que {names} são a mesma pessoa"
-
 #: src/lib/history/people-words.ts
 msgctxt "history.tu5U58"
 msgid "made a team: {team}"
@@ -12744,12 +12692,6 @@ msgstr "removeu {name}, que teve seu último dia em {day}"
 msgctxt "history.SVIAA-"
 msgid "took {name} out"
 msgstr "removeu {name}"
-
-#. A line of a company's history, in the past: {names} have names alike, and somebody said they aren't the same person.
-#: src/lib/history/people-words.ts
-msgctxt "history.pNfUHD"
-msgid "said {names} are two people"
-msgstr "disse que {names} são duas pessoas diferentes"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.syxjOm"
@@ -13046,6 +12988,11 @@ msgstr "Cria cursos, não vê o registro de ninguém"
 msgctxt "QR8MLe"
 msgid "Whether you’re under 18, where a law asks"
 msgstr "Se você tem menos de 18 anos, quando a lei pede"
+
+#: src/lib/sees-words.ts
+msgctxt "PRyRwJ"
+msgid "The email you log in with"
+msgstr ""
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

@@ -102,8 +102,7 @@ export function useGiveIt({
   };
 
   const toWords = ({ isGoing, people }: { isGoing: boolean; people: number }): string => {
-    const all = preview?.people ?? people;
-    const count = Math.max(0, all - (preview?.hears.without.length ?? 0));
+    const count = preview?.people ?? people;
 
     if (preview?.isReady === false && count > 0) {
       return t({
@@ -147,10 +146,8 @@ export function useGiveIt({
         }
 
         const hears = preview?.hears;
-        const isWritten = hears && hears.people + hears.without.length > 0;
-
         // Whoever gets it once it's there hears of it then, and nobody hears of a class before it's taught.
-        if (isWritten && preview.isReady && !given.isGoing) {
+        if (hears && hears.people > 0 && preview.isReady && !given.isGoing) {
           tellSent(toWords(given), hears);
         } else {
           showSuccessToast(toWords(given));

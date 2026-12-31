@@ -9,7 +9,6 @@ export const MOMENTS = [
   "news of a month came and its bill didn't",
   "our own ceiling had no room",
   "the clocks changed that day",
-  "two entries became one",
   "two things ended at one moment",
   "what failed three times waits for tomorrow",
 ] as const;

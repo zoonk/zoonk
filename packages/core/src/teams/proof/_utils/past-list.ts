@@ -9,6 +9,7 @@ const lineSchema = z.object({
   isTaken: z.boolean(),
   name: z.string(),
   number: z.string().nullable(),
+  personId: z.string().nullable().default(null),
   teacher: z.string().nullable(),
   training: z.string().nullable(),
   unclear: z.string().nullable(),

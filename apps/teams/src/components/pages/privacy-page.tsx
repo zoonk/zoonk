@@ -68,6 +68,10 @@ function WhoSeesWhat() {
         "In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.",
       message: "Whether somebody is under 18, where a law asks",
     }),
+    email: t({
+      description: "In the list of what a company sees about each person.",
+      message: "The email each person logs in with",
+    }),
     excused: t({
       description:
         "In the list of what a company sees about each person: why they don't need to take a course for now.",
@@ -157,7 +161,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “Could someone in our IT open a person’s practice?”",
         message:
-          "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can join with an email of their own instead.",
+          "No page of ours shows it. But people log in with their work email, so whoever runs that email could log in as somebody, as with any tool at work.",
       }),
       question: t({
         description:
@@ -202,7 +206,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “What happens when someone leaves?”",
         message:
-          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves.",
+          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first.",
       }),
       question: t({
         description: "A company asking about a person who stops working there.",

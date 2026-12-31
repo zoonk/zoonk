@@ -8,6 +8,7 @@ import {
   handleCompanyEvent,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
+import { anEmail } from "../_test-utils/an-email";
 import { chargeAi } from "../_test-utils/charge-ai";
 import { payByCard } from "../_test-utils/pay-by-card";
 import { readMonth, setMoney } from "../_test-utils/paying-team";
@@ -37,7 +38,7 @@ async function addPerson(
   const person = foundRow(
     await database
       .insert(tables.teamsPeople)
-      .values({ approvedAt: new Date(), leftOn: toDay, name: "Ana" })
+      .values({ approvedAt: new Date(), email: anEmail(), leftOn: toDay, name: "Ana" })
       .returning(),
   );
 

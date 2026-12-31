@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { reconcileCompanyBill } from "../../brands/billing/handle-company-event";
+import { anEmail } from "../_test-utils/an-email";
 import { deleteAccount } from "../_test-utils/delete-account";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
@@ -92,7 +93,7 @@ describe("opening a company", () => {
   });
 
   it("gives two companies with one name an address each", async () => {
-    const [ana, bea] = await Promise.all([userFixture(), userFixture()]);
+    const [ana, bea] = await Promise.all([provenUser(), provenUser()]);
     const company = finch();
 
     const [first, second] = await Promise.all([
@@ -106,7 +107,7 @@ describe("opening a company", () => {
   });
 
   it("opens only so many a day, and nothing from facts that make no sense", async () => {
-    const user = await userFixture();
+    const user = await provenUser();
     const open = (company: NewCompany) => signedInAs(user.id, () => openCompany(company));
 
     await expect(open(finch({ timeZone: "Mars/Base" }))).resolves.toStrictEqual({
@@ -138,7 +139,7 @@ describe("opening a company", () => {
       opened: [{ name: company.name }],
     });
 
-    await expect(startAs(pretender.id)).resolves.toMatchObject({ opened: [], workDomain: null });
+    await expect(startAs(pretender.id)).resolves.toBeNull();
   });
 
   it("opens again for whoever has its domain only once nobody's left to run it", async () => {
@@ -160,7 +161,12 @@ describe("opening a company", () => {
 
     await client
       .insert(tables.teamsPeople)
-      .values({ leftOn: new Date("2026-01-01"), name: "Paula Reyes", userId: former.id });
+      .values({
+        email: former.email,
+        leftOn: new Date("2026-01-01"),
+        name: "Paula Reyes",
+        userId: former.id,
+      });
 
     const ask = (userId: string) =>
       signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
@@ -246,11 +252,7 @@ describe("opening a company", () => {
       with: { stays: true },
     });
 
-    expect(people[0]).toMatchObject({
-      email: null,
-      role: "learns",
-      stays: [{ toDay: expect.any(Date) }],
-    });
+    expect(people[0]).toMatchObject({ role: "learns", stays: [{ toDay: expect.any(Date) }] });
 
     // Nothing told the company this time, so it's still open, and one place in it is taken.
     await Promise.all(others.map(({ id }) => deleteAccount(id, "loses what comes after it")));
@@ -267,7 +269,7 @@ describe("opening a company", () => {
   });
 
   it("starts from what the team needs, as it was typed, until somebody gets their first thing", async () => {
-    const user = await userFixture({ name: "Maya Torres" });
+    const user = await provenUser({ name: "Maya Torres" });
     const need = "to calm angry customers";
 
     const opened = await signedInAs(user.id, () =>
@@ -283,9 +285,10 @@ describe("opening a company", () => {
 
     const client = systemDb(db, organizationId);
 
-    await client
-      .insert(tables.teamsPeople)
-      .values([{ approvedAt: new Date(), name: "Noah Reyes" }, { name: "Somebody who asked" }]);
+    await client.insert(tables.teamsPeople).values([
+      { approvedAt: new Date(), email: anEmail(), name: "Noah Reyes" },
+      { email: anEmail(), name: "Somebody who asked" },
+    ]);
 
     await expect(see()).resolves.toMatchObject({
       data: { course: null, need, others: { names: ["Noah Reyes"], total: 1 } },
@@ -299,7 +302,7 @@ describe("opening a company", () => {
   });
 
   it("keeps each setting changed, who changed it, and what it was", async () => {
-    const user = await userFixture({ name: "Maya Torres" });
+    const user = await provenUser({ name: "Maya Torres" });
     const opened = await signedInAs(user.id, () => openCompany(finch()));
     const company = opened.status === "opened" ? opened.address : "";
 

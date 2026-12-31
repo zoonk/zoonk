@@ -15,10 +15,7 @@ import { hasOtherOwner } from "./_utils/owners";
 import { readToday } from "./_utils/read-today";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
-/**
- * Whoever comes to own the company has a place whatever the plan, and whoever else is there. So has somebody who was in
- * by another entry of theirs.
- */
+/** Whoever comes to own the company has a place whatever the plan, and whoever else is there. */
 type WithPlace = { hasPlace?: boolean };
 
 type ManyPeople = { now: Date; organizationId: string; personIds: readonly string[] };
@@ -236,8 +233,8 @@ export async function bringBack(
 
 const OPEN_LOT = 100;
 
-/** What it waited for came. Nobody said yes just now, so the message names nobody. */
-const LET_IN = "opened";
+/** Whoever waited is in, and the message names nobody who said yes. */
+export const LET_IN = "opened";
 
 /**
  * A hundred at a time: call it again, each in a write of its own, until it lets nobody in. Whoever waits with an

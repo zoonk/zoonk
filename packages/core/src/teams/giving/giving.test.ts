@@ -2,6 +2,7 @@ import { db as database, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { anEmail } from "../_test-utils/an-email";
 import { get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -482,9 +483,9 @@ describe("people a company added who can't come in yet", () => {
     const before = await read();
 
     await world.db.insert(tables.teamsPeople).values([
-      { approvedAt: new Date(), name: "Uwe Bauer" },
-      { approvedAt: new Date(), name: "Kevin Schmidt" },
-      { approvedAt: new Date(), firstDay: new Date(FAR), name: "Starts Later" },
+      { approvedAt: new Date(), email: anEmail(), name: "Uwe Bauer" },
+      { approvedAt: new Date(), email: anEmail(), name: "Kevin Schmidt" },
+      { approvedAt: new Date(), email: anEmail(), firstDay: new Date(FAR), name: "Starts Later" },
     ]);
 
     // Nobody is behind on a course before their first day.

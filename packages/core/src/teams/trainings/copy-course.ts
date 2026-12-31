@@ -2,9 +2,12 @@ import "server-only";
 import { type TransactionClient, asc, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { chunk } from "@zoonk/utils/chunk";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
+import { drawingOfScreens } from "../../library/drawings/drawing-of-screens";
+import { copyDrawings } from "../../library/drawings/save-drawing";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 
 const LESSON = {
@@ -192,7 +195,7 @@ function toPlace(lessonId: string, position: number): string {
   return `${lessonId}:${position}`;
 }
 
-/** A picture is one file however many screens show it, so nothing is drawn again. */
+/** A picture is one file however many screens show it, so nothing is drawn again. A drawing is copied. */
 async function copySteps(
   tx: TransactionClient,
   lessons: readonly { id: string; row: SourceLesson }[],
@@ -201,10 +204,20 @@ async function copySteps(
     row.steps.map((step, position) => ({ lessonId, position, step })),
   );
 
+  const drawn = lessons.flatMap(({ id: lessonId, row }) => {
+    const drawingId = drawingOfScreens(row.steps);
+    return drawingId ? [{ drawingId, lessonId }] : [];
+  });
+
+  const findCopy = await copyDrawings(tx, drawn);
+
   const rows = from.map(({ lessonId, position, step }) => ({
     ...pickWriter(step),
     clipsOwedAt: step.clipsOwedAt,
-    content: step.content ?? {},
+    content: mapJsonStrings(
+      step.content ?? {},
+      (text) => findCopy({ drawingId: text, lessonId }) ?? text,
+    ),
     contractVersion: step.contractVersion,
     kind: step.kind,
     lessonId,

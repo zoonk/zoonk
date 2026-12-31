@@ -200,6 +200,7 @@ export const COMPANY_COLUMNS = {
     cardId: "internal",
     companyFacts: "internal",
     createdAt: "internal",
+    iconId: "internal",
     id: "internal",
     isOpen: "internal",
     keeperId: "internal",

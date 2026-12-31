@@ -19,10 +19,12 @@ const SILENT_KINDS: readonly string[] = [
   "keepPastList",
   "markLessonRead",
   "openProposalPart",
+  "sayWhoIsOnList",
   "sendToChat",
   "startPastTraining",
   "startPeopleList",
   "startStrangers",
+  "writeListEmails",
 ];
 
 describe("a company's settings", () => {

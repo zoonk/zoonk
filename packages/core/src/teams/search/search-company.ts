@@ -1,3 +1,4 @@
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import "server-only";
 import { readOwn } from "../access/run-own-capability";
 import { readTeams } from "../access/run-teams-capability";
@@ -11,7 +12,9 @@ const NOTHING_MADE = { courses: [], documents: [], laws: [], practices: [], requ
 
 type Found = { id: string; title: string };
 
-type FoundWork = Found & { isMade: boolean; workId: string | null };
+type Shown = { picture: LessonIcon | null };
+
+type FoundWork = Found & Shown & { isMade: boolean; workId: string | null };
 
 type FoundCourse = FoundWork & { isReady: boolean; isRequired: boolean };
 
@@ -22,13 +25,13 @@ export type CompanySearch = {
   people: { id: string; name: string }[];
   practices: FoundWork[];
   /** Its `id` is null while it's one of ours the company hasn't put on its list. */
-  required: {
+  required: (Shown & {
     cardId: string | null;
     id: string | null;
     /** Null once it's on the list. */
     taught: WayHere | null;
     title: string;
-  }[];
+  })[];
 };
 
 function joinWork<Row extends FoundWork>(mine: readonly Row[], made: readonly Row[]): Row[] {
@@ -67,11 +70,12 @@ export async function searchCompany({
   return {
     certificates,
     courses: joinWork<FoundCourse>(
-      courses.map(({ givenId, isGiven, isRequired, title }) => ({
+      courses.map(({ givenId, isGiven, isRequired, picture, title }) => ({
         id: givenId,
         isMade: false,
         isReady: true,
         isRequired,
+        picture,
         title,
         workId: isGiven ? givenId : null,
       })),
@@ -80,17 +84,18 @@ export async function searchCompany({
     documents: made.documents,
     people: people.status === "ready" ? people.data : [],
     practices: joinWork<FoundWork>(
-      practices.map(({ situationId, title, workId }) => ({
+      practices.map(({ picture, situationId, title, workId }) => ({
         id: situationId,
         isMade: false,
+        picture,
         title,
         workId,
       })),
       made.practices.map((practice) => ({ ...practice, isMade: true, workId: null })),
     ),
     required: pickFew([
-      ...made.required.map(({ id, title }) => ({ cardId: null, id, taught: null, title })),
-      ...made.laws.map(({ cardId, taught, title }) => ({ cardId, id: null, taught, title })),
+      ...made.required.map((found) => ({ ...found, cardId: null, taught: null })),
+      ...made.laws.map((law) => ({ ...law, id: null })),
     ]),
   };
 }

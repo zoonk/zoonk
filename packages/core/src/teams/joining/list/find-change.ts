@@ -1,14 +1,14 @@
 import { normalizeHeader } from "./column-words";
-import { normalizeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
+import { isNewName } from "./same-person";
 
 export type PlannedPerson = Omit<
   ListedPerson,
-  "lead" | "leads" | "mistyped" | "notDay" | "phone" | "row" | "sheet" | "unread"
-> & { rows: number[] };
+  "email" | "lead" | "leads" | "mistyped" | "notDay" | "row" | "sheet" | "unread"
+> & { email: string; rows: number[] };
 
 export type KnownPerson = {
-  email: string | null;
+  email: string;
   firstDay: string | null;
   fromList: boolean;
   hasCome: boolean;
@@ -43,14 +43,12 @@ export function findChange(person: PlannedPerson, known: KnownPerson): PersonCha
     return { after: {}, id: known.id, name: known.name, teams: [] };
   }
 
-  // An email once signed in with is theirs. Before that, a newer list puts a wrong one right.
-  const isOpen = known.email === null || !known.hasCome;
-
   const after = {
-    ...(isOpen && isNewer(email, known.email) && { email }),
+    // One somebody logged in with is theirs. Before that, a newer list puts a wrong one right.
+    ...(!known.hasCome && isNewer(email, known.email) && { email }),
     ...(isNewer(firstDay, known.firstDay) && { firstDay }),
     ...(isNewer<string>(language, known.language) && { language }),
-    ...(normalizeName(name) !== normalizeName(known.name) && { name }),
+    ...(isNewName(name, known.name) && { name }),
     ...(isNewer(number, known.number) && { number }),
     ...(isNewer(place, known.place) && { place }),
   };

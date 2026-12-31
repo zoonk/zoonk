@@ -12,8 +12,8 @@ import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field"
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import {
+  AtSignIcon,
   MailIcon,
-  MergeIcon,
   PencilIcon,
   UserMinusIcon,
   UserRoundCheckIcon,
@@ -22,14 +22,15 @@ import {
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
+import { ChangeEmail } from "./change-email";
 import { RenamePerson } from "./rename-person";
-import { SameAsSheet } from "./same-as-sheet";
 import { type Team, TeamsSheet } from "./teams-sheet";
 import { useBringBack } from "./use-bring-back";
 import { useInvite } from "./use-invite";
 
 type Person = {
   canInvite: boolean;
+  email: string;
   groups: readonly Team[];
   hasCome: boolean;
   id: string;
@@ -67,7 +68,7 @@ function TakeOut({
         isAhead
           ? t("They go on until then, and see what goes with them.")
           : t(
-              "Your courses close for them on their next tap. What they finished stays with you until you delete it, and their own Zoonk stays theirs.",
+              "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it.",
             )
       }
       onClose={onClose}
@@ -135,7 +136,7 @@ export function PersonActions({
   const { change, pending } = useChange();
   const [leaving, setLeaving] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
+  const [isMailing, setIsMailing] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   const { invite, pending: inviting } = useInvite(company, person.id);
   const away = useAway({ company, person });
@@ -182,19 +183,20 @@ export function PersonActions({
           <PencilIcon aria-hidden="true" />
           {t({ description: "Menu item: changes a team's name.", message: "Rename" })}
         </DropdownMenuItem>
+        {!person.hasCome && (
+          <DropdownMenuItem onClick={() => setIsMailing(true)}>
+            <AtSignIcon aria-hidden="true" />
+            {t({
+              description: "Menu item: puts right the email of somebody who never logged in.",
+              message: "Change email",
+            })}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => setIsMoving(true)}>
           <UsersIcon aria-hidden="true" />
           {t({
             description: "Menu item: opens the teams somebody is in, to move them.",
             message: "Change teams",
-          })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setIsJoining(true)}>
-          <MergeIcon aria-hidden="true" />
-          {t({
-            description:
-              "Menu item about somebody a company has twice: opens its people, to say which other one they are.",
-            message: "Same person as…",
           })}
         </DropdownMenuItem>
         {away.item}
@@ -207,6 +209,9 @@ export function PersonActions({
       {isRenaming && (
         <RenamePerson company={company} onClose={() => setIsRenaming(false)} person={person} />
       )}
+      {isMailing && (
+        <ChangeEmail company={company} onClose={() => setIsMailing(false)} person={person} />
+      )}
       {isMoving && (
         <TeamsSheet
           company={company}
@@ -214,9 +219,6 @@ export function PersonActions({
           people={[person]}
           teams={teams}
         />
-      )}
-      {isJoining && (
-        <SameAsSheet company={company} onClose={() => setIsJoining(false)} person={person} />
       )}
       {leaving && <TakeOut company={company} onClose={() => setLeaving(false)} person={person} />}
     </>

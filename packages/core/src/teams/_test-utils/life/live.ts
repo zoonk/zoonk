@@ -1,7 +1,7 @@
 import { type Random, makeRandom } from "../random-numbers";
 import { payBill, refuseBill } from "./bill-moves";
 import { addOne } from "./happened";
-import { accept, answerAsked, ban, deleteIt, joinByEmail, joinByLink, sayOne } from "./join-moves";
+import { accept, answerAsked, ban, deleteIt, joinByEmail, joinByLink } from "./join-moves";
 import { type Life, type Outside } from "./life";
 import { checkInvoices, checkLife, checkMayPay } from "./life-check";
 import { LifeModel } from "./life-model";
@@ -80,7 +80,6 @@ const ACTS: Acts = {
   "pay the month that failed": changeCard,
   "resume the card in Stripe": resumeCard,
   "say their last day": sayLastDay,
-  "say two are one": sayOne,
   "set a limit": setLimit,
   "something is being made": beginMaking,
   "take out": takeOut,
@@ -169,7 +168,6 @@ const through = (life: Life, step: Step) =>
       passMinutes(life);
     }
 
-    const { joined } = life.model;
     const before = stateOf(life);
     await (PAYS.has(step.what) ? buyBetween(life, () => act(life, step)) : act(life, step));
 
@@ -179,11 +177,6 @@ const through = (life: Life, step: Step) =>
 
     await checkLife(life);
     await life.brand?.check();
-
-    if (life.model.joined > joined) {
-      addOne("two entries became one");
-      await checkPeopleBills(life);
-    }
   });
 
 const finish = (life: Life) =>

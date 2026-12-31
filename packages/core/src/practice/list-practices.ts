@@ -2,11 +2,13 @@ import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { asc, db, desc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
 import { findGiven, getGivenId, listLeft, outlineCourses } from "../teams/lessons/given";
+import { readPictures } from "../teams/pictures/read-pictures";
 import { findUnspoken } from "./_utils/find-unspoken";
 import { readWhoAsked } from "./asked-to-show";
 import { countTimes, pickNextScene } from "./next-scene";
@@ -47,6 +49,7 @@ export const listMyPractices = defineOwnRead({
         dueOn: z.date().nullable(),
         givenBy: z.string().nullable(),
         person: personSchema,
+        picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
         workId: uuidSchema(),
@@ -54,7 +57,14 @@ export const listMyPractices = defineOwnRead({
     ),
     /** Their own, newest first. Nobody at the company can tell they exist. */
     mine: z.array(z.object({ runId: uuidSchema(), title: z.string() })),
-    open: z.array(z.object({ id: uuidSchema(), isDone: z.boolean(), title: z.string() })),
+    open: z.array(
+      z.object({
+        id: uuidSchema(),
+        isDone: z.boolean(),
+        picture: lessonIconSchema.nullable(),
+        title: z.string(),
+      }),
+    ),
   }),
   run: async ({ db: client }) => {
     const [company, ready, runs, unspoken] = await Promise.all([
@@ -83,6 +93,11 @@ export const listMyPractices = defineOwnRead({
       return names.find(({ id }) => id === giver)?.name ?? null;
     };
 
+    const pictureOf = await readPictures([
+      ...ready.given.map(({ situation }) => situation),
+      ...ready.others,
+    ]);
+
     const given = ready.given.map(({ situation, work }) => ({
       dueOn: work.dueOn,
       givenBy: givenBy(work.assignmentId),
@@ -93,6 +108,7 @@ export const listMyPractices = defineOwnRead({
           (run) => run.situationId === situation.id && !run.copiedFromId && run.id !== unspoken?.id,
         ).length,
       }).person,
+      picture: pictureOf(situation),
       situationId: situation.id,
       title: situation.title,
       workId: work.id,
@@ -107,7 +123,12 @@ export const listMyPractices = defineOwnRead({
       canChat: company?.chatsOn ?? false,
       given,
       mine,
-      open: ready.others.map(({ id, title }) => ({ id, isDone: done.has(id), title })),
+      open: ready.others.map((situation) => ({
+        id: situation.id,
+        isDone: done.has(situation.id),
+        picture: pictureOf(situation),
+        title: situation.title,
+      })),
     };
   },
 });
@@ -136,6 +157,7 @@ export const seeSituation = defineOwnRead({
     goals: z.array(z.string()),
     offer: z.string(),
     person: personSchema,
+    picture: lessonIconSchema.nullable(),
     story: z.string(),
     title: z.string(),
     whoAsked: z.string().nullable(),
@@ -155,6 +177,7 @@ export const seeSituation = defineOwnRead({
     }
 
     const { language } = situation;
+    const pictureOf = await readPictures([situation]);
     const page = practicePageSchema.parse(situation.page);
     const { goals, offer, person, story, title } = pickNextScene({ language, page, timesBefore });
 
@@ -167,6 +190,7 @@ export const seeSituation = defineOwnRead({
       goals,
       offer,
       person,
+      picture: pictureOf(situation),
       story,
       title,
       whoAsked,

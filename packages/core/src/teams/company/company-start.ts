@@ -10,6 +10,8 @@ import { readAccount } from "../joining/_utils/read-account";
 type Look = { color: string | null; logo: string | null; name: string };
 
 export type CompanyStart = {
+  /** What they logged in with, which a company they ask to join sees. */
+  email: string;
   /** Whoever put their email on its list. */
   listed: (Look & { address: string })[];
   /** By somebody else at their email's domain, for whoever never worked there. */
@@ -61,6 +63,7 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
   ]);
 
   return {
+    email: account.email,
     listed,
     opened: opened.filter(({ address }) => !theirs.has(address)),
     owner: account.id,

@@ -1,7 +1,9 @@
-import "server-only";
 import { type TeamsWork } from "@zoonk/db";
+import { type LessonIcon } from "../../../library/icons/lesson-icon-contract";
+import "server-only";
 import { type SystemDb } from "../../access/system-db";
 import { CLOCK, readClock } from "../../messages/owe-message";
+import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../../pictures/read-pictures";
 import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
 import { IN_A_MONTH } from "./in-a-month";
@@ -12,6 +14,7 @@ export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
   day: number;
   isRequired: boolean;
   kind: PathThing["kind"];
+  picture: LessonIcon | null;
   title: string;
   who: Who | null;
   workId: string;
@@ -55,12 +58,15 @@ export async function readMonths(
     with: {
       assignment: true,
       person: { ...CLOCK },
-      situation: { columns: { title: true } },
-      training: { columns: { cardId: true, title: true } },
+      situation: { columns: { ...PICTURED_SITUATION, title: true } },
+      training: { columns: { ...PICTURED_TRAINING, title: true } },
     },
   });
 
-  const places = await findPlaces(db, works);
+  const [places, pictureOf] = await Promise.all([
+    findPlaces(db, works),
+    readPictures(works.flatMap(({ situation, training }) => [training, situation])),
+  ]);
 
   const placed = works.flatMap(({ assignment, id: workId, situation, training, ...work }) => {
     const place = places.get(workId);
@@ -83,6 +89,7 @@ export async function readMonths(
         pathId: given.pathId,
         person: work.person,
         personId: work.personId,
+        picture: pictureOf(training, situation),
         startedOn: work.startedOn,
         title: training?.title ?? situation?.title ?? assignment.words ?? "",
         who,

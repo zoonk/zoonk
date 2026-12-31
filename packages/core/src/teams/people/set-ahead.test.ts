@@ -28,7 +28,12 @@ async function hire({ db: client }: TeamsWorld): Promise<string> {
   const { id } = foundRow(
     await client
       .insert(tables.teamsPeople)
-      .values({ approvedAt: new Date(), firstDay: new Date("2027-04-10"), name: "Kim Hale" })
+      .values({
+        approvedAt: new Date(),
+        email: "kim@finch.example",
+        firstDay: new Date("2027-04-10"),
+        name: "Kim Hale",
+      })
       .returning(),
   );
 

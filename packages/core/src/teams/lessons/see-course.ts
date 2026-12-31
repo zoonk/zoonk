@@ -1,11 +1,13 @@
-import "server-only";
 import { db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
+import { readPictures } from "../pictures/read-pictures";
 import { readCompanyWords } from "../required/company-part";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
@@ -42,19 +44,20 @@ async function readPractice(
   }
 
   const { id, title } = situation;
+  const picture = (await readPictures([situation]))(situation);
 
   if (work) {
     const isDone = work.practicedOn !== null;
 
     return isDone || needs.includes("practice")
-      ? { isDone, situationId: id, title, workId: work.id }
+      ? { isDone, picture, situationId: id, title, workId: work.id }
       : null;
   }
 
   const company = await database.query.teamsCompanies.findFirst();
 
   return company?.chatsOn || company?.callsOn
-    ? { isDone: false, situationId: id, title, workId: null }
+    ? { isDone: false, picture, situationId: id, title, workId: null }
     : null;
 }
 
@@ -76,9 +79,11 @@ export const seeCourse = defineOwnRead({
     keptBy: z.string().nullable(),
     language: z.string(),
     lessons: z.array(lessonSchema),
+    picture: lessonIconSchema.nullable(),
     practice: z
       .object({
         isDone: z.boolean(),
+        picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
         workId: uuidSchema().nullable(),
@@ -116,6 +121,7 @@ export const seeCourse = defineOwnRead({
     ]);
 
     const today = getDateInTimeZone({ date: now, timeZone });
+    const pictureOf = await readPictures([training]);
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
 
     return {
@@ -136,6 +142,7 @@ export const seeCourse = defineOwnRead({
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
+      picture: pictureOf(training),
       lessons: lessons.map(
         ({ chapterId, id, isCheck, isKnown, minutes, part, title, version }) => ({
           chapterId,
