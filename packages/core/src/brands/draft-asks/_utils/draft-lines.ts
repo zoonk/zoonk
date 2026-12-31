@@ -25,6 +25,13 @@ function writeWay(way: ScreenOf<"compare">["ours"], write: Write) {
   return { goodFor: write("goodFor", way.goodFor), name, stopsAt: write("stopsAt", way.stopsAt) };
 }
 
+/** What a terminal prints, set as code from end to end, is the same in every language. */
+const CODE_ALONE = /^`[^`]+`$/u;
+
+function writeLink(link: ScreenOf<"picture">["link"], write: Write) {
+  return link && { ...link, label: write("button", link.label) };
+}
+
 function writeScreen(
   screen: DraftScreen,
   { language, write }: { language: string; write: Write },
@@ -32,7 +39,25 @@ function writeScreen(
   switch (screen.type) {
     case "picture": {
       const text = write("line", screen.text);
-      return { ...screen, alt: write("alt", screen.alt), text };
+
+      return {
+        ...screen,
+        alt: write("alt", screen.alt),
+        link: writeLink(screen.link, write),
+        text,
+      };
+    }
+    case "code": {
+      const text = write("line", screen.text);
+
+      const fixes = screen.fixes.map((row) => ({
+        ...row,
+        fix: write("line", row.fix),
+        says: CODE_ALONE.test(row.says) ? row.says : write("line", row.says),
+      }));
+
+      const why = write("line", screen.why);
+      return { ...screen, fixes, link: writeLink(screen.link, write), text, why };
     }
     case "bars": {
       const text = write("line", screen.text);

@@ -1,7 +1,7 @@
 import { BrandLesson, getBrandLessonMetadata } from "@/components/brands/brand-lesson";
 import { type Metadata } from "next";
 
-type Props = PageProps<"/[lang]/b/[brandSlug]/lessons/[courseSlug]/[place]">;
+type Props = PageProps<"/[lang]/b/[brandSlug]/lessons/[courseSlug]/[lessonSlug]">;
 
 // copied-on-purpose: Next.js reads a route's settings from its own file.
 export const ensureStatic = "navigation";

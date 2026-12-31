@@ -1,4 +1,5 @@
 import { getSiteLook, toCompany } from "@/lib/site";
+import { listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
 import { findCompanyCourse } from "@zoonk/core/brands/lessons/company-courses";
 import { getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
@@ -87,7 +88,7 @@ export async function GET(
 
   const { organizationId } = site;
   const { searchParams } = request.nextUrl;
-  const slug = searchParams.get("lesson") ?? searchParams.get("course");
+  const slug = searchParams.get("course");
 
   const [page, found, mark, look] = await Promise.all([
     getSitePage({ language, organizationId }),
@@ -98,9 +99,11 @@ export async function GET(
 
   const inks = look ? getLookInks(look) : SHARE_CARD_INKS;
 
-  const lesson = found?.course.lessons[Number(searchParams.get("place") ?? "1") - 1];
-  const isPart = searchParams.has("lesson") && found && found.course.lessons.length > 1;
-  const title = (isPart ? lesson?.title : found?.course.title) ?? page?.line ?? name;
+  const lesson =
+    found &&
+    listCourseLessons(found.course).find((entry) => entry.slug === searchParams.get("lesson"));
+
+  const title = lesson?.title ?? found?.course.title ?? page?.line ?? name;
 
   return new ImageResponse(
     <ShareCard

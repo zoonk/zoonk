@@ -20,6 +20,7 @@ export function CompanyLessonPage({
         <CompanyLessonPlayer
           company={company}
           counts={counts}
+          course={course}
           home={home}
           lesson={lesson}
           next={next}

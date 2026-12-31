@@ -5,7 +5,12 @@ import {
   type BrandProductSummary,
   type BrandTopic,
 } from "@zoonk/core/brands/directory/contract";
-import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
+import {
+  type CompanyCourse,
+  type CourseLesson,
+  isCourse,
+  listCourseLessons,
+} from "@zoonk/core/brands/lessons/company-course";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -22,6 +27,7 @@ import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
 import { TitleColumn, TitleRows } from "./title-rows";
+import { useLessonWords } from "./use-lesson-words";
 
 type Page = {
   color: string | null;
@@ -43,24 +49,52 @@ type Entry = {
   said: string;
   title: string;
   topicId: string | null;
-} & ({ course: BrandCourse; lesson: null } | { course: null; lesson: CompanyCourse });
+} & (
+  | { course: BrandCourse; kind: "zoonk" }
+  /** `lesson` is one inside the course. Without it, it's the course, or a lesson by itself. */
+  | { course: CompanyCourse; kind: "company"; lesson: CourseLesson | null }
+);
 
-function toEntries({ courses, lessons }: Pick<Page, "courses" | "lessons">): Entry[] {
+/** What someone looks through: each course, each lesson in one, and each lesson by itself. */
+function toEntries({
+  courses,
+  lessons,
+  words,
+}: Pick<Page, "courses" | "lessons"> & { words: ReadonlyMap<string, string> }): Entry[] {
   return [
-    ...lessons.map((lesson) => ({
-      about: [lesson.product.name, ...lesson.lessons.map(({ title }) => title)],
-      course: null,
-      id: lesson.id,
-      lesson,
-      said: lesson.words,
-      title: lesson.title,
-      topicId: lesson.topicId,
-    })),
+    ...lessons.flatMap((course): Entry[] => {
+      const { id, line, product, title, topicId } = course;
+      const inside = listCourseLessons(course);
+      const shared = { course, kind: "company" as const, topicId };
+
+      const whole: Entry = {
+        ...shared,
+        about: [product.name, line ?? ""],
+        id,
+        lesson: null,
+        said: isCourse(course) ? "" : (words.get(inside[0]?.id ?? "") ?? ""),
+        title,
+      };
+
+      return isCourse(course)
+        ? [
+            whole,
+            ...inside.map((lesson) => ({
+              ...shared,
+              about: [product.name, title],
+              id: lesson.id,
+              lesson,
+              said: words.get(lesson.id) ?? "",
+              title: lesson.title,
+            })),
+          ]
+        : [whole];
+    }),
     ...courses.map((course) => ({
       about: [course.product.name, course.line],
       course,
       id: course.id,
-      lesson: null,
+      kind: "zoonk" as const,
       said: "",
       title: course.title,
       topicId: course.topicId,
@@ -109,23 +143,25 @@ function Found({
   entries,
   home,
 }: Pick<Page, "color" | "home"> & { entries: readonly Entry[] }) {
-  const productCount = new Set(entries.map(({ course, lesson }) => (lesson ?? course)?.product.id))
-    .size;
+  const productCount = new Set(entries.map(({ course }) => course.product.id)).size;
 
-  const hasPhotos = entries.some(({ course, lesson }) => course ?? lesson.cover.picture);
+  const hasPhotos = entries.some(
+    (entry) => entry.kind === "zoonk" || entry.course.cover.picture !== null,
+  );
 
   return (
     <TitleRows hasPhotos={hasPhotos} items={entries}>
-      {({ course, lesson }) =>
-        lesson ? (
+      {(entry) =>
+        entry.kind === "zoonk" ? (
+          <CourseRow color={color} course={entry.course} home={home} />
+        ) : (
           <LessonRow
-            course={lesson}
-            group={productCount > 1 ? lesson.product.name : undefined}
+            course={entry.course}
+            group={productCount > 1 ? entry.course.product.name : undefined}
             hasPhotos={hasPhotos}
             home={home}
+            lesson={entry.lesson}
           />
-        ) : (
-          <CourseRow color={color} course={course} home={home} />
         )
       }
     </TitleRows>
@@ -159,23 +195,30 @@ export function CompanyLessons(page: Page) {
   const language = useAppLocale();
   const [typed, setTyped] = useState("");
   const words = useDeferredValue(typed).trim();
+  const [isSearching, setIsSearching] = useState(false);
+  const said = useLessonWords({ brandSlug: company?.slug ?? null, isWanted: isSearching });
 
-  const entries = useMemo(() => toEntries({ courses, lessons }), [courses, lessons]);
+  const entries = useMemo(
+    () => toEntries({ courses, lessons, words: said }),
+    [courses, lessons, said],
+  );
+
   const index = useMemo(() => indexCourses({ courses: entries, topics }), [entries, topics]);
-  const named = listCourseTopics({ courses: entries, topics });
+  const listed = entries.filter((entry) => entry.kind === "zoonk" || entry.lesson === null);
+  const named = listCourseTopics({ courses: listed, topics });
   const topicId = useOpenTopic(named);
   const isLong = entries.length >= COURSES_WITH_TOPICS;
 
   const found = words
     ? findCourses({ index, language, words })
-    : entries.filter((entry) => topicId !== null && entry.topicId === topicId);
+    : listed.filter((entry) => topicId !== null && entry.topicId === topicId);
 
   return (
     <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
       <div className="flex min-w-0 flex-col gap-6">
         {isLong && (
           <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-            <FinderField onType={setTyped} value={typed} />
+            <FinderField onFocus={() => setIsSearching(true)} onType={setTyped} value={typed} />
             {named.length > 0 && (
               <CourseTopics
                 className="max-lg:[--scroll-inset:var(--page-gutter)]"

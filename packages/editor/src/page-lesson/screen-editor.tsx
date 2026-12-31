@@ -149,7 +149,7 @@ function WordedEditor({
   line: LineProps;
   onOptionFiles: (optionId: string, files: File[]) => void;
   pictures: LessonPictures;
-  screen: Exclude<DraftScreen, { type: "picture" }>;
+  screen: Exclude<DraftScreen, { type: "code" | "picture" }>;
   tell: Tell;
 }) {
   const words = useQuestionWords();
@@ -238,7 +238,7 @@ export function ScreenEditor({
   return (
     <div className="flex flex-col gap-4">
       {problem && <FieldError>{problem}</FieldError>}
-      {screen.type === "picture" ? (
+      {screen.type === "picture" && (
         <PictureEditor
           draft={draft}
           edit={edit}
@@ -249,7 +249,8 @@ export function ScreenEditor({
           screen={screen}
           tell={tell}
         />
-      ) : (
+      )}
+      {screen.type !== "picture" && screen.type !== "code" && (
         <WordedEditor
           draft={draft}
           edit={edit}

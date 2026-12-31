@@ -353,6 +353,7 @@ msgid "On site or remote"
 msgstr "Na miejscu lub zdalnie"
 
 #: src/brands/review-words.ts
+#: src/company/course-screen.tsx
 #: src/home/home-page.tsx
 #: src/home/home-setup.tsx
 #: src/lesson/wait-lesson-player.tsx
@@ -1014,18 +1015,6 @@ msgctxt "C9SkPE"
 msgid "Looking for something else?"
 msgstr "Szukasz czegoś innego?"
 
-#. The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
-#: src/company/company-lesson-player.tsx
-msgctxt "54CX_3"
-msgid "Next: {title}"
-msgstr "Dalej: {title}"
-
-#. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
-#: src/company/company-lesson-player.tsx
-msgctxt "BO17zl"
-msgid "More from {company}"
-msgstr "Więcej od: {company}"
-
 #. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
 #: src/company/company-lessons.tsx
 msgctxt "_VXN2t"
@@ -1037,6 +1026,21 @@ msgstr "Odwiedź {website}"
 msgctxt "RrfQpL"
 msgid "No lesson on this yet."
 msgstr "Brak lekcji na ten temat."
+
+#. The button of a course someone finished, which plays it from its first lesson.
+#: src/company/course-screen.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr ""
+
+#. The button that plays a course's first lesson.
+#. [start-button] Button that starts a learning activity.
+#: src/company/course-screen.tsx
+#: src/lesson/lesson-stage.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Zacznij"
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
@@ -1206,6 +1210,18 @@ msgstr "Stanowisko"
 msgctxt "9YazHG"
 msgid "Company"
 msgstr "Firma"
+
+#. The button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
+#: src/company/lesson-end.tsx
+msgctxt "54CX_3"
+msgid "Next: {title}"
+msgstr "Dalej: {title}"
+
+#. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
+#: src/company/lesson-end.tsx
+msgctxt "BO17zl"
+msgid "More from {company}"
+msgstr "Więcej od: {company}"
 
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/lesson-list.tsx
@@ -1806,13 +1822,6 @@ msgstr "{count, plural, one {Powtórz # zagadnienie} few {Powtórz # zagadnienia
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "O tej lekcji"
-
-#. [start-button] Button that starts a learning activity.
-#: src/lesson/lesson-stage.tsx
-#: src/lesson/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Zacznij"
 
 #: src/lesson/lesson-waiting.tsx
 msgctxt "iCO2M8"

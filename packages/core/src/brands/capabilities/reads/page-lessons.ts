@@ -1,7 +1,9 @@
 import "server-only";
 import { db, foundRow } from "@zoonk/db";
+import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { isCourse, listCourseLessons } from "../../lessons/company-course";
 import { OWN_PICTURE } from "../../lessons/cover-icons";
 import { type PlacedCourse, readPageOrder } from "../../lessons/page-order";
 import { siteUrl } from "../../sites/site-url";
@@ -17,6 +19,12 @@ const lessonSchema = z.object({
   id: uuidSchema().meta({
     description: "The AcademyCourse id to change its title, and what get_course takes",
   }),
+  kind: z
+    .enum(AcademyCourseKind)
+    .meta({ description: "why the product is worth it, or howTo do something with it" }),
+  lessons: z
+    .int()
+    .meta({ description: "How many it has: more than one is a course, which get_course opens" }),
   placeId: uuidSchema().meta({
     description:
       "The id hide, show, setCourses and a change of topicId or cover take: the lesson in the page's main language, whose place every language follows",
@@ -29,7 +37,7 @@ const lessonSchema = z.object({
 export const getPageLessons = defineCapability({
   command: "page lessons",
   description:
-    "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
+    "The lessons and courses on the company's page, in its order, product by product, with the page's topics and what the company hid. Read it before you change their order, topic or name, or hide one.",
   effect: "read",
   input: z.strictObject({
     language: z
@@ -46,12 +54,7 @@ export const getPageLessons = defineCapability({
       .nullable()
       .meta({ description: "The BrandPage id setCourses and setTopics take" }),
     products: z.array(
-      z.object({
-        howTo: z.array(lessonSchema),
-        id: uuidSchema(),
-        name: z.string(),
-        why: z.array(lessonSchema),
-      }),
+      z.object({ id: uuidSchema(), lessons: z.array(lessonSchema), name: z.string() }),
     ),
     topics: z.array(
       z.object({
@@ -87,13 +90,15 @@ export const getPageLessons = defineCapability({
     ]);
 
     const toLessons = (courses: readonly PlacedCourse[]) =>
-      courses.map(({ iconName, id, placeId, slug: address, title, topicId }) => ({
-        cover: iconName ?? OWN_PICTURE,
-        id,
-        placeId,
-        title,
-        topicId,
-        url: siteUrl({ path: `/lessons/${address}`, slug }),
+      courses.map((course) => ({
+        cover: course.iconName ?? OWN_PICTURE,
+        id: course.id,
+        kind: course.kind,
+        lessons: listCourseLessons(course).length,
+        placeId: course.placeId,
+        title: course.title,
+        topicId: course.topicId,
+        url: siteUrl({ path: `/${isCourse(course) ? "courses" : "lessons"}/${course.slug}`, slug }),
       }));
 
     return {
@@ -101,11 +106,10 @@ export const getPageLessons = defineCapability({
         hidden: toLessons(hidden),
         language,
         pageId: page?.id ?? null,
-        products: products.map(({ howTo, product, why }) => ({
-          howTo: toLessons(howTo),
+        products: products.map(({ lessons, product }) => ({
           id: product.id,
+          lessons: toLessons(lessons),
           name: product.name,
-          why: toLessons(why),
         })),
         topics: topics.map(({ id, name }) => ({ id, name })),
       },

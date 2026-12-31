@@ -110,9 +110,9 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
       }),
     ]);
 
-  const onPage = shown.map(({ lessons, title, topicId }) => [
+  const onPage = shown.map(({ chapters, title, topicId }) => [
     title,
-    lessons.map((lesson) => lesson.title),
+    chapters.map((chapter) => [chapter.title, chapter.lessons.map((lesson) => lesson.title)]),
     topics.find(({ id }) => id === topicId)?.name ?? null,
   ]);
 

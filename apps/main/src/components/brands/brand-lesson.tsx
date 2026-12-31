@@ -12,24 +12,19 @@ import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 
-type LessonParams = BrandParams & Promise<{ courseSlug: string; place?: string }>;
+type LessonParams = BrandParams & Promise<{ courseSlug: string; lessonSlug?: string }>;
 
 async function readLesson(params: LessonParams) {
-  const [{ courseSlug, place = "1" }, { brand, language }] = await Promise.all([
+  const [{ courseSlug, lessonSlug = null }, { brand, language }] = await Promise.all([
     params,
     readBrand(params),
   ]);
 
   const page = brand?.isClaimed
-    ? await getCompanyLesson({
-        courseSlug,
-        language,
-        organizationId: brand.id,
-        place: Number(place),
-      })
+    ? await getCompanyLesson({ courseSlug, language, lessonSlug, organizationId: brand.id })
     : null;
 
-  return { brand, isHere: page?.course.slug === courseSlug, language, page };
+  return { brand, courseSlug, language, page };
 }
 
 /** The company's own site has the one search engines show: this is the same lesson again. */
@@ -46,7 +41,7 @@ export async function getBrandLessonMetadata(params: LessonParams): Promise<Meta
 }
 
 export async function BrandLesson({ params }: { params: LessonParams }) {
-  const { brand, isHere, language, page } = await readLesson(params);
+  const { brand, courseSlug, language, page } = await readLesson(params);
 
   if (!brand) {
     return (
@@ -58,18 +53,13 @@ export async function BrandLesson({ params }: { params: LessonParams }) {
 
   const home = `/b/${brand.slug}`;
 
-  // A lesson that left the company's page opens what the company has instead.
+  // A lesson that left opens its course, or what the company has instead.
   if (!page) {
-    return redirect({ href: home, locale: language });
+    return redirect({ href: `${home}/courses/${courseSlug}`, locale: language });
   }
 
-  if (!isHere) {
-    const { course, place } = page;
-
-    return redirect({
-      href: getLessonHref({ courseSlug: course.slug, home, place }),
-      locale: language,
-    });
+  if (!page.isHere) {
+    return redirect({ href: getLessonHref({ ...page.address, home }), locale: language });
   }
 
   return (

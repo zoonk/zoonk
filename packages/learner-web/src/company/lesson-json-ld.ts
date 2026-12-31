@@ -13,12 +13,12 @@ function getImage(step: PlayableLibraryLesson["steps"][number]): string | undefi
 
 export function getLessonJsonLd({
   company,
-  course: { kind, language, minutes },
+  course: { kind, language },
   lesson,
   url,
 }: {
   company: { name: string; url: string };
-  course: Pick<CompanyCourse, "kind" | "language" | "minutes">;
+  course: Pick<CompanyCourse, "kind" | "language">;
   lesson: PlayableLibraryLesson;
   url: string;
 }): JsonLdObject {
@@ -44,7 +44,6 @@ export function getLessonJsonLd({
           position: index + 1,
           text: getStepWords(step),
         })),
-        totalTime: `PT${String(minutes)}M`,
       }
     : {
         ...about,

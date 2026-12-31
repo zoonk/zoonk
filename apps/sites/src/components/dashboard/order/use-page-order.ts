@@ -16,11 +16,7 @@ const toPlaces = (lessons: Lessons) => lessons.map(({ placeId }) => placeId);
 function changeLists(order: PageOrder, change: (lessons: PlacedCourse[]) => PlacedCourse[]) {
   return {
     ...order,
-    products: order.products.map(({ howTo, product, why }) => ({
-      howTo: change(howTo),
-      product,
-      why: change(why),
-    })),
+    products: order.products.map(({ lessons, product }) => ({ lessons: change(lessons), product })),
   };
 }
 

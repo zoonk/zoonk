@@ -4,7 +4,7 @@ import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
-import { type LessonCover } from "../lessons/company-course";
+import { type LessonCover, isCourse, listCourseLessons } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { getIconLine } from "../lessons/cover-icon";
 import { OWN_PICTURE } from "../lessons/cover-icons";
@@ -143,14 +143,14 @@ export async function listPageLessons({
       series: null,
       title: draft.title,
     })),
-    lessons: courses.flatMap(({ cover, language, lessons, title: series }) =>
-      lessons.map(({ id, title }) => ({
+    lessons: courses.flatMap((course) =>
+      listCourseLessons(course).map(({ id, title }) => ({
         counts: counts.get(id) ?? { ...NO_VISITS, embedded: NO_VISITS },
-        cover: toTeamCover(cover),
+        cover: toTeamCover(course.cover),
         id,
         isEdited: edited.has(id),
-        language,
-        series: lessons.length > 1 ? series : null,
+        language: course.language,
+        series: isCourse(course) ? course.title : null,
         title,
       })),
     ),

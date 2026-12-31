@@ -10,10 +10,17 @@ const MAX_LANGUAGE_LENGTH = 10;
 export const MAX_COMPANY_SCREENS = 10;
 
 export const nextCompanyLessonSchema = z
-  .object({ courseSlug: companyCourseSchema.shape.slug, place: z.int().min(1), title: z.string() })
+  .object({
+    courseSlug: companyCourseSchema.shape.slug,
+    lessonSlug: z
+      .string()
+      .nullable()
+      .meta({ description: "Its address within its course, or null for a lesson by itself" }),
+    title: z.string(),
+  })
   .meta({
     description:
-      "The lesson after this one: the next of its course, or the first of the product's next course",
+      "The lesson after this one: the next of its course, or after a lesson by itself, the product's next one. A course ends with none",
     id: "NextCompanyLesson",
   });
 
@@ -24,8 +31,6 @@ export type CompanyLesson = {
   course: CompanyCourse;
   lesson: PlayableLibraryLesson;
   next: NextCompanyLesson | null;
-  /** Its place in its course, from 1. */
-  place: number;
 };
 
 export const lessonVisitInputSchema = z

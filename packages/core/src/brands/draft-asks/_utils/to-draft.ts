@@ -78,8 +78,10 @@ export function toDraft({
         alt: screen.shows,
         frame,
         id: crypto.randomUUID(),
+        link: null,
         pictureId: screen.pictureId,
         ring,
+        shot: "",
         text: screen.line,
         type: "picture",
       };

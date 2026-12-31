@@ -1,9 +1,10 @@
 import { getSiteLanguages } from "@/lib/site";
+import { isCourse, listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
 import { listCompanyCourses } from "@zoonk/core/brands/lessons/company-courses";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
-import { getLessonHref } from "@zoonk/learner-web/company/lesson-href";
+import { getCourseHref, getLessonHref } from "@zoonk/learner-web/company/lesson-href";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 
@@ -43,12 +44,16 @@ export async function GET() {
   const urls = taught.flatMap(({ courses, locale }) =>
     [
       ...paths,
-      ...courses.flatMap(({ lessons, slug }) => [
-        ...(lessons.length > 1 ? [`/courses/${slug}`] : []),
-        ...lessons.map((_, index) =>
-          getLessonHref({ courseSlug: slug, home: "", place: index + 1 }),
-        ),
-      ]),
+      ...courses.flatMap((course) =>
+        isCourse(course)
+          ? [
+              getCourseHref({ course, home: "" }),
+              ...listCourseLessons(course).map(({ slug }) =>
+                getLessonHref({ courseSlug: course.slug, home: "", lessonSlug: slug }),
+              ),
+            ]
+          : [getCourseHref({ course, home: "" })],
+      ),
     ].map((href) => `https://${site.canonicalHost}${getPathname({ href, locale })}`),
   );
 

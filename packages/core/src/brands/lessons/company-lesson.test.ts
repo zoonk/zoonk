@@ -12,64 +12,90 @@ async function company(site?: Parameters<typeof brandSiteFixture>[0]) {
 }
 
 describe(getCompanyLesson, () => {
-  it("leads through a product in the page's order: why before how, then a series in turn", async () => {
+  it("leads through a course's chapters to its end, and from one lesson by itself to the next", async () => {
     const { organizationId, productId } = await company();
     const other = await productFixture({ name: "Floor lamp", organizationId });
     const place = { organizationId, productId };
 
-    const [series, why, last] = await Promise.all([
-      pageCourseFixture({ ...place, lessons: 2, title: "Hang a lamp" }),
-      pageCourseFixture({ ...place, kind: "why", position: 1, title: "Read without a headache" }),
-      pageCourseFixture({
-        kind: "why",
-        organizationId,
-        productId: other.id,
-        title: "Light a corner",
-      }),
+    const [first, course, second] = await Promise.all([
+      pageCourseFixture({ ...place, position: 0, title: "Turn it on" }),
+      pageCourseFixture({ ...place, chapters: 2, position: 1, title: "Hang a lamp" }),
+      pageCourseFixture({ ...place, position: 2, title: "Read without a headache" }),
+      pageCourseFixture({ organizationId, position: 3, productId: other.id, title: "A corner" }),
     ]);
 
-    const read = (courseSlug: string, number = 1) =>
-      getCompanyLesson({ courseSlug, language: "en", organizationId, place: number });
+    const [hold, wire] = course.lessons;
 
-    await expect(read(why.course.slug)).resolves.toMatchObject({
-      next: { courseSlug: series.course.slug, place: 1, title: "Hang a lamp" },
+    const read = (courseSlug: string, lessonSlug: string | null = null) =>
+      getCompanyLesson({ courseSlug, language: "en", lessonSlug, organizationId });
+
+    await expect(read(course.course.slug, hold?.slug)).resolves.toMatchObject({
+      course: {
+        chapters: [{ title: "Hang a lamp, chapter 1" }, { title: "Hang a lamp, chapter 2" }],
+        line: "Hang a lamp, start to end",
+      },
+      lesson: { id: hold?.id },
+      next: {
+        courseSlug: course.course.slug,
+        lessonSlug: wire?.slug,
+        title: "Hang a lamp, part 2",
+      },
       nextPicture: { frame: { height: 0.5 } },
     });
 
-    await expect(read(series.course.slug)).resolves.toMatchObject({
-      next: { courseSlug: series.course.slug, place: 2, title: "Hang a lamp, part 2" },
-    });
-
-    await expect(read(series.course.slug, 2)).resolves.toMatchObject({
-      lesson: { id: series.lessons[1]?.id },
+    await expect(read(course.course.slug, wire?.slug)).resolves.toMatchObject({
+      lesson: { id: wire?.id },
       next: null,
     });
 
-    await expect(read(last.course.slug)).resolves.toMatchObject({ next: null });
-    await expect(read(series.course.slug, 3)).resolves.toBeNull();
-    await expect(read(series.course.slug, Number.NaN)).resolves.toBeNull();
+    await expect(read(first.course.slug)).resolves.toMatchObject({
+      course: { line: null },
+      next: { courseSlug: second.course.slug, lessonSlug: null, title: "Read without a headache" },
+    });
+
+    await expect(read(second.course.slug)).resolves.toMatchObject({ next: null });
+    await expect(read(course.course.slug)).resolves.toBeNull();
+    await expect(read(course.course.slug, "gone")).resolves.toBeNull();
+    await expect(read(first.course.slug, first.lessons[0]?.slug)).resolves.toBeNull();
   });
 
   it("opens an address in any language in the reader's, or as written when there's no other", async () => {
     const { organizationId, productId } = await company({ site: { languages: ["en", "pt"] } });
-    const { course } = await pageCourseFixture({ organizationId, productId });
+    const { course, lessons } = await pageCourseFixture({ lessons: 2, organizationId, productId });
+    const written = { courseSlug: course.slug, lessonSlug: lessons[1]?.slug ?? "" };
 
-    const read = (courseSlug: string, language: string) =>
-      getCompanyLesson({ courseSlug, language, organizationId, place: 1 });
+    const read = (address: typeof written, language: string) =>
+      getCompanyLesson({ ...address, language, organizationId });
 
-    await expect(read(course.slug, "pt")).resolves.toMatchObject({ course: { language: "en" } });
+    await expect(read(written, "pt")).resolves.toMatchObject({
+      course: { language: "en" },
+      isHere: true,
+    });
 
     const translated = await pageCourseFixture({
       language: "pt",
+      lessons: 2,
       organizationId,
       originalId: course.id,
       productId,
       title: "Acenda um abajur",
     });
 
-    await expect(read(translated.course.slug, "en")).resolves.toMatchObject({
-      course: { slug: course.slug },
-      slugs: { en: course.slug, pt: translated.course.slug },
+    const inPortuguese = {
+      courseSlug: translated.course.slug,
+      lessonSlug: translated.lessons[1]?.slug ?? "",
+    };
+
+    await expect(read(inPortuguese, "en")).resolves.toMatchObject({
+      address: written,
+      addresses: { en: written, pt: inPortuguese },
+      isHere: false,
+      lesson: { id: lessons[1]?.id },
+    });
+
+    await expect(read(inPortuguese, "pt")).resolves.toMatchObject({
+      isHere: true,
+      lesson: { id: translated.lessons[1]?.id },
     });
   });
 
@@ -78,7 +104,12 @@ describe(getCompanyLesson, () => {
     const { course } = await pageCourseFixture(mine);
 
     const read = (organizationId: string) =>
-      getCompanyLesson({ courseSlug: course.slug, language: "en", organizationId, place: 1 });
+      getCompanyLesson({
+        courseSlug: course.slug,
+        language: "en",
+        lessonSlug: null,
+        organizationId,
+      });
 
     await expect(read(other.organizationId)).resolves.toBeNull();
     await expect(read(mine.organizationId)).resolves.not.toBeNull();

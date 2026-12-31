@@ -2,6 +2,7 @@ import { withoutBold } from "@zoonk/utils/bold-parts";
 import { type StepContentByKind } from "../../library/steps/contract/step-contract";
 import { toActionUrl } from "./action-address";
 import { readBarValue } from "./bar-value";
+import { writeCodeText } from "./code-text";
 import { type DraftScreen, type LessonDraft, type ScreenOf } from "./draft-contract";
 
 type Explanation = { content: StepContentByKind["explanation"]; kind: "explanation" };
@@ -20,10 +21,19 @@ function toImage({ alt, line, pictureId }: { alt: string; line: string; pictureI
   return { alt: toLine(alt) || toLine(withoutBold(line)) || pictureId, prompt: pictureId };
 }
 
+type Action = StepContentByKind["explanation"]["action"];
+
+function toAction({ label, url }: { label: string; url: string }): Action {
+  const address = toActionUrl(url);
+  return address ? { label: toLine(label), url: address } : undefined;
+}
+
 function writePicture(
-  { alt, frame, pictureId, ring, text }: ScreenOf<"picture">,
-  action: StepContentByKind["explanation"]["action"],
+  { alt, frame, link, pictureId, ring, text }: ScreenOf<"picture">,
+  last: Action,
 ): Explanation {
+  const action = last ?? (link ? toAction(link) : undefined);
+
   return {
     content: {
       ...(action && { action }),
@@ -31,10 +41,19 @@ function writePicture(
         image: toImage({ alt, line: text, pictureId }),
         ...(frame && { frame }),
         // Under the button into the product, there's one thing to press.
-        ...(ring && !action && { ring }),
+        ...(ring && !last && { ring }),
       }),
       text: toLine(text),
     },
+    kind: "explanation",
+  };
+}
+
+function writeCode(screen: ScreenOf<"code">, last: Action, language: string): Explanation {
+  const action = last ?? (screen.link ? toAction(screen.link) : undefined);
+
+  return {
+    content: { ...(action && { action }), text: writeCodeText(screen, language) },
     kind: "explanation",
   };
 }
@@ -90,11 +109,13 @@ function writeGuess(screen: ScreenOf<"try"> | ScreenOf<"which">): Guess {
 
 function writeScreen(
   screen: DraftScreen,
-  { action, language }: { action: StepContentByKind["explanation"]["action"]; language: string },
+  { action, language }: { action: Action; language: string },
 ): Explanation | Guess {
   switch (screen.type) {
     case "picture":
       return writePicture(screen, action);
+    case "code":
+      return writeCode(screen, action, language);
     case "bars":
       return writeBars(screen, language);
     case "compare":
@@ -114,8 +135,7 @@ function writeScreen(
 }
 
 export function toWrittenScreens({ action, language, screens }: LessonDraft): WrittenScreen[] {
-  const url = toActionUrl(action.url);
-  const button = url ? { label: toLine(action.label), url } : undefined;
+  const button = toAction(action);
 
   return screens.map((screen, index) => ({
     ...writeScreen(screen, { action: index === screens.length - 1 ? button : undefined, language }),

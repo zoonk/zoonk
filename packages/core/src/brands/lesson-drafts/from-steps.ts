@@ -4,6 +4,7 @@ import { toOriginId } from "../../content-fixes/_utils/origin-id";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { toShownAddress } from "./action-address";
 import { writeBarValue } from "./bar-value";
+import { readCodeText } from "./code-text";
 import { type DraftScreen, type LessonDraft } from "./draft-contract";
 
 type LiveStep = Pick<Step, "content" | "id" | "kind" | "mediaAssetId" | "originId"> & {
@@ -52,7 +53,8 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
     return null;
   }
 
-  const { compare, frame, image, ring, text, visual } = data;
+  const { action, compare, frame, image, ring, text, visual } = data;
+  const link = action ? { label: action.label, url: toShownAddress(action.url) } : null;
 
   if (compare) {
     return {
@@ -82,15 +84,21 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
     };
   }
 
-  return {
-    alt: readAlt(image?.alt, text),
-    frame: frame ?? null,
-    id,
-    pictureId: step.mediaAssetId,
-    ring: ring ?? null,
-    text,
-    type: "picture",
-  };
+  const code = image ? null : readCodeText(text);
+
+  return code
+    ? { ...code, id, link, type: "code" }
+    : {
+        alt: readAlt(image?.alt, text),
+        frame: frame ?? null,
+        id,
+        link,
+        pictureId: step.mediaAssetId,
+        ring: ring ?? null,
+        shot: "",
+        text,
+        type: "picture",
+      };
 }
 
 /** One nobody described says what its line does, so it changes with the line. */
@@ -119,16 +127,21 @@ export function toDraft({
   steps: readonly LiveStep[];
 }): LessonDraft | null {
   const screens = steps.map((step) => readScreen(step, lesson.language));
-  const last = steps.at(-1);
 
-  const action = last && safeParseStepContent("explanation", last.content).data?.action;
+  if (!screens.every((screen) => screen !== null)) {
+    return null;
+  }
 
-  return screens.every((screen) => screen !== null)
-    ? {
-        ...lesson,
-        action: { label: action?.label ?? "", url: action ? toShownAddress(action.url) : "" },
-        problemId: null,
-        screens,
-      }
-    : null;
+  // What the last screen opens is what the lesson leads to.
+  const last = screens.at(-1);
+  const link = last && "link" in last ? last.link : null;
+
+  return {
+    ...lesson,
+    action: link ?? { label: "", url: "" },
+    problemId: null,
+    screens: screens.map((screen) =>
+      screen === last && "link" in screen ? { ...screen, link: null } : screen,
+    ),
+  };
 }

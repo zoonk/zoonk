@@ -184,7 +184,7 @@ export async function placeOnPage(
     : {
         icon: toIcon(cover),
         kind,
-        position: (await findLastPlace(tx, { kind, organizationId })) + 1,
+        position: (await findLastPlace(tx, organizationId)) + 1,
         productId,
       };
 

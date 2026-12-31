@@ -116,25 +116,76 @@ test("a visitor who doesn't find it sends the company their words, and can try a
   ).resolves.toMatchObject({ askCount: 1, title: words });
 });
 
-test("lessons that go in order are listed, and a single one plays from any address it had", async ({
+test("someone takes a course with no account, goes on where they stopped and ends in the product", async ({
   page,
 }) => {
   const company = await visitedCompany({ name: "Moss Lamps" });
   const place = { organizationId: company.organizationId, productId: company.product.id };
 
-  const [series, single] = await Promise.all([
-    pageCourseFixture({ ...place, lessons: 2, title: "Hang a lamp" }),
+  const [{ course, lessons }, single] = await Promise.all([
+    pageCourseFixture({ ...place, chapters: 2, title: "Hang a lamp" }),
     pageCourseFixture({ ...place, position: 1 }),
   ]);
+
+  const [first, second] = lessons;
+
+  const play = async () => {
+    await page.getByRole("button", { exact: true, name: RINGED }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+  };
 
   await page.goto(`${company.url}/courses/${single.course.slug}`);
   await page.waitForURL(`**/lessons/${single.course.slug}`);
 
-  await page.goto(`${company.url}/courses/${series.course.slug}`);
-  await page.getByRole("link", { name: "Hang a lamp, part 2" }).click();
-  await page.waitForURL(`**/lessons/${series.course.slug}/2`);
+  await page.goto(company.url);
+  await page.getByRole("link", { name: /Hang a lamp.*2 lessons/u }).click();
+  await page.waitForURL(`**/courses/${course.slug}`);
 
-  await expect(page.getByRole("button", { exact: true, name: RINGED })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hang a lamp, chapter 2" })).toBeVisible();
+
+  await page.getByRole("link", { exact: true, name: "Start" }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${first?.slug}`);
+  await play();
+
+  await expect(page.getByRole("link", { name: "Next: Hang a lamp, part 2" })).toBeVisible();
+
+  await page.goto(`${company.url}/courses/${course.slug}`);
+
+  await expect(page.getByRole("link", { name: /Finished.*Hang a lamp, part 1/u })).toBeVisible();
+
+  await page.getByRole("link", { exact: true, name: "Continue" }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${second?.slug}`);
+  await play();
+
+  await expect(page.getByRole("link", { name: PRODUCT_ACTION.label })).toHaveAttribute(
+    "href",
+    PRODUCT_ACTION.url,
+  );
+});
+
+test("a search finds a lesson inside a course by what its screens say", async ({ page }) => {
+  const company = await visitedCompany({ name: "Alder Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    lessons: 8,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Hang a lamp",
+  });
+
+  const found = foundRow(lessons[4]);
+
+  await db
+    .update(tables.steps)
+    .set({ content: { text: "No light? Look at the fuse box first." } })
+    .where(matching.steps({ lessonId: found.id, position: 1 }));
+
+  await page.goto(company.url);
+  const field = page.getByRole("searchbox", { name: "What do you want to do?" });
+  await expectHydrated(field);
+  await field.fill("fuse");
+  await page.getByRole("link", { name: /Hang a lamp, part 5/u }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
 });
 
 test("every screen of a lesson is in its page's HTML and on paper", async ({ page }) => {

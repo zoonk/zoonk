@@ -353,6 +353,7 @@ msgid "On site or remote"
 msgstr "근무 방식"
 
 #: src/brands/review-words.ts
+#: src/company/course-screen.tsx
 #: src/home/home-page.tsx
 #: src/home/home-setup.tsx
 #: src/lesson/wait-lesson-player.tsx
@@ -1014,18 +1015,6 @@ msgctxt "C9SkPE"
 msgid "Looking for something else?"
 msgstr "다른 내용을 찾고 계신가요?"
 
-#. The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
-#: src/company/company-lesson-player.tsx
-msgctxt "54CX_3"
-msgid "Next: {title}"
-msgstr "다음: {title}"
-
-#. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
-#: src/company/company-lesson-player.tsx
-msgctxt "BO17zl"
-msgid "More from {company}"
-msgstr "{company}의 다른 레슨"
-
 #. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
 #: src/company/company-lessons.tsx
 msgctxt "_VXN2t"
@@ -1037,6 +1026,21 @@ msgstr "{website} 방문하기"
 msgctxt "RrfQpL"
 msgid "No lesson on this yet."
 msgstr "아직 이 주제에 관한 레슨이 없어요."
+
+#. The button of a course someone finished, which plays it from its first lesson.
+#: src/company/course-screen.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr ""
+
+#. The button that plays a course's first lesson.
+#. [start-button] Button that starts a learning activity.
+#: src/company/course-screen.tsx
+#: src/lesson/lesson-stage.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "시작"
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
@@ -1206,6 +1210,18 @@ msgstr "직무"
 msgctxt "9YazHG"
 msgid "Company"
 msgstr "기업"
+
+#. The button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
+#: src/company/lesson-end.tsx
+msgctxt "54CX_3"
+msgid "Next: {title}"
+msgstr "다음: {title}"
+
+#. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
+#: src/company/lesson-end.tsx
+msgctxt "BO17zl"
+msgid "More from {company}"
+msgstr "{company}의 다른 레슨"
 
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/lesson-list.tsx
@@ -1806,13 +1822,6 @@ msgstr "{count, plural, other {개념 #개 복습하기}}"
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "이 레슨에 대해"
-
-#. [start-button] Button that starts a learning activity.
-#: src/lesson/lesson-stage.tsx
-#: src/lesson/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "시작"
 
 #: src/lesson/lesson-waiting.tsx
 msgctxt "iCO2M8"

@@ -156,6 +156,8 @@
     "./brands/lessons/embed/find-lesson-embed": "./src/brands/lessons/embed/find-lesson-embed.ts",
     "./brands/lessons/embed/get-embedded-lesson": "./src/brands/lessons/embed/get-embedded-lesson.ts",
     "./brands/lessons/get-company-lesson": "./src/brands/lessons/get-company-lesson.ts",
+    "./brands/lessons/lesson-words-contract": "./src/brands/lessons/lesson-words-contract.ts",
+    "./brands/lessons/list-lesson-words": "./src/brands/lessons/list-lesson-words.ts",
     "./brands/lessons/old-app-request": "./src/brands/lessons/old-app-request.ts",
     "./brands/lessons/page-lesson-limits": "./src/brands/lessons/page-lesson-limits.ts",
     "./brands/lessons/page-order": "./src/brands/lessons/page-order.ts",

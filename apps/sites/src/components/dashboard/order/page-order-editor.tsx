@@ -5,7 +5,7 @@ import {
   type PlacedCourse,
   type ProductLessons,
 } from "@zoonk/core/brands/lessons/page-order";
-import { PageSection, PageSectionLabel, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SortableList } from "@zoonk/learn/_components/sortable-list";
 import { COURSES_WITH_TOPICS } from "@zoonk/learner-web/company/find-courses";
 import { Button } from "@zoonk/ui/components/button";
@@ -65,33 +65,18 @@ function LessonRows({
 
 function ProductOrder({
   isAlone,
-  lessons: { howTo, product, why },
+  part: { lessons, product },
   ...rows
 }: {
   edits: Edits;
   isAlone: boolean;
-  lessons: ProductLessons;
+  part: ProductLessons;
   topics: readonly NamedTopic[];
 }) {
-  const t = useExtracted();
-  const Title = isAlone ? PageSectionTitle : PageSectionLabel;
-
-  const howToTitle = t({
-    description:
-      "Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.",
-    message: "How to",
-  });
-
   return (
     <PageSection aria-label={isAlone ? undefined : product.name}>
       {!isAlone && <PageSectionTitle>{product.name}</PageSectionTitle>}
-      {why.length > 0 && <LessonRows {...rows} label={t("Why it’s worth it")} lessons={why} />}
-      {howTo.length > 0 && (
-        <>
-          <Title className={isAlone && why.length > 0 ? "pt-6" : undefined}>{howToTitle}</Title>
-          <LessonRows {...rows} label={howToTitle} lessons={howTo} />
-        </>
-      )}
+      <LessonRows {...rows} label={product.name} lessons={lessons} />
     </PageSection>
   );
 }
@@ -115,7 +100,7 @@ export function PageOrderEditor({
 
   const naming = useSheets<{ topicId: string | null }>();
   const { hidden, products, topics } = order;
-  const lessons = products.flatMap(({ howTo, why }) => [...why, ...howTo]);
+  const lessons = products.flatMap((part) => part.lessons);
   const topicsTitle = t("Topics");
 
   return (
@@ -125,7 +110,7 @@ export function PageOrderEditor({
           edits={edits}
           isAlone={products.length === 1}
           key={part.product.id}
-          lessons={part}
+          part={part}
           topics={topics.map(({ elsewhere, id, name }) => ({ id, name: name ?? elsewhere ?? "" }))}
         />
       ))}

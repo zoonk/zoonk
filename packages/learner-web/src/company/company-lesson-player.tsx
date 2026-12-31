@@ -1,16 +1,12 @@
 "use client";
 
-import { type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
+import {
+  type CompanyCourse,
+  type CoverPicture,
+  isCourse,
+} from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import {
-  TASK_WRAPPING_ACTION_CLASS,
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/_components/task-layout";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { UpcomingProductPicture } from "@zoonk/player/lesson/_components/product-picture";
@@ -22,17 +18,14 @@ import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provide
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Activity, useEffect, useMemo } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
-import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { keepFinishedLesson } from "./finished-lessons";
-import { getLessonHref } from "./lesson-href";
+import { type LessonAction, LessonEnd, LessonNext } from "./lesson-end";
+import { getCourseHref } from "./lesson-href";
 import { type LessonVisit, createLessonVisit } from "./lesson-visit";
 import { useLessonVisit } from "./use-lesson-visit";
 
@@ -40,52 +33,30 @@ type CompanyLessonPlayerProps = {
   company: { name: string; slug: string };
   /** The page is live, so what happens in the lesson counts for the company. */
   counts: boolean;
+  course: CompanyCourse;
   home: string;
   lesson: PlayableLibraryLesson;
   next: NextCompanyLesson | null;
   nextPicture: CoverPicture | null;
 };
 
-/** The next lesson takes this one's place in the history, so ✕ and Back lead to the page from any of them. */
-function NextLink({
-  company,
-  home,
-  next,
-}: Pick<CompanyLessonPlayerProps, "company" | "home" | "next">) {
-  const t = useExtracted();
+/** In a course, what a lesson's last button opens waits on the screen after it, beside the next lesson. */
+function takeLastAction(lesson: PlayableLibraryLesson): {
+  action: LessonAction | null;
+  lesson: PlayableLibraryLesson;
+} {
+  const last = lesson.steps.at(-1);
 
-  const look = {
-    className: cn(
-      buttonVariants({ size: "xl", variant: "outline" }),
-      TASK_WRAPPING_ACTION_CLASS,
-      "h-auto whitespace-normal max-lg:px-4",
-    ),
-    "data-slot": "question-second-action",
+  if (last?.kind !== "explanation" || !last.content.action) {
+    return { action: null, lesson };
+  }
+
+  const { action, ...content } = last.content;
+
+  return {
+    action,
+    lesson: { ...lesson, steps: [...lesson.steps.slice(0, -1), { ...last, content }] },
   };
-
-  return next ? (
-    <Link {...look} href={getLessonHref({ ...next, home })} prefetch replace>
-      <TaskActionLabel>
-        {t({
-          description:
-            "The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.",
-          message: "Next: {title}",
-          values: { title: next.title },
-        })}
-      </TaskActionLabel>
-    </Link>
-  ) : (
-    <ReturnLink {...look} href={home || "/"}>
-      <TaskActionLabel>
-        {t({
-          description:
-            "The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.",
-          message: "More from {company}",
-          values: { company: company.name },
-        })}
-      </TaskActionLabel>
-    </ReturnLink>
-  );
 }
 
 function FollowVisit({
@@ -124,44 +95,39 @@ function FollowVisit({
   );
 }
 
-function LessonEnd({ children, title }: { children: React.ReactNode; title: string }) {
-  return (
-    <>
-      <TaskBody>
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <DoneMark className="size-12" />
-          <p className="text-title text-balance">{title}</p>
-        </div>
-      </TaskBody>
-      <TaskActionBar>
-        <TaskActions>{children}</TaskActions>
-      </TaskActionBar>
-    </>
-  );
-}
-
-function usePageSlots({
-  company,
-  home,
-  lesson: { title },
-  next,
+function toSlots({
+  action,
+  course,
+  title,
   visit,
-}: Pick<CompanyLessonPlayerProps, "company" | "home" | "lesson" | "next"> & {
-  visit: LessonVisit | null;
-}): LessonPlayerSlots {
-  const productNext = <NextLink company={company} home={home} next={next} />;
-
+  ...place
+}: React.ComponentProps<typeof LessonEnd>): LessonPlayerSlots {
   return {
-    completion: () => <LessonEnd title={title}>{productNext}</LessonEnd>,
+    completion: () => (
+      <LessonEnd {...place} action={action} course={course} title={title} visit={visit} />
+    ),
     completionKeepsHeader: true,
     onProductOpen: visit?.goOn,
-    productNext,
+    productNext: <LessonNext {...place} />,
   };
 }
 
-function PlayedLesson(props: CompanyLessonPlayerProps) {
-  const { company, counts, home, lesson, nextPicture } = props;
-  const pageHref = home || "/";
+function PlayedLesson({
+  company,
+  counts,
+  course,
+  home,
+  lesson: written,
+  next,
+  nextPicture,
+}: CompanyLessonPlayerProps) {
+  const inCourse = isCourse(course);
+  const pageHref = inCourse ? getCourseHref({ course, home }) : home || "/";
+
+  const { action, lesson } = useMemo(
+    () => (inCourse ? takeLastAction(written) : { action: null, lesson: written }),
+    [inCourse, written],
+  );
 
   const visit = useFirstValue(() =>
     counts ? createLessonVisit({ brandSlug: company.slug, lessonId: lesson.id }) : null,
@@ -183,7 +149,7 @@ function PlayedLesson(props: CompanyLessonPlayerProps) {
         seePlan: () => pageHref,
         signUp: pageHref,
       }}
-      slots={usePageSlots({ ...props, visit })}
+      slots={toSlots({ action, company, course, home, next, title: lesson.title, visit })}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       <LessonPlayerShell />

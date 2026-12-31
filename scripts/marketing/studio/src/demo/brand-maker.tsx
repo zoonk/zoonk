@@ -51,8 +51,10 @@ function toDraftScreen(screen: LessonScreen, index: number): DraftScreen {
     alt: screen.alt,
     frame: screen.frame ?? null,
     id: toId("screen", index),
+    link: null,
     pictureId: toId("picture", index),
     ring: screen.ring ?? null,
+    shot: "",
     text: screen.text,
     type: "picture",
   };

@@ -3,8 +3,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { toAppSteps } from "@/lib/app-steps";
 import { withApiImageUrls } from "@/lib/file-urls";
 import {
-  brandLanguageQuerySchema,
-  companyLessonPathParamsSchema,
+  brandCoursePathParamsSchema,
+  companyLessonQuerySchema,
 } from "@/lib/openapi/schemas/brands";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { withBrandKind } from "@/lib/store-brands";
@@ -15,19 +15,19 @@ import { NextResponse } from "next/server";
 
 async function getLesson(
   request: Request,
-  context: RouteContext<"/v1/brands/[brandSlug]/company-courses/[courseSlug]/lessons/[place]">,
+  context: RouteContext<"/v1/brands/[brandSlug]/company-lessons/[courseSlug]">,
 ) {
-  const { language } = readQueryParams(request, brandLanguageQuerySchema);
-
-  const { brandSlug, courseSlug, place } = await readPathParams(
-    context,
-    companyLessonPathParamsSchema,
-  );
-
+  const { language, lesson: lessonSlug } = readQueryParams(request, companyLessonQuerySchema);
+  const { brandSlug, courseSlug } = await readPathParams(context, brandCoursePathParamsSchema);
   const brand = await getBrandProfile({ brandSlug, language });
 
   const found = brand?.isClaimed
-    ? await getCompanyLesson({ courseSlug, language, organizationId: brand.id, place })
+    ? await getCompanyLesson({
+        courseSlug,
+        language,
+        lessonSlug: lessonSlug ?? null,
+        organizationId: brand.id,
+      })
     : null;
 
   if (!brand || !found) {
@@ -43,12 +43,11 @@ async function getLesson(
       course,
       lesson: { ...lesson, steps },
       next,
-      place,
     }),
   );
 }
 
 export const GET = withApiErrorBoundary(
-  "/v1/brands/[brandSlug]/company-courses/[courseSlug]/lessons/[place]",
+  "/v1/brands/[brandSlug]/company-lessons/[courseSlug]",
   getLesson,
 );

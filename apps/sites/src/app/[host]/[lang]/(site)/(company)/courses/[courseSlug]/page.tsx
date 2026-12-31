@@ -1,7 +1,8 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { readVisitedCourse } from "@/lib/visited-lesson";
+import { isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { getCourseHref } from "@zoonk/learner-web/company/lesson-href";
-import { SeriesScreen } from "@zoonk/learner-web/company/series-screen";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -16,20 +17,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { robots: { index: false } };
   }
 
-  const { course, slugs } = found;
+  const { course, versions } = found;
 
   return getPublicPageMetadata({
+    description: course.line ?? undefined,
     path: `/courses/${course.slug}`,
-    paths: Object.fromEntries(
-      Object.entries(slugs).map(([language, slug]) => [language, `/courses/${slug}`]),
-    ),
+    paths: Object.fromEntries(versions.map(({ language, slug }) => [language, `/courses/${slug}`])),
     shared: { course: course.slug },
     site,
     title: course.title,
   });
 }
 
-async function Series({ params }: Pick<Props, "params">) {
+async function Course({ params }: Pick<Props, "params">) {
   const [{ found, isHere }, locale] = await Promise.all([
     readVisitedCourse(params),
     getAppLocale(),
@@ -43,17 +43,17 @@ async function Series({ params }: Pick<Props, "params">) {
   const { course } = found;
 
   // One lesson has nothing to list: it plays.
-  if (!isHere || course.lessons.length === 1) {
+  if (!isHere || !isCourse(course)) {
     return redirect({ href: getCourseHref({ course, home: "" }), locale });
   }
 
-  return <SeriesScreen course={course} home="" />;
+  return <CourseScreen course={course} home="" />;
 }
 
-export default function SeriesPage({ params }: Props) {
+export default function CoursePage({ params }: Props) {
   return (
     <Suspense>
-      <Series params={params} />
+      <Course params={params} />
     </Suspense>
   );
 }

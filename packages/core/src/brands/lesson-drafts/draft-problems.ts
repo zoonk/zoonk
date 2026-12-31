@@ -106,13 +106,53 @@ function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string
   ];
 }
 
+const linkProblems = (link: ScreenOf<"picture">["link"]): Found[] =>
+  link
+    ? [
+        ...wordsProblem("link.label", link.label, PAGE_LESSON_LIMITS.buttonWords),
+        ...(toActionUrl(link.url) ? [] : [{ code: "notAddress" as const, field: "link.url" }]),
+      ]
+    : [];
+
+const countLines = (code: string) => code.split("\n").length;
+
+function codeProblems({ blocks, fixes, text, why }: ScreenOf<"code">): Found[] {
+  const isEmpty = (block: (typeof blocks)[number]) =>
+    (block.type === "file" ? block.code : block.commands + block.output).trim() === "";
+
+  return [
+    ...wordsProblem("text", text, PAGE_LESSON_LIMITS.line),
+    ...(blocks.length === 0 ? [{ code: "fillIn" as const, field: "blocks" }] : []),
+    ...blocks.flatMap((block): Found[] => {
+      if (isEmpty(block)) {
+        return [{ code: "fillIn", field: `blocks.${block.id}` }];
+      }
+
+      return block.type === "file" && countLines(block.code) > PAGE_LESSON_LIMITS.codeLines
+        ? [{ code: "tooLong", field: `blocks.${block.id}` }]
+        : [];
+    }),
+    ...(fixes.length > PAGE_LESSON_LIMITS.fixes
+      ? [{ code: "tooLong" as const, field: "fixes" }]
+      : []),
+    ...fixes.flatMap(({ fix, id, says }) => [
+      ...wordsProblem(`fixes.${id}.says`, says, PAGE_LESSON_LIMITS.line),
+      ...wordsProblem(`fixes.${id}.fix`, fix, PAGE_LESSON_LIMITS.line),
+    ]),
+    ...(why.trim() === "" ? [] : wordsProblem("why", why, PAGE_LESSON_LIMITS.why)),
+  ];
+}
+
 function screenProblems(screen: DraftScreen, language: string): Found[] {
   switch (screen.type) {
     case "picture":
       return [
         ...pictureProblem("picture", screen.pictureId),
         ...wordsProblem("text", screen.text, PAGE_LESSON_LIMITS.line),
+        ...linkProblems(screen.link),
       ];
+    case "code":
+      return [...codeProblems(screen), ...linkProblems(screen.link)];
     case "bars":
       return barsProblems(screen, language);
     case "compare":
@@ -150,16 +190,17 @@ function placeProblems({ kind, screens }: LessonDraft, index: number): Found[] {
       ? [{ code: "openOnPicture" as const, field: "screen" }]
       : []),
     ...(type === "try" && index > 0 ? [{ code: "onlyFirst" as const, field: "screen" }] : []),
-    ...(index === screens.length - 1 && type !== "picture"
+    ...(index === screens.length - 1 && type !== "picture" && type !== "code"
       ? [{ code: "endOnPicture" as const, field: "screen" }]
       : []),
   ];
 }
 
-const showsPicture = ({ type }: DraftScreen) => type === "picture" || type === "which";
+const showsProduct = ({ type }: DraftScreen) =>
+  type === "picture" || type === "code" || type === "which";
 
 function lessonProblems({ action, cover, productId, screens, title }: LessonDraft): Found[] {
-  const without = screens.filter((screen) => !showsPicture(screen)).length;
+  const without = screens.filter((screen) => !showsProduct(screen)).length;
 
   return [
     ...wordsProblem("title", title, PAGE_LESSON_LIMITS.title),

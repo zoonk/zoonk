@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { readPageParts } from "../directory/_utils/page-parts";
 import { type ProductParts, readProductParts } from "../directory/_utils/product-parts";
+import { getPageLessonTitle, isCourse, listCourseLessons } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { listCompanyProducts } from "../products/list-company-products";
 
@@ -61,11 +62,11 @@ export async function searchSite({ language, organizationId, query }: Place & { 
     rows.filter((row) => normalizeString(name(row)).includes(words)).slice(0, SEARCH_LIMIT);
 
   const lessons = courses.flatMap((course) =>
-    course.lessons.map(({ id, title }, index) => ({
+    listCourseLessons(course).map((lesson) => ({
       courseSlug: course.slug,
-      id,
-      place: index + 1,
-      title: course.lessons.length > 1 ? title : course.title,
+      id: lesson.id,
+      lessonSlug: isCourse(course) ? lesson.slug : null,
+      title: getPageLessonTitle({ course, lesson }),
     })),
   );
 

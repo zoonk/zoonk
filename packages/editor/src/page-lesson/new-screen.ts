@@ -9,7 +9,17 @@ const newId = () => crypto.randomUUID();
 const newRowId = newId;
 
 export function newPicture(pictureId: string | null = null): ScreenOf<"picture"> {
-  return { alt: "", frame: null, id: newId(), pictureId, ring: null, text: "", type: "picture" };
+  return {
+    alt: "",
+    frame: null,
+    id: newId(),
+    link: null,
+    pictureId,
+    ring: null,
+    shot: "",
+    text: "",
+    type: "picture",
+  };
 }
 
 const newWay = () => ({ goodFor: "", name: "", stopsAt: "" });
@@ -24,7 +34,7 @@ const newPictureGuess = (isCorrect = false) => ({
   pictureId: null,
 });
 
-export type AddedKind = Exclude<DraftScreen["type"], "picture">;
+export type AddedKind = Exclude<DraftScreen["type"], "code" | "picture">;
 
 export function newScreen(type: AddedKind): DraftScreen {
   const id = newId();

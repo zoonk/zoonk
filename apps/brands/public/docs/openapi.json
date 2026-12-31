@@ -518,7 +518,7 @@
     },
     "/companies/{company}/academy": {
       "get": {
-        "description": "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
+        "description": "The lessons and courses on the company's page, in its order, product by product, with the page's topics and what the company hid. Read it before you change their order, topic or name, or hide one.",
         "operationId": "get_page_lessons",
         "security": [
           {
@@ -572,6 +572,20 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                             "description": "The AcademyCourse id to change its title, and what get_course takes"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "why",
+                              "howTo"
+                            ],
+                            "description": "why the product is worth it, or howTo do something with it"
+                          },
+                          "lessons": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "How many it has: more than one is a course, which get_course opens"
+                          },
                           "placeId": {
                             "type": "string",
                             "format": "uuid",
@@ -603,6 +617,8 @@
                         "required": [
                           "cover",
                           "id",
+                          "kind",
+                          "lessons",
                           "placeId",
                           "title",
                           "topicId",
@@ -632,69 +648,12 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "howTo": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "cover": {
-                                  "type": "string",
-                                  "description": "What stands beside its title: the name of a thin icon, or picture for its own first picture"
-                                },
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The AcademyCourse id to change its title, and what get_course takes"
-                                },
-                                "placeId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The id hide, show, setCourses and a change of topicId or cover take: the lesson in the page's main language, whose place every language follows"
-                                },
-                                "title": {
-                                  "type": "string"
-                                },
-                                "topicId": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string",
-                                      "format": "uuid",
-                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "description": "The one of `topics` it's on"
-                                },
-                                "url": {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "description": "Its address, which never changes"
-                                }
-                              },
-                              "required": [
-                                "cover",
-                                "id",
-                                "placeId",
-                                "title",
-                                "topicId",
-                                "url"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
-                          "name": {
-                            "type": "string"
-                          },
-                          "why": {
+                          "lessons": {
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -708,6 +667,20 @@
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                                   "description": "The AcademyCourse id to change its title, and what get_course takes"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "why",
+                                    "howTo"
+                                  ],
+                                  "description": "why the product is worth it, or howTo do something with it"
+                                },
+                                "lessons": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "How many it has: more than one is a course, which get_course opens"
                                 },
                                 "placeId": {
                                   "type": "string",
@@ -740,6 +713,8 @@
                               "required": [
                                 "cover",
                                 "id",
+                                "kind",
+                                "lessons",
                                 "placeId",
                                 "title",
                                 "topicId",
@@ -747,13 +722,15 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "name": {
+                            "type": "string"
                           }
                         },
                         "required": [
-                          "howTo",
                           "id",
-                          "name",
-                          "why"
+                          "lessons",
+                          "name"
                         ],
                         "additionalProperties": false
                       }

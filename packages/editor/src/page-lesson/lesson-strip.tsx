@@ -11,6 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import {
   ChartColumnBigIcon,
   CircleHelpIcon,
+  CodeXmlIcon,
   ColumnsIcon,
   ImageIcon,
   ImagesIcon,
@@ -31,6 +32,7 @@ const TILE_CLASS =
 
 const ICONS: Record<DraftScreen["type"], LucideIcon> = {
   bars: ChartColumnBigIcon,
+  code: CodeXmlIcon,
   compare: ColumnsIcon,
   picture: ImageIcon,
   try: CircleHelpIcon,

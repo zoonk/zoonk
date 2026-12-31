@@ -39,15 +39,36 @@ const lessonCoverSchema = z
 
 export type LessonCover = z.infer<typeof lessonCoverSchema>;
 
+const courseLessonSchema = z
+  .object({
+    id: uuidSchema(),
+    slug: z.string().meta({ description: "Its address within its course" }),
+    title: z.string(),
+  })
+  .meta({ id: "CompanyCourseLesson" });
+
+export type CourseLesson = z.infer<typeof courseLessonSchema>;
+
+const courseChapterSchema = z
+  .object({ id: uuidSchema(), lessons: z.array(courseLessonSchema).min(1), title: z.string() })
+  .meta({ id: "CompanyCourseChapter" });
+
 export const companyCourseSchema = z
   .object({
+    chapters: z
+      .array(courseChapterSchema)
+      .min(1)
+      .meta({
+        description:
+          "In order, each with its lessons in order. A single lesson is one by itself, and then `title` is its name too. A course of one chapter shows its lessons without the chapter's title",
+      }),
     cover: lessonCoverSchema,
     id: uuidSchema(),
     kind: z
       .enum(AcademyCourseKind)
       .meta({
         description:
-          "`why`: why the product is worth it, for someone deciding. `howTo`: how to do one thing with it, for someone who has it",
+          "`why`: why the product is worth it, for someone deciding. `howTo`: how to do something with it, for someone who has it",
       }),
     language: z
       .string()
@@ -55,35 +76,45 @@ export const companyCourseSchema = z
         description:
           "What it's written in: the language asked for, or another one of the page's when it isn't in that one",
       }),
-    lessons: z
-      .array(z.object({ id: uuidSchema(), title: z.string() }))
+    line: z
+      .string()
+      .nullable()
       .meta({
-        description:
-          "In order. One as a rule, and then `title` is its name too: only what's learned in order has more",
+        description: "What someone has by the end of a course. Null for a lesson by itself",
       }),
-    minutes: z.int().min(1).meta({ description: "How long all of its lessons take" }),
     product: brandCourseProductSchema,
     slug: z.string().meta({ description: "Its address under the brand, which never changes" }),
     title: z.string(),
     topicId: uuidSchema()
       .nullable()
       .meta({ description: "The one of the brand's `topics` it's in, or null for none" }),
-    words: z.string().meta({ description: "Everything its screens say, to find it by" }),
   })
   .meta({
-    description: "A lesson the company made about its product, or a few that go in order",
+    description: "A lesson the company made about its product, or a course of them",
     id: "CompanyCourse",
   });
 
 export type CompanyCourse = z.infer<typeof companyCourseSchema>;
 
-/** A lesson of one course is named as its card is. */
+/** Its lessons in the order someone plays them. */
+export function listCourseLessons({ chapters }: Pick<CompanyCourse, "chapters">): CourseLesson[] {
+  return chapters.flatMap(({ lessons }) => lessons);
+}
+
+type Taught = { chapters: readonly { lessons: readonly unknown[] }[] };
+
+/** A course has a page of its own; a lesson by itself plays at once. */
+export function isCourse({ chapters }: Taught): boolean {
+  return chapters.flatMap(({ lessons }) => lessons).length > 1;
+}
+
+/** A lesson by itself is named as its card is. */
 export function getPageLessonTitle({
   course,
   lesson,
 }: {
-  course: { lessons: readonly unknown[]; title: string };
+  course: Taught & { title: string };
   lesson: { title: string };
 }): string {
-  return course.lessons.length > 1 ? lesson.title : course.title;
+  return isCourse(course) ? lesson.title : course.title;
 }

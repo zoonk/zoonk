@@ -112,8 +112,8 @@ describe("a lesson for a company's page", () => {
       const opened = await getCompanyLesson({
         courseSlug: course.slug,
         language: "en",
+        lessonSlug: null,
         organizationId: theirs.organizationId,
-        place: 1,
       });
 
       const [lesson] = example.lessons;

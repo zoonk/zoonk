@@ -6,13 +6,10 @@ import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 import { HIDDEN_COURSE, LISTED_COURSE } from "../academy/listed-course";
-import { readScreenTexts } from "../changes/_utils/screen-lines";
 import { PRODUCT_ORDER } from "../products/product-order";
+import { toLessonAddresses } from "./_utils/lesson-addresses";
 import { type CompanyCourse, type CoverPicture } from "./company-course";
 import { getIconLine } from "./cover-icon";
-
-const SECONDS_PER_SCREEN = 12;
-const SECONDS_PER_MINUTE = 60;
 
 const PLACE = {
   columns: { courseId: true, icon: true, kind: true, position: true },
@@ -22,47 +19,35 @@ const PLACE = {
   },
 } as const;
 
-const LESSONS = {
+const FIRST_PICTURE = {
+  columns: { content: true },
+  limit: 1,
+  orderBy: { position: "asc" },
+  where: { ...CURRENT_STEPS, mediaAsset: { kind: "image" } },
+  with: { mediaAsset: { columns: { height: true, url: true, width: true } } },
+} as const;
+
+const WRITTEN_LESSONS = {
   columns: {},
   orderBy: { position: "asc" },
   where: { lesson: { contentStatus: "completed" } },
   with: {
-    lesson: {
-      columns: { id: true, title: true },
-      with: {
-        steps: {
-          columns: { content: true },
-          orderBy: { position: "asc" },
-          where: CURRENT_STEPS,
-          with: { mediaAsset: { columns: { height: true, kind: true, url: true, width: true } } },
-        },
-      },
-    },
+    lesson: { columns: { id: true, slug: true, title: true }, with: { steps: FIRST_PICTURE } },
   },
 } as const;
 
 const framedSchema = z.object({ frame: pictureAreaSchema.optional() });
 
-type Screen = {
+type PictureStep = {
   content: unknown;
-  mediaAsset: { height: number | null; kind: string; url: string; width: number | null } | null;
+  mediaAsset: Pick<CoverPicture, "height" | "url" | "width"> | null;
 };
 
-function findPicture(screens: readonly Screen[]): CoverPicture | null {
-  const [picture] = screens.flatMap(({ content, mediaAsset }) => {
-    if (mediaAsset?.kind !== "image") {
-      return [];
-    }
-
-    const { height, url, width } = mediaAsset;
-    return [{ frame: framedSchema.safeParse(content).data?.frame ?? null, height, url, width }];
-  });
-
-  return picture ?? null;
+function toCoverPicture(step: PictureStep | undefined): CoverPicture | null {
+  return step?.mediaAsset
+    ? { ...step.mediaAsset, frame: framedSchema.safeParse(step.content).data?.frame ?? null }
+    : null;
 }
-
-const countMinutes = (screens: readonly Screen[]) =>
-  Math.max(1, Math.round((screens.length * SECONDS_PER_SCREEN) / SECONDS_PER_MINUTE));
 
 async function readVersions({
   organizationId,
@@ -76,12 +61,14 @@ async function readVersions({
     where: { AND: [which, { course: { organizationId } }] },
     with: {
       course: {
-        columns: { brandTopicId: true, id: true, slug: true, title: true },
+        columns: { brandTopicId: true, description: true, id: true, slug: true, title: true },
         with: {
           courseChapters: {
             columns: {},
             orderBy: { position: "asc" },
-            with: { chapter: { columns: {}, with: { lessons: LESSONS } } },
+            with: {
+              chapter: { columns: { id: true, title: true }, with: { lessons: WRITTEN_LESSONS } },
+            },
           },
         },
       },
@@ -92,34 +79,48 @@ async function readVersions({
 
   return rows.flatMap(({ course, language, original, ...own }) => {
     const { courseId, icon, kind, position, product, ...place } = original ?? { ...own, course };
+    const chapters = course.courseChapters.map(({ chapter }) => chapter);
+    const lessons = chapters.flatMap((chapter) => chapter.lessons.map(({ lesson }) => lesson));
+    const addresses = toLessonAddresses(lessons);
 
-    const lessons = course.courseChapters.flatMap(({ chapter }) =>
-      chapter.lessons.map(({ lesson }) => lesson),
+    const pictures = new Map(
+      lessons.map(({ id, steps }) => [id, toCoverPicture(steps[0])] as const),
     );
 
-    const screens = lessons.flatMap(({ steps }) => steps);
-    const firstPicture = findPicture(screens);
+    const firstPicture = [...pictures.values()].find((picture) => picture !== null) ?? null;
     const line = getIconLine(icon);
 
-    return kind && position !== null && product && screens.length > 0
+    return kind && position !== null && product && lessons.length > 0
       ? [
           {
             course: {
+              chapters: chapters
+                .filter((chapter) => chapter.lessons.length > 0)
+                .map((chapter) => ({
+                  id: chapter.id,
+                  lessons: chapter.lessons.map(({ lesson: { id, title } }) => ({
+                    id,
+                    slug: addresses.get(id) ?? id,
+                    title,
+                  })),
+                  title: chapter.title,
+                })),
               cover: { icon: line, picture: line ? null : firstPicture },
               id: course.id,
               kind,
               language,
-              lessons: lessons.map(({ id, title }) => ({ id, title })),
-              minutes: countMinutes(screens),
+              line:
+                lessons.length > 1 && course.description !== course.title
+                  ? course.description
+                  : null,
               product,
               slug: course.slug,
               title: course.title,
               topicId: place.course.brandTopicId,
-              words: screens.flatMap(({ content }) => readScreenTexts(content)).join("\n"),
             } satisfies CompanyCourse,
-            firstPicture,
             iconName: icon,
             isOriginal: original === null,
+            pictures,
             placeId: courseId,
             position,
           },
@@ -162,17 +163,17 @@ async function readPage(organizationId: string) {
 }
 
 export type PlacedCourse = CompanyCourse & {
-  /** The first one someone sees in it, which may not be its cover. */
-  firstPicture: CoverPicture | null;
   /** Null while its own picture stands beside its title. */
   iconName: string | null;
+  /** The first one someone sees in each lesson, which may not be a cover. */
+  pictures: ReadonlyMap<string, CoverPicture | null>;
   /** The course its place goes by: the one in the page's main language. */
   placeId: string;
 };
 
 /**
- * Courses in the page's order: product by product, why it's worth it before how to use it. One the
- * reader's language doesn't have shows in one it does.
+ * Courses in the page's order, product by product. One the reader's language doesn't have shows in
+ * one it does.
  */
 async function readPlaced({
   language,
@@ -196,15 +197,14 @@ async function readPlaced({
   const placed = shown.toSorted(
     (one, other) =>
       products.indexOf(one.course.product.id) - products.indexOf(other.course.product.id) ||
-      Number(one.course.kind === "howTo") - Number(other.course.kind === "howTo") ||
       one.position - other.position ||
       (one.placeId < other.placeId ? -1 : 1),
   );
 
-  return placed.map(({ course, firstPicture, iconName, placeId }) => ({
+  return placed.map(({ course, iconName, pictures, placeId }) => ({
     ...course,
-    firstPicture,
     iconName,
+    pictures,
     placeId,
   }));
 }
@@ -219,7 +219,7 @@ export async function listCompanyCourses(page: Page): Promise<CompanyCourse[]> {
   const placed = await readPlaced({ ...page, which: LISTED_COURSE });
 
   return placed.map(
-    ({ firstPicture: _picture, iconName: _icon, placeId: _placeId, ...course }) => course,
+    ({ iconName: _icon, pictures: _pictures, placeId: _placeId, ...course }) => course,
   );
 }
 
@@ -240,7 +240,7 @@ export async function listPlacedCourses(
 
 /**
  * The course at an address, which finds it in any language, since a printed one opens on every
- * reader's phone. Null once it left the page. `slugs` has its address in each language of the page.
+ * reader's phone. Null once it left the page. `versions` has it in each language of the page.
  */
 export async function findCompanyCourse({
   language,
@@ -250,7 +250,7 @@ export async function findCompanyCourse({
   language: string;
   organizationId: string;
   slug: string;
-}): Promise<{ course: CompanyCourse; slugs: Record<string, string> } | null> {
+}): Promise<{ course: CompanyCourse; versions: CompanyCourse[] } | null> {
   "use cache";
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
@@ -279,10 +279,8 @@ export async function findCompanyCourse({
   return shown
     ? {
         course: shown.course,
-        slugs: Object.fromEntries(
-          versions
-            .filter(({ course }) => offered.includes(course.language))
-            .map(({ course }) => [course.language, course.slug]),
+        versions: versions.flatMap(({ course }) =>
+          offered.includes(course.language) ? [course] : [],
         ),
       }
     : null;

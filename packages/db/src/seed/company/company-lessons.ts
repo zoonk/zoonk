@@ -33,6 +33,8 @@ type PageCourse = {
   key: string;
   kind: "howTo" | "why";
   lessons: PageLesson[];
+  /** What someone has by the end of a course. A lesson by itself has none. */
+  line?: Localized;
   title: Localized;
 };
 
@@ -329,6 +331,10 @@ export const COMPANY_COURSES: PageCourse[] = [
         title: t("Read what your customer gets", "Veja o que seu cliente recebe"),
       },
     ],
+    line: t(
+      "Late invoices get asked for without you.",
+      "As faturas atrasadas são cobradas sem você.",
+    ),
     title: t("Set up reminders", "Configure os lembretes"),
   },
 ];
@@ -396,7 +402,7 @@ export async function writeCompanyLessons({
   productId: string;
 }): Promise<string[]> {
   async function writeCourse({
-    course: { icon, key, kind, lessons, title: name },
+    course: { icon, key, kind, lessons, line, title: name },
     language,
     position,
   }: {
@@ -420,7 +426,7 @@ export async function writeCompanyLessons({
     };
 
     const outline = { ...written, description: title, outlineStatus: "completed" as const };
-    const course = { ...outline, archivedAt: null };
+    const course = { ...outline, archivedAt: null, description: line?.in(language) ?? title };
     const chapter = { ...outline, identityKey: chapterId, level: "beginner" as const };
 
     await db

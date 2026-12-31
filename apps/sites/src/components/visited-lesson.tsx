@@ -25,36 +25,39 @@ export async function getVisitedLessonMetadata(params: LessonParams): Promise<Me
     return { robots: { index: false } };
   }
 
-  const { course, lesson, place, slugs } = page;
-  const toHref = (courseSlug: string) => getLessonHref({ courseSlug, home: HOME, place });
+  const { address, addresses, course, lesson } = page;
 
   return getPublicPageMetadata({
     description: getLessonDescription(lesson),
-    path: toHref(course.slug),
+    path: getLessonHref({ ...address, home: HOME }),
     paths: Object.fromEntries(
-      Object.entries(slugs).map(([language, slug]) => [language, toHref(slug)]),
+      Object.entries(addresses).map(([language, there]) => [
+        language,
+        getLessonHref({ ...there, home: HOME }),
+      ]),
     ),
-    shared: { lesson: course.slug, place: String(place) },
+    shared: { course: course.slug, ...(address.lessonSlug && { lesson: address.lessonSlug }) },
     site,
     title: getPageLessonTitle({ course, lesson }),
   });
 }
 
 async function Lesson({ params }: { params: LessonParams }) {
-  const [{ isHere, page, site }, locale] = await Promise.all([
+  const [{ courseSlug, page, site }, locale] = await Promise.all([
     readVisitedLesson(params),
     getAppLocale(),
   ]);
 
-  // Its address may be on a box or a poster, so a lesson that left opens what the company has instead.
+  // Its address may be on a box or a poster, so a lesson that left opens its course, or what the
+  // company has instead.
   if (!page) {
-    return redirect({ href: "/", locale });
+    return redirect({ href: `/courses/${courseSlug}`, locale });
   }
 
-  const { course, lesson, place } = page;
-  const href = getLessonHref({ courseSlug: course.slug, home: HOME, place });
+  const { address, course, lesson } = page;
+  const href = getLessonHref({ ...address, home: HOME });
 
-  if (!isHere) {
+  if (!page.isHere) {
     return redirect({ href, locale });
   }
 

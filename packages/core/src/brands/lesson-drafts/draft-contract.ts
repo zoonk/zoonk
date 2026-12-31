@@ -18,11 +18,17 @@ export const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo:
 
 /** Far past any lesson's, so typing is never refused; `findDraftProblems` says what's too long. */
 const MOST_TEXT = 2000;
+const MOST_CODE = 40_000;
+const MOST_LINE = 5000;
 const MOST_SCREENS = 40;
 const MOST_ROWS = 20;
 
 const text = z.string().max(MOST_TEXT);
+const code = z.string().max(MOST_CODE);
 const rowId = z.string().min(1).max(MAX_STEP_ID_LENGTH);
+
+/** The place a step is about, for someone to open as they do it. */
+const linkField = z.strictObject({ label: text, url: text }).nullable().default(null);
 
 const shownPicture = {
   /** What it shows, for someone who can't see it. Blank says what the screen's line does. */
@@ -35,9 +41,49 @@ const pictureScreenSchema = z.strictObject({
   ...shownPicture,
   frame: pictureAreaSchema.nullable(),
   id: uuidSchema(),
+  link: linkField,
   ring: pictureAreaSchema.nullable(),
+  /** What to take, while there's no picture: only the team can. */
+  shot: text.default(""),
   text,
   type: z.literal("picture"),
+});
+
+const lineNumber = z.int().min(1).max(MOST_LINE);
+
+const fileBlockSchema = z.strictObject({
+  code,
+  id: rowId,
+  /** As a fence names it: `ts`, `yaml`. */
+  language: z.string().max(MAX_NAME),
+  /** The lines that matter. */
+  marked: z.array(z.strictObject({ from: lineNumber, to: lineNumber })).max(MOST_ROWS),
+  /** Where the file is, `src/app.ts`. Blank for code that's in no file. */
+  name: text,
+  type: z.literal("file"),
+});
+
+const terminalBlockSchema = z.strictObject({
+  /** What someone types. Blank where a screen shows only what comes out. */
+  commands: code,
+  id: rowId,
+  output: code,
+  type: z.literal("terminal"),
+});
+
+const codeScreenSchema = z.strictObject({
+  blocks: z
+    .array(z.discriminatedUnion("type", [fileBlockSchema, terminalBlockSchema]))
+    .max(MOST_ROWS),
+  /** What else may come out there, and what to do then. */
+  fixes: z.array(z.strictObject({ fix: text, id: rowId, says: text })).max(MOST_ROWS),
+  id: uuidSchema(),
+  link: linkField,
+  /** What to notice. */
+  text,
+  type: z.literal("code"),
+  /** Why it's so, under the code. */
+  why: text,
 });
 
 const barsScreenSchema = z.strictObject({
@@ -77,6 +123,7 @@ const whichScreenSchema = z.strictObject({
 
 const draftScreenSchema = z.discriminatedUnion("type", [
   pictureScreenSchema,
+  codeScreenSchema,
   barsScreenSchema,
   compareScreenSchema,
   tryScreenSchema,
@@ -99,6 +146,7 @@ export type LessonDraft = z.infer<typeof lessonDraftSchema>;
 export type LessonKind = LessonDraft["kind"];
 export type DraftScreen = z.infer<typeof draftScreenSchema>;
 export type ScreenOf<Type extends DraftScreen["type"]> = Extract<DraftScreen, { type: Type }>;
+export type CodeBlock = ScreenOf<"code">["blocks"][number];
 
 export type DraftPicture = {
   clip: { durationMs: number; url: string } | null;
@@ -116,6 +164,7 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
       case "which":
         return screen.options.map(({ pictureId }) => pictureId);
       case "bars":
+      case "code":
       case "compare":
       case "try":
         return [];

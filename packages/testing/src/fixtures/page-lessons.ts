@@ -63,6 +63,7 @@ async function writtenLesson({
 }
 
 export async function pageCourseFixture({
+  chapters = 1,
   hiddenAt = null,
   kind = "howTo",
   language = "en",
@@ -74,6 +75,8 @@ export async function pageCourseFixture({
   title = "Turn on a lamp",
   topicId = null,
 }: {
+  /** Each with as many `lessons`. */
+  chapters?: number;
   hiddenAt?: Date | null;
   kind?: AcademyCourseKind;
   language?: string;
@@ -87,38 +90,53 @@ export async function pageCourseFixture({
 }) {
   const place = originalId ? { originalId } : { hiddenAt, kind, position, productId };
 
-  const [course, chapter] = await Promise.all([
-    courseFixture({
-      brandTopicId: topicId,
-      isPublished: false,
-      language,
-      normalizedTitle: normalizeString(title),
-      organizationId,
-      outlineStatus: "completed",
-      slug: `lesson-${randomUUID()}`,
-      title,
-      visibility: "public",
-    }),
-    libraryChapterFixture({ language, organizationId, outlineStatus: "completed", title }),
-  ]);
-
-  await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
+  const course = await courseFixture({
+    brandTopicId: topicId,
+    description: `${title}, start to end`,
+    isPublished: false,
+    language,
+    normalizedTitle: normalizeString(title),
+    organizationId,
+    outlineStatus: "completed",
+    slug: `lesson-${randomUUID()}`,
+    title,
+    visibility: "public",
+  });
 
   const written = await Promise.all(
-    Array.from({ length: lessons }, async (_, index) => {
-      const lesson = await writtenLesson({
-        chapterId: chapter.id,
+    Array.from({ length: chapters }, async (_chapter, at) => {
+      const chapter = await libraryChapterFixture({
         language,
         organizationId,
-        title: lessons > 1 ? `${title}, part ${String(index + 1)}` : title,
+        outlineStatus: "completed",
+        title: chapters > 1 ? `${title}, chapter ${String(at + 1)}` : title,
       });
 
-      await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index });
-      return lesson;
+      await courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: at });
+
+      return Promise.all(
+        Array.from({ length: lessons }, async (_lesson, index) => {
+          const lesson = await writtenLesson({
+            chapterId: chapter.id,
+            language,
+            organizationId,
+            title:
+              chapters * lessons > 1 ? `${title}, part ${String(at * lessons + index + 1)}` : title,
+          });
+
+          await chapterLessonFixture({
+            chapterId: chapter.id,
+            lessonId: lesson.id,
+            position: index,
+          });
+
+          return lesson;
+        }),
+      );
     }),
   );
 
   await db.insert(tables.academyCourses).values({ ...place, courseId: course.id, language });
 
-  return { course, lessons: written };
+  return { course, lessons: written.flat() };
 }

@@ -423,7 +423,7 @@ describe("a page given to someone else", () => {
 
     const { products, topics } = await readPageOrder({ language: "en", organizationId });
 
-    expect(products.flatMap(({ why }) => why.map(({ title }) => title))).toStrictEqual([
+    expect(products.flatMap(({ lessons }) => lessons.map(({ title }) => title))).toStrictEqual([
       "Close the month",
     ]);
 

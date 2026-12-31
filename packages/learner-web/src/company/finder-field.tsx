@@ -4,7 +4,15 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/componen
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export function FinderField({ onType, value }: { onType: (words: string) => void; value: string }) {
+export function FinderField({
+  onFocus,
+  onType,
+  value,
+}: {
+  onFocus: () => void;
+  onType: (words: string) => void;
+  value: string;
+}) {
   const t = useExtracted();
   const question = t("What do you want to do?");
 
@@ -17,6 +25,7 @@ export function FinderField({ onType, value }: { onType: (words: string) => void
         aria-label={question}
         autoComplete="off"
         onChange={(event) => onType(event.target.value)}
+        onFocus={onFocus}
         placeholder={question}
         type="search"
         value={value}

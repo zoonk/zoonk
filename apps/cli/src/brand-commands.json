@@ -22,7 +22,7 @@
   {
     "arguments": [],
     "command": "page lessons",
-    "description": "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
+    "description": "The lessons and courses on the company's page, in its order, product by product, with the page's topics and what the company hid. Read it before you change their order, topic or name, or hide one.",
     "file": false,
     "method": "GET",
     "options": [

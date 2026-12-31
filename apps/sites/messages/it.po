@@ -2575,17 +2575,6 @@ msgctxt "Rhenwx"
 msgid "No topic"
 msgstr "Senza argomento"
 
-#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
-#: src/components/dashboard/order/page-order-editor.tsx
-msgctxt "1VBd52"
-msgid "How to"
-msgstr "Come fare"
-
-#: src/components/dashboard/order/page-order-editor.tsx
-msgctxt "-w3Inz"
-msgid "Why it’s worth it"
-msgstr "Perché ne vale la pena"
-
 #: src/components/dashboard/order/page-order-editor.tsx
 msgctxt "kc79d3"
 msgid "Topics"

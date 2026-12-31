@@ -46,17 +46,17 @@ export async function findPublicLesson({
     return null;
   }
 
-  const lessons = course.courseChapters.flatMap(({ chapter }) =>
-    chapter.lessons.map(({ lesson }) => lesson),
-  );
+  const chapters = course.courseChapters.map(({ chapter }) => chapter);
 
-  const lesson = lessons.find(({ id }) => id === lessonId);
+  const lesson = chapters
+    .flatMap(({ lessons }) => lessons.map((row) => row.lesson))
+    .find(({ id }) => id === lessonId);
 
   return lesson
     ? {
         language: course.language,
         slug: course.organization.slug,
-        title: getPageLessonTitle({ course: { lessons, title: course.title }, lesson }),
+        title: getPageLessonTitle({ course: { chapters, title: course.title }, lesson }),
       }
     : null;
 }

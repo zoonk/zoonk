@@ -122,7 +122,9 @@ describe("what a company's site shows", () => {
     await expect(search("LAMPS")).resolves.toMatchObject({ products: [{ id: mine.product.id }] });
 
     await expect(search("hang")).resolves.toStrictEqual({
-      lessons: [{ courseSlug: course.slug, id: lessons[0]?.id, place: 1, title: "Hang one" }],
+      lessons: [
+        { courseSlug: course.slug, id: lessons[0]?.id, lessonSlug: null, title: "Hang one" },
+      ],
       products: [],
     });
 

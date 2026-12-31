@@ -6,7 +6,17 @@ import { findDraftProblems } from "./draft-problems";
 const id = () => crypto.randomUUID();
 
 function picture(text = "Press **Send**."): DraftScreen {
-  return { alt: "", frame: null, id: id(), pictureId: id(), ring: null, text, type: "picture" };
+  return {
+    alt: "",
+    frame: null,
+    id: id(),
+    link: null,
+    pictureId: id(),
+    ring: null,
+    shot: "",
+    text,
+    type: "picture",
+  };
 }
 
 const ready: LessonDraft = {
@@ -45,8 +55,10 @@ describe("what keeps a lesson from its page", () => {
       alt: "",
       frame: null,
       id: id(),
+      link: null,
       pictureId: null,
       ring: null,
+      shot: "",
       text: " ",
       type: "picture",
     };
