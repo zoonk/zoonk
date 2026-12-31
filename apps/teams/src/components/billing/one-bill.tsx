@@ -8,12 +8,14 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
   ListRowPicture,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { FaceStack, PersonFace } from "@zoonk/learn/_components/person-face";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { HistoryIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { OtherLines } from "./bill-lines";
 import { useDays } from "./use-days";
@@ -147,6 +149,9 @@ export function OneBill({
           ))}
         {people !== null && people.otherCents !== 0 && (
           <ListRow className="items-center">
+            <ListRowIcon>
+              <HistoryIcon />
+            </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>
                 {t({

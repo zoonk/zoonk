@@ -6,6 +6,7 @@ import {
 } from "@zoonk/learn/_components/side-detail";
 import { isFocusLost } from "@zoonk/learn/_utils/is-focus-lost";
 import { AfterHydration } from "@zoonk/ui/components/after-hydration";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { createContext, use, useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -59,8 +60,7 @@ const PANE_CLASS = {
 } as const;
 
 /** A list of names is as wide as names are, and the detail stands next to it on any screen. */
-const NAMES_GRID_CLASS =
-  "xl:in-data-signed-in:grid-cols-[20rem_minmax(0,calc(var(--container-column)+var(--page-gutter)+1px))]";
+const NAMES: CSSPropertiesWithVariables = { "--list-column": "20rem" };
 
 /** Its edge runs down to the screen's, past the room every page leaves under itself. */
 const PANE_TO_THE_END_CLASS =
@@ -103,12 +103,8 @@ export function ListDetailSplit({
   return (
     <ShowDetailContext value={show}>
       <div
-        className={cn(
-          "contents",
-          LIST_DETAIL_GRID_CLASS,
-          isNames && NAMES_GRID_CLASS,
-          NO_LIST.split,
-        )}
+        className={cn("contents", LIST_DETAIL_GRID_CLASS, NO_LIST.split)}
+        style={isNames ? NAMES : undefined}
       >
         <div className={cn(LIST_CLASS[state], NO_LIST.list)}>{list}</div>
 

@@ -41,7 +41,7 @@ function Paper({
   return (
     <span aria-hidden="true" className="@container absolute inset-0 grid place-items-center">
       <span
-        className="bg-background relative flex flex-col justify-between rounded-sm shadow-sm dark:ring-1 dark:ring-white/10"
+        className="bg-background ring-foreground/10 relative flex flex-col justify-between rounded-sm ring-1"
         style={PAPER}
       >
         <span className="flex *:size-full" style={MARK}>

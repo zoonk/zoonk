@@ -11,18 +11,25 @@ import {
   type CoverSubject,
   CoverTitle,
 } from "@zoonk/learn/_components/cover";
+import { coverSquare } from "@zoonk/learn/_components/cover-size";
 import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
 type Company = React.ComponentProps<typeof CompanyName>;
 
+const MARK = { phone: 5, wide: 8 };
+
 function toSubject(company: Company | null, picture: LessonIcon | null): CoverSubject {
   const ground = company ? { company: company.color } : "neutral";
 
   return company && !picture
     ? {
-        drawing: <CompanyMark className="size-20 @min-[32rem]/cover:size-32" {...company} />,
+        drawing: (
+          <span className="flex *:size-full" style={coverSquare(MARK)}>
+            <CompanyMark {...company} />
+          </span>
+        ),
         ground,
         kind: "drawing",
       }

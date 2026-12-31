@@ -76,7 +76,7 @@ async function Bill({ params, searchParams }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <>
       {closedAt && (
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="font-medium">{t("This company is closed")}</p>
@@ -112,7 +112,7 @@ async function Bill({ params, searchParams }: Props) {
       )}
       {plan.kind === "card" && !plan.isLastDay && <PlanActions company={company} plan={plan} />}
       {isOffered && <AddCardBar params={params} />}
-    </div>
+    </>
   );
 }
 

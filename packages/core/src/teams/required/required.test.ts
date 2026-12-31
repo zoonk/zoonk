@@ -1029,7 +1029,7 @@ describe("a law's course nobody changed", () => {
       id: trainingId,
       kind: "yourPart",
       left: expect.any(Number),
-      picture: null,
+      picture: expect.objectContaining({ url: expect.any(String) }),
       title: training.title,
     });
 

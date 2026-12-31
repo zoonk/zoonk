@@ -14,6 +14,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   Drawer,
   DrawerContent,
@@ -44,9 +45,9 @@ export function OfferLines({ company, offer, people }: Paying) {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-1">
-        <strong className="text-2xl font-semibold tracking-tight">
+        <BigQuantity>
           {t("{price} a month", { price: money(people * offer.personCents) })}
-        </strong>
+        </BigQuantity>
         <span className="text-muted-foreground text-sm">
           {t({
             description: "Under a price for a whole month. {price} is for one of the people.",

@@ -35,6 +35,9 @@ const STICKERS: Record<Seen, StickerName> = {
 
 const STICKER_SIZE = 36;
 
+/** Side by side wherever both fit, in Settings' narrower column too. */
+const SIDES = { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 17rem), 1fr))" };
+
 /** `theirs` is what's there of this person, where that's one thing. */
 type Line = { id: Seen; theirs?: string; words: string };
 
@@ -96,9 +99,9 @@ export async function WhatTheySee({
   const { color, logo, name } = company;
 
   return (
-    <div className="@container/sees flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {line && <p className="max-w-prose whitespace-pre-line">{line}</p>}
-      <div className="grid gap-4 @xl/sees:grid-cols-2">
+      <div className="grid gap-4" style={SIDES}>
         <Side
           ground="neutral"
           lines={ONLY_PERSON_SEES.map((id) => ({ id, words: words.onlyYou[id] }))}
