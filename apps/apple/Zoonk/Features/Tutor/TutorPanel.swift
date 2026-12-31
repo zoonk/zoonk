@@ -213,6 +213,7 @@ struct TutorAskControl: View {
         // The buddy's face with no name beside it reads as a picture of somebody, not as a way to ask.
         Image(systemName: offers ? "questionmark.bubble.fill" : "questionmark.bubble")
           .imageScale(.large)
+          .fontWeight(.semibold)
           .foregroundStyle(offers ? Color.warning : Color.mutedForeground)
       }
     }
