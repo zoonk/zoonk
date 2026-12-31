@@ -4,13 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.guide.GuideMark
@@ -23,6 +20,7 @@ import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -112,6 +110,10 @@ internal fun guideSteps(
                     when {
                         mark == GuideMark.Done -> {
                             GuideStep("lesson", mark, R.drawable.ic_play_arrow, lesson.title ?: lessonOne)
+                        }
+
+                        lesson.hold != null -> {
+                            GuideStep("lesson", mark, R.drawable.ic_menu_book, lessonOne, lesson.title)
                         }
 
                         guide.lessonReady && mark == GuideMark.Current -> {
@@ -224,11 +226,7 @@ internal fun ColumnScope.GuideOverview(
     StepHeading(title, why = why.takeIf { guide.firstGoal })
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (guide.firstGoal) {
-            Text(
-                stringResource(R.string.onboarding_guide_mission),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
-            )
+            SectionHeader(stringResource(R.string.onboarding_guide_mission))
         }
         val steps = guideSteps(guide)
         // A later goal gets only what's its own: Personalize and lesson 1.

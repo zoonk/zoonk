@@ -62,8 +62,8 @@ internal val LocalWaitBeside = compositionLocalOf { false }
 /**
  * Main's `PlanWait`, the setup's last screen until the plan shows (11, 13): the goal's name, the buddy's line and the way
  * to the plan with the step it's on, lesson 1's ringed as it's written. Its one action is "Play a lesson now" while lesson
- * 1 is written, "Start lesson 1" once it's ready, "See plan" once the plan is. Nothing moves on by itself. A lesson 1 that
- * a limit holds is next with the way on, since no wait ends in it.
+ * 1 is written, "Start lesson 1" once it's ready, "See plan" once the plan is. Nothing moves on by itself. No wait ends in
+ * a lesson 1 that a limit holds, so the bar has the way on.
  */
 @Composable
 internal fun ColumnScope.PlanWait(
@@ -122,7 +122,8 @@ internal fun ColumnScope.PlanWait(
                     }
 
                     wait is SetupWait.Held -> {
-                        LessonLimitAction(wait.limit, main, navigate)
+                        val lessons = context.lessons.takeIf { guide.lesson.hold?.playsReady == true }
+                        LessonLimitAction(wait.limit, main, navigate, lessons = lessons)
                     }
 
                     context.lessons != null -> {
@@ -142,9 +143,15 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
     ) = steps.map { if (it.key == key) it.copy(state = to) else it }
     return when (wait) {
         is SetupWait.Held -> {
+            // The buddy says what holds it and the bar has the way on, so its step is only the lesson.
             copy(
-                steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT),
-                lesson = lesson.copy(title = wait.lesson?.title ?: lesson.title),
+                steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.TODO),
+                lesson =
+                    lesson.copy(
+                        hold = null,
+                        state = OnboardingGuideLesson.State.STOPPED,
+                        title = wait.lesson?.title ?: lesson.title,
+                    ),
             )
         }
 

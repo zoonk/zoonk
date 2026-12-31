@@ -218,7 +218,7 @@ fun HeldStrip(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painterResource(R.drawable.ic_play_arrow),
+                    painterResource(R.drawable.ic_menu_book),
                     contentDescription = null,
                     modifier = Modifier.size(ICON_SIZE * glyphScale()),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,

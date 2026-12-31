@@ -424,7 +424,6 @@ internal fun FirstGoalPage(
                 GoalBox(
                     state = goal,
                     onSubmit = onSend,
-                    note = if (guest) stringResource(R.string.onboarding_start_free) else null,
                     isSubmitting = isSending,
                     onPasteMaterial = onPasteMaterial,
                     leading = {
@@ -687,11 +686,14 @@ private fun LearnPreparing(
     val lessons = rememberGoalTries(app, goalId)
     val lesson = ready?.lesson ?: lessonOne.lesson
     val title = lesson?.title
-    val waits = ready == null && wait !is SetupWait.Held
+    val held = wait is SetupWait.Held
+    val waits = ready == null && !held
+    val hold = onboarding.guide.lesson.hold
+    val offersTry = waits || (held && hold?.playsReady == true)
     LearnPage(
         padding,
         bottomBar =
-            if (waits) {
+            if (offersTry) {
                 {
                     TaskActions { main ->
                         PlayLessonNow(lessons, main)

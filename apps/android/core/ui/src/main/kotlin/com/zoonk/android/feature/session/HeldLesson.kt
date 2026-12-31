@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.subscription.LogInAction
+import com.zoonk.android.feature.wait.PlayLessonNow
+import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
@@ -29,16 +31,23 @@ private fun Limit.Reached.wayOn(): AppRoute = if (needsAccount) AppRoute.Login e
 private val Limit.Reached.wayOnLabel: Int
     get() = if (needsAccount) R.string.limit_create_account else R.string.subscription_subscribe
 
-/** A held lesson's way on as a bar's actions, with "Log in" for a guest who may already have an account. */
+/**
+ * A held lesson's way on as a bar's actions, with the [lessons] a guest can still play, or "Log in" when none is left:
+ * they may already have an account.
+ */
 @Composable
 fun LessonLimitAction(
     limit: Limit.Reached,
     modifier: Modifier,
     navigate: (AppRoute) -> Unit,
     enabled: Boolean = true,
+    lessons: TryLessons? = null,
 ) {
     if (!limit.hasWayOn) return
-    if (limit.needsAccount) LogInAction(onClick = { navigate(AppRoute.Login) }, enabled = enabled)
+    when {
+        lessons != null -> PlayLessonNow(lessons, quiet = true)
+        limit.needsAccount -> LogInAction(onClick = { navigate(AppRoute.Login) }, enabled = enabled)
+    }
     Button(onClick = { navigate(limit.wayOn()) }, modifier = modifier, enabled = enabled) {
         Text(stringResource(limit.wayOnLabel))
     }

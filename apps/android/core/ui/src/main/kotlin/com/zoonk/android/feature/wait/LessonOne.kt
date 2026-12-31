@@ -64,6 +64,7 @@ fun rememberLessonOne(
             ?.guide
             ?.lesson
             ?.hold
+            ?.limit
             ?.reached()
     val limit = hold.takeUnless { limitLifted(it) }
     val active = view != null && (pending || (over && writing && limit == null))
