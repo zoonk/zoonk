@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -121,12 +122,13 @@ internal fun LazyGridScope.places(
     role: @Composable ColumnScope.(ShownPlace, ShownRole, wordsStart: Dp) -> Unit,
 ) {
     val (schools, work) = places.partition { it.isSchool }
+    val between = betweenPlaces(pressRoom)
     timeline(work, first = 24.dp, pressRoom, role)
     add?.let {
         wide(key = "add-job") {
             UnderPhoto { wordsStart ->
                 FlowRow(
-                    Modifier.padding(start = wordsStart, top = 28.dp - pressRoom),
+                    Modifier.padding(start = wordsStart, top = between - pressRoom),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -141,13 +143,21 @@ internal fun LazyGridScope.places(
         WholeWordsText(
             stringResource(R.string.people_education),
             MaterialTheme.typography.titleLarge,
-            Modifier.padding(top = if (work.isEmpty() && add == null) 24.dp else 40.dp).semantics { heading() },
+            Modifier
+                .padding(
+                    top =
+                        when {
+                            add != null -> 64.dp
+                            work.isEmpty() -> 24.dp
+                            else -> 40.dp
+                        },
+                ).semantics { heading() },
         )
     }
     timeline(schools, first = 20.dp, pressRoom, role)
     add?.let {
         wide(key = "add-school") {
-            UnderPhoto { wordsStart -> Box(Modifier.padding(start = wordsStart, top = 28.dp - pressRoom)) { it(true) } }
+            UnderPhoto { wordsStart -> Box(Modifier.padding(start = wordsStart, top = between - pressRoom)) { it(true) } }
         }
     }
 }
@@ -171,12 +181,11 @@ private fun LazyGridScope.timeline(
     span = { _, _ -> GridItemSpan(maxLineSpan) },
     contentType = { _, _ -> "role" },
 ) { index, (place, each) ->
-    val isPressed = pressRoom > 0.dp
     val over =
         when {
             index == 0 -> first - pressRoom
-            place.opensWith(each) -> if (isPressed) 8.dp else 28.dp
-            else -> if (isPressed) 0.dp else 12.dp
+            place.opensWith(each) -> betweenPlaces(pressRoom) - pressRoom * 2
+            else -> if (pressRoom > 0.dp) 0.dp else 12.dp
         }
     UnderPhoto { wordsStart ->
         Column(
@@ -185,6 +194,9 @@ private fun LazyGridScope.timeline(
         ) { role(place, each, wordsStart) }
     }
 }
+
+/** Twice what's between two jobs at one place, or a job alone on its line belongs to neither. */
+private fun betweenPlaces(pressRoom: Dp) = if (pressRoom > 0.dp) pressRoom * 4 else 28.dp
 
 internal val ProfileBrand.mark get() = BrandMark(name, logo, color)
 
@@ -249,12 +261,12 @@ internal fun RoleWords(
     }
     Row(Modifier.seen(role.isShown)) {
         if (isWide) Box(Modifier.width(wordsStart).alignByBaseline()) { Years(role) }
-        // A long title wraps beside the years. They go under it only when one of its words needs their room.
+        // A long title wraps beside the years. They go under it when large text leaves it too little room beside them.
         FlowRow(
             Modifier.weight(1f).alignByBaseline(),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
         ) {
-            RoleTitle(role, place, Modifier.weight(1f).alignByBaseline())
+            RoleTitle(role, place, Modifier.weight(1f).widthIn(min = titleRoom()).alignByBaseline())
             if (!isWide) Years(role, Modifier.alignByBaseline())
             if (onBrand == null) OnFirstLine(MaterialTheme.typography.titleMedium) { ListRowChevron() }
         }
@@ -268,6 +280,14 @@ internal fun RoleWords(
         )
     }
 }
+
+/** Main's `basis-36`: nine times the title's size, so it grows with the text. */
+@Composable
+private fun titleRoom(): Dp =
+    with(LocalDensity.current) {
+        MaterialTheme.typography.titleMedium.fontSize
+            .toDp() * 9
+    }
 
 /** Faint on one's own page where others don't see it. */
 internal fun Modifier.seen(isShown: Boolean) = alpha(if (isShown) 1f else HIDDEN_ALPHA)
