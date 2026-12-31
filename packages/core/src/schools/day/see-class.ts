@@ -8,6 +8,7 @@ import {
   readTodaysRolls,
   todaysAttendanceSchema,
 } from "../attendance/todays-attendance";
+import { subjectGradesSchema } from "../classes/class-shape";
 import { nameCourses } from "../classes/name-courses";
 import { nameTeachers } from "../classes/name-teachers";
 import { localizedSchema } from "../places/place-schema";
@@ -75,6 +76,8 @@ const classSchema = z.object({
       /** Whether the class was given any work in it, so there may be something to see. */
       hasWork: z.boolean(),
       id: z.string(),
+      /** A language course, practiced by the minute, each student at their own place. */
+      isLanguage: z.boolean(),
       key: z.string(),
       mayGiveWork: z.boolean(),
       maySeeMarks: z.boolean(),
@@ -160,9 +163,10 @@ export const seeClass = defineSchoolRead({
 
     const own = inOrder
       .filter(({ id }) => isTheirs(id))
-      .map(({ assignments, id, subjectKey }) => ({
+      .map(({ assignments, grades, id, subjectKey }) => ({
         hasWork: assignments.length > 0,
         id,
+        isLanguage: subjectGradesSchema.parse(grades).some(({ language }) => language),
         key: subjectKey,
         mayGiveWork: !isClosed && may("change", "work") && isGiven(id),
         maySeeMarks: hasMarks && may("see", "marks") && isMarked(id),

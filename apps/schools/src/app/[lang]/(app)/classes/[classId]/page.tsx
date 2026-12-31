@@ -5,6 +5,7 @@ import { ClassPageSkeleton } from "@/components/class/class-page-skeleton";
 import { NextCover } from "@/components/class/next-cover";
 import { countStuck } from "@/components/class/read-stuck";
 import { type MissingStep, SetupCover } from "@/components/class/setup-cover";
+import { LanguageClassCover } from "@/components/language/language-class-cover";
 import { HereChip } from "@/components/look/here-chip";
 import { SubjectPicture } from "@/components/look/picture";
 import { SubjectRow } from "@/components/look/subject-row";
@@ -20,6 +21,7 @@ import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { listComingLessons } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getClassStages } from "@zoonk/core/schools/writing/get-writing";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -101,6 +103,43 @@ function pickSubject({
   );
 }
 
+function countToCheck(day: ClassDay, subjectId: string | undefined): number {
+  return day?.toCheck.find(({ classSubjectId }) => classSubjectId === subjectId)?.count ?? 0;
+}
+
+/** What's next in the subject the page is about. A language's is its week. */
+async function ClassCover({
+  day,
+  seen: { languages, name },
+  subject,
+}: {
+  day: NonNullable<ClassDay>;
+  seen: SeenClass;
+  subject: SeenClass["subjects"][number];
+}) {
+  const language = await getAppLocale();
+  const { id, isLanguage, key } = subject;
+
+  if (isLanguage) {
+    return (
+      <CoverShelf>
+        <LanguageClassCover classSubjectId={id} />
+      </CoverShelf>
+    );
+  }
+
+  return (
+    <NextCover
+      asOf={day.asOf}
+      coming={day.coming.filter((one) => isOf(id, one))}
+      meetings={day.meetings.filter((one) => isOf(id, one))}
+      name={name}
+      school={day.school}
+      subject={{ key, languages, name: readName({ language, languages, name: subject.name }) }}
+    />
+  );
+}
+
 /** For whoever teaches several there: the page is about one at a time. */
 async function Subjects({
   current,
@@ -149,7 +188,7 @@ async function Class({ params, searchParams }: Props) {
   }
 
   const { data: seen } = answer;
-  const { attendance, languages, name, schoolId, subjects } = seen;
+  const { attendance, name, schoolId, subjects } = seen;
 
   const [day, missing, stuck, stages, words, { exports }] = await Promise.all([
     readDay(seen),
@@ -191,34 +230,15 @@ async function Class({ params, searchParams }: Props) {
       }
     >
       {day && subject && subjects.length > 1 && <Subjects current={subject.id} seen={seen} />}
-      {missing ? (
-        <SetupCover classId={classId} missing={missing} name={name} />
-      ) : (
-        day &&
-        subject && (
-          <NextCover
-            asOf={day.asOf}
-            coming={day.coming.filter((one) => isOf(subject.id, one))}
-            meetings={day.meetings.filter((one) => isOf(subject.id, one))}
-            name={name}
-            school={day.school}
-            subject={{
-              key: subject.key,
-              languages,
-              name: readName({ language, languages, name: subject.name }),
-            }}
-          />
-        )
-      )}
+      {missing && <SetupCover classId={classId} missing={missing} name={name} />}
+      {!missing && day && subject && <ClassCover day={day} seen={seen} subject={subject} />}
       <ClassDoors
         isLearningToWrite={stages.status === "ready" && stages.data !== null}
         marks={words?.marks ?? null}
         seen={seen}
         stuck={stuck}
         subjectId={subject?.id}
-        toCheck={
-          day?.toCheck.find(({ classSubjectId }) => classSubjectId === subject?.id)?.count ?? 0
-        }
+        toCheck={countToCheck(day, subject?.id)}
       />
     </PlaceChildPage>
   );

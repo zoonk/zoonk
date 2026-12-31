@@ -81,7 +81,7 @@ export function AddSubject({
   const t = useExtracted();
   const router = useRouter();
   const { change } = useChange();
-  const { canAdd, id, name: className, namesSubjects } = schoolClass;
+  const { canAdd, id, name: className, namesSubjects, takesLanguages } = schoolClass;
 
   const finish = (name: string) => {
     showSuccessToast(
@@ -95,8 +95,38 @@ export function AddSubject({
     router.push(getClassPath(id));
   };
 
+  const ofOurs = (
+    <>
+      {takesLanguages && (
+        <Door
+          kind="talk"
+          open={{ href: `/classes/${id}/language` }}
+          title={t({
+            description: "A language for a class to learn, such as Spanish.",
+            message: "A language",
+          })}
+        />
+      )}
+      {coursesGrade && (
+        <Door
+          kind="lesson"
+          open={{ href: `/library/courses?grade=${encodeURIComponent(coursesGrade)}` }}
+          title={t({
+            description: "One of Zoonk's own courses, for a class.",
+            message: "A course",
+          })}
+        />
+      )}
+    </>
+  );
+
   if (namesSubjects) {
-    return <NameSubject onAdded={finish} schoolClass={schoolClass} />;
+    return (
+      <>
+        <NameSubject onAdded={finish} schoolClass={schoolClass} />
+        <Doors>{ofOurs}</Doors>
+      </>
+    );
   }
 
   return (
@@ -114,16 +144,7 @@ export function AddSubject({
           title={name}
         />
       ))}
-      {coursesGrade && (
-        <Door
-          kind="lesson"
-          open={{ href: `/library/courses?grade=${encodeURIComponent(coursesGrade)}` }}
-          title={t({
-            description: "One of Zoonk's own courses, for a class.",
-            message: "A course",
-          })}
-        />
-      )}
+      {ofOurs}
     </Doors>
   );
 }

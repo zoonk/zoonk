@@ -12,6 +12,7 @@ import { findCurriculum } from "../places/curricula-for";
 import { isForGrownUps } from "../places/grown-ups";
 import { cycleSchema, localizedSchema } from "../places/place-schema";
 import { liveRole } from "../roles/role-rules";
+import { isOldEnough } from "../work/old-enough";
 import { readYear } from "../years/saved-year";
 import { overlap } from "./class-hours";
 import { roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
@@ -103,6 +104,8 @@ export const seeClassSetup = defineSchoolRead({
     shift: shiftSchema.nullable(),
     students: z.number(),
     subjects: z.array(setupSubjectSchema),
+    /** Every student is old enough for our language courses, whose lessons are read. */
+    takesLanguages: z.boolean(),
     /** Whether its students can come from a box of names. */
     takesNames: z.boolean(),
     teacher: teacherSchema.nullable(),
@@ -177,6 +180,10 @@ export const seeClassSetup = defineSchoolRead({
     const has = new Set(row.subjects.map(({ subjectKey }) => subjectKey));
     const could = new Set(listSubjectKeys({ gradeKeys: row.gradeKeys, rules }));
 
+    const ages = rules.stages
+      .flatMap(({ grades }) => grades)
+      .flatMap(({ age, key }) => (row.gradeKeys.includes(key) ? [age] : []));
+
     return {
       bells: listBells(elsewhere.filter(({ schoolClass }) => schoolClass.shift === row.shift)),
       canAdd: rules.subjects.filter(({ key }) => could.has(key) && !has.has(key)),
@@ -219,6 +226,8 @@ export const seeClassSetup = defineSchoolRead({
             ...toTeachers(roles),
           };
         }),
+      takesLanguages:
+        ages.length > 0 && ages.every((age) => isOldEnough({ age, stage: "youngTeens" })),
       takesNames: takesTypedNames(school),
       ...toTeachers(row.roles),
       week: rules.week,
