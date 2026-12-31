@@ -3195,12 +3195,12 @@ msgstr "テストを受ける"
 #: src/speaking/calls-page.tsx
 msgctxt "PmDjV5"
 msgid "Your calls"
-msgstr ""
+msgstr "会話履歴"
 
 #: src/speaking/speaking-exam-page.tsx
 msgctxt "KnmTNR"
 msgid "Speaking exam"
-msgstr ""
+msgstr "スピーキング試験"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

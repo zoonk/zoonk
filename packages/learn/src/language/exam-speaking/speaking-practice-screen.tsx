@@ -138,7 +138,11 @@ export function SpeakingPracticeScreen({
             <ListRowIconLink
               href={preview({ kind: "personal" })}
               icon={<PencilIcon />}
-              title={t("Choose another topic")}
+              title={t({
+                description:
+                  "A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.",
+                message: "Choose another topic",
+              })}
             />
           )}
           {calls.hasPaper && (

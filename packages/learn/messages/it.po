@@ -5471,7 +5471,7 @@ msgstr "{count, plural, one {Una frase che puoi usare} other {Frasi che puoi usa
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "FK8v6_"
 msgid "What do you want to talk about?"
-msgstr ""
+msgstr "Di cosa vuoi parlare?"
 
 #: src/language/conversation/call-preview.tsx
 msgctxt "rMZfgB"
@@ -5569,13 +5569,13 @@ msgstr "Passa al prossimo compito"
 #: src/language/conversation/call-situation.tsx
 msgctxt "6-McvM"
 msgid "Order breakfast, buy a train ticket…"
-msgstr ""
+msgstr "Ordinare la colazione, comprare un biglietto del treno…"
 
 #. Title over a list of situations the learner already studied, each a voice call they can start.
 #: src/language/conversation/call-situation.tsx
 msgctxt "5yxABH"
 msgid "From your lessons"
-msgstr ""
+msgstr "Dalle tue lezioni"
 
 #: src/language/conversation/call-situation.tsx
 msgctxt "W3_4is"
@@ -6195,10 +6195,11 @@ msgctxt "KnmTNR"
 msgid "Speaking exam"
 msgstr "Esame orale"
 
+#. A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "t8ZTgA"
 msgid "Choose another topic"
-msgstr ""
+msgstr "Scegli un altro argomento"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx

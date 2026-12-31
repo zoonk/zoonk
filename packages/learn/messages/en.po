@@ -6195,6 +6195,7 @@ msgctxt "KnmTNR"
 msgid "Speaking exam"
 msgstr "Speaking exam"
 
+#. A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "t8ZTgA"
 msgid "Choose another topic"

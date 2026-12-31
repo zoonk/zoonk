@@ -5471,7 +5471,7 @@ msgstr "{count, plural, =1 {쓸 수 있는 표현 한 가지} other {쓸 수 있
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "FK8v6_"
 msgid "What do you want to talk about?"
-msgstr ""
+msgstr "어떤 주제로 대화하고 싶어요?"
 
 #: src/language/conversation/call-preview.tsx
 msgctxt "rMZfgB"
@@ -5569,13 +5569,13 @@ msgstr "다음 과제"
 #: src/language/conversation/call-situation.tsx
 msgctxt "6-McvM"
 msgid "Order breakfast, buy a train ticket…"
-msgstr ""
+msgstr "아침 식사 주문하기, 기차표 사기…"
 
 #. Title over a list of situations the learner already studied, each a voice call they can start.
 #: src/language/conversation/call-situation.tsx
 msgctxt "5yxABH"
 msgid "From your lessons"
-msgstr ""
+msgstr "레슨에서 배운 주제"
 
 #: src/language/conversation/call-situation.tsx
 msgctxt "W3_4is"
@@ -6195,10 +6195,11 @@ msgctxt "KnmTNR"
 msgid "Speaking exam"
 msgstr "말하기 시험"
 
+#. A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "t8ZTgA"
 msgid "Choose another topic"
-msgstr ""
+msgstr "다른 대화 주제 선택"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx

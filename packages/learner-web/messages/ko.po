@@ -3195,12 +3195,12 @@ msgstr "테스트 보기"
 #: src/speaking/calls-page.tsx
 msgctxt "PmDjV5"
 msgid "Your calls"
-msgstr ""
+msgstr "내 대화"
 
 #: src/speaking/speaking-exam-page.tsx
 msgctxt "KnmTNR"
 msgid "Speaking exam"
-msgstr ""
+msgstr "말하기 시험"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

@@ -5471,7 +5471,7 @@ msgstr "{count, plural, one {Kullanabileceğin bir ifade} other {Kullanabileceğ
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "FK8v6_"
 msgid "What do you want to talk about?"
-msgstr ""
+msgstr "Ne hakkında konuşmak istiyorsun?"
 
 #: src/language/conversation/call-preview.tsx
 msgctxt "rMZfgB"
@@ -5569,13 +5569,13 @@ msgstr "Sonraki bölüme geç"
 #: src/language/conversation/call-situation.tsx
 msgctxt "6-McvM"
 msgid "Order breakfast, buy a train ticket…"
-msgstr ""
+msgstr "Kahvaltı sipariş etmek, tren bileti almak…"
 
 #. Title over a list of situations the learner already studied, each a voice call they can start.
 #: src/language/conversation/call-situation.tsx
 msgctxt "5yxABH"
 msgid "From your lessons"
-msgstr ""
+msgstr "Derslerinden"
 
 #: src/language/conversation/call-situation.tsx
 msgctxt "W3_4is"
@@ -6195,10 +6195,11 @@ msgctxt "KnmTNR"
 msgid "Speaking exam"
 msgstr "Konuşma sınavı"
 
+#. A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "t8ZTgA"
 msgid "Choose another topic"
-msgstr ""
+msgstr "Başka bir konu seç"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
