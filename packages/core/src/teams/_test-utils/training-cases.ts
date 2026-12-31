@@ -86,6 +86,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   hideNamesFromAi: { can: ["victor"], input: () => ({}) },
   letAiPropose: { can: RUN, input: () => ({ allowed: true }) },
   listDocuments: { can: WRITE, input: () => ({}) },
+  listPictures: { can: WRITE, input: () => ({}) },
   listPoints: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   listProposals: { can: WRITE, input: () => ({}) },
   listTrainings: { can: WRITE, input: () => ({}) },

@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { findOfferedPicture } from "../pictures/list-pictures";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -134,6 +135,8 @@ export const changeTraining = defineTeamsChange({
   input: z.strictObject({
     isOpen: z.boolean().optional(),
     keeperId: uuidSchema().optional(),
+    /** One of `listPictures`, by its name. */
+    picture: z.string().optional(),
     title: z.string().trim().min(1).max(MAX_TITLE).optional(),
     trainingId: uuidSchema(),
   }),
@@ -141,7 +144,7 @@ export const changeTraining = defineTeamsChange({
   needs: "writes",
   output: z.object({ trainingId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor, db, tx }, { trainingId, ...change }) => {
+  run: async ({ actor, db, tx }, { picture, trainingId, ...change }) => {
     const { isOpen, keeperId, title } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
@@ -151,14 +154,20 @@ export const changeTraining = defineTeamsChange({
       return notThere();
     }
 
+    const iconId = picture === undefined ? undefined : await findOfferedPicture(picture);
+
+    if (iconId === null) {
+      return notThere();
+    }
+
     await db
       .update(tables.teamsTrainings)
-      .set(change)
+      .set({ ...change, iconId })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,
-      after: change,
+      after: { ...change, ...(picture && { picture }) },
       before: { isOpen, keeperId, title },
       output: { trainingId },
     };
