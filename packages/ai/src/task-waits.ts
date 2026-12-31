@@ -138,6 +138,7 @@ export const TASK_WAITS = {
   "mistake-cause": "later",
   "mistake-pattern": "later",
   "name-data": "learner",
+  "name-topics": "soon",
   "organize-academy": "soon",
   "own-material": "learner",
   "past-questions": "soon",
