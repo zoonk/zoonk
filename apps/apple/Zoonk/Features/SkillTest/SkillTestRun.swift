@@ -290,12 +290,12 @@ struct SkillTestRun: View {
       ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
       : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
     return layout {
-      FadingScroll {
+      ScrollsPast {
         Text(verbatim: writing.prompt)
           .typeStyle(keyboardFillsWindow ? .reading : .question)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .fixedSize(horizontal: false, vertical: !keyboardFillsWindow)
+      .layoutPriority(keyboardFillsWindow ? 0 : 1)
       VStack(alignment: .leading, spacing: 12) {
         FittedTextInput(
           text: Binding(
@@ -308,7 +308,8 @@ struct SkillTestRun: View {
           ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
             .disabled(locked).autocorrectionDisabled()
             .accessibilityLabel(Text("Your answer", tableName: "Essay"))
-        }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
+        }.fieldBorder(isFocused: focused, holdsFocus: true).frame(
+          minHeight: 64, maxHeight: .infinity)
         Group {
           if count >= writing.words {
             Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
