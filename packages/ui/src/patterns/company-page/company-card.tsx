@@ -1,26 +1,33 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 
 /** What we understood of a company, for its own people to check: its mark, its name, what it offers. */
 export function CompanyCard({
   children,
+  hasLook = false,
   line,
   mark,
   name,
 }: {
   /** What someone can do about it, such as fix it. */
   children?: ReactNode;
+  /** It's drawn on the company's own page color, which can be as white as the screen around it. */
+  hasLook?: boolean;
   line?: ReactNode;
   mark: ReactNode;
   name: ReactNode;
 }) {
   return (
-    <div className="bg-muted flex flex-col items-center gap-3 rounded-2xl px-5 py-8 text-center">
+    <div
+      className={cn(
+        "flex flex-col items-center gap-3 rounded-2xl px-5 py-8 text-center",
+        hasLook ? "bg-background text-foreground border font-sans" : "bg-muted",
+      )}
+    >
       {mark}
-      <span className="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
-        {name}
-      </span>
+      <span className="company-title text-2xl text-balance wrap-anywhere">{name}</span>
       {line && (
         <span className="text-muted-foreground max-w-sm text-base text-balance wrap-anywhere">
           {line}

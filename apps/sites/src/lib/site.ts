@@ -1,5 +1,6 @@
 import "server-only";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { getDrawnLook } from "@zoonk/core/brands/look/get-company-look";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
@@ -11,6 +12,7 @@ import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { type DrawnLook } from "@zoonk/ui/lib/company-look";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type Route } from "next";
@@ -138,6 +140,15 @@ function isOwnPicture(url: string): boolean {
     new URL(url).protocol === "https:" &&
     PUBLIC_IMAGE_HOSTS.some((host) => host === new URL(url).hostname)
   );
+}
+
+/** What the company's page wears. Its typefaces show once someone proves it's theirs, as its logo does. */
+export async function getSiteLook(site: LiveSite): Promise<DrawnLook | null> {
+  const look = await getDrawnLook(site.organizationId);
+
+  return look && !site.claimed
+    ? { ...look, text: { ...look.text, font: null }, title: { ...look.title, font: null } }
+    : look;
 }
 
 /** The company as its site draws it: nobody else's logo shows on a page its owner hasn't claimed. */

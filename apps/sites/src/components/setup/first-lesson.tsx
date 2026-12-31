@@ -1,5 +1,5 @@
 import { readyOrMissing } from "@/lib/dashboard-answer";
-import { toCompany } from "@/lib/site";
+import { getSiteLook, toCompany } from "@/lib/site";
 import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { type LiveSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
@@ -15,6 +15,7 @@ import { getExtracted } from "next-intl/server";
 import { Arrives } from "../arrives";
 import { AddProduct } from "../dashboard/products/add-product";
 import { ProductRows } from "../dashboard/products/product-rows";
+import { LookSample } from "../look-sample";
 import { SetupScreen } from "./setup-screen";
 
 async function Products({ language }: { language: SupportedLocale }) {
@@ -50,9 +51,10 @@ export async function FirstLesson({
   language: SupportedLocale;
   site: LiveSite;
 }) {
-  const [t, page] = await Promise.all([
+  const [t, page, look] = await Promise.all([
     getExtracted(),
     getSitePage({ language, organizationId: site.organizationId }),
+    getSiteLook(site),
   ]);
 
   return (
@@ -87,21 +89,24 @@ export async function FirstLesson({
       })}
     >
       <Arrives className="flex flex-col gap-8">
-        <CompanyCard
-          line={page?.line}
-          mark={<CompanyMark className="size-16" {...toCompany(site)} />}
-          name={site.name}
-        >
-          {canEditCompany && (
-            <Link
-              className={buttonVariants({ size: "sm", variant: "outline" })}
-              href={DASHBOARD_PATHS.page}
-            >
-              <PencilIcon aria-hidden="true" data-icon="inline-start" />
-              {t("Edit")}
-            </Link>
-          )}
-        </CompanyCard>
+        <LookSample look={look}>
+          <CompanyCard
+            hasLook={look !== null}
+            line={page?.line}
+            mark={<CompanyMark className="size-16" {...toCompany(site)} />}
+            name={site.name}
+          >
+            {canEditCompany && (
+              <Link
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+                href={DASHBOARD_PATHS.page}
+              >
+                <PencilIcon aria-hidden="true" data-icon="inline-start" />
+                {t("Edit")}
+              </Link>
+            )}
+          </CompanyCard>
+        </LookSample>
 
         <Products language={language} />
       </Arrives>

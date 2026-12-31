@@ -183,6 +183,19 @@ function getColors({ button, page, text }: LookColors): Variables {
   };
 }
 
+/** The page's own color, its words' and its quieter words', for a picture of the page. */
+export function getLookInks({ colors }: DrawnLook): { ink: string; muted: string; page: string } {
+  const { "--foreground": ink = "", "--muted-foreground": muted = "" } = getColors(colors);
+  return { ink, muted, page: colors.page };
+}
+
+/** The look on paper, which is white whatever a screen is. A dark page's color is what it's written in. */
+export function toPaperLook(look: DrawnLook): DrawnLook {
+  const { button, page, text } = look.colors;
+  const colors = { button, page: "#ffffff", text: isDark(page) ? page : text };
+  return { ...look, colors, dark: null };
+}
+
 function writeRule(selector: string, variables: Partial<Variables>): string {
   const lines = Object.entries(variables).map(([name, value]) => `${name}:${value}`);
   return `${selector}{${lines.join(";")}}`;
