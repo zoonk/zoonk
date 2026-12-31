@@ -101,6 +101,18 @@ function screenOf(file: Course, index: number, at = 0) {
   return screen;
 }
 
+/** What's wrong when the first lesson is a drawn one that says the ladder's rule at `at`. */
+function problemsWhenDrawn(at: string): string {
+  return problemsOf((file) =>
+    Object.assign(file, {
+      lessons: [
+        { covers: { [at]: ["feet"] }, drawn: { parts: null, program: "x", words: {} }, lesson: 1 },
+        file.lessons[1],
+      ],
+    }),
+  );
+}
+
 describe(checkLessonFile, () => {
   it("finds nothing to fix in a course that teaches and asks all of it", () => {
     expect(problemsOf(() => null)).toBe("");
@@ -151,5 +163,10 @@ describe(checkLessonFile, () => {
     ["a language of another place", (file) => Object.assign(file, { language: "pt" }), "language:"],
   ])("refuses %s", (_, change, problem) => {
     expect(problemsOf(change)).toContain(problem);
+  });
+
+  it("counts what a drawn lesson shows as taught, and never what it only has them try", () => {
+    expect(problemsWhenDrawn("cases.0")).toBe("");
+    expect(problemsWhenDrawn("practice.0")).toContain('lesson 1: no screen teaches "feet"');
   });
 });

@@ -17,7 +17,7 @@ export const lessonSetDrawing: typeof lessonSetScreens = {
     },
     fields: [],
     rules:
-      "For a lesson written on a drawing. pnpm zoonk staff drawings get writes its files, drawings check tries an edited copy, and drawings propose sends it, so nobody writes this by hand. program is the drawing's whole program and words the whole lesson on it, both checked as a new lesson's are; parts is which part of the drawing each small copy shows, or null to let code choose. version is the lesson's current version. A picture either one names must be in the library. The lesson gets a new version: whoever is in the middle of it finishes the one they started.",
+      "For a lesson written on a drawing, or one of ours that goes on its first (version is 0 while it has no screens). pnpm zoonk staff drawings get writes its files, drawings check tries an edited copy, and drawings propose sends it, so nobody writes this by hand. program is the drawing's whole program and words the whole lesson on it, both checked as a new lesson's are; parts is which part of the drawing each small copy shows, or null to let code choose. version is the lesson's current version. A picture either one names must be in the library. The lesson gets a new version: whoever is in the middle of it finishes the one they started.",
   },
   propose: () => Promise.resolve(refuse("setDrawing: the drawing wasn't made before this.")),
 };

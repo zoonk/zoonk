@@ -16,6 +16,8 @@ type Row = { id: string; identityKey: string; isWritten: boolean; language: stri
 type Course = { card: string; language: string; lessons: Record<string, unknown>[] };
 
 const PAGE = 100;
+/** The API lays out this many drawings in one request. */
+const MOST_AT_ONCE = 20;
 const KEY = /^teams-law:(?<card>[^:]+):(?<place>[^:]+)$/u;
 
 function records(value: unknown): Record<string, unknown>[] {
@@ -127,6 +129,13 @@ function groupByPlace(courses: readonly Course[]): Course[][] {
   return [...groups.values()];
 }
 
+/** One on a drawing is sent as its program and words, which the API lays out before anybody reads it. */
+function toChange({ drawn, ...screens }: Record<string, unknown>, version: unknown) {
+  return isJsonObject(drawn)
+    ? { setDrawing: { ...drawn, version } }
+    : { setScreens: { ...screens, version } };
+}
+
 async function sendCourses(
   courses: readonly Course[],
   { again, rows, send }: { again: boolean; rows: readonly Row[]; send: Send },
@@ -136,42 +145,50 @@ async function sendCourses(
 
   const found = courses
     .flatMap(({ lessons }) => lessons)
-    .map(({ identityKey, ...screens }) => {
+    .map(({ identityKey, ...content }) => {
       const row = rows.find((one) => one.identityKey === identityKey && one.language === language);
 
       if (!row) {
         throw new CliError(`No lesson is called ${String(identityKey)} in ${language}.`);
       }
 
-      return { row, screens };
+      return { content, row };
     });
 
   const waiting = found.filter(({ row }) => again || !row.isWritten);
 
   if (waiting.length === 0) {
-    return { cards, language, lessons: 0, reviewUrl: null };
+    return [{ cards, language, lessons: 0, reviewUrl: null }];
   }
 
   const fixes = await Promise.all(
-    waiting.map(async ({ row, screens }) => ({
+    waiting.map(async ({ content, row }) => ({
       changes: [
-        {
-          id: row.id,
-          model: "Lesson",
-          setScreens: { ...screens, version: await readVersion(row, send) },
-        },
+        { id: row.id, model: "Lesson", ...toChange(content, await readVersion(row, send)) },
       ],
       reason: row.title,
     })),
   );
 
-  const { reviewUrl } = await send({
-    body: { fixes, reason: `Our lessons on what laws ask, in ${language}: ${cards.join(", ")}` },
-    method: "POST",
-    path: "/staff/content-fixes",
-  });
+  const sent = [];
 
-  return { cards, language, lessons: fixes.length, reviewUrl };
+  for (let from = 0; from < fixes.length; from += MOST_AT_ONCE) {
+    const some = fixes.slice(from, from + MOST_AT_ONCE);
+
+    // oxlint-disable-next-line no-await-in-loop -- Each lays out as many drawings as one request can.
+    const { reviewUrl } = await send({
+      body: {
+        fixes: some,
+        reason: `Our lessons on what laws ask, in ${language}: ${cards.join(", ")}`,
+      },
+      method: "POST",
+      path: "/staff/content-fixes",
+    });
+
+    sent.push({ cards, language, lessons: some.length, reviewUrl });
+  }
+
+  return sent;
 }
 
 export async function runLawLessons({
@@ -201,11 +218,11 @@ export async function runLawLessons({
   await send({ body: {}, method: "POST", path: "/staff/law-courses" });
 
   const rows = await readRows(send);
-  const batches: Awaited<ReturnType<typeof sendCourses>>[] = [];
+  const batches: Awaited<ReturnType<typeof sendCourses>> = [];
 
   for (const courses of groupByPlace(toCourses(packed))) {
     // oxlint-disable-next-line no-await-in-loop -- One batch at a time, so a refused one says whose it is.
-    batches.push(await sendCourses(courses, { again: command.again, rows, send }));
+    batches.push(...(await sendCourses(courses, { again: command.again, rows, send })));
   }
 
   return { batches };

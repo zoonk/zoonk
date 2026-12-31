@@ -47,8 +47,9 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
       })
     : null;
 
-  if (!lesson || !previous) {
-    return refused("setDrawing: this lesson isn't written on a drawing.");
+  // Of ours, one that was never on a drawing can be put on its first.
+  if (!lesson || (drawingId && !previous)) {
+    return refused("setDrawing: this lesson or its drawing isn't there any more.");
   }
 
   if (lesson.before.version !== version) {
@@ -58,7 +59,7 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
   }
 
   const { made, problems } = await remakeDrawnLesson({
-    ending: endingOfLesson(drawnLessonSchema.parse(previous.words)),
+    ending: previous ? endingOfLesson(drawnLessonSchema.parse(previous.words)) : "endings",
     language: lesson.language,
     parts,
     program,
@@ -72,10 +73,11 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
   const remade = {
     ...made,
     before: lesson.before,
-    previousBook: drawingBookSchema.parse(previous.book),
+    previousBook: previous ? drawingBookSchema.parse(previous.book) : made.drawing.book,
+    skillIds: lesson.skillIds,
   };
 
-  if (isLessonAsItIs(remade)) {
+  if (previous && isLessonAsItIs(remade)) {
     return refused("setDrawing: this is the lesson as it is.");
   }
 
