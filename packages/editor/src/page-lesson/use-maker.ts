@@ -85,9 +85,9 @@ export function useMaker({
     },
     after,
     cover: {
+      ...usePhotoCover({ canEdit, pictures, written }),
       drawings: useCoverDrawings({ cover: written.draft.cover, saved: lesson.drawing }),
       isPicking,
-      picture: usePhotoCover({ canEdit, pictures, written }),
       setIsPicking,
     },
     files,

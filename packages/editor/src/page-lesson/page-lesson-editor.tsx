@@ -165,7 +165,7 @@ function Heading({
   disabled,
   hasCover,
   maker: {
-    cover: { drawings, isPicking, picture, setIsPicking },
+    cover: { drawings, isPicking, offered, picture, setIsPicking },
     publish: { isAsked, problems },
     written: { draft, edit, theirsAt },
   },
@@ -212,7 +212,7 @@ function Heading({
           drawings={drawings}
           onClose={() => setIsPicking(false)}
           onPick={(picked) => edit({ cover: picked })}
-          picture={picture}
+          photo={offered}
         />
       )}
     </div>

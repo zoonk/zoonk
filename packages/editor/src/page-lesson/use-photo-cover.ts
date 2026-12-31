@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
 import { OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-drawings";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { isPhoto } from "./is-photo";
 import { readPixels } from "./read-pixels";
 import { type LessonPictures } from "./use-pictures";
@@ -22,9 +22,9 @@ function findFirst({ screens }: LessonDraft, pictures: LessonPictures) {
 }
 
 /**
- * The lesson's own first picture. A photo is its cover as soon as it's there; a screenshot, full of
- * words nobody could read on a card, leaves the cover for someone to pick. One picked by hand stays
- * until another picture comes first.
+ * The lesson's own first picture, which is its cover as soon as it's there when it's a photo. A
+ * screenshot, full of words nobody can read that small, leaves the cover for someone to pick, and is
+ * never offered. What someone picked stays until another picture comes first.
  */
 export function usePhotoCover({
   canEdit,
@@ -34,12 +34,21 @@ export function usePhotoCover({
   canEdit: boolean;
   pictures: LessonPictures;
   written: Pick<WrittenDraft, "draft" | "edit">;
-}): CoverPicture | null {
+}): { offered: CoverPicture | null; picture: CoverPicture | null } {
   const first = findFirst(draft, pictures);
   const url = first?.picture.url ?? null;
-  const judged = useRef(draft.cover ? url : null);
+  const settled = useRef(draft.cover ? url : null);
+  const [photo, setPhoto] = useState<string | null>(null);
 
-  const judge = useEffectEvent((isTaken: boolean) => {
+  const settle = useEffectEvent((isTaken: boolean) => {
+    setPhoto(isTaken ? url : null);
+
+    if (settled.current === url) {
+      return;
+    }
+
+    settled.current = url;
+
     if (isTaken && draft.cover === null) {
       edit({ cover: OWN_PICTURE });
     }
@@ -50,7 +59,7 @@ export function usePhotoCover({
   });
 
   useEffect(() => {
-    if (!url || !canEdit || judged.current === url) {
+    if (!url || !canEdit) {
       return;
     }
 
@@ -60,22 +69,23 @@ export function usePhotoCover({
       const pixels = readPixels(image);
 
       if (pixels) {
-        judged.current = url;
-        judge(isPhoto(pixels));
+        settle(isPhoto(pixels));
       }
     });
 
+    // Without it, a browser shows a picture kept at another address and never lets a page read it.
+    image.crossOrigin = "anonymous";
     image.src = url;
 
     return () => image.removeAttribute("src");
   }, [canEdit, url]);
 
-  return (
-    first && {
-      frame: first.frame,
-      height: first.picture.height,
-      url: first.picture.url,
-      width: first.picture.width,
-    }
-  );
+  const picture = first && {
+    frame: first.frame,
+    height: first.picture.height,
+    url: first.picture.url,
+    width: first.picture.width,
+  };
+
+  return { offered: photo === url || draft.cover === OWN_PICTURE ? picture : null, picture };
 }

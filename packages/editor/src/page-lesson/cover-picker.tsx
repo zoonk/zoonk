@@ -90,14 +90,14 @@ export function CoverPicker({
   drawings: { drawings, isFailed, load, retry },
   onClose,
   onPick,
-  picture,
+  photo,
 }: {
   current: CoverChoice | null;
   drawings: CoverDrawings;
   onClose: () => void;
   onPick: (cover: CoverChoice) => void;
-  /** The lesson's own first one. */
-  picture: CoverPicture | null;
+  /** The lesson's own, when it opens on one. */
+  photo: CoverPicture | null;
 }) {
   const t = useExtracted();
   const popup = useRef<HTMLDivElement>(null);
@@ -116,18 +116,6 @@ export function CoverPicker({
     onClose();
   }
 
-  const isOwn = current === OWN_PICTURE;
-
-  const own = picture && (
-    <Choice
-      isPicked={isOwn}
-      name={t("The lesson’s first picture")}
-      onPick={() => pick(OWN_PICTURE)}
-    >
-      <OwnPicture className="size-13" picture={picture} />
-    </Choice>
-  );
-
   return (
     <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
       <DrawerPopup
@@ -143,7 +131,15 @@ export function CoverPicker({
             <ListLoadError onRetry={retry} />
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-1.5">
-              {isOwn && own}
+              {photo && (
+                <Choice
+                  isPicked={current === OWN_PICTURE}
+                  name={t("The lesson’s first picture")}
+                  onPick={() => pick(OWN_PICTURE)}
+                >
+                  <OwnPicture className="size-13" picture={photo} />
+                </Choice>
+              )}
               {drawings ? (
                 <Drawings
                   current={current}
@@ -158,7 +154,6 @@ export function CoverPicker({
                   </span>
                 ))
               )}
-              {drawings && !isOwn && own}
             </div>
           )}
         </DrawerContent>
