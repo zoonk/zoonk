@@ -1,4 +1,4 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -215,9 +215,9 @@ async function answeredNextTopic(right: number) {
 
   return {
     ...fixture,
-    topicId,
     skipTopic: () => skipStop({ goalId: goal.id, scope: "topic", stopKey, timeZone: PATH_ZONE }),
     stopKey,
+    topicId,
   };
 }
 
