@@ -146,6 +146,8 @@ struct LimitWords {
 /// so the words are the row's. A guest creates an account, a free learner subscribes, and a
 /// subscriber or a short break has no way on.
 struct LimitNotice: View {
+  @Environment(\.legibilityWeight) private var legibility
+
   let limit: HelpLimit
   /// Read at the gate's clock, so words about a day or a short break's wait follow it while the
   /// notice is open.
@@ -210,7 +212,9 @@ struct LimitNotice: View {
     switch (words.title, words.line) {
     case (let title?, let line?):
       muted
-        ? Text("\(Text(title))\n\(Text(line).font(nil).foregroundStyle(.mutedForeground))")
+        ? Text(
+          "\(Text(title))\n\(Text(line).typeWeight(.regular, legibility: legibility).foregroundStyle(.mutedForeground))"
+        )
         : Text("\(Text(title)) \(Text(line))")
     case (let title?, nil): Text(title)
     case (nil, let line?): Text(line)
