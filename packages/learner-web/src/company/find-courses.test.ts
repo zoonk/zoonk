@@ -1,4 +1,5 @@
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { toSearchWords } from "@zoonk/utils/search-words";
 import { describe, expect, it } from "vitest";
 import { findCourses, indexCourses, listCourseTopics } from "./find-courses";
 
@@ -78,8 +79,11 @@ describe(findCourses, () => {
   it("finds a course by what its screens say, and never by a word that only starts alike", () => {
     const own = indexCourses({
       courses: [
-        { ...course({ title: "Ligue para alugar" }), said: "Você só precisa **falar**." },
-        { ...course({ title: "Corrija um erro" }), said: "Ele volta em três dias." },
+        {
+          ...course({ title: "Ligue para alugar" }),
+          said: toSearchWords("Você só precisa **falar**."),
+        },
+        { ...course({ title: "Corrija um erro" }), said: toSearchWords("Ele volta em três dias.") },
       ],
       topics: [],
     });

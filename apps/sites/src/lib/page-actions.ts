@@ -1,5 +1,6 @@
 "use server";
 
+import { listCompanyCourses } from "@zoonk/core/brands/lessons/company-courses";
 import { beginBrandClaim } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
@@ -8,11 +9,11 @@ import { startPages } from "@zoonk/core/brands/pages/start-pages";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
-import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
+import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -91,16 +92,23 @@ export async function checkAddressAction(slug: Unchecked<string>) {
   return checkSiteAddress(parsed.data);
 }
 
-const searchSchema = z.object({
-  language: z.enum(SUPPORTED_LOCALES),
-  query: z.string().max(MAX_FIELD),
-});
+const languageSchema = z.enum(SUPPORTED_LOCALES);
 
-export async function searchSiteAction(input: unknown): Promise<SiteSearchResults | null> {
-  const parsed = searchSchema.safeParse(input);
+/** All a search on a company's site looks through, once someone opens it. */
+export async function readSearchedAction(language: Unchecked<SupportedLocale>) {
+  const parsed = languageSchema.safeParse(language);
   const site = await getVisitedSite();
 
-  return parsed.success && site
-    ? searchSite({ ...parsed.data, organizationId: site.organizationId })
-    : null;
+  if (!parsed.success || !site) {
+    return null;
+  }
+
+  const place = { language: parsed.data, organizationId: site.organizationId };
+
+  const [lessons, products] = await Promise.all([
+    listCompanyCourses(place),
+    listSiteProducts(place),
+  ]);
+
+  return { lessons, products };
 }

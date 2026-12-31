@@ -1,6 +1,7 @@
 import { type BrandTopic } from "@zoonk/core/brands/directory/contract";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { toSearchWords } from "@zoonk/utils/search-words";
+import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { FILLER_WORDS } from "./filler-words";
 
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
@@ -12,7 +13,8 @@ export const LESSONS_WITH_FINDER = 20;
 type Findable = {
   about: readonly string[];
   id: string;
-  said?: string;
+  /** The words its screens say, each once, as `toSearchWords` writes them. */
+  said?: readonly string[];
   title: string;
   topicId: string | null;
 };
@@ -56,24 +58,9 @@ const HANGUL = /^\p{Script=Hangul}/u;
  */
 const SAID_SHARE = 0.6;
 
-const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
-
-/** "C++" and "C#" are one word each, and neither is "C". */
-function joinSymbols(text: string): string {
-  return text.replaceAll(/(?<=[\p{L}\p{N}])[#+]+(?![\p{L}\p{N}])/gu, (symbols) =>
-    symbols.replaceAll("+", "plus").replaceAll("#", "sharp"),
-  );
-}
-
-function toWords(text: string): string[] {
-  return [...wordSegmenter.segment(joinSymbols(normalizeString(text)))]
-    .filter(({ isWordLike }) => isWordLike)
-    .map(({ segment }) => segment);
-}
-
 /** The words of a sentence that say what it's about, or all of them when none does. */
 function toTellingWords(text: string, fillers: ReadonlySet<string>): string[] {
-  const words = toWords(text);
+  const words = toSearchWords(text);
   const telling = words.filter((word) => !fillers.has(word));
   return telling.length > 0 ? telling : words;
 }
@@ -125,7 +112,12 @@ function isSameWord({
   );
 }
 
-type Indexed<Course> = { course: Course; said: string[]; title: string[]; words: string[] };
+type Indexed<Course> = {
+  course: Course;
+  said: readonly string[];
+  title: string[];
+  words: string[];
+};
 
 /** Every word a course can be found by: what it's called, says, is about and teaches. */
 export function indexCourses<Course extends Findable>({
@@ -141,9 +133,9 @@ export function indexCourses<Course extends Findable>({
 
     return {
       course,
-      said: [...new Set(toWords(course.said ?? ""))],
-      title: toWords(course.title),
-      words: [...new Set(toWords(about.join("\n")))],
+      said: course.said ?? [],
+      title: toSearchWords(course.title),
+      words: [...new Set(toSearchWords(about.join("\n")))],
     };
   });
 }

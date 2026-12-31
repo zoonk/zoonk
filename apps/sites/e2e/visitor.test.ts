@@ -187,6 +187,13 @@ test("a search finds a lesson inside a course by what its screens say", async ({
   await field.fill("fuse");
   await page.getByRole("link", { name: /Hang a lamp, part 5/u }).click();
   await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
+
+  await page.goto(`${company.url}/products`);
+  await expectHydrated(page.getByRole("link", { name: "Courses" }));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox", { name: "Search or ask" }).fill("fuse");
+  await page.getByRole("option", { name: /Hang a lamp, part 5/u }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
 });
 
 test("every screen of a lesson is in its page's HTML and on paper", async ({ page }) => {
