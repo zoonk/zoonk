@@ -168,7 +168,7 @@ export const startCourse = defineTeamsChange({
 
     return { aboutId: trainingId, after, before: null, output: { trainingId } };
   },
-  tool: true,
+  tool: false,
 });
 
 export const startBlankCourse = defineTeamsChange({

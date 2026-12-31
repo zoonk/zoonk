@@ -65,8 +65,8 @@ export const writeWhatFailed = defineTeamsChange({
       return refuse(asked.status);
     }
 
-    // Trying again at a course that's only named is a yes to all of it.
-    if (isNamedOnly(readBrief(training.brief))) {
+    // Trying again at a course that's only named is a yes to all of it. With nothing left to pay for, it's none.
+    if (asked.lessonIds.length > 0 && isNamedOnly(readBrief(training.brief))) {
       await changeBrief(tx, {
         change: () => ({ askedToWrite: now.toISOString() }),
         organizationId,

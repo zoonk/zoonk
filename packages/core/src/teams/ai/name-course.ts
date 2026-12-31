@@ -1,8 +1,10 @@
 import "server-only";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineCapability } from "../../brands/capabilities/define-capability";
-import { runTeamsCapability } from "../access/run-teams-capability";
+import { saveTeamsChange } from "../access/run-teams-capability";
+import { toOutcome } from "../access/teams-answer";
 import { getTeamsUrl } from "../teams-url";
 import { startCourse } from "../trainings/start-course";
 
@@ -48,12 +50,14 @@ export const nameCourse = defineCapability({
   path: "/trainings/named",
   products: ["teams"],
   role: "member",
-  run: async ({ organizationId, slug }, input) => {
-    const answer = await runTeamsCapability({
-      capability: startCourse,
-      company: organizationId,
-      sent: input,
-    });
+  run: async (caller, input) => {
+    const { slug } = caller;
+
+    // Whoever calls a tool was checked for it already. The page's own action takes no tool's token.
+    const answer = await db
+      .transaction((tx) => saveTeamsChange(tx, { caller, capability: startCourse, sent: input }))
+      // oxlint-disable-next-line zoonk/no-silent-catch -- `toOutcome` throws again what isn't a refusal.
+      .catch((error: unknown) => toOutcome(error));
 
     if (answer.status === "ready") {
       const { trainingId } = startCourse.output.parse(answer.data);
