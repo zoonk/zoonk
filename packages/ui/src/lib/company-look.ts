@@ -179,6 +179,9 @@ function getColors({ button, page, text }: LookColors): Variables {
     "--viz-accent-soft": mixColors(line, page, SHARES.soft),
     "--viz-accent-text": reach({ color: line, page }),
     ...LOOK_MEANINGS[dark ? "dark" : "light"],
+    // A shared piece's `light-dark()` follows the page, not the device: our build writes it as these two.
+    "--lightningcss-dark": dark ? "initial" : " ",
+    "--lightningcss-light": dark ? " " : "initial",
     "color-scheme": dark ? "dark" : "light",
   };
 }
