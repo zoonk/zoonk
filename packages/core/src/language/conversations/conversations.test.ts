@@ -315,6 +315,10 @@ describe("language conversations", () => {
     expect(
       [...first.history.items, ...next.history.items].map((item) => item.conversationId),
     ).toStrictEqual(ids);
+
+    await expect(listUnitCalls({ goalId: goal.id })).resolves.toMatchObject({
+      calls: { finished: ids.length },
+    });
   });
 
   it("claims a private situation once across concurrent submissions and keeps it available without starting a call", async () => {

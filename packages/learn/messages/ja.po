@@ -276,8 +276,8 @@ msgid "Create a free account"
 msgstr "無料アカウントを作成する"
 
 #: src/_components/create-account-link.tsx
+#: src/_components/held-cover.tsx
 #: src/_components/subscribe-gate.tsx
-#: src/home/home-cover.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "ログイン"
@@ -334,6 +334,7 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/focus-test/focus-test-screens.tsx
 #: src/home/home-cover.tsx
 #: src/home/home-list.tsx
+#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-result-steps.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mistakes/practice-done.tsx
@@ -374,6 +375,7 @@ msgstr "続ける"
 #: src/focus-test/focus-test-screens.tsx
 #: src/home/home-cover.tsx
 #: src/home/home-preparing.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
@@ -1965,7 +1967,6 @@ msgstr "さらにチャットを読み込めませんでした。もう一度お
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
@@ -5244,6 +5245,7 @@ msgstr "リーディング"
 #: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/exam-speaking/speaking-practice-row.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/language/unit/unit-mistakes.tsx
 #: src/mock/mock-speaking.tsx
 #: src/plan/plan-activities.tsx
@@ -5465,16 +5467,11 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, =1 {使えるフレーズ} other {使えるフレーズ集}}"
 
 #: src/language/conversation/call-preview.tsx
-msgctxt "3qV6d_"
-msgid "Get the call ready"
-msgstr "会話の準備をする"
-
-#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-situation.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "Rjn0nn"
-msgid "Choose a situation"
-msgstr "状況を選ぶ"
+msgctxt "FK8v6_"
+msgid "What do you want to talk about?"
+msgstr ""
 
 #: src/language/conversation/call-preview.tsx
 msgctxt "rMZfgB"
@@ -5485,11 +5482,6 @@ msgstr "会話を準備しています"
 msgctxt "tXuVy9"
 msgid "This takes about half a minute."
 msgstr "30秒ほどかかります。"
-
-#: src/language/conversation/call-preview.tsx
-msgctxt "Qm5B78"
-msgid "A short voice call with an AI character, about this unit."
-msgstr "このユニットの内容について、AIキャラクターと音声で短い会話をします。"
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
@@ -5573,26 +5565,28 @@ msgctxt "gc2Yof"
 msgid "Next task"
 msgstr "次のタスク"
 
+#. Placeholder in the field where a learner types what they want to talk about in a voice call: two everyday examples.
 #: src/language/conversation/call-situation.tsx
-msgctxt "LabLJO"
-msgid "Order breakfast"
-msgstr "朝食を注文する"
+msgctxt "6-McvM"
+msgid "Order breakfast, buy a train ticket…"
+msgstr ""
 
+#. Title over a list of situations the learner already studied, each a voice call they can start.
 #: src/language/conversation/call-situation.tsx
-msgctxt "O70rs1"
-msgid "Buy a train ticket"
-msgstr "電車の切符を買う"
-
-#: src/language/conversation/call-situation.tsx
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "例"
+msgctxt "5yxABH"
+msgid "From your lessons"
+msgstr ""
 
 #: src/language/conversation/call-situation.tsx
 msgctxt "W3_4is"
 msgid "What you’ll practice"
 msgstr "練習する内容"
+
+#: src/language/conversation/call-situation.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "Qm5B78"
+msgid "A short voice call with an AI character, about this unit."
+msgstr "このユニットの内容について、AIキャラクターと音声で短い会話をします。"
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "uIeu_F"
@@ -6195,26 +6189,22 @@ msgctxt "ki33-V"
 msgid "Official format"
 msgstr "公式の試験形式"
 
+#: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "ujkMRA"
-msgid "Call now"
-msgstr "今すぐ会話"
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "スピーキング試験"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "XUZ7Mj"
-msgid "Earlier units"
-msgstr "前のユニット"
+msgctxt "t8ZTgA"
+msgid "Choose another topic"
+msgstr ""
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "会話履歴"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "KnmTNR"
-msgid "Speaking exam"
-msgstr "スピーキング試験"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "3wsc3Q"
@@ -9028,6 +9018,11 @@ msgstr "量子物理学を理解する"
 msgctxt "_g7xra"
 msgid "How does inflation work?"
 msgstr "インフレはどういう仕組み？"
+
+#: src/onboarding/entry/goal-examples.tsx
+msgctxt "3GLH-d"
+msgid "Examples"
+msgstr "例"
 
 #: src/onboarding/entry/goal-field.tsx
 msgctxt "goalField.0u-6yz"

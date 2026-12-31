@@ -20,12 +20,7 @@ export type ExamHrefs = {
   subject: (key: string) => string;
 };
 
-type ExamScreenValue = {
-  actions: ExamActions;
-  exam: ExamView;
-  hrefs: ExamHrefs;
-  openSpeakingTask: string | null;
-};
+type ExamScreenValue = { actions: ExamActions; exam: ExamView; hrefs: ExamHrefs };
 
 export const ExamScreenContext = createContext<ExamScreenValue | null>(null);
 

@@ -557,6 +557,11 @@ msgctxt "94UJYl"
 msgid "Close lesson"
 msgstr "レッスンを閉じる"
 
+#. Example situation
+msgctxt "9DJFMa"
+msgid "Order breakfast"
+msgstr "朝食を注文する"
+
 #. An exam's days
 #. The title over an exam's days, for three or more: "The 3 days".
 msgctxt "9HPVC9"
@@ -961,6 +966,11 @@ msgctxt "IZUMxU"
 msgid "Temporary email addresses don’t work here. Use another email."
 msgstr "使い捨てのメールアドレスは使えません。別のメールアドレスを使ってください。"
 
+#. Choose a private call topic
+msgctxt "IlYMbR"
+msgid "Choose a situation"
+msgstr "状況を選ぶ"
+
 #. A passed test-out that skipped nothing new. "It" is what the test covered: a chapter or a level.
 #. Why a test-out has nothing to skip.
 #. The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level.
@@ -1265,6 +1275,11 @@ msgstr "{arg1}と書いて「{arg2}」に答えました"
 msgctxt "NxTtRQ"
 msgid "That didn’t save. Try again in a moment."
 msgstr "保存できませんでした。少し待ってからもう一度お試しください。"
+
+#. Units previously studied
+msgctxt "O0R7Jd"
+msgid "Earlier units"
+msgstr "前のユニット"
 
 msgctxt "O14C0g"
 msgid "Clear search"
@@ -1684,6 +1699,11 @@ msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "{arg1}にこの会話について質問する"
 
+#. Practice calls available now
+msgctxt "VkR4Jb"
+msgid "Call now"
+msgstr "今すぐ会話"
+
 #. %1$s is the account's email address.
 msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
@@ -1903,6 +1923,11 @@ msgstr "この科目について{arg1}に質問する"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "公式要項に含まれていない"
+
+#. Example situation
+msgctxt "_FPdtu"
+msgid "Buy a train ticket"
+msgstr "電車の切符を買う"
 
 #. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
@@ -2515,6 +2540,11 @@ msgstr "そのユーザー名はすでに使われています。"
 msgctxt "lY7LU7"
 msgid "Gray {arg1}"
 msgstr "グレー帯{arg1}"
+
+#. Write the scenario before the learner calls
+msgctxt "laq5Rp"
+msgid "Get the call ready"
+msgstr "会話の準備をする"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."

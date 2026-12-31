@@ -15,16 +15,11 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../../_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
+import { Page, PageTitle } from "../../_components/page";
 import { useCountOf } from "../../_utils/count-of";
 import { useFormatMomentDate } from "../../_utils/iso-date";
+import { LearnPageBar } from "../../shell/learn-bar";
 import { useBandRange } from "../conversation/use-band-range";
-
-export type HistoryProps = {
-  history: CallHistory;
-  more: (cursor: string) => Promise<CallHistory | null>;
-  resultHref: (id: string) => string;
-};
 
 function Score({ item }: { item: CallHistory["items"][number] }) {
   const range = useBandRange();
@@ -46,7 +41,17 @@ function Score({ item }: { item: CallHistory["items"][number] }) {
   return null;
 }
 
-export function YourCalls({ history, more, resultHref }: HistoryProps) {
+export function YourCallsScreen({
+  backHref,
+  history,
+  more,
+  resultHref,
+}: {
+  backHref: string;
+  history: CallHistory;
+  more: (cursor: string) => Promise<CallHistory | null>;
+  resultHref: (id: string) => string;
+}) {
   const t = useExtracted();
 
   const [older, setOlder] = useState<CallHistory | null>(null);
@@ -72,27 +77,32 @@ export function YourCalls({ history, more, resultHref }: HistoryProps) {
   };
 
   return (
-    <PageSection>
-      <PageSectionHeader>
-        <PageSectionTitle>{t("Your calls")}</PageSectionTitle>
-      </PageSectionHeader>
-      <ListGroup>
-        {[...history.items, ...(older?.items ?? [])].map((item) => (
-          <PastCall key={item.conversationId} href={resultHref(item.conversationId)} item={item} />
-        ))}
-      </ListGroup>
-      {cursor && (
-        <Button
-          busy={state === "loading"}
-          className="self-start"
-          size="sm"
-          variant="outline"
-          onClick={() => void next()}
-        >
-          {state === "failed" ? t("Try again") : t("Show more")}
-        </Button>
-      )}
-    </PageSection>
+    <article className="flex min-w-0 flex-col">
+      <LearnPageBar back={{ href: backHref, label: t("Speaking") }} title={t("Your calls")} />
+      <Page>
+        <PageTitle>{t("Your calls")}</PageTitle>
+        <ListGroup>
+          {[...history.items, ...(older?.items ?? [])].map((item) => (
+            <PastCall
+              key={item.conversationId}
+              href={resultHref(item.conversationId)}
+              item={item}
+            />
+          ))}
+        </ListGroup>
+        {cursor && (
+          <Button
+            busy={state === "loading"}
+            className="self-start"
+            size="sm"
+            variant="outline"
+            onClick={() => void next()}
+          >
+            {state === "failed" ? t("Try again") : t("Show more")}
+          </Button>
+        )}
+      </Page>
+    </article>
   );
 }
 

@@ -1,0 +1,41 @@
+import {
+  Cover,
+  CoverActions,
+  CoverArt,
+  CoverBody,
+  CoverLine,
+  CoverProgress,
+  type CoverSubject,
+  CoverTitle,
+} from "./cover";
+
+/** The cover's shape for every state: what it's about, one line and its actions. */
+export function CoverFrame({
+  children,
+  line,
+  note,
+  share = 0,
+  subject,
+  title,
+}: {
+  /** The actions, the main one last. */
+  children?: React.ReactNode;
+  line?: React.ReactNode;
+  /** Under the actions, what a press couldn't do. */
+  note?: React.ReactNode;
+  share?: number;
+  subject: CoverSubject;
+  title: string;
+}) {
+  return (
+    <Cover>
+      <CoverArt subject={subject}>{share > 0 && <CoverProgress share={share} />}</CoverArt>
+      <CoverBody>
+        <CoverTitle>{title}</CoverTitle>
+        <CoverLine>{line}</CoverLine>
+        {children && <CoverActions>{children}</CoverActions>}
+        {note && <div className="mt-2 text-sm">{note}</div>}
+      </CoverBody>
+    </Cover>
+  );
+}

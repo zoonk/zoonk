@@ -21,7 +21,7 @@ import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
 import { CallIntroFooter } from "./call-intro-footer";
 import { CallLimitActions } from "./call-limit-message";
 import { useRefusalCopy } from "./call-refusal-copy";
-import { CallTopics, Situation } from "./call-situation";
+import { type CallTopicChoices, Situation, UnwrittenCall } from "./call-situation";
 import { CallGateNote } from "./challenge-call-gate";
 import { CallIntro } from "./conversation-intro";
 import { MinuteChips } from "./minute-chips";
@@ -41,6 +41,7 @@ export type Preview = Pick<CallPage, "title" | "topics" | "intro"> &
   Partial<Pick<CallPage, "activity" | "call" | "conversationId" | "previewId" | "plusRequired">>;
 
 type PreviewProps = {
+  choices?: CallTopicChoices | null;
   page: Preview;
   source: CallSource;
   exitHref: string;
@@ -102,7 +103,7 @@ function PreviewActions({
           disabled={choose && !draft.trim()}
           onClick={() => void preparing()}
         >
-          {t("Get the call ready")}
+          {t("Continue")}
         </TaskMainButton>
       </TaskActions>
     </>
@@ -229,7 +230,7 @@ function useTopics(page: Preview) {
 }
 
 export function CallPreview(props: PreviewProps) {
-  const { source, exitHref, page } = props;
+  const { choices = null, source, exitHref, page } = props;
   const { call, intro } = page;
   const topics = useTopics(page);
   const noteId = useId();
@@ -251,7 +252,7 @@ export function CallPreview(props: PreviewProps) {
     state,
   } = preview;
 
-  const title = choose ? t("Choose a situation") : page.title;
+  const title = choose ? t("What do you want to talk about?") : page.title;
 
   const menu = source.kind === "checkpoint" ? <TaskStudyBlockSkipMenu disabled={busy} /> : null;
 
@@ -282,13 +283,10 @@ export function CallPreview(props: PreviewProps) {
     return (
       <TaskFrame exitHref={exitHref} footer={footer} headerEnd={menu}>
         <h1 className="text-title text-balance">{title}</h1>
-        {choose && <Situation value={draft} onChange={changeDraft} />}
-        {(source.kind === "speakingMock" || source.kind === "examSpeaking") &&
-          topics.length > 0 && <CallTopics topics={topics} />}
-        {source.kind === "practice" && (
-          <p className="text-muted-foreground">
-            {t("A short voice call with an AI character, about this unit.")}
-          </p>
+        {choose ? (
+          <Situation choices={choices} onChange={changeDraft} value={draft} />
+        ) : (
+          <UnwrittenCall kind={source.kind} topics={topics} />
         )}
         {note}
       </TaskFrame>
@@ -308,7 +306,7 @@ export function CallPreview(props: PreviewProps) {
     );
   }
 
-  const choices =
+  const lengths =
     call && isPractice && !paused && !limit
       ? [...call.minutes, ...call.plusMinutes].toSorted((first, second) => first - second)
       : [];
@@ -321,9 +319,9 @@ export function CallPreview(props: PreviewProps) {
       menu={menu}
       note={note}
       lengths={
-        choices.length > 0 ? (
+        lengths.length > 0 ? (
           <MinuteChips
-            choices={choices}
+            choices={lengths}
             controls={noteId}
             selected={minutes}
             onChange={changeMinutes}

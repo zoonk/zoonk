@@ -132,7 +132,7 @@ export function TaskRow({
 
   return (
     <Collapsible data-slot="speaking-task" onOpenChange={onOpenChange} open={open}>
-      <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} id={getTaskRowId(task.key)}>
+      <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
         <ListRowLeading>
           <ListRowIcon>
             <SpeakingRoleIcon task={task} />
@@ -202,8 +202,4 @@ export function TaskRow({
       </CollapsibleContent>
     </Collapsible>
   );
-}
-
-export function getTaskRowId(task: string): string {
-  return `speaking-task-${task}`;
 }

@@ -77052,6 +77052,12 @@
               "$ref": "#/components/schemas/UnitCall"
             }
           },
+          "finished": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many finished calls the goal's history lists"
+          },
           "goalId": {
             "type": "string",
             "format": "uuid",
@@ -77081,6 +77087,7 @@
           "call",
           "current",
           "earlier",
+          "finished",
           "goalId",
           "hasPaper",
           "mock",

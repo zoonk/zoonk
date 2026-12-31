@@ -56,7 +56,6 @@ export function ExamScreenClient({
       hrefs={hrefs}
       mockAction={mockAction}
       opensAt={searchParams.get("section") === "speaking" ? "speaking" : null}
-      openSpeakingTask={searchParams.get("task")}
       preparation={preparation}
       syllabus={syllabus}
     />

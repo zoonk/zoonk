@@ -276,8 +276,8 @@ msgid "Create a free account"
 msgstr "무료 계정 만들기"
 
 #: src/_components/create-account-link.tsx
+#: src/_components/held-cover.tsx
 #: src/_components/subscribe-gate.tsx
-#: src/home/home-cover.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "로그인"
@@ -334,6 +334,7 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/focus-test/focus-test-screens.tsx
 #: src/home/home-cover.tsx
 #: src/home/home-list.tsx
+#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-result-steps.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mistakes/practice-done.tsx
@@ -374,6 +375,7 @@ msgstr "계속하기"
 #: src/focus-test/focus-test-screens.tsx
 #: src/home/home-cover.tsx
 #: src/home/home-preparing.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
@@ -1965,7 +1967,6 @@ msgstr "채팅을 더 불러오지 못했어요. 다시 시도해 보세요."
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
@@ -5244,6 +5245,7 @@ msgstr "읽기"
 #: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/exam-speaking/speaking-practice-row.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/language/unit/unit-mistakes.tsx
 #: src/mock/mock-speaking.tsx
 #: src/plan/plan-activities.tsx
@@ -5465,16 +5467,11 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, =1 {쓸 수 있는 표현 한 가지} other {쓸 수 있는 표현들}}"
 
 #: src/language/conversation/call-preview.tsx
-msgctxt "3qV6d_"
-msgid "Get the call ready"
-msgstr "대화 준비하기"
-
-#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-situation.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "Rjn0nn"
-msgid "Choose a situation"
-msgstr "상황 선택하기"
+msgctxt "FK8v6_"
+msgid "What do you want to talk about?"
+msgstr ""
 
 #: src/language/conversation/call-preview.tsx
 msgctxt "rMZfgB"
@@ -5485,11 +5482,6 @@ msgstr "대화를 준비하고 있어요"
 msgctxt "tXuVy9"
 msgid "This takes about half a minute."
 msgstr "약 30초가 걸려요."
-
-#: src/language/conversation/call-preview.tsx
-msgctxt "Qm5B78"
-msgid "A short voice call with an AI character, about this unit."
-msgstr "이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요."
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
@@ -5573,26 +5565,28 @@ msgctxt "gc2Yof"
 msgid "Next task"
 msgstr "다음 과제"
 
+#. Placeholder in the field where a learner types what they want to talk about in a voice call: two everyday examples.
 #: src/language/conversation/call-situation.tsx
-msgctxt "LabLJO"
-msgid "Order breakfast"
-msgstr "아침 식사 주문하기"
+msgctxt "6-McvM"
+msgid "Order breakfast, buy a train ticket…"
+msgstr ""
 
+#. Title over a list of situations the learner already studied, each a voice call they can start.
 #: src/language/conversation/call-situation.tsx
-msgctxt "O70rs1"
-msgid "Buy a train ticket"
-msgstr "기차표 예매하기"
-
-#: src/language/conversation/call-situation.tsx
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "예시"
+msgctxt "5yxABH"
+msgid "From your lessons"
+msgstr ""
 
 #: src/language/conversation/call-situation.tsx
 msgctxt "W3_4is"
 msgid "What you’ll practice"
 msgstr "연습할 내용"
+
+#: src/language/conversation/call-situation.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "Qm5B78"
+msgid "A short voice call with an AI character, about this unit."
+msgstr "이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요."
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "uIeu_F"
@@ -6195,26 +6189,22 @@ msgctxt "ki33-V"
 msgid "Official format"
 msgstr "공식 시험 형식"
 
+#: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "ujkMRA"
-msgid "Call now"
-msgstr "지금 대화"
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "말하기 시험"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "XUZ7Mj"
-msgid "Earlier units"
-msgstr "이전 단원"
+msgctxt "t8ZTgA"
+msgid "Choose another topic"
+msgstr ""
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "내 대화"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "KnmTNR"
-msgid "Speaking exam"
-msgstr "말하기 시험"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "3wsc3Q"
@@ -9028,6 +9018,11 @@ msgstr "양자 물리학 이해하기"
 msgctxt "_g7xra"
 msgid "How does inflation work?"
 msgstr "인플레이션은 어떻게 작동할까요?"
+
+#: src/onboarding/entry/goal-examples.tsx
+msgctxt "3GLH-d"
+msgid "Examples"
+msgstr "예시"
 
 #: src/onboarding/entry/goal-field.tsx
 msgctxt "goalField.0u-6yz"

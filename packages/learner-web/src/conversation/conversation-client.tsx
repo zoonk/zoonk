@@ -14,8 +14,9 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo, useState } from "react";
 import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useRouter } from "../i18n/navigation";
-import { type CallOrigin } from "../lib/language/call-href";
+import { type CallOrigin, callHref } from "../lib/language/call-href";
 import { readLearnerSummaryAgain } from "../lib/learner/learner-store";
+import { MENU_URLS } from "../lib/menu-urls";
 import {
   checkObjectivesAction,
   completeConversationAction,
@@ -50,6 +51,23 @@ function ConversationTutor({
   );
 }
 
+function getNextTask({
+  conversation: { goalId },
+  from,
+}: {
+  conversation: LanguageConversationView;
+  from: CallOrigin;
+}): ConversationHrefs["nextTask"] {
+  return goalId
+    ? (task) => callHref({ from, source: { goalId, kind: "examSpeaking", task } })
+    : undefined;
+}
+
+function getSpeakingHrefs(conversation: LanguageConversationView): ConversationHrefs {
+  const back = conversation.examTask ? MENU_URLS.speakingExam : MENU_URLS.speaking;
+  return { exit: back, next: back, nextTask: getNextTask({ conversation, from: "speaking" }) };
+}
+
 function getHrefs({
   conversation,
   from,
@@ -63,8 +81,12 @@ function getHrefs({
     return { exit: `/mock/${fromMock}`, next: `/mock/${fromMock}` };
   }
 
+  if (from === "calls") {
+    return { exit: MENU_URLS.calls, next: MENU_URLS.calls };
+  }
+
   if (from === "speaking") {
-    return { exit: "/speaking", next: "/speaking", nextTask: (task) => `/speaking?task=${task}` };
+    return getSpeakingHrefs(conversation);
   }
 
   if (from === "buddy") {
@@ -81,11 +103,15 @@ function getHrefs({
   }
 
   if (from === "exam") {
-    return { exit: "/exam", next: "/exam", nextTask: (task) => `/exam?task=${task}` };
+    return {
+      exit: MENU_URLS.exam,
+      next: MENU_URLS.exam,
+      nextTask: getNextTask({ conversation, from }),
+    };
   }
 
   if (conversation.examTask) {
-    return { exit: "/speaking", next: "/speaking", nextTask: (task) => `/speaking?task=${task}` };
+    return getSpeakingHrefs(conversation);
   }
 
   return { exit: "/plan", next: "/plan" };

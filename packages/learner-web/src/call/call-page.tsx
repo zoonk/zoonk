@@ -1,6 +1,7 @@
 import { callSourceSchema } from "@zoonk/core/language/conversations/call-page-contract";
 import { getCallPage } from "@zoonk/core/language/conversations/get-call-page";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
+import { listUnitCalls } from "@zoonk/core/language/conversations/list-unit-calls";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -32,10 +33,13 @@ async function Content({ searchParams }: Props) {
     return missing;
   }
 
-  const [result, tutor, session] = await Promise.all([
+  const isChoosing = source.data.kind === "personal" && !source.data.scenarioId;
+
+  const [result, tutor, session, topics] = await Promise.all([
     getCallPage(source.data),
     getTutorAsker(),
     getLearnerSession(),
+    isChoosing ? listUnitCalls({ goalId: source.data.goalId }) : null,
   ]);
 
   const origin =
@@ -72,6 +76,7 @@ async function Content({ searchParams }: Props) {
           ])}
           page={page}
           source={source.data}
+          topics={topics?.status === "ready" ? topics.calls : null}
           tutor={tutor}
           userId={session.user.id}
         />

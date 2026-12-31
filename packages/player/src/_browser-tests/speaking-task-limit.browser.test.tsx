@@ -1,6 +1,6 @@
 import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { CallPreview } from "@zoonk/learn/language/conversation/call-preview";
-import { SpeakingPracticeScreen } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
+import { SpeakingPaperSection } from "@zoonk/learn/language/exam-speaking/speaking-paper-section";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderLearnScreen } from "../_test-utils/learn-screen";
@@ -46,30 +46,10 @@ const PAPER: SpeakingPaperView = {
 describe("a speaking task that cannot start", () => {
   it("explains a pause at the opened task and leaves the last result available", async () => {
     renderLearnScreen(
-      <SpeakingPracticeScreen
-        backHref="/learn"
-        calls={{
-          call: {
-            character: null,
-            defaultMinutes: 2,
-            limit: null,
-            minutes: [],
-            paused: true,
-            plusMinutes: [],
-          },
-          current: null,
-          earlier: [],
-          goalId: "goal",
-          hasPaper: true,
-          mock: null,
-          personal: null,
-        }}
-        history={{ items: [], nextCursor: null }}
-        more={vi.fn()}
-        openTask={null}
+      <SpeakingPaperSection
         paper={PAPER}
-        preview={() => "/call"}
         resultHref={(id) => `/conversation/${id}`}
+        taskHref={() => "/call"}
       />,
     );
 
@@ -78,9 +58,6 @@ describe("a speaking task that cannot start", () => {
     const notice = "Calls are paused";
 
     await expect.element(page.getByText(notice)).toBeVisible();
-
-    await expect.element(page.getByRole("heading", { name: "Call now" })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("link", { name: "Choose a situation" })).toBeVisible();
 
     await first.getByRole("button").click();
 
@@ -130,10 +107,10 @@ describe("a speaking task that cannot start", () => {
       );
 
       if (kind === "personal") {
-        await page.getByRole("button", { name: "Buy a train ticket" }).click();
+        await page.getByRole("textbox").fill("Buy a train ticket");
       }
 
-      const start = page.getByRole("button", { name: "Get the call ready" });
+      const start = page.getByRole("button", { name: "Continue" });
       await start.click();
 
       await expect.element(page.getByText(title)).toBeVisible();

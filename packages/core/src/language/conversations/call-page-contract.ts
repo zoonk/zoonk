@@ -62,6 +62,10 @@ export const unitCallsSchema = z
     call: practiceCallSchema,
     current: unitCallSchema.nullable(),
     earlier: z.array(unitCallSchema),
+    finished: z
+      .int()
+      .nonnegative()
+      .meta({ description: "How many finished calls the goal's history lists" }),
     goalId: uuidSchema(),
     hasPaper: z.boolean(),
     mock: speakingMockExamSchema.nullable(),

@@ -1,6 +1,6 @@
 import { type CallSource } from "@zoonk/core/language/conversations/call-page-contract";
 
-export type CallOrigin = "exam" | "plan" | "speaking" | "unit" | "buddy";
+export type CallOrigin = "buddy" | "calls" | "exam" | "plan" | "speaking" | "unit";
 
 export function callHref({ from, source }: { from: CallOrigin; source: CallSource }) {
   const query = new URLSearchParams({ from, kind: source.kind });

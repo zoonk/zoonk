@@ -75,6 +75,7 @@ async function ConversationContent({ params, searchParams }: Props) {
         <ConversationClient
           conversation={result.conversation}
           from={
+            query.from === "calls" ||
             query.from === "exam" ||
             query.from === "plan" ||
             query.from === "buddy" ||
