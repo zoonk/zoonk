@@ -99,6 +99,7 @@
 
   [data-slot="bottom-bar-band-scroll"],
   [data-slot="bottom-bar-band-scroll"] + div {
+    max-width: none;
     padding-inline: 0;
   }
 
@@ -131,6 +132,7 @@
 
     .bar-actions :is(a, button) {
       flex: 0 1 auto;
+      margin: 0;
     }
 
     &:not([data-layout="none"]) {
@@ -180,6 +182,17 @@
 
       .bar-actions {
         justify-content: flex-start;
+      }
+    }
+
+    /* From the top, so a verdict that grows under the answers moves none of it. */
+    &[data-layout="asked"] {
+      & > main > div {
+        grid-template-rows: 0 minmax(0, auto) auto minmax(0, 1fr);
+      }
+
+      .product-picture {
+        align-self: start;
       }
     }
 
