@@ -11,6 +11,9 @@ struct LessonCover: View {
   /// An icon takes a photo's room among photos, so the titles start on one edge.
   var isAmongPhotos = false
 
+  /// Of the photo's room.
+  private static let iconAmongPhotos = 28.0 / 48
+
   var body: some View {
     Group {
       switch cover {
@@ -23,15 +26,15 @@ struct LessonCover: View {
   }
 
   @ViewBuilder private func icon(_ line: String) -> some View {
-    let drawn = ThinIcon(line: line).frame(width: iconSide, height: iconSide)
-
     if isAmongPhotos {
+      let side = photoSide * Self.iconAmongPhotos
+
       RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-        .fill(.muted.opacity(0.6))
+        .fill(.muted)
         .frame(width: photoSide, height: photoSide)
-        .overlay { drawn }
+        .overlay { ThinIcon(line: line).frame(width: side, height: side) }
     } else {
-      drawn
+      ThinIcon(line: line).frame(width: iconSide, height: iconSide)
     }
   }
 

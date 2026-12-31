@@ -41,6 +41,7 @@ struct SendToCompany: View {
 
   var body: some View {
     let outcome = ask.outcome(of: words)
+    let isEmpty = words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
     VStack(alignment: .leading, spacing: 8) {
       if outcome == .sent {
@@ -68,7 +69,7 @@ struct SendToCompany: View {
         }
         .buttonStyle(.outline)
         .controlSize(.large)
-        .disabled(words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .appears(!isEmpty)
       }
 
       if outcome == .failed {
@@ -93,14 +94,11 @@ struct AskSection: View {
     Section {
       // One row, so the button comes up over the keyboard with its field.
       VStack(alignment: .leading, spacing: 12) {
-        LabeledTextField(
-          text: $ask.words, prompt: brand.kind == .company ? BrandWords.wanted : Text(verbatim: ""),
-          axis: .vertical
-        ) { title }
-        .typeStyle(.body)
-        .lineLimit(1...5)
-        .focused($isFocused)
-        .fieldBorder(isFocused: isFocused)
+        LabeledTextField(text: $ask.words, prompt: title, axis: .vertical) { title }
+          .typeStyle(.body)
+          .lineLimit(1...5)
+          .focused($isFocused)
+          .fieldBorder(isFocused: isFocused)
 
         if brand.kind == .company {
           SendToCompany(ask: ask, brand: brand, words: ask.words)
@@ -109,11 +107,8 @@ struct AskSection: View {
         }
       }
       .modifier(RevealFocusedField(isFocused: isFocused, anchor: .bottom))
-      .rowInsets(.top, 0)
       .countsAsUnsentWork(!ask.words.isEmpty && ask.outcome(of: ask.words) != .sent)
       .listRowSeparator(.hidden)
-    } header: {
-      SectionTitle(title, role: .section)
     }
   }
 
@@ -143,7 +138,7 @@ struct StartOnZoonk: View {
     }
     .buttonStyle(.outline)
     .controlSize(.large)
-    .disabled(wanted.isEmpty)
+    .appears(!wanted.isEmpty)
     .listRowSeparator(.hidden)
   }
 }
@@ -156,5 +151,12 @@ enum BrandWords {
   static func lessons(of brand: Brand) -> Text {
     brand.kind == .company
       ? Text("Lessons", tableName: "Brands") : Text("Courses", tableName: "Brands")
+  }
+}
+
+extension View {
+  /// Keeps its room until there's something to send, so nothing moves once there is.
+  @ViewBuilder fileprivate func appears(_ isShown: Bool) -> some View {
+    if isShown { self } else { hidden() }
   }
 }
