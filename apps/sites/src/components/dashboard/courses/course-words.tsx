@@ -2,24 +2,31 @@
 
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
+import { OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-icons";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
+import { CoverField } from "@zoonk/editor/page-lesson/cover-field";
+import { CoverPicker } from "@zoonk/editor/page-lesson/cover-picker";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
-import { MAX_PART_TITLE } from "./part-drawer";
+
+type OnPage = NonNullable<BrandCourseDetail["onPage"]>;
 
 const FORM_ID = "course-words";
 
-type Words = { title: string };
+const MAX_LINE = 600;
 
-function clean({ title }: Words): Words {
-  return { title: title.trim() };
+type Words = { line: string | null; title: string };
+
+function clean({ line, title }: Words): Words {
+  return { line: line?.trim() || null, title: title.trim() };
 }
 
 /** Words written where they're read: a field only once someone goes to change them. */
@@ -30,7 +37,7 @@ function InPlaceField({
   ...field
 }: Pick<
   React.ComponentProps<typeof Textarea>,
-  "aria-label" | "className" | "maxLength" | "readOnly" | "value"
+  "aria-label" | "className" | "maxLength" | "placeholder" | "readOnly" | "value"
 > & { language: string; onChange: (value: string) => void }) {
   return (
     <span className="group/field relative -mx-3 block">
@@ -60,13 +67,13 @@ function InPlaceField({
 }
 
 export function useCourseWords({
-  course: { id, title },
+  course: { id, line, title },
 }: {
-  course: Pick<BrandCourseDetail, "id" | "title">;
+  course: Pick<BrandCourseDetail, "id" | "line" | "title">;
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const saved: Words = { title };
+  const saved: Words = { line, title };
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({ clean, saved });
   const isChanged = Object.keys(set).length > 0;
   const isComplete = words.title.trim() !== "";
@@ -86,80 +93,119 @@ export function useCourseWords({
 
 type CourseWords = ReturnType<typeof useCourseWords>;
 
+/** The icon beside a course on the company's page, which every language of it shows. */
+function CourseCover({ onPage: { cover, placeId } }: { onPage: OnPage }) {
+  const t = useExtracted();
+  const { publish, publishing } = usePublish();
+  const [isPicking, setIsPicking] = useState(false);
+
+  return (
+    <>
+      <CoverField
+        cover={cover}
+        disabled={publishing}
+        onOpen={() => setIsPicking(true)}
+        picture={null}
+      />
+      {isPicking && (
+        <CoverPicker
+          current={cover}
+          onClose={() => setIsPicking(false)}
+          onPick={(picked) =>
+            publish({
+              message: t("Updated"),
+              save: () =>
+                publishEditAction({
+                  id: placeId,
+                  model: "AcademyCourse",
+                  set: { cover: picked },
+                  was: { cover: cover ?? OWN_PICTURE },
+                }),
+            })
+          }
+          photo={null}
+        />
+      )}
+    </>
+  );
+}
+
 export function CourseWordsForm({
-  color,
-  imageUrl,
+  canEdit,
   language,
+  onPage,
   words: { edit, isTheirs, publishing, saved, send, takeTheirs, words },
 }: {
-  color: string | null;
-  imageUrl: string | null;
+  canEdit: boolean;
   language: string;
+  onPage: OnPage;
   words: CourseWords;
 }) {
   const t = useExtracted();
+  const isFixed = publishing || !canEdit;
 
   return (
     <form
-      className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+      className="flex items-start gap-4"
       id={FORM_ID}
       onSubmit={(event) => {
         event.preventDefault();
         send();
       }}
     >
-      {imageUrl && (
-        <CoursePicture
-          className="aspect-3/2 w-full sm:w-64"
-          color={color}
-          imageUrl={imageUrl}
-          isMain
-        />
-      )}
+      {canEdit && !onPage.isTranslation && <CourseCover onPage={onPage} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h1>
           <InPlaceField
             aria-label={t("Title")}
             className="text-title"
             language={language}
-            maxLength={MAX_PART_TITLE}
+            maxLength={PAGE_LESSON_LIMITS.title}
             onChange={(title) => edit({ title })}
-            readOnly={publishing}
+            readOnly={isFixed}
             value={words.title}
           />
         </h1>
         {isTheirs("title") && (
           <TheirChange onTake={() => takeTheirs("title")} words={saved.title} />
         )}
+        <InPlaceField
+          aria-label={t("What people will be able to do")}
+          className="text-base"
+          language={language}
+          maxLength={MAX_LINE}
+          onChange={(line) => edit({ line })}
+          placeholder={t("What people will be able to do")}
+          readOnly={isFixed}
+          value={words.line ?? ""}
+        />
+        {isTheirs("line") && (
+          <TheirChange onTake={() => takeTheirs("line")} words={saved.line ?? ""} />
+        )}
       </div>
     </form>
   );
 }
 
-/** There once something is changed, so a page someone only reads asks for nothing. */
+/** There while its words are changed. In a course being made, that puts nothing live. */
 export function CourseWordsBar({
-  words: { isChanged, isComplete, publishing },
+  isLive,
+  words: { isComplete, publishing },
 }: {
+  isLive: boolean;
   words: CourseWords;
 }) {
   const t = useExtracted();
 
   return (
-    isChanged && (
-      <BottomBar>
-        <BottomBarActions>
-          <EnterButton
-            busy={publishing}
-            className="w-full lg:w-auto"
-            disabled={!isComplete}
-            form={FORM_ID}
-            size="lg"
-            type="submit"
-          >
-            {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
-          </EnterButton>
-        </BottomBarActions>
-      </BottomBar>
-    )
+    <BottomBar>
+      <BottomBarActions>
+        <EnterButton busy={publishing} disabled={!isComplete} form={FORM_ID} type="submit">
+          {isLive
+            ? t({ description: "Puts an edit live on a company's page.", message: "Publish" })
+            : t("Save")}
+        </EnterButton>
+      </BottomBarActions>
+    </BottomBar>
   );
 }

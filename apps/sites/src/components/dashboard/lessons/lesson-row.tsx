@@ -1,7 +1,14 @@
-import { type PageLessonRow } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
-import { ListRowContent, ListRowLink, ListRowTitle } from "@zoonk/learn/_components/list-group";
+import {
+  type PageCourseRow,
+  type PageLessonRow,
+} from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
+import {
+  ListRowContent,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { cn } from "@zoonk/ui/lib/utils";
 import { AppWindowIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { LessonCover } from "./lesson-cover";
@@ -9,11 +16,9 @@ import { LessonCover } from "./lesson-cover";
 /** Mixed with the bar's own gray, so the legend's dot is the color people see in the bar. */
 const FINISHED_CLASS = "bg-[color-mix(in_srgb,var(--success)_40%,var(--surface-3))]";
 
-function LessonMeter({
-  counts: { finished, opened, wentOn },
-}: {
-  counts: NonNullable<PageLessonRow["counts"]>;
-}) {
+type Counts = NonNullable<PageLessonRow["counts"]>;
+
+function LessonMeter({ counts: { finished, opened, wentOn } }: { counts: Counts }) {
   return (
     <span className="relative block h-1.5" data-slot="list-row-description">
       <Meter as="span">
@@ -30,11 +35,7 @@ function LessonMeter({
   );
 }
 
-function OpenedCount({
-  counts: { embedded, opened },
-}: {
-  counts: NonNullable<PageLessonRow["counts"]>;
-}) {
+export function OpenedCount({ counts: { embedded, opened } }: { counts: Counts }) {
   const format = useFormatter();
 
   return (
@@ -50,17 +51,42 @@ function OpenedCount({
   );
 }
 
-/** Each part brings the dot before it, which is cut off where the part starts a line. */
-const NAME_PART_CLASS =
-  "relative ps-3 before:absolute before:start-0 before:w-3 before:text-center before:text-muted-foreground before:content-['·'/'']";
+/** How far the people who opened a lesson got, under its title. */
+export function LessonVisits({ counts }: { counts: Counts }) {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return (
+    <>
+      <LessonMeter counts={counts} />
+      <span className="sr-only">
+        {t("{opened} opened, {finished} finished, {wentOn} went to your product", {
+          finished: format.number(counts.finished),
+          opened: format.number(counts.opened),
+          wentOn: format.number(counts.wentOn),
+        })}
+        {counts.embedded.opened > 0 && (
+          <>
+            {", "}
+            {t({
+              description:
+                "Read by screen readers after “1,204 opened, 700 finished, 300 went to your product”: how many of those who opened the lesson did it where it plays inside the company's own website.",
+              message: "{count} of them on your website",
+              values: { count: format.number(counts.embedded.opened) },
+            })}
+          </>
+        )}
+      </span>
+    </>
+  );
+}
 
 export function LessonRow({
-  row: { counts, cover, id, isEdited, language, series, title },
+  row: { counts, cover, id, isEdited, language, title },
 }: {
   row: PageLessonRow;
 }) {
   const t = useExtracted();
-  const format = useFormatter();
   const isCounted = counts !== null && counts.opened > 0;
 
   return (
@@ -68,15 +94,8 @@ export function LessonRow({
       <LessonCover cover={cover} />
       <ListRowContent className="gap-2">
         <span className="flex items-start justify-between gap-3">
-          <ListRowTitle className="overflow-x-clip" lang={language}>
-            <span className="-ms-3 flex flex-wrap">
-              {series && (
-                <span className={cn(NAME_PART_CLASS, "text-muted-foreground")}>{series}</span>
-              )}
-              <span className={NAME_PART_CLASS}>
-                {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
-              </span>
-            </span>
+          <ListRowTitle lang={language}>
+            {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
           </ListRowTitle>
           <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
             <span className="font-mono text-xs tabular-nums">
@@ -91,30 +110,31 @@ export function LessonRow({
             </span>
           </span>
         </span>
-        {isCounted && (
-          <>
-            <LessonMeter counts={counts} />
-            <span className="sr-only">
-              {t("{opened} opened, {finished} finished, {wentOn} went to your product", {
-                finished: format.number(counts.finished),
-                opened: format.number(counts.opened),
-                wentOn: format.number(counts.wentOn),
-              })}
-              {counts.embedded.opened > 0 && (
-                <>
-                  {", "}
-                  {t({
-                    description:
-                      "Read by screen readers after “1,204 opened, 700 finished, 300 went to your product”: how many of those who opened the lesson did it where it plays inside the company's own website.",
-                    message: "{count} of them on your website",
-                    values: { count: format.number(counts.embedded.opened) },
-                  })}
-                </>
-              )}
-            </span>
-          </>
-        )}
+        {isCounted && <LessonVisits counts={counts} />}
       </ListRowContent>
+    </ListRowLink>
+  );
+}
+
+/** A course of the page. Its lessons and their numbers are on its own screen. */
+export function CourseRow({
+  row: { cover, id, isLive, language, lessons, title },
+}: {
+  row: PageCourseRow;
+}) {
+  const t = useExtracted();
+
+  return (
+    <ListRowLink href={`/dashboard/courses/${id}`}>
+      <LessonCover cover={cover} />
+      <ListRowContent>
+        <ListRowTitle lang={language}>{title}</ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing>
+        {isLive
+          ? t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })
+          : t({ description: "Beside a lesson that isn't on the page yet.", message: "Draft" })}
+      </ListRowTrailing>
     </ListRowLink>
   );
 }

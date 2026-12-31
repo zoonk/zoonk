@@ -7,7 +7,7 @@ import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
-type Props = PageProps<"/[host]/[lang]/dashboard/lessons/arrange">;
+type Props = PageProps<"/[host]/[lang]/dashboard/courses/arrange">;
 
 async function Arrange({ searchParams }: Pick<Props, "searchParams">) {
   const { language: asked } = await searchParams;
@@ -23,7 +23,7 @@ async function Arrange({ searchParams }: Pick<Props, "searchParams">) {
       <PageLanguages
         current={language}
         pages={languages.map((code) => ({
-          href: `/dashboard/lessons/arrange?language=${code}`,
+          href: `/dashboard/courses/arrange?language=${code}`,
           language: code,
         }))}
       />
@@ -37,7 +37,7 @@ export default async function ArrangePage({ searchParams }: Props) {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+      back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
       measure="column"
       title={t("Order and topics")}

@@ -30,7 +30,7 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
   if (!canAdd) {
     return (
       <DashboardChildPage
-        back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+        back={{ href: "/dashboard/courses", label: t("Courses") }}
         measure="column"
         title={t("New lesson")}
       >
@@ -45,7 +45,7 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
 
     return (
       <DashboardChildPage
-        back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+        back={{ href: "/dashboard/courses", label: t("Courses") }}
         measure="column"
         title={t("New lesson")}
       >
@@ -71,7 +71,7 @@ export default async function NewLessonPage({ searchParams }: Props) {
     <Suspense
       fallback={
         <DashboardChildPage
-          back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+          back={{ href: "/dashboard/courses", label: t("Courses") }}
           measure="column"
           title={t("What should people get from it?")}
         >

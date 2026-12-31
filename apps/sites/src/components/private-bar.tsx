@@ -31,7 +31,7 @@ export async function PrivateBar({ over }: { over: "academy" | "frame" }) {
             buttonVariants({ size: "sm", variant: "ghost" }),
             "text-background hover:bg-background/15 hover:text-background hit-area",
           )}
-          href={over === "academy" ? "/dashboard/lessons" : "/"}
+          href={over === "academy" ? "/dashboard/courses" : "/"}
         >
           {over === "academy"
             ? t("Edit")
