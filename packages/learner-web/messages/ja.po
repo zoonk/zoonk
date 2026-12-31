@@ -2248,13 +2248,6 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "順序を変更"
 
-#. Over the fields of a job somebody has or had, on their own page.
-#: src/people/own/own-experience.tsx
-#: src/people/own/use-role-words.ts
-msgctxt "ljLu0h"
-msgid "Add your work"
-msgstr "職歴を追加"
-
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/use-role-words.ts
@@ -2262,11 +2255,12 @@ msgctxt "Tr1V9V"
 msgid "Add a school"
 msgstr "学校を追加"
 
-#. On one's own page, under the jobs and schools that are there.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
-msgctxt "6DKanM"
-msgid "Add a job or school"
-msgstr "職歴または学歴を追加"
+#: src/people/own/use-role-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "職歴を追加"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
@@ -2967,6 +2961,12 @@ msgstr "{name}が活かした場所"
 msgctxt "DWiuWa"
 msgid "Learn {skill}"
 msgstr "{skill}を学ぶ"
+
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/people/use-education-name.ts
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "学歴"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts

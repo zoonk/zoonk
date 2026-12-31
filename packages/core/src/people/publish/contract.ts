@@ -24,7 +24,10 @@ export const pagePublicationInputSchema = z
       }),
     language: z
       .enum(SUPPORTED_LOCALES)
-      .meta({ description: "The app's language, which the words around theirs are in" }),
+      .meta({
+        description:
+          "The app's language. At their own address, a visitor who asks for none of ours reads the words around theirs in it",
+      }),
   })
   .strict()
   .meta({ id: "PagePublicationInput" });

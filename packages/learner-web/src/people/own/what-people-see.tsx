@@ -6,6 +6,7 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { getLinkName } from "@zoonk/ui/patterns/person-page/social-links";
 import { useExtracted } from "next-intl";
 import { useBeltName } from "../person-belt";
+import { useEducationName } from "../use-education-name";
 import { usePersonTabNames } from "../use-person-tab-names";
 import { useSkillDetail, useSkillName } from "../use-skill-words";
 import { isEmail } from "./contact-value";
@@ -164,11 +165,18 @@ function SearchGroup({ page }: { page: OwnPage }) {
   );
 }
 
+function toRoleRows(places: OwnPage["experience"]): Item[] {
+  return places.flatMap(({ name, roles }) =>
+    roles.map(({ id, isShown, title }) => ({ detail: name, id, isShown, title })),
+  );
+}
+
 /** Everything on the page, each thing with its switch. `refused`: what can't be public. */
 export function WhatPeopleSee({ onEdit, refused }: { onEdit: () => void; refused: RefusedRows }) {
   const t = useExtracted();
   const { page } = useOwnPage();
   const names = usePersonTabNames();
+  const education = useEducationName();
   const getDetail = useSkillDetail();
   const getName = useSkillName();
 
@@ -178,11 +186,15 @@ export function WhatPeopleSee({ onEdit, refused }: { onEdit: () => void; refused
       <TopGroup onEdit={onEdit} page={page} refused={refused} />
       <RowsGroup
         refused={refused}
-        rows={page.experience.flatMap(({ name, roles }) =>
-          roles.map(({ id, isShown, title }) => ({ detail: name, id, isShown, title })),
-        )}
+        rows={toRoleRows(page.experience.filter(({ kind }) => kind === "work"))}
         section="roles"
         title={names.experience}
+      />
+      <RowsGroup
+        refused={refused}
+        rows={toRoleRows(page.experience.filter(({ kind }) => kind === "school"))}
+        section="roles"
+        title={education}
       />
       <RowsGroup
         refused={refused}

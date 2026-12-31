@@ -8,11 +8,12 @@ import {
   TimelinePlace,
   TimelineRoleWords,
 } from "@zoonk/ui/patterns/person-page/timeline";
-import { BriefcaseIcon, GraduationCapIcon, PlusIcon } from "lucide-react";
+import { BriefcaseIcon, GraduationCapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { BrandNameLink } from "../brand-name-link";
 import { RolePictures } from "../role-pictures";
+import { useEducationName } from "../use-education-name";
 import { useRoleWords } from "../use-role-words";
 import { AddTile } from "./own-list";
 import { useOwnPage } from "./own-page-context";
@@ -57,72 +58,62 @@ function OwnRole({
 export function OwnExperience() {
   const t = useExtracted();
   const { page } = useOwnPage();
+  const education = useEducationName();
   const [edited, setEdited] = useState<EditedRole | null>(null);
   roleSheet.useLoadAfterPage();
-
-  const addJob = t({
-    description: "Over the fields of a job somebody has or had, on their own page.",
-    message: "Add your work",
-  });
-
-  const addSchool = t({
-    description: "Over the fields of a school or course, on one's own page.",
-    message: "Add a school",
-  });
 
   const add = (kind: EditedRole["kind"]) => setEdited({ kind, place: null, role: null });
 
   return (
-    <div className="max-w-form flex w-full flex-col gap-8 sm:gap-10">
-      {page.experience.length > 0 && (
-        <Timeline>
-          {page.experience.map((place) => (
-            <TimelinePlace
-              brand={place.brand}
-              key={place.roles[0]?.id ?? place.name}
-              name={place.name}
-              renderName={(content) =>
-                place.brand ? <BrandNameLink brand={place.brand}>{content}</BrandNameLink> : content
-              }
-            >
-              {place.roles.map((role) => (
-                <OwnRole
-                  company={place.name}
-                  key={role.id}
-                  onOpen={() => setEdited({ kind: place.kind, place, role })}
-                  role={role}
-                />
-              ))}
-            </TimelinePlace>
-          ))}
-        </Timeline>
-      )}
-      {page.experience.length > 0 ? (
-        <AddTile
-          {...roleSheet.opener}
-          icon={PlusIcon}
-          onClick={() => add("work")}
-          title={t({
-            description: "On one's own page, under the jobs and schools that are there.",
-            message: "Add a job or school",
-          })}
-        />
-      ) : (
-        <div className="flex flex-col gap-5">
-          <AddTile
-            {...roleSheet.opener}
-            icon={BriefcaseIcon}
-            onClick={() => add("work")}
-            title={addJob}
-          />
-          <AddTile
-            {...roleSheet.opener}
-            icon={GraduationCapIcon}
-            onClick={() => add("school")}
-            title={addSchool}
-          />
-        </div>
-      )}
+    <div className="max-w-form w-full">
+      <Timeline
+        add={{
+          school: (
+            <AddTile
+              {...roleSheet.opener}
+              icon={GraduationCapIcon}
+              onClick={() => add("school")}
+              title={t({
+                description: "Over the fields of a school or course, on one's own page.",
+                message: "Add a school",
+              })}
+            />
+          ),
+          work: (
+            <AddTile
+              {...roleSheet.opener}
+              icon={BriefcaseIcon}
+              onClick={() => add("work")}
+              title={t({
+                description: "Over the fields of a job somebody has or had, on their own page.",
+                message: "Add your work",
+              })}
+            />
+          ),
+        }}
+        education={education}
+        places={page.experience}
+      >
+        {(place) => (
+          <TimelinePlace
+            brand={place.brand}
+            key={place.roles[0]?.id ?? place.name}
+            name={place.name}
+            renderName={(content) =>
+              place.brand ? <BrandNameLink brand={place.brand}>{content}</BrandNameLink> : content
+            }
+          >
+            {place.roles.map((role) => (
+              <OwnRole
+                company={place.name}
+                key={role.id}
+                onOpen={() => setEdited({ kind: place.kind, place, role })}
+                role={role}
+              />
+            ))}
+          </TimelinePlace>
+        )}
+      </Timeline>
       {edited && (
         <roleSheet.Sheet
           edited={edited}

@@ -265,6 +265,20 @@ struct HiddenOnPage: View {
   }
 }
 
+/// Over where someone studied, under where they worked: in one line of time a degree reads as one
+/// more job.
+struct EducationTitle: View {
+  static var name: Text {
+    Text(
+      "Education", tableName: "People",
+      comment: "On somebody's page, over the schools and courses, under their jobs.")
+  }
+
+  var body: some View {
+    SectionTitle(Self.name, role: .section).rowInsets(.top, 24).listRowSeparator(.hidden)
+  }
+}
+
 struct PlaceRows<Content: View>: View {
   @Environment(AppRouter.self) private var router
   let name: String

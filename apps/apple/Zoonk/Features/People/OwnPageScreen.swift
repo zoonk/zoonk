@@ -23,9 +23,10 @@ struct OwnPageScreen: View {
 }
 
 extension OwnPage {
+  /// Nothing they wrote or chose to show. Their photo may have come with their account.
   var unbegun: Bool {
     state == ._private && contact == nil && line == nil && place == nil && links.isEmpty
-      && experience.isEmpty && interests.isEmpty && projects.isEmpty && photoState != .shown
+      && experience.isEmpty && interests.isEmpty && projects.isEmpty
       && !skills.contains { $0.isTyped || $0.isShown }
   }
   var hasName: Bool { !name.pageWords.isEmpty }
@@ -279,40 +280,37 @@ private struct OwnPageView: View {
     }
   }
 
+  private func places(_ places: [PeopleSchema.OwnPlace]) -> some View {
+    ForEach(places, id: \.roles.first?.id) { place in
+      PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
+        ForEach(place.roles, id: \.id) { role in
+          PersonRole(
+            role, start: role.started?.value1.year, end: role.ended?.value1.year,
+            shown: role.isShown
+          ) { picture in
+            if let picture {
+              router.open(.ownProject(picture))
+            } else {
+              form = place.kind == .school ? .school(role.id) : .job(role.id)
+            }
+          }
+        }
+      }
+    }
+  }
+
   @ViewBuilder private var rows: some View {
     Section {
       switch tab {
       case .experience:
-        ForEach(page.experience, id: \.roles.first?.id) { place in
-          PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
-            ForEach(place.roles, id: \.id) { role in
-              PersonRole(
-                role, start: role.started?.value1.year, end: role.ended?.value1.year,
-                shown: role.isShown
-              ) { picture in
-                if let picture {
-                  router.open(.ownProject(picture))
-                } else {
-                  form = place.kind == .school ? .school(role.id) : .job(role.id)
-                }
-              }
-            }
-          }
-        }
-        if page.experience.isEmpty {
-          add(
-            .job(nil), "briefcase",
-            Text("Add your work", tableName: "People"))
-          add(
-            .school(nil), "graduationcap",
-            Text("Add a school", tableName: "People", comment: "Add education."))
-        } else {
-          add(
-            .job(nil), "plus",
-            Text(
-              "Add a job or school", tableName: "People",
-              comment: "Add another place to your experience."))
-        }
+        let schools = page.experience.filter { $0.kind == .school }
+        places(page.experience.filter { $0.kind != .school })
+        add(.job(nil), "briefcase", Text("Add your work", tableName: "People"))
+        if !schools.isEmpty { EducationTitle() }
+        places(schools)
+        add(
+          .school(nil), "graduationcap",
+          Text("Add a school", tableName: "People", comment: "Add education."))
       case .projects:
         ForEach(page.projects, id: \.id) { project in
           VStack(alignment: .leading, spacing: 12) {

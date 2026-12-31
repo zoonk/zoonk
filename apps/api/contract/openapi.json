@@ -22924,7 +22924,7 @@
         }
       },
       "patch": {
-        "description": "Changes the words and switches at the top of the page. A photo from another account, such as Google's, can't be shown.",
+        "description": "Changes the words and switches at the top of the page. A photo from the person's Google account, turned on over a public page, shows to others within moments, once it's checked.",
         "operationId": "updateOwnPage",
         "security": [
           {
@@ -26259,7 +26259,7 @@
         }
       },
       "put": {
-        "description": "Lets others read what the page shows, once its words pass a check. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
+        "description": "Lets others read what the page shows, once its words pass a check. A photo from the person's Google account follows within moments, once it's checked too. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
         "operationId": "publishOwnPage",
         "security": [
           {
@@ -43367,7 +43367,7 @@
               "tr",
               "pl"
             ],
-            "description": "The app's language, which the words around theirs are in"
+            "description": "The app's language. At their own address, a visitor who asks for none of ours reads the words around theirs in it"
           }
         },
         "required": [
@@ -100246,7 +100246,7 @@
               "shown",
               "needsUpload"
             ],
-            "description": "`needsUpload` when there's none, or it came from another account, which others never see"
+            "description": "`needsUpload` when they have none. One from their Google account counts as theirs. On a public page others see it within moments, once it's checked as an upload is, and it turns `hidden` when it can't be public"
           },
           "photoUrl": {
             "nullable": true,

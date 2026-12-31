@@ -237,11 +237,14 @@ private fun OwnPageContent(
     }
 }
 
-/** Nothing they wrote or chose to show, so what they learned here counts once it's switched on. */
+/**
+ * Nothing they wrote or chose to show, so what they learned here counts once it's switched on. Their photo may have come
+ * with their account.
+ */
 private val OwnPage.isUnbegun: Boolean
     get() =
         state == OwnPage.State.PRIVATE && listOfNotNull(contact, line, place).isEmpty() && experience.isEmpty() && interests.isEmpty() &&
-            links.isEmpty() && projects.isEmpty() && skills.none { it.isShown || it.isTyped } && photoState != OwnPage.PhotoState.SHOWN
+            links.isEmpty() && projects.isEmpty() && skills.none { it.isShown || it.isTyped }
 
 @Composable
 private fun OwnActions(
@@ -381,7 +384,6 @@ private fun OwnPhoto(
     )
 }
 
-/** One that came from another account isn't theirs to show here yet. */
 internal val OwnPage.ownPhoto: String? get() = photoUrl.takeUnless { photoState == OwnPage.PhotoState.NEEDS_UPLOAD }
 
 /** Where the page is: ours, then the person's own, which opens where it's set up. */

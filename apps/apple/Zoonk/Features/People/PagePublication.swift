@@ -214,14 +214,13 @@ struct PagePublication: View {
           Text("Who can find it", tableName: "People", comment: "Search visibility.")
         }
         personal
+        let schools = Set(
+          page.experience.filter { $0.kind == .school }.flatMap(\.roles).map(\.id))
         ForEach(PersonTab.allCases, id: \.self) { tab in
-          let rows = page.rows(tab)
-          if !rows.isEmpty {
-            Section {
-              ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
-            } header: {
-              tab.title
-            }
+          shown(page.rows(tab).filter { !schools.contains($0.id) }, title: tab.title)
+          if tab == .experience {
+            shown(
+              page.rows(tab).filter { schools.contains($0.id) }, title: EducationTitle.name)
           }
         }
         if !page.links.isEmpty {
@@ -252,6 +251,16 @@ struct PagePublication: View {
       .bottomBar {
         if page.state != ._public { publication }
       }
+  }
+
+  @ViewBuilder private func shown(_ rows: [PageRow], title: Text) -> some View {
+    if !rows.isEmpty {
+      Section {
+        ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
+      } header: {
+        title
+      }
+    }
   }
 
   private var switchIDs: [String] {

@@ -29,7 +29,7 @@ export function AddTile({
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <span className="flex-1 text-base font-semibold tracking-tight sm:text-lg">{title}</span>
-      {Icon !== PlusIcon && <RowPlus />}
+      <RowPlus />
     </button>
   );
 }

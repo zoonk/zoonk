@@ -44,11 +44,13 @@ import androidx.compose.ui.unit.em
 import androidx.core.graphics.get
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.BrandMark
+import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.ReadingText
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.markLetter
 import com.zoonk.android.ui.format.currentLocale
@@ -67,6 +69,7 @@ import java.util.UUID
 internal data class ShownPlace(
     val name: String,
     val brand: ProfileBrand?,
+    val isSchool: Boolean,
     val roles: List<ShownRole>,
 )
 
@@ -87,6 +90,7 @@ internal fun ProfilePlace.shown() =
     ShownPlace(
         name,
         brand,
+        isSchool = kind == ProfilePlace.Kind.SCHOOL,
         roles.map { ShownRole(it.id, it.title, it.line, it.started, it.ended, it.isCurrent, it.isConfirmed, it.projects) },
     )
 
@@ -94,15 +98,45 @@ internal fun OwnPlace.shown() =
     ShownPlace(
         name,
         brand,
+        isSchool = kind == OwnPlace.Kind.SCHOOL,
         roles.map { ShownRole(it.id, it.title, it.line, it.started, it.ended, it.isCurrent, it.isConfirmed, it.projects, it.isShown) },
     )
 
-/** Someone's work and school in one line of time, newest first, grouped by where it was. */
+/**
+ * Where someone worked, newest first, then where they studied, under a title of its own: in one line of time a degree
+ * reads as one more job.
+ */
 internal fun LazyGridScope.places(
     places: List<ShownPlace>,
     navigate: (AppRoute) -> Unit,
     /** Between a place and what they did there; less where each role has room of its own to press. */
     roleGap: Dp = 4.dp,
+    /** On one's own page: what adds one more to each part, as an item of the grid. */
+    add: LazyGridScope.(isSchool: Boolean) -> Unit = {},
+    role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
+) {
+    val (schools, work) = places.partition { it.isSchool }
+    timeline(work, navigate, roleGap, role)
+    add(false)
+    if (schools.isEmpty()) {
+        add(true)
+        return
+    }
+    wide(key = "education") {
+        WholeWordsText(
+            stringResource(R.string.people_education),
+            MaterialTheme.typography.titleLarge,
+            Modifier.padding(top = if (work.isEmpty()) 24.dp else 48.dp).semantics { heading() },
+        )
+    }
+    timeline(schools, navigate, roleGap, role)
+    add(true)
+}
+
+private fun LazyGridScope.timeline(
+    places: List<ShownPlace>,
+    navigate: (AppRoute) -> Unit,
+    roleGap: Dp,
     role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
 ) = itemsIndexed(
     places,
