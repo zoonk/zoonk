@@ -46,6 +46,7 @@ import com.zoonk.android.feature.onboarding.EXAM_GOAL_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.stages.FakePlanApi
@@ -116,6 +117,7 @@ class GoalSetupFlowTest {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
         val lessons = ReadyLessonStore(lessonApi, cache)
+        val allowance = cache.noAllowance()
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSetupDrafts provides drafts) {
@@ -129,7 +131,7 @@ class GoalSetupFlowTest {
                                 store,
                                 plans,
                                 navigator,
-                                tries = rememberTries(lessons, AppRoute.Lesson.Tried(GOAL_ID)),
+                                tries = rememberTries(lessons, allowance, AppRoute.Lesson.Tried(GOAL_ID)),
                             )
                         }
                     }

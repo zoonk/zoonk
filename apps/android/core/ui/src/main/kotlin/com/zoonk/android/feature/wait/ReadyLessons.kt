@@ -53,14 +53,21 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.catalog.ReadyLessonsKey
+import com.zoonk.android.feature.subscription.AllowanceLeft
+import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
@@ -76,10 +83,16 @@ import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.components.liveLimit
+import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceItem
+import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.AllowanceResponseUnfinishedLesson
+import com.zoonk.api.models.LessonOneHold
 import com.zoonk.api.models.ReadyLesson
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -88,17 +101,50 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
-/** The ready lessons a screen offers; [open] shows them. A goal's wait passes its [goalId], so its own course is left out. */
+/**
+ * The ready lessons a screen offers, with what the learner's [allowance] has left to start them; [open] shows them. A
+ * goal's wait passes its goal in [from], so its own course is left out.
+ */
 @Stable
 class TryLessons(
     val store: ReadyLessonStore,
-    val open: () -> Unit,
-    val goalId: String? = null,
+    val allowance: Resource<AllowanceResponse>,
+    val from: AppRoute.Lesson.Tried = AppRoute.Lesson.Tried(),
+    val navigate: (AppRoute) -> Unit = {},
+    val open: () -> Unit = {},
 )
+
+/** What the learner can still play of the ready lessons (main's `useReadyLessons`). */
+private class LessonsLeft(
+    /** How many they can start, once few enough are left to plan around. */
+    val allowance: ShownAllowance?,
+    /** They can start none, so only the lesson they left ([unfinished]) goes on. */
+    val limit: Limit?,
+    val unfinished: AllowanceResponseUnfinishedLesson?,
+) {
+    val playsAny get() = limit == null || unfinished != null
+}
+
+@Composable
+private fun TryLessons.left(): LessonsLeft {
+    val read by allowance.collectShown()
+    val shown = read.value.shownAllowance(AllowanceItem.Kind.LESSON_START, guests = true)
+    val limit = liveLimit(shown?.limit)
+    return LessonsLeft(shown.takeIf { it?.limit == null }, limit, read.value?.unfinishedLesson.takeIf { limit != null })
+}
+
+/** Whether a ready lesson is theirs to play while a limit holds lesson 1: one more of them, or the one they left. */
+@Composable
+fun TryLessons.playsReady(hold: LessonOneHold?): Boolean = hold?.playsReady == true || left().unfinished != null
 
 val LocalTryLessons = compositionLocalOf<TryLessons?> { null }
 
-private val LocalOpenReadyLessons = staticCompositionLocalOf<(AppRoute.Lesson.Tried) -> Unit> { {} }
+private class ReadyLessonsWindow(
+    val navigate: (AppRoute) -> Unit = {},
+    val show: (AppRoute.Lesson.Tried) -> Unit = {},
+)
+
+private val LocalReadyLessonsWindow = staticCompositionLocalOf { ReadyLessonsWindow() }
 
 private val TriedSaver =
     listSaver<AppRoute.Lesson.Tried?, String?>(
@@ -119,8 +165,8 @@ fun ReadyLessonsHost(
 ) {
     val goal by rememberUpdatedState(activeGoalId)
     var tried by rememberSaveable(stateSaver = TriedSaver) { mutableStateOf<AppRoute.Lesson.Tried?>(null) }
-    val open = remember { { from: AppRoute.Lesson.Tried -> tried = from } }
-    CompositionLocalProvider(LocalOpenReadyLessons provides open, content)
+    val window = remember(navigator) { ReadyLessonsWindow(navigator::open) { tried = it } }
+    CompositionLocalProvider(LocalReadyLessonsWindow provides window, content)
     LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute to goal }.drop(1).collect { tried = null } }
     tried?.let { from ->
         ReadyLessonsSheet(
@@ -134,27 +180,29 @@ fun ReadyLessonsHost(
 
 /** The ready lessons under a goal box: a row plays its lesson with no goal and no account, and its end says where it fits. */
 @Composable
-fun rememberEntryTries(app: AppContainer): TryLessons = rememberTries(app.readyLessons, AppRoute.Lesson.Tried())
+fun rememberEntryTries(app: AppContainer): TryLessons =
+    rememberTries(app.readyLessons, app.subscriptions.allowance, AppRoute.Lesson.Tried())
 
 /** The ready lessons while [goalId] waits: one counts for that goal, and its end leads back. */
 @Composable
 fun rememberGoalTries(
     app: AppContainer,
     goalId: String,
-): TryLessons = rememberTries(app.readyLessons, AppRoute.Lesson.Tried(goalId))
+): TryLessons = rememberTries(app.readyLessons, app.subscriptions.allowance, AppRoute.Lesson.Tried(goalId))
 
 @Composable
 fun rememberTries(
     store: ReadyLessonStore,
+    allowance: Resource<AllowanceResponse>,
     from: AppRoute.Lesson.Tried,
 ): TryLessons {
-    val open = LocalOpenReadyLessons.current
-    return remember(store, from, open) { TryLessons(store, open = { open(from) }, goalId = from.goalId) }
+    val window = LocalReadyLessonsWindow.current
+    return remember(store, allowance, from, window) { TryLessons(store, allowance, from, window.navigate) { window.show(from) } }
 }
 
 /**
- * Main's "Try a lesson" row between the goal box and the examples: it opens the ready lessons. Hidden while the app's
- * language has none.
+ * The way to play before any goal, where a goal is typed: "Try a lesson" opens the ready lessons. At the learner's limit
+ * it's the lesson they left and what gets them more. Hidden while the app's language has no lesson ready.
  */
 @Composable
 fun TryLessonEntry(
@@ -162,15 +210,42 @@ fun TryLessonEntry(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.goalId)].collectShown()
+    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.from.goalId)].collectShown()
     if (first.value?.lessons.isNullOrEmpty()) return
+    val left = lessons.left()
+    val limit = left.limit
+    if (limit == null) {
+        TryLessonRow(stringResource(R.string.wait_try_lesson), lessons.open, enabled, modifier, left.allowance)
+        return
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        left.unfinished?.let { TryLessonRow(it.title, { lessons.goOn(it) }, enabled) }
+        LimitNotice(
+            limit,
+            if (limit.needsAccount) LimitSubject.Help else LimitSubject.Lessons,
+            onCreateAccount = { lessons.navigate(AppRoute.Login) },
+            onSubscribe = { lessons.navigate(AppRoute.Subscription) },
+        )
+    }
+}
+
+private fun TryLessons.goOn(lesson: AllowanceResponseUnfinishedLesson) = navigate(AppRoute.Lesson(lesson.id.toString(), tried = from))
+
+@Composable
+private fun TryLessonRow(
+    title: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    left: ShownAllowance? = null,
+) {
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = lessons.open)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -182,14 +257,15 @@ fun TryLessonEntry(
         ) {
             Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null, Modifier.size(16.dp * glyphScale()))
         }
-        Text(stringResource(R.string.wait_try_lesson), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        left?.let { AllowanceLeft(it) }
         ListRowChevron()
     }
 }
 
 /**
- * A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. Gone once there
- * are none. [quiet] beside a limit's way on.
+ * A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. At the
+ * learner's limit it opens the lesson they left. Gone once there's nothing to play. [quiet] beside a limit's way on.
  */
 @Composable
 fun PlayLessonNow(
@@ -197,14 +273,16 @@ fun PlayLessonNow(
     modifier: Modifier = Modifier,
     quiet: Boolean = false,
 ) {
-    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.goalId)].collectShown()
-    if (first.value?.lessons?.isEmpty() == true) return
+    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.from.goalId)].collectShown()
+    val left = lessons.left()
+    if (first.value?.lessons?.isEmpty() == true || !left.playsAny) return
+    val play = left.unfinished?.let { { lessons.goOn(it) } } ?: lessons.open
     val icon = @Composable { ButtonIcon(R.drawable.ic_play_arrow) }
     val label = @Composable { Text(stringResource(R.string.wait_play_lesson_now)) }
     if (quiet) {
-        QuietAction(onClick = lessons.open, modifier = modifier, leadingIcon = icon) { label() }
+        QuietAction(onClick = play, modifier = modifier, leadingIcon = icon) { label() }
     } else {
-        OutlinedButton(onClick = lessons.open, modifier = modifier, leadingIcon = icon) { label() }
+        OutlinedButton(onClick = play, modifier = modifier, leadingIcon = icon) { label() }
     }
 }
 
@@ -372,6 +450,6 @@ fun rememberFirstLessonTries(
         }
     if (goalId == null || lessonId == null || setup?.firstLesson?.id?.toString() != lessonId) return null
     val first by app.readyLessons[ReadyLessonsKey(currentLocale().language, goalId = goalId)].collectShown()
-    if (first.value?.lessons?.isEmpty() == true) return null
-    return rememberGoalTries(app, goalId)
+    val tries = rememberGoalTries(app, goalId)
+    return tries.takeIf { first.value?.lessons?.isEmpty() != true && tries.left().playsAny }
 }
