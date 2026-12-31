@@ -350,14 +350,9 @@ struct GoalSwitcher: View {
   let maxTitleWidth: CGFloat
   var activeOnly = false
 
-  private var progress: Components.Schemas.GoalNumber? {
-    shownGoal?.id == summary.activeGoalID ? summary.progress : nil
-  }
-
   private var nameWidth: CGFloat {
     guard shownGoal != nil else { return maxTitleWidth }
-    let room = maxTitleWidth - markWidth - 4
-    return max(44, room - (progress == nil ? 0 : 60))
+    return max(44, maxTitleWidth - markWidth - 4)
   }
 
   /// The plain "New goal" row, with nothing in a menu to switch to: one quick explanation
@@ -557,9 +552,6 @@ struct GoalSwitcher: View {
                 .lineLimit(1)
             }
 
-            if let progress {
-              GoalShare(progress: progress)
-            }
             Image(systemName: "chevron.down")
               .imageScale(.small)
               .foregroundStyle(.secondary)
@@ -569,9 +561,6 @@ struct GoalSwitcher: View {
         }
       }
       .accessibilityLabel(shownGoal.map { Text(verbatim: $0.spokenName) } ?? triggerTitle)
-      .accessibilityValue(
-        progress.map { Text(verbatim: goalProgressPercent($0.value)) } ?? Text(verbatim: "")
-      )
       // Main's says "current goal" only after a goal's name.
       .accessibilityHint(
         shownGoal == nil
@@ -746,16 +735,22 @@ extension EnvironmentValues {
   }
 }
 
+extension Components.Schemas.GoalNumber {
+  /// "27%", or "A1 27%" where it counts a language level's lessons.
+  var words: String {
+    let percent = goalProgressPercent(value)
+    guard let level, level != .unrecognized else { return percent }
+    return "\(level.rawValue) \(percent)"
+  }
+}
+
 struct GoalShare: View {
   let progress: Components.Schemas.GoalNumber
 
   var body: some View {
     HStack(spacing: 4) {
       GoalRing(share: progress.value, size: 14) {}
-      if let level = progress.level, level != .unrecognized {
-        Text(verbatim: level.rawValue)
-      }
-      Text(verbatim: goalProgressPercent(progress.value))
+      Text(verbatim: progress.words)
     }
     .typeStyle(.meta.weight(.semibold).monospacedDigit())
     .foregroundStyle(.success)
