@@ -75,7 +75,7 @@ type ItemRow = {
   text: string;
 };
 
-/** What stands for an item in one line: our short title, or its text, or its code when we may not show that. */
+/** What an item is called, and what of it may be shown. */
 function toShown({
   code,
   framework,
@@ -84,12 +84,10 @@ function toShown({
 }: Pick<ItemRow, "code" | "shortTitle" | "text"> & {
   framework: Pick<ItemRow["framework"], "source" | "textUse">;
 }) {
-  const shown = showCurriculumItem({
+  return showCurriculumItem({
     framework: { source: framework.source, textUse: TEXT_USE[framework.textUse] },
     item: { code, shortTitle, text },
   });
-
-  return { ...shown, title: shown.title ?? shown.text ?? code ?? "" };
 }
 
 function toCredit({ credit, license }: Pick<ItemRow["framework"], "credit" | "license">) {
@@ -129,14 +127,14 @@ export function findLibraryItem(
     .then((row) => row ?? null);
 }
 
-/** The credit a line that names an item owes: only when it's the publisher's words, and not our title or a code. */
+/** The credit a line that names an item owes: only when it's in the publisher's words, and not our title or a code. */
 export function getTitleCredit(
   row: Pick<ItemRow, "code" | "shortTitle" | "text"> & {
     framework: Pick<ItemRow["framework"], keyof (typeof NAMED_BY)["columns"]>;
   },
 ): Credit | null {
-  const { text, title } = toShown(row);
-  return text !== null && title === text ? toCredit(row.framework) : null;
+  const { framework, shortTitle } = row;
+  return shortTitle === null && framework.textUse !== "ownWords" ? toCredit(framework) : null;
 }
 
 /** An item's row as every list names it, with the credit its words owe there. */

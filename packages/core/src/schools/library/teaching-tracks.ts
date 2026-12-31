@@ -1,6 +1,7 @@
 import "server-only";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { getTopicTitle } from "../curricula/topic-title";
 import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
 import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
@@ -30,7 +31,7 @@ function pickOwnItems({
       isWriting: false,
       isWritten: false,
       skillIds: [],
-      title: shortTitle ?? text,
+      title: getTopicTitle({ code, hidesText: false, shortTitle, text }),
     }));
 }
 

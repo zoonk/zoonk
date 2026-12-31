@@ -9,23 +9,37 @@
           {
             "code": "D1",
             "covers": ["EF15LP03", "EF04LP14"],
-            "text": "Localizar informações explícitas em um texto."
+            "text": "Localizar informações explícitas em um texto.",
+            "name": "Achar informações no texto",
+            "picture": "magnifying glass"
           },
           {
             "code": "D3",
             "covers": ["EF35LP05", "EF05LP02"],
-            "text": "Inferir o sentido de uma palavra ou expressão."
+            "text": "Inferir o sentido de uma palavra ou expressão.",
+            "name": "Sentido de palavras e expressões",
+            "picture": "key"
           },
           {
             "code": "D4",
             "covers": ["EF35LP04"],
-            "text": "Inferir uma informação implícita em um texto."
+            "text": "Inferir uma informação implícita em um texto.",
+            "name": "O que o texto não diz às claras",
+            "picture": "iceberg"
           },
-          { "code": "D6", "covers": ["EF35LP03"], "text": "Identificar o tema de um texto." },
+          {
+            "code": "D6",
+            "covers": ["EF35LP03"],
+            "text": "Identificar o tema de um texto.",
+            "name": "Tema do texto",
+            "picture": "bullseye"
+          },
           {
             "code": "D11",
             "covers": ["EF04LP15"],
-            "text": "Distinguir um fato da opinião relativa a esse fato."
+            "text": "Distinguir um fato da opinião relativa a esse fato.",
+            "name": "Fato e opinião",
+            "picture": "balance scale"
           }
         ]
       },
@@ -35,12 +49,16 @@
           {
             "code": "D5",
             "covers": ["EF15LP04", "EF15LP14", "EF15LP18", "EF03LP19"],
-            "text": "Interpretar texto com auxílio de material gráfico diverso (propagandas, quadrinhos, fotos etc.)."
+            "text": "Interpretar texto com auxílio de material gráfico diverso (propagandas, quadrinhos, fotos etc.).",
+            "name": "Texto com imagem: propagandas e quadrinhos",
+            "picture": "picture frame"
           },
           {
             "code": "D9",
             "covers": ["EF15LP01", "EF04LP09", "EF04LP10", "EF05LP09"],
-            "text": "Identificar a finalidade de textos de diferentes gêneros."
+            "text": "Identificar a finalidade de textos de diferentes gêneros.",
+            "name": "Para que serve cada texto",
+            "picture": "signpost"
           }
         ]
       },
@@ -50,7 +68,9 @@
           {
             "code": "D15",
             "covers": ["EF05LP16"],
-            "text": "Reconhecer diferentes formas de tratar uma informação na comparação de textos que abordam o mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido."
+            "text": "Reconhecer diferentes formas de tratar uma informação na comparação de textos que abordam o mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido.",
+            "name": "Comparar textos sobre o mesmo tema",
+            "picture": "overlapping squares"
           }
         ]
       },
@@ -60,22 +80,30 @@
           {
             "code": "D2",
             "covers": ["EF35LP06", "EF35LP14"],
-            "text": "Estabelecer relações entre partes de um texto, identificando repetições ou substituições que contribuem para a continuidade dele."
+            "text": "Estabelecer relações entre partes de um texto, identificando repetições ou substituições que contribuem para a continuidade dele.",
+            "name": "Repetições e substituições no texto",
+            "picture": "yarn ball"
           },
           {
             "code": "D7",
             "covers": ["EF01LP26", "EF02LP28", "EF35LP29"],
-            "text": "Identificar o conflito gerador do enredo e os elementos que constroem a narrativa."
+            "text": "Identificar o conflito gerador do enredo e os elementos que constroem a narrativa.",
+            "name": "Conflito e elementos da narrativa",
+            "picture": "theater mask"
           },
           {
             "code": "D8",
             "covers": ["EF05LP07"],
-            "text": "Estabelecer relação causa/consequência entre partes e elementos do texto."
+            "text": "Estabelecer relação causa/consequência entre partes e elementos do texto.",
+            "name": "Causa e consequência",
+            "picture": "domino"
           },
           {
             "code": "D12",
             "covers": ["EF02LP17", "EF05LP07"],
-            "text": "Estabelecer relações lógico-discursivas presentes no texto, marcadas por conjunções, advérbios etc."
+            "text": "Estabelecer relações lógico-discursivas presentes no texto, marcadas por conjunções, advérbios etc.",
+            "name": "Conjunções e advérbios que ligam ideias",
+            "picture": "chain link"
           }
         ]
       },
@@ -85,12 +113,16 @@
           {
             "code": "D13",
             "covers": ["EF15LP14", "EF05LP10"],
-            "text": "Identificar efeitos de ironia ou humor em textos variados."
+            "text": "Identificar efeitos de ironia ou humor em textos variados.",
+            "name": "Ironia e humor",
+            "picture": "umbrella"
           },
           {
             "code": "D14",
             "covers": ["EF03LP07", "EF04LP05", "EF05LP04"],
-            "text": "Identificar o efeito de sentido decorrente do uso da pontuação e de outras notações."
+            "text": "Identificar o efeito de sentido decorrente do uso da pontuação e de outras notações.",
+            "name": "Efeito da pontuação",
+            "picture": "comma"
           }
         ]
       },
@@ -100,7 +132,9 @@
           {
             "code": "D10",
             "covers": ["EF35LP11", "EF35LP22", "EF35LP30"],
-            "text": "Identificar as marcas linguísticas que evidenciam o locutor e o interlocutor de um texto."
+            "text": "Identificar as marcas linguísticas que evidenciam o locutor e o interlocutor de um texto.",
+            "name": "Quem fala e com quem fala",
+            "picture": "megaphone"
           }
         ]
       }
@@ -116,27 +150,37 @@
           {
             "code": "D1",
             "covers": ["EF03MA12", "EF04MA16", "EF05MA14", "EF05MA15"],
-            "text": "Identificar a localização/movimentação de objeto em mapas, croquis e outras representações gráficas."
+            "text": "Identificar a localização/movimentação de objeto em mapas, croquis e outras representações gráficas.",
+            "name": "Localização em mapas e croquis",
+            "picture": "map"
           },
           {
             "code": "D2",
             "covers": ["EF03MA14", "EF04MA17", "EF05MA16"],
-            "text": "Identificar propriedades comuns e diferenças entre poliedros e corpos redondos, relacionando figuras tridimensionais com suas planificações."
+            "text": "Identificar propriedades comuns e diferenças entre poliedros e corpos redondos, relacionando figuras tridimensionais com suas planificações.",
+            "name": "Sólidos e suas planificações",
+            "picture": "gift box"
           },
           {
             "code": "D3",
             "covers": ["EF03MA15", "EF04MA18", "EF05MA17"],
-            "text": "Identificar propriedades comuns e diferenças entre figuras bidimensionais pelo número de lados, pelos tipos de ângulos."
+            "text": "Identificar propriedades comuns e diferenças entre figuras bidimensionais pelo número de lados, pelos tipos de ângulos.",
+            "name": "Lados e ângulos das figuras planas",
+            "picture": "set square"
           },
           {
             "code": "D4",
             "covers": ["EF03MA15", "EF05MA17"],
-            "text": "Identificar quadriláteros observando as posições relativas entre seus lados (paralelos, concorrentes, perpendiculares)."
+            "text": "Identificar quadriláteros observando as posições relativas entre seus lados (paralelos, concorrentes, perpendiculares).",
+            "name": "Tipos de quadriláteros",
+            "picture": "picture frame"
           },
           {
             "code": "D5",
             "covers": ["EF05MA18"],
-            "text": "Reconhecer a conservação ou modificação de medidas dos lados, do perímetro, da área em ampliação e/ou redução de figuras poligonais usando malhas quadriculadas."
+            "text": "Reconhecer a conservação ou modificação de medidas dos lados, do perímetro, da área em ampliação e/ou redução de figuras poligonais usando malhas quadriculadas.",
+            "name": "Ampliar e reduzir na malha",
+            "picture": "grid"
           }
         ]
       },
@@ -146,37 +190,51 @@
           {
             "code": "D6",
             "covers": ["EF03MA18", "EF03MA19", "EF03MA20", "EF04MA20"],
-            "text": "Estimar a medida de grandezas utilizando unidades de medida convencionais ou não."
+            "text": "Estimar a medida de grandezas utilizando unidades de medida convencionais ou não.",
+            "name": "Estimar medidas",
+            "picture": "footprint"
           },
           {
             "code": "D7",
             "covers": ["EF04MA20", "EF05MA19"],
-            "text": "Resolver problemas significativos utilizando unidades de medida padronizadas como km/m/cm/mm, kg/g/mg, l/ml."
+            "text": "Resolver problemas significativos utilizando unidades de medida padronizadas como km/m/cm/mm, kg/g/mg, l/ml.",
+            "name": "Problemas com metro, quilo e litro",
+            "picture": "weighing scale"
           },
           {
             "code": "D8",
             "covers": ["EF03MA23", "EF04MA22", "EF05MA19"],
-            "text": "Estabelecer relações entre unidades de medida de tempo."
+            "text": "Estabelecer relações entre unidades de medida de tempo.",
+            "name": "Horas, dias e outras medidas de tempo",
+            "picture": "calendar"
           },
           {
             "code": "D9",
             "covers": ["EF02MA19", "EF03MA22", "EF04MA22"],
-            "text": "Estabelecer relações entre o horário de início e término e/ou o intervalo da duração de um evento ou acontecimento."
+            "text": "Estabelecer relações entre o horário de início e término e/ou o intervalo da duração de um evento ou acontecimento.",
+            "name": "Início, fim e duração",
+            "picture": "stopwatch"
           },
           {
             "code": "D10",
             "covers": ["EF02MA20", "EF03MA24", "EF04MA25"],
-            "text": "Num problema, estabelecer trocas entre cédulas e moedas do sistema monetário brasileiro, em função de seus valores."
+            "text": "Num problema, estabelecer trocas entre cédulas e moedas do sistema monetário brasileiro, em função de seus valores.",
+            "name": "Trocar cédulas e moedas",
+            "picture": "coin"
           },
           {
             "code": "D11",
             "covers": ["EF04MA20", "EF05MA20"],
-            "text": "Resolver problema envolvendo o cálculo do perímetro de figuras planas, desenhadas em malhas quadriculadas."
+            "text": "Resolver problema envolvendo o cálculo do perímetro de figuras planas, desenhadas em malhas quadriculadas.",
+            "name": "Perímetro na malha",
+            "picture": "fence"
           },
           {
             "code": "D12",
             "covers": ["EF04MA21", "EF05MA20"],
-            "text": "Resolver problema envolvendo o cálculo ou estimativa de áreas de figuras planas, desenhadas em malhas quadriculadas."
+            "text": "Resolver problema envolvendo o cálculo ou estimativa de áreas de figuras planas, desenhadas em malhas quadriculadas.",
+            "name": "Área na malha",
+            "picture": "square tile"
           }
         ]
       },
@@ -186,72 +244,100 @@
           {
             "code": "D13",
             "covers": ["EF03MA02", "EF04MA02", "EF05MA01"],
-            "text": "Reconhecer e utilizar características do sistema de numeração decimal, tais como agrupamentos e trocas na base 10 e princípio do valor posicional."
+            "text": "Reconhecer e utilizar características do sistema de numeração decimal, tais como agrupamentos e trocas na base 10 e princípio do valor posicional.",
+            "name": "Unidades, dezenas e centenas",
+            "picture": "abacus"
           },
           {
             "code": "D14",
             "covers": ["EF03MA04"],
-            "text": "Identificar a localização de números naturais na reta numérica."
+            "text": "Identificar a localização de números naturais na reta numérica.",
+            "name": "Números naturais na reta",
+            "picture": "number line"
           },
           {
             "code": "D15",
             "covers": ["EF03MA02", "EF04MA02", "EF05MA01"],
-            "text": "Reconhecer a decomposição de números naturais nas suas diversas ordens."
+            "text": "Reconhecer a decomposição de números naturais nas suas diversas ordens.",
+            "name": "Decompor números por ordens",
+            "picture": "pencil bundle"
           },
           {
             "code": "D16",
             "covers": ["EF04MA02"],
-            "text": "Reconhecer a composição e a decomposição de números naturais em sua forma polinomial."
+            "text": "Reconhecer a composição e a decomposição de números naturais em sua forma polinomial.",
+            "name": "Escrever um número como soma",
+            "picture": "building block"
           },
           {
             "code": "D17",
             "covers": ["EF03MA05", "EF04MA03", "EF04MA04", "EF05MA07"],
-            "text": "Calcular o resultado de uma adição ou subtração de números naturais."
+            "text": "Calcular o resultado de uma adição ou subtração de números naturais.",
+            "name": "Contas de mais e de menos",
+            "picture": "bead"
           },
           {
             "code": "D18",
             "covers": ["EF03MA07", "EF03MA08", "EF04MA06", "EF04MA07", "EF05MA08"],
-            "text": "Calcular o resultado de uma multiplicação ou divisão de números naturais."
+            "text": "Calcular o resultado de uma multiplicação ou divisão de números naturais.",
+            "name": "Contas de vezes e de dividir",
+            "picture": "egg carton"
           },
           {
             "code": "D19",
             "covers": ["EF03MA06", "EF04MA03", "EF05MA07"],
-            "text": "Resolver problema com números naturais, envolvendo diferentes significados da adição ou subtração: alteração de um estado inicial (positiva ou negativa), comparação e mais de uma transformação (positiva ou negativa)."
+            "text": "Resolver problema com números naturais, envolvendo diferentes significados da adição ou subtração: alteração de um estado inicial (positiva ou negativa), comparação e mais de uma transformação (positiva ou negativa).",
+            "name": "Problemas de adição e subtração",
+            "picture": "shopping basket"
           },
           {
             "code": "D20",
             "covers": ["EF04MA06", "EF04MA07", "EF04MA08", "EF05MA08", "EF05MA09", "EF05MA12"],
-            "text": "Resolver problema com números naturais, envolvendo diferentes significados da multiplicação ou divisão: multiplicação comparativa, ideia de proporcionalidade, configuração retangular e combinatória."
+            "text": "Resolver problema com números naturais, envolvendo diferentes significados da multiplicação ou divisão: multiplicação comparativa, ideia de proporcionalidade, configuração retangular e combinatória.",
+            "name": "Problemas de multiplicação e divisão",
+            "picture": "cookie"
           },
           {
             "code": "D21",
             "covers": ["EF04MA10", "EF05MA04", "EF05MA05", "EF05MA06"],
-            "text": "Identificar diferentes representações de um mesmo número racional."
+            "text": "Identificar diferentes representações de um mesmo número racional.",
+            "name": "Um mesmo número de vários jeitos",
+            "picture": "orange"
           },
           {
             "code": "D22",
             "covers": ["EF05MA02", "EF05MA05"],
-            "text": "Identificar a localização de números racionais representados na forma decimal na reta numérica."
+            "text": "Identificar a localização de números racionais representados na forma decimal na reta numérica.",
+            "name": "Decimais na reta",
+            "picture": "ruler"
           },
           {
             "code": "D23",
             "covers": ["EF04MA10", "EF04MA25"],
-            "text": "Resolver problema utilizando a escrita decimal de cédulas e moedas do sistema monetário brasileiro."
+            "text": "Resolver problema utilizando a escrita decimal de cédulas e moedas do sistema monetário brasileiro.",
+            "name": "Problemas com reais e centavos",
+            "picture": "price tag"
           },
           {
             "code": "D24",
             "covers": ["EF04MA09", "EF05MA03"],
-            "text": "Identificar fração como representação que pode estar associada a diferentes significados."
+            "text": "Identificar fração como representação que pode estar associada a diferentes significados.",
+            "name": "Significados da fração",
+            "picture": "pizza"
           },
           {
             "code": "D25",
             "covers": ["EF05MA07"],
-            "text": "Resolver problema com números racionais expressos na forma decimal envolvendo diferentes significados da adição ou subtração."
+            "text": "Resolver problema com números racionais expressos na forma decimal envolvendo diferentes significados da adição ou subtração.",
+            "name": "Somar e subtrair decimais em problemas",
+            "picture": "receipt"
           },
           {
             "code": "D26",
             "covers": ["EF05MA06"],
-            "text": "Resolver problema envolvendo noções de porcentagem (25%, 50%, 100%)."
+            "text": "Resolver problema envolvendo noções de porcentagem (25%, 50%, 100%).",
+            "name": "Porcentagens: 25%, 50% e 100%",
+            "picture": "percent sign"
           }
         ]
       },
@@ -261,12 +347,16 @@
           {
             "code": "D27",
             "covers": ["EF03MA26", "EF03MA27", "EF04MA27", "EF05MA24"],
-            "text": "Ler informações e dados apresentados em tabelas."
+            "text": "Ler informações e dados apresentados em tabelas.",
+            "name": "Ler tabelas",
+            "picture": "list"
           },
           {
             "code": "D28",
             "covers": ["EF03MA26", "EF03MA27", "EF04MA27", "EF05MA24"],
-            "text": "Ler informações e dados apresentados em gráficos (particularmente em gráficos de colunas)."
+            "text": "Ler informações e dados apresentados em gráficos (particularmente em gráficos de colunas).",
+            "name": "Ler gráficos de colunas",
+            "picture": "bar chart"
           }
         ]
       }
@@ -282,27 +372,37 @@
           {
             "code": "D1",
             "covers": ["EF15LP03", "EF69LP03"],
-            "text": "Localizar informações explícitas em um texto."
+            "text": "Localizar informações explícitas em um texto.",
+            "name": "Achar informações no texto",
+            "picture": "magnifying glass"
           },
           {
             "code": "D3",
             "covers": ["EF35LP05", "EF06LP03"],
-            "text": "Inferir o sentido de uma palavra ou expressão."
+            "text": "Inferir o sentido de uma palavra ou expressão.",
+            "name": "Sentido de palavras e expressões",
+            "picture": "key"
           },
           {
             "code": "D4",
             "covers": ["EF35LP04", "EF69LP44"],
-            "text": "Inferir uma informação implícita em um texto."
+            "text": "Inferir uma informação implícita em um texto.",
+            "name": "O que o texto não diz às claras",
+            "picture": "iceberg"
           },
           {
             "code": "D6",
             "covers": ["EF35LP03", "EF69LP03"],
-            "text": "Identificar o tema de um texto."
+            "text": "Identificar o tema de um texto.",
+            "name": "Tema do texto",
+            "picture": "bullseye"
           },
           {
             "code": "D14",
             "covers": ["EF04LP15", "EF67LP04"],
-            "text": "Distinguir um fato da opinião relativa a esse fato."
+            "text": "Distinguir um fato da opinião relativa a esse fato.",
+            "name": "Fato e opinião",
+            "picture": "balance scale"
           }
         ]
       },
@@ -312,12 +412,16 @@
           {
             "code": "D5",
             "covers": ["EF67LP08", "EF69LP02", "EF69LP33"],
-            "text": "Interpretar texto com auxílio de material gráfico diverso (propagandas, quadrinhos, fotos etc.)."
+            "text": "Interpretar texto com auxílio de material gráfico diverso (propagandas, quadrinhos, fotos etc.).",
+            "name": "Texto com imagem: propagandas e quadrinhos",
+            "picture": "picture frame"
           },
           {
             "code": "D12",
             "covers": ["EF15LP01", "EF69LP29"],
-            "text": "Identificar a finalidade de textos de diferentes gêneros."
+            "text": "Identificar a finalidade de textos de diferentes gêneros.",
+            "name": "Para que serve cada texto",
+            "picture": "signpost"
           }
         ]
       },
@@ -327,12 +431,16 @@
           {
             "code": "D20",
             "covers": ["EF67LP03", "EF07LP02", "EF08LP02", "EF69LP30", "EF09LP02"],
-            "text": "Reconhecer diferentes formas de tratar uma informação na comparação de textos que abordam o mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido."
+            "text": "Reconhecer diferentes formas de tratar uma informação na comparação de textos que abordam o mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido.",
+            "name": "Comparar textos sobre o mesmo tema",
+            "picture": "overlapping squares"
           },
           {
             "code": "D21",
             "covers": ["EF67LP05", "EF89LP04", "EF09LP02"],
-            "text": "Reconhecer posições distintas entre duas ou mais opiniões relativas ao mesmo fato ou ao mesmo tema."
+            "text": "Reconhecer posições distintas entre duas ou mais opiniões relativas ao mesmo fato ou ao mesmo tema.",
+            "name": "Opiniões diferentes sobre um assunto",
+            "picture": "tug of war rope"
           }
         ]
       },
@@ -342,37 +450,51 @@
           {
             "code": "D2",
             "covers": ["EF35LP06", "EF07LP12", "EF07LP13", "EF08LP15", "EF89LP29"],
-            "text": "Estabelecer relações entre partes de um texto, identificando repetições ou substituições que contribuem para a continuidade dele."
+            "text": "Estabelecer relações entre partes de um texto, identificando repetições ou substituições que contribuem para a continuidade dele.",
+            "name": "Repetições e substituições no texto",
+            "picture": "yarn ball"
           },
           {
             "code": "D7",
             "covers": ["EF67LP05", "EF89LP04"],
-            "text": "Identificar a tese de um texto."
+            "text": "Identificar a tese de um texto.",
+            "name": "Tese do texto",
+            "picture": "flag"
           },
           {
             "code": "D8",
             "covers": ["EF67LP05", "EF89LP04", "EF89LP14", "EF89LP23"],
-            "text": "Estabelecer relação entre a tese e os argumentos oferecidos para sustentá-la."
+            "text": "Estabelecer relação entre a tese e os argumentos oferecidos para sustentá-la.",
+            "name": "Tese e argumentos",
+            "picture": "stone pillar"
           },
           {
             "code": "D9",
             "covers": ["EF67LP25", "EF69LP31", "EF69LP34"],
-            "text": "Diferenciar as partes principais das secundárias em um texto."
+            "text": "Diferenciar as partes principais das secundárias em um texto.",
+            "name": "Ideias principais e secundárias",
+            "picture": "nesting doll"
           },
           {
             "code": "D10",
             "covers": ["EF35LP29", "EF67LP29", "EF69LP47"],
-            "text": "Identificar o conflito gerador do enredo e os elementos que constroem a narrativa."
+            "text": "Identificar o conflito gerador do enredo e os elementos que constroem a narrativa.",
+            "name": "Conflito e elementos da narrativa",
+            "picture": "theater mask"
           },
           {
             "code": "D11",
             "covers": ["EF05LP07", "EF67LP37", "EF09LP08"],
-            "text": "Estabelecer relação causa/consequência entre partes e elementos do texto."
+            "text": "Estabelecer relação causa/consequência entre partes e elementos do texto.",
+            "name": "Causa e consequência",
+            "picture": "domino"
           },
           {
             "code": "D15",
             "covers": ["EF07LP11", "EF08LP13", "EF09LP08", "EF09LP11"],
-            "text": "Estabelecer relações lógico-discursivas presentes no texto, marcadas por conjunções, advérbios etc."
+            "text": "Estabelecer relações lógico-discursivas presentes no texto, marcadas por conjunções, advérbios etc.",
+            "name": "Conjunções e advérbios que ligam ideias",
+            "picture": "chain link"
           }
         ]
       },
@@ -382,17 +504,23 @@
           {
             "code": "D16",
             "covers": ["EF69LP03", "EF69LP05", "EF89LP37"],
-            "text": "Identificar efeitos de ironia ou humor em textos variados."
+            "text": "Identificar efeitos de ironia ou humor em textos variados.",
+            "name": "Ironia e humor",
+            "picture": "umbrella"
           },
           {
             "code": "D17",
             "covers": ["EF05LP04", "EF08LP16"],
-            "text": "Reconhecer o efeito de sentido decorrente do uso da pontuação e de outras notações."
+            "text": "Reconhecer o efeito de sentido decorrente do uso da pontuação e de outras notações.",
+            "name": "Efeito da pontuação",
+            "picture": "comma"
           },
           {
             "code": "D18",
             "covers": ["EF06LP03", "EF67LP06", "EF67LP38", "EF89LP37"],
-            "text": "Reconhecer o efeito de sentido decorrente da escolha de uma determinada palavra ou expressão."
+            "text": "Reconhecer o efeito de sentido decorrente da escolha de uma determinada palavra ou expressão.",
+            "name": "Efeito da escolha das palavras",
+            "picture": "color swatch"
           },
           {
             "code": "D19",
@@ -405,7 +533,9 @@
               "EF09LP06",
               "EF09LP09"
             ],
-            "text": "Reconhecer o efeito de sentido decorrente da exploração de recursos ortográficos e/ou morfossintáticos."
+            "text": "Reconhecer o efeito de sentido decorrente da exploração de recursos ortográficos e/ou morfossintáticos.",
+            "name": "Efeito da ortografia e da gramática",
+            "picture": "paintbrush"
           }
         ]
       },
@@ -415,7 +545,9 @@
           {
             "code": "D13",
             "covers": ["EF69LP55", "EF09LP07", "EF09LP10"],
-            "text": "Identificar as marcas linguísticas que evidenciam o locutor e o interlocutor de um texto."
+            "text": "Identificar as marcas linguísticas que evidenciam o locutor e o interlocutor de um texto.",
+            "name": "Quem fala e com quem fala",
+            "picture": "megaphone"
           }
         ]
       }
@@ -431,57 +563,79 @@
           {
             "code": "D1",
             "covers": ["EF05MA14", "EF06MA23", "EF06MA28"],
-            "text": "Identificar a localização/movimentação de objeto em mapas, croquis e outras representações gráficas."
+            "text": "Identificar a localização/movimentação de objeto em mapas, croquis e outras representações gráficas.",
+            "name": "Localização em mapas e croquis",
+            "picture": "map"
           },
           {
             "code": "D2",
             "covers": ["EF05MA16", "EF06MA17"],
-            "text": "Identificar propriedades comuns e diferenças entre figuras bidimensionais e tridimensionais, relacionando-as com as suas planificações."
+            "text": "Identificar propriedades comuns e diferenças entre figuras bidimensionais e tridimensionais, relacionando-as com as suas planificações.",
+            "name": "Figuras planas, sólidos e planificações",
+            "picture": "gift box"
           },
           {
             "code": "D3",
             "covers": ["EF06MA19", "EF07MA24"],
-            "text": "Identificar propriedades de triângulos pela comparação de medidas de lados e ângulos."
+            "text": "Identificar propriedades de triângulos pela comparação de medidas de lados e ângulos.",
+            "name": "Lados e ângulos de triângulos",
+            "picture": "set square"
           },
           {
             "code": "D4",
             "covers": ["EF06MA20", "EF08MA14"],
-            "text": "Identificar relação entre quadriláteros por meio de suas propriedades."
+            "text": "Identificar relação entre quadriláteros por meio de suas propriedades.",
+            "name": "Relações entre quadriláteros",
+            "picture": "picture frame"
           },
           {
             "code": "D5",
             "covers": ["EF06MA21", "EF06MA29"],
-            "text": "Reconhecer a conservação ou modificação de medidas dos lados, do perímetro, da área em ampliação e/ou redução de figuras poligonais usando malhas quadriculadas."
+            "text": "Reconhecer a conservação ou modificação de medidas dos lados, do perímetro, da área em ampliação e/ou redução de figuras poligonais usando malhas quadriculadas.",
+            "name": "Ampliar e reduzir na malha",
+            "picture": "grid"
           },
           {
             "code": "D6",
             "covers": ["EF05MA15", "EF06MA25", "EF06MA26"],
-            "text": "Reconhecer ângulos como mudança de direção ou giros, identificando ângulos retos e não retos."
+            "text": "Reconhecer ângulos como mudança de direção ou giros, identificando ângulos retos e não retos.",
+            "name": "Ângulos como giros",
+            "picture": "clock"
           },
           {
             "code": "D7",
             "covers": ["EF06MA21", "EF07MA19", "EF09MA12"],
-            "text": "Reconhecer que as imagens de uma figura construída por uma transformação homotética são semelhantes, identificando propriedades e/ou medidas que se modificam ou não se alteram."
+            "text": "Reconhecer que as imagens de uma figura construída por uma transformação homotética são semelhantes, identificando propriedades e/ou medidas que se modificam ou não se alteram.",
+            "name": "Figuras semelhantes por homotetia",
+            "picture": "magnifying glass"
           },
           {
             "code": "D8",
             "covers": ["EF07MA24", "EF07MA27"],
-            "text": "Resolver problema utilizando propriedades dos polígonos (soma de seus ângulos internos, número de diagonais, cálculo da medida de cada ângulo interno nos polígonos regulares)."
+            "text": "Resolver problema utilizando propriedades dos polígonos (soma de seus ângulos internos, número de diagonais, cálculo da medida de cada ângulo interno nos polígonos regulares).",
+            "name": "Ângulos e diagonais de polígonos",
+            "picture": "honeycomb"
           },
           {
             "code": "D9",
             "covers": ["EF06MA16", "EF07MA19", "EF07MA20", "EF09MA16"],
-            "text": "Interpretar informações apresentadas por meio de coordenadas cartesianas."
+            "text": "Interpretar informações apresentadas por meio de coordenadas cartesianas.",
+            "name": "Coordenadas cartesianas",
+            "picture": "coordinate plane"
           },
           {
             "code": "D10",
             "covers": ["EF09MA13", "EF09MA14"],
-            "text": "Utilizar relações métricas do triângulo retângulo para resolver problemas significativos."
+            "text": "Utilizar relações métricas do triângulo retângulo para resolver problemas significativos.",
+            "name": "Problemas com triângulo retângulo",
+            "picture": "ladder"
           },
           {
             "code": "D11",
             "covers": ["EF07MA22", "EF07MA33", "EF09MA11"],
-            "text": "Reconhecer círculo/circunferência, seus elementos e algumas de suas relações."
+            "text": "Reconhecer círculo/circunferência, seus elementos e algumas de suas relações.",
+            "name": "Círculo e circunferência",
+            "picture": "wheel"
           }
         ]
       },
@@ -491,22 +645,30 @@
           {
             "code": "D12",
             "covers": ["EF06MA24", "EF06MA29", "EF07MA33"],
-            "text": "Resolver problema envolvendo o cálculo de perímetro de figuras planas."
+            "text": "Resolver problema envolvendo o cálculo de perímetro de figuras planas.",
+            "name": "Problemas de perímetro",
+            "picture": "fence"
           },
           {
             "code": "D13",
             "covers": ["EF06MA24", "EF07MA31", "EF07MA32", "EF08MA19"],
-            "text": "Resolver problema envolvendo o cálculo de área de figuras planas."
+            "text": "Resolver problema envolvendo o cálculo de área de figuras planas.",
+            "name": "Problemas de área",
+            "picture": "land plot"
           },
           {
             "code": "D14",
             "covers": ["EF06MA24", "EF07MA30", "EF08MA21", "EF09MA19"],
-            "text": "Resolver problema envolvendo noções de volume."
+            "text": "Resolver problema envolvendo noções de volume.",
+            "name": "Problemas de volume",
+            "picture": "box"
           },
           {
             "code": "D15",
             "covers": ["EF06MA24", "EF07MA29", "EF08MA20", "EF09MA18"],
-            "text": "Resolver problema utilizando relações entre diferentes unidades de medida."
+            "text": "Resolver problema utilizando relações entre diferentes unidades de medida.",
+            "name": "Problemas com unidades de medida",
+            "picture": "measuring tape"
           }
         ]
       },
@@ -516,102 +678,142 @@
           {
             "code": "D16",
             "covers": ["EF07MA03"],
-            "text": "Identificar a localização de números inteiros na reta numérica."
+            "text": "Identificar a localização de números inteiros na reta numérica.",
+            "name": "Números inteiros na reta",
+            "picture": "number line"
           },
           {
             "code": "D17",
             "covers": ["EF06MA01", "EF06MA08", "EF07MA10"],
-            "text": "Identificar a localização de números racionais na reta numérica."
+            "text": "Identificar a localização de números racionais na reta numérica.",
+            "name": "Números racionais na reta",
+            "picture": "ruler"
           },
           {
             "code": "D18",
             "covers": ["EF07MA03", "EF07MA04", "EF08MA01"],
-            "text": "Efetuar cálculos com números inteiros, envolvendo as operações (adição, subtração, multiplicação, divisão, potenciação)."
+            "text": "Efetuar cálculos com números inteiros, envolvendo as operações (adição, subtração, multiplicação, divisão, potenciação).",
+            "name": "Cálculos com números inteiros",
+            "picture": "plus-minus sign"
           },
           {
             "code": "D19",
             "covers": ["EF06MA03", "EF06MA06", "EF07MA01"],
-            "text": "Resolver problema com números naturais, envolvendo diferentes significados das operações (adição, subtração, multiplicação, divisão, potenciação)."
+            "text": "Resolver problema com números naturais, envolvendo diferentes significados das operações (adição, subtração, multiplicação, divisão, potenciação).",
+            "name": "Problemas com números naturais",
+            "picture": "shopping cart"
           },
           {
             "code": "D20",
             "covers": ["EF07MA03", "EF07MA04"],
-            "text": "Resolver problema com números inteiros envolvendo as operações (adição, subtração, multiplicação, divisão, potenciação)."
+            "text": "Resolver problema com números inteiros envolvendo as operações (adição, subtração, multiplicação, divisão, potenciação).",
+            "name": "Problemas com números inteiros",
+            "picture": "thermometer"
           },
           {
             "code": "D21",
             "covers": ["EF06MA08", "EF08MA05"],
-            "text": "Reconhecer as diferentes representações de um número racional."
+            "text": "Reconhecer as diferentes representações de um número racional.",
+            "name": "Um número racional de vários jeitos",
+            "picture": "orange"
           },
           {
             "code": "D22",
             "covers": ["EF06MA07", "EF06MA09", "EF07MA08", "EF07MA09"],
-            "text": "Identificar fração como representação que pode estar associada a diferentes significados."
+            "text": "Identificar fração como representação que pode estar associada a diferentes significados.",
+            "name": "Significados da fração",
+            "picture": "pizza"
           },
           {
             "code": "D23",
             "covers": ["EF05MA04", "EF06MA07"],
-            "text": "Identificar frações equivalentes."
+            "text": "Identificar frações equivalentes.",
+            "name": "Frações equivalentes",
+            "picture": "fraction tile"
           },
           {
             "code": "D24",
             "covers": ["EF05MA02", "EF06MA01", "EF06MA02"],
-            "text": "Reconhecer as representações decimais dos números racionais como uma extensão do sistema de numeração decimal, identificando a existência de “ordens” como décimos, centésimos e milésimos."
+            "text": "Reconhecer as representações decimais dos números racionais como uma extensão do sistema de numeração decimal, identificando a existência de “ordens” como décimos, centésimos e milésimos.",
+            "name": "Décimos, centésimos e milésimos",
+            "picture": "abacus"
           },
           {
             "code": "D25",
             "covers": ["EF06MA10", "EF06MA11", "EF07MA11"],
-            "text": "Efetuar cálculos que envolvam operações com números racionais (adição, subtração, multiplicação, divisão, potenciação)."
+            "text": "Efetuar cálculos que envolvam operações com números racionais (adição, subtração, multiplicação, divisão, potenciação).",
+            "name": "Cálculos com números racionais",
+            "picture": "division sign"
           },
           {
             "code": "D26",
             "covers": ["EF06MA10", "EF06MA11", "EF07MA12"],
-            "text": "Resolver problema com números racionais envolvendo as operações (adição, subtração, multiplicação, divisão, potenciação)."
+            "text": "Resolver problema com números racionais envolvendo as operações (adição, subtração, multiplicação, divisão, potenciação).",
+            "name": "Problemas com números racionais",
+            "picture": "recipe card"
           },
           {
             "code": "D27",
             "covers": ["EF09MA02", "EF09MA03"],
-            "text": "Efetuar cálculos simples com valores aproximados de radicais."
+            "text": "Efetuar cálculos simples com valores aproximados de radicais.",
+            "name": "Cálculos com raízes aproximadas",
+            "picture": "radical sign"
           },
           {
             "code": "D28",
             "covers": ["EF06MA13", "EF07MA02", "EF08MA04", "EF09MA05"],
-            "text": "Resolver problema que envolva porcentagem."
+            "text": "Resolver problema que envolva porcentagem.",
+            "name": "Problemas de porcentagem",
+            "picture": "percent sign"
           },
           {
             "code": "D29",
             "covers": ["EF07MA17", "EF08MA12", "EF08MA13", "EF09MA08"],
-            "text": "Resolver problema que envolva variação proporcional, direta ou inversa, entre grandezas."
+            "text": "Resolver problema que envolva variação proporcional, direta ou inversa, entre grandezas.",
+            "name": "Proporção direta e inversa",
+            "picture": "seesaw"
           },
           {
             "code": "D30",
             "covers": ["EF08MA06"],
-            "text": "Calcular o valor numérico de uma expressão algébrica."
+            "text": "Calcular o valor numérico de uma expressão algébrica.",
+            "name": "Valor numérico de uma expressão",
+            "picture": "labeled jar"
           },
           {
             "code": "D31",
             "covers": ["EF08MA09", "EF09MA09"],
-            "text": "Resolver problema que envolva equação do 2º grau."
+            "text": "Resolver problema que envolva equação do 2º grau.",
+            "name": "Problemas com equação do 2º grau",
+            "picture": "bouncing ball"
           },
           {
             "code": "D32",
             "covers": ["EF07MA15", "EF07MA16"],
-            "text": "Identificar a expressão algébrica que expressa uma regularidade observada em sequências de números ou figuras (padrões)."
+            "text": "Identificar a expressão algébrica que expressa uma regularidade observada em sequências de números ou figuras (padrões).",
+            "name": "Regra algébrica de uma sequência",
+            "picture": "pattern"
           },
           {
             "code": "D33",
             "covers": ["EF07MA18"],
-            "text": "Identificar uma equação ou inequação do 1º grau que expressa um problema."
+            "text": "Identificar uma equação ou inequação do 1º grau que expressa um problema.",
+            "name": "Equação ou inequação de um problema",
+            "picture": "balance scale"
           },
           {
             "code": "D34",
             "covers": ["EF08MA08"],
-            "text": "Identificar um sistema de equações do 1º grau que expressa um problema."
+            "text": "Identificar um sistema de equações do 1º grau que expressa um problema.",
+            "name": "Sistema de equações de um problema",
+            "picture": "jigsaw puzzle"
           },
           {
             "code": "D35",
             "covers": ["EF08MA07", "EF08MA08"],
-            "text": "Identificar a relação entre as representações algébrica e geométrica de um sistema de equações do 1º grau."
+            "text": "Identificar a relação entre as representações algébrica e geométrica de um sistema de equações do 1º grau.",
+            "name": "Sistema de equações como retas",
+            "picture": "crossroads"
           }
         ]
       },
@@ -621,12 +823,16 @@
           {
             "code": "D36",
             "covers": ["EF06MA31", "EF06MA32", "EF07MA37", "EF09MA21"],
-            "text": "Resolver problema envolvendo informações apresentadas em tabelas e/ou gráficos."
+            "text": "Resolver problema envolvendo informações apresentadas em tabelas e/ou gráficos.",
+            "name": "Problemas com tabelas e gráficos",
+            "picture": "bar chart"
           },
           {
             "code": "D37",
             "covers": ["EF06MA33", "EF08MA23", "EF09MA22"],
-            "text": "Associar informações apresentadas em listas e/ou tabelas simples aos gráficos que as representam e vice-versa."
+            "text": "Associar informações apresentadas em listas e/ou tabelas simples aos gráficos que as representam e vice-versa.",
+            "name": "Da tabela ao gráfico",
+            "picture": "graph"
           }
         ]
       }
@@ -642,27 +848,37 @@
           {
             "code": "D1",
             "covers": ["EF15LP03", "EF69LP03"],
-            "text": "Localizar informações explícitas em um texto."
+            "text": "Localizar informações explícitas em um texto.",
+            "name": "Achar informações no texto",
+            "picture": "magnifying glass"
           },
           {
             "code": "D3",
             "covers": ["EF35LP05", "EF06LP03"],
-            "text": "Inferir o sentido de uma palavra ou expressão."
+            "text": "Inferir o sentido de uma palavra ou expressão.",
+            "name": "Sentido de palavras e expressões",
+            "picture": "key"
           },
           {
             "code": "D4",
             "covers": ["EF35LP04", "EF69LP44"],
-            "text": "Inferir uma informação implícita em um texto."
+            "text": "Inferir uma informação implícita em um texto.",
+            "name": "O que o texto não diz às claras",
+            "picture": "iceberg"
           },
           {
             "code": "D6",
             "covers": ["EF35LP03", "EF69LP03"],
-            "text": "Identificar o tema de um texto."
+            "text": "Identificar o tema de um texto.",
+            "name": "Tema do texto",
+            "picture": "bullseye"
           },
           {
             "code": "D14",
             "covers": ["EF67LP04"],
-            "text": "Distinguir um fato da opinião relativa a esse fato."
+            "text": "Distinguir um fato da opinião relativa a esse fato.",
+            "name": "Fato e opinião",
+            "picture": "balance scale"
           }
         ]
       },
@@ -672,12 +888,16 @@
           {
             "code": "D5",
             "covers": ["EF67LP08", "EF69LP33", "EM13LP14", "EM13LP44"],
-            "text": "Interpretar texto com auxílio de material gráfico diverso (propagandas, quadrinhos, fotos etc.)."
+            "text": "Interpretar texto com auxílio de material gráfico diverso (propagandas, quadrinhos, fotos etc.).",
+            "name": "Texto com imagem: propagandas e quadrinhos",
+            "picture": "picture frame"
           },
           {
             "code": "D12",
             "covers": ["EF69LP29", "EM13LP01"],
-            "text": "Identificar a finalidade de textos de diferentes gêneros."
+            "text": "Identificar a finalidade de textos de diferentes gêneros.",
+            "name": "Para que serve cada texto",
+            "picture": "signpost"
           }
         ]
       },
@@ -687,12 +907,16 @@
           {
             "code": "D20",
             "covers": ["EF67LP03", "EF69LP30", "EM13LP38", "EM13LP42"],
-            "text": "Reconhecer diferentes formas de tratar uma informação na comparação de textos que abordam o mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido."
+            "text": "Reconhecer diferentes formas de tratar uma informação na comparação de textos que abordam o mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido.",
+            "name": "Comparar textos sobre o mesmo tema",
+            "picture": "overlapping squares"
           },
           {
             "code": "D21",
             "covers": ["EF89LP04", "EM13LP05", "EM13LP42"],
-            "text": "Reconhecer posições distintas entre duas ou mais opiniões relativas ao mesmo fato ou ao mesmo tema."
+            "text": "Reconhecer posições distintas entre duas ou mais opiniões relativas ao mesmo fato ou ao mesmo tema.",
+            "name": "Opiniões diferentes sobre um assunto",
+            "picture": "tug of war rope"
           }
         ]
       },
@@ -702,37 +926,51 @@
           {
             "code": "D2",
             "covers": ["EF08LP15", "EF89LP29", "EM13LP02"],
-            "text": "Estabelecer relações entre partes de um texto, identificando repetições ou substituições que contribuem para a continuidade dele."
+            "text": "Estabelecer relações entre partes de um texto, identificando repetições ou substituições que contribuem para a continuidade dele.",
+            "name": "Repetições e substituições no texto",
+            "picture": "yarn ball"
           },
           {
             "code": "D7",
             "covers": ["EF89LP04", "EM13LP05"],
-            "text": "Identificar a tese de um texto."
+            "text": "Identificar a tese de um texto.",
+            "name": "Tese do texto",
+            "picture": "flag"
           },
           {
             "code": "D8",
             "covers": ["EF89LP14", "EF89LP23", "EM13LP02", "EM13LP05"],
-            "text": "Estabelecer relação entre a tese e os argumentos oferecidos para sustentá-la."
+            "text": "Estabelecer relação entre a tese e os argumentos oferecidos para sustentá-la.",
+            "name": "Tese e argumentos",
+            "picture": "stone pillar"
           },
           {
             "code": "D9",
             "covers": ["EF69LP31", "EM13LP31"],
-            "text": "Diferenciar as partes principais das secundárias em um texto."
+            "text": "Diferenciar as partes principais das secundárias em um texto.",
+            "name": "Ideias principais e secundárias",
+            "picture": "nesting doll"
           },
           {
             "code": "D10",
             "covers": ["EF35LP29", "EF67LP29", "EF69LP47"],
-            "text": "Identificar o conflito gerador do enredo e os elementos que constroem a narrativa."
+            "text": "Identificar o conflito gerador do enredo e os elementos que constroem a narrativa.",
+            "name": "Conflito e elementos da narrativa",
+            "picture": "theater mask"
           },
           {
             "code": "D11",
             "covers": ["EF67LP37", "EM13LP02"],
-            "text": "Estabelecer relação causa/consequência entre partes e elementos do texto."
+            "text": "Estabelecer relação causa/consequência entre partes e elementos do texto.",
+            "name": "Causa e consequência",
+            "picture": "domino"
           },
           {
             "code": "D15",
             "covers": ["EF09LP08", "EF09LP11", "EM13LP02", "EM13LP08"],
-            "text": "Estabelecer relações lógico-discursivas presentes no texto, marcadas por conjunções, advérbios etc."
+            "text": "Estabelecer relações lógico-discursivas presentes no texto, marcadas por conjunções, advérbios etc.",
+            "name": "Conjunções e advérbios que ligam ideias",
+            "picture": "chain link"
           }
         ]
       },
@@ -742,22 +980,30 @@
           {
             "code": "D16",
             "covers": ["EF69LP05", "EF89LP37", "EM13LP06"],
-            "text": "Identificar efeitos de ironia ou humor em textos variados."
+            "text": "Identificar efeitos de ironia ou humor em textos variados.",
+            "name": "Ironia e humor",
+            "picture": "umbrella"
           },
           {
             "code": "D17",
             "covers": ["EF05LP04", "EF08LP16"],
-            "text": "Reconhecer o efeito de sentido decorrente do uso da pontuação e de outras notações."
+            "text": "Reconhecer o efeito de sentido decorrente do uso da pontuação e de outras notações.",
+            "name": "Efeito da pontuação",
+            "picture": "comma"
           },
           {
             "code": "D18",
             "covers": ["EF67LP06", "EM13LP06"],
-            "text": "Reconhecer o efeito de sentido decorrente da escolha de uma determinada palavra ou expressão."
+            "text": "Reconhecer o efeito de sentido decorrente da escolha de uma determinada palavra ou expressão.",
+            "name": "Efeito da escolha das palavras",
+            "picture": "color swatch"
           },
           {
             "code": "D19",
             "covers": ["EF69LP17", "EM13LP07", "EM13LP08"],
-            "text": "Reconhecer o efeito de sentido decorrente da exploração de recursos ortográficos e/ou morfossintáticos."
+            "text": "Reconhecer o efeito de sentido decorrente da exploração de recursos ortográficos e/ou morfossintáticos.",
+            "name": "Efeito da ortografia e da gramática",
+            "picture": "paintbrush"
           }
         ]
       },
@@ -767,7 +1013,9 @@
           {
             "code": "D13",
             "covers": ["EF69LP55", "EM13LP09", "EM13LP10"],
-            "text": "Identificar as marcas linguísticas que evidenciam o locutor e o interlocutor de um texto."
+            "text": "Identificar as marcas linguísticas que evidenciam o locutor e o interlocutor de um texto.",
+            "name": "Quem fala e com quem fala",
+            "picture": "megaphone"
           }
         ]
       }
@@ -783,52 +1031,72 @@
           {
             "code": "D1",
             "covers": ["EF09MA12", "EM13MAT308"],
-            "text": "Identificar figuras semelhantes mediante o reconhecimento de relações de proporcionalidade."
+            "text": "Identificar figuras semelhantes mediante o reconhecimento de relações de proporcionalidade.",
+            "name": "Figuras semelhantes",
+            "picture": "nesting doll"
           },
           {
             "code": "D2",
             "covers": ["EF09MA13", "EF09MA14", "EM13MAT308"],
-            "text": "Reconhecer aplicações das relações métricas do triângulo retângulo em um problema que envolva figuras planas ou espaciais."
+            "text": "Reconhecer aplicações das relações métricas do triângulo retângulo em um problema que envolva figuras planas ou espaciais.",
+            "name": "Relações no triângulo retângulo",
+            "picture": "ladder"
           },
           {
             "code": "D3",
             "covers": ["EF05MA16", "EF09MA17"],
-            "text": "Relacionar diferentes poliedros ou corpos redondos com suas planificações ou vistas."
+            "text": "Relacionar diferentes poliedros ou corpos redondos com suas planificações ou vistas.",
+            "name": "Sólidos, planificações e vistas",
+            "picture": "gift box"
           },
           {
             "code": "D4",
             "covers": ["EF06MA17"],
-            "text": "Identificar a relação entre o número de vértices, faces e/ou arestas de poliedros expressa em um problema."
+            "text": "Identificar a relação entre o número de vértices, faces e/ou arestas de poliedros expressa em um problema.",
+            "name": "Vértices, faces e arestas",
+            "picture": "cube"
           },
           {
             "code": "D5",
             "covers": ["EM13MAT308"],
-            "text": "Resolver problema que envolva razões trigonométricas no triângulo retângulo (seno, cosseno, tangente)."
+            "text": "Resolver problema que envolva razões trigonométricas no triângulo retângulo (seno, cosseno, tangente).",
+            "name": "Seno, cosseno e tangente",
+            "picture": "ramp"
           },
           {
             "code": "D6",
             "covers": ["EF06MA16", "EF09MA16"],
-            "text": "Identificar a localização de pontos no plano cartesiano."
+            "text": "Identificar a localização de pontos no plano cartesiano.",
+            "name": "Pontos no plano cartesiano",
+            "picture": "coordinate plane"
           },
           {
             "code": "D7",
             "covers": ["EM13MAT401"],
-            "text": "Interpretar geometricamente os coeficientes da equação de uma reta."
+            "text": "Interpretar geometricamente os coeficientes da equação de uma reta.",
+            "name": "Coeficientes da reta",
+            "picture": "road"
           },
           {
             "code": "D8",
             "covers": ["EF08MA07", "EM13MAT401", "EM13MAT501"],
-            "text": "Identificar a equação de uma reta apresentada a partir de dois pontos dados ou de um ponto e sua inclinação."
+            "text": "Identificar a equação de uma reta apresentada a partir de dois pontos dados ou de um ponto e sua inclinação.",
+            "name": "Equação da reta",
+            "picture": "ruler"
           },
           {
             "code": "D9",
             "covers": ["EF08MA08", "EM13MAT301"],
-            "text": "Relacionar a determinação do ponto de interseção de duas ou mais retas com a resolução de um sistema de equações com duas incógnitas."
+            "text": "Relacionar a determinação do ponto de interseção de duas ou mais retas com a resolução de um sistema de equações com duas incógnitas.",
+            "name": "Onde duas retas se cruzam",
+            "picture": "crossroads"
           },
           {
             "code": "D10",
             "covers": [],
-            "text": "Reconhecer, entre as equações do 2º grau com duas incógnitas, as que representam circunferências."
+            "text": "Reconhecer, entre as equações do 2º grau com duas incógnitas, as que representam circunferências.",
+            "name": "Equação da circunferência",
+            "picture": "wheel"
           }
         ]
       },
@@ -838,17 +1106,23 @@
           {
             "code": "D11",
             "covers": ["EM13MAT201", "EM13MAT506"],
-            "text": "Resolver problema envolvendo o cálculo de perímetro de figuras planas."
+            "text": "Resolver problema envolvendo o cálculo de perímetro de figuras planas.",
+            "name": "Problemas de perímetro",
+            "picture": "fence"
           },
           {
             "code": "D12",
             "covers": ["EM13MAT201", "EM13MAT307"],
-            "text": "Resolver problema envolvendo o cálculo de área de figuras planas."
+            "text": "Resolver problema envolvendo o cálculo de área de figuras planas.",
+            "name": "Problemas de área",
+            "picture": "land plot"
           },
           {
             "code": "D13",
             "covers": ["EM13MAT309", "EM13MAT504"],
-            "text": "Resolver problema envolvendo a área total e/ou volume de um sólido (prisma, pirâmide, cilindro, cone, esfera)."
+            "text": "Resolver problema envolvendo a área total e/ou volume de um sólido (prisma, pirâmide, cilindro, cone, esfera).",
+            "name": "Área total e volume de sólidos",
+            "picture": "box"
           }
         ]
       },
@@ -858,102 +1132,142 @@
           {
             "code": "D14",
             "covers": ["EF07MA10", "EF09MA02"],
-            "text": "Identificar a localização de números reais na reta numérica."
+            "text": "Identificar a localização de números reais na reta numérica.",
+            "name": "Números reais na reta",
+            "picture": "number line"
           },
           {
             "code": "D15",
             "covers": ["EF09MA08", "EM13MAT314"],
-            "text": "Resolver problema que envolva variação proporcional, direta ou inversa, entre grandezas."
+            "text": "Resolver problema que envolva variação proporcional, direta ou inversa, entre grandezas.",
+            "name": "Proporção direta e inversa",
+            "picture": "seesaw"
           },
           {
             "code": "D16",
             "covers": ["EF09MA05", "EM13MAT104", "EM13MAT303"],
-            "text": "Resolver problema que envolva porcentagem."
+            "text": "Resolver problema que envolva porcentagem.",
+            "name": "Problemas de porcentagem",
+            "picture": "percent sign"
           },
           {
             "code": "D17",
             "covers": ["EF09MA09", "EM13MAT302"],
-            "text": "Resolver problema envolvendo equação do 2º grau."
+            "text": "Resolver problema envolvendo equação do 2º grau.",
+            "name": "Problemas com equação do 2º grau",
+            "picture": "bouncing ball"
           },
           {
             "code": "D18",
             "covers": ["EM13MAT501", "EM13MAT502"],
-            "text": "Reconhecer expressão algébrica que representa uma função a partir de uma tabela."
+            "text": "Reconhecer expressão algébrica que representa uma função a partir de uma tabela.",
+            "name": "Da tabela à expressão da função",
+            "picture": "grid"
           },
           {
             "code": "D19",
             "covers": ["EM13MAT302", "EM13MAT404"],
-            "text": "Resolver problema envolvendo uma função do 1º grau."
+            "text": "Resolver problema envolvendo uma função do 1º grau.",
+            "name": "Problemas com função do 1º grau",
+            "picture": "bicycle"
           },
           {
             "code": "D20",
             "covers": ["EM13MAT101", "EM13MAT403", "EM13MAT404"],
-            "text": "Analisar crescimento/decrescimento, zeros de funções reais apresentadas em gráficos."
+            "text": "Analisar crescimento/decrescimento, zeros de funções reais apresentadas em gráficos.",
+            "name": "Crescimento e zeros da função no gráfico",
+            "picture": "mountain ridge"
           },
           {
             "code": "D21",
             "covers": ["EM13MAT101", "EM13MAT404"],
-            "text": "Identificar o gráfico que representa uma situação descrita em um texto."
+            "text": "Identificar o gráfico que representa uma situação descrita em um texto.",
+            "name": "Do texto ao gráfico",
+            "picture": "paragraph"
           },
           {
             "code": "D22",
             "covers": ["EM13MAT507", "EM13MAT508"],
-            "text": "Resolver problema envolvendo P.A./P.G., dada a fórmula do termo geral."
+            "text": "Resolver problema envolvendo P.A./P.G., dada a fórmula do termo geral.",
+            "name": "Problemas de PA e PG",
+            "picture": "stepping stones"
           },
           {
             "code": "D23",
             "covers": ["EM13MAT401"],
-            "text": "Reconhecer o gráfico de uma função polinomial de 1º grau por meio de seus coeficientes."
+            "text": "Reconhecer o gráfico de uma função polinomial de 1º grau por meio de seus coeficientes.",
+            "name": "Gráfico da função do 1º grau",
+            "picture": "staircase"
           },
           {
             "code": "D24",
             "covers": ["EM13MAT401", "EM13MAT501"],
-            "text": "Reconhecer a representação algébrica de uma função do 1º grau, dado o seu gráfico."
+            "text": "Reconhecer a representação algébrica de uma função do 1º grau, dado o seu gráfico.",
+            "name": "Do gráfico à função do 1º grau",
+            "picture": "train"
           },
           {
             "code": "D25",
             "covers": ["EM13MAT503"],
-            "text": "Resolver problemas que envolvam os pontos de máximo ou de mínimo no gráfico de uma função polinomial do 2º grau."
+            "text": "Resolver problemas que envolvam os pontos de máximo ou de mínimo no gráfico de uma função polinomial do 2º grau.",
+            "name": "Máximo e mínimo da função do 2º grau",
+            "picture": "mountain"
           },
           {
             "code": "D26",
             "covers": ["EF09MA09"],
-            "text": "Relacionar as raízes de um polinômio com sua decomposição em fatores do 1º grau."
+            "text": "Relacionar as raízes de um polinômio com sua decomposição em fatores do 1º grau.",
+            "name": "Raízes e fatores de um polinômio",
+            "picture": "branching tree"
           },
           {
             "code": "D27",
             "covers": ["EM13MAT403"],
-            "text": "Identificar a representação algébrica e/ou gráfica de uma função exponencial."
+            "text": "Identificar a representação algébrica e/ou gráfica de uma função exponencial.",
+            "name": "Função exponencial",
+            "picture": "bacterium"
           },
           {
             "code": "D28",
             "covers": ["EM13MAT305", "EM13MAT403"],
-            "text": "Identificar a representação algébrica e/ou gráfica de uma função logarítmica, reconhecendo-a como inversa da função exponencial."
+            "text": "Identificar a representação algébrica e/ou gráfica de uma função logarítmica, reconhecendo-a como inversa da função exponencial.",
+            "name": "Função logarítmica",
+            "picture": "mirror"
           },
           {
             "code": "D29",
             "covers": ["EM13MAT303", "EM13MAT304"],
-            "text": "Resolver problema que envolva função exponencial."
+            "text": "Resolver problema que envolva função exponencial.",
+            "name": "Problemas com função exponencial",
+            "picture": "seedling"
           },
           {
             "code": "D30",
             "covers": ["EM13MAT306"],
-            "text": "Identificar gráficos de funções trigonométricas (seno, cosseno, tangente) reconhecendo suas propriedades."
+            "text": "Identificar gráficos de funções trigonométricas (seno, cosseno, tangente) reconhecendo suas propriedades.",
+            "name": "Gráficos de seno, cosseno e tangente",
+            "picture": "sine wave"
           },
           {
             "code": "D31",
             "covers": ["EM13MAT301"],
-            "text": "Determinar a solução de um sistema linear associando-o a uma matriz."
+            "text": "Determinar a solução de um sistema linear associando-o a uma matriz.",
+            "name": "Sistemas lineares e matrizes",
+            "picture": "array"
           },
           {
             "code": "D32",
             "covers": ["EM13MAT310"],
-            "text": "Resolver problema de contagem utilizando o princípio multiplicativo ou noções de permutação simples, arranjo simples e/ou combinação simples."
+            "text": "Resolver problema de contagem utilizando o princípio multiplicativo ou noções de permutação simples, arranjo simples e/ou combinação simples.",
+            "name": "Problemas de contagem",
+            "picture": "lunchbox"
           },
           {
             "code": "D33",
             "covers": ["EM13MAT311", "EM13MAT312"],
-            "text": "Calcular a probabilidade de um evento."
+            "text": "Calcular a probabilidade de um evento.",
+            "name": "Probabilidade de um evento",
+            "picture": "die"
           }
         ]
       },
@@ -963,12 +1277,16 @@
           {
             "code": "D34",
             "covers": ["EM13MAT102", "EM13MAT406", "EM13MAT407"],
-            "text": "Resolver problema envolvendo informações apresentadas em tabelas e/ou gráficos."
+            "text": "Resolver problema envolvendo informações apresentadas em tabelas e/ou gráficos.",
+            "name": "Problemas com tabelas e gráficos",
+            "picture": "bar chart"
           },
           {
             "code": "D35",
             "covers": ["EM13MAT406", "EM13MAT407"],
-            "text": "Associar informações apresentadas em listas e/ou tabelas simples aos gráficos que as representam e vice-versa."
+            "text": "Associar informações apresentadas em listas e/ou tabelas simples aos gráficos que as representam e vice-versa.",
+            "name": "Da tabela ao gráfico",
+            "picture": "graph"
           }
         ]
       }

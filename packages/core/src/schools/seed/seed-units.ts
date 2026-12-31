@@ -7,7 +7,7 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type TeachingPlan } from "../../library/official-units/school-unit-contract";
-import { changeSharedLibrary, readSharedLibrary } from "../access/shared-library";
+import { readSharedLibrary } from "../access/shared-library";
 import { storeSchoolUnit } from "../library/store-unit";
 import { toJson } from "../work/to-json";
 import { seededId } from "./seeded-ids";
@@ -405,37 +405,6 @@ async function seedUnit({
   });
 }
 
-/** Our own names for items whose publisher has none. */
-const RATIOS: Record<string, string> = {
-  "6.RP.A.1": "What a ratio says",
-  "6.RP.A.2": "What one costs",
-  "6.RP.A.3.a": "Tables of equal ratios",
-  "6.RP.A.3.b": "Prices and speeds",
-  "6.RP.A.3.c": "Percent of a number",
-  "6.RP.A.3.d": "Change one unit into another",
-};
-
-async function nameRatios(): Promise<string> {
-  return changeSharedLibrary(async (client) => {
-    const items = await client.query.curriculumItems.findMany({
-      where: { code: { in: Object.keys(RATIOS) }, framework: { place: "US" } },
-      with: { framework: { columns: { publisherId: true } } },
-    });
-
-    for (const { code, id, shortTitle } of items) {
-      if (shortTitle === null) {
-        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await client
-          .update(tables.curriculumItems)
-          .set({ shortTitle: RATIOS[code ?? ""] })
-          .where(eq(tables.curriculumItems.id, id));
-      }
-    }
-
-    return items[0]?.framework.publisherId ?? "";
-  });
-}
-
 const RATIO_TABLES = "6.RP.A.3.a";
 
 const RATIOS_FILE = "6rpa3a";
@@ -458,7 +427,16 @@ async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: 
     lesson.proofs.map((proof) => ({ ...proof, lessonId })),
   );
 
-  const place = { curriculum: await nameRatios(), gradeKey: "6", subjectKey: "math" };
+  const { publisherId: curriculum } = foundRow(
+    await readSharedLibrary((client) =>
+      client.query.curriculumFrameworks.findFirst({
+        columns: { publisherId: true },
+        where: { items: { code: RATIO_TABLES }, place: "US" },
+      }),
+    ),
+  );
+
+  const place = { curriculum, gradeKey: "6", subjectKey: "math" };
   await placeCourse({ ...place, courseId });
 
   await storeSchoolUnit({

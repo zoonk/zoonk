@@ -3,6 +3,7 @@ import { toIdKey } from "../../library/_utils/shared-rows";
 import { type SchoolAnswer } from "../access/school-answer";
 import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
+import { getTopicTitle } from "../curricula/topic-title";
 import { type Credit } from "./library-contract";
 import { getSharedIndexes } from "./search-library";
 import { listWrittenItems } from "./shared-items";
@@ -119,7 +120,7 @@ export async function findInLibrary({
         gradeKey: isMixed ? (grades[0] ?? null) : null,
         id,
         isWritten: isExam || written.has(id),
-        title: shortTitle ?? (hidesText ? (code ?? "") : text),
+        title: getTopicTitle({ code, hidesText, shortTitle, text }),
       }),
     ),
     status: "ready",
