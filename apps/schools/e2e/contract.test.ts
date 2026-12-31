@@ -52,6 +52,9 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await expect(main.getByText("Overdue")).toBeVisible();
   await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
 
+  await expect(main.getByRole("heading", { exact: true, level: 1, name: "Plan" })).toBeVisible();
+  await expect(page.getByRole("link", { exact: true, name: "Today" })).toHaveCount(0);
+
   await expect(main.getByRole("heading", { name: "School and lessons" })).toBeVisible();
   await expect(main.getByText("$3 a month for everything").filter({ visible: true })).toBeVisible();
 

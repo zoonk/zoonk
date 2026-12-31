@@ -9,6 +9,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
 import { HereChip } from "../look/here-chip";
 import { getSubjectPicture } from "../look/kind-stickers";
@@ -205,7 +206,7 @@ export function ClassCover({
           startsClass
         )
       }
-      chip={roll?.taken && <HereChip href={rollHref} isUnsent={isUnsent} taken={roll.taken} />}
+      chip={roll?.taken && <HereChip href={rollHref} taken={roll.taken} />}
       line={
         <Line school={school}>
           {sayUnder({
@@ -216,6 +217,7 @@ export function ClassCover({
           })}
         </Line>
       }
+      note={isUnsent && <SavedOnPhone />}
       picture={picture}
       title={title ?? name}
     />
@@ -269,7 +271,12 @@ export function LineCover({
     <SchoolCover
       actions={
         // Who asked for somebody is never fetched ahead, since opening it is written down.
-        <EnterLink href={href} prefetch={kind === "ask" ? false : undefined} size="lg">
+        <EnterLink
+          aria-label={`${action}: ${title}`}
+          href={href}
+          prefetch={kind === "ask" ? false : undefined}
+          size="lg"
+        >
           {action}
         </EnterLink>
       }
