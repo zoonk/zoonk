@@ -1,7 +1,7 @@
 /**
  * X shows no code formatting, so code in a post uses Unicode's monospace letters and digits.
  * Write the draft with Markdown backticks, inline or fenced, and this prints it ready to paste.
- * A draft over the length an engineering post allows prints nothing and fails.
+ * A draft over a length an engineering post allows prints nothing and fails.
  *
  *   node .agents/skills/zoonk-social-post/x-code.mjs <draft>           # for X
  *   node .agents/skills/zoonk-social-post/x-code.mjs --plain <draft>   # for Threads, code as typed
@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 const MAX_CHARACTERS = 400;
+const MAX_TEXT = 280;
 
 const RANGES = [
   { first: "A", last: "Z", monospace: 0x1d670 },
@@ -40,11 +41,16 @@ const { positionals, values } = parseArgs({
 
 const draft = readFileSync(positionals[0], "utf8").trim();
 const plain = formatCode(draft, (code) => code);
-const { length } = [...plain];
+const text = draft.replaceAll(/```[a-z]*\n[\s\S]*?\n```\n*/gu, "");
+const lengths = [
+  { length: [...text].length, max: MAX_TEXT, what: "characters without its code blocks" },
+  { length: [...plain].length, max: MAX_CHARACTERS, what: "characters" },
+];
+const tooLong = lengths.find(({ length, max }) => length > max);
 
-if (length > MAX_CHARACTERS) {
+if (tooLong) {
   console.error(
-    `This post has ${length} characters and the most is ${MAX_CHARACTERS}. Take a fact out, or move it to a picture: .agents/skills/zoonk-social-post/references/engineering-posts.md`,
+    `This post has ${tooLong.length} ${tooLong.what} and the most is ${tooLong.max}. Take a sentence out, or move it to a picture: .agents/skills/zoonk-social-post/references/engineering-posts.md`,
   );
   process.exit(1);
 }
