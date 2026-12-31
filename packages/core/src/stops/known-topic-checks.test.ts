@@ -174,7 +174,7 @@ describe("the topics an exam's path puts off as known", () => {
   });
 });
 
-/** Their next lesson is on interest, which `right` answers from before the plan taught it say they know. */
+/** They asked for interest next, which `right` answers from before the plan taught it say they know. */
 async function answeredInterest(right: number) {
   freezeClock(PATH_NOW);
 
@@ -202,8 +202,10 @@ async function answeredInterest(right: number) {
 
   await db
     .update(tables.plans)
-    .set({ settings: { knownTopics: [interest.id] } })
+    .set({ settings: { chapterMoves: [{ skillIds: [interest.id], to: "next" }] } })
     .where(eq(tables.plans.id, plan.id));
+
+  await refreshGoalPath({ goalId: goal.id });
 
   const own = fixture.items.filter(
     ({ kind, skillId }) => kind === "lesson" && skillId === interest.id,
@@ -222,9 +224,13 @@ async function answeredInterest(right: number) {
 describe("a topic an exam's learner has shown they know", () => {
   it("is offered whole on its next lesson, and skipping it counts its lessons as known until an undo", async () => {
     const { goal, interest, plan, skipTopic, stopKey } = await answeredInterest(3);
-    const offered = (await readNext(goal.id)).block.stops.map((stop) => stop.canSkipTopic ?? false);
 
-    expect(offered).toContain(true);
+    const readOffer = async () => {
+      const { block, nextKey } = await readNext(goal.id);
+      return block.stops.find(({ key }) => key === nextKey);
+    };
+
+    await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
 
     await expect(skipTopic()).resolves.toMatchObject({ status: "skipped", story: null });
 
@@ -248,6 +254,7 @@ describe("a topic an exam's learner has shown they know", () => {
     await addBackToPlan({ goalId: goal.id, key: stopKey, scope: "topic" });
 
     await expect(statuses()).resolves.toStrictEqual(["todo", "todo", "todo", "todo"]);
+    await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
   });
 
   it("stays when a miss came after the screen that offered it", async () => {
