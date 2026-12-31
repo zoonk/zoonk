@@ -8,6 +8,7 @@ export const MAX_ADDRESS = 2000;
 export const MAX_NAME = 40;
 export const MAX_ALT = 160;
 export const MAX_SOURCE = 80;
+export const MAX_BAR_VALUE = 20;
 export const MAX_GUESSES = 4;
 export const MAX_OTHER_WAYS = 3;
 

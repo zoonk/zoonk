@@ -180,7 +180,12 @@ function WordedEditor({
         />
       )}
       {screen.type === "compare" && (
-        <CompareScreen onChange={toEdit(edit, "compare")} screen={screen} tell={tell} />
+        <CompareScreen
+          language={language}
+          onChange={toEdit(edit, "compare")}
+          screen={screen}
+          tell={tell}
+        />
       )}
       {screen.type === "try" && (
         <TryScreen language={language} onChange={toEdit(edit, "try")} screen={screen} tell={tell} />

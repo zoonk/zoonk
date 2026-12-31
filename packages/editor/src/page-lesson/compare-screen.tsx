@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  MAX_NAME,
-  MAX_OTHER_WAYS,
-  type ScreenOf,
-} from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
+import { MAX_OTHER_WAYS, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { CheckIcon, MinusIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { newOtherWay } from "./new-screen";
+import { ShortField } from "./short-field";
 import { type Tell } from "./use-problems";
 
 type Way = ScreenOf<"compare">["ours"];
@@ -19,7 +14,7 @@ type Way = ScreenOf<"compare">["ours"];
 function WayField({
   icon,
   label,
-  maxLength,
+  language,
   onChange,
   placeholder,
   problem,
@@ -27,7 +22,7 @@ function WayField({
 }: {
   icon?: React.ReactNode;
   label: string;
-  maxLength: number;
+  language: string;
   onChange: (value: string) => void;
   placeholder: string;
   problem?: string;
@@ -37,13 +32,11 @@ function WayField({
     <div className="flex items-start gap-2.5">
       {icon && <span className="h-control flex shrink-0 items-center">{icon}</span>}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Textarea
-          aria-invalid={problem ? true : undefined}
-          aria-label={label}
-          autoComplete="off"
-          className="min-h-control"
-          maxLength={maxLength}
-          onChange={(event) => onChange(event.target.value)}
+        <ShortField
+          isWrong={Boolean(problem)}
+          label={label}
+          language={language}
+          onChange={onChange}
           placeholder={placeholder}
           value={value}
         />
@@ -56,6 +49,7 @@ function WayField({
 function WayFields({
   examples,
   field,
+  language,
   onChange,
   onRemove,
   tell,
@@ -63,6 +57,7 @@ function WayFields({
 }: {
   examples: Way;
   field: string;
+  language: string;
   onChange: (change: Partial<Way>) => void;
   onRemove?: () => void;
   tell: Tell;
@@ -76,7 +71,7 @@ function WayFields({
         <div className="min-w-0 flex-1">
           <WayField
             label={t("A way to do it")}
-            maxLength={MAX_NAME}
+            language={language}
             onChange={(value) => onChange({ name: value })}
             placeholder={examples.name}
             problem={tell(`${field}.name`)}
@@ -88,7 +83,7 @@ function WayFields({
             aria-label={t("Take this one out")}
             edge="end"
             onClick={onRemove}
-            size="icon"
+            size="icon-lg"
             variant="ghost"
           >
             <XIcon aria-hidden="true" />
@@ -98,7 +93,7 @@ function WayFields({
       <WayField
         icon={<CheckIcon aria-hidden="true" className="text-success size-4" />}
         label={t("What it’s good for")}
-        maxLength={PAGE_LESSON_LIMITS.optionWords}
+        language={language}
         onChange={(value) => onChange({ goodFor: value })}
         placeholder={examples.goodFor}
         problem={tell(`${field}.goodFor`)}
@@ -107,7 +102,7 @@ function WayFields({
       <WayField
         icon={<MinusIcon aria-hidden="true" className="text-muted-foreground size-4" />}
         label={t("Where it stops")}
-        maxLength={PAGE_LESSON_LIMITS.optionWords}
+        language={language}
         onChange={(value) => onChange({ stopsAt: value })}
         placeholder={examples.stopsAt}
         problem={tell(`${field}.stopsAt`)}
@@ -118,10 +113,12 @@ function WayFields({
 }
 
 export function CompareScreen({
+  language,
   onChange,
   screen: { others, ours },
   tell,
 }: {
+  language: string;
   onChange: (change: Partial<Pick<ScreenOf<"compare">, "others" | "ours">>) => void;
   screen: ScreenOf<"compare">;
   tell: Tell;
@@ -172,6 +169,7 @@ export function CompareScreen({
             examples={theirExamples}
             field={`others.${id}`}
             key={id}
+            language={language}
             onChange={(change) =>
               onChange({
                 others: others.map((other) => (other.id === id ? { ...other, ...change } : other)),
@@ -189,6 +187,7 @@ export function CompareScreen({
         <WayFields
           examples={ourExamples}
           field="ours"
+          language={language}
           onChange={(change) => onChange({ ours: { ...ours, ...change } })}
           tell={tell}
           way={ours}

@@ -1,24 +1,18 @@
 "use client";
 
 import { readBarValue } from "@zoonk/core/brands/lesson-drafts/bar-value";
-import {
-  MAX_NAME,
-  MAX_SOURCE,
-  type ScreenOf,
-} from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { MAX_SOURCE, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { TextField } from "../changes/text-field";
 import { newBar } from "./new-screen";
+import { ShortField } from "./short-field";
 import { type Tell } from "./use-problems";
-
-const MAX_VALUE = 20;
 
 export function BarsScreen({
   language,
@@ -48,14 +42,12 @@ export function BarsScreen({
           return (
             <li className="flex flex-col gap-2" key={id}>
               <div className="flex items-start gap-2">
-                <Textarea
-                  aria-invalid={tell(`bars.${id}.name`) ? true : undefined}
-                  aria-label={t("Name of bar {place}", { place })}
-                  autoComplete="off"
-                  className="min-h-control min-w-0 flex-1"
-                  lang={language}
-                  maxLength={MAX_NAME}
-                  onChange={(event) => edit(id, { name: event.target.value })}
+                <ShortField
+                  className="min-w-0 flex-1"
+                  isWrong={Boolean(tell(`bars.${id}.name`))}
+                  label={t("Name of bar {place}", { place })}
+                  language={language}
+                  onChange={(next) => edit(id, { name: next })}
                   placeholder={
                     index === 0
                       ? t({
@@ -73,8 +65,7 @@ export function BarsScreen({
                   aria-invalid={tell(`bars.${id}.value`) ? true : undefined}
                   aria-label={t("Number of bar {place}", { place })}
                   autoComplete="off"
-                  className="w-24 text-end tabular-nums"
-                  maxLength={MAX_VALUE}
+                  className="w-28 text-end tabular-nums"
                   onChange={(event) => edit(id, { value: event.target.value })}
                   placeholder={index === 0 ? "80%" : "35%"}
                   value={value}
@@ -84,7 +75,7 @@ export function BarsScreen({
                     aria-label={t("Take out bar {place}", { place })}
                     edge="end"
                     onClick={() => onChange({ bars: bars.filter((bar) => bar.id !== id) })}
-                    size="icon"
+                    size="icon-lg"
                     variant="ghost"
                   >
                     <XIcon aria-hidden="true" />

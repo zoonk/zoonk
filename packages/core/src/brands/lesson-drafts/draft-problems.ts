@@ -5,6 +5,7 @@ import { readBarValue } from "./bar-value";
 import {
   type DraftScreen,
   type LessonDraft,
+  MAX_BAR_VALUE,
   MAX_GUESSES,
   MAX_NAME,
   MAX_OTHER_WAYS,
@@ -79,6 +80,14 @@ function guessProblems({
   ];
 }
 
+function valueProblem(field: string, value: string, language: string): Found[] {
+  if (readBarValue({ language, value }) === null) {
+    return [{ code: "notNumber", field }];
+  }
+
+  return wordsProblem(field, value, MAX_BAR_VALUE);
+}
+
 function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string): Found[] {
   const units = bars.flatMap(({ value }) => readBarValue({ language, value })?.unit ?? []);
 
@@ -86,9 +95,7 @@ function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string
     ...wordsProblem("text", text, PAGE_LESSON_LIMITS.line),
     ...bars.flatMap(({ id, name, value }) => [
       ...wordsProblem(`bars.${id}.name`, name, MAX_NAME),
-      ...(readBarValue({ language, value }) === null
-        ? [{ code: "notNumber" as const, field: `bars.${id}.value` }]
-        : []),
+      ...valueProblem(`bars.${id}.value`, value, language),
     ]),
     ...(bars.length < PAGE_LESSON_LIMITS.minBars || bars.length > PAGE_LESSON_LIMITS.bars
       ? [{ code: "fillIn" as const, field: "bars" }]

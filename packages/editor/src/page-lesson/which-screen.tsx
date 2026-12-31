@@ -1,18 +1,17 @@
 "use client";
 
 import { type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { FieldError } from "@zoonk/ui/components/field";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { RadioGroup, RadioGroupItem } from "@zoonk/ui/components/radio-group";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ImagePlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Reveal, pickRight, rightOf } from "./guess-parts";
 import { fileInputProps, useTakeFiles } from "./pick-picture";
 import { PictureProblemNote } from "./picture-problem";
+import { ShortField } from "./short-field";
 import { type LessonPictures } from "./use-pictures";
 import { type Tell } from "./use-problems";
 
@@ -75,14 +74,11 @@ function PictureAnswer({
           message: "The right one",
         })}
       </label>
-      <Textarea
-        aria-invalid={wrong ? true : undefined}
-        aria-label={t("What this one is")}
-        autoComplete="off"
-        className="min-h-control"
-        lang={language}
-        maxLength={PAGE_LESSON_LIMITS.optionWords}
-        onChange={(event) => onChange({ text: event.target.value })}
+      <ShortField
+        isWrong={Boolean(wrong)}
+        label={t("What this one is")}
+        language={language}
+        onChange={(next) => onChange({ text: next })}
         placeholder={isCorrect ? examples.isRight : examples.isWrong}
         value={text}
       />
