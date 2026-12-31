@@ -110,7 +110,7 @@ msgstr "残りのトピック"
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
-msgstr "学習計画全体で目標を1つ一時停止するか、サブスクリプションに登録すると、同時にもっと学習できます。"
+msgstr "「学習計画全体」で目標を1つ一時停止するか、サブスクリプションに登録すると、同時にもっと学習できます。"
 
 msgctxt "0xaxwl"
 msgid "answered"

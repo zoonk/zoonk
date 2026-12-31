@@ -110,7 +110,7 @@ msgstr "sujet restant"
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
-msgstr "Mets un objectif en pause dans son plan complet, ou abonne-toi pour étudier plus d’un coup."
+msgstr "Mets un objectif en pause dans son plan complet, ou abonne-toi pour en étudier plus à la fois."
 
 msgctxt "0xaxwl"
 msgid "answered"

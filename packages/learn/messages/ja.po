@@ -9234,7 +9234,7 @@ msgstr "新しく始められる目標の上限に達しました"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.yxFM5T"
 msgid "Pause a goal in its full plan to start another."
-msgstr "学習計画全体で目標を1つ一時停止すると、別の目標を始められます。"
+msgstr "「学習計画全体」で目標を1つ一時停止すると、別の目標を始められます。"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

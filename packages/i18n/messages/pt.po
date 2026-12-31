@@ -110,7 +110,7 @@ msgstr "tópico para concluir"
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
-msgstr "Pause um objetivo no plano completo ou assine para estudar mais de um por vez."
+msgstr "Pause um objetivo no plano completo ou assine para estudar mais ao mesmo tempo."
 
 msgctxt "0xaxwl"
 msgid "answered"

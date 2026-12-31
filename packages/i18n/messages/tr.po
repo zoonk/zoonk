@@ -110,7 +110,7 @@ msgstr "konu kaldı"
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
-msgstr "Tam planındaki bir hedefi duraklatabilir ya da aynı anda daha fazla çalışmak için abone olabilirsin."
+msgstr "Planında bir hedefi duraklat ya da aynı anda daha fazla çalışmak için abone ol."
 
 msgctxt "0xaxwl"
 msgid "answered"
