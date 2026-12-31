@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -69,6 +70,10 @@ internal class RowLook(
 
 private val PHOTO = 48.dp
 private val ICON = 24.dp
+private val ICON_AMONG_PHOTOS = 28.dp
+
+/** Over and under a title beside an icon, so its row is as tall as a touch needs. */
+private val ICON_ROW_ROOM = 4.dp
 
 private val PageEntry.hasPhoto get() = this !is PageEntry.Lesson || lesson.cover.picture != null
 
@@ -90,7 +95,7 @@ internal fun LazyGridScope.entryRows(
                     onClick = { look.onOpen(entry) },
                     language = lesson.language,
                     isFinished = lesson.lessons.all { it.id in look.finished },
-                ) { LessonCoverPicture(lesson.cover, PHOTO, ICON, isAmongPhotos = hasPhotos) }
+                ) { LessonCoverPicture(lesson.cover, PHOTO, if (hasPhotos) ICON_AMONG_PHOTOS else ICON, hasPhotos) }
             }
 
             is PageEntry.Course -> {
@@ -123,7 +128,7 @@ private fun TitleRow(
     val firstLine = Modifier.heightIn(min = with(LocalDensity.current) { style.lineHeight.toDp() })
 
     Row(
-        Modifier.opens(onClick).fillMaxWidth(),
+        Modifier.opens(onClick).fillMaxWidth().padding(vertical = if (hasPhotos) 0.dp else ICON_ROW_ROOM),
         horizontalArrangement = Arrangement.spacedBy(if (hasPhotos) 16.dp else 14.dp),
         verticalAlignment = if (hasPhotos) Alignment.CenterVertically else Alignment.Top,
     ) {
@@ -158,11 +163,7 @@ internal fun LessonCoverPicture(
     isAmongPhotos: Boolean = false,
 ) {
     val picture = cover.picture
-    val tile =
-        Modifier.background(
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = TILE_ALPHA),
-            RoundedCornerShape(ZoonkRadius.xl),
-        )
+    val tile = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ZoonkRadius.xl))
 
     Box(
         Modifier
@@ -174,8 +175,6 @@ internal fun LessonCoverPicture(
         if (picture != null) OwnPicture(picture) else cover.icon?.let { ThinIcon(it, Modifier.size(icon)) }
     }
 }
-
-private const val TILE_ALPHA = 0.6f
 
 private const val GRID = 24f
 

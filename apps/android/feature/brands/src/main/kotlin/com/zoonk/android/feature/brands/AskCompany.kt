@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,10 +19,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -40,7 +42,6 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.BrandProfile
 import kotlinx.coroutines.launch
@@ -97,36 +98,33 @@ internal fun AskCompany(
     ask: AskCompanyViewModel,
 ) {
     val words = rememberTextFieldState()
-    WantedForm(stringResource(R.string.brands_ask_title), placeholder = stringResource(R.string.brands_finder), words) {
-        SendToCompany(company, words.trimmed, ask)
-    }
+    WantedForm(stringResource(R.string.brands_ask_title), words) { SendToCompany(company, words.trimmed, ask) }
 }
 
 @Composable
 internal fun StartOnZoonk(navigator: AppNavigator) {
     val words = rememberTextFieldState()
-    WantedForm(stringResource(R.string.brands_finder), placeholder = null, words) { StartPlanButton(words.trimmed, navigator) }
+    WantedForm(stringResource(R.string.brands_finder), words) { StartPlanButton(words.trimmed, navigator) }
 }
 
 private val TextFieldState.trimmed get() = text.trim().toString()
 
+/** The [action] keeps its room until there's something to send, so nothing moves once there is. */
 @Composable
 private fun WantedForm(
-    title: String,
-    placeholder: String?,
+    question: String,
     words: TextFieldState,
     action: @Composable () -> Unit,
 ) = Column(Modifier.widthIn(max = BRAND_COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    WholeWordsText(title, MaterialTheme.typography.titleLarge, Modifier.semantics { heading() })
     OutlinedTextField(
         state = words,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
-        placeholder = placeholder?.let { { Text(it) } },
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = question },
+        placeholder = { Text(question) },
         maxLength = AskCompanyViewModel.MAX_WORDS,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
     )
-    action()
+    Box(if (words.trimmed.isEmpty()) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier) { action() }
 }
 
 /** [words] are what a field on the page already has. It never says the company answers, since nobody keeps who asked. */
