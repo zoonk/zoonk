@@ -455,7 +455,7 @@ internal fun SubjectTopics(
         asks.minimum?.let {
             Text(
                 it,
-                Modifier.padding(horizontal = LIST_ITEM_INSET, vertical = 4.dp),
+                Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 8.dp, bottom = 4.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
