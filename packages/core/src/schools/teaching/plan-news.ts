@@ -9,8 +9,8 @@ import { getTeachingLanguage } from "./teaching-days";
 export type PlanNews = {
   className: string;
   id: string;
-  /** Somebody wrote what was planned, or put a mistake right in it. */
-  kind: "corrected" | "written";
+  /** Whoever reads it asked for a change, somebody wrote what was planned, or a mistake was put right in it. */
+  kind: "corrected" | "sentBack" | "written";
   picture: LessonIcon | null;
   title: string;
 };
@@ -40,7 +40,7 @@ export async function getPlanNews(): Promise<PlanNews[]> {
   );
 
   const news = await Promise.all(
-    planned.map(async ({ id, itemId, planId, seenPlanId, state, track }) => {
+    planned.map(async ({ id, itemId, planId, review, seenPlanId, state, track }) => {
       const school = answer.data.schools.find((one) => one.id === track.schoolId);
 
       if (!school?.hasLessons) {
@@ -59,17 +59,20 @@ export async function getPlanNews(): Promise<PlanNews[]> {
       const isWritten = planId === null && latest !== null && state === "planned";
       const newer = findNewer({ latest, mine, plans, seenPlanId });
 
-      if (!isWritten && !newer?.corrects.length) {
+      const isSentBack = review === "asked" && state === "planned";
+
+      if (!isSentBack && !isWritten && !newer?.corrects.length) {
         return [];
       }
 
       const [name] = await listItemNames([itemId]);
+      const change = isWritten ? ("written" as const) : ("corrected" as const);
 
       return [
         {
           className: track.className,
           id,
-          kind: isWritten ? ("written" as const) : ("corrected" as const),
+          kind: isSentBack ? ("sentBack" as const) : change,
           picture: name?.picture ?? null,
           title: name?.title ?? "",
         },

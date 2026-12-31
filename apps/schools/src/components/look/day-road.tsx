@@ -104,7 +104,7 @@ export function DayRoad({ stops }: { stops: readonly RoadStop[] }) {
   }
 
   return (
-    <nav aria-label={t("Your classes")} data-slot="day-road">
+    <nav aria-label={t("Your classes")} className="max-lg:pt-2" data-slot="day-road">
       <HorizontalScroll
         className="[--road-circle:3.25rem] [--scroll-inset:var(--page-gutter)] lg:[--road-circle:4rem]"
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}

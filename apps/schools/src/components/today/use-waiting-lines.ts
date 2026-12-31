@@ -2,15 +2,6 @@
 
 import { getClassKeysPath, getNotTakenPath, getRollPath } from "@/lib/school-paths";
 import { type SeenFamiliesWaiting } from "@zoonk/core/schools/today/see-families-waiting";
-import {
-  ClipboardListIcon,
-  EarIcon,
-  HeartHandshakeIcon,
-  KeyRoundIcon,
-  type LucideIcon,
-  ShieldAlertIcon,
-  UserXIcon,
-} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { nameSome } from "./name-some";
 import {
@@ -69,18 +60,12 @@ export type WaitingLine = {
   /** Which class, or how many. */
   end: string | null;
   href: string;
-  icon: LucideIcon;
   key: string;
   kind: LineKind;
   /** How much of it there is, said big when it comes first. */
   quantity: string | null;
   /** The last day for it, where it has one. */
   until?: string;
-  /** A family's message that somebody else has to open: one press asks them to. */
-  remind?: Pick<WaitingFamily, "canRemind" | "id" | "remindedOn"> & {
-    schoolId: string;
-    today: string;
-  };
   school: WaitingSchool["crest"] | null;
   title: string;
 };
@@ -109,7 +94,6 @@ function useDrawLines() {
             }),
             end: null,
             href: `/asks?school=${schoolId}`,
-            icon: HeartHandshakeIcon,
             quantity: null,
             title: t({
               description: "To an adult at school whom students asked for.",
@@ -129,7 +113,6 @@ function useDrawLines() {
               : t({ description: "[button] Opens who isn't at school.", message: "See who" }),
             end: only ? only.className : String(count),
             href: `/absences?school=${id}`,
-            icon: UserXIcon,
             quantity: only ? null : countStudents(count),
             title: only
               ? t({
@@ -154,7 +137,6 @@ function useDrawLines() {
             action: open,
             end: String(talks),
             href: `/people/talks?school=${schoolId}`,
-            icon: EarIcon,
             quantity: countStudents(talks),
             title: t({
               description: "Students the school's team talks about in its weekly meeting.",
@@ -171,7 +153,6 @@ function useDrawLines() {
             action: t("Pick someone"),
             end: null,
             href: "/settings/talk",
-            icon: HeartHandshakeIcon,
             quantity: null,
             title: t({
               description:
@@ -187,7 +168,6 @@ function useDrawLines() {
       action: open,
       end: className,
       href: getClassKeysPath(classId),
-      icon: ShieldAlertIcon,
       quantity: null,
       title: t("Too many wrong tries to log in today"),
     }));
@@ -197,7 +177,6 @@ function useDrawLines() {
       action: open,
       end: own[0]?.className ?? null,
       href: getClassKeysPath(classId),
-      icon: KeyRoundIcon,
       quantity: null,
       title:
         own.length === 1
@@ -222,7 +201,6 @@ function useDrawLines() {
               names.length === 1
                 ? getRollPath({ classId: first.classId, day: today, slot: first.slot })
                 : getNotTakenPath(school.id),
-            icon: ClipboardListIcon,
             quantity: countClasses(names.length),
             title: t("Attendance not taken"),
           },

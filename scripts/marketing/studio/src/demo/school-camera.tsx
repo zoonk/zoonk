@@ -81,6 +81,7 @@ export function CardsScan() {
             isAway: false,
             name: toShownName(full),
             number: index + 1,
+            personId: toEnrollment(index),
           }))}
         />
       </SceneContext>
