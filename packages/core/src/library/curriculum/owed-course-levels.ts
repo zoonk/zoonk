@@ -40,6 +40,7 @@ const OWES_LEVELS = {
   instrument: { isNull: true },
   levelsAttempts: { lt: MAX_LEVELS_ATTEMPTS },
   organization: { slug: AI_ORG_SLUG },
+  stage: { isNull: true },
   userId: { isNull: true },
   visibility: "public",
 } satisfies Filter<"courses">;

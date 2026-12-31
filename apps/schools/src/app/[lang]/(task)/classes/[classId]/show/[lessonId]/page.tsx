@@ -4,6 +4,7 @@ import { readId } from "@/lib/read-query";
 import {
   getAskPath,
   getClassPlanPath,
+  getGivePath,
   getGivenPath,
   getItemPath,
   getShowLessonPath,
@@ -26,17 +27,25 @@ function getExit({
   classId,
   givenId,
   isAsking,
+  isGiving,
   itemId,
+  lessonId,
   subjectId,
 }: {
   classId: string;
   givenId: ReturnType<typeof readId>;
   isAsking: boolean;
+  isGiving: boolean;
   itemId: ReturnType<typeof readId>;
+  lessonId: string;
   subjectId: string;
 }) {
   if (givenId) {
     return getGivenPath(givenId);
+  }
+
+  if (isGiving) {
+    return getGivePath({ classId, lessonId, subjectId });
   }
 
   if (itemId) {
@@ -47,7 +56,7 @@ function getExit({
 }
 
 async function Lesson({ params, searchParams }: Props) {
-  const [{ classId, lessonId }, { asking, given, item, subject }] = await Promise.all([
+  const [{ classId, lessonId }, { asking, given, giving, item, subject }] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -66,7 +75,9 @@ async function Lesson({ params, searchParams }: Props) {
     classId,
     givenId: readId(given),
     isAsking: Boolean(asking),
+    isGiving: Boolean(giving),
     itemId: readId(item),
+    lessonId,
     subjectId: subject,
   });
 

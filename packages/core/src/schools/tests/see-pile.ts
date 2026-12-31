@@ -29,7 +29,9 @@ const pileSchema = z.object({
       variant: z.string(),
     }),
   ),
-  students: z.array(z.object({ enrollmentId: z.string(), name: shownNameSchema })),
+  students: z.array(
+    z.object({ enrollmentId: z.string(), name: shownNameSchema, personId: z.string() }),
+  ),
 });
 
 export type TestPile = z.output<typeof pileSchema>;
@@ -83,7 +85,11 @@ export const seePile = defineSchoolRead({
           variant,
         };
       }),
-      students: students.map(({ enrollmentId, name }) => ({ enrollmentId, name })),
+      students: students.map(({ enrollmentId, name, personId }) => ({
+        enrollmentId,
+        name,
+        personId,
+      })),
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),

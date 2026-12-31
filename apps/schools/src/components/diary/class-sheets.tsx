@@ -1,7 +1,8 @@
 import { PaperPage } from "@/components/app/paper-page";
 import { readClassSetup } from "@/components/classes/read-class-setup";
 import { toClassView } from "@/components/classes/to-class-view";
-import { getPapersPath, getTimetablePath } from "@/lib/school-paths";
+import { getTimetablePath } from "@/lib/class-paths";
+import { getPapersPath } from "@/lib/school-paths";
 import { listTimetableDays, toTimetable } from "@zoonk/core/schools/classes/class-timetable";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { LearnLink } from "@zoonk/learn/learn-link";

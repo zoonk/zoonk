@@ -226,10 +226,7 @@ export const listMyWork = defineSchoolList({
       columns: { content: false },
       orderBy: { createdAt: "asc" },
       // A test the teacher is still making is nobody's yet, not even by its title, nor is a check of early writing.
-      where: {
-        ...(!isWithLessons && { kind: "test" }),
-        NOT: { givenById: { isNull: true }, kind: { in: ["test", "writing"] } },
-      },
+      where: { ...(!isWithLessons && { kind: "test" }), NOT: hiddenAssignments() },
     });
 
     const works = await reach.works.findMany({
@@ -356,3 +353,13 @@ export const listMyWork = defineSchoolList({
     };
   },
 });
+
+function hiddenAssignments() {
+  return {
+    OR: [
+      { kind: { in: ["test" as const, "writing" as const] } },
+      { kind: "lesson" as const, lessonId: { isNull: true } },
+    ],
+    givenById: { isNull: true },
+  };
+}

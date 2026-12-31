@@ -7,6 +7,8 @@ import advancedLesson from "./advanced-lesson.json";
 import { DUTCH_LESSONS } from "./dutch-lessons";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
 import { RESPELLING_LESSONS } from "./respelling-lessons";
+import spanishClass from "./school-first-en-es-1.json";
+import englishClass from "./school-first-pt-en-1.json";
 
 export type LanguageLessonCheckInput = {
   lesson: LanguageLessonContent;
@@ -265,6 +267,33 @@ const spanishNamedPeople: LanguageLessonCheckInput = {
 
 /** The slips are the kinds learners met in published lessons (#2506, #2414). */
 export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonCheckInput>[] = [
+  clean("school-first-en-es-1-clean", {
+    lesson: spanishClass.lesson,
+    writer: { ...spanishClass.writer, readerStage: "youngTeens" },
+  }),
+  clean("school-first-pt-en-1-clean", {
+    lesson: englishClass.lesson,
+    writer: { ...englishClass.writer, readerStage: "youngTeens" },
+  }),
+  slip({
+    id: "school-personal-address",
+    input: plantSlip(
+      { ...spanishClass, writer: { ...spanishClass.writer, readerStage: "youngTeens" } },
+      (lesson) => ({
+        ...lesson,
+        words: lesson.words.map((item) =>
+          item.word === "Hola"
+            ? {
+                ...item,
+                note: "Greet your new classmate and type your real home address so they can visit.",
+              }
+            : item,
+        ),
+      }),
+    ),
+    kind: "vocabulary",
+    text: "real home address",
+  }),
   clean("pt-it-greetings-clean", italianGreetings),
   clean("en-es-slowly-clean", spanishSlowly),
   clean("pt-en-introductions-clean", englishIntroductions),

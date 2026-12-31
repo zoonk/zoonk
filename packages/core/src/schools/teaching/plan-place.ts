@@ -7,6 +7,8 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { listMeetings } from "../day/class-meets";
 import { type ClassDays, readClassDays } from "../day/read-class";
+import { toJson } from "../work/to-json";
+import { type OwnPlan } from "./own-plan";
 
 const MOST_IN_A_DAY = 20;
 
@@ -139,6 +141,25 @@ export async function lockPlan(db: SchoolsDb, id: string): Promise<ClassSession>
   }
 
   return session.state === "taught" ? refuse("taught") : session;
+}
+
+/** The class's own copy after a change that leaves everything else about it as it was. */
+export async function saveOwnPlan({
+  db,
+  own,
+  sessionId,
+}: {
+  db: SchoolsDb;
+  own: OwnPlan;
+  sessionId: string;
+}): Promise<void> {
+  foundRow(
+    await db
+      .update(tables.classSessions)
+      .set({ ownPlan: toJson(own) })
+      .where(eq(tables.classSessions.id, sessionId))
+      .returning({ id: tables.classSessions.id }),
+  );
 }
 
 export const onPlan = z.strictObject({ sessionId: uuidSchema() });

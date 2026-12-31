@@ -120,6 +120,32 @@ describe("a student who asks for a person", () => {
     await expect(waitingFor("principal")).resolves.toBe(1);
   });
 
+  it("reaches whom the student picked first, and the school's first one after", async () => {
+    await world.as("student", () =>
+      changeSchool(askForPerson, { helperId: principal, personId: world.home.personId }),
+    );
+
+    await expect(tell()).resolves.toStrictEqual([principal]);
+    await expect(waitingFor("counselor")).resolves.toBe(0);
+    await expect(talk()).resolves.toMatchObject({ asked: { knownIds: [principal] } });
+
+    await letPass(10);
+
+    await expect(tell()).resolves.toStrictEqual([counselor]);
+    await expect(talk()).resolves.toMatchObject({ asked: { knownIds: [principal, counselor] } });
+  });
+
+  it("still reaches somebody when whom they picked doesn't answer anymore", async () => {
+    await world.as("student", () =>
+      changeSchool(askForPerson, {
+        helperId: world.staffId("homeroom"),
+        personId: world.home.personId,
+      }),
+    );
+
+    await expect(tell()).resolves.toStrictEqual([counselor]);
+  });
+
   it("shows the next person by the clock alone, when our messages never ran", async () => {
     await ask();
     await letPass(11);

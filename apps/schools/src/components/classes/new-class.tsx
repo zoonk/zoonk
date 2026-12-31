@@ -1,63 +1,102 @@
 "use client";
 
-import { TextField } from "@/components/app/text-field";
 import { makeClassAction } from "@/lib/class-actions";
 import { getClassPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-import { NOBODY, NamesField, areGradesPicked } from "./names-field";
-import { PickChips } from "./pick-chips";
+import { useId } from "react";
+import { GradeRows } from "./grade-rows";
+import { NOBODY, NamesField } from "./names-field";
+import { NameStep, TeachesDoors } from "./new-class-steps";
+import { type NewClassAsked, useNewClass } from "./use-new-class";
 
-const MAX_NAME = 40;
+type NewClassState = ReturnType<typeof useNewClass>;
 
-type Grade = { key: string; name: string; subjects: string[] };
+function useStepTitle({ called, step }: Pick<NewClassState, "called" | "step">): string {
+  const t = useExtracted();
 
-/** A class in one page. A teacher alone also says what they teach and who's in it, and can start. */
-export function NewClass({
+  return {
+    grades: t({
+      description: "Asks for each student's grade, in a class that has several.",
+      message: "Which grade is each one in?",
+    }),
+    name: t({
+      description: "Asks for the name of a new class.",
+      message: "What’s the class called?",
+    }),
+    teaches: t({
+      description: "Asks a teacher for their subjects in one class. {name} is the class.",
+      message: "What do you teach {name}?",
+      values: { name: called },
+    }),
+    who: t({
+      description: "Asks a teacher who the students of a class are. {name} is the class.",
+      message: "Who’s in {name}?",
+      values: { name: called },
+    }),
+  }[step];
+}
+
+function StepAnswer({
   grades,
-  isAlone,
-  schoolId,
-  subjects,
-  takesNames,
-}: {
-  grades: Grade[];
-  isAlone: boolean;
-  schoolId: string;
-  subjects: { key: string; name: string }[];
-  takesNames: boolean;
-}) {
+  state,
+  title,
+}: Pick<NewClassAsked, "grades"> & { state: NewClassState; title: string }) {
+  const { gradeKeys, name, offered, own, people, step, students, taught } = state;
+
+  switch (step) {
+    case "name":
+      return (
+        <NameStep
+          gradeKeys={gradeKeys}
+          grades={grades.length > 1 ? grades : []}
+          label={title}
+          name={name}
+          onGrades={state.setSaidGrades}
+          onName={state.setName}
+        />
+      );
+    case "who":
+      return (
+        <div className="max-w-column">
+          <NamesField classGrades={[]} isTitled onChange={state.setStudents} value={students} />
+        </div>
+      );
+    case "grades":
+      return (
+        <div className="max-w-column">
+          <GradeRows
+            grades={own}
+            onChange={(picked) => state.setStudents({ ...students, grades: picked })}
+            picked={students.grades}
+            students={people.map((one) => ({ id: String(one.number), name: one.name }))}
+          />
+        </div>
+      );
+    case "teaches":
+      return <TeachesDoors offered={offered} onChange={state.setTeaches} picked={taught} />;
+    default:
+      return null;
+  }
+}
+
+/** A class, one question at a time: what it's called, who's in it and, for a teacher alone, what they teach it. */
+export function NewClass({ schoolId, ...asked }: NewClassAsked & { schoolId: string }) {
   const t = useExtracted();
   const router = useRouter();
   const formId = useId();
   const { change, pending } = useChange();
-  const [name, setName] = useState("");
-  const [onlyGrade, ...otherGrades] = grades;
-  // A university has one, so there's nothing to pick.
-  const hasOneGrade = onlyGrade !== undefined && otherGrades.length === 0;
-  const [gradeKeys, setGradeKeys] = useState(hasOneGrade ? [onlyGrade.key] : []);
-  const [teaches, setTeaches] = useState<string[]>([]);
-  const [students, setStudents] = useState(NOBODY);
+  const state = useNewClass(asked);
+  const title = useStepTitle(state);
+  const { goBack, goOn, gradeKeys, isAnswered, name, people, skipStudents, step, taught } = state;
 
-  const inGrades = new Set(
-    grades.filter(({ key }) => gradeKeys.includes(key)).flatMap((grade) => grade.subjects),
-  );
-
-  const offered = subjects.filter(({ key }) => inGrades.has(key));
-  const taught = teaches.filter((key) => inGrades.has(key));
-
-  const isReady =
-    name.trim() !== "" &&
-    gradeKeys.length > 0 &&
-    (!isAlone || taught.length > 0) &&
-    areGradesPicked(students, gradeKeys);
-
-  function save() {
+  const save = (students = state.students) =>
     change(
       () =>
         makeClassAction({
@@ -66,84 +105,65 @@ export function NewClass({
           name,
           schoolId,
           students: students.names,
-          subjectKeys: isAlone ? taught : undefined,
+          // A university names its own subjects, so a teacher alone there has none to pick from yet.
+          subjectKeys: asked.isAlone && taught.length > 0 ? taught : undefined,
         }),
       {
-        onDone: ({ classId }) => {
-          showSuccessToast(t("{name} is ready", { name: name.trim() }));
-          // A school's class still needs its teachers and hours, which are on its page.
-          if (isAlone) {
-            router.push("/classes");
-          } else {
-            router.push(getClassPath(classId));
-          }
-        },
+        onDone: ({ classId }) => router.push(getClassPath(classId)),
         why: { nameTaken: t("There’s already a class with that name.") },
       },
     );
-  }
 
   return (
     <>
+      <PageHeader>
+        <PageHeaderContent>
+          <PageTitle>{title}</PageTitle>
+        </PageHeaderContent>
+      </PageHeader>
       <form
         id={formId}
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (isReady && !pending) {
-            save();
+          if (isAnswered && !pending) {
+            (goOn ?? save)();
           }
         }}
       >
-        <fieldset className="max-w-column flex min-w-0 flex-col gap-8" disabled={pending}>
-          <TextField
-            autoComplete="off"
-            label={t({
-              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-              message: "Name",
-            })}
-            maxLength={MAX_NAME}
-            onChange={setName}
-            placeholder={hasOneGrade ? undefined : "6A"}
-            required
-            value={name}
-          />
-          {!hasOneGrade && (
-            <PickChips
-              label={t("Grade")}
-              onChange={setGradeKeys}
-              options={grades}
-              picked={gradeKeys}
-            />
-          )}
-          {isAlone && offered.length > 0 && (
-            <PickChips
-              label={t("What do you teach them?")}
-              onChange={setTeaches}
-              options={offered}
-              picked={taught}
-            />
-          )}
-          {takesNames && (
-            <NamesField
-              classGrades={grades.filter(({ key }) => gradeKeys.includes(key))}
-              onChange={setStudents}
-              value={students}
-            />
-          )}
+        <fieldset className="min-w-0" disabled={pending}>
+          <StepAnswer grades={asked.grades} state={state} title={title} />
         </fieldset>
       </form>
       <BottomBar>
-        <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            className="w-full lg:w-auto"
-            disabled={!isReady}
-            form={formId}
-            size="lg"
-            type="submit"
-          >
-            {t("Make the class")}
+        <BottomBarActions
+          back={
+            goBack && (
+              <Button onClick={goBack} size="lg" variant="outline">
+                {t("Back")}
+              </Button>
+            )
+          }
+          secondary={
+            step === "who" &&
+            people.length === 0 && (
+              <Button
+                onClick={() => (goOn ? skipStudents() : save(NOBODY))}
+                size="lg"
+                variant="outline"
+              >
+                {t({
+                  description: "[button] Leaves a question for another day.",
+                  message: "Later",
+                })}
+              </Button>
+            )
+          }
+        >
+          <EnterButton busy={pending} disabled={!isAnswered} form={formId} size="lg" type="submit">
+            {goOn
+              ? t({ description: "[button] Goes on to the next question.", message: "Next" })
+              : t("Make the class")}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>
@@ -151,20 +171,11 @@ export function NewClass({
   );
 }
 
-const CHIPS = ["w-20", "w-24", "w-18", "w-22", "w-26"];
-
 export function NewClassSkeleton() {
   return (
-    <div aria-hidden="true" className="max-w-column flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-12 rounded-sm" />
-        <Skeleton className="h-9 w-full rounded-md" />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {CHIPS.map((width) => (
-          <Skeleton className={`${width} h-8 rounded-lg`} key={width} />
-        ))}
-      </div>
+    <div aria-hidden="true" className="max-w-column flex items-center gap-4">
+      <Skeleton className="size-16 rounded-full" />
+      <Skeleton className="h-14 flex-1 rounded-md" />
     </div>
   );
 }

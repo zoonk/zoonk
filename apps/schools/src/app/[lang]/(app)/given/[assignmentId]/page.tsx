@@ -42,12 +42,13 @@ async function Given({ params }: Props) {
 
   const reading = given.kind === "readAloud" ? await getClassReading({ assignmentId }) : null;
   const writing = given.kind === "writing" ? await getClassWriting({ assignmentId }) : null;
+  const points = writing && readyOrMissing(writing).points;
 
   return (
     <GivenWork
       given={given}
+      hasPoints={points !== null && points.length > 0}
       reading={reading && readyOrMissing(reading)}
-      writing={writing && readyOrMissing(writing)}
     />
   );
 }

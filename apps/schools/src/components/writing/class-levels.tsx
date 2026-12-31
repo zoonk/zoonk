@@ -78,6 +78,7 @@ function PointStrip({
                   isUp={upIds.includes(personId)}
                   key={personId}
                   name={name}
+                  personId={personId}
                 />
               ))}
             </WriterFaces>

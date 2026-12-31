@@ -14,7 +14,11 @@ import { readTheirSubjects } from "./their-subjects";
 
 const ofEnrollment = z.strictObject({ enrollmentId: uuidSchema() });
 
-const classmateSchema = z.object({ enrollmentId: z.string(), name: shownNameSchema });
+const classmateSchema = z.object({
+  enrollmentId: z.string(),
+  name: shownNameSchema,
+  personId: z.string(),
+});
 
 const firstTestSchema = z.object({
   classSubjectId: z.string(),

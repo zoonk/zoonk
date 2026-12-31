@@ -13,7 +13,7 @@ export const TOWN_ROLE = "townOffice" satisfies ReadyRole;
 const READY_BY_KIND: Record<SchoolKind, readonly ReadyRole[]> = {
   network: ["townOffice", "principal"],
   school: ["teacher", "substitute", "coordinator", "counselor", "office", "finance", "principal"],
-  solo: ["teacherAlone"],
+  solo: ["teacherAlone", "colleague"],
 };
 
 const OF_CLASSES: readonly string[] = ["substitute", "teacher"] satisfies ReadyRole[];

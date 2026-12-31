@@ -3,9 +3,11 @@
 import { SchoolProviders } from "@/components/app/school-providers";
 import { OfferedTimes } from "@/components/family/meeting-times";
 import { MessageView } from "@/components/family/message-view";
+import { QuestionPanel } from "@/components/family/question-panel";
 import { StepPage } from "@/components/setup/step-page";
 import { type FamilyWords } from "@zoonk/core/schools/messages/family-words/family-words";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { TODAY, toId } from "./school-data";
 
 type School = { color: string; crestUrl: null; name: string };
@@ -40,6 +42,7 @@ export function FamilyLetter({
             school,
             schoolId: toId(1),
             sender,
+            senderId: toId(4),
             sentAt: `${TODAY}T08:12:00.000Z`,
             state: null,
             timeZone: "UTC",
@@ -67,22 +70,42 @@ const OFFERED = [
 
 const PICKED = 5;
 
-export function PickTime({ school, title }: { school: School; title: string }) {
+export function PickTime({
+  asker,
+  school,
+  title,
+}: {
+  asker: string;
+  school: School;
+  title: string;
+}) {
+  const language = useAppLocale();
+
   return (
     <SchoolProviders>
-      <StepPage school={school} title={title}>
-        <OfferedTimes
-          busy={false}
-          onBook={() => null}
-          onPick={() => null}
-          picked={toId(PICKED)}
-          timeZone="UTC"
-          times={OFFERED.map((time, index) => ({
-            how: "inPerson",
-            id: toId(index),
-            startsAt: `${time}:00.000Z`,
-          }))}
-        />
+      <StepPage school={school}>
+        <QuestionPanel
+          asker={asker}
+          from={{ id: toId(4), name: asker }}
+          heading="h1"
+          heard={[]}
+          language={language}
+          question={title}
+          school={school}
+        >
+          <OfferedTimes
+            busy={false}
+            onBook={() => null}
+            onPick={() => null}
+            picked={toId(PICKED)}
+            timeZone="UTC"
+            times={OFFERED.map((time, index) => ({
+              how: "inPerson",
+              id: toId(index),
+              startsAt: `${time}:00.000Z`,
+            }))}
+          />
+        </QuestionPanel>
       </StepPage>
     </SchoolProviders>
   );

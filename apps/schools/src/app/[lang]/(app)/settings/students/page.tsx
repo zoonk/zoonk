@@ -2,6 +2,7 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { SettingPageLink } from "@/components/settings/setting-pages";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { StudentSignInForm } from "@/components/settings/student-sign-in-form";
+import { canSetStudentLogins } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSignInSettings } from "@zoonk/core/schools/roles/get-access";
@@ -43,9 +44,9 @@ export default async function StudentSettingsPage() {
         <SchoolOnly can={({ settings }) => settings === "change"} next="/settings/students">
           {({ school, areas }) => (
             <div className="flex flex-col gap-7">
-              {areas.keys !== undefined && <SignIn schoolId={school.id} />}
+              {canSetStudentLogins(areas) && <SignIn schoolId={school.id} />}
               <ListGroup className="empty:hidden">
-                {areas.keys !== undefined && <SettingPageLink setting="talk" />}
+                {canSetStudentLogins(areas) && <SettingPageLink setting="talk" />}
                 <SettingPageLink setting="notes" />
               </ListGroup>
             </div>

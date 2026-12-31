@@ -1,9 +1,11 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { NewMessage } from "@/components/messages/new-message";
 import { NobodyToWrite } from "@/components/messages/nobody-to-write";
+import { WhoIsItFor } from "@/components/messages/who-is-it-for";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentPath } from "@/lib/school-paths";
-import { getRecipients } from "@zoonk/core/schools/messages/get-messages";
+import { getClasses } from "@zoonk/core/schools/classes/get-classes";
+import { getRecipients, getTalks } from "@zoonk/core/schools/messages/get-messages";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -12,6 +14,8 @@ import { type Metadata } from "next";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+
+const MOST_RECENT = 4;
 
 type Props = PageProps<"/[lang]/messages/new">;
 
@@ -22,6 +26,56 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const toOne = (value: string | string[] | undefined) =>
   typeof value === "string" && isUuid(value) ? value : null;
+
+/** With nobody named yet, that's the whole page. */
+async function AskWho({
+  back,
+  mine,
+}: {
+  back: { href: string; label: string };
+  mine: NonNullable<Awaited<ReturnType<typeof getMySchools>>>;
+}) {
+  const school = mine.kind === "adult" ? mine.current : null;
+
+  const [t, areas] = await Promise.all([
+    getExtracted(),
+    school ? getMyAreas({ schoolId: school.id }) : null,
+  ]);
+
+  if (!school?.keepsRecords || areas?.messages !== "change") {
+    notFound();
+  }
+
+  const [classes, talks] = await Promise.all([getClasses({ schoolId: school.id }), getTalks()]);
+
+  const recent = (talks.status === "ready" ? talks.data : []).flatMap(
+    ({ children, id, name, relation, schoolId, withId }) =>
+      name && withId && schoolId === school.id ? [{ children, id, name, relation, withId }] : [],
+  );
+
+  return (
+    <PlaceChildPage
+      back={back}
+      className="gap-7"
+      measure="column"
+      title={t({
+        description: "Asks a teacher whose families a message goes to.",
+        message: "Who is it for?",
+      })}
+    >
+      <WhoIsItFor
+        classes={
+          classes.status === "ready"
+            ? classes.data.classes.map(({ id, name }) => ({ id, name }))
+            : []
+        }
+        recent={recent.slice(0, MOST_RECENT)}
+        school={school}
+        toWholeSchool={areas.contacts === "change"}
+      />
+    </PlaceChildPage>
+  );
+}
 
 /** Every way in names whom it's for: one family by its adults' names, a class, or the whole school. */
 async function Writing({ searchParams }: Pick<Props, "searchParams">) {
@@ -53,8 +107,18 @@ async function Writing({ searchParams }: Pick<Props, "searchParams">) {
   if (!classId) {
     const areas = schoolId ? await getMyAreas({ schoolId }) : {};
 
-    return schoolId && areas.messages === "change" ? (
-      <PlaceChildPage {...page}>
+    if (!schoolId) {
+      return <AskWho back={page.back} mine={mine} />;
+    }
+
+    return areas.messages === "change" ? (
+      <PlaceChildPage
+        {...page}
+        title={t({
+          description: "A message goes to every family of the school.",
+          message: "Whole school",
+        })}
+      >
         <NewMessage classId={null} recipients={null} schoolId={schoolId} />
       </PlaceChildPage>
     ) : (

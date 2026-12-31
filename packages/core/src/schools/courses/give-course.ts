@@ -1,14 +1,18 @@
-import "server-only";
 import { foundRow, matching, tables } from "@zoonk/db";
+import "server-only";
+import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readSchoolCourse } from "../../courses/school-courses";
+import { readAdultLanguages } from "../../library/courses/load-language-path";
 import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readClassRules } from "../classes/class-rules";
 import { toCourseSubject } from "../classes/class-shape";
+import { oweSchoolWork } from "../due/school-due";
+import { classLanguage } from "../language/class-language";
 import { liveRole } from "../roles/role-rules";
 import { pickCurrentYear } from "../years/current-year";
 import { readYear } from "../years/saved-year";
@@ -169,6 +173,59 @@ export const giveCourseToClass = defineSchoolChange({
     await teachOwnCourse({ classId, db, now, personId: actor.personId, subjectKey });
 
     return { after: toHistory(given, loaded?.title), before: null, output: { giftId } };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});
+
+export const giveLanguageToClass = defineSchoolChange({
+  alsoChanges: ["classes"],
+  area: "teaching",
+  input: z.strictObject({
+    classId: uuidSchema(),
+    start: z.enum(["first", "check"]).optional(),
+    targetLanguage: z.string().max(10).refine(isTTSSupportedLanguage),
+  }),
+  isOnPhone: true,
+  load: readAdultLanguages,
+  name: "giveLanguageToClass",
+  needsLessons: true,
+  output: z.object({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
+  run: async ({ actor, db, loaded, now }, { classId, start, targetLanguage }) => {
+    const { gradeKeys, rules } = await readClassRules(db, classId);
+
+    const { courseId, grades, subjectKey } = classLanguage({
+      check: start === "check",
+      gradeKeys,
+      loaded,
+      rules,
+      targetLanguage,
+    });
+
+    const [added] = await db
+      .insert(tables.classSubjects)
+      .values({ classId, grades, subjectKey })
+      .onConflictDoNothing()
+      .returning({ id: tables.classSubjects.id });
+
+    if (!added) {
+      await holdOwnCourse({ actor, classId, db, now, subjectKey });
+    }
+
+    const { id: classSubjectId } = foundRow(
+      await db.query.classSubjects.findFirst({
+        columns: { id: true },
+        where: { classId, subjectKey },
+      }),
+    );
+
+    await teachOwnCourse({ classId, db, now, personId: actor.personId, subjectKey });
+    await oweSchoolWork(db, { dueAt: now, kind: "writeLanguageLesson", rowId: classSubjectId });
+
+    return {
+      after: { courseId, targetLanguage },
+      before: null,
+      output: { classSubjectId, courseId },
+    };
   },
   target: ({ classId }) => ({ class: classId }),
 });

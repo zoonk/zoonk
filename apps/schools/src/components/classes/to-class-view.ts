@@ -2,7 +2,7 @@ import "server-only";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { nameSome } from "../today/name-some";
 import { type ClassView, type Named, type Person, type SavedSetup } from "./class-setup-view";
-import { nameSubject } from "./to-class-groups";
+import { nameSubject } from "./name-subject";
 
 type SavedPerson = { familyName: string | null; givenName: string; id: string };
 

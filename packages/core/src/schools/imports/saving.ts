@@ -1,6 +1,8 @@
 import { type SchoolYearState } from "@zoonk/db";
+import { type AdultLanguages } from "../../library/courses/load-language-path";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Place } from "../places/find-place";
+import { type ImportedLanguage } from "./duolingo";
 import { type UnderstoodList } from "./understand-list";
 
 /** The ids of every row the import made, which is what undoing it takes back. */
@@ -19,6 +21,12 @@ export type Saving = {
   /** The areas whoever brings the list may change. What they may not is left out of what is saved. */
   can: { contacts: boolean; custody: boolean; roles: boolean };
   db: SchoolsDb;
+  duolingo?: {
+    classes: ImportedLanguage[];
+    languages: Record<string, string>;
+    loaded: AdultLanguages;
+    now: Date;
+  };
   keepsRecords: boolean;
   list: UnderstoodList;
   place: Place;

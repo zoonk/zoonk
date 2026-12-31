@@ -6,6 +6,7 @@ import { cache } from "react";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { NO_PLANS, findPlans } from "../../contracts/find-plans";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { ADMISSION_TO_CHECK } from "../alone/open-admission";
 import {
   type SchoolCustomer,
   type StoredCustomer,
@@ -29,6 +30,7 @@ const agreements = { columns: { createdAt: true }, where: WAITING } as const;
 const SCHOOL_FIELDS = {
   columns: { settings: false },
   with: {
+    admissions: { columns: { colleagueSaidYesAt: true }, where: ADMISSION_TO_CHECK },
     agreements,
     officialSchool: { columns: { town: true } },
     schools: {
@@ -62,7 +64,7 @@ function toStored({ confirmedAt, officialSchool, ...school }: FoundSchool): Stor
 const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> => {
   await io();
 
-  const [contracts, cards, waiting, joins] = await Promise.all([
+  const [contracts, cards, waiting, joins, admissions] = await Promise.all([
     db.query.organizationContracts.findMany({
       where: { product: "schools", state: { ne: "declined" } },
       with: {
@@ -86,12 +88,14 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
       columns: { id: true, parentId: true },
       where: { joinAskedAt: { isNotNull: true } },
     }),
+    db.query.schoolAdmissions.findMany({ columns: { schoolId: true }, where: ADMISSION_TO_CHECK }),
   ]);
 
   const signers = [
     ...contracts.flatMap(({ organizationId }) => organizationId ?? []),
     ...cards.map(({ referenceId }) => referenceId),
     ...[...waiting.map(({ school }) => school), ...joins].map(({ id, parentId }) => parentId ?? id),
+    ...admissions.map(({ schoolId }) => schoolId),
   ];
 
   const [known, withoutPlan] = await Promise.all([

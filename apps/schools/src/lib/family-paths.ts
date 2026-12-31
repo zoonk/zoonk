@@ -3,7 +3,15 @@ export function getChildPath(personId: string) {
   return `/children/${personId}` as const;
 }
 
-/** How a child is doing, once a term's marks were shared with their family. */
+/** Which of a family's children is away or late. */
+export const AWAY_PATH = "/children/away";
+
+/** Says ahead that one child won't come, or comes later. */
+export function getAwayPath(personId: string) {
+  return `${getChildPath(personId)}/away` as const;
+}
+
+/** How a child is doing: their grades once shared, what teachers wrote and the days they were away. */
 export function getReportPath(personId: string) {
   return `${getChildPath(personId)}/report` as const;
 }

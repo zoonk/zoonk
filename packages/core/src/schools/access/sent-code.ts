@@ -27,7 +27,8 @@ export type CodeFor = {
     | "invited-account"
     | "new-contact"
     | "school-second-step"
-    | "student-door";
+    | "student-door"
+    | "teacher-address";
 };
 
 /** One a link asked for opens it only while it's still that phone or address the link goes to. */

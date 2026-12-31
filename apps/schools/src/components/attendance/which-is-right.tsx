@@ -2,39 +2,114 @@
 
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { type WaitingRoll, answerRoll } from "@/offline/waiting-rolls";
-import { readName } from "@zoonk/core/schools/places/read-name";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { getLessonTime } from "@zoonk/core/schools/attendance/roll-slots";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
   DrawerDescription,
-  DrawerFooter,
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { Toggle } from "@zoonk/ui/components/toggle";
+import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { findCode } from "./roll-marks";
+import { useCodeName } from "./use-code-name";
 
-type Side = "mine" | "theirs";
+type Marks = WaitingRoll["input"]["marks"];
 
-function codeIn(marks: WaitingRoll["input"]["marks"], id: string): string | null {
+/** One child to say something about, and what can be said. Null is here. */
+type Question = {
+  answers: readonly { by: string | null; code: string | null; key: string }[];
+  enrollmentId: string;
+  title: string;
+};
+
+function codeIn(marks: Marks, id: string): string | null {
   return marks.find(({ enrollmentId }) => enrollmentId === id)?.code ?? null;
 }
 
-function useCodeName({ codes, languages }: Pick<WaitingRoll, "codes" | "languages">) {
+/** One child at a time, as large as the question deserves. The last answer saves them all. */
+function Questions({
+  line,
+  onAnswered,
+  questions,
+  roll: { codes, languages },
+}: {
+  line: string;
+  onAnswered: (said: ReadonlyMap<string, string | null>) => void;
+  questions: readonly Question[];
+  roll: WaitingRoll;
+}) {
   const t = useExtracted();
-  const language = useAppLocale();
+  const nameOf = useCodeName(languages);
+  const [said, setSaid] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const question = questions[said.size];
 
-  return (key: string | null) => {
-    const code = codes.find((one) => one.key === key);
-    return code ? readName({ language, languages, name: code.label }) : t("Here");
+  if (!question) {
+    return null;
+  }
+
+  const answer = (code: string | null) => {
+    const next = new Map([...said, [question.enrollmentId, code]]);
+
+    if (next.size === questions.length) {
+      onAnswered(next);
+    } else {
+      setSaid(next);
+    }
   };
+
+  return (
+    <>
+      <SheetHeader>
+        <DrawerTitle className="text-2xl font-semibold tracking-tight text-balance">
+          {question.title}
+        </DrawerTitle>
+        <DrawerDescription>{line}</DrawerDescription>
+      </SheetHeader>
+      <DrawerContent className="flex flex-col gap-4 pt-3" key={question.enrollmentId}>
+        <div className="grid grid-cols-2 gap-3">
+          {question.answers.map(({ by, code, key }) => (
+            <div className="flex flex-col items-center gap-2" key={key}>
+              <Button
+                aria-describedby={by ? `${question.enrollmentId}-${key}` : undefined}
+                className="h-14 w-full text-lg"
+                onClick={() => answer(code)}
+                size="xl"
+                variant="outline"
+              >
+                {nameOf(codes.find((one) => one.key === code) ?? null)}
+              </Button>
+              {by && (
+                <span
+                  className="text-muted-foreground text-sm"
+                  id={`${question.enrollmentId}-${key}`}
+                >
+                  {by}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+        {questions.length > 1 && (
+          <p className="text-muted-foreground text-center text-sm tabular-nums">
+            {t({
+              description: "Which one of several is on the screen, such as 1 of 3.",
+              message: "{current, number} of {of, number}",
+              values: { current: said.size + 1, of: questions.length },
+            })}
+          </p>
+        )}
+      </DrawerContent>
+    </>
+  );
 }
 
+/** Two people took attendance of one class and say different things of a child. Those they agree on never show. */
 function Choice({
   roll,
   theirs,
@@ -43,28 +118,33 @@ function Choice({
   theirs: NonNullable<WaitingRoll["theirs"]>;
 }) {
   const t = useExtracted();
-  const nameOf = useCodeName(roll);
-  const [sides, setSides] = useState<Partial<Record<string, Side>>>({});
-  const { input, names } = roll;
+  const locale = useAppLocale();
+  const { className, input, names } = roll;
 
   const different = Object.keys(names).filter(
     (id) => codeIn(input.marks, id) !== codeIn(theirs.marks, id),
   );
 
-  const codeOn = (id: string, side: Side) =>
-    codeIn(side === "mine" ? input.marks : theirs.marks, id);
+  const time = getLessonTime(input.slot);
 
-  const nameSide = (id: string, side: Side) => {
-    const values = { mark: nameOf(codeOn(id, side)), name: names[id] ?? "" };
-
-    return side === "mine"
-      ? t("{name}: {mark}, as you said", values)
-      : t("{name}: {mark}, as they said", values);
+  const values = {
+    className,
+    name: theirs.takenBy ?? t("Someone else"),
+    when: [
+      // A phone keeps it for two days, so the day's name is enough.
+      formatIsoDate({ isoDate: input.day, locale, role: "weekday", today: input.day }),
+      time && formatClockTime({ locale, time }),
+    ]
+      .filter(Boolean)
+      .join(" "),
   };
 
-  const settle = () => {
+  const settle = (said: ReadonlyMap<string, string | null>) => {
     const mine = Object.keys(names).flatMap((enrollmentId) => {
-      const code = codeOn(enrollmentId, sides[enrollmentId] ?? "mine");
+      const code = said.has(enrollmentId)
+        ? said.get(enrollmentId)
+        : codeIn(input.marks, enrollmentId);
+
       return code ? [{ code, enrollmentId }] : [];
     });
 
@@ -74,113 +154,70 @@ function Choice({
   };
 
   return (
-    <>
-      <SheetHeader>
-        <DrawerTitle>{t("Which is right?")}</DrawerTitle>
-        <DrawerDescription>{roll.className}</DrawerDescription>
-      </SheetHeader>
-      <DrawerContent>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 text-sm">
-          <span aria-hidden="true" />
-          <span aria-hidden="true" className="text-muted-foreground px-2.5 text-center text-xs">
-            {t("You")}
-          </span>
-          <span aria-hidden="true" className="text-muted-foreground px-2.5 text-center text-xs">
-            {theirs.takenBy ?? t("Someone else")}
-          </span>
-          {different.map((id) => (
-            <Fragment key={id}>
-              <span className="font-medium wrap-break-word">{names[id]}</span>
-              {(["mine", "theirs"] as const).map((one) => (
-                <Toggle
-                  aria-label={nameSide(id, one)}
-                  key={one}
-                  onPressedChange={() => setSides({ ...sides, [id]: one })}
-                  pressed={(sides[id] ?? "mine") === one}
-                  size="lg"
-                  variant="outline"
-                >
-                  {nameOf(codeOn(id, one))}
-                </Toggle>
-              ))}
-            </Fragment>
-          ))}
-        </div>
-      </DrawerContent>
-      <DrawerFooter>
-        <EnterButton className="w-full" onClick={settle} size="lg">
-          {t("Save")}
-        </EnterButton>
-      </DrawerFooter>
-    </>
+    <Questions
+      line={t({
+        description:
+          "Why a teacher is asked whether a student was in class: somebody else took attendance too and said something else. {when} is a day and a time, such as Thursday 8:20.",
+        message: "You and {name} both took {className}’s attendance on {when}",
+        values,
+      })}
+      onAnswered={settle}
+      questions={different.map((id) => ({
+        answers: [
+          { by: t("You"), code: codeIn(input.marks, id), key: "mine" },
+          { by: values.name, code: codeIn(theirs.marks, id), key: "theirs" },
+        ],
+        enrollmentId: id,
+        title: t({
+          description: "Asks a teacher whether a student was in class.",
+          message: "Was {name} here?",
+          values: { name: names[id] ?? "" },
+        }),
+      }))}
+      roll={roll}
+    />
   );
 }
 
-/** Children the class has and this phone's attendance says nothing about, each to say. */
+/** Children the class has and this phone's attendance says nothing about. */
 function Unseen({ roll }: { roll: WaitingRoll }) {
   const t = useExtracted();
-  const nameOf = useCodeName(roll);
-  const [said, setSaid] = useState<Partial<Record<string, string | null>>>({});
-  const { codes, input, unseen } = roll;
+  const { className, codes, input, unseen } = roll;
   const away = findCode(codes, "unexcused")?.key ?? null;
 
-  const settle = () => {
-    const marks = unseen.flatMap(({ enrollmentId }) => {
-      const code = said[enrollmentId];
-      return code ? [{ code, enrollmentId }] : [];
-    });
-
-    void answerRoll(roll, [...input.marks, ...marks]);
-  };
+  const settle = (said: ReadonlyMap<string, string | null>) =>
+    void answerRoll(roll, [
+      ...input.marks,
+      ...[...said].flatMap(([enrollmentId, code]) => (code ? [{ code, enrollmentId }] : [])),
+    ]);
 
   return (
-    <>
-      <SheetHeader>
-        <DrawerTitle>
-          {t({
-            description:
-              "Asked about one or two students who weren't on the teacher's attendance, by name below.",
-            message: "Are they here?",
-          })}
-        </DrawerTitle>
-        <DrawerDescription>{roll.className}</DrawerDescription>
-      </SheetHeader>
-      <DrawerContent>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 text-sm">
-          {unseen.map(({ enrollmentId, name }) => (
-            <Fragment key={enrollmentId}>
-              <span className="font-medium wrap-break-word">{name}</span>
-              {[null, away].map((code) => (
-                <Toggle
-                  aria-label={`${name}: ${nameOf(code)}`}
-                  key={String(code)}
-                  onPressedChange={() => setSaid({ ...said, [enrollmentId]: code })}
-                  pressed={said[enrollmentId] === code}
-                  size="lg"
-                  variant="outline"
-                >
-                  {nameOf(code)}
-                </Toggle>
-              ))}
-            </Fragment>
-          ))}
-        </div>
-      </DrawerContent>
-      <DrawerFooter>
-        <EnterButton
-          className="w-full"
-          disabled={unseen.some(({ enrollmentId }) => said[enrollmentId] === undefined)}
-          onClick={settle}
-          size="lg"
-        >
-          {t("Save")}
-        </EnterButton>
-      </DrawerFooter>
-    </>
+    <Questions
+      line={t({
+        description:
+          "Why a teacher is asked about a student: they weren't on the list when attendance was taken.",
+        message: "They weren’t on your list for {className}",
+        values: { className },
+      })}
+      onAnswered={settle}
+      questions={unseen.map(({ enrollmentId, name }) => ({
+        answers: [
+          { by: null, code: away, key: "away" },
+          { by: null, code: null, key: "here" },
+        ],
+        enrollmentId,
+        title: t({
+          description: "Asks a teacher whether a student is in class now.",
+          message: "Is {name} here?",
+          values: { name },
+        }),
+      }))}
+      roll={roll}
+    />
   );
 }
 
-/** What this phone's attendance needs its teacher for. Closed, it's asked again on the next visit. */
+/** What this phone's attendance needs its teacher for. Closed, the school keeps what it has, and it's asked again. */
 export function WhichIsRight() {
   const { waiting } = usePhoneRolls();
   const [later, setLater] = useState<readonly string[]>([]);

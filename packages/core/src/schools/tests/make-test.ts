@@ -108,12 +108,15 @@ export async function makeTestDraft({
   classSubjectId,
   examKey,
   isFirst,
+  startsEmpty = false,
   title,
 }: {
   classSubjectId: string;
   /** An official exam the class sits, which decides its questions and its clock. */
   examKey?: string;
   isFirst: boolean;
+  /** Its teacher has questions of their own. */
+  startsEmpty?: boolean;
   title: string;
 }): Promise<SchoolAnswer<z.output<typeof draftTest.output>>> {
   const answer = await askSchoolNow(seeToGive, { classSubjectId });
@@ -148,7 +151,7 @@ export async function makeTestDraft({
     });
   }
 
-  const itemIds = await pickItems({ isFirst, room });
+  const itemIds = startsEmpty ? [] : await pickItems({ isFirst, room });
   const asks = itemIds.map((itemId) => ({ itemId }));
   return changeSchool(draftTest, { asks, classSubjectId, isFirst, title });
 }

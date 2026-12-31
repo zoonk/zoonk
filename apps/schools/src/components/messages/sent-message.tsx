@@ -1,97 +1,65 @@
 import { getTalkPath } from "@/lib/family-paths";
 import { type getSentMessage } from "@zoonk/core/schools/messages/get-messages";
+import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { Face } from "../class/face";
 import { TheirFiles } from "./their-file";
 
 type Seen = Extract<Awaited<ReturnType<typeof getSentMessage>>, { status: "ready" }>["data"];
 type Family = Seen["families"][number];
 
-/** One answer and how many gave it, as a bar against everyone it went to. */
-function AnswerCount({ count, label, of }: { count: number; label: string; of: number }) {
+/** How many gave each answer, as large as the answer is small. */
+function Counts({ counts }: { counts: readonly { count: number; key: string; label: string }[] }) {
   return (
-    <div className="flex flex-col gap-2">
-      <span className="flex items-baseline justify-between gap-4 text-base font-medium">
-        <span className="wrap-anywhere">{label}</span>
-        <span className="font-mono text-sm tabular-nums">{count}</span>
-      </span>
-      <Meter className="h-2">
-        <MeterFill share={of > 0 ? count / of : 0} />
-      </Meter>
-    </div>
+    <dl className="flex flex-wrap gap-x-8 gap-y-4">
+      {counts.map(({ count, key, label }) => (
+        <div className="flex max-w-40 flex-col-reverse" key={key}>
+          <dt className="text-muted-foreground text-sm wrap-anywhere">{label}</dt>
+          <dd className="text-3xl font-semibold tracking-tight tabular-nums">{count}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family: Family }) {
+/** One family by its student's face: a check once they answered or read it, and what they said under the name. */
+async function FamilyFace({ choices, family }: { choices: Seen["choices"]; family: Family }) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
-  const { answer, children, deliveryId, hasWritten, initials, isOpened, name } = family;
+  const { answer, children, deliveryId, hasWritten, isOpened, students } = family;
   const picked = choices.find(({ key }) => key === answer?.choice)?.label;
+  const papers = answer?.papers ?? [];
+  const [student] = students;
 
-  const who = (
-    <>
-      <ListRowLeading>
-        <Face initials={initials} />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{format.list(children)}</ListRowTitle>
-        <ListRowDescription>{name}</ListRowDescription>
-      </ListRowContent>
-    </>
-  );
-
-  const content = (
-    <>
-      {who}
-      <ListRowTrailing className="flex items-center gap-2">
-        {picked}
-        {!picked && isOpened && (
-          <>
-            <DoneMark className="size-4" />
-            <span className="sr-only">
-              {t({
-                description: "[message-read] A family opened a message.",
-                id: "messageRead",
-                message: "Read",
-              })}
-            </span>
-          </>
-        )}
-      </ListRowTrailing>
-    </>
-  );
-
-  if (answer && answer.papers.length > 0) {
-    return (
-      <ListRow className="items-center">
-        {who}
-        <span className="text-sm font-medium">
-          <TheirFiles deliveryId={deliveryId} papers={answer.papers} />
-        </span>
-      </ListRow>
-    );
-  }
-
-  return hasWritten ? (
-    <ListRowLink className="items-center" href={getTalkPath(deliveryId)}>
-      {content}
-    </ListRowLink>
-  ) : (
-    <ListRow className="items-center">{content}</ListRow>
+  return (
+    student && (
+      <FaceWallPerson
+        detail={
+          papers.length > 0 ? (
+            <TheirFiles deliveryId={deliveryId} papers={papers} />
+          ) : (
+            (picked ??
+            (hasWritten &&
+              t({
+                description: "Under a family that answered a teacher's message with words.",
+                message: "Wrote back",
+              })))
+          )
+        }
+        label={format.list(children)}
+        open={hasWritten && papers.length === 0 ? { href: getTalkPath(deliveryId) } : undefined}
+        person={student}
+        state={answer || isOpened ? "done" : undefined}
+      />
+    )
   );
 }
 
@@ -101,7 +69,7 @@ async function NotReached({ families, withoutAdult }: Pick<Seen, "families" | "w
   const count = families.length + withoutAdult.length;
 
   return count === 0 ? null : (
-    <PageSection>
+    <PageSection className="bg-warning/15 rounded-xl p-5">
       <PageSectionTitle className="flex items-center gap-2">
         <TriangleAlertIcon aria-hidden="true" className="text-warning size-4.5" />
         {t({
@@ -136,20 +104,50 @@ async function NotReached({ families, withoutAdult }: Pick<Seen, "families" | "w
 
 const isLost = ({ state }: Family) => state === "unreached" || state === "stopped";
 
-/** A message to many: what was said, what each family answered, and whom it never reached. */
+/** Whoever hasn't answered first, then whoever hasn't opened it. */
+const toOrder = ({ answer, isOpened }: Family) => Number(answer !== null) * 2 + Number(isOpened);
+
+/** A message to many: what was said, how many said what, whom it never reached, and every family as a face. */
 export async function SentMessage({ message }: { message: Seen }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);
   const { choices, families, kind, languages, withoutAdult, words } = message;
   const lost = families.filter((family) => isLost(family));
   const reached = families.filter((family) => !isLost(family));
   const names = new Intl.DisplayNames([locale], { type: "language" });
-  const count = (key: string) => families.filter(({ answer }) => answer?.choice === key).length;
   const read = reached.filter(({ isOpened }) => isOpened).length;
+
+  const tally = (key: string) => families.filter(({ answer }) => answer?.choice === key).length;
+
+  const asked = [
+    ...choices.map(({ key, label }) => ({ count: tally(key), key, label })),
+    ...(kind === "file" ? [{ count: tally("file"), key: "file", label: t("Sent a file") }] : []),
+  ];
+
+  const answered = asked.reduce((sum, { count }) => sum + count, 0);
+
+  const readLabel = t({
+    description: "[message-read] How many families opened a message.",
+    id: "messageRead",
+    message: "Read",
+  });
+
+  const notYet = t({
+    description: "How many families haven't answered a message.",
+    message: "Not yet",
+  });
+
+  const counts =
+    asked.length > 0
+      ? [...asked, { count: reached.length - answered, key: "notYet", label: notYet }]
+      : [
+          { count: read, key: "read", label: readLabel },
+          { count: reached.length - read, key: "notYet", label: notYet },
+        ];
 
   return (
     <>
       <div className="flex flex-col gap-4">
-        <p className="bg-muted/60 rounded-2xl p-5 text-base wrap-anywhere whitespace-pre-wrap">
+        <p className="max-w-column text-xl leading-snug font-medium wrap-anywhere whitespace-pre-wrap">
           {words}
         </p>
         {languages.length > 1 && (
@@ -159,33 +157,17 @@ export async function SentMessage({ message }: { message: Seen }) {
           </p>
         )}
       </div>
-      <div className="flex max-w-xl flex-col gap-5">
-        {choices.map(({ key, label }) => (
-          <AnswerCount count={count(key)} key={key} label={label} of={families.length} />
-        ))}
-        {kind === "file" && (
-          <AnswerCount count={count("file")} label={t("Sent a file")} of={families.length} />
-        )}
-        {kind === "tells" && (
-          <AnswerCount
-            count={read}
-            label={t({
-              description: "[message-read] How many families opened a message.",
-              id: "messageRead",
-              message: "Read",
-            })}
-            of={families.length}
-          />
-        )}
-      </div>
+      <Counts counts={counts} />
       <NotReached families={lost} withoutAdult={withoutAdult} />
       <PageSection>
-        <PageSectionTitle>{t("Families")}</PageSectionTitle>
-        <ListGroup>
-          {reached.map((family) => (
-            <FamilyRow choices={choices} family={family} key={family.deliveryId} />
-          ))}
-        </ListGroup>
+        <PageSectionTitle className="sr-only">{t("Families")}</PageSectionTitle>
+        <FaceWall className="max-lg:justify-between">
+          {reached
+            .toSorted((a, b) => toOrder(a) - toOrder(b))
+            .map((family) => (
+              <FamilyFace choices={choices} family={family} key={family.deliveryId} />
+            ))}
+        </FaceWall>
       </PageSection>
     </>
   );

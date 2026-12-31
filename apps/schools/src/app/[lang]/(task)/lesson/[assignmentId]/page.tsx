@@ -1,6 +1,6 @@
-import { WithOwnBuddy } from "@/components/buddy/with-own-buddy";
 import { LazyStudentLesson } from "@/components/lesson/lazy-student-lesson";
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
+import { WithOwnStudent } from "@/components/student-app/with-own-student";
 import { getStudentLesson } from "@zoonk/core/schools/work/student-lesson";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
@@ -25,11 +25,11 @@ async function StudentLesson({ params }: Pick<Props, "params">) {
   }
 
   return given.status === "ready" ? (
-    <WithOwnBuddy>
+    <WithOwnStudent>
       <DrawnMath content={given.data.lesson}>
         <LazyStudentLesson {...given.data} />
       </DrawnMath>
-    </WithOwnBuddy>
+    </WithOwnStudent>
   ) : (
     <LessonNotFound />
   );

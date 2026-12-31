@@ -12,11 +12,9 @@ export type SchoolKind = "alone" | "school" | "university";
 export function KindStep({
   onBack,
   onPick,
-  opening,
 }: {
   onBack: () => void;
   onPick: (kind: SchoolKind) => void;
-  opening: boolean;
 }) {
   const t = useExtracted();
 
@@ -46,12 +44,7 @@ export function KindStep({
     >
       <Doors>
         {kinds.map(({ icon, kind, label }) => (
-          <Door
-            title={label}
-            key={kind}
-            kind={icon}
-            open={opening ? undefined : { onClick: () => onPick(kind) }}
-          />
+          <Door title={label} key={kind} kind={icon} open={{ onClick: () => onPick(kind) }} />
         ))}
       </Doors>
     </StepPage>

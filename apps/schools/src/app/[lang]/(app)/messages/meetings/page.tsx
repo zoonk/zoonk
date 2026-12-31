@@ -1,4 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { KindPicture } from "@/components/look/picture";
+import { ThingHead } from "@/components/look/thing-head";
 import { Meetings } from "@/components/messages/meetings";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -57,8 +59,9 @@ export default async function MeetingsPage({ searchParams }: Props) {
     <PlaceChildPage
       back={{ href: "/messages", label: t("Messages") }}
       className="gap-8"
-      measure="column"
-      title={t("Meetings")}
+      header={
+        <ThingHead art={<KindPicture className="size-full" kind="plan" />} title={t("Meetings")} />
+      }
     >
       <Suspense fallback={<Skeleton aria-hidden="true" className="h-11 w-36 rounded-lg" />}>
         <MyMeetings searchParams={searchParams} />

@@ -1,5 +1,6 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyReadAloud } from "@/components/reading/lazy-read-aloud";
+import { WithOwnStudent } from "@/components/student-app/with-own-student";
 import { getReadAloud } from "@zoonk/core/schools/work/get-own-work";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -25,7 +26,9 @@ async function OwnReading({ params }: Props) {
   }
 
   return answer.status === "ready" && answer.data ? (
-    <LazyReadAloud assignmentId={assignmentId} key={assignmentId} task={answer.data} />
+    <WithOwnStudent>
+      <LazyReadAloud assignmentId={assignmentId} key={assignmentId} task={answer.data} />
+    </WithOwnStudent>
   ) : (
     <LessonNotFound />
   );

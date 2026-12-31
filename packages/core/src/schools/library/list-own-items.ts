@@ -2,8 +2,8 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { libraryItemSchema } from "./library-contract";
-import { findLibraryItem, toLibraryItem } from "./shared-items";
+import { libraryItemSchema, namedItemSchema } from "./library-contract";
+import { NAMED_BY, findLibraryItem, toItemName, toLibraryItem } from "./shared-items";
 
 /** One item of a curriculum a school brought itself, which only its people read. */
 export const listOwnItem = defineSchoolList({
@@ -66,5 +66,26 @@ export const listOwnItems = defineSchoolList({
         text: row.text,
       })),
     };
+  },
+});
+
+/** What stands for these in a list, when a school of theirs brought them or a teacher wrote them. */
+export const listOwnItemNames = defineSchoolList({
+  area: "teaching",
+  from: () => "everySchool",
+  input: z.strictObject({ itemIds: z.array(uuidSchema()) }),
+  name: "listOwnItemNames",
+  output: z.object({
+    /** With the library's name for its picture. */
+    items: z.array(namedItemSchema.extend({ picture: z.string().nullable() })),
+  }),
+  run: async ({ reach }, { itemIds }) => {
+    const rows = await reach.curriculumItems.findMany({
+      columns: { code: true, id: true, picture: true, shortTitle: true, text: true },
+      where: { id: { in: itemIds } },
+      with: { framework: NAMED_BY },
+    });
+
+    return { items: rows.map((row) => ({ ...toItemName(row), picture: row.picture })) };
   },
 });

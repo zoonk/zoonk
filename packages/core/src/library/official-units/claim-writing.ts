@@ -16,7 +16,7 @@ import {
 import { sumOf } from "@zoonk/utils/number";
 
 /** What's written of an official item, which is everyone's. */
-export type ItemPiece = Exclude<ContentPiece, "ownLesson" | "topicLesson">;
+export type ItemPiece = Exclude<ContentPiece, "languageLesson" | "ownLesson" | "topicLesson">;
 
 /**
  * Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. Nobody has
@@ -24,6 +24,7 @@ export type ItemPiece = Exclude<ContentPiece, "ownLesson" | "topicLesson">;
  */
 const FORECAST_USD: Record<ContentPiece, number> = {
   classPlan: 1,
+  languageLesson: 0.2,
   lessons: 1.65,
   ownLesson: 1,
   topicLesson: 1,
@@ -154,8 +155,21 @@ async function findFullLimits({
   return limits.filter(({ limitUsd }, index) => (spent[index] ?? 0) + forecast > limitUsd);
 }
 
-export function forecastItems(items: readonly Pick<WantedItem, "pieces">[]): number {
-  return sumOf(items.flatMap(({ pieces }) => pieces.map((piece) => FORECAST_USD[piece])));
+const OUTLINE_USD = 1.5;
+
+/** Three language bands before the first lesson. The outline has no lesson minutes. */
+function forecastPiece({ piece, minutes }: { piece: ContentPiece; minutes?: number }): number {
+  return piece === "languageLesson" && minutes === 0 ? OUTLINE_USD : FORECAST_USD[piece];
+}
+
+export function forecastItems(
+  items: readonly (Pick<WantedItem, "pieces"> & { minutes?: number })[],
+): number {
+  return sumOf(
+    items.flatMap(({ pieces, minutes }) =>
+      pieces.map((piece) => forecastPiece({ minutes, piece })),
+    ),
+  );
 }
 
 /** The limits these pieces don't fit in. A claim asks again, under the payer's lock. */
@@ -195,7 +209,15 @@ export async function claimWriting({
     );
 
     const taken = await tx.query.contentWritings.findMany({
-      columns: { id: true, itemId: true, language: true, piece: true, stage: true, state: true },
+      columns: {
+        id: true,
+        itemId: true,
+        language: true,
+        minutes: true,
+        piece: true,
+        stage: true,
+        state: true,
+      },
       where: { itemId: { in: items.map(({ itemId }) => itemId) } },
     });
 
@@ -223,7 +245,7 @@ export async function claimWriting({
       return { status: "taken" };
     }
 
-    const forecast = sumOf([...free, ...stopped].map(({ piece }) => FORECAST_USD[piece]));
+    const forecast = sumOf([...free, ...stopped].map((row) => forecastPiece(row)));
 
     const full = await findFullLimits({ db: tx, forecast, limits });
 
@@ -240,7 +262,7 @@ export async function claimWriting({
               free.map((row) => ({
                 ...row,
                 canWait,
-                forecastUsd: FORECAST_USD[row.piece],
+                forecastUsd: forecastPiece(row),
                 organizationId,
                 payer,
                 subscriptionId,
@@ -260,13 +282,13 @@ export async function claimWriting({
       tx,
     );
 
-    for (const { id, piece } of stopped) {
+    for (const { id, piece, minutes } of stopped) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await tx
         .update(tables.contentWritings)
         .set({
           endedAt: null,
-          forecastUsd: (paid.get(id) ?? 0) + FORECAST_USD[piece],
+          forecastUsd: (paid.get(id) ?? 0) + forecastPiece({ minutes, piece }),
           state: "writing",
           tries: 0,
         })

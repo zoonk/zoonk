@@ -31,6 +31,13 @@ export const canUseLibrary = (
   { hasLessons }: Pick<MySchool, "hasLessons">,
 ) => hasLessons && teaching === "change";
 
+/**
+ * How students log in and whom they can ask for. For a teacher alone both are settled with our team, when they ask to
+ * let their students in.
+ */
+export const canSetStudentLogins = ({ keys, roles }: SchoolAreas) =>
+  keys !== undefined && roles !== undefined;
+
 /** Whether there's any number of the school they may hear. */
 export function canAsk(areas: SchoolAreas | undefined, { kind }: Pick<MySchool, "kind">) {
   const { attendance, marks, people, results } = areas ?? {};

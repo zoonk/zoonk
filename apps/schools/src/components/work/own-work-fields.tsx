@@ -1,27 +1,30 @@
 "use client";
 
-import { TextField } from "@/components/app/text-field";
 import { type WritingTaskContent } from "@zoonk/core/schools/library/writing-task-content";
-import { FILE_ANSWERS, type FileAnswer, MAX_PROMPT } from "@zoonk/core/schools/work/file-answers";
+import { FILE_ANSWERS, type FileAnswer } from "@zoonk/core/schools/work/file-answers";
 import { type RubricPoint } from "@zoonk/core/schools/writing/rubric-point";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Textarea } from "@zoonk/ui/components/textarea";
+import { type Rubrics } from "@zoonk/core/schools/writing/see-rubrics";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
 import { Choices } from "../app/choices";
+import { FormSheet } from "../app/form-sheet";
+import { TextField } from "../app/text-field";
+import { RubricFields } from "../writing/rubric-fields";
 
 const MAX_TITLE = 120;
 
 /** What a teacher asks for in their own words. */
 export type OwnWork = {
   accepts: FileAnswer[];
+  /** Which of our lists of points it's read for. */
+  kind: WritingTaskContent["kind"];
   make: "file" | "writing";
   prompt: string;
   /** What a text is read for. Empty when it's read as it is. */
   rubric: RubricPoint[];
-  /** What a class reads before it writes. */
+  /** What a class reads before it starts. */
   texts: WritingTaskContent["texts"];
+  /** Empty while it goes by how the prompt starts. */
   title: string;
 };
 
@@ -36,36 +39,48 @@ function useAcceptNames(): Record<FileAnswer, string> {
   };
 }
 
-export function OwnWorkFields({
+/** What's already filled in, for whoever wants it another way. */
+export function OwnWorkSheet({
   onChange,
-  work: { accepts, make, prompt, title },
+  onClose,
+  rubrics,
+  shownTitle,
+  work: { accepts, kind, make, rubric, title },
 }: {
   onChange: (change: Partial<OwnWork>) => void;
+  onClose: () => void;
+  /** What a text could be read for. Null for anything else. */
+  rubrics: Rubrics | null;
+  /** The name it goes by now. */
+  shownTitle: string;
   work: OwnWork;
 }) {
   const t = useExtracted();
-  const promptId = useId();
   const names = useAcceptNames();
 
   return (
-    <>
+    <FormSheet
+      action={t({
+        description: "[button] Closes a sheet, keeping what was picked.",
+        message: "Done",
+      })}
+      busy={false}
+      canSave={make === "writing" || accepts.length > 0}
+      onClose={onClose}
+      onSubmit={onClose}
+      title={t({ description: "[button] Opens what can be changed.", message: "Change it" })}
+    >
       <TextField
         autoComplete="off"
-        label={t("Title")}
+        label={t({
+          description: "Over the field with what a piece of work is called.",
+          message: "Name",
+        })}
         maxLength={MAX_TITLE}
         onChange={(typed) => onChange({ title: typed })}
+        placeholder={shownTitle}
         value={title}
       />
-      <Field>
-        <FieldLabel htmlFor={promptId}>{t("What to do")}</FieldLabel>
-        <Textarea
-          className="min-h-28"
-          id={promptId}
-          maxLength={MAX_PROMPT}
-          onChange={(event) => onChange({ prompt: event.target.value })}
-          value={prompt}
-        />
-      </Field>
       {make === "file" && (
         <Choices label={t("They hand in")}>
           {FILE_ANSWERS.map((way) => (
@@ -85,6 +100,14 @@ export function OwnWorkFields({
           ))}
         </Choices>
       )}
-    </>
+      {rubrics && (
+        <RubricFields
+          initialKind={kind}
+          onChange={(points) => onChange({ rubric: points })}
+          points={rubric}
+          rubrics={rubrics}
+        />
+      )}
+    </FormSheet>
   );
 }

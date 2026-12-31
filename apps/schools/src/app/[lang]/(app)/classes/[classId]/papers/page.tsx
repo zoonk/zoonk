@@ -3,16 +3,11 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { AttendanceSheet, TimetableSheet } from "@/components/diary/class-sheets";
 import { Door, Doors } from "@/components/look/doors";
 import { PapersScreen } from "@/components/marks/papers-screen";
+import { getClassKeysPath } from "@/lib/class-paths";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import {
-  getClassKeysPath,
-  getClassPath,
-  getDiaryPath,
-  getPapersPath,
-  getReportsPath,
-} from "@/lib/school-paths";
+import { getClassPath, getDiaryPath, getPapersPath, getReportsPath } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getHasDiary } from "@zoonk/core/schools/diary/get-diary";

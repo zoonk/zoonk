@@ -1,14 +1,16 @@
 "use client";
 
 import { type ShownRead } from "@/lib/tests/pile-book";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
 import { type Stranger } from "./use-stranger";
 
+const FACE = 52;
+
 /** Whose test was just read, and how it went. */
 export function ShownSheet({
-  shown: { isAgain, name, pages, score, waiting },
+  shown: { isAgain, name, pages, personId, score, waiting },
 }: {
   shown: ShownRead;
 }) {
@@ -26,23 +28,27 @@ export function ShownSheet({
   ].filter(Boolean);
 
   return (
-    <div className="flex items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-lg font-medium">{name.full}</span>
-        {score && (
-          <BigQuantity>
-            {t({
-              description: "A student's points in a test, of how many there were.",
-              message: "{got, number} of {of, number}",
-              values: { got: score.got, of: score.of },
-            })}
-          </BigQuantity>
-        )}
-        {note.length > 0 && (
-          <span className="text-muted-foreground text-sm">{note.join(" · ")}</span>
+    <div className="flex items-center gap-4">
+      <PersonFace isNamed person={{ id: personId, name: name.full }} size={FACE} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-lg font-semibold">{name.full}</span>
+        {(score || note.length > 0) && (
+          <span className="text-muted-foreground">
+            {[
+              score &&
+                t({
+                  description: "A student's points in a test, of how many there were.",
+                  message: "{got, number} of {of, number}",
+                  values: { got: score.got, of: score.of },
+                }),
+              ...note,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
         )}
       </div>
-      {isWhole && <DoneMark className="size-7 shrink-0" />}
+      {isWhole && <DoneMark className="size-8 shrink-0" />}
     </div>
   );
 }

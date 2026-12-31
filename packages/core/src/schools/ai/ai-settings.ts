@@ -14,6 +14,7 @@ import { AI_TOOLS } from "../schools/school-settings";
 import { changeSettings } from "../settings/change-settings";
 import { toJson } from "../work/to-json";
 import { isAiToolChosen } from "./ai-tools";
+import { isTooYoungForAi } from "./may-use-ai";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 
@@ -42,6 +43,8 @@ const settingsSchema = z.object({
 });
 
 export type AiSettings = z.output<typeof settingsSchema>;
+
+const OFF = { help: "off", most: "off", source: null } as const;
 
 /** The grades the school teaches: its open year's, or the place's before it has one. */
 async function readStages({
@@ -78,7 +81,9 @@ export const seeAiSettings = defineSchoolRead({
     const limited = stages.map((stage) => ({
       grades: stage.grades.map((grade) => ({
         grade,
-        ...limitAiHelp({ asked: ai[grade.key] ?? "off", code: school.place, grade }),
+        ...(isTooYoungForAi({ grade, school })
+          ? OFF
+          : limitAiHelp({ asked: ai[grade.key] ?? "off", code: school.place, grade })),
       })),
       stage,
     }));
@@ -131,6 +136,7 @@ export const changeAiSettings = defineSchoolChange({
       const isAllowed = grades.every(
         (grade) =>
           grade &&
+          (change.help === "off" || !isTooYoungForAi({ grade, school })) &&
           limitAiHelp({ asked: change.help, code: school.place, grade }).help === change.help,
       );
 

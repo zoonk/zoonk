@@ -1,10 +1,14 @@
-import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { LibraryListPage } from "@/components/library/library-list-page";
+import { CardsSkeleton } from "@/components/library/page-skeleton";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { ClassTestRows } from "@/components/tests/class-test-rows";
 import { NewTest } from "@/components/tests/new-test";
+import { OWN_LIBRARY_PATH } from "@/lib/library-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { OWN_TESTS_PATH } from "@/lib/school-paths";
 import { getClassTests } from "@zoonk/core/schools/tests/get-test";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -26,7 +30,9 @@ async function Tests() {
   return tests.length > 0 ? (
     <ClassTestRows tests={tests} />
   ) : (
-    <p className="text-muted-foreground text-sm">{t("No tests yet")}</p>
+    <CoverShelf>
+      <SchoolCover picture={getKindPicture("test")} title={t("No tests yet")} />
+    </CoverShelf>
   );
 }
 
@@ -40,8 +46,12 @@ export default async function TestsPage() {
           <Start />
         </Suspense>
       }
+      back={{
+        href: OWN_LIBRARY_PATH,
+        label: t({ description: "What a teacher planned or made.", message: "Yours" }),
+      }}
       can={({ work }, { hasLessons }) => hasLessons && work === "change"}
-      fallback={<LibraryRowsSkeleton />}
+      fallback={<CardsSkeleton />}
       next={OWN_TESTS_PATH}
       title={t("Tests")}
     >

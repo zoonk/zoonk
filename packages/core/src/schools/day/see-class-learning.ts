@@ -20,18 +20,18 @@ const UNIT_WORK = 20;
 const STUCK_DAYS = 14;
 const MOST_SKILLS = 12;
 
-const learningSchema = z.object({
-  /** One at a time: the largest group nobody has given new practice since. */
-  group: z
-    .object({
-      /** What they all chose. Null when they missed the same skill in different ways. */
-      choice: z
-        .object({ misconception: z.string().nullable(), picked: z.string(), question: z.string() })
-        .nullable(),
-      personIds: z.array(z.string()),
-      skillId: z.string(),
-    })
+const groupSchema = z.object({
+  /** What they all chose. Null when they missed the same skill in different ways. */
+  choice: z
+    .object({ misconception: z.string().nullable(), picked: z.string(), question: z.string() })
     .nullable(),
+  personIds: z.array(z.string()),
+  skillId: z.string(),
+});
+
+const learningSchema = z.object({
+  /** Who needs a hand with the same thing and got no new practice since, the largest first. */
+  groups: z.array(groupSchema),
   /** By person, the skills they need a hand with. Nobody else is here. */
   needs: z.record(z.string(), z.array(z.string())),
   /** The skills of the unit the class is in, in the order it met them, each with the picture of a lesson that teaches it. */
@@ -203,7 +203,7 @@ export const seeClassLearning = defineSchoolRead({
     const personIds = enrollments.map(({ personId }) => personId);
 
     if (skillIds.length === 0 || personIds.length === 0) {
-      return { group: null, needs: {}, skills: [] };
+      return { groups: [], needs: {}, skills: [] };
     }
 
     const latest = await listLatestAnswers({
@@ -232,18 +232,23 @@ export const seeClassLearning = defineSchoolRead({
       (one) => !isHelped(one),
     );
 
-    const [group = null] = groups;
-
     const needs = findNeeds({ answers, groups }).filter(
       ({ answeredAt, personId }) => !isHelped({ answeredAt, personIds: [personId] }),
     );
 
-    const choice: GivenChoice | null = group?.choice
-      ? await readGivenChoice({ choice: group.choice, db })
-      : null;
+    const choices = await Promise.all(
+      groups.map(
+        async ({ choice }): Promise<GivenChoice | null> =>
+          choice && (await readGivenChoice({ choice, db })),
+      ),
+    );
 
     return {
-      group: group && { choice, personIds: group.personIds, skillId: group.skillId },
+      groups: groups.map(({ personIds: stuck, skillId }, index) => ({
+        choice: choices[index] ?? null,
+        personIds: stuck,
+        skillId,
+      })),
       needs: Object.fromEntries(
         [...Map.groupBy(needs, ({ personId }) => personId)].map(([personId, own]) => [
           personId,

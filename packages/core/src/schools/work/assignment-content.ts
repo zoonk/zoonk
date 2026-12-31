@@ -128,6 +128,7 @@ const readAloudSchema = z.strictObject({
 const fileSchema = z.strictObject({
   accepts: z.array(z.enum(FILE_ANSWERS)).min(1),
   prompt: z.string(),
+  texts: z.array(textToReadFirstSchema).default([]),
 });
 
 /** Its id and version say what's played. This is what its questions said when it was given. */

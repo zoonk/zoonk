@@ -1,11 +1,13 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
 import { canUseLibrary } from "@/lib/can-open";
+import { getClassKeysPath, getTimetablePath } from "@/lib/class-paths";
 import { getCurrentSchool } from "@/lib/current-school";
-import { getClassPath, getTimetablePath } from "@/lib/school-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { ClockIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Door, Doors } from "../look/doors";
@@ -42,6 +44,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
     facts.needsHelpers ||
     facts.needsHours ||
     facts.needsTeam ||
+    facts.studentLogins !== null ||
     facts.isChecking
   );
 }
@@ -99,6 +102,61 @@ async function listTeamJobs({
   ].filter((job) => job !== false);
 }
 
+/** What a teacher alone does so their students log in: ask for it, and then print their cards. */
+async function getLoginJob({
+  facts: { onlyClassId, studentLogins, students },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}): Promise<Job | false> {
+  const t = await getExtracted();
+  const action = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+
+  if (students === 0) {
+    return false;
+  }
+
+  return studentLogins === "cards"
+    ? {
+        action,
+        href: onlyClassId ? getClassKeysPath(onlyClassId) : "/classes",
+        kind: "loginCard",
+        label: t("Print their login cards"),
+      }
+    : {
+        action,
+        href: getSetupPath(schoolId, "students"),
+        kind: "loginCode",
+        label: t("Let your students log in"),
+      };
+}
+
+/** While a colleague or our team still has to say yes. */
+async function LoginsWaiting({
+  facts: { studentLogins },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}) {
+  const t = await getExtracted();
+
+  return (
+    (studentLogins === "colleague" || studentLogins === "checking") && (
+      <LearnLink
+        className="text-muted-foreground flex items-center gap-3 text-sm"
+        href={getSetupPath(schoolId, "students")}
+      >
+        <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+        {studentLogins === "colleague"
+          ? t("Your students can log in once your colleague answers and we check.")
+          : t("We’re checking. Your students can log in once it’s done.")}
+      </LearnLink>
+    )
+  );
+}
+
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
 export async function FirstDay({
   facts,
@@ -132,7 +190,10 @@ export async function FirstDay({
     );
   }
 
+  const logins = await getLoginJob({ facts, schoolId });
+
   const jobs: Job[] = [
+    facts.studentLogins === "cards" && logins,
     !facts.hasYear && {
       action: t({
         description: "[start-button] Opens the first step of setting a school up.",
@@ -168,6 +229,7 @@ export async function FirstDay({
       label: t("Bring your full list"),
     },
     ...(await listTeamJobs({ facts, schoolId })),
+    facts.studentLogins === "ask" && logins,
     facts.needsAgreement && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
@@ -197,6 +259,7 @@ export async function FirstDay({
           )}
         </Doors>
       )}
+      <LoginsWaiting facts={facts} schoolId={schoolId} />
       {facts.isChecking && (
         <p className="text-muted-foreground flex items-center gap-3 text-sm">
           <ClockIcon aria-hidden="true" className="size-4 shrink-0" />

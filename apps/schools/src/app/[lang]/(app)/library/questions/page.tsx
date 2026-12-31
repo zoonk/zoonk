@@ -1,5 +1,5 @@
-import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { LibraryListPage } from "@/components/library/library-list-page";
+import { CardsSkeleton } from "@/components/library/page-skeleton";
 import { QuestionShelfView } from "@/components/library/question-shelf";
 import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
@@ -17,7 +17,13 @@ type Search = Pick<PageProps<"/[lang]/library/questions">, "searchParams">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Question bank") };
+
+  return {
+    title: t({
+      description: "[question-label] The questions there are for a test.",
+      message: "Questions",
+    }),
+  };
 }
 
 async function Shelf({
@@ -40,6 +46,7 @@ async function Shelf({
   return (
     <QuestionShelfView
       gradeNames={getGradeNames({ language, place })}
+      languages={languages}
       shelf={{
         ...shelf,
         subjects: shelf.subjects.map(({ key, name }) => ({
@@ -57,9 +64,12 @@ export default async function QuestionBankPage({ searchParams }: Search) {
   return (
     <LibraryListPage
       can={canUseLibrary}
-      fallback={<LibraryRowsSkeleton />}
+      fallback={<CardsSkeleton />}
       next={getQuestionShelfPath()}
-      title={t("Question bank")}
+      title={t({
+        description: "[question-label] The questions there are for a test.",
+        message: "Questions",
+      })}
     >
       {({ school }) => <Shelf school={school} searchParams={searchParams} />}
     </LibraryListPage>

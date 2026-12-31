@@ -12,13 +12,14 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 
 /**
- * `next` is what's now or next, `needed` somebody who needs whoever is reading, `language` a language and `unwritten`
+ * `calm` has nothing to do in it, `next` is what's now or next, `needed` somebody who needs whoever is reading, `language` a language and `unwritten`
  * what nobody wrote yet. `alarm` is only a child nobody can find.
  */
-export type CoverGround = "alarm" | "language" | "needed" | "next" | "unwritten";
+export type CoverGround = "alarm" | "calm" | "language" | "needed" | "next" | "unwritten";
 
 const GROUNDS = {
   alarm: "attention",
+  calm: "neutral",
   language: "conversation",
   needed: "attention",
   next: "learn",
@@ -74,7 +75,7 @@ export function SchoolCover({
   /** Small, under the buttons. */
   note?: React.ReactNode;
   tag?: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
 }) {
   const isAlarm = ground === "alarm";
 
@@ -87,30 +88,28 @@ export function SchoolCover({
       {tag && <CoverTag>{tag}</CoverTag>}
       <CoverBody>
         <CoverTitle className={cn(isAlarm && ALARM_INK_CLASS)}>{title}</CoverTitle>
-        {(line || chip) && (
-          <div className="mt-1 flex min-h-9 items-center justify-between gap-3 @min-[32rem]/cover:min-h-0">
-            {line && (
-              <CoverLine className={cn("mt-0 min-h-0", isAlarm && ALARM_INK_CLASS)}>
-                {line}
-              </CoverLine>
-            )}
-            {chip && <span className="ms-auto shrink-0 @min-[32rem]/cover:hidden">{chip}</span>}
-          </div>
-        )}
-        {fields && <div className="mt-4 flex flex-wrap gap-2">{fields}</div>}
-        {(actions || chip) && (
-          <div
-            className={cn(
-              "flex flex-wrap items-center gap-x-3 *:data-[slot=cover-actions]:grow @min-[32rem]/cover:*:data-[slot=cover-actions]:grow-0",
-              !actions && "@max-[32rem]/cover:hidden",
-            )}
-          >
-            {actions && <CoverActions>{actions}</CoverActions>}
-            {chip && <span className="mt-5 hidden shrink-0 @min-[32rem]/cover:block">{chip}</span>}
-          </div>
-        )}
+        {/* The chip ends the line's row on a phone and the buttons' where there's room, so what's here is laid out once. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 @min-[32rem]/cover:flex @min-[32rem]/cover:flex-wrap">
+          {line && (
+            <CoverLine
+              className={cn(
+                "col-start-1 row-start-1 min-h-0 @min-[32rem]/cover:w-full @min-[32rem]/cover:max-w-none",
+                isAlarm && ALARM_INK_CLASS,
+              )}
+            >
+              {line}
+            </CoverLine>
+          )}
+          {fields && <div className="col-span-2 mt-4 flex w-full flex-wrap gap-2">{fields}</div>}
+          {actions && <CoverActions className="col-span-2">{actions}</CoverActions>}
+          {chip && (
+            <span className="col-start-2 row-start-1 mt-1 shrink-0 @min-[32rem]/cover:mt-5">
+              {chip}
+            </span>
+          )}
+        </div>
         {note && (
-          <div className="text-muted-foreground mt-3 text-center text-sm @min-[32rem]/cover:text-start">
+          <div className="text-muted-foreground mt-3 flex justify-center text-sm @min-[32rem]/cover:justify-start">
             {note}
           </div>
         )}

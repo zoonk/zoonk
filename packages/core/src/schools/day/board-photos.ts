@@ -9,8 +9,8 @@ import {
   defineSchoolRead,
   refuse,
 } from "../access/define-school-capability";
-import { letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
+import { takesBoardPhotos } from "../access/lets-in";
 import { getRoleAccess } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -94,7 +94,8 @@ async function isOwnBoard({
 
 /**
  * One more photo of what was on the board. `storeBoardPhoto` asks for it, and stores the photo where this says. The
- * device names each, so one sent twice is one. Where no student gets in nobody would see it, so none is kept.
+ * device names each, so one sent twice is one. Where no student gets in nobody would see it, so none is kept, and a
+ * teacher alone keeps none either: a child may be in it, and no school answers for that.
  */
 export const addBoardPhoto = defineSchoolChange({
   alsoChanges: ["learning"],
@@ -108,7 +109,7 @@ export const addBoardPhoto = defineSchoolChange({
   ) => {
     const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: false, now, school });
 
-    if (!letsStudentsIn(school) || !isOwn(classSubjectId)) {
+    if (!takesBoardPhotos(school) || !isOwn(classSubjectId)) {
       return refuse("notTheirs");
     }
 

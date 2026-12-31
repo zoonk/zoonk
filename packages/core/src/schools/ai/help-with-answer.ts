@@ -48,17 +48,20 @@ async function patchAnswer(
 
 /** Takes the one question a model gets about an answer. Null when it was already asked, or has no use. */
 async function claimHelp({
+  practiceId,
   help,
   schoolId,
   stepId,
   workId,
-}: Question & { help: Help; schoolId: string }): Promise<Claimed | null> {
+}: Question & { help: Help; schoolId: string; practiceId?: string }): Promise<Claimed | null> {
   return workInSchool(schoolId, async ({ db }) => {
     const held = await holdWork(db, workId);
 
     const answer = await db.query.workAnswers.findFirst({
       orderBy: { round: "desc" },
-      where: { questionKey: stepId, verdict: help === "verdict" ? "waiting" : "wrong", workId },
+      where: practiceId
+        ? { questionKey: stepId, submissionId: practiceId, verdict: "practice", workId }
+        : { questionKey: stepId, verdict: help === "verdict" ? "waiting" : "wrong", workId },
     });
 
     const { modelAskedAt } = answer ? readSavedAnswer(answer.answer) : {};
@@ -147,12 +150,13 @@ async function askWatched<Result>({
  */
 export function readWaitingAnswer({
   stepId,
+  practiceId,
   workId,
-}: Question): Promise<LessonStepCheckResult | null> {
+}: Question & { practiceId?: string }): Promise<LessonStepCheckResult | null> {
   return askAboutStudent({
     ask: async ({ schoolId }) => {
       const [claimed, screen] = await Promise.all([
-        claimHelp({ help: "verdict", schoolId, stepId, workId }),
+        claimHelp({ help: "verdict", practiceId, schoolId, stepId, workId }),
         loadScreen(stepId),
       ]);
 
@@ -192,7 +196,7 @@ export function readWaitingAnswer({
         const current = await db.query.workAnswers.findFirst({ where: { id: row.id } });
 
         // The teacher got to it first, and their word stands.
-        if (current?.verdict !== "waiting") {
+        if (current?.verdict !== (practiceId ? "practice" : "waiting")) {
           return false;
         }
 

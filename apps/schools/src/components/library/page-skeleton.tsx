@@ -1,20 +1,26 @@
+import { PictureCardSkeleton, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
 
-const ROWS = ["w-52", "w-40", "w-60", "w-32"];
+const CARDS = ["a", "b", "c", "d"];
+
+/** A shelf's place while it's read. */
+export function CardsSkeleton() {
+  return (
+    <PictureCards aria-hidden="true">
+      {CARDS.map((card) => (
+        <PictureCardSkeleton key={card} />
+      ))}
+    </PictureCards>
+  );
+}
 
 /** The frame of a page opened from the library while what's on it is read. */
 export function LibraryChildSkeleton({ back }: { back: { href: string; label: string } }) {
   return (
     <PlaceChildPage back={back} title={<PendingTitle />}>
-      <div aria-hidden="true" className="flex flex-col gap-6">
-        <Skeleton className="h-20 max-w-xl rounded-md" />
-        {ROWS.map((width) => (
-          <Skeleton className={`${width} h-4 rounded-sm`} key={width} />
-        ))}
-      </div>
+      <CardsSkeleton />
     </PlaceChildPage>
   );
 }
