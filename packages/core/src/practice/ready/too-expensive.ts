@@ -73,5 +73,6 @@ export const tooExpensive: ReadySituation = {
       "Being asked how much she can spend",
     ],
   },
+  picture: "price tag",
   team: "sales",
 };

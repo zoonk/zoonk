@@ -1,10 +1,12 @@
-import "server-only";
 import { foundRow } from "@zoonk/db";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import "server-only";
 import { searchByWords } from "@zoonk/utils/word-search";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { isLawIn, listNearSubjects, readLawName } from "../../requirements/laws-here";
 import { hasLessons, lawCards } from "../../requirements/requirements";
 import { type Reads } from "../access/open-door";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { type WayHere, getWayHere } from "../required/_utils/way-taught";
 import { toPlace, toReader } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
@@ -14,6 +16,7 @@ export type LawCourse = {
   cardId: string;
   /** Null where we have no course to give. */
   lessons: number | null;
+  picture: LessonIcon | null;
   taught: WayHere;
   title: string;
   /** Null until it's on the company's list. */
@@ -86,13 +89,20 @@ export async function findLawCourses(
   const [ours, trainings] = await Promise.all([
     findOurTrainings(undefined, cardIds),
     db.query.teamsTrainings.findMany({
-      columns: { cardId: true, id: true, lawPlace: true, lawSchedule: true, title: true },
+      columns: { ...PICTURED_TRAINING, id: true, lawPlace: true, lawSchedule: true, title: true },
       where: { cardId: { in: cardIds }, state: { ne: "retired" } },
     }),
   ]);
 
+  const trainingOf = (cardId: string) =>
+    trainings.find((training) => training.cardId === cardId) ?? null;
+
+  const pictureOf = await readPictures(
+    found.map(({ card }) => trainingOf(card.id) ?? { cardId: card.id, iconId: null }),
+  );
+
   const laws = found.flatMap(({ card, title }) => {
-    const training = trainings.find(({ cardId }) => cardId === card.id) ?? null;
+    const training = trainingOf(card.id);
     const taught = getWayHere(card, { ours, reader: toReader(company, { card, training }) });
 
     return training || mayAdd
@@ -100,6 +110,7 @@ export async function findLawCourses(
           {
             cardId: card.id,
             lessons: taught === "here" && hasLessons(card) ? card.lessons.length : null,
+            picture: pictureOf(training ?? { cardId: card.id, iconId: null }),
             taught,
             title: training?.title ?? title,
             trainingId: training?.id ?? null,

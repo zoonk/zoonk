@@ -1,13 +1,15 @@
-import "server-only";
 import { asc, db, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import "server-only";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { readPictures } from "../pictures/read-pictures";
 import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { measureCourses } from "../trainings/list-trainings";
 import { readRows } from "./_utils/month-rows";
@@ -22,6 +24,7 @@ export const describedThingSchema = z.object({
   isRequired: z.boolean(),
   lessons: z.int().nullable(),
   picked: z.string().nullable(),
+  picture: lessonIconSchema.nullable(),
   thing: pathThingSchema,
   whoName: z.string().nullable(),
 });
@@ -76,6 +79,8 @@ export async function describeRows<Row extends Pick<SavedRow, "thing">>(
     trainings.flatMap(({ editions }) => editions),
   );
 
+  const pictureOf = await readPictures([...trainings, ...situations]);
+
   return rows.map((row) => {
     const { thing } = row;
 
@@ -94,6 +99,7 @@ export async function describeRows<Row extends Pick<SavedRow, "thing">>(
       isRequired: Boolean(training?.cardId),
       lessons: sizes.get(training?.editions[0]?.courseId ?? "") ?? null,
       picked: training?.title ?? situation?.title ?? null,
+      picture: pictureOf(training, situation),
       whoName: people.find((person) => person.id === who)?.name ?? null,
     };
   });

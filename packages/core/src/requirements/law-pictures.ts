@@ -1,0 +1,78 @@
+import { type Requirement } from "./requirement-contract";
+
+type Subject = Requirement["subject"];
+
+/**
+ * The library's picture for what each law's training is about, the same in every place. Two subjects somebody sees
+ * side by side never share one, and none shows harm done to a person.
+ */
+const LAW_PICTURES = {
+  aiAtWork: "robot",
+  aiOversight: "eye",
+  airborneInfections: "virus",
+  alcohol: "beer mug",
+  asbestos: "roof",
+  bloodAndNeedles: "syringe",
+  callCenter: "headphones",
+  cardPayments: "payment terminal",
+  careWork: "helping hand",
+  checkout: "cash register",
+  chemicals: "flask",
+  childProtection: "umbrella",
+  childcare: "baby rattle",
+  childrensFirstAid: "bandage",
+  cleanersHarassment: "bucket",
+  committeeTimeOff: "meeting table",
+  confinedSpaces: "tunnel",
+  construction: "construction site",
+  corruption: "envelope",
+  customerData: "credit card",
+  cyberDirectors: "server rack",
+  dangerousGoods: "gas cylinder",
+  deskWork: "computer monitor",
+  disabilityAwareness: "wheelchair symbol",
+  electricity: "lightning bolt",
+  equalPay: "paycheck",
+  equalTreatment: "handshake",
+  fairHiring: "application form",
+  fire: "fire extinguisher",
+  firstAid: "medical cross",
+  food: "cooking pot",
+  forklifts: "forklift",
+  fraud: "magnifying glass",
+  fuel: "gas pump",
+  guarding: "police badge",
+  harassment: "balance scale",
+  healthPrivacy: "medical certificate",
+  healthPrivacyTexas: "stethoscope",
+  healthViolence: "hospital",
+  heat: "thermometer",
+  heights: "ladder",
+  hotelTrafficking: "hotel bed",
+  jobSafety: "warning triangle",
+  lgbtiEquality: "friendship bracelet",
+  lifting: "crate",
+  loneWorkers: "flashlight",
+  machines: "gear",
+  moneyLaundering: "banknote",
+  motorcycleCouriers: "motorcycle",
+  noise: "ear",
+  phishing: "laptop",
+  preventiveHealth: "heart shape",
+  protectiveEquipment: "work glove",
+  safetyBasics: "traffic cone",
+  safetyCommittee: "hard hat",
+  sexualViolence: "shield",
+  shopViolence: "storefront",
+  staffRepresentatives: "ballot box",
+  switchingOff: "crescent moon",
+  tippedStaff: "stacked coins",
+  vibration: "power drill",
+  womenAtRisk: "lifebuoy",
+  workViolence: "siren",
+  yearlyTraining: "calendar",
+} as const satisfies Record<Subject, string>;
+
+export function getLawPicture({ subject }: Pick<Requirement, "subject">): string {
+  return LAW_PICTURES[subject];
+}
