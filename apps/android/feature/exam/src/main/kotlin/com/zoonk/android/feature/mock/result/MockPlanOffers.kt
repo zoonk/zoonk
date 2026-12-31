@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.mock.result
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -149,22 +151,19 @@ internal fun PlanStep(
     } else if (pending) {
         MeterSkeleton()
     }
-    movedTopics?.let { MovedTopics(it, showTitle = !movedIsTitle) }
+    if (movedTopics != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (!movedIsTitle) PlanTitle(stringResource(R.string.mock_result_plan_moved))
+            MovedTopics(movedTopics)
+        }
+    }
     if (adapt != null) PlanChange(adapt, offers, showTitle = prepared || movedTopics != null)
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
 @Composable
-internal fun MovedTopics(
-    topics: List<String>,
-    showTitle: Boolean = true,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (showTitle) Text(stringResource(R.string.mock_result_plan_moved), style = MaterialTheme.typography.bodyMedium)
-        topics.take(TOPICS_NAMED).forEach {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
+internal fun MovedTopics(topics: List<String>) {
+    TopicRows(topics.take(TOPICS_NAMED), R.drawable.ic_arrow_upward, tint = MaterialTheme.colorScheme.tertiary)
 }
 
 /** A readout's place while its value is still being measured: the line it takes, about half as wide. */
@@ -227,21 +226,30 @@ internal fun PlanChange(
         offers.answer?.let { OfferStatus(it) }
         if (offers.isOpen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (showTitle) Text(offerTitle(adapt), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                SkipRows(adapt.skip.topics)
+                if (showTitle) PlanTitle(offerTitle(adapt))
+                TopicRows(adapt.skip.topics, R.drawable.ic_remove, tint = MaterialTheme.zoonk.warning)
                 answers?.invoke()
             }
         }
     }
 }
 
-/** Main's `SkipRows`: each topic the offer would skip, marked with an amber minus. */
 @Composable
-private fun SkipRows(topics: List<String>) {
+private fun PlanTitle(title: String) {
+    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+}
+
+/** Main's `TopicRows`: topics the plan would skip, marked with a minus, or that now come sooner, with an arrow. */
+@Composable
+private fun TopicRows(
+    topics: List<String>,
+    @DrawableRes icon: Int,
+    tint: Color,
+) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         topics.forEachIndexed { index, topic ->
             if (index > 0) ListDivider()
-            ListRow(headline = { Text(topic) }, leading = { MarkIcon(R.drawable.ic_remove, tint = MaterialTheme.zoonk.warning) })
+            ListRow(headline = { Text(topic) }, leading = { MarkIcon(icon, tint = tint) })
         }
     }
 }

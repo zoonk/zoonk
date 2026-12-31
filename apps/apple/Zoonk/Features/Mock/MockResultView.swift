@@ -295,7 +295,7 @@ struct MockResultView: View {
   @ViewBuilder
   /// Main's `MockPlanStep` on a phone: one step, titled by the preparation it measured, else the
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
-  /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
+  /// aside: the preparation, the moved topics and the question, each in a section of its own.
   /// While the mock settles, the readout's place holds still with "Your preparation" in it, and the
   /// question is already there, its answers waiting until they can be pressed.
   private func planSections(answersInBar: Bool) -> some View {
@@ -347,12 +347,16 @@ struct MockResultView: View {
         }
       }
 
-      if moved != nil || skip != nil {
+      if let moved {
         Section {
-          if let moved {
-            MockMovedTopics(topics: moved, showsTitle: true)
-          }
+          MockMovedTopics(topics: moved, showsTitle: false)
+        } header: {
+          SectionTitle(MockPlanWords.moved)
+        }
+      }
 
+      if skip != nil {
+        Section {
           skip
         } header: {
           SectionTitle(MockPlanWords.plan)
@@ -1284,24 +1288,53 @@ private enum MockPlanWords {
   }
 }
 
-/// The topics the plan moved earlier when the mock finished, each on its own line; they ask nothing
-/// of the learner. Their title is the step's own on a phone without a preparation readout.
+/// The topics the plan moved earlier when the mock finished; they ask nothing of the learner. Their
+/// title is the step's own on a phone without a preparation readout, and the section's elsewhere.
 private struct MockMovedTopics: View {
   let topics: [String]
   let showsTitle: Bool
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      if showsTitle {
-        MockPlanWords.moved.typeStyle(.body.weight(.semibold))
-      }
-
-      ForEach(Array(topics.prefix(3).enumerated()), id: \.offset) { _, topic in
-        Text(verbatim: topic).foregroundStyle(.mutedForeground)
-      }
+    if showsTitle {
+      MockPlanTitle(MockPlanWords.moved)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityElement(children: .combine)
+
+    ForEach(Array(topics.prefix(3).enumerated()), id: \.offset) { _, topic in
+      MockTopicRow(topic: topic, symbol: "arrow.up", tint: .success)
+    }
+  }
+}
+
+private struct MockPlanTitle: View {
+  let title: Text
+
+  init(_ title: Text) {
+    self.title = title
+  }
+
+  var body: some View {
+    title
+      .typeStyle(.rowTitle.weight(.semibold))
+      .accessibilityAddTraits(.isHeader)
+      .layoutSectionText(title)
+      .listRowSeparator(.hidden)
+  }
+}
+
+/// Main's `TopicRows`: a topic the plan would skip, marked with a minus, or one that now comes
+/// sooner, with an arrow.
+private struct MockTopicRow: View {
+  let topic: String
+  let symbol: String
+  let tint: Color
+
+  var body: some View {
+    ListRow(Text(verbatim: topic)) {
+      Image(systemName: symbol)
+        .typeStyle(.rowTitle)
+        .accessibilityHidden(true)
+        .foregroundStyle(tint)
+    }
   }
 }
 
@@ -1527,24 +1560,13 @@ private struct MockSkipRows: View {
   var body: some View {
     Group {
       if answers.isAsking(adapt) {
-        let title = Text(
-          "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
-          comment: "Offer to take lessons the mock exam showed the learner knows off the plan"
-        )
-
-        title
-          .typeStyle(.rowTitle.weight(.semibold))
-          .accessibilityAddTraits(.isHeader)
-          .layoutSectionText(title)
-          .listRowSeparator(.hidden)
+        MockPlanTitle(
+          Text(
+            "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
+            comment: "Offer to take lessons the mock exam showed the learner knows off the plan"))
 
         ForEach(adapt.skip.topics, id: \.self) { topic in
-          ListRow(Text(topic)) {
-            Image(systemName: "minus")
-              .typeStyle(.rowTitle)
-              .accessibilityHidden(true)
-              .foregroundStyle(Color.warning)
-          }
+          MockTopicRow(topic: topic, symbol: "minus", tint: .warning)
         }
 
         if answers.answer == .failed {
