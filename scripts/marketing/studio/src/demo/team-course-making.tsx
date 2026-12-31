@@ -1,7 +1,7 @@
 "use client";
 
 import { BOX_CLASSES } from "@/components/app/box-link";
-import { CourseDraft as Draft, type SeenTraining } from "@/components/courses/course-draft";
+import { CourseDraft as Draft, type SeenTraining } from "@/components/courses/seen-training";
 import { CourseMenu } from "@/components/courses/course-menu";
 import { DraftBar } from "@/components/courses/draft-bar";
 import { useNeedWords } from "@/components/courses/need-words";
