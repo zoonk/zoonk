@@ -6,7 +6,7 @@ import { findLetter } from "@zoonk/core/schools/places/level-letters";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CircleAlertIcon, ClockIcon, InboxIcon } from "lucide-react";
+import { ClockIcon, InboxIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useMarkText } from "./mark-text";
@@ -21,11 +21,7 @@ function EmptyMark({ cell: { isAsked, state } }: { cell: Cell }) {
     return <InboxIcon aria-hidden="true" className="size-4" />;
   }
 
-  return isAsked ? (
-    <ClockIcon aria-hidden="true" className="text-muted-foreground size-4" />
-  ) : (
-    <CircleAlertIcon aria-hidden="true" className="text-warning size-4" />
-  );
+  return isAsked ? <ClockIcon aria-hidden="true" className="text-muted-foreground size-4" /> : null;
 }
 
 function useStateWords(): (cell: Cell) => string | null {
@@ -92,14 +88,14 @@ export function ShownMark({
     <button
       aria-haspopup="dialog"
       aria-label={[label, text, said].filter(Boolean).join(", ")}
-      className="mark-shown mark-box w-full"
+      className={cn("mark-shown mark-box w-full", getGround(cell))}
       onClick={onOpen}
       type="button"
     >
       {inside}
     </button>
   ) : (
-    <span className="mark-shown">{inside}</span>
+    <span className={cn("mark-shown rounded-md", getGround(cell))}>{inside}</span>
   );
 }
 
@@ -108,6 +104,10 @@ const OVER_BOX = "pointer-events-none absolute inset-y-0 inset-e-3 flex items-ce
 
 /** A mark nobody typed yet shows where to. One that's typed, or that somebody owes, already says enough. */
 function getGround({ state }: Cell): string | false {
+  if (state === "missing") {
+    return "bg-warning/15 border-warning border border-dashed";
+  }
+
   return state === "notYet" && "bg-muted/60";
 }
 

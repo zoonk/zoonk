@@ -9,17 +9,18 @@ type Props = {
   children: React.ReactNode;
   /** The one a wide screen opens before anything is picked. */
   isFirst?: boolean;
+  inside?: readonly string[];
   setting: string;
 };
 
-function MarkedLink({ children, isFirst = false, setting }: Props) {
+function MarkedLink({ children, isFirst = false, inside, setting }: Props) {
   const picked = useSelectedLayoutSegment();
   const isBeside = useSideColumn("place");
   const isOpenByItself = picked === null && isBeside && isFirst;
 
   return (
     <ListRowLink
-      current={isOpenByItself || picked === setting}
+      current={isOpenByItself || picked === setting || Boolean(picked && inside?.includes(picked))}
       // Its own address would open another copy, and lose what somebody just typed in this one.
       href={isOpenByItself ? "/settings" : `/settings/${setting}`}
     >

@@ -14,7 +14,7 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Plan and billing") };
+  return { title: t("Plan") };
 }
 
 async function Plan({ schoolId }: { schoolId: string }) {
@@ -40,7 +40,7 @@ export default async function ContractPage() {
           })}
         </LearnLink>
       )}
-      title={t("Plan and billing")}
+      title={t("Plan")}
     >
       <Suspense fallback={<ContractViewSkeleton />}>
         <SchoolOnly can={canSeeContract} next="/settings/contract">

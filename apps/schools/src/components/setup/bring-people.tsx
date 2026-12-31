@@ -3,6 +3,7 @@
 import { DropFile } from "@/components/app/drop-file";
 import { bringListAction, saveImportAction } from "@/lib/setup-actions";
 import { getFoundPath } from "@/lib/setup-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -12,9 +13,10 @@ import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { safeAsync } from "@zoonk/utils/error";
-import { ClipboardPasteIcon, FileSpreadsheetIcon, FileTextIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
+import { Door, Doors } from "../look/doors";
+import { StepBack } from "./step-back";
 import { StepPage, type StepSchool } from "./step-page";
 import { useImportChange } from "./use-import-change";
 
@@ -88,6 +90,48 @@ function ExampleClass({
   );
 }
 
+function ListFile({
+  bring,
+  isReading,
+  pdf,
+}: {
+  bring: (file: File) => void;
+  isReading: boolean;
+  pdf: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <DropFile busy={isReading} onDrop={bring}>
+      {isReading ? (
+        <>
+          <Spinner aria-hidden="true" className="size-6" />
+          <span role="status">{t("Reading your list…")}</span>
+        </>
+      ) : (
+        <>
+          <span className="text-lead font-medium pointer-coarse:hidden">
+            {t("Drop your list here")}
+          </span>
+          <FileButton
+            accept={pdf ? ".pdf" : ACCEPT}
+            onChange={(event) => {
+              const [file] = event.target.files ?? [];
+              event.target.value = "";
+
+              if (file) {
+                bring(file);
+              }
+            }}
+          >
+            {t("Choose a file")}
+          </FileButton>
+        </>
+      )}
+    </DropFile>
+  );
+}
+
 export function BringPeople({
   alone,
   exampleClass,
@@ -104,6 +148,8 @@ export function BringPeople({
   const t = useExtracted();
   const router = useRouter();
   const toWords = useFailureWords();
+  const form = useId();
+  const [mode, setMode] = useState<"names" | "spreadsheet" | "pdf" | null>(null);
   const [typed, setTyped] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
   const [isReading, startTransition] = useTransition();
@@ -131,104 +177,122 @@ export function BringPeople({
     });
   }
 
-  const paste = (
-    <form
-      className="flex flex-col items-start gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-
-        if (typed.trim() && !isReading) {
-          bring(typed);
+  const back = (
+    <StepBack
+      onBack={() => {
+        if (!isReading) {
+          setMode(null);
+          setFailure(null);
         }
       }}
-    >
-      <Textarea
-        aria-label={t("Names, one on each line")}
-        autoFocus={alone}
-        className="max-h-80 min-h-32"
-        disabled={isReading}
-        onChange={(event) => setTyped(event.target.value)}
-        placeholder={t({
-          description: "An example of names typed one on each line. Keep the line breaks.",
-          message: "Ava\nBen\nCamila",
-        })}
-        spellCheck={false}
-        value={typed}
-      />
-      <Button busy={isReading && typed !== ""} disabled={!typed.trim()} type="submit">
-        {t("Use these names")}
-      </Button>
-    </form>
+    />
+  );
+
+  const error = failure && <ChangeSaveError expected>{failure}</ChangeSaveError>;
+
+  if (mode === "names") {
+    return (
+      <StepPage
+        start={back}
+        school={school}
+        picture="writing"
+        title={alone ? t("Who’s in your class?") : t("Type or paste names")}
+        bar={
+          <BottomBar>
+            <EnterButton busy={isReading} disabled={!typed.trim()} form={form} type="submit">
+              {t("Use these names")}
+            </EnterButton>
+          </BottomBar>
+        }
+      >
+        <form
+          id={form}
+          className="flex flex-col items-start gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+
+            if (typed.trim() && !isReading) {
+              bring(typed);
+            }
+          }}
+        >
+          <Textarea
+            aria-label={t("Names, one on each line")}
+            autoFocus
+            className="max-h-80 min-h-32"
+            disabled={isReading}
+            onChange={(event) => setTyped(event.target.value)}
+            placeholder={t({
+              description: "An example of names typed one on each line. Keep the line breaks.",
+              message: "Ava\nBen\nCamila",
+            })}
+            spellCheck={false}
+            value={typed}
+          />
+        </form>
+        {error}
+      </StepPage>
+    );
+  }
+
+  if (mode) {
+    const pdf = mode === "pdf";
+
+    return (
+      <StepPage
+        start={back}
+        school={school}
+        picture={pdf ? "worksheet" : "grades"}
+        title={pdf ? t("Choose a PDF") : t("Choose a spreadsheet")}
+      >
+        <ListFile bring={bring} isReading={isReading} pdf={pdf} /> {error}
+      </StepPage>
+    );
+  }
+
+  const names = (
+    <Door
+      kind="writing"
+      title={t("Type or paste names")}
+      open={{ onClick: () => setMode("names") }}
+    />
   );
 
   return (
     <StepPage
+      picture={null}
+      wide
+      school={school}
+      title={t("Where are your classes now?")}
       bar={
         <BottomBar>
           <BottomBarActions
+            stackSecondary
             secondary={
-              <LearnLink
-                className={buttonVariants({ size: "xl", variant: "outline" })}
-                href="/today"
-              >
+              <LearnLink className={buttonVariants({ size: "xl", variant: "ghost" })} href="/today">
                 {t({
                   description: "Goes on without bringing the list of students yet.",
                   message: "Not now",
                 })}
               </LearnLink>
             }
-            stackSecondary
           >
             <ExampleClass disabled={isReading} grade={exampleClass} schoolId={schoolId} />
           </BottomBarActions>
         </BottomBar>
       }
-      school={school}
-      title={alone ? t("Who’s in your class?") : t("Bring your students")}
     >
-      {alone && paste}
-      <DropFile busy={isReading} onDrop={bring}>
-        {isReading ? (
-          <>
-            <Spinner aria-hidden="true" className="size-6" />
-            <span className="font-medium" role="status">
-              {t("Reading your list…")}
-            </span>
-          </>
-        ) : (
-          <>
-            <UploadIcon aria-hidden="true" className="size-6" />
-            <span className="text-lead font-medium pointer-coarse:hidden">
-              {t("Drop any list")}
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground flex items-center gap-4">
-              <FileSpreadsheetIcon className="size-5" />
-              <FileTextIcon className="size-5" />
-              <ClipboardPasteIcon className="size-5" />
-            </span>
-            <FileButton
-              accept={ACCEPT}
-              onChange={(event) => {
-                const [file] = event.target.files ?? [];
-                event.target.value = "";
-
-                if (file) {
-                  bring(file);
-                }
-              }}
-            >
-              {t("Choose a file")}
-            </FileButton>
-          </>
-        )}
-      </DropFile>
-      {failure && <ChangeSaveError expected>{failure}</ChangeSaveError>}
-      {!alone && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold">{t("Or paste it")}</h2>
-          {paste}
-        </section>
-      )}
+      <Doors>
+        {alone && names}
+        <Door
+          kind="grades"
+          title={t("A spreadsheet")}
+          open={{ onClick: () => setMode("spreadsheet") }}
+        />
+        {!alone && names}
+        <Door kind="worksheet" title={t("A PDF")} open={{ onClick: () => setMode("pdf") }} />
+        <Door kind="talk" title={t("Duolingo")} open={{ href: "/classes/duolingo" }} />
+      </Doors>
     </StepPage>
   );
 }

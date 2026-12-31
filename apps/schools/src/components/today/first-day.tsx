@@ -1,53 +1,32 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
+import { canUseLibrary } from "@/lib/can-open";
+import { getCurrentSchool } from "@/lib/current-school";
 import { getClassPath, getTimetablePath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookOpenIcon,
-  CalendarClockIcon,
-  CalendarPlusIcon,
-  ClockIcon,
-  FileTextIcon,
-  HeartHandshakeIcon,
-  type LucideIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  UserPlusIcon,
-  UsersIcon,
-} from "lucide-react";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { ClockIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { Door, Doors } from "../look/doors";
+import { type PictureKind, getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 
-type Job = { action: string; href: string; icon: LucideIcon; label: string };
+type Job = { action: string; href: string; kind: PictureKind; label: string };
 
-function NextJob({ action, href, icon: Icon, label }: Job) {
+function NextJob({ action, href, kind, label }: Job) {
   return (
-    <div
-      className={cn(
-        SURFACE_CLASS,
-        "flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7",
-      )}
-    >
-      <div className="flex items-center gap-4">
-        <Icon aria-hidden="true" className="size-6 shrink-0" />
-        <h2 className="text-section">{label}</h2>
-      </div>
-      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
-      <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
-        {action}
-      </LearnLink>
-    </div>
+    <CoverShelf>
+      <SchoolCover
+        picture={getKindPicture(kind)}
+        title={label}
+        actions={
+          <EnterLink size="lg" href={href}>
+            {action}
+          </EnterLink>
+        }
+      />
+    </CoverShelf>
   );
 }
 
@@ -96,30 +75,26 @@ async function listTeamJobs({
         message: "Invite",
       }),
       href: "/people?show=staff&invite=1",
-      icon: UserPlusIcon,
+      kind: "helpers" as const,
       label: t("Invite your teachers"),
     },
     needsHours && {
       action: open,
       href: onlyClassId ? getHoursPath(onlyClassId) : "/classes",
-      icon: CalendarClockIcon,
-      label: isSolo
-        ? t("Say when your classes meet")
-        : t("Say when your classes meet, and who teaches them"),
+      kind: "hours" as const,
+      label: isSolo ? t("Set class times") : t("Set teachers and class times"),
     },
     needsHelpers && {
       action: t("Pick them"),
       href: "/settings/talk",
-      icon: HeartHandshakeIcon,
-      label: t("Pick two people students can ask for. Students log in only after that."),
+      kind: "askAdult" as const,
+      label: t("Choose two people students can ask for help"),
     },
     needsCurriculum && {
       action: open,
       href: canPick ? "/settings/grading/curriculum" : "/settings/grading/bring",
-      icon: BookOpenIcon,
-      label: canPick
-        ? t("Pick the curriculum your lessons follow")
-        : t("Bring your own curriculum"),
+      kind: "lesson" as const,
+      label: canPick ? t("Choose a curriculum") : t("Bring your own curriculum"),
     },
   ].filter((job) => job !== false);
 }
@@ -145,7 +120,7 @@ export async function FirstDay({
           message: "Pick a plan",
         })}
         href="/settings/contract"
-        icon={SparklesIcon}
+        kind="bill"
         label={
           {
             plan: t("Your plan ended. Everything is still here."),
@@ -164,13 +139,13 @@ export async function FirstDay({
         message: "Start",
       }),
       href: getSetupPath(schoolId),
-      icon: FileTextIcon,
-      label: t("Check how your school works"),
+      kind: "school" as const,
+      label: t("Check the school year"),
     },
     facts.isYearOver && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: "/settings/year",
-      icon: CalendarPlusIcon,
+      kind: "plan" as const,
       label: t("Get the next school year ready"),
     },
     facts.students === 0 &&
@@ -180,7 +155,7 @@ export async function FirstDay({
           message: "Bring a list",
         }),
         href: getSetupPath(schoolId, "people"),
-        icon: UsersIcon,
+        kind: "wall" as const,
         label: t("Bring your students"),
       },
     facts.needsRest && {
@@ -189,15 +164,15 @@ export async function FirstDay({
         message: "Bring a list",
       }),
       href: getSetupPath(schoolId, "people"),
-      icon: UsersIcon,
-      label: t("Your school is confirmed. Bring your whole list."),
+      kind: "wall" as const,
+      label: t("Bring your full list"),
     },
     ...(await listTeamJobs({ facts, schoolId })),
     facts.needsAgreement && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
-      icon: ShieldCheckIcon,
-      label: t("Confirm your school. Students log in only after that."),
+      kind: "records" as const,
+      label: t("Confirm your school"),
     },
   ].filter((job) => job !== false);
 
@@ -207,25 +182,20 @@ export async function FirstDay({
   const first = canWait ? undefined : jobs[0];
   const later = canWait ? jobs : jobs.slice(1);
 
+  const library = await canExplore(facts, isBusy);
+
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       {first && <NextJob {...first} />}
-      {later.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("When you’re ready")}</PageSectionTitle>
-          <ListGroup>
-            {later.map((job) => (
-              <ListRowLink href={job.href} key={job.href}>
-                <ListRowIcon>
-                  <job.icon aria-hidden="true" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{job.label}</ListRowTitle>
-                </ListRowContent>
-              </ListRowLink>
-            ))}
-          </ListGroup>
-        </PageSection>
+      {(later.length > 0 || library) && (
+        <Doors>
+          {later.map((job) => (
+            <Door key={job.href} title={job.label} kind={job.kind} open={{ href: job.href }} />
+          ))}
+          {library && (
+            <Door kind="library" title={t("Explore lessons")} open={{ href: "/library" }} />
+          )}
+        </Doors>
       )}
       {facts.isChecking && (
         <p className="text-muted-foreground flex items-center gap-3 text-sm">
@@ -237,4 +207,10 @@ export async function FirstDay({
       )}
     </div>
   );
+}
+
+async function canExplore(facts: FirstDayFacts, isBusy: boolean) {
+  if (facts.students === 0 || isBusy || facts.isYearOver) {return false;}
+  const current = await getCurrentSchool();
+  return current && canUseLibrary(current.areas, current.school);
 }
