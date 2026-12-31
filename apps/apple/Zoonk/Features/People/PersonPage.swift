@@ -216,7 +216,9 @@ struct PersonPlaces<Place: ExperiencePlace>: View {
   var body: some View {
     ForEach(places, id: \.roles.first?.id) { place in
       ForEach(place.roles, id: \.id) { role in
-        PersonRole(role, at: place) { open(place, role, $0) }
+        PersonRole(role, at: place, opensList: role.id == places.first?.roles.first?.id) {
+          open(place, role, $0)
+        }
       }
     }
   }
@@ -232,8 +234,9 @@ struct PersonRole: View {
   @ScaledMetric(relativeTo: .callout) private var titleMark = 14.0
 
   init<Place: ExperiencePlace>(
-    _ role: Place.Role, at place: Place, open: @escaping (String?) -> Void
+    _ role: Place.Role, at place: Place, opensList: Bool, open: @escaping (String?) -> Void
   ) {
+    self.opensList = opensList
     title = role.title
     line = role.line
     self.place = place.name
@@ -256,6 +259,8 @@ struct PersonRole: View {
   let brand: PeopleSchema.ProfileBrand?
   let start: Int?
   let end: Int?
+  /// Under the tabs or a title, with no job over it.
+  let opensList: Bool
   /// Of the jobs there, which the place's name is over once.
   let isFirst: Bool
   let isLast: Bool
@@ -283,9 +288,15 @@ struct PersonRole: View {
       }
     }
     .listBlock()
-    .rowInsets(.top, (isFirst ? gapBetween : gapInside) / 2)
+    .rowInsets(.top, roomOver)
     .rowInsets(.bottom, (isLast ? gapBetween : gapInside) / 2)
     .listRowSeparator(.hidden)
+  }
+
+  /// One's own list starts where a visitor's does: its wider gaps are room to press between jobs.
+  private var roomOver: CGFloat {
+    if opensList { return listSectionGap / 2 }
+    return (isFirst ? gapBetween : gapInside) / 2
   }
 
   /// Between two jobs at one place.
