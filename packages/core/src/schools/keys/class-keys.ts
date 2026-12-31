@@ -60,6 +60,7 @@ const keyStudentSchema = z.object({
   isLockedOut: z.boolean(),
   name: z.string(),
   number: z.number().nullable(),
+  personId: z.string(),
   way: z.enum(["card", "pictures"]),
 });
 
@@ -102,7 +103,7 @@ export const seeClassKeys = defineSchoolRead({
       code: code ? deriveCode(code) : null,
       missing: findMissing({ isClosed: schoolClass.year.state === "closed", school }),
       school,
-      students: students.map(({ emails, gradeKey, id, number, person }) => {
+      students: students.map(({ emails, gradeKey, id, number, person, personId }) => {
         const way = getSignInWay({ gradeKey, school });
         const own = keys.filter(({ enrollmentId, kind }) => enrollmentId === id && kind === way);
 
@@ -115,6 +116,7 @@ export const seeClassKeys = defineSchoolRead({
             own.every(({ stoppedAt }) => stoppedAt !== null),
           name: getFullName(person),
           number,
+          personId,
           way,
         };
       }),

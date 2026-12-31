@@ -1,20 +1,23 @@
 "use client";
 
-import { getSchoolSubject } from "@/lib/school-subject";
 import { type TimetableRow } from "@zoonk/core/schools/classes/class-timetable";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { getSubjectPicture } from "../look/kind-stickers";
 import { type SubjectView } from "./class-setup-view";
 
 const NOTHING = "";
 const DASH = "–";
+const PICTURE_SIZE = 96;
 
 type Day = { day: number; name: string };
 
 /** Typed on a computer and picked on a phone, where the browser's own clock is a tap on it. */
-const TIME_CLASS = "w-fit px-2 tabular-nums [&::-webkit-calendar-picker-indicator]:hidden";
+const TIME_CLASS =
+  "w-full px-0 text-center text-xs tabular-nums max-lg:h-7 max-lg:border-transparent max-lg:shadow-none lg:w-fit lg:px-2 lg:text-sm [&::-webkit-calendar-picker-indicator]:hidden";
 
 /** One time of one day: the subject there, and every other to pick from. */
 function SubjectCell({
@@ -33,12 +36,24 @@ function SubjectCell({
   return (
     <div
       className={cn(
-        "has-[select:focus-visible]:ring-ring/50 relative flex h-11 items-center gap-2 rounded-lg px-2.5 transition-colors has-[select:focus-visible]:ring-[3px]",
-        subject ? "bg-muted hover:bg-muted/70" : "hover:bg-muted border border-dashed",
+        "has-[select:focus-visible]:ring-ring/50 relative flex h-15 items-center justify-center gap-3 rounded-lg transition-colors has-[select:focus-visible]:ring-[3px] lg:h-16 lg:justify-start lg:px-3",
+        subject ? "bg-muted/70 hover:bg-muted" : "hover:bg-muted border-input border border-dashed",
       )}
     >
-      {subject && <SubjectGlyph subject={getSchoolSubject(subject.key)} />}
-      <span className="truncate text-sm">{subject?.name}</span>
+      {subject ? (
+        <LessonPicture
+          className="size-9 shrink-0 lg:size-10"
+          picture={getSubjectPicture({ subjectKey: subject.key })}
+          size={PICTURE_SIZE}
+        />
+      ) : (
+        <PlusIcon aria-hidden="true" className="text-muted-foreground size-4 lg:mx-auto" />
+      )}
+      {subject && (
+        <span className="long-words line-clamp-2 min-w-0 text-sm leading-4.5 font-medium max-lg:hidden">
+          {subject.name}
+        </span>
+      )}
       <select
         aria-label={label}
         className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
@@ -66,7 +81,7 @@ function TimeBoxes({
   const t = useExtracted();
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-col items-center lg:flex-row lg:gap-1">
       <Input
         aria-label={t({ description: "The hour a lesson starts.", message: "Starts" })}
         className={TIME_CLASS}
@@ -74,7 +89,7 @@ function TimeBoxes({
         type="time"
         value={starts}
       />
-      <span aria-hidden="true" className="text-muted-foreground">
+      <span aria-hidden="true" className="text-muted-foreground max-lg:hidden">
         {DASH}
       </span>
       <Input
@@ -89,7 +104,7 @@ function TimeBoxes({
   );
 }
 
-/** The days across and the times down. On a phone the times stay while the days go by. */
+/** The days across and the times down, all of it in sight on a phone too, where a subject is its picture. */
 export function TimetableTable({
   days,
   label,
@@ -109,22 +124,18 @@ export function TimetableTable({
     onChange(rows.map((row, index) => (index === at ? { ...row, ...next } : row)));
 
   return (
-    <div
-      aria-label={label}
-      className="scroll-fade-x -mx-(--page-gutter) overflow-x-auto px-(--page-gutter) [--scroll-fade-s-size:0px]"
-      role="group"
-    >
+    <div aria-label={label} role="group">
       <table className="w-full table-fixed border-separate border-spacing-0">
         <thead>
           <tr>
-            <th className="bg-background sticky inset-s-0 z-10 w-38 sm:w-52" scope="col">
+            <th className="w-13 lg:w-52" scope="col">
               <span className="sr-only">
                 {t({ description: "The hours of a class's lessons.", message: "Time" })}
               </span>
             </th>
             {days.map(({ day, name }) => (
               <th
-                className="text-muted-foreground w-34 px-1 pb-2 text-start text-sm font-medium lg:w-auto"
+                className="text-muted-foreground px-0.5 pb-2 text-center text-xs font-medium lg:px-1 lg:text-start lg:text-sm"
                 key={day}
                 scope="col"
               >
@@ -137,14 +148,11 @@ export function TimetableTable({
           {rows.map((row, at) => (
             // oxlint-disable-next-line react/no-array-index-key -- Two lines may share a time, and none moves.
             <tr key={at}>
-              <th
-                className="bg-background sticky inset-s-0 z-10 py-1 pe-3 text-start font-normal"
-                scope="row"
-              >
+              <th className="py-0.5 pe-1 text-start font-normal lg:py-1 lg:pe-3" scope="row">
                 <TimeBoxes onChange={(time) => change(at, time)} row={row} />
               </th>
               {days.map(({ day, name }) => (
-                <td className="p-1" key={day}>
+                <td className="p-0.5 lg:p-1" key={day}>
                   <SubjectCell
                     label={`${name} ${row.starts}`}
                     onPick={(subjectId) =>

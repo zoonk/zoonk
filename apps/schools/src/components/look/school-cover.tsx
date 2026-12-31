@@ -74,7 +74,7 @@ export function SchoolCover({
   /** Small, under the buttons. */
   note?: React.ReactNode;
   tag?: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
 }) {
   const isAlarm = ground === "alarm";
 

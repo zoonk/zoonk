@@ -16,6 +16,8 @@ export const toCheckSchema = z.object({
   className: z.string(),
   /** One for each student's own piece of work. */
   count: z.int(),
+  /** The same count for each subject that has any. */
+  subjects: z.array(z.object({ classSubjectId: z.string(), count: z.int() })),
   /** What it is, when only one thing waits. */
   work: z
     .object({
@@ -73,7 +75,14 @@ export async function listToCheck({
           },
           with: {
             assignment: {
-              columns: { dueAt: true, kind: true, lessonId: true, rules: true, title: true },
+              columns: {
+                classSubjectId: true,
+                dueAt: true,
+                kind: true,
+                lessonId: true,
+                rules: true,
+                title: true,
+              },
             },
           },
         });
@@ -95,6 +104,9 @@ export async function listToCheck({
       classId,
       className: own.find(({ subject }) => subject.classId === classId)?.className ?? "",
       count: waiting.length,
+      subjects: [...Map.groupBy(waiting, ({ assignment }) => assignment.classSubjectId)].map(
+        ([classSubjectId, ofSubject]) => ({ classSubjectId, count: ofSubject.length }),
+      ),
       work: only
         ? {
             kind: only.assignment.kind,

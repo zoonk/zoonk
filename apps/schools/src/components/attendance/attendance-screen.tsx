@@ -1,24 +1,23 @@
 "use client";
 
-import { getRollPath } from "@/lib/school-paths";
+import { type RollFrom } from "@/lib/school-paths";
 import { usePhoneRoll } from "@/offline/use-phone-rolls";
 import { listMarks, saveRoll } from "@/offline/waiting-rolls";
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
-import { readName } from "@zoonk/core/schools/places/read-name";
-import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
+import { WifiOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FaceGrid } from "../look/face-grid";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { AttendanceBar, CardsBar } from "./attendance-bar";
 import { AttendanceFace } from "./attendance-face";
+import { AwayReadout } from "./away-readout";
 import { FoundStudents } from "./found-students";
-import { MissingReadout } from "./missing-readout";
 import { RollActions } from "./roll-actions";
 import {
   NO_TAPS,
@@ -88,57 +87,31 @@ function toSeen({
   return waiting ? seen : { ...seen, marks: toList(putTaps({ as: "was", marks, taps })) };
 }
 
-function useSlotName({ every, languages }: Pick<Roll, "every" | "languages">) {
+/** What this attendance can't say: a child's health with no signal, or who's here while nobody asked. */
+function RollNote({
+  isKept,
+  isUnasked,
+}: {
+  isKept: boolean;
+  /** Read by somebody who can't take it, who'd see a class where everybody came. */
+  isUnasked: boolean;
+}) {
   const t = useExtracted();
-  const locale = useAppLocale();
 
-  return ({ slot, starts, subjectName }: Roll["slots"][number]) => {
-    if (every === "session") {
-      return [t("Morning"), t("Afternoon"), t("Evening")][slot - 1] ?? String(slot);
-    }
+  if (isKept) {
+    return (
+      <span className="text-warning-text flex items-center gap-1.5 font-medium">
+        <WifiOffIcon aria-hidden="true" className="size-4 shrink-0" />
+        {t({
+          description:
+            "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown.",
+          message: "Health alerts need the internet",
+        })}
+      </span>
+    );
+  }
 
-    return [
-      starts && formatClockTime({ locale, time: starts }),
-      subjectName && readName({ language: locale, languages, name: subjectName }),
-    ]
-      .filter(Boolean)
-      .join(" ");
-  };
-}
-
-/** Which class it is, on what day and, where it has one, at what time. */
-function useRollPlace({ every, languages }: Pick<Roll, "every" | "languages">) {
-  const locale = useAppLocale();
-  const nameOfSlot = useSlotName({ every, languages });
-
-  return ({ className, day, slot, slots, today }: Roll) =>
-    [
-      className,
-      formatIsoDate({ isoDate: day, locale, today, weekday: true }),
-      slots.length === 1 && slot && every === "lesson" && nameOfSlot(slot),
-    ]
-      .filter(Boolean)
-      .join(" · ");
-}
-
-function RollSlots({ roll }: { roll: Roll }) {
-  const nameOf = useSlotName(roll);
-  const { classId, className, day, slot, slots } = roll;
-
-  return (
-    <PageTabs label={className}>
-      {slots.map((one) => (
-        <PageTab
-          current={one.slot === slot?.slot}
-          href={getRollPath({ classId, day, slot: one.slot })}
-          key={one.slot}
-        >
-          {nameOf(one)}
-          {one.isTaken && <DoneMark />}
-        </PageTab>
-      ))}
-    </PageTabs>
-  );
+  return isUnasked && t("Not taken yet");
 }
 
 /**
@@ -147,23 +120,24 @@ function RollSlots({ roll }: { roll: Roll }) {
  */
 export function AttendanceScreen({
   back,
+  from = "today",
   isKept = false,
   onDone,
   roll,
 }: {
   back: { href: string; label: string };
+  from?: RollFrom;
   /** Drawn from what this phone kept, so only today is there. */
   isKept?: boolean;
   onDone: () => void;
   roll: Roll;
 }) {
   const t = useExtracted();
-  const namePlace = useRollPlace(roll);
   const base = useRollBase(roll);
   const [taps, setTaps] = useState(NO_TAPS);
   const [pickedId, setPickedId] = useState<string | null>(null);
 
-  const { canChange, className, codes, day, isOpen, languages, slot, slots, students } = roll;
+  const { canChange, className, codes, day, isOpen, languages, slot, students } = roll;
 
   const mayTake = isOpen && canChange;
   const cards = useRollCards(roll);
@@ -241,6 +215,7 @@ export function AttendanceScreen({
     <PlaceChildPage
       actions={
         <RollActions
+          from={from}
           isKept={isKept}
           onCards={mayTake && roll.hasCards && !cards.seen ? openCards : null}
           roll={roll}
@@ -254,9 +229,7 @@ export function AttendanceScreen({
         ) : (
           <AttendanceBar
             code={picked ? codeOf(picked.enrollmentId) : null}
-            isFull={marks.size === 0}
             isKeptHere={base.waiting?.tried === true}
-            isTaken={base.isTaken}
             onDone={finish}
             onPick={(code) => picked && mark(picked.enrollmentId, code)}
             picked={picked ?? null}
@@ -265,11 +238,10 @@ export function AttendanceScreen({
         ))
       }
       className="gap-5"
-      readout={isOpen && <MissingReadout missing={students.length - here} of={students.length} />}
-      subtitle={namePlace(roll)}
-      title={t("Who’s missing?")}
+      readout={isOpen && <AwayReadout away={students.length - here} of={students.length} />}
+      subtitle={<RollNote isKept={isKept} isUnasked={isOpen && !canChange && !base.isTaken} />}
+      title={isOpen ? t("Who’s away?") : t("Attendance")}
     >
-      {slots.length > 1 && <RollSlots roll={roll} />}
       {cards.seen && <LazyRollCamera onSeen={cards.see} seen={cards.seen} students={students} />}
       <FoundStudents
         students={students.filter(({ enrollmentId, found }) => {
@@ -278,7 +250,7 @@ export function AttendanceScreen({
         })}
       />
       {isOpen ? (
-        <FaceGrid label={t("Who’s missing?")}>
+        <FaceGrid label={t("Who’s away?")}>
           {students.map((student) => {
             const code = codeOf(student.enrollmentId);
 
@@ -300,7 +272,13 @@ export function AttendanceScreen({
           })}
         </FaceGrid>
       ) : (
-        <p className="text-muted-foreground text-sm">{t("No class this day")}</p>
+        <CoverShelf>
+          <SchoolCover
+            ground="unwritten"
+            picture={getKindPicture("nothing")}
+            title={t("No class this day")}
+          />
+        </CoverShelf>
       )}
     </PlaceChildPage>
   );

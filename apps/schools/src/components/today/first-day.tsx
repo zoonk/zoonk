@@ -1,5 +1,6 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
-import { getClassPath, getTimetablePath } from "@/lib/school-paths";
+import { getTimetablePath } from "@/lib/class-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import {
