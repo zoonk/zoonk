@@ -44,30 +44,37 @@ export async function askCompany({
   const now = new Date();
   const key = { identityKey: toAskKey(asked), language, organizationId: company.id };
 
-  const [known, today] = await Promise.all([
-    db.$count(brandProblems, matching.brandProblems(key)),
-    db.$count(
-      brandProblems,
-      matching.brandProblems({
-        createdAt: { gt: new Date(now.getTime() - MS_PER_DAY) },
-        fromVisitor: true,
-        organizationId: company.id,
-      }),
-    ),
-  ]);
+  return db.transaction(async (tx) => {
+    // One at a time, so many at once never pass the day's limit.
+    await tx.execute(
+      sql`SELECT id FROM organizations WHERE id = ${company.id}::uuid FOR NO KEY UPDATE`,
+    );
 
-  if (known === 0 && today >= NEW_A_DAY) {
-    return { status: "full" };
-  }
+    const [known, today] = await Promise.all([
+      tx.$count(brandProblems, matching.brandProblems(key)),
+      tx.$count(
+        brandProblems,
+        matching.brandProblems({
+          createdAt: { gt: new Date(now.getTime() - MS_PER_DAY) },
+          fromVisitor: true,
+          organizationId: company.id,
+        }),
+      ),
+    ]);
 
-  await db
-    .insert(brandProblems)
-    .values({ ...key, askCount: 1, fromVisitor: true, summary: asked, title: asked })
-    .onConflictDoUpdate({
-      set: { askCount: sql`${brandProblems.askCount} + 1`, updatedAt: now },
-      setWhere: lt(brandProblems.updatedAt, new Date(now.getTime() - MS_PER_MINUTE)),
-      target: [brandProblems.organizationId, brandProblems.language, brandProblems.identityKey],
-    });
+    if (known === 0 && today >= NEW_A_DAY) {
+      return { status: "full" };
+    }
 
-  return { status: "sent" };
+    await tx
+      .insert(brandProblems)
+      .values({ ...key, askCount: 1, fromVisitor: true, summary: asked, title: asked })
+      .onConflictDoUpdate({
+        set: { askCount: sql`${brandProblems.askCount} + 1`, updatedAt: now },
+        setWhere: lt(brandProblems.updatedAt, new Date(now.getTime() - MS_PER_MINUTE)),
+        target: [brandProblems.organizationId, brandProblems.language, brandProblems.identityKey],
+      });
+
+    return { status: "sent" };
+  });
 }

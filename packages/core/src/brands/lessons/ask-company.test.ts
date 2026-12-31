@@ -71,7 +71,7 @@ describe(askCompany, () => {
     await db
       .insert(tables.brandProblems)
       .values(
-        Array.from({ length: 300 }, (_, index) => ({
+        Array.from({ length: 298 }, (_, index) => ({
           fromVisitor: true,
           identityKey: `visitor:${String(index)}`,
           language: "en",
@@ -81,7 +81,12 @@ describe(askCompany, () => {
         })),
       );
 
-    await expect(ask(slug, "Buy cheap watches")).resolves.toStrictEqual({ status: "full" });
+    // However many come at once, one more fits.
+    const sent = await Promise.all(
+      ["gold", "silver", "steel"].map((kind) => ask(slug, `Buy ${kind}`)),
+    );
+
+    expect(sent.map(({ status }) => status).toSorted()).toStrictEqual(["full", "full", "sent"]);
     await expect(ask(slug, "Can I pay in euros?")).resolves.toStrictEqual({ status: "sent" });
   });
 
