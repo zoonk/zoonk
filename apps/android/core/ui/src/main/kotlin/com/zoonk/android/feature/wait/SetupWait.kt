@@ -15,7 +15,9 @@ import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.progress
+import com.zoonk.android.feature.session.heldLessonLine
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.delay
@@ -23,6 +25,12 @@ import kotlinx.coroutines.delay
 /** Main's `SetupWait`: what a goal's setup waits on, lesson 1 first, since starting it is what the learner is here for. */
 sealed interface SetupWait {
     enum class LessonPhase { Notice, Preparing, Writing }
+
+    /** What holds lesson 1, so nothing here is worth waiting for. */
+    data class Held(
+        val limit: Limit.Reached,
+        val lesson: GenerationFirstLesson?,
+    ) : SetupWait
 
     data class Lesson(
         val phase: LessonPhase,
@@ -47,6 +55,7 @@ sealed interface SetupWait {
     val key: String
         get() =
             when (this) {
+                is Held -> "held"
                 is Lesson -> "lesson"
                 is LessonReady -> "lessonReady"
                 is Plan -> "plan"
@@ -72,10 +81,12 @@ fun setupWait(
     readingNotice: Boolean,
     stop: WaitStop?,
     planRevealed: Boolean = false,
+    limit: Limit.Reached? = null,
 ): SetupWait {
     val planDone = planReady && !readingNotice
     val over = firstLesson == null || firstLesson.done || firstLesson.stopped
     return when {
+        limit != null && !(planDone && planRevealed) -> SetupWait.Held(limit, firstLesson)
         planDone && (planRevealed || over) -> SetupWait.PlanReady
         firstLesson != null && firstLesson.ready && !firstLesson.done -> SetupWait.LessonReady(firstLesson)
         stop != null -> SetupWait.Stopped(stop.failure, stop.retry)
@@ -144,6 +155,10 @@ fun SetupStrip(
 ) {
     val guard = rememberPressGuard(wait.key, arrives = true)
     when {
+        wait is SetupWait.Held -> {
+            HeldStrip(wait.lesson?.title ?: stringResource(R.string.wait_lesson_one), heldLessonLine(wait.limit), modifier)
+        }
+
         wait is SetupWait.Lesson -> {
             val seconds = lessonOneSeconds(goalKind)
             val since = run.startedAt()

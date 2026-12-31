@@ -765,7 +765,7 @@ final class LessonPlayerStore {
     guard isCurrent(identity) else { return }
 
     let runStarted = runStarting(lesson.id)
-    let started = await write(invalidating: []) {
+    let started = await write(invalidating: [.allowance]) {
       token in
       try await api.startLesson(
         id: lesson.id, studySessionId: studySessionId, goalID: startsForGoalID, token: token)

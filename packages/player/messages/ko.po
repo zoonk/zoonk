@@ -2293,7 +2293,7 @@ msgstr "이렇게 들렸어요"
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
-msgstr "{met}개 포함 · {total, plural, =0 {총 #개의 핵심 내용} other {핵심 내용 총 #개}}"
+msgstr "핵심 내용 {met}/{total, plural, =0 {#개} other {#개}}"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"

@@ -28,7 +28,7 @@ vi.mock("./lesson-question-lesson.prompt.md", () => ({
 
 vi.mock("./lesson-screen-rules.prompt.md", () => ({
   default:
-    "{{#guessScreen}}Hint until it's revealed.{{/guessScreen}}Weigh their reasoning.{{#unansweredStep}} Never settle its case.{{/unansweredStep}}",
+    "{{#guessScreen}}Hint until it's revealed.{{/guessScreen}}Weigh their reasoning.{{#unansweredStep}} Never settle its case.{{/unansweredStep}}{{#simplerTap}} One new moment.{{/simplerTap}}",
 }));
 
 vi.mock("./lesson-question-beyond.prompt.md", () => ({ default: "Beyond a lesson." }));
@@ -91,11 +91,15 @@ function lessonSnapshot(
   };
 }
 
-async function getInstructions(contextSnapshot: Snapshot): Promise<string> {
+async function getInstructions(
+  contextSnapshot: Snapshot,
+  suggestion?: GenerateLessonQuestionAnswerParams["suggestion"],
+): Promise<string> {
   const { systemPrompt } = await generateLessonQuestionAnswer({
     contextSnapshot,
     priorTurns: [],
     question: "Why?",
+    suggestion,
   });
 
   expect(vi.mocked(generateText).mock.lastCall?.[0].instructions).toBe(systemPrompt);
@@ -171,6 +175,20 @@ describe(generateLessonQuestionAnswer, () => {
     await expect(getInstructions(MOCK)).resolves.toBe(
       "Tutor in US English.\nBeyond a lesson.\nMock rules.\nNeutral address.",
     );
+  });
+
+  it("reads the simpler rules only when the learner tapped that suggestion", async () => {
+    const screen = lessonSnapshot("step", false);
+
+    const others =
+      "Tutor in US English.\nAnswer directly.\nWeigh their reasoning.\nNeutral address.";
+
+    await expect(getInstructions(screen, "simpler")).resolves.toBe(
+      "Tutor in US English.\nAnswer directly.\nWeigh their reasoning. One new moment.\nNeutral address.",
+    );
+
+    await expect(getInstructions(screen, "deeper")).resolves.toBe(others);
+    await expect(getInstructions(screen)).resolves.toBe(others);
   });
 
   it("names the course's language as the answer's", async () => {

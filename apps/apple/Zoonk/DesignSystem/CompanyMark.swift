@@ -4,6 +4,8 @@ import SwiftUI
 struct CompanyMark: View {
   private let brand: Brand?
   private let product: ProductSummary?
+  /// Somewhere with no page of its own, by its name.
+  private let place: String?
   /// One larger letter, where two are too small to read.
   private let isTiny: Bool
 
@@ -15,6 +17,7 @@ struct CompanyMark: View {
   init(_ brand: Brand, size: Double = 40) {
     self.brand = brand
     product = nil
+    place = nil
     isTiny = size < 24
     _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
@@ -22,12 +25,22 @@ struct CompanyMark: View {
   init(_ product: ProductSummary, size: Double = 40) {
     self.product = product
     brand = nil
+    place = nil
+    isTiny = size < 24
+    _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+  }
+
+  /// The first letter of a place nobody runs a page for, quieter than a company's.
+  init(place: String, size: Double = 40) {
+    self.place = place
+    brand = nil
+    product = nil
     isTiny = size < 24
     _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
   private var initials: String {
-    guard let brand else { return String(product?.name.prefix(1) ?? "").uppercased() }
+    guard let brand else { return String((place ?? product?.name ?? "").prefix(1)).uppercased() }
     return isTiny ? String(brand.initials.prefix(1)) : brand.initials
   }
   var body: some View {
@@ -87,7 +100,7 @@ struct CompanyMark: View {
   }
 
   private var ink: Color {
-    guard let brand else { return Color(.foreground) }
+    guard let brand else { return place == nil ? Color(.foreground) : .mutedForeground }
     return brand.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
   }
 }

@@ -88,7 +88,8 @@ struct PlanStep: View {
       firstLesson: firstLesson,
       plan: SetupWait.PlanReadiness(readingNotice: read.notice == .reading, ready: read.ready),
       stop: shownRun.failure,
-      planRevealed: view.planRevealed)
+      planRevealed: view.planRevealed,
+      limit: run == nil ? nil : view.lessonLimit())
   }
 
   private func startLesson(_ lesson: GenerationWait.FirstLesson) {
@@ -112,7 +113,7 @@ struct PlanStep: View {
 /// Main's `PlanWait`: the goal's name, the buddy's line and the way to the plan, the step being
 /// written filling its ring. While lesson 1 is written, "Play a lesson now" opens the lessons ready
 /// to play; once it's ready, "Start lesson 1"; once the plan is, "See plan". Nothing moves on by
-/// itself.
+/// itself. No wait ends in a lesson 1 that a limit holds, so the bar has the way on.
 private struct PlanWaitView: View {
   let view: GoalOnboarding
   let run: FollowedRun
@@ -123,6 +124,7 @@ private struct PlanWaitView: View {
   let startLesson: (GenerationWait.FirstLesson) -> Void
 
   @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
+  @Environment(SettingsStore.self) private var settings
   @State private var opened: SetupWait?
   @State private var arrivedAt: ContinuousClock.Instant?
   @State private var since = Date.now
@@ -168,6 +170,16 @@ private struct PlanWaitView: View {
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
+      case .held(let limit, _):
+        if view.playsReady(settings.allowance.value) {
+          PlayLessonNowButton(goalID: view.goal.id, isQuiet: true)
+        } else {
+          LimitLogIn(limit: limit)
+        }
+
+        LimitWayOn(limit: limit)
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       case .lesson, .plan, .stopped:
         PlayLessonNowButton(goalID: view.goal.id)
       }
@@ -182,12 +194,16 @@ private struct PlanWaitView: View {
     }
     .measuresWait(
       surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
-      isActive: !Self.isReady(wait), goalID: view.goal.id, onboardingID: view.onboardingID)
+      isActive: Self.isWaiting(wait), goalID: view.goal.id, onboardingID: view.onboardingID
+    )
+    .loads(settings.allowance, refreshable: false)
   }
 
   private var says: Text? {
     switch wait {
     case .stopped: nil
+    case .held(let limit, _):
+      Text(verbatim: limit.heldLessonLine)
     case .lesson:
       Text(OnboardingCopy.lessonOneTakesAWhile)
     case .lessonReady:
@@ -231,6 +247,9 @@ private struct PlanWaitView: View {
       lesson = GuideStep(
         id: "lesson", state: .current, symbol: "play", title: Text(verbatim: ready.title),
         detail: Text(OnboardingCopy.lessonOne))
+      plan = .plan()
+    case .held(_, let next):
+      lesson = lessonRow(next?.title)
       plan = .plan()
     case .plan(let phase):
       let seconds = GenerationWait.usualSeconds(.curriculum)
@@ -301,10 +320,10 @@ private struct PlanWaitView: View {
       : Text(SetupStrip<EmptyView>.notice)
   }
 
-  private static func isReady(_ wait: SetupWait) -> Bool {
+  private static func isWaiting(_ wait: SetupWait) -> Bool {
     switch wait {
-    case .lessonReady, .planReady: true
-    default: false
+    case .held, .lessonReady, .planReady: false
+    case .lesson, .plan, .stopped: true
     }
   }
 

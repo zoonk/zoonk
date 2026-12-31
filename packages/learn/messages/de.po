@@ -56,6 +56,7 @@ msgstr "Für Fachleute"
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
+#: src/preparation/next-stop-row.tsx
 #: src/session/session-shell.tsx
 #: src/session/up-next.tsx
 msgctxt "nC-1Um"
@@ -195,7 +196,7 @@ msgctxt "limits.d8xWY_"
 msgid "You can try again now."
 msgstr "Du kannst es jetzt noch einmal versuchen."
 
-#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
+#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.mEm9UA"
 msgid "{title}. {line}"
@@ -219,21 +220,21 @@ msgstr "Du kannst diese Mindmap jetzt erstellen"
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
-msgctxt "_n0Tyw"
-msgid "You’ll have enough on {date}, or subscribe to create it now."
-msgstr "Am {date} hast du genug Lektionen, oder du abonnierst, um die Mindmap jetzt zu erstellen."
+msgctxt "DSB5sL"
+msgid "You’ll have enough on {date}."
+msgstr "Am {date} hast du genug Lektionen."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "nPsVn3"
-msgid "You’ll have enough later today, or subscribe to create it now."
-msgstr "Später heute hast du genug Lektionen, oder du abonnierst, um die Mindmap jetzt zu erstellen."
+msgctxt "7t5N-I"
+msgid "You’ll have enough later today."
+msgstr "Noch heute hast du genug Lektionen."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "hC3dwO"
-msgid "You’ll have enough tomorrow, or subscribe to create it now."
-msgstr "Morgen hast du genug Lektionen, oder du abonnierst, um die Mindmap jetzt zu erstellen."
+msgctxt "cNPpEJ"
+msgid "You’ll have enough tomorrow."
+msgstr "Morgen hast du genug Lektionen."
 
 #: src/_components/comes-back-words.ts
 msgctxt "eFx_I9"
@@ -529,11 +530,18 @@ msgid "{percent} of {level} done"
 msgstr "{percent} von {level} geschafft"
 
 #. How much of the plan is done. {percent} is like "3%".
+#. After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".
 #: src/_components/goal-percent.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
 #: src/syllabus/subject-readouts.tsx
 msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "{percent} erledigt"
+
+#: src/_components/held-lesson-line.tsx
+msgctxt "IP60sy"
+msgid "Keep going with a free account. Everything you learned comes with you."
+msgstr "Mit einem kostenlosen Konto weitermachen. Alles, was du gelernt hast, kommt mit."
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -827,6 +835,12 @@ msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "Am {date} wieder verfügbar"
 
+#. On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.
+#: src/_components/limit-row-words.ts
+msgctxt "4JBtJN"
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {# übrig}}"
+
 #. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.6klpOH"
@@ -923,7 +937,7 @@ msgstr "{correct, plural, =0 {<number>#</number> von {answered} Wörtern richtig
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> von {answered} waren richtig} one {<number>#</number> von {answered} ist richtig} other {<number>#</number> von {answered} sind richtig}}"
+msgstr "{correct, plural, =0 {<number>#</number> von {answered} richtig} one {<number>#</number> von {answered} richtig} other {<number>#</number> von {answered} richtig}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2847,7 +2861,7 @@ msgstr "{count, plural, one {# richtige Antwort zum Sieg} other {# richtige Antw
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# von {total} waren richtig} one {# von {total} ist richtig} other {# von {total} sind richtig}}"
+msgstr "{correct, plural, =0 {# von {total} richtig} one {# von {total} richtig} other {# von {total} richtig}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4543,7 +4557,7 @@ msgstr "Noch nicht bekannt"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# von {total, number} waren richtig} one {# von {total, number} ist richtig} other {# von {total, number} sind richtig}}"
+msgstr "{correct, plural, =0 {# von {total, number} richtig} one {# von {total, number} richtig} other {# von {total, number} richtig}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5037,12 +5051,6 @@ msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "Weiterlernen"
 
-#. On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.
-#: src/home/home-list.tsx
-msgctxt "4JBtJN"
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {# übrig}}"
-
 #: src/home/home-list.tsx
 msgctxt "AFQMLq"
 msgid "Practice your mistakes"
@@ -5058,6 +5066,7 @@ msgstr "Zurück zu Phase {number, number}"
 #: src/home/home-preparing.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/setup-strip.tsx
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "Lektion 1"
@@ -6093,7 +6102,7 @@ msgstr "{range} von {max} Punkten"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
-#: src/preparation/written-projection.tsx
+#: src/preparation/lead-score.ts
 #: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "st8F-L"
@@ -7177,12 +7186,6 @@ msgctxt "6KX751"
 msgid "You’ve made all the maps you can without an account."
 msgstr "Du hast alle Mindmaps erstellt, die ohne Konto möglich sind."
 
-#. Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.
-#: src/mind-maps/own-map-stops.tsx
-msgctxt "kTQa58"
-msgid "You’ve used your mind maps. Subscribe to make this one now."
-msgstr "Du hast dein Mindmap-Kontingent aufgebraucht. Abonniere, um diese jetzt zu erstellen."
-
 #: src/mind-maps/own-mind-map-screen.tsx
 #: src/mind-maps/own-mind-maps-list.tsx
 msgctxt "y7-AgT"
@@ -7460,7 +7463,6 @@ msgid "Have a conversation"
 msgstr "Ein Gespräch führen"
 
 #: src/missions/onboarding-mission-words.tsx
-#: src/preparation/use-still-needed.ts
 msgctxt "NjYD5A"
 msgid "Face the Trickster"
 msgstr "Dich dem Trickser stellen"
@@ -8465,7 +8467,7 @@ msgstr "Etwa {correct} von {total}"
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 #: src/mock/use-mock-verdict.ts
-#: src/preparation/written-projection.tsx
+#: src/preparation/lead-score.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Objektiver Test"
@@ -8557,8 +8559,7 @@ msgid "{range} estimated"
 msgstr "{range} geschätzt"
 
 #: src/mock/mock-result-score.tsx
-#: src/preparation/preparation-details.tsx
-#: src/preparation/written-projection.tsx
+#: src/preparation/lead-score.ts
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -9228,11 +9229,6 @@ msgstr "Heute keine neuen Ziele mehr"
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "Du kannst gerade keine weiteren Ziele starten"
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.EyYg-R"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Pausiere eine Phase unter „Alle Phasen“ oder abonniere, um mehr auf einmal zu lernen."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.vgEt1I"
@@ -11120,20 +11116,22 @@ msgctxt "MFdiEM"
 msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
 msgstr "{count, plural, one {Nach jeweils # Lektion (empfohlen)} other {Nach jeweils # Lektionen (empfohlen)}}"
 
-#: src/preparation/preparation-details.tsx
-msgctxt "3sXmpb"
-msgid "Answer more mock exam questions across subjects to get an estimated score."
-msgstr "Beantworte weitere Fragen aus verschiedenen Fächern in Probeprüfungen, um einen geschätzten Score zu erhalten."
+#: src/preparation/exam-score.tsx
+#: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
+msgctxt "dau4p7"
+msgid "Not measured yet"
+msgstr "Noch nicht ermittelt"
 
 #: src/preparation/preparation-details.tsx
-msgctxt "eMlJUc"
-msgid "{count, plural, one {Based on # review of every topic} other {Based on # reviews of every topic}}"
-msgstr "{count, plural, one {Basierend auf # Wiederholung aller Themen} other {Basierend auf # Wiederholungen aller Themen}}"
+msgctxt "i_kdgJ"
+msgid "How it’s calculated"
+msgstr "So wird es berechnet"
 
 #: src/preparation/preparation-details.tsx
-msgctxt "DJCbLV"
-msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, one {Basierend auf deiner letzten Probeprüfung} other {Basierend auf deinen letzten # Probeprüfungen}}"
+msgctxt "Z8d9iu"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better."
+msgstr "Jedes Fach zählt so viel, wie es in der Prüfung wert ist. Der Wert steigt, je mehr du dafür lernst und je besser du antwortest."
 
 #: src/preparation/preparation-details.tsx
 msgctxt "lRXqZz"
@@ -11150,22 +11148,6 @@ msgctxt "0dv4VS"
 msgid "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "Der Anteil der Lektionen in deinem Plan, die du gelernt hast oder schon kanntest. Richtige Antworten, was du dir merkst, und deine Kämpfe gegen den Trickser zeigen, wie gut du sie kennst."
 
-#: src/preparation/preparation-details.tsx
-msgctxt "YOHl99"
-msgid "Study progress"
-msgstr "Lernfortschritt"
-
-#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
-#: src/preparation/preparation-details.tsx
-msgctxt "preparationNextSteps"
-msgid "Next"
-msgstr "Als Nächstes"
-
-#: src/preparation/preparation-details.tsx
-msgctxt "i_kdgJ"
-msgid "How it’s calculated"
-msgstr "So wird es berechnet"
-
 #: src/preparation/use-preparation-parts.ts
 msgctxt "m_Rw4I"
 msgid "Lessons you already knew"
@@ -11180,6 +11162,11 @@ msgstr "Gelernte Themen"
 msgctxt "6dJGDZ"
 msgid "Topics you already knew"
 msgstr "Themen, die du schon kanntest"
+
+#: src/preparation/use-preparation-parts.ts
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "Lernfortschritt"
 
 #: src/preparation/use-preparation-parts.ts
 msgctxt "ntRjjB"
@@ -11202,66 +11189,35 @@ msgctxt "z8bUxd"
 msgid "{reviews, plural, one {# done} other {# done}}"
 msgstr "{reviews, plural, other {# abgeschlossen}}"
 
-#: src/preparation/use-still-needed.ts
-msgctxt "_jCIXm"
-msgid "Study the topics that count most"
-msgstr "Die wichtigsten Themen lernen"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "F8O7UW"
-msgid "Keep going with your lessons"
-msgstr "Mit deinen Lektionen weitermachen"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "b0dj76"
-msgid "Review what you’re starting to forget"
-msgstr "Wiederholen, was du langsam vergisst"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "v5t0w3"
-msgid "Review every topic once"
-msgstr "Jedes Thema einmal wiederholen"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "ePGEKw"
-msgid "Take your first mock exam"
-msgstr "Absolviere deine erste Probeprüfung"
-
-#: src/preparation/written-projection.tsx
-msgctxt "RfVIN3"
-msgid "Graded by level"
-msgstr "Nach Level bewertet"
-
-#: src/preparation/written-projection.tsx
-#: src/syllabus/subject-written-standing.tsx
-#: src/syllabus/use-subject-progress.ts
-msgctxt "dau4p7"
-msgid "Not measured yet"
-msgstr "Noch nicht ermittelt"
-
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "oqPO96"
 msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
 msgstr "{count, plural, one {Aus deiner letzten kürzeren Probeprüfung} other {Aus deinen letzten # kürzeren Probeprüfungen}}"
 
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "Xxtutz"
 msgid "From shorter mock exams"
 msgstr "Aus kürzeren Probeprüfungen"
 
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "GLXLkB"
 msgid "From full mock exams"
 msgstr "Aus vollständigen Probeprüfungen"
 
-#: src/preparation/written-projection.tsx
-#: src/skill-test/skill-test-start.tsx
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-screen.tsx
-#: src/writing/writing-start.tsx
-msgctxt "k2veDA"
-msgid "Write"
-msgstr "Schreiben"
+#: src/preparation/use-score-source.ts
+msgctxt "eMlJUc"
+msgid "{count, plural, one {Based on # review of every topic} other {Based on # reviews of every topic}}"
+msgstr "{count, plural, one {Basierend auf # Wiederholung aller Themen} other {Basierend auf # Wiederholungen aller Themen}}"
+
+#: src/preparation/use-score-source.ts
+msgctxt "DJCbLV"
+msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
+msgstr "{count, plural, one {Basierend auf deiner letzten Probeprüfung} other {Basierend auf deinen letzten # Probeprüfungen}}"
+
+#: src/preparation/use-score-source.ts
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "Beantworte weitere Fragen aus verschiedenen Fächern in Probeprüfungen, um einen geschätzten Score zu erhalten."
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
@@ -12168,11 +12124,6 @@ msgid "Writing your test"
 msgstr "Wir erstellen deinen Test"
 
 #: src/session/next-stop-words.tsx
-msgctxt "IP60sy"
-msgid "Keep going with a free account. Everything you learned comes with you."
-msgstr "Mit einem kostenlosen Konto weitermachen. Alles, was du gelernt hast, kommt mit."
-
-#: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"
 msgid "We couldn’t get this lesson ready"
 msgstr "Wir konnten diese Lektion nicht vorbereiten"
@@ -12685,12 +12636,6 @@ msgctxt "goalSwitcher.aMAkj1"
 msgid "Make room for {goal}"
 msgstr "Platz für {goal} schaffen"
 
-#. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.1LEHvj"
-msgid "Or subscribe to study more goals at once."
-msgstr "Oder abonniere, um gleichzeitig mehr Ziele zu verfolgen."
-
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
@@ -12896,6 +12841,14 @@ msgstr "{count, number} zum Bestehen"
 msgctxt "eF6aGp"
 msgid "Read and listen"
 msgstr "Lesen und Hören"
+
+#: src/skill-test/skill-test-start.tsx
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-screen.tsx
+#: src/writing/writing-start.tsx
+msgctxt "k2veDA"
+msgid "Write"
+msgstr "Schreiben"
 
 #. Beside “Write”, before a test: how long the text has to be.
 #: src/skill-test/skill-test-start.tsx

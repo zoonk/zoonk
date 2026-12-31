@@ -3,7 +3,14 @@
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
-import { ClockIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  ClockIcon,
+  MapIcon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+  TargetIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../_components/page";
@@ -28,10 +35,19 @@ function readState(guide: OnboardingGuide, key: GuideStepKey) {
   return guide.steps.find((step) => step.key === key)?.state ?? "todo";
 }
 
+/** Nothing is written before it can be tried: it's ready, or a limit answers the try. */
+function hasNoWait({ lesson }: OnboardingGuide): boolean {
+  return lesson.state === "ready" || lesson.hold !== null;
+}
+
 function useLessonRow(guide: OnboardingGuide): Pick<GuideStepRow, "detail" | "icon"> {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
-  const { preparationMinutes, state, title } = guide.lesson;
+  const { hold, preparationMinutes, state, title } = guide.lesson;
+
+  if (hold) {
+    return { detail: title, icon: BookOpenIcon };
+  }
 
   if (state === "ready" || state === "done") {
     return { detail: title, icon: PlayIcon };
@@ -52,7 +68,7 @@ function useSentence({ guide, kind }: { guide: OnboardingGuide; kind: GoalView["
 
   // Their own words said it all, so no answer of theirs is still to come.
   if (!guide.steps.some((step) => step.key === "personalize")) {
-    return guide.lesson.state === "ready"
+    return hasNoWait(guide)
       ? t("Try your first lesson to see how it works.")
       : t("Only your first lesson takes a while.");
   }
@@ -153,7 +169,7 @@ export function GoalOverview({
   const missionId = useId();
   const sentence = useSentence({ guide, kind });
   const steps = useOverviewSteps(guide);
-  const ready = guide.lesson.state === "ready";
+  const ready = hasNoWait(guide);
   const disabled = waits || pressed !== null;
   const requiredLeft = readState(guide, "goal") !== "done";
   const asksAnything = requiredLeft || readState(guide, "personalize") === "current";

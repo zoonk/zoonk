@@ -136,6 +136,22 @@ function encodeSubstitutionArguments({
   );
 }
 
+/**
+ * Swift marks the words it draws large or as a link with Markdown's `**`. Catalogs hold it as a tag, so those words
+ * read the same as the web's copy, with its own tag or none.
+ */
+const MARKDOWN_BOLD = /\*\*(?<words>[^*]+)\*\*/gu;
+const BOLD_TAG = /<\/?strong>/gu;
+
+function withMessages(messages: Messages, change: (message: string) => string): Messages {
+  return Object.fromEntries(
+    Object.entries(messages).map(([locale, entries]) => [
+      locale,
+      entries.map((entry) => ({ ...entry, message: change(entry.message) })),
+    ]),
+  );
+}
+
 // Eloqnt 0.0.10 decodes only bare substitution tokens. Give it those tokens for ICU conversion,
 // then restore the positions and the ordinary printf arguments alongside the substitutions.
 export default function createXcstringsCodec(): ReturnType<typeof createAppleCodec> {
@@ -149,11 +165,18 @@ export default function createXcstringsCodec(): ReturnType<typeof createAppleCod
       positions = normalizePositions(catalog);
       const decoded = codec.decodeAll(positions.size > 0 ? JSON.stringify(catalog) : content);
       formats = decodeSubstitutionArguments(decoded, catalog.sourceLanguage);
-      return decoded;
+
+      return withMessages(decoded, (message) =>
+        message.replaceAll(MARKDOWN_BOLD, "<strong>$<words></strong>"),
+      );
     },
     encodeAll(messages, context) {
       const content = codec.encodeAll(
-        encodeSubstitutionArguments({ formats, messages, sourceLocale: context.sourceLocale }),
+        encodeSubstitutionArguments({
+          formats,
+          messages: withMessages(messages, (message) => message.replaceAll(BOLD_TAG, "**")),
+          sourceLocale: context.sourceLocale,
+        }),
         context,
       );
 

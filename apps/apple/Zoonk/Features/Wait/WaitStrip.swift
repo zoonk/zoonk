@@ -181,6 +181,40 @@ struct ReadyStrip: View {
   }
 }
 
+/// Main's `HeldStrip`: the learner's own lesson while a limit holds it, `line` saying so. The way on
+/// is in the bar.
+struct HeldStrip: View {
+  let title: Text
+  let line: String
+
+  @ScaledMetric(relativeTo: .subheadline) private var size = 40.0
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: "book")
+        .typeStyle(.rowTitle)
+        .foregroundStyle(.mutedForeground)
+        .frame(width: size, height: size)
+        .background(Color.muted, in: .circle)
+        .accessibilityHidden(true)
+
+      VStack(alignment: .leading, spacing: 2) {
+        title
+          .typeStyle(.rowTitle)
+          .foregroundStyle(Color(.foreground))
+
+        Text(verbatim: line)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(12)
+    .accessibilityElement(children: .combine)
+  }
+}
+
 /// Main's `StoppedStrip`: the wait stopped, with its way to start again. The lessons to try stay.
 struct StoppedStrip: View {
   let failure: GenerationFailure

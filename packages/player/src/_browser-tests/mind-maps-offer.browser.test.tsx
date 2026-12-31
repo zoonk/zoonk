@@ -229,7 +229,7 @@ describe("the Mind maps page's gate is the list's offer", () => {
     );
 
     await expect.element(usedUp()).toBeVisible();
-    await expect.element(notMade().getByText(/subscribe to keep going\.$/u)).toBeVisible();
+    await expect.element(notMade().getByText(/^More (?:later today|tomorrow)\.$/u)).toBeVisible();
 
     await expect.element(rowCreate("Atoms"), { timeout: 8000 }).toBeVisible();
     expect(actions.list).toHaveBeenCalledOnce();

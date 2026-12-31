@@ -30,6 +30,12 @@ msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
 msgstr "Confermato da {company}"
 
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/components/experience.tsx
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "Formazione"
+
 #. [do-interest] A kind of interest: things somebody does.
 #: src/components/interests.tsx
 msgctxt "interestKinds.0ceNqw"

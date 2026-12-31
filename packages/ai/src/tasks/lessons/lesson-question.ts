@@ -30,7 +30,11 @@ import lessonPrompt from "./lesson-question-lesson.prompt.md";
 import mockPrompt from "./lesson-question-mock.prompt.md";
 import systemPrompt from "./lesson-question.prompt.md";
 import screenRulesPrompt from "./lesson-screen-rules.prompt.md";
-import { getLessonScreenVariants, getScreenPromptLanguages } from "./lesson-screen-variants";
+import {
+  type ScreenSuggestion,
+  getLessonScreenVariants,
+  getScreenPromptLanguages,
+} from "./lesson-screen-variants";
 
 export const LESSON_QUESTION_MODEL = "openai/gpt-6-luna";
 /**
@@ -61,15 +65,17 @@ function getSystemPrompt({
   contextSnapshot,
   learnerNeeds,
   practitioner,
+  suggestion,
 }: {
   addressForm?: AddressForm;
   contextSnapshot: LessonTutorContextSnapshot;
   learnerNeeds?: LearnerNeeds;
   practitioner?: boolean;
+  suggestion?: ScreenSuggestion | null;
 }): string {
   const tutorPrompt = selectPromptVariants({
     template: `${systemPrompt}\n${SCOPE_PROMPTS[contextSnapshot.scope.kind]}`,
-    variants: getLessonScreenVariants({ context: contextSnapshot, practitioner }),
+    variants: getLessonScreenVariants({ context: contextSnapshot, practitioner, suggestion }),
   });
 
   const languages =
@@ -99,6 +105,7 @@ function getLessonQuestionPromptVersionText(contextSnapshot: LessonTutorContextS
   return [
     getSystemPrompt({ contextSnapshot }),
     getSystemPrompt({ contextSnapshot, practitioner: true }),
+    getSystemPrompt({ contextSnapshot, suggestion: "simpler" }),
     learnerNeedsPrompt,
     addressFormTemplate,
   ].join("\n");
@@ -130,6 +137,7 @@ export type GenerateLessonQuestionAnswerParams = {
   priorTurns: readonly LessonQuestionPriorTurn[];
   question: string;
   reasoning?: Reasoning;
+  suggestion?: ScreenSuggestion | null;
   useFallback?: boolean;
 };
 
@@ -205,13 +213,20 @@ function createLessonQuestionGenerationOptions({
   priorTurns,
   question,
   reasoning,
+  suggestion,
   useFallback,
 }: Omit<GenerateLessonQuestionAnswerParams, "analytics" | "model" | "useFallback"> & {
   model: string;
   useFallback: boolean;
 }) {
   return {
-    instructions: getSystemPrompt({ addressForm, contextSnapshot, learnerNeeds, practitioner }),
+    instructions: getSystemPrompt({
+      addressForm,
+      contextSnapshot,
+      learnerNeeds,
+      practitioner,
+      suggestion,
+    }),
     messages: createLessonQuestionMessages({
       contextSnapshot,
       learnerMemory,
@@ -237,35 +252,17 @@ function serializeLessonQuestionMessages(
 }
 
 export async function generateLessonQuestionAnswer({
-  addressForm,
   analytics,
-  contextSnapshot,
-  learnerMemory,
-  learnerNeeds,
   model = LESSON_QUESTION_MODEL,
-  practitioner,
-  priorTurns,
-  question,
-  reasoning,
   useFallback = true,
+  ...input
 }: GenerateLessonQuestionAnswerParams) {
-  const generationOptions = createLessonQuestionGenerationOptions({
-    addressForm,
-    contextSnapshot,
-    learnerMemory,
-    learnerNeeds,
-    model,
-    practitioner,
-    priorTurns,
-    question,
-    reasoning,
-    useFallback,
-  });
+  const generationOptions = createLessonQuestionGenerationOptions({ ...input, model, useFallback });
 
   const { provenance, result } = await runTaskGeneration({
     analytics: { contentScope: "personal", ...analytics },
     generate: () => generateText(generationOptions),
-    systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot),
+    systemPrompt: getLessonQuestionPromptVersionText(input.contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 
@@ -295,6 +292,7 @@ export function streamLessonQuestionAnswer({
   practitioner,
   priorTurns,
   question,
+  suggestion,
 }: StreamLessonQuestionAnswerParams): {
   generation: ReturnType<typeof streamText>;
   provenance: Promise<TaskProvenance>;
@@ -316,6 +314,7 @@ export function streamLessonQuestionAnswer({
           practitioner,
           priorTurns,
           question,
+          suggestion,
           useFallback: true,
         }),
         ...answerStream.options,

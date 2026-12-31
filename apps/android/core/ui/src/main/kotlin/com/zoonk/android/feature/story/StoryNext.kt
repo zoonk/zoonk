@@ -26,4 +26,4 @@ data class StoryNext(
 }
 
 val StudyBlockCompletion.storyNext: StoryNext
-    get() = StoryNext(goalId ?: finishedChapter?.goalId, goalNext?.toView(), held?.reached())
+    get() = StoryNext(goalId ?: finishedChapter?.goalId, goalNext?.toView(), held?.limit?.reached())

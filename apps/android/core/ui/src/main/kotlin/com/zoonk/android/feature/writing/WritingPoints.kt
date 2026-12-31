@@ -197,7 +197,7 @@ fun MinimumLegend(text: String) {
     }
 }
 
-/** "17–19 of 30" at a row's end, or what stands for it while it isn't measured, or is graded by level. */
+/** "17–19 of 30" at a row's end, or what stands for it while it isn't measured. */
 @Composable
 fun PointsValue(
     low: Double?,
@@ -205,8 +205,6 @@ fun PointsValue(
     max: Double?,
     decimals: Int,
     modifier: Modifier = Modifier,
-    levels: Boolean = false,
-    headline: Boolean = false,
 ) {
     val measured = low != null && high != null && max != null
     Text(
@@ -214,13 +212,9 @@ fun PointsValue(
             low != null && high != null && max != null -> {
                 stringResource(
                     R.string.essay_points_of,
-                    pointsRange(low, high, decimals, headline),
+                    pointsRange(low, high, decimals),
                     formatPoints(max, currentLocale()),
                 )
-            }
-
-            levels -> {
-                stringResource(R.string.essay_graded_by_level)
             }
 
             else -> {

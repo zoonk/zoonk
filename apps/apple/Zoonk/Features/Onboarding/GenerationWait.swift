@@ -1216,7 +1216,9 @@ struct FirstLessonPoll<Content: View>: View {
       let newlyReady = lesson.isReady && saved?.status != .ready && saved?.status != .done
       return lesson.id != saved?.id || newlyReady ? "\(lesson.id):\(lesson.isReady)" : nil
     }
-    let waits = (run.ended || run.isStopped) && Self.isWriting(firstLesson(read))
+    let waits =
+      (run.ended || run.isStopped) && read.lessonLimit() == nil
+      && Self.isWriting(firstLesson(read))
     let poll =
       scenePhase == .active && stoppedRound != round
         && ((unread != nil && unread != readFor) || waits)
@@ -1230,7 +1232,7 @@ struct FirstLessonPoll<Content: View>: View {
       guard let poll else { return }
 
       let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
-        !poll.waits || !Self.isWriting(firstLesson($0))
+        !poll.waits || $0?.lessonLimit() != nil || !Self.isWriting(firstLesson($0))
       }
 
       guard !Task.isCancelled else { return }

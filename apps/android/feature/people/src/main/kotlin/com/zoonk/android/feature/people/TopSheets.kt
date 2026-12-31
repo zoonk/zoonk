@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.social.linkIcon
+import com.zoonk.android.feature.social.LinkIcon
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -195,7 +195,7 @@ private fun LinkLine(
     pages: OwnPageViewModel,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
     val address = addressLabel(link.url)
-    MarkIcon(linkIcon(link.url), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    LinkIcon(link.url, 24.dp, MaterialTheme.colorScheme.onSurfaceVariant)
     Text(
         address,
         Modifier.weight(1f).padding(vertical = 10.dp),

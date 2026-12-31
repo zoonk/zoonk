@@ -3087,7 +3087,8 @@
         }
       ],
       "resets": { "day": "2026-12-11T00:00:00.000Z" },
-      "tier": "free"
+      "tier": "free",
+      "unfinishedLesson": null
     },
     "countdown": null,
     "cover": "stop",
@@ -3450,7 +3451,8 @@
         }
       ],
       "resets": { "day": "2026-12-11T00:00:00.000Z" },
-      "tier": "free"
+      "tier": "free",
+      "unfinishedLesson": null
     },
     "countdown": null,
     "cover": "stop",

@@ -30,6 +30,7 @@ struct ReadyLessonsSheet: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(ReadyLessonsStore.self) private var store
+  @Environment(SettingsStore.self) private var settings
   @State private var typed = ""
   /// What the list shows results for: the words typed once the learner pauses.
   @State private var searched = ""
@@ -64,6 +65,10 @@ struct ReadyLessonsSheet: View {
     }
     .presentationDetents([.large])
     .closesOnNavigation()
+    // It can open before the page has read what's left.
+    .onChange(of: ReadyLessonsLeft(settings.allowance.value).limit != nil) { _, hasNoneLeft in
+      if hasNoneLeft { router.sheet = nil }
+    }
   }
 
   private func play(_ item: ReadyLesson) {
@@ -147,79 +152,193 @@ struct ReadyLessonRow: View {
   }
 }
 
-/// The start page's "Try a lesson": one row between the goal box and the examples that opens the
-/// ready lessons. Hidden when the app's language has none.
+/// What the learner can still play of the ready lessons.
+struct ReadyLessonsLeft {
+  let allowance: Allowance?
+  let limit: HelpLimit?
+  let unfinished: PlanAllowance.UnfinishedLesson?
+
+  init(_ read: PlanAllowance?, at now: Date = .now) {
+    let shown = read?.items?.shown(.lessonStart, guests: true)
+    limit = shown?.limit.flatMap { $0.isOpen(at: now) ? nil : $0 }
+    allowance = shown?.limit == nil ? shown?.allowance : nil
+    unfinished = read?.unfinishedLesson
+  }
+
+  var playsAny: Bool { limit == nil || unfinished != nil }
+}
+
+/// Main's `useReadyLessons`: draws a screen's offer of the ready lessons for what the learner has
+/// left, and nothing where the app's language has none.
+private struct ReadyLessonsOffer<Content: View>: View {
+  let query: ReadyLessonsQuery
+  @ViewBuilder let content: (ReadyLessonsLeft) -> Content
+
+  @Environment(ReadyLessonsStore.self) private var store
+  @Environment(SettingsStore.self) private var settings
+
+  var body: some View {
+    let lessons = store.lessons(query)
+    let read = settings.allowance.value
+
+    Group {
+      if lessons.state != .empty {
+        OpeningClock(availableAt: ReadyLessonsLeft(read).limit?.availableAt) { now in
+          content(ReadyLessonsLeft(read, at: now))
+        }
+      }
+    }
+    .loads(lessons, settings.allowance, refreshable: false)
+  }
+}
+
+/// The way to play before any goal, where a goal is typed: the lesson they left, then "Try a
+/// lesson", which opens the ready lessons, or at the learner's limit what gets them more.
 struct TryLessonCard: View {
   var isDisabled = false
 
   @Environment(AppRouter.self) private var router
-  @Environment(ReadyLessonsStore.self) private var store
   @ScaledMetric(relativeTo: .body) private var mark = 32.0
 
   var body: some View {
-    let lessons = store.lessons(ReadyLessonsQuery())
-
-    Group {
-      if lessons.state != .empty {
-        Button {
-          router.present(.readyLessons(.entry))
-        } label: {
-          HStack(spacing: 12) {
-            Image(systemName: "play")
-              .typeStyle(.meta)
-              .frame(width: mark, height: mark)
-              .overlay(Circle().strokeBorder(Color.border))
-              .accessibilityHidden(true)
-
-            Text(TryLessonWords.title)
-              .typeStyle(.rowTitle)
-              .foregroundStyle(Color(.foreground))
-              .frame(maxWidth: .infinity, alignment: .leading)
-
-            DisclosureChevron()
+    ReadyLessonsOffer(query: ReadyLessonsQuery()) { left in
+      VStack(spacing: 8) {
+        if let unfinished = left.unfinished {
+          card(Text(verbatim: unfinished.title), share: unfinished.share) {
+            router.open(.lesson(lessonId: unfinished.id, tried: .entry))
           }
-          .padding(12)
-          .contentShape(.rect)
-          .panel()
         }
-        .buttonStyle(.plain)
-        .disabled(isDisabled)
+
+        if let limit = left.limit {
+          LimitNotice(limit: limit, kind: limit.needsAccount ? nil : .lessons)
+        } else {
+          card(Text(TryLessonWords.title), allowance: left.allowance) {
+            router.present(.readyLessons(.entry))
+          }
+        }
       }
     }
-    .loads(lessons, refreshable: false)
+  }
+
+  /// `share` is how much of a lesson they left is done.
+  private func card(
+    _ title: Text, share: Double? = nil, allowance: Allowance? = nil,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      HStack(spacing: 12) {
+        playMark(share)
+          .layoutPart(.mark, words: false)
+          .accessibilityHidden(true)
+
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 12) { words(title, allowance: allowance) }
+
+          VStack(alignment: .leading, spacing: 4) { words(title, allowance: allowance) }
+            .layoutStacks(allowance != nil)
+        }
+
+        DisclosureChevron()
+      }
+      .layoutRow(.listGroup)
+      .layoutCard()
+      .padding(12)
+      .contentShape(.rect)
+      .panel()
+    }
+    .buttonStyle(.plain)
+    .disabled(isDisabled)
+    .accessibilityValue(share.map(Self.said) ?? "")
+  }
+
+  private static func said(_ share: Double) -> String {
+    String(
+      localized: "\(goalProgressPercent(share)) done", table: "Onboarding", locale: .appLanguage,
+      comment:
+        "After the title of a lesson the learner left halfway: how much of it they did, such as “40% done”."
+    )
+  }
+
+  @ViewBuilder
+  private func playMark(_ share: Double?) -> some View {
+    let play = Image(systemName: "play").typeStyle(.meta)
+
+    if let share {
+      GoalRing(share: share, size: mark) { play }
+    } else {
+      play
+        .frame(width: mark, height: mark)
+        .overlay(Circle().strokeBorder(Color.border))
+    }
+  }
+
+  @ViewBuilder
+  private func words(_ title: Text, allowance: Allowance?) -> some View {
+    title
+      .layoutPart(.label, text: title)
+      .typeStyle(.rowTitle)
+      .foregroundStyle(Color(.foreground))
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+    if let allowance {
+      let left = Text(verbatim: allowance.leftWords)
+
+      HStack(spacing: 12) {
+        AllowanceCells(allowance: allowance)
+        left
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+      }
+      .fixedSize()
+      .layoutPart(.value, text: left)
+    }
   }
 }
 
 /// A wait's one way out: "Play a lesson now" opens the ready lessons, the goal's own course left
-/// out. Hidden once the read finds none.
+/// out. At the learner's limit it opens the lesson they left, and goes when there's none.
 struct PlayLessonNowButton: View {
   let goalID: String
+  /// Beside a limit's way on: what a guest can still play while their own lesson needs an account.
+  var isQuiet = false
 
   @Environment(AppRouter.self) private var router
-  @Environment(ReadyLessonsStore.self) private var store
 
   var body: some View {
-    let lessons = store.lessons(ReadyLessonsQuery(goalID: goalID))
+    ReadyLessonsOffer(query: ReadyLessonsQuery(goalID: goalID)) { left in
+      let only = left.limit == nil ? nil : left.unfinished
 
-    Group {
-      if lessons.state != .empty {
-        Button {
-          router.present(.readyLessons(.wait(goalId: goalID)))
-        } label: {
-          Label {
-            Text(
-              "Play a lesson now", tableName: "Onboarding",
-              comment:
-                "On a wait for the learner's own lesson: opens lessons that are ready to play at once"
-            )
-          } icon: {
-            Image(systemName: "play")
-          }
-        }
-        .buttonStyle(.outline)
-        .buttonSizing(.flexible)
+      if !left.playsAny {
+        EmptyView()
+      } else if isQuiet {
+        button(only).quietAction()
+      } else {
+        button(only)
+          .buttonStyle(.outline)
+          .buttonSizing(.flexible)
       }
     }
-    .loads(lessons, refreshable: false)
+  }
+
+  private func button(_ only: PlanAllowance.UnfinishedLesson?) -> some View {
+    Button {
+      let tried = TriedLesson.wait(goalId: goalID)
+
+      if let only {
+        router.open(.lesson(lessonId: only.id, tried: tried))
+      } else {
+        router.present(.readyLessons(tried))
+      }
+    } label: {
+      Label {
+        Text(
+          "Play a lesson now", tableName: "Onboarding",
+          comment:
+            "On a wait for the learner's own lesson: opens lessons that are ready to play at once"
+        )
+      } icon: {
+        Image(systemName: "play")
+      }
+    }
   }
 }

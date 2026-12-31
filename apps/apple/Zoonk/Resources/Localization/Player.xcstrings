@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "**%lld** of %lld right" : {
-      "comment" : "At a lesson's end: the answers the learner got right out of those answered. Keep the ** around the first number: it shows large.",
+      "comment" : "At a lesson's end: the answers the learner got right out of those answered. The first number shows large.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
