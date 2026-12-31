@@ -9,9 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
@@ -122,18 +124,18 @@ class PracticeConversationTest {
         val original = api.preview
         api.preview = original.copy(intro = null, previewId = null)
         show(CallPageModel(source, harness.store))
-        compose.onNodeWithText(appString(R.string.speaking_breakfast)).performClick()
+        compose.onNodeWithContentDescription(appString(R.string.speaking_topic_title)).performTextInput(SITUATION)
         api.startRefusal = ApiException(ApiError.Network)
-        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.waitForIdle()
         api.startRefusal = null
         api.preview = original
         api.writings += "personal"
-        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.waitForIdle()
         val saved = api.preparations.first()
         assertEquals(listOf(saved, saved), api.preparations)
-        assertEquals(appString(R.string.speaking_breakfast), saved.situation)
+        assertEquals(SITUATION, saved.situation)
         assertEquals(saved.scenarioId, api.reads.last().scenarioId)
         api.reads.forEach { assertNull(it.situation) }
         assertTrue(api.starts.isEmpty())
@@ -153,8 +155,8 @@ class PracticeConversationTest {
                 ApiJson.parseToJsonElement("""{"tier":"free","period":"day","availableAt":null}"""),
             )
         show(CallPageModel(source, harness.store))
-        compose.onNodeWithText(appString(R.string.speaking_ticket)).performClick()
-        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.onNodeWithContentDescription(appString(R.string.speaking_topic_title)).performTextInput(SITUATION)
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.onNodeWithText(appString(R.string.limit_help_day)).assertExists()
         compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
         assertTrue(api.starts.isEmpty())
@@ -168,7 +170,7 @@ class PracticeConversationTest {
         show(model)
         api.startRefusal = ApiException(ApiError.Unavailable, "PLUS_REQUIRED", 403)
         api.readFailure = ApiException(ApiError.Network)
-        val prepare = appString(R.string.conversation_get_ready)
+        val prepare = appString(R.string.steps_continue)
         compose.onNodeWithText(prepare).performClick()
         compose.waitForIdle()
         shown = false
@@ -205,3 +207,5 @@ class PracticeConversationTest {
         assertEquals(1, harness.client.connects)
     }
 }
+
+private const val SITUATION = "Order breakfast"

@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/onboarding-missions/catalog";
 import { type StepBlocker } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
+  AudioLinesIcon,
   BookmarkIcon,
   BrainIcon,
   CrosshairIcon,
@@ -15,7 +16,6 @@ import {
   type LucideIcon,
   MapIcon,
   MessageCircleQuestionIcon,
-  MicIcon,
   PaperclipIcon,
   PenLineIcon,
   PlayIcon,
@@ -47,7 +47,7 @@ export const STEP_ICON: Readonly<Record<OnboardingStepKey, LucideIcon>> = {
   personalize: SlidersHorizontalIcon,
   placement: GaugeIcon,
   plan: MapIcon,
-  pronunciation: MicIcon,
+  pronunciation: AudioLinesIcon,
   review: getKindIcon("review"),
   saveLesson: BookmarkIcon,
   upload: PaperclipIcon,

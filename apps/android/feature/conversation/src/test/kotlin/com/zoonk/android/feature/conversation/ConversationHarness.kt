@@ -179,10 +179,11 @@ internal class FakeConversationApi(
                 ),
             conversationId = null,
             intro = stored.recode<LanguageConversation, LanguageConversationIntro>(),
+            mock = null,
             plusRequired = false,
             previewId = UUID.randomUUID(),
+            speakingTask = null,
             title = stored.title,
-            topics = listOf("Order a drink"),
         )
     val reads = mutableListOf<CallPreparation>()
     val preparations = mutableListOf<CallPreparation>()

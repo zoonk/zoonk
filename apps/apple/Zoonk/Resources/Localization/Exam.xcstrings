@@ -113,9 +113,6 @@
     "A good night’s sleep" : {
       "comment" : "Checklist"
     },
-    "A short speaking test with an examiner. After it, an estimated band for each criterion." : {
-      "comment" : "What the IELTS speaking mock is"
-    },
     "A wrong answer cancels a right one" : {
       "comment" : "Net scoring"
     },
@@ -186,9 +183,6 @@
     "How the score works" : {
       "comment" : "The exam's scoring"
     },
-    "IELTS speaking mock" : {
-      "comment" : "A speaking mock's name"
-    },
     "In %lld days" : {
       "comment" : "Under an exam's days, in its last 30: how long until it"
     },
@@ -234,9 +228,6 @@
     },
     "Photo ID and your registration card" : {
       "comment" : "Checklist"
-    },
-    "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion." : {
-      "comment" : "What the TOEFL speaking mock is"
     },
     "Result saved: %@. Thank you for telling us." : {
       "comment" : "A reported result"
@@ -306,9 +297,6 @@
     },
     "Today" : {
       "comment" : "The exam is today"
-    },
-    "TOEFL speaking mock" : {
-      "comment" : "A speaking mock's name"
     },
     "Tomorrow" : {
       "comment" : "The exam is tomorrow"

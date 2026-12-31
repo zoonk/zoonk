@@ -5,7 +5,10 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { CoverShelf } from "../_components/cover";
+import { CoverFrame } from "../_components/cover-frame";
 import { EnterLink } from "../_components/enter-button";
+import { HeldCover } from "../_components/held-cover";
+import { HeldLessonLine } from "../_components/held-lesson-line";
 import { type LessonLimit } from "../_components/help-limit-notice";
 import { Page, PageTitle } from "../_components/page";
 import { usePressGuard } from "../_utils/use-press-guard";
@@ -18,7 +21,6 @@ import { usePlaysReadyLessons } from "../ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { LessonOneReadyStatus } from "../wait/wait-strip";
 import { AllStagesLink } from "./all-stages-link";
-import { CoverFrame, HeldCover } from "./home-cover";
 import { HEADING_CLASS, HOME_COLUMN_CLASS } from "./home-layout";
 
 function LessonOneCover({ href, lesson }: { href: string | null; lesson: GenerationFirstLesson }) {
@@ -102,6 +104,7 @@ export function HomePreparing({
           <CoverShelf>
             <HeldCover
               limit={wait.limit}
+              line={<HeldLessonLine limit={wait.limit} />}
               subject={{ held: true, kind: "lesson", picture: lesson?.picture ?? null }}
               title={lesson?.title ?? name}
             />

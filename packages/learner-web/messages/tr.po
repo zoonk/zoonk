@@ -1636,6 +1636,8 @@ msgid "Mock exam"
 msgstr "Deneme sınavı"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -3195,6 +3197,16 @@ msgstr "Test edilecek bir seviye seç"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Testi çöz"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Sohbetlerin"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Konuşma sınavı"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

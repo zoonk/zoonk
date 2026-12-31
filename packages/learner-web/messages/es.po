@@ -1636,6 +1636,8 @@ msgid "Mock exam"
 msgstr "Simulacro de examen"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -3195,6 +3197,16 @@ msgstr "Elegir un nivel para evaluar"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Hacer la prueba"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tus llamadas"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Examen de expresión oral"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

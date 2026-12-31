@@ -1,7 +1,6 @@
 "use client";
 import { type CallHistory } from "@zoonk/core/language/conversations/call-page-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { CheckCircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {
@@ -9,44 +8,53 @@ import {
   ListRowBody,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "../../_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
+import { Page, PageTitle } from "../../_components/page";
 import { useCountOf } from "../../_utils/count-of";
 import { useFormatMomentDate } from "../../_utils/iso-date";
+import { LearnPageBar } from "../../shell/learn-bar";
 import { useBandRange } from "../conversation/use-band-range";
+import { useTaskActivity } from "./exam-speaking-labels";
 
-export type HistoryProps = {
+type PastCallView = CallHistory["items"][number];
+
+export function LevelScore({
+  atLevel,
+  level,
+  rated,
+}: Pick<PastCallView, "atLevel" | "level" | "rated">) {
+  const count = useCountOf();
+
+  return rated && atLevel !== null ? (
+    <span>{[level, count(atLevel, rated)].join(" · ")}</span>
+  ) : null;
+}
+
+function Score({ item }: { item: PastCallView }) {
+  const range = useBandRange();
+  const { bandHigh, bandLow } = item;
+
+  return bandHigh !== null && bandLow !== null ? (
+    range({ bandHigh, bandLow })
+  ) : (
+    <LevelScore {...item} />
+  );
+}
+
+export function YourCallsScreen({
+  backHref,
+  history,
+  more,
+  resultHref,
+}: {
+  backHref: string;
   history: CallHistory;
   more: (cursor: string) => Promise<CallHistory | null>;
   resultHref: (id: string) => string;
-};
-
-function Score({ item }: { item: CallHistory["items"][number] }) {
-  const range = useBandRange();
-  const count = useCountOf();
-  const { bandHigh, bandLow } = item;
-
-  if (bandHigh !== null && bandLow !== null) {
-    return range({ bandHigh, bandLow });
-  }
-
-  if (item.rated && item.atLevel !== null) {
-    return (
-      <span>
-        {item.level} {count(item.atLevel, item.rated)}
-      </span>
-    );
-  }
-
-  return null;
-}
-
-export function YourCalls({ history, more, resultHref }: HistoryProps) {
+}) {
   const t = useExtracted();
 
   const [older, setOlder] = useState<CallHistory | null>(null);
@@ -72,46 +80,48 @@ export function YourCalls({ history, more, resultHref }: HistoryProps) {
   };
 
   return (
-    <PageSection>
-      <PageSectionHeader>
-        <PageSectionTitle>{t("Your calls")}</PageSectionTitle>
-      </PageSectionHeader>
-      <ListGroup>
-        {[...history.items, ...(older?.items ?? [])].map((item) => (
-          <PastCall key={item.conversationId} href={resultHref(item.conversationId)} item={item} />
-        ))}
-      </ListGroup>
-      {cursor && (
-        <Button
-          busy={state === "loading"}
-          className="self-start"
-          size="sm"
-          variant="outline"
-          onClick={() => void next()}
-        >
-          {state === "failed" ? t("Try again") : t("Show more")}
-        </Button>
-      )}
-    </PageSection>
+    <article className="flex min-w-0 flex-col">
+      <LearnPageBar back={{ href: backHref, label: t("Speaking") }} title={t("Your calls")} />
+      <Page>
+        <PageTitle>{t("Your calls")}</PageTitle>
+        <ListGroup>
+          {[...history.items, ...(older?.items ?? [])].map((item) => (
+            <PastCall
+              key={item.conversationId}
+              href={resultHref(item.conversationId)}
+              item={item}
+            />
+          ))}
+        </ListGroup>
+        {cursor && (
+          <Button
+            busy={state === "loading"}
+            className="self-start"
+            size="sm"
+            variant="outline"
+            onClick={() => void next()}
+          >
+            {state === "failed" ? t("Try again") : t("Show more")}
+          </Button>
+        )}
+      </Page>
+    </article>
   );
 }
 
-function PastCall({ item, href }: { item: CallHistory["items"][number]; href: string }) {
+function PastCall({ item, href }: { item: PastCallView; href: string }) {
   const date = useFormatMomentDate();
+  const activity = useTaskActivity();
+  const { activity: task, title } = item;
 
   return (
     <ListRowLink href={href}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <CheckCircleIcon />
-        </ListRowIcon>
-      </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{item.title}</ListRowTitle>
+          <ListRowTitle>{task ? activity({ activity: task, name: title }) : title}</ListRowTitle>
           <ListRowDescription>
             {item.character}
-            <span aria-hidden="true">{" · "}</span>
+            {" · "}
             <time dateTime={item.endedAt}>{date(item.endedAt)}</time>
           </ListRowDescription>
         </ListRowContent>

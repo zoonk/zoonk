@@ -105,7 +105,7 @@ internal fun PracticeRows(
         }
         practice.calls?.let {
             HorizontalDivider()
-            PracticeRow(R.drawable.ic_mic, stringResource(R.string.navigation_speaking), it.count) { navigate(AppRoute.Speaking()) }
+            PracticeRow(R.drawable.ic_mic, stringResource(R.string.navigation_speaking), it.count) { navigate(AppRoute.Speaking) }
         }
         practice.lessons?.let {
             HorizontalDivider()

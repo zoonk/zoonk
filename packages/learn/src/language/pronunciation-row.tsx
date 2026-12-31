@@ -1,7 +1,7 @@
 "use client";
 
 import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
-import { MicIcon } from "lucide-react";
+import { AudioLinesIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import {
   ListRowContent,
@@ -28,7 +28,7 @@ export function PronunciationRow({
     <ListRowLink href={href}>
       <ListRowLeading>
         <ListRowIcon>
-          <MicIcon />
+          <AudioLinesIcon />
         </ListRowIcon>
       </ListRowLeading>
       <ListRowContent>

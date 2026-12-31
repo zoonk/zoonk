@@ -337,9 +337,9 @@ struct NextCover<Actions: View>: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityAddTraits(.isHeader)
         .layoutBlock(.heading, text: Text(verbatim: cover.title))
-      if !buttonsFirst { line(wide: wide) }
+      if !buttonsFirst, !cover.line.isEmpty { line(wide: wide) }
 
-      EqualButtonRow(spacing: 10, leastWidth: wide ? 192 : nil) { actions() }
+      SharedButtonRow(spacing: 10, leastWidth: wide ? 192 : nil) { actions() }
         .controlSize(.large)
         .minimumScaleFactor(0.8)
         .padding(.top, wide ? 12 : 10)

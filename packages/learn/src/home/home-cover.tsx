@@ -1,36 +1,20 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import {
-  Cover,
-  CoverActions,
-  CoverArt,
-  CoverBody,
-  CoverLine,
-  CoverProgress,
-  type CoverSubject,
-  CoverTag,
-  CoverTitle,
-} from "../_components/cover";
+import { type CoverSubject } from "../_components/cover";
+import { CoverFrame } from "../_components/cover-frame";
 import { EnterButton, EnterLink } from "../_components/enter-button";
+import { HeldCover } from "../_components/held-cover";
 import { HeldLessonLine } from "../_components/held-lesson-line";
-import {
-  type LessonLimit,
-  LimitMainLink,
-  needsAccount,
-  toLessonLimit,
-  useHasWayOn,
-} from "../_components/help-limit-notice";
+import { toLessonLimit } from "../_components/help-limit-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
-import { useLearnRoutes } from "../learn-context";
 import { getStopKind } from "../session/set-stops";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/use-goal-switch";
@@ -42,40 +26,6 @@ function getSubject(stop: GoalStop): CoverSubject {
   const kind = getStopKind(stop);
 
   return kind === "lesson" ? { held: stop.hold !== null, kind, picture: stop.picture } : { kind };
-}
-
-/** The cover's shape for every state: what it's about, one line and its actions. */
-export function CoverFrame({
-  children,
-  line,
-  note,
-  share = 0,
-  subject,
-  tag,
-  title,
-}: {
-  /** The actions, the main one last. */
-  children?: React.ReactNode;
-  line?: React.ReactNode;
-  /** Under the actions, what a press couldn't do. */
-  note?: React.ReactNode;
-  share?: number;
-  subject: CoverSubject;
-  tag?: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <Cover>
-      <CoverArt subject={subject}>{share > 0 && <CoverProgress share={share} />}</CoverArt>
-      {tag && <CoverTag>{tag}</CoverTag>}
-      <CoverBody>
-        <CoverTitle>{title}</CoverTitle>
-        <CoverLine>{line}</CoverLine>
-        {children && <CoverActions>{children}</CoverActions>}
-        {note && <div className="mt-2 text-sm">{note}</div>}
-      </CoverBody>
-    </Cover>
-  );
 }
 
 function useStartLabel({ kind, status }: GoalStop): string {
@@ -199,39 +149,6 @@ function StopCover({ stop }: { stop: GoalStop }) {
   );
 }
 
-/** The next lesson keeps its place while a cap holds it: when more come back, and the way on. */
-export function HeldCover({
-  limit,
-  subject,
-  title,
-}: {
-  limit: LessonLimit;
-  subject: CoverSubject;
-  title: string;
-}) {
-  const t = useExtracted();
-  const routes = useLearnRoutes();
-  const hasWayOn = useHasWayOn();
-
-  return (
-    <CoverFrame line={<HeldLessonLine limit={limit} />} subject={subject} title={title}>
-      {hasWayOn(limit) && (
-        <>
-          {needsAccount(limit) && (
-            <PendingLink
-              className={buttonVariants({ size: "lg", variant: "outline" })}
-              href={routes.signUp}
-            >
-              {t("Log in")}
-            </PendingLink>
-          )}
-          <LimitMainLink limit={limit} size="lg" />
-        </>
-      )}
-    </CoverFrame>
-  );
-}
-
 /** The goal has lessons left and the next ones aren't outlined: being got ready, or asked for here. */
 function OutlineCover({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
@@ -270,9 +187,12 @@ export function NextCover({ stop }: { stop: GoalStop }) {
   const words = useCoverWords();
 
   if (stop.hold) {
+    const limit = toLessonLimit(stop.hold);
+
     return (
       <HeldCover
-        limit={toLessonLimit(stop.hold)}
+        limit={limit}
+        line={<HeldLessonLine limit={limit} />}
         subject={getSubject(stop)}
         title={words(stop).title}
       />

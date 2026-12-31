@@ -49,15 +49,24 @@ fun LessonLimitAction(
     }
 }
 
-/** Main's `HeldCover`: the next lesson keeps its place while a cap holds it: when more come back, and the way on. */
 @Composable
 fun HeldLessonCover(
     cover: Cover,
     limit: Limit.Reached,
     navigate: (AppRoute) -> Unit,
 ) {
+    HeldCover(cover.copy(line = heldLessonLine(limit), held = true), limit, navigate)
+}
+
+/** Main's `HeldCover`: what's next keeps its place while a cap holds it: its line says when more comes back. */
+@Composable
+fun HeldCover(
+    cover: Cover,
+    limit: Limit.Reached,
+    navigate: (AppRoute) -> Unit,
+) {
     LearnCover(
-        cover.copy(line = heldLessonLine(limit), held = true),
+        cover,
         CoverAction(stringResource(limit.wayOnLabel), { navigate(limit.wayOn()) }).takeIf { limit.hasWayOn },
         second = CoverAction(stringResource(R.string.gate_log_in), { navigate(AppRoute.Login) }).takeIf { limit.needsAccount },
     )

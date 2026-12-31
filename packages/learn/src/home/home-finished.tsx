@@ -4,6 +4,7 @@ import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { CoverShelf } from "../_components/cover";
+import { CoverFrame } from "../_components/cover-frame";
 import { EnterButton, EnterLink } from "../_components/enter-button";
 import { ChangeSaveError } from "../_components/save-error";
 import { StageLesson, StageLessons } from "../_components/stage-lessons";
@@ -19,7 +20,7 @@ import { useSessionAction } from "../session/use-session-action";
 import { RelatedCourses } from "../stages/related-courses";
 import { usePathStageName } from "../stages/stage-name";
 import { useHome } from "./home-context";
-import { CoverFrame, NextCover } from "./home-cover";
+import { NextCover } from "./home-cover";
 
 function NextLevelCover({ offer }: { offer: NextLevel }) {
   const t = useExtracted();

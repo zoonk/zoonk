@@ -320,10 +320,8 @@ private fun ExamSpeaking(
         SpeakingPaperSection(
             paper = paper,
             goalId = exam.goalId,
-            openTask = null,
             open = navigator::open,
             openWeb = { openWebPage(context, it) },
-            from = FROM_EXAM,
         )
     } else if (speakingMock != null) {
         SpeakingMockCard(
@@ -331,7 +329,6 @@ private fun ExamSpeaking(
             exam.goalId,
             exam.speakingMockPaused,
             open = navigator::open,
-            from = FROM_EXAM,
         )
     }
 }
@@ -362,5 +359,3 @@ private fun MocksRow(
 /** The day before, on the day and after it, a mock exam isn't the page's main action. */
 internal val ExamView.isLastDays: Boolean
     get() = stage == ExamView.Stage.DAY_BEFORE || stage == ExamView.Stage.EXAM_DAY || stage == ExamView.Stage.AFTER_EXAM
-
-private const val FROM_EXAM = "exam"

@@ -216,7 +216,7 @@ extension OnboardingMissions.StepKey {
     case .chapterTest: LearnKind.test.systemImage
     case .languageGoal: "translate"
     case .call: LearnKind.conversation.systemImage
-    case .pronunciation: "mic"
+    case .pronunciation: "waveform"
     case .examGoal: "graduationcap"
     case .mock: LearnKind.mock.systemImage
     case .focus: "scope"
