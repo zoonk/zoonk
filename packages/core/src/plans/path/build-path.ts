@@ -15,6 +15,7 @@ import { createRoundOf } from "./lesson-rounds";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
+import { listTopicsToCheck } from "./review-checks";
 import { completesSituation, listSituations } from "./situations";
 import { findStartLesson, putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
@@ -338,11 +339,14 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     unitCallMinutes: input.unitCallMinutes,
   });
 
+  const { reviewChecks: _before, ...settings } = input.settings;
+  const reviewChecks = input.exam ? listTopicsToCheck({ exam: input.exam, items, settings }) : [];
+
   return {
     graph: input.graph,
     heldKeys: listHeldKeys(input.lessons),
     items,
     lastStage,
-    settings: input.settings,
+    settings: { ...settings, ...(reviewChecks.length > 0 && { reviewChecks }) },
   };
 }

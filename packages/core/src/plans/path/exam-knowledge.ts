@@ -11,6 +11,9 @@ const TOPIC_BELIEF = 3;
 const PROVEN_ANSWERS = 3;
 const PROVEN_CHANCE = 0.01;
 
+/** From here on the order puts a topic off as known, so a few answers of its own have to back it. */
+const TAKEN_AS_KNOWN = 0.5;
+
 /** The first unaided answer to a question on a topic this plan hadn't taught yet. */
 export type UntaughtAnswer = {
   /** The chance of getting it right without knowing it. */
@@ -24,6 +27,8 @@ export type ExamKnowledge = {
   known: ReadonlyMap<string, number>;
   /** Topics answered right too often to be luck, with no miss since. */
   proven: ReadonlySet<string>;
+  /** Topics taken as known on too few answers of their own to be sure. */
+  unproven: ReadonlySet<string>;
 };
 
 function sum(numbers: readonly number[]): number {
@@ -45,7 +50,8 @@ function believe({
   return Math.min(1, Math.max(0, (weight * before + shown) / (weight + told)));
 }
 
-function isProven(answers: readonly UntaughtAnswer[]): boolean {
+/** Oldest first. The same proof takes more answers in a true-or-false paper than in one of five options. */
+export function isProven(answers: readonly Omit<UntaughtAnswer, "skillId">[]): boolean {
   const right = answers.slice(answers.findLastIndex(({ isCorrect }) => !isCorrect) + 1);
   const luck = right.reduce((product, { chance }) => product * chance, 1);
 
@@ -83,17 +89,23 @@ export function readExamKnowledge({
     ]),
   );
 
+  const known = new Map(
+    [...areas].map(([skillId, area]) => [
+      skillId,
+      believe({
+        answers: bySkill.get(skillId) ?? [],
+        before: subjects.get(area) ?? 0,
+        weight: TOPIC_BELIEF,
+      }),
+    ]),
+  );
+
+  const isUnproven = ([skillId, belief]: [string, number]) =>
+    belief >= TAKEN_AS_KNOWN && (bySkill.get(skillId)?.length ?? 0) < PROVEN_ANSWERS;
+
   return {
-    known: new Map(
-      [...areas].map(([skillId, area]) => [
-        skillId,
-        believe({
-          answers: bySkill.get(skillId) ?? [],
-          before: subjects.get(area) ?? 0,
-          weight: TOPIC_BELIEF,
-        }),
-      ]),
-    ),
+    known,
     proven: new Set([...bySkill].flatMap(([id, own]) => (isProven(own) ? [id] : []))),
+    unproven: new Set([...known].flatMap((topic) => (isUnproven(topic) ? [topic[0]] : []))),
   };
 }

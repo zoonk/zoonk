@@ -225,6 +225,33 @@ describe("an exam's path", () => {
     expect(after.indexOf(opened ?? "")).toBeLessThan(before.indexOf(opened ?? ""));
   });
 
+  it("has Review check the three topics worth most that it puts off as known, until three answers back each", () => {
+    const levels: TopicLevel[] = [
+      { level: "high", subject: ENGLISH, topic: `${ENGLISH} 1` },
+      { level: "high", subject: LAW, topic: `${LAW} 7` },
+    ];
+
+    const sure = Array.from({ length: 3 }, () => ({
+      chance: 0.25,
+      isCorrect: true,
+      skillId: `${LAW} 7`,
+    }));
+
+    const input = { knows: [LAW, ENGLISH], levels };
+    const first = buildPath(examInput(input));
+    const [heaviest, ...others] = first.settings.reviewChecks ?? [];
+
+    expect(heaviest).toBe(`${ENGLISH} 1`);
+    expect(others).toContain(`${LAW} 7`);
+    expect(others).toHaveLength(2);
+
+    expect(rebuild(first, { ...input, answers: sure }).settings.reviewChecks).not.toContain(
+      `${LAW} 7`,
+    );
+
+    expect(buildPath(examInput()).settings).not.toHaveProperty("reviewChecks");
+  });
+
   it("keeps the stage the learner is in and orders the rest again", () => {
     const first = buildPath(examInput());
     const [, underway] = listLessons(first);

@@ -1,7 +1,10 @@
 import "server-only";
+import { db } from "@zoonk/db";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
+import { parsePlanSettings } from "../plans/path/plan-state";
+import { listReviewChecks } from "../plans/path/review-checks";
 import { pickPlacementItemSkills } from "./placement-item-skills";
 
 const MAX_TOPICS_PER_RUN = 6;
@@ -15,8 +18,8 @@ export type ClaimQuestionsRequest =
 
 /**
  * Internal, for a goal's preparation: `userId` must come from the learner's own write. Decides
- * which claims the plan rests on still have no question to confirm them in the daily Review, in
- * the order the Review asks them. A listening skill is confirmed by a recording, which the goal's listening preparation writes.
+ * which of the daily Review's checks still have no question to ask, in the order the Review asks
+ * them. A listening skill is checked by a recording, which the goal's listening preparation writes.
  */
 export async function requestClaimQuestionsFor({
   goalId,
@@ -31,14 +34,16 @@ export async function requestClaimQuestionsFor({
     return owned;
   }
 
-  const [claims, listening] = await Promise.all([
+  const [claims, plan, listening] = await Promise.all([
     loadSkillsToConfirm({ goalId, userId }),
+    db.query.plans.findFirst({ columns: { settings: true }, where: { goalId } }),
     loadListeningSkillIds(goalId),
   ]);
 
-  const toConfirm = claims.filter((skillId) => !listening.has(skillId));
+  const checks = listReviewChecks({ claims, settings: parsePlanSettings(plan?.settings) });
+  const toAsk = checks.filter((skillId) => !listening.has(skillId));
 
-  if (toConfirm.length === 0) {
+  if (toAsk.length === 0) {
     return { status: "ready" };
   }
 
@@ -46,7 +51,7 @@ export async function requestClaimQuestionsFor({
     exceptAnswered: true,
     formats: ["tap"],
     goalId,
-    skillIds: toConfirm,
+    skillIds: toAsk,
   });
 
   const missing = skills.slice(0, MAX_TOPICS_PER_RUN);

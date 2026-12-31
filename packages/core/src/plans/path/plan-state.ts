@@ -188,6 +188,8 @@ const planSettingsSchema = z.object({
   pastBasicsAreas: z.array(z.string()).default([]),
   reducedAreas: z.array(z.string()).default([]),
   review: reviewSchema.prefault({}),
+  /** The topics an exam's next Review checks, since the path puts them off as known. Absent unless set. */
+  reviewChecks: z.array(z.string()).optional(),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),
   skippedAreas: z.array(z.string()).default([]),
   /**

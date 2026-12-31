@@ -332,9 +332,15 @@ describe(requestAheadQuestionsFor, () => {
   it("counts for an exam only its own questions a learner reads at a glance", async () => {
     freezeClock(PATH_NOW);
     const { id: examBlueprintId } = await examBlueprintFixture();
-    const { goal, skills } = await pathGoalFixture({ goal: { examBlueprintId, kind: "exam" } });
-    const studied = pick(skills, 0);
 
+    const { goal, items, skills } = await pathGoalFixture({
+      goal: { examBlueprintId, kind: "exam" },
+    });
+
+    const studied = pick(skills, 0);
+    const taught = foundRow(items.find(({ skillId }) => skillId === studied.id));
+
+    await settleItems({ ids: [taught.id] });
     await emptyBank(skills);
     await dueSkillFixture({ skillId: studied.id, userId: goal.userId });
     await skillQuestionsFixture(studied.id);
