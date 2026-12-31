@@ -1995,11 +1995,6 @@ msgctxt "bdQc-Z"
 msgid "That change doesn’t fit your plan."
 msgstr "Ta zmiana nie pasuje do twojego planu."
 
-#. [list-number] A lesson's number in its list: "3."
-msgctxt "bdYIjA"
-msgid "{arg1}."
-msgstr "{arg1}."
-
 msgctxt "beDc4A"
 msgid "{count, plural, one {{arg1} of {arg2} examples pass.} other {{arg1} of {arg2} examples pass.}}"
 msgstr "{count, plural, one {{arg1} z {arg2} przykładów daje poprawny wynik.} few {{arg1} z {arg2} przykładów dają poprawny wynik.} many {{arg1} z {arg2} przykładów daje poprawny wynik.} other {{arg1} z {arg2} przykładów daje poprawny wynik.}}"

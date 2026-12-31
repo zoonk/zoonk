@@ -41,7 +41,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
 
-/** [number] as it's written ("4", or a notice's "1.2"), in the lesson list's quiet data face with its period. */
+/** Main's `TopicNumber`: [number] as the notice writes it ("4", "1.2"), in the quiet data face before its [title]. */
 @Composable
 internal fun numberedTitle(
     number: String,
@@ -51,10 +51,9 @@ internal fun numberedTitle(
         MaterialTheme.zoonkType.data
             .toSpanStyle()
             .copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val written = if (number.endsWith(".")) number else stringResource(R.string.lessons_position, number)
     return buildAnnotatedString {
-        withStyle(style) { append("$written ") }
-        append(title)
+        withStyle(style) { append(number) }
+        append(" $title")
     }
 }
 
