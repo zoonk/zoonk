@@ -25,23 +25,24 @@ private final class MemoryDefaults: UserDefaults {
 
 private struct CoreWaitTimeout: Error {}
 
+/// Gives up after `turns` looks, a millisecond or more apart, and not at a time: when something else
+/// keeps the main actor busy, neither this nor what it waits for gets to run.
 @MainActor
 @discardableResult
 func waitForTestCondition(
   _ message: @autoclosure () -> String = "Expected condition did not arrive",
-  timeout: Duration = .seconds(10),
+  turns: Int = 10_000,
   file: StaticString = #filePath, line: UInt = #line,
   _ condition: @MainActor () async throws -> Bool
 ) async throws -> Bool {
-  let deadline = ContinuousClock.now + timeout
-  var yields = 0
+  var turn = 0
   while try await !condition() {
-    guard ContinuousClock.now < deadline else {
+    guard turn < turns else {
       XCTFail(message(), file: file, line: line)
       throw CoreWaitTimeout()
     }
-    if yields < 8 {
-      yields += 1
+    turn += 1
+    if turn <= 8 {
       await Task.yield()
     } else {
       try await Task.sleep(for: .milliseconds(1))

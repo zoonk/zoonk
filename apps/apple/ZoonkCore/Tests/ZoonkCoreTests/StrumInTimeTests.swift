@@ -11,11 +11,17 @@ struct StrumInTimeTests {
   private static let chunk = 1024
 
   private final class Ear: PlayEar {
-    var listener: InstrumentListener
+    /// The session changes it on the main actor only while no sound is being heard.
+    nonisolated(unsafe) var listener: InstrumentListener
     init(sampleRate: Double) { listener = InstrumentListener(sampleRate: sampleRate) }
     func pause() { listener.pause() }
     func resume() { listener.resume() }
     func setTarget(_ target: ListenTarget?) { listener.setTarget(target) }
+
+    /// Off the main actor, as the app hears: it takes seconds, and every other test waits for it.
+    @concurrent nonisolated func hear(_ samples: ArraySlice<Float>) async -> [ListenerEvent] {
+      listener.push(samples)
+    }
   }
 
   /// Two strums to a beat, then a rest: the least time a chord has to be judged in.
@@ -38,7 +44,7 @@ struct StrumInTimeTests {
   }
 
   /// The share heard, each strum `offsets` seconds away from its beat in turn.
-  private func heard(asking pitchClasses: [Int], offsets: [Double]) throws -> Double {
+  private func heard(asking pitchClasses: [Int], offsets: [Double]) async throws -> Double {
     let chord = try Sound("guitar-c-chord-48khz")
     let score = try strums(asking: pitchClasses)
     let ear = Ear(sampleRate: chord.sampleRate)
@@ -60,7 +66,7 @@ struct StrumInTimeTests {
 
     for from in stride(from: 0, to: input.count, by: Self.chunk) {
       clock = Double(from + Self.chunk) / chord.sampleRate
-      let events = ear.listener.push(input[from..<min(from + Self.chunk, input.count)])
+      let events = await ear.hear(input[from..<min(from + Self.chunk, input.count)])
       session.hear(events, midi: ear.listener.reading.midi)
       session.tick()
     }
@@ -70,11 +76,11 @@ struct StrumInTimeTests {
   }
 
   @Test(arguments: [[0], [-0.04], [0.15], [-0.09, 0.11, -0.03, 0.14, 0.06]])
-  func hearsEveryChordOnTheBeatEarlyLateOrUneven(offsets: [Double]) throws {
-    #expect(try heard(asking: [0, 4, 7], offsets: offsets) == 1)
+  func hearsEveryChordOnTheBeatEarlyLateOrUneven(offsets: [Double]) async throws {
+    #expect(try await heard(asking: [0, 4, 7], offsets: offsets) == 1)
   }
 
-  @Test func doesNotTakeAnotherChordForTheOneAsked() throws {
-    #expect(try heard(asking: [0, 4, 9], offsets: [0]) == 0)
+  @Test func doesNotTakeAnotherChordForTheOneAsked() async throws {
+    #expect(try await heard(asking: [0, 4, 9], offsets: [0]) == 0)
   }
 }

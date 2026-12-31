@@ -7,12 +7,11 @@ import XCTest
 @MainActor
 final class ScreenTasksTests: XCTestCase {
   /// The old visit's late answer opens nothing, and canceling it leaves the new visit's alone.
-  func testANewVisitIsNotCanceledByTheOldVisit() async {
+  func testANewVisitIsNotCanceledByTheOldVisit() async throws {
     let old = ScreenTasks()
     let current = ScreenTasks()
     let (response, answer) = AsyncStream<Void>.makeStream()
-    let ended = expectation(description: "both visits' work ended")
-    ended.expectedFulfillmentCount = 2
+    var ended = 0
     var wentOn: [String] = []
 
     for (owner, name) in [(old, "old"), (current, "current")] {
@@ -23,14 +22,14 @@ final class ScreenTasksTests: XCTestCase {
         }.value
 
         try? await goOnUnlessLeft { wentOn.append(name) }
-        ended.fulfill()
+        ended += 1
       }
     }
 
     old.cancel()
     answer.yield()
     answer.finish()
-    await fulfillment(of: [ended], timeout: 5)
+    try await waitForTestCondition("Both visits' work did not end") { ended == 2 }
 
     XCTAssertEqual(wentOn, ["current"])
   }
