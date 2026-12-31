@@ -56,7 +56,7 @@ internal fun BuddyGoalStart(
     val language = currentLocale().language
     val look = status.look()
     val name = buddyName(look.kind, status.buddy.name)
-    val lessons = rememberEntryTries(app, navigator::open)
+    val lessons = rememberEntryTries(app)
 
     BeforeFold { beforeFold ->
         BoxWithConstraints(Modifier.fillMaxSize().then(beforeFold), contentAlignment = Alignment.TopCenter) {

@@ -25,11 +25,11 @@ final class LessonPicture: Sendable {
     drawing = UIImage(cgImage: result).withRenderingMode(.alwaysTemplate)
   }
 
-  func image(inColor: Bool) -> some View {
+  func image(inColor: Bool, ink: Color = Color(.foreground)) -> some View {
     Image(uiImage: inColor ? color : drawing)
       .resizable()
       .scaledToFit()
-      .foregroundStyle(Color(.foreground))
+      .foregroundStyle(ink)
       .accessibilityHidden(true)
   }
 }

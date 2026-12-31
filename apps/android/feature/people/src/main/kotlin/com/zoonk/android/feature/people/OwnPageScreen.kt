@@ -59,6 +59,7 @@ import com.zoonk.android.feature.brands.FACT_ROOM
 import com.zoonk.android.feature.brands.MenuItem
 import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
+import com.zoonk.android.feature.brands.SocialLinks
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.feature.stages.WhileShown
@@ -352,12 +353,13 @@ private fun OwnHeader(
                 style = MaterialTheme.typography.bodyLarge,
             )
         },
+        isVerified = page.isVerified,
         wideMark = WIDE_PHOTO,
     ) {
         if (!isPublic) PlainFact(stringResource(R.string.people_only_you), R.drawable.ic_lock)
         page.place?.takeIf { page.showsPlace }?.let { PlainFact(it) }
         page.belt?.takeIf { page.showsBelt }?.let { BeltFact(it) }
-        PersonLinks(page.links.filter { it.isShown }.map { it.url })
+        SocialLinks(page.links.filter { it.isShown }.map { it.url })
         page.addresses?.let { Addresses(it, app, pages) }
     }
 }

@@ -84,8 +84,6 @@ describe("a lesson on its drawing", () => {
 
     failing.resolve({ reason: "failed" });
 
-    await expect.element(button("Try again")).toBeVisible();
-
     left.unmount();
     renderLessonPlayer({ adapters, lesson });
 

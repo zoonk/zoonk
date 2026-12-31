@@ -7,6 +7,7 @@ import { TaskActionBar, TaskActions, TaskBody } from "../_components/task-layout
 import { focusWhenLost } from "../_utils/is-focus-lost";
 import { MomentHeader } from "./moment-header";
 
+/** Without a `message`, the title itself says what failed, so a first failure adds nothing under it. */
 export function FailedMoment({
   failures,
   message,
@@ -25,8 +26,12 @@ export function FailedMoment({
   return (
     <>
       <TaskBody data-slot="failed-moment">
-        <MomentHeader title={title ?? t("Your lesson isn’t saved yet")}>
-          <AnswersSaveError failures={failures} message={message} onReconnect={onReconnect} />
+        <MomentHeader isAlert={!message} title={title ?? t("Your lesson isn’t saved yet")}>
+          <AnswersSaveError
+            failures={failures}
+            message={message ?? null}
+            onReconnect={onReconnect}
+          />
         </MomentHeader>
       </TaskBody>
 

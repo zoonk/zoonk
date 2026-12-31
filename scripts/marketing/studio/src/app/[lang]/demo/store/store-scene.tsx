@@ -1,15 +1,21 @@
 "use client";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
+import { DemoPlan } from "@/components/demo/demo-plan";
 import { CAST, getCastName } from "@/lib/public/cast";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { Stage } from "@zoonk/learn/_components/stage";
 import { GoalBox } from "@zoonk/learn/onboarding/entry/goal-box";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { RevealBody } from "@zoonk/learn/onboarding/steps/reveal-body";
+import { StageEndScreen } from "@zoonk/learn/session/story/story-stage-end";
 import { Buddy } from "@zoonk/ui/components/buddy";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoDuel } from "../../../../demo/demo-duel";
@@ -28,6 +34,7 @@ type Props = {
   duel: DemoDuelStory;
   result: DemoMockStory;
   examples: StoreExamples;
+  learn: GoalLearnView;
   call: LanguageConversationView;
   locale: SupportedLocale;
   plans: Plan[];
@@ -42,6 +49,44 @@ function Field({ words }: { words: string }) {
       <GoalBox defaultValue={words} goal={goal} />
     </div>
   );
+}
+
+/** The stage before the learner's own, just finished, and how much of the goal that makes. */
+function FinishedStage({ learn: { goal, progress, road } }: { learn: GoalLearnView }) {
+  if (!road?.current || !progress) {
+    throw new Error("The Learn example has no stage on a road");
+  }
+
+  return (
+    <Stage>
+      <StageEndScreen
+        arrives={false}
+        buddy={null}
+        end={{
+          goal: { ...goal, after: progress.value, before: 0, level: null },
+          number: road.current.number - 1,
+          road,
+        }}
+      />
+    </Stage>
+  );
+}
+
+function NextLesson({ learn }: { learn: GoalLearnView }) {
+  return (
+    <div className={cn("px-(--page-gutter)", FRAME_GUTTER_CLASS)}>
+      <DemoPlan learn={learn} />
+    </div>
+  );
+}
+
+const US_CALL = {
+  situation: "You’re calling the landlord about an apartment for rent.",
+  title: "Renting an apartment",
+};
+
+function Call({ call, isLive }: { call: LanguageConversationView; isLive: boolean }) {
+  return isLive ? <LiveExample conversation={call} /> : <DemoCall back="#" call={call} />;
 }
 
 /** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
@@ -90,11 +135,16 @@ function Artwork() {
   );
 }
 
+function findGoal({ examples, id, plans }: Pick<Props, "examples" | "plans"> & { id: string }) {
+  return id === "earth" ? examples.earth.goal : (plans.find((plan) => plan.id === id)?.goal ?? "");
+}
+
 function Subject({
   result,
   duel,
   call,
   examples,
+  learn,
   locale,
   plans,
   review,
@@ -104,7 +154,7 @@ function Subject({
   const selected = plans.find((plan) => plan.id === id);
 
   if (scene === "goal") {
-    return <Field words={id === "earth" ? examples.earth.goal : (selected?.goal ?? "")} />;
+    return <Field words={findGoal({ examples, id, plans })} />;
   }
 
   if (scene === "ready" && selected) {
@@ -125,6 +175,10 @@ function Subject({
     );
   }
 
+  if (id === "progress") {
+    return scene === "stage" ? <FinishedStage learn={learn} /> : <NextLesson learn={learn} />;
+  }
+
   if (scene === "tutor") {
     return (
       <div className="p-4">
@@ -139,19 +193,8 @@ function Subject({
   }
 
   if (scene === "call" || scene === "intro") {
-    const conversation =
-      id === "en-US"
-        ? {
-            ...call,
-            situation: "You’re calling the landlord about an apartment for rent.",
-            title: "Renting an apartment",
-          }
-        : call;
-
-    return scene === "call" ? (
-      <LiveExample conversation={conversation} />
-    ) : (
-      <DemoCall back="#" call={conversation} />
+    return (
+      <Call call={id === "en-US" ? { ...call, ...US_CALL } : call} isLive={scene === "call"} />
     );
   }
 

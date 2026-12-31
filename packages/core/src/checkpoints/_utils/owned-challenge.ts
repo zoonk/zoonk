@@ -13,18 +13,15 @@ import {
   type LearnerExamBlueprint,
   toLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
-import { readStageIds } from "../../plans/path/saved-stage-ids";
 import { getLearnerSession } from "../../users/get-session";
 
 const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint"];
 
-type ChallengeItem = Omit<PlanItem, "stage">;
-
 export type OwnedChallenge = {
   goal: Goal & { examBlueprint: LearnerExamBlueprint | null };
-  item: ChallengeItem;
+  item: PlanItem;
   /** Requires plan order. */
-  items: ChallengeItem[];
+  items: PlanItem[];
   now: Date;
   userId: string;
 };
@@ -49,7 +46,7 @@ export async function findOwnedChallenge({
   const userId = session.user.id;
   const organizationId = session.site?.organizationId;
 
-  const saved = isUuid(planItemId)
+  const found = isUuid(planItemId)
     ? await db.query.planItems.findFirst({
         where: {
           id: planItemId,
@@ -67,14 +64,12 @@ export async function findOwnedChallenge({
       })
     : null;
 
-  const items = saved ? readStageIds(saved.plan) : [];
-  const item = items.find(({ id }) => id === planItemId);
-
-  if (!saved || !item) {
+  if (!found) {
     return { status: "notFound" };
   }
 
-  const { goal } = saved.plan;
+  const { plan, ...item } = found;
+  const { goal, items } = plan;
 
   const examBlueprint = goal.examBlueprint
     ? await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language })

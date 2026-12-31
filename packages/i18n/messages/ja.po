@@ -1233,6 +1233,7 @@ msgid "You’ll get feedback on what you said so far."
 msgstr "ここまでに話した内容へのフィードバックを受け取れます。"
 
 #. Legal agreement below the sign-in methods; the arguments are the links to the terms of service and the privacy policy
+#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "続けると、{arg1}と{arg2}に同意したことになります。"
@@ -1401,10 +1402,6 @@ msgstr "{arg1}が学習計画に加わります。"
 msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "**明日**に追加"
-
-msgctxt "OUSaRf"
-msgid "Nothing you did was lost."
-msgstr "ここまでの学習内容はすべて残っています。"
 
 #. Connect your own address on the web.
 msgctxt "OelFEl"
@@ -2588,6 +2585,10 @@ msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "黄帯"
 
+msgctxt "hju1Ur"
+msgid "We couldn’t open this lesson"
+msgstr "このレッスンを開けませんでした"
+
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
@@ -3107,11 +3108,6 @@ msgstr "自分はこう言います：{arg1}"
 msgctxt "uWY0vd"
 msgid "skill to go"
 msgstr "残りのスキル"
-
-#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
-msgctxt "uYthMf"
-msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
-msgstr "続けると、Zoonkの{arg1}と{arg2}に同意したことになります。"
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"

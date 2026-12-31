@@ -84,7 +84,9 @@ export function PasskeyLogin() {
 
     setIsPending(false);
 
-    if (result !== "cancelled") {
+    if (result === "refused") {
+      showErrorToast(t("This device can’t use passkeys right now. Log in another way."));
+    } else if (result !== "cancelled") {
       tellFailure(result === "gone" ? result : "failed");
     }
 

@@ -37,6 +37,7 @@ extension PeopleSchema.ProfileBrand {
 
 struct PersonHeader: View {
   let name: String
+  let verified: Bool
   let photo: String?
   let headline: PeopleSchema.ProfileHeadline?
   let line: String?
@@ -63,11 +64,9 @@ struct PersonHeader: View {
         } else {
           avatar.accessibilityHidden(true)
         }
-        if own?.hasName == false {
-          HeroTitle(String(localized: "Your page", table: "People"))
-        } else {
-          HeroTitle(name)
-        }
+        HeroTitle(
+          own?.hasName == false ? String(localized: "Your page", table: "People") : name,
+          verified: verified)
       }
       VStack(alignment: .leading, spacing: 4) {
         if let headline { PersonHeadline(value: headline) }
@@ -84,12 +83,10 @@ struct PersonHeader: View {
           }.buttonStyle(.plain)
         }
       }.typeStyle(.reading)
-      FlowLayout(spacing: 12, rowSpacing: 6) {
+      ProfileFacts {
         if let own, own.state != ._public {
-          Label {
+          ProfileFact(icon: Image(systemName: "lock")) {
             Text("Only you see this", tableName: "People", comment: "The page is private.")
-          } icon: {
-            Image(systemName: "lock")
           }
         }
         if let place { Text(verbatim: place) }
@@ -100,27 +97,17 @@ struct PersonHeader: View {
           }.accessibilityElement(children: .combine)
         }
         if let site, let url = URL(string: site.url) {
-          Link(destination: url) {
-            Label {
-              Text(verbatim: site.label)
-            } icon: {
-              Image(systemName: "globe")
-            }.contentShape(.rect.inset(by: -10))
-          }
+          ProfileWebsite(url: url, label: site.label)
         }
         SocialLinks(
           links: links.filter { $0.webAddress != site?.url.webAddress }
-            .compactMap(URL.init(string:)), inline: true)
+            .compactMap(URL.init(string:)))
         if let addresses = own?.addresses {
-          Label {
-            Text(verbatim: addresses.page.label)
-          } icon: {
-            Image(systemName: "at")
-          }
+          ProfileFact(icon: Image(.zoonkMark)) { Text(verbatim: addresses.page.label) }
           Button {
             router.open(.ownDomain)
           } label: {
-            Label {
+            ProfileFact(icon: Image(systemName: "globe")) {
               FlowLayout(spacing: 8, rowSpacing: 4) {
                 if let site = addresses.site?.value1 {
                   Text(verbatim: site.label)
@@ -136,13 +123,11 @@ struct PersonHeader: View {
                   ).typeStyle(.meta)
                 }
               }
-            } icon: {
-              Image(systemName: "globe")
-            }.contentShape(.rect.inset(by: -10))
-          }.buttonStyle(.plain)
+            }.contentShape(NearestHitArea())
+          }
         }
-      }.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
-    }.listBlock().rowInsets(.bottom, 0).listRowSeparator(.hidden)
+      }
+    }.profileHeader().listRowSeparator(.hidden)
   }
 
   private var avatar: some View {

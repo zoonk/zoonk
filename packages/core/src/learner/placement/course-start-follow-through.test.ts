@@ -13,7 +13,6 @@ import { pickItemInBlock } from "../../_test-utils/shown-choice";
 import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
-  toUnitPlan,
 } from "../../certificates/_utils/load-certificate-units";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
@@ -59,7 +58,7 @@ describe("course placement after completion", () => {
 
     const items = () =>
       db.query.planItems.findMany({
-        columns: { id: true, stage: true, status: true },
+        columns: { id: true, stageId: true, status: true },
         orderBy: { position: "asc" },
         where: { planId: plan.id },
       });
@@ -97,8 +96,8 @@ describe("course placement after completion", () => {
 
     const after = await items();
 
-    expect(after.map(({ id, stage }) => ({ id, stage }))).toStrictEqual(
-      before.map(({ id, stage }) => ({ id, stage })),
+    expect(after.map(({ id, stageId: stage }) => ({ id, stage }))).toStrictEqual(
+      before.map(({ id, stageId: stage }) => ({ id, stage })),
     );
 
     await decidePathChange({
@@ -278,7 +277,7 @@ describe("course placement after completion", () => {
         await db.query.plans.findFirst({ ...UNIT_PLAN_SELECT, where: { id: plan.id } }),
       );
 
-      return loadCertificateUnits({ goal, plan: toUnitPlan(saved) });
+      return loadCertificateUnits({ goal, plan: saved });
     };
 
     const item = await itemFixture({ content: choiceItemContent(), skillId });

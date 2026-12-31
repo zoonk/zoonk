@@ -8,12 +8,14 @@ import { z } from "zod";
 import { DARK_PIECE_SURFACE, type Theme, blurFocus, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
-import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
+import { SCALE, captureLayouts, findMoment, spreadOnly } from "./capture-layouts.mts";
 
 const samples = [
   ["goal.plan", 692],
   ["ready.plan", 692],
   ["lesson", 526],
+  ["stage.progress", 640],
+  ["next.progress", 700],
   ["tutor", 692],
   ["call", 620],
   ["earth", 810],
@@ -112,6 +114,12 @@ async function crop(page: Page, name: string, height: number) {
     }
 
     return { ...area, height: Math.ceil(end.y + end.height) + 16 };
+  }
+
+  const moment = await findMoment(page);
+
+  if (moment) {
+    return { ...area, ...moment };
   }
 
   if (name === "tutor") {

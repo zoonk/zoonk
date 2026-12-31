@@ -100,7 +100,9 @@ internal fun RoleSheet(
     var company by rememberSaveable(stateSaver = PickedCompany.Saver) { mutableStateOf(role?.picked(place.brand)) }
     val started = rememberTypedDate(role?.started)
     val ended = rememberTypedDate(role?.ended)
-    var isCurrent by rememberSaveable { mutableStateOf(role?.isCurrent ?: !sheet.isSchool) }
+    var pickedCurrent by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val hasCurrentJob = page.experience.any { place -> place.kind == OwnPlace.Kind.WORK && place.roles.any { it.isCurrent } }
+    val isCurrent = pickedCurrent ?: role?.isCurrent ?: (!isSchool && !hasCurrentJob)
 
     val from = started.date
     val to = ended.date.takeUnless { isCurrent }
@@ -153,7 +155,7 @@ internal fun RoleSheet(
             DateField(stringResource(R.string.people_end), ended, instead = stringResource(R.string.people_now).takeIf { isCurrent })
             if (isBackwards) InlineFailure(stringResource(R.string.people_backwards))
             SwitchLine(stringResource(if (isSchool) R.string.people_school_current else R.string.people_job_current), isCurrent) {
-                isCurrent = it
+                pickedCurrent = it
             }
         }
         PageField(

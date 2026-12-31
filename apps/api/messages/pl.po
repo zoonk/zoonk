@@ -216,6 +216,11 @@ msgid "We couldn’t log you in. Try again."
 msgstr "Nie udało się zalogować. Spróbuj ponownie."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "JnEsjV"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "To urządzenie nie może teraz używać kluczy dostępu. Zaloguj się w inny sposób."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"
 msgid "Log in with passkey"
 msgstr "Zaloguj się kluczem dostępu"

@@ -13,6 +13,16 @@ struct LearnScreen: View {
       .pageGoalSwitch()
       .hostsRevealStart()
       .barTitleAfterHero(String(localized: title))
+      .fillsPageRoom(fillsRoom)
+  }
+
+  /// While it loads too, so the title over it starts on the edge the road will.
+  private var fillsRoom: Bool {
+    if case .signedOut = session.state { return false }
+    switch store.learn.state {
+    case .idle, .loading, .loaded(.goal): return true
+    default: return false
+    }
   }
 
   /// A visitor's Learn is the app's front door, titled as main's `/start` is.
@@ -349,7 +359,7 @@ private struct LearnSetupWait: View {
 
   @Environment(AppRouter.self) private var router
   @State private var openedReady: Bool?
-  @State private var arrivedAt: Date?
+  @State private var arrivedAt: ContinuousClock.Instant?
 
   var body: some View {
     let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure)
@@ -368,18 +378,20 @@ private struct LearnSetupWait: View {
         Section {
           let first = view.firstLesson?.value1
           let saved = first?.id == ready.id ? first : nil
-          NextCover(
-            cover: StudyCover(
-              art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
-              title: ready.title, line: saved?.line ?? "")
-          ) {
-            Button {
-              start(ready)
-            } label: {
-              Text("Start", tableName: "Session")
+          CoverShelf {
+            NextCover(
+              cover: StudyCover(
+                art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
+                title: ready.title, line: saved?.line ?? "")
+            ) {
+              Button {
+                start(ready)
+              } label: {
+                Text("Start", tableName: "Session")
+              }
+              // main-action-in-page -- The next lesson starts from under its picture.
+              .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
             }
-            // main-action-in-page -- The next lesson starts from under its picture.
-            .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
           }
         }.listRowSeparator(.hidden)
       } else {
@@ -406,10 +418,7 @@ private struct LearnSetupWait: View {
 
   /// A press made before "Start lesson 1" could be seen was meant for what was there.
   private func start(_ lesson: GenerationWait.FirstLesson) {
-    if let arrivedAt, Date.now.timeIntervalSince(arrivedAt) < 0.4 {
-      return
-    }
-
+    guard !SecondTap.cameUnseen(at: arrivedAt) else { return }
     router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
   }
 }

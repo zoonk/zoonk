@@ -137,6 +137,7 @@ export const ownPageSchema = z
       .boolean()
       .meta({ description: "Zoonk has their request to look again at the page it took down" }),
     isSearchable: z.boolean(),
+    isVerified: personSummarySchema.shape.isVerified,
     line: z.string().nullable(),
     links: z.array(ownLinkSchema),
     name: z.string(),

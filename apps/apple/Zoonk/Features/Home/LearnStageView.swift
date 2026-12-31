@@ -44,7 +44,10 @@ extension Components.Schemas.StageCloser {
 }
 
 extension Components.Schemas.Road {
-  func drawing(buddy: BuddyLook, title: String, days: String? = nil) -> StudyRoad {
+  func drawing(
+    buddy: BuddyLook, title: String, days: String? = nil,
+    progress: Components.Schemas.GoalNumber? = nil
+  ) -> StudyRoad {
     var marks = [StudyRoad.Mark]()
     var here = current.map { StudyRoad.Place.stage($0.number) } ?? .flag
     for stage in stages {
@@ -60,6 +63,7 @@ extension Components.Schemas.Road {
     marks.append(.init(id: .flag, title: title))
     return StudyRoad(
       marks: marks, current: here, buddy: buddy, days: days,
+      percent: progress.flatMap { $0.total > 0 ? $0.words : nil },
       continues: stages.last?.number != total)
   }
 }
@@ -67,6 +71,7 @@ extension Components.Schemas.Road {
 struct LearnStageView<Cover: View>: View {
   @Environment(\.listRowGutter) private var gutter
   @Environment(\.stacksContent) private var stacks
+  @Environment(\.horizontalSizeClass) private var width
   @Environment(AppRouter.self) private var router
   let view: LearnView
   var pick: Resource<PickedStage>?
@@ -82,7 +87,25 @@ struct LearnStageView<Cover: View>: View {
   @ViewBuilder let cover: () -> Cover
 
   private var road: Components.Schemas.Road? { picked?.road ?? view.road }
-  private var stage: LearnStage? { pick == nil ? view.stage : picked?.stage }
+  /// None once nothing on the path is left, which a skip's answer says before the next read does.
+  private var stage: LearnStage? {
+    if pick != nil { return picked?.stage }
+    return view.shownCover == .finished ? nil : view.stage
+  }
+  /// What the shelf's lessons stand for: the stage's, or a finished goal's fights still to win.
+  private var stops: [GoalStop] {
+    let isCovered = pick == nil && [.stop, .finished].contains(view.shownCover)
+    let stops = stage?.stops ?? (pick == nil ? view.shownFinish?.fights : nil) ?? []
+    return stops.filter { !isCovered || $0.key != view.coverStop?.key }
+  }
+  private var lessons: [StageLessons.Lesson] {
+    if let stage { return stage.lessons(stops) }
+    return stops.map {
+      .init(
+        id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: false,
+        detail: $0.stage.map(PathStage.name))
+    }
+  }
   private var days: String? {
     guard let countdown = view.countdown, (2...30).contains(countdown.daysLeft) else { return nil }
     return String(
@@ -94,7 +117,8 @@ struct LearnStageView<Cover: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       if let road {
         StageRoad(
-          road: road.drawing(buddy: buddy, title: view.goal.displayName, days: days),
+          road: road.drawing(
+            buddy: buddy, title: view.goal.displayName, days: days, progress: view.progress),
           selected: selection?.number
         ) { place in
           switch place {
@@ -128,9 +152,8 @@ struct LearnStageView<Cover: View>: View {
               }
             }
           } else {
-            Text(selection?.title ?? view.goal.displayName).typeStyle(
-              .snugReading.weight(.semibold)
-            ).accessibilityAddTraits(.isHeader)
+            Text(selection?.title ?? view.goal.displayName).typeStyle(nameStyle)
+              .accessibilityAddTraits(.isHeader)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -139,6 +162,7 @@ struct LearnStageView<Cover: View>: View {
           AllStagesLink()
         }
       }
+      .padding(.top, road == nil ? 0 : width == .regular ? 28 : 10)
       .padding(.bottom, stacks ? 12 : 0)
       if let pick {
         switch pick.state {
@@ -146,23 +170,11 @@ struct LearnStageView<Cover: View>: View {
         case .failed: GoalLoadFailure { await pick.refresh() }
         case .loaded, .empty: EmptyView()
         }
-      } else {
-        cover()
-      }
-      if let stage {
-        let rows = stage.stops.filter {
-          pick != nil || $0.key != view.coverStop?.key || view.shownCover != .stop
-        }
-        let lessons = stage.lessons(rows)
         if !lessons.isEmpty {
-          StageLessons(lessons: lessons, busy: busy) { lesson in
-            if let stop = rows.first(where: { $0.key == lesson.id }) {
-              open(stop)
-            } else {
-              replay(StopPlace(goalID: view.goal.id, stopKey: lesson.id))
-            }
-          }.padding(.top, pick == nil ? 16 : 0)
+          CoverShelf(lessons: lessons, busy: busy, open: start) { EmptyView() }
         }
+      } else {
+        CoverShelf(lessons: lessons, busy: busy, open: start) { cover() }
       }
       if pick != nil {
         Button {
@@ -192,10 +204,22 @@ struct LearnStageView<Cover: View>: View {
     .fixedSize(horizontal: false, vertical: true)
   }
 
+  private func start(_ lesson: StageLessons.Lesson) {
+    if let stop = stops.first(where: { $0.key == lesson.id }) {
+      open(stop)
+    } else {
+      replay(StopPlace(goalID: view.goal.id, stopKey: lesson.id))
+    }
+  }
+
+  private var nameStyle: TypeStyle {
+    width == .regular ? .section : .snugReading.weight(.semibold)
+  }
+
   private func name(_ stage: LearnStage) -> some View {
     Text(withSigns: stage.title)
-      .typeStyle(.snugReading.weight(.semibold))
-      .wholeWords(stage.title, in: .snugReading.weight(.semibold))
+      .typeStyle(nameStyle)
+      .wholeWords(stage.title, in: nameStyle)
       .dynamicTypeSize(...DynamicTypeSize.accessibility2)
       .accessibilityAddTraits(.isHeader)
       .layoutBlock(.heading, text: Text(withSigns: stage.title))
@@ -229,9 +253,10 @@ struct AllStagesLink: View {
 
 extension LearnStage {
   fileprivate func lessons(_ rows: [GoalStop]) -> [StageLessons.Lesson] {
-    let ordered = rows.filter { !$0.isOver } + rows.filter(\.isOver)
+    let ordered = rows.filter { !$0.isLearned } + rows.filter(\.isLearned)
     var lessons = ordered.map {
-      StageLessons.Lesson(id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isOver)
+      StageLessons.Lesson(
+        id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isLearned)
     }
     if let closer, closer.state == .skipped, closer.kind != .unrecognized {
       let kind: GoalStop.Kind = closer.kind == .call ? .call : .trickster

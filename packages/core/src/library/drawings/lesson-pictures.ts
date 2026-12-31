@@ -1,15 +1,23 @@
 import "server-only";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
-import { type AssembledLesson } from "./assemble-drawn-lesson";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type SavedLessonMap } from "../lessons/lesson-map";
 import { type Moment, toShown } from "./book-picture";
-import { type Endings, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
+import { type Endings, type SmallCopy, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
 import { type DrawingBook } from "./drawing-contract";
 import { endPicture } from "./drawing-shapes";
-import { type DrawnExplanation } from "./drawn-contract";
+import { type DrawnExplanation, drawnExplanationSchema } from "./drawn-contract";
 import { type Stage } from "./page/open-stage";
 import { type RecordedDrawing, stateKey } from "./program/record-drawing";
 
 export type LessonPicture = { name: string; png: Buffer };
+
+/** A lesson's screens on its drawing, just made or as they're stored. */
+export type LessonOnBook = {
+  book: DrawingBook;
+  screens: readonly { content: unknown; kind: string }[];
+  summary: SavedLessonMap | null;
+};
 
 /** The drawing at each moment of one screen, its wrong answers included, with what's said there. */
 function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
@@ -65,10 +73,21 @@ function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
   }
 }
 
+function drawnOf({ content, kind }: LessonOnBook["screens"][number]): DrawnExplanation | undefined {
+  return kind === "explanation" && isJsonObject(content)
+    ? drawnExplanationSchema.optional().parse(content.drawn)
+    : undefined;
+}
+
 function endingsOf({
-  drawing: { book, words },
+  book,
   recorded,
-}: Pick<AssembledLesson, "drawing"> & { recorded: RecordedDrawing }): Endings {
+  words,
+}: {
+  book: DrawingBook;
+  recorded: RecordedDrawing;
+  words: DrawnLesson;
+}): Endings {
   const keys = Object.keys(recorded.places);
 
   return {
@@ -77,6 +96,16 @@ function endingsOf({
     places: words.cases.map(({ state }) => keys.indexOf(stateKey({ ...recorded.start, ...state }))),
     recorded,
   };
+}
+
+/** The small copies as the lesson has them: its map has every case, and the last question shares them. */
+function copiesOf({ summary }: LessonOnBook, { map }: DrawnLesson): SmallCopy[] {
+  const cases = summary?.ideas.flatMap((idea) => idea.cases ?? []) ?? [];
+
+  return map.names.flatMap(({ case: id }, index) => {
+    const one = cases[index];
+    return one ? [{ id, part: one.part, place: one.place }] : [];
+  });
 }
 
 function nightSheet({ book, places }: Endings, lesson: DrawnLesson, stage: Stage) {
@@ -93,20 +122,22 @@ function nightSheet({ book, places }: Endings, lesson: DrawnLesson, stage: Stage
  * decides its small copies: the cases on a ruler, and as they come out in the last question.
  */
 export async function photographLesson({
-  assembled: { drawing, screens },
+  lesson,
   recorded,
   stage,
+  words,
 }: {
-  assembled: AssembledLesson;
+  lesson: LessonOnBook;
   recorded: RecordedDrawing;
   stage: Stage;
+  words: DrawnLesson;
 }): Promise<{ found: string[]; pictures: LessonPicture[] }> {
-  const { parts, words } = drawing;
-  const endings = endingsOf({ drawing, recorded });
+  const { book, screens } = lesson;
+  const endings = endingsOf({ book, recorded, words });
 
-  const played = screens.flatMap(({ content, kind }, index) => {
-    const drawn = kind === "explanation" ? content.drawn : undefined;
-    const moments = drawn ? momentsOf(drawn, drawing.book) : [];
+  const played = screens.flatMap((screen, index) => {
+    const drawn = drawnOf(screen);
+    const moments = drawn ? momentsOf(drawn, book) : [];
     const number = String(index + 1).padStart(2, "0");
     return drawn && moments.length > 0 ? [{ moments, name: `${number}-${drawn.kind}` }] : [];
   });
@@ -115,7 +146,7 @@ export async function photographLesson({
     played.map(async ({ moments, name }) => ({
       name,
       png: await stage.shoot(
-        moments.map((moment) => toShown(drawing.book, moment)),
+        moments.map((moment) => toShown(book, moment)),
         { columns: Math.min(2, moments.length) },
       ),
     })),
@@ -129,7 +160,7 @@ export async function photographLesson({
     ),
     firstSheet(endings, words, stage),
     rulerSheet(endings, words, stage),
-    cardSheet({ endings, lesson: words, parts: parts?.parts ?? {}, stage }),
+    cardSheet({ book, copies: copiesOf(lesson, words), lesson: words, stage }),
     nightSheet(endings, words, stage),
   ]);
 

@@ -164,8 +164,10 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     throw new Error("A signed-in account has no row");
   }
 
+  const isSubscriber = subscription !== null;
+
   const [addresses, now, products, isReviewAsked] = await Promise.all([
-    getAddresses({ isSubscriber: subscription !== null, userId, username: page.username }),
+    getAddresses({ isSubscriber, userId, username: page.username }),
     getRequestInstant(),
     readInterestProducts(page),
     hasOpenReview({ profile: page.profile, userId }),
@@ -194,6 +196,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     })),
     isReviewAsked,
     isSearchable: profile.isSearchable,
+    isVerified: isSubscriber,
     line: profile.line,
     links: page.profileLinks.map(({ id, isShown, url }) => ({ ...toLink(url), id, isShown })),
     name: page.name,

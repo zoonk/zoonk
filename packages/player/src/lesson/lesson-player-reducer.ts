@@ -135,6 +135,7 @@ const SERVER_ACTION_TYPES = [
   "completionRetried",
   "completionSaved",
   "disputeChanged",
+  "runFailed",
   "runRefused",
   "runResynced",
   "runStarted",
@@ -164,6 +165,8 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
       return restartChanged(state, startRun(state, action));
     case "runResynced":
       return restartChanged(state, rememberPlace(state, resyncRun(state, action)));
+    case "runFailed":
+      return { ...state, run: { status: "failed" } };
     case "runRefused":
       return { ...state, run: { refusal: action.refusal, status: "refused" } };
     case "unsentPlaced":

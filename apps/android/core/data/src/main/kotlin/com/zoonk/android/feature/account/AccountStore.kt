@@ -234,6 +234,9 @@ enum class AccountFailure {
     Delete,
     PasskeyDeleted,
     NoPasskeyHere,
+
+    /** The device refused to ask for a passkey, whoever is logging in. */
+    PasskeyUnavailable,
     PasskeyChange,
 }
 

@@ -22,7 +22,7 @@ const EDGE = 12;
 const VIEW_HEIGHT = 900;
 const VIEW_MARGIN = 16;
 
-/** Geist first, as in the app, then a font for each script it doesn't draw. */
+/** Geist first, as in the app, then a font for what it doesn't draw: a server has none of its own. */
 const FONTS = [
   { family: "Geist", file: "images/fonts/Geist-Variable.ttf", weight: "100 900" },
   {
@@ -33,13 +33,18 @@ const FONTS = [
   { family: "Noto Sans", file: "images/fonts/NotoSans-650.ttf", weight: "100 900" },
   { family: "Noto Sans CJK", file: "images/fonts/NotoSansCJK-650.otf", weight: "100 900" },
   { family: "Noto Sans Math", file: "images/fonts/NotoSansMath-Regular.ttf", weight: "100 900" },
+  {
+    family: "Noto Sans Symbols 2",
+    file: "images/fonts/NotoSansSymbols2-Regular.ttf",
+    weight: "100 900",
+  },
 ] as const;
 
 const FONT_STYLES = `${FONTS.map(
   ({ family, weight }, index) =>
     `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url("${ORIGIN}/font/${String(index)}"); }`,
 ).join("\n")}
-body { font-family: Geist, "Noto Sans", "Noto Sans CJK", "Noto Sans Math"; margin: 0; }
+body { font-family: Geist, "Noto Sans", "Noto Sans CJK", "Noto Sans Math", "Noto Sans Symbols 2"; margin: 0; }
 #sheet { align-items: start; display: grid; gap: 12px; padding: 12px; }
 figure { box-sizing: border-box; margin: 0; padding: ${String(EDGE)}px; }
 figcaption { padding-top: 16px; }`;
@@ -89,10 +94,15 @@ function withPictures(markup: string): string {
   );
 }
 
+/** A mark that ends some words stays beside the last of them, never alone on the next line. */
+function withMarksKept(markup: string): string {
+  return markup.replaceAll(/(?<=[^\s>])\s+(?=[✓✔✗✘✕✖×]\s*<)/gu, "\u00A0");
+}
+
 function sheetOf(items: readonly Shown[], { columns, width = PANEL.width }: Layout): string {
   const figures = items.map(
     ({ label, markup }, index) =>
-      `<figure><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(markup)}</div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
+      `<figure><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(withMarksKept(markup))}</div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
   );
 
   return `<div id="sheet" style="grid-template-columns:repeat(${String(columns)},${String(width + EDGE * 2)}px)">${figures.join("")}</div>`;

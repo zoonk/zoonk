@@ -89,7 +89,7 @@ async function readLogo(url: string): Promise<Logo | null> {
       maxBytes: PICTURE_BYTES,
     });
 
-    return drawLogo(bytes, PICTURE_PIXELS);
+    return drawLogo(bytes, { maxPixels: PICTURE_PIXELS });
   });
 
   return data && data.edge >= SMALLEST_EDGE ? data : null;

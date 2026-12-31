@@ -38,7 +38,7 @@ async function reachedChallenge() {
     .where(eq(tables.planItems.planId, plan.id));
 
   const [item, session] = await Promise.all([
-    planItemFixture({ kind: "boss", planId: plan.id, position: 10, stage: 2 }),
+    planItemFixture({ kind: "boss", planId: plan.id, position: 10, stageId: 2 }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
     db
       .insert(tables.languageSkillLevels)

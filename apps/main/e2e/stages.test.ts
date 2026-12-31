@@ -1,4 +1,4 @@
-import { db, foundRow } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
@@ -237,6 +237,11 @@ test("a long plan opens at the learner's stage, and going back keeps the list wh
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
+
+  await db
+    .update(tables.planItems)
+    .set({ status: "done" })
+    .where(matching.planItems({ kind: "boss", plan: { goalId: goal.id }, stageId: { lte: 30 } }));
 
   const page = await openAs(browser, user);
   await page.goto("/plan");

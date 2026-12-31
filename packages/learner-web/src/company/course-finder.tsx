@@ -173,11 +173,11 @@ function Finder({
                 </Button>
               )}
               <CourseTopics
-                className={cn(
-                  "max-lg:-me-(--page-gutter) max-lg:**:data-[slot=horizontal-scroll-content]:pe-(--page-gutter)",
-                  !isFolded &&
-                    "max-lg:-ms-(--page-gutter) max-lg:**:data-[slot=horizontal-scroll-content]:ps-(--page-gutter)",
-                )}
+                className={
+                  isFolded
+                    ? "max-lg:-me-(--page-gutter) max-lg:**:data-[slot=horizontal-scroll-content]:pe-(--page-gutter)"
+                    : "max-lg:[--scroll-inset:var(--page-gutter)]"
+                }
                 current={words ? null : topicId}
                 home={home}
                 onPick={() => box.field.replace("")}

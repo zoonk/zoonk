@@ -629,10 +629,6 @@ private fun HandInDialog(
                 pluralStringResource(R.plurals.mock_left_unsure_only, counts.unsure, counts.unsure)
             }
 
-            counts.total > counts.essays -> {
-                stringResource(R.string.mock_every_answered)
-            }
-
             else -> {
                 ""
             }

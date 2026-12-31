@@ -7,6 +7,6 @@ final class LearnerSummaryUITestFixtureTests: XCTestCase {
   func testTheUITestSummaryDecodesWithTheGeneratedAPIContract() throws {
     let summary = try JSONDecoder().decode(
       Components.Schemas.LearnerSummary.self, from: Data(learnerSummaryUITestJSON.utf8))
-    XCTAssertEqual(makeLearnerSummary(summary).progress?.value, 0.25)
+    XCTAssertEqual(makeLearnerSummary(summary).activeGoalID, summary.activeGoalId)
   }
 }

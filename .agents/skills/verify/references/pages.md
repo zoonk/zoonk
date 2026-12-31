@@ -65,7 +65,7 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **Cut off, horizontal overflow**: The learner may need what's hidden: let it wrap, give it room or show it elsewhere. Overflow names the outermost elements sticking out: a fixed width, a long unbroken word, a row that doesn't wrap.
 - **Neutral text contrast**: Neutral text meets AA in every look; colored marks are soft by design and strict only with more contrast. Never darken a soft color to pass.
 - **Slow query, repeated query, large result, no index**: A scan, sort or join over more rows than the page needs (read its plan with `EXPLAIN ANALYZE`), one read per item or a fact not shared within the request (React `cache`, one capability), an unbounded list, or a filter with no index whose leading columns match it. Plans are read with sequential scans off, so they hold on a small local database.
-- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast.
+- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast. A `Zoonk focus ring` is cut by a box that scrolls or clips: give that box the ring's 3 px of room, as `HorizontalScroll` does. A `Zoonk press area` lies over a neighbor's own box: space the two, or give both `hit-area-nearest`.
 
 ## Alignment
 

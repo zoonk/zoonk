@@ -48,7 +48,8 @@
         belt: first ? .white : .yellow, energy: 80)
       return StudyRoad(
         marks: marks, current: finished ? .flag : atCloser ? .closer(current) : .stage(current),
-        buddy: buddy, days: piece == .mock ? "12 days" : nil)
+        buddy: buddy, days: piece == .mock ? "12 days" : nil,
+        percent: call ? "A1 9.1%" : first ? "0.4%" : finished ? "100%" : "40%")
     }
 
     private var cover: StudyCover {
@@ -143,6 +144,23 @@
       .defaultScrollAnchor(.center, for: .alignment)
     }
 
+    private var next: some View {
+      NextCover(cover: cover, progress: piece == .halfway ? 0.45 : nil) {
+        if [.review, .essay, .mock, .test, .examEnd].contains(piece) {
+          Button {
+          } label: {
+            Text(verbatim: piece == .examEnd ? "Add result" : "Skip")
+          }
+          .buttonStyle(.outline)
+        }
+        Button {
+        } label: {
+          Text(verbatim: action)
+        }
+        .buttonStyle(.mainAction)
+      }
+    }
+
     @ViewBuilder var content: some View {
       switch piece {
       case .stageExam:
@@ -174,24 +192,11 @@
             }
             .padding(.horizontal, -gutter)
           }
-          if piece != .anotherStage {
-            NextCover(cover: cover, progress: piece == .halfway ? 0.45 : nil) {
-              if [.review, .essay, .mock, .test, .examEnd].contains(piece) {
-                Button {
-                } label: {
-                  Text(verbatim: piece == .examEnd ? "Add result" : "Skip")
-                }
-                .buttonStyle(.outline)
-              }
-              Button {
-              } label: {
-                Text(verbatim: action)
-              }
-              .buttonStyle(.mainAction)
-            }
-          }
-          if piece != .finish && piece != .examEnd {
-            StageLessons(lessons: lessons) { _ in }
+          let others = piece == .finish || piece == .examEnd ? [] : lessons
+          if piece == .anotherStage {
+            CoverShelf(lessons: others) { EmptyView() }
+          } else {
+            CoverShelf(lessons: others) { next }
           }
         }
       }

@@ -16,6 +16,8 @@ export type PlannerLesson = {
    * size and keeps its place in the path, since each builds on the signs of the ones before.
    */
   reading?: true;
+  /** Ends its language chapter by playing what the other lessons taught (`listSituations`). */
+  scene?: true;
   skillIds: readonly string[];
   title: string;
 };

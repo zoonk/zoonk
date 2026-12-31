@@ -1,10 +1,8 @@
 "use client";
 
-import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { HomePreparing } from "@zoonk/learn/home/home-preparing";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { type ComponentProps, useState } from "react";
-import { ReadyLessons } from "../components/learn/ready-lessons";
 import { useRouter } from "../i18n/navigation";
 import { getGoalSetupHref } from "../lib/goals/goal-start-hrefs";
 import { readGoalGenerationId } from "../lib/goals/read-goal-generation-id";
@@ -20,12 +18,10 @@ import { retryGenerationAction } from "../onboarding/onboarding-actions";
 export function HomePreparingClient({
   firstLesson,
   goalId,
-  readyLessons,
   ...preparing
 }: Pick<ComponentProps<typeof HomePreparing>, "banner" | "goalKind"> & {
   firstLesson: FirstLessonRead["firstLesson"];
   goalId: string;
-  readyLessons: ReadyLessonsPage;
 }) {
   const router = useRouter();
   const refresh = () => router.refresh();
@@ -47,17 +43,13 @@ export function HomePreparingClient({
     readFirstLesson: readFirstLessonAction,
   });
 
-  const place = { goalId, home: true };
-
   return (
-    <ReadyLessons firstPage={readyLessons} origin={place}>
-      <HomePreparing
-        {...preparing}
-        firstLesson={lesson.firstLesson}
-        lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
-        onRefresh={refresh}
-        run={lesson.run ?? generation}
-      />
-    </ReadyLessons>
+    <HomePreparing
+      {...preparing}
+      firstLesson={lesson.firstLesson}
+      lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place: { goalId, home: true } })}
+      onRefresh={refresh}
+      run={lesson.run ?? generation}
+    />
   );
 }

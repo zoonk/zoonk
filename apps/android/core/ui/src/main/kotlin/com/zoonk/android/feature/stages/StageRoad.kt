@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +65,14 @@ import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.GoalNumber
+
+/** From the middle of the buddy to the number beside it. */
+private val BUDDY_SIDE = 32.dp
+
+/** The buddy's bubble, whose small corner is on the side it stands. */
+private val SAID_AHEAD = RoundedCornerShape(14.dp, 14.dp, 14.dp, 4.dp)
+private val SAID_BEHIND = RoundedCornerShape(14.dp, 14.dp, 4.dp, 14.dp)
 
 enum class RoadCloser { Trickster, Call }
 
@@ -93,8 +103,9 @@ fun StageRoad(
     onGoal: () -> Unit,
     modifier: Modifier = Modifier,
     selectedStage: Long? = null,
+    progress: GoalNumber? = null,
 ) {
-    RoadStrip(road, buddy, modifier, selectedStage, onMark, onGoal)
+    RoadStrip(road, buddy, modifier, selectedStage, onMark, onGoal, progress = progress)
 }
 
 internal class RoadLayout(
@@ -119,12 +130,6 @@ internal class RoadLayout(
             else -> road.current
         }
     private val anchor = if (finished >= 0 || width >= 640.dp || (story && !onRoad && !large)) width / 2 else width * 0.42f
-    private val step =
-        when {
-            large -> (width * 0.23f).coerceIn(72.dp, 86.dp)
-            story -> (width - anchor - 94.dp).coerceIn(56.dp, 82.dp)
-            else -> 66.dp
-        }
 
     private fun place(index: Int) = if (onRoad && index >= road.current) index + 1 else index
 
@@ -132,9 +137,28 @@ internal class RoadLayout(
     private val largeDisc = if (large) 64.dp else 44.dp
     private val smallDisc = if (large) 56.dp else 36.dp
     private val starts = road.marks.firstOrNull()?.stage == 1L
+
+    /** Where the flag stands so its drawing ends on the page's edge: its target is 16dp wider on that side. */
+    private val edge = width - margin - (target / 2 - 16.dp)
+    private val first = margin + (if (road.current == 0 || selected == 0) largeDisc else smallDisc) / 2
+    private val beside = if (tall) 42.dp else 28.dp
+
+    /** On a page a plan that fits whole goes from the page's edge to the flag at the other, however few its places. */
+    private val step =
+        when {
+            large -> (width * 0.23f).coerceIn(72.dp, 86.dp)
+            story -> (width - anchor - 94.dp).coerceIn(56.dp, 82.dp)
+            else -> 66.dp
+        }.let { step ->
+            if (story || !starts || !road.reachesGoal) {
+                step
+            } else {
+                maxOf(step, (edge - first - (if (atGoal) beside else 0.dp)) / place(road.marks.size))
+            }
+        }
     private val toFlag =
         if (atGoal) {
-            step * (road.current - focus) + (if (tall) 42.dp else 28.dp)
+            step * (road.current - focus) + beside
         } else {
             step *
                 (place(road.marks.size) - focus)
@@ -143,11 +167,10 @@ internal class RoadLayout(
     /** On a page the road never starts after the page's edge, nor ends before the flag's. */
     private val origin: Dp =
         run {
-            val ends = if (road.reachesGoal) maxOf(anchor, width - target / 2 - toFlag) else anchor
-            val first = if (road.current == 0 || selected == 0) largeDisc else smallDisc
+            val ends = if (road.reachesGoal) maxOf(anchor, edge - toFlag) else anchor
             when {
                 story -> anchor
-                starts -> minOf(ends, margin + first / 2 + step * (focus - place(0)))
+                starts -> minOf(ends, first + step * (focus - place(0)))
                 else -> ends
             }
         }
@@ -157,8 +180,8 @@ internal class RoadLayout(
     val here = origin + step * (road.current - focus)
     val travel = if (from >= 0 && finished < 0) here - x(from) else 0.dp
     private val finish = origin + toFlag
-    val dots = !road.reachesGoal || finish > width - target / 2
-    val flag = if (dots) width - target / 2 else finish
+    val dots = !road.reachesGoal || finish > edge + 0.5.dp
+    val flag = if (dots) edge else finish
     val end = if (dots) flag - 40.dp else flag
     val start = if (starts) x(0) else null
 
@@ -183,6 +206,7 @@ internal fun RoadStrip(
     onMark: ((AppRoute) -> Unit)? = null,
     onGoal: (() -> Unit)? = null,
     fromStage: Long? = null,
+    progress: GoalNumber? = null,
     jump: () -> Float = { 1f },
 ) {
     val story = fromStage != null
@@ -284,6 +308,33 @@ internal fun RoadStrip(
                             expression = BuddyExpression.Happy,
                             reaction = if (story && layout.finished < 0) ActReaction(BuddyAct.Hop) else null,
                         )
+                    }
+                    if (progress != null && progress.total > 0) {
+                        // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is toward
+                        // who says it.
+                        val behind = width - layout.here < 116.dp
+                        val start = if (behind) 0.dp else layout.here + BUDDY_SIDE
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .offset(start, -below - (if (layout.onRoad || layout.atGoal) 0.dp else feet) - 35.dp)
+                                .width(if (behind) layout.here - BUDDY_SIDE else width - start),
+                            contentAlignment = if (behind) Alignment.CenterEnd else Alignment.CenterStart,
+                        ) {
+                            Text(
+                                progress.words(),
+                                Modifier
+                                    .background(colors.tertiary.copy(alpha = 0.15f), if (behind) SAID_BEHIND else SAID_AHEAD)
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                maxLines = 1,
+                                softWrap = false,
+                                style =
+                                    MaterialTheme.typography.titleSmall
+                                        .copy(fontWeight = FontWeight.SemiBold)
+                                        .withTabularFigures(),
+                                color = colors.onTertiaryContainer,
+                            )
+                        }
                     }
                 }
             }

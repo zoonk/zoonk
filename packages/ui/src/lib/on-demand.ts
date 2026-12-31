@@ -27,8 +27,9 @@ export type OnDemand<T> = {
   useModule: (options?: { enabled?: boolean; wait?: boolean }) => T | null;
   /**
    * For a part that stays while pages change, such as the app's bars. Until the code is here, what
-   * the server drew stays as plain HTML whose links work. Nothing suspends in the browser: a waiting
-   * part there holds back every navigation, and a change above it takes the server's HTML away.
+   * the server drew stays as plain HTML: its links work, and a press on a button waits for the live
+   * one. Nothing suspends in the browser: a waiting part there holds back every navigation, and a
+   * change above it takes the server's HTML away.
    * Null while there's nothing of the server's to keep. `asks` is false for what may never be needed.
    */
   useTakeover: (options?: {

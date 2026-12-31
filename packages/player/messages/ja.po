@@ -251,7 +251,6 @@ msgstr "実行しています…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2144,16 +2143,6 @@ msgstr "無料アカウントを作成する"
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "これまでの学習内容はすべて引き継がれます。"
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "EY8lh9"
-msgid "Nothing was lost. Try again in a moment."
-msgstr "内容はすべて残っています。少し待ってから、もう一度試してください。"
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "PW2aYb"
-msgid "We couldn’t open this lesson"
-msgstr "このレッスンを開けませんでした"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/tutor-conversation-parts.tsx

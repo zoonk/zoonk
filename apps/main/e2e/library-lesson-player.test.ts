@@ -423,7 +423,7 @@ test.describe("Library lesson player", () => {
     expect(await attempts()).toBe(1);
   });
 
-  test("keeps a signed-in learner when the session check fails, and opens the lesson on a retry", async ({
+  test("keeps a signed-in learner and the lesson on screen when the session check fails, and starts it on Continue", async ({
     userWithoutProgress: page,
   }) => {
     const { lesson } = await playableLessonFixture({ steps: ["explanation", "check"] });
@@ -453,15 +453,19 @@ test.describe("Library lesson player", () => {
 
     const explanation = page.getByText("A cloud, not a little ball");
     await expectHydrated(primary(page, /^Continue/u));
+    const checked = page.waitForResponse("**/api/auth/get-session**");
     await explanation.click();
+    await checked;
 
-    await expect(page.getByRole("heading", { name: "We couldn’t open this lesson" })).toBeVisible();
+    await expect(explanation).toBeVisible();
     expect(guestSignIns).toStrictEqual([]);
 
     await page.unroute("**/api/auth/get-session**");
-    await page.getByRole("button", { name: "Try again" }).click();
+    const started = page.waitForResponse(`**/api/library/lessons/${lesson.id}/starts`);
+    await primary(page, /^Continue/u).click();
 
-    await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
+    expect((await started).ok()).toBe(true);
+
     expect(guestSignIns).toStrictEqual([]);
     await expect.poll(sessionCookie).toBe(signedIn);
   });
