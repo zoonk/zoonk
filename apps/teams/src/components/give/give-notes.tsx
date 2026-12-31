@@ -19,7 +19,6 @@ import {
   DoorOpenIcon,
   LanguagesIcon,
   type LucideIcon,
-  MailXIcon,
   PenLineIcon,
   UserCheckIcon,
 } from "lucide-react";
@@ -164,7 +163,6 @@ export function GiveNotes({
   preview: Preview | null;
 }) {
   const t = useExtracted();
-  const toNames = useNames();
   const nameOf = useLanguageInSentence();
   const format = useFormatter();
   const formatDate = useFormatIsoDate();
@@ -253,17 +251,6 @@ export function GiveNotes({
         </Note>
       )}
       {preview && <PracticeNote {...preview} />}
-      {preview && preview.hears.without.length > 0 && (
-        <Note icon={MailXIcon}>
-          {t({
-            description:
-              "Under who gets a course, before it's given. {names} are the ones among them who haven't come in and have no email.",
-            message:
-              "{count, plural, one {{names} has no email here, and finds it once they come in with your link} other {{names} have no email here, and find it once they come in with your link}}",
-            values: { count: preview.hears.without.length, names: toNames(preview.hears.without) },
-          })}
-        </Note>
-      )}
     </ul>
   );
 }

@@ -119,8 +119,6 @@ export type TeamsCompany = typeof teamsCompanies.$inferSelect;
 export const teamsPeople = pgTable(
   "teams_people",
   {
-    /** The entries with a name like theirs that somebody said are other people. Plain ids: one may be gone. */
-    apartFrom: uuid("apart_from").array().notNull().default([]),
     /** Null: they asked to join and nobody answered. */
     approvedAt: timestamp("approved_at", { precision: 3 }),
     /**
@@ -129,16 +127,11 @@ export const teamsPeople = pgTable(
      */
     awayFrom: date("away_from", { mode: "date" }),
     awayUntil: date("away_until", { mode: "date" }),
-    /** When two entries of theirs became this one. Undoing a list from before leaves them as they are. */
-    becameOneAt: timestamp("became_one_at", { precision: 3 }),
     buddyId: uuid("buddy_id"),
     buddyUntil: date("buddy_until", { mode: "date" }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    /**
-     * In lowercase. Null for whoever joined with an account of their own, whose address the company never
-     * sees.
-     */
-    email: text(),
+    /** In lowercase, and the one they log in with: an account with another never gets this place. */
+    email: text().notNull(),
     firstDay: date("first_day", { mode: "date" }),
     id: uuid()
       .default(sql`uuidv7()`)
@@ -178,8 +171,6 @@ export const teamsPeople = pgTable(
      * out.
      */
     userId: uuid("user_id"),
-    /** The entries that became this one. Plain ids: most are gone. */
-    wasAlso: uuid("was_also").array().notNull().default([]),
   },
   // Somebody comes by a link, and somebody made it, so TypeScript has to be told where that ends.
   (t): PgTableExtraConfigValue[] => [

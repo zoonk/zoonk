@@ -3,6 +3,7 @@ import { StepSkeleton } from "@/components/steps/step-page";
 import { getMyCompany } from "@/lib/my-company";
 import { getLeaving } from "@/lib/my-learning";
 import { missing } from "@/lib/ready-or-missing";
+import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { readCertificate } from "@zoonk/core/teams/proof/read-certificate";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
@@ -17,9 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Mine({ params }: Pick<Props, "params">) {
-  const company = await getMyCompany(params);
+  const [company, mine] = await Promise.all([getMyCompany(params), getMyCompanies()]);
 
-  if (!company) {
+  if (!company || !mine) {
     return missing();
   }
 
@@ -33,6 +34,7 @@ async function Mine({ params }: Pick<Props, "params">) {
 
   return (
     <Leaving
+      email={mine.account.email}
       certificates={certificates.filter((certificate) => certificate !== null)}
       company={company}
       day={toIsoDay(seen.data.leavesOn)}

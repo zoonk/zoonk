@@ -7,6 +7,7 @@ import { savePaidCall } from "../../ai-calls/save-call";
 import { type AiCallRow } from "../../ai-calls/write-ai-calls";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold, settleHold } from "../../brands/billing/charges";
+import { anEmail } from "../_test-utils/an-email";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { type makeCompany } from "../_test-utils/teams-world";
 import { endAiCeiling } from "./_utils/ai-ceiling";
@@ -29,7 +30,7 @@ async function addPeople(
       const { id } = foundRow(
         await client
           .insert(tables.teamsPeople)
-          .values({ approvedAt: new Date(), name: "Ana", role, userId: user?.id })
+          .values({ approvedAt: new Date(), email: anEmail(), name: "Ana", role, userId: user?.id })
           .returning(),
       );
 
@@ -191,7 +192,13 @@ describe("a company whose card never paid", () => {
         const { id } = foundRow(
           await company.db
             .insert(tables.teamsPeople)
-            .values({ approvedAt: new Date(), name: "Ana", role: "owns", userId: opener.id })
+            .values({
+              approvedAt: new Date(),
+              email: anEmail(),
+              name: "Ana",
+              role: "owns",
+              userId: opener.id,
+            })
             .returning(),
         );
 

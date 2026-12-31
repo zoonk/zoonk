@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -65,13 +64,13 @@ const NOBODY = ["notFound", "notFound", "notFound", "notFound"];
 const NAMES = ["Ana", "Bea", "Caio", "Dan", "Eva", "Fay", "Gil", "Hal", "Ida", "Jon"];
 
 async function join(name: string, token: string): Promise<string> {
-  const { id } = await userFixture({ name });
+  const { id } = await provenUser({ name });
   await signedInAs(id, () => joinWithLink({ locale: "en", name, token }));
   return id;
 }
 
 async function joinTogether(names: readonly string[], token: string) {
-  const users = await Promise.all(names.map((name) => userFixture({ name })));
+  const users = await Promise.all(names.map((name) => provenUser({ name })));
 
   const joined = await Promise.all(
     users.map(({ id, name }) => signedInAs(id, () => joinWithLink({ locale: "en", name, token }))),
@@ -118,7 +117,7 @@ describe("a link in a group chat", () => {
     });
 
     expect(waiting.map(({ email, name }) => ({ email, name }))).toStrictEqual(
-      expect.arrayContaining(NAMES.map((name) => ({ email: null, name }))),
+      expect.arrayContaining(users.map(({ email, name }) => ({ email, name }))),
     );
 
     const messages = await world.db.query.teamsMessages.findMany({ where: { kind: "asked" } });
@@ -145,11 +144,13 @@ describe("a link in a group chat", () => {
   it("tells a stranger the company's name and nothing else, and nobody gets in without a yes", async () => {
     const world = await makeTeamsWorld();
     const token = await makeLink(world);
-    const stranger = await userFixture();
+    const stranger = await provenUser();
 
     await expect(readJoinLink(token)).resolves.toStrictEqual({
       company: { color: null, logo: null, name: "Finch Home" },
+      emailDomain: null,
       isKnown: false,
+      otherDomain: null,
     });
 
     await expect(readJoinLink(newToken())).resolves.toBeNull();
@@ -252,7 +253,7 @@ describe("a link in a group chat", () => {
       .insert(tables.teamsPeople)
       .values({ approvedAt: new Date(), email, name: "Noah Fischer" });
 
-    const [noah, pretender] = await Promise.all([provenUser({ email }), userFixture()]);
+    const [noah, pretender] = await Promise.all([provenUser({ email }), provenUser()]);
     const knows = (userId: string) => signedInAs(userId, () => readJoinLink(token));
 
     await expect(knows(noah.id)).resolves.toMatchObject({ isKnown: true });
@@ -273,7 +274,7 @@ describe("a link in a group chat", () => {
     await invitePerson(world, { email });
 
     const enter = () => enterListed({ address: world.address, locale: "en" });
-    const [noah, typed] = await Promise.all([provenUser({ email }), userFixture()]);
+    const [noah, typed] = await Promise.all([provenUser({ email }), provenUser()]);
 
     await expect(signedInAs(typed.id, enter)).resolves.toStrictEqual({ status: "ended" });
     await expect(signedInAs(typed.id, listed)).resolves.toStrictEqual([]);
@@ -321,7 +322,7 @@ describe("an invitation", () => {
     expect(opened[1]).toStrictEqual({
       company: { color: null, logo: null, name: "Finch Home" },
       name: "Noah Fischer",
-      signedInAs: null,
+      otherAccount: null,
       startsOn: null,
       status: "ready",
       waits: [],
@@ -332,8 +333,13 @@ describe("an invitation", () => {
     const lender = await provenUser({ email });
 
     await expect(signedInAs(lender.id, () => readInvitation(token))).resolves.toMatchObject({
-      signedInAs: email,
+      otherAccount: { isFor: person.email, signedInAs: email },
     });
+
+    // Whoever it isn't for never comes in by it, and it goes on waiting for who it is.
+    await expect(signedInAs(lender.id, () => acceptInvitation(token, "en"))).resolves.toStrictEqual(
+      { status: "signIn" },
+    );
 
     await expect(signedInAs(null, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
       address: world.address,
@@ -348,7 +354,7 @@ describe("an invitation", () => {
       await world.db.query.teamsPeople.findFirst({ where: { id: person.id } }),
     );
 
-    const forwarded = await userFixture();
+    const forwarded = await provenUser();
 
     await expect(signedInAs(userId, () => readInvitation(token))).resolves.toStrictEqual({
       address: world.address,
@@ -363,7 +369,7 @@ describe("an invitation", () => {
       signedInAs(forwarded.id, () => acceptInvitation(token, "en")),
     ).resolves.toStrictEqual({ status: "ended" });
 
-    const user = await db.query.users.findFirst({ where: { email: person.email ?? "" } });
+    const user = await db.query.users.findFirst({ where: { email: person.email } });
 
     expect(user).toMatchObject({ name: "Noah Fischer" });
   });
@@ -400,7 +406,7 @@ describe("an invitation", () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
     const { person, token } = await invitePerson(world);
-    const noah = await provenUser({ email: person.email ?? "" });
+    const noah = await provenUser({ email: person.email });
 
     await expect(signedInAs(null, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
       status: "signIn",
@@ -430,8 +436,8 @@ describe("an invitation", () => {
   it("waits for the first day of somebody who starts later", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
-    const { token } = await invitePerson(world, { firstDay: new Date("2099-01-04") });
-    const noah = await userFixture();
+    const { person, token } = await invitePerson(world, { firstDay: new Date("2099-01-04") });
+    const noah = await provenUser({ email: person.email });
 
     const waits = { companyId: world.organizationId, status: "waits" };
 
@@ -441,12 +447,6 @@ describe("an invitation", () => {
 
     // Opened again, the same invitation still leads to the wait, never into a company that's closed to them.
     await expect(signedInAs(noah.id, () => readInvitation(token))).resolves.toStrictEqual(waits);
-
-    const again = await invitePerson(world);
-
-    await expect(
-      signedInAs(noah.id, () => acceptInvitation(again.token, "en")),
-    ).resolves.toStrictEqual(waits);
 
     await expect(signedInAs(noah.id, () => getMyCompanies())).resolves.toMatchObject({
       companies: [],

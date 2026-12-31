@@ -9,16 +9,19 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { EmailSeen } from "./email-seen";
 import { useJoin } from "./use-join";
 
 export function JoinForm({
   company,
+  email,
   isKnown,
   personName,
   title,
   token,
 }: {
   company: { color: string | null; logo: string | null; name: string };
+  email: string;
   /** The company has them already, so nobody is asked. */
   isKnown: boolean;
   personName: string;
@@ -48,7 +51,12 @@ export function JoinForm({
       mark={<CompanyName {...company} />}
       title={title}
     >
-      {!isKnown && <KnownName accountName={personName} onChange={setName} value={name} />}
+      {!isKnown && (
+        <>
+          <KnownName accountName={personName} onChange={setName} value={name} />
+          <EmailSeen company={company.name} email={email} />
+        </>
+      )}
     </StepPage>
   );
 }

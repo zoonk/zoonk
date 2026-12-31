@@ -10,7 +10,7 @@ import {
   ONE_IN_THREE,
 } from "./picks";
 
-/** Two people never sound alike, or a list would rightly ask whether they're one. */
+/** Two people never sound alike, or one address could be either's. */
 export function newName({ names, random }: Made): string {
   const count = names.length;
 
@@ -62,12 +62,14 @@ export function whoJoins(made: Made): string {
   );
 
   // Whoever the company named already too.
-  const named = placesOf(made, (place) => canAccept(model, place));
+  const named = model.places.flatMap((place) =>
+    canAccept(model, place) ? (place.email ?? []) : [],
+  );
 
   return made.random.pick([newName(made), newName(made), oneOf(made, [...away, ...named])]);
 }
 
-/** They came by themselves, under another name, and no list has their email yet. */
+/** They came by themselves, under another name than the one their email has on a list. */
 export const whoJoinedAlone = ({ life: { model } }: Made) =>
   model.places.flatMap((place) =>
     model.isHere(place) &&
@@ -79,14 +81,10 @@ export const whoJoinedAlone = ({ life: { model } }: Made) =>
       : [],
   );
 
-/** Now and then somebody who's there already, by the email a list has of them or the name they typed. */
+/** Now and then somebody who's there already, by the email the company has of them. */
 export function whoIsListedAgain({ life: { model }, random }: Made): string[] {
   const [first, ...others] = model.places.flatMap((place) =>
-    model.isHere(place) &&
-    place.isYes &&
-    (place.email === place.name || (place.account !== null && place.number === null))
-      ? [place.name]
-      : [],
+    model.isHere(place) && place.isYes && place.email === place.name ? [place.name] : [],
   );
 
   return first !== undefined && random.between(ONE_IN_THREE) === 0

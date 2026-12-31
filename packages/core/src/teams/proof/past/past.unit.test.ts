@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { type NamedTraining, findLikeliest } from "./find-likeliest";
-import { planPast } from "./plan-past";
+import { planPast, toWho } from "./plan-past";
 import { readPast } from "./read-past";
 
 const PEOPLE = [
   { email: "nina@finch.example", id: "nina", name: "Nina Park", number: "1041" },
-  { email: null, id: "grace", name: "Grace Osei", number: null },
-  { email: null, id: "dan", name: "Daniel Cho", number: null },
-  { email: null, id: "lee-1", name: "Marcus Lee", number: "7" },
-  { email: null, id: "lee-2", name: "Marcus Lee", number: "8" },
+  { email: "grace@finch.example", id: "grace", name: "Grace Osei", number: null },
+  { email: "dan@finch.example", id: "dan", name: "Daniel Cho", number: null },
+  { email: "lee@finch.example", id: "lee-1", name: "Marcus Lee", number: "7" },
+  { email: "marcus@finch.example", id: "lee-2", name: "Marcus Lee", number: "8" },
 ];
 
 const suggestFrom = (places: readonly NamedTraining[]) => (title: string | null) =>
@@ -26,6 +26,7 @@ function line(name: string, attrs: object = {}) {
     isTaken: true,
     name,
     number: null,
+    personId: null,
     teacher: null,
     training: "Respect in the workplace 2026",
     unclear: null,
@@ -115,80 +116,50 @@ describe(readPast, () => {
 });
 
 describe(planPast, () => {
-  it("joins by email, number or a whole name only one has, and asks about the rest", () => {
+  it("knows who a line is by an email, a number or a name one person has, and asks about the rest once", () => {
     const lines = [
       line("N. Park", { email: "nina@finch.example" }),
       line("grace osei"),
       line("Dan Cho", { training: "Forklift license" }),
       line("Marcus Lee"),
       line("Marcus Lee", { number: "8" }),
-      line("Paula Reyes"),
-      line("Grace Osey"),
+      line("Dan Cho"),
       line("Grace Osei", { doneOn: null, isTaken: false, unclear: "soon" }),
+      line("Nina Park", { number: "998" }),
+      line("Nina Park", { email: "npark@home.example" }),
     ];
 
     const plan = planPast({ lines, people: PEOPLE, suggest: suggestFrom(PLACES) });
 
     expect(plan.found.map(({ person }) => person.id)).toStrictEqual(["nina", "grace", "lee-2"]);
 
-    expect(plan.doubts).toStrictEqual([
-      { id: "dan cho:dan", listed: "Dan Cho", person: { id: "dan", name: "Daniel Cho" } },
-      { id: "grace osey:grace", listed: "Grace Osey", person: { id: "grace", name: "Grace Osei" } },
-    ]);
-
     expect(plan).toMatchObject({
-      strangers: ["Marcus Lee", "Paula Reyes"],
+      kinds: [{ suggestedId: "respect", takers: [{ line: 0 }, { line: 1 }, { line: 4 }] }],
+      strangers: [
+        { id: "dan cho", name: "Dan Cho" },
+        { id: "marcus lee", name: "Marcus Lee" },
+        // One of her name with another number may be somebody who left.
+        { id: "nina park:998", name: "Nina Park, 998" },
+        { id: "nina park:npark@home.example", name: "Nina Park, npark@home.example" },
+      ],
       withoutDay: [
         { name: "Grace Osei", training: "Respect in the workplace 2026", written: "soon" },
       ],
     });
 
-    expect(plan.kinds).toMatchObject([
-      {
-        suggestedId: "respect",
-        takers: [{ line: 0 }, { line: 1 }, { line: 4 }, { doubt: "grace osey:grace", line: 6 }],
-      },
-      { suggestedId: null, takers: [{ doubt: "dan cho:dan", line: 2 }], title: "Forklift license" },
-    ]);
+    const said = lines.map((one) => (toWho(one) === "dan cho" ? { ...one, personId: "dan" } : one));
 
-    const settled = planPast({
-      answers: { "dan cho:dan": true, "grace osey:grace": false },
-      lines,
-      people: PEOPLE,
-      suggest: suggestFrom(PLACES),
+    expect(planPast({ lines: said, people: PEOPLE })).toMatchObject({
+      kinds: [{ takers: [{}, {}, {}, { line: 5, personId: "dan" }] }, { takers: [{ line: 2 }] }],
+      strangers: [{ id: "marcus lee" }, {}, {}],
     });
-
-    expect(settled.doubts).toStrictEqual([]);
-
-    expect(settled.kinds).toMatchObject([
-      { suggestedId: "respect", takers: [{ line: 0 }, { line: 1 }, { line: 4 }] },
-      { suggestedId: null, takers: [{ line: 2 }], title: "Forklift license" },
-    ]);
-  });
-
-  it("asks about one name with another number or email, and says which", () => {
-    const plan = planPast({
-      lines: [
-        line("Nina Park", { number: "998" }),
-        line("Nina Park", { email: "npark@finch.example" }),
-        line("Nina Park", { number: "1041" }),
-      ],
-      people: PEOPLE,
-    });
-
-    expect(plan.found.map(({ place }) => place)).toStrictEqual([2]);
-
-    expect(plan.doubts.map(({ listed, person }) => [person.name, listed])).toStrictEqual([
-      ["Nina Park, 1041", "Nina Park, 998"],
-      ["Nina Park, nina@finch.example", "Nina Park, npark@finch.example"],
-    ]);
   });
 
   it("finds a Japanese or Korean name and title, with their spaces or without", () => {
     const people = [
-      { email: null, id: "taro", name: "山田太郎", number: null },
-      { email: null, id: "minsu", name: "김민수", number: null },
-      { email: null, id: "sasaki", name: "佐々木", number: null },
+      { email: "taro@a.example", id: "taro", name: "山田太郎", number: null },
+      { email: "minsu@a.example", id: "minsu", name: "김민수", number: null },
+      { email: "sasaki@a.example", id: "sasaki", name: "佐々木", number: null },
     ];
 
     const places = [
@@ -196,7 +167,7 @@ describe(planPast, () => {
       { id: "fire", words: ["消防訓練", "화재 대피"] },
     ];
 
-    const { doubts, found, kinds } = planPast({
+    const { found, kinds } = planPast({
       lines: [
         line("山田 太郎", { training: "ハラスメント 防止研修" }),
         line("김 민수", { training: "괴롭힘 예방 교육" }),
@@ -206,8 +177,7 @@ describe(planPast, () => {
       suggest: suggestFrom(places),
     });
 
-    expect(found.map(({ person }) => person.id)).toStrictEqual(["taro", "minsu"]);
-    expect(doubts).toMatchObject([{ person: { id: "sasaki" } }]);
+    expect(found.map(({ person }) => person.id)).toStrictEqual(["taro", "minsu", "sasaki"]);
 
     expect(new Map(kinds.map(({ suggestedId, title }) => [title, suggestedId]))).toStrictEqual(
       new Map([

@@ -10,7 +10,6 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import { useNames } from "./use-names";
 
 const LOOK_AGAIN_MS = 3000;
 
@@ -51,16 +50,15 @@ export function MovingList({
 
 export function UndoList({
   company,
-  list: { added, appliedAt, id, stays, undoUntil },
+  list: { added, appliedAt, id, undoUntil },
 }: {
   company: string;
-  list: { added: number; appliedAt: Date; id: string; stays: readonly string[]; undoUntil: Date };
+  list: { added: number; appliedAt: Date; id: string; undoUntil: Date };
 }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
   const { change, pending } = useChange();
   const [asking, setAsking] = useState(false);
-  const toNames = useNames();
 
   return (
     <div className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm">
@@ -84,19 +82,9 @@ export function UndoList({
           onClose={() => setAsking(false)}
           onConfirm={() =>
             change(() => undoListAction(company, id), {
-              onReady: ({ stays: same }) => {
+              onReady: () => {
                 setAsking(false);
-
-                showSuccessToast(
-                  same.length > 0
-                    ? t({
-                        description:
-                          "A list of people was just undone. {people} is one name or more, whoever it left as they were.",
-                        message: "Undone. Nothing changed for {people}.",
-                        values: { people: toNames(same) },
-                      })
-                    : t("Undone"),
-                );
+                showSuccessToast(t("Undone"));
               },
               refusals: {
                 lastOwner: t("The only owner is on that list. Make somebody else an owner first."),
@@ -106,18 +94,7 @@ export function UndoList({
             })
           }
           title={t("Undo this list?")}
-        >
-          {stays.length > 0 && (
-            <p className="text-sm">
-              {t({
-                description:
-                  "Before undoing a list of people. {people} is one name or more, whoever stays as they are since their two entries became one. You can still put them in another team by hand.",
-                message: "Nothing changes for {people}. You can move them by hand.",
-                values: { people: toNames(stays) },
-              })}
-            </p>
-          )}
-        </ConfirmDialog>
+        />
       )}
     </div>
   );

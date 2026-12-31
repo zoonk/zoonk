@@ -1,8 +1,8 @@
-import { foundRow } from "@zoonk/db";
-import { addDays } from "@zoonk/utils/calendar-day";
+import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
 import {
@@ -13,9 +13,9 @@ import {
   startedListOutput,
 } from "./_utils/dropped-list";
 import { readListToAdd } from "./_utils/known-people";
-import { UNDO_DAYS, agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
-import { readWhoStays } from "./_utils/who-stays";
-import { firstRowOf } from "./list/join-lines";
+import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
+import { firstRowOf } from "./list/find-who";
+import { isEmail } from "./list/match-columns";
 import { planList } from "./list/plan-list";
 import { readDropped } from "./list/read-people-sheets";
 
@@ -47,6 +47,46 @@ export const startPeopleList = defineTeamsChange({
     return lines === 0
       ? refuse("nobodyFound")
       : startList(db, { fileName, kind: "people", lines, rows });
+  },
+  tool: false,
+});
+
+const MAX_EMAIL = 254;
+
+/** What somebody types beside whoever a list has no email for. The plan is made again from it. */
+export const writeListEmails = defineTeamsChange({
+  input: z.strictObject({
+    /** By the line's row. */
+    emails: z.record(z.string(), z.string().trim().toLowerCase().max(MAX_EMAIL)),
+    listId: uuidSchema(),
+  }),
+  name: "writeListEmails",
+  needs: "runs",
+  output: z.object({ id: uuidSchema() }),
+  reach: "people",
+  run: async ({ actor, db }, { emails, listId }) => {
+    const { dropped } = await readListToAdd(db, { actor, listId });
+
+    const listed = dropped.listed.map((person) => {
+      const typed = emails[String(person.row)];
+
+      if (!typed) {
+        return person;
+      }
+
+      return isEmail(typed)
+        ? { ...person, email: typed, mistyped: null }
+        : { ...person, email: null, mistyped: typed };
+    });
+
+    const { rowCount } = await db
+      .update(tables.teamsImports)
+      .set({ rows: { ...dropped, listed } })
+      .where(matching.teamsImports({ appliedAt: { isNull: true }, id: listId }));
+
+    return rowCount
+      ? { aboutId: listId, after: null, before: null, output: { id: listId } }
+      : refuse("alreadyAdded");
   },
   tool: false,
 });
@@ -106,8 +146,6 @@ export const listPeopleLists = defineTeamsRead({
       fileName: z.string().nullable(),
       id: uuidSchema(),
       state: z.enum(["adding", "added", "undoing"]),
-      /** By name, whoever undoing it leaves as they are. */
-      stays: z.array(z.string()),
       total: z.int().nonnegative(),
       undoUntil: z.date(),
     }),
@@ -122,8 +160,6 @@ export const listPeopleLists = defineTeamsRead({
       made: madeSchema.safeParse(made).data,
     }));
 
-    const whoStays = await readWhoStays(db, addDays(now, -UNDO_DAYS));
-
     return read.flatMap(({ agreed, appliedAt, fileName, id, made }) => {
       if (!appliedAt || !made || !agreed || made.state === "undone") {
         return [];
@@ -135,11 +171,10 @@ export const listPeopleLists = defineTeamsRead({
         {
           added: made.added.length,
           appliedAt,
-          done: made.added.length + made.changedCount + made.leftCount,
+          done: made.addedCount + made.changedCount + made.leftCount,
           fileName,
           id,
           state: made.state,
-          stays: whoStays({ made, startedAt: appliedAt }).names,
           total: add.length + change.length + leave.length,
           undoUntil: getUndoEnd(appliedAt),
         },

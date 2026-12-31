@@ -72,7 +72,7 @@ async function workElsewhere(page: Page, person: { email: string; name: string }
 
   await db
     .insert(tables.teamsPeople)
-    .values({ name: person.name, organizationId: waits.organizationId, userId: user.id });
+    .values({ ...person, organizationId: waits.organizationId, userId: user.id });
 
   await page.goto(`/c/${works.address}`);
 

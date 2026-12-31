@@ -15,14 +15,14 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { ComingPeople } from "./coming-people";
-import { ListDoubts } from "./list-doubts";
 import { ListNotes } from "./list-notes";
 import { ListedPeople } from "./listed-people";
+import { NeedEmails } from "./need-emails";
 import { NewTeams } from "./new-teams";
 import { NotOnList } from "./not-on-list";
+import { TeamDoubts } from "./team-doubts";
 import { useListChoices } from "./use-list-choices";
 import { useStartWords } from "./use-start-words";
-import { WithoutEmail } from "./without-email";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
@@ -45,12 +45,12 @@ export function PeopleFound({
   const { change, pending } = useChange();
   const choices = useListChoices(list);
   const { address } = company;
-  const { doubts, isFirst, same, teamDoubts } = list;
+  const { isFirst, needEmail, same, teamDoubts } = list;
   const { changing, coming, input, isNobody, missing, out, takeOut, toTeams } = choices;
   const isNewAlone = changing.length + missing.length === 0;
   const isCounted = coming.length > 0 && (isFirst ? out.size > 0 : isNewAlone);
 
-  const isSame = [list.added, list.changed, list.leads, list.missing, doubts].every(
+  const isSame = [list.added, list.changed, list.leads, list.missing, needEmail].every(
     ({ length }) => length === 0,
   );
 
@@ -104,21 +104,13 @@ export function PeopleFound({
       mark={<CompanyName {...company} />}
       title={isSame ? t("Nothing changed") : t("We read your list")}
     >
-      <ListDoubts
-        answers={input.answers}
-        doubts={doubts}
-        onAnswer={choices.answer}
-        teamDoubts={teamDoubts}
-      />
-      <WithoutEmail mistyped={list.mistyped} people={coming} />
+      <TeamDoubts answers={input.answers} doubts={teamDoubts} onAnswer={choices.answer} />
+      <NeedEmails company={address} listId={list.id} people={needEmail} />
       <ComingPeople
         isFirst={isFirst}
         onChange={takeOut}
         out={out}
-        people={choices.listed.map(({ teams, ...person }) => ({
-          ...person,
-          teams: toTeams(teams),
-        }))}
+        people={list.added.map(({ teams, ...person }) => ({ ...person, teams: toTeams(teams) }))}
       />
       <NewTeams onChange={(id, isOut) => takeOut([id], isOut)} out={out} teams={choices.newTeams} />
       <ListedPeople
@@ -137,7 +129,6 @@ export function PeopleFound({
         })}
       />
       <ListNotes
-        mistyped={list.mistyped.filter((slip) => coming.some(({ name }) => name === slip.name))}
         inTeams={coming.flatMap(({ name, teams }) => (toTeams(teams).length > 1 ? [name] : []))}
         leads={choices.leads}
         same={same}

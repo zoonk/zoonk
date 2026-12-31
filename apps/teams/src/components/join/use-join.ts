@@ -29,6 +29,8 @@ export function useJoin(next?: string) {
         router.push(getPathNext(joined.address, next));
       } else if (joined?.status === "waits") {
         router.push(getWaitingPath(joined.companyId));
+      } else if (joined?.status === "workEmail") {
+        showErrorToast(t("Log in with your {domain} email", { domain: joined.domain }));
       } else if (joined?.status === "ended") {
         showErrorToast(t("This link ended. Ask for a new one."));
       } else {

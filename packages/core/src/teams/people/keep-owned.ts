@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { latest, toIsoDay } from "@zoonk/utils/calendar-day";
+import { inTurn } from "../../_utils/in-turn";
 import { endContractsOnClosing } from "../../contracts/end-contracts-on-closing";
 import { lockPlanDays } from "../../contracts/held-plans";
 import { writeZoonkHistory } from "../access/history";
@@ -89,9 +90,12 @@ async function forgetGone(tx: TransactionClient, organizationId: string): Promis
   return theirs.map(({ id }) => id);
 }
 
+/** Somebody's place ended with their account, and nobody took them out. */
+export const ACCOUNT_GONE = "accountGone";
+
 /**
  * With nobody left to run it, nobody could take them out, and the one free place would stay theirs. What they did
- * there stays on its record, and their email doesn't, so whoever comes back with it isn't somebody it took out.
+ * there stays on its record.
  */
 async function endPlaces(
   tx: TransactionClient,
@@ -99,10 +103,12 @@ async function endPlaces(
 ): Promise<void> {
   await endStays(tx, { now, organizationId, personIds });
 
-  await systemDb(tx, organizationId)
-    .update(tables.teamsPeople)
-    .set({ email: null })
-    .where(matching.teamsPeople({ id: { in: [...personIds] } }));
+  await inTurn(personIds, (aboutId) =>
+    writeZoonkHistory(tx, {
+      entry: { aboutId, after: null, before: null, what: ACCOUNT_GONE },
+      organizationId,
+    }),
+  );
 }
 
 /** Whoever it asked to own or run it, said yes and only waited for a place. Owners come first. */

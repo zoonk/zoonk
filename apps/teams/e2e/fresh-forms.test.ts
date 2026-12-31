@@ -18,7 +18,15 @@ async function addColleagues(company: string, names: readonly string[]): Promise
 
   const people = await db
     .insert(tables.teamsPeople)
-    .values(names.map((name) => ({ approvedAt: day, firstDay: day, name, organizationId })))
+    .values(
+      names.map((name, index) => ({
+        approvedAt: day,
+        email: `colleague-${index}@${company}.example`,
+        firstDay: day,
+        name,
+        organizationId,
+      })),
+    )
     .returning();
 
   if (people.length > 0) {

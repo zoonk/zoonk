@@ -54,8 +54,6 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
   "resume the card in Stripe": ({ model, unheardPause }) =>
     Boolean(model.plan.card?.pausedOn ?? unheardPause),
   "say their last day": always,
-  "say two are one": ({ model }) =>
-    [true, false].every((hasAccount) => model.listLetIn({ hasAccount }).length > 0),
   "set a limit": ({ model }) => model.plan.isOpen(),
   "something is being made": (life) =>
     life.model.plan.findPayer() !== null && listGoing(life).length < MOST_MAKING,

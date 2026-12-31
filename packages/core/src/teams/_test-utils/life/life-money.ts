@@ -67,8 +67,9 @@ function isFull({ limit, model: { plan } }: Life, { kind, works }: Asked): boole
 
 /** What we let a company use before it paid us anything, every plan of theirs together. */
 function getCeiling(life: Life, { kind, works }: Asked): { isMet: boolean; isMetTwice: boolean } {
-  const came = new Set(life.model.listLetIn({ hasAccount: true }).map(({ account }) => account));
-  const ceiling = CEILING.start + CEILING.each * came.size;
+  const { model } = life;
+  const came = model.places.filter((place) => model.isHere(place) && place.isYes && place.account);
+  const ceiling = CEILING.start + CEILING.each * came.length;
   const asked = sumBilled(life) + sumHeld(works) + SET_ASIDE[kind];
 
   return {

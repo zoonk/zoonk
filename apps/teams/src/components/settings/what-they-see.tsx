@@ -25,6 +25,7 @@ import {
   CalendarOffIcon,
   CircleCheckBigIcon,
   ClockIcon,
+  MailIcon,
   MessageCircleQuestionIcon,
   MessagesSquareIcon,
   ScaleIcon,
@@ -38,6 +39,7 @@ const ICONS: Record<
 > = {
   answers: BookOpenIcon,
   askedByLaw: ScaleIcon,
+  email: MailIcon,
   excused: CalendarOffIcon,
   given: CalendarCheckIcon,
   minutes: ClockIcon,

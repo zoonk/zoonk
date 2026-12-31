@@ -6,6 +6,7 @@ export type Role = "learns" | "owns" | "runs" | "writes";
 export type Place = {
   /** Who signs in as them. */
   account: string | null;
+  /** Who its address is of, by name. Null once a list that brought them was undone. */
   email: string | null;
   first: string | null;
   /** What they were when somebody took them out by hand, to give back. */
@@ -20,21 +21,17 @@ export type Place = {
   name: string;
   /** Their number at work, which a list knows them by. */
   number: string | null;
-  /** Days of an entry that became this one, for as long as they count. */
-  past: ModelStay[];
   role: Role;
   roleSince: string | null;
   stays: ModelStay[];
-  /** When two entries of theirs became this one, by the model's count. */
-  oneAt: number;
   /** By the count of all that happened, the last time somebody took them out or brought them back by hand. */
   touchedAt: number;
-  /** The entries of theirs that became this one. */
-  was: string[];
+  /** Their place ended with their account, and nobody took them out since. */
+  wentAlone: boolean;
 };
 
 /** What a list says of somebody. */
-type Facts = Pick<Place, "email" | "first" | "number">;
+type Facts = Pick<Place, "first" | "number">;
 
 export type Listed = {
   /** What moving it did, each by the id of whom, since two can have one name. */
@@ -68,12 +65,10 @@ export const newPlace = (name: string, attrs: Partial<Place> = {}): Place => ({
   list: null,
   name,
   number: null,
-  oneAt: 0,
-  past: [],
   role: "learns",
   roleSince: null,
   stays: [],
   touchedAt: 0,
-  was: [],
+  wentAlone: false,
   ...attrs,
 });

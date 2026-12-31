@@ -14,7 +14,7 @@ import { planList } from "./list/plan-list";
 export const applyPeopleList = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({
-    /** Whether it's the same person, or the same team. One left out is two. */
+    /** Whether two teams are one. One left out is two. */
     answers: z.record(z.string(), z.boolean()).default({}),
     left: z.array(uuidSchema()).max(MAX_ROWS).default([]),
     listId: uuidSchema(),

@@ -41,11 +41,14 @@ function LeavingPage({
   certificates,
   company,
   day,
+  email,
 }: {
   certificates: readonly Certificate[];
   company: { color: string | null; logo: string | null; name: string };
   /** Their last day, or null once it passed. */
   day: string | null;
+  /** The one they log in with. */
+  email: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -94,11 +97,13 @@ function LeavingPage({
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{t("What you learn for yourself")}</ListRowTitle>
-              <ListRowDescription>
+              <ListRowDescription className="wrap-anywhere">
                 {t({
                   description:
-                    "Under what somebody learns for themselves, on their last day at a company: they keep it.",
-                  message: "It stays yours",
+                    "Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.",
+                  message:
+                    "It stays in your account, which opens with {email}. If you lose that email, you can’t log in.",
+                  values: { email },
                 })}
               </ListRowDescription>
             </ListRowContent>

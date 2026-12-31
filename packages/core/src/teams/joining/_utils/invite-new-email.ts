@@ -23,7 +23,6 @@ export async function inviteNewEmails(
   const invited = await db.query.teamsPeople.findMany({
     columns: { id: true },
     where: {
-      email: { isNotNull: true },
       id: personId,
       leftOn: { isNull: true },
       messages: { kind: "invite", sentAt: { isNotNull: true } },

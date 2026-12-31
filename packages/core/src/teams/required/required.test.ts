@@ -4,6 +4,7 @@ import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
+import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
 import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
@@ -293,7 +294,7 @@ describe("a law on the company’s list", () => {
     const outside = foundRow(
       await client
         .insert(tables.teamsPeople)
-        .values({ approvedAt: new Date(), name: "Tomás Rocha" })
+        .values({ approvedAt: new Date(), email: anEmail(), name: "Tomás Rocha" })
         .returning(),
     );
 
@@ -1377,6 +1378,7 @@ describe("a class of many", () => {
         .values(
           Array.from({ length: people }, (_, index) => ({
             approvedAt: new Date(),
+            email: anEmail(),
             name: `Nurse ${people}.${index}`,
           })),
         )

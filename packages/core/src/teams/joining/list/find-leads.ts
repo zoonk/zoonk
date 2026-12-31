@@ -1,10 +1,10 @@
 import { normalizeHeader } from "./column-words";
-import { type Led } from "./join-lines";
+import { type PlannedPerson } from "./find-change";
+import { type Led } from "./find-who";
 import { normalizeName } from "./person-name";
-import { type Named } from "./same-person";
 
 /** `leads` are the teams they lead already. */
-type Who = Pick<Named, "email" | "name"> & { leads: readonly string[] };
+type Who = Pick<PlannedPerson, "email" | "name"> & { leads: readonly string[] };
 
 function isThem({ email, name }: Who, lead: string): boolean {
   return email === lead.toLowerCase() || normalizeName(name) === normalizeName(lead);

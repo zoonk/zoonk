@@ -13,6 +13,7 @@ import {
 } from "../../brands/billing/handle-company-event";
 import { placeHolds } from "../../brands/billing/holds";
 import { listBilledCompanies } from "../../brands/billing/list-billed-companies";
+import { anEmail } from "../_test-utils/an-email";
 import { asStaff } from "../_test-utils/as-staff";
 import { payByCard } from "../_test-utils/pay-by-card";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
@@ -98,7 +99,7 @@ async function openOpal(userId?: string) {
     const { id: personId } = foundRow(
       await database
         .insert(tables.teamsPeople)
-        .values({ approvedAt: new Date(), name: "Ana", role: "owns", userId })
+        .values({ approvedAt: new Date(), email: anEmail(), name: "Ana", role: "owns", userId })
         .returning(),
     );
 
@@ -161,7 +162,7 @@ describe("a company our team looks after", () => {
     const waiting = foundRow(
       await database
         .insert(tables.teamsPeople)
-        .values({ approvedAt: new Date(), name: "Ana" })
+        .values({ approvedAt: new Date(), email: anEmail(), name: "Ana" })
         .returning(),
     );
 

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { NOTHING_MADE } from "../joining/_utils/list-contract";
@@ -11,7 +10,7 @@ import { makeOwnThings } from "./own-things";
 import { makeFirstMonth } from "./path-world";
 import { makePractices } from "./practice-world";
 import { addRequired } from "./required-world";
-import { signedInAs } from "./sign-in";
+import { provenUser, signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
@@ -77,7 +76,7 @@ export async function makeCompany(
   return { address, db: client, organizationId: organization.id };
 }
 
-type SeatedPerson = { id: string; userId: string };
+type SeatedPerson = { email: string; id: string; userId: string };
 
 async function seat(
   client: SystemDb,
@@ -86,7 +85,7 @@ async function seat(
     seat: { group, leads = false, left = false, name, role = "learns", waits = false },
   }: { groups: ReadonlyMap<string, string>; seat: Seat },
 ): Promise<SeatedPerson> {
-  const user = await userFixture({ name });
+  const user = await provenUser({ name });
 
   const person = foundRow(
     await client
@@ -117,7 +116,7 @@ async function seat(
       .values({ groupId, joinedOn: FIRST_DAY, leads, personId: person.id });
   }
 
-  return { id: person.id, userId: user.id };
+  return { email: person.email, id: person.id, userId: user.id };
 }
 
 function payFor(organizationId: string) {
