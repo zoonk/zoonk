@@ -6,6 +6,7 @@ import { getCompanyReader } from "../../companies/get-company-reader";
 import { toOriginId } from "../../content-fixes/_utils/origin-id";
 import { isSkillShared } from "../../content-fixes/_utils/shared-skill";
 import { type BrandRefusal } from "../_utils/brand-actor";
+import { type DrawnDetail, readDrawnDetail } from "./_utils/drawn-detail";
 import { type LessonChange, readApplied, readHistory } from "./_utils/lesson-history";
 import { type LessonIdea, readIdeas } from "./_utils/lesson-ideas";
 import {
@@ -22,6 +23,7 @@ import { practicedWith } from "./_utils/practice-questions";
 import { type SavedAnswer } from "./saved-answer";
 
 export type { LessonChange } from "./_utils/lesson-history";
+export type { DrawnDetail } from "./_utils/drawn-detail";
 export type { LessonIdea } from "./_utils/lesson-ideas";
 export type { LessonScreen } from "./_utils/lesson-screens";
 
@@ -50,6 +52,8 @@ export type LessonTopic = {
 export type BrandLessonDetail = {
   course: { id: string; title: string } | null;
   description: string;
+  /** The drawing it's taught on, which its screens are changed with. */
+  drawn: DrawnDetail | null;
   history: LessonChange[];
   id: string;
   /** Its chapter has no other lesson, so one goes with the other. */
@@ -143,9 +147,10 @@ export async function getBrandLesson({
 
   const applied = await readApplied({ itemIds, lessonId, organizationId: ownerId, skillIds });
 
-  const [history, screens] = await Promise.all([
+  const [history, screens, drawn] = await Promise.all([
     readHistory({ applied, editor }),
     toScreens(steps),
+    readDrawnDetail(steps),
   ]);
 
   const course = lesson.homeChapter?.homeCourse;
@@ -154,6 +159,7 @@ export async function getBrandLesson({
     lesson: {
       course: course && !course.archivedAt ? { id: course.id, title: course.title } : null,
       description: lesson.description,
+      drawn,
       history,
       id: lesson.id,
       ideas: readIdeas(lesson.summary),

@@ -11,6 +11,7 @@ import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePublish } from "../changes/use-publish";
+import { DrawnLessonEditor } from "../drawn-lesson/drawn-lesson-editor";
 import { type LessonMissing, findLessonMissing } from "./draft-checks";
 import { type DraftIdea, type LessonDraft, NO_DRAFT } from "./draft-schema";
 import {
@@ -256,7 +257,7 @@ function Editor({
 
 /**
  * A lesson as learners read it, whole on one page. Picking a part changes it in place, and
- * publishing puts every change live together. What this device kept from before opens with it.
+ * publishing puts every change live together. One on a drawing is read and changed a screen at a time. What this device kept from before opens with it.
  */
 export function LessonEditor({
   actions,
@@ -278,6 +279,23 @@ export function LessonEditor({
     () => (isMounted && canEdit ? readKeptDraft(lesson.id) : null),
     [canEdit, isMounted, lesson.id],
   );
+
+  const { drawn } = lesson;
+  const { publishDrawn } = actions;
+
+  if (drawn && publishDrawn) {
+    return (
+      <LessonActionsContext value={actions}>
+        <DrawnLessonEditor
+          canEdit={canEdit}
+          detail={drawn}
+          isMounted={isMounted}
+          lesson={lesson}
+          publish={publishDrawn}
+        />
+      </LessonActionsContext>
+    );
+  }
 
   return (
     <LessonActionsContext value={actions}>
