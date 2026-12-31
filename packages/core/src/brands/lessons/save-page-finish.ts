@@ -5,11 +5,11 @@ import { billPageFinish } from "../billing/charges";
 
 /**
  * Saves a person's first finish of a lesson on a company's page, for someone who agreed that the
- * company sees their progress, and bills it in the same write, once we saw them open it by
- * `openedBy`: an app only claims a finish. A repeat finds it saved, so it's never
- * billed twice, nor later when the company couldn't pay at first. The bill's lock comes first: a page
- * that changes hands takes it before it puts agreements away, so nobody is named to a team they never
- * agreed with.
+ * company sees their progress, and bills it in the same write. An app only claims a finish, so we
+ * must have seen them open it by `openedBy`, unless one press reads it all. A repeat finds it saved,
+ * so it's never billed twice, nor later when the company couldn't pay at first. The bill's lock comes
+ * first: a page that changes hands takes it before it puts agreements away, so nobody is named to a
+ * team they never agreed with.
  */
 export async function savePageFinish(
   tx: TransactionClient,
@@ -24,7 +24,7 @@ export async function savePageFinish(
     lessonId: string;
     lessonTitle: string;
     now: Date;
-    openedBy: Date;
+    openedBy: Date | null;
     organizationId: string;
     userId: string;
   },
@@ -35,10 +35,9 @@ export async function savePageFinish(
     columns: { userId: true },
     where: {
       consentedAt: { isNotNull: true },
-      lessonOpenedAt: { lte: openedBy },
-      openLessonId: lessonId,
       organizationId,
       userId,
+      ...(openedBy && { lessonOpenedAt: { lte: openedBy }, openLessonId: lessonId }),
     },
   });
 

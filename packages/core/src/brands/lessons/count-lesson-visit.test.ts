@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type User, db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { type User, db, eq, foundRow, inArray, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -297,6 +297,20 @@ describe(countLessonVisit, () => {
     await expect(readDay(lesson.id)).resolves.toMatchObject({ finished: 1 });
 
     await play(company, lesson.id);
+
+    await expect(listFinishes(user)).resolves.toMatchObject([{ billed: true }]);
+  });
+
+  it("bills a lesson one press reads, though its finish is told before its opening", async () => {
+    const company = await companyWithLesson();
+    const { lesson, organizationId, steps } = company;
+    const user = await customer({ organizationId });
+    const between = steps.slice(1, -1).map(({ id }) => id);
+    await db.delete(tables.steps).where(inArray(tables.steps.id, between));
+    mockSession(user.id);
+
+    await visit(company, lesson.id, { finished: true });
+    await visit(company, lesson.id, { opened: true });
 
     await expect(listFinishes(user)).resolves.toMatchObject([{ billed: true }]);
   });

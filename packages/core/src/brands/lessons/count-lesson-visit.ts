@@ -77,6 +77,15 @@ const SCREEN_MS = 1000;
 /** An app says a lesson is opened as its first screen is left, and finished as its last one shows. */
 const SCREENS_OUTSIDE = 2;
 
+/**
+ * When someone must have opened a lesson to be done with it now. A lesson of two screens is opened
+ * and finished by one press, so what an app says of each comes in any order.
+ */
+function mustOpenBy({ now, screens }: { now: Date; screens: number }): Date | null {
+  const between = screens - SCREENS_OUTSIDE;
+  return between > 0 ? new Date(now.getTime() - between * SCREEN_MS) : null;
+}
+
 /** What a finish is checked against, since an app only claims it. */
 async function noteOpened(
   tx: TransactionClient,
@@ -144,14 +153,11 @@ export async function countLessonVisit({
 
     // Before the opening is noted, so one request never says both.
     if (finished) {
-      const played = Math.max(0, steps.length - SCREENS_OUTSIDE) * SCREEN_MS;
-      const openedBy = new Date(now.getTime() - played);
-
       await savePageFinish(tx, {
         lessonId,
         lessonTitle: title,
         now,
-        openedBy,
+        openedBy: mustOpenBy({ now, screens: steps.length }),
         organizationId,
         userId,
       });
