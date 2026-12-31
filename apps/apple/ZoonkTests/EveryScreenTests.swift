@@ -182,7 +182,7 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .mockChooser, "", .exam),
     Screen(route: .mistakes),
     Screen(route: .lessons()),
-    Screen(route: .speaking, "", .language),
+    Screen(route: .speaking, "", .language, says: "Your calls"),
     Screen(route: .speakingExam, "", .language),
     Screen(route: .speakingCalls, "", .language),
     Screen(route: .statistics(), says: "Days studied"),
