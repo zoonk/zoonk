@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { actorOf, payingCompany } from "../../_test-utils/company-learner";
 import { setMonthlyLimit } from "../billing/set-monthly-limit";
+import { type LessonDraft } from "../lesson-drafts/draft-contract";
+import { startLessonDraft } from "../lesson-drafts/start-lesson-draft";
 import { askForDraft } from "./ask-for-draft";
 import { failDraftAsk } from "./draft-work";
 
@@ -12,6 +14,17 @@ vi.mock("../../follow-ups/follow-up-starter", { spy: true });
 
 /** The plan alone fills this limit. */
 const FULL = 49;
+
+const DRAFT: LessonDraft = {
+  action: { label: "", url: "" },
+  cover: null,
+  kind: "howTo",
+  language: "en",
+  problemId: null,
+  productId: null,
+  screens: [],
+  title: "",
+};
 
 function recordingOf(organizationId: string) {
   return {
@@ -32,6 +45,12 @@ async function freeCompany() {
   const { organization, owner } = await brandSiteFixture();
   await signInAs(owner);
   return organization.id;
+}
+
+async function openCompany() {
+  const { organizationId, owner } = await payingCompany();
+  await signInAs(owner);
+  return organizationId;
 }
 
 const holdsOf = (organizationId: string) =>
@@ -121,5 +140,24 @@ describe(askForDraft, () => {
       "notFound",
       "invalid",
     ]);
+  });
+
+  it("keeps an ask's id for the lesson our AI makes, and for the company that asked", async () => {
+    const ours = await openCompany();
+    const id = crypto.randomUUID();
+    await press(ours, id);
+
+    const start = (organizationId: string) =>
+      startLessonDraft({ input: { draft: DRAFT, id }, organizationId });
+
+    await expect(start(ours)).resolves.toStrictEqual({ status: "invalid" });
+
+    // Made, then deleted: only the company that asked brings it back.
+    await db
+      .update(tables.brandDraftAsks)
+      .set({ state: "ready" })
+      .where(eq(tables.brandDraftAsks.id, id));
+
+    await expect(start(await openCompany())).resolves.toStrictEqual({ status: "invalid" });
   });
 });

@@ -39,14 +39,19 @@ export async function startLessonDraft({
       return "started" as const;
     }
 
-    if (await isDraftIdTaken(tx, id)) {
+    const ask = await findAsk({ id }, tx);
+
+    // One our AI still works on makes its own draft, and another company's isn't theirs to bring back.
+    const isOthers = ask && (ask.organizationId !== organizationId || ask.state !== "ready");
+
+    if (isOthers || (await isDraftIdTaken(tx, id))) {
       return "invalid" as const;
     }
 
     // Another language of a lesson, brought back, is no lesson more.
-    const isTranslation = (await findAsk({ id, organizationId }, tx))?.kind === "language";
+    const adds = ask?.kind === "language" ? 0 : 1;
 
-    if (!(await hasDraftRoom({ adds: isTranslation ? 0 : 1, organizationId }, tx))) {
+    if (!(await hasDraftRoom({ adds, organizationId }, tx))) {
       return "subscriptionNeeded" as const;
     }
 
