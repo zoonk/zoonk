@@ -232,20 +232,11 @@ struct TryLessonCard: View {
           .layoutPart(.mark, words: false)
           .accessibilityHidden(true)
 
-        title
-          .layoutPart(.label, text: title)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-          .frame(maxWidth: .infinity, alignment: .leading)
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 12) { words(title, allowance: allowance) }
 
-        if let allowance {
-          let left = Text(verbatim: allowance.leftWords)
-
-          AllowanceCells(allowance: allowance)
-          left
-            .layoutPart(.value, text: left)
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
+          VStack(alignment: .leading, spacing: 4) { words(title, allowance: allowance) }
+            .layoutStacks(allowance != nil)
         }
 
         DisclosureChevron()
@@ -258,6 +249,27 @@ struct TryLessonCard: View {
     }
     .buttonStyle(.plain)
     .disabled(isDisabled)
+  }
+
+  @ViewBuilder
+  private func words(_ title: Text, allowance: Allowance?) -> some View {
+    title
+      .layoutPart(.label, text: title)
+      .typeStyle(.rowTitle)
+      .foregroundStyle(Color(.foreground))
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+    if let allowance {
+      let left = Text(verbatim: allowance.leftWords)
+
+      HStack(spacing: 12) {
+        AllowanceCells(allowance: allowance)
+        left
+          .layoutPart(.value, text: left)
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
   }
 }
 

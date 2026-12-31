@@ -158,8 +158,10 @@ function RowContent({ children, end }: { children: React.ReactNode; end?: React.
       >
         <PlayIcon className="size-4" />
       </span>
-      <span className="flex-1 text-base font-medium">{children}</span>
-      {end}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="min-w-0 grow text-base font-medium">{children}</span>
+        {end}
+      </span>
       <RowChevron />
     </>
   );
