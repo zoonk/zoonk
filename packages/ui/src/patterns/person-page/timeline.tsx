@@ -31,7 +31,7 @@ export function Timeline<Place extends { kind: "school" | "work" }>({
   const schools = places.filter(({ kind }) => kind === "school");
 
   return (
-    <div className={cn("flex flex-col gap-12 sm:gap-16", className)}>
+    <div className={cn("flex flex-col gap-12", className)}>
       {(work.length > 0 || add) && (
         <div className="flex flex-col gap-8 sm:gap-10">
           {work.length > 0 && <Places>{work.map((place) => children(place))}</Places>}
