@@ -26,8 +26,17 @@ import { askForPerson } from "../safety/asks";
 import { changeHelpers } from "../safety/helper-settings";
 import { seeAsks } from "../safety/see-asks";
 import { getMySchools } from "../schools/my-schools";
-import { type Staff, codeTo, countSessions, enterWithCard, stop } from "./_test-utils/ask-flow";
-import { stopAnswering } from "./colleague";
+import {
+  type Staff,
+  askColleague,
+  codeTo,
+  countSessions,
+  enterWithCard,
+  readAdmission,
+  settle,
+  stop,
+} from "./_test-utils/ask-flow";
+import { sayYesAsColleague, stopAnswering } from "./colleague";
 import { seeAdmission } from "./see-admission";
 
 vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
@@ -205,12 +214,6 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     const save = (emails: string) =>
       changeSchool(saveStudentEmails, { emails, personId: personId("Iris") });
 
-    await alone.within((client) =>
-      client
-        .insert(tables.contacts)
-        .values({ address: address("rita"), channel: "email", personId: admitted.colleagueId }),
-    );
-
     await expect(save(address("rita"))).resolves.toMatchObject({ reason: "familyEmail" });
 
     await ready(save(email));
@@ -261,6 +264,26 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(
       changeSchool(makeClassCards, { classId: alone.classId("8A") }),
     ).resolves.toMatchObject({ reason: "practiceSpace" });
+  });
+
+  it("can be asked for again with the same colleague, after we stopped it", async () => {
+    const { address, schoolId } = alone;
+    await stop(staff, admitted.admissionId);
+    await alone.signIn();
+
+    const link = await askColleague(alone);
+    signOutOfSchool();
+    await sayYesAsColleague({ code: null, link });
+
+    await expect(
+      sayYesAsColleague({ code: codeTo(address("rita")), link }),
+    ).resolves.toStrictEqual({ status: "yes" });
+
+    const { colleagueId, id } = await readAdmission(schoolId);
+
+    expect(colleagueId).toBe(admitted.colleagueId);
+
+    await expect(settle(staff, id)).resolves.toStrictEqual({ status: "approved" });
   });
 
   it("closes when the colleague leaves, or their account is gone, and opens to nobody the teacher picks", async () => {

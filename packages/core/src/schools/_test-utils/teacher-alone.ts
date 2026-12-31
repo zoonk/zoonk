@@ -108,6 +108,10 @@ export async function admitTeacherAlone(
       .insert(tables.schoolRoles)
       .values({ personId: id, reach: "school", role: "colleague", startsAt: new Date(0) });
 
+    await client
+      .insert(tables.contacts)
+      .values({ address: colleague.email, channel: "email", personId: id });
+
     return id;
   });
 

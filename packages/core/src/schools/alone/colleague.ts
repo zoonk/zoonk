@@ -5,6 +5,7 @@ import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb, besideSchools } from "../access/in-schools";
+import { isOldEnoughToGetIn } from "../access/lets-in";
 import { getSchoolTag } from "../access/school-tags";
 import { toSchoolTarget } from "../access/targets";
 import { workInSchool } from "../access/work-in-school";
@@ -41,7 +42,7 @@ async function findNamed(link: string): Promise<Named | { status: "ended" | "not
 }
 
 export type ColleagueAsk = {
-  /** What the teacher calls the classes whose students would log in. Nothing of who is in them. */
+  /** What the teacher calls the classes whose students would log in, so none that's too young. Never who is in them. */
   classes: string[];
   colleague: string;
   /** Everyone who studies there is a grown-up. */
@@ -65,17 +66,21 @@ export async function seeColleagueAsk(
 
   const about = await workInSchool(schoolId, async ({ db: client, school }) => ({
     classes: await client.query.schoolClasses.findMany({
-      columns: { name: true },
+      columns: { gradeKeys: true, name: true },
       orderBy: { name: "asc" },
       where: { year: { state: "open" } },
     }),
     isForGrownUps: isForGrownUps(school.settings.place),
+    // What would open once it's approved.
+    school: { ...school, admitsStudents: true },
   }));
 
   return about
     ? {
         ask: {
-          classes: about.classes.map(({ name }) => name),
+          classes: about.classes.flatMap(({ gradeKeys, name }) =>
+            isOldEnoughToGetIn({ gradeKeys, school: about.school }) ? [name] : [],
+          ),
           colleague: admission.colleagueName ?? "",
           isForGrownUps: about.isForGrownUps,
           saidYes: admission.colleagueSaidYesAt !== null,
