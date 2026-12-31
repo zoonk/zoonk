@@ -8,7 +8,10 @@ import {
   searchTopicFrequency,
 } from "./topic-frequency-search";
 
-/** `find-topic-frequency`'s, which reads the same pages for the same answer about one exam. */
+/**
+ * In its eval at low reasoning, Flash got every case right. Terra cost about the same and once rated
+ * every topic of a full ranking `high`, which orders nothing.
+ */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
@@ -20,7 +23,9 @@ export type FindBoardTopicFrequencyParams = TopicFrequencyInput & {
 
 /**
  * How often the exam's board asks each topic in its other exams, for a subject nobody counted this
- * exam's own papers on. It orders topics and is never shown as this exam's.
+ * exam's own papers on. It orders topics and is never shown as this exam's. It counts for half, and
+ * at half weight a page's list of the most asked topics orders best as `high` then `medium`, where
+ * `find-topic-frequency` rates the whole list `high`.
  */
 export function findBoardTopicFrequency({
   analytics,
