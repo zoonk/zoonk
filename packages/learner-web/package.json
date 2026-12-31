@@ -232,6 +232,7 @@
     "./profile/profile-facts": "./src/profile/profile-facts.tsx",
     "./profile/profile-header": "./src/profile/profile-header.tsx",
     "./profile/profile-tabs": "./src/profile/profile-tabs.tsx",
+    "./profile/verified-mark": "./src/profile/verified-mark.tsx",
     "./pronunciation/pronunciation-page": "./src/pronunciation/pronunciation-page.tsx",
     "./session/session-page": "./src/session/session-page.tsx",
     "./settings/about-you-layout": "./src/settings/about-you-layout.tsx",

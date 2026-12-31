@@ -2,7 +2,7 @@
 
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ReadyLessonsProvider } from "@zoonk/learn/ready-lessons/ready-lessons-context";
+import { ReadyLessonsProvider } from "@zoonk/learn/ready-lessons/ready-lessons-sheet";
 import { type ReactNode } from "react";
 import { getReadyLessonHref } from "../../lib/lessons/lesson-origin";
 import { readReadyLessonsAction } from "../../lib/ready-lessons/ready-lessons-action";

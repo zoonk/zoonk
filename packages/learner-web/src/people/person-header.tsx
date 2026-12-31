@@ -15,7 +15,7 @@ function isSamePage(one: string, other: string): boolean {
 
 /** Their own site leads the links: how to reach them is there. */
 export function PersonHeader({ person }: { person: PublicPerson }) {
-  const { addresses, belt, line, name, now, photoUrl, place } = person;
+  const { addresses, belt, isVerified, line, name, now, photoUrl, place } = person;
   const { site } = addresses;
   const links = person.links.filter(({ url }) => !site || !isSamePage(url, site.url));
 
@@ -40,6 +40,7 @@ export function PersonHeader({ person }: { person: PublicPerson }) {
         )
       }
       headline={now && <PersonHeadline now={now} />}
+      isVerified={isVerified}
       line={line}
       mark={<PersonPhoto className={PERSON_MARK_CLASS} name={name} photo={photoUrl} />}
       name={name}

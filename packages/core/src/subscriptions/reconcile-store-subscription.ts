@@ -1,4 +1,7 @@
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
+import {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  getActiveSubscriptionQuery,
+} from "@zoonk/auth/active-subscription";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { readStorePurchaseLocale } from "@zoonk/auth/stripe/duplicate-plus-emails";
 import {
@@ -201,17 +204,16 @@ async function findPlusSettlements(
   tx: TransactionClient,
   { chain, existing }: { chain: Subscription | undefined; existing: Subscription | undefined },
 ): Promise<FollowUp[]> {
-  const hadPlus = existing !== undefined && isActiveStoreSubscription(existing);
-
   if (!chain || !isActiveStoreSubscription(chain)) {
-    if (hadPlus) {
+    // A store says a period ran out only after it did, so this asks what we had saved, not the clock.
+    if (existing && isOpen(existing)) {
       await owePlusEnd(tx, existing.referenceId);
     }
 
     return [];
   }
 
-  const startsPlus = !hadPlus;
+  const startsPlus = !existing || !isActiveStoreSubscription(existing);
 
   if (startsPlus) {
     await owePlusStart(tx, chain.referenceId);
@@ -372,6 +374,10 @@ export async function reconcileStoreSubscription(
   return subscription;
 }
 
+function isOpen({ endedAt, status }: Subscription): boolean {
+  return endedAt === null && status !== null && ACTIVE_SUBSCRIPTION_STATUSES.includes(status);
+}
+
 /**
  * Whether a reconciled store row grants access now. Apple's lapses at its period end; Google keeps
  * a renewing subscription through its renewal (and the silent grace after a failed payment) until
@@ -382,9 +388,7 @@ export function isActiveStoreSubscription(subscription: Subscription, now = new 
     subscription.provider === "google" && !subscription.cancelAtPeriodEnd;
 
   return Boolean(
-    subscription.status &&
-    ["active", "trialing"].includes(subscription.status) &&
-    subscription.endedAt === null &&
+    isOpen(subscription) &&
     (isRenewingGooglePlay || (subscription.periodEnd && subscription.periodEnd > now)),
   );
 }

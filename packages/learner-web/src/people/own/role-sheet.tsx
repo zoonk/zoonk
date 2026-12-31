@@ -202,11 +202,17 @@ function RoleFields({
   );
 }
 
-function toDraft({ kind, place, role }: EditedRole): Draft {
+function hasCurrentJob({ experience }: OwnPage): boolean {
+  return experience.some(
+    ({ kind, roles }) => kind === "work" && roles.some((role) => role.isCurrent),
+  );
+}
+
+function toDraft({ kind, page, place, role }: EditedRole & { page: OwnPage }): Draft {
   return {
     company: { name: role?.placeName ?? "", picked: getPicked(place, role) },
     ended: toTypedDate(role?.ended ?? null),
-    isCurrent: role?.isCurrent ?? kind === "work",
+    isCurrent: role?.isCurrent ?? (kind === "work" && !hasCurrentJob(page)),
     line: role?.line ?? "",
     started: toTypedDate(role?.started ?? null),
     title: role?.title ?? "",
@@ -227,7 +233,7 @@ export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: ()
   const current = place?.roles.find((row) => row.id === id) ?? role;
 
   const [changes, setChanges] = useState<Partial<Draft>>({});
-  const draft = { ...toDraft({ ...edited, place, role: current }), ...changes };
+  const draft = { ...toDraft({ kind, page, place, role: current }), ...changes };
 
   const change = (next: Partial<Draft>) => setChanges((before) => ({ ...before, ...next }));
   const row = toRole({ draft, id, kind });

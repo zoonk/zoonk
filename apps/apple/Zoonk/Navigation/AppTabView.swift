@@ -340,6 +340,8 @@ struct AppSheetView: View {
         SharedPlanRoomSheet(displayName: name)
       case .mindMapMaker:
         MindMapMakerSheet()
+      case .readyLessons(let tried):
+        ReadyLessonsSheet(tried: tried)
       case .search:
         NavigationStack {
           SearchScreen(isFieldActive: true)

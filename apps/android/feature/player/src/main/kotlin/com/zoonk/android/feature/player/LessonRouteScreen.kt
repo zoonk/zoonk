@@ -525,7 +525,7 @@ private fun WaitingLesson(
         blockSkip = blockSkip,
         buddy = summary.value?.buddy,
         freeLessons = { freeLessons(app) },
-        lessons = rememberFirstLessonTries(app, goalId, route.lessonId, exits::open),
+        lessons = rememberFirstLessonTries(app, goalId, route.lessonId),
     )
 }
 

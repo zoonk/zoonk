@@ -2,6 +2,7 @@ import { type AnyPgColumn, type Filter, type SQL, asc, db, sql } from "@zoonk/db
 import { type RoleRow, sortRoles, toHeadline } from "../../_utils/experience";
 import { IS_PUBLIC_PERSON, ROLE_COMPANY, linkedTo } from "../../_utils/page-rows";
 import { toPersonSummary } from "../../_utils/person-summary";
+import { findSubscribers } from "../../_utils/subscribers";
 import { type PersonSummary } from "../contract";
 
 export type ListedPerson = { summary: PersonSummary; userId: string };
@@ -62,12 +63,20 @@ export async function readListedPeople({
     },
   });
 
+  const subscribers = await findSubscribers(people.map(({ id }) => id));
+
   return people.flatMap(({ id, profile, username, ...person }) => {
     if (!profile || !username) {
       return [];
     }
 
-    const summary = toPersonSummary({ ...person, id, profile, username });
+    const summary = toPersonSummary({
+      ...person,
+      id,
+      isSubscriber: subscribers.has(id),
+      profile,
+      username,
+    });
 
     return [
       {

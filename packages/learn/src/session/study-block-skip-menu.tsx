@@ -97,10 +97,9 @@ export function StudyBlockSkipItem({
 
 /** Skip beside a stop's "Try again": one that couldn't be written holds nobody up. */
 export function SkipAction({
-  disabled = false,
   skip,
-}: {
-  disabled?: boolean;
+  ...props
+}: Omit<React.ComponentProps<typeof QuestionSecondAction>, "busy" | "children" | "onClick"> & {
   skip: () => Promise<void>;
 }) {
   const t = useExtracted();
@@ -109,9 +108,9 @@ export function SkipAction({
   return (
     <QuestionSecondAction
       busy={pending}
-      disabled={disabled}
       focusableWhenDisabled
       onClick={() => startTransition(skip)}
+      {...props}
     >
       {t("Skip")}
     </QuestionSecondAction>

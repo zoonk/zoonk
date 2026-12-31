@@ -31,6 +31,8 @@ type LessonPlayerRun =
       saved: boolean;
       status: "started";
     }
+  /** The start didn't get through. The lesson plays on, and the next answer or Continue sends it again. */
+  | { status: "failed" }
   | { status: "idle" }
   | { status: "starting" };
 
@@ -159,6 +161,7 @@ export type LessonPlayerAction =
   | { opening?: boolean; stepIds: string[]; type: "skipSpeaking" }
   | { stepId: string; type: "practiceDeferred" }
   | { stepIds: string[]; type: "skipSteps" }
+  | { type: "runFailed" }
   | { refusal: LessonRunRefusal; type: "runRefused" }
   | { result: LessonPlayerCompletionState["result"]; type: "completionSaved" }
   | {

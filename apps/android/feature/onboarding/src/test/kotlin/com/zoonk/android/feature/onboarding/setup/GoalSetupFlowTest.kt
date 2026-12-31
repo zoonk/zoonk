@@ -50,7 +50,8 @@ import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.stages.FakePlanApi
 import com.zoonk.android.feature.stages.PlanStore
-import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.ReadyLessonsHost
+import com.zoonk.android.feature.wait.rememberTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -114,7 +115,7 @@ class GoalSetupFlowTest {
     private fun show() {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
-        val lessons = TryLessons(ReadyLessonStore(lessonApi, cache), play = {}, goalId = GOAL_ID)
+        val lessons = ReadyLessonStore(lessonApi, cache)
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSetupDrafts provides drafts) {
@@ -122,13 +123,15 @@ class GoalSetupFlowTest {
                         screen,
                     ) {
                         navigator = rememberAppNavigator()
-                        GoalSetupScreen(
-                            AppRoute.GoalSetup(GOAL_ID, personalize = true),
-                            store,
-                            plans,
-                            navigator,
-                            tries = lessons,
-                        )
+                        ReadyLessonsHost(lessons, navigator, activeGoalId = GOAL_ID) {
+                            GoalSetupScreen(
+                                AppRoute.GoalSetup(GOAL_ID, personalize = true),
+                                store,
+                                plans,
+                                navigator,
+                                tries = rememberTries(lessons, AppRoute.Lesson.Tried(GOAL_ID)),
+                            )
+                        }
                     }
                 }
             }

@@ -200,6 +200,7 @@ extension AppSheet {
     case .feedback, .keyboardShortcuts: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
+    case .readyLessons: .start
     case .search: .search
     case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription
