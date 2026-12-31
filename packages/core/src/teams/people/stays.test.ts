@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { anEmail } from "../_test-utils/an-email";
 import {
   type Persona,
   type TeamsWorld,
@@ -47,7 +48,7 @@ async function addPerson(company: Awaited<ReturnType<typeof makeCompany>>, name:
 
   return company.db
     .insert(tables.teamsPeople)
-    .values({ approvedAt: NOW, name, userId: user.id })
+    .values({ approvedAt: NOW, email: user.email, name, userId: user.id })
     .returning()
     .then(foundRow);
 }
@@ -97,8 +98,13 @@ describe("a company's first people", () => {
     const [asked, starting] = await client
       .insert(tables.teamsPeople)
       .values([
-        { name: "Asked to join" },
-        { approvedAt: NOW, firstDay: new Date("2026-05-11"), name: "Starts Monday" },
+        { email: anEmail(), name: "Asked to join" },
+        {
+          approvedAt: NOW,
+          email: anEmail(),
+          firstDay: new Date("2026-05-11"),
+          name: "Starts Monday",
+        },
       ])
       .returning();
 
@@ -712,7 +718,12 @@ describe("somebody who comes and goes", () => {
     const { id: personId } = foundRow(
       await client
         .insert(tables.teamsPeople)
-        .values({ approvedAt: NOW, firstDay: new Date("2015-02-01"), name: "Rosa Lind" })
+        .values({
+          approvedAt: NOW,
+          email: anEmail(),
+          firstDay: new Date("2015-02-01"),
+          name: "Rosa Lind",
+        })
         .returning(),
     );
 
@@ -734,7 +745,9 @@ describe("somebody who comes and goes", () => {
 
     const [tomorrow] = await client
       .insert(tables.teamsPeople)
-      .values([{ approvedAt: NOW, firstDay: new Date("2026-05-05"), name: "Hugo Silva" }])
+      .values([
+        { approvedAt: NOW, email: anEmail(), firstDay: new Date("2026-05-05"), name: "Hugo Silva" },
+      ])
       .returning();
 
     await db.transaction((tx) => endStay(tx, { now: evening, organizationId, personId }));

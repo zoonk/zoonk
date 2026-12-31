@@ -30,6 +30,16 @@ final class BarLinesTests: XCTestCase {
     XCTAssertEqual(widths(slots, width: 358), [[358], [306, 44]])
   }
 
+  func testAShortSecondActionStaysBesideTheMainOneUntilTheyDontFit() {
+    let slots = [
+      Slot(oneLine: 90, staysBeside: true), Slot(oneLine: 92, isMain: true),
+      Slot(oneLine: 44, isGlyph: true),
+    ]
+
+    XCTAssertEqual(widths(slots, width: 358), [[90, 208, 44]])
+    XCTAssertEqual(lines(slots, width: 220), [[0], [1, 2]])
+  }
+
   func testReplayStaysBesideTheMainActionAndTheSecondLabelMovesAbove() {
     let slots = [
       Slot(oneLine: 44, isGlyph: true), Slot(oneLine: 160), Slot(oneLine: 130, isMain: true),

@@ -5,15 +5,15 @@ import { isSharedDomain } from "../../../brands/pages/company-email";
 import { getSession } from "../../../users/get-session";
 
 export type Account = {
+  /** In lowercase. They proved it's theirs. */
   email: string;
   id: string;
-  isEmailProven: boolean;
   name: string;
-  /** Null until they proved the email is theirs, and for a domain anybody can have. */
+  /** Null for a domain anybody can have. */
   workDomain: string | null;
 };
 
-/** Read again. Null for a guest, a closed account and staff looking through somebody's. */
+/** Read again. Null for a guest, a closed account, an email nobody proved and staff looking through somebody's. */
 export async function readAccount(): Promise<Account | null> {
   const [session] = await Promise.all([getSession(), io()]);
 
@@ -31,20 +31,14 @@ export async function readAccount(): Promise<Account | null> {
     live.expiresAt <= new Date() ||
     live.impersonatedBy ||
     live.user.banned ||
+    !live.user.emailVerified ||
     live.user.isAnonymous
   ) {
     return null;
   }
 
-  const { email, emailVerified, id, name } = live.user;
-  const domain = email.toLowerCase().split("@").at(-1) ?? "";
-  const isTheirs = emailVerified && domain !== "" && !isSharedDomain(domain);
-
-  return {
-    email: email.toLowerCase(),
-    id,
-    isEmailProven: emailVerified,
-    name,
-    workDomain: isTheirs ? domain : null,
-  };
+  const { id, name } = live.user;
+  const email = live.user.email.toLowerCase();
+  const domain = email.split("@").at(-1) ?? "";
+  return { email, id, name, workDomain: domain && !isSharedDomain(domain) ? domain : null };
 }

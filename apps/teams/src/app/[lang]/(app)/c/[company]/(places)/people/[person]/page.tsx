@@ -7,14 +7,13 @@ import { LetBackIn } from "@/components/people/let-back-in";
 import { NotInYet } from "@/components/people/not-in-yet";
 import { PersonActions } from "@/components/people/person-actions";
 import { PersonRole } from "@/components/people/person-role";
-import { SamePeople } from "@/components/people/same-people";
 import { OpenedPerson } from "@/components/results/opened-person";
 import { Person, PersonFacts } from "@/components/results/person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLeftPerson, getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
-import { getGroups, getSamePeople } from "@/lib/reads";
+import { getGroups } from "@/lib/reads";
 import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -122,13 +121,9 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
   const { address } = mine;
   const { hasMonth, id, isAway, name, today } = seen.data;
 
-  const [place, teams, same] = runsCompany(mine)
-    ? await Promise.all([
-        getPlace({ company: address, personId: id }),
-        getGroups(address),
-        getSamePeople({ company: address, personId: id }),
-      ])
-    : [null, [], []];
+  const [place, teams] = runsCompany(mine)
+    ? await Promise.all([getPlace({ company: address, personId: id }), getGroups(address)])
+    : [null, []];
 
   return (
     <PlaceChildPage
@@ -155,6 +150,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       subtitle={
         <PersonFacts
           company={address}
+          email={place?.status === "ready" ? place.data.email : null}
           lastDay={place?.status === "ready" ? place.data.lastDay : null}
           {...seen.data}
         />
@@ -162,9 +158,8 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       title={<PersonTitle name={name} />}
     >
       {place?.status === "ready" && !place.data.hasCome && (
-        <NotInYet company={address} id={id} name={name} {...place.data} />
+        <NotInYet company={address} id={id} {...place.data} />
       )}
-      <SamePeople company={address} openId={id} pairs={same} />
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
       <Person company={address} runs={runsCompany(mine)} {...seen.data} />
       {place?.status === "ready" && <PersonRole company={address} role={place.data.role} />}

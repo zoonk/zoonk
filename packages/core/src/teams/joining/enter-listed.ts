@@ -2,9 +2,10 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isClosedOnceSettled } from "../people/keep-owned";
+import { enterPlace } from "./_utils/enter-place";
 import { findCompaniesThatListed } from "./_utils/find-by-domain";
 import { readAccount } from "./_utils/read-account";
-import { type Joined, enterKnown, tellChanged, toJoined } from "./ask-to-join";
+import { type Joined, tellChanged, toJoined } from "./ask-to-join";
 
 /** For whoever logs in with an email a company listed, with no link or invitation in hand. */
 export async function enterListed({
@@ -34,7 +35,7 @@ export async function enterListed({
       return { status: "ended" };
     }
 
-    const opened = await enterKnown(tx, { account, locale, now: new Date(), organizationId });
+    const opened = await enterPlace(tx, { account, locale, now: new Date(), organizationId });
     return opened ? toJoined(tx, { opened, organizationId }) : { status: "ended" };
   });
 

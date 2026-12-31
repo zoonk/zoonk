@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.goalcontent.FrequencyChip
 import com.zoonk.android.feature.player.steps.LessonIconImage
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.BusyContent
@@ -61,9 +62,11 @@ import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
+import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.busyClickable
@@ -75,6 +78,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonIcon
@@ -192,7 +196,10 @@ private val CARD_PADDING = 32.dp
 /** The most a card's words take. */
 private val CARD_WORDS = 512.dp
 
-/** [note] goes under the actions: what a press couldn't do, or that it's still on its way. */
+/**
+ * [note] goes under the actions: what a press couldn't do, or that it's still on its way. "Asked a lot" sits on the
+ * picture's corner, where it takes no line from what's under it.
+ */
 @Composable
 fun LearnCover(
     cover: Cover,
@@ -200,6 +207,7 @@ fun LearnCover(
     modifier: Modifier = Modifier,
     second: CoverAction? = null,
     progress: Float? = null,
+    askedOften: Boolean = false,
     note: (@Composable () -> Unit)? = null,
 ) {
     if (LocalCoverCard.current) {
@@ -221,6 +229,7 @@ fun LearnCover(
                 }
                 note?.invoke()
             }
+            if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(12.dp))
         }
         return
     }
@@ -233,13 +242,16 @@ fun LearnCover(
             ).coerceIn(104.dp, 152.dp)
         }
     Column(modifier.fillMaxWidth()) {
-        CoverArt(
-            cover,
-            Modifier.bleed(pageMargin()).fillMaxWidth().height(height),
-            progress,
-            size = minOf(112.dp, height * 0.82f),
-            tilt = STICKER_TILT,
-        )
+        Box {
+            CoverArt(
+                cover,
+                Modifier.bleed(pageMargin()).fillMaxWidth().height(height),
+                progress,
+                size = minOf(112.dp, height * 0.82f),
+                tilt = STICKER_TILT,
+            )
+            if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(vertical = 12.dp))
+        }
         Spacer(Modifier.height(16.dp))
         CoverWords(cover, isCard = false)
         if (action != null) {
@@ -248,6 +260,11 @@ fun LearnCover(
         }
         note?.invoke()
     }
+}
+
+@Composable
+private fun CoverTag(modifier: Modifier) {
+    FrequencyChip(modifier.background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.chip))
 }
 
 @Composable
@@ -490,8 +507,28 @@ data class StageLesson(
     /** At the row's end, such as the stage a fight left to win follows. */
     val detail: String? = null,
     val busy: Boolean = false,
+    /** Done without being studied, since the learner already knew it. */
+    val known: Boolean = false,
     val onClick: (() -> Unit)? = null,
-)
+) {
+    val outlined get() = !done || known
+}
+
+@Composable
+private fun StageLesson.spokenState(): String? =
+    when {
+        known -> stringResource(R.string.plan_skipped)
+        done -> stringResource(R.string.plan_done)
+        else -> null
+    }
+
+@Composable
+private fun OverMark(
+    known: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (known) StatusMark(MarkStatus.Skipped, modifier) else DoneMark(modifier)
+}
 
 @Composable
 private fun StageRows(lessons: List<StageLesson>) {
@@ -501,12 +538,12 @@ private fun StageRows(lessons: List<StageLesson>) {
                 headline = {
                     Text(lesson.title, color = if (lesson.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
                 },
-                leading = { StopPicture(lesson.kind, lesson.picture, ROW_PICTURE_SIZE, outline = !lesson.done) },
-                stateDescription = if (lesson.done) stringResource(R.string.plan_done) else null,
+                leading = { StopPicture(lesson.kind, lesson.picture, ROW_PICTURE_SIZE, outline = lesson.outlined) },
+                stateDescription = lesson.spokenState(),
                 meta = lesson.detail?.let { { Text(it) } },
                 trailing =
                     if (lesson.done) {
-                        { DoneMark(Modifier.offset(x = 3.dp * glyphScale())) }
+                        { OverMark(lesson.known, Modifier.offset(x = 3.dp * glyphScale())) }
                     } else {
                         null
                     },
@@ -524,7 +561,7 @@ private val CARD_PICTURE = 96.dp
 @Composable
 private fun LessonCard(lesson: StageLesson) {
     val colors = MaterialTheme.colorScheme
-    val done = stringResource(R.string.plan_done)
+    val spoken = lesson.spokenState()
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     Box(
         Modifier
@@ -532,7 +569,7 @@ private fun LessonCard(lesson: StageLesson) {
             .clip(shape)
             .background(colors.surfaceContainerHigh.copy(alpha = 0.7f))
             .then(lesson.onClick?.let { Modifier.busyClickable(lesson.busy, onClick = it) } ?: Modifier)
-            .semantics(mergeDescendants = true) { if (lesson.done) stateDescription = done },
+            .semantics(mergeDescendants = true) { spoken?.let { stateDescription = it } },
     ) {
         Column(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 32.dp, end = 12.dp, bottom = 24.dp),
@@ -540,7 +577,7 @@ private fun LessonCard(lesson: StageLesson) {
         ) {
             Box(Modifier.size(CARD_PICTURE), contentAlignment = Alignment.Center) {
                 when (lesson.kind) {
-                    LearnKind.Lesson -> LessonPicture(lesson.picture, CARD_PICTURE, !lesson.done)
+                    LearnKind.Lesson -> LessonPicture(lesson.picture, CARD_PICTURE, lesson.outlined)
                     LearnKind.Challenge -> Trickster(Modifier.size(CARD_PICTURE), face = true)
                     else -> Icon(painterResource(lesson.kind.icon), null, Modifier.size(CARD_PICTURE * MARK), tint = lesson.kind.color)
                 }
@@ -557,7 +594,7 @@ private fun LessonCard(lesson: StageLesson) {
             BusyContent(lesson.busy) {
                 // A lesson that's waiting still keeps the room its spinner takes.
                 Box(Modifier.defaultMinSize(16.dp, 16.dp), contentAlignment = Alignment.CenterEnd) {
-                    if (lesson.done) DoneMark()
+                    if (lesson.done) OverMark(lesson.known)
                     lesson.detail?.let { Text(it, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
                 }
             }

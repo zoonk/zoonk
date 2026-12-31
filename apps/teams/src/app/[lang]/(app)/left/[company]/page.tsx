@@ -45,6 +45,7 @@ async function Left({ params }: Pick<Props, "params">) {
 
   return (
     <Leaving
+      email={mine.account.email}
       certificates={certificates.filter((certificate) => certificate !== null)}
       company={left.company}
       day={null}

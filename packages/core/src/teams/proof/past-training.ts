@@ -10,8 +10,14 @@ import { matching } from "../access/matching";
 import { changeTeams } from "../access/run-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import { askedSchema, getLawGiving } from "../giving/_utils/law-giving";
-import { droppedListInput, startList, startedListOutput } from "../joining/_utils/dropped-list";
+import {
+  droppedListInput,
+  saveRows,
+  startList,
+  startedListOutput,
+} from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
+import { findStillHere } from "../people/_utils/find-to-change";
 import { readSaidGroups, saidGroupsSchema, tickedSchema } from "../required/_utils/said-groups";
 import { getCompanyDay } from "../required/_utils/today";
 import { findLaw } from "../required/law-reader";
@@ -22,7 +28,7 @@ import { readListed, sayWhoTheyAre } from "./_utils/listed-trainings";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { findPastList, readListedPeople } from "./_utils/past-list";
 import { addPickedLaws } from "./_utils/picked-laws";
-import { planPast } from "./past/plan-past";
+import { planPast, toWho } from "./past/plan-past";
 import { readPast } from "./past/read-past";
 import { suggestPlace } from "./past/suggest-place";
 
@@ -88,9 +94,35 @@ export async function readPastFrom({
     : rows;
 }
 
+/** Whoever the names alone don't find, picked by hand from the company's people. */
+export const sayWhoIsOnList = defineTeamsChange({
+  input: z.strictObject({ listId: uuidSchema(), personId: uuidSchema(), strangerId: z.string() }),
+  name: "sayWhoIsOnList",
+  needs: "runs",
+  output: z.object({ id: uuidSchema() }),
+  reach: "people",
+  run: async ({ db }, { listId, personId, strangerId }) => {
+    const found = await findPastList(db, listId);
+
+    if (!found) {
+      return notThere();
+    }
+
+    await findStillHere(db, personId);
+
+    const { isKept, kind, unread } = found;
+
+    const lines = found.lines.map((line) =>
+      toWho(line) === strangerId ? { ...line, personId } : line,
+    );
+
+    return saveRows(db, { listId, rows: { isKept, kind, lines, unread } });
+  },
+  tool: false,
+});
+
 const takerSchema = z.object({
   doneOn: daySchema.nullable(),
-  doubt: z.string().nullable(),
   line: z.int(),
   name: z.string(),
   personId: uuidSchema(),
@@ -111,12 +143,6 @@ const withoutDaySchema = z.object({
   written: z.string().nullable(),
 });
 
-const doubtSchema = z.object({
-  id: z.string(),
-  listed: z.string(),
-  person: z.object({ id: uuidSchema(), name: z.string() }),
-});
-
 export const readPastTraining = defineTeamsRead({
   input: z.strictObject({ listId: uuidSchema() }),
   name: "readPastTraining",
@@ -124,7 +150,6 @@ export const readPastTraining = defineTeamsRead({
   output: z.object({
     /** What only the company can say of its people, by the training or the law each is asked for. */
     asked: z.array(z.object({ groups: askedSchema, placeId: z.string() })),
-    doubts: z.array(doubtSchema),
     fileName: z.string().nullable(),
     id: uuidSchema(),
     isAdded: z.boolean(),
@@ -135,7 +160,8 @@ export const readPastTraining = defineTeamsRead({
     /** What came of it, once it's added. */
     records: z.array(addedRecordsSchema),
     saidGroups: saidGroupsSchema,
-    strangers: z.array(z.string()),
+    /** Whoever isn't somebody here for sure. `sayWhoIsOnList` says who one of them is. */
+    strangers: z.array(z.object({ id: z.string(), name: z.string() })),
     today: daySchema,
     trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     /** Whether it can still be taken back. */
@@ -201,8 +227,6 @@ export const readPastTraining = defineTeamsRead({
 
 export const addPastTraining = defineTeamsChange({
   input: z.strictObject({
-    /** One left out isn't the same person, and that line stays out. */
-    answers: z.record(z.string(), z.boolean()).default({}),
     /** By each kind's key, the day of whoever the list only ticks. Without one, they aren't added. */
     days: z.record(z.string(), daySchema).default({}),
     listId: uuidSchema(),
@@ -216,7 +240,7 @@ export const addPastTraining = defineTeamsChange({
   needs: "runs",
   output: z.object({ added: z.int().nonnegative() }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { answers, days, listId, out, places, ticked = [] }) => {
+  run: async ({ actor, db, now, tx }, { days, listId, out, places, ticked = [] }) => {
     const found = await findPastList(db, listId);
 
     if (!found) {
@@ -252,7 +276,7 @@ export const addPastTraining = defineTeamsChange({
       { ids: [...picked].toSorted(), place: companyPlace },
     );
 
-    const plan = planPast({ answers, lines: found.lines, people });
+    const plan = planPast({ lines: found.lines, people });
 
     const { fileName } = found.list;
 

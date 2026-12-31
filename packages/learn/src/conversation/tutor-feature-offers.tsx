@@ -90,8 +90,9 @@ export function EssayOffer({ href, offer }: { href: string; offer: Offer<"essay"
   const description =
     offer.lessonsBetween === null
       ? t({
-          description: "Describes when essay practice comes in the learner's plan.",
-          message: "Practiced in the final weeks before the exam, each draft graded.",
+          description:
+            "On a card that opens an exam's written test: the learner can write an answer to it whenever they want.",
+          message: "Write one any time, each draft graded.",
         })
       : t({
           description: "Describes how often essay practice comes in the learner's plan.",

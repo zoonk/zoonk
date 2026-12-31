@@ -228,17 +228,6 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     what: "say their last day",
     who: whoIsHere(made),
   }),
-  "say two are one": (made) => {
-    const namesOf = (hasAccount: boolean) =>
-      made.life.model.listLetIn({ hasAccount }).map(({ name }) => name);
-
-    return {
-      by: whoMay(made),
-      listed: oneOf(made, namesOf(false)),
-      what: "say two are one",
-      who: oneOf(made, namesOf(true)),
-    };
-  },
   "set a limit": (made) => ({
     by: whoMay(made),
     cents: made.random.pick(LIMITS),

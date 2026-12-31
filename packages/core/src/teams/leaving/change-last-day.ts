@@ -67,8 +67,8 @@ export const seePlace = defineTeamsRead({
   needs: "runs",
   output: z.object({
     canInvite: z.boolean(),
+    email: z.string(),
     hasCome: z.boolean(),
-    hasEmail: z.boolean(),
     /** Null for whoever came in, or has no invitation on its way or sent. */
     invitation: z
       .object({
@@ -99,17 +99,14 @@ export const seePlace = defineTeamsRead({
         });
 
     // Owed within the hour of coming in, so until then it's when it would leave.
-    const [coming] =
-      invited || person.userId || !person.email || !isThere
-        ? []
-        : await findClocked(db, [personId]);
+    const [coming] = invited || person.userId || !isThere ? [] : await findClocked(db, [personId]);
 
     const leavesAt = coming ? findLeavesAt(coming, { kind: "invite", now }) : null;
 
     return {
-      canInvite: person.userId === null && person.email !== null && !invitedToday,
+      canInvite: person.userId === null && !invitedToday,
+      email: person.email,
       hasCome: person.userId !== null,
-      hasEmail: person.email !== null,
       invitation: invited
         ? {
             isSent: invited.sentAt !== null,

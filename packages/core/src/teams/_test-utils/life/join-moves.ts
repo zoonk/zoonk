@@ -1,13 +1,11 @@
 import { expect } from "vitest";
 import { approvePeople, declinePeople } from "../../joining/answer-people";
 import { makeJoinLink } from "../../joining/join-links";
-import { joinPeople } from "../../people/same-people";
 import { type Life } from "./life";
 import { type Entered } from "./life-model";
-import { type Place, newPlace } from "./life-people";
+import { newPlace } from "./life-people";
 import { type PeopleStep } from "./people-steps";
-import { findToChange, idOf, nameIds, press } from "./press";
-import { joinEntries } from "./two-entries";
+import { nameIds, press } from "./press";
 
 /** More than any life brings by one link. */
 const MANY = 100;
@@ -20,40 +18,20 @@ const JOINED: Record<Entered, string> = {
   taken: "waits",
 };
 
-const findMine = ({ model }: Life, name: string) =>
-  model.places.find((place) => model.isHere(place) && place.account === name);
-
-/** Whoever the company named is in without a yes, as one person with what their account asked for before. */
-function enterInvited(life: Life, { invited, name }: { invited: Place; name: string }): Entered {
-  const mine = findMine(life, name);
-
-  if (mine) {
-    return joinEntries(life.model, { invited, mine });
-  }
-
-  invited.account = name;
-  return life.model.enter(invited);
-}
-
-/** Somebody with a proven email of the company's: theirs already when it named them, or else they wait for a yes. */
-function join(life: Life, { name, typed }: { name: string; typed: string }): string {
-  const { model } = life;
-
-  const invited = model.places.find(
-    (place) => model.isHere(place) && place.isYes && place.account === null && place.email === name,
+/** Somebody with a proven email of the company's: theirs already when it has them by it, or else they wait for a yes. */
+function join({ model }: Life, { name, typed }: { name: string; typed: string }): string {
+  const mine = model.places.find(
+    (place) =>
+      model.isHere(place) &&
+      (place.account === name || (place.account === null && place.email === name)),
   );
 
-  if (invited) {
-    return JOINED[enterInvited(life, { invited, name })];
-  }
-
-  const mine = findMine(life, name);
-
   if (mine) {
+    mine.account = name;
     return JOINED[model.enter(mine)];
   }
 
-  model.places.push(newPlace(typed, { account: name, isYes: false }));
+  model.places.push(newPlace(typed, { account: name, email: name, isYes: false }));
   return "waits";
 }
 
@@ -126,7 +104,8 @@ export async function joinByEmail(
     const isTheirs =
       !model.places.some((place) => model.mayAct(place, "runs")) &&
       !model.places.some(
-        (place) => place.isOut && (place.account === name || place.email === name),
+        (place) =>
+          place.isOut && !place.wentAlone && (place.account === name || place.email === name),
       );
 
     if (!isTheirs) {
@@ -174,13 +153,13 @@ export async function accept(
       return "ended";
     }
 
-    model.settle();
-
-    if (model.plan.isClosed) {
-      return "ended";
+    // It opens for the email it went to, and for no other account.
+    if (place.email !== name) {
+      return "signIn";
     }
 
-    return JOINED[enterInvited(life, { invited: place, name })];
+    model.settle();
+    return model.plan.isClosed ? "ended" : join(life, { name, typed: name });
   };
 
   expect({ status }).toStrictEqual({ status: answer() });
@@ -222,40 +201,6 @@ export async function answerAsked(
       return "ready";
     },
     sent: { personIds: ids },
-  });
-}
-
-/** Whoever runs the company says that an account and somebody on their list are one person. */
-export function sayOne(
-  life: Life,
-  { by, listed: name, who }: Extract<PeopleStep, { what: "say two are one" }>,
-): Promise<unknown> {
-  const { model } = life;
-
-  return press(life, {
-    by,
-    capability: joinPeople,
-    run: (actor) => {
-      const mine = findToChange(life, who, actor);
-      const listed = findToChange(life, name, actor);
-
-      if (typeof mine === "string") {
-        return mine;
-      }
-
-      if (typeof listed === "string") {
-        return listed;
-      }
-
-      // Two who both log in are two, and so is somebody nobody let in yet.
-      if (!mine.isYes || mine.account === null || !listed.isYes || listed.account !== null) {
-        return "refused";
-      }
-
-      joinEntries(model, { invited: listed, mine });
-      return "ready";
-    },
-    sent: { listedId: idOf(life, name), personId: idOf(life, who) },
   });
 }
 

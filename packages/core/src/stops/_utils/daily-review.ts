@@ -5,6 +5,7 @@ import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { getGoalField } from "../../library/items/item-field";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
+import { listReviewChecks, listUntaughtTopics } from "../../plans/path/known-topics";
 import { type BuiltPlaySet } from "../../playing/build-play-set";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import {
@@ -161,10 +162,11 @@ async function chooseReview(
 ): Promise<DailyReview | null> {
   const kept = plan.skills.filter((skill) => !skill.removed).map((skill) => skill.id);
   const horizon = getReviewHorizon({ localDate: facts.today, timeZone: facts.timeZone });
+  const untaught = listUntaughtTopics({ goal, items: facts.items });
 
   const found = await loadClaimCapsules({
     ...audience,
-    claimSkillIds,
+    claimSkillIds: listReviewChecks({ claims: claimSkillIds, ...facts }),
     recordingReview: {
       skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
       todayStart: horizon.todayStart,
@@ -177,10 +179,12 @@ async function chooseReview(
   }).flatMap(([capsule]) => (capsule ? [capsule] : []));
 
   const claimed = new Set(found.flatMap((capsule) => capsule.skillIds));
-  const skillIds = kept.filter((id) => !claimed.has(id));
+  const skillIds = kept.filter((id) => !claimed.has(id) && !untaught.has(id));
   const skills = await loadReviewSkills({ horizon, skillIds, userId: goal.userId });
+  const hasClaim = claims.some((claim) => claim.skillIds.some((id) => claimSkillIds.includes(id)));
 
-  if (claims.length === 0 && !skills.some((skill) => skill.due)) {
+  // A topic to check only comes along with a Review the day has anyway.
+  if (!hasClaim && !skills.some((skill) => skill.due)) {
     return null;
   }
 
@@ -207,9 +211,9 @@ function onlyListens({ audience, plan }: Awaited<ReturnType<typeof loadReviewInp
 
 /**
  * The goal's Review for its local day, always ten questions: one on each claim the plan rests on
- * that no answer has confirmed yet, then the skills due and the ones nearest to it. Null when
- * nothing is due, or while its questions aren't all written: it comes once they are, so a learner
- * never waits for one or gets a short one.
+ * that no answer has confirmed yet, one on up to three topics an exam's path puts off as known, then
+ * the skills due and the ones nearest to it. Null when nothing is due, or while its questions aren't
+ * all written: it comes once they are, so a learner never waits for one or gets a short one.
  */
 export async function buildDailyReview(day: ReviewSources): Promise<DailyReview | null> {
   const instrument = getPlanInstrument(day.facts);

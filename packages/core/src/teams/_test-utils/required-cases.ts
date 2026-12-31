@@ -104,6 +104,14 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
       trainingId: forklifts.trainingId,
     }),
   },
+  sayWhoIsOnList: {
+    can: RUN,
+    input: ({ pastListId, people }) => ({
+      listId: pastListId,
+      personId: people.nina.id,
+      strangerId: "somebody else",
+    }),
+  },
   seeLaw: { can: RUN, input: () => ({ cardId: "us-forklifts" }) },
   seeLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   seeModelText: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },

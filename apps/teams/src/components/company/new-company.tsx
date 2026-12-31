@@ -167,6 +167,7 @@ function Steps({
       return (
         <AlreadyOpen
           companies={start.opened}
+          email={start.email}
           onOpenAnother={() => setStep({ name: "email" })}
           personName={start.personName}
         />

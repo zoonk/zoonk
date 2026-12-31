@@ -5,7 +5,7 @@ import { getExamDomainGroups } from "../../plans/path/exam-domain-size";
 import { type ExamStructure, topicFrequencySchema } from "../exams/blueprint-contract";
 import { getGroupLabel } from "../exams/group-label";
 import { getSubjectQuestions } from "../exams/subject-questions";
-import { listTopicLevels } from "../exams/topic-frequency";
+import { listOwnTopicLevels } from "../exams/topic-frequency";
 import { type LearnerExamBlueprint, readLearnerExamStructure } from "../exams/words/learner-exam";
 
 function toExamNotes(structure: ExamStructure | undefined): string[] {
@@ -67,7 +67,7 @@ export function toExamOutline(
       })
     : [];
 
-  const looked = structure ? listTopicLevels({ structure, topicFrequency: [] }) : [];
+  const looked = structure ? listOwnTopicLevels({ structure, topicFrequency: [] }) : [];
 
   return {
     name: blueprint.name,

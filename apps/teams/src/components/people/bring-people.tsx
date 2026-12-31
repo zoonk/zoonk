@@ -46,7 +46,9 @@ export function BringPeople({ company, isNew }: { company: MyCompany; isNew: boo
     change(() => readListAction(address, form), {
       onReady: ({ id: listId }) => router.push(getCompanyPath(address, `/people/add/${listId}`)),
       refusals: {
-        nobodyFound: t("We couldn’t find any names there. Try a list with a name on each line."),
+        nobodyFound: t(
+          "We couldn’t find anybody there. Try a list with a name and an email on each line.",
+        ),
         notOpened: t(
           "We couldn’t open that file. Save it again as an Excel file, or paste your list.",
         ),
@@ -77,7 +79,7 @@ export function BringPeople({ company, isNew }: { company: MyCompany; isNew: boo
       <LinkRow address={address} className="lg:hidden" />
       <DropList onSend={send} reading={pending} />
       <PasteList
-        label={t("Or paste their names")}
+        label={t("Or paste their names and emails")}
         onSend={send}
         pending={pending}
         placeholder={t({

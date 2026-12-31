@@ -785,7 +785,6 @@ msgstr "팀원 초대하기"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/people/link/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(steps)/send/page.tsx
-#: src/components/hears/use-tell-sent.tsx
 msgctxt "mYZMh5"
 msgid "Send a link"
 msgstr "링크 보내기"
@@ -910,6 +909,12 @@ msgctxt "4IVFWL"
 msgid "Go to Today"
 msgstr "오늘로 이동"
 
+#. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
+#: src/app/[lang]/(app)/i/[token]/page.tsx
+msgctxt "YdFUW6"
+msgid "This invitation is for {email}"
+msgstr ""
+
 #. Title of the page a link in a group chat opens.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
 msgctxt "PEe7iD"
@@ -921,11 +926,18 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "{company}에 합류하기"
 
-#. On the page a company's link opens, for somebody who may have no email from work.
+#. On the page a company's link opens. {domain} is what the company's emails end with, such as finch.com.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
-msgctxt "ZjaYxx"
-msgid "Log in with Google, Apple or any email of your own."
-msgstr "Google, Apple 또는 평소 쓰는 개인 이메일로 로그인하세요."
+#: src/components/join/use-join.ts
+msgctxt "h-5rpY"
+msgid "Log in with your {domain} email"
+msgstr ""
+
+#. On the page a company's link opens, for a company whose emails can end with anything.
+#: src/app/[lang]/(app)/j/[token]/page.tsx
+msgctxt "DzOwJk"
+msgid "Log in with the email you use at work"
+msgstr ""
 
 #: src/app/[lang]/(app)/layout.tsx
 #: src/components/billing/limit-row.tsx
@@ -1272,8 +1284,6 @@ msgstr "패스키 추가하기"
 #. [pass-option] Answers a question with yes or no.
 #: src/components/approve/decision-bar.tsx
 #: src/components/lesson/did-it-help.tsx
-#: src/components/people/same-people.tsx
-#: src/components/people/same-person-question.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "oUWADl"
 msgid "No"
@@ -2107,6 +2117,7 @@ msgstr "이메일 주소로 기업 이름, 로고, 색상을 가져와요."
 
 #. The empty field's example of somebody's email at work.
 #: src/components/company/work-email.tsx
+#: src/components/people/need-emails.tsx
 msgctxt "VvR2rk"
 msgid "you@company.com"
 msgstr "name@company.com"
@@ -3642,12 +3653,6 @@ msgctxt "yaE-yX"
 msgid "{count, plural, one {# person has it already} other {# people have it already}}"
 msgstr "{count, plural, other {#명은 이미 받았어요}}"
 
-#. Under who gets a course, before it's given. {names} are the ones among them who haven't come in and have no email.
-#: src/components/give/give-notes.tsx
-msgctxt "Dqa0up"
-msgid "{count, plural, one {{names} has no email here, and finds it once they come in with your link} other {{names} have no email here, and find it once they come in with your link}}"
-msgstr "{count, plural, other {{names}님은 여기에 등록된 이메일이 없어서, 보내 주신 링크로 들어오면 볼 수 있어요}}"
-
 #. A field: something to do at work.
 #: src/components/give/give-what.tsx
 #: src/components/path/row-fields.tsx
@@ -4187,12 +4192,6 @@ msgctxt "15bRzN"
 msgid "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}"
 msgstr "{count, plural, other {이메일은 {when}에 발송돼요}}"
 
-#. After something was given or written to people of a company. {names} are the ones nothing we write reaches.
-#: src/components/hears/use-tell-sent.tsx
-msgctxt "hGAJe0"
-msgid "No email here: {names}"
-msgstr "등록된 이메일 없음: {names}"
-
 #. On the teams' site: a company asks for training on any subject. <em> marks the part on its own line.
 #. On the page about courses: a company asks for training on any subject. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -4441,6 +4440,12 @@ msgctxt "_i4ILf"
 msgid "Minutes for payroll"
 msgstr "급여 정산용 교육 시간"
 
+#. Where somebody asks to join a company's training. {company} is its name, and {email} the one they logged in with.
+#: src/components/join/email-seen.tsx
+msgctxt "tRdwHy"
+msgid "{company} sees the email you log in with: {email}"
+msgstr ""
+
 #: src/components/join/invitation-screen.tsx
 #: src/components/join/use-join.ts
 msgctxt "UvMMs-"
@@ -4470,11 +4475,6 @@ msgstr "{name}님이 {team} 팀에 초대했어요"
 msgctxt "AFJmdv"
 msgid "{name} invited you"
 msgstr "{name}님이 초대했어요"
-
-#: src/components/join/invitation-screen.tsx
-msgctxt "aK9sUS"
-msgid "You’re logged in as {email}."
-msgstr "{email} 계정으로 로그인되어 있어요."
 
 #: src/components/join/link-ended.tsx
 #: src/components/site-header.tsx
@@ -4522,6 +4522,11 @@ msgstr "이메일로 새 링크 받기"
 msgctxt "Ja_v1F"
 msgid "There’s a newer link in your email"
 msgstr "이메일에 더 최근에 받은 링크가 있어요"
+
+#: src/components/join/other-account.tsx
+msgctxt "aK9sUS"
+msgid "You’re logged in as {email}."
+msgstr "{email} 계정으로 로그인되어 있어요."
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -5637,11 +5642,11 @@ msgctxt "mB2cWx"
 msgid "What you learn for yourself"
 msgstr "스스로 원해서 배우는 내용"
 
-#. Under what somebody learns for themselves, on their last day at a company: they keep it.
+#. Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.
 #: src/components/leaving/leaving.tsx
-msgctxt "hWA3zn"
-msgid "It stays yours"
-msgstr "계속 내 것으로 남아요"
+msgctxt "uH1yx8"
+msgid "It stays in your account, which opens with {email}. If you lose that email, you can’t log in."
+msgstr ""
 
 #. Title of what a company keeps when somebody leaves it.
 #: src/components/leaving/leaving.tsx
@@ -5670,7 +5675,6 @@ msgstr "도움이 됐나요?"
 #. [pass-option] How much a team knows of a subject: all they need.
 #: src/components/lesson/did-it-help.tsx
 #: src/components/path/round-tick.tsx
-#: src/components/people/same-people.tsx
 #: src/components/results/results.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "a5msuh"
@@ -6426,6 +6430,12 @@ msgctxt "GUh7sN"
 msgid "Whether somebody is under 18, where a law asks"
 msgstr "만 18세 미만인지 여부(법에서 요구하는 경우)"
 
+#. In the list of what a company sees about each person.
+#: src/components/pages/privacy-page.tsx
+msgctxt "LQ4yEB"
+msgid "The email each person logs in with"
+msgstr "각자가 로그인할 때 쓰는 이메일 주소"
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -6518,9 +6528,9 @@ msgstr "승진을 결정하는 데 활용해도 되나요?"
 
 #. Answers “Could someone in our IT open a person’s practice?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "zMtm2n"
-msgid "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can join with an email of their own instead."
-msgstr "Zoonk의 어떤 페이지에서도 볼 수 없어요. 다만 다른 업무용 도구와 마찬가지로 업무용 이메일 관리자가 다른 사람의 계정으로 로그인할 가능성은 있어요. 그래서 각자 개인 이메일로 가입할 수도 있어요."
+msgctxt "_uZqpm"
+msgid "No page of ours shows it. But people log in with their work email, so whoever runs that email could log in as somebody, as with any tool at work."
+msgstr "Zoonk의 어떤 페이지에서도 볼 수 없어요. 다만 업무용 이메일로 로그인하기 때문에, 다른 업무용 도구와 마찬가지로 그 이메일의 관리자가 다른 사람의 계정으로 로그인할 가능성은 있어요."
 
 #. Asks whether the people who run a company's computers could read what someone practiced.
 #: src/components/pages/privacy-page.tsx
@@ -6566,9 +6576,9 @@ msgstr "우리 데이터는 어디에 보관되나요?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "Tp8b4J"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
-msgstr "구성원을 명단에서 빼면 그날부터 그 구성원은 기업의 코스를 열 수 없어요. 완료한 내용과 그 증빙은 직접 삭제할 때까지 기업에 남고, 법에 따라 아직 보관해야 하는 것이 있으면 알려 드려요. 답변과 연습 기록은 30일 뒤에 삭제돼요. 떠난 구성원은 기업이 증빙을 보관하는 동안 인증서를 열어 볼 수 있고, 따로 저장한 인증서와 스스로 배운 내용은 계속 간직할 수 있어요."
+msgctxt "C1M8b5"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox."
+msgstr "구성원을 명단에서 빼면 그날부터 그 구성원은 기업의 코스를 열 수 없어요. 완료한 내용과 그 증빙은 직접 삭제할 때까지 기업에 남고, 법에 따라 아직 보관해야 하는 것이 있으면 알려 드려요. 답변과 연습 기록은 30일 뒤에 삭제돼요. 떠난 구성원은 기업이 증빙을 보관하는 동안 인증서를 열어 볼 수 있고, 따로 저장한 인증서는 계속 간직할 수 있어요. 스스로 배운 내용은 본인 계정에 남지만 업무용 이메일로 로그인하기 때문에, 기업이 그 메일함을 닫으면 계정을 쓰지 못하게 될 수 있어요."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7287,10 +7297,9 @@ msgid "Send a link to your group chat"
 msgstr "단체 채팅방에 링크 보내기"
 
 #: src/components/people/bring-people.tsx
-#: src/components/required/bring-past.tsx
-msgctxt "4QAMWH"
-msgid "We couldn’t find any names there. Try a list with a name on each line."
-msgstr "이름을 찾지 못했어요. 한 줄에 이름이 하나씩 있는 명단으로 다시 시도해 보세요."
+msgctxt "Fo9Rg9"
+msgid "We couldn’t find anybody there. Try a list with a name and an email on each line."
+msgstr ""
 
 #: src/components/people/bring-people.tsx
 #: src/components/required/bring-past.tsx
@@ -7320,15 +7329,48 @@ msgid "Later"
 msgstr "나중에"
 
 #: src/components/people/bring-people.tsx
-msgctxt "1lirAT"
-msgid "Or paste their names"
-msgstr "또는 이름 붙여넣기"
+msgctxt "zZjldm"
+msgid "Or paste their names and emails"
+msgstr ""
 
 #. The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.
 #: src/components/people/bring-people.tsx
 msgctxt "XoVOJz"
 msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
 msgstr "박지은, jieun@company.com, 영업팀\n이민준, minjun@company.com"
+
+#. Somebody's email can't be changed anymore, since they logged in with it.
+#: src/components/people/change-email.tsx
+msgctxt "0SCBAD"
+msgid "They logged in with it already."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "CvB1YK"
+msgid "That isn’t an email."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "xfTRHz"
+msgid "Only an owner can change an owner’s email."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "13wp8Z"
+msgid "Somebody here has that email."
+msgstr ""
+
+#: src/components/people/change-email.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr ""
+
+#. Menu item: puts right the email of somebody who never logged in.
+#: src/components/people/change-email.tsx
+#: src/components/people/person-actions.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr ""
 
 #: src/components/people/coming-people.tsx
 msgctxt "B3tW-p"
@@ -7340,6 +7382,17 @@ msgstr "{count, plural, =0 {#명} other {#명}}"
 msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "신규 {count, number}명"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "{count, number}명 더"
 
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
@@ -7473,18 +7526,6 @@ msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
 msgstr "링크를 연 사람이 여기에 표시돼요"
 
-#: src/components/people/list-doubts.tsx
-msgctxt "lkqd2O"
-msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
-msgstr "{count, plural, =1 {같은 팀인가요?} other {서로 같은 팀들인가요?}}"
-
-#: src/components/people/list-doubts.tsx
-#: src/components/people/same-people.tsx
-#: src/components/required/past-found.tsx
-msgctxt "JkJX3R"
-msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
-msgstr "{count, plural, other {같은 사람인가요?}}"
-
 #. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
 #: src/components/people/list-notes.tsx
 msgctxt "iRmf87"
@@ -7515,12 +7556,6 @@ msgctxt "BQuCcw"
 msgid "Leading a team: {people}"
 msgstr "팀을 이끄는 구성원: {people}"
 
-#. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
-#: src/components/people/list-notes.tsx
-msgctxt "yfUUxj"
-msgid "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
-msgstr "{count, plural, other {이메일 주소에 오타가 있어요: {people}. 목록에서 고치거나 링크를 보내 주세요.}}"
-
 #. A list of people had columns with no name over them that we couldn't read, such as a role.
 #: src/components/people/list-notes.tsx
 msgctxt "ghnicP"
@@ -7533,16 +7568,23 @@ msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, other {#명은 그대로 유지돼요}}"
 
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people who left a company.
-#: src/components/people/listed-people.tsx
-#: src/components/people/use-names.ts
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "{count, number}명 더"
+#. Under somebody's name on a list, whose email there belongs to another person. {name} is that other person.
+#: src/components/people/need-emails.tsx
+msgctxt "z7CVZc"
+msgid "{email} is {name}’s"
+msgstr ""
+
+#. Under a field with an email from a list that has a slip in it.
+#: src/components/people/need-emails.tsx
+msgctxt "1HjHCB"
+msgid "This email isn’t complete"
+msgstr ""
+
+#. Over the people of a list who have no email of their own on it, so they aren't added. Under it, a field for each one's email.
+#: src/components/people/need-emails.tsx
+msgctxt "frHzBX"
+msgid "{count, plural, one {# person won’t be added without an email} other {# people won’t be added without an email}}"
+msgstr ""
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -7554,18 +7596,6 @@ msgstr "새 팀"
 msgctxt "997fBe"
 msgid "{count, plural, one {New team} other {New teams}}"
 msgstr "{count, plural, other {새 팀}}"
-
-#. On the page of somebody with no email who never logged in: opens the page that makes a link. {name} is their first name.
-#: src/components/people/not-in-yet.tsx
-msgctxt "_5I12e"
-msgid "Send {name} a link to get in"
-msgstr "{name}님에게 참여 링크 보내기"
-
-#. Under “Send Nina a link to get in”.
-#: src/components/people/not-in-yet.tsx
-msgctxt "qXpZMl"
-msgid "They log in with Google, Apple or any email of their own"
-msgstr "Google, Apple 또는 개인 이메일로 로그인해요"
 
 #: src/components/people/not-in-yet.tsx
 #: src/components/people/use-invite.ts
@@ -7622,6 +7652,7 @@ msgstr "{count, plural, other {#명 추가}}"
 
 #: src/components/people/people-found.tsx
 #: src/components/required/past-found.tsx
+#: src/components/required/past-strangers.tsx
 msgctxt "Vb57ns"
 msgid "Somebody added this list a moment ago."
 msgstr "방금 다른 사람이 이 명단을 추가했어요."
@@ -7632,6 +7663,12 @@ msgstr "방금 다른 사람이 이 명단을 추가했어요."
 msgctxt "_ELOui"
 msgid "{price} more a month"
 msgstr "월 {price} 추가"
+
+#. A button. Saves the emails somebody typed for people of their list, before the list is added.
+#: src/components/people/people-found.tsx
+msgctxt "3TfvKk"
+msgid "Save emails"
+msgstr ""
 
 #: src/components/people/people-found.tsx
 msgctxt "iPNknn"
@@ -7691,12 +7728,6 @@ msgctxt "vDpa41"
 msgid "Everyone it added leaves, and everyone it changed goes back to how they were. You can do this until {day}."
 msgstr "이 명단으로 추가된 사람은 모두 나가고, 정보가 바뀐 사람은 모두 이전 상태로 돌아가요. {day}까지 되돌릴 수 있어요."
 
-#. A list of people was just undone. {people} is one name or more, whoever it left as they were.
-#: src/components/people/people-lists.tsx
-msgctxt "K4WBh6"
-msgid "Undone. Nothing changed for {people}."
-msgstr "실행 취소했어요. {people}님의 정보는 그대로예요."
-
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
@@ -7722,12 +7753,6 @@ msgctxt "SDWnqc"
 msgid "Undo this list?"
 msgstr "이 명단을 되돌릴까요?"
 
-#. Before undoing a list of people. {people} is one name or more, whoever stays as they are since their two entries became one. You can still put them in another team by hand.
-#: src/components/people/people-lists.tsx
-msgctxt "25GrvT"
-msgid "Nothing changes for {people}. You can move them by hand."
-msgstr "{people}님에게는 바뀌는 것이 없어요. 팀은 직접 옮길 수 있어요."
-
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"
 msgid "Set their last day"
@@ -7739,9 +7764,9 @@ msgid "They go on until then, and see what goes with them."
 msgstr "그날까지는 그대로 이용하고, 나갈 때 무엇을 가져가는지도 볼 수 있어요."
 
 #: src/components/people/person-actions.tsx
-msgctxt "YTvDE-"
-msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it, and their own Zoonk stays theirs."
-msgstr "이 구성원이 다음에 화면을 누르는 순간부터 팀의 코스를 이용할 수 없어요. 완료한 학습 기록은 삭제하기 전까지 팀에 남고, 개인 Zoonk 계정은 그대로 본인 것으로 유지돼요."
+msgctxt "071EWF"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works."
+msgstr ""
 
 #. Somebody was just taken out of a company.
 #: src/components/people/person-actions.tsx
@@ -7809,12 +7834,6 @@ msgctxt "RpRV8e"
 msgid "Change teams"
 msgstr "팀 변경"
 
-#. Menu item about somebody a company has twice: opens its people, to say which other one they are.
-#: src/components/people/person-actions.tsx
-msgctxt "o4T1zZ"
-msgid "Same person as…"
-msgstr "같은 사람 선택…"
-
 #: src/components/people/person-actions.tsx
 msgctxt "3RM-aR"
 msgid "Take out"
@@ -7866,58 +7885,6 @@ msgctxt "YiA6kM"
 msgid "Only an owner can rename an owner."
 msgstr "소유자의 이름은 소유자만 바꿀 수 있어요."
 
-#: src/components/people/same-as-sheet.tsx
-msgctxt "-D-AuX"
-msgid "Who else is {name}?"
-msgstr "{name}님과 같은 사람은 누구인가요?"
-
-#. A button. Makes two entries of a company's people one person.
-#: src/components/people/same-as-sheet.tsx
-msgctxt "D-zKSR"
-msgid "Make them one"
-msgstr "한 사람으로 합치기"
-
-#: src/components/people/same-as-sheet.tsx
-msgctxt "i4PWCD"
-msgid "What each was given stays, and they count once. You can’t undo this."
-msgstr "각각 배정된 항목은 그대로 유지되고, 인원은 한 명으로 계산돼요. 이 작업은 되돌릴 수 없어요."
-
-#. Asked before two entries of a company's people become one.
-#: src/components/people/same-as-sheet.tsx
-msgctxt "KMut9U"
-msgid "Are {name} and {other} the same person?"
-msgstr "{name}님과 {other}님은 같은 사람인가요?"
-
-#. Under the name of somebody who came in by a link: {listed} is a name on the company's list, sometimes with a team, that nobody logged in as.
-#: src/components/people/same-people.tsx
-msgctxt "wnkNR-"
-msgid "On your list: {listed}"
-msgstr "명단에 있는 이름: {listed}"
-
-#. Names the button “No” for a screen reader.
-#: src/components/people/same-people.tsx
-msgctxt "CU5ZxR"
-msgid "No, {person} and {listed} are two people"
-msgstr "아니요, {person}님과 {listed}님은 다른 사람이에요"
-
-#. Names the button “Yes” for a screen reader.
-#: src/components/people/same-people.tsx
-msgctxt "FKfKNP"
-msgid "Yes, {person} and {listed} are one person"
-msgstr "네, {person}님과 {listed}님은 같은 사람이에요"
-
-#. Under somebody who asked to join a company, over the names of its list they may be.
-#: src/components/people/same-person-question.tsx
-msgctxt "jSIBic"
-msgid "Is this somebody on your list?"
-msgstr "명단에 있는 분인가요?"
-
-#. Names a choice for a screen reader. {name} asked to join a company, and the choice is who they are on its list.
-#: src/components/people/same-person-question.tsx
-msgctxt "faUuy2"
-msgid "Who {name} is on your list"
-msgstr "명단에서 {name}님에 해당하는 사람"
-
 #: src/components/people/search-failed.tsx
 msgctxt "eFuLTR"
 msgid "Couldn’t load the list."
@@ -7965,12 +7932,6 @@ msgctxt "G2BS-D"
 msgid "How many people will join?"
 msgstr "몇 명이 참여하나요?"
 
-#. Beside how many people will join by a link, when the company has that many on its list with no email and pays for them.
-#: src/components/people/send-link.tsx
-msgctxt "WGgaWy"
-msgid "On your list already, so nothing is added"
-msgstr "이미 명단에 있어서 추가되는 인원이 없어요"
-
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
 msgid "Their team"
@@ -7980,6 +7941,11 @@ msgstr "소속 팀"
 msgctxt "zUJjPA"
 msgid "No team"
 msgstr "팀 없음"
+
+#: src/components/people/team-doubts.tsx
+msgctxt "lkqd2O"
+msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
+msgstr "{count, plural, =1 {같은 팀인가요?} other {서로 같은 팀들인가요?}}"
 
 #. Under a team somebody just unticked: whoever is in it is taken out of it.
 #: src/components/people/teams-sheet.tsx
@@ -8077,21 +8043,6 @@ msgctxt "XPC-y9"
 msgid "You invited them today. Ask them to look in their spam."
 msgstr "오늘 이미 초대했어요. 스팸함을 확인해 보라고 전해 주세요."
 
-#: src/components/people/use-join-people.ts
-msgctxt "EPMmD-"
-msgid "Both of them logged in, so they stay two people."
-msgstr "둘 다 로그인한 적이 있어서 서로 다른 두 사람으로 유지돼요."
-
-#: src/components/people/use-join-people.ts
-msgctxt "IHRCfb"
-msgid "Only an owner can change an owner."
-msgstr "소유자는 소유자만 변경할 수 있어요."
-
-#: src/components/people/use-join-people.ts
-msgctxt "wenUM5"
-msgid "They’re one person now"
-msgstr "이제 한 사람으로 합쳐졌어요"
-
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 msgctxt "HJemSB"
@@ -8163,36 +8114,6 @@ msgstr "{count, plural, other {{names}님이 참여하고 싶어 해요}}"
 msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, other {#명이 참여하고 싶어 해요}}"
-
-#. Over the people of a list who have no email on it.
-#: src/components/people/without-email.tsx
-msgctxt "HTxBBR"
-msgid "{count, plural, one {# has no email} other {# have no email}}"
-msgstr "{count, plural, other {#명은 이메일이 없어요}}"
-
-#. Opens every name of the people of a list who have no email.
-#: src/components/people/without-email.tsx
-msgctxt "Qdp1Lo"
-msgid "Everyone without an email"
-msgstr "이메일이 없는 모든 사람"
-
-#. How people of a company's list who have no email on it get in.
-#: src/components/people/without-email.tsx
-msgctxt "py8bdC"
-msgid "You send them a link, and they log in with Google, Apple or any email of their own."
-msgstr "링크를 보내 주면 Google, Apple 또는 본인의 아무 이메일로나 로그인할 수 있어요."
-
-#. After how people log in. Of whoever has no Google or Apple account and no email at all.
-#: src/components/people/without-email.tsx
-msgctxt "_4SSNR"
-msgid "With none of those they can’t take lessons here. You can still record what they’re taught in person."
-msgstr "이 중 아무것도 없으면 여기서 레슨을 들을 수 없어요. 그래도 직접 만나서 가르친 내용은 기록할 수 있어요."
-
-#. Of people with no email, before a company adds them to its bill.
-#: src/components/people/without-email.tsx
-msgctxt "Eg7tK2"
-msgid "They count in the price like everyone else."
-msgstr "다른 구성원과 똑같이 요금에 포함돼요."
 
 #. A button. Sends a message to the people counted beside it.
 #: src/components/people/write-sheet.tsx
@@ -9400,6 +9321,11 @@ msgid "We couldn’t find the day of any training there. Add a column with the d
 msgstr "교육 날짜를 찾지 못했어요. 날짜가 적힌 열을 추가해 주세요."
 
 #: src/components/required/bring-past.tsx
+msgctxt "4QAMWH"
+msgid "We couldn’t find any names there. Try a list with a name on each line."
+msgstr "이름을 찾지 못했어요. 한 줄에 이름이 하나씩 있는 명단으로 다시 시도해 보세요."
+
+#: src/components/required/bring-past.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "oNfysA"
 msgid "That file is over 4 MB. Leave only the list in it."
@@ -10394,12 +10320,6 @@ msgctxt "UqNbb4"
 msgid "Where each one goes"
 msgstr "교육별 해당 코스"
 
-#. Under somebody's name: how a list writes the person who may be them.
-#: src/components/required/past-found.tsx
-msgctxt "zcqrr3"
-msgid "{name}, on the list"
-msgstr "목록에 적힌 이름: {name}"
-
 #. A button. Adds trainings people took before to the company's records.
 #: src/components/required/past-found.tsx
 msgctxt "oNcvYC"
@@ -10448,12 +10368,6 @@ msgctxt "QtGX6t"
 msgid "Not used yet"
 msgstr "아직 사용 안 함"
 
-#. Under names on a list of past training that nobody on the company's own list has.
-#: src/components/required/past-left-out.tsx
-msgctxt "VEb-Et"
-msgid "Not in your company here"
-msgstr "Zoonk의 기업 명단에 없음"
-
 #. Under names on a list of past training whose lines have no date, or one in the future.
 #: src/components/required/past-left-out.tsx
 msgctxt "h3GFf9"
@@ -10483,6 +10397,18 @@ msgstr "구성원 추가를 기다리는 명단"
 msgctxt "rIAJlE"
 msgid "Added"
 msgstr "추가됨"
+
+#. Over names on a list of past training that nobody at the company has. A press on one picks which person of the company it is.
+#: src/components/required/past-strangers.tsx
+msgctxt "Kf1hGd"
+msgid "{count, plural, one {Who is this?} other {Who are they?}}"
+msgstr ""
+
+#. Title of a sheet that picks one person of the company. {name} is how a list of past training writes them.
+#: src/components/required/past-strangers.tsx
+msgctxt "WX-k8K"
+msgid "Who is {name}?"
+msgstr ""
 
 #. Somebody sent a file that isn't a photo or a PDF, or is too big.
 #: src/components/required/photo-field.tsx
@@ -12603,6 +12529,12 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "{name}님은 짝꿍이 없다고 표시했어요"
 
+#. A line of a company's history, in the past: somebody put right the email of a person who hadn't logged in yet.
+#: src/lib/history/people-words.ts
+msgctxt "history.mZYCWu"
+msgid "changed {name}’s email to {email}"
+msgstr ""
+
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"
 msgid "changed who leads {team}"
@@ -12676,12 +12608,6 @@ msgctxt "history.6Qn-3o"
 msgid "invited {name} again"
 msgstr "{name}님을 다시 초대했어요"
 
-#. A line of a company's history, in the past: {names} were two entries of one person, and somebody made them one.
-#: src/lib/history/people-words.ts
-msgctxt "history.LA98h9"
-msgid "said {names} are one person"
-msgstr "{names}에 대해 같은 사람이라고 표시했어요"
-
 #: src/lib/history/people-words.ts
 msgctxt "history.tu5U58"
 msgid "made a team: {team}"
@@ -12744,12 +12670,6 @@ msgstr "마지막 근무일이 {day}이었던 {name}님을 내보냈어요"
 msgctxt "history.SVIAA-"
 msgid "took {name} out"
 msgstr "{name}님을 내보냈어요"
-
-#. A line of a company's history, in the past: {names} have names alike, and somebody said they aren't the same person.
-#: src/lib/history/people-words.ts
-msgctxt "history.pNfUHD"
-msgid "said {names} are two people"
-msgstr "{names}에 대해 서로 다른 두 사람이라고 표시했어요"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.syxjOm"
@@ -13046,6 +12966,11 @@ msgstr "코스 제작, 다른 사람의 기록은 볼 수 없음"
 msgctxt "QR8MLe"
 msgid "Whether you’re under 18, where a law asks"
 msgstr "내가 만 18세 미만인지 여부(법에서 요구하는 경우)"
+
+#: src/lib/sees-words.ts
+msgctxt "PRyRwJ"
+msgid "The email you log in with"
+msgstr ""
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

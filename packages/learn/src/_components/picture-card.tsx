@@ -6,11 +6,12 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { type Ground, getGround } from "./ground";
 import { LessonPicture } from "./lesson-picture";
 import { ListRow, ListRowButton, ListRowContent, ListRowLink, ListRowTitle } from "./list-group";
 import { pictureColumns } from "./picture-columns";
-import { DoneMark } from "./status-mark";
+import { DoneMark, StatusMark } from "./status-mark";
 import { StepStartRow } from "./step-open-failed";
 import { type StopOpen } from "./stop-row";
 
@@ -172,11 +173,21 @@ function CardGround({ className, style }: { className?: string; style?: React.CS
   );
 }
 
-/** `waiting` isn't ready yet, and `making` is being made right now. */
-export type PictureState = "done" | "making" | "ready" | "waiting";
+/** `waiting` isn't ready yet, `making` is being made right now, and `known` is passed over, since they knew it. */
+export type PictureState = "done" | "known" | "making" | "ready" | "waiting";
 
 function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureState }) {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
+
+  if (state === "known") {
+    return (
+      <>
+        <StatusMark status="skipped" />
+        <span className="sr-only">{alreadyKnown}</span>
+      </>
+    );
+  }
 
   if (state === "making") {
     return <Spinner aria-label={t("Getting ready…")} className="text-muted-foreground" />;
@@ -222,7 +233,8 @@ export function PictureCard({
   state?: PictureState;
   title: React.ReactNode;
 }) {
-  const hasMark = state === "done" || state === "making" || Boolean(mark);
+  const isOver = state === "done" || state === "known";
+  const hasMark = isOver || state === "making" || Boolean(mark);
   const hasChevron = chevron && open !== undefined;
 
   const end = (hasMark || hasChevron) && (
@@ -245,7 +257,7 @@ export function PictureCard({
           {art ?? (
             <LessonPicture
               className="text-muted-foreground size-full"
-              drawn={state === "making" || state === "waiting"}
+              drawn={state !== "ready" && state !== "done"}
               picture={picture}
               size={PICTURE_SIZE}
             />
@@ -255,7 +267,7 @@ export function PictureCard({
           <ListRowTitle
             className={cn(
               "long-words wrap-anywhere",
-              state === "done" && "text-muted-foreground font-normal",
+              isOver && "text-muted-foreground font-normal",
             )}
           >
             {title}

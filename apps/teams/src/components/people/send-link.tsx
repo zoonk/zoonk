@@ -72,13 +72,10 @@ function LinkReady({
 export function SendLink({
   company,
   groups,
-  listed,
   offer,
 }: {
   company: MyCompany;
   groups: readonly { id: string; name: string }[];
-  /** On the list with no email, so the link is for them first, and the price has them already. */
-  listed: number;
   /** For whoever runs it, who answers for the bill. */
   offer: Offer | null;
 }) {
@@ -86,10 +83,10 @@ export function SendLink({
   const id = useId();
   const { change, pending } = useChange();
   const runs = runsCompany(company);
-  const [people, setPeople] = useState(listed > 0 ? String(listed) : USUAL);
+  const [people, setPeople] = useState(USUAL);
   const [groupId, setGroupId] = useState(runs ? "" : (groups[0]?.id ?? ""));
   const [made, setMade] = useState<MadeLink | null>(null);
-  const added = Math.max(0, Number(people) - listed);
+  const added = Number(people);
   const price = useAddedPrice(offer, added);
   const everybody = offer ? countOnPlan(offer, added) : 0;
   const wholePrice = useTeamPrice(offer, everybody);
@@ -152,14 +149,6 @@ export function SendLink({
                     "Over the button that adds people to a company. {price} is what they add to its bill.",
                   message: "{price} more a month",
                   values: { price },
-                })}
-              {offer?.isPaying &&
-                added === 0 &&
-                Number(people) > 0 &&
-                t({
-                  description:
-                    "Beside how many people will join by a link, when the company has that many on its list with no email and pays for them.",
-                  message: "On your list already, so nothing is added",
                 })}
             </span>
           </div>

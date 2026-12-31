@@ -6,7 +6,7 @@ import { type Life } from "./life";
 
 /**
  * The page of every bill, past ones too: each person by name with the days they're paid for, none of them twice, and
- * together the bill's own amount. Somebody who had two entries is one person, whichever of them each day is under.
+ * together the bill's own amount.
  */
 export async function checkPeopleBills({ model, world }: Life): Promise<void> {
   const [owner] = model.listOwners();

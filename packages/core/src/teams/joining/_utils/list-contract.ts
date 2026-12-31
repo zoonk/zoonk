@@ -32,7 +32,6 @@ const listedSchema: z.ZodType<ListedPerson> = z.object({
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
   notDay: z.string().nullable().default(null),
-  phone: z.string().nullable().default(null),
   row: z.int(),
   sheet: z.string().nullable().default(null),
   teams: z.array(z.string()),
@@ -55,12 +54,13 @@ export type Dropped = z.output<typeof droppedSchema>;
 
 const plannedSchema: z.ZodType<PlannedPerson> = z.object({
   ...factsShape,
+  email: z.string(),
   rows: z.array(z.int()),
   teams: z.array(z.string()),
 });
 
 export const personFieldsSchema = z.object({
-  email: z.string().nullable().optional(),
+  email: z.string().optional(),
   firstDay: z.string().nullable().optional(),
   language: z.string().nullable().optional(),
   name: z.string().optional(),
@@ -95,13 +95,13 @@ export type Member = z.infer<typeof memberSchema>;
 
 export const madeSchema = z.object({
   added: z.array(uuidSchema()),
+  /** How many of the agreed ones were done, since whoever came in meanwhile isn't among the added. */
+  addedCount: z.int().nonnegative(),
   changed: z.array(
     z.object({
       /** What the list wrote, so an undo leaves alone what somebody changed since. */
       after: personFieldsSchema,
       before: personFieldsSchema,
-      /** Whether they had an account there already, or came in later by an email the list gave them. */
-      hadCome: z.boolean(),
       id: uuidSchema(),
     }),
   ),
@@ -126,6 +126,7 @@ export type Made = z.infer<typeof madeSchema>;
 
 export const NOTHING_MADE: Made = {
   added: [],
+  addedCount: 0,
   changed: [],
   changedCount: 0,
   ended: [],
@@ -137,17 +138,7 @@ export const NOTHING_MADE: Made = {
   state: "adding",
 };
 
-const sideSchema = z.object({
-  email: z.string().nullable(),
-  firstDay: z.string().nullable(),
-  name: z.string(),
-  number: z.string().nullable(),
-  phone: z.string().nullable(),
-  team: z.string().nullable(),
-});
-
 const readPersonSchema = z.object({
-  email: z.string().nullable(),
   name: z.string(),
   /** More than one for whoever is on two tabs, or twice in a column of teams. */
   teams: z.array(z.string()),
@@ -156,6 +147,7 @@ const readPersonSchema = z.object({
 export const planSchema = z.object({
   added: z.array(
     readPersonSchema.extend({
+      email: z.string(),
       firstDay: z.iso.date().nullable(),
       row: z.int(),
       sheet: z.string().nullable(),
@@ -163,22 +155,12 @@ export const planSchema = z.object({
   ),
   changed: z.array(
     readPersonSchema.extend({
+      /** Null where it stays as it was, like the others. */
+      email: z.string().nullable(),
       firstDay: z.iso.date().nullable(),
       id: uuidSchema(),
       number: z.string().nullable(),
       place: z.string().nullable(),
-    }),
-  ),
-  doubts: z.array(
-    z.object({
-      first: sideSchema,
-      id: z.string(),
-      /** The line it's asked about, when both are on the list. */
-      into: z.int().nullable(),
-      isLikely: z.boolean(),
-      knownId: uuidSchema().nullable(),
-      row: z.int(),
-      second: sideSchema,
     }),
   ),
   fileName: z.string().nullable(),
@@ -187,7 +169,16 @@ export const planSchema = z.object({
   /** Whoever leads one of these teams from now on. */
   leads: z.array(ledSchema.extend({ lines: z.array(z.string()), name: z.string() })),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
-  mistyped: z.array(z.object({ email: z.string(), name: z.string() })),
+  /** Whoever isn't added before somebody types an email of their own (`writeListEmails`). */
+  needEmail: z.array(
+    z.object({
+      isOf: z.string().nullable(),
+      name: z.string(),
+      row: z.int(),
+      sheet: z.string().nullable(),
+      written: z.string().nullable(),
+    }),
+  ),
   newTeams: z.array(z.object({ id: z.string(), lines: z.array(z.string()), name: z.string() })),
   same: z.int().nonnegative(),
   teamDoubts: z.array(

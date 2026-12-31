@@ -2,7 +2,8 @@ import { z } from "zod";
 import { nextLevelOfferSchema } from "../../goals/next-level-offer-contract";
 import { goalNumberSchema } from "../../plans/goal-number-contract";
 import { goalStageSchema, roadSchema } from "../../plans/stage-contract";
-import { examLineSchema, stopSchema } from "../../stops/goal-next-contract";
+import { examLineSchema } from "../../stops/exam-line-contract";
+import { stopSchema } from "../../stops/goal-next-contract";
 import { goalDaySchema } from "../goal-day-contract";
 
 const stageWithStopsSchema = goalStageSchema

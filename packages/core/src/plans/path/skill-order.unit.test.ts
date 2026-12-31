@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getExamValue, inheritValues, orderSkills } from "./skill-order";
+import { orderSkills } from "./skill-order";
 
 type Skill = { rank: number; skillId: string };
 
@@ -39,93 +39,5 @@ describe(orderSkills, () => {
     });
 
     expect(ordered.map((skill) => skill.skillId)).toStrictEqual(["a", "b"]);
-  });
-});
-
-describe(getExamValue, () => {
-  it("rises with weight and the gap", () => {
-    const base = getExamValue({ readiness: undefined, weight: 2 });
-
-    expect(getExamValue({ readiness: undefined, weight: 4 })).toBe(base * 2);
-
-    const mastered = getExamValue({
-      readiness: { retrievability: 0.9, stability: 40, state: "mastered" },
-      weight: 2,
-    });
-
-    const fading = getExamValue({
-      readiness: { retrievability: 0.4, stability: 3, state: "learning" },
-      weight: 2,
-    });
-
-    expect(mastered).toBeLessThan(fading);
-    expect(fading).toBeLessThan(base);
-  });
-
-  it("puts a state the learner model is unsure about ahead of the same state with reviews behind it", () => {
-    const readiness = { retrievability: 0.5, stability: 8, state: "solid" as const };
-    const guessed = getExamValue({ readiness: { ...readiness, reps: 1 }, weight: 2 });
-    const reviewed = getExamValue({ readiness: { ...readiness, reps: 4 }, weight: 2 });
-
-    expect(guessed).toBeGreaterThan(reviewed);
-    expect(guessed).toBeLessThan(getExamValue({ readiness: undefined, weight: 2 }));
-  });
-
-  it("counts a gap placement found (a wrong first answer) as the whole gap, ahead of a skill answered right", () => {
-    const untouched = getExamValue({ readiness: undefined, weight: 3 });
-
-    const missed = getExamValue({
-      readiness: { reps: 1, retrievability: 0.45, stability: 0.2, state: "learning" },
-      weight: 3,
-    });
-
-    const answered = getExamValue({
-      readiness: { reps: 1, retrievability: 0.64, stability: 2.3, state: "learning" },
-      weight: 3,
-    });
-
-    expect(missed).toBe(untouched);
-    expect(answered).toBeLessThan(missed);
-  });
-});
-
-describe(inheritValues, () => {
-  it("gives a prerequisite the value of the most valuable skill it opens, through chains", () => {
-    const values = inheritValues({
-      prerequisites: new Map([
-        ["rewrite", ["cohesion"]],
-        ["cohesion", ["classes"]],
-        ["logic", ["classes"]],
-        ["outside", ["classes"]],
-      ]),
-      values: new Map([
-        ["classes", 1],
-        ["cohesion", 2],
-        ["rewrite", 5],
-        ["logic", 3],
-      ]),
-    });
-
-    expect(Object.fromEntries(values)).toStrictEqual({
-      classes: 5,
-      cohesion: 5,
-      logic: 3,
-      rewrite: 5,
-    });
-  });
-
-  it("survives a cycle", () => {
-    const values = inheritValues({
-      prerequisites: new Map([
-        ["a", ["b"]],
-        ["b", ["a"]],
-      ]),
-      values: new Map([
-        ["a", 1],
-        ["b", 4],
-      ]),
-    });
-
-    expect(Object.fromEntries(values)).toStrictEqual({ a: 4, b: 4 });
   });
 });

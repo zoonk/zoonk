@@ -22,7 +22,7 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useFormatScore } from "../essay/essay-labels";
 import { useFormatPointsRange } from "../writing/writing-labels";
-import { WrittenStanding } from "./subject-written-standing";
+import { WrittenStanding, hasWrittenStanding } from "./subject-written-standing";
 import { type SyllabusSubject } from "./syllabus-types";
 
 export type WrittenSubject = NonNullable<WrittenPractice["subjects"]>[number];
@@ -286,9 +286,11 @@ export function SubjectWrittenScore({
 }) {
   return (
     <>
-      <div className="min-[72rem]:hidden">
-        <WrittenStanding titled written={written} />
-      </div>
+      {hasWrittenStanding(written) && (
+        <div className="min-[72rem]:hidden">
+          <WrittenStanding titled written={written} />
+        </div>
+      )}
       <WrittenTrend written={written} />
       <WrittenAnswers answerHref={answerHref} written={written} />
     </>

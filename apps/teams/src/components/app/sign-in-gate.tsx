@@ -9,7 +9,7 @@ export async function SignInGate({
   mark,
   title,
 }: {
-  /** In place of the ways to log in, for whoever may think they need something else. */
+  /** In place of the ways to log in, where only one email will do. */
   how?: string;
   mark?: React.ReactNode;
   title?: string;

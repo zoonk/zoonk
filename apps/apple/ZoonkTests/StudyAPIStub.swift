@@ -123,7 +123,7 @@ actor StudyAPIStub: StudyAPIClient {
     return prepared
   }
 
-  func skipStop(token: String, request: StopPlace) async throws -> StopSkip {
+  func skipStop(token: String, request: StopPlace, topic: Bool) async throws -> StopSkip {
     skipped.append(request)
     guard let skips else { throw APIError.unavailable }
     return skips

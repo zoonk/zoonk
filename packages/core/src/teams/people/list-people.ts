@@ -16,7 +16,6 @@ const personSchema = z.object({
   firstDay: z.date().nullable(),
   groups: z.array(z.object({ id: uuidSchema(), leads: z.boolean(), name: z.string() })),
   hasCome: z.boolean(),
-  hasEmail: z.boolean(),
   id: uuidSchema(),
   lead: z.string().nullable(),
   name: z.string(),
@@ -101,11 +100,10 @@ export const listPeople = defineTeamsRead({
 
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
-      people: people.map(({ email, firstDay, groups, id, name, role, userId, works }) => ({
+      people: people.map(({ firstDay, groups, id, name, role, userId, works }) => ({
         firstDay: firstDay && firstDay > today ? firstDay : null,
         groups: groups.map(({ group, leads: isLead }) => ({ ...group, leads: isLead })),
         hasCome: userId !== null,
-        hasEmail: email !== null,
         id,
         lead: findLead(id, groups),
         name,
