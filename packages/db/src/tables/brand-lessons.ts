@@ -16,7 +16,7 @@ import {
 import { organizations, users } from "./accounts";
 import { appNow } from "./column-types";
 import { draftAskKind, draftAskProblem, draftAskState } from "./enums";
-import { lessons, steps } from "./library";
+import { lessons } from "./library";
 
 /** What visitors did with a page's lesson on one UTC day. It says nothing about who they were. */
 export const brandLessonDays = pgTable(
@@ -47,15 +47,17 @@ export const brandScreenDays = pgTable(
   "brand_screen_days",
   {
     day: date({ mode: "date" }).notNull(),
+    lessonId: uuid("lesson_id").notNull(),
     reached: integer().default(0).notNull(),
-    stepId: uuid("step_id").notNull(),
+    /** What the screen goes by through every version of the lesson (`Step.originId`). */
+    screenId: uuid("screen_id").notNull(),
   },
   (t) => [
-    primaryKey({ columns: [t.stepId, t.day], name: "brand_screen_days_pkey" }),
+    primaryKey({ columns: [t.lessonId, t.screenId, t.day], name: "brand_screen_days_pkey" }),
     foreignKey({
-      columns: [t.stepId],
-      foreignColumns: [steps.id],
-      name: "brand_screen_days_step_id_fkey",
+      columns: [t.lessonId],
+      foreignColumns: [lessons.id],
+      name: "brand_screen_days_lesson_id_fkey",
     })
       .onUpdate("cascade")
       .onDelete("cascade"),

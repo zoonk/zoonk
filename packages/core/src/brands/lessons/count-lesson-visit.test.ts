@@ -301,12 +301,17 @@ describe(countLessonVisit, () => {
     await expect(listFinishes(user)).resolves.toMatchObject([{ billed: true }]);
   });
 
-  it("bills a lesson one press reads, though its finish is told before its opening", async () => {
+  it("bills a lesson an edit left one press to read, though its finish is told before its opening", async () => {
     const company = await companyWithLesson();
     const { lesson, organizationId, steps } = company;
     const user = await customer({ organizationId });
     const between = steps.slice(1, -1).map(({ id }) => id);
-    await db.delete(tables.steps).where(inArray(tables.steps.id, between));
+
+    await db
+      .update(tables.steps)
+      .set({ retiredAt: new Date() })
+      .where(inArray(tables.steps.id, between));
+
     mockSession(user.id);
 
     await visit(company, lesson.id, { finished: true });

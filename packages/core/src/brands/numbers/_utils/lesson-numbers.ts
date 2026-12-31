@@ -59,11 +59,9 @@ export async function countLessonNumbers({
     LEFT JOIN LATERAL (
       SELECT jsonb_agg(
         jsonb_build_object('stepId', step.id, 'reached', (
-          -- Every edit writes the lesson's rows again, and a screen's visits stay its own.
-          SELECT COALESCE(sum(counted.reached), 0) FROM library_steps version
-          JOIN brand_screen_days counted ON counted.step_id = version.id
-          WHERE version.lesson_id = lesson.id
-            AND COALESCE(version.origin_id, version.id) = COALESCE(step.origin_id, step.id)
+          SELECT COALESCE(sum(counted.reached), 0) FROM brand_screen_days counted
+          WHERE counted.lesson_id = lesson.id
+            AND counted.screen_id = COALESCE(step.origin_id, step.id)
             AND counted.day >= ${from}::date
         ))
         ORDER BY step.position

@@ -1,16 +1,18 @@
 import { put } from "@vercel/blob";
-import { type Product, db, eq, foundRow, tables } from "@zoonk/db";
+import { type Product, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
+import { mockSession } from "../../_test-utils/mock-session";
 import { attachShots, storedFiles } from "../attachments/_test-utils/attachment-files";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
 import { saveAskedDraft } from "../draft-asks/_utils/save-asked-draft";
 import { askForDraft } from "../draft-asks/ask-for-draft";
 import { listOpenLanguages } from "../draft-asks/get-draft-asks";
+import { countLessonVisit } from "../lessons/count-lesson-visit";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { type LessonDraft } from "./draft-contract";
 import { getLessonDraft } from "./get-lesson-draft";
@@ -146,7 +148,8 @@ describe(publishLessonDraft, () => {
   });
 
   it("changes only what someone changed, keeps who got to each screen, and an undo brings the old words back", async () => {
-    const made = await madeLesson();
+    const maker = await companyWorld();
+    const made = await madeLesson(maker);
     const { organizationId } = made;
     const { lessonId } = await published(made);
     const live = await readDraft({ id: lessonId, organizationId });
@@ -167,9 +170,19 @@ describe(publishLessonDraft, () => {
       where: { lessonId, retiredAt: { isNull: true } },
     });
 
-    await db
-      .insert(tables.brandScreenDays)
-      .values({ day: new Date(), reached: 3, stepId: foundRow(seen).id });
+    const visit = async () => {
+      mockSession(null);
+
+      await countLessonVisit({
+        brandSlug: maker.organization.slug,
+        input: { reached: [foundRow(seen).id] },
+        lessonId,
+      });
+
+      await signInAs(maker.owner);
+    };
+
+    await visit();
 
     const draft: LessonDraft = {
       ...live,
@@ -184,7 +197,14 @@ describe(publishLessonDraft, () => {
     await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
     const { batchId } = await published({ draft, id: lessonId, organizationId });
 
-    await expect(readReached()).resolves.toStrictEqual([3, 0]);
+    // Someone had it open since before the edit, whose old screens the cleanup deletes in a week.
+    await visit();
+
+    await db
+      .delete(tables.steps)
+      .where(matching.steps({ lessonId, retiredAt: { isNotNull: true } }));
+
+    await expect(readReached()).resolves.toStrictEqual([2, 0]);
 
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(draft);
 

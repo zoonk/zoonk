@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "7ee0ca07-e0c3-42cf-9dc0-2efa2bd96dee",
+  "id": "2a1112e7-fdc9-4c1e-9df7-fdabdf1c535f",
   "prevIds": ["0c9bed8c-8e06-4270-bb44-d798ae5f2e8e", "53407209-83c0-4ee8-b2f1-9c63c65c3665"],
   "footprints": [
     {
@@ -172,6 +172,26 @@
         "e|col|public.academy_courses.asked_id"
       ],
       "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_people", "lesson_opened_at"],
+      "writes": [
+        "s|col|public.brand_people.lesson_opened_at",
+        "n|col|public.brand_people.lesson_opened_at",
+        "e|col|public.brand_people.lesson_opened_at"
+      ],
+      "reads": ["n|tbl|public.brand_people", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_people", "open_lesson_id"],
+      "writes": [
+        "s|col|public.brand_people.open_lesson_id",
+        "n|col|public.brand_people.open_lesson_id",
+        "e|col|public.brand_people.open_lesson_id"
+      ],
+      "reads": ["n|tbl|public.brand_people", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -652,19 +672,19 @@
       "statementType": "create_fk",
       "statementTarget": ["table", "public", "brand_screen_days"],
       "writes": [
-        "s|fk|public.brand_screen_days.brand_screen_days_step_id_fkey",
-        "n|fk|public.brand_screen_days.brand_screen_days_step_id_fkey",
-        "e|fk|public.brand_screen_days.brand_screen_days_step_id_fkey",
-        "n|con|public.brand_screen_days.brand_screen_days_step_id_fkey"
+        "s|fk|public.brand_screen_days.brand_screen_days_lesson_id_fkey",
+        "n|fk|public.brand_screen_days.brand_screen_days_lesson_id_fkey",
+        "e|fk|public.brand_screen_days.brand_screen_days_lesson_id_fkey",
+        "n|con|public.brand_screen_days.brand_screen_days_lesson_id_fkey"
       ],
       "reads": [
         "n|tbl|public.brand_screen_days",
         "n|sch|public",
-        "n|tbl|public.library_steps",
+        "n|tbl|public.library_lessons",
         "n|sch|public",
-        "n|col|public.brand_screen_days.step_id",
-        "n|col|public.library_steps.id",
-        "e|uniqueness|public.library_steps.id"
+        "n|col|public.brand_screen_days.lesson_id",
+        "n|col|public.library_lessons.id",
+        "e|uniqueness|public.library_lessons.id"
       ]
     }
   ],
@@ -1459,6 +1479,22 @@
       "row": {
         "schema": "public",
         "table": "brand_screen_days",
+        "name": "lesson_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_screen_days",
         "name": "reached",
         "type": "integer",
         "typeSchema": null,
@@ -1475,10 +1511,42 @@
       "row": {
         "schema": "public",
         "table": "brand_screen_days",
-        "name": "step_id",
+        "name": "screen_id",
         "type": "uuid",
         "typeSchema": null,
         "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_people",
+        "name": "lesson_opened_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_people",
+        "name": "open_lesson_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
         "dimensions": 0,
         "default": null,
         "generated": null,
@@ -1987,11 +2055,11 @@
       "row": {
         "schema": "public",
         "table": "brand_screen_days",
-        "name": "brand_screen_days_step_id_fkey",
+        "name": "brand_screen_days_lesson_id_fkey",
         "nameExplicit": true,
-        "columns": ["step_id"],
+        "columns": ["lesson_id"],
         "schemaTo": "public",
-        "tableTo": "library_steps",
+        "tableTo": "library_lessons",
         "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
@@ -2026,7 +2094,7 @@
         "schema": "public",
         "table": "brand_screen_days",
         "name": "brand_screen_days_pkey",
-        "columns": ["step_id", "day"],
+        "columns": ["lesson_id", "screen_id", "day"],
         "nameExplicit": true,
         "entityType": "pks"
       }

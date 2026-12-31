@@ -291,7 +291,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandScreenDays: {
-    step: r.one.steps({ from: r.brandScreenDays.stepId, optional: false, to: r.steps.id }),
+    lesson: r.one.lessons({ from: r.brandScreenDays.lessonId, optional: false, to: r.lessons.id }),
   },
   brandSites: {
     organization: r.one.organizations({
@@ -839,6 +839,7 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.studySessionBlocks.lessonId,
     }),
     visitorDays: r.many.brandLessonDays({ from: r.lessons.id, to: r.brandLessonDays.lessonId }),
+    visitorScreens: r.many.brandScreenDays({ from: r.lessons.id, to: r.brandScreenDays.lessonId }),
     words: r.many.lessonWords({ from: r.lessons.id, to: r.lessonWords.lessonId }),
   },
   liveCallConnections: {
@@ -1460,7 +1461,6 @@ export const relations = defineRelations(tables, (r) => ({
     source: r.one.sources({ from: r.steps.sourceId, to: r.sources.id }),
     sources: r.many.stepSources({ from: r.steps.id, to: r.stepSources.stepId }),
     tutorFigures: r.many.tutorFigures({ from: r.steps.id, to: r.tutorFigures.stepId }),
-    visitorDays: r.many.brandScreenDays({ from: r.steps.id, to: r.brandScreenDays.stepId }),
     word: r.one.words({ from: r.steps.wordId, to: r.words.id }),
   },
   studyReminders: {

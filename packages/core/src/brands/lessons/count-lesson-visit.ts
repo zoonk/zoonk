@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, and, db, isNotNull, matching, sql, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
+import { toOriginId } from "../../content-fixes/_utils/origin-id";
 import { getSession, getSiteAccount } from "../../users/get-session";
 import { type LessonVisitInput } from "./contract";
 import { pageLessonWhere } from "./page-lesson-where";
@@ -25,14 +26,14 @@ async function addToDay(
     lessonId,
     now,
     opened,
-    stepIds,
+    screenIds,
     wentOn,
   }: {
     finished: boolean;
     lessonId: string;
     now: Date;
     opened: boolean;
-    stepIds: readonly string[];
+    screenIds: readonly string[];
     wentOn: boolean;
   },
 ): Promise<void> {
@@ -59,14 +60,14 @@ async function addToDay(
       });
   }
 
-  if (stepIds.length > 0) {
+  if (screenIds.length > 0) {
     await tx
       .insert(brandScreenDays)
       // In one order, so two visits at once never wait for each other.
-      .values(stepIds.toSorted().map((stepId) => ({ day, reached: 1, stepId })))
+      .values(screenIds.toSorted().map((screenId) => ({ day, lessonId, reached: 1, screenId })))
       .onConflictDoUpdate({
         set: { reached: sql`${brandScreenDays.reached} + 1` },
-        target: [brandScreenDays.stepId, brandScreenDays.day],
+        target: [brandScreenDays.lessonId, brandScreenDays.screenId, brandScreenDays.day],
       });
   }
 }
@@ -124,7 +125,10 @@ export async function countLessonVisit({
   const lesson = await db.query.lessons.findFirst({
     columns: { id: true, organizationId: true, title: true },
     where: pageLessonWhere({ brandSlug, lessonId }),
-    with: { steps: { columns: { id: true }, where: { staged: false } } },
+    // Someone may still have the version before an edit open.
+    with: {
+      steps: { columns: { id: true, originId: true, retiredAt: true }, where: { staged: false } },
+    },
   });
 
   if (!lesson?.organizationId) {
@@ -144,8 +148,9 @@ export async function countLessonVisit({
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const stepIds = steps.map(({ id }) => id).filter((id) => reached.includes(id));
-    await addToDay(tx, { finished, lessonId, now, opened, stepIds, wentOn });
+    const seen = steps.filter(({ id }) => reached.includes(id));
+    const screenIds = [...new Set(seen.map((step) => toOriginId(step)))];
+    await addToDay(tx, { finished, lessonId, now, opened, screenIds, wentOn });
 
     if (!userId) {
       return;
@@ -157,7 +162,10 @@ export async function countLessonVisit({
         lessonId,
         lessonTitle: title,
         now,
-        openedBy: mustOpenBy({ now, screens: steps.length }),
+        openedBy: mustOpenBy({
+          now,
+          screens: steps.filter(({ retiredAt }) => retiredAt === null).length,
+        }),
         organizationId,
         userId,
       });

@@ -59,13 +59,16 @@ CREATE TABLE "brand_lesson_drafts" (
 );
 CREATE TABLE "brand_screen_days" (
 	"day" date,
+	"lesson_id" uuid,
 	"reached" integer DEFAULT 0 NOT NULL,
-	"step_id" uuid,
-	CONSTRAINT "brand_screen_days_pkey" PRIMARY KEY("step_id","day")
+	"screen_id" uuid,
+	CONSTRAINT "brand_screen_days_pkey" PRIMARY KEY("lesson_id","screen_id","day")
 );
 ALTER TABLE "academy_courses" DROP CONSTRAINT "academy_courses_asked_id_fkey";
 ALTER TABLE "onboarding_drafts" DROP CONSTRAINT "onboarding_drafts_brand_hold_id_fkey";
 DROP INDEX "academy_courses_asked_id_idx";
+ALTER TABLE "brand_people" ADD COLUMN "lesson_opened_at" timestamp(3);
+ALTER TABLE "brand_people" ADD COLUMN "open_lesson_id" uuid;
 ALTER TABLE "brand_problems" ADD COLUMN "ask_count" integer DEFAULT 0 NOT NULL;
 ALTER TABLE "brand_problems" ADD COLUMN "from_visitor" boolean DEFAULT false NOT NULL;
 ALTER TABLE "media_assets" ADD COLUMN "clip_url" text;
@@ -94,7 +97,7 @@ ALTER TABLE "brand_finishes" ADD CONSTRAINT "brand_finishes_user_id_fkey" FOREIG
 ALTER TABLE "brand_lesson_days" ADD CONSTRAINT "brand_lesson_days_lesson_id_fkey" FOREIGN KEY ("lesson_id") REFERENCES "library_lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_lesson_drafts" ADD CONSTRAINT "brand_lesson_drafts_lesson_id_fkey" FOREIGN KEY ("lesson_id") REFERENCES "library_lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_lesson_drafts" ADD CONSTRAINT "brand_lesson_drafts_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "brand_screen_days" ADD CONSTRAINT "brand_screen_days_step_id_fkey" FOREIGN KEY ("step_id") REFERENCES "library_steps"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "brand_screen_days" ADD CONSTRAINT "brand_screen_days_lesson_id_fkey" FOREIGN KEY ("lesson_id") REFERENCES "library_lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- People who brought a problem count beside whoever asks it now, the company's own team left out.
 UPDATE brand_problems problem SET ask_count = asked.people

@@ -43,7 +43,7 @@ export async function writeCompanyNumbers(
         columns: { id: true, title: true },
         with: {
           steps: {
-            columns: { id: true },
+            columns: { id: true, originId: true },
             orderBy: { position: "asc" },
             where: { retiredAt: { isNull: true }, staged: false },
           },
@@ -69,10 +69,10 @@ export async function writeCompanyNumbers(
     wentOn: Math.round((opened * GO_ON) / TENTHS),
   }));
 
-  const screenDays = visits.flatMap(({ date, lesson: { steps }, opened }) =>
-    steps.map(({ id: stepId }, index) => {
+  const screenDays = visits.flatMap(({ date, lesson: { id: lessonId, steps }, opened }) =>
+    steps.map(({ id, originId }, index) => {
       const left = (opened * (TENTHS - STAY) * index) / (TENTHS * Math.max(1, steps.length - 1));
-      return { day: date, reached: Math.round(opened - left), stepId };
+      return { day: date, lessonId, reached: Math.round(opened - left), screenId: originId ?? id };
     }),
   );
 
