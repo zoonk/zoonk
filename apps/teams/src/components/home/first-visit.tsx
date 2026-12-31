@@ -4,10 +4,7 @@ import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useExtracted } from "next-intl";
 import { HomeNeed } from "./home-need";
-import { PracticeArt } from "./practice-art";
-
-/** One of our own practices, whose customer is angry from the first line. */
-const ANGRY = { age: 61, gender: "woman", name: "Diane", readyId: "sofa-arrived-torn" } as const;
+import { ANGRY_CUSTOMER, PracticeArt } from "./practice-art";
 
 /** Before a company gave anybody anything: the question, and four things to press instead of typing. */
 export function FirstVisit({
@@ -25,7 +22,7 @@ export function FirstVisit({
     <HomeNeed company={company} need={need ?? undefined} size="large">
       <PictureCards fill>
         <PictureCard
-          art={<PracticeArt size="100cqw" who={ANGRY} />}
+          art={<PracticeArt size="88cqw" who={ANGRY_CUSTOMER} />}
           ground="conversation"
           open={{ href: getCompanyPath(company, "/practice") }}
           title={t({
