@@ -51,8 +51,8 @@ export function StageHeading({
     <div className={HEADING_CLASS} data-slot="stage-heading">
       <h1 className={HEADING_NAME_CLASS}>
         {title}
-        {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
         <FrequencyChip frequency={askedOften ? "high" : null} />
+        {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
       </h1>
       {hasStages && <AllStagesLink />}
     </div>

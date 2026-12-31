@@ -28,5 +28,5 @@ How an exam's path is ordered, what a learner's answers change in it, and what i
 
 ## On screen
 
-- **"Asked a lot"** marks a topic this exam's own past papers ask often, on Learn's stage and on All stages' rows still ahead. It's the reason a lesson comes now, said once and only where it's still useful. What the organizer asks elsewhere moves the order and is never shown as this exam's.
+- **"Asked a lot"** marks a topic this exam's own past papers ask often, right after its name on Learn and at the end of its row in All stages while it's still ahead. It's the reason a lesson comes now, said once and only where it's still useful. Beside the subject's name it would say the whole subject is asked a lot. What the organizer asks elsewhere moves the order and is never shown as this exam's.
 - **"What each subject is worth"** leads each row with the subject's share of the score, the subject that counts most and its part of the exam first, and a full-length meter says how ready the learner is in it, so a big number beside little blue is where the points are. One number a row: the meter's own is on the subject's page. Never a bar as long as the share: beside an essay worth 40%, every other subject is a stub nobody can read. It shows only when the notice gives every subject's share. Otherwise the rows show preparation alone.

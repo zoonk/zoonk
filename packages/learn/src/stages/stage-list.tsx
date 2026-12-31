@@ -88,9 +88,7 @@ function StageContent({
   const stagesName = usePathStagesName();
   const isDone = stage.state === "done";
   const isRun = stage.lastNumber > stage.number;
-  const subject = showSubject ? stage.subject : null;
-  // It says what a stage ahead is worth, which one that's over no longer needs to.
-  const askedOften = stage.askedOften === true && !isDone;
+  const isAskedAhead = stage.askedOften === true && !isDone && !isHere;
 
   const name = isRun
     ? stagesName({ first: stage.number, last: stage.lastNumber })
@@ -104,12 +102,7 @@ function StageContent({
             <span className="sr-only">{`${name}, `}</span>
             {stage.title}
           </RowTitle>
-          {(subject || askedOften) && (
-            <ListRowDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {subject}
-              <FrequencyChip frequency={askedOften ? "high" : null} />
-            </ListRowDescription>
-          )}
+          {showSubject && stage.subject && <ListRowDescription>{stage.subject}</ListRowDescription>}
         </ListRowContent>
 
         {isHere && (
@@ -118,6 +111,11 @@ function StageContent({
               done: stage.lessonsDone,
               total: stage.lessonsTotal,
             })}
+          </ListRowTrailing>
+        )}
+        {isAskedAhead && (
+          <ListRowTrailing>
+            <FrequencyChip frequency="high" />
           </ListRowTrailing>
         )}
       </ListRowBody>

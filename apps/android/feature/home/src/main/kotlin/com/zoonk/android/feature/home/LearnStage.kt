@@ -158,8 +158,8 @@ internal fun LearnStage(
                                 modifier = Modifier.semantics { heading() },
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
-                            stage?.subject?.let { Eyebrow(it, filled = true) }
                             if (stage?.askedOften == true) FrequencyChip()
+                            stage?.subject?.let { Eyebrow(it, filled = true) }
                         }
                     }
                 }

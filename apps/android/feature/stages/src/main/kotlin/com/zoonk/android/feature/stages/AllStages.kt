@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -310,24 +309,15 @@ private fun Modifier.stageTrack(
     }
 }
 
-/** Its subject, and whether the exam asks its topic a lot: what a stage ahead is worth, which one that's over no longer needs to say. */
-private fun stageFacts(
+@Composable
+private fun StageMeta(
     stage: GoalStageRow,
-    showSubject: Boolean,
-): (@Composable () -> Unit)? {
-    val subject = stage.subject?.takeIf { showSubject }
-    val askedOften = stage.askedOften == true && stage.state != StageState.DONE
-    if (subject == null && !askedOften) return null
-
-    return {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (subject != null) Text(subject)
-            if (askedOften) FrequencyChip()
-        }
+    current: Boolean,
+) {
+    if (current) {
+        Text(stageCount(stage.lessonsDone.toInt(), stage.lessonsTotal.toInt()))
+    } else {
+        FrequencyChip()
     }
 }
 
@@ -370,7 +360,7 @@ private fun StageLine(
         highlightColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.09f),
         headlineStyle = style,
         headline = { Text(title, style = style) },
-        supporting = stageFacts(stage, showSubject),
+        supporting = stage.subject?.takeIf { showSubject }?.let { { Text(it) } },
         stateDescription =
             when {
                 current -> stringResource(R.string.catalog_you_are_here)
@@ -392,8 +382,8 @@ private fun StageLine(
         },
         leadingIsGlyph = false,
         meta =
-            if (current && closer == null) {
-                { Text(stageCount(stage.lessonsDone.toInt(), stage.lessonsTotal.toInt())) }
+            if (closer == null && (current || (stage.askedOften == true && !done))) {
+                { StageMeta(stage, current) }
             } else {
                 null
             },

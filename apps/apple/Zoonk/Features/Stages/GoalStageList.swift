@@ -240,26 +240,8 @@ private struct GoalStageListRow<Notes: View>: View {
       .value, text: progress)
   }
 
-  /// It says what a stage ahead is worth, which one that's over no longer needs to.
-  private var askedOften: Bool { row.askedOften == true && row.state != .done }
-
-  /// The stage's subject, and whether the exam asks its topic a lot.
-  @ViewBuilder private var facts: some View {
-    let subject = showSubject ? row.subject : nil
-
-    if subject != nil || askedOften {
-      FlowLayout(spacing: 8, rowSpacing: 4) {
-        if let subject {
-          Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
-            subject, in: .meta
-          ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
-        }
-
-        if askedOften {
-          FrequencyChip()
-        }
-      }
-    }
+  private func isAskedAhead(here: Bool, closer: Bool) -> Bool {
+    row.askedOften == true && row.state != .done && !here && !closer
   }
 
   private var runMark: some View {
@@ -292,6 +274,7 @@ private struct GoalStageListRow<Notes: View>: View {
   private func button(mark: StudyRoad.Mark, here: Bool, title: String, closer: Bool) -> some View {
     let style = here ? TypeStyle.snugReading.weight(.semibold) : .rowTitle
     let reached = row.number < current || (row.number == current && (!closer || here))
+    let askedAhead = isAskedAhead(here: here, closer: closer)
     let label = HStack(spacing: 16) {
       Group {
         if !closer && isRun {
@@ -314,7 +297,12 @@ private struct GoalStageListRow<Notes: View>: View {
           .wholeWords(title, in: style)
           .fixedSize(horizontal: false, vertical: true)
         if stacked, here, !closer { count }
-        if !closer { facts }
+        if !closer, showSubject, let subject = row.subject {
+          Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
+            subject, in: .meta
+          ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
+        }
+        if stacked, askedAhead { FrequencyChip() }
       }.frame(maxWidth: .infinity, alignment: .leading)
       if closer {
         if mark.done {
@@ -323,6 +311,7 @@ private struct GoalStageListRow<Notes: View>: View {
         }
       } else {
         if !stacked, here { count }
+        if !stacked, askedAhead { FrequencyChip() }
         if let picture = row.picture {
           LessonArt(url: picture.url, inColor: mark.done || here, side: 32).layoutPart(
             .end, words: false)
@@ -364,13 +353,6 @@ private struct GoalStageListRow<Notes: View>: View {
   }
 
   private func value(_ mark: StudyRoad.Mark, here: Bool, closer: Bool) -> Text {
-    let state = stateValue(mark, here: here, closer: closer)
-    let often = Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
-    let states = here ? Text(verbatim: "\(state), \(often)") : often
-    return askedOften && !closer ? states : state
-  }
-
-  private func stateValue(_ mark: StudyRoad.Mark, here: Bool, closer: Bool) -> Text {
     if here {
       let current = Text("You are here", tableName: "Plan")
       return closer
@@ -378,6 +360,9 @@ private struct GoalStageListRow<Notes: View>: View {
         : Text(
           "\(current), \(progress)", tableName: "Plan",
           comment: "Spoken current stage and its lesson count")
+    }
+    if isAskedAhead(here: here, closer: closer) {
+      return Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
     }
     return mark.done ? Text("Done", tableName: "Plan") : Text(verbatim: "")
   }
