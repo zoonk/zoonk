@@ -19,10 +19,7 @@ type Params = Pick<PageProps<"/[lang]/classes/[classId]/edit">, "params">;
 async function getTitle() {
   const t = await getExtracted();
 
-  return t({
-    description: "Opens a class's students, subjects, hours, logins, name and room.",
-    message: "Change the class",
-  });
+  return t({ description: "Opens what a class is set up with.", message: "Change the class" });
 }
 
 export async function generateMetadata(): Promise<Metadata> {

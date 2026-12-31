@@ -78,13 +78,46 @@ function DownloadItem({ id, name }: Pick<SeenClass, "id" | "name">) {
   );
 }
 
+/** What its teacher has doors for, for a leader who doesn't teach it. */
+function TeachItems({
+  hasLessons,
+  hasStudents,
+  id,
+  may,
+}: Pick<SeenClass, "hasLessons" | "id" | "may"> & { hasStudents: boolean }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {may.giveWork && hasStudents && (
+        <MenuLink href={getGivePath({ classId: id })} icon={BackpackIcon}>
+          {hasLessons
+            ? t({
+                description: "[button] A teacher gives a class something to do.",
+                message: "Give work",
+              })
+            : t("New test")}
+        </MenuLink>
+      )}
+      {may.askRoom && (
+        <MenuLink href={getAskPath({ classId: id })} icon={MegaphoneIcon}>
+          {t({
+            description: "[button] A teacher asks questions to a whole class at once.",
+            message: "Ask the class",
+          })}
+        </MenuLink>
+      )}
+    </>
+  );
+}
+
 /** What's done less often with a class. */
 export function ClassMenu({
   mayExport,
-  seen: { id, may, name, students, taught },
+  seen: { hasLessons, id, may, name, students, taught },
 }: {
   mayExport: boolean;
-  seen: Pick<SeenClass, "id" | "may" | "name" | "students" | "taught">;
+  seen: Pick<SeenClass, "hasLessons" | "id" | "may" | "name" | "students" | "taught">;
 }) {
   const t = useExtracted();
   const teaches = taught.some(({ isMine }) => isMine);
@@ -111,22 +144,8 @@ export function ClassMenu({
             })}
           </MenuLink>
         )}
-        {/* Whoever doesn't teach it has no doors for these. */}
-        {!teaches && may.giveWork && students.length > 0 && (
-          <MenuLink href={getGivePath({ classId: id })} icon={BackpackIcon}>
-            {t({
-              description: "[button] A teacher gives a class something to do.",
-              message: "Give work",
-            })}
-          </MenuLink>
-        )}
-        {!teaches && may.askRoom && (
-          <MenuLink href={getAskPath({ classId: id })} icon={MegaphoneIcon}>
-            {t({
-              description: "[button] A teacher asks questions to a whole class at once.",
-              message: "Ask the class",
-            })}
-          </MenuLink>
+        {!teaches && (
+          <TeachItems hasLessons={hasLessons} hasStudents={students.length > 0} id={id} may={may} />
         )}
         {may.writeFamilies && (
           <MenuLink href={getNewMessagePath({ classId: id })} icon={MessageCircleIcon}>
@@ -152,7 +171,7 @@ export function ClassMenu({
             <DropdownMenuSeparator />
             <MenuLink href={getClassSetupPath(id)} icon={SlidersHorizontalIcon}>
               {t({
-                description: "Opens a class's students, subjects, hours, logins, name and room.",
+                description: "Opens what a class is set up with.",
                 message: "Change the class",
               })}
             </MenuLink>

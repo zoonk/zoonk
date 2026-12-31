@@ -33,12 +33,12 @@ async function openKeys(page: Page, device: Omit<Parameters<typeof signInNewPers
   });
 
   await page.goto(`/classes/${seededClassId(key, "6A")}/keys`);
-  await page.getByRole("button", { name: "Make a code for the board" }).click();
+  await page.getByRole("button", { name: "Make the code" }).click();
   const onBoard = await page.getByText(/^\w{3}-\w{3}$/u).innerText();
   await page.getByRole("button", { exact: true, name: "Show their pictures" }).click();
 
   const pictures = async (name: string) => {
-    const words = await page.getByRole("button", { name }).textContent();
+    const words = await page.getByRole("button", { name }).getAttribute("aria-label");
 
     return (
       /[A-Z][a-z]+(?:, [A-Z][a-z]+)+/u.exec(words?.replace(name, "") ?? "")?.[0].split(", ") ?? []

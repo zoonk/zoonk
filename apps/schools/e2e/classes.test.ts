@@ -99,7 +99,7 @@ test("the office gives a class its teacher and hours, typed the way a school say
   await expect(page.getByRole("heading", { level: 1, name: "6B" })).toBeVisible();
 
   const openSetup = async (door: string) => {
-    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("button", { name: "Screen options" }).click();
     await page.getByRole("menuitem", { name: "Change the class" }).click();
     await page.getByRole("main").getByRole("link", { name: door }).click();
   };

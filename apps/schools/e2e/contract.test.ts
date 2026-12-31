@@ -94,9 +94,14 @@ test("a school in its trial sees both plans, and one that picked School has no l
 
   await page.goto(`/classes/${seededClassId(key, SIXTH_GRADE.name)}`);
 
-  await expect(page.getByRole("link", { name: "New test" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Screen options" }).click();
+
+  await expect(page.getByRole("menuitem", { name: "New test" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Give work" })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+
   await expect(page.getByRole("link", { name: "Library" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Give work" })).toHaveCount(0);
 
   await page.goto("/library");
 

@@ -57,12 +57,18 @@ export type ClassTask = {
 
 const seesMarks = ({ areas, subjects }: SearchClass) => Boolean(areas.marks) && subjects.length > 0;
 
-/** What a class is given: anything, or without our lessons its teacher's own tests. */
-function useWorkNames(hasLessons: boolean): { give: string; work: string } {
+/** What a class is asked and given: anything, or without our lessons its teacher's own tests. */
+function useWorkNames(hasLessons: boolean): { ask: string; give: string; work: string } {
   const t = useExtracted();
+
+  const ask = t({
+    description: "[button] A teacher asks questions to a whole class at once.",
+    message: "Ask the class",
+  });
 
   return hasLessons
     ? {
+        ask,
         give: t({
           description: "[button] A teacher gives a class something to do.",
           message: "Give work",
@@ -73,7 +79,7 @@ function useWorkNames(hasLessons: boolean): { give: string; work: string } {
           message: "Work",
         }),
       }
-    : { give: t("New test"), work: t("Tests") };
+    : { ask, give: t("New test"), work: t("Tests") };
 }
 
 /**
@@ -186,7 +192,7 @@ export function useClassTasks({
       fills: ["subjectId"],
       icon: HandIcon,
       id: "ask",
-      label: t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" }),
+      label: named.ask,
       toPath: ({ id }, { subjectId }) => getAskPath({ classId: id, subjectId }),
       words: said.ask,
     },
@@ -226,7 +232,7 @@ export function useClassTasks({
       canIn: ({ areas }) => areas.classes === "change",
       icon: SettingsIcon,
       id: "setup",
-      label: t({ description: "The page that sets up one class.", message: "Class setup" }),
+      label: t({ description: "Opens what a class is set up with.", message: "Change the class" }),
       toPath: ({ id }) => `/classes/${id}/edit`,
       words: said.setup,
     },
