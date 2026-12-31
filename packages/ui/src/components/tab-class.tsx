@@ -28,7 +28,7 @@ export const TAB_ROW_COUNT_CLASS =
  * A row of tabs that scrolls sideways: a tab's fill starts `bleed` before its label, so the row
  * starts that much early and the labels start on the column, and on a phone it runs to the screen's
  * edges. The bleed stays 10px at any text size while the gutter grows with it, so the row's inset
- * is what's left of the gutter. The buttons that scroll it end on the column, a bleed further in.
+ * is what's left of the gutter. The buttons that scroll it end on the column.
  */
 export const TAB_SCROLL_ROW_CLASS =
-  "-mx-4 [--scroll-inset:calc(--spacing(4)-var(--spacing-bleed))] sm:-mx-bleed sm:[--scroll-inset:0px] [--scroll-button-inset:calc(var(--scroll-inset)+var(--spacing-bleed))]";
+  "-mx-4 [--scroll-inset:calc(--spacing(4)-var(--spacing-bleed))] [--scroll-button-inset:--spacing(4)]";

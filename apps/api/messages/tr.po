@@ -216,6 +216,11 @@ msgid "We couldn’t log you in. Try again."
 msgstr "Giriş yapılamadı. Tekrar dene."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "JnEsjV"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "Bu cihaz şu anda geçiş anahtarlarını kullanamıyor. Başka bir yöntemle giriş yap."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"
 msgid "Log in with passkey"
 msgstr "Geçiş anahtarıyla giriş yap"

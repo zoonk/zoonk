@@ -1233,6 +1233,7 @@ msgid "You’ll get feedback on what you said so far."
 msgstr "Você receberá uma avaliação do que falou até agora."
 
 #. Legal agreement below the sign-in methods; the arguments are the links to the terms of service and the privacy policy
+#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Ao continuar, você concorda com nossos {arg1} e nossa {arg2}."
@@ -3097,11 +3098,6 @@ msgstr "Você fala: {arg1}"
 msgctxt "uWY0vd"
 msgid "skill to go"
 msgstr "habilidade para concluir"
-
-#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
-msgctxt "uYthMf"
-msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
-msgstr "Ao continuar, você concorda com os {arg1} e com a {arg2} do Zoonk."
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"

@@ -16,11 +16,14 @@ import {
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { HomePageHeader } from "@zoonk/learn/home/home-at-rest";
 import { HomeShell } from "@zoonk/learn/home/home-shell";
+import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { BrandNews } from "../brands/brand-row";
 import { AuthGatePage } from "../components/auth-gate";
@@ -99,14 +102,21 @@ async function loadOpenExplanation(): Promise<Explanation | null> {
   return explanation ? { id: explanation.id, title: explanation.title } : null;
 }
 
+/** Learn is whole without the offer, so one that can't be read is left out. */
 async function UnfinishedGoalOffer({
   goal,
   leads = false,
 }: {
-  goal: Promise<UnfinishedGoal | null>;
+  goal: Promise<SafeReturn<UnfinishedGoal | null>>;
   leads?: boolean;
 }) {
-  const unfinished = await goal;
+  const { data: unfinished, error } = await goal;
+
+  if (error) {
+    unstable_rethrow(error);
+    logWarning("Unfinished goal failed to load; Learn leaves its offer out", error);
+  }
+
   return unfinished && <UnfinishedGoalRow goal={unfinished} leads={leads} />;
 }
 
@@ -191,7 +201,8 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
 async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) {
   const query = await searchParams;
 
-  const unfinishedGoal = getUnfinishedOnboardingDraft();
+  // It keeps its error until it's read: a promise that rejects before anything awaits it can end a Vercel server.
+  const unfinishedGoal = safeAsync(getUnfinishedOnboardingDraft);
 
   const [result, reminderGoal, brandNews] = await Promise.all([
     loadHome(readStageParam(query)),
@@ -213,10 +224,16 @@ async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) 
 
   if (result.status === "noGoal") {
     // Only a refresh of the offered goal keeps its reading. Back edits it in the box.
-    const draft = query[DRAFT_PARAM] ? await unfinishedGoal : null;
+    if (query[DRAFT_PARAM]) {
+      const { data: draft, error } = await unfinishedGoal;
 
-    if (draft && draft.draftId === query[DRAFT_PARAM]) {
-      return <FirstGoal draftId={draft.draftId} />;
+      if (error) {
+        throw error;
+      }
+
+      if (draft?.draftId === query[DRAFT_PARAM]) {
+        return <FirstGoal draftId={draft.draftId} />;
+      }
     }
 
     return <FirstGoal unfinished={offer} />;

@@ -20,17 +20,15 @@ import { TAB_ROW_GAP_CLASS } from "./page";
  */
 export function PageTabs({
   children,
-  className,
   label,
   ...props
 }: Omit<React.ComponentProps<"nav">, "aria-label"> & { label: string }) {
   const t = useExtracted();
 
   return (
-    // The scrolling row keeps 8px under its tabs, which the margin gives back.
-    <nav aria-label={label} className={cn("-mb-2", className)} {...props}>
+    <nav aria-label={label} {...props}>
       <HorizontalScroll
-        className={cn("@container [&>button]:bottom-2", TAB_SCROLL_ROW_CLASS)}
+        className={cn("@container", TAB_SCROLL_ROW_CLASS)}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
         <HorizontalScrollContent as="ul" className={cn("items-stretch", TAB_LIST_CLASS)} data-tabs>

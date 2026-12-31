@@ -177,17 +177,6 @@ struct LearnGoalView: View {
     if !isPicking {
       companyNotice
       if let finished = view.shownFinish {
-        ForEach(finished.fights.filter { $0.key != view.coverStop?.key }) { stop in
-          Button {
-            openRow(stop)
-          } label: {
-            ListRow(Text(verbatim: stop.displayTitle)) {
-              stop.coverArt.mark(side: 32)
-            } trailing: {
-              if let number = stop.stage { Text(verbatim: PathStage.name(number)) }
-            }.coveredBySpinner(busy == .stop(stop.key), alignment: .trailing)
-          }.tint(.primary)
-        }
         if view.coverStop != nil {
           Button {
             router.open(.startGoal())
@@ -286,7 +275,7 @@ struct LearnGoalView: View {
             comment: "Title over the button that gets the next lessons written") : nil
         NextCover(
           cover: stop.cover(title: unwritten),
-          progress: stop.status == .active ? stop.answeredShare : nil,
+          progress: stop.status == .active && stop.answeredShare > 0 ? stop.answeredShare : nil,
           failure: coverFailure
         ) {
           actions

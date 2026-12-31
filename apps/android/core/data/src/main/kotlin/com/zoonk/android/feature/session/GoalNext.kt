@@ -59,6 +59,9 @@ data class PathStop(
     val isOver: Boolean
         get() = status == StopStatus.Done || status == StopStatus.Skipped || status == StopStatus.Known
 
+    /** What a lesson shows in color with a check: one that was skipped is over and wasn't learned. */
+    val isLearned: Boolean get() = status == StopStatus.Done || status == StopStatus.Known
+
     val isOpen: Boolean get() = status == StopStatus.Todo || status == StopStatus.Active
 
     /** A skipped stop is still the learner's to take. */

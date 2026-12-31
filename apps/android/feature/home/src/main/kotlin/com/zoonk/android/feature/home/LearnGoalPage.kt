@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
@@ -351,12 +350,12 @@ internal fun LearnPlaceholder(padding: PaddingValues) {
     }
 }
 
-/** Each item reads as one centered column of main's page width, whatever the window. */
+/** Each item runs between the road's edges, whatever the window. */
 @Composable
-internal fun Modifier.pageItem(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = pageMargin())
+internal fun Modifier.pageItem(): Modifier = fillMaxWidth().padding(horizontal = pageMargin())
 
 /** A `ListRow` on the page: as wide as [pageItem]'s column with its margin, which the row insets itself. */
 @Composable
-internal fun Modifier.pageRow(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = pageListMargin())
+internal fun Modifier.pageRow(): Modifier = fillMaxWidth().padding(horizontal = pageListMargin())
 
 private const val SWITCHING_ALPHA = 0.6f

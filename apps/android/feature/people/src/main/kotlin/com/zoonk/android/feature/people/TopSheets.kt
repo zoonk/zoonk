@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
+import com.zoonk.android.feature.social.linkIcon
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button

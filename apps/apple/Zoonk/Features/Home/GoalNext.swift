@@ -325,6 +325,9 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
     }
   }
 
+  /// What a lesson shows in color with a check: one that was skipped is over and wasn't learned.
+  var isLearned: Bool { status == .done || status == .known }
+
   var isOpen: Bool { status == .todo || status == .active }
 
   /// A skipped stop is still the learner's to take.

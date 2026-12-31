@@ -13,6 +13,16 @@ struct LearnScreen: View {
       .pageGoalSwitch()
       .hostsRevealStart()
       .barTitleAfterHero(String(localized: title))
+      .fillsPageRoom(fillsRoom)
+  }
+
+  /// While it loads too, so the title over it starts on the edge the road will.
+  private var fillsRoom: Bool {
+    if case .signedOut = session.state { return false }
+    switch store.learn.state {
+    case .idle, .loading, .loaded(.goal): return true
+    default: return false
+    }
   }
 
   /// A visitor's Learn is the app's front door, titled as main's `/start` is.
@@ -368,18 +378,20 @@ private struct LearnSetupWait: View {
         Section {
           let first = view.firstLesson?.value1
           let saved = first?.id == ready.id ? first : nil
-          NextCover(
-            cover: StudyCover(
-              art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
-              title: ready.title, line: saved?.line ?? "")
-          ) {
-            Button {
-              start(ready)
-            } label: {
-              Text("Start", tableName: "Session")
+          CoverShelf {
+            NextCover(
+              cover: StudyCover(
+                art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
+                title: ready.title, line: saved?.line ?? "")
+            ) {
+              Button {
+                start(ready)
+              } label: {
+                Text("Start", tableName: "Session")
+              }
+              // main-action-in-page -- The next lesson starts from under its picture.
+              .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
             }
-            // main-action-in-page -- The next lesson starts from under its picture.
-            .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
           }
         }.listRowSeparator(.hidden)
       } else {

@@ -66,6 +66,10 @@ import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.session.Cover
+import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
+import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.startLabel
 import com.zoonk.android.feature.stages.ActiveGoalsMenu
@@ -687,22 +691,15 @@ private fun LearnPreparing(
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { AllStagesLink(allStages) }
             val lesson = ready.lesson
             val cover =
-                com.zoonk.android.feature.session.Cover(
+                Cover(
                     lesson.title.orEmpty(),
                     lesson.line.orEmpty(),
                     LearnKind.Lesson,
                     lesson.picture,
                 )
-            com.zoonk.android.feature.session
-                .LearnCover(
-                    cover,
-                    com.zoonk.android.feature.session.CoverAction(
-                        cover.startLabel(),
-                        guard.guarded {
-                            start(lesson.id)
-                        },
-                    ),
-                )
+            CoverShelf(emptyList()) {
+                LearnCover(cover, CoverAction(cover.startLabel(), guard.guarded { start(lesson.id) }))
+            }
         }
         return
     }

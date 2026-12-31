@@ -1,8 +1,7 @@
 import { Link } from "@/components/link";
 import { readQueryParam } from "@/lib/query-param";
-import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
-import { TAB_CLASS, TAB_LIST_CLASS } from "@zoonk/ui/components/tab-class";
-import { cn } from "@zoonk/ui/lib/utils";
+import { HorizontalScroll, HorizontalScrollContent } from "@zoonk/ui/components/horizontal-scroll";
+import { TAB_CLASS, TAB_LIST_CLASS, TAB_SCROLL_ROW_CLASS } from "@zoonk/ui/components/tab-class";
 
 export type AdminTabOption = {
   /** How many wait in this view. Only for the view that is a to-do list. */
@@ -59,14 +58,16 @@ export function AdminRecordTabs<Value extends string>({
 /**
  * A record's parts and a list's views. They are links, so each has an address, the server draws
  * only the open one, and only that one's data loads. A list's view that narrows it to what's
- * waiting comes first. The row reaches 10px past its column on both sides, so the first label
- * starts on the column's edge and the current tab's fill hangs past it like a highlighted row.
+ * waiting comes first.
  */
 export function AdminTabs({ label, options }: { label: string; options: AdminTabOption[] }) {
   return (
-    <nav aria-label={label} className="-mx-2.5 -my-2 min-w-0">
-      <HorizontalScroll labels={{ left: "Scroll left", right: "Scroll right" }}>
-        <ul className={cn(TAB_LIST_CLASS, "w-max min-w-full py-2")}>
+    <nav aria-label={label} className="min-w-0">
+      <HorizontalScroll
+        className={TAB_SCROLL_ROW_CLASS}
+        labels={{ left: "Scroll left", right: "Scroll right" }}
+      >
+        <HorizontalScrollContent as="ul" className={TAB_LIST_CLASS}>
           {options.map((option) => (
             <li key={option.href}>
               <Link
@@ -84,7 +85,7 @@ export function AdminTabs({ label, options }: { label: string; options: AdminTab
               </Link>
             </li>
           ))}
-        </ul>
+        </HorizontalScrollContent>
       </HorizontalScroll>
     </nav>
   );

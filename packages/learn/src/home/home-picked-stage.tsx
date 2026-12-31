@@ -4,6 +4,7 @@ import { type Road as RoadView } from "@zoonk/core/plans/stage-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { CoverShelf } from "../_components/cover";
 import { LearnLink } from "../learn-link";
 import { usePageNames } from "../shell/use-page-names";
 import { type HomePickedStage, useHome } from "./home-context";
@@ -59,7 +60,7 @@ export function PickedStageView({
         subject={view?.stage.subject}
         title={title}
       />
-      {view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}
+      <CoverShelf>{view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}</CoverShelf>
       <BackToStage number={road.current?.number} onReturn={onReturn} />
     </>
   );

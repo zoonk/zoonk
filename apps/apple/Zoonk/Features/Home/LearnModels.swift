@@ -92,6 +92,7 @@ struct LearnView: Decodable, Equatable, Sendable {
   let finished: FinishedNext?
   let next: GoalStop?
   let quiet: Quiet?
+  let progress: Components.Schemas.GoalNumber?
   let road: Components.Schemas.Road?
   let stage: LearnStage?
   var notice: Components.Schemas.LearnQuietRow.KindPayload? { quiet?.kind }
