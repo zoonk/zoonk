@@ -61,6 +61,7 @@ const NAMES: Partial<Record<CoverIcon, string>> = {
   "price tag": "tag",
   pushpin: "pin",
   "puzzle piece": "puzzle",
+  receipt: "receipt-text",
   "recycling bin": "recycle",
   robot: "bot",
   "sea wave": "waves-horizontal",
