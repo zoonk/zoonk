@@ -13344,12 +13344,6 @@ msgctxt "H4tqqb"
 msgid "This subject isn’t in your plan yet."
 msgstr "이 과목은 아직 계획에 없어요."
 
-#: src/syllabus/subject-readouts.tsx
-#: src/writing/written-standing.tsx
-msgctxt "YUavTi"
-msgid "Can’t say yet whether this reaches the {minimum} points needed"
-msgstr "필요한 {minimum}점에 도달할지 아직 알 수 없어요"
-
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -13360,6 +13354,12 @@ msgstr "정답 {correct, number}개 / 전체 {answered, number}개"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "내 자료에서 가져옴"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, other {서술형 문제 #개}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13410,18 +13410,6 @@ msgstr ", 학습 예정"
 msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, other {학습한 주제는 {done, number}개이고 전체 주제는 #개예요}}"
-
-#. How many questions of an exam's written test are answered in writing, not by picking an option.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tS321p"
-msgid "{count, plural, one {# written question} other {# written questions}}"
-msgstr "{count, plural, other {서술형 문제 #개}}"
-
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, =1 {최대 #줄} other {최대 #줄}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
@@ -13897,6 +13885,11 @@ msgid "Back on {date}: no more grading today"
 msgstr "{date}에 다시: 오늘은 더 이상 채점할 수 없어요"
 
 #: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, =1 {최대 #줄} other {최대 #줄}}"
+
+#: src/writing/writing-question.tsx
 msgctxt "wHT3hs"
 msgid "{points} points"
 msgstr "{points}점"
@@ -14093,3 +14086,8 @@ msgstr "나를 알아볼 수 있는 내용 빼기"
 msgctxt "S2T3vo"
 msgid "Likely above the {minimum} points needed"
 msgstr "필요한 {minimum}점보다 높을 가능성이 높아요"
+
+#: src/writing/written-standing.tsx
+msgctxt "YUavTi"
+msgid "Can’t say yet whether this reaches the {minimum} points needed"
+msgstr "필요한 {minimum}점에 도달할지 아직 알 수 없어요"

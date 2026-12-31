@@ -13344,12 +13344,6 @@ msgctxt "H4tqqb"
 msgid "This subject isn’t in your plan yet."
 msgstr "この科目はまだ学習計画に入っていません。"
 
-#: src/syllabus/subject-readouts.tsx
-#: src/writing/written-standing.tsx
-msgctxt "YUavTi"
-msgid "Can’t say yet whether this reaches the {minimum} points needed"
-msgstr "必要な{minimum}点に届くかどうかは、まだ判断できません"
-
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -13360,6 +13354,12 @@ msgstr "{correct, number}問正解（全{answered, number}問）"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "資料から"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, other {記述式#問}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13410,18 +13410,6 @@ msgstr "、学習予定"
 msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, other {{done, number}トピックを学習済み（全#トピック）}}"
-
-#. How many questions of an exam's written test are answered in writing, not by picking an option.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tS321p"
-msgid "{count, plural, one {# written question} other {# written questions}}"
-msgstr "{count, plural, other {記述式#問}}"
-
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, other {最大#行}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
@@ -13897,6 +13885,11 @@ msgid "Back on {date}: no more grading today"
 msgstr "{date}にまた利用できます：今日はこれ以上採点できません"
 
 #: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, other {最大#行}}"
+
+#: src/writing/writing-question.tsx
 msgctxt "wHT3hs"
 msgid "{points} points"
 msgstr "{points}点"
@@ -14093,3 +14086,8 @@ msgstr "自分だとわかる情報を入れない"
 msgctxt "S2T3vo"
 msgid "Likely above the {minimum} points needed"
 msgstr "必要な{minimum}点を上回る可能性が高い"
+
+#: src/writing/written-standing.tsx
+msgctxt "YUavTi"
+msgid "Can’t say yet whether this reaches the {minimum} points needed"
+msgstr "必要な{minimum}点に届くかどうかは、まだ判断できません"

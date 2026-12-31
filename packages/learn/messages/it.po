@@ -13344,12 +13344,6 @@ msgctxt "H4tqqb"
 msgid "This subject isn’t in your plan yet."
 msgstr "Questa materia non è ancora nel tuo piano."
 
-#: src/syllabus/subject-readouts.tsx
-#: src/writing/written-standing.tsx
-msgctxt "YUavTi"
-msgid "Can’t say yet whether this reaches the {minimum} points needed"
-msgstr "Non è ancora possibile dire se raggiunge i {minimum} punti necessari"
-
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -13360,6 +13354,12 @@ msgstr "{correct, number} su {answered, number} giuste"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "Dal tuo materiale"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, one {# domanda aperta} other {# domande aperte}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13410,18 +13410,6 @@ msgstr ", da studiare"
 msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {{done, number} su # argomento studiato} other {{done, number} su # argomenti studiati}}"
-
-#. How many questions of an exam's written test are answered in writing, not by picking an option.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tS321p"
-msgid "{count, plural, one {# written question} other {# written questions}}"
-msgstr "{count, plural, one {# domanda aperta} other {# domande aperte}}"
-
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {Fino a # riga} other {Fino a # righe}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
@@ -13897,6 +13885,11 @@ msgid "Back on {date}: no more grading today"
 msgstr "Torna il {date}: per oggi non ci sono altre valutazioni"
 
 #: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, one {Fino a # riga} other {Fino a # righe}}"
+
+#: src/writing/writing-question.tsx
 msgctxt "wHT3hs"
 msgid "{points} points"
 msgstr "{points} punti"
@@ -14093,3 +14086,8 @@ msgstr "Elimina tutto ciò che può identificarti"
 msgctxt "S2T3vo"
 msgid "Likely above the {minimum} points needed"
 msgstr "Probabilmente sopra i {minimum} punti necessari"
+
+#: src/writing/written-standing.tsx
+msgctxt "YUavTi"
+msgid "Can’t say yet whether this reaches the {minimum} points needed"
+msgstr "Non è ancora possibile dire se raggiunge i {minimum} punti necessari"

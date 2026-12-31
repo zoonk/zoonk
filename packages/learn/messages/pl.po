@@ -13344,12 +13344,6 @@ msgctxt "H4tqqb"
 msgid "This subject isn’t in your plan yet."
 msgstr "Tego przedmiotu nie ma jeszcze w twoim planie."
 
-#: src/syllabus/subject-readouts.tsx
-#: src/writing/written-standing.tsx
-msgctxt "YUavTi"
-msgid "Can’t say yet whether this reaches the {minimum} points needed"
-msgstr "Nie można jeszcze stwierdzić, czy wynik osiągnie wymagane minimum {minimum} pkt"
-
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -13360,6 +13354,12 @@ msgstr "{correct, number} z {answered, number} poprawnie"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "Z twoich materiałów"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, one {# pytanie opisowe} few {# pytania opisowe} many {# pytań opisowych} other {# pytania opisowego}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13410,18 +13410,6 @@ msgstr ", do nauki"
 msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {Przerobiono {done, number} z # tematu} other {Przerobiono {done, number} z # tematów}}"
-
-#. How many questions of an exam's written test are answered in writing, not by picking an option.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tS321p"
-msgid "{count, plural, one {# written question} other {# written questions}}"
-msgstr "{count, plural, one {# pytanie opisowe} few {# pytania opisowe} many {# pytań opisowych} other {# pytania opisowego}}"
-
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {Nie więcej niż # wiersz} few {Nie więcej niż # wiersze} many {Nie więcej niż # wierszy} other {Nie więcej niż # wiersza}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
@@ -13897,6 +13885,11 @@ msgid "Back on {date}: no more grading today"
 msgstr "Wróć {date}: dziś nie będzie już oceniania"
 
 #: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, one {Nie więcej niż # wiersz} few {Nie więcej niż # wiersze} many {Nie więcej niż # wierszy} other {Nie więcej niż # wiersza}}"
+
+#: src/writing/writing-question.tsx
 msgctxt "wHT3hs"
 msgid "{points} points"
 msgstr "{points} pkt"
@@ -14093,3 +14086,8 @@ msgstr "Pomiń wszystko, co pozwala cię zidentyfikować"
 msgctxt "S2T3vo"
 msgid "Likely above the {minimum} points needed"
 msgstr "Prawdopodobnie powyżej wymaganego minimum {minimum} pkt"
+
+#: src/writing/written-standing.tsx
+msgctxt "YUavTi"
+msgid "Can’t say yet whether this reaches the {minimum} points needed"
+msgstr "Nie można jeszcze stwierdzić, czy wynik osiągnie wymagane minimum {minimum} pkt"
