@@ -4,7 +4,7 @@ import { SharedTricksterFaces } from "@zoonk/ui/components/shared-trickster-face
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { LineDrawings } from "../_components/lesson-icon";
+import { LineDrawings } from "../_components/lesson-icon-drawing";
 import { LessonPicture } from "../_components/lesson-picture";
 import {
   LIST_ROW_CLASS,
