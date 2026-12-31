@@ -11,6 +11,7 @@ import { askSchoolNow } from "../access/run-school-capability";
 import { shaped } from "../access/shaped";
 import { readCourseHome } from "../courses/find-course";
 import { isCourseOf } from "../courses/followed-course";
+import { oweSchoolWork } from "../due/school-due";
 import { answerLesson } from "./answer-given-lesson";
 import { lessonAnswerInput, lessonAnswerOutput, loadAnsweredScreen } from "./answer-lesson";
 import { findClassCourse, readOpenLessons } from "./class-course";
@@ -60,7 +61,17 @@ export const startLesson = defineSchoolChange({
       return refuse("notForYou");
     }
 
-    const { lesson, rows } = loaded;
+    const { lesson, rows, path } = loaded;
+
+    if (path) {
+      const index = path.lessons.findIndex((one) => one.id === lesson.id);
+      const ahead = path.lessons[index + 1];
+
+      if (index !== -1 && ahead && !ahead.ready) {
+        await oweSchoolWork(db, { dueAt: now, kind: "writeLanguageLesson", rowId: ahead.id });
+      }
+    }
+
     const run = await toGivenRun({ ...started, lesson, rows });
     return { after: {}, before: null, output: { clockId: started.clockId, run } };
   },
@@ -233,7 +244,7 @@ export const finishLesson = defineSchoolChange({
     finished: z.object(finishedLessonFields).nullable(),
   }),
   run: async (
-    { db, loaded, now },
+    { db, loaded, now, school },
     { skippedWritingStepIds, unplayableStepIds, workId, ...given },
   ) => {
     const outcome = loaded
@@ -243,6 +254,7 @@ export const finishLesson = defineSchoolChange({
           now,
           screens: loaded,
           skippedWritingStepIds,
+          timeZone: school.timeZone,
           unplayableStepIds,
           workId,
         })

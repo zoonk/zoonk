@@ -9,6 +9,7 @@ import { httpStatus } from "@zoonk/utils/http-status";
 import { MaximizeIcon, WifiOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
+import { ClassCircle } from "../look/class-circle";
 import { BoardCode } from "./board-code";
 import { RoomBoardView } from "./room-board";
 
@@ -97,17 +98,13 @@ function useBoard(code: string): { isCutOff: boolean; state: State } {
   return { isCutOff: misses >= MISSES_TO_SAY, state };
 }
 
+/** Until the teacher shows something, only whose it is. */
 function WaitingBoard({ className }: { className: string }) {
-  const t = useExtracted();
-
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-      <h1 className="text-[max(2.5rem,7cqw)] leading-none font-semibold tracking-tight">
-        {className}
+    <main className="grid min-h-dvh place-items-center">
+      <h1>
+        <ClassCircle name={className} size="max(14rem, 24cqw)" />
       </h1>
-      <p className="text-muted-foreground text-[max(1.125rem,2.2cqw)]" role="status">
-        {t("The first question shows up here.")}
-      </p>
     </main>
   );
 }

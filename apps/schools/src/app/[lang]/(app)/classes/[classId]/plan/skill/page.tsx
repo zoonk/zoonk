@@ -39,7 +39,6 @@ async function SkillPlan({ params, searchParams }: Props) {
     href:
       plan && (plan.isWritten || !practice)
         ? getNewPlanPath({
-            again: plan.wasTaught,
             gradeKey: plan.gradeKey,
             itemId: plan.itemId,
             subjectId: classSubjectId,

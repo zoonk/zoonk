@@ -1,11 +1,12 @@
 "use client";
 
-import { Face } from "@/components/class/face";
+import { Pager } from "@/components/look/pager";
 import { saveCommentAction } from "@/lib/marks-actions";
-import { getGradesPath } from "@/lib/school-paths";
+import { getReportsPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type ClassReports } from "@zoonk/core/schools/marks/get-marks";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
@@ -35,7 +36,7 @@ function ReportBar({
 }: {
   canDraft: boolean;
   /** Where Done goes, once every student has their words. */
-  exit: ReturnType<typeof getGradesPath> | null;
+  exit: ReturnType<typeof getReportsPath> | null;
   isAsking: boolean;
   isDraft: boolean;
   isKept: boolean;
@@ -105,13 +106,15 @@ function ReportBar({
  */
 export function ReportsScreen({
   reports,
+  first,
   title,
 }: {
+  first: string;
   reports: ClassReports;
   title: React.ReactNode;
 }) {
   const t = useExtracted();
-  const { canDraft, classId, className, classSubjectId, mayWrite, students, termKey } = reports;
+  const { canDraft, classId, classSubjectId, mayWrite, students, termKey } = reports;
   const { ask, drafts, isAsking, keep } = useDrafts(reports);
 
   const { change, pending } = useChange({
@@ -126,7 +129,9 @@ export function ReportsScreen({
   const [index, setIndex] = useState(() =>
     Math.max(
       0,
-      students.findIndex(({ state }) => state !== "done"),
+      students.findIndex(({ state, enrollmentId }) =>
+        first === "all" ? state !== "done" : enrollmentId === first,
+      ),
     ),
   );
 
@@ -140,8 +145,8 @@ export function ReportsScreen({
   const isEveryoneDone = students.every(({ enrollmentId }) => isDone(enrollmentId));
 
   const back = {
-    href: getGradesPath({ classId, subjectId: classSubjectId, termKey }),
-    label: className,
+    href: getReportsPath({ classId, subjectId: classSubjectId, termKey }),
+    label: t("Report cards"),
   };
 
   const type = (id: string, words: string | null) =>
@@ -215,13 +220,20 @@ export function ReportsScreen({
         }))}
       >
         <div className="flex items-center gap-3.5">
-          <Face className="size-11 text-sm" initials={student.name.initials} />
+          <PersonFace
+            isNamed
+            size={44}
+            person={{ id: student.enrollmentId, name: student.name.full }}
+          />
           <h2 className="min-w-0 truncate text-xl font-semibold tracking-[-0.02em]">
             {student.name.full}
           </h2>
-          <span className="text-muted-foreground ms-auto font-mono text-sm tabular-nums lg:hidden">
-            {`${index + 1}/${students.length}`}
-          </span>
+          <Pager
+            className="ms-auto"
+            current={index + 1}
+            of={students.length}
+            open={{ onClick: () => setIndex((index + 1) % students.length) }}
+          />
         </div>
         {isWriting ? (
           <div

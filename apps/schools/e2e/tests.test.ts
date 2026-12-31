@@ -12,13 +12,18 @@ const QUESTIONS = [
 
 /** A new test with two questions of the teacher's own, the first answer of each the right one. */
 async function writeTest(page: Page, { classId }: { classId: string }): Promise<string> {
-  await page.goto(`/classes/${classId}/give`);
-  await page.getByRole("button", { exact: true, name: "New test" }).click();
+  await page.goto(`/classes/${classId}/give?make=test`);
+  await page.getByRole("button", { name: "Your own questions" }).click();
 
-  for (const { answers, text } of QUESTIONS) {
+  for (const [index, { answers, text }] of QUESTIONS.entries()) {
     /* oxlint-disable no-await-in-loop -- A teacher writes one question after another. */
-    await page.getByRole("button", { exact: true, name: "Add a question" }).click();
-    await page.getByRole("button", { name: "Write your own" }).click();
+    if (index === 0) {
+      await page.getByRole("button", { name: "Write a question" }).click();
+    } else {
+      await page.getByRole("button", { exact: true, name: "Add a question" }).click();
+      await page.getByRole("button", { name: "Write your own" }).click();
+    }
+
     await page.getByRole("textbox", { exact: true, name: "Your own question" }).fill(text);
     await page.getByRole("textbox", { name: "Answer A" }).fill(answers[0] ?? "");
     await page.getByRole("textbox", { name: "Answer B" }).fill(answers[1] ?? "");
@@ -103,10 +108,10 @@ test("a student's answers outlive a lost connection, a closed page and a session
   const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
   const assignmentId = await writeTest(page, { classId });
 
-  await page.getByRole("radio", { name: "On screens" }).click();
-  await page.getByRole("button", { exact: true, name: "Give it" }).click();
+  await page.getByRole("radio", { name: "On their screens" }).click();
+  await page.getByRole("button", { name: "Give it to 6A" }).click();
 
-  await expect(page.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Give it to 6A" })).toBeHidden();
 
   const tablet = await browser.newContext({ baseURL });
   const personId = enrollments[0]?.personId ?? "";

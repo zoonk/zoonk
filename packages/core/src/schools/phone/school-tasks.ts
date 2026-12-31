@@ -19,6 +19,7 @@ import {
   signInWithScan,
   signOutEverywhere,
 } from "../keys/sign-in-tasks";
+import { sendSpokenLine } from "../language/say-line";
 import { hearMyAnswer, sendAnswerFile } from "../messages/message-tasks";
 import { sendPieceOfVoice } from "../reading/hear-piece";
 import { openRoom, openTestRoom } from "../room/get-room";
@@ -61,6 +62,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   sendAnswerFile,
   sendBoardPhoto,
   sendPieceOfVoice,
+  sendSpokenLine,
   sendTestSheet,
   sendWorkFile,
   signInFamily,

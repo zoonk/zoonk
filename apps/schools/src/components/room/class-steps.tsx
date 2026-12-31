@@ -6,7 +6,6 @@ import { type RoomBoard } from "@zoonk/core/schools/room/board";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Volume2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -23,12 +22,13 @@ export function ClassSteps({
   heard,
   className,
   classSubjectId,
-  doneHref,
   exitHref,
   label,
   length,
   onAt,
+  onDone,
   reveal = null,
+  secondary,
   wish,
 }: {
   at: number;
@@ -40,18 +40,20 @@ export function ClassSteps({
   heard?: { onAgain: () => void; said: number };
   className: string;
   classSubjectId: string;
-  doneHref: Parameters<ReturnType<typeof useRouter>["push"]>[0];
   exitHref: string;
   label: string;
   length: number;
   onAt: (at: number) => void;
+  /** After the last step. */
+  onDone: () => void;
   /** What there still is to show on this step before the next one. Null when all of it was. */
   reveal?: { name: string; onPress: () => void } | null;
+  /** The teacher's own, before the buttons that move the class, such as what to say. */
+  secondary?: React.ReactNode;
   /** The same step, as a board elsewhere asks for it. */
   wish: BoardWish;
 }) {
   const t = useExtracted();
-  const router = useRouter();
   const [code, setCode] = useState<string | null>(null);
   const [isBoardHere, setIsBoardHere] = useState(false);
   const isLast = at === length - 1;
@@ -76,9 +78,7 @@ export function ClassSteps({
       <Button disabled={at === 0} onClick={() => onAt(at - 1)} size="xl" variant="outline">
         <TaskActionLabel>{t("Back")}</TaskActionLabel>
       </Button>
-      <EnterButton
-        onClick={reveal?.onPress ?? (() => (isLast ? router.push(doneHref) : onAt(at + 1)))}
-      >
+      <EnterButton onClick={reveal?.onPress ?? (() => (isLast ? onDone() : onAt(at + 1)))}>
         <TaskActionLabel>{reveal?.name ?? next}</TaskActionLabel>
       </EnterButton>
     </>
@@ -119,7 +119,7 @@ export function ClassSteps({
   return (
     <TaskFrame
       exitHref={exitHref}
-      footer={<TaskActions>{actions}</TaskActions>}
+      footer={<TaskActions secondary={secondary}>{actions}</TaskActions>}
       headerEnd={
         <OpenBoard
           classSubjectId={classSubjectId}

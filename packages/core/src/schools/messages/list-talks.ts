@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, desc, max, tables } from "@zoonk/db";
+import { type Filter, type Guardian, asc, desc, max, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
@@ -48,6 +48,8 @@ const talkSchema = z.object({
   language: z.string(),
   /** The other person. Null for the school itself, and for many at once. */
   name: z.string().nullable(),
+  /** Who they are to the first child it's about, such as `mother`. Null for whoever isn't their family. */
+  relation: z.string().nullable(),
   schoolId: z.string(),
   /** The other person's id. */
   withId: z.string().nullable(),
@@ -64,12 +66,14 @@ type Conversation = {
 };
 
 function toListed({
+  guardians,
   names,
   now,
   own,
   school,
   talk,
 }: {
+  guardians: readonly Pick<Guardian, "adultId" | "childId" | "relation">[];
   names: ReadonlyMap<string, string>;
   now: Date;
   own: ReadonlySet<string>;
@@ -114,6 +118,10 @@ function toListed({
     isNew: talk.isNew,
     language: composed.language,
     name: other && getFullName(other),
+    relation:
+      guardians.find(
+        ({ adultId, childId }) => adultId === other?.id && childId === talk.row.childIds[0],
+      )?.relation ?? null,
     schoolId: school.id,
     withId: other?.id ?? null,
     words: (
@@ -149,6 +157,7 @@ async function listLetters({ personIds, reach }: Mine): Promise<ListedTalk[]> {
       isNew: false,
       language,
       name: null,
+      relation: null,
       schoolId,
       withId: null,
       words: words.slice(0, PREVIEW),
@@ -242,11 +251,16 @@ export const listTalks = defineSchoolList({
 
     const names = mapFirstNames(children);
 
+    const guardians = await reach.guardians.findMany({
+      columns: { adultId: true, childId: true, relation: true },
+      where: { childId: { in: children.map(({ id }) => id) } },
+    });
+
     const own = new Set(personIds);
 
     const listed = talks.flatMap((talk) => {
       const school = schools.find(({ id }) => id === talk.row.schoolId);
-      return school ? [toListed({ names, now, own, school, talk })] : [];
+      return school ? [toListed({ guardians, names, now, own, school, talk })] : [];
     });
 
     return [...letters, ...listed].toSorted((a, b) => b.at.localeCompare(a.at));

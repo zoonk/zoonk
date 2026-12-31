@@ -1,9 +1,11 @@
 "use client";
 
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { ArrowUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Face } from "../class/face";
+
+const FACE = 48;
 
 /** Faces in rows, each as wide as a first name needs. */
 export function WriterFaces({ children }: React.PropsWithChildren) {
@@ -14,11 +16,13 @@ export function WriterFaces({ children }: React.PropsWithChildren) {
 export function WriterFace({
   href,
   isUp,
-  name: { full, initials, short },
+  name: { full, short },
+  personId,
 }: {
   href: string;
   isUp: boolean;
-  name: { full: string; initials: string; short: string };
+  name: { full: string; short: string };
+  personId: string;
 }) {
   const t = useExtracted();
 
@@ -29,10 +33,10 @@ export function WriterFace({
         href={href}
       >
         <span className="relative">
-          <Face className="size-11 text-sm" initials={initials} />
+          <PersonFace isNamed person={{ id: personId, name: full }} size={FACE} />
           {isUp && (
-            <span className="bg-background absolute -inset-e-1 -top-1 rounded-full">
-              <ArrowUpIcon aria-hidden="true" className="text-success size-4" />
+            <span className="bg-success ring-background absolute -inset-e-1 -top-1 grid size-5 place-items-center rounded-full ring-2 forced-color-adjust-none">
+              <ArrowUpIcon aria-hidden="true" className="text-background size-3" strokeWidth={3} />
             </span>
           )}
         </span>

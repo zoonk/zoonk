@@ -1,15 +1,15 @@
 "use client";
 
-import { canSearch } from "@/lib/can-open";
+import { canUseLibrary, onlySeesMoney, runsSchool } from "@/lib/can-open";
 import { pickByChild } from "@/lib/pick-by-child";
-import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
-import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import {
   BookOpenIcon,
   ChartColumnIcon,
+  LibraryIcon,
   MessageCircleIcon,
   PresentationIcon,
   SunIcon,
@@ -26,60 +26,25 @@ export type SchoolMenu = {
   hasResults?: boolean;
   /** Our team offers teachers a course in this language. */
   hasTraining?: boolean;
-  /** A teacher alone, whose classes hold everyone and everything there is. */
-  isAlone?: boolean;
   isStudent?: boolean;
+  /** What a school is decides its menu: a teacher alone has no staff, and a town has schools. */
+  kind?: MySchool["kind"];
   /** What a student's own marks are called here, where they have no lessons and so no subjects to find them in. */
   myMarks?: string;
-  /** A town's office, whose Today is its schools. Classes are each school's. */
-  isTown?: boolean;
+  /** A teacher's only class, which "Classes" opens. */
+  onlyClassId?: string;
 };
 
 const NOWHERE: SchoolAreas = {};
 
-/**
- * A phone fits five. Search is one of them, and finds a person or a topic sooner than their pages, so those are the
- * ones that go behind More. Without messages there's room for one: what a teacher alone takes to class, or what a
- * town's office comes for.
- */
-function pickTabs({
-  areas,
-  hasLibrary,
-  hasMessages,
-  hasResults,
-}: {
-  areas: SchoolAreas;
-  hasLibrary: boolean;
-  hasMessages: boolean;
-  hasResults: boolean;
-}) {
-  const isLong = hasResults || (areas.people === "change" && areas.teaching === "change");
-
-  return {
-    library: !isLong || !hasMessages,
-    people: !isLong,
-    results: !hasMessages && !hasLibrary,
-  };
-}
-
-/** Everyone has Today. The rest is what this person may open at the school the menu shows. */
-export function useSchoolPlaces({
-  areas = NOWHERE,
-  hasLessons = false,
-  hasMessages = false,
-  hasResults = false,
-  isAlone = false,
-  isStudent = false,
+function useStudentPlaces({
+  hasLessons,
+  isStudent,
   myMarks,
-  isTown = false,
-}: SchoolMenu): FramePlace[] {
+}: Pick<SchoolMenu, "hasLessons" | "isStudent" | "myMarks">): (FramePlace | undefined)[] {
   const t = useExtracted();
 
-  const hasLibrary = hasLessons && areas.teaching === "change";
-  const { library, people, results } = pickTabs({ areas, hasLibrary, hasMessages, hasResults });
-
-  const places: (FramePlace | undefined)[] = [
-    { covers: ["/schools"], href: "/today", icon: SunIcon, label: t("Today"), tab: true },
+  return [
     myMarks ? { href: "/my-marks", icon: ChartColumnIcon, label: myMarks, tab: true } : undefined,
     isStudent && hasLessons
       ? {
@@ -90,46 +55,80 @@ export function useSchoolPlaces({
           tab: true,
         }
       : undefined,
-    areas.classes && !isTown
+  ];
+}
+
+/**
+ * Four at most, the same on a computer and a phone. What isn't a tab is under the face on a phone. Whoever only pays has
+ * the bill and nothing around it.
+ */
+export function useSchoolPlaces({
+  areas = NOWHERE,
+  hasLessons = false,
+  hasMessages = false,
+  hasResults = false,
+  isStudent = false,
+  kind = "school",
+  myMarks,
+  onlyClassId,
+}: SchoolMenu): FramePlace[] {
+  const t = useExtracted();
+  const studentPlaces = useStudentPlaces({ hasLessons, isStudent, myMarks });
+
+  if (onlySeesMoney(areas)) {
+    return [];
+  }
+
+  const isLeader = runsSchool(areas, { kind });
+
+  const library = canUseLibrary(areas, { hasLessons })
+    ? {
+        href: "/library",
+        icon: LibraryIcon,
+        label: t({ description: "A school's official topics.", message: "Library" }),
+        tab: !isLeader,
+      }
+    : undefined;
+
+  const places: (FramePlace | undefined)[] = [
+    { covers: ["/schools"], href: "/today", icon: SunIcon, label: t("Today"), tab: true },
+    ...studentPlaces,
+    isLeader
       ? {
-          href: "/classes",
+          covers: ["/classes"],
+          href: "/people",
+          icon: UsersIcon,
+          label: t({
+            description:
+              "[menu] Everybody in the school: its classes, students, families and staff.",
+            id: "wholeSchool",
+            message: "School",
+          }),
+          tab: true,
+        }
+      : undefined,
+    areas.classes && !isLeader && kind !== "network"
+      ? {
+          covers: ["/classes"],
+          href: onlyClassId ? `/classes/${onlyClassId}` : "/classes",
           icon: PresentationIcon,
           label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
           tab: true,
         }
       : undefined,
-    hasLibrary
-      ? {
-          href: "/library",
-          icon: BookOpenIcon,
-          label: t({ description: "A school's official topics.", message: "Library" }),
-          tab: library,
-        }
-      : undefined,
+    isLeader ? undefined : library,
     hasMessages
       ? { href: "/messages", icon: MessageCircleIcon, label: t("Messages"), tab: true }
       : undefined,
-    // A teacher finds their own students in their classes.
-    areas.people === "change" && !isAlone
-      ? {
-          href: "/people",
-          icon: UsersIcon,
-          label: t({
-            description: "[school] A school's students, families and staff.",
-            id: "schoolPeople",
-            message: "People",
-          }),
-          tab: people,
-        }
-      : undefined,
-    hasResults && !isAlone
+    hasResults && kind !== "solo"
       ? {
           href: "/results",
           icon: ChartColumnIcon,
           label: t({ description: "How the whole school is doing.", message: "Results" }),
-          tab: results,
+          tab: true,
         }
       : undefined,
+    isLeader ? library : undefined,
   ];
 
   return places.filter((place) => place !== undefined);
@@ -173,9 +172,8 @@ function TabPlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | nu
   return (
     <PlaceTabBar
       label={useNavigationLabel()}
-      onSearch={canSearch(menu) ? openCommandPalette : undefined}
       pathname={pathname}
-      places={useSchoolPlaces(menu)}
+      places={useSchoolPlaces(menu).filter(({ tab }) => tab)}
     />
   );
 }

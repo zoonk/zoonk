@@ -1,3 +1,4 @@
+import { type ContentStage } from "@zoonk/db/enums";
 import { countReadingLessons } from "@zoonk/utils/reading-lessons";
 
 export const READING_IDENTITY_PREFIX = "alphabet:";
@@ -16,28 +17,32 @@ export function isReadingLesson({ identityKey }: { identityKey: string }): boole
  */
 export function getReadingLessonKey({
   number,
+  stage,
   targetLanguage,
 }: {
   number: number;
+  stage?: ContentStage | null;
   targetLanguage: string;
 }): string {
   const { language, script } = new Intl.Locale(targetLanguage).maximize();
-  return `${READING_IDENTITY_PREFIX}${language}-${script}:${number}`;
+  return `${READING_IDENTITY_PREFIX}${stage ? `${stage}:` : ""}${language}-${script}:${number}`;
 }
 
 /** A chapter's own reading lesson, by its place in the band; null past the script's last one. */
 export function getChapterReadingKey({
   language,
   position,
+  stage,
   targetLanguage,
 }: {
   language: string;
   position: number;
+  stage?: ContentStage | null;
   targetLanguage: string;
 }): string | null {
   const number = position + 1;
 
   return number <= countReadingLessons({ readerLanguage: language, targetLanguage })
-    ? getReadingLessonKey({ number, targetLanguage })
+    ? getReadingLessonKey({ number, stage, targetLanguage })
     : null;
 }

@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { type Curriculum, type CurriculumFramework, type CurriculumItem } from "../curriculum";
-import titles from "./bncc-titles.json" with { type: "json" };
+import bnccNames from "./bncc-names.json" with { type: "json" };
+
+/** By code: our title and its picture. */
+const names = z.record(z.string(), z.tuple([z.string(), z.string()])).parse(bnccNames);
 
 const named = z.object({ id: z.string(), nome: z.string() });
 const statement = z.object({ codigo: z.string(), texto: z.string() });
@@ -145,13 +148,10 @@ function buildItems({
         ],
   );
 
-  const items = leaves.map((leaf) => ({
-    ...shared,
-    ...leaf,
-    id: leaf.code,
-    shortTitle: find(titles, leaf.code),
-    teachable: true,
-  }));
+  const items = leaves.map((leaf) => {
+    const [shortTitle, picture] = find(names, leaf.code);
+    return { ...shared, ...leaf, id: leaf.code, picture, shortTitle, teachable: true };
+  });
 
   return [...parents, ...items].map((item, order) => ({ ...item, order }));
 }

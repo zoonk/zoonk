@@ -13,7 +13,7 @@ type Props = PageProps<"/[lang]/setup/[schoolId]/people">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Bring your students") };
+  return { title: t("Where are your classes now?") };
 }
 
 /** "6º ano A": of the grade in the middle, whose lessons most people picture. Where there's only one, it says nothing. */
@@ -45,7 +45,7 @@ export default async function BringPeoplePage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <StepPage title={t("Bring your students")}>
+        <StepPage title={t("Where are your classes now?")}>
           <ListSkeleton rows={4} />
         </StepPage>
       }

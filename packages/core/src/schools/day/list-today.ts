@@ -1,12 +1,11 @@
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
-import { toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolList } from "../access/define-school-capability";
 import { takesBoardPhotos } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { nameCoursesOf } from "../classes/name-courses";
-import { listItemNames } from "../library/shared-items";
+import { nameItems } from "../library/name-items";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema } from "../teaching/class-state";
@@ -142,7 +141,7 @@ async function nameDay(today: Today): Promise<Today> {
   const planned = [...meetings, ...(next ? [next] : [])].flatMap(({ plans }) => plans);
 
   const [names, subjects, works] = await Promise.all([
-    listItemNames(toIdKey(planned.map(({ itemId }) => itemId))),
+    nameItems(planned.map(({ itemId }) => itemId)),
     nameCoursesOf(classes.flatMap((one) => one.subjects)),
     nameLessons(toCheck.flatMap(({ work }) => work ?? [])),
   ]);

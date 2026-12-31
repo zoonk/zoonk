@@ -30,7 +30,7 @@ export function StudentSignInForm({
   return (
     <ListGroup>
       <SelectRow
-        description={t("Older students type the code on their card.")}
+        description={t("Other students use a card code or their own email.")}
         label={t("Log in with pictures up to")}
         onChange={(next) =>
           change(() => changeSignInSettingsAction({ picturesUpTo: next || null, schoolId }), {

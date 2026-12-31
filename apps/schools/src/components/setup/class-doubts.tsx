@@ -128,7 +128,7 @@ export function ClassDoubts({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Which grade are these classes?")}</PageSectionTitle>
+      <PageSectionTitle>{t("Which grade is this class?")}</PageSectionTitle>
       <ListGroup>
         {classes.map((doubt) => (
           <ClassRow doubt={doubt} key={doubt.key} {...shared} />

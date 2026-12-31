@@ -3,9 +3,14 @@
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
 import { type SayingView } from "@zoonk/core/profile/sayings/saying-contract";
+import {
+  LIST_DETAIL_GRID_CLASS,
+  SIDE_DETAIL_PANE_CLASS,
+} from "@zoonk/learn/_components/side-detail";
 import { isFocusLost } from "@zoonk/learn/_utils/is-focus-lost";
 import { useSideColumn } from "@zoonk/learn/_utils/use-side-column";
 import { AboutYouScreen } from "@zoonk/learn/profile-questions/about-you-screen";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { createContext, use, useCallback, useLayoutEffect, useRef } from "react";
 import { ListDetailSplit } from "../components/learn/list-detail-split";
@@ -50,6 +55,16 @@ export function useFocusQuestionThatReplaced(question: string) {
   }, [question, show]);
 }
 
+/** A tab of settings, from `xl`, whose detail is one form. */
+const TAB_CLASSES = {
+  detail: cn(
+    "contents not-in-data-signed-in:peer-data-list-alone:hidden max-xl:peer-data-list-alone:hidden",
+    SIDE_DETAIL_PANE_CLASS,
+  ),
+  grid: LIST_DETAIL_GRID_CLASS,
+  list: "hidden peer-data-list-alone:contents xl:in-data-signed-in:contents",
+} as const;
+
 /**
  * The questions are a list, and where a detail has a pane (`ListDetailSplit`) the open one
  * is beside it. Anywhere else the list is the page and a picked question takes its place.
@@ -71,7 +86,7 @@ export function AboutYouSplit({
 
   return (
     <ShowQuestionContext value={show}>
-      <ListDetailSplit kind="tab" list={list}>
+      <ListDetailSplit classes={TAB_CLASSES} list={list}>
         {children}
       </ListDetailSplit>
     </ShowQuestionContext>

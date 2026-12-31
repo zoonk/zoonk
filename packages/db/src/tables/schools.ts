@@ -25,6 +25,7 @@ import {
   assignmentKind,
   attendanceMeaning,
   buddyKind,
+  cefrLevel,
   classSessionState,
   contactChannel,
   contentStage,
@@ -775,6 +776,79 @@ export const studentEmails = pgTable.withRLS(
 );
 export type StudentEmail = typeof studentEmails.$inferSelect;
 
+export const studentCourses = pgTable.withRLS(
+  "student_courses",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    personId: uuid("person_id").notNull(),
+    courseId: uuid("course_id").notNull(),
+    chapterId: uuid("chapter_id"),
+    level: cefrLevel(),
+    check: jsonb(),
+    movedById: uuid("moved_by_id"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId, t.personId],
+      foreignColumns: [schoolPeople.schoolId, schoolPeople.id],
+      name: "student_courses_school_id_person_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("student_courses_person_id_course_id_key").on(t.personId, t.courseId),
+  ],
+);
+export type StudentCourse = typeof studentCourses.$inferSelect;
+
+export const studentWords = pgTable.withRLS(
+  "student_words",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    personId: uuid("person_id").notNull(),
+    wordId: uuid("word_id").notNull(),
+    text: text().notNull(),
+    language: varchar({ length: 10 }).notNull(),
+    learnedAt: timestamp("learned_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    stage: smallint().default(0).notNull(),
+    dueOn: date("due_on", { mode: "date" }),
+    recalledOn: date("recalled_on", { mode: "date" }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId, t.personId],
+      foreignColumns: [schoolPeople.schoolId, schoolPeople.id],
+      name: "student_words_school_id_person_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("student_words_person_id_word_id_key").on(t.personId, t.wordId),
+    index("student_words_person_id_language_due_on_idx").on(t.personId, t.language, t.dueOn),
+  ],
+);
+export type StudentWord = typeof studentWords.$inferSelect;
+
 /** Today's answer for one purpose. The earlier ones are in the history. */
 export const schoolConsents = pgTable.withRLS(
   "school_consents",
@@ -1042,6 +1116,7 @@ export const classSubjects = pgTable.withRLS(
     grades: jsonb().default([]).notNull(),
     /** A student may open lessons the class hasn't reached. */
     mayGoAhead: boolean("may_go_ahead").default(false).notNull(),
+    weekly: jsonb().default([]).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -2345,6 +2420,8 @@ export const curriculumItems = pgTable.withRLS(
     text: text().notNull(),
     /** Ours, so it can always be shown. */
     shortTitle: text("short_title"),
+    /** The library's picture (`lessonIcons.name`) it wears until a lesson of its own has one. */
+    picture: text(),
     /** The publisher's word for this kind of item. */
     kind: text().notNull(),
     parentId: uuid("parent_id"),

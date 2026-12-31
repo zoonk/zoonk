@@ -7,6 +7,7 @@ import { curriculumFrameworkSchema, curriculumItemSchema } from "./curriculum";
 import { type LoadedCurriculum, loadCurriculum } from "./load-curriculum";
 import { readLearningCommons } from "./sources/learning-commons";
 import { readSaeb } from "./sources/saeb";
+import { addTopicNames, topicNamesSchema } from "./sources/topic-names";
 
 export const CURRICULUM_SOURCES = ["bncc", "saeb", "learning-commons"] as const;
 export type CurriculumSource = (typeof CURRICULUM_SOURCES)[number];
@@ -53,7 +54,12 @@ async function* readSource({
   } else if (source === "saeb") {
     yield readSaeb();
   } else if (openLines) {
-    yield* readLearningCommons({ openLines });
+    const { default: file } = await import("./sources/us-topic-names.json");
+    const names = topicNamesSchema.parse(file);
+
+    for await (const curriculum of readLearningCommons({ openLines })) {
+      yield addTopicNames(curriculum, names);
+    }
   }
 }
 

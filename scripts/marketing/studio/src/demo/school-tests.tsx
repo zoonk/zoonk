@@ -76,6 +76,7 @@ export function TestResults() {
           offersCards: false,
           questions: [
             {
+              blanks: 0,
               choices: TALLY.map(({ share, ...choice }) => ({
                 ...choice,
                 text: format.number(share, { style: "percent" }),

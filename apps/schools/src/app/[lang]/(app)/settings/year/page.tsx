@@ -16,7 +16,7 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "The months a school teaches in.", message: "School year" }) };
+  return { title: t({ description: "The months a school teaches in.", message: "Year" }) };
 }
 
 type Search = Pick<PageProps<"/[lang]/settings/year">, "searchParams">;
@@ -95,7 +95,7 @@ export default async function SchoolYearPage({ searchParams }: PageProps<"/[lang
           <AddDaysAction searchParams={searchParams} size={size} />
         </Suspense>
       )}
-      title={t({ description: "The months a school teaches in.", message: "School year" })}
+      title={t({ description: "The months a school teaches in.", message: "Year" })}
       wide
     >
       <Suspense fallback={<YearScreenSkeleton />}>

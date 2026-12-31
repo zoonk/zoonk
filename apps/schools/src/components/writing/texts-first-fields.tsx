@@ -55,7 +55,8 @@ function OneText({
   text: GivenFirst;
 }) {
   const t = useExtracted();
-  const [isChanging, setIsChanging] = useState(false);
+  // One just added has nothing to show yet.
+  const [isChanging, setIsChanging] = useState(text.text === "");
 
   const remove = (
     <Button

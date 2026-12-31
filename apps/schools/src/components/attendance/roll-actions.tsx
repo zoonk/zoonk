@@ -1,18 +1,20 @@
 "use client";
 
+import { type RollFrom } from "@/lib/school-paths";
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
 import { Button } from "@zoonk/ui/components/button";
 import { ScanLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { AttendanceDay } from "./attendance-day";
-import { ClassAlerts } from "./class-alerts";
+import { RollWhen } from "./roll-when";
 
-/** What ends the bar of a class's attendance: what to know about its students, its cards, and another day. */
+/** What ends the bar of a class's attendance: its cards, and which class, day and time it is. */
 export function RollActions({
+  from,
   isKept,
   onCards,
   roll,
 }: {
+  from: RollFrom;
   /** Drawn from what this phone kept, so only today is there. */
   isKept: boolean;
   /** Null where there are no cards to read, or they're being read. */
@@ -23,7 +25,6 @@ export function RollActions({
 
   return (
     <>
-      {roll.isOpen && <ClassAlerts students={roll.students} />}
       {onCards && (
         <Button onClick={onCards} size="bar" variant="outline">
           <ScanLineIcon aria-hidden="true" />
@@ -35,14 +36,7 @@ export function RollActions({
           </span>
         </Button>
       )}
-      {!isKept && (
-        <AttendanceDay
-          classId={roll.classId}
-          day={roll.day}
-          today={roll.today}
-          yearStarts={roll.yearStarts}
-        />
-      )}
+      <RollWhen from={from} isKept={isKept} roll={roll} />
     </>
   );
 }

@@ -23,6 +23,7 @@ function readOne(value: string | string[] | undefined): string | undefined {
 async function Attendance({ params, searchParams }: Props) {
   const [t, { classId }, query] = await Promise.all([getExtracted(), params, searchParams]);
   const day = readOne(query.day);
+  const from = readOne(query.from) === "class" ? "class" : "today";
   const slot = Number(readOne(query.slot)) || undefined;
 
   if (!isUuid(classId)) {
@@ -33,7 +34,9 @@ async function Attendance({ params, searchParams }: Props) {
 
   if (answer.status === "signedOut") {
     return (
-      <SignInGate next={day ? getRollPath({ classId, day, slot }) : getAttendancePath(classId)} />
+      <SignInGate
+        next={day ? getRollPath({ classId, day, from, slot }) : getAttendancePath(classId, from)}
+      />
     );
   }
 
@@ -46,10 +49,11 @@ async function Attendance({ params, searchParams }: Props) {
   return (
     <AttendanceClient
       back={
-        roll.day === roll.today
+        from === "today" && roll.day === roll.today
           ? { href: "/today", label: t("Today") }
           : { href: getClassPath(classId), label: roll.className }
       }
+      from={from}
       // Another class or lesson starts with none of the last one's taps.
       key={`${classId}:${roll.day}:${roll.slot?.slot}`}
       roll={roll}

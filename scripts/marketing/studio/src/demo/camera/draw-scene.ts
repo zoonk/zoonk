@@ -138,10 +138,12 @@ export function drawFilledSheet({
         page: 1,
         rows: page.bubbles.map(({ bubbles, number }) => ({
           answer: picked[number - 1] ?? null,
-          bubbles: bubbles.map((bubble) => toFrame(bubble)),
+          bubbles: bubbles.map((bubble, choice) => ({
+            ...toFrame(bubble),
+            darkness: choice === picked[number - 1] ? 1 : 0,
+          })),
           isDoubtful: false,
           number,
-          piece: "",
         })),
         sheet: 4,
         variant: "A",

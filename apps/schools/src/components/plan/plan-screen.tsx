@@ -1,289 +1,283 @@
 "use client";
 
-import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PrinterIcon } from "lucide-react";
+import { PrinterIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { OfficialCredit, OfficialText } from "../library/official-text";
-import { BringList } from "./bring-list";
-import { ChangeIt } from "./change-it";
-import { CreateLesson } from "./create-lesson";
+import { getKindPicture } from "../look/kind-stickers";
+import { TopicPicture } from "../look/picture";
+import { ThingHead } from "../look/thing-head";
+import { BringRow } from "./bring-row";
+import { ChangeSheet } from "./change-sheet";
+import { MakingPlan, WaitLine } from "./making-plan";
 import { NewerNotice } from "./newer-notice";
-import { NotWritten } from "./not-written";
-import { EditOwnLinks, StepOwnLinks } from "./own-links";
-import { OwnVersion } from "./own-version";
-import { PickTime, useTimeName } from "./pick-time";
+import { OwnWords } from "./own-words";
+import { PickTime } from "./pick-time";
 import { PlanBar } from "./plan-bar";
+import { PlanLine } from "./plan-line";
 import { PlanMenu } from "./plan-menu";
-import { type PlanView, getLength, isToCreate } from "./plan-parts";
+import { type PlanContent, type PlanView, getLength, isSentBack, isToRead } from "./plan-parts";
+import { PlanSteps } from "./plan-steps";
 import { PrintPlan } from "./print-plan";
-import { ReviewWords } from "./review-words";
-import { useStepLinks } from "./step-links";
-import { StepList } from "./step-list";
+import { ReviewTalk } from "./review-talk";
+import { StepSheet } from "./step-sheet";
 import { type PlanActions, usePlanActions } from "./use-plan-actions";
-import { usePlanLinks } from "./use-plan-links";
+import { WordsSheet } from "./words-sheet";
 
-/** Changing it in the teacher's words, for whoever may and whose school lets them ask AI. */
-function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
+type Open = "change" | "time" | "words" | { step: number };
+
+/** What the teacher asked for last, and the way back from it. */
+function LastChange({ actions, view: { page, seen } }: { actions: PlanActions; view: PlanView }) {
   const t = useExtracted();
-  const { draft, page, schoolClass, seen } = view;
-  const at = seen ?? actions.time;
-  const lasts = getLength(at);
-  const isTooLong = lasts !== null && page.content !== null && page.content.minutes > lasts;
+  const gone = page.changes?.gone ?? [];
 
-  const mayAsk = draft
-    ? at !== null && schoolClass.asksAi
-    : Boolean(seen?.may.askAi) && !seen?.may.read;
-
-  const again = draft?.isAgain ? t("Another activity") : null;
+  if (!seen.undoes || !seen.may.change) {
+    return null;
+  }
 
   return (
-    mayAsk && (
-      <ChangeIt
-        busy={actions.busyWith === "ask"}
-        key={seen?.revision}
-        onChange={actions.ask}
-        onUndo={seen?.undoes ? actions.undo : null}
-        said={seen?.said ?? null}
-        suggested={
-          isTooLong ? t("I only have {minutes, number} minutes", { minutes: lasts }) : again
-        }
-      />
-    )
-  );
-}
-
-/** With none of our plans, a class is its topic, as the curriculum says it. */
-function PlannedTopic({ item: { code, language, title } }: Pick<PlanView["page"], "item">) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-reading">
-        <ItemLine locale={language} text={title} />
-      </p>
-      {code && <span className="text-muted-foreground font-mono text-sm">{code}</span>}
+    <div className="bg-muted/60 max-w-column flex items-center gap-3 rounded-xl py-2 ps-5 pe-2">
+      <span className="flex min-w-0 flex-1 flex-col text-base" role="status">
+        <span>{seen.said ? <q>{seen.said}</q> : t("Changed")}</span>
+        {gone.length > 0 && (
+          <span className="text-muted-foreground text-sm" lang={page.shared?.language}>
+            <s>{gone.map(({ title }) => title).join(", ")}</s>
+          </span>
+        )}
+      </span>
+      <Button disabled={actions.busy} onClick={actions.undo} size="lg" variant="ghost">
+        <Undo2Icon aria-hidden="true" data-icon="inline-start" />
+        {t("Undo")}
+      </Button>
     </div>
   );
 }
 
-/** The class itself, with what to bring and who needs it another way beside it. */
+/** The class as its steps, what to take and who needs it another way. */
 function PlanBody({
   actions,
+  content,
   fit,
-  onPick,
-  onWrite,
-  ready,
+  language,
+  onOpen,
   view,
-  words,
 }: {
   actions: PlanActions;
+  content: PlanContent;
   fit: React.ReactNode;
-  onPick: () => void;
-  onWrite: (words: string) => void;
-  ready: React.ReactNode;
+  language: string;
+  onOpen: (open: Open) => void;
   view: PlanView;
-  words: string;
 }) {
-  const { page, schoolClass, seen } = view;
-  const { changes, content, item, shared, wait } = page;
-  const language = shared?.language ?? item.language;
-  const linkChanges = usePlanLinks(view);
-  const links = useStepLinks({ page, planId: seen?.id ?? null, schoolClass });
+  const { page, seen } = view;
 
-  if (!schoolClass.hasLessons) {
-    return <PlannedTopic item={item} />;
+  return (
+    <>
+      <LastChange actions={actions} view={view} />
+      <div
+        aria-busy={actions.busy}
+        className={cn("transition-opacity", actions.busy && "opacity-50")}
+      >
+        <PlanSteps
+          changes={page.changes}
+          content={content}
+          language={language}
+          onOpen={(step) => onOpen({ step })}
+        />
+      </div>
+      <ListGroup className="max-w-column">
+        <BringRow language={language} plan={content.plan} students={seen.class.students} />
+        {fit}
+      </ListGroup>
+    </>
+  );
+}
+
+/** What's open over the plan. */
+function PlanSheets({
+  actions,
+  language,
+  onOpen,
+  open,
+  view,
+}: {
+  actions: PlanActions;
+  language: string;
+  onOpen: (open: Open | null) => void;
+  open: Open | null;
+  view: PlanView;
+}) {
+  const t = useExtracted();
+  const { page, seen } = view;
+  const close = () => onOpen(null);
+  const lasts = getLength(seen);
+  const reads = isToRead(seen);
+
+  if (open === null) {
+    return null;
   }
 
-  if (!content) {
+  if (typeof open === "object") {
     return (
-      <div className="flex flex-col gap-9">
-        {view.draft && <OfficialText item={item} />}
-        {wait && (
-          <NotWritten isWriting={item.isWriting} wait={wait}>
-            {isToCreate(view) && (
-              <CreateLesson actions={actions} onPick={onPick} schoolClass={schoolClass} />
-            )}
-          </NotWritten>
-        )}
-        {ready}
-        {view.draft && <OfficialCredit item={item} />}
-      </div>
+      <StepSheet
+        at={open.step}
+        language={language}
+        onAt={(step) => onOpen({ step })}
+        onClose={close}
+        view={view}
+      />
     );
   }
 
-  return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
-      <div className="flex min-w-0 flex-col gap-6">
-        <div
-          aria-busy={actions.busyWith === "ask"}
-          className={cn("transition-opacity", actions.busyWith === "ask" && "opacity-50")}
-        >
-          <StepList
-            changes={changes}
-            content={content}
-            language={language}
-            links={links}
-            ownLinks={content.plan.steps.map((step, index) =>
-              linkChanges ? (
-                <EditOwnLinks
-                  changes={linkChanges}
-                  key={`${step.kind}:${step.title}`}
-                  links={content.links}
-                  step={index}
-                />
-              ) : (
-                <StepOwnLinks
-                  key={`${step.kind}:${step.title}`}
-                  links={content.links}
-                  step={index}
-                />
-              ),
-            )}
-            room={schoolClass.room}
-            students={schoolClass.students}
-          />
-        </div>
-        <Change actions={actions} view={view} />
-        {seen?.review && (
-          <ReviewWords
-            busy={actions.busyWith === "save"}
-            onSend={
-              seen.may.read
-                ? null
-                : () => actions.write({ onDone: () => onWrite(""), state: null, words })
-            }
-            onWrite={onWrite}
-            planner={seen.planner}
-            reads={seen.may.read}
-            review={seen.review}
-            written={words}
-          />
-        )}
-      </div>
-      <div className="flex min-w-0 flex-col gap-9">
-        <BringList language={language} plan={content.plan} students={schoolClass.students} />
-        {fit}
-      </div>
-    </div>
+  if (open === "time") {
+    return (
+      <PickTime
+        current={seen}
+        names={page.names}
+        onClose={close}
+        onPick={(time) => {
+          close();
+          actions.move(time);
+        }}
+        times={seen.class.times}
+        today={seen.class.today}
+      />
+    );
+  }
+
+  return open === "change" ? (
+    <ChangeSheet
+      busy={actions.busy}
+      onChange={(said) => actions.ask(said, close)}
+      onClose={close}
+      tooLongFor={lasts !== null && (page.content?.minutes ?? 0) > lasts ? lasts : null}
+    />
+  ) : (
+    <WordsSheet
+      busy={actions.busy}
+      onClose={close}
+      onSend={(words) => actions.write({ onDone: close, state: reads ? "asked" : null, words })}
+      title={reads ? t("What should change?") : t("Write back")}
+    />
   );
 }
 
-/** The class with its day. About to be created, its day is beside the button. */
-function useClassName({ draft, page, schoolClass: { className, today } }: PlanView) {
-  const nameTime = useTimeName(today);
-
-  return (at: { day: string; starts: string | null } | null) =>
-    at && !isToCreate({ draft, page }) ? `${className}, ${nameTime(at)}` : className;
-}
-
-/**
- * One class on one page, whether it's about to be planned, planned, taught or read by whoever looks after the
- * school's classes.
- */
+/** One class on one page: planned, being made, taught, or read by whoever looks after the school's classes. */
 export function PlanScreen({
   fit,
-  ready = null,
+  ready,
   ...view
 }: PlanView & {
+  /** Who needs it another way. */
   fit: React.ReactNode;
-  /** What can be taught already while the plan is being written. */
-  ready?: React.ReactNode;
+  /** What can be taught already while the plan is being made. */
+  ready: React.ReactNode;
 }) {
   const t = useExtracted();
-  const { back, draft, page, schoolClass, seen } = view;
-  const { content, item, names, newer, shared } = page;
+  const { back, page, seen } = view;
+  const { content, item, newer, shared, wait } = page;
   const actions = usePlanActions(view);
-  const [isPicking, setIsPicking] = useState(false);
-  const [words, setWords] = useState("");
-
-  const at = seen ?? actions.time;
+  const [open, setOpen] = useState<Open | null>(null);
+  const [isPrinting, setIsPrinting] = useState(false);
   const language = shared?.language ?? item.language;
-  const nameClass = useClassName(view);
-  const when = nameClass(at);
-  const isUnwritten = schoolClass.hasLessons && !content;
+  const { hasLessons, languages, subjectKey } = seen.class;
+  const line = <PlanLine onPick={() => setOpen("time")} view={view} />;
+  const menu = <PlanMenu actions={actions} view={view} />;
+  const isMaking = hasLessons && !content && wait?.kind === "writing";
 
   return (
     <PlaceChildPage
-      actions={<PlanMenu onPick={() => setIsPicking(true)} onRemove={actions.remove} view={view} />}
+      actions={
+        <>
+          {content && (
+            <Button onClick={() => setIsPrinting(true)} size="bar" variant="outline">
+              <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+              {t({ description: "Prints this page.", message: "Print" })}
+            </Button>
+          )}
+          {menu}
+        </>
+      }
       back={back}
       bar={
         <PlanBar
-          {...view}
           actions={actions}
-          onDone={() => setWords("")}
-          onPick={() => setIsPicking(true)}
-          words={words}
+          onChange={() => setOpen("change")}
+          onWrite={() => setOpen("words")}
+          view={view}
         />
       }
-      action={
-        content && (
-          <Button
-            busy={actions.busyWith === "print"}
-            onClick={actions.print}
-            size="lg"
-            variant="outline"
-          >
-            <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-            {t({ description: "Prints this page.", message: "Print" })}
-          </Button>
+      header={
+        isMaking ? (
+          <MakingPlan item={item} line={line} />
+        ) : (
+          <ThingHead
+            art={
+              item.isShared ? (
+                <TopicPicture
+                  className="size-full"
+                  languages={languages}
+                  picture={item.picture}
+                  subjectKey={subjectKey}
+                />
+              ) : (
+                <TopicPicture
+                  className="size-full"
+                  picture={getKindPicture("plan")}
+                  subjectKey=""
+                />
+              )
+            }
+            line={line}
+            title={<span lang={item.language}>{item.title}</span>}
+          />
         )
       }
-      subtitle={isUnwritten && when}
-      title={isUnwritten ? <ItemLine locale={item.language} text={item.title} /> : when}
     >
-      {newer && seen && (
+      {newer && (
         <NewerNotice
-          busy={actions.busyWith !== null}
+          busy={actions.busy}
           canTake={seen.may.change}
           language={language}
           newer={newer}
           onAnswer={actions.answerNewer}
         />
       )}
-      <OwnVersion view={view} />
-      {draft && schoolClass.times.length === 0 && (
-        <p className="text-muted-foreground text-sm" role="status">
-          {t("This class has no free time in the next weeks.")}
-        </p>
-      )}
-      <PlanBody
-        actions={actions}
-        fit={fit}
-        onPick={() => setIsPicking(true)}
-        onWrite={setWords}
-        ready={ready}
-        view={view}
-        words={words}
-      />
-      {isPicking && (
-        <PickTime
-          canTrade={seen !== null}
-          current={at}
-          names={names}
-          onClose={() => setIsPicking(false)}
-          onPick={(time) => {
-            setIsPicking(false);
-
-            if (at) {
-              actions.move(time);
-            } else {
-              actions.save(time);
-            }
-          }}
-          times={schoolClass.times}
-          title={at ? t("Another time") : t("Pick a day")}
-          today={schoolClass.today}
+      {seen.review && <ReviewTalk isWaiting={isSentBack(seen)} review={seen.review} />}
+      {content ? (
+        <PlanBody
+          actions={actions}
+          content={content}
+          fit={fit}
+          language={language}
+          onOpen={setOpen}
+          view={view}
         />
+      ) : (
+        <>
+          {ready}
+          {hasLessons && wait && <WaitLine wait={wait} />}
+          {!isMaking && (
+            <OwnWords
+              key={seen.revision}
+              mayWrite={seen.may.change}
+              revision={seen.revision}
+              sessionId={seen.id}
+              words={seen.words}
+            />
+          )}
+        </>
       )}
-      {actions.isPrinting && content && (
+      <PlanSheets actions={actions} language={language} onOpen={setOpen} open={open} view={view} />
+      {isPrinting && content && (
         <PrintPlan
           content={content}
           language={language}
-          onDone={actions.donePrinting}
+          onDone={() => setIsPrinting(false)}
           view={view}
-          at={at}
         />
       )}
     </PlaceChildPage>

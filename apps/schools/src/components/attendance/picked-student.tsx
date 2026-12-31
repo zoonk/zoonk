@@ -1,7 +1,6 @@
 "use client";
 
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
-import { readName } from "@zoonk/core/schools/places/read-name";
 import {
   ListGroup,
   ListRowButton,
@@ -10,7 +9,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   Drawer,
   DrawerContent,
@@ -22,6 +20,7 @@ import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type RollCode, findCode } from "./roll-marks";
+import { useCodeName } from "./use-code-name";
 
 type Student = Roll["students"][number];
 
@@ -125,8 +124,7 @@ export function PickedStudent({
   onPick: (code: RollCode) => void;
   student: Student;
 }) {
-  const language = useAppLocale();
-  const nameOf = ({ label }: RollCode) => readName({ language, languages, name: label });
+  const nameOf = useCodeName(languages);
   const [away, late] = [findCode(codes, "unexcused"), findCode(codes, "late")];
   const quick = [away, late].filter((one) => one !== null);
   const reasons = codes.filter((one) => !quick.includes(one));

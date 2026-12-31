@@ -1,7 +1,6 @@
 import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 const RING_STROKE = 17;
@@ -10,13 +9,10 @@ const RING_STROKE = 17;
 export function HereChip({
   className,
   href,
-  isUnsent = false,
   taken,
 }: {
   className?: string;
   href: string;
-  /** It's on this phone and nowhere else yet. */
-  isUnsent?: boolean;
   /** Null until somebody took attendance. */
   taken: { here: number; of: number } | null;
 }) {
@@ -31,8 +27,7 @@ export function HereChip({
       data-slot="here-chip"
       href={href}
     >
-      {isUnsent && <CloudOffIcon aria-hidden="true" className="size-4 shrink-0" />}
-      {taken && !isUnsent && (
+      {taken && (
         <ProgressRing
           className="size-5"
           share={taken.of > 0 ? taken.here / taken.of : 0}
@@ -47,7 +42,6 @@ export function HereChip({
             values: taken,
           })
         : t("Attendance")}
-      {isUnsent && <span className="sr-only">{t(", saved on this device")}</span>}
     </LearnLink>
   );
 }

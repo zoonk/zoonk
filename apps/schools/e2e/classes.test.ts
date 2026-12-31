@@ -20,38 +20,57 @@ test("a teacher alone makes a class from first names in one box", async ({
 
   await page.goto("/classes");
   await page.getByRole("link", { name: "New class" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Fourth and fifth");
+
+  const next = page.getByRole("button", { name: "Next" });
+
+  // Its name says its grade, and a class of two says so itself.
+  await page.getByRole("textbox", { name: "What’s the class called?" }).fill("5 Elm");
+
+  await expect(page.getByRole("combobox", { name: "Grade" })).toHaveValue("5");
+
+  await page.getByRole("textbox", { name: "What’s the class called?" }).fill("Fourth and fifth");
+
+  await expect(next).toBeDisabled();
+
+  await page.getByRole("combobox", { name: "Grade" }).selectOption({ label: "Several grades" });
   await page.getByRole("button", { exact: true, name: "Grade 4" }).click();
   await page.getByRole("button", { exact: true, name: "Grade 5" }).click();
-  await page.getByRole("button", { exact: true, name: "Mathematics" }).click();
+  await next.click();
+
   await page.getByRole("textbox", { name: "Students" }).fill("Tam\nOde Varga\nBex");
 
   await expect(page.getByText("3 students")).toBeVisible();
-  // A family name is never kept while nobody answers for the records.
-  await expect(page.getByText("Ode V.")).toBeVisible();
+
+  await next.click();
 
   // Two grades together: nobody gets the first one by themselves.
-  const make = page.getByRole("button", { name: "Make the class" });
-
   const pick = (name: string, label: string) =>
     page.getByRole("combobox", { exact: true, name }).selectOption({ label });
 
-  await expect(make).toBeDisabled();
+  await expect(next).toBeDisabled();
 
   await pick("The grade of Ode V.", "Grade 5");
 
-  await expect(make).toBeDisabled();
+  await expect(next).toBeDisabled();
 
   await pick("Everyone with no grade yet", "Grade 4");
 
   await expect(page.getByRole("combobox", { name: "The grade of Ode V." })).toHaveValue("5");
   await expect(page.getByRole("combobox", { name: "The grade of Bex" })).toHaveValue("4");
 
-  await make.click();
+  await next.click();
+  await page.getByRole("button", { name: /^Mathematics/u }).click();
+  await page.getByRole("button", { name: "Make the class" }).click();
 
-  await expect(
-    page.getByRole("main").getByRole("link", { name: /Fourth and fifth.*3 students/u }),
-  ).toBeVisible();
+  // The class asks for what it still lacks, and has everybody in it.
+  await expect(page.getByRole("heading", { level: 1, name: "Fourth and fifth" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add its hours" })).toBeVisible();
+
+  await page.getByRole("main").getByRole("link", { name: "Students" }).click();
+
+  // A family name is never kept while nobody answers for the records.
+  await expect(page.getByRole("link", { name: "Ode V." })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Students" }).getByRole("listitem")).toHaveCount(3);
 });
 
 test("the office gives a class its teacher and hours, typed the way a school says them", async ({
@@ -71,12 +90,21 @@ test("the office gives a class its teacher and hours, typed the way a school say
   });
 
   await page.goto("/classes/new");
-  await page.getByRole("textbox", { name: "Name" }).fill("6B");
-  await page.getByRole("button", { exact: true, name: "Grade 6" }).click();
+  await page.getByRole("textbox", { name: "What’s the class called?" }).fill("6B");
+
+  await expect(page.getByRole("combobox", { name: "Grade" })).toHaveValue("6");
+
   await page.getByRole("button", { name: "Make the class" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "6B" })).toBeVisible();
 
+  const openSetup = async (door: string) => {
+    await page.getByRole("button", { name: "Screen options" }).click();
+    await page.getByRole("menuitem", { name: "Change the class" }).click();
+    await page.getByRole("main").getByRole("link", { name: door }).click();
+  };
+
+  await openSetup("Subjects");
   await page.getByRole("button", { name: /^Mathematics/u }).click();
   const hours = page.getByRole("textbox", { name: "When it meets" });
   await hours.fill("Mon and Wed after lunch");
@@ -89,19 +117,18 @@ test("the office gives a class its teacher and hours, typed the way a school say
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(page.getByRole("dialog", { name: "Mathematics" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Mathematics.*Grace Lin/u })).toBeVisible();
 
-  // Later on, the list says who teaches it, and the class says what.
+  // Later on, the list says who has the class.
   await page.goto("/classes");
 
   await page
     .getByRole("main")
-    .getByRole("link", { name: /^6B.*Grace Lin/u })
+    .getByRole("link", { name: /6B.*Grace Lin/u })
     .click();
 
-  await expect(page.getByRole("button", { name: /^Mathematics.*Grace Lin/u })).toBeVisible();
-
   // The rest of the week goes in around it, and is there the next time it opens.
-  await page.getByRole("link", { name: "Timetable" }).click();
+  await openSetup("Hours");
 
   const on = (day: string) => page.getByRole("combobox", { name: `${day} 09:00` });
 
@@ -109,7 +136,7 @@ test("the office gives a class its teacher and hours, typed the way a school say
 
   await on("Tue").selectOption({ label: "Science" });
   await page.getByRole("button", { name: "Save" }).click();
-  await page.getByRole("link", { name: "Timetable" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Hours" }).click();
 
   await expect(on("Tue").locator("option:checked")).toHaveText("Science");
   await expect(on("Mon").locator("option:checked")).toHaveText("Mathematics");

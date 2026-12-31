@@ -2,17 +2,18 @@
 
 import { FoundItems } from "@/components/library/found-items";
 import { ItemView } from "@/components/library/item-view";
+import { LibraryField } from "@/components/library/library-field";
+import { getKindPicture } from "@/components/look/kind-stickers";
 import { PlanScreen } from "@/components/plan/plan-screen";
 import { type FoundItem } from "@zoonk/core/schools/library/find-in-library";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 import { useMixingClass } from "./school-mixing-class";
 
 const CLASS_DAY = "2027-03-18";
+const noop = () => null;
 
 /** A few codes of the reader's own curriculum, each under a title of ours. */
 function useCodes(): { found: { code: string; title: string }[]; typed: string } {
@@ -53,6 +54,7 @@ export function LibraryTyped() {
     gradeKey: null,
     id: toId(index),
     isWritten: true,
+    picture: null,
     title,
   }));
 
@@ -60,12 +62,7 @@ export function LibraryTyped() {
     <SchoolApp at="/library">
       <SchoolRoot person={{ name: teacher }} title={t("Library")}>
         <div className="flex flex-col gap-6">
-          <InputGroup className="bg-card h-14 rounded-2xl">
-            <InputGroupAddon>
-              <SearchIcon aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput aria-label={t("Library")} className="text-lg" defaultValue={typed} />
-          </InputGroup>
+          <LibraryField isPending={false} label={t("Library")} onType={noop} typed={typed} />
           <FoundItems gradeNames={{}} items={items} />
         </div>
       </SchoolRoot>
@@ -106,6 +103,7 @@ function CodeScreen({
   item: Pick<LibraryPage["item"], "code" | "language" | "text" | "title">;
   lesson: string;
 }) {
+  const t = useExtracted("schoolDemo");
   const { language } = item;
   const content = useMixingClass();
   const track = useTrack(className);
@@ -113,7 +111,20 @@ function CodeScreen({
   return (
     <SchoolApp at="/library">
       <ItemView
+        asked={{}}
+        back={{ href: "#", label: t("Library") }}
+        classes={[
+          {
+            className,
+            classSubjectId: toId(1),
+            gradeKey: null,
+            plannedDay: null,
+            plannedId: null,
+            time: null,
+          },
+        ]}
         gradeNames={{}}
+        languages={[language]}
         page={{
           asksAbout: [],
           board: track,
@@ -129,10 +140,13 @@ function CodeScreen({
             isShared: false,
             isWriting: false,
             link: null,
+            picture: getKindPicture("activity"),
             subjectKeys: ["math"],
             ...item,
           },
-          lessons: [{ id: toId(1), minutes: LESSON_MINUTES, stage: null, title: lesson }],
+          lessons: [
+            { id: toId(1), minutes: LESSON_MINUTES, picture: null, stage: null, title: lesson },
+          ],
           moreLessons: false,
           moreWriting: false,
           others: [],
@@ -152,7 +166,7 @@ function CodeScreen({
           track,
           wait: null,
         }}
-        standing={null}
+        timeZone="America/Chicago"
       />
     </SchoolApp>
   );
@@ -210,7 +224,6 @@ export function ClassPlan() {
     <SchoolApp at="/library">
       <PlanScreen
         back={{ href: "#", label: t("Tables of equal ratios") }}
-        draft={{ gradeKey: null, isAgain: false, itemId: toId(1), time }}
         fit={null}
         next={null}
         page={{
@@ -230,6 +243,7 @@ export function ClassPlan() {
             isWriting: false,
             language,
             link: null,
+            picture: getKindPicture("activity"),
             subjectKeys: ["math"],
             text: null,
             title: t("Tables of equal ratios"),
@@ -242,29 +256,54 @@ export function ClassPlan() {
           shared: null,
           wait: null,
         }}
-        schoolClass={{
-          age: 11,
-          asksAi: false,
-          classId: CLASS_ID,
-          className: CLASS_NAME,
-          classSubjectId: toId(1),
-          gradeKey: "6",
-          gradeName: {},
-          hasLessons: true,
-          languages: [language],
-          place: "US",
-          readsPlans: false,
-          room: [],
-          school: { crestUrl: null, id: toId(1), name: schoolName },
-          students: students.length,
-          subjectKey: "math",
-          subjectName: {},
-          taughtItemIds: [],
-          times: [time],
-          today: TODAY,
-          writesFromFiles: false,
+        ready={null}
+        seen={{
+          class: {
+            age: 11,
+            asksAi: false,
+            classId: CLASS_ID,
+            className: CLASS_NAME,
+            classSubjectId: toId(1),
+            gradeKey: "6",
+            gradeName: {},
+            hasLessons: true,
+            languages: [language],
+            letsStudentsIn: true,
+            place: "US",
+            readsPlans: false,
+            room: [],
+            school: { crestUrl: null, id: toId(1), name: schoolName },
+            students: students.length,
+            subjectKey: "math",
+            subjectName: {},
+            taughtItemIds: [],
+            times: [time],
+            today: TODAY,
+            writesFromFiles: false,
+          },
+          day: CLASS_DAY,
+          ends: time.ends,
+          gradeKey: null,
+          id: toId(1),
+          isMine: true,
+          itemIds: [toId(1)],
+          may: { askAi: toId(1), change: true, read: false },
+          note: null,
+          own: null,
+          planId: toId(1),
+          planner: null,
+          previous: null,
+          previousPlanId: null,
+          review: null,
+          revision: 0,
+          said: null,
+          seenPlanId: null,
+          slot: 1,
+          starts: time.starts,
+          state: "planned",
+          undoes: false,
+          words: "",
         }}
-        seen={null}
       />
     </SchoolApp>
   );

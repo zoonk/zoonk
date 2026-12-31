@@ -16,6 +16,8 @@ type SchoolDueKind =
   | "draftComment"
   /** A list somebody brought, once it can no longer be undone. */
   | "forgetList"
+  /** A curriculum the school brought, whose topics want a short name and a picture. */
+  | "nameTopics"
   /** A message somebody reads in another language, to translate before it goes. */
   | "prepareMessage"
   /** A text a student handed in, for a first read before their teacher's. */
@@ -51,6 +53,7 @@ type SchoolDueKind =
   /** A class was planned on an official item nobody has written. */
   | "writeItem"
   /** A lesson of the school's own, from a file one of its teachers brought. */
+  | "writeLanguageLesson"
   | "writeOwnLesson";
 
 /** What a missing child waits on. A worker that dies gives it back sooner than the next minute's look. */

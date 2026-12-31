@@ -2,13 +2,11 @@ import { getSchoolContract } from "@zoonk/core/schools/plans/get-contract";
 import {
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { FileTextIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Need } from "../app/need";
-import { getPlanName } from "./plan-words";
+import { KindPicture } from "../look/picture";
 import { SettingLink } from "./setting-link";
 
 /** The plan it has. What the other one adds is on its page. */
@@ -25,18 +23,17 @@ export async function ContractRow({
     return null;
   }
 
-  const { contract, ends, plan } = answer.data;
+  const { contract, ends } = answer.data;
   const isLate = contract?.payments.some(({ state }) => state === "late");
-  const name = await getPlanName(plan);
 
   return (
     <SettingLink isFirst={isFirst} setting="contract">
-      <ListRowIcon>
-        <FileTextIcon aria-hidden="true" />
-      </ListRowIcon>
+      <KindPicture kind="bill" className="size-8" />
       <ListRowContent>
-        <ListRowTitle>{t("Plan and billing")}</ListRowTitle>
-        <ListRowDescription>{ends ? t("Your plan ended") : name}</ListRowDescription>
+        <ListRowTitle>
+          {t({ description: "The plan a school pays for.", message: "Plan" })}
+        </ListRowTitle>
+        {ends && <ListRowDescription>{t("Your plan ended")}</ListRowDescription>}
         {isLate && (
           <Need>
             {t({

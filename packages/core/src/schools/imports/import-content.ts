@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { seal, unseal } from "../access/seal";
+import { type ImportedLanguage, importedLanguage } from "./duolingo";
 import { type ListAnswers } from "./list-contract";
 import { type ListSheet } from "./read-list";
 import { type ChosenColumns } from "./understand-list";
@@ -8,6 +9,7 @@ export const answersSchema = z.object({
   classForRest: z.object({ gradeKeys: z.array(z.string()).min(1), name: z.string() }).optional(),
   classes: z.record(z.string(), z.array(z.string())),
   emails: z.enum(["family", "students"]).optional(),
+  language: z.enum(["learning", "home"]).optional(),
   names: z.enum(["byGrade", "together"]).optional(),
   pairs: z.enum(["grades", "section"]).optional(),
   rows: z.record(
@@ -68,6 +70,7 @@ export type Filled = z.infer<typeof filledSchema>;
 
 export type ImportContent = {
   answers: ListAnswers;
+  duolingo?: ImportedLanguage[];
   chosen: ChosenColumns;
   filled: Filled[];
   leftOut: string[];
@@ -79,6 +82,7 @@ const sheetSchema = z.object({ name: z.string().nullable(), rows: z.array(z.arra
 const contentSchema = z.object({
   answers: answersSchema,
   chosen: chosenSchema,
+  duolingo: z.array(importedLanguage).optional(),
   filled: z.array(filledSchema),
   leftOut: z.array(z.string()),
   sheets: z.array(sheetSchema),

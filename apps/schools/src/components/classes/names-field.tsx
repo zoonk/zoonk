@@ -1,7 +1,6 @@
 "use client";
 
 import { readStudentNames } from "@zoonk/core/schools/classes/read-student-names";
-import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
@@ -38,10 +37,14 @@ function retype({ grades, names }: Named, typed: string): Named {
 /** One box for a whole class: names or numbers, however they come. Under it, who it made. */
 export function NamesField({
   classGrades,
+  isTitled = false,
   onChange,
   value: { grades, names },
 }: {
+  /** The class's, to say each one's under the box. Empty where the page asks for them later. */
   classGrades: readonly { key: string; name: string }[];
+  /** The page's own title already asks for them. */
+  isTitled?: boolean;
   onChange: (value: Named) => void;
   value: Named;
 }) {
@@ -51,10 +54,12 @@ export function NamesField({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{t("Students")}</FieldLabel>
+      <FieldLabel className={isTitled ? "sr-only" : undefined} htmlFor={id}>
+        {t("Students")}
+      </FieldLabel>
       <Textarea
         autoComplete="off"
-        className="min-h-32"
+        className={isTitled ? "min-h-64 text-base lg:text-lg" : "min-h-32"}
         id={id}
         maxLength={MAX_WORDS}
         onChange={(event) => onChange(retype({ grades, names }, event.target.value))}
@@ -63,20 +68,9 @@ export function NamesField({
         value={names}
       />
       {students.length > 0 && (
-        <div className="flex flex-col gap-2" role="status">
-          <span className="text-sm font-medium">
-            {t("{count, plural, one {# student} other {# students}}", { count: students.length })}
-          </span>
-          {classGrades.length < 2 && (
-            <span className="flex flex-wrap gap-1.5">
-              {students.map(({ name, number }) => (
-                <span className={CHIP_CLASS} key={number}>
-                  {name}
-                </span>
-              ))}
-            </span>
-          )}
-        </div>
+        <span className="text-muted-foreground text-sm" role="status">
+          {t("{count, plural, one {# student} other {# students}}", { count: students.length })}
+        </span>
       )}
       {students.length > 0 && classGrades.length > 1 && (
         <GradeRows

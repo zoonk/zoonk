@@ -1,4 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { PrintWeek } from "@/components/week/print-week";
 import { WeekScreen } from "@/components/week/week-screen";
 import { getFirstWeekday } from "@/lib/first-weekday";
@@ -6,7 +8,9 @@ import { readDay } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getWeekPath } from "@/lib/school-paths";
 import { getAccount } from "@/lib/signed-in-person";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getWeek } from "@zoonk/core/schools/teaching/get-week";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -60,9 +64,9 @@ async function OtherWeeks({ from }: { from: string }) {
 
 function WeekSkeleton() {
   return (
-    <div aria-hidden="true" className="grid gap-2 lg:grid-cols-5">
+    <div aria-hidden="true" className="grid grid-cols-5 gap-1.5 lg:gap-2">
       {DAYS.map((day) => (
-        <Skeleton className="h-20 rounded-xl lg:h-56" key={day} />
+        <Skeleton className="h-80 rounded-xl" key={day} />
       ))}
     </div>
   );
@@ -88,6 +92,13 @@ async function ShownWeek({ searchParams }: Props) {
 
   const week = readyOrMissing(answer);
 
+  const languages = week.schools[0]?.languages ?? [];
+
+  const over = week.days.flatMap(({ events, holiday }) => [
+    ...(holiday ? [readName({ language: locale, languages, name: holiday })] : []),
+    ...events,
+  ]);
+
   const [first = week.from] = week.days.map(({ date }) => date);
 
   return (
@@ -104,7 +115,14 @@ async function ShownWeek({ searchParams }: Props) {
       })}
     >
       {week.classes.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("No classes on these days")}</p>
+        <CoverShelf>
+          <SchoolCover
+            ground="calm"
+            line={over.join(" · ")}
+            picture={getKindPicture("nothing")}
+            title={t("No classes on these days")}
+          />
+        </CoverShelf>
       ) : (
         <WeekScreen key={week.from} week={week} />
       )}

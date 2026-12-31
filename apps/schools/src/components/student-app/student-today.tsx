@@ -1,7 +1,9 @@
 import { getCurrentSchool } from "@/lib/current-school";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMyDay } from "@zoonk/core/schools/student/get-my-day";
+import { isYoung } from "./student-ages";
 import { StudentDay } from "./student-day";
+import { YoungDay } from "./young-day";
 
 /** Reads a student's day. Nothing for one who's in no class yet. */
 export async function StudentToday() {
@@ -12,6 +14,10 @@ export async function StudentToday() {
   }
 
   const { events, goal, languages, today, ...day } = answer.data;
+
+  if (isYoung(me.age)) {
+    return <YoungDay day={day} events={events} languages={languages} />;
+  }
 
   return (
     <StudentDay

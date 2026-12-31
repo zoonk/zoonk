@@ -5,26 +5,40 @@ import { changeTestAction, dropTestAction, giveTestAction } from "@/lib/tests/te
 import { makeClassTest } from "@/lib/tests/test-making";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { picksItself } from "@zoonk/core/schools/tests/test-rules";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { cn } from "@zoonk/ui/lib/utils";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Button } from "@zoonk/ui/components/button";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { FileTextIcon, ListIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
-import { AddQuestion } from "./add-question";
-import { AddQuestionButton } from "./add-question-button";
+import { KindPicture } from "../look/picture";
+import { ThingHead } from "../look/thing-head";
+import { DayField } from "./day-field";
 import { DraftBody } from "./draft-body";
 import { DraftTestMenu } from "./draft-test-menu";
-import { FitStudents } from "./fit-students";
-import { TestWays } from "./test-ways";
-import { TestWhen, type When, isGoodWhen, toSentWhen } from "./test-when";
+import { TestSettings, hasSettings } from "./test-settings";
+import { type When, isGoodWhen, toSentWhen } from "./test-when";
 import { useTestDays } from "./use-test-days";
 import { useTestLength } from "./use-test-length";
 import { useTestReasons } from "./use-test-reasons";
+import { WayTiles } from "./way-tiles";
 
-function DraftMenu({ assignmentId, title }: { assignmentId: string; title: string }) {
+function DraftMenu({
+  assignmentId,
+  isOnPaper,
+  onPaper,
+  title,
+}: {
+  assignmentId: string;
+  isOnPaper: boolean;
+  /** Turns between its questions and the page students get. Null while it has none, or isn't on paper. */
+  onPaper: (() => void) | null;
+  title: string;
+}) {
+  const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange(useTestReasons());
 
@@ -43,7 +57,14 @@ function DraftMenu({ assignmentId, title }: { assignmentId: string; title: strin
         )
       }
       title={title}
-    />
+    >
+      {onPaper && (
+        <DropdownMenuItem onClick={onPaper}>
+          {isOnPaper ? <ListIcon aria-hidden="true" /> : <FileTextIcon aria-hidden="true" />}
+          {isOnPaper ? t("See the questions") : t("See it on paper")}
+        </DropdownMenuItem>
+      )}
+    </DraftTestMenu>
   );
 }
 
@@ -68,29 +89,29 @@ function startWhen({
   return { day: picked?.day ?? usual, ends: "", lastDay: "", starts: "" };
 }
 
-/** What says a test apart from its title: whom it's for when it isn't everybody, how long it is, and its last day. */
+/** Under its title: whom it's for when it isn't everybody, how long it is, and its last day. */
 function useAbout() {
   const t = useExtracted();
   const format = useFormatter();
   const showLength = useTestLength();
   const showDays = useTestDays();
 
-  return ({ className, exam, isForAll, minutes, questions, round, students, today }: TestPage) => {
-    const time = minutes && t("{minutes, number} min", { minutes });
-
-    const parts = round
-      ? [className, showDays({ day: round.lastDay, opensOn: round.firstDay, today }), time]
-      : [
-          !isForAll && format.list(students.map(({ name }) => name.full)),
-          exam && showLength({ of: exam.questions, questions: questions.length }),
-          exam && time,
-        ];
-
-    return parts.filter(Boolean).join(" · ");
-  };
+  return ({ className, exam, isForAll, minutes, questions, round, students, today }: TestPage) =>
+    [
+      round && className,
+      round && showDays({ day: round.lastDay, opensOn: round.firstDay, today }),
+      !isForAll && format.list(students.map(({ name }) => name.full)),
+      questions.length > 0 && showLength({ of: exam?.questions, questions: questions.length }),
+      minutes && t("{minutes, number} min", { minutes }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 }
 
-/** A test being made: its questions on one side, how the class answers it on the other, and one press to give it. */
+/**
+ * A test that's already made: its questions, each one press from another, and how and when the class takes it.
+ * Everything else about it is behind "Change it".
+ */
 export function TestDraft({
   assignmentId,
   isPrinting,
@@ -105,29 +126,17 @@ export function TestDraft({
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
   const showAbout = useAbout();
-  const [isAdding, setIsAdding] = useState(false);
   const [picked, setPicked] = useState<When | null>(null);
-
-  const {
-    classId,
-    classSubjectId,
-    hasLessons,
-    isFirst,
-    isForAll,
-    offersCards,
-    questions,
-    round,
-    students,
-    title,
-    way,
-  } = test;
-
+  const [isOnPaper, setIsOnPaper] = useState(false);
+  const [isChanging, setIsChanging] = useState(false);
+  const { classId, className, classSubjectId, hasLessons, isForAll, questions } = test;
+  const { round, students, title, way } = test;
   const isOnScreens = way === "screens";
   const when = startWhen({ picked, test });
-
   const last = round?.lastDay;
   // What an office made is its own to change: the class's teacher says how, when and who needs it another way.
   const making = round ? null : makeClassTest(assignmentId);
+  const hasPaper = way === "paper" && questions.length > 0;
 
   const isReady =
     questions.length > 0 && isGoodWhen({ hasHours: isOnScreens, last, today: test.firstDay, when });
@@ -143,71 +152,91 @@ export function TestDraft({
       },
     });
 
+  const giveWords = isForAll
+    ? t({
+        description: "[button] Gives work to a class. {name} is the class, such as 6A.",
+        message: "Give it to {name}",
+        values: { name: className },
+      })
+    : t({
+        description: "[button] Gives work to one student. {name} is their first name.",
+        message: "Give it to {name}",
+        values: { name: students[0]?.name.short ?? "" },
+      });
+
   return (
     <PlaceChildPage
-      actions={making && <DraftMenu assignmentId={assignmentId} title={title} />}
+      actions={
+        making && (
+          <DraftMenu
+            assignmentId={assignmentId}
+            isOnPaper={isOnPaper}
+            onPaper={hasPaper ? () => setIsOnPaper(!isOnPaper) : null}
+            title={title}
+          />
+        )
+      }
       back={
         round
           ? { href: "/today", label: t("Today") }
           : {
-              href: getGivePath({ classId, subjectId: classSubjectId }),
-              label: hasLessons ? t("Give work") : t("New test"),
+              href: getGivePath({ classId, make: "test", subjectId: classSubjectId }),
+              label: t({ description: "Something a teacher may give a class.", message: "A test" }),
             }
       }
       bar={
         <BottomBar>
-          <EnterButton busy={pending || isPrinting} disabled={!isReady} onClick={give}>
-            {way === "paper"
-              ? t({
-                  description: "[button] Gives a test to a class and prints one for each student.",
-                  message: "{count, plural, one {Print # test} other {Print # tests}}",
-                  values: { count: students.length },
-                })
-              : t({ description: "[button] Gives the work to the students.", message: "Give it" })}
-          </EnterButton>
+          <BottomBarActions>
+            {hasSettings(test) && (
+              <Button onClick={() => setIsChanging(true)} size="xl" variant="outline">
+                {t({ description: "[button] Opens what can be changed.", message: "Change it" })}
+              </Button>
+            )}
+            <EnterButton busy={pending || isPrinting} disabled={!isReady} onClick={give}>
+              {way === "paper"
+                ? t({
+                    description:
+                      "[button] Gives a test to a class and prints one for each student.",
+                    message: "{count, plural, one {Print # test} other {Print # tests}}",
+                    values: { count: students.length },
+                  })
+                : giveWords}
+            </EnterButton>
+          </BottomBarActions>
         </BottomBar>
       }
-      action={
-        making && questions.length > 0 && <AddQuestionButton onClick={() => setIsAdding(true)} />
-      }
-      subtitle={showAbout(test)}
-      title={title}
-    >
-      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
-        <DraftBody
-          assignmentId={assignmentId}
-          making={making}
-          onAdd={() => setIsAdding(true)}
-          test={test}
+      header={
+        <ThingHead
+          art={<KindPicture kind="test" />}
+          line={showAbout(test) || undefined}
+          title={title}
         />
-        <div className={cn("flex flex-col gap-9", round && "max-lg:order-first")}>
-          <TestWays
-            assignmentId={assignmentId}
-            hasScreens={hasLessons}
-            isFirst={isFirst}
-            isForAll={isForAll}
-            isLocked={round !== null}
-            offersCards={offersCards}
-            rules={test}
-          />
-          <TestWhen
+      }
+    >
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-14">
+        <div className="flex flex-col gap-3 lg:order-last">
+          <WayTiles assignmentId={assignmentId} hasScreens={hasLessons} way={way} />
+          <DayField
             hasHours={isOnScreens}
             last={last}
             onChange={setPicked}
             today={test.firstDay}
             when={when}
           />
-          {way !== "cards" && (
-            <FitStudents
-              assignmentId={assignmentId}
-              mayBeShort={!picksItself(test)}
-              students={students}
-            />
-          )}
         </div>
+        <DraftBody
+          assignmentId={assignmentId}
+          isOnPaper={isOnPaper && hasPaper}
+          making={making}
+          test={test}
+        />
       </div>
-      {isAdding && making && (
-        <AddQuestion hasLessons={hasLessons} making={making} onClose={() => setIsAdding(false)} />
+      {isChanging && (
+        <TestSettings
+          assignmentId={assignmentId}
+          onClose={() => setIsChanging(false)}
+          test={test}
+        />
       )}
     </PlaceChildPage>
   );

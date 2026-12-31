@@ -3,6 +3,7 @@
 import { FormSheet } from "@/components/app/form-sheet";
 import { addStudentsAction } from "@/lib/class-actions";
 import { useChange } from "@/lib/use-change";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -45,20 +46,29 @@ function StudentsSheet({
 }
 
 /** More students for a class whose names come from a box. */
-export function AddStudents({ schoolClass }: Props) {
+export function AddStudents({ isMain = false, schoolClass }: Props & { isMain?: boolean }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <Button
-        className="self-start"
-        icon={<PlusIcon aria-hidden="true" />}
-        onClick={() => setIsOpen(true)}
-        variant="outline"
-      >
-        {t("Add students")}
-      </Button>
+      {isMain ? (
+        <EnterButton onClick={() => setIsOpen(true)} size="lg">
+          {t("Add students")}
+        </EnterButton>
+      ) : (
+        <Button
+          aria-label={t("Add students")}
+          icon={<PlusIcon aria-hidden="true" />}
+          onClick={() => setIsOpen(true)}
+          size="bar"
+          variant="outline"
+        >
+          <span className="max-sm:sr-only">
+            {t({ description: "Puts more students in a class.", message: "Add" })}
+          </span>
+        </Button>
+      )}
       {isOpen && <StudentsSheet onClose={() => setIsOpen(false)} schoolClass={schoolClass} />}
     </>
   );

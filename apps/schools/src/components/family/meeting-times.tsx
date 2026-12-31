@@ -9,12 +9,14 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { MapPinIcon, PhoneIcon, VideoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { type z } from "zod";
+import { ON_COVER_CLASS } from "../look/school-cover";
 
 type Times = z.output<typeof seeMeetingTimes.output>;
 type Way = Times["times"][number]["how"];
@@ -59,10 +61,7 @@ function Booked({
   });
 
   return (
-    <div
-      className="ring-border flex flex-col gap-6 rounded-2xl p-6 ring-1 ring-inset"
-      role="status"
-    >
+    <div className="flex flex-col gap-6" role="status">
       <div className="flex items-start gap-4">
         <DoneMark className="mt-1.5 size-7 shrink-0" />
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -81,7 +80,13 @@ function Booked({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={onChange} size="lg" variant="outline">
+        <Button
+          className={ON_COVER_CLASS}
+          disabled={busy}
+          onClick={onChange}
+          size="lg"
+          variant="outline"
+        >
           {t("Another time")}
         </Button>
         <Button busy={busy} onClick={onGiveBack} size="lg" variant="ghost">
@@ -118,7 +123,7 @@ function DayTimes({
         {times.map(({ id, startsAt }) => (
           <Button
             aria-pressed={picked === id}
-            className="h-13 rounded-2xl text-base"
+            className={cn("h-14 rounded-xl text-lg", picked !== id && ON_COVER_CLASS)}
             key={id}
             onClick={() => onPick(id)}
             type="button"
@@ -166,7 +171,7 @@ export function OfferedTimes({
           times={own}
         />
       ))}
-      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- Books the time picked right over it, in one part of a message’s page. */}
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button: it books the time picked right over it. */}
       <EnterButton
         busy={busy}
         className="min-h-14 w-full text-lg"

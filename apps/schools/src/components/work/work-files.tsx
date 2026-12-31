@@ -27,10 +27,12 @@ export function WorkTiles({
 
 function WorkFile({
   file: { kind, name },
+  isWhole,
   label,
   workId,
 }: {
   file: ShownWorkFile;
+  isWhole: boolean;
   label: string;
   workId: string;
 }) {
@@ -54,7 +56,11 @@ function WorkFile({
     >
       {kind === "photo" ? (
         // oxlint-disable-next-line nextjs/no-img-element -- It opens only with this session, so no image service may fetch it.
-        <img alt={label} className="size-full object-cover" src={src} />
+        <img
+          alt={label}
+          className={cn("size-full", isWhole ? "object-contain" : "object-cover")}
+          src={src}
+        />
       ) : (
         <>
           <FileTextIcon aria-hidden="true" className="text-muted-foreground size-7" />
@@ -68,10 +74,13 @@ function WorkFile({
 /** What was handed in, each opening at full size. With `onRemove` it can still be taken out. */
 export function WorkFiles({
   files,
+  isWhole = false,
   onRemove,
   workId,
 }: {
   files: readonly ShownWorkFile[];
+  /** Every edge of a page in sight, for whoever reads it here. */
+  isWhole?: boolean;
   onRemove?: (name: string) => void;
   workId: string;
 }) {
@@ -80,7 +89,12 @@ export function WorkFiles({
 
   return files.map((file, index) => (
     <li className={TILE_CLASS} key={file.name}>
-      <WorkFile file={file} label={nameFile(file.kind, index + 1)} workId={workId} />
+      <WorkFile
+        file={file}
+        isWhole={isWhole}
+        label={nameFile(file.kind, index + 1)}
+        workId={workId}
+      />
       {onRemove && (
         <Button
           aria-label={t("Remove {name}", { name: nameFile(file.kind, index + 1) })}

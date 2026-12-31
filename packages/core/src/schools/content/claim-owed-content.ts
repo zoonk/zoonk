@@ -20,6 +20,7 @@ import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
 import { type FoundUnit, findUnits } from "./find-units";
 import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
+import { wishForLanguage } from "./language-work";
 import { wishForOwnLesson } from "./own-lesson-work";
 import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./read-asked";
 
@@ -254,13 +255,20 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
 }
 
 /** One lesson from a teacher's own file. */
-async function answerOwnLesson({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
-  return { home: [], work, ...(await wishForOwnLesson({ now, work })) };
+async function answerStandalone({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
+  return {
+    home: [],
+    work,
+    ...(await (work.kind === "writeLanguageLesson" ? wishForLanguage : wishForOwnLesson)({
+      now,
+      work,
+    })),
+  };
 }
 
 function answerWork({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
-  if (work.kind === "writeOwnLesson") {
-    return answerOwnLesson({ now, work });
+  if (work.kind === "writeOwnLesson" || work.kind === "writeLanguageLesson") {
+    return answerStandalone({ now, work });
   }
 
   return (work.kind === "writeItem" ? answerItem : answerCourse)({ now, work });

@@ -15,6 +15,8 @@ export type TypedPlace = MarkPlace & {
   was: TypedMark;
 };
 
+const SHOW_SAVED_MS = 1400;
+
 type Waiting = TypedPlace & { page: object };
 
 type Typed = {
@@ -37,6 +39,7 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
   const t = useExtracted();
   const router = useRouter();
   const [mine, setMine] = useState<ReadonlyMap<string, Typed>>(new Map());
+  const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
   const [readPage, setReadPage] = useState(page);
   const waiting = useRef(new Map<string, Waiting>());
   /** Sent with no answer back, so the school may have it or not. It goes again, as it was, before the rest. */
@@ -97,8 +100,14 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
     const answer = await sendMarks({
       classSubjectId,
       marks: marks.map(({ columnId, enrollmentId, page: seen, typed, was }) => {
-        const saved = known.current.get(toMarkKey({ columnId, enrollmentId }));
-        return { columnId, enrollmentId, typed, was: saved?.page === seen ? saved.typed : was };
+        const previous = known.current.get(toMarkKey({ columnId, enrollmentId }));
+
+        return {
+          columnId,
+          enrollmentId,
+          typed,
+          was: previous?.page === seen ? previous.typed : was,
+        };
       }),
     });
 
@@ -125,6 +134,19 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
         known.current.set(key, { page: mark.page, typed: mark.typed });
       }
     });
+
+    const received = new Set(
+      marks
+        .map((mark) => toMarkKey(mark))
+        .filter((key) => !theirs.includes(key) && !waiting.current.has(key)),
+    );
+
+    setSaved(received);
+
+    globalThis.setTimeout(
+      () => setSaved((current) => (current === received ? new Set() : current)),
+      SHOW_SAVED_MS,
+    );
 
     if (theirs.length > 0) {
       forget(theirs);
@@ -157,6 +179,7 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
   };
 
   const save = (marks: readonly TypedPlace[]) => {
+    setSaved(new Set());
     marks.forEach((mark) => waiting.current.set(toMarkKey(mark), { ...mark, page }));
 
     setMine(
@@ -173,5 +196,5 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
     void send();
   };
 
-  return { mine, save };
+  return { mine, save, saved };
 }

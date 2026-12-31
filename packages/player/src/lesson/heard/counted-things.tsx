@@ -11,8 +11,22 @@ function toPlace({ height, left, top, width }: CountedPlace) {
   return { height: toShare(height), left: toShare(left), top: toShare(top), width: toShare(width) };
 }
 
+/*
+ * Sizes only a counted picture has are written here: every learner's page waits for the app's stylesheet, and
+ * most never count anything.
+ */
+
 /** On the first one, low enough that the thing itself stays in view. */
-const HAND_CLASS = "top-3/5 left-3/5";
+const HAND_PLACE = { left: "60%", top: "60%" };
+
+/** Half over the thing's lower edge, as large as the thing leaves room for. */
+const NUMBER_SIZE = {
+  fontSize: "clamp(0.625rem, 25cqh, 1rem)",
+  height: "40%",
+  maxHeight: "1.75rem",
+  minHeight: "1rem",
+  translate: "-50% 50%",
+};
 
 /**
  * Over the picture, one thing at a time to touch: each touch says the next number, as a child counts with
@@ -55,9 +69,7 @@ export function CountedThings({
             style={toPlace(place)}
             type="button"
           >
-            {showsHand && touched.length === 0 && thing === 0 && (
-              <ToolHand className={HAND_CLASS} />
-            )}
+            {showsHand && touched.length === 0 && thing === 0 && <ToolHand style={HAND_PLACE} />}
           </button>
         );
       })}
@@ -73,7 +85,10 @@ export function CountedThings({
               key={thing}
               style={toPlace(place)}
             >
-              <span className="absolute bottom-0 left-1/2 grid aspect-square h-2/5 max-h-7 min-h-4 -translate-x-1/2 translate-y-1/2 place-items-center rounded-full bg-teal-700 text-[clamp(0.625rem,25cqh,1rem)] leading-none font-semibold text-white tabular-nums">
+              <span
+                className="absolute bottom-0 left-1/2 grid aspect-square place-items-center rounded-full bg-teal-700 leading-none font-semibold text-white tabular-nums"
+                style={NUMBER_SIZE}
+              >
                 {order + 1}
               </span>
             </span>

@@ -10,7 +10,6 @@ import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
-import { PageTitle } from "@zoonk/ui/components/page-top";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
@@ -20,7 +19,7 @@ import { useState, useTransition } from "react";
 import { useLanguageName } from "../messages/use-language-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetingTimes } from "./meeting-times";
-import { ReadAloudButton } from "./read-aloud-button";
+import { QuestionPanel, splitQuestion } from "./question-panel";
 import { ReportLines } from "./report-lines";
 import { type Said, SayMore } from "./say-more";
 import { SendPapers } from "./send-papers";
@@ -57,7 +56,7 @@ function OriginalWords({ message }: { message: SeenMessage }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="contents">
       <Button
         aria-expanded={isShown}
         edge="start"
@@ -71,7 +70,7 @@ function OriginalWords({ message }: { message: SeenMessage }) {
       </Button>
       {isShown && (
         <blockquote
-          className="bg-muted/60 rounded-2xl p-5 text-base wrap-anywhere whitespace-pre-wrap"
+          className="bg-muted/60 text-foreground w-full rounded-xl p-5 text-base wrap-anywhere whitespace-pre-wrap"
           dir={getTextDirection(original.language)}
           lang={original.language}
         >
@@ -92,24 +91,22 @@ function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMess
 
   return (
     <div
-      className="ring-border flex items-center gap-4 rounded-2xl p-5 ring-1 ring-inset"
+      className="flex items-start gap-3"
       dir={getTextDirection(language)}
       lang={language}
       role="status"
     >
       {isAlarm ? (
-        <PhoneIncomingIcon aria-hidden="true" className="text-warning size-7 shrink-0" />
+        <PhoneIncomingIcon aria-hidden="true" className="size-7 shrink-0" />
       ) : (
         <DoneMark className="size-7 shrink-0" />
       )}
-      <span className="flex flex-col gap-0.5">
-        <span className="text-lg font-semibold">{isAlarm ? alarm : known}</span>
-        {isAlarm && calledBy && <span className="text-base">{calledBy}</span>}
-        {isToRead && answer?.words && (
-          <span className="text-base wrap-anywhere">{answer.words}</span>
-        )}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-xl font-semibold tracking-tight">{isAlarm ? alarm : known}</span>
+        {isAlarm && calledBy && <span className="text-lg">{calledBy}</span>}
+        {isToRead && answer?.words && <span className="text-lg wrap-anywhere">{answer.words}</span>}
         {answer && answer.papers.length > 0 && (
-          <span className="text-muted-foreground flex items-center gap-2 text-base">
+          <span className="flex items-center gap-2 text-base">
             <PaperclipIcon aria-hidden="true" className="size-4" />
             {answer.papers.length}
           </span>
@@ -197,76 +194,69 @@ export function MessageView({
     });
   };
 
+  const isAlarm = state === "alarm";
+  const { more, question } = splitQuestion({ kind, title, words: kind === "report" ? "" : words });
+  const isWaiting = kind === "absence" && !isAnswered && !isOver;
+
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex items-start gap-4">
-        <div
-          className="flex min-w-0 flex-1 flex-col gap-3"
-          dir={getTextDirection(language)}
-          lang={language}
-        >
-          <PageTitle variant="headline">{title}</PageTitle>
-          {words && kind !== "report" && (
-            <p
-              className="text-xl leading-snug wrap-anywhere whitespace-pre-wrap"
-              dir={getTextDirection(writtenIn)}
-              lang={writtenIn}
-            >
-              {words}
-            </p>
-          )}
-        </div>
-        <ReadAloudButton
-          fetchRecording={() => fetchVoice({ ...address, deliveryId: message.id })}
-          language={writtenIn}
-          lines={[
-            title,
-            ...message.lines.map(({ words: said }) => said),
-            words,
-            ...(isOver ? [] : choices.map(({ label }) => label)),
-          ]}
-        />
-      </div>
-      {message.lines.length > 0 && (
-        <ReportLines lines={message.lines.map((line) => ({ ...line, language: writtenIn }))} />
-      )}
-      {OPENS_THEIR_PAGE.has(kind) && <OpenTheirPage message={message} onOpen={onOpen} />}
-      <OriginalWords message={message} />
-      {(isAnswered || state === "alarm") && (
-        <AfterAnswer isAlarm={state === "alarm"} message={message} />
-      )}
-      {!isOver && (
-        <>
-          {choices.length > 0 && (
-            <AnswerButtons
-              busy={isAnswering ? busy : null}
-              choices={choices}
-              chosen={chosen}
-              language={writtenIn}
-              onChoose={(choice) => send({ choice, voice: null, words: null })}
-            />
-          )}
-          <SendPapers
-            address={{ ...address, deliveryId: message.id }}
-            message={message}
-            onSent={save}
-          />
-          {kind === "meeting" && <MeetingTimes address={address} />}
-          {TAKES_WORDS.has(kind) && (
-            <SayMore
+    <div className="flex flex-col gap-6">
+      <QuestionPanel
+        asker={message.sender ?? message.school.name}
+        fetchRecording={() => fetchVoice({ ...address, deliveryId: message.id })}
+        from={
+          message.sender && message.senderId ? { id: message.senderId, name: message.sender } : null
+        }
+        ground={isAlarm ? "alarm" : isWaiting ? "needed" : "asks"}
+        heading="h1"
+        heard={[
+          ...message.lines.map(({ words: said }) => said),
+          ...(isOver ? [] : choices.map(({ label }) => label)),
+        ]}
+        language={question === title ? language : writtenIn}
+        more={more}
+        question={question}
+        school={message.school}
+        writtenIn={writtenIn}
+      >
+        {message.lines.length > 0 && (
+          <ReportLines lines={message.lines.map((line) => ({ ...line, language: writtenIn }))} />
+        )}
+        {OPENS_THEIR_PAGE.has(kind) && <OpenTheirPage message={message} onOpen={onOpen} />}
+        {(isAnswered || isAlarm) && <AfterAnswer isAlarm={isAlarm} message={message} />}
+        {!isOver && (
+          <div className="flex max-w-xl flex-col gap-3 empty:hidden">
+            {choices.length > 0 && (
+              <AnswerButtons
+                busy={isAnswering ? busy : null}
+                choices={choices}
+                chosen={chosen}
+                language={writtenIn}
+                onChoose={(choice) => send({ choice, voice: null, words: null })}
+              />
+            )}
+            <SendPapers
               address={{ ...address, deliveryId: message.id }}
-              busy={isAnswering && busy === "words"}
-              choices={choices}
-              language={language}
-              onSend={send}
-              placeholder={ours.write}
+              message={message}
+              onSent={save}
             />
-          )}
-        </>
+            {kind === "meeting" && <MeetingTimes address={address} />}
+          </div>
+        )}
+      </QuestionPanel>
+      {!isOver && TAKES_WORDS.has(kind) && (
+        <SayMore
+          address={{ ...address, deliveryId: message.id }}
+          busy={isAnswering && busy === "words"}
+          choices={choices}
+          language={language}
+          onSend={send}
+          placeholder={ours.write}
+        />
       )}
-      <p className="text-muted-foreground text-sm">
-        {[message.sender, `${sent.day}, ${sent.time}`].filter(Boolean).join(" · ")}
-      </p>
+      <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+        <span>{`${sent.day}, ${sent.time}`}</span>
+        <OriginalWords message={message} />
+      </div>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { getSchoolCaller } from "../access/who";
 import { findPlace } from "../places/find-place";
 import { askOddHeadings } from "./ask-odd-headings";
+import { readDuolingo } from "./duolingo";
 import { fillImport, startImport } from "./import-capabilities";
 import { keepNeeded } from "./keep-needed";
 import { NO_ANSWERS } from "./list-contract";
@@ -15,7 +16,34 @@ export const MAX_LIST_BYTES = 10_000_000;
 
 const MAX_FILE_NAME = 200;
 
-type Source = { bytes: Uint8Array; name: string; type: string } | { text: string };
+type Workbook = { bytes: Uint8Array; name: string; type: string };
+type Source = Workbook | { text: string } | { files: Workbook[]; weeks: number };
+
+async function readSource(source: Source): Promise<ReadList> {
+  if ("text" in source) {
+    return readListText(source.text.slice(0, MAX_LIST_BYTES));
+  }
+
+  if (!("files" in source)) {
+    return readList(source);
+  }
+
+  if (source.files.reduce((size, file) => size + file.bytes.length, 0) > MAX_LIST_BYTES) {
+    return { status: "big" };
+  }
+
+  const read = await Promise.all(source.files.map((file) => readList(file)));
+  const failed = read.find((file) => file.status !== "read");
+
+  if (failed) {
+    return failed;
+  }
+
+  return {
+    sheets: read.flatMap((file) => (file.status === "read" ? file.sheets : [])),
+    status: "read",
+  };
+}
 
 type BroughtList =
   | { importId: string; status: "ready" }
@@ -46,8 +74,7 @@ export async function bringList({
     return started.status === "ready" ? { status: "signedOut" } : started;
   }
 
-  const read =
-    "text" in source ? readListText(source.text.slice(0, MAX_LIST_BYTES)) : await readList(source);
+  const read = await readSource(source);
 
   if (read.status !== "read") {
     return read;
@@ -55,8 +82,17 @@ export async function bringList({
 
   const { importId, keepsRecords, settings } = started.data;
   const place = findPlace({ changes: settings, code: started.data.place });
-  const { sheets } = read;
-  const chosen = await askOddHeadings({ place, schoolId, sheets, userId: caller.userId });
+  const duolingo = readDuolingo(read.sheets, "weeks" in source ? source.weeks : 0);
+
+  if ("files" in source && !duolingo) {
+    return { status: "unknown" };
+  }
+
+  const sheets = duolingo?.sheets ?? read.sheets;
+
+  const chosen = duolingo
+    ? {}
+    : await askOddHeadings({ place, schoolId, sheets, userId: caller.userId });
 
   const { classes, doubts, staff, students } = understandList({
     answers: NO_ANSWERS,
@@ -72,6 +108,7 @@ export async function bringList({
 
   const filled = await changeSchool(fillImport, {
     chosen,
+    duolingo: duolingo?.classes,
     importId,
     schoolId,
     ...keepNeeded({ chosen, keepsRecords, place, sheets }),
