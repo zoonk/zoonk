@@ -485,6 +485,8 @@ class AppContainer private constructor(
         scope.launch { sessions.keepRestoreKeys() }
         scope.launch { merge(sessions.state, isForeground, networkAvailable).conflate().collect { reminders.finishPush() } }
         scope.launch { isForeground.collect { if (!it) updates.left() } }
+        // The first time is the launch, which reads the account as it restores the session.
+        scope.launch { isForeground.filter { it }.drop(1).collectLatest { sessions.readAccountAgain() } }
         scope.launch {
             isForeground
                 .filter { it }

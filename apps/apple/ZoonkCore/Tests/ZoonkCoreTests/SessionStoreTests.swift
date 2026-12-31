@@ -755,6 +755,25 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testAReadSentBeforeAPhotoChangedNeverBringsTheOldOneBack() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = makeSession(
+      api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+    await session.restore()
+
+    let earlierRead = RequestGate<CurrentAccount>()
+    api.currentAccountHandler = { _ in try await earlierRead.load() }
+    let earlierTask = Task { await session.reconcileSynchronizedCredential() }
+    await earlierRead.waitUntilStarted()
+
+    session.showPhoto("https://zoonk.test/new.webp")
+    earlierRead.resume(returning: makeAccount())
+    await earlierTask.value
+
+    XCTAssertEqual(session.account?.user.image, "https://zoonk.test/new.webp")
+  }
+
+  @MainActor
   func testRefreshRefusedForAnOldSignInKeepsTheNewerOne() async {
     let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))

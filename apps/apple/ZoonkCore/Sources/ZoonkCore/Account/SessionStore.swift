@@ -250,6 +250,16 @@ public final class SessionStore {
     return account
   }
 
+  /// The photo a write on the learner's page answered with. A read of the account sent before that
+  /// write never brings the old one back.
+  public func showPhoto(_ image: String?) {
+    guard var account, account.user.image != image else { return }
+
+    account.user.image = image
+    accountRefreshRevision = UUID()
+    state = .signedIn(account)
+  }
+
   public func sendEmailCode(email: String) async -> AccountFailure? {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()

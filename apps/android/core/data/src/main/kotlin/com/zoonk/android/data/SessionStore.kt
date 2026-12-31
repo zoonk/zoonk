@@ -319,6 +319,30 @@ class SessionStore(
         if (signedIn.session == session) mutableState.value = signedIn.copy(account = account)
     }
 
+    override fun showPhoto(
+        session: AuthenticatedSession,
+        photo: String?,
+    ) {
+        val account = (mutableState.value as? SessionState.SignedIn)?.account ?: return
+        showAccount(session, account.copy(user = account.user.copy(image = photo)))
+    }
+
+    /**
+     * The account as the server has it now, since the learner may have changed it on the web or another device. One changed
+     * here while it was read stays.
+     */
+    suspend fun readAccountAgain() {
+        val before = mutableState.value as? SessionState.SignedIn ?: return
+        try {
+            val account = api.currentUser(before.session.bearerToken)
+            mutableState.compareAndSet(before, before.copy(account = account))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (e.toApiError() == ApiError.Unauthorized) expire(before.session)
+        }
+    }
+
     /** A guest's refused token says nothing while they sign in, since that ends it; if the sign-in fails, the next refusal does. */
     override suspend fun expire(session: AuthenticatedSession) {
         if (isGuest && session == signingInFrom) return
