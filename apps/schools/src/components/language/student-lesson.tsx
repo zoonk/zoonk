@@ -216,6 +216,7 @@ function ReviewQuestion({
           {word.choices.map((meaning) => (
             <Button
               key={meaning}
+              className="h-auto min-h-11 whitespace-normal"
               variant={result?.correct === meaning ? "default" : "outline"}
               disabled={Boolean(result) || pending}
               onClick={() =>

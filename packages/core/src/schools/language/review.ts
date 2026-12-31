@@ -11,12 +11,11 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { findSelfInClass } from "../work/student-in-class";
 import { ownPath } from "./placement";
+import { MAX_MEANING, reviewCards } from "./review-cards";
 import { readLanguagePlace } from "./student-place";
 
-const MAX_MEANING = 500;
-const CHOICES = 4;
 const id = uuidSchema();
-const card = z.object({ id, meaning: z.string() });
+const card = z.object({ choices: z.array(z.string()), id, meaning: z.string(), text: z.string() });
 const round = z.object({ cards: z.array(card), index: z.int(), shown: z.coerce.date() });
 const choice = z.strictObject({ id, meaning: z.string().max(MAX_MEANING), workId: id });
 const question = z.object({ choices: z.array(z.string()), id, text: z.string(), workId: id });
@@ -31,18 +30,28 @@ async function reviewAssignment({
   classSubjectId: string;
   classId: string;
 }) {
-  const previous = await db.query.assignments.findFirst({
-    columns: { id: true },
-    where: {
-      classSubjectId,
-      givenById: { isNull: true },
-      kind: "lesson",
-      lessonId: { isNull: true },
-    },
-  });
+  const find = () =>
+    db.query.assignments.findFirst({
+      columns: { id: true },
+      where: {
+        classSubjectId,
+        givenById: { isNull: true },
+        kind: "lesson",
+        lessonId: { isNull: true },
+      },
+    });
+
+  const previous = await find();
 
   if (previous) {
     return previous.id;
+  }
+
+  await db.execute(sql`SELECT id FROM class_subjects WHERE id=${classSubjectId}::uuid FOR UPDATE`);
+  const created = await find();
+
+  if (created) {
+    return created.id;
   }
 
   const row = foundRow(
@@ -65,14 +74,12 @@ export const reviewLanguageWords = defineSchoolChange({
     opener: z.boolean(),
   }),
   isOnPhone: true,
-  load: async ({ courseId }) => {
+  load: async ({ answer, courseId }) => {
     const path = await loadLanguagePath(courseId);
+    const lessons = path && !answer ? path.lessons.filter((one) => one.ready) : [];
+    const review = await readReviewWords(lessons.map((one) => one.id));
 
-    const words = path
-      ? await readReviewWords(path.lessons.filter((one) => one.ready).map((one) => one.id))
-      : [];
-
-    return { path, words };
+    return { path, review };
   },
   name: "reviewLanguageWords",
   needsLessons: true,
@@ -98,26 +105,17 @@ export const reviewLanguageWords = defineSchoolChange({
     const language = path.targetLanguage;
     const end = { after: {}, before: null, output: { correct: null, question: null } };
 
-    await db.execute(
-      sql`SELECT id FROM class_subjects WHERE id=${classSubjectId}::uuid FOR UPDATE`,
-    );
+    await db.execute(sql`SELECT id FROM school_people WHERE id=${personId}::uuid FOR UPDATE`);
 
-    const { review } = await readLanguagePlace({ db, path, personId });
-    const finished = new Set(review.map((one) => one.id));
-    const known = loaded.words.filter((one) => finished.has(one.lessonId));
-    const glossary = new Map(known.map((one) => [one.wordId, one]));
-    const words = await db.query.studentWords.findMany({ where: { language, personId } });
-    const due = orderDueWords({ today, words }).filter((word) => glossary.has(word.wordId));
+    const cards = answer
+      ? []
+      : await startReview({ db, language, opener, path, personId, review: loaded.review, today });
 
-    if (!answer && (due.length === 0 || glossary.size < 2)) {
+    if (!answer && cards.length === 0) {
       return end;
     }
 
     const assignmentId = await reviewAssignment({ classId, classSubjectId, db });
-
-    const cards = due
-      .slice(0, opener ? 3 : 10)
-      .map((word) => ({ id: word.id, meaning: foundRow(glossary.get(word.wordId)).translation }));
 
     return playReview({
       answer,
@@ -127,11 +125,9 @@ export const reviewLanguageWords = defineSchoolChange({
       db,
       enrollmentId,
       language,
-      meanings: known.map((one) => one.translation),
       now,
       personId,
       today,
-      words,
     });
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
@@ -149,6 +145,27 @@ type Student = {
   answer: ReviewChoice;
 };
 
+async function startReview({
+  db,
+  language,
+  opener,
+  path,
+  personId,
+  review,
+  today,
+}: Pick<Student, "db" | "language" | "personId" | "today"> & {
+  opener: boolean;
+  path: NonNullable<Awaited<ReturnType<typeof loadLanguagePath>>>;
+  review: Awaited<ReturnType<typeof readReviewWords>>;
+}) {
+  const place = await readLanguagePlace({ db, path, personId });
+  const finished = new Set(place.review.map((one) => one.id));
+  const words = await db.query.studentWords.findMany({ where: { language, personId } });
+  const due = orderDueWords({ today, words });
+
+  return reviewCards({ due, finished, language, opener, ...review });
+}
+
 async function recordChoice({
   db,
   personId,
@@ -164,7 +181,7 @@ async function recordChoice({
   let seconds = previousSeconds;
 
   if (answer) {
-    if (!current || answer.id !== current.id) {
+    if (!current || answer.id !== current.id || !current.choices.includes(answer.meaning)) {
       return refuse("notForYou");
     }
 
@@ -209,18 +226,14 @@ async function playReview({
   db,
   enrollmentId,
   language,
-  meanings,
   now,
   personId,
   today,
-  words,
 }: Student & {
   assignmentId: string;
   cards: Round["cards"];
   classId: string;
   enrollmentId: string;
-  meanings: string[];
-  words: { id: string; text: string }[];
 }) {
   const previous = await db.query.works.findFirst({
     orderBy: { try: "desc" },
@@ -273,18 +286,14 @@ async function playReview({
       .where(eq(tables.works.id, open.id));
   }
 
-  const word = next && words.find((one) => one.id === next.id);
-
-  const choices = next
-    ? [...new Set([next.meaning, ...meanings])].slice(0, CHOICES).toSorted()
-    : [];
-
   return {
     after: {},
     before: null,
     output: {
       correct,
-      question: next && word ? { choices, id: word.id, text: word.text, workId: work.id } : null,
+      question: next
+        ? { choices: next.choices, id: next.id, text: next.text, workId: work.id }
+        : null,
     },
   };
 }

@@ -55,12 +55,24 @@ export async function readTaughtWords(stepIds: string[]) {
 
 export async function readReviewWords(lessonIds: string[]) {
   if (lessonIds.length === 0) {
-    return [];
+    return { sentences: [], taught: [] };
   }
 
-  return db.query.lessonWords.findMany({
-    columns: { lessonId: true, translation: true, wordId: true },
-    orderBy: (row) => [asc(row.lessonId), asc(row.position)],
-    where: { lessonId: { in: lessonIds } },
-  });
+  const where = { lessonId: { in: lessonIds } };
+
+  const [taught, sentences] = await Promise.all([
+    db.query.lessonWords.findMany({
+      columns: { lessonId: true, translation: true, wordId: true },
+      orderBy: (row) => [asc(row.lessonId), asc(row.position)],
+      where,
+    }),
+    db.query.lessonSentences.findMany({
+      columns: { lessonId: true, translation: true },
+      orderBy: (row) => [asc(row.lessonId), asc(row.position)],
+      where,
+      with: { sentence: { columns: { sentence: true } } },
+    }),
+  ]);
+
+  return { sentences, taught };
 }
