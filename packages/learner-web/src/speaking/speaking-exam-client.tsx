@@ -17,7 +17,6 @@ export function SpeakingExamClient({
       backHref={MENU_URLS.speaking}
       key={goalId}
       paper={paper}
-      resultHref={(id) => `/conversation/${id}?from=speaking`}
       taskHref={(task) =>
         callHref({ from: "speaking", source: { goalId, kind: "examSpeaking", task } })
       }

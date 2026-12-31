@@ -3492,7 +3492,6 @@ msgstr "{count, plural, one {Aufsatztraining gibt es in deinem Plan nach jeweils
 #. [open-action] Opens what the row or card shows.
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
-#: src/language/exam-speaking/speaking-task-row.tsx
 #: src/language/progress/speaking-mock-card.tsx
 #: src/mind-maps/mind-map-row.tsx
 msgctxt "JfG49w"
@@ -5578,12 +5577,6 @@ msgid "From your lessons"
 msgstr "Aus deinen Lektionen"
 
 #: src/language/conversation/call-situation.tsx
-msgctxt "W3_4is"
-msgid "What you’ll practice"
-msgstr "Was du übst"
-
-#: src/language/conversation/call-situation.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "Qm5B78"
 msgid "A short voice call with an AI character, about this unit."
 msgstr "Ein kurzes Gespräch mit einer KI-Figur über diese Einheit."
@@ -6153,6 +6146,43 @@ msgctxt "X_5MNN"
 msgid "{exam} · Task {number} of {count}"
 msgstr "{exam} · Aufgabe {number} von {count}"
 
+#. Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers.
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "w8F7sL"
+msgid "{time} to prepare tasks {tasks}"
+msgstr "{time} zur Vorbereitung auf die Aufgaben {tasks}"
+
+#. Time the learner gets to prepare before answering a speaking exam task.
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "S7Y0tA"
+msgid "{time} to prepare"
+msgstr "{time} zur Vorbereitung"
+
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "j4JxR0"
+msgid "Last try: no estimate"
+msgstr "Letzter Versuch: keine Einschätzung"
+
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "PMoeDJ"
+msgid "Last try: at {level} on {count} of {rated} criteria"
+msgstr "Letzter Versuch: {level} bei {count} von {rated} Kriterien"
+
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "FD6ztN"
+msgid "Last try: near {level} on {count} of {rated} criteria"
+msgstr "Letzter Versuch: nahe an {level} bei {count} von {rated} Kriterien"
+
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "KYNzwA"
+msgid "Last try: below {level}"
+msgstr "Letzter Versuch: unter {level}"
+
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "3BtroM"
+msgid "Rated on {criteria}."
+msgstr "Bewertet nach {criteria}."
+
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
 msgid "Preparation time is over."
@@ -6185,15 +6215,15 @@ msgid "Your card"
 msgstr "Deine Karte"
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
-msgctxt "ki33-V"
-msgid "Official format"
-msgstr "Offizielles Format"
-
-#: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
 msgid "Speaking exam"
 msgstr "Mündliche Prüfung"
+
+#: src/language/exam-speaking/speaking-paper-section.tsx
+msgctxt "ki33-V"
+msgid "Official format"
+msgstr "Offizielles Format"
 
 #. A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.
 #: src/language/exam-speaking/speaking-practice-screen.tsx
@@ -6211,49 +6241,6 @@ msgstr "Deine Gespräche"
 msgctxt "3wsc3Q"
 msgid "{min}–{max} min"
 msgstr "{min}–{max} Min."
-
-#. Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers.
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "w8F7sL"
-msgid "{time} to prepare tasks {tasks}"
-msgstr "{time} zur Vorbereitung auf die Aufgaben {tasks}"
-
-#. Time the learner gets to prepare before answering a speaking exam task.
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "S7Y0tA"
-msgid "{time} to prepare"
-msgstr "{time} zur Vorbereitung"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "j4JxR0"
-msgid "Last try: no estimate"
-msgstr "Letzter Versuch: keine Einschätzung"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "PMoeDJ"
-msgid "Last try: at {level} on {count} of {rated} criteria"
-msgstr "Letzter Versuch: {level} bei {count} von {rated} Kriterien"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "FD6ztN"
-msgid "Last try: near {level} on {count} of {rated} criteria"
-msgstr "Letzter Versuch: nahe an {level} bei {count} von {rated} Kriterien"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "KYNzwA"
-msgid "Last try: below {level}"
-msgstr "Letzter Versuch: unter {level}"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "3BtroM"
-msgid "Rated on {criteria}."
-msgstr "Bewertet nach {criteria}."
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-#: src/mock/mock-option-tiles.tsx
-msgctxt "h0uuWx"
-msgid "Last result"
-msgstr "Letztes Ergebnis"
 
 #. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
 #: src/language/grammar-tip/grammar-tip-steps.tsx
@@ -8259,6 +8246,11 @@ msgstr "Die ganze Prüfung ohne {names}"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "Tag {day}"
+
+#: src/mock/mock-option-tiles.tsx
+msgctxt "h0uuWx"
+msgid "Last result"
+msgstr "Letztes Ergebnis"
 
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx

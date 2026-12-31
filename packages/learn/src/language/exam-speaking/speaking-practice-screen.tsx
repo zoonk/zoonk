@@ -40,7 +40,7 @@ function useCallWords() {
     }
 
     return {
-      line: unit.situation ?? t("A short voice call with an AI character, about this unit."),
+      line: unit.situation,
       title: unit.character ? callName({ characterName: unit.character }).title : unit.title,
     };
   };

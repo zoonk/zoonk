@@ -255,6 +255,7 @@ describe("language conversations", () => {
         activity: "weighProposals",
         conversationId: null,
         plusRequired: true,
+        speakingTask: { number: 1, task: { key: "t1", lastTry: null }, taskCount: 3 },
         topics: [expect.stringContaining("Valorar propuestas")],
       },
       status: "ready",

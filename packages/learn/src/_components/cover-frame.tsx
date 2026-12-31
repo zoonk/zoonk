@@ -32,7 +32,7 @@ export function CoverFrame({
       <CoverArt subject={subject}>{share > 0 && <CoverProgress share={share} />}</CoverArt>
       <CoverBody>
         <CoverTitle>{title}</CoverTitle>
-        <CoverLine>{line}</CoverLine>
+        {line && <CoverLine>{line}</CoverLine>}
         {children && <CoverActions>{children}</CoverActions>}
         {note && <div className="mt-2 text-sm">{note}</div>}
       </CoverBody>

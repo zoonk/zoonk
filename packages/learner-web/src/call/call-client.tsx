@@ -179,6 +179,7 @@ export function CallClient({
       source={source}
       exitHref={getExitHref({ from, source })}
       rereading={rereading}
+      resultHref={(id) => (from ? `/conversation/${id}?from=${from}` : `/conversation/${id}`)}
       prepare={(body) => noteAppWrite(prepareCallAction(body))}
       reread={(scenarioId) =>
         startRereading(() => {

@@ -1,17 +1,27 @@
 "use client";
 import { type CallSource } from "@zoonk/core/language/conversations/call-page-contract";
+import { type SpeakingMockExam } from "@zoonk/core/language/conversations/conversation-contract";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { PencilIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ListGroup, ListRowIconLink } from "../../_components/list-group";
+import { ListGroup, ListRowContent, ListRowLink, ListRowTitle } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
-import { ChecklistRow, ChecklistRows } from "../checklist-rows";
+import { useSpeakingMockDescription } from "../progress/speaking-mock-card";
 
 const MAX_LENGTH = 240;
 
 type Topic = { href: string; title: string };
 
 export type CallTopicChoices = { lastWritten: Topic | null; lessons: Topic[] };
+
+function TopicRow({ href, title }: Topic) {
+  return (
+    <ListRowLink href={href}>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+      </ListRowContent>
+    </ListRowLink>
+  );
+}
 
 export function Situation({
   choices,
@@ -41,11 +51,7 @@ export function Situation({
         />
         {choices?.lastWritten && (
           <ListGroup>
-            <ListRowIconLink
-              href={choices.lastWritten.href}
-              icon={<PencilIcon />}
-              title={choices.lastWritten.title}
-            />
+            <TopicRow {...choices.lastWritten} />
           </ListGroup>
         )}
       </div>
@@ -61,8 +67,8 @@ export function Situation({
             </PageSectionTitle>
           </PageSectionHeader>
           <ListGroup>
-            {choices.lessons.map(({ href, title }) => (
-              <ListRowIconLink href={href} icon={<PhoneIcon />} key={href} title={title} />
+            {choices.lessons.map((topic) => (
+              <TopicRow key={topic.href} {...topic} />
             ))}
           </ListGroup>
         </PageSection>
@@ -71,35 +77,23 @@ export function Situation({
   );
 }
 
-function CallTopics({ topics }: { topics: string[] }) {
+export function AboutCall({
+  kind,
+  mock,
+}: {
+  kind: CallSource["kind"];
+  mock?: SpeakingMockExam | null;
+}) {
   const t = useExtracted();
+  const mockDescription = useSpeakingMockDescription();
 
-  return (
-    <div className="flex flex-col gap-1">
-      <PageSectionTitle>{t("What you’ll practice")}</PageSectionTitle>
-      <ChecklistRows>
-        {topics.map((topic) => (
-          <ChecklistRow key={topic} done={false}>
-            {topic}
-          </ChecklistRow>
-        ))}
-      </ChecklistRows>
-    </div>
-  );
-}
-
-export function UnwrittenCall({ kind, topics }: { kind: CallSource["kind"]; topics: string[] }) {
-  const t = useExtracted();
-
-  if (kind === "practice") {
-    return (
-      <p className="text-muted-foreground">
-        {t("A short voice call with an AI character, about this unit.")}
-      </p>
-    );
+  if (mock) {
+    return <p className="text-muted-foreground">{mockDescription(mock)}</p>;
   }
 
-  return (kind === "speakingMock" || kind === "examSpeaking") && topics.length > 0 ? (
-    <CallTopics topics={topics} />
+  return kind === "practice" ? (
+    <p className="text-muted-foreground">
+      {t("A short voice call with an AI character, about this unit.")}
+    </p>
   ) : null;
 }

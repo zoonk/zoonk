@@ -192,13 +192,7 @@ function ExamSpeakingContent() {
   const { exam, hrefs } = useExamScreen();
 
   if (exam.speaking) {
-    return (
-      <SpeakingPaperSection
-        taskHref={hrefs.callTask}
-        paper={exam.speaking}
-        resultHref={hrefs.examTask}
-      />
-    );
+    return <SpeakingPaperSection paper={exam.speaking} taskHref={hrefs.callTask} />;
   }
 
   if (!exam.speakingMock) {

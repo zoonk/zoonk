@@ -1,7 +1,6 @@
 "use client";
 import { type CallHistory } from "@zoonk/core/language/conversations/call-page-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { CheckCircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {
@@ -9,8 +8,6 @@ import {
   ListRowBody,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -111,11 +108,6 @@ function PastCall({ item, href }: { item: CallHistory["items"][number]; href: st
 
   return (
     <ListRowLink href={href}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <CheckCircleIcon />
-        </ListRowIcon>
-      </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{item.title}</ListRowTitle>

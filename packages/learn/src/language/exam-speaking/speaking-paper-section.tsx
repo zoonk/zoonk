@@ -2,7 +2,7 @@
 
 import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { ListGroup } from "../../_components/list-group";
 import {
   Page,
@@ -20,40 +20,32 @@ import { TaskRow } from "./speaking-task-row";
 export function SpeakingPaperSection({
   taskHref,
   paper,
-  resultHref,
   title,
 }: {
   taskHref: (task: string) => string;
   paper: SpeakingPaperView;
-  resultHref: (conversationId: string) => string;
   title?: string;
 }) {
   const t = useExtracted();
   const titleId = useId();
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const paused = paper.access === "callsPaused";
 
   return (
     <PageSection aria-labelledby={titleId} data-slot="speaking-paper">
       <PageSectionHeader>
-        <PageSectionTitle id={titleId}>{title ?? t("Speaking")}</PageSectionTitle>
+        <PageSectionTitle id={titleId}>{title ?? t("Speaking exam")}</PageSectionTitle>
         {!title && <PageSectionDetail>{paper.title}</PageSectionDetail>}
       </PageSectionHeader>
 
-      {paused && !expanded && <CallsPaused />}
+      {paper.access === "callsPaused" && <CallsPaused />}
 
       <ListGroup>
         <ol>
-          {paper.tasks.map((task) => (
+          {paper.tasks.map((task, index) => (
             <li key={task.key}>
               <TaskRow
-                open={expanded === task.key}
-                onOpenChange={(value) => setExpanded(value ? task.key : null)}
-                language={paper.language}
-                level={paper.level}
                 href={taskHref(task.key)}
-                paused={paused}
-                resultHref={resultHref}
+                language={paper.language}
+                number={index + 1}
                 task={task}
               />
             </li>
@@ -73,12 +65,10 @@ export function SpeakingPaperSection({
 export function SpeakingExamScreen({
   backHref,
   paper,
-  resultHref,
   taskHref,
 }: {
   backHref: string;
   paper: SpeakingPaperView;
-  resultHref: (conversationId: string) => string;
   taskHref: (task: string) => string;
 }) {
   const t = useExtracted();
@@ -88,12 +78,7 @@ export function SpeakingExamScreen({
       <LearnPageBar back={{ href: backHref, label: t("Speaking") }} title={t("Speaking exam")} />
       <Page>
         <PageTitle>{t("Speaking exam")}</PageTitle>
-        <SpeakingPaperSection
-          paper={paper}
-          resultHref={resultHref}
-          taskHref={taskHref}
-          title={paper.title}
-        />
+        <SpeakingPaperSection paper={paper} taskHref={taskHref} title={paper.title} />
       </Page>
     </article>
   );

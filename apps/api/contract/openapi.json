@@ -76883,7 +76883,8 @@
         "type": "object",
         "properties": {
           "activity": {
-            "description": "Speaking task activity to localize, with the official name in topics as a fallback",
+            "deprecated": true,
+            "description": "The exam task's activity. Read `speakingTask`",
             "type": "string"
           },
           "call": {
@@ -76903,6 +76904,15 @@
               }
             ]
           },
+          "mock": {
+            "nullable": true,
+            "description": "The exam a speaking mock is for; null for any other call",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpeakingMockExam"
+              }
+            ]
+          },
           "plusRequired": {
             "type": "boolean"
           },
@@ -76913,6 +76923,15 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "speakingTask": {
+            "nullable": true,
+            "description": "The exam task the call practices; null for any other call",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpeakingTaskPreview"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -76920,17 +76939,68 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "deprecated": true,
+            "description": "A unit's objectives, or the exam task's or the mock's name. Read `speakingTask` or `mock`"
           }
         },
         "required": [
           "call",
           "conversationId",
           "intro",
+          "mock",
           "plusRequired",
           "previewId",
+          "speakingTask",
           "title",
           "topics"
+        ],
+        "additionalProperties": false
+      },
+      "SpeakingTaskPreview": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The exam's language: es, fr, de or en"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The task's place in its paper, from 1"
+          },
+          "task": {
+            "$ref": "#/components/schemas/SpeakingPaperTask"
+          },
+          "taskCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "description": "The exam and level: DELE B2, B2 First"
+          }
+        },
+        "required": [
+          "language",
+          "level",
+          "number",
+          "task",
+          "taskCount",
+          "title"
         ],
         "additionalProperties": false
       },
