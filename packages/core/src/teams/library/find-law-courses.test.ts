@@ -65,7 +65,7 @@ describe("a course on a law, for whoever types what they need in their own words
     );
 
     expect(everything?.required).toStrictEqual([
-      { cardId: FOOD, id: null, taught: "here", title: TITLE },
+      { cardId: FOOD, id: null, picture: null, taught: "here", title: TITLE },
     ]);
 
     expect(sortTeamNeed).not.toHaveBeenCalled();

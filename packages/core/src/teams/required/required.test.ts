@@ -1028,6 +1028,7 @@ describe("a law's course nobody changed", () => {
       id: trainingId,
       kind: "yourPart",
       left: expect.any(Number),
+      picture: null,
       title: training.title,
     });
 
