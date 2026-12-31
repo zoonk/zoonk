@@ -1,4 +1,5 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { EMBED_PLACE } from "@zoonk/core/brands/lessons/embed/embed-path";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
@@ -52,6 +53,7 @@ const newsRedirects = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`].map((pref
 const learner = createLearnerNextConfig({
   apiOnOwnOrigin: true,
   app: "sites",
+  framed: EMBED_PLACE,
   routeBase: "/:host",
 });
 

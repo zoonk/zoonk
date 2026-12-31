@@ -11,6 +11,12 @@ const YEAR_DAYS = 366;
 
 const lessonNumbers = z.object({
   courseId: uuidSchema(),
+  embedded: z
+    .object({ finished: z.int(), opened: z.int(), wentOn: z.int() })
+    .meta({
+      description:
+        "Of finished, opened and wentOn, how many were inside another page, where get_lesson's embed was pasted",
+    }),
   finished: z.int(),
   id: uuidSchema(),
   opened: z.int().meta({ description: "Visits in which someone pressed something" }),
@@ -26,7 +32,7 @@ const lessonNumbers = z.object({
 export const getNumbers = defineCapability({
   command: "numbers",
   description:
-    "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
+    "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers, except where the lesson plays inside another page: nobody is known there, so the team's own plays count too.",
   effect: "read",
   input: z.strictObject({
     days: z
@@ -75,8 +81,9 @@ export const getNumbers = defineCapability({
     return {
       data: {
         lessons: lessons.map(
-          ({ courseId, finished, lessonId, opened, screens, title, wentOn }) => ({
+          ({ courseId, embedded, finished, lessonId, opened, screens, title, wentOn }) => ({
             courseId,
+            embedded,
             finished,
             id: lessonId,
             opened,

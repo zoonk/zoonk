@@ -76,3 +76,14 @@ export const companyCourseSchema = z
   });
 
 export type CompanyCourse = z.infer<typeof companyCourseSchema>;
+
+/** A lesson of one course is named as its card is. */
+export function getPageLessonTitle({
+  course,
+  lesson,
+}: {
+  course: { lessons: readonly unknown[]; title: string };
+  lesson: { title: string };
+}): string {
+  return course.lessons.length > 1 ? lesson.title : course.title;
+}

@@ -6,6 +6,7 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
 
 type Step = PlayableLibraryLesson["steps"][number];
@@ -113,13 +114,15 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
  * what search engines and AI find in the page's HTML.
  */
 export function LessonReading({
+  className,
   lesson: { language, steps, title },
 }: {
+  className?: string;
   lesson: PlayableLibraryLesson;
 }) {
   return (
     <article
-      className="lesson-reading mx-auto max-w-2xl flex-col gap-8 p-6 text-base"
+      className={cn("lesson-reading mx-auto max-w-2xl flex-col gap-8 p-6 text-base", className)}
       lang={language}
     >
       <h1 className="text-title">{title}</h1>

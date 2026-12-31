@@ -118,6 +118,37 @@ describe("tenant routing", () => {
     expect(response.headers.get("x-middleware-request-cookie")).toBeNull();
   });
 
+  it("shows a lesson inside another page to anyone alike, only at the zoonk.app address", async () => {
+    const path = `/en/embed/${randomUUID()}`;
+
+    const embed = async (host: string) =>
+      proxy(
+        new NextRequest(`https://${host}${path}`, {
+          headers: {
+            "accept-language": "pt-BR",
+            authorization: "Bearer caller",
+            cookie: `${getSessionCookieName({ secure: true })}=token`,
+            host,
+          },
+        }),
+      );
+
+    const [shown, onOwnDomain] = await Promise.all([
+      embed("cedar.zoonk.app"),
+      embed("cedar.example"),
+    ]);
+
+    expect(shown.headers.get("location")).toBeNull();
+
+    expect(shown.headers.get("x-middleware-rewrite")).toBe(
+      `https://cedar.zoonk.app${path.replace("/en/embed/", "/embed/en/cedar/")}`,
+    );
+
+    expect(shown.headers.get("x-middleware-request-cookie")).toBeNull();
+    expect(shown.headers.get("x-middleware-request-authorization")).toBeNull();
+    expect(onOwnDomain.status).toBe(404);
+  });
+
   it.each(["127.0.0.1", "api.zoonk.app", "a.b.zoonk.app"])("refuses %s", async (host) => {
     const response = await proxy(request("/", host));
 

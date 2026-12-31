@@ -45251,6 +45251,10 @@
       "LessonVisitInput": {
         "type": "object",
         "properties": {
+          "embedded": {
+            "description": "It plays inside another page, such as the company's help. It counts, and nobody is looked up",
+            "type": "boolean"
+          },
           "finished": {
             "description": "They got to its last screen",
             "type": "boolean"

@@ -167,7 +167,12 @@ export function LessonMenu({
         {(isEdited || !course) && <DropItem isNew={!course} onPress={() => void drop()} />}
       </ChangeMenu>
       {showsLink && path && (
-        <LessonLinkDrawer address={address} onClose={() => setShowsLink(false)} path={path} />
+        <LessonLinkDrawer
+          address={address}
+          embed={lesson.embed}
+          onClose={() => setShowsLink(false)}
+          path={path}
+        />
       )}
       {offered && (
         <LanguageDrawer

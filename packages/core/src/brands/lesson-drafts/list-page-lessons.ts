@@ -20,7 +20,7 @@ import { isSameDraft } from "./merge-draft";
 
 export type PageLessonRow = {
   /** What visitors did over the last `NUMBERS_DAYS`. Null for one that isn't on the page yet. */
-  counts: Pick<LessonNumbers, "finished" | "opened" | "wentOn"> | null;
+  counts: Pick<LessonNumbers, "embedded" | "finished" | "opened" | "wentOn"> | null;
   cover: LessonCover;
   id: string;
   isEdited: boolean;
@@ -29,6 +29,8 @@ export type PageLessonRow = {
   series: string | null;
   title: string;
 };
+
+const NO_VISITS = { finished: 0, opened: 0, wentOn: 0 };
 
 function findOwnPicture({ cover, screens }: LessonDraft) {
   const first = screens.find((screen) => screen.type === "picture" && screen.pictureId);
@@ -143,7 +145,7 @@ export async function listPageLessons({
     })),
     lessons: courses.flatMap(({ cover, language, lessons, title: series }) =>
       lessons.map(({ id, title }) => ({
-        counts: counts.get(id) ?? { finished: 0, opened: 0, wentOn: 0 },
+        counts: counts.get(id) ?? { ...NO_VISITS, embedded: NO_VISITS },
         cover: toTeamCover(cover),
         id,
         isEdited: edited.has(id),

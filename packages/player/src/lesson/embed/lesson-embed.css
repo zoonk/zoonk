@@ -1,0 +1,228 @@
+/*
+ * The window is the frame, so its width and height are what the page around it gave the lesson. The
+ * picture, what's said and the buttons are laid out together: everything between is unwrapped.
+ */
+.lesson-embed {
+  --gap: 0.75rem;
+  /* What's under the segments. */
+  --room: calc(100dvh - 0.25rem - var(--gap));
+
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--background);
+
+  & > [data-slot="task-header-segments"] {
+    max-width: none;
+    padding: 0;
+  }
+
+  & > main {
+    container-type: inline-size;
+    scrollbar-width: thin;
+  }
+
+  & > main > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: var(--gap);
+  }
+
+  [data-screen],
+  [data-slot="lesson-stage"],
+  [data-slot="lesson-screen"],
+  [data-slot="player-content-frame"],
+  [data-slot="player-read-scene"],
+  [data-slot="player-choice-scene"],
+  .embed-picture,
+  .embed-picture [data-slot="player-choice-scene-prompt"],
+  .embed-picture [data-slot="lesson-screen-support"],
+  [data-slot="lesson-picture"] {
+    display: contents;
+  }
+
+  .embed-words {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .embed-words:empty {
+    display: none;
+  }
+
+  &:not([data-layout="none"]) .embed-words {
+    margin-top: var(--gap);
+  }
+
+  .embed-words + .embed-words {
+    margin-top: 1rem;
+  }
+
+  /* Room before a verdict's line. */
+  [data-slot="player-choice-scene"] .embed-words {
+    padding-bottom: var(--gap);
+  }
+
+  [data-slot="lesson-text"] * {
+    text-align: start;
+  }
+
+  /* As tall as its own pixels and the lesson's width allow, and it gives way to the words. */
+  .product-picture {
+    --whole: min(var(--picture-height), calc(100cqw / var(--picture-ratio)));
+
+    order: -1;
+    align-self: center;
+    flex: 0 1 var(--whole);
+    width: auto;
+    min-height: min(9rem, var(--whole));
+    max-height: none;
+  }
+
+  /* An answer's verdict grows the bar, and never moves what was asked. */
+  &[data-layout="asked"] .product-picture {
+    flex: 0 0 min(var(--whole), calc(var(--room) * 0.38));
+  }
+
+  .bottom-bar {
+    margin-top: auto;
+    border-top-width: 1px;
+    background: var(--background);
+  }
+
+  [data-slot="bottom-bar-row"] {
+    max-width: none;
+    padding: var(--gap) 0 0;
+  }
+
+  [data-slot="bottom-bar-band-scroll"],
+  [data-slot="bottom-bar-band-scroll"] + div {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  /* Nothing past the frame's edge shows, so a ring is drawn inside what it's around. */
+  :focus-visible:not(main) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px var(--background);
+  }
+
+  /* A key does nothing here until someone presses inside, so none is promised. */
+  [data-slot="key-hint"] {
+    display: none;
+
+    & ~ [data-slot="busy-spinner"] {
+      display: flex;
+    }
+  }
+}
+
+@media (width >= 640px) {
+  .lesson-embed {
+    .bottom-bar {
+      container-type: normal;
+    }
+
+    .bar-actions {
+      justify-content: flex-end;
+    }
+
+    .bar-actions :is(a, button) {
+      flex: 0 1 auto;
+      margin: 0;
+    }
+
+    &:not([data-layout="none"]) {
+      & > main > div {
+        display: grid;
+        column-gap: 2rem;
+        height: auto;
+        min-height: 0;
+        max-height: 100%;
+      }
+
+      .product-picture {
+        width: calc(var(--height) * var(--picture-ratio));
+        height: var(--height);
+        min-height: 0;
+      }
+
+      .embed-words {
+        margin-top: 0;
+        overflow-y: auto;
+      }
+
+      .bottom-bar {
+        margin-top: 0;
+      }
+    }
+
+    /* The words and the buttons stand beside the picture's middle. */
+    &:is([data-layout="asked"], [data-layout="beside"]) {
+      & > main > div {
+        grid-template: minmax(0, 1fr) minmax(0, auto) auto minmax(0, 1fr) / auto minmax(0, 1fr);
+      }
+
+      .product-picture {
+        --height: min(var(--room), var(--picture-height), calc(50cqw / var(--picture-ratio)));
+
+        grid-area: 1 / 1 / -1 / 2;
+      }
+
+      .embed-words {
+        grid-area: 2 / 2;
+      }
+
+      .bottom-bar {
+        grid-area: 3 / 2;
+      }
+
+      .bar-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    /* From the top, so a verdict that grows under the answers moves none of it. */
+    &[data-layout="asked"] {
+      & > main > div {
+        grid-template-rows: 0 minmax(0, auto) auto minmax(0, 1fr);
+      }
+
+      .product-picture {
+        align-self: start;
+      }
+    }
+
+    /* The line and the buttons share one row under the picture, with room for three lines. */
+    &[data-layout="over"] {
+      & > main > div {
+        grid-template: auto minmax(0, auto) / minmax(0, 1fr) auto;
+      }
+
+      .product-picture {
+        --height: min(
+          calc(var(--room) - 5.5rem - var(--gap)),
+          var(--picture-height),
+          calc(100cqw / var(--picture-ratio))
+        );
+
+        grid-area: 1 / 1 / 2 / -1;
+        justify-self: start;
+      }
+
+      .embed-words {
+        grid-area: 2 / 1;
+        align-self: center;
+        padding-top: var(--gap);
+      }
+
+      .bottom-bar {
+        grid-area: 2 / 2;
+        align-self: center;
+      }
+    }
+  }
+}

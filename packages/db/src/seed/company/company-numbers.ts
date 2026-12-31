@@ -4,6 +4,9 @@ import { type TransactionClient, foundRow, tables } from "../../index";
 const LANGUAGE = "en";
 const DAYS = 28;
 
+/** The page's first lesson also plays in the company's help, where this many out of ten open it. */
+const EMBEDDED = 6;
+
 /** Of those who opened a lesson, how many out of ten stay to its last screen and press its button. */
 const STAY = 6;
 const GO_ON = 3;
@@ -14,6 +17,8 @@ const ASKED = [
   { askCount: 4, words: "how do i add my logo" },
   { askCount: 1, words: "Does it work with my bank in Portugal?" },
 ] as const;
+
+const shareOf = (count: number, tenths: number) => Math.round((count * tenths) / TENTHS);
 
 const openedOn = ({ day, place }: { day: number; place: number }) =>
   Math.max(1, 14 - place * 4 - Math.floor(day / 4));
@@ -58,16 +63,28 @@ export async function writeCompanyNumbers(
   }));
 
   const visits = placed.flatMap(({ lesson }, place) =>
-    days.map(({ date, day }) => ({ date, lesson, opened: openedOn({ day, place }) })),
+    days.map(({ date, day }) => ({
+      date,
+      isEmbedded: place === 0,
+      lesson,
+      opened: openedOn({ day, place }),
+    })),
   );
 
-  const lessonDays = visits.map(({ date, lesson, opened }) => ({
-    day: date,
-    finished: Math.round((opened * STAY) / TENTHS),
-    lessonId: lesson.id,
-    opened,
-    wentOn: Math.round((opened * GO_ON) / TENTHS),
-  }));
+  const lessonDays = visits.map(({ date, isEmbedded, lesson, opened }) => {
+    const embeddedOpened = isEmbedded ? shareOf(opened, EMBEDDED) : 0;
+
+    return {
+      day: date,
+      embeddedFinished: shareOf(embeddedOpened, STAY),
+      embeddedOpened,
+      embeddedWentOn: shareOf(embeddedOpened, GO_ON),
+      finished: shareOf(opened, STAY),
+      lessonId: lesson.id,
+      opened,
+      wentOn: shareOf(opened, GO_ON),
+    };
+  });
 
   const screenDays = visits.flatMap(({ date, lesson: { id: lessonId, steps }, opened }) =>
     steps.map(({ id, originId }, index) => {

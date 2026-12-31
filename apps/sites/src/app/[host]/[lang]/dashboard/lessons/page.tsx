@@ -55,7 +55,9 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
         <NoLessons />
       ) : (
         <div className="flex flex-col gap-3">
-          {isCounted && <LessonLegend />}
+          {isCounted && (
+            <LessonLegend showsEmbedded={lessons.some(({ counts }) => counts?.embedded.opened)} />
+          )}
           <ListGroup>
             {rows.map((row) => (
               <LessonRow key={row.id} row={row} />

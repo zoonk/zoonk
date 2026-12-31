@@ -831,7 +831,7 @@ msgstr "No notes yet"
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/controls/product-bar-action.tsx
-#: src/lesson/lesson-player-shell.tsx
+#: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
@@ -2289,6 +2289,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Got it"
 
+#. A round arrow on a lesson's last screen, which starts the lesson again.
+#: src/lesson/controls/replay-action.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "Start again"
+
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
@@ -2426,6 +2432,11 @@ msgctxt "chnAWh"
 msgid "Help with this screen"
 msgstr "Help with this screen"
 
+#: src/lesson/lesson-main.tsx
+msgctxt "ZHEKO0"
+msgid "Lesson content"
+msgstr "Lesson content"
+
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
@@ -2502,11 +2513,6 @@ msgstr "Some answers aren’t saved yet. We’ll keep trying while this lesson i
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Lesson progress"
-
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "ZHEKO0"
-msgid "Lesson content"
-msgstr "Lesson content"
 
 #: src/lesson/lesson-recap.tsx
 #: src/lesson/steps/worked-example-content.tsx

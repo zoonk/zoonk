@@ -112,6 +112,7 @@ function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
         canEdit: true,
         course: null,
         draft: toDraft(story, { cover, language }),
+        embed: null,
         history: [],
         id: DRAFT_ID,
         isEdited: false,

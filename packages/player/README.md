@@ -5,6 +5,7 @@ The lesson player for Library lessons. Apps render `LessonPlayerProvider` (`@zoo
 ## Layout
 
 - `src/lesson`: the player itself. One reducer (`lesson-player-reducer.ts`) drives every step kind. Every screen the learner leaves stays mounted but hidden while the lesson can still show it, so coming back shows it as they left it. A picture still being drawn is waited on through the `getLessonPictures` adapter, and a numbered picture's numbers are drawn into it. Charts and timelines come from `@zoonk/learn/visuals/lesson-visual`, and tables from the screen's Markdown.
+- `src/lesson/embed`: a company's lesson as part of someone else's page. The window is the frame, so its CSS lays the same screens out by the window's size, with no header, gutter or key hints.
 - `src/drawings`: a lesson's drawing, for a lesson that teaches on one (`lesson.drawing`). Its colors go to the page as `light-dark()`, so no code reads the theme.
 - `src/lesson/drawn`: the screens with `content.drawn`, on that drawing. A watch and a try hold Next until they were played or came out right (`_utils/drawn-steps.ts`), show their result in the bar themselves, and never count in the score. The board counts each first tap, gives each situation a segment of its own and never comes back.
 - `src/activities`: interactive activity renderers, one folder per template (see `src/activities/README.md`).

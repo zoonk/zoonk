@@ -64,7 +64,9 @@ async function Lesson({ params, searchParams }: Props) {
         {!canEdit && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
         <LessonMaker lesson={{ ...lesson, draft }} />
       </Page>
-      {path && query[PUBLISHED_PARAM] && <PublishedDrawer address={company.address} path={path} />}
+      {path && query[PUBLISHED_PARAM] && (
+        <PublishedDrawer address={company.address} embed={lesson.embed} path={path} />
+      )}
     </ChangedLesson>
   );
 }

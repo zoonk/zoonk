@@ -165,7 +165,7 @@ const nextConfig: NextConfig = {
     typedEnv: true,
     ...localNextBuildExperimental(),
   },
-  headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
+  headers: async () => [...getPublicAppSecurityHeaders(), ...authLocaleCookies],
   // The PDF renderer, lesson code checks and lesson drawings load native and WebAssembly assets from
   // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {

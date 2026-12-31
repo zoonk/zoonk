@@ -83,6 +83,7 @@ describe(countLessonVisit, () => {
     ).resolves.toStrictEqual([
       {
         courseId: course.id,
+        embedded: { finished: 0, opened: 0, wentOn: 0 },
         finished: 1,
         language: "en",
         lessonId: lesson.id,
@@ -140,6 +141,52 @@ describe(countLessonVisit, () => {
 
     expect(days).toStrictEqual([undefined, undefined, undefined]);
     await expect(listFinishes(company.owner)).resolves.toStrictEqual([]);
+  });
+
+  it("knows nobody inside another page: a teammate counts, and whoever shares their progress has no finish or charge", async () => {
+    const company = await companyWithLesson();
+    const { lesson, organizationId, owner } = company;
+    const user = await customer({ organizationId });
+
+    for (const id of [owner.id, user.id]) {
+      mockSession(id);
+
+      // oxlint-disable-next-line no-await-in-loop -- One person at a time.
+      await visit(company, lesson.id, { embedded: true, opened: true });
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await visit(company, lesson.id, { embedded: true, finished: true, wentOn: true });
+    }
+
+    mockSiteAccount({ organizationId, userId: user.id });
+    await visit(company, lesson.id, { embedded: true, opened: true });
+
+    await expect(readDay(lesson.id)).resolves.toMatchObject({
+      embeddedFinished: 2,
+      embeddedOpened: 3,
+      embeddedWentOn: 2,
+      finished: 2,
+      opened: 3,
+      wentOn: 2,
+    });
+
+    await expect(listFinishes(user)).resolves.toStrictEqual([]);
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+
+    await expect(
+      db.query.brandPeople.findFirst({ where: { organizationId, userId: user.id } }),
+    ).resolves.toMatchObject({ lessonOpenedAt: null, openLessonId: null });
+
+    // The company's own page still names the same person.
+    await play(company, lesson.id);
+
+    await expect(listFinishes(user)).resolves.toMatchObject([{ billed: true }]);
+
+    await expect(readDay(lesson.id)).resolves.toMatchObject({
+      embeddedFinished: 2,
+      embeddedOpened: 3,
+      finished: 3,
+      opened: 4,
+    });
   });
 
   it("saves and bills a named person's first finish once, however often it's sent", async () => {

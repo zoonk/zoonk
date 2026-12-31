@@ -95,6 +95,8 @@ export type LessonPlayerSlots = {
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
   onProductOpen?: () => void;
+  /** Starts the lesson again from its last screen, where the host has nothing after it. */
+  onReplay?: () => void;
   productNext?: ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */

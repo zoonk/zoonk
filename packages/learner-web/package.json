@@ -45,6 +45,7 @@
     "./company/company-lesson-skeleton": "./src/company/company-lesson-skeleton.tsx",
     "./company/company-lessons": "./src/company/company-lessons.tsx",
     "./company/course-card": "./src/company/course-card.tsx",
+    "./company/embedded-lesson": "./src/company/embedded-lesson.tsx",
     "./company/find-courses": "./src/company/find-courses.ts",
     "./company/job-client": "./src/company/job-client.tsx",
     "./company/job-facts": "./src/company/job-facts.tsx",

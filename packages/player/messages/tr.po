@@ -831,7 +831,7 @@ msgstr "Henüz nota yok"
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/controls/product-bar-action.tsx
-#: src/lesson/lesson-player-shell.tsx
+#: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Devam et"
@@ -2289,6 +2289,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Tamam"
 
+#. A round arrow on a lesson's last screen, which starts the lesson again.
+#: src/lesson/controls/replay-action.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr ""
+
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
@@ -2426,6 +2432,11 @@ msgctxt "chnAWh"
 msgid "Help with this screen"
 msgstr "Bu ekranla ilgili yardım"
 
+#: src/lesson/lesson-main.tsx
+msgctxt "ZHEKO0"
+msgid "Lesson content"
+msgstr "Ders içeriği"
+
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
 msgid "Turn back on"
@@ -2502,11 +2513,6 @@ msgstr "Bazı cevaplar henüz kaydedilmedi. Bu ders açık kaldığı sürece ka
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Ders ilerlemesi"
-
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "ZHEKO0"
-msgid "Lesson content"
-msgstr "Ders içeriği"
 
 #: src/lesson/lesson-recap.tsx
 #: src/lesson/steps/worked-example-content.tsx
