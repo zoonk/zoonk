@@ -557,11 +557,6 @@ msgctxt "94UJYl"
 msgid "Close lesson"
 msgstr "Zamknij lekcję"
 
-#. Example situation
-msgctxt "9DJFMa"
-msgid "Order breakfast"
-msgstr "Zamów śniadanie"
-
 #. An exam's days
 #. The title over an exam's days, for three or more: "The 3 days".
 msgctxt "9HPVC9"
@@ -966,11 +961,6 @@ msgctxt "IZUMxU"
 msgid "Temporary email addresses don’t work here. Use another email."
 msgstr "Nie obsługujemy tymczasowych adresów e-mail. Użyj innego adresu."
 
-#. Choose a private call topic
-msgctxt "IlYMbR"
-msgid "Choose a situation"
-msgstr "Wybierz sytuację"
-
 #. A passed test-out that skipped nothing new. "It" is what the test covered: a chapter or a level.
 #. Why a test-out has nothing to skip.
 #. The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level.
@@ -1275,11 +1265,6 @@ msgstr "Wpisano {arg1} w odpowiedzi na „{arg2}”"
 msgctxt "NxTtRQ"
 msgid "That didn’t save. Try again in a moment."
 msgstr "Nie udało się zapisać. Spróbuj ponownie za chwilę."
-
-#. Units previously studied
-msgctxt "O0R7Jd"
-msgid "Earlier units"
-msgstr "Wcześniejsze działy"
 
 msgctxt "O14C0g"
 msgid "Clear search"
@@ -1699,11 +1684,6 @@ msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Zapytaj {arg1} o tę rozmowę"
 
-#. Practice calls available now
-msgctxt "VkR4Jb"
-msgid "Call now"
-msgstr "Rozpocznij rozmowę"
-
 #. %1$s is the account's email address.
 msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
@@ -1923,11 +1903,6 @@ msgstr "Zapytaj o ten przedmiot. Odpowie {arg1}"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Poza oficjalnym ogłoszeniem"
-
-#. Example situation
-msgctxt "_FPdtu"
-msgid "Buy a train ticket"
-msgstr "Kup bilet na pociąg"
 
 #. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
@@ -2540,11 +2515,6 @@ msgstr "Ta nazwa użytkownika jest już zajęta."
 msgctxt "lY7LU7"
 msgid "Gray {arg1}"
 msgstr "Szary {arg1}"
-
-#. Write the scenario before the learner calls
-msgctxt "laq5Rp"
-msgid "Get the call ready"
-msgstr "Przygotuj rozmowę"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."

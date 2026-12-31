@@ -557,11 +557,6 @@ msgctxt "94UJYl"
 msgid "Close lesson"
 msgstr "레슨 닫기"
 
-#. Example situation
-msgctxt "9DJFMa"
-msgid "Order breakfast"
-msgstr "아침 식사 주문하기"
-
 #. An exam's days
 #. The title over an exam's days, for three or more: "The 3 days".
 msgctxt "9HPVC9"
@@ -966,11 +961,6 @@ msgctxt "IZUMxU"
 msgid "Temporary email addresses don’t work here. Use another email."
 msgstr "임시 이메일 주소는 사용할 수 없어요. 다른 이메일 주소를 사용해 주세요."
 
-#. Choose a private call topic
-msgctxt "IlYMbR"
-msgid "Choose a situation"
-msgstr "상황 선택하기"
-
 #. A passed test-out that skipped nothing new. "It" is what the test covered: a chapter or a level.
 #. Why a test-out has nothing to skip.
 #. The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level.
@@ -1275,11 +1265,6 @@ msgstr "쓴 답: {arg1} · 문제: “{arg2}”"
 msgctxt "NxTtRQ"
 msgid "That didn’t save. Try again in a moment."
 msgstr "저장되지 않았어요. 잠시 후 다시 시도해 보세요."
-
-#. Units previously studied
-msgctxt "O0R7Jd"
-msgid "Earlier units"
-msgstr "이전 단원"
 
 msgctxt "O14C0g"
 msgid "Clear search"
@@ -1699,11 +1684,6 @@ msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "{arg1}님에게 이 통화에 대해 질문하기"
 
-#. Practice calls available now
-msgctxt "VkR4Jb"
-msgid "Call now"
-msgstr "지금 대화"
-
 #. %1$s is the account's email address.
 msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
@@ -1923,11 +1903,6 @@ msgstr "{arg1}에게 이 과목에 대해 질문하기"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "공식 공고에 없는 내용"
-
-#. Example situation
-msgctxt "_FPdtu"
-msgid "Buy a train ticket"
-msgstr "기차표 예매하기"
 
 #. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
@@ -2540,11 +2515,6 @@ msgstr "이미 사용 중인 사용자 이름이에요."
 msgctxt "lY7LU7"
 msgid "Gray {arg1}"
 msgstr "회색띠 {arg1}"
-
-#. Write the scenario before the learner calls
-msgctxt "laq5Rp"
-msgid "Get the call ready"
-msgstr "대화 준비하기"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
