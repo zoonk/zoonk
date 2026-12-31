@@ -54,7 +54,7 @@ struct SkillTestTalk: View {
               Text(verbatim: character.name).typeStyle(.section)
             }.frame(maxWidth: .infinity).multilineTextAlignment(.center)
             Spacer(minLength: 0)
-          }.frame(maxWidth: 600).scenePadding()
+          }.taskColumn()
         }
       }
     }.bottomBar {

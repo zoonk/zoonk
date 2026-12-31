@@ -401,7 +401,7 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.vertical)
       // On the edges the bar's buttons take, as a list's rows do.
-      .listMarginsPadding()
+      .listRowEdges()
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
     .onScrollGeometryChange(for: BodyRoom?.self) { geometry in

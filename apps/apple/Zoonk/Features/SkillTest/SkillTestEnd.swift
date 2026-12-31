@@ -141,7 +141,7 @@ struct SkillTestEnd: View {
             }
           }
         }
-      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+      }.taskColumn(alignment: .leading)
     }.bottomBar {
       PracticeMainButton(title: LocalizedStringResource("Start learning", table: "SkillTest")) {
         if let lesson = result.topics.compactMap(\.lessonId).first {
