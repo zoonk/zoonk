@@ -3,10 +3,9 @@
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { CoverageBar, CoverageLegend, PreparationLegend } from "../_components/coverage-bar";
+import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
 import {
   ListRowDescription,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -40,60 +39,68 @@ const NOTE_GRID_CLASS = cn(
   "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1 @max-2xs/subjects:*:text-start",
 );
 
-/** What a subject counts for on its exam, as the number that leads its row. */
-function SubjectWorth({
-  subject: { displayWeight, notPlannedReason },
+/** The bars need their whole length to compare, so on a phone they take a line of their own. */
+const WORTH_GRID_CLASS = cn(
+  "grid min-h-11 min-w-0 flex-1 items-center gap-x-6 gap-y-1.5 py-2.5",
+  "@lg/subjects:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @lg/subjects:py-2",
+);
+
+const WORTH_QUESTIONS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_minmax(0,20rem)]";
+
+/** The room a bar leaves for its number. */
+const WORTH_NUMBER_ROOM = "3rem";
+
+/**
+ * A bar as long as what the subject counts for beside `most`, the one that counts most, filled as
+ * far as the learner is ready in it: the gray left is what's still to win.
+ */
+function SubjectWorthBar({
+  bar,
+  isMuted,
+  most,
+  worth,
 }: {
-  subject: SyllabusSectionSubject;
+  bar: SubjectBar | null;
+  isMuted: boolean;
+  most: number;
+  worth: number;
 }) {
-  const formatShare = useFormatProgressShare();
-  const worth = (displayWeight?.percent ?? 0) / PERCENT;
-
-  return (
-    <ListRowLeading
-      className={cn(
-        "w-8 justify-end font-mono text-xs tabular-nums",
-        notPlannedReason && "text-muted-foreground",
-      )}
-    >
-      <span>{worth > 0 && formatShare(worth)}</span>
-    </ListRowLeading>
-  );
-}
-
-/** One number a row: the meter's own, unless what the subject is worth already leads it. */
-function SubjectMeter({ bar, share }: { bar: SubjectBar; share: number | null }) {
   const t = useExtracted();
   const formatShare = useFormatProgressShare();
 
-  if (share !== null) {
-    return (
-      <>
-        <CoverageBar {...bar} />
-        <ListRowTrailing className="@2xs/subjects:hidden">{formatShare(share)}</ListRowTrailing>
-      </>
-    );
-  }
-
   return (
-    <span className="@max-2xs/subjects:col-span-full">
-      <CoverageBar {...bar} />
-      <span className="sr-only">
-        {t({
-          description:
-            "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.",
-          message: "Your preparation: {share}",
-          values: { share: formatShare(bar.studied) },
-        })}
+    <span className="flex min-w-0 items-center gap-2">
+      <span
+        className="min-w-1.5 shrink-0"
+        style={{ width: `calc((100% - ${WORTH_NUMBER_ROOM}) * ${worth / most})` }}
+      >
+        <CoverageBar className="h-2" known={bar?.known} studied={bar?.studied ?? 0} />
       </span>
+      {/* The bar's own label, at its end, so it's no value in the row's column. */}
+      <span className={cn("font-mono text-xs tabular-nums", isMuted && "text-muted-foreground")}>
+        {formatShare(worth)}
+      </span>
+      {bar && (
+        <span className="sr-only">
+          {t({
+            description:
+              "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.",
+            message: "Your preparation: {share}",
+            values: { share: formatShare(bar.studied) },
+          })}
+        </span>
+      )}
     </span>
   );
 }
 
 function SubjectName({
+  note,
   sharedExams,
   subject,
 }: {
+  /** Why it isn't in the plan, where the row's end has another use. */
+  note?: string;
   sharedExams: SyllabusView["sharedExams"];
   subject: SyllabusSectionSubject;
 }) {
@@ -108,37 +115,63 @@ function SubjectName({
       </ListRowTitle>
 
       {alsoIn && <ListRowDescription>{alsoIn}</ListRowDescription>}
+      {note && <ListRowDescription>{note}</ListRowDescription>}
     </span>
   );
 }
 
-function SubjectRow({
-  href,
-  isModule,
-  sharedExams,
-  showQuestions,
-  showWorth,
-  subject,
-}: {
+function SubjectQuestions({ questions }: Pick<SyllabusSectionSubject, "questions">) {
+  const questionCount = useExamQuestionCount();
+
+  return (
+    <span className="text-muted-foreground hidden text-right text-xs tabular-nums @2xl/subjects:block">
+      {questions !== null && questions > 0 && questionCount(questions)}
+    </span>
+  );
+}
+
+type SubjectRowProps = {
   href: string;
   isModule: boolean;
   sharedExams: SyllabusView["sharedExams"];
   showQuestions: boolean;
-  showWorth: boolean;
   subject: SyllabusSectionSubject;
-}) {
-  const formatShare = useFormatProgressShare();
-  const questionCount = useExamQuestionCount();
-  const { bar, label } = useSubjectProgress({ isModule })(subject);
+};
 
-  const leads = showWorth && subject.displayWeight !== null;
-  const measured = bar ? getSubjectShare(bar) : subject.preparation;
-  const share = leads && bar ? null : measured;
+function SubjectWorthRow({
+  href,
+  isModule,
+  most,
+  sharedExams,
+  showQuestions,
+  subject,
+  worth,
+}: SubjectRowProps & { most: number; worth: number }) {
+  const { bar, label } = useSubjectProgress({ isModule })(subject);
 
   return (
     <ListRowLink href={href}>
-      {leads && <SubjectWorth subject={subject} />}
+      <span className={cn(WORTH_GRID_CLASS, showQuestions && WORTH_QUESTIONS_CLASS)}>
+        <SubjectName note={bar ? undefined : label} sharedExams={sharedExams} subject={subject} />
+        {showQuestions && <SubjectQuestions questions={subject.questions} />}
+        <SubjectWorthBar
+          bar={bar}
+          isMuted={subject.notPlannedReason !== null}
+          most={most}
+          worth={worth}
+        />
+      </span>
+    </ListRowLink>
+  );
+}
 
+function SubjectRow({ href, isModule, sharedExams, showQuestions, subject }: SubjectRowProps) {
+  const formatShare = useFormatProgressShare();
+  const { bar, label } = useSubjectProgress({ isModule })(subject);
+  const share = bar ? getSubjectShare(bar) : subject.preparation;
+
+  return (
+    <ListRowLink href={href}>
       <span
         className={cn(
           bar ? ROW_GRID_CLASS : NOTE_GRID_CLASS,
@@ -146,17 +179,17 @@ function SubjectRow({
         )}
       >
         <SubjectName sharedExams={sharedExams} subject={subject} />
-
-        {showQuestions && (
-          <span className="text-muted-foreground hidden text-right text-xs tabular-nums @2xl/subjects:block">
-            {subject.questions !== null &&
-              subject.questions > 0 &&
-              questionCount(subject.questions)}
-          </span>
-        )}
+        {showQuestions && <SubjectQuestions questions={subject.questions} />}
 
         {bar ? (
-          <SubjectMeter bar={bar} share={share} />
+          <>
+            <CoverageBar {...bar} />
+            {share !== null && (
+              <ListRowTrailing className="@2xs/subjects:hidden">
+                {formatShare(share)}
+              </ListRowTrailing>
+            )}
+          </>
         ) : (
           <ListRowDescription
             className={cn(
@@ -190,10 +223,14 @@ function useSectionTitle({ isModule, showWorth }: { isModule: boolean; showWorth
   return showWorth
     ? t({
         description:
-          "Title over an exam's subjects: each row leads with the share of the exam it counts for.",
+          "Title over an exam's subjects, each with a bar as long as the share of the exam it counts for.",
         message: "What each subject is worth",
       })
     : t("Subjects");
+}
+
+function getWorth({ displayWeight }: SyllabusSectionSubject): number {
+  return (displayWeight?.percent ?? 0) / PERCENT;
 }
 
 export function SyllabusSection({
@@ -207,6 +244,7 @@ export function SyllabusSection({
   const isModule = namesModules(syllabus.goal.kind);
   const showWorth = syllabus.worthKnown === true;
   const title = useSectionTitle({ isModule, showWorth });
+  const most = Math.max(...syllabus.subjects.map((subject) => getWorth(subject)));
 
   const showQuestions =
     syllabus.subjects.some(({ questions }) => (questions ?? 0) > 0) &&
@@ -222,23 +260,30 @@ export function SyllabusSection({
     >
       <PageSectionHeader>
         <PageSectionTitle id={SECTION_TITLE_ID}>{title}</PageSectionTitle>
+        {/* An exam's bar is one fill, which needs no key. */}
         {isModule && <CoverageLegend />}
-        {!isModule && showWorth && <PreparationLegend />}
       </PageSectionHeader>
 
       <SharedExamsNote sharedExams={syllabus.sharedExams} />
 
       <SubjectGroups
-        renderSubject={(subject) => (
-          <SubjectRow
-            href={subjectHref(subject.key)}
-            isModule={isModule}
-            sharedExams={syllabus.sharedExams}
-            showQuestions={showQuestions}
-            showWorth={showWorth}
-            subject={subject}
-          />
-        )}
+        renderSubject={(subject) => {
+          const worth = getWorth(subject);
+
+          const row = {
+            href: subjectHref(subject.key),
+            isModule,
+            sharedExams: syllabus.sharedExams,
+            showQuestions,
+            subject,
+          };
+
+          return showWorth && worth > 0 ? (
+            <SubjectWorthRow {...row} most={most} worth={worth} />
+          ) : (
+            <SubjectRow {...row} />
+          );
+        }}
         syllabus={syllabus}
         titleId={SECTION_TITLE_ID}
       />

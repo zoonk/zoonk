@@ -82,14 +82,6 @@ fun CoverageLegend(modifier: Modifier = Modifier) {
     }
 }
 
-/** Says what an exam's meters measure where each row leads with another number. */
-@Composable
-fun PreparationLegend(modifier: Modifier = Modifier) {
-    Box(modifier.clearAndSetSemantics {}) {
-        LegendItem(LegendDot.Studied, stringResource(R.string.plan_your_preparation))
-    }
-}
-
 @Composable
 private fun LegendItem(
     dot: LegendDot,

@@ -40,51 +40,43 @@ export function CoverageBar({
   );
 }
 
-function Legend({ children }: { children: React.ReactNode }) {
+type CoverageState = "known" | "new" | "studied";
+
+const STATES: readonly CoverageState[] = ["studied", "known", "new"];
+
+function LegendItem({ state }: { state: CoverageState }) {
+  const t = useExtracted();
+
+  const marks: Record<CoverageState, { className: string; label: string }> = {
+    known: { className: "bg-muted-foreground/70", label: t("Already knew") },
+    new: { className: "ring-muted-foreground/70 ring-1 ring-inset", label: t("New") },
+    studied: {
+      className: "bg-success",
+      label: t({
+        description: "[coverage-label] Label for material covered by studying.",
+        message: "Studied",
+      }),
+    },
+  };
+
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={cn("size-1.5 rounded-full", marks[state].className)} />
+      {marks[state].label}
+    </span>
+  );
+}
+
+export function CoverageLegend() {
   return (
     <span
       aria-hidden="true"
       className="text-muted-foreground text-2xs flex items-center gap-3"
       data-slot="coverage-legend"
     >
-      {children}
+      {STATES.map((state) => (
+        <LegendItem key={state} state={state} />
+      ))}
     </span>
-  );
-}
-
-function LegendItem({ children, className }: { children: React.ReactNode; className: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <span className={cn("size-1.5 rounded-full", className)} />
-      {children}
-    </span>
-  );
-}
-
-export function CoverageLegend() {
-  const t = useExtracted();
-
-  return (
-    <Legend>
-      <LegendItem className="bg-success">
-        {t({
-          description: "[coverage-label] Label for material covered by studying.",
-          message: "Studied",
-        })}
-      </LegendItem>
-      <LegendItem className="bg-muted-foreground/70">{t("Already knew")}</LegendItem>
-      <LegendItem className="ring-muted-foreground/70 ring-1 ring-inset">{t("New")}</LegendItem>
-    </Legend>
-  );
-}
-
-/** Says what an exam's meters measure where each row leads with another number. */
-export function PreparationLegend() {
-  const t = useExtracted();
-
-  return (
-    <Legend>
-      <LegendItem className="bg-success">{t("Your preparation")}</LegendItem>
-    </Legend>
   );
 }

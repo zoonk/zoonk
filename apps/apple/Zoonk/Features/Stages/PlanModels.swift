@@ -878,6 +878,12 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
 
   var isExtra: Bool { extra == true }
 
+  /// The share of the exam it counts for.
+  var worth: Double? {
+    guard let percent = displayWeight?.percent, percent > 0 else { return nil }
+    return Double(percent) / 100
+  }
+
   var lessonShare: Double {
     lessonsTotal > 0 ? Double(lessonsDone + lessonsKnown) / Double(lessonsTotal) : 0
   }
