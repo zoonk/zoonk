@@ -1,6 +1,18 @@
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { drawnExplanationSchema } from "../../../library/drawings/drawn-contract";
+import { linesOfDrawn } from "../../../library/drawings/words-of-drawn";
 
-const MACHINE_KEYS = new Set(["groupId", "icon", "id", "kind", "template", "url", "variant"]);
+const MACHINE_KEYS = new Set([
+  "drawing",
+  "groupId",
+  "icon",
+  "id",
+  "itemId",
+  "kind",
+  "template",
+  "url",
+  "variant",
+]);
 
 const KEY_ORDER = ["title", "context", "problem", "prompt", "question", "text"];
 
@@ -23,7 +35,25 @@ function listLines(value: unknown, groups: ReadonlyMap<string, string>): string[
     return value.flatMap((entry) => listLines(entry, groups));
   }
 
-  return isJsonObject(value) ? listObjectLines(value, groups) : [];
+  return isJsonObject(value)
+    ? (listScreenLines(value, groups) ?? listObjectLines(value, groups))
+    : [];
+}
+
+/** A screen on a drawing says its words twice: in `text` for whatever reads that alone, and where each one is shown. */
+function listScreenLines(screen: JsonObject, groups: ReadonlyMap<string, string>): string[] | null {
+  const { drawn: shown, text: _text, title, ...rest } = screen;
+  const drawn = drawnExplanationSchema.safeParse(shown);
+
+  return drawn.success
+    ? [
+        ...(typeof title === "string" ? [title] : []),
+        ...linesOfDrawn(drawn.data),
+        ...listObjectLines(rest, groups),
+      ]
+        .flatMap((line) => dropMarks(line).split(/\n+/u))
+        .filter(Boolean)
+    : null;
 }
 
 function listObjectLines(value: JsonObject, groups: ReadonlyMap<string, string>): string[] {
@@ -38,7 +68,7 @@ function listObjectLines(value: JsonObject, groups: ReadonlyMap<string, string>)
     );
 
   const group = typeof groupId === "string" ? groups.get(groupId) : undefined;
-  const line = group ? `${first} → ${group}` : first;
+  const line = first && group ? `${first} → ${group}` : first;
 
   return [typeof isRight === "boolean" ? `${isRight ? "✓" : "✗"} ${line}` : line, ...rest].filter(
     Boolean,

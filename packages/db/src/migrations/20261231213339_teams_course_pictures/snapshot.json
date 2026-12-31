@@ -1,0 +1,134 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5ae40757-22af-423f-b608-1a39ae6b9d0c",
+  "prevIds": [
+    "eecc4767-c476-4e05-abd6-e5f4feb7e256",
+    "c93bd37d-2986-4559-9bd2-30b93cdf8947"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "teams_trainings",
+        "icon_id"
+      ],
+      "writes": [
+        "s|col|public.teams_trainings.icon_id",
+        "n|col|public.teams_trainings.icon_id",
+        "e|col|public.teams_trainings.icon_id"
+      ],
+      "reads": [
+        "n|tbl|public.teams_trainings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "teams_trainings",
+        "teams_trainings_icon_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.teams_trainings_icon_id_idx",
+        "n|idx|public.teams_trainings_icon_id_idx",
+        "e|idx|public.teams_trainings_icon_id_idx",
+        "n|rel|public.teams_trainings_icon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.teams_trainings",
+        "n|sch|public",
+        "n|col|public.teams_trainings.icon_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "teams_trainings"
+      ],
+      "writes": [
+        "s|fk|public.teams_trainings.teams_trainings_icon_id_fkey",
+        "n|fk|public.teams_trainings.teams_trainings_icon_id_fkey",
+        "e|fk|public.teams_trainings.teams_trainings_icon_id_fkey",
+        "n|con|public.teams_trainings.teams_trainings_icon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.teams_trainings",
+        "n|sch|public",
+        "n|tbl|public.lesson_icons",
+        "n|sch|public",
+        "n|col|public.teams_trainings.icon_id",
+        "n|col|public.lesson_icons.id",
+        "e|uniqueness|public.lesson_icons.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "icon_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "teams_trainings_icon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "icon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "teams_trainings_icon_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "icon_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "lesson_icons",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

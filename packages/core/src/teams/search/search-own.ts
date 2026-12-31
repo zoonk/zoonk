@@ -1,11 +1,13 @@
-import "server-only";
 import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import "server-only";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readReadySituations } from "../../practice/list-practices";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { getGivenId, outlineCourses } from "../lessons/given";
+import { readPictures } from "../pictures/read-pictures";
 import { readOwnProofs } from "../proof/sent-certificates";
 import { listMyCourses } from "../today/see-my-courses";
 import { getEditionTitles } from "../trainings/get-edition";
@@ -60,11 +62,17 @@ export const searchOwn = defineOwnRead({
         givenId: uuidSchema(),
         isGiven: z.boolean(),
         isRequired: z.boolean(),
+        picture: lessonIconSchema.nullable(),
         title: z.string(),
       }),
     ),
     practices: z.array(
-      z.object({ situationId: uuidSchema(), title: z.string(), workId: uuidSchema().nullable() }),
+      z.object({
+        picture: lessonIconSchema.nullable(),
+        situationId: uuidSchema(),
+        title: z.string(),
+        workId: uuidSchema().nullable(),
+      }),
     ),
   }),
   run: async ({ actor: { organizationId }, db: database }, { search }) => {
@@ -74,26 +82,35 @@ export const searchOwn = defineOwnRead({
       readOwnProofs(database, organizationId),
     ]);
 
+    const pictureOf = await readPictures([
+      ...courses.map(({ training }) => training),
+      ...situations.given.map(({ situation }) => situation),
+      ...situations.others,
+    ]);
+
     return {
       certificates: pickTitled(proofs, search),
       courses: courses.map((course) => ({
         givenId: getGivenId(course),
         isGiven: course.work !== null,
         isRequired: course.training.cardId !== null,
+        picture: pictureOf(course.training),
         title: course.title,
       })),
       practices: [
         ...pickTitled(
           situations.given.map(({ situation, work }) => ({
+            picture: pictureOf(situation),
             situationId: situation.id,
             title: situation.title,
             workId: work.id,
           })),
           search,
         ),
-        ...pickTitled(situations.others, search).map(({ id, title }) => ({
-          situationId: id,
-          title,
+        ...pickTitled(situations.others, search).map((situation) => ({
+          picture: pictureOf(situation),
+          situationId: situation.id,
+          title: situation.title,
           workId: null,
         })),
       ],

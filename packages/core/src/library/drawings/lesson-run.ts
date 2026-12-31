@@ -34,7 +34,7 @@ export async function loadLessonRun({
   }
 
   const { inputs } = state;
-  const { chapterLessons, country, courseTitle, exams, language, level, ownerId, spec } = inputs;
+  const { chapterLessons, country, courseTitle, exams, language, isShared, level, spec } = inputs;
   const { material, sources, usedSituations } = toWritingContext(inputs);
 
   return {
@@ -47,11 +47,11 @@ export async function loadLessonRun({
       ...brief,
       language,
       level,
-      ownPictures: ownerId === null,
+      ownPictures: isShared,
       title: spec.title,
       writtenAnswers: inputs.shortAnswers,
     },
-    libraryInput: ownerId === null,
+    libraryInput: isShared,
     serviceTier,
     ...(material && { material }),
     ...(sources && { sources }),

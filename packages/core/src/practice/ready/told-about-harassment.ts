@@ -82,6 +82,7 @@ export const toldAboutHarassment: ReadySituation = {
       "“Why didn’t you say so before?”",
     ],
   },
+  picture: "thought bubble",
   sources: [
     {
       readOn: "2026-12-23",

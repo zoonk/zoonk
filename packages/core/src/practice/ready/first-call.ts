@@ -74,5 +74,6 @@ export const firstCall: ReadySituation = {
       "Being asked for more than fifteen minutes",
     ],
   },
+  picture: "telephone",
   team: "sales",
 };

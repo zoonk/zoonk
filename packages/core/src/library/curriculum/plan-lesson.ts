@@ -11,6 +11,7 @@ import {
   type LessonSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
+import { isPrivateScope } from "../private-to";
 import { recordPracticeLosses } from "../quality/lesson-quality-decision";
 import { QUICK_LESSON_MINUTES } from "../quick-lessons/quick-lesson-identity";
 import { listLessonTools } from "../tool-lessons/lesson-tools";
@@ -87,7 +88,7 @@ export async function planBriefedLesson({
   const { data, provenance } = await briefLesson({
     ...inputs.prompt,
     analytics: context,
-    libraryInput: !inputs.scope.ownerId,
+    libraryInput: !isPrivateScope(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
     tools: listLessonTools(),
   });

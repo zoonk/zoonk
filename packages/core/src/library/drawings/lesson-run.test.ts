@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -15,15 +16,19 @@ const BRIEF = {
   practice: { does: "Freezes it", tool: null },
 } as const;
 
-async function briefedLesson(ownerId: string | null) {
+async function briefedLesson({
+  organizationId = null,
+  ownerId = null,
+}: { organizationId?: string | null; ownerId?: string | null } = {}) {
   const workflowRunId = randomUUID();
 
   const lesson = await libraryLessonFixture({
     contentRunId: workflowRunId,
     contentStatus: "running",
+    organizationId,
     ownerId,
     spec: { ...temperatureSpec(), brief: BRIEF, screens: [] },
-    visibility: ownerId ? "private" : "public",
+    visibility: ownerId || organizationId ? "private" : "public",
   });
 
   return { lessonId: lesson.id, workflowRunId };
@@ -34,8 +39,8 @@ describe(loadLessonRun, () => {
     const owner = await userFixture();
 
     const [mine, shared, pages, goal] = await Promise.all([
-      briefedLesson(owner.id),
-      briefedLesson(null),
+      briefedLesson({ ownerId: owner.id }),
+      briefedLesson(),
       sourceFixture({
         extractedText: "Ice floats because it takes more room.",
         kind: "upload",
@@ -63,5 +68,15 @@ describe(loadLessonRun, () => {
 
     expect(everyones).toMatchObject({ brief: { ownPictures: true }, libraryInput: true });
     expect(everyones).not.toHaveProperty("material");
+  });
+
+  it("keeps a company's lesson for its people out of what everyone shares", async () => {
+    const company = await organizationFixture();
+    const lesson = await briefedLesson({ organizationId: company.id });
+
+    await expect(loadLessonRun(lesson)).resolves.toMatchObject({
+      brief: { ownPictures: false },
+      libraryInput: false,
+    });
   });
 });

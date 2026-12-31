@@ -1,8 +1,10 @@
 import { asc, foundRow } from "@zoonk/db";
-import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import "server-only";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { readPictures } from "../pictures/read-pictures";
 import { getWayHere } from "../required/_utils/way-taught";
 import { findLaw } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
@@ -14,9 +16,16 @@ export const listGiveable = defineTeamsRead({
   needs: "leads",
   output: z.object({
     paths: z.array(z.object({ id: uuidSchema(), title: z.string() })),
-    situations: z.array(z.object({ id: uuidSchema(), title: z.string() })),
+    situations: z.array(
+      z.object({ id: uuidSchema(), picture: lessonIconSchema.nullable(), title: z.string() }),
+    ),
     trainings: z.array(
-      z.object({ id: uuidSchema(), lawGiving: lawGivingSchema, title: z.string() }),
+      z.object({
+        id: uuidSchema(),
+        lawGiving: lawGivingSchema,
+        picture: lessonIconSchema.nullable(),
+        title: z.string(),
+      }),
     ),
   }),
   reach: "company",
@@ -39,6 +48,7 @@ export const listGiveable = defineTeamsRead({
       findOurTrainings(),
     ]);
 
+    const pictureOf = await readPictures([...trainings, ...situations]);
     const laws = new Map(trainings.map((training) => [training.id, findLaw(company, training)]));
 
     /** One that people take somewhere else is recorded, never given. */
@@ -52,15 +62,26 @@ export const listGiveable = defineTeamsRead({
 
     return {
       paths,
-      situations: situations.map(({ id, title }) => ({ id, title })),
+      situations: situations.map((situation) => ({
+        id: situation.id,
+        picture: pictureOf(situation),
+        title: situation.title,
+      })),
       trainings: trainings
         .filter(
           (training) =>
             isTakenHere(training) && (!training.situation || training.situation.state === "ready"),
         )
-        .map(({ id, title }) => {
+        .map((training) => {
+          const { id, title } = training;
           const law = laws.get(id);
-          return { id, lawGiving: law ? getLawGiving(law.card, law.reader) : null, title };
+
+          return {
+            id,
+            lawGiving: law ? getLawGiving(law.card, law.reader) : null,
+            picture: pictureOf(training),
+            title,
+          };
         }),
     };
   },

@@ -67,5 +67,6 @@ export const strangersAddress: ReadySituation = {
     wants: "The address on Mark Ellis’s order.",
     worse: ["Being called a liar", "“You could be anybody”", "A no with nothing she can do next"],
   },
+  picture: "map pin",
   team: "support",
 };

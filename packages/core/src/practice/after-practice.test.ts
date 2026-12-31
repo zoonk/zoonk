@@ -320,7 +320,7 @@ describe("after a practice", () => {
     const after = await today("noah");
 
     expect(back.comingBack).toStrictEqual([
-      { situationId, title: expect.stringContaining("sofa") as string },
+      { picture: null, situationId, title: expect.stringContaining("sofa") as string },
     ]);
 
     expect(after.comingBack).toStrictEqual([]);

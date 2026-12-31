@@ -1,10 +1,11 @@
-import "server-only";
 import { asc, db } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
+import "server-only";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readAsked } from "../../practice/asked-to-show";
 import { isBack, listComingBack } from "../../practice/coming-back";
 import { PRACTICE_MINUTES } from "../../practice/practice-minutes";
@@ -21,6 +22,7 @@ import {
 import { readNeeds } from "../lessons/read-needs";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
+import { readPictures } from "../pictures/read-pictures";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { byDayThenLength, getTheirDay } from "./_utils/their-day";
@@ -44,6 +46,7 @@ const itemSchema = z.object({
   /** Of what `lessons` has left, with the conversation it opens or ends with while that's left too. */
   minutes: z.int().nullable(),
   nextLessonId: uuidSchema().nullable(),
+  picture: lessonIconSchema.nullable(),
   situationId: uuidSchema().nullable(),
   title: z.string().nullable(),
   trainingId: uuidSchema().nullable(),
@@ -131,7 +134,7 @@ async function readOpenWork(
     return training ? [{ training, work }] : [];
   });
 
-  const [names, courses] = await Promise.all([
+  const [names, courses, pictureOf] = await Promise.all([
     database.names.findMany({
       where: {
         id: {
@@ -142,6 +145,7 @@ async function readOpenWork(
       },
     }),
     readCourses(database, { given, organizationId }),
+    readPictures([...trainings, ...situations]),
   ]);
 
   const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
@@ -163,6 +167,7 @@ async function readOpenWork(
       isStarted: startedOn !== null,
       kind,
       language: assignment?.language ?? null,
+      picture: pictureOf(training, situation),
       situationId: situationId ?? training?.situationId ?? null,
       title: courses.get(id)?.title ?? training?.title ?? situation?.title ?? null,
       trainingId,
@@ -229,7 +234,7 @@ async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answ
 async function readComingBack(
   database: OwnDb,
   { open, timeZone, today }: { open: readonly TodayItem[]; timeZone: string; today: Date },
-): Promise<{ situationId: string; title: string }[]> {
+): Promise<{ picture: LessonIcon | null; situationId: string; title: string }[]> {
   const [company, runs] = await Promise.all([
     database.query.teamsCompanies.findFirst(),
     database.query.practiceRuns.findMany({ where: { situationId: { isNotNull: true } } }),
@@ -250,7 +255,13 @@ async function readComingBack(
     where: { id: { in: [...ids] }, state: "ready" },
   });
 
-  return situations.map(({ id, title }) => ({ situationId: id, title }));
+  const pictureOf = await readPictures(situations);
+
+  return situations.map((situation) => ({
+    picture: pictureOf(situation),
+    situationId: situation.id,
+    title: situation.title,
+  }));
 }
 
 /** Only what the company gave, and what's theirs from it. */
@@ -259,7 +270,13 @@ export const seeToday = defineOwnRead({
   name: "seeToday",
   output: z.object({
     answers: z.array(answerSchema),
-    comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
+    comingBack: z.array(
+      z.object({
+        picture: lessonIconSchema.nullable(),
+        situationId: uuidSchema(),
+        title: z.string(),
+      }),
+    ),
     leavesOn: z.date().nullable(),
     month: myMonthTodaySchema.extend({ open: z.array(itemSchema) }).nullable(),
     nowOwns: z
