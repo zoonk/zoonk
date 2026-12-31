@@ -29,6 +29,8 @@ export type SchoolMenu = {
   /** A teacher alone, whose classes hold everyone and everything there is. */
   isAlone?: boolean;
   isStudent?: boolean;
+  /** A child who doesn't read yet, whose Today is all there is. */
+  isYoung?: boolean;
   /** What a student's own marks are called here, where they have no lessons and so no subjects to find them in. */
   myMarks?: string;
   /** A town's office, whose Today is its schools. Classes are each school's. */
@@ -70,6 +72,7 @@ export function useSchoolPlaces({
   hasResults = false,
   isAlone = false,
   isStudent = false,
+  isYoung = false,
   myMarks,
   isTown = false,
 }: SchoolMenu): FramePlace[] {
@@ -132,7 +135,7 @@ export function useSchoolPlaces({
       : undefined,
   ];
 
-  return places.filter((place) => place !== undefined);
+  return isYoung ? [] : places.filter((place) => place !== undefined);
 }
 
 function useNavigationLabel() {
@@ -170,12 +173,19 @@ export function SchoolSideNavigation({ byChild = NO_CHILD, ...menu }: MenuProps)
 }
 
 function TabPlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | null }) {
+  const label = useNavigationLabel();
+  const places = useSchoolPlaces(menu);
+
+  if (places.length === 0) {
+    return null;
+  }
+
   return (
     <PlaceTabBar
-      label={useNavigationLabel()}
+      label={label}
       onSearch={canSearch(menu) ? openCommandPalette : undefined}
       pathname={pathname}
-      places={useSchoolPlaces(menu)}
+      places={places}
     />
   );
 }

@@ -6,6 +6,7 @@ import { type SignInClass } from "@zoonk/core/schools/keys/sign-in-student";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
+import { getKindPicture } from "../look/kind-stickers";
 import { OtherWays } from "./enter-rows";
 import { LetterCode } from "./letter-code";
 
@@ -42,8 +43,12 @@ export function ClassCodeStep({
   }
 
   return (
-    <StepPage start={start} title={t("What’s your class’s code?")}>
-      <div aria-busy={isLooking} className="flex flex-col gap-3">
+    <StepPage
+      picture={getKindPicture("loginCode")}
+      start={start}
+      title={t("What’s your class’s code?")}
+    >
+      <div aria-busy={isLooking} className="flex flex-col items-center gap-3">
         <LetterCode
           autoFocus
           code={code}

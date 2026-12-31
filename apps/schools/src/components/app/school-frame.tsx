@@ -4,6 +4,7 @@ import { getCurrentSchool } from "@/lib/current-school";
 import { listTrainingCourses } from "@zoonk/core/courses/training-courses";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -11,6 +12,7 @@ import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
 import { SchoolSearch } from "../search/school-search";
 import { SearchButton } from "../search/search-button";
+import { isYoung } from "../student-app/student-ages";
 import { OwnSchoolOnly } from "./own-school-only";
 import { SchoolSideAccount } from "./school-account";
 import { SchoolIdentity } from "./school-identity";
@@ -38,6 +40,7 @@ async function readMyMarks(schoolId: string): Promise<string | undefined> {
 async function getMenu(): Promise<SchoolMenu> {
   const [current, mine] = await Promise.all([getCurrentSchool(), getMySchools()]);
   const isStudent = mine?.kind === "student";
+  const me = isStudent ? await getMyName() : null;
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
   return {
@@ -49,6 +52,7 @@ async function getMenu(): Promise<SchoolMenu> {
     isAlone: current?.school.kind === "solo",
     isStudent,
     isTown: current?.school.kind === "network",
+    isYoung: isYoung(me?.age ?? null),
     myMarks:
       isStudent && current && !current.school.hasLessons
         ? await readMyMarks(current.school.id)

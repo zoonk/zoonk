@@ -19,7 +19,13 @@ type Props = PageProps<"/[lang]/children/[personId]/family">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Your family") };
+  return {
+    title: t({
+      description:
+        "A family's page with who may pick their child up, what the school knows, and how it reaches them.",
+      message: "Your details",
+    }),
+  };
 }
 
 /** What `Intl` can only name in English. */
@@ -61,7 +67,11 @@ async function Details({ params }: Pick<Props, "params">) {
       className="gap-10"
       measure="column"
       subtitle={<SchoolLine school={mine?.schools.find(({ id }) => id === child?.schoolId)} />}
-      title={t("Your family")}
+      title={t({
+        description:
+          "A family's page with who may pick their child up, what the school knows, and how it reaches them.",
+        message: "Your details",
+      })}
     >
       <FamilyDetails family={family} languages={listLanguages()} personId={personId} />
       {choice.status === "ready" && (
@@ -80,7 +90,11 @@ export default async function FamilyPage({ params }: Props) {
         <PlaceChildPage
           back={{ href: "/today", label: t("Your child") }}
           measure="column"
-          title={t("Your family")}
+          title={t({
+            description:
+              "A family's page with who may pick their child up, what the school knows, and how it reaches them.",
+            message: "Your details",
+          })}
         >
           <Skeleton aria-hidden="true" className="h-60 rounded-2xl" />
         </PlaceChildPage>
