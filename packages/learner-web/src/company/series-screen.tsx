@@ -53,7 +53,7 @@ export function SeriesScreen({
   const finished = useFinishedLessons();
 
   return (
-    <CompanyMain className="max-w-2xl pt-2" isInApp={isInApp}>
+    <CompanyMain className="pt-2" isInApp={isInApp} measure="column">
       <div className="flex min-w-0 flex-col gap-6 lg:gap-8">
         <div className="flex items-center gap-4 lg:gap-5">
           <LessonCoverPicture className="size-14 lg:size-16" cover={cover} width={COVER_WIDTH} />
