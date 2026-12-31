@@ -36,7 +36,7 @@ export function LessonLinkDrawer({
         </SheetHeader>
         <DrawerContent className="flex flex-col items-center gap-5 pt-2">
           <QrCode className="size-44 rounded-xl" label={t("Scan to open the lesson")} url={url} />
-          <p className="font-mono text-sm break-all">{`${address}${path}`}</p>
+          <p className="font-mono text-sm wrap-anywhere">{`${address}${path}`}</p>
         </DrawerContent>
         <DrawerFooter>
           <a

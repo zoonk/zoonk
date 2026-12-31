@@ -60,9 +60,9 @@ function TilePicture({ pictures, screen }: { pictures: LessonPictures; screen: D
 
   return (
     <>
-      {/* The part people see, as large as covers the tile, from its top. */}
+      {/* The part people see, as large as covers the tile, from where a screen's words start. */}
       <span
-        className="absolute top-0 left-1/2 block min-h-full min-w-full -translate-x-1/2 overflow-hidden"
+        className="absolute top-0 left-0 block min-h-full min-w-full overflow-hidden"
         style={{ aspectRatio: ratio, ...(ratio > 1 ? { height: "100%" } : { width: "100%" }) }}
       >
         {/* oxlint-disable-next-line next/no-img-element -- A private picture, or one still on this device. */}

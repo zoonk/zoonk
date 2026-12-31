@@ -2407,9 +2407,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "Agregar fotos, capturas de pantalla o clips"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
-msgctxt "HOZJKk"
-msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
-msgstr "Primero, qué obtendrán al final. Después, solo lo que no sea obvio."
+msgctxt "DX84Hy"
+msgid "First the result, then what isn’t obvious"
+msgstr "Primero, el resultado; luego, lo que no es evidente"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J1nOLj"

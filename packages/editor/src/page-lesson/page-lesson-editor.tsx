@@ -273,7 +273,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           {screens.length === 0 && (
             <PicturePlace multiple onFiles={takeHere} title={t("Add photos, screenshots or clips")}>
               {draft.kind === "howTo"
-                ? t("First what they’ll have at the end. Then only what people wouldn’t guess.")
+                ? t("First the result, then what isn’t obvious")
                 : t("In the order you’d tell it")}
             </PicturePlace>
           )}

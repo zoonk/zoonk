@@ -1158,9 +1158,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "写真、スクリーンショット、動画を追加"
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "HOZJKk"
-msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
-msgstr "まず完成形を伝えます。その後は、聞き手が予想できないことだけを伝えます。"
+msgctxt "DX84Hy"
+msgid "First the result, then what isn’t obvious"
+msgstr "まず結果、そのあとにわかりにくい点"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"

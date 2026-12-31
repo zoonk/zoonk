@@ -1158,9 +1158,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "사진, 스크린샷 또는 클립 추가"
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "HOZJKk"
-msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
-msgstr "먼저 마지막에 어떤 결과를 얻을지 적고, 그다음에는 사람들이 예상하기 어려운 내용만 적어 주세요."
+msgctxt "DX84Hy"
+msgid "First the result, then what isn’t obvious"
+msgstr "먼저 결과를 보여 주고, 그다음 잘 드러나지 않는 부분을 보여 주세요"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"
