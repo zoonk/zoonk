@@ -210,7 +210,9 @@ export async function FirstDay({
 }
 
 async function canExplore(facts: FirstDayFacts, isBusy: boolean) {
-  if (facts.students === 0 || isBusy || facts.isYearOver) {return false;}
+  if (facts.students === 0 || isBusy || facts.isYearOver) {
+    return false;
+  }
   const current = await getCurrentSchool();
   return current && canUseLibrary(current.areas, current.school);
 }
