@@ -1,7 +1,6 @@
 import { type GatewayProviderOptions } from "@ai-sdk/gateway";
 import { type LanguageModelCallOptions } from "ai";
 import { getModelFamily } from "./_utils/model-family";
-import { NO_PROMPT_TRAINING } from "./data-protection";
 import { getOfferedServiceTiers } from "./pricing/call-cost";
 import { TASK_WAITS } from "./task-waits";
 
@@ -177,7 +176,7 @@ export function buildImageCalls({
           {
             model: first,
             providerOptions: {
-              gateway: { models: rest, ...(holdsLearnerText && NO_PROMPT_TRAINING) },
+              gateway: { models: rest, ...(holdsLearnerText && { disallowPromptTraining: true }) },
               ...(isOpenAIModel(first) && {
                 openai: { ...(background ? { background } : {}), output_format: "webp", quality },
               }),
