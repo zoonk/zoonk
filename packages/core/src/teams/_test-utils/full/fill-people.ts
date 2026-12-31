@@ -1,4 +1,4 @@
-import { db, eq, foundRow, inArray, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
@@ -10,6 +10,7 @@ import { get } from "../ask-teams";
 import { innerTeams } from "../capabilities";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
+import { fillFaces } from "./fill-faces";
 
 const FAR_OFF = new Date("2099-01-08");
 const DONE = new Date("2026-04-08");
@@ -63,27 +64,6 @@ async function fillPlaces({ db: client, groupId, people }: TeamsWorld): Promise<
     client
       .insert(tables.teamsGroupPeople)
       .values({ groupId: groupId("Support"), joinedOn: today, personId: people.waiting.id }),
-  ]);
-}
-
-/** Some picked a drawn face, and the others show their account's photo. */
-async function fillFaces({ db: client, people }: TeamsWorld): Promise<void> {
-  const seated = Object.values(people);
-
-  await Promise.all([
-    client
-      .update(tables.teamsPeople)
-      .set({ drawnFace: "maple" })
-      .where(eq(tables.teamsPeople.id, people.elena.id)),
-    db
-      .update(tables.users)
-      .set({ image: "https://photos.example/face.webp" })
-      .where(
-        inArray(
-          tables.users.id,
-          seated.map(({ userId }) => userId),
-        ),
-      ),
   ]);
 }
 
