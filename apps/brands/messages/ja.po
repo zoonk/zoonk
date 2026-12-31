@@ -307,9 +307,9 @@ msgstr "一度撮影するだけ。<em>手順ができあがる。</em>"
 
 #. Under “Or film it once. Get the steps.”
 #: src/components/home-making-ideas.tsx
-msgctxt "fN4fiG"
-msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it."
-msgstr "最初から最後まで、作業をカメラで撮影します。各手順の写真と説明文ができるので、確認できます。動画は端末から外に出ず、AIが見るのは動画から切り出した写真だけです。"
+msgctxt "j3dO63"
+msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The full video stays on your device, and AI sees only pictures from it."
+msgstr "作業を最初から最後まで撮影します。各ステップの画像と説明が表示され、確認できます。動画全体は端末に保存され、AIに見えるのは動画から切り出した画像だけです。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx

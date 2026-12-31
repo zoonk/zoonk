@@ -2119,9 +2119,9 @@ msgid "Finding the steps"
 msgstr "手順を探しています"
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
-msgctxt "h1cPcf"
-msgid "We get still pictures from it, never the video."
-msgstr "動画ではなく、静止画だけを取り出します。"
+msgctxt "BclqMD"
+msgid "The full video stays on this device. We get pictures and short silent clips from it."
+msgstr "動画全体はこのデバイス内に保存され、こちらには画像と短い無音の動画だけが送信されます。"
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"
@@ -2223,14 +2223,14 @@ msgid "It says what’s on your page again"
 msgstr "ページの内容を元に戻しました"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "lu_Rds"
-msgid "Draft deleted"
-msgstr "下書きを削除しました"
-
-#: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "元に戻す"
+
+#: src/components/dashboard/lessons/lesson-menu.tsx
+msgctxt "lu_Rds"
+msgid "Draft deleted"
+msgstr "下書きを削除しました"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "CnDIiX"

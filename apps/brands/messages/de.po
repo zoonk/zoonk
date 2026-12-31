@@ -307,9 +307,9 @@ msgstr "Oder filme es einmal. <em>Die Schritte kommen von selbst.</em>"
 
 #. Under “Or film it once. Get the steps.”
 #: src/components/home-making-ideas.tsx
-msgctxt "fN4fiG"
-msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it."
-msgstr "Erledige die Aufgabe vor der Kamera, von Anfang bis Ende. Für jeden Schritt bekommst du ein Bild und eine Zeile, die du prüfen kannst. Das Video bleibt auf deinem Gerät: Die KI sieht nur Bilder daraus."
+msgctxt "j3dO63"
+msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The full video stays on your device, and AI sees only pictures from it."
+msgstr "Nimm die Aufgabe von Anfang bis Ende auf. Für jeden Schritt bekommst du ein Bild und eine Zeile zum Prüfen. Das ganze Video bleibt auf deinem Gerät, und die KI sieht daraus nur Bilder."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx

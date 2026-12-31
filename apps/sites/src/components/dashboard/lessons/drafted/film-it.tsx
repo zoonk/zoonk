@@ -68,7 +68,9 @@ export function FilmIt({ isFree, place }: { isFree: boolean; place: DraftPlace }
           <DraftingProblemLine from="recording" problem="tooLong" />
         )}
         <p className="text-muted-foreground text-sm">
-          {t("We get still pictures from it, never the video.")}
+          {t(
+            "The full video stays on this device. We get pictures and short silent clips from it.",
+          )}
         </p>
       </div>
       <BottomBar>

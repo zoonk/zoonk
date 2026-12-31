@@ -111,7 +111,7 @@ export function FilmIdea() {
       lead={t({
         description: "Under “Or film it once. Get the steps.”",
         message:
-          "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it.",
+          "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The full video stays on your device, and AI sees only pictures from it.",
       })}
       scene={
         <Scene height={760} phone={610}>

@@ -2119,9 +2119,9 @@ msgid "Finding the steps"
 msgstr "Buscando los pasos"
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
-msgctxt "h1cPcf"
-msgid "We get still pictures from it, never the video."
-msgstr "De ahí obtenemos imágenes fijas, nunca el video."
+msgctxt "BclqMD"
+msgid "The full video stays on this device. We get pictures and short silent clips from it."
+msgstr "El video completo se queda en este dispositivo. De él obtenemos imágenes y clips cortos sin sonido."
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"
@@ -2223,14 +2223,14 @@ msgid "It says what’s on your page again"
 msgstr "Volvió a mostrar lo que aparece en tu página"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "lu_Rds"
-msgid "Draft deleted"
-msgstr "Borrador eliminado"
-
-#: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Deshacer"
+
+#: src/components/dashboard/lessons/lesson-menu.tsx
+msgctxt "lu_Rds"
+msgid "Draft deleted"
+msgstr "Borrador eliminado"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "CnDIiX"

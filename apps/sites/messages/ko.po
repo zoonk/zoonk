@@ -2119,9 +2119,9 @@ msgid "Finding the steps"
 msgstr "단계 찾는 중"
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
-msgctxt "h1cPcf"
-msgid "We get still pictures from it, never the video."
-msgstr "동영상은 저장하지 않고 정지 이미지로 가져와요."
+msgctxt "BclqMD"
+msgid "The full video stays on this device. We get pictures and short silent clips from it."
+msgstr "전체 동영상은 이 기기에 저장돼요. 동영상에서는 이미지와 짧은 무음 클립만 가져와요."
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"
@@ -2223,14 +2223,14 @@ msgid "It says what’s on your page again"
 msgstr "페이지에 다시 표시돼요"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "lu_Rds"
-msgid "Draft deleted"
-msgstr "초안을 삭제했어요"
-
-#: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
+
+#: src/components/dashboard/lessons/lesson-menu.tsx
+msgctxt "lu_Rds"
+msgid "Draft deleted"
+msgstr "초안을 삭제했어요"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "CnDIiX"

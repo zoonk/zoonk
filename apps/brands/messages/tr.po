@@ -307,9 +307,9 @@ msgstr "Bir kez videoya çek. <em>Adımları al.</em>"
 
 #. Under “Or film it once. Get the steps.”
 #: src/components/home-making-ideas.tsx
-msgctxt "fN4fiG"
-msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it."
-msgstr "Görevi baştan sona kamerada yap. Her adım için kontrol etmeye hazır bir fotoğraf ve açıklama satırı alırsın. Video cihazından çıkmaz; yapay zekâ yalnızca videodaki fotoğrafları görür."
+msgctxt "j3dO63"
+msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The full video stays on your device, and AI sees only pictures from it."
+msgstr "Görevi başından sonuna kadar kameraya çek. Her adım için kontrol etmeye hazır bir görsel ve bir satır alırsın. Videonun tamamı cihazında kalır; yapay zekâ yalnızca videodan alınan görselleri görür."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
