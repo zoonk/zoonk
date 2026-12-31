@@ -20,23 +20,23 @@ Build and run the Debug app from the repository root:
 
 Run commands from this directory:
 
-| Command              | Purpose                                                             |
-| -------------------- | ------------------------------------------------------------------- |
-| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.              |
-| `make build`         | Build the iPhone and iPad app in Debug configuration.               |
-| `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
-| `make simulator-app` | Build the app `pnpm iphone` opens and print where it is.            |
-| `make oldest-ios`    | Install the iOS `make test` runs on.                                |
-| `make store-app`     | Compile the app as the stores get it, without a version.            |
-| `make archive`       | Package that app as one release's, unsigned unless given a profile. |
-| `make test`          | Run the hosted unit tests on the oldest iOS the app supports.       |
-| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.             |
-| `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
-| `make ui-test`       | Run the UI tests on the newest iOS.                                 |
-| `make format`        | Format Swift source files in place.                                 |
-| `make format-check`  | Check Swift formatting without changing files.                      |
-| `make strings-check` | Check that built strings are in their catalogs.                     |
-| `make check`         | Check formatting, purity, strings, `ZoonkCore`, and Mac unit tests. |
+| Command              | Purpose                                                              |
+| -------------------- | -------------------------------------------------------------------- |
+| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.               |
+| `make build`         | Build the iPhone and iPad app in Debug configuration.                |
+| `make build-ios`     | Build the iPhone and iPad app in Debug configuration.                |
+| `make simulator-app` | Build the app `pnpm iphone` opens and print where it is.             |
+| `make oldest-ios`    | Install the iOS `make test` runs on.                                 |
+| `make store-app`     | Compile the app as the stores get it, without a version.             |
+| `make archive`       | Package that app as one release's, unsigned unless given a profile.  |
+| `make test`          | Run the unit tests and a tapped lesson on the oldest iOS we support. |
+| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.              |
+| `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.        |
+| `make ui-test`       | Run the UI tests on the newest iOS.                                  |
+| `make format`        | Format Swift source files in place.                                  |
+| `make format-check`  | Check Swift formatting without changing files.                       |
+| `make strings-check` | Check that built strings are in their catalogs.                      |
+| `make check`         | Check formatting, purity, strings, `ZoonkCore`, and Mac unit tests.  |
 
 From the repository root, add `-C apps/apple`, for example `make -C apps/apple check`. The local command `pnpm apple:check` also validates translations.
 

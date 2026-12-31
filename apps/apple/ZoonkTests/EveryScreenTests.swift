@@ -18,17 +18,11 @@ final class EveryScreenTests: XCTestCase {
   func testEveryRouteOpens() async throws { try await open(Screen.routes) }
   func testEverySheetOpens() async throws { try await open(Screen.sheets) }
 
-  /// A tap animates its answer, and SwiftUI draws part of what animates off the main thread.
-  func testEveryLessonScreenOpensAndTakesATap() async throws {
-    for (name, lesson) in SampleLesson.byFirstScreen.sorted(by: { $0.key < $1.key }) {
-      let screen = Screen(route: .lesson(lessonId: name), name, says: SampleLesson.title)
-      try? await open(screen) { window in
-        guard let tap = lesson.tap, !ProcessInfo.processInfo.isMacCatalystApp else { return }
-        try await self.activate(tap.answer, in: window)
-        try await Task.sleep(for: tap.fade)
-        try await self.activate(tap.button, in: window)
-      }
-    }
+  func testEveryLessonScreenOpens() async throws {
+    try await open(
+      SampleLesson.byFirstScreen.keys.sorted().map {
+        Screen(route: .lesson(lessonId: $0), $0, says: SampleLesson.title)
+      })
   }
 
   /// A new screen joins the list, or nothing here would open it.
@@ -57,9 +51,7 @@ final class EveryScreenTests: XCTestCase {
     for screen in screens { try? await open(screen) }
   }
 
-  private func open(
-    _ screen: Screen, then use: (UIWindow) async throws -> Void = { _ in }
-  ) async throws {
+  private func open(_ screen: Screen) async throws {
     // Names the screen in the results when the app closes on it.
     XCTContext.runActivity(named: "Open \(screen)") { _ in }
     let isOnPhone = !ProcessInfo.processInfo.isMacCatalystApp
@@ -96,7 +88,6 @@ final class EveryScreenTests: XCTestCase {
     }
     let settled = try await server.waitUntilQuiet()
     XCTAssert(settled, "\(screen) never stopped asking the API")
-    try await use(window)
 
     if let folder = ProcessInfo.processInfo.environment["ZOONK_SHOTS"] {
       let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
@@ -305,7 +296,7 @@ private actor SampleServer: ClientTransport {
 
     if operationID == "getLibraryLesson" {
       let id = request.path?.split(separator: "/").last?.removingPercentEncoding ?? ""
-      return offline(try XCTUnwrap(SampleLesson.byFirstScreen[id]).json)
+      return offline(try XCTUnwrap(SampleLesson.byFirstScreen[id]))
     }
     if operationID == "createLibraryLessonStart" {
       return jsonResponse(SampleLesson.start, status: .created)
@@ -351,15 +342,7 @@ private enum SampleLesson {
   static let start =
     #"{"answers":[],"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":[],"place":null,"replay":false,"saved":false,"sessionId":null,"runId":"run","startedAt":"2026-12-27T09:00:00.000Z"}"#
 
-  /// An answer to tap, then what sends it.
-  struct Tap {
-    let answer: String
-    var button = "Check"
-    /// Its mark fades in as its word starts to play, and only then has the tap's drawing ended.
-    let fade = Duration.seconds(1)
-  }
-
-  static let byFirstScreen: [String: (json: Data, tap: Tap?)] = {
+  static let byFirstScreen: [String: Data] = {
     do {
       return try read()
     } catch {
@@ -367,7 +350,7 @@ private enum SampleLesson {
     }
   }()
 
-  private static func read() throws -> [String: (json: Data, tap: Tap?)] {
+  private static func read() throws -> [String: Data] {
     let tests = testSourceURL().deletingLastPathComponent()
     func json(_ path: String) throws -> Any {
       try JSONSerialization.jsonObject(with: Data(contentsOf: tests.appending(path: path)))
@@ -385,7 +368,6 @@ private enum SampleLesson {
       scenarios.flatMap { $0["steps"] as? [[String: Any]] ?? [] }
       + (conversations?["italian"]?["steps"] as? [[String: Any]] ?? [])
     var samples = Dictionary(steps.map { ($0["kind"] as? String ?? "", $0) }) { $1 }
-    if let reply = samples["reply"] { samples["translation"] = try translation(from: reply) }
     samples.merge(drawn.map { ("drawn-\($0["kind"] as? String ?? "")", $0) }) { $1 }
     lesson["scriptChoices"] = [Any]()
 
@@ -395,53 +377,7 @@ private enum SampleLesson {
         "status": "ready", "lesson": lesson, "guestRuns": [Any](), "resume": [Any](),
         "saved": false, "tutorSuggestions": [Any](),
       ]
-      return (try JSONSerialization.data(withJSONObject: ready), tap(in: step))
+      return try JSONSerialization.data(withJSONObject: ready)
     }
-  }
-
-  private static func tap(in step: [String: Any]) -> Tap? {
-    let options = (step["content"] as? [String: Any])?["options"] as? [[String: Any]]
-    let exercise = step["exercise"] as? [String: Any]
-    func first(_ list: String) -> String? {
-      (exercise?[list] as? [[String: Any]])?.first?["word"] as? String
-    }
-    return switch step["kind"] as? String {
-    case "check": (options?.first?["text"] as? String).map { Tap(answer: $0) }
-    case "translation": first("translationOptions").map { Tap(answer: $0) }
-    case "reply": first("wordBankOptions").map { Tap(answer: $0, button: "Send") }
-    default: nil
-    }
-  }
-
-  /// "Translate this word", whose options play as they're tapped. No fixture has one.
-  private static func translation(from reply: [String: Any]) throws -> [String: Any] {
-    var step = reply
-    var exercise = reply["exercise"] as? [String: Any] ?? [:]
-    let audio = try silence().absoluteString
-    let words = ["gate", "door", "key", "road"]
-    exercise["kind"] = "translation"
-    exercise["sentence"] = nil
-    exercise["word"] = [
-      "id": "gate", "word": "gate", "translation": "portão", "audioUrl": audio,
-      "distractors": [Any](),
-    ]
-    exercise["translationOptions"] = words.map { ["id": $0, "word": $0, "audioUrl": audio] }
-    step["exercise"] = exercise
-    step["kind"] = "translation"
-    return step
-  }
-
-  /// Half a second of a WAV file.
-  private static func silence() throws -> URL {
-    let samples = Data(count: 8_000)
-    func bytes(_ value: Int, _ count: Int) -> Data {
-      Data((0..<count).map { UInt8(truncatingIfNeeded: value >> (8 * $0)) })
-    }
-    var wav = Data("RIFF".utf8) + bytes(36 + samples.count, 4) + Data("WAVEfmt ".utf8)
-    wav += bytes(16, 4) + bytes(1, 2) + bytes(1, 2) + bytes(8_000, 4) + bytes(16_000, 4)
-    wav += bytes(2, 2) + bytes(16, 2) + Data("data".utf8) + bytes(samples.count, 4) + samples
-    let file = URL.temporaryDirectory.appending(path: "silence.wav")
-    try wav.write(to: file)
-    return file
   }
 }

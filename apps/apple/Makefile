@@ -74,8 +74,10 @@ archive:
 ipa:
 	sh scripts/export-ipa.sh "$(ARCHIVE)" "$(PROFILE)" DerivedData/Export
 
-test: SCHEME := $(UNIT_TEST_SCHEME)
-test: ONLY_TESTING ?= ZoonkTests
+# A lesson's taps close the app only on the oldest iOS, so that UI test runs with the suite too.
+IPHONE_SUITE := ZoonkTests ZoonkUITests/ZoonkUITests/aLessonStaysOpenAsItsAnswersAreTapped()
+test: SCHEME := $(APP_SCHEME)
+test: ONLY_TESTING ?= $(IPHONE_SUITE)
 test: TEST_LIMITS := $(UNIT_TEST_LIMITS)
 ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
@@ -90,7 +92,10 @@ simulator-app test ui-test: ZOONK_WARNINGS_AS_ERRORS :=
 test ui-test: WARNINGS_AS_ERRORS :=
 endif
 test ui-test: api-client
-	node scripts/with-simulator.mts $(ON_IOS) $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+	node scripts/with-simulator.mts $(ON_IOS) $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO $(ONLY_THESE) test
+
+# Each name in ONLY_TESTING, which a space separates.
+ONLY_THESE = $(foreach name,$(ONLY_TESTING),-only-testing:"$(name)")
 
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
@@ -121,15 +126,16 @@ IPHONE_TESTS := DerivedData/IPhoneTests.xctestproducts
 TEST_LIBRARIES = $(shell xcrun --sdk iphonesimulator --show-sdk-platform-path)/Developer
 OLDEST_IOS = $(shell sed -n 's/^export const OLDEST_IOS = "\(.*\)";$$/\1/p' scripts/simulators.mts)
 build-iphone-tests: api-client
-	$(XCODEBUILD) -scheme "$(UNIT_TEST_SCHEME)" -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+	$(XCODEBUILD) -scheme "$(APP_SCHEME)" -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
 		$(BUILD_FLAGS) -testProductsPath $(IPHONE_TESTS) build-for-testing
 	cp -R "$(TEST_LIBRARIES)"/Library/*Frameworks/*.framework "$(TEST_LIBRARIES)"/usr/lib/*.dylib \
 		$(IPHONE_TESTS)/Binaries/0/Debug-iphonesimulator
 
-run-iphone-tests: ONLY_TESTING ?= ZoonkTests
+run-iphone-tests: ONLY_TESTING ?= $(IPHONE_SUITE)
 run-iphone-tests:
 	xcodebuild test-without-building -testProductsPath $(IPHONE_TESTS) \
-		-destination "platform=iOS Simulator,name=iPhone 17,OS=$(OLDEST_IOS)" $(MAC_TEST_LIMITS) $(XCODEBUILD_ARGUMENTS)
+		-destination "platform=iOS Simulator,name=iPhone 17,OS=$(OLDEST_IOS)" $(UNIT_TEST_LIMITS) \
+		-parallel-testing-enabled NO $(ONLY_THESE) $(XCODEBUILD_ARGUMENTS)
 
 SWIFT_FORMAT := xcrun swift-format
 
