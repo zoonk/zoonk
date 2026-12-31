@@ -1,4 +1,4 @@
-import { asc, db } from "@zoonk/db";
+import { asc, db, desc } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import "server-only";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
@@ -23,6 +23,11 @@ import { readNeeds } from "../lessons/read-needs";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import { readPictures } from "../pictures/read-pictures";
+import {
+  type PracticePerson,
+  practicePersonSchema,
+  readPracticePerson,
+} from "../pictures/read-practice-person";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { byDayThenLength, getTheirDay } from "./_utils/their-day";
@@ -34,7 +39,7 @@ const itemSchema = z.object({
   /** Of a course with several, the one they're in, which `lessons` and `minutes` are about. */
   chapter: z.string().nullable(),
   dueOn: z.date().nullable(),
-  givenBy: z.string().nullable(),
+  givenBy: z.object({ id: uuidSchema(), name: z.string() }).nullable(),
   id: uuidSchema(),
   /** Then it has no day: nobody waits for it. */
   isExcused: z.boolean(),
@@ -52,6 +57,8 @@ const itemSchema = z.object({
   trainingId: uuidSchema().nullable(),
   waitsFor: z.enum(WORK_NEEDS).nullable(),
   waitsForPerson: z.string().nullable(),
+  /** Whom they practice with, for a conversation of its own. */
+  who: practicePersonSchema.nullable(),
   words: z.string().nullable(),
 });
 
@@ -148,7 +155,7 @@ async function readOpenWork(
     readPictures([...trainings, ...situations]),
   ]);
 
-  const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
+  const findPerson = (id?: string | null) => names.find((person) => person.id === id) ?? null;
 
   const toItem = (work: (typeof works)[number]): TodayItem => {
     const { assignmentId, id, kind, situationId, startedOn, trainingId } = work;
@@ -161,7 +168,7 @@ async function readOpenWork(
       ...toLength(kind, { course: courses.get(id), needs: needs.get(id) ?? [] }),
       atTime: assignment?.atTime ?? null,
       dueOn: getTheirDay(work, { needs: needs.get(id), today }),
-      givenBy: nameOf(assignment?.givenById),
+      givenBy: findPerson(assignment?.givenById),
       id,
       isExcused,
       isStarted: startedOn !== null,
@@ -171,7 +178,8 @@ async function readOpenWork(
       situationId: situationId ?? training?.situationId ?? null,
       title: courses.get(id)?.title ?? training?.title ?? situation?.title ?? null,
       trainingId,
-      waitsForPerson: nameOf(assignment?.checkerId),
+      waitsForPerson: findPerson(assignment?.checkerId)?.name ?? null,
+      who: situation ? readPracticePerson(situation) : null,
       words: assignment?.words ?? null,
     };
   };
@@ -264,6 +272,77 @@ async function readComingBack(
   }));
 }
 
+const FINISHED = 4;
+
+const finishedSchema = z.object({
+  id: uuidSchema(),
+  kind: z.enum(["situation", "training"]),
+  picture: lessonIconSchema.nullable(),
+  title: z.string(),
+  who: practicePersonSchema.nullable(),
+});
+
+/** What they finished last, each once however often they took it. */
+async function readFinished(
+  database: OwnDb,
+  open: readonly TodayItem[],
+): Promise<z.output<typeof finishedSchema>[]> {
+  const works = await database.query.teamsWorks.findMany({
+    orderBy: (row) => [desc(row.doneOn), desc(row.id)],
+    where: { doneOn: { isNotNull: true }, kind: { in: ["situation", "training"] } },
+  });
+
+  const isOpen = new Set(open.flatMap(({ situationId, trainingId }) => [situationId, trainingId]));
+
+  const about = [...new Set(works.map((work) => work.trainingId ?? work.situationId))]
+    .filter((id) => id !== null && !isOpen.has(id))
+    .slice(0, FINISHED);
+
+  const last = about.flatMap(
+    (id) => works.find(({ situationId, trainingId }) => (trainingId ?? situationId) === id) ?? [],
+  );
+
+  const [trainings, situations] = await Promise.all([
+    database.query.teamsTrainings.findMany({
+      where: { id: { in: last.flatMap(({ trainingId }) => trainingId ?? []) } },
+    }),
+    database.query.teamsSituations.findMany({
+      where: { id: { in: last.flatMap(({ situationId }) => situationId ?? []) } },
+    }),
+  ]);
+
+  const pictureOf = await readPictures([...trainings, ...situations]);
+
+  return last.flatMap(({ id, situationId, trainingId }) => {
+    const training = trainings.find((one) => one.id === trainingId);
+    const situation = situations.find((one) => one.id === situationId);
+    const title = training?.title ?? situation?.title;
+
+    return title
+      ? [
+          {
+            id,
+            kind: training ? ("training" as const) : ("situation" as const),
+            picture: pictureOf(training, situation),
+            title,
+            who: situation ? readPracticePerson(situation) : null,
+          },
+        ]
+      : [];
+  });
+}
+
+async function findPracticePeople(
+  database: OwnDb,
+  situationIds: readonly string[],
+): Promise<ReadonlyMap<string, PracticePerson | null>> {
+  const situations = await database.query.teamsSituations.findMany({
+    where: { id: { in: [...situationIds] } },
+  });
+
+  return new Map(situations.map((one) => [one.id, readPracticePerson(one)]));
+}
+
 /** Only what the company gave, and what's theirs from it. */
 export const seeToday = defineOwnRead({
   input: z.strictObject({}),
@@ -275,8 +354,10 @@ export const seeToday = defineOwnRead({
         picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
+        who: practicePersonSchema.nullable(),
       }),
     ),
+    finished: z.array(finishedSchema),
     leavesOn: z.date().nullable(),
     month: myMonthTodaySchema.extend({ open: z.array(itemSchema) }).nullable(),
     nowOwns: z
@@ -295,6 +376,7 @@ export const seeToday = defineOwnRead({
         situationId: uuidSchema(),
         title: z.string(),
         to: z.string(),
+        who: practicePersonSchema.nullable(),
         workId: uuidSchema(),
       }),
     ),
@@ -318,11 +400,23 @@ export const seeToday = defineOwnRead({
       ]);
 
     const open = everything.filter(({ id }) => !notListed.has(id));
-    const comingBack = await readComingBack(database, { open: everything, timeZone, today });
+
+    const [comingBack, finished] = await Promise.all([
+      readComingBack(database, { open: everything, timeZone, today }),
+      readFinished(database, everything),
+    ]);
+
+    const people = await findPracticePeople(
+      database,
+      [...asked, ...comingBack].map(({ situationId }) => situationId),
+    );
+
+    const whoOf = (situationId: string) => people.get(situationId) ?? null;
 
     return {
       answers,
-      comingBack,
+      comingBack: comingBack.map((one) => ({ ...one, who: whoOf(one.situationId) })),
+      finished,
       leavesOn: person?.leavesOn ?? null,
       month: month && {
         ...month,
@@ -343,6 +437,7 @@ export const seeToday = defineOwnRead({
         situationId,
         title,
         to,
+        who: whoOf(situationId),
         workId,
       })),
       today,

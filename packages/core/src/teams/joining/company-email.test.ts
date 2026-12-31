@@ -9,9 +9,10 @@ import { invitePerson } from "../_test-utils/invite-person";
 import { readPeopleText } from "../_test-utils/read-people-text";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { listJoining } from "../_test-utils/list-joining";
 import { changeEmail } from "../people/change-email";
 import { takeOutPerson } from "../people/take-out";
-import { approvePeople, listWaitingPeople } from "./answer-people";
+import { approvePeople } from "./answer-people";
 import { joinByDomain, joinWithLink, readJoinLink } from "./ask-to-join";
 import { enterListed } from "./enter-listed";
 import { addPeopleFromList, undoPeopleFromList } from "./import-people";
@@ -108,7 +109,7 @@ describe("the email somebody logs in with", () => {
 
     await expect(byLink(nina.id, "Nina Park")).resolves.toStrictEqual(waits);
 
-    const asked = await get(world, { capability: listWaitingPeople });
+    const asked = await listJoining(world);
 
     expect(asked.find(({ email }) => email === nina.email)).toMatchObject({ name: "Nina Park" });
   });
@@ -240,7 +241,7 @@ describe("the email somebody logs in with", () => {
     await expect(byLink(again.id)).resolves.toStrictEqual(waits);
     await expect(placesOf(email)).resolves.toMatchObject([{ userId: again.id }]);
 
-    const waiting = await get({ ...world, address }, { capability: listWaitingPeople });
+    const waiting = await listJoining({ ...world, address });
     const asked = waiting.find((one) => one.email === email);
 
     await get(

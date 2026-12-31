@@ -111,7 +111,6 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
       return { groupId: world.groupId("Support") };
     }),
   ],
-  seeMyMonth: [inOwnWorld(none, "nina")],
   seeNewPeopleToMe: [inOwnWorld(none, "marcus"), inOwnWorld(none, "leo")],
   seePath: [inOwnWorld(async (world) => ({ pathId: await startMonth(world) }), "writer")],
   seeToday: [

@@ -6,7 +6,6 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { changeGroupPeople } from "../people/change-group-people";
 import { seeTraining } from "../trainings/see-training";
 import { listProgress } from "./list-progress";
-import { seeMyTeam } from "./see-my-team";
 import { seeProgress } from "./see-progress";
 import { seeResults } from "./see-results";
 
@@ -88,22 +87,16 @@ describe("a course's page", () => {
     ]);
 
     const readHard = async () => {
-      const [team, course, practice, results] = await Promise.all([
-        get(world, { as: "leo", capability: seeMyTeam }),
+      const [course, practice, results] = await Promise.all([
         get(world, { as: "leo", capability: seeProgress, sent: { trainingId } }),
         get(world, { as: "leo", capability: seeTeamPractice }),
         get(world, { as: "maya", capability: seeResults }),
       ]);
 
-      return [team.hard, course.hard, practice.hard.length, results.teams.length];
+      return [course.hard, practice.hard.length, results.teams.length];
     };
 
-    await expect(readHard()).resolves.toStrictEqual([
-      "Say no and still help",
-      ["Say no and still help"],
-      1,
-      1,
-    ]);
+    await expect(readHard()).resolves.toStrictEqual([["Say no and still help"], 1, 1]);
 
     // Four go and four come, so the team is as big as before and only Nina's answers would be in it.
     const gone = [people.marcus, people.noah, people.priya, people.writer].map(({ id }) => id);
@@ -111,7 +104,7 @@ describe("a course's page", () => {
     const moved = { add: come, groupId: support, remove: gone };
     await get(world, { capability: changeGroupPeople, sent: { groups: [moved] } });
 
-    await expect(readHard()).resolves.toStrictEqual([null, [], 0, 0]);
+    await expect(readHard()).resolves.toStrictEqual([[], 0, 0]);
   });
 
   it("counts who knows what changed, and the days until everybody did", async () => {

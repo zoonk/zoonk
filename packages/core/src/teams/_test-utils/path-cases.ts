@@ -45,7 +45,6 @@ export const PATH_CASES: Partial<Record<string, CapabilityCase>> = {
       to: { groupIds: [groupId("Support")], kind: "groups" },
     }),
   },
-  listNewPeople: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listPaths: { can: WRITE, input: () => ({}) },
   makePath: { can: WRITE, input: () => ({ from: { kind: "ready", readyId: "shop" } }) },
   sayAway: {
@@ -77,6 +76,5 @@ export const OWN_PATH_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ checkOf }, persona) => ({ answer: "notYet", workId: checkOf(persona) }),
     isAboutTheirs: true,
   },
-  seeMyMonth: { input: () => ({}), isAboutTheirs: false },
   seeNewPeopleToMe: { input: () => ({}), isAboutTheirs: false },
 };

@@ -1,5 +1,4 @@
-import { foundRow, tables } from "@zoonk/db";
-import { addDays } from "@zoonk/utils/calendar-day";
+import { eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
 import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -17,40 +16,30 @@ describe("what waits for whoever runs a company", () => {
     ]);
   });
 
-  it("counts who still has a law's course, and leaves out one that only whoever asks still has", async () => {
+  it("shows each person only what's theirs to answer", async () => {
     const world = await makeTeamsWorld();
-    const { trainingId } = world.forklifts;
+    const { trainingId } = world.refunds;
 
-    const { id: assignmentId } = foundRow(
-      await world.db
-        .insert(tables.teamsAssignments)
-        .values({ forEveryone: true, kind: "training", trainingId })
-        .returning(),
-    );
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ askKeeperOn: new Date("2026-01-08"), keeperId: world.people.nina.id })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const giveTo = (persona: Persona) =>
-      world.db
-        .insert(tables.teamsWorks)
-        .values({
-          assignmentId,
-          dueOn: addDays(new Date(), 3),
-          kind: "training",
-          personId: world.people[persona].id,
-          trainingId,
-        });
-
-    const readDue = async (as: Persona) => {
+    const listKinds = async (as: Persona) => {
       const { decisions } = await get(world, { as, capability: seeHome });
-      return decisions.filter((row) => row.kind === "due" && row.id === trainingId);
+      return new Set(decisions.map(({ kind }) => kind));
     };
 
-    await giveTo("maya");
+    // Nina keeps a course right and does nothing else there. Marcus keeps none.
+    await expect(listKinds("nina")).resolves.toStrictEqual(new Set(["stillRight"]));
+    await expect(listKinds("marcus")).resolves.toStrictEqual(new Set());
 
-    await expect(readDue("maya")).resolves.toStrictEqual([]);
-    await expect(readDue("victor")).resolves.toMatchObject([{ toGo: 1 }]);
+    const [writers, runners] = await Promise.all([listKinds("writer"), listKinds("maya")]);
 
-    await giveTo("nina");
-
-    await expect(readDue("maya")).resolves.toMatchObject([{ toGo: 2 }]);
+    expect(writers.has("draft")).toBe(true);
+    expect(writers.has("join")).toBe(false);
+    expect(writers.has("stillRight")).toBe(false);
+    expect(runners.has("join")).toBe(true);
+    expect(runners.has("stillRight")).toBe(true);
   });
 });
