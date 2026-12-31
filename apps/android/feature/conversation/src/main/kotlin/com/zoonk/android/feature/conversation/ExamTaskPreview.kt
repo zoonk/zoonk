@@ -60,7 +60,6 @@ internal fun LazyListScope.unwrittenTask(
     lastResult(speakingTask, openResult)
 }
 
-/** The learner's last result of the task: its score and the way back to it. */
 internal fun LazyListScope.lastResult(
     speakingTask: SpeakingTaskPreview,
     openResult: (UUID) -> Unit,

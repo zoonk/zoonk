@@ -54,7 +54,6 @@ func examTaskTitle(_ exam: String, number: Int, of count: Int) -> Text {
     comment: "An exam task's place in its speaking paper")
 }
 
-/// The learner's last result of an exam task: its score and the way back to it.
 struct LastResult {
   let score: String?
   let open: () -> Void
