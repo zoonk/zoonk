@@ -1,4 +1,5 @@
 import { useGivenTitle } from "@/components/given/given-title";
+import { PracticeFace } from "@/components/look/practice-face";
 import { CourseCover } from "@zoonk/learn/_components/course-cover";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
@@ -14,7 +15,7 @@ const STICKER: Partial<Record<Work["kind"], StickerName>> = {
   task: "sticky note",
 };
 
-type Drawn = Pick<Work, "isRequired" | "kind" | "language" | "picture" | "title">;
+type Drawn = Pick<Work, "isRequired" | "kind" | "language" | "person" | "picture" | "title">;
 
 function getWorkGround({ isRequired, kind }: Drawn, color: string | null): Ground {
   if (kind === "situation" || kind === "meeting") {
@@ -22,6 +23,15 @@ function getWorkGround({ isRequired, kind }: Drawn, color: string | null): Groun
   }
 
   return isRequired ? "neutral" : { company: color };
+}
+
+/** Whom a practice is with, in a picture's place on its cover. */
+export function CoverFace({ person }: { person: NonNullable<Work["person"]> }) {
+  return (
+    <span className="absolute inset-y-[14%] aspect-square">
+      <PracticeFace person={person} size="100%" />
+    </span>
+  );
 }
 
 /** Something people were given, whatever it is, on a `CourseShelf`. */
@@ -41,6 +51,7 @@ export function WorkCover({
 
   return (
     <CourseCover
+      art={work.person && <CoverFace person={work.person} />}
       ground={getWorkGround(work, color)}
       mark={work.isRequired && <ShieldCheckIcon aria-hidden="true" className="size-4" />}
       open={open}

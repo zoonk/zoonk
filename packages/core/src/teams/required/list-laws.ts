@@ -1,11 +1,9 @@
 import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { asksRegion, listLawsHere, listWorkHere } from "../../requirements/laws-here";
-import { WORK_PICTURES } from "../../requirements/work-pictures";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { readNamedPictures, readPictures } from "../pictures/read-pictures";
+import { readPictures } from "../pictures/read-pictures";
 import { getCompanyDay } from "./_utils/today";
 import { listWork, readPlaceCode, toPlace, toPlaceCode } from "./law-reader";
 import { activitySchema, lawSectionSchema, toLawSections } from "./law-sections";
@@ -28,9 +26,7 @@ export const readLawList = defineTeamsRead({
     place: z.object({ country: z.string(), region: z.string().nullable() }),
     sections: z.array(lawSectionSchema),
     work: z.array(activitySchema).describe("What the company says its people do"),
-    workHere: z
-      .array(z.object({ activity: activitySchema, picture: lessonIconSchema.nullable() }))
-      .describe("What the laws of the place are about"),
+    workHere: z.array(activitySchema).describe("What the laws of the place are about"),
   }),
   reach: "company",
   run: async ({ db, now }, { place: code }) => {
@@ -50,16 +46,11 @@ export const readLawList = defineTeamsRead({
     const work = listWork(company);
     const isAsking = asksRegion(place);
 
-    const workHere = listWorkHere(place);
-
-    const [pictureOf, pictureNamed] = await Promise.all([
-      readPictures(
-        listLawsHere(place, work).flatMap(({ cards }) =>
-          cards.map(({ id }) => ({ cardId: id, iconId: null })),
-        ),
+    const pictureOf = await readPictures(
+      listLawsHere(place, work).flatMap(({ cards }) =>
+        cards.map(({ id }) => ({ cardId: id, iconId: null })),
       ),
-      readNamedPictures(workHere.map((activity) => WORK_PICTURES[activity])),
-    ]);
+    );
 
     return {
       asksRegion: isAsking,
@@ -67,10 +58,7 @@ export const readLawList = defineTeamsRead({
       place: { country: place.country, region: place.region ?? null },
       sections: isAsking ? [] : toLawSections(place, { idOf, ours, pictureOf, today, work }),
       work,
-      workHere: workHere.map((activity) => ({
-        activity,
-        picture: pictureNamed(WORK_PICTURES[activity]),
-      })),
+      workHere: listWorkHere(place),
     };
   },
   tool: true,

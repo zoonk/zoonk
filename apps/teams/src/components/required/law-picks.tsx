@@ -10,10 +10,10 @@ import { getRegionName, listRegions } from "@/lib/regions";
 import { getLawsPath } from "@/lib/required-paths";
 import { type Activity } from "@zoonk/core/requirements/requirement-contract";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
-import { type readLawList } from "@zoonk/core/teams/required/list-laws";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -22,7 +22,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { MapPinIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startTransition, useOptimistic, useState } from "react";
-import { type z } from "zod";
+import { WORK_STICKERS } from "./work-stickers";
 
 type Place = Pick<CompanyFacts, "country" | "region">;
 
@@ -66,8 +66,6 @@ function OtherPlace({
   );
 }
 
-type Kind = z.output<typeof readLawList.output>["workHere"][number];
-
 /** With the one that shows the rest, a whole row on a laptop. */
 const FIRST_KINDS = 7;
 
@@ -79,13 +77,13 @@ const PICTURE_SIZE = 56;
 function KindTile({
   isMore,
   isPicked,
-  kind: { activity, picture },
+  kind,
   onPress,
 }: {
   /** Past the first ones, which a phone's row scrolls to and a wider screen keeps folded. */
   isMore: boolean;
   isPicked: boolean;
-  kind: Kind;
+  kind: Activity;
   onPress: () => void;
 }) {
   const words = useWorkWords();
@@ -103,10 +101,10 @@ function KindTile({
     >
       <LessonPicture
         className="text-muted-foreground size-14"
-        picture={picture}
+        picture={getSticker(WORK_STICKERS[kind])}
         size={PICTURE_SIZE}
       />
-      <span className="narrow-words max-w-full leading-tight">{words[activity]}</span>
+      <span className="narrow-words max-w-full leading-tight">{words[kind]}</span>
     </button>
   );
 }
@@ -118,7 +116,7 @@ export function WorkKinds({
   work: saved,
 }: {
   company: string;
-  kinds: readonly Kind[];
+  kinds: readonly Activity[];
   work: readonly Activity[];
 }) {
   const t = useExtracted();
@@ -131,7 +129,7 @@ export function WorkKinds({
   const pickedFirst = useFirstValue(saved);
 
   const ordered = kinds.toSorted(
-    (a, b) => Number(pickedFirst.includes(b.activity)) - Number(pickedFirst.includes(a.activity)),
+    (a, b) => Number(pickedFirst.includes(b)) - Number(pickedFirst.includes(a)),
   );
 
   const toggle = (activity: Activity) => {
@@ -152,10 +150,10 @@ export function WorkKinds({
         {ordered.map((kind, index) => (
           <KindTile
             isMore={!isOpen && index >= FIRST_KINDS}
-            isPicked={work.includes(kind.activity)}
-            key={kind.activity}
+            isPicked={work.includes(kind)}
+            key={kind}
             kind={kind}
-            onPress={() => toggle(kind.activity)}
+            onPress={() => toggle(kind)}
           />
         ))}
         {!isOpen && ordered.length > FIRST_KINDS && (

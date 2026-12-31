@@ -11,6 +11,7 @@ import { WORKS_THERE } from "../people/_utils/find-by-name";
 import { LEADS_FIRST } from "../people/_utils/leads-first";
 import { readToday } from "../people/_utils/read-today";
 import { shownPersonSchema } from "../people/person-look-contract";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 import { countStates } from "../results/_utils/work-state";
@@ -33,6 +34,7 @@ const givenSchema = z.object({
   language: z.string().nullable(),
   /** How many of the team have it now, and where they are in it. */
   people: z.object({ all: z.int(), done: z.int(), underWay: z.int() }),
+  person: drawnPersonSchema,
   picture: lessonIconSchema.nullable(),
   title: z.string().nullable(),
   trainingId: uuidSchema().nullable(),
@@ -127,7 +129,7 @@ export const seeGroup = defineTeamsRead({
           stoppedAt: { isNull: true },
         },
         with: {
-          situation: { columns: { ...PICTURED_SITUATION, title: true } },
+          situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } },
           training: { columns: { ...PICTURED_TRAINING, title: true } },
         },
       }),
@@ -165,6 +167,7 @@ export const seeGroup = defineTeamsRead({
         ...assignment,
         isRequired: Boolean(training?.cardId),
         people: countOf(assignment),
+        person: readDrawnPerson(situation),
         picture: pictureOf(training, situation),
         title: training?.title ?? situation?.title ?? words,
       })),

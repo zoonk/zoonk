@@ -12,7 +12,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type SeenPerson, type Work, canChange, listDone, listToDo } from "./their-work";
 import { WorkSheet } from "./their-work-sheet";
-import { WorkCover } from "./work-cover";
+import { CoverFace, WorkCover } from "./work-cover";
 
 /** Past this many, what they finished folds behind one line. */
 const MOST_DONE = 8;
@@ -74,12 +74,13 @@ function Shown({
           })}
         </PageSectionTitle>
         <CourseShelf>
-          {shown.map(({ id, picture, title }) => (
+          {shown.map(({ id, person, title }) => (
             <CourseCover
+              art={person && <CoverFace person={person} />}
               ground="conversation"
               key={id}
               open={{ href: getShownPath({ company, from: "person", shownId: id }) }}
-              picture={picture ?? getSticker("speech bubble")}
+              picture={getSticker("speech bubble")}
               title={title ?? t({ description: "A practice with no name.", message: "A practice" })}
             />
           ))}

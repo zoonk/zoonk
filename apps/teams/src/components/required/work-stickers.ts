@@ -1,7 +1,8 @@
-import { type Activity } from "./requirement-contract";
+import { type Activity } from "@zoonk/core/requirements/requirement-contract";
+import { type StickerName } from "@zoonk/learn/stickers/stickers";
 
-/** The library's picture for each kind of work a company ticks. No two share one, since they stand side by side. */
-export const WORK_PICTURES = {
+/** For each kind of work a company ticks. No two share one, since they stand side by side. */
+export const WORK_STICKERS = {
   ai: "robot",
   alcohol: "beer mug",
   bloodOrGerms: "bacterium",
@@ -36,4 +37,4 @@ export const WORK_PICTURES = {
   screens: "computer monitor",
   shelterOrJail: "door lock",
   warehouse: "warehouse",
-} as const satisfies Record<Activity, string>;
+} as const satisfies Record<Activity, StickerName>;

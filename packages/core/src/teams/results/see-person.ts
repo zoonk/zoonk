@@ -13,6 +13,7 @@ import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { personLookSchema, shownPersonSchema } from "../people/person-look-contract";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getProofFile } from "../proof/_utils/proof-file";
 import { findWhatWaits } from "../work/give-missing";
@@ -34,6 +35,7 @@ const workSchema = z.object({
   kind: z.enum(KINDS),
   language: z.string().nullable(),
   passed: z.enum(["notYet", "passed"]).nullable(),
+  person: drawnPersonSchema,
   picture: lessonIconSchema.nullable(),
   state: workStateSchema,
   title: z.string().nullable(),
@@ -44,6 +46,7 @@ const waitSchema = workSchema.pick({
   isRequired: true,
   kind: true,
   language: true,
+  person: true,
   picture: true,
   title: true,
 });
@@ -90,7 +93,7 @@ async function readWaits(
     columns: { id: true, language: true, words: true },
     where: { id: { in: waits.map(({ assignmentId }) => assignmentId) } },
     with: {
-      situation: { columns: { ...PICTURED_SITUATION, title: true } },
+      situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } },
       training: { columns: { ...PICTURED_TRAINING, title: true } },
     },
   });
@@ -111,6 +114,7 @@ async function readWaits(
             isRequired: Boolean(given.training?.cardId),
             kind,
             language: given.language,
+            person: readDrawnPerson(given.situation),
             picture: pictureOf(given.training, given.situation),
             title: given.training?.title ?? given.situation?.title ?? given.words,
           },
@@ -157,11 +161,7 @@ export const seePerson = defineTeamsRead({
     look: personLookSchema,
     name: z.string(),
     shown: z.array(
-      z.object({
-        id: uuidSchema(),
-        picture: lessonIconSchema.nullable(),
-        title: z.string().nullable(),
-      }),
+      z.object({ id: uuidSchema(), person: drawnPersonSchema, title: z.string().nullable() }),
     ),
     today: z.date(),
     /** What they get on their first day. */
@@ -200,14 +200,14 @@ export const seePerson = defineTeamsRead({
             columns: { forEveryone: true, language: true, pathId: true, words: true },
             with: { targets: { where: { personId } } },
           },
-          situation: { columns: { ...PICTURED_SITUATION, title: true } },
+          situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } },
           training: { columns: { ...PICTURED_TRAINING, title: true } },
         },
       }),
       client.query.teamsShownPractices.findMany({
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { personId, until: { gt: now } },
-        with: { situation: { columns: { ...PICTURED_SITUATION, title: true } } },
+        with: { situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } } },
       }),
       client.query.teamsProofs.findMany({
         orderBy: { doneOn: "desc" },
@@ -233,10 +233,9 @@ export const seePerson = defineTeamsRead({
       client.findLooks([personId, ...leads.map(({ person: lead }) => lead.id)]),
     ]);
 
-    const pictureOf = await readPictures([
-      ...works.flatMap(({ situation, training }) => [training, situation]),
-      ...shown.map(({ situation }) => situation),
-    ]);
+    const pictureOf = await readPictures(
+      works.flatMap(({ situation, training }) => [training, situation]),
+    );
 
     // One that ended is still what somebody typed from an old list, so it says until when it was good.
     const kept = proofs.filter(
@@ -270,7 +269,7 @@ export const seePerson = defineTeamsRead({
       name: person.name,
       shown: shown.map(({ id, situation }) => ({
         id,
-        picture: pictureOf(situation),
+        person: readDrawnPerson(situation),
         title: situation?.title ?? null,
       })),
       today,
@@ -289,6 +288,7 @@ export const seePerson = defineTeamsRead({
           kind,
           language: assignment.language,
           passed: result,
+          person: readDrawnPerson(situation),
           picture: pictureOf(training, situation),
           state: toState([work]),
           title: training?.title ?? situation?.title ?? assignment.words,

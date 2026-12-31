@@ -2,6 +2,7 @@
 
 import { useDayWords } from "@/components/given/day";
 import { MonthFlag, MonthRoad, MonthStop, type MonthStopState } from "@/components/look/month-road";
+import { PracticeFace } from "@/components/look/practice-face";
 import { SettleCard } from "@/components/look/settle-card";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { type ShownMonthItem } from "@zoonk/core/teams/path/month-contract";
@@ -21,6 +22,8 @@ import { type OpenStop, findMyStop, findStopBy } from "./their-stops";
 
 type Month = z.output<typeof seeFirstMonth.output>;
 
+const STOP_FACE = "72%";
+
 /** For what has no picture of its own. */
 const STICKER: Readonly<Record<ShownMonthItem["kind"], StickerName>> = {
   do: "sticky note",
@@ -30,9 +33,15 @@ const STICKER: Readonly<Record<ShownMonthItem["kind"], StickerName>> = {
   say: "hand",
 };
 
-/** A talk is drawn by whom it's with, and what's done before day one by who does it. */
-function findWhose({ day, kind, who }: ShownMonthItem) {
-  return kind === "meet" || day === 0 ? who : null;
+/** A practice and a talk are drawn by whom they're with, and what's done before day one by who does it. */
+function toStopFace({ day, kind, person, who }: ShownMonthItem): React.ReactNode {
+  if (person) {
+    return <PracticeFace person={person} size={STOP_FACE} />;
+  }
+
+  return who && (kind === "meet" || day === 0) ? (
+    <PersonFace isNamed person={toFacePerson(who)} size={STOP_FACE} />
+  ) : null;
 }
 
 function useWhen(today: Date): (item: ShownMonthItem) => string | undefined {
@@ -128,11 +137,10 @@ export function TheirRoad({
       >
         {items.map((item) => {
           const by = findStopBy({ item, items, me });
-          const whose = findWhose(item);
 
           return (
             <MonthStop
-              art={whose && <PersonFace isNamed person={toFacePerson(whose)} size="72%" />}
+              art={toStopFace(item)}
               day={whenOf(item)}
               key={item.workId}
               open={by ? { onClick: () => setOpen({ by, item }) } : undefined}

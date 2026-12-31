@@ -62,7 +62,7 @@ export function RequiredLibrary() {
           place: here,
           sections: listSections(place, taken),
           work: [...SHOP_WORK],
-          workHere: listWorkHere(place).map((activity) => ({ activity, picture: null })),
+          workHere: listWorkHere(place),
         }}
       />
     </TeamChildPage>

@@ -35,6 +35,7 @@ function toItems(planned: readonly Planned[]): Item[] {
     doneOn: null,
     dueOn: FIRST_DAY,
     isRequired: false,
+    person: null,
     picture: null,
     startedOn: null,
     who: null,

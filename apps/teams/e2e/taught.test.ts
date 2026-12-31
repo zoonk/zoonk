@@ -17,9 +17,9 @@ async function openClass({
   return { ...(await openShop({ baseURL, lead, worker: phone })), phone };
 }
 
-/** Their team came ticked, without whoever leads it, who can't record their own. */
+/** Their team came picked, without whoever leads it, who can't record their own. */
 async function recordOne(page: Page, worker: string) {
-  await expect(page.getByRole("checkbox", { name: worker })).toBeChecked();
+  await expect(page.getByRole("button", { name: worker })).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "Record 1 person" }).click();
 }

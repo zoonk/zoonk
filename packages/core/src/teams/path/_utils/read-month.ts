@@ -4,6 +4,7 @@ import "server-only";
 import { type SystemDb } from "../../access/system-db";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { type PersonLook } from "../../people/person-look-contract";
+import { readDrawnPerson } from "../../pictures/drawn-person";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../../pictures/read-pictures";
 import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
@@ -15,6 +16,7 @@ export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
   day: number;
   isRequired: boolean;
   kind: PathThing["kind"];
+  person: ReturnType<typeof readDrawnPerson>;
   picture: LessonIcon | null;
   title: string;
   who: (Who & { look: PersonLook }) | null;
@@ -30,14 +32,26 @@ export type Month = {
 
 const WEEKS = 4;
 
-function sortItems<Item extends Pick<MonthItem, "at" | "dueOn"> & { index: number }>(
-  items: readonly Item[],
-): Item[] {
-  const hour = ({ at }: Item) => at ?? "24:00";
+type Placed = Pick<MonthItem, "at" | "day" | "doneOn" | "dueOn"> & { index: number };
 
+function byPlan(a: Placed, b: Placed): number {
+  const hour = ({ at }: Placed) => at ?? "24:00";
+
+  return (
+    Number(a.dueOn) - Number(b.dueOn) ||
+    a.day - b.day ||
+    hour(a).localeCompare(hour(b)) ||
+    a.index - b.index
+  );
+}
+
+/** What's done as it was done, then the rest as planned, so a road is done up to one place. */
+function sortItems<Item extends Placed>(items: readonly Item[]): Item[] {
   return items.toSorted(
     (a, b) =>
-      Number(a.dueOn) - Number(b.dueOn) || hour(a).localeCompare(hour(b)) || a.index - b.index,
+      Number(a.doneOn === null) - Number(b.doneOn === null) ||
+      Number(a.doneOn) - Number(b.doneOn) ||
+      byPlan(a, b),
   );
 }
 
@@ -59,7 +73,7 @@ export async function readMonths(
     with: {
       assignment: true,
       person: { ...CLOCK },
-      situation: { columns: { ...PICTURED_SITUATION, title: true } },
+      situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } },
       training: { columns: { ...PICTURED_TRAINING, title: true } },
     },
   });
@@ -90,13 +104,14 @@ export async function readMonths(
         isRequired: Boolean(training?.cardId),
         kind: given.row.thing.kind,
         pathId: given.pathId,
-        person: work.person,
+        person: readDrawnPerson(situation),
         personId: work.personId,
         picture: pictureOf(training, situation),
         startedOn: work.startedOn,
         title: training?.title ?? situation?.title ?? assignment.words ?? "",
         who: who && { ...who, look: lookOf(who.id) },
         workId,
+        worker: work.person,
       },
     ];
   });
@@ -117,11 +132,11 @@ export async function readMonths(
       return null;
     }
 
-    const workingDays = readClock(first.person).hours.days;
+    const workingDays = readClock(first.worker).hours.days;
 
     return {
       items: sortItems(items).map(
-        ({ index: _index, pathId: _pathId, person: _person, personId: _personId, ...item }) => item,
+        ({ index: _index, pathId: _pathId, personId: _personId, worker: _worker, ...item }) => item,
       ),
       lastDay: new Date(lastOf(items)),
       startsOn: addWorkingDays(first.dueOn, 1 - first.day, workingDays),

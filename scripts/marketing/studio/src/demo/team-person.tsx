@@ -15,6 +15,9 @@ import { TeamChildPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
 import { FINCH_HOME, INITIALS, LEO, NINA } from "./team-people";
 
+/** Who the practice they show is with. */
+const DIANE = { age: 58, gender: "woman", name: "Diane Foster" } as const;
+
 type Seen = ComponentProps<typeof TheirCovers>["person"];
 type Work = Seen["works"][number];
 
@@ -32,6 +35,7 @@ function toWork({
     kind: "training" as const,
     language: null,
     passed: null,
+    person: null,
     picture: null,
     state: work.doneOn ? ("done" as const) : ("started" as const),
   };
@@ -67,7 +71,7 @@ function usePerson(): Seen {
     isAway: false,
     look: INITIALS,
     name: NINA.name,
-    shown: [{ id: toId(1), picture: null, title: t("The sofa arrived torn") }],
+    shown: [{ id: toId(1), person: DIANE, title: t("The sofa arrived torn") }],
     today: new Date(TODAY),
     waits: [],
     works: [
