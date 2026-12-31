@@ -9,12 +9,14 @@ import {
   toLessonPreview,
 } from "../../brands/courses/lesson-preview";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readTeams } from "../access/run-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { findKeeper } from "../notes/find-notes";
 import { readToday } from "../people/_utils/read-today";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { getEdition } from "../trainings/get-edition";
 import { maySayStillRight } from "./say-still-right";
 
@@ -26,7 +28,9 @@ export const seeToKeepRight = defineTeamsRead({
     canChange: z.boolean(),
     fixer: z.string().nullable(),
     isAsked: z.boolean(),
-    lessons: z.array(z.object({ id: uuidSchema(), minutes: z.int(), title: z.string() })),
+    lessons: z.array(
+      z.object({ id: uuidSchema(), picture: lessonIconSchema.nullable(), title: z.string() }),
+    ),
     title: z.string(),
   }),
   reach: "company",
@@ -44,6 +48,7 @@ export const seeToKeepRight = defineTeamsRead({
     }
 
     const lessons = edition?.lessons.filter(({ isWritten }) => isWritten) ?? [];
+    const pictureOf = await readLessonPictures(lessons.map(({ id }) => id));
     const canChange = holdsNeed(actor, "writes");
     const fixer = canChange ? null : await findKeeper(db, { keeperId: null, organizationId });
 
@@ -51,7 +56,7 @@ export const seeToKeepRight = defineTeamsRead({
       canChange,
       fixer: fixer?.name ?? null,
       isAsked: training.askKeeperOn !== null && training.askKeeperOn <= today,
-      lessons: lessons.map(({ id, minutes, title }) => ({ id, minutes, title })),
+      lessons: lessons.map(({ id, title }) => ({ id, picture: pictureOf(id), title })),
       title: training.title,
     };
   },

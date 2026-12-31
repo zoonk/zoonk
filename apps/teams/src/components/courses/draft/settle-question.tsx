@@ -12,7 +12,7 @@ import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type SeenTraining } from "../course-draft";
+import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 
 const MAX_ANSWER = 400;

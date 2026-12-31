@@ -2,23 +2,15 @@
 
 import { useChange } from "@/components/use-change";
 import { setCoursePolicyAction } from "@/lib/actions/training-actions";
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { FileSignatureIcon, FileTextIcon, PlusIcon } from "lucide-react";
+import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
-import { type SeenTraining } from "./course-draft";
 import { PickPartRow, TakeOutButton } from "./course-part";
 import { CourseSheet } from "./course-sheet";
+import { type SeenTraining } from "./seen-training";
 import { useCourseRefusals } from "./use-refusals";
 
 /** Only documents that were read whole can be signed. */
@@ -107,58 +99,6 @@ export function SigningSheet({
         </DrawerFooter>
       )}
     </CourseSheet>
-  );
-}
-
-export function CourseSigning({
-  company,
-  documents,
-  training,
-}: {
-  company: string;
-  documents: readonly SignableDocument[];
-  training: SeenTraining;
-}) {
-  const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(false);
-  const { policy } = training;
-
-  return (
-    <li>
-      <ListRowButton chevron={policy !== null} onClick={() => setIsOpen(true)}>
-        <ListRowLeading>
-          {policy ? (
-            <FileSignatureIcon aria-hidden="true" className="text-muted-foreground size-4" />
-          ) : (
-            <PlusIcon aria-hidden="true" className="text-muted-foreground size-4" />
-          )}
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>
-            {policy
-              ? policy.title
-              : t({
-                  description:
-                    "Title of a sheet that picks a company's document people read and sign to finish a course.",
-                  message: "Something to sign",
-                })}
-          </ListRowTitle>
-        </ListRowContent>
-        {policy?.isOld && (
-          <ListRowTrailing>
-            {t({ description: "The first language changed since.", message: "Out of date" })}
-          </ListRowTrailing>
-        )}
-      </ListRowButton>
-      {isOpen && (
-        <SigningSheet
-          company={company}
-          documents={documents}
-          onClose={() => setIsOpen(false)}
-          training={training}
-        />
-      )}
-    </li>
   );
 }
 

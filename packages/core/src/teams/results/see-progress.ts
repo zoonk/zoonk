@@ -23,6 +23,7 @@ import { countByTeam, teamCountSchema } from "./_utils/count-by-team";
 import { courseWorkSchema, describePeople } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
+import { findWhoseDay } from "./_utils/whose-day";
 import { type WorkState, countStates } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
 
@@ -32,6 +33,8 @@ const GOING_MINUTES = 15;
 
 /** More faces than these are a wall nobody reads, so their teams are shown. */
 export const MOST_FACES = 30;
+
+const NAMED = 2;
 
 async function isStillGoing(
   client: PeopleDb,
@@ -147,6 +150,8 @@ export const seeProgress = defineTeamsRead({
     /** In place of `who` once they're too many to show, whoever is in no team last. */
     teams: z.array(teamCountSchema).nullable(),
     title: z.string(),
+    /** Whoever a reminder is for now: how many, and the first of them by name. */
+    toRemind: z.object({ names: z.array(z.string()), people: z.int() }),
     today: z.date(),
     trainingId: uuidSchema(),
     /** Everybody it counts, whoever has something left first. Null once `teams` says it. */
@@ -179,6 +184,7 @@ export const seeProgress = defineTeamsRead({
       stateOf.size > MOST_FACES ? countByTeam(client, stateOf) : null,
     ]);
 
+    const toRemind = findWhoseDay(waiting, today).people;
     const days = waiting.flatMap(({ dueOn }) => dueOn?.getTime() ?? []);
     const started = waiting.filter(({ hasStarted }) => hasStarted).length;
 
@@ -212,6 +218,10 @@ export const seeProgress = defineTeamsRead({
       started,
       teams,
       title: training.title,
+      toRemind: {
+        names: toRemind.slice(0, NAMED).map(({ name }) => name),
+        people: toRemind.length,
+      },
       today,
       trainingId,
       who,

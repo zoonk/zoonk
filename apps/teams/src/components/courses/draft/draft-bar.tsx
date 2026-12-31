@@ -11,7 +11,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { AskForChange } from "../ask-for-change";
 import { canChange } from "../can-change";
-import { type SeenTraining } from "../course-draft";
+import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost } from "../writing-price";
 

@@ -20,8 +20,8 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type SeenTraining } from "./course-draft";
 import { LanguageRow, isBeingWritten } from "./language-row";
+import { type SeenTraining } from "./seen-training";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 

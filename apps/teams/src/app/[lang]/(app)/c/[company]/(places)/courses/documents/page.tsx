@@ -1,5 +1,5 @@
-import { CompanyChildPage } from "@/components/app/company-child-page";
-import { AddToDocuments, Documents } from "@/components/courses/documents";
+import { CoursesPage } from "@/components/courses/shelf/courses-page";
+import { OurDocuments } from "@/components/courses/shelf/our-documents";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -10,27 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Documents") };
 }
 
-async function Listed({ params }: Pick<Props, "params">) {
-  const { company } = await params;
-  return <Documents company={company} />;
-}
-
-async function Add({ params }: Pick<Props, "params">) {
-  const { company } = await params;
-  return <AddToDocuments company={company} />;
-}
-
-export default async function DocumentsPage({ params }: Props) {
-  const t = await getExtracted();
-
+export default function DocumentsPage({ params }: Props) {
   return (
-    <CompanyChildPage
-      actions={<Add params={params} />}
-      back={{ label: t("Courses"), path: "/courses" }}
-      params={params}
-      title={t("Documents")}
-    >
-      <Listed params={params} />
-    </CompanyChildPage>
+    <CoursesPage params={params} tab="documents">
+      {(shelved) => <OurDocuments {...shelved} />}
+    </CoursesPage>
   );
 }

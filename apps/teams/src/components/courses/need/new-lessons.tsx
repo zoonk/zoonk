@@ -13,7 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { Undo2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type SeenTraining } from "../course-draft";
+import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost, useWritingPrice } from "../writing-price";
 

@@ -64,6 +64,10 @@ export function getStillRightLessonPath({
   return `${getStillRightPath(training)}/${lessonId}`;
 }
 
+export function getLanguagesPath({ company, trainingId }: OfTraining): string {
+  return getCompanyPath(company, `/courses/${trainingId}/languages`);
+}
+
 export function getTaughtPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/taught`);
 }

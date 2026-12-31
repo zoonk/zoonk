@@ -1,7 +1,7 @@
-import { type SeenTraining } from "@/components/courses/course-draft";
 import { CourseMenu } from "@/components/courses/course-menu";
 import { NewLessons } from "@/components/courses/need/new-lessons";
 import { WhatFits } from "@/components/courses/need/what-fits";
+import { type SeenTraining } from "@/components/courses/seen-training";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getWhatFits } from "@/lib/my-library";
 import { getSituations } from "@/lib/my-practice";
@@ -58,7 +58,7 @@ async function ReadPage({ color, company, training }: OfDraft & { color: string 
       : [],
   ]);
 
-  const items = listToSettle(training, points);
+  const items = listToSettle(training, { points });
   const pointIds = listToAdd(points).map(({ id }) => id);
 
   const toWrite =

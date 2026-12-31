@@ -8,8 +8,8 @@ import {
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type SeenEdition, type SeenTraining } from "../course-draft";
 import { type Writing } from "../is-on-its-way";
+import { type SeenEdition, type SeenTraining } from "../seen-training";
 
 const STATES: Record<Writing, PictureState> = {
   asTheyGo: "ready",

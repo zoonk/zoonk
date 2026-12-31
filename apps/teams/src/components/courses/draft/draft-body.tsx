@@ -1,6 +1,6 @@
-import { type SeenTraining } from "@/components/courses/course-draft";
 import { type Situations } from "@/components/courses/course-practice";
 import { type SignableDocument } from "@/components/courses/course-signing";
+import { type SeenTraining } from "@/components/courses/seen-training";
 import { type WritingCost } from "@/components/courses/writing-price";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";

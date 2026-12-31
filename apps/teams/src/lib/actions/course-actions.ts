@@ -4,10 +4,12 @@ import { getVisit } from "@/lib/visit";
 import { changeTeams, readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { listDocuments } from "@zoonk/core/teams/documents/list-documents";
+import { searchLibrary } from "@zoonk/core/teams/library/search-library";
 import { type Sorted, sortNeed } from "@zoonk/core/teams/trainings/sort-need";
 import { startCourse } from "@zoonk/core/teams/trainings/start-course";
 import { toTitle } from "@zoonk/core/teams/try/tried";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
 import { INVALID } from "./change-for";
 
@@ -75,4 +77,36 @@ export async function askForCourseAction(
   return started.status === "ready"
     ? { data: { sorted: sorted?.data ?? null, ...started.data }, status: "ready" }
     : started;
+}
+
+const subjectSchema = z.object({
+  name: startCourse.input.shape.title,
+  requestId: startCourse.input.shape.requestId,
+});
+
+/** A subject on our shelves: the course we have on it, or a new one with its lessons named. */
+export async function openSubjectAction(
+  company: Unchecked<string>,
+  sent: Unchecked<z.input<typeof subjectSchema>>,
+): Promise<TeamsAnswer<{ chapterId: string } | { trainingId: string }>> {
+  const { data: subject } = subjectSchema.safeParse(sent);
+
+  if (!subject || typeof company !== "string") {
+    return INVALID;
+  }
+
+  const { name, requestId } = subject;
+  const library = await readTeams(searchLibrary, { company, input: { words: name } });
+
+  const [course] =
+    library.status === "ready"
+      ? searchByWords(library.data.courses, { search: name, toText: ({ title }) => title })
+      : [];
+
+  return course
+    ? { data: { chapterId: course.chapterId }, status: "ready" }
+    : changeTeams(startCourse, {
+        company,
+        input: { documentIds: [], requestId, title: name, words: name },
+      });
 }

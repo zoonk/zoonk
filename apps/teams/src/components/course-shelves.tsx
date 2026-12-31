@@ -1,9 +1,10 @@
 import { LanguageFlag } from "@zoonk/ui/components/language-flag";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
-import { useIdeasTitle, useLanguagesTitle, useShelfKinds } from "./shelves";
+import { useIdeasTitle, useLanguagesTitle, useShelfLanguages, useSubjectShelves } from "./shelves";
 
 export function CourseShelves() {
-  const { ideas, languages } = useShelfKinds();
+  const languages = useShelfLanguages();
+  const ideas = useSubjectShelves().flatMap(({ subjects }) => subjects.map(({ name }) => name));
 
   return (
     <Field tone="paper">

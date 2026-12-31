@@ -3,7 +3,7 @@ import { getDocumentPath } from "@/lib/training-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { FileTextIcon, GlobeIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type SeenTraining } from "../course-draft";
+import { type SeenTraining } from "../seen-training";
 
 function FromWhat({
   company,

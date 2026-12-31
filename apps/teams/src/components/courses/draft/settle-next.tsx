@@ -13,6 +13,8 @@ import { AllPoints } from "./all-points";
 import { type ToSettle } from "./list-to-settle";
 import { SettlePoint } from "./settle-point";
 import { SettleQuestion } from "./settle-question";
+import { SettleStillRight } from "./settle-still-right";
+import { SettleUpdate } from "./settle-update";
 
 type OfCourse = { company: string; cost: WritingCost; trainingId: string };
 
@@ -104,6 +106,8 @@ export function SettleNext({
     <div className="flex flex-col items-start gap-2 outline-none *:w-full" ref={card} tabIndex={-1}>
       {first.kind === "failed" && <NotWritten lessons={first.lessons} {...ofCourse} />}
       {first.kind === "unchecked" && <NotChecked {...ofCourse} />}
+      {first.kind === "stillRight" && <SettleStillRight {...ofCourse} />}
+      {first.kind === "update" && <SettleUpdate changes={first.changes} {...ofCourse} />}
       {first.kind === "question" && (
         <SettleQuestion key={`question:${first.id}`} question={first.question} {...ofCourse} />
       )}

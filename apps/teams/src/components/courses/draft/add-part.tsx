@@ -16,8 +16,8 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DrawerContent, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
-import { type SeenTraining } from "../course-draft";
 import { CourseSheet } from "../course-sheet";
+import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost } from "../writing-price";
 
@@ -116,40 +116,41 @@ function NewLesson({
   );
 }
 
-/** The one card that adds to a course, or changes a part it has besides its lessons. */
-export function AddPart({
-  company,
-  cost,
-  signable,
-  situations,
-  training,
-}: {
+type PartsProps = {
   company: string;
   cost: WritingCost;
   signable: readonly SignableDocument[];
   situations: Situations;
   training: SeenTraining;
-}) {
+};
+
+export function useAddPartLabel(): string {
   const t = useExtracted();
-  const parts = useParts(training);
-  const [opened, setOpened] = useState<Part | "list" | null>(null);
-  const close = () => setOpened(null);
 
-  if (parts.length === 0) {
-    return null;
-  }
-
-  const title = t({
+  return t({
     description:
       "On the last card of a course, with a plus: adds a lesson, a practice, a test or something to sign.",
     message: "Something else",
   });
+}
+
+/** Adds to a course, or changes a part it has besides its lessons. */
+export function PartsSheet({
+  company,
+  cost,
+  onClose,
+  signable,
+  situations,
+  training,
+}: PartsProps & { onClose: () => void }) {
+  const parts = useParts(training);
+  const title = useAddPartLabel();
+  const [opened, setOpened] = useState<Part | "list">("list");
 
   return (
     <>
-      <PictureCardAdd open={{ onClick: () => setOpened("list") }}>{title}</PictureCardAdd>
       {opened === "list" && (
-        <CourseSheet isSaving={false} onClose={close}>
+        <CourseSheet isSaving={false} onClose={onClose}>
           <SheetHeader>
             <DrawerTitle>{title}</DrawerTitle>
           </SheetHeader>
@@ -172,7 +173,7 @@ export function AddPart({
       {opened === "lesson" && (
         <NewLesson
           company={company}
-          onClose={close}
+          onClose={onClose}
           title={parts.find(({ id }) => id === "lesson")?.title ?? title}
           trainingId={training.id}
         />
@@ -180,17 +181,36 @@ export function AddPart({
       {opened === "practice" && (
         <PracticeSheet
           company={company}
-          onClose={close}
+          onClose={onClose}
           situations={situations}
           training={training}
         />
       )}
       {opened === "test" && (
-        <TestSheet company={company} cost={cost} onClose={close} training={training} />
+        <TestSheet company={company} cost={cost} onClose={onClose} training={training} />
       )}
       {opened === "signing" && (
-        <SigningSheet company={company} documents={signable} onClose={close} training={training} />
+        <SigningSheet
+          company={company}
+          documents={signable}
+          onClose={onClose}
+          training={training}
+        />
       )}
+    </>
+  );
+}
+
+/** The last card of a draft. */
+export function AddPart(props: PartsProps) {
+  const label = useAddPartLabel();
+  const [isOpen, setIsOpen] = useState(false);
+
+  // A law's course is what the law asks, and takes nothing of the company's own here.
+  return props.training.isRequired ? null : (
+    <>
+      <PictureCardAdd open={{ onClick: () => setIsOpen(true) }}>{label}</PictureCardAdd>
+      {isOpen && <PartsSheet onClose={() => setIsOpen(false)} {...props} />}
     </>
   );
 }

@@ -207,7 +207,7 @@ export function Shelf({
           {isMany && <OrderMenu onChange={setOrder} order={order} />}
         </div>
       )}
-      <CourseShelf small={isMany}>
+      <CourseShelf size={isMany ? "small" : "large"}>
         {items.toSorted(ORDERS[order]).map((item) => (
           <Cover company={company} item={item} key={`${item.kind}:${item.id}`} today={today} />
         ))}

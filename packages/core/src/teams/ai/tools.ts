@@ -31,7 +31,7 @@ const daySchema = z.iso.date();
 const NO_PICTURE = { picture: true } as const;
 
 /** An AI is told how a course goes, and never by whom. */
-const NO_PEOPLE = { teams: true, who: true } as const;
+const NO_PEOPLE = { teams: true, toRemind: true, who: true } as const;
 
 const editionSchema = seeTraining.output.shape.editions.element;
 const lessonsSchema = z.array(editionSchema.shape.lessons.element.omit(NO_PICTURE));
@@ -107,6 +107,7 @@ function toProgressText({
   dueOn,
   news,
   teams: _teams,
+  toRemind: _toRemind,
   today,
   who: _who,
   ...progress
