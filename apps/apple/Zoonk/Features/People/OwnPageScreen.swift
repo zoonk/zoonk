@@ -281,20 +281,11 @@ private struct OwnPageView: View {
   }
 
   private func places(_ places: [PeopleSchema.OwnPlace]) -> some View {
-    ForEach(places, id: \.roles.first?.id) { place in
-      PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
-        ForEach(place.roles, id: \.id) { role in
-          PersonRole(
-            role, start: role.started?.value1.year, end: role.ended?.value1.year,
-            shown: role.isShown
-          ) { picture in
-            if let picture {
-              router.open(.ownProject(picture))
-            } else {
-              form = place.kind == .school ? .school(role.id) : .job(role.id)
-            }
-          }
-        }
+    PersonPlaces(places: places) { place, role, picture in
+      if let picture {
+        router.open(.ownProject(picture))
+      } else {
+        form = place.kind == .school ? .school(role.id) : .job(role.id)
       }
     }
   }
@@ -304,13 +295,21 @@ private struct OwnPageView: View {
       switch tab {
       case .experience:
         let schools = page.experience.filter { $0.kind == .school }
+        let addSchool = addButton(
+          .school(nil), Text("Add a school", tableName: "People", comment: "Add education."))
         places(page.experience.filter { $0.kind != .school })
-        add(.job(nil), "briefcase", Text("Add your work", tableName: "People"))
-        if !schools.isEmpty { EducationTitle() }
-        places(schools)
-        add(
-          .school(nil), "graduationcap",
-          Text("Add a school", tableName: "People", comment: "Add education."))
+        UnderPhoto { wordsStart in
+          ButtonRow(spacing: 8, wraps: true) {
+            addButton(.job(nil), Text("Add your work", tableName: "People"))
+            if schools.isEmpty { addSchool }
+          }.padding(.leading, wordsStart)
+        }.rowInsets(.top, PersonRole.ownGap / 2).listRowSeparator(.hidden)
+        if !schools.isEmpty {
+          EducationTitle(isOwn: true)
+          places(schools)
+          UnderPhoto { addSchool.padding(.leading, $0) }
+            .rowInsets(.top, PersonRole.ownGap / 2).listRowSeparator(.hidden)
+        }
       case .projects:
         ForEach(page.projects, id: \.id) { project in
           VStack(alignment: .leading, spacing: 12) {
@@ -328,12 +327,10 @@ private struct OwnPageView: View {
             }
           }.listRowSeparator(.hidden)
         }
-        let title = Text("Add a project", tableName: "People", comment: "Add something you made.")
-        if page.projects.isEmpty {
-          add(.project(nil), "photo", title)
-        } else {
-          addButton(.project(nil), title).listRowSeparator(.hidden)
-        }
+        addButton(
+          .project(nil),
+          Text("Add a project", tableName: "People", comment: "Add something you made.")
+        ).listRowSeparator(.hidden)
       case .skills:
         ForEach(page.skills, id: \.id) { skill in
           let name = personSkillName(skill.name, skill.targetLanguage)
@@ -344,7 +341,7 @@ private struct OwnPageView: View {
           }
         }
         add(
-          .skill(nil), page.skills.isEmpty ? "hammer" : "plus",
+          .skill(nil), isFirst: page.skills.isEmpty,
           Text("Add a skill", tableName: "People", comment: "Add something you can do."))
       case .interests:
         ForEach(page.interests, id: \.id) { item in
@@ -354,8 +351,9 @@ private struct OwnPageView: View {
             InterestLabel(verb: item.verb.rawValue, title: item.title, line: item.line)
           }
         }
-        let title = Text("Add an interest", tableName: "People", comment: "Add something you like.")
-        add(.interest(nil), page.interests.isEmpty ? "heart" : "plus", title)
+        add(
+          .interest(nil), isFirst: page.interests.isEmpty,
+          Text("Add an interest", tableName: "People", comment: "Add something you like."))
       }
     } header: {
       if (tab == .skills || tab == .interests) && !page.rows(tab).isEmpty {
@@ -399,29 +397,19 @@ private struct OwnPageView: View {
     }.buttonStyle(.outline)
   }
 
-  private func add(_ next: PageForm, _ icon: String, _ title: Text) -> some View {
-    Button {
-      form = next
-    } label: {
-      HStack(spacing: 16) {
-        if icon != "plus" {
-          Image(systemName: icon)
-            .typeStyle(.sheetTitle)
-            .foregroundStyle(.mutedForeground)
-            .frame(width: 48, height: 48)
-            .overlay {
-              RoundedRectangle(cornerRadius: Radius.lg)
-                .strokeBorder(.input, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            }.accessibilityHidden(true)
-          title.typeStyle(.reading.weight(.semibold))
-          Spacer()
-          Image(systemName: "plus").foregroundStyle(.mutedForeground).accessibilityHidden(true)
-        } else {
+  @ViewBuilder private func add(_ next: PageForm, isFirst: Bool, _ title: Text) -> some View {
+    if isFirst {
+      addButton(next, title).listRowSeparator(.hidden)
+    } else {
+      Button {
+        form = next
+      } label: {
+        HStack(spacing: 16) {
           Image(systemName: "plus").foregroundStyle(.mutedForeground).accessibilityHidden(true)
           title.typeStyle(.rowTitle)
           Spacer()
-        }
-      }.frame(minHeight: minimumRowHeight)
-    }.foregroundStyle(.primary).listRowSeparator(.hidden)
+        }.frame(minHeight: minimumRowHeight)
+      }.foregroundStyle(.primary).listRowSeparator(.hidden)
+    }
   }
 }

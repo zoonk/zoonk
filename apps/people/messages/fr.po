@@ -22,7 +22,7 @@ msgstr "Accueil"
 #: src/components/experience.tsx
 msgctxt "qXR2TA"
 msgid "{year} – now"
-msgstr "{year} – aujourd’hui"
+msgstr "Depuis {year}"
 
 #. What the blue check beside somebody's job means. {company} is where they worked.
 #: src/components/experience.tsx

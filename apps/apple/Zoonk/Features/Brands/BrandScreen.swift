@@ -62,7 +62,7 @@ private struct BrandPage: View {
     ProfileColumns {
       Section {
         ProfileHeading(name: brand.name, verified: brand.isVerified, line: brand.line) {
-          CompanyMark(brand, size: 52)
+          CompanyMark(brand, size: $0 ? 80 : 52)
         } facts: {
           if let domain = brand.domain, let url = URL(string: "https://\(domain)") {
             ProfileWebsite(url: url)

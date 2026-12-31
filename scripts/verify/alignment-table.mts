@@ -195,6 +195,20 @@ const PIECES: Piece[] = [
       rows: ":scope > li",
     },
   },
+  // A person's page has one edge for its words: what's under the name, then every job's title. No
+  // `line`: a company's mark is on its own line, over the first job there.
+  {
+    name: "person-timeline",
+    relations: ["label-start", "mark-axis"],
+    web: {
+      group: "[data-slot=page]:has([data-slot=timeline-role])",
+      parts: {
+        label: ":scope[data-slot=profile-words] > p, [data-slot=timeline-title]",
+        mark: "[data-slot=company-mark]",
+      },
+      rows: "[data-slot=profile-words]:has(> p), [data-slot=timeline-role]",
+    },
+  },
   // Siblings of one kind side by side share a top and a height (craft E6): a page's stat tiles,
   // and a tab list's tabs, whichever way the list is written.
   {
