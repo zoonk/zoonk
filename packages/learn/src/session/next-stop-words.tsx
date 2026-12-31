@@ -111,7 +111,16 @@ export function LockedWords({
     <>
       <StageTitle>{words.title}</StageTitle>
       <UnderTitle data-slot="next-stop-limit">
-        {words.line && <p className="text-muted-foreground text-sm lg:text-base">{words.line}</p>}
+        {words.line && (
+          <p
+            className={cn(
+              "text-muted-foreground text-sm lg:text-base",
+              words.provisional && "invisible",
+            )}
+          >
+            {words.line}
+          </p>
+        )}
         {words.opened && <StopFacts facts={stop.facts} />}
         {alternative && <FreeStep start={start} step={alternative} />}
       </UnderTitle>

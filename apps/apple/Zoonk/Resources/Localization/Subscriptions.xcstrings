@@ -15,7 +15,7 @@
       "comment" : "Answers whether Plus can be refunded; the argument is the link “Write to us”"
     },
     "%@. %@" : {
-      "comment" : "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\"",
+      "comment" : "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22.\"",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -617,15 +617,6 @@
     "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you." : {
       "comment" : "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan."
     },
-    "You’ll have enough later today, or subscribe to create it now." : {
-      "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
-    },
-    "You’ll have enough on %@, or subscribe to create it now." : {
-      "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English."
-    },
-    "You’ll have enough tomorrow, or subscribe to create it now." : {
-      "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
-    },
     "You’ve reached today’s limit" : {
       "comment" : "The learner used today's AI checks, clips and similar"
     },
@@ -686,6 +677,15 @@
     },
     "Skill tests, with a check on your page when you pass" : {
       "comment" : "A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page."
+    },
+    "You’ll have enough later today." : {
+      "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
+    },
+    "You’ll have enough on %@." : {
+      "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English."
+    },
+    "You’ll have enough tomorrow." : {
+      "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
     }
   },
   "version" : "1.0"

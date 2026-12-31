@@ -10,7 +10,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
-import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitWords
@@ -20,8 +19,7 @@ import com.zoonk.android.ui.components.needsAccount
 @Composable
 fun heldLessonLine(limit: Limit.Reached): String {
     if (limit.needsAccount) return stringResource(R.string.limit_lessons_guest_line)
-    val words = limitWords(limit, LimitSubject.Lessons)
-    return gateSentence(words.title.orEmpty(), if (words.opened) null else comesBackLine(limit, mentionSubscription = false))
+    return gateSentence(limitWords(limit, LimitSubject.Lessons))
 }
 
 private fun Limit.Reached.wayOn(): AppRoute = if (needsAccount) AppRoute.Login else AppRoute.Subscription

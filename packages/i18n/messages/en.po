@@ -603,10 +603,6 @@ msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
 msgstr "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
 
-msgctxt "9kPajz"
-msgid "Create your free account to continue."
-msgstr "Create your free account to continue."
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -1414,6 +1410,11 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Choose a mock exam"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "RCWm71"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr "Pause one in All stages, or subscribe to study more at once."
+
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1557,10 +1558,6 @@ msgstr "Turn off Guided Access to continue with Google."
 msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "Removing…"
-
-msgctxt "UDVKIY"
-msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
-msgstr "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
 
 #. VoiceOver in Explain: what the wrong step of a worked answer should say
 msgctxt "UE6nkS"
@@ -2145,10 +2142,6 @@ msgctxt "cyNpWq"
 msgid "The microphone is off"
 msgstr "The microphone is off"
 
-msgctxt "czosRf"
-msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
-msgstr "Without an account, you can send a few new goals a day. Create a free account to keep going."
-
 #. Tab of lesson maps, with how many open
 msgctxt "d9Om3I"
 msgid "Lesson maps {arg1}"
@@ -2686,10 +2679,6 @@ msgstr "This tells me how to pace your plan."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "Check your email and message, then try again."
-
-msgctxt "r5Pjhu"
-msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
-msgstr "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 
 msgctxt "rEABtu"
 msgid "Go to today’s essay"

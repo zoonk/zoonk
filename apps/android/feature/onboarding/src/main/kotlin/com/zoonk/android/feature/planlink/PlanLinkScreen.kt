@@ -39,7 +39,7 @@ import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.course.CourseStartFailure
-import com.zoonk.android.feature.onboarding.goalLimitMessage
+import com.zoonk.android.feature.onboarding.goalLimitGateWords
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.start.AccountActions
@@ -62,6 +62,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
@@ -290,7 +291,7 @@ private fun StartForm(
             InlineFailure(stringResource(R.string.planlink_failed))
         }
         if (limit != null) {
-            MutedText(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            MutedText(gateSentence(goalLimitGateWords(limit)), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         } else {
             MutedText(stringResource(if (signedIn) R.string.planlink_make_it_yours else R.string.planlink_signed_out))
         }

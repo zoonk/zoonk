@@ -76,7 +76,7 @@ extension LearnerAllowance.Item {
   }
 
   /// Core's `getReachedCap`: the cap that holds a learner with none left, as a refusal.
-  fileprivate func reachedCap(tier: LearnerTier) -> HelpLimit? {
+  func reachedCap(tier: LearnerTier) -> HelpLimit? {
     guard let remaining, remaining <= 0 else {
       return nil
     }

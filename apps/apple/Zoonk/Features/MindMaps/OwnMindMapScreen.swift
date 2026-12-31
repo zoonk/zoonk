@@ -708,12 +708,7 @@ private struct MindMapNotDrawn: View {
         ))
     } else {
       SubscribeGate(
-        title: nil,
-        line: Text(
-          "You’ve used your mind maps. Subscribe to make this one now.", tableName: "MindMaps",
-          comment:
-            "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows."
-        ))
+        title: nil, line: Text("You’ve used your mind maps", tableName: "Subscriptions"))
     }
   }
 }

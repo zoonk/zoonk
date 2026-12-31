@@ -604,7 +604,7 @@ private fun NotDrawn(
         SubscribeGate(
             title = null,
             onSubscribe = { actions.navigate(AppRoute.Subscription) },
-            line = stringResource(R.string.mindmaps_used_up),
+            line = stringResource(R.string.limit_mind_maps_used),
         )
     }
     if (map.nearMatches.isNotEmpty()) {

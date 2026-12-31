@@ -196,7 +196,7 @@ msgctxt "limits.d8xWY_"
 msgid "You can try again now."
 msgstr "Ora puoi riprovare."
 
-#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
+#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.mEm9UA"
 msgid "{title}. {line}"
@@ -220,21 +220,21 @@ msgstr "Puoi creare questa mappa ora"
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
-msgctxt "_n0Tyw"
-msgid "You’ll have enough on {date}, or subscribe to create it now."
-msgstr "Ne avrai abbastanza il {date}, oppure puoi abbonarti per crearla subito."
+msgctxt "DSB5sL"
+msgid "You’ll have enough on {date}."
+msgstr "Avrai abbastanza lezioni il {date}."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "nPsVn3"
-msgid "You’ll have enough later today, or subscribe to create it now."
-msgstr "Ne avrai abbastanza più tardi oggi, oppure puoi abbonarti per crearla subito."
+msgctxt "7t5N-I"
+msgid "You’ll have enough later today."
+msgstr "Più tardi oggi avrai abbastanza lezioni."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "hC3dwO"
-msgid "You’ll have enough tomorrow, or subscribe to create it now."
-msgstr "Ne avrai abbastanza domani, oppure puoi abbonarti per crearla subito."
+msgctxt "cNPpEJ"
+msgid "You’ll have enough tomorrow."
+msgstr "Domani avrai abbastanza lezioni."
 
 #: src/_components/comes-back-words.ts
 msgctxt "eFx_I9"
@@ -7186,12 +7186,6 @@ msgctxt "6KX751"
 msgid "You’ve made all the maps you can without an account."
 msgstr "Hai creato tutte le mappe che puoi senza un account."
 
-#. Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.
-#: src/mind-maps/own-map-stops.tsx
-msgctxt "kTQa58"
-msgid "You’ve used your mind maps. Subscribe to make this one now."
-msgstr "Hai usato tutte le mappe mentali a tua disposizione. Abbonati per crearla ora."
-
 #: src/mind-maps/own-mind-map-screen.tsx
 #: src/mind-maps/own-mind-maps-list.tsx
 msgctxt "y7-AgT"
@@ -9235,11 +9229,6 @@ msgstr "Oggi non puoi iniziare altri obiettivi"
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "Hai raggiunto il limite di nuovi obiettivi"
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.EyYg-R"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Metti in pausa un piano in Tutte le fasi o passa a una formula per studiare più cose insieme."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.vgEt1I"
@@ -12646,12 +12635,6 @@ msgstr "Puoi studiare fino a {limit} obiettivi alla volta. Metti in pausa {pause
 msgctxt "goalSwitcher.aMAkj1"
 msgid "Make room for {goal}"
 msgstr "Fai spazio a {goal}"
-
-#. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.1LEHvj"
-msgid "Or subscribe to study more goals at once."
-msgstr "Oppure abbonati per studiare più obiettivi contemporaneamente."
 
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.gczcC5"

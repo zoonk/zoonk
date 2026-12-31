@@ -87,9 +87,6 @@
     "Next" : {
       "comment" : "[navigation-action] Advance to the next question, screen, map, or suggestion."
     },
-    "Or subscribe to study more goals at once." : {
-      "comment" : "In the sheet that makes room for a goal waiting to start, above Subscribe"
-    },
     "Pause" : {
       "comment" : "Pauses the goal in its row to start the waiting goal"
     },
