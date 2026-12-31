@@ -14,7 +14,13 @@ type Props = PageProps<"/[lang]/today/not-taken">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Attendance not taken") };
+
+  return {
+    title: t({
+      description: "Classes whose attendance nobody took yet.",
+      message: "No attendance yet",
+    }),
+  };
 }
 
 async function Classes({ searchParams }: Pick<Props, "searchParams">) {
@@ -32,7 +38,13 @@ export default async function NotTakenPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={t("Attendance not taken")}>
+    <PlaceChildPage
+      back={{ href: "/today", label: t("Today") }}
+      title={t({
+        description: "Classes whose attendance nobody took yet.",
+        message: "No attendance yet",
+      })}
+    >
       <Suspense fallback={<ListSkeleton />}>
         <Classes searchParams={searchParams} />
       </Suspense>

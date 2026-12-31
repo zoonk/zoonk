@@ -10,6 +10,8 @@ export const happenedSchema = z.object({
   at: z.iso.datetime(),
   /** Whoever did it. Null for a class's attendance. */
   by: z.string().nullable(),
+  /** Whose face stands beside it. Null for a class's attendance. */
+  byId: z.string().nullable(),
   choice: z.enum(["later", "other", "sick", "unknown"]).nullable(),
   step: z.enum([
     "alarm",
@@ -44,6 +46,7 @@ export function listHappened({
             adult: nameOf.get(adultId ?? "") ?? null,
             at: at.toISOString(),
             by: nameOf.get(personId ?? "") ?? null,
+            byId: personId,
             choice: choice ?? null,
             step,
             words: words ? unseal(words) : null,

@@ -26,7 +26,13 @@ const waitingSchema = z.object({
   absenceId: z.string(),
   /** Whoever is on the phone about them now, and with whom. After the time a call takes, it's the next person's. */
   calling: z
-    .object({ adultId: z.string().nullable(), isYou: z.boolean(), name: z.string() })
+    .object({
+      adultId: z.string().nullable(),
+      at: z.iso.datetime(),
+      isYou: z.boolean(),
+      name: z.string(),
+      personId: z.string(),
+    })
     .nullable(),
   /** The class they were in that day, wherever they've gone since or go next. */
   classId: z.string().nullable(),
@@ -303,8 +309,10 @@ export const seeAbsences = defineSchoolRead({
         absenceId: absence.id,
         calling: call && {
           adultId: call.adultId ?? null,
+          at: call.at.toISOString(),
           isYou: call.personId === actor.personId,
           name: nameOf.get(call.personId ?? "") ?? "",
+          personId: call.personId ?? "",
         },
         classId: place?.classId ?? null,
         className: place?.schoolClass.name ?? null,

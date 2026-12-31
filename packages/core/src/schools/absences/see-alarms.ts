@@ -25,6 +25,7 @@ export const seeAlarms = defineSchoolRead({
         className: z.string().nullable(),
         isTaken: z.boolean(),
         name: z.string(),
+        personId: z.string(),
       }),
     ),
     /** Whom it's about, when only one waits: whoever answers reads who before they open anything. */
@@ -66,6 +67,7 @@ export const seeAlarms = defineSchoolRead({
         // Taken, it stops ringing for the time a call takes.
         isTaken: findCall({ now, story: readStory(story) }) !== null,
         name: getFullName(person),
+        personId: person.id,
       })),
       only: only
         ? {

@@ -36573,13 +36573,17 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "personId": {
+                  "type": "string"
                 }
               },
               "required": [
                 "enrollmentId",
                 "isAway",
                 "name",
-                "number"
+                "number",
+                "personId"
               ],
               "additionalProperties": false
             }
@@ -40073,6 +40077,11 @@
                 "name": {
                   "type": "string"
                 },
+                "unexplained": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "untaken": {
                   "type": "array",
                   "items": {
@@ -40107,6 +40116,7 @@
                 "id",
                 "missing",
                 "name",
+                "unexplained",
                 "untaken"
               ],
               "additionalProperties": false

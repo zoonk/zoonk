@@ -4,8 +4,9 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyDay } from "@/components/family/family-day";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
-import { ClassesToday } from "@/components/today/classes-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
+import { ClassCircles } from "@/components/today/leaders/class-circles";
+import { LeaderToday } from "@/components/today/leaders/leader-today";
 import { MySteps } from "@/components/today/my-steps";
 import { NewDay } from "@/components/today/new-day";
 import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
@@ -148,6 +149,57 @@ async function readTeacher() {
   return { answer, coming, news };
 }
 
+/** A teacher's day, with what they also do for the school or its town under it. */
+function TeacherToday({
+  current,
+  firstDay,
+  own,
+  testsLeft,
+  town,
+  waiting: { counts, day, steps },
+}: {
+  current: CurrentSchool;
+  firstDay: Awaited<ReturnType<typeof readFirstDay>>;
+  own: Pick<React.ComponentProps<typeof TeacherDay>, "coming" | "news"> &
+    Required<Pick<React.ComponentProps<typeof TeacherDay>, "schools" | "today">>;
+  testsLeft: Awaited<ReturnType<typeof readTestsLeft>>;
+  town: Awaited<ReturnType<typeof readTown>>;
+  waiting: Awaited<ReturnType<typeof readWaiting>>;
+}) {
+  // Their own class, or whoever waits, has the page's one button.
+  const isBusy =
+    own.today.hasClasses ||
+    own.schools.some(({ absent, families }) => absent.count > 0 || families.count > 0);
+
+  const hasDay = day !== null && day.classes.length > 0;
+
+  const hasMore = [
+    firstDay !== null && !own.today.hasClasses,
+    hasDay,
+    steps.length > 0,
+    testsLeft !== null,
+    town !== null,
+  ].includes(true);
+
+  // Someone who teaches has their day first: a class is on now, and the rest can wait.
+  return (
+    <div className="flex flex-col gap-10">
+      <LeftSchool />
+      {/* What's kept shows at once, and what never is joins it a moment later. */}
+      <Suspense fallback={<TeacherDay hasMore {...own} />}>
+        <TeacherDay counts={counts} hasMore={hasMore} {...own} />
+      </Suspense>
+      {town && <TownDay {...town} />}
+      <MySteps steps={steps} />
+      {/* The first step of a new school is the page's one button, and once somebody waits it can wait too. */}
+      {testsLeft && isBusy && <TestsLeft {...testsLeft} />}
+      {firstDay && <FirstDay facts={firstDay} isBusy={isBusy} schoolId={current.school.id} />}
+      {testsLeft && !isBusy && <TestsLeft {...testsLeft} />}
+      {day && <ClassCircles day={day} mayTake={current.areas.attendance === "change"} />}
+    </div>
+  );
+}
+
 async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {
   // Which school it is takes no trip of its own, so all that's read here leaves at once.
   const current = await getCurrentSchool();
@@ -177,7 +229,6 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   }
 
   const firstDay = facts && hasFirstDay(facts) ? facts : null;
-
   const { counts, day, steps } = waiting;
 
   const schools = withOwnDay({
@@ -189,39 +240,33 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
     schools: waiting.schools,
   });
 
-  const own = { coming, news, schools, today: answer.data };
+  if (current.school.kind === "school" && !answer.data.hasClasses) {
+    return (
+      <div className="flex flex-col gap-10">
+        <LeftSchool />
+        <LeaderToday
+          asOf={answer.data.asOf}
+          counts={counts}
+          current={current}
+          day={day}
+          firstDay={firstDay}
+          schools={schools}
+          steps={steps}
+          tests={testsLeft?.tests ?? []}
+        />
+      </div>
+    );
+  }
 
-  // Their own class, or whoever waits, has the page's one button.
-  const isBusy =
-    answer.data.hasClasses ||
-    schools.some(({ absent, families }) => absent.count > 0 || families.count > 0);
-
-  const hasDay = day !== null && day.classes.length > 0;
-
-  const hasMore = [
-    firstDay !== null && !answer.data.hasClasses,
-    hasDay,
-    steps.length > 0,
-    testsLeft !== null,
-    town !== null,
-  ].includes(true);
-
-  // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
-    <div className="flex flex-col gap-10">
-      <LeftSchool />
-      {/* What's kept shows at once, and what never is joins it a moment later. */}
-      <Suspense fallback={<TeacherDay hasMore {...own} />}>
-        <TeacherDay counts={counts} hasMore={hasMore} {...own} />
-      </Suspense>
-      {town && <TownDay {...town} />}
-      <MySteps steps={steps} />
-      {/* The first step of a new school is the page's one button, and once somebody waits it can wait too. */}
-      {testsLeft && isBusy && <TestsLeft {...testsLeft} />}
-      {firstDay && <FirstDay facts={firstDay} isBusy={isBusy} schoolId={current.school.id} />}
-      {testsLeft && !isBusy && <TestsLeft {...testsLeft} />}
-      {day && <ClassesToday day={day} mayTake={current.areas.attendance === "change"} />}
-    </div>
+    <TeacherToday
+      current={current}
+      firstDay={firstDay}
+      own={{ coming, news, schools, today: answer.data }}
+      testsLeft={testsLeft}
+      town={town}
+      waiting={waiting}
+    />
   );
 }
 

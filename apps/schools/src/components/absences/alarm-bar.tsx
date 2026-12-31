@@ -1,12 +1,14 @@
 "use client";
 
+import { getAbsencePath, getAbsencesPath } from "@/lib/absence-paths";
 import { lookForAlarmsAction } from "@/lib/message-actions";
 import { type seeAlarms } from "@zoonk/core/schools/absences/see-alarms";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
-import { PhoneCallIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type z } from "zod";
 import { useRing } from "./use-ring";
@@ -14,6 +16,8 @@ import { useRing } from "./use-ring";
 type Alarms = z.output<typeof seeAlarms.output>["alarms"];
 
 const LOOK_AGAIN_MS = 15_000;
+const FACE = 32;
+const MOST_FACES = 3;
 
 /**
  * A child whose family didn't know they're missing, on every page of whoever answers for the school. It rings
@@ -23,6 +27,7 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
   const t = useExtracted();
   const format = useFormatter();
   const router = useRouter();
+  const path = usePathname();
   const [read, setRead] = useState(first);
   const [alarms, setAlarms] = useState(first);
 
@@ -58,33 +63,44 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
     return () => globalThis.clearInterval(timer);
   }, []);
 
+  // Their own page says it whole.
+  const shown = alarms.filter(({ absenceId }) => !path.includes(absenceId));
+  const [only] = shown.length === 1 ? shown : [];
+
   return (
-    alarms.length > 0 && (
+    shown.length > 0 && (
       <section
         className="bg-warning text-foreground sticky top-0 z-40 -mx-(--page-gutter) flex items-center gap-3 px-(--page-gutter) py-3 dark:text-black"
         data-slot="alarm-bar"
         role="alert"
       >
-        <PhoneCallIcon aria-hidden="true" className="size-5 shrink-0" />
+        {shown.slice(0, MOST_FACES).map(({ absenceId, name, personId }) => (
+          <PersonFace isNamed key={absenceId} person={{ id: personId, name }} size={FACE} />
+        ))}
         <span className="min-w-0 flex-1 text-base font-semibold wrap-anywhere">
           {t({
             description:
               "A child, or several, isn't at school and the family didn't know. Nobody knows where they are.",
             message: "{count, plural, one {Where is {names}?} other {Where are {names}?}}",
             values: {
-              count: alarms.length,
+              count: shown.length,
               names: format.list(
-                alarms.map(({ className, name }) => (className ? `${name} (${className})` : name)),
+                shown.map(({ className, name }) => (className ? `${name} (${className})` : name)),
               ),
             },
           })}
         </span>
         {/* oxlint-disable-next-line zoonk/main-action-in-bar -- The alarm over every page, with its own way on. */}
-        <EnterLink className="shrink-0" href={`/absences?school=${schoolId}`} size="lg">
-          {t({
-            description: "Opens whom to phone about a missing child.",
-            message: "Call home now",
-          })}
+        <EnterLink
+          className="shrink-0"
+          href={
+            only
+              ? getAbsencePath({ absenceId: only.absenceId, schoolId })
+              : getAbsencesPath(schoolId)
+          }
+          size="lg"
+        >
+          {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
         </EnterLink>
       </section>
     )
