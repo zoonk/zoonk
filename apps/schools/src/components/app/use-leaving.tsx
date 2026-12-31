@@ -2,7 +2,7 @@
 
 import { type SessionKind, leaveDevice } from "@/lib/leave-device";
 import { wait } from "@/lib/wait";
-import { readKeptDay } from "@/offline/kept-day";
+import { keepDay } from "@/offline/kept-day";
 import { loadUnsent } from "@/offline/load-unsent";
 import { listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
 import { listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
@@ -26,9 +26,12 @@ import { useState } from "react";
 
 const MOST_WAIT_MS = 3000;
 
-/** Read first, since somebody may leave before the page has read what an earlier one kept. */
+/**
+ * Read first, since somebody may leave before the page has read what an earlier one kept. The school says who's
+ * leaving: the day on a shared device may still be the last person's.
+ */
 async function sendUnsent(): Promise<void> {
-  await loadUnsent(await readKeptDay());
+  await loadUnsent(await keepDay());
   await Promise.all([sendWaitingRolls(), sendWaitingRooms(), sendWaitingSheets()]);
 }
 
