@@ -1,5 +1,6 @@
 import "server-only";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listItemNames, listItemPlans, pickPlan } from "../library/shared-items";
 import { findNewer } from "./newer-plan";
 import { getTeachingAhead } from "./teaching-ahead";
@@ -10,6 +11,7 @@ export type PlanNews = {
   id: string;
   /** Somebody wrote what was planned, or put a mistake right in it. */
   kind: "corrected" | "written";
+  picture: LessonIcon | null;
   title: string;
 };
 
@@ -68,6 +70,7 @@ export async function getPlanNews(): Promise<PlanNews[]> {
           className: track.className,
           id,
           kind: isWritten ? ("written" as const) : ("corrected" as const),
+          picture: name?.picture ?? null,
           title: name?.title ?? "",
         },
       ];

@@ -2,6 +2,7 @@ import "server-only";
 import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listQuestionTexts } from "./given-rows";
 import { nameLessons } from "./name-lessons";
@@ -17,6 +18,7 @@ const replySchema = z.object({
   isDone: z.boolean(),
   kind: z.enum(["lesson", "practice"]),
   lessonId: z.string().nullable(),
+  picture: lessonIconSchema,
   title: z.string(),
   words: z.string(),
 });
@@ -79,6 +81,7 @@ export const seeOwnReply = defineSchoolRead({
       isDone: isWorkDone(tries),
       kind,
       lessonId,
+      picture: null,
       title: title ?? "",
       words: replied.reply,
     };

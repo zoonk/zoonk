@@ -5,10 +5,12 @@ import { type Library, openCourse, planDay } from "./plan-day";
 const TODAY = "2026-09-10";
 const NOW = `${TODAY}T15:00:00.000Z`;
 
+const PICTURE = { smallUrl: "https://pictures.test/96", url: "https://pictures.test/256" };
+
 type Given = MyWork["work"][number];
 
 function lesson(id: string) {
-  return { id, minutes: 12, title: `Lesson ${id}` };
+  return { id, minutes: 12, picture: PICTURE, title: `Lesson ${id}` };
 }
 
 const library: Library = {
@@ -25,7 +27,7 @@ const library: Library = {
   ]),
   lessons: new Map(["1", "2", "3", "4"].map((id) => [id, lesson(id)])),
   lessonsOfItem: new Map([["item-2", ["2"]]]),
-  topics: new Map([["item-9", "Angles"]]),
+  topics: new Map([["item-9", { picture: PICTURE, title: "Angles" }]]),
 };
 
 const math: MyWork["subjects"][number] = {
@@ -259,7 +261,11 @@ describe(planDay, () => {
 
     // The first is over a week old, and the second had a lesson, which they did.
     expect(catchUp).toMatchObject([
-      { classes: [{ photos: [], title: "Angles" }], day: "2026-09-08", items: [] },
+      {
+        classes: [{ photos: [], picture: PICTURE, title: "Angles" }],
+        day: "2026-09-08",
+        items: [],
+      },
       { classes: [{ photos: ["a.webp"], title: null }], day: "2026-09-09", items: [] },
     ]);
 

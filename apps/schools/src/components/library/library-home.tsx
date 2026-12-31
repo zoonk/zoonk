@@ -1,6 +1,7 @@
 import { OWN_TESTS_PATH, getItemPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
-import { type NextForClass, type OwnLibraryLesson } from "@zoonk/core/schools/library/get-library";
+import { type NextForClass } from "@zoonk/core/schools/library/get-library";
+import { type OwnLibraryLesson } from "@zoonk/core/schools/library/own-library-lessons";
 import {
   ListGroup,
   ListRowBody,

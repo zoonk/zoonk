@@ -29,6 +29,7 @@ function pickOwnItems({
       id,
       isWriting: false,
       isWritten: false,
+      picture: null,
       skillIds: [],
       title: shortTitle ?? text,
     }));

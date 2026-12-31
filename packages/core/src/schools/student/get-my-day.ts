@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { z } from "zod";
 import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseUnits } from "../../library/courses/load-course-lessons";
+import { listLessonPictures } from "../../library/lessons/list-lesson-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
@@ -34,10 +35,18 @@ async function getLessonsOfItems(itemIds: string[]) {
 
 /** What the lessons they were given are called, and how long each takes. */
 export async function getWorkLessons({ work }: Pick<MyWork, "work">): Promise<Library["lessons"]> {
-  const lessons = await getLessonNameRows(toIdKey(work.map(({ lessonId }) => lessonId)));
+  const lessonIds = toIdKey(work.map(({ lessonId }) => lessonId));
+
+  const [lessons, pictures] = await Promise.all([
+    getLessonNameRows(lessonIds),
+    listLessonPictures(lessonIds),
+  ]);
 
   return new Map(
-    lessons.map(({ estimatedMinutes: minutes, id, title }) => [id, { minutes, title }]),
+    lessons.map(({ estimatedMinutes: minutes, id, title }) => [
+      id,
+      { minutes, picture: pictures.get(id) ?? null, title },
+    ]),
   );
 }
 
@@ -72,7 +81,7 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
     lessonsOfItem: new Map(
       [...byItem].map(([id, rows]) => [id, rows.map(({ lessonId }) => lessonId)]),
     ),
-    topics: new Map(topics.map(({ id, title }) => [id, title])),
+    topics: new Map(topics.map(({ id, ...topic }) => [id, topic])),
   };
 }
 

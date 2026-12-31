@@ -222,14 +222,28 @@ type HeardClass = {
   course: string;
   curriculum?: string;
   file: string;
+  picture: string;
   school: SeededSchool;
   subject: string;
   teacher: SeededAdult["name"];
 };
 
 /** A class of 6 and 7 whose teacher gave it a lesson it hears, in three languages and three subjects. */
-export async function seedHeardLessons(classes: readonly HeardClass[]): Promise<void> {
-  for (const { className, course, curriculum, file, school, subject, teacher } of classes) {
+export async function seedHeardLessons(
+  classes: readonly HeardClass[],
+): Promise<{ lessonId: string; picture: string }[]> {
+  const pictured: { lessonId: string; picture: string }[] = [];
+
+  for (const {
+    className,
+    course,
+    curriculum,
+    file,
+    picture,
+    school,
+    subject,
+    teacher,
+  } of classes) {
     // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.
     const lesson = await readFile(resolve(FOLDER, `${file}.json`), "utf8").then((text) =>
       lessonSchema.parse(JSON.parse(text)),
@@ -238,6 +252,7 @@ export async function seedHeardLessons(classes: readonly HeardClass[]): Promise<
     // oxlint-disable-next-line no-await-in-loop -- See above.
     const { courseId, lessonId, skillId } = await writeHeardLesson({ course, lesson });
     const { asks, code, model, promptVersion, runId } = lesson;
+    pictured.push({ lessonId, picture });
 
     if (curriculum && asks && code) {
       const place = { curriculum, gradeKey: GRADE, subjectKey: subject };
@@ -269,4 +284,6 @@ export async function seedHeardLessons(classes: readonly HeardClass[]): Promise<
       teacher,
     });
   }
+
+  return pictured;
 }

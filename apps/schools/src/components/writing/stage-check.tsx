@@ -11,7 +11,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LayoutGridIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FaceGrid, FaceTile } from "../class/face-grid";
+import { FaceGrid, FaceTile } from "../look/face-grid";
 import { WorkFiles, WorkTiles } from "../work/work-files";
 import { AddPage } from "./add-page";
 import { StageSample, useStageName } from "./stage-sample";
@@ -117,11 +117,11 @@ export function StageCheck({
             <FaceTile
               checked={isDone(student)}
               id={student.enrollmentId}
-              initials={student.name.initials}
               key={student.enrollmentId}
               mark={isDone(student) && <DoneMark />}
               name={student.name}
               onPress={() => setOpenId(student.enrollmentId)}
+              personId={student.personId}
               tone="plain"
             />
           ))}
