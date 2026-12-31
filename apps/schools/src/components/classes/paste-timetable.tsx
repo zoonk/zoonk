@@ -55,10 +55,11 @@ export function PasteTimetable({
   }
 
   return (
-    <Field className="max-w-column max-sm:hidden">
+    <Field className="max-w-column">
       <FieldLabel htmlFor={id}>{t("Paste it from your spreadsheet")}</FieldLabel>
       <Textarea
         aria-invalid={text !== "" || undefined}
+        autoFocus
         className="text-sm tab-40"
         id={id}
         onChange={({ target }) => read(target.value)}

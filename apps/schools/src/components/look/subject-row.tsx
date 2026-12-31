@@ -4,7 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { ClassCircle } from "./class-circle";
 
 const ITEM_CLASS =
-  "focus-visible:ring-ring/50 press flex w-16 flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs leading-4 outline-none select-none focus-visible:ring-[3px]";
+  "focus-visible:ring-ring/50 press flex w-19 flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs leading-4 outline-none select-none focus-visible:ring-[3px]";
 
 /** The subjects of a class as circles, one of which the page is about. */
 export function SubjectRow({
@@ -22,7 +22,7 @@ export function SubjectRow({
 }) {
   return (
     <nav aria-label={label} data-slot="subject-row">
-      <ul className="-mx-1.5 flex flex-wrap gap-x-1 gap-y-2">
+      <ul className="-mx-3 flex flex-wrap gap-y-2">
         {subjects.map(({ href, id, name, picture }) => (
           <li key={id}>
             <LearnLink

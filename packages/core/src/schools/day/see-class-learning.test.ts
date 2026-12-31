@@ -60,7 +60,7 @@ describe("who in a class needs a hand", () => {
     }
 
     await expect(ready(askSchool(seeClassLearning, { classSubjectId }))).resolves.toMatchObject({
-      group: { choice: { picked: wrong?.label }, personIds: { length: 2 }, skillId: skill.id },
+      groups: [{ choice: { picked: wrong?.label }, personIds: { length: 2 }, skillId: skill.id }],
     });
   });
 });

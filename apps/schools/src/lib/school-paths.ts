@@ -1,5 +1,6 @@
-export function getClassPath(classId: string) {
-  return `/classes/${classId}` as const;
+/** A class, or one of its subjects. */
+export function getClassPath(classId: string, subjectId?: string) {
+  return `/classes/${classId}${toQuery({ subject: subjectId })}` as const;
 }
 
 type SkillNeed = { classSubjectId: string; personIds: readonly string[]; skillId: string };
@@ -27,22 +28,29 @@ export function getSkillPlanPath({ classId, ...needs }: SkillNeed & { classId: s
   return `/classes/${classId}/plan/skill?${toSkillQuery(needs)}` as const;
 }
 
+/** Where somebody opened attendance, which its end goes back to. Today when it isn't said. */
+export type RollFrom = "class" | "today";
+
+const toFrom = (from: RollFrom) => (from === "class" ? from : null);
+
 /** Today's, whatever day that is at the school. */
-export function getAttendancePath(classId: string) {
-  return `/classes/${classId}/attendance` as const;
+export function getAttendancePath(classId: string, from: RollFrom = "today") {
+  return `/classes/${classId}/attendance${toQuery({ from: toFrom(from) })}` as const;
 }
 
 /** One day's, and one of its times when there are several. */
 export function getRollPath({
   classId,
   day,
+  from = "today",
   slot,
 }: {
   classId: string;
   day: string;
+  from?: RollFrom;
   slot?: number;
 }) {
-  return `/classes/${classId}/attendance?day=${day}${slot ? `&slot=${slot}` : ""}` as const;
+  return `/classes/${classId}/attendance${toQuery({ day, from: toFrom(from), slot })}` as const;
 }
 
 /** Every class of a school whose attendance is late today. */
@@ -67,21 +75,6 @@ export function getQuestionShelfPath({
   subjectKey,
 }: { gradeKey?: string; subjectKey?: string } = {}) {
   return `/library/questions${toQuery({ grade: gradeKey, subject: subjectKey })}` as const;
-}
-
-/** How a class's students sign in. */
-export function getClassKeysPath(classId: string) {
-  return `/classes/${classId}/keys` as const;
-}
-
-/** A class's name, teachers, subjects and hours. */
-export function getClassSetupPath(classId: string) {
-  return `/classes/${classId}/edit` as const;
-}
-
-/** When a class has each of its subjects, all of the week at once. */
-export function getTimetablePath(classId: string) {
-  return `/classes/${classId}/timetable` as const;
 }
 
 /** Asking the whole class at once, in one of its subjects and on one skill. */

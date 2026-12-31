@@ -101,7 +101,7 @@ function useUnder() {
 }
 
 /** While the class packs up. */
-function FinishCover({
+export function FinishCover({
   meeting,
   name,
   onSaid,

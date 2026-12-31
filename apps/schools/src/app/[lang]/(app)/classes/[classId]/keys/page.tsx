@@ -17,7 +17,7 @@ type Props = PageProps<"/[lang]/classes/[classId]/keys">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "How a class's students sign in.", message: "Logging in" }) };
+  return { title: t("How students log in") };
 }
 
 async function Keys({ params }: Pick<Props, "params">) {
@@ -39,8 +39,7 @@ async function Keys({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: `/classes/${classId}`, label: keys.className }}
-      measure="column"
-      title={t({ description: "How a class's students sign in.", message: "Logging in" })}
+      title={t("How students log in")}
     >
       {keys.missing ? (
         <KeysMissing
@@ -57,7 +56,7 @@ async function Keys({ params }: Pick<Props, "params">) {
 
 function KeysSkeleton() {
   return (
-    <PlaceChildPage back={{ href: "/today", label: "" }} measure="column" title={<PendingTitle />}>
+    <PlaceChildPage back={{ href: "/today", label: "" }} title={<PendingTitle />}>
       <Skeleton className="h-14 w-64 rounded-lg" />
     </PlaceChildPage>
   );

@@ -12,13 +12,14 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 
 /**
- * `next` is what's now or next, `needed` somebody who needs whoever is reading, `language` a language and `unwritten`
+ * `calm` has nothing to do in it, `next` is what's now or next, `needed` somebody who needs whoever is reading, `language` a language and `unwritten`
  * what nobody wrote yet. `alarm` is only a child nobody can find.
  */
-export type CoverGround = "alarm" | "language" | "needed" | "next" | "unwritten";
+export type CoverGround = "alarm" | "calm" | "language" | "needed" | "next" | "unwritten";
 
 const GROUNDS = {
   alarm: "attention",
+  calm: "neutral",
   language: "conversation",
   needed: "attention",
   next: "learn",
@@ -74,7 +75,7 @@ export function SchoolCover({
   /** Small, under the buttons. */
   note?: React.ReactNode;
   tag?: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
 }) {
   const isAlarm = ground === "alarm";
 

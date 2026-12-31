@@ -1,8 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FirstTestRows } from "@/components/student/first-test-rows";
 import { SeatBeside } from "@/components/student/seat-beside";
+import { getClassKeysPath } from "@/lib/class-paths";
 import { getNewMessagePath } from "@/lib/family-paths";
-import { getClassKeysPath, getNewcomerPath, getStudentPath } from "@/lib/school-paths";
+import { getNewcomerPath, getStudentPath } from "@/lib/school-paths";
 import { getNewcomer } from "@zoonk/core/schools/day/get-day";
 import {
   ListGroup,

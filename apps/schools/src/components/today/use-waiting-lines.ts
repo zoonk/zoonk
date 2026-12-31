@@ -1,6 +1,7 @@
 "use client";
 
-import { getClassKeysPath, getNotTakenPath, getRollPath } from "@/lib/school-paths";
+import { getClassKeysPath } from "@/lib/class-paths";
+import { getNotTakenPath, getRollPath } from "@/lib/school-paths";
 import { type SeenFamiliesWaiting } from "@zoonk/core/schools/today/see-families-waiting";
 import { useExtracted } from "next-intl";
 import { nameSome } from "./name-some";

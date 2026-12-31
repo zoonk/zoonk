@@ -115,7 +115,8 @@ test("a planned class moves to another day with the keyboard alone", async ({
   await page.getByRole("button", { name: /^Save to/u }).click();
   await page.waitForURL("**/plans/**");
   await page.goto(`/week?day=${day}`);
-  await page.getByRole("button", { name: "Move Item 1" }).press("Enter");
+  await page.getByRole("button", { name: "Move a class" }).press("Enter");
+  await page.getByRole("button", { name: /Item 1/u }).press("Enter");
 
   const first = page.getByRole("dialog").getByRole("listitem").getByRole("button").first();
   const name = await first.innerText();
@@ -123,6 +124,8 @@ test("a planned class moves to another day with the keyboard alone", async ({
 
   const weekday = name.slice(0, "Mon".length);
   const moved = page.getByRole("link", { name: new RegExp(`^${weekday}.*Item 1`, "u") });
+
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
 
   await expect(moved).toBeVisible();
 
