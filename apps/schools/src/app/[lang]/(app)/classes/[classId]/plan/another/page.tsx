@@ -92,7 +92,11 @@ async function AnotherTopic({ params, searchParams }: Props) {
     <PlaceChildPage
       back={{
         href: getClassPlanPath(classId, { gradeKey, subjectId: classSubjectId }),
-        label: t({ description: "[noun] What a class is going to be taught.", message: "Plan" }),
+        label: t({
+          description: "[noun] What a class is going to be taught.",
+          id: "classPlan",
+          message: "Plan",
+        }),
       }}
       title={t({
         description:

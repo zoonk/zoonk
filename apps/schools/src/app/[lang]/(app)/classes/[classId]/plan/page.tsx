@@ -29,7 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    title: t({ description: "[noun] What a class is going to be taught.", message: "Plan" }),
+    title: t({
+      description: "[noun] What a class is going to be taught.",
+      id: "classPlan",
+      message: "Plan",
+    }),
   };
 }
 
@@ -118,7 +122,11 @@ async function ClassPlan({ params, searchParams }: Props) {
     <PlaceChildPage
       actions={<ClassPlanMenu classId={classId} />}
       back={{ href: getClassPath(classId), label: name }}
-      title={t({ description: "[noun] What a class is going to be taught.", message: "Plan" })}
+      title={t({
+        description: "[noun] What a class is going to be taught.",
+        id: "classPlan",
+        message: "Plan",
+      })}
     >
       {track && (
         <PlanSubjects

@@ -26,7 +26,11 @@ export async function ClassPage({
 
   const titles = {
     grades: words?.marks,
-    plan: t({ description: "What a class is going to be taught.", message: "Plan" }),
+    plan: t({
+      description: "[noun] What a class is going to be taught.",
+      id: "classPlan",
+      message: "Plan",
+    }),
     work: hasLessons
       ? t({ description: "[class-work] What a class was given to do.", message: "Their work" })
       : t("Tests"),

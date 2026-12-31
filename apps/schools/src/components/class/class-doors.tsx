@@ -127,7 +127,11 @@ export function ClassDoors({
         <Door
           kind="plan"
           open={{ href: getClassPlanPath(classId) }}
-          title={t({ description: "What a class is going to be taught.", message: "Plan" })}
+          title={t({
+            description: "[noun] What a class is going to be taught.",
+            id: "classPlan",
+            message: "Plan",
+          })}
         />
       )}
       {may.seeMarks && marks && (
