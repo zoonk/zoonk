@@ -71,7 +71,7 @@ export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer"
 export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-10">
-      <h1 className="max-w-3xl min-w-0 text-2xl leading-8 font-semibold tracking-tight text-balance wrap-anywhere lg:text-3xl lg:leading-9">
+      <h1 className="company-title max-w-3xl min-w-0 text-2xl leading-8 text-balance wrap-anywhere lg:text-3xl lg:leading-9">
         {children}
       </h1>
       {end}

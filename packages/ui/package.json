@@ -31,6 +31,7 @@
     "./lib/audio-session": "./src/lib/audio-session.ts",
     "./lib/command-palette-event": "./src/lib/command-palette-event.ts",
     "./lib/company-ink": "./src/lib/company-ink.ts",
+    "./lib/company-look": "./src/lib/company-look.ts",
     "./lib/css-variables": "./src/lib/css-variables.ts",
     "./lib/first-character": "./src/lib/first-character.ts",
     "./lib/held-microphone": "./src/lib/held-microphone.ts",

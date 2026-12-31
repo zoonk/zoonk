@@ -51,6 +51,13 @@
   }
 }
 
+/* The title of a company's page, set as its own website sets one (`company-look.ts`). */
+@utility company-title {
+  font-family: var(--title-font, inherit);
+  font-weight: var(--title-weight, 600);
+  letter-spacing: var(--title-tracking, -0.025em);
+}
+
 @utility forced-bar {
   @media (forced-colors: active) {
     border-inline-start: 4px solid Highlight;
@@ -234,6 +241,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-progress: var(--progress);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
