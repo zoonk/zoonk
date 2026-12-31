@@ -1186,7 +1186,7 @@ msgstr "Últimos 30 dias"
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "Ac01M1"
 msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, one {Energia cheia em # dia} many {Energia cheia em # dias} other {Energia cheia em # dias}}"
+msgstr "{count, plural, one {# dia com energia cheia} other {# dias com energia cheia}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"

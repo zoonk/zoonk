@@ -3069,7 +3069,7 @@ msgstr "Escudo do Pegadinha"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# de {segments} quebrada} one {# de {segments} quebrada} many {# de {segments} quebradas} other {# de {segments} quebradas}}"
+msgstr "{cracked, plural, =0 {# de {segments} quebradas} one {# de {segments} quebradas} other {# de {segments} quebradas}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -12358,7 +12358,7 @@ msgstr "pontuação"
 #: src/session/story/story-done.tsx
 msgctxt "62a7NR"
 msgid "{correct} of {total} right"
-msgstr "Acertou {correct} de {total}"
+msgstr "{correct} de {total} corretas"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12717,7 +12717,7 @@ msgstr "Prática"
 #: src/skill-test/question-meter.tsx
 msgctxt "9dlw6A"
 msgid "{right, number} of {total, number} right"
-msgstr "Acertou {right, number} de {total, number}"
+msgstr "{right, number} de {total, number} corretas"
 
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
 #. Under “Leave the test?”, in a test whose clock is stopped.
@@ -13386,7 +13386,7 @@ msgstr "Essa matéria ainda não está no seu plano."
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
 msgid "{correct, number} of {answered, number} right"
-msgstr "Acertou {correct, number} de {answered, number}"
+msgstr "{correct, number} de {answered, number} corretas"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "BZdkSg"

@@ -8866,7 +8866,7 @@ msgstr "<link>無料アカウントを作成</link>すると、目標にPDFや�
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
-msgstr "{count, plural, other {残り#件のアップロード}}"
+msgstr "{count, plural, other {アップロード残り#件}}"
 
 #. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
 #: src/onboarding/entry/attach-notices.tsx

@@ -65,7 +65,7 @@ msgstr "Sıradaki"
 #: src/_components/chapter-mark.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
-msgstr "{total, plural, other {{done, number} ders tamamlandı (toplam # ders)}}"
+msgstr "{total, plural, other {{done, number} / # ders tamamlandı}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
@@ -1984,7 +1984,7 @@ msgstr "Planımı oluştur"
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
 msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
-msgstr "{count, plural, one {# gözlük çifti} other {# çift gözlük}}"
+msgstr "{count, plural, one {# çift gözlük} other {# çift gözlük}}"
 
 #. How many fights against the Trickster the learner has won, read out on the collection's button.
 #: src/buddies/buddy-header.tsx

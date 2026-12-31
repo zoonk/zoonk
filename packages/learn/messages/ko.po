@@ -8854,7 +8854,7 @@ msgstr "자료를 추가하지 못했어요. 잠시 후에 다시 시도해 보�
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "oXWlEB"
 msgid "<link>Create a free account</link> to send your material with your goal."
-msgstr "목표와 함께 자료를 보내려면 <link>무료 계정 만들기</link>"
+msgstr "목표와 함께 자료를 보내려면 <link>무료 계정 만들기</link>를 선택하세요."
 
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
@@ -12645,7 +12645,7 @@ msgstr "간단한 설명"
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
 msgid "{done, plural, =0 {# of {total} missions today} one {# of {total} missions today} other {# of {total} missions today}}"
-msgstr "{done, plural, =0 {오늘 완료한 미션은 #개예요 · 총 {total}개} other {오늘 미션 #개를 완료했어요 · 총 {total}개}}"
+msgstr "{done, plural, =0 {오늘 미션 #개 완료(전체 {total}개)} other {오늘 미션 #개 완료(전체 {total}개)}}"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "Uzc7nh"

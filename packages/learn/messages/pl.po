@@ -923,7 +923,7 @@ msgstr "{correct, plural, =0 {<number>#</number> słów z {answered} zabrzmiał
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> poprawnych odpowiedzi z {answered}} one {<number>#</number> poprawna odpowiedź z {answered}} few {<number>#</number> poprawne odpowiedzi z {answered}} many {<number>#</number> poprawnych odpowiedzi z {answered}} other {<number>#</number> poprawnej odpowiedzi z {answered}}}"
+msgstr "{correct, plural, =0 {<number>#</number> z {answered} poprawnie} one {<number>#</number> z {answered} poprawnie} few {<number>#</number> z {answered} poprawnie} many {<number>#</number> z {answered} poprawnie} other {<number>#</number> z {answered} poprawnie}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2847,7 +2847,7 @@ msgstr "{count, plural, one {# poprawna odpowiedź daje wygraną} few {# poprawn
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# poprawnych odpowiedzi z {total}} one {# poprawna odpowiedź z {total}} few {# poprawne odpowiedzi z {total}} many {# poprawnych odpowiedzi z {total}} other {# poprawnej odpowiedzi z {total}}}"
+msgstr "{correct, plural, =0 {# z {total} poprawnie} one {# z {total} poprawnie} few {# z {total} poprawnie} many {# z {total} poprawnie} other {# z {total} poprawnie}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4182,7 +4182,7 @@ msgstr "Egzamin próbny {number}"
 #: src/questions/test-out-result.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} z {total, number} pytań ma już odpowiedź"
+msgstr "{answered, number} z {total, number} pytań z odpowiedzią"
 
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
@@ -4543,7 +4543,7 @@ msgstr "Jeszcze nieznane"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# poprawnych odpowiedzi z {total, number}} one {# poprawna odpowiedź z {total, number}} few {# poprawne odpowiedzi z {total, number}} many {# poprawnych odpowiedzi z {total, number}} other {# poprawnej odpowiedzi z {total, number}}}"
+msgstr "{correct, plural, =0 {# z {total, number} poprawnie} one {# z {total, number} poprawnie} few {# z {total, number} poprawnie} many {# z {total, number} poprawnie} other {# z {total, number} poprawnie}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -11374,7 +11374,7 @@ msgstr "Zapamiętuj informacje o tobie"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "IwTRj9"
 msgid "{answered, number} <rest>of {total, number} answered</rest>"
-msgstr "{answered, number} <rest>z {total, number} pytań ma już odpowiedź</rest>"
+msgstr "{answered, number} <rest>z {total, number} pytań z odpowiedzią</rest>"
 
 #. An example the learner could write about how they learn best.
 #: src/profile-questions/learner-sayings.tsx

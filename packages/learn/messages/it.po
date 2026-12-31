@@ -65,7 +65,7 @@ msgstr "A seguire"
 #: src/_components/chapter-mark.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
-msgstr "{total, plural, one {{done, number} di # lezione completata} other {{done, number} di # lezioni completate}}"
+msgstr "{total, plural, one {{done, number} su # lezione completata} other {{done, number} su # lezioni completate}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
@@ -12358,7 +12358,7 @@ msgstr "Punteggio"
 #: src/session/story/story-done.tsx
 msgctxt "62a7NR"
 msgid "{correct} of {total} right"
-msgstr "{correct} su {total} corrette"
+msgstr "{correct} su {total} giuste"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12717,7 +12717,7 @@ msgstr "Esercizi"
 #: src/skill-test/question-meter.tsx
 msgctxt "9dlw6A"
 msgid "{right, number} of {total, number} right"
-msgstr "{right, number} su {total, number} corrette"
+msgstr "{right, number} su {total, number} giuste"
 
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
 #. Under “Leave the test?”, in a test whose clock is stopped.
@@ -13386,7 +13386,7 @@ msgstr "Questa materia non è ancora nel tuo piano."
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
 msgid "{correct, number} of {answered, number} right"
-msgstr "{correct, number} su {answered, number} corrette"
+msgstr "{correct, number} su {answered, number} giuste"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "BZdkSg"

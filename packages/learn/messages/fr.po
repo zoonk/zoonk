@@ -65,7 +65,7 @@ msgstr "À suivre"
 #: src/_components/chapter-mark.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
-msgstr "{total, plural, one {{done, number} leçon terminée sur #} other {{done, number} leçons terminées sur #}}"
+msgstr "{total, plural, one {{done, number} sur # leçon terminée} other {{done, number} sur # leçons terminées}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
@@ -4182,7 +4182,7 @@ msgstr "Examen blanc {number}"
 #: src/questions/test-out-result.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} sur {total, number} répondues"
+msgstr "{answered, number} sur {total, number} complétées"
 
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
@@ -11374,7 +11374,7 @@ msgstr "Retenir des choses sur toi"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "IwTRj9"
 msgid "{answered, number} <rest>of {total, number} answered</rest>"
-msgstr "{answered, number} <rest>sur {total, number} répondues</rest>"
+msgstr "{answered, number} <rest>sur {total, number} complétées</rest>"
 
 #. An example the learner could write about how they learn best.
 #: src/profile-questions/learner-sayings.tsx
