@@ -178,24 +178,27 @@ export function findToAsk({
   );
 }
 
-/** Where the first mark somebody still owes is, reading down each column. */
-export function findFirstMissing({
-  columns,
+export function hasOverall({
+  grades,
   students,
+  columns,
+  term,
 }: {
-  columns: readonly GradeColumn[];
+  grades: SeenGrades;
   students: readonly GradeStudent[];
-}): { column: number; student: number } | null {
-  for (const [column, { id }] of columns.entries()) {
-    const student = students.findIndex(({ cells, hasLeft }) => {
-      const state = cells[id]?.state;
-      return !hasLeft && (state === "missing" || state === "toCheck");
-    });
+  columns: readonly GradeColumn[];
+  term: SeenGrades["terms"][number];
+}) {
+  // Where each skill has its own level, there's nothing for them to add up to.
+  const addsUp = !isAllBySkill(grades) || columns.some(({ weight }) => weight > 0);
 
-    if (student !== -1) {
-      return { column, student };
-    }
-  }
-
-  return null;
+  // Before the first mark there's only the class.
+  return (
+    addsUp &&
+    (columns.length > 0 ||
+      students.some(({ terms }) => {
+        const own = terms[term.key];
+        return own && (own.hasComment || own.value !== null);
+      }))
+  );
 }

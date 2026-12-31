@@ -6,7 +6,7 @@ import { DiaryPrint } from "@/components/diary/diary-print";
 import { ExportAttendance } from "@/components/diary/export-attendance";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassPlanPath, getDiaryPath, getRollPath } from "@/lib/school-paths";
+import { getDiaryPath, getPapersPath, getRollPath } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { type DiaryDocument } from "@zoonk/core/schools/diary/diary-schema";
 import { getDiary } from "@zoonk/core/schools/diary/get-diary";
@@ -113,7 +113,7 @@ async function Diary({ params, searchParams }: Props) {
           </>
         )
       }
-      back={{ href: getClassPlanPath(classId), label: className }}
+      back={{ href: getPapersPath(classId), label: t("Papers") }}
       title={words.diary}
     >
       <DiaryChoices

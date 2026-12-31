@@ -18,9 +18,9 @@ import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { GradesBar } from "./grades-bar";
-import { applyMine, findFirstMissing } from "./sheet-view";
+import { applyMine } from "./sheet-view";
 import { TermSheets } from "./term-sheets";
-import { type OpenedSheet, TermTable, focusMark } from "./term-table";
+import { type OpenedSheet, TermTable } from "./term-table";
 import { useMarkSaver } from "./use-mark-saver";
 import { YearTable } from "./year-table";
 
@@ -60,11 +60,13 @@ function rememberTerm(termKey: string): void {
  * term adds up to as it's typed. On a phone the names stay while the columns go by.
  */
 export function GradeSheet({
+  firstPerson,
   firstTerm,
   packed,
   skills,
   words,
 }: {
+  firstPerson?: string;
   firstTerm: string | undefined;
   packed: PackedGrades;
   /** The official ones a term can be reported on, where reports go by skill. */
@@ -77,7 +79,12 @@ export function GradeSheet({
   const { classSubjectId, languages, terms } = grades;
   const saver = useMarkSaver({ classSubjectId, page: packed });
   const [termKey, setTermKey] = useState(firstTerm ?? grades.shownTerm);
-  const [sheet, setSheet] = useState<OpenedSheet | null>(null);
+  const initial = grades.students.find((student) => student.personId === firstPerson);
+
+  const [sheet, setSheet] = useState<OpenedSheet | null>(
+    initial ? { enrollmentId: initial.enrollmentId, is: "result" } : null,
+  );
+
   const students = applyMine({ grades, mine: saver.mine });
   const term = terms.find(({ key }) => key === termKey);
 
@@ -85,6 +92,7 @@ export function GradeSheet({
     readName({ language: locale, languages, name });
 
   function openTerm(key: string) {
+    setSheet(null);
     setTermKey(key);
     rememberTerm(key);
   }
@@ -113,14 +121,21 @@ export function GradeSheet({
   }
 
   const columns = grades.columns.filter((one) => one.termKey === term.key && !one.isRecovery);
-  const missing = findFirstMissing({ columns, students });
+
   const mayAddFirst = grades.may.changeMarks && !term.hasClosed && columns.length === 0;
   const waiting = terms.find(({ key }) => key === grades.waitingTerm && key !== term.key);
 
   return (
     <>
       {waiting && <WaitingTerm name={nameTerm(waiting)} onOpen={() => openTerm(waiting.key)} />}
-      <TermTable {...shared} columns={columns} onOpen={setSheet} table={table} term={term} />
+      <TermTable
+        key={term.key}
+        {...shared}
+        columns={columns}
+        onOpen={setSheet}
+        table={table}
+        term={term}
+      />
       <TermSheets
         columns={columns}
         grades={grades}
@@ -136,10 +151,8 @@ export function GradeSheet({
         columns={columns}
         grades={grades}
         onAdd={mayAddFirst ? () => setSheet({ is: "add" }) : null}
-        onFindMissing={missing && (() => focusMark(table.current, missing))}
         students={students}
         term={term}
-        words={words}
       />
     </>
   );

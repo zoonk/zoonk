@@ -61,8 +61,13 @@ describe("a class's marks on their way to the page", () => {
       languages: ["en"],
       may: { changeClosed: false, changeMarks: true, giveWork: true },
       needsAttendance: false,
+      nextSharing: {
+        familySeesAt: "2027-01-21T03:00:00.000Z",
+        studentSeesAt: "2027-01-21T01:00:00.000Z",
+      },
       papers: "print",
       scales: {},
+      sharesWithFamilies: true,
       shownTerm: "1",
       skillGrades: [],
       students: [

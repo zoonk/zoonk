@@ -1,11 +1,12 @@
-import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import "server-only";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { nameCourse } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
+import { isForGrownUps } from "../places/grown-ups";
 import { findPassing } from "../places/passing-rule";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
@@ -18,7 +19,7 @@ import { judgeYear, readSavedYears, readYearAttendance, waitsForAttendance } fro
 import { HOMEWORK_KINDS } from "./mark-columns";
 import { listOpenTests, openTestSchema } from "./open-tests";
 import { listScales } from "./paper-facts";
-import { showShown, shownSchema } from "./plan-sharing";
+import { planSharing, sharingSchema, showSharing, showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
 import { findPapers, findTerms } from "./sheet-around";
@@ -86,6 +87,7 @@ const gradesSchema = z.object({
   }),
   /** No year ends here without attendance, and nobody took any of somebody in the class. */
   needsAttendance: z.boolean(),
+  nextSharing: sharingSchema,
   /**
    * What the class's report cards are, for whoever has the whole of it: some to print, or in the year's last week
    * only what's left before it's closed. Null while there's nothing.
@@ -93,6 +95,7 @@ const gradesSchema = z.object({
   papers: z.enum(["left", "print"]).nullable(),
   /** By grade: these students' own, and the ones they earned a term in. */
   scales: z.record(z.string(), scaleSchema),
+  sharesWithFamilies: z.boolean(),
   shownTerm: z.string(),
   /** Of these students' grades, those with a level for each official skill and none for the subject. */
   skillGrades: z.array(z.string()),
@@ -299,7 +302,9 @@ export const seeGrades = defineSchoolRead({
           !years.get(student.enrollmentId)?.calculated &&
           waitsForAttendance(judgeYear({ attendance, book, student })),
       ),
+      nextSharing: showSharing(planSharing({ now, school }).studentSeesAt),
       papers: hasWholeClass("") ? await findPapers({ classId: book.classId, db, mayClose }) : null,
+      sharesWithFamilies: !isForGrownUps(school.settings.place),
       shownTerm: shown?.key ?? "",
       skillGrades: listSkillGrades(book),
       students: students.map((student) => {
