@@ -415,6 +415,7 @@ private struct LearnSetupWait: View {
         PlayLessonNowButton(goalID: view.goal.id)
       }
     }
+    .loads(settings.allowance, refreshable: false)
     .fillsPageRoom()
     .onAppear {
       if openedReady == nil { openedReady = ready != nil }
