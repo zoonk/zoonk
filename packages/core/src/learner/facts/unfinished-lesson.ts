@@ -11,6 +11,7 @@ import {
   NOT_A_CAPSULE,
   listFinishedLessonIds,
 } from "../../lesson-player/_utils/lesson-runs";
+import { filterVisibleLibraryRows } from "../../library/_utils/library-visibility";
 
 /** Each visit to a lesson can leave a run open, so the last few can all be of one lesson. */
 const LATEST_RUNS = 20;
@@ -42,14 +43,25 @@ export async function readUnfinishedLesson(userId: string): Promise<Allowance["u
 
   const [finishedIds, lessons] = await Promise.all([
     listFinishedLessonIds({ lessonIds, userId }),
-    db.query.lessons.findMany({
-      columns: { id: true, targetLanguage: true, title: true },
-      where: {
-        ...startableLessonWhere(userId),
-        NOT: { OR: [{ planItems: { plan: { goal: { userId } } } }, { openingGoals: { userId } }] },
-        id: { in: lessonIds },
-      },
-    }),
+    db.query.lessons
+      .findMany({
+        columns: {
+          id: true,
+          organizationId: true,
+          ownerId: true,
+          targetLanguage: true,
+          title: true,
+          visibility: true,
+        },
+        where: {
+          ...startableLessonWhere(userId),
+          NOT: {
+            OR: [{ planItems: { plan: { goal: { userId } } } }, { openingGoals: { userId } }],
+          },
+          id: { in: lessonIds },
+        },
+      })
+      .then((rows) => filterVisibleLibraryRows(rows, "lesson")),
   ]);
 
   const unfinished = lessonIds

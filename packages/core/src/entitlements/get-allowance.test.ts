@@ -1,3 +1,5 @@
+import { db, eq, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -117,12 +119,19 @@ describe(getAllowance, () => {
   });
 
   it("names the tried lesson a guest with none left can still finish", async () => {
-    const [guest, left, finished, planned] = await Promise.all([
+    const [guest, left, finished, planned, { answer }] = await Promise.all([
       userFixture(),
       playableLessonFixture(),
       playableLessonFixture(),
       playableLessonFixture(),
+      brandSiteFixture({ site: { state: "draft" } }),
     ]);
+
+    // A company's course that isn't open yet is its team's, whoever tried it before.
+    await db
+      .update(tables.courses)
+      .set({ isPublished: false })
+      .where(eq(tables.courses.id, answer.course.id));
 
     const goal = await goalFixture({ userId: guest.id });
     const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * MS_PER_HOUR);
@@ -140,6 +149,7 @@ describe(getAllowance, () => {
       }),
       lessonRunFixture({ ...run, lessonId: finished.lesson.id, startedAt: hoursAgo(2) }),
       lessonRunFixture({ ...run, lessonId: planned.lesson.id, startedAt: hoursAgo(1) }),
+      lessonRunFixture({ ...run, lessonId: answer.lessons[0]?.lesson.id ?? "", startedAt: NOW }),
     ]);
 
     mockGuestSession(guest.id);
