@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
+import { moveDrawings } from "../../library/drawings/save-drawing";
 import { CURRENT_STEPS, startLessonVersion } from "../../library/lessons/lesson-versions";
 
 /**
@@ -131,6 +132,8 @@ export async function publishWaitingLesson(
     .update(tables.steps)
     .set({ lessonId, version })
     .where(matching.steps({ lessonId: id, ...CURRENT_STEPS }));
+
+  await moveDrawings(tx, { from: id, to: lessonId });
 
   await tx.delete(tables.lessonSources).where(eq(tables.lessonSources.lessonId, lessonId));
 
