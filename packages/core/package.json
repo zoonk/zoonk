@@ -92,6 +92,7 @@
     "./brands/courses/get-brand-lesson": "./src/brands/courses/get-brand-lesson.ts",
     "./brands/courses/lesson-draft-contract": "./src/brands/courses/lesson-draft-contract.ts",
     "./brands/courses/lesson-preview": "./src/brands/courses/lesson-preview.ts",
+    "./brands/courses/lesson-state": "./src/brands/courses/lesson-state.ts",
     "./brands/courses/line-limits": "./src/brands/courses/line-limits.ts",
     "./brands/courses/list-team-courses": "./src/brands/courses/list-team-courses.ts",
     "./brands/courses/merge-content": "./src/brands/courses/merge-content.ts",
