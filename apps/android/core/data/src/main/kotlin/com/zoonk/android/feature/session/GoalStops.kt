@@ -277,7 +277,14 @@ class GoalStopStore(
             val scope = if (topic) GoalStopSkipInput.Scope.TOPIC else null
             val result =
                 cache.mutate(invalidating = SKIPPING) { session ->
-                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stopKey = stop.key, scope = scope, timeZone = timeZone()))) {
+                    when (
+                        val answer =
+                            api.skip(
+                                session,
+                                stop.goalId,
+                                GoalStopSkipInput(stopKey = stop.key, scope = scope, timeZone = timeZone()),
+                            )
+                    ) {
                         is GoalStopSkip.GoalStopSkippedValue -> StopSkip(true, answer.value.next.toView(), answer.value.story)
                         is GoalStopSkip.GoalStopChangedValue -> StopSkip(false, answer.value.next.toView(), null)
                         is GoalStopSkip.GoalStopSkipUnknownValue -> StopSkip(false, null, null)

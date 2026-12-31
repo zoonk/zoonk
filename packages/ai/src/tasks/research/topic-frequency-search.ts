@@ -33,7 +33,6 @@ const schema = z.object({
 export type TopicFrequencyInput = {
   board: string | null;
   exam: string;
-  /** Topics in the notice's words. */
   subjects: TopicFrequencySubject[];
   today: string;
 };

@@ -41,7 +41,6 @@ export function StageHeading({
   subject,
   title,
 }: {
-  /** The exam's past papers ask the stage's topic a lot. */
   askedOften?: boolean;
   /** False for a quick explanation, which has no plan behind it. */
   hasStages: boolean;
