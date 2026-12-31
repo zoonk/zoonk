@@ -66,7 +66,8 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 {{#text}}
 - Numbers in labels must match SCREEN_TEXT exactly, or REQUEST in the words it quotes.
 {{/text}}
-- No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
+- A fictional character the screen is about (from a book, a comic, a cartoon, a film or a game) is drawn as itself, never as a stand-in or a generic one: `focalObject` says its name and where it's from, then its age in that story and the hair, clothes, colors and things people know it by ("Obelix from the Asterix comics as a little boy, chubby, with red braids and blue and white striped trousers").
+- No real living people, brands or logos. Show sensitive topics (health, violence, disasters) calmly and without gore.
 
 # Who draws it
 

@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type GatewayProviderOptions } from "@ai-sdk/gateway";
-import { type ImageModelMiddleware, type LanguageModelMiddleware } from "ai";
+import { type LanguageModelMiddleware } from "ai";
 import { type AiGenerationContext } from "./provenance/ai-generation-event";
 
 type ProviderOptions = NonNullable<
@@ -13,6 +13,7 @@ type ProviderOptions = NonNullable<
  * The privacy policy promises a learner's data never trains a model. Our own provider keys are
  * covered by their API terms; this filter covers calls billed to the gateway and isn't enforced on
  * our keys (https://vercel.com/docs/ai-gateway/security-and-compliance/disallow-prompt-training).
+ * A picture's prompt has no filter: it says what to draw, never anything about the learner.
  */
 export const NO_PROMPT_TRAINING = { disallowPromptTraining: true } satisfies GatewayProviderOptions;
 
@@ -39,18 +40,15 @@ function allowsPromptTraining({
 /** Calls outside a run keep the filter. */
 const promptTrainingAllowed = new AsyncLocalStorage<boolean>();
 
-/** `generate` gets the decision too, for choices it changes, such as an image's fallbacks. */
 export function runUnderPromptTrainingRule<T>({
   contentScope,
   generate,
   libraryInput,
 }: PromptTrainingInput & {
   contentScope?: AiGenerationContext["contentScope"];
-  generate: (rule: { promptTraining: boolean }) => Promise<T>;
+  generate: () => Promise<T>;
 }): Promise<T> {
-  const promptTraining = allowsPromptTraining({ contentScope, libraryInput });
-
-  return promptTrainingAllowed.run(promptTraining, () => generate({ promptTraining }));
+  return promptTrainingAllowed.run(allowsPromptTraining({ contentScope, libraryInput }), generate);
 }
 
 function withPromptTrainingRule(options: ProviderOptions | undefined): ProviderOptions {
@@ -62,13 +60,6 @@ function withPromptTrainingRule(options: ProviderOptions | undefined): ProviderO
 }
 
 export const noPromptTrainingMiddleware: LanguageModelMiddleware = {
-  transformParams: async ({ params }) => ({
-    ...params,
-    providerOptions: withPromptTrainingRule(params.providerOptions),
-  }),
-};
-
-export const noPromptTrainingImageMiddleware: ImageModelMiddleware = {
   transformParams: async ({ params }) => ({
     ...params,
     providerOptions: withPromptTrainingRule(params.providerOptions),

@@ -1,13 +1,10 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { generateImage } from "ai";
+import { getModelFamily } from "../../_utils/model-family";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { readFailedAttempts } from "../../provenance/gateway-metadata";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
-import { saysImageRefused } from "../_utils/generate-image-with-safety-retry";
-import { runImageChain } from "../_utils/run-image-chain";
+import { ImageRefusedError, runImageChain } from "../_utils/draw-picture";
 import { type IconNeed } from "./icon-need";
 import stylePrompt from "./lesson-icon-style.prompt.md";
 
@@ -16,12 +13,6 @@ import stylePrompt from "./lesson-icon-style.prompt.md";
  * subjects for a fraction of the price.
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
-
-/**
- * Another maker's, never OpenAI's other model: OpenAI refuses a subject for all its models, and a
- * lesson waits while each one is asked.
- */
-const fallbackModels = ["microsoft/mai-image-2.7-flash"] as const;
 
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 const ICON_SIZE = "1024x1024";
@@ -38,21 +29,13 @@ export type LessonIconImageParams = {
   useFallback?: boolean;
 };
 
-/** One that was only down may still draw what the others refuse. */
-function isRefusedByEveryModel(error: Error): boolean {
-  const models = readFailedAttempts(error);
-
-  return (
-    models.length > 0 &&
-    models.every((answers) => answers.some((answer) => saysImageRefused(answer)))
-  );
-}
+/** The other makers draw the gray checks of an editor when they're asked for a transparent one. */
+const BACKGROUNDS = { others: "plain white, with no pattern", transparent: "fully transparent" };
 
 /**
- * One image call, so its workflow step pays for one drawing per try. Null when every model refuses the
- * subject, which asking again doesn't change. It's never rewritten into one they'd draw, as other
- * pictures are: every lesson that asks for the name would show something else. The prompt keeps the
- * no-training filter: the icon's name may come from a private lesson.
+ * One drawing a try, so its workflow step pays for one. Null when every model refuses the subject,
+ * which asking again doesn't change. It's never rewritten into one they'd draw, as other pictures
+ * are: every lesson that asks for the name would show something else.
  */
 export async function generateLessonIconImage({
   analytics,
@@ -62,18 +45,24 @@ export async function generateLessonIconImage({
   useFallback = true,
 }: LessonIconImageParams) {
   const meaning = need.searchWords.length > 0 ? ` (${need.searchWords.join(", ")})` : "";
-  const prompt = stylePrompt.replace("{{SUBJECT}}", () => `${need.name}${meaning}`);
+  const subject = `${need.name}${meaning}`;
 
-  const { data, error } = await safeAsync(() =>
-    runImageTaskGeneration({
+  const buildPrompt = (drawnBy: string) =>
+    stylePrompt
+      .replace(
+        "{{BACKGROUND}}",
+        getModelFamily(drawnBy) === "openai" ? BACKGROUNDS.transparent : BACKGROUNDS.others,
+      )
+      .replace("{{SUBJECT}}", () => subject);
+
+  try {
+    const { provenance, result } = await runImageTaskGeneration({
       analytics,
-      generate: ({ promptTraining }) =>
+      generate: () =>
         runImageChain({
           background: "transparent",
-          draw: (call) => generateImage({ ...call, maxImagesPerCall: 1, prompt, size: ICON_SIZE }),
-          fallbackModels,
           model,
-          promptTraining,
+          prompt: (call) => buildPrompt(call.model),
           quality,
           size: ICON_SIZE,
           useFallback,
@@ -82,17 +71,15 @@ export async function generateLessonIconImage({
       requestedModel: model,
       systemPrompt: stylePrompt,
       task: "lesson-icon",
-    }),
-  );
+    });
 
-  if (error && isRefusedByEveryModel(error)) {
-    logWarning("The image models refused a lesson icon");
+    return { data: { image: result.image }, prompt: buildPrompt(provenance.model), provenance };
+  } catch (error) {
+    if (!(error instanceof ImageRefusedError)) {
+      throw error;
+    }
+
+    logWarning("Every image model refused a lesson icon");
     return null;
   }
-
-  if (error) {
-    throw error;
-  }
-
-  return { data: { image: data.result.image }, prompt, provenance: data.provenance };
 }

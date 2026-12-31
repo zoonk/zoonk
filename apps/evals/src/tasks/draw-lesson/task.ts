@@ -11,6 +11,26 @@ type DrawLessonOutput = { answer: string };
 const CHECKS = 3;
 const MAP_CASE = "pt-internal-migration";
 
+/** A lesson about a story: its characters are asked for by name, never as "boy wizard". */
+const STORY_BRIEF: LessonBrief = {
+  country: null,
+  courseTitle: "Harry Potter",
+  facts: [
+    "Harry, Ron and Hermione are students of Gryffindor house at Hogwarts.",
+    "At the welcome feast the Sorting Hat places each new student in one of four houses.",
+    "The Sorting Hat considers Slytherin for Harry, and takes his own choice into account.",
+  ],
+  goal: "Tell what the Sorting Hat weighs when it places a student, and why Harry ends up in Gryffindor.",
+  language: "en",
+  learner:
+    "Wants to know the story and its characters, and hasn't read the books or seen the films.",
+  level: "beginner",
+  made: "drawing",
+  ownPictures: true,
+  practice: { does: "", tool: null },
+  title: "How the Sorting Hat chooses",
+};
+
 /** Whether it runs and does what its plan says. What it looks like takes a person or a model with eyes. */
 async function checkDrawing({
   output,
@@ -80,5 +100,6 @@ export const drawLessonTask: Task<Pick<DrawLessonParams, "brief">, DrawLessonOut
         brief: toDrawnBrief(internalMigration as Omit<LessonBrief, "made" | "practice">),
       },
     },
+    { id: "en-story-characters", userInput: { brief: STORY_BRIEF } },
   ],
 };
