@@ -32,7 +32,8 @@ struct CompanyMark: View {
     brand = nil
     place = nil
     isTiny = size < 24
-    _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    most = size * Self.mostGrowth
+    _scaled = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
   /// The first letter of a place nobody runs a page for, quieter than a company's.
