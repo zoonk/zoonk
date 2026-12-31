@@ -39,7 +39,6 @@ type ExamOptions = Partial<BuildPathInput> & {
   levels?: TopicLevel[];
   stuck?: string[];
   topics?: Topic[];
-  writtenAreas?: string[];
 };
 
 /** `count` answers to questions of four options, one a day. */
@@ -58,7 +57,6 @@ function examInput({
   levels = [],
   stuck = [],
   topics = TOPICS,
-  writtenAreas = [],
   ...overrides
 }: ExamOptions = {}): BuildPathInput {
   const graph: PlanGraph = {
@@ -88,13 +86,7 @@ function examInput({
       askedOften: listAskedOften({ graph, levels }),
       ...readExamKnowledge({ answers, graph, knownAreas: new Set(knows), missedAt: new Map() }),
       stuck: new Set(stuck),
-      worth: getExamWorth({
-        graph,
-        scoredAreas,
-        topicLevels: levels,
-        weighted,
-        writtenAreas: new Set(writtenAreas),
-      }),
+      worth: getExamWorth({ graph, scoredAreas, topicLevels: levels, weighted }),
     },
     goal: { kind: "exam" },
     graph: weighted,
@@ -193,14 +185,6 @@ describe("an exam's path", () => {
     expect(listTopics(built, 40).filter((id) => id.startsWith(LAW)).length).toBeGreaterThanOrEqual(
       8,
     );
-  });
-
-  it("gives an essay worth half the score a few lessons, since writing it wins most of its points", () => {
-    const built = buildPath(examInput({ writtenAreas: [LAW] }));
-    const lessons = countByArea(built, 40);
-
-    expect(lessons.get(LAW)).toBeGreaterThanOrEqual(4);
-    expect(lessons.get(LAW)).toBeLessThanOrEqual(10);
   });
 
   it("teaches what past papers asked most first, and only the opening of what it builds on", () => {

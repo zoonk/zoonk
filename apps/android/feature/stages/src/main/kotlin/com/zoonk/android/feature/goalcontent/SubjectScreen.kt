@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,10 +45,10 @@ import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.writing.ChooseOnLearn
 import com.zoonk.android.feature.writing.choiceAction
+import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
-import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -59,6 +58,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -145,6 +145,7 @@ internal fun SubjectContent(
         } else {
             val writes = viewModel(key = "subject-$goalId") { SubjectViewModel(plans, syllabus, goalId) }
             VisitOf(writes.visit)
+            val hasMindMaps = mindMaps && !subject.isOnlyWritten(writtenSubject(value.writtenPractice, subject))
             val farTopics = viewModel(key = "far-topics-$goalId") { FarTopicViewModel(plans, goalId) }
             SubjectPage(
                 syllabus = value,
@@ -165,7 +166,7 @@ internal fun SubjectContent(
                                 )
                             }
                         },
-                        openMindMaps = { navigator.open(AppRoute.MindMaps(subject = subject.key)) }.takeIf { mindMaps },
+                        openMindMaps = { navigator.open(AppRoute.MindMaps(subject = subject.key)) }.takeIf { hasMindMaps },
                         openAnswer = { navigator.open(AppRoute.WritingAnswer(it.toString())) },
                         openEssay = { navigator.open(AppRoute.Essay(it.toString())) },
                         writeNow = writeNow,
@@ -188,7 +189,7 @@ internal data class SubjectActions(
     val openAnswer: (UUID) -> Unit = {},
     /** An unfinished written task the learner asked for. */
     val openEssay: (UUID) -> Unit = {},
-    /** A written part's main action: writing, since its lessons are a small part of its time. */
+    /** A written part's main action. */
     val writeNow: WriteNow? = null,
     /** Learn asks the exam's open choices, which a written task can wait for. */
     val openLearn: () -> Unit = {},
@@ -257,25 +258,32 @@ internal fun SubjectPage(
 ) {
     val written = writtenSubject(syllabus.writtenPractice, subject)
     val writeNow = actions.writeNow.takeIf { written != null }
+    val next = subject.nextChapterId
     DetailPage(
         title = subject.shortName,
         onBack = actions.back,
         hero = { SubjectHero(syllabus, subject, written) },
         aside =
-            if (written != null || subject.hasDetails(written)) {
+            if (written?.points?.range != null || subject.hasDetails(written)) {
                 { SubjectAside(syllabus, subject, written) }
             } else {
                 null
             },
         ask = ask,
         menu = menu,
+        note = writeNow?.takeIf { it.failed }?.let { { InlineFailure(stringResource(R.string.essay_finish_failed)) } },
         action =
-            if (writeNow != null && written != null) {
-                { modifier -> WriteButton(writeNow, written, actions.openEssay, actions.openLearn, modifier) }
-            } else {
-                subject.nextChapterId?.let { next ->
-                    { modifier -> ContinueButton(started = subject.lessonsDone > 0, onClick = { actions.openChapter(next) }, modifier) }
+            when {
+                next != null -> { modifier ->
+                    if (writeNow != null && written != null) WriteBesideLesson(writeNow, written, actions.openEssay)
+                    ContinueButton(started = subject.lessonsDone > 0, onClick = { actions.openChapter(next) }, modifier)
                 }
+
+                writeNow != null && written != null -> { modifier ->
+                    WriteButton(writeNow, written, actions.openEssay, actions.openLearn, modifier)
+                }
+
+                else -> null
             },
     ) { asideBeside ->
         item(key = "not-planned", contentType = "notice") { NotPlannedNotice(subject, module = !syllabus.isExam, writes, actions) }
@@ -310,15 +318,25 @@ private fun SubjectHero(
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
             Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        // A written part's headline is where it stands in points or levels: lessons are a small part of its time.
-        if (written == null) SubjectReadouts(subject, Modifier.padding(top = 16.dp))
+        if (!subject.isOnlyWritten(written)) SubjectReadouts(subject, Modifier.padding(top = 16.dp))
     }
 }
 
+/**
+ * What the test asks for: its questions, their line limit when they share one, its points, its time and its minimum, which
+ * the estimated score shows once there is one.
+ */
 @Composable
 private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     val locale = currentLocale()
-    return writtenTaskFacts(written.tasks, locale) + listOfNotNull(written.minutes?.let { formatMinutes(it.toInt(), locale) })
+    val lines = written.points.tasks.map { it.writingTask?.lines?.toInt() }.distinct().singleOrNull()
+    return listOfNotNull(
+        written.questions?.toInt()?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) },
+        lines?.let { pluralStringResource(R.plurals.essay_up_to_lines, it, it) },
+        written.points.max?.let { stringResource(R.string.essay_points, formatPoints(it, locale)) },
+        written.minutes?.let { formatMinutes(it.toInt(), locale) },
+        minimumLine(written.points).takeIf { written.points.range == null },
+    )
 }
 
 @Composable
@@ -407,6 +425,26 @@ private fun pendingChoice(written: WrittenPracticeSubjectsInner): PendingChoice?
     return PendingChoice(all = waiting.size == actions.size, groups, waiting.singleOrNull())
 }
 
+/**
+ * Writing, beside the next lesson of a subject the exam also asks in writing: knowing it comes first. It's away while
+ * there's nothing to write, as when today's grading is used.
+ */
+@Composable
+private fun WriteBesideLesson(
+    writeNow: WriteNow,
+    written: WrittenPracticeSubjectsInner,
+    openEssay: (UUID) -> Unit,
+) {
+    val actions = written.writeActions.orEmpty()
+    val unfinished = actions.firstOrNull { it.status == CONTINUE }?.blockId
+    val next = actions.firstOrNull { it.status == AVAILABLE }?.taskKey
+    if (unfinished == null && next == null) return
+
+    OutlinedButton(onClick = { if (unfinished != null) openEssay(unfinished) else writeNow.write(next) }, busy = writeNow.busy) {
+        Text(stringResource(R.string.essay_write))
+    }
+}
+
 /** When grading is used up for today on every task that waits for no exam choice, the first day one returns. */
 private fun returnsOn(actions: List<WrittenPracticeSubjectsInnerWriteActionsInner>): LocalDate? {
     val days =
@@ -476,9 +514,6 @@ private fun WriteButton(
                 )
             }
             return@Column
-        }
-        if (writeNow.failed) {
-            InlineFailure(stringResource(R.string.essay_finish_failed), politeness = LiveRegionMode.Assertive)
         }
         // Core lists the one written longest ago first. Without a key the goal would pick any paper's.
         val next = actions.firstOrNull { it.status == AVAILABLE }?.taskKey

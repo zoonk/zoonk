@@ -141,27 +141,15 @@ function toActivityOperation({
   return context.goalKind === "language" && activities.length > 0 ? { activities, kind } : null;
 }
 
-/**
- * Only a plan with written tests has a cadence to change, and only a plan with a date has final
- * weeks to keep them for.
- */
+/** Only a plan with written tests has a cadence to change. */
 function toCadenceOperation({
-  change,
+  change: { cadence },
   context,
 }: {
   change: RawChange;
   context: PlanEditContext;
 }): PlanEditOperation | null {
-  const { cadence } = change;
-  const hasWritten = (context.writtenParts ?? []).length > 0;
-
-  if (!hasWritten || !cadence) {
-    return null;
-  }
-
-  return cadence === "finalWeeks" && !context.targetDate
-    ? null
-    : { cadence, kind: "setWrittenCadence" };
+  return cadence && context.writtenParts?.length ? { cadence, kind: "setWrittenCadence" } : null;
 }
 
 function toBiasOperation(change: RawChange): PlanEditOperation | null {

@@ -18,6 +18,7 @@ import { shapePlannerInputs } from "../_utils/replan-input";
 import { loadTopicEvidence } from "../_utils/untaught-answers";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
+import { teachOnlyWriting } from "../path/only-writing";
 import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
 import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
@@ -114,7 +115,7 @@ export async function loadPathInputs({
   now,
   quickLessonStandIns = false,
   relearnSkillIds,
-  state,
+  state: planned,
   wording,
 }: {
   client?: TransactionClient;
@@ -134,11 +135,14 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, startedItems, quickLessons] = await Promise.all([
-    known ?? loadExtraPlanGraph({ context, state, wording }),
+  const [{ resolved: graph }, startedItems, quickLessons] = await Promise.all([
+    known ?? loadExtraPlanGraph({ context, state: planned, wording }),
     loadStartedItems(client, goal.id),
-    loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
+    loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state: planned }),
   ]);
+
+  const state = teachOnlyWriting({ goal, state: { ...planned, graph } });
+  const resolved = state.graph;
 
   const details = getLanguageDetails({ goal, state }) ?? goal.details;
   const languageFocus = state.goal.languageFocus ?? "balanced";
@@ -184,7 +188,11 @@ export async function loadPathInputs({
     unprovenSkillIds: loaded.unprovenWrittenSkillIds,
   });
 
-  const { fullGraph, graph, inputs } = shapePlannerInputs({
+  const {
+    fullGraph,
+    graph: taught,
+    inputs,
+  } = shapePlannerInputs({
     context: { ...context, items },
     examDomains: loaded.examDomains,
     loaded: {
@@ -198,9 +206,9 @@ export async function loadPathInputs({
   });
 
   const weighted = weighGraphForExam({
-    areaShares: loaded.areaShares,
+    areaShares: loaded.lessonShares,
     courseWeights: readCourseWeights(details),
-    graph,
+    graph: taught,
     topicLevels: loaded.topicLevels,
   });
 
@@ -209,7 +217,7 @@ export async function loadPathInputs({
   const exam =
     evidence &&
     signals &&
-    readExamTopicFacts({ details, evidence, graph, notice: loaded, signals, weighted });
+    readExamTopicFacts({ details, evidence, graph: taught, notice: loaded, signals, weighted });
 
   const settings = withStart({
     settings: { ...state.settings, writtenSkillIds: loaded.writtenSkillIds },

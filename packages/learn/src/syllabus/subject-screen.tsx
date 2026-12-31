@@ -23,13 +23,14 @@ import { SubjectMatrix } from "./subject-matrix";
 import { SubjectMore } from "./subject-more";
 import { NotPlannedCallout, type SubjectActions } from "./subject-not-planned";
 import { SubjectReadouts } from "./subject-readouts";
-import { WriteBottomBar, useWrittenFacts } from "./subject-write-bar";
+import { WriteBesideLesson, WriteBottomBar, useWrittenFacts } from "./subject-write-bar";
 import { SubjectWrittenPractice } from "./subject-written-practice";
 import {
   SubjectWrittenScore,
   type WrittenSubject,
   findWrittenSubject,
 } from "./subject-written-score";
+import { hasWrittenStanding } from "./subject-written-standing";
 import { type SyllabusSubject } from "./syllabus-types";
 import { useExtraLabel } from "./use-extra-label";
 import { useKnownLine } from "./use-subject-progress";
@@ -98,12 +99,12 @@ function SubjectFacts({
 }) {
   const origin = useOriginFact({ subject, syllabus });
   const score = useSubjectScore()(subject);
-  const writtenFacts = useWrittenFacts(written ?? {});
+  const writtenFacts = useWrittenFacts();
   const known = useKnownLine()({ subject, topicCount: subject.topics.length });
   const alsoIn = useAlsoIn({ sharedExams: syllabus.sharedExams, sharedWith: subject.sharedWith });
 
   const info = written
-    ? writtenFacts
+    ? writtenFacts(written)
     : [origin].filter((fact) => fact && !subject.qualifyingParts?.length);
 
   const facts = [...info, ...score];
@@ -121,18 +122,32 @@ function SubjectFacts({
   );
 }
 
-/** The subject's main action, pinned under the page: its next chapter to study. */
+/**
+ * The subject's main action, pinned under the page: its next chapter to study, and writing once no
+ * lesson is left or the exam only asks for it in writing.
+ */
 function SubjectBottomBar({
+  actions,
   ask,
-  chapterHref,
+  hrefs,
   subject,
+  written,
 }: {
+  actions: SubjectActions;
   ask?: React.ReactNode;
-  chapterHref: (chapterId: string) => string;
+  hrefs: Pick<SubjectHrefs, "chapter" | "essay">;
   subject: SyllabusSubject;
+  written: WrittenSubject | null;
 }) {
   const next = subject.chapters.find((chapter) => chapter.state !== "done" && chapter.chapterId);
   const nextId = subject.notPlannedReason ? null : (next?.chapterId ?? null);
+
+  const writing = written &&
+    actions.write && { essayHref: hrefs.essay, write: actions.write, written };
+
+  if (writing && !nextId) {
+    return <WriteBottomBar ask={ask} {...writing} />;
+  }
 
   if (!nextId && !ask) {
     return null;
@@ -140,9 +155,9 @@ function SubjectBottomBar({
 
   return (
     <BottomBar>
-      <BottomBarActions ask={ask}>
+      <BottomBarActions ask={ask} secondary={writing && <WriteBesideLesson {...writing} />}>
         {nextId && (
-          <DetailContinueLink href={chapterHref(nextId)} started={subject.lessonsDone > 0} />
+          <DetailContinueLink href={hrefs.chapter(nextId)} started={subject.lessonsDone > 0} />
         )}
       </BottomBarActions>
     </BottomBar>
@@ -184,11 +199,13 @@ export function SubjectScreen({
   const t = useExtracted();
   const written = findWrittenSubject({ practice: syllabus.writtenPractice, subject });
   const isModule = namesModules(syllabus.goal.kind);
+  // With no lessons, there's no progress to show and nothing to draw a map of.
+  const isOnlyWritten = written !== null && subject.lessonsTotal === 0;
 
   return (
     <DetailLayout
       aside={
-        (written || hasSubjectDetails(subject, written)) && (
+        (hasWrittenStanding(written) || hasSubjectDetails(subject, written)) && (
           <SubjectAside
             questionsSource={syllabus.questionsSource}
             subject={subject}
@@ -209,23 +226,19 @@ export function SubjectScreen({
         </LearnPageBar>
       }
       bottomBar={
-        written && actions.write ? (
-          <WriteBottomBar
-            ask={ask}
-            essayHref={hrefs.essay}
-            write={actions.write}
-            written={written}
-          />
-        ) : (
-          <SubjectBottomBar ask={ask} chapterHref={hrefs.chapter} subject={subject} />
-        )
+        <SubjectBottomBar
+          actions={actions}
+          ask={ask}
+          hrefs={hrefs}
+          subject={subject}
+          written={written}
+        />
       }
       data-slot="subject"
     >
       <DetailAside>
         <SubjectHeader subject={subject} syllabus={syllabus} written={written} />
-        {/* A written part's headline is its estimated points: lessons are a small part of its time. */}
-        {!written && <SubjectReadouts subject={subject} />}
+        {!isOnlyWritten && <SubjectReadouts subject={subject} />}
         <NotPlannedCallout actions={actions} isModule={isModule} subject={subject} />
       </DetailAside>
 
@@ -241,7 +254,7 @@ export function SubjectScreen({
         <SubjectMore
           chapterHref={hrefs.chapter}
           fromMaterial={syllabus.fromMaterial}
-          mindMapsHref={hrefs.mindMaps?.(subject.key) ?? null}
+          mindMapsHref={(!isOnlyWritten && hrefs.mindMaps?.(subject.key)) || null}
           subject={subject}
         >
           <SubjectWrittenPractice

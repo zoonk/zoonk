@@ -142,26 +142,19 @@ internal fun WrittenCadenceChoice(
     onChange: (WrittenPractice.Cadence) -> Unit,
 ) {
     val shown = asked ?: practice.cadence
-    val cadences =
-        WrittenPractice.Cadence.entries.filter {
-            it != WrittenPractice.Cadence.UNKNOWN_DEFAULT_OPEN_API &&
-                (it != WrittenPractice.Cadence.FINAL_WEEKS || practice.finalWeeksFrom != null)
-        }
 
     // The parts' names come from the notice, so none is set mid-sentence in a language's own casing.
     SelectRow(
         icon = R.drawable.ic_edit,
         label = stringResource(R.string.plan_when_to_practice_writing),
         shown = cadenceLabel(shown, practice),
-        options = cadences,
-        optionLabel = {
-            if (it == WrittenPractice.Cadence.WEEKLY) {
-                val lessons = practice.lessonsBetween.weekly.toInt()
-                pluralStringResource(R.plurals.plan_cadence_lessons_recommended, lessons, lessons)
-            } else {
-                cadenceLabel(it, practice)
-            }
-        },
+        options =
+            listOf(
+                WrittenPractice.Cadence.FINAL_WEEKS,
+                WrittenPractice.Cadence.WEEKLY,
+                WrittenPractice.Cadence.BIWEEKLY,
+            ),
+        optionLabel = { cadenceLabel(it, practice) },
         onPick = { if (it != shown) onChange(it) },
         pending = pending,
     )

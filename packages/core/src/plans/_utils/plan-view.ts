@@ -1,6 +1,6 @@
-import { type TransactionClient, db } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
-import { getSkillArea } from "../path/graph-areas";
+import { getSkillArea, withoutWrittenPractice } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { isReviewOff } from "../path/study-choices";
 import { type PlanView } from "../plan-view-contract";
@@ -8,21 +8,22 @@ import { listPlanAreaNames } from "./plan-area-order";
 import { type PlanReadContext } from "./plan-read-projection";
 
 export function buildAreas({
+  goal,
   graph,
-  isExam,
   partAreas,
   settings,
 }: {
+  goal: Pick<Goal, "kind">;
   graph: PlanGraph;
-  isExam: boolean;
   partAreas: ReadonlyMap<string, string>;
   settings: PlanSettings;
 }): PlanView["areas"] {
-  const names = graph.skills.map((skill) => getSkillArea(skill));
+  const taught = withoutWrittenPractice({ goal, graph });
+  const names = taught.skills.map((skill) => getSkillArea(skill));
 
-  const colorFor = isExam ? getExamAreaColor({ graph }) : null;
+  const colorFor = goal.kind === "exam" ? getExamAreaColor({ graph }) : null;
 
-  return listPlanAreaNames({ focusAreas: settings.focusAreas, graph }).map((name) => ({
+  return listPlanAreaNames({ focusAreas: settings.focusAreas, graph: taught }).map((name) => ({
     colorKey: colorFor?.(name) ?? null,
     focusPart: settings.focusParts.find((part) => part.area === name)?.name ?? null,
     focused: settings.focusAreas.includes(name),

@@ -6,7 +6,6 @@ import { getWritingScope, writingNeedsChoice } from "../../exams/essays/_utils/w
 import { indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import { canCalibrateWritingTask } from "../../exams/essays/writing-rubric-policy";
 import { projectWrittenParts } from "../../exams/estimates/written-projection";
-import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -15,9 +14,9 @@ import { type WrittenSample, readWrittenSamples } from "../../learner/facts/writ
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks, statedWritingTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { LESSONS_BETWEEN_ESSAYS } from "../../stops/_utils/due-long-task";
+import { LESSONS_BETWEEN_ESSAYS, getWritingStart } from "../../stops/_utils/due-long-task";
 import { getWrittenTestAreas } from "../path/graph-areas";
-import { addDays, toIsoDate } from "../path/plan-date";
+import { toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
 import { type WrittenPractice } from "../written-practice-contract";
@@ -31,7 +30,7 @@ export function getWrittenPracticeView({
   noticeParts = [],
   settings,
 }: {
-  goal: Pick<Goal, "kind" | "targetDate">;
+  goal: Pick<Goal, "createdAt" | "kind" | "targetDate">;
   graph: PlanGraph;
   noticeParts?: readonly string[];
   settings: PlanSettings;
@@ -44,11 +43,11 @@ export function getWrittenPracticeView({
     return null;
   }
 
+  const writingFrom = getWritingStart(goal);
+
   return {
     cadence: settings.writtenCadence,
-    finalWeeksFrom: goal.targetDate
-      ? toIsoDate(addDays(goal.targetDate, -FINAL_STRETCH_DAYS))
-      : null,
+    finalWeeksFrom: writingFrom && toIsoDate(writingFrom),
     lessonsBetween: LESSONS_BETWEEN_ESSAYS,
     parts,
   };

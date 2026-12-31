@@ -1,4 +1,5 @@
-import { type CourseLevel } from "@zoonk/db";
+import { type CourseLevel, type GoalKind } from "@zoonk/db";
+import { withoutWrittenPractice } from "../../plans/path/graph-areas";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
@@ -60,17 +61,30 @@ function toBand({
   };
 }
 
-/** A saved skill is outlined in its Library band, as later outlines do, whatever band the graph named. */
+/**
+ * A saved skill is outlined in its Library band, as later outlines do, whatever band the graph
+ * named. A written test's topics are left out, since they have no lessons, but for the ones the plan
+ * teaches: they're among `nearSkillIds`.
+ */
 export function groupGoalCourseBands({
+  goal,
   graph,
   idsByKey,
   levels,
+  nearSkillIds = new Set(),
 }: {
+  goal: { kind: GoalKind };
   graph: GoalSkillGraph;
   idsByKey: Readonly<Record<string, string>>;
   levels: Readonly<Record<string, CourseLevel>>;
+  nearSkillIds?: ReadonlySet<string>;
 }): GoalCourseNeed[] {
-  const saved = graph.skills.map((skill) => ({
+  const marked = graph.skills.map((skill) => ({
+    ...skill,
+    asked: nearSkillIds.has(idsByKey[skill.key] ?? ""),
+  }));
+
+  const saved = withoutWrittenPractice({ goal, graph: { skills: marked } }).skills.map((skill) => ({
     ...skill,
     level: levels[idsByKey[skill.key] ?? ""] ?? skill.level,
   }));

@@ -1465,11 +1465,6 @@ msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "A pegadinha: {arg1}"
 
-#. Written practice cadence, the one that improves writing the most
-msgctxt "SHZZJj"
-msgid "Every {arg1} lessons (recommended)"
-msgstr "A cada {arg1} aulas (recomendado)"
-
 #. VoiceOver after the check: the step the learner picked
 #. For TalkBack, on the learner's pick once checked, when it wasn't the wrong step.
 msgctxt "SQcM0_"

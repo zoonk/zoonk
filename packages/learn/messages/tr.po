@@ -3477,11 +3477,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "Başka bir hedefe başlamak için abonelik gerekiyor"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "Planında sınavdan önceki son haftalarda yer alır ve her taslağa not verilir."
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "İstediğin zaman yaz, her taslağın puanlansın."
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -7494,11 +7494,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "Planını değiştir"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "Kompozisyon yaz"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -11104,24 +11099,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "Bundan sonra önerilen sıklığın yarısı kadar yazma çalışması."
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "Bundan sonra ara sıra kompozisyon yazma çalışması."
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "Yazma alıştırmaları artık yalnızca son haftalarda."
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "Bundan sonra yalnızca sınava yakın dönemde kompozisyon yazma çalışması."
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "Bundan sonra önerilen sıklıkta yazma çalışması."
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "Bundan sonra daha sık kompozisyon yazma çalışması."
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "Yalnızca son haftalarda"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "Sınava yakın"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11132,11 +11127,6 @@ msgstr "{count, plural, other {Her # derste}}"
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "Yazma çalışması ne zaman yapılmalı"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, other {Her # derste (önerilen)}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13272,12 +13262,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "Atlandı"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "Puanlama"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13413,6 +13397,18 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {# konudan {done, number} tanesi çalışıldı} other {# konudan {done, number} tanesi çalışıldı}}"
 
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, one {En fazla # satır} other {En fazla # satır}}"
+
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points} puan"
+
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
@@ -13456,11 +13452,6 @@ msgstr "İlk taslak"
 msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "Geri bildirimden sonra"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "Cevapların düzeylerine göre değerlendiriliyor. Bu test için henüz puan tahmini yapılamıyor."
 
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
@@ -13890,16 +13881,6 @@ msgstr "Yarın tekrar deneyebilirsin: bugün başka puanlama yapılmayacak"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "{date} tarihinde tekrar deneyebilirsin: bugün başka puanlama yapılmayacak"
-
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {En fazla # satır} other {En fazla # satır}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points} puan"
 
 #: src/writing/writing-question.tsx
 msgctxt "h5Dspx"

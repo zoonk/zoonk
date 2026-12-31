@@ -188,9 +188,9 @@
     <string name="plan_change_harder">Harder lessons from now on.</string>
     <string name="plan_change_easier">Easier lessons from now on.</string>
     <string name="plan_change_usual_difficulty">Lessons at the usual difficulty from now on.</string>
-    <string name="plan_change_writing_weekly">Writing practice as often as recommended from now on.</string>
-    <string name="plan_change_writing_biweekly">Writing practice half as often as recommended from now on.</string>
-    <string name="plan_change_writing_final_weeks">Writing practice only in the final weeks from now on.</string>
+    <string name="plan_change_writing_weekly">Writing practice more often from now on.</string>
+    <string name="plan_change_writing_biweekly">Writing practice now and then from now on.</string>
+    <string name="plan_change_writing_final_weeks">Writing practice only close to the exam from now on.</string>
     <string name="plan_change_extras_added">Exam strategy added to your plan.</string>
     <string name="plan_change_extras_removed">Exam strategy isn’t in your plan.</string>
     <string name="plan_change_exam_choice">%1$s: %2$s.</string>
@@ -290,11 +290,7 @@
         <item quantity="one">Every %d lesson</item>
         <item quantity="other">Every %d lessons</item>
     </plurals>
-    <string name="plan_cadence_final_weeks">Only the final weeks</string>
-    <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Every %d lesson (recommended)</item>
-        <item quantity="other">Every %d lessons (recommended)</item>
-    </plurals>
+    <string name="plan_cadence_final_weeks">Close to the exam</string>
 
     <string name="plan_try_again">Try again</string>
     <string name="plan_full_course_switch">Keep studying after the exam</string>

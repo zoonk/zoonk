@@ -100,7 +100,6 @@ function getPlanEditVariants(input: PlanEditInput) {
     languageFocus: Boolean(input.languageFocus),
     lesson: Boolean(input.lesson),
     proposal: Boolean(input.openProposal),
-    written: Boolean(input.writtenParts?.length),
   };
 }
 
@@ -183,7 +182,7 @@ function buildUserPrompt(input: PlanEditInput): string {
     LANGUAGE: ${getPromptLanguageName({ language: input.language })}
     TODAY: ${formatToday(input.today)}
     GOAL_KIND: ${input.goalKind}${formatContextLines(input)}
-    AREAS: ${areas}${formatSubjectsNote(input)}${input.writtenParts?.length ? `\n    WRITTEN_PARTS: ${input.writtenParts.join(", ")}` : ""}
+    AREAS: ${areas}${formatSubjectsNote(input)}
 
 ${formatUntrustedInput({
   ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
@@ -252,7 +251,6 @@ export const planEditKindClassifier = {
     languageFocus: true,
     lesson: true,
     proposal: true,
-    written: true,
   }),
   labels: {
     addTopics:

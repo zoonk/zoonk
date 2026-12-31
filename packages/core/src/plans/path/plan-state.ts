@@ -31,7 +31,10 @@ function withRound(skill: unknown): unknown {
 /** `weight` is the exam weight, 1 to 5, or null. */
 const graphSkillFields = z.object({
   area: z.string().nullable().default(null),
-  /** The learner asked a language plan for it by name, wherever its course teaches it. */
+  /**
+   * The learner asked for it by name: a language plan teaches it wherever its course does, and an
+   * exam's gives lessons on it though it belongs to the written test (`outcome`).
+   */
   asked: z.boolean().optional(),
   courseIds: z.array(z.string()).optional(),
   domain: z
@@ -207,7 +210,7 @@ const planSettingsSchema = z.object({
    * the settings, and so the inputs key, they were saved with.
    */
   stopsAtAim: z.boolean().optional(),
-  writtenCadence: z.enum(WRITTEN_CADENCES).default("weekly"),
+  writtenCadence: z.enum(WRITTEN_CADENCES).default("finalWeeks"),
   writtenSkillIds: z.array(z.string()).optional(),
 });
 

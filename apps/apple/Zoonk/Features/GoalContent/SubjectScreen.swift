@@ -96,7 +96,7 @@ private struct SubjectContent: View {
 
   var body: some View {
     PaneBeside(
-      isAvailable: written != nil || hasDetails, paneEdge: .trailing, primaryShare: 0.55
+      isAvailable: hasWrittenResults || hasDetails, paneEdge: .trailing, primaryShare: 0.55
     ) {
       ZoonkList {
         writtenSections
@@ -110,7 +110,7 @@ private struct SubjectContent: View {
       ZoonkList {
         header
           // A written part's estimate reads with its title, as main's does.
-          .sectionSpacing(written != nil && !beside ? 0 : detailSectionGap)
+          .sectionSpacing(hasWrittenResults && !beside ? 0 : detailSectionGap)
         if !beside { writtenSections }
         coversSection
         chaptersSection
@@ -127,11 +127,31 @@ private struct SubjectContent: View {
       note: writeNote,
       ask: .subject(goalId: goal.id, subjectKey: subject.key, module: goal.kind != .exam)
     ) {
-      // A written part's main action is writing: its lessons are a small part of its time.
-      // An unfinished task opens where it was left; once the day's grading is used the bar says
-      // when it returns instead of offering a tap that would be refused.
+      // The next lesson leads, with writing beside it when the exam also asks the subject in
+      // writing: knowing it comes first. With none left, or for a test that only asks for writing,
+      // writing is the main action. An unfinished task opens where it was left; once the day's
+      // grading is used the bar says when it returns instead of offering a tap that would be refused.
       // Every task waiting for an exam choice leaves nothing to write until it's made, on Learn.
-      if let choice = written?.pendingChoice, choice.all {
+      if let chapterId = nextChapterId {
+        if let written, let taskKey = written.unfinished?.taskKey ?? written.nextTaskKey {
+          WriteNowButton(goalId: goal.id, taskKey: taskKey, failed: $writeFailed)
+            .buttonStyle(.outline)
+        }
+
+        Button {
+          router.open(goal.chapterRoute(chapterId))
+        } label: {
+          if subject.lessonsDone > 0 {
+            Text("Continue", tableName: "Plan", comment: "Opens the subject's next chapter")
+          } else {
+            Text(
+              "Start", tableName: "Plan",
+              comment: "[start-button] Opens the subject's first chapter")
+          }
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      } else if let choice = written?.pendingChoice, choice.all {
         Button {
           router.showRoot(of: .learn)
         } label: {
@@ -153,19 +173,6 @@ private struct SubjectContent: View {
           goalId: goal.id, taskKey: written.unfinished?.taskKey ?? written.nextTaskKey,
           continues: written.unfinished != nil, failed: $writeFailed
         )
-        .keyboardShortcut(.defaultAction)
-      } else if let chapterId = nextChapterId {
-        Button {
-          router.open(goal.chapterRoute(chapterId))
-        } label: {
-          if subject.lessonsDone > 0 {
-            Text("Continue", tableName: "Plan", comment: "Opens the subject's next chapter")
-          } else {
-            Text(
-              "Start", tableName: "Plan",
-              comment: "[start-button] Opens the subject's first chapter")
-          }
-        }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
@@ -184,6 +191,15 @@ private struct SubjectContent: View {
     syllabus.writtenPractice?.subject(for: subject)
   }
 
+  /// The learner's score, how it moved and their answers, once they wrote one.
+  private var hasWrittenResults: Bool {
+    guard let written else { return false }
+    return written.points.range != nil || !written.trend.isEmpty || !written.answers.isEmpty
+  }
+
+  /// With no lessons, there's no progress to show and nothing to draw a map of.
+  private var isOnlyWritten: Bool { written != nil && subject.lessonsTotal == 0 }
+
   private var writeNote: BarNote? {
     if writeFailed {
       return BarNote(
@@ -191,7 +207,7 @@ private struct SubjectContent: View {
           "That didn’t go through. Try again in a moment.", table: "Plan"))
     }
 
-    guard let choice = written?.pendingChoice else { return nil }
+    guard nextChapterId == nil, let choice = written?.pendingChoice else { return nil }
 
     if choice.all {
       return BarNote(WritingLabels.choiceLine(choice.groups), tone: .status)
@@ -223,9 +239,20 @@ private struct SubjectContent: View {
     return [origin].compactMap { $0 } + score
   }
 
+  /// What the test asks for: its questions, their line limit when they share one, its points, its
+  /// time and its minimum, which the estimated score shows once there is one.
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
-    (written.tasks ?? []).map(\.label)
-      + [written.minutes.map { studyDuration(minutes: $0) }].compactMap(\.self)
+    let limits = Set(written.points.tasks.map { $0.writingTask?.lines })
+    let lines = limits.count == 1 ? limits.first.flatMap(\.self) : nil
+
+    return [
+      written.questions.map { MockLabels.questionCount($0) },
+      lines.map { WritingLabels.lineLimit($0) },
+      written.points.max.map { WritingLabels.pointCount($0) },
+      written.minutes.map { studyDuration(minutes: $0) },
+      written.points.range == nil
+        ? written.points.minimum.map { minimumText($0, max: written.points.max) } : nil,
+    ].compactMap(\.self)
   }
 
   private var origin: String? {
@@ -274,9 +301,7 @@ private struct SubjectContent: View {
           .listRowSeparator(.hidden)
       }
 
-      // A written part's headline is its estimated points instead: lessons are a small part of
-      // its time.
-      if written == nil {
+      if !isOnlyWritten {
         SubjectReadouts(subject: subject)
       }
 
@@ -299,7 +324,7 @@ private struct SubjectContent: View {
 
   @ViewBuilder
   private var moreSection: some View {
-    let mindMaps = learner.summary.value?.places.mindMaps == true
+    let mindMaps = !isOnlyWritten && learner.summary.value?.places.mindMaps == true
 
     if mindMaps || !subject.topics.isEmpty || cadencePractice != nil {
       Section {

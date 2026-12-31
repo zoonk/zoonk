@@ -215,7 +215,7 @@ export type PlanScopeContext = {
     practice?: { amount: string; until: string | null };
     /** Whether the daily review is off and the last day a dated choice holds. */
     review?: { off: boolean; until: string | null };
-    /** When the exam's written tests are practiced: weekly, biweekly or finalWeeks. */
+    /** When the plan asks for the exam's written tests: finalWeeks, weekly or biweekly. */
     writtenCadence: string | null;
     /** About how many lessons apart each spaced cadence practices them; absent with no written test. */
     writtenLessonsBetween?: { biweekly: number; weekly: number };

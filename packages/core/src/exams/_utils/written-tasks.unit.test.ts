@@ -42,4 +42,40 @@ describe(getWrittenSections, () => {
       listWrittenTests(blueprintStructure({ mock: paper("written"), subjects: SUBJECTS })),
     ).toStrictEqual(["Redação"]);
   });
+
+  it.each([
+    [
+      "a day named for its essay and its questions alike",
+      "1º dia",
+      [
+        subject("Linguagens", { group: "1º dia", questions: 45 }),
+        subject("Redação", { group: "1º dia" }),
+      ],
+    ],
+    [
+      "a paper named after both of its tests",
+      "Prova objetiva e discursiva",
+      [
+        subject("Contabilidade", { group: "Conhecimentos específicos", questions: 40 }),
+        subject("Prova discursiva", { group: "Prova discursiva" }),
+      ],
+    ],
+  ])("gives %s to the written test alone", (_, name, subjects) => {
+    const section = { day: 1, minutes: 300, name, questions: null };
+    const tasks = [{ count: 1, description: "One essay, up to 30 lines." }];
+
+    expect(
+      listWrittenTests(
+        blueprintStructure({
+          mock: {
+            sections: [
+              { ...section, kind: "objective" },
+              { ...section, kind: "written", tasks },
+            ],
+          },
+          subjects,
+        }),
+      ),
+    ).toStrictEqual([subjects.at(-1)?.name]);
+  });
 });

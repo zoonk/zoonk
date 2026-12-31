@@ -11,7 +11,7 @@ import { type TopicEvidence } from "./untaught-answers";
 
 type Notice = Pick<
   Awaited<ReturnType<typeof loadPlannerExamFacts>>,
-  "areasBySubject" | "scoredAreas" | "topicLevels" | "writtenAreas"
+  "areasBySubject" | "scoredAreas" | "topicLevels"
 >;
 
 export function readExamTopicFacts({

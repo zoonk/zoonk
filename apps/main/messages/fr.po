@@ -5981,16 +5981,16 @@ msgctxt "marketing.FUKIDg"
 msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
 msgstr "Deux critères avec leur niveau : Structure (Bon) et Langue (Bon), chacun accompagné d’un commentaire, de la phrase de la personne apprenante et d’un exemple."
 
-#. On the Writing feedback page: essays are placed among the lessons. <em> marks the part on its own line.
+#. On the Writing feedback page: the learner can write an essay whenever they want. <em> marks the part on its own line.
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.aO9_bB"
-msgid "Essays come <em>with your lessons.</em>"
-msgstr "Des rédactions <em>dans tes leçons.</em>"
+msgctxt "marketing.KMBcRe"
+msgid "Write one <em>any time.</em>"
+msgstr "Écris-en une <em>quand tu veux.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.QCNMiK"
-msgid "Between your lessons, write one and get your next step."
-msgstr "Entre tes leçons, écris une rédaction pour découvrir la suite."
+msgctxt "marketing.wenUOh"
+msgid "Close to your exam, your plan asks for an essay a week."
+msgstr "À l’approche de ton examen, ton plan prévoit une rédaction par semaine."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.eJj-PO"

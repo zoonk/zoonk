@@ -52,6 +52,7 @@ internal fun DetailPage(
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     ask: (@Composable () -> Unit)? = null,
     menu: (@Composable () -> Unit)? = null,
+    note: (@Composable () -> Unit)? = null,
     action: (@Composable (Modifier) -> Unit)? = null,
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
@@ -63,7 +64,7 @@ internal fun DetailPage(
         title = { BarTitle(title) },
         actions = { menu?.invoke() },
     ) { padding ->
-        DetailPageContent(listState, padding, aside, hero, action, ask, content)
+        DetailPageContent(listState, padding, aside, hero, note, action, ask, content)
     }
 }
 
@@ -81,6 +82,7 @@ private fun DetailPageContent(
     padding: PaddingValues,
     aside: (@Composable ColumnScope.() -> Unit)?,
     hero: @Composable () -> Unit,
+    note: (@Composable () -> Unit)?,
     action: (@Composable (Modifier) -> Unit)?,
     ask: (@Composable () -> Unit)?,
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
@@ -123,7 +125,7 @@ private fun DetailPageContent(
                 item(key = "hero", contentType = "hero") { hero() }
                 content(asideBeside)
             }
-            if (action != null || ask != null) BottomBar { TaskActions(ask = ask) { main -> action?.invoke(main) } }
+            if (action != null || ask != null) BottomBar(note = note) { TaskActions(ask = ask) { main -> action?.invoke(main) } }
         }
     }
 }

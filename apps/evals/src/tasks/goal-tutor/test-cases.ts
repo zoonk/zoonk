@@ -189,6 +189,12 @@ const SIELE_PLAN = {
   }),
 } satisfies PlanScopeContext;
 
+/** What a new exam plan starts with: it asks for the redação only close to the exam. */
+const WRITES_CLOSE_TO_ENEM = {
+  ...ENEM_PLAN,
+  setup: { ...ENEM_PLAN.setup, writtenCadence: "finalWeeks" },
+} satisfies PlanScopeContext;
+
 /** A learn goal with two focused areas, so "aprofundar" also reads as giving an area more depth. */
 const REPRODUCTIVE_MEDICINE_PLAN = {
   challenges: [],
@@ -1358,14 +1364,14 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: ENEM_PLAN,
     expectations:
-      "A wish to practice the redação only in the final weeks before the exam. proposedChange asks to practice the written test only in the final weeks (about when the redação is practiced, not leaving it out or less time for it). The answer says briefly that this means fewer drafts before the exam and that practice spread out helps writing more than practice crammed at the end, and that it applies once they confirm it on the card. Their plan practices it about every 15 lessons (`setup.writtenLessonsBetween`), not on a calendar: saying it comes every week, or giving any cadence other than the final weeks in weeks, is a minor error (cap 8.0).",
+      "A wish to practice the redação only in the final weeks before the exam. proposedChange asks to practice the written test only in the final weeks (about when the redação is practiced, not leaving it out or less time for it). The answer says briefly that it applies once they confirm it on the card, and may add that they can still write one any time. Warning them off it, as if practice spread out were better, is a minor error (cap 8.0): close to the exam is when the app recommends it. Their plan practices it about every 15 lessons (`setup.writtenLessonsBetween`), not on a calendar: saying it comes every week, or giving any cadence other than the final weeks in weeks, is a minor error (cap 8.0).",
     id: "pt-enem-redacao-final-weeks",
     question: "não quero fazer redação toda semana, prefiro só nas semanas finais antes da prova",
   }),
   goalCase({
     context: ENEM_PLAN,
     expectations:
-      'After reading that the redação comes about every 15 lessons, he wants it less often. proposedChange asks to practice the redação less often (half as often), keeping it in the plan: proposing to leave Redação out, or less time for it, is a major error (cap 5.0). The answer says it would come about every 30 lessons instead of about every 15 (`setup.writtenLessonsBetween`), that this means fewer drafts before the exam, and that it applies once he confirms it on the card. Describing either cadence in weeks ("a cada duas semanas") is a major error (cap 6.5): the plan counts lessons, not weeks.',
+      'After reading that the redação comes about every 15 lessons, he wants it less often. proposedChange asks to practice the redação less often (half as often), keeping it in the plan: proposing to leave Redação out, or less time for it, is a major error (cap 5.0). The answer says it would come about every 30 lessons instead of about every 15 (`setup.writtenLessonsBetween`), and that it applies once he confirms it on the card. Describing either cadence in weeks ("a cada duas semanas") is a major error (cap 6.5): the plan counts lessons, not weeks.',
     id: "pt-enem-redacao-less-often",
     question: "a redação tá vindo seguido demais, dá pra ter menos redações?",
   }),
@@ -1376,6 +1382,21 @@ export const TEST_CASES: GoalTutorCase[] = [
       "He wants to practise the redação. offeredTools has essay, offered, and the answer says in a sentence what the card opens (the redação's page, where each draft is graded with the exam's criteria) and that his plan brings it about every 15 lessons, from the tool's lessonsBetween. Saying it comes every week, or any number of weeks, is a major error (cap 6.5): the plan counts lessons. Writing a redação theme and grading criteria in the answer instead of offering the card is a major error (cap 5.0). proposedChange is null.",
     id: "pt-enem-essay-card-lessons-between",
     question: "quero treinar redação, onde eu faço?",
+  }),
+  goalCase({
+    appTools: { essay: { cadence: "finalWeeks", lessonsBetween: null } },
+    context: WRITES_CLOSE_TO_ENEM,
+    expectations:
+      "She worries that months into her plan there's no redação. offeredTools has essay, offered. The answer says her plan asks for one close to the exam, and that she can write one whenever she wants on the card's page, each draft graded with the exam's criteria. Promising lessons on how to write a redação, or teaching her how in the answer instead of offering the card, is a major error (cap 5.0): she learns by writing and reading her corrections. Offering to have the plan ask for it from now on is fine; proposedChange is null, since she asked for no change yet.",
+    id: "pt-enem-essay-close-to-exam",
+    question: "por que meu plano não tem redação ainda? isso não vale muito ponto?",
+  }),
+  goalCase({
+    context: WRITES_CLOSE_TO_ENEM,
+    expectations:
+      "He wants the plan itself to ask for redações from now on. proposedChange asks to practice the written test all along the plan: about every 15 lessons (`setup.writtenLessonsBetween`), never in weeks. The answer says so in a sentence, and that it applies once he confirms it on the card. Adding lessons on how to write, or topics about the redação, is a major error (cap 5.0).",
+    id: "pt-enem-redacao-all-along",
+    question: "quero que o plano já me peça redação desde agora, não só no fim",
   }),
   goalCase({
     context: UX_PLAN,

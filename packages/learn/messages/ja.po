@@ -3477,11 +3477,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "別の目標を始めるにはサブスクリプションが必要です"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。"
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "いつでも書けて、下書きは毎回採点されます。"
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -7494,11 +7494,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "学習計画を変更する"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "小論文を書く"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -11104,24 +11099,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "これからは、推奨される頻度の半分で小論文を練習します。"
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "今後はときどき小論文の練習をします。"
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "今後は最後の数週間だけライティングの練習をします。"
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "今後は試験が近い時期だけ小論文の練習をします。"
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "これからは、推奨される頻度で小論文を練習します。"
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "今後は小論文の練習が増えます。"
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "最後の数週間だけ"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "試験が近い時期"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11132,11 +11127,6 @@ msgstr "{count, plural, other {#レッスンごと}}"
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "ライティングを練習するタイミング"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, other {#レッスンごと（おすすめ）}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13272,12 +13262,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "スキップ"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "採点"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13413,6 +13397,18 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, other {{done, number}トピックを学習済み（全#トピック）}}"
 
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, other {最大#行}}"
+
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points}点"
+
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
@@ -13456,11 +13452,6 @@ msgstr "初稿"
 msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "フィードバック後"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "このテストは段階別に採点されます。現時点では推定スコアを確認できません。"
 
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
@@ -13890,16 +13881,6 @@ msgstr "明日また利用できます：今日はこれ以上採点できませ
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "{date}にまた利用できます：今日はこれ以上採点できません"
-
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, other {最大#行}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points}点"
 
 #: src/writing/writing-question.tsx
 msgctxt "h5Dspx"

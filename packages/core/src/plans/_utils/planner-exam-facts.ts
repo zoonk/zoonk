@@ -1,8 +1,8 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import "server-only";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
+import { getWrittenSections } from "../../exams/_utils/written-tasks";
 import { type ExamPicks, NO_EXAM_PICKS, toChosenStructure } from "../../exams/choices/exam-choices";
-import { isWrittenOnly } from "../../exams/mocks/written-subject";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { type ExamStructure, topicFrequencySchema } from "../../library/exams/blueprint-contract";
 import { type TopicLevel, listTopicLevels } from "../../library/exams/topic-frequency";
@@ -11,12 +11,15 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
+import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { type ExamDomains, readExamDomains } from "../path/exam-domain-size";
+import { getWrittenTestAreas } from "../path/graph-areas";
 import { type PlanGraph } from "../path/plan-state";
 import {
   type ExamSubjectShare,
   getAreaShares,
   getExamSubjectShares,
+  getLessonShares,
   getScoredAreas,
 } from "./exam-subject-shares";
 
@@ -24,12 +27,14 @@ type ExamFacts = {
   /** By each notice subject's name, the plan's areas that teach it. */
   areasBySubject?: ReadonlyMap<string, readonly string[]>;
   areaShares: Map<string, number> | null;
+  /** What each area's lessons can win of the final score (`getLessonShares`). */
+  lessonShares: Map<string, number> | null;
   examSubjects: ExamSubjectShare[] | null;
   examDomains?: ExamDomains;
   scoredAreas?: ReadonlySet<string>;
   topicLevels: TopicLevel[];
-  /** The plan's areas the exam asks only as a text to write. */
-  writtenAreas?: ReadonlySet<string>;
+  /** The questions of each of the plan's written tests, by its area. */
+  writtenTests?: ReadonlyMap<string, ReturnType<typeof listWrittenTasks>>;
   writtenSkillIds?: string[];
 };
 
@@ -49,17 +54,26 @@ function matchPlanAreas(graph: PlanGraph, subjects: ExamStructure["subjects"]) {
   );
 }
 
-function listWrittenAreas({
+function listWrittenTests({
   areasBySubject,
+  graph,
   structure,
 }: {
   areasBySubject: ReadonlyMap<string, readonly string[]>;
+  graph: PlanGraph;
   structure: ExamStructure;
-}): Set<string> {
-  return new Set(
-    structure.subjects.flatMap((subject) =>
-      isWrittenOnly({ structure, subject }) ? (areasBySubject.get(subject.name) ?? []) : [],
-    ),
+}): ExamFacts["writtenTests"] {
+  const tasks = listWrittenTasks({ structure });
+
+  return new Map(
+    [...getWrittenTestAreas(graph)].map((area) => {
+      const subject = structure.subjects.find(({ name }) =>
+        areasBySubject.get(name)?.includes(area),
+      );
+
+      const sections = subject ? getWrittenSections({ structure, subject }) : [area];
+      return [area, tasks.filter(({ section }) => sections.includes(section))];
+    }),
   );
 }
 
@@ -92,11 +106,12 @@ async function loadNoticeFacts({
     ...readExamDomains(parsed, areasBySubject),
     ...(scoredAreas && { scoredAreas }),
     examSubjects: parsed ? getExamSubjectShares({ graph, structure: parsed }) : null,
+    lessonShares: parsed ? getLessonShares({ graph, structure: parsed }) : null,
     topicLevels: topicLevels.flatMap((level) =>
       (areasBySubject.get(level.subject) ?? []).map((area) => ({ ...level, subject: area })),
     ),
-    ...(parsed && { writtenAreas: listWrittenAreas({ areasBySubject, structure: parsed }) }),
     writtenSkillIds: [...getWritingSkillIds({ graph, structure: stored })],
+    ...(parsed && { writtenTests: listWrittenTests({ areasBySubject, graph, structure: parsed }) }),
   };
 }
 
@@ -115,5 +130,5 @@ export function loadExamFacts({
     return loadNoticeFacts({ blueprint, goal, graph, picks });
   }
 
-  return { areaShares: null, examSubjects: null, topicLevels: [] };
+  return { areaShares: null, examSubjects: null, lessonShares: null, topicLevels: [] };
 }

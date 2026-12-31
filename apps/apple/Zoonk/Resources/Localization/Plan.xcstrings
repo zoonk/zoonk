@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Close to the exam" : {
+      "comment" : "Written practice cadence"
+    },
     "Lessons studied" : {},
     "Lessons you already knew" : {},
     "Remembered" : {},
@@ -8,6 +11,15 @@
       "comment" : "[accuracy-rate] The share of answers that were correct."
     },
     "Trickster fights" : {},
+    "Writing practice more often from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
+    "Writing practice now and then from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
+    "Writing practice only close to the exam from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
     "“%@”" : {
       "comment" : "One topic title in a list of topics affected by a plan change"
     },
@@ -1209,9 +1221,6 @@
     "Every %lld lessons" : {
       "comment" : "Written practice cadence"
     },
-    "Every %lld lessons (recommended)" : {
-      "comment" : "Written practice cadence, the one that improves writing the most"
-    },
     "Every lesson" : {
       "comment" : "Prerequisite option: all its lessons"
     },
@@ -1487,9 +1496,6 @@
       "comment" : "Prerequisite option: one short lesson"
     },
     "Only %@" : {},
-    "Only the final weeks" : {
-      "comment" : "Written practice cadence"
-    },
     "Optional" : {
       "comment" : "[plan-label] Labels an exam's optional study, such as its strategy, when the exam has no official guide"
     },
@@ -2024,15 +2030,6 @@
     "Writing" : {
       "comment" : "A language skill\nPractice activity"
     },
-    "Writing practice as often as recommended from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
-    "Writing practice half as often as recommended from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
-    "Writing practice only in the final weeks from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
     "You are here" : {
       "comment" : "Spoken on the learner's current phase"
     },
@@ -2063,7 +2060,6 @@
     },
     "You’ve reached your limit." : {},
     "Your answers" : {},
-    "Your answers are graded by level. A points estimate isn’t available for this test yet." : {},
     "Your daily review is back." : {
       "comment" : "Says the day's review comes again"
     },

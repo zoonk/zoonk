@@ -1,5 +1,6 @@
 import "server-only";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
+import { withoutWrittenPractice } from "../path/graph-areas";
 import { keepWithinAim, sizeLanguageGraph } from "../path/language-size";
 import { listCoursePlaces, splitAtStart } from "../path/passed-lessons";
 import { type PlanGraph, type PlanState } from "../path/plan-state";
@@ -143,7 +144,7 @@ export function shapePlannerInputs<
   const {
     graph: fullGraph,
     hasLater,
-    planned,
+    planned: sizedPlan,
   } = sizeLanguageGraph({
     bands: loaded.bands,
     cefrLevels: loaded.cefrLevels,
@@ -160,6 +161,7 @@ export function shapePlannerInputs<
     state,
   });
 
+  const planned = withoutWrittenPractice({ goal: context.goal, graph: sizedPlan });
   const { ahead, passed } = (hasLater && sides) || { ahead: credited, passed: [] };
 
   const lessons = keepPastBasicsBands({

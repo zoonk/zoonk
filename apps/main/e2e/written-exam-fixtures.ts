@@ -27,8 +27,10 @@ const SHORT_OTHER_TITLE = "Accountability of public agents";
 
 /** The bank holds two 30-line prompts, and a start may admit either. */
 export const SHORT_TITLES = new RegExp(`^(${SHORT_TITLE}|${SHORT_OTHER_TITLE})$`, "u");
-/** In an exam's last days, a goal that practises written answers on "final weeks" brings one each week. */
-const DAYS_TO_EXAM = 2;
+/** A plan asks for a written answer close to the exam, though not in its last days, once 15 lessons are studied. */
+const DAYS_TO_EXAM = 10;
+const DAYS_STUDYING = 60;
+const LESSONS_STUDIED = 15;
 
 const SUPPORT_SENTENCES = 20;
 
@@ -108,10 +110,13 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
     }),
   ]);
 
+  const today = toUTCMidnight(new Date()).getTime();
+
   const goal = await goalFixture({
+    createdAt: new Date(today - DAYS_STUDYING * MS_PER_DAY),
     examBlueprintId: blueprint.id,
     kind: "exam",
-    targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
+    targetDate: new Date(today + DAYS_TO_EXAM * MS_PER_DAY),
     timezone: "UTC",
     title: "Pass the CGU exam",
     userId: user.id,
@@ -127,7 +132,7 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
     planFixture({
       goalId: goal.id,
       graph,
-      settings: { writtenCadence: "finalWeeks", writtenSkillIds: [skill.id] },
+      settings: { mocks: { cadence: "off" }, writtenSkillIds: [skill.id] },
     }),
     learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id }),
   ]);
@@ -138,19 +143,21 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
 
   // One stage finished and one left, so the written question comes between the two.
   await Promise.all([
-    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, status: "done" }),
+    ...Array.from({ length: LESSONS_STUDIED }, (_, position) =>
+      planItemFixture({ planId: plan.id, position, skillId: skill.id, status: "done" }),
+    ),
     planItemFixture({
       facts: { firstLessonKey },
       kind: "practice",
       planId: plan.id,
-      position: 1,
+      position: LESSONS_STUDIED,
       status: "done",
       titleSnapshot: "",
     }),
     planItemFixture({
       lessonId: lesson.id,
       planId: plan.id,
-      position: 2,
+      position: LESSONS_STUDIED + 1,
       skillId: skill.id,
       stageId: 2,
     }),
@@ -158,7 +165,7 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
       facts: { firstLessonKey: `lesson:${lesson.id}` },
       kind: "boss",
       planId: plan.id,
-      position: 3,
+      position: LESSONS_STUDIED + 2,
       stageId: 2,
       titleSnapshot: "",
     }),

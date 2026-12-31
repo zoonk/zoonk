@@ -42,9 +42,11 @@ function addSkills({
   const asked = goalKind === "language" ? { asked: true } : {};
   const named = new Set(skills.map((skill) => skill.skillId));
 
-  // One the plan already names can be a topic it passed over, which the learner now asks for.
+  // One the plan already names can be a topic it has no lessons on, which the learner now asks for.
   const current = state.graph.skills.map((skill) =>
-    named.has(skill.skillId) ? { ...skill, ...asked } : skill,
+    named.has(skill.skillId)
+      ? { ...skill, ...asked, ...(goalKind === "exam" && skill.outcome && { asked: true }) }
+      : skill,
   );
 
   const graphSkills = skills

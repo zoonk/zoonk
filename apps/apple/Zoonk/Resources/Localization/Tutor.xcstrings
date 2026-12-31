@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Write one any time, each draft graded." : {
+      "comment" : "On a card that opens an exam's written test: the learner can write an answer to it whenever they want."
+    },
     "“%@”" : {
       "comment" : "The goal the learner said, quoted"
     },
@@ -368,9 +371,6 @@
     },
     "Practiced every %lld lessons in your plan, each draft graded." : {
       "comment" : "Describes how often essay practice comes in the learner's plan."
-    },
-    "Practiced in the final weeks before the exam, each draft graded." : {
-      "comment" : "Describes when essay practice comes in the learner's plan."
     },
     "Redo" : {
 

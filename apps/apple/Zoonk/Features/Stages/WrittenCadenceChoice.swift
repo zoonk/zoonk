@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Main's `WrittenCadenceChoice`: when the exam's written parts are practiced, on the plan's
-/// settings and on a written part's page. "Only the final weeks" is there once the plan has them.
+/// settings and on a written part's page.
 struct WrittenCadenceChoice: View {
   let practice: GoalPlan.WrittenPractice
   /// The cadence a change still out asked for, shown until it answers.
@@ -27,11 +27,8 @@ struct WrittenCadenceChoice: View {
       },
       shown: Text(verbatim: WrittenCadence(shown).label(practice))
     ) {
-      Text(verbatim: WrittenCadence.recommended(practice)).tag("weekly")
-      Text(verbatim: WrittenCadence.biweekly.label(practice)).tag("biweekly")
-
-      if practice.finalWeeksFrom != nil {
-        Text(verbatim: WrittenCadence.finalWeeks.label(practice)).tag("finalWeeks")
+      ForEach(WrittenCadence.allCases, id: \.self) { cadence in
+        Text(verbatim: cadence.label(practice)).tag(cadence.rawValue)
       }
     }
   }
@@ -40,19 +37,12 @@ struct WrittenCadenceChoice: View {
 /// How often the exam's written parts are practiced, as the API names it: the spaced ones by about
 /// how many lessons apart they come.
 enum WrittenCadence: String, CaseIterable {
+  case finalWeeks
   case weekly
   case biweekly
-  case finalWeeks
 
   init(_ cadence: String) {
-    self = WrittenCadence(rawValue: cadence) ?? .weekly
-  }
-
-  static func recommended(_ practice: GoalPlan.WrittenPractice) -> String {
-    String(
-      localized: "Every \(practice.lessonsBetween.weekly) lessons (recommended)",
-      table: "Plan",
-      comment: "Written practice cadence, the one that improves writing the most")
+    self = WrittenCadence(rawValue: cadence) ?? .finalWeeks
   }
 
   func label(_ practice: GoalPlan.WrittenPractice) -> String {
@@ -66,7 +56,7 @@ enum WrittenCadence: String, CaseIterable {
         localized: "Every \(practice.lessonsBetween.biweekly) lessons", table: "Plan",
         comment: "Written practice cadence")
     case .finalWeeks:
-      String(localized: "Only the final weeks", table: "Plan", comment: "Written practice cadence")
+      String(localized: "Close to the exam", table: "Plan", comment: "Written practice cadence")
     }
   }
 
@@ -75,15 +65,15 @@ enum WrittenCadence: String, CaseIterable {
     switch self {
     case .weekly:
       String(
-        localized: "Writing practice as often as recommended from now on.", table: "Plan",
+        localized: "Writing practice more often from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     case .biweekly:
       String(
-        localized: "Writing practice half as often as recommended from now on.", table: "Plan",
+        localized: "Writing practice now and then from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     case .finalWeeks:
       String(
-        localized: "Writing practice only in the final weeks from now on.", table: "Plan",
+        localized: "Writing practice only close to the exam from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     }
   }

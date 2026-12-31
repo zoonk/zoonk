@@ -31,7 +31,7 @@ const APP_TOOL_USES: Record<GoalTutorAppTool, string> = {
   conversationCall:
     "a short spoken practice call with a character from their current unit, in the language they're learning. When they want to practise speaking, a conversation or an interview.",
   essay:
-    "the page of their exam's written test (an essay, such as the redação): when their plan practices it, each draft graded with the exam's criteria, and changing when. When they want to practise or improve their essay.",
+    "the page of their exam's written test (an essay, such as the redação), where they write an answer whenever they want, each draft graded with the exam's criteria, and choose when their plan asks for one. When they want to practise or improve their essay.",
   homeCountry:
     'saving where they live, which the app uses for their new goals and personal examples, never to change an existing plan. Give `country`, its two-letter code ("PT"). Offer it when they say where they live and it isn\'t `learnerHomeCountry`, or ask the app to remember it; never from their nationality, the language they write in, their time zone or their device.',
   memory:

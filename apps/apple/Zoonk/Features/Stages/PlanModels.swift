@@ -204,10 +204,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
       let decimals: Int?
       let minutes: Int?
       let points: WrittenPartPoints
-      var tasks: [WrittenTaskFact]?
       let questions: Int?
-      /// Nil from a server before it said; then a part measured in points is in points.
-      let scale: WritingScale?
       let share: Double?
       let trend: [Sample]
       let writeActions: [WriteAction]?
@@ -221,11 +218,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
       /// would pick any paper's.
       var nextTaskKey: String? {
         writeActions?.first { $0.availability == .available }?.taskKey
-      }
-
-      /// Whether answers can be estimated in points.
-      var shownScale: WritingScale {
-        scale ?? (points.range != nil || answers.contains { $0.range != nil } ? .points : .levels)
       }
 
       /// When grading is used up for today on every task that waits for no exam choice, the first
@@ -263,9 +255,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     /// `weekly`, `biweekly` or `finalWeeks`.
     let cadence: String
-    /// The final weeks' first day; nil when the plan has no date or is all final weeks, so
-    /// `finalWeeks` isn't offered.
-    let finalWeeksFrom: String?
     /// About how many lessons apart each spaced cadence puts the written tests.
     let lessonsBetween: LessonsBetween
     let parts: [String]

@@ -1,9 +1,11 @@
 import { followsNotice, matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { getSubjectShareFallback } from "../../exams/_utils/subject-share-fallback";
+import { getWrittenSections } from "../../exams/_utils/written-tasks";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listSubjectPlaces } from "../../library/exams/subject-places";
 import { listPlanShares } from "../../library/exams/subject-shares";
-import { getSkillArea } from "../path/graph-areas";
+import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getSkillArea, withoutWrittenPractice } from "../path/graph-areas";
 import { type PlanGraph } from "../path/plan-state";
 
 const MIN_STATED_SHARE = 1 / 2;
@@ -44,6 +46,78 @@ export function getAreaShares({
       subject.areas.map((area) => [area, subject.share / subject.areas.length] as const),
     ),
   );
+}
+
+/**
+ * Candidates who never prepared for a written test already get about two thirds of its points, and
+ * the answers they practice win half of the rest. Knowing what it asks about wins the other half,
+ * next to four fifths of a five-option question's, which a guess leaves to win.
+ */
+const WON_BY_KNOWING = 0.2;
+
+function pointsOf({ count, points }: { count: number; points: number | null }): number {
+  return count * (points ?? 1);
+}
+
+/** What the written tests no lesson teaches add to the areas they ask about. */
+function listWrittenShares({
+  areasOf,
+  structure,
+}: {
+  areasOf: (subject: string) => readonly string[];
+  structure: ExamStructure;
+}): { area: string; share: number }[] {
+  const shares = listPlanShares(structure);
+  const tasks = listWrittenTasks({ structure });
+
+  return structure.subjects.flatMap((subject, index) => {
+    if (areasOf(subject.name).length > 0) {
+      return [];
+    }
+
+    const sections = getWrittenSections({ structure, subject });
+    const own = tasks.filter(({ section }) => sections.includes(section));
+    const total = own.reduce((sum, task) => sum + pointsOf(task), 0);
+    const worth = (shares[index] ?? 0) * WON_BY_KNOWING;
+
+    return own.flatMap((task) => {
+      const areas = (task.subjects ?? []).flatMap((name) => areasOf(name));
+      const share = (worth * pointsOf(task)) / total / areas.length;
+      return areas.map((area) => ({ area, share }));
+    });
+  });
+}
+
+/**
+ * What each area's lessons can win of the final score: the area's own share and, since a written
+ * test has none, a part of what the ones that ask about it count for.
+ */
+export function getLessonShares({
+  graph: full,
+  structure,
+}: {
+  graph: PlanGraph;
+  structure: ExamStructure;
+}): Map<string, number> | null {
+  const graph = withoutWrittenPractice({ goal: { kind: "exam" }, graph: full });
+  const shares = getAreaShares({ graph, structure });
+
+  if (!shares) {
+    return null;
+  }
+
+  const areas = [...shares.keys()];
+  const matches = matchAreasToSubjects({ areas, subjects: structure.subjects });
+  const names = structure.subjects.map(({ name }) => name);
+
+  const areasOf = (name: string) =>
+    areas.filter((area) => matches.get(area) === names.indexOf(name));
+
+  for (const { area, share } of listWrittenShares({ areasOf, structure })) {
+    shares.set(area, (shares.get(area) ?? 0) + share);
+  }
+
+  return shares;
 }
 
 /**

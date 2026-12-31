@@ -1,7 +1,8 @@
 import { normalizeString } from "@zoonk/utils/string";
+import { isWrittenTestName } from "@zoonk/utils/written-test-name";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSectionName, listWrittenTasks } from "../../library/exams/written-tasks";
-import { isWrittenSubject } from "../mocks/written-subject";
+import { isWrittenSubject, namesObjectiveSitting } from "../mocks/written-subject";
 import { namesMatch } from "./name-match";
 
 function subjectNamesSection(
@@ -78,6 +79,33 @@ function listUnlistedTests({
 }
 
 /**
+ * The subjects a written paper belongs to: those it names, by their own name or their part's. When
+ * questions share the paper (ENEM's first day), or it names none, it's the one that says it's a
+ * written test.
+ */
+function listPaperSubjects({
+  isOnly,
+  paper,
+  structure,
+}: {
+  isOnly: boolean;
+  paper: string;
+  structure: ExamStructure;
+}): Subject[] {
+  const named = structure.subjects.filter((subject) => subjectNamesSection(subject, paper));
+
+  if (named.length > 0 && !namesObjectiveSitting({ part: paper, structure })) {
+    return named;
+  }
+
+  const tests = (named.length === 0 && isOnly ? structure.subjects : named).filter(
+    ({ name }) => namesMatch(name, paper) || isWrittenTestName(name),
+  );
+
+  return tests.length > 0 ? tests : named;
+}
+
+/**
  * The written sections that are the subject's own test: named by it or by its own part. A task's
  * `subjects` are what it asks about, so they don't make a section theirs.
  */
@@ -96,13 +124,14 @@ export function getWrittenSections({
   const isOnly = new Set(tasks.map(({ section }) => section)).size === 1;
 
   const sections = tasks
-    .filter(({ paper, provisional, section }) =>
-      provisional && isOnly
-        ? listUnlistedTests({ names: [paper, section, ...essayPapers], structure }).some(
-            ({ name }) => name === subject.name,
-          )
-        : subjectNamesSection(subject, paper),
-    )
+    .filter(({ paper, provisional, section }) => {
+      const owners =
+        provisional && isOnly
+          ? listUnlistedTests({ names: [paper, section, ...essayPapers], structure })
+          : listPaperSubjects({ isOnly, paper, structure });
+
+      return owners.some(({ name }) => name === subject.name);
+    })
     .map(({ section }) => section);
 
   return [...new Set(sections)];

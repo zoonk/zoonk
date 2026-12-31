@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildSyllabus } from "./build-syllabus";
-import { type SyllabusInput, type SyllabusItem } from "./syllabus-input";
-import { findWrittenPart, getSkillSubjects } from "./syllabus-subjects";
+import {
+  type NoticeSubject,
+  type SyllabusInput,
+  type SyllabusItem,
+  type SyllabusSkill,
+} from "./syllabus-input";
+import { getSkillSubjects, matchWrittenParts } from "./syllabus-subjects";
 
 const PT = "Língua Portuguesa";
 
@@ -77,6 +82,17 @@ const notice: SyllabusInput["notice"] = {
   url: "https://example.com/edital.pdf",
 };
 
+const DISCURSIVE = {
+  group: "Prova discursiva (P3)",
+  name: "Prova discursiva",
+  questions: null,
+  share: null,
+  shortName: null,
+  topics: ["Questões discursivas sobre os conhecimentos específicos"],
+  writtenSections: [],
+  writtenTasks: [],
+};
+
 function oldGraphInput(): SyllabusInput {
   return {
     ...EMPTY_INPUT,
@@ -126,6 +142,22 @@ function oldGraphInput(): SyllabusInput {
         topics: [],
       },
     ],
+  };
+}
+
+function oldGraphInputWith({
+  skill,
+  subject,
+}: {
+  skill: SyllabusSkill;
+  subject: NoticeSubject;
+}): SyllabusInput {
+  const input = oldGraphInput();
+
+  return {
+    ...input,
+    notice: input.notice && { ...input.notice, subjects: [...input.notice.subjects, subject] },
+    skills: [...input.skills, skill],
   };
 }
 
@@ -462,29 +494,24 @@ describe(buildSyllabus, () => {
 
   it("puts the plan's area for part of a written test under the subject whose test asks it", () => {
     const discursive = {
-      group: "Prova discursiva (P3)",
-      name: "Prova discursiva",
-      questions: null,
-      share: null,
-      shortName: null,
-      topics: ["Questões discursivas sobre os conhecimentos específicos"],
-      writtenSections: [],
+      ...DISCURSIVE,
       writtenTasks: [
         "questões discursivas sobre conhecimentos específicos, de até 20 linhas",
         "peça técnica sobre conhecimentos específicos, de até 50 linhas",
       ],
     };
 
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      notice: input.notice && { ...input.notice, subjects: [...input.notice.subjects, discursive] },
-      skills: [
-        ...input.skills,
-        { area: "Peça técnica", name: "Redigir uma peça técnica", skillId: "s-peca", topics: [] },
-      ],
-    });
+    const syllabus = buildSyllabus(
+      oldGraphInputWith({
+        skill: {
+          area: "Peça técnica",
+          name: "Redigir uma peça técnica",
+          skillId: "s-peca",
+          topics: [],
+        },
+        subject: discursive,
+      }),
+    );
 
     expect(syllabus.subjects.find((subject) => subject.name === "Prova discursiva")).toMatchObject({
       areas: ["Peça técnica"],
@@ -492,6 +519,45 @@ describe(buildSyllabus, () => {
     });
 
     expect(syllabus.subjects.some((subject) => subject.name === "Peça técnica")).toBe(false);
+  });
+
+  it("shows a written test with nothing to study or missing from the plan", () => {
+    const part = DISCURSIVE.group;
+    const discursive = { ...DISCURSIVE, writtenSections: [part] };
+
+    const answers = {
+      answers: [],
+      points: { max: 40, minimum: null, name: part, range: null, standing: null, tasks: [] },
+      trend: [],
+    };
+
+    const syllabus = buildSyllabus({
+      ...oldGraphInputWith({
+        skill: {
+          area: discursive.name,
+          name: "Responder a questões discursivas",
+          skillId: "s-written",
+          topics: discursive.topics,
+          written: true,
+        },
+        subject: discursive,
+      }),
+      writtenPractice: {
+        cadence: "finalWeeks",
+        finalWeeksFrom: null,
+        lessonsBetween: { biweekly: 30, weekly: 15 },
+        parts: ["Prova discursiva"],
+        subjects: [answers],
+      },
+    });
+
+    expect(syllabus.subjects.find((subject) => subject.name === discursive.name)).toMatchObject({
+      chapters: [],
+      notPlannedReason: null,
+      topics: [{ name: discursive.topics[0], notPlannedReason: null, status: null }],
+      topicsStudied: null,
+      writtenPart: part,
+    });
   });
 
   it("says a notice topic no skill teaches isn't in the plan yet", () => {
@@ -1159,17 +1225,33 @@ describe("a chapter that teaches skills of two subjects", () => {
   });
 });
 
-describe(findWrittenPart, () => {
+describe(matchWrittenParts, () => {
   const essayPart = "Prova de Conhecimentos Específicos e Redação";
   const practice = { subjects: [{ points: { name: essayPart } }] };
 
   it("gives a written part only to the subject whose own test it is, not to another subject of that part", () => {
-    expect(findWrittenPart({ areas: ["Redação"], writtenSections: [essayPart] }, practice)).toBe(
-      essayPart,
-    );
-
     expect(
-      findWrittenPart({ areas: ["Linguagens"], writtenSections: [] }, practice),
-    ).toBeUndefined();
+      matchWrittenParts({
+        drafts: [
+          { areas: ["Linguagens"], writtenSections: [] },
+          { areas: ["Redação"], writtenSections: [essayPart] },
+        ],
+        practice,
+        writtenAreas: new Set(["Redação"]),
+      }),
+    ).toStrictEqual([null, essayPart]);
+  });
+
+  it("gives the plan's own area for a written test the part no subject of the notice has", () => {
+    expect(
+      matchWrittenParts({
+        drafts: [
+          { areas: ["Mechanics"], writtenSections: [] },
+          { areas: ["Extended-response problems"] },
+        ],
+        practice: { subjects: [{ points: { name: "Exam paper" } }] },
+        writtenAreas: new Set(["Extended-response problems"]),
+      }),
+    ).toStrictEqual([null, "Exam paper"]);
   });
 });

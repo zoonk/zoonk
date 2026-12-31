@@ -240,21 +240,26 @@ enum WritingLabels {
     }
   }
 
+  static func lineLimit(_ lines: Int) -> String {
+    String(
+      localized: "Up to \(lines) lines", table: "Essay",
+      comment: "A written question's line limit")
+  }
+
+  static func pointCount(_ points: Double) -> String {
+    String(localized: "\(self.points(points)) points", table: "Essay")
+  }
+
   /// "Up to 30 lines · 30 points · about 1 hr 10 min": the official clock without "about".
   static func facts(_ writing: WritingPrompt, pacing: WritingPacing?) -> [String] {
     var facts: [String] = []
 
     if let lines = writing.lines {
-      facts.append(
-        String(
-          localized: "Up to \(lines) lines", table: "Essay",
-          comment: "A written question's line limit"))
+      facts.append(lineLimit(lines))
     }
 
     if let points = writing.points {
-      facts.append(
-        String(
-          localized: "\(self.points(points)) points", table: "Essay"))
+      facts.append(pointCount(points))
     }
 
     if let pacing {

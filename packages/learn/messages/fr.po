@@ -3477,11 +3477,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "Il te faut un abonnement pour commencer un autre objectif"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "Entraînement dans les dernières semaines avant l’examen, avec une évaluation de chaque version."
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "Rédige une réponse quand tu veux, chaque brouillon est évalué."
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -7494,11 +7494,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "Modifier ton plan"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "Écrire une rédaction"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -11104,24 +11099,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "À partir de maintenant, l’entraînement à l’écrit est deux fois moins fréquent que recommandé."
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "Tu t’exerceras à rédiger de temps en temps à partir de maintenant."
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "À partir de maintenant, entraînement à l’écrit uniquement pendant les dernières semaines."
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "Tu t’exerceras à rédiger uniquement à l’approche de l’examen à partir de maintenant."
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "À partir de maintenant, l’entraînement à l’écrit est aussi fréquent que recommandé."
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "Tu t’exerceras plus souvent à rédiger à partir de maintenant."
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "Seulement les dernières semaines"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "À l’approche de l’examen"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11132,11 +11127,6 @@ msgstr "{count, plural, one {Après # leçon} other {Après # leçons}}"
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "Quand s’entraîner à écrire"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, one {Après # leçon (conseillé)} other {Après # leçons (conseillé)}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13272,12 +13262,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "Sautées"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "Évaluation"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13413,6 +13397,18 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {{done, number} sur # sujet étudié} many {{done, number} sur # sujets étudiés} other {{done, number} sur # sujets étudiés}}"
 
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-question.tsx
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, one {Jusqu’à # ligne} other {Jusqu’à # lignes}}"
+
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points} points"
+
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
@@ -13456,11 +13452,6 @@ msgstr "Premier jet"
 msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "Après les commentaires"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "Tes réponses sont évaluées par niveau. L’estimation du Score n’est pas encore disponible pour ce test."
 
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
@@ -13890,16 +13881,6 @@ msgstr "De retour demain : plus d’évaluation aujourd’hui"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "De retour le {date} : plus d’évaluation aujourd’hui"
-
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {Jusqu’à # ligne} other {Jusqu’à # lignes}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points} points"
 
 #: src/writing/writing-question.tsx
 msgctxt "h5Dspx"

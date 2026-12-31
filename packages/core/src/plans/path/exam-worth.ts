@@ -4,13 +4,6 @@ import { getSkillArea } from "./graph-areas";
 import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 import { scoreAskedTopics } from "./topic-weights";
 
-/**
- * People who never studied for one already get about two thirds of a written test's points, and a
- * fifth of a five-option question's, so it leaves less than half as much to win. The writing the
- * plan has the learner practice wins half of that, and its lessons the rest.
- */
-const WON_BY_WRITING_LESSONS = 0.2;
-
 /** A subject the notice splits into official domains is worth each domain's share of it. */
 function splitDomains(skills: readonly PlanGraphSkill[]) {
   const domains = Map.groupBy(skills, (skill) => skill.domain?.name ?? null);
@@ -33,7 +26,6 @@ export function getExamWorth({
   scoredAreas,
   topicLevels,
   weighted,
-  writtenAreas,
 }: {
   /** With the weights the plan's own graph gave its topics. */
   graph: PlanGraph;
@@ -41,7 +33,6 @@ export function getExamWorth({
   topicLevels: readonly TopicLevel[];
   /** The same topics once each subject's average weight is its share of the exam. */
   weighted: PlanGraph;
-  writtenAreas?: ReadonlySet<string>;
 }): Map<string, number> {
   const scores = scoreAskedTopics({ graph, levels: topicLevels });
 
@@ -52,8 +43,8 @@ export function getExamWorth({
   const areas = Map.groupBy(weighted.skills, (skill) => getSkillArea(skill));
 
   return new Map(
-    [...areas].flatMap(([area, subject]) => {
-      const worth = averageWeight(subject) * (writtenAreas?.has(area) ? WON_BY_WRITING_LESSONS : 1);
+    [...areas.values()].flatMap((subject) => {
+      const worth = averageWeight(subject);
 
       return splitDomains(subject).flatMap(({ share, skills }) => {
         const total = skills.reduce((sum, { skillId }) => sum + (scores.get(skillId) ?? 0), 0);

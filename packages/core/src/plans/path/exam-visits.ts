@@ -68,8 +68,8 @@ function perEffort({ lessons, value }: { lessons: number; value: number }): numb
 
 /**
  * What a topic builds on in its own subject that the learner never opened, the deepest first; asked
- * anew once one opens. Another subject's topics wait for that subject's turns: an essay builds on
- * most of the grammar, and opening it all first would make days of nothing else.
+ * anew once one opens. Another subject's topics wait for that subject's turns: a law's topic can
+ * build on most of another law, and opening it all first would make days of nothing else.
  */
 function createBaseFinder({
   isLeft,

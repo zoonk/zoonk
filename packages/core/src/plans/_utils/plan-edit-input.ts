@@ -4,7 +4,7 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
-import { getSkillArea, getWrittenTestAreas } from "../path/graph-areas";
+import { getSkillArea, getWrittenTestAreas, withoutWrittenPractice } from "../path/graph-areas";
 import { toIsoDate } from "../path/plan-date";
 import { keptWritingArea } from "../path/plan-writing-scope";
 import { listSkillHeadings } from "../path/skill-headings";
@@ -69,7 +69,7 @@ export function toPlanEditInput({
     goalKind: goal.kind,
     language: goal.language,
     ...(state.goal.languageFocus && { languageFocus: state.goal.languageFocus }),
-    skills: state.graph.skills.map((skill) => {
+    skills: withoutWrittenPractice({ goal, graph: state.graph }).skills.map((skill) => {
       const subject = headings.get(skill.skillId);
 
       return {

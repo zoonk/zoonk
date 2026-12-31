@@ -172,10 +172,7 @@ internal fun ColumnScope.SubjectAside(
     subject: PathSyllabusSubject,
     written: WrittenPracticeSubjectsInner? = null,
 ) {
-    // A written test leads with where it stands in points or levels: lessons are a small part of its time.
-    if (written != null) {
-        WrittenStanding(written)
-    }
+    if (written?.points?.range != null) WrittenStanding(written)
 
     if (subject.hasDetails(written)) {
         AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, written == null) }

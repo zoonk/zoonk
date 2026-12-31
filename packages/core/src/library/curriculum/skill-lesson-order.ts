@@ -5,6 +5,7 @@ import { type GoalKind, type PlanItem, db, matching, tables } from "@zoonk/db";
 import { hashKeyed } from "../../plans/_utils/plan-inputs-key";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { getSkillCourses } from "../../plans/_utils/skill-courses";
+import { withoutWrittenPractice } from "../../plans/path/graph-areas";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { listTopicsToOrder } from "../../plans/path/topic-lessons";
@@ -50,7 +51,7 @@ async function listUnorderedSkills({
   only: ReadonlySet<string> | null;
   plan: OrderedPlan;
 }): Promise<string[]> {
-  const graph = parsePlanGraph(plan.graph);
+  const graph = withoutWrittenPractice({ goal: plan.goal, graph: parsePlanGraph(plan.graph) });
 
   // The whole plan's lessons, since the topics that share a chapter divide its lessons between them.
   const lessons = await loadPublicLessons({

@@ -97,7 +97,7 @@ async function reachedStageEnd() {
   return { fight, fixture };
 }
 
-/** An exam goal `studied` lessons in, whose exam has a written test. */
+/** An exam goal `studied` lessons in and three weeks from the exam, which has a written test. */
 async function examGoal(studied: number) {
   const sections = [
     { day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 },
@@ -119,7 +119,11 @@ async function examGoal(studied: number) {
 
   const fixture = await pathGoalFixture({
     chapters: [1, 2, 3].map((part) => ({ lessons: 8, title: `Algebra ${part}` })),
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
+    goal: {
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      targetDate: new Date(PATH_TODAY.getTime() + 21 * MS_PER_DAY),
+    },
   });
 
   const next = pick(

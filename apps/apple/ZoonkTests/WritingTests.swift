@@ -265,7 +265,6 @@ final class WritingResultDecodingTests: XCTestCase {
     XCTAssertEqual(choice.groups, ["Specialty"])
     XCTAssertFalse(choice.all)
     XCTAssertEqual(choice.task, "Long question")
-    XCTAssertEqual(practice.subjects?.first?.shownScale, .levels)
   }
 
   func testAnUnknownKindIsAFailedReadNotAMadeUpGrade() {

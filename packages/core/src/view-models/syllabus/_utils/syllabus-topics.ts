@@ -119,6 +119,11 @@ export function buildTopic({
   const lessons = own.length > 0 ? items.own : items.all;
   const taught = lessons.filter((item) => item.skillId && skillIds.has(item.skillId));
 
+  // Practiced by writing answers: no lesson says how far it is, and it isn't missing either.
+  if (!skipped && teaching.length > 0 && teaching.every((skill) => skill.written)) {
+    return { ...empty, notPlannedReason: null, status: null };
+  }
+
   const toLearn = teaching.filter((skill) => !knownSkillIds.has(skill.skillId));
 
   const reason = getNotPlannedReason({

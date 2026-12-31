@@ -37,15 +37,39 @@ export function listAreas(skills: readonly SyllabusSkill[]): string[] {
   return [...new Set(skills.map((skill) => skill.area).filter((area) => area.length > 0))];
 }
 
-export function findWrittenPart(
-  draft: Pick<SubjectDraft, "areas" | "writtenSections">,
-  practice: { subjects?: readonly { points: { name: string } }[] } | null | undefined,
-) {
+/**
+ * The written test each subject is sat as or asked in, in the subjects' order. A subject that only
+ * holds a written test's topics takes the one test no other subject has.
+ */
+export function matchWrittenParts({
+  drafts,
+  practice,
+  writtenAreas,
+}: {
+  drafts: readonly Pick<SubjectDraft, "areas" | "writtenSections">[];
+  practice: { subjects?: readonly { points: { name: string } }[] } | null | undefined;
+  /** The areas no lesson teaches. */
+  writtenAreas: ReadonlySet<string>;
+}): (string | null)[] {
   const parts = practice?.subjects?.map(({ points }) => points.name) ?? [];
 
-  const named = parts.find((part) => draft.writtenSections?.includes(part));
+  const named = drafts.map(
+    ({ areas, writtenSections }) =>
+      parts.find((part) => writtenSections?.includes(part)) ??
+      parts.find((part) => areas.includes(part)) ??
+      null,
+  );
 
-  return named ?? parts.find((part) => draft.areas.includes(part));
+  const [left, ...others] = parts.filter((part) => !named.includes(part));
+
+  const unnamed = drafts.filter(
+    ({ areas }, index) =>
+      named[index] === null && areas.length > 0 && areas.every((area) => writtenAreas.has(area)),
+  );
+
+  return left && others.length === 0 && unnamed.length === 1
+    ? named.map((part, index) => (drafts[index] === unnamed[0] ? left : part))
+    : named;
 }
 
 function toModule(area: string): SubjectDraft {

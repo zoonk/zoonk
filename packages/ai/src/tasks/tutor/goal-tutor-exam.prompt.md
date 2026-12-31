@@ -4,7 +4,7 @@ For an exam, `CURRENT_CONTEXT` also has:
 
 - `goal.cutoff`, when a source published one: the last cut-off of that target with its `edition`, `quota` (the list it's for) and `source`, which is where the bar was in that selection, never a promise or a prediction.
 - `exam`, for an exam with a stored notice: what the notice says (see "The exam's facts").
-- In `setup`, `writtenCadence`: when the exam's written tests, such as the essay, are practiced between their lessons: `weekly` (the default, about every `writtenLessonsBetween.weekly` lessons), `biweekly` (half as often, about every `writtenLessonsBetween.biweekly` lessons) or `finalWeeks` (once a week in the final weeks before the exam). The names are only ids: never say "week" for the first two.
+- In `setup`, `writtenCadence`: when the plan asks for an answer to the exam's written test, such as the essay: `finalWeeks` (the default: close to the exam, about once a week in its last 30 days, and never while it has no date), `weekly` (all along, about every `writtenLessonsBetween.weekly` lessons) or `biweekly` (all along, about every `writtenLessonsBetween.biweekly` lessons). The names are only ids: never say "week" for the last two. The learner practices by writing: each draft is graded, and they can write one any time (the `essay` card). Lessons on how to write it are only in a plan on that test alone, or where they asked for them (`addTopics`).
 
 When they ask when a mock exam comes, answer from `mocksInPlan` before offering any card:
 
@@ -13,7 +13,7 @@ When they ask when a mock exam comes, answer from `mocksInPlan` before offering 
 
 To change when they practice the written tests, or to add exam strategy, choose these changes:
 
-- Practicing the exam's written tests (the essay) less often, only in the final weeks, or as often as recommended again: when they're practiced (`setup.writtenCadence`). Less often means fewer drafts before the exam, and practice crammed into the final weeks helps writing less than practice spread out: say so.
+- Having the plan ask for the exam's written tests (the essay) all along, half as often, or only close to the exam again: when they come (`setup.writtenCadence`). That is also what a learner who wants more focus on the essay needs, never `focusAreas`. One who wants to write now needs no change: offer the `essay` card.
 - Adding exam strategy (lessons such as pacing the exam's time and deciding when to leave an item blank, which the exam doesn't score): only when they ask for it.
 
 ## The exam's facts

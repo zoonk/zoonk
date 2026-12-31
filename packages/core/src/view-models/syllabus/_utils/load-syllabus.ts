@@ -15,7 +15,7 @@ import {
 } from "../../../library/exams/words/learner-exam";
 import { readPlanItemFacts } from "../../../plans/_utils/plan-item-facts";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
-import { getSkillArea } from "../../../plans/path/graph-areas";
+import { getSkillArea, withoutWrittenPractice } from "../../../plans/path/graph-areas";
 import { type PathItem } from "../../../plans/path/path-item";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
@@ -56,13 +56,22 @@ function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem 
   };
 }
 
-function toSkills(graph: PlanGraph): SyllabusSkill[] {
+function toSkills({
+  goal,
+  graph,
+}: {
+  goal: Pick<Goal, "kind">;
+  graph: PlanGraph;
+}): SyllabusSkill[] {
+  const taught = new Set(withoutWrittenPractice({ goal, graph }).skills);
+
   return graph.skills.map((skill) => ({
     area: getSkillArea(skill),
     ...(skill.extra && { extra: true }),
     name: skill.name,
     skillId: skill.skillId,
     topics: skill.topics ?? [],
+    ...(!taught.has(skill) && { written: true }),
   }));
 }
 
@@ -115,13 +124,13 @@ async function readSyllabusPlan(
   return plan && { ...plan, items: plan.items.map(toSyllabusItem) };
 }
 
-export async function loadSyllabusMembership(goal: Pick<Goal, "id">) {
+export async function loadSyllabusMembership(goal: Pick<Goal, "id" | "kind">) {
   const plan = await readSyllabusPlan(goal);
 
   return (
     plan && {
       items: plan.items,
-      skills: toSkills(parsePlanGraph(plan.graph)),
+      skills: toSkills({ goal, graph: parsePlanGraph(plan.graph) }),
       skippedAreas: parsePlanSettings(plan.settings).skippedAreas,
     }
   );
@@ -203,7 +212,7 @@ export async function loadSyllabusInput(
     knownSkillIds: listKnownSkills({ events: claimEvents, passedOver }),
     notice,
     pastBasicsSkillIds,
-    skills: toSkills(graph),
+    skills: toSkills({ goal, graph }),
     skippedAreas: settings.skippedAreas,
     skippedBaseIds,
     writtenPractice,
@@ -228,6 +237,6 @@ export async function loadSkillSubjects(
   return getSkillSubjects({
     areaCourses: await loadAreaCourses(graph),
     notice,
-    skills: toSkills(graph).filter((skill) => !skill.extra),
+    skills: toSkills({ goal, graph }).filter((skill) => !skill.extra),
   });
 }
