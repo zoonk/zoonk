@@ -11132,6 +11132,11 @@ msgid "How it’s calculated"
 msgstr "Nasıl hesaplanır"
 
 #: src/preparation/preparation-details.tsx
+msgctxt "Z8d9iu"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better."
+msgstr "Her branş, sınavdaki ağırlığı oranında hesaba katılır. O branşta daha çok çalışıp soruları daha iyi cevapladıkça hazırlık puanın yükselir."
+
+#: src/preparation/preparation-details.tsx
 msgctxt "lRXqZz"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
 msgstr "Her branş, sınavda taşıdığı ağırlık kadar hesaba katılır. O branşta çalıştıkça ve daha çok doğru cevap verdikçe oranı artar; tüm konuları bir kez tekrar edene kadar %75’in altında kalır."

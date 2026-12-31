@@ -11132,6 +11132,11 @@ msgid "How it’s calculated"
 msgstr "計算方法"
 
 #: src/preparation/preparation-details.tsx
+msgctxt "Z8d9iu"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better."
+msgstr "各科目は、試験での配点に応じて準備状況に反映されます。学習を進め、問題に正しく答えるほど数値が上がります。"
+
+#: src/preparation/preparation-details.tsx
 msgctxt "lRXqZz"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
 msgstr "試験での配点に応じて、各科目の割合が決まります。その数値は、その科目を学習し、正解を重ねるほど上がりますが、すべてのトピックを一度復習するまでは75％未満のままです。"

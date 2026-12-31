@@ -2246,7 +2246,8 @@
     },
     "Easier chapters first?" : {
       "comment" : "Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard"
-    }
+    },
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {}
   },
   "version" : "1.0"
 }

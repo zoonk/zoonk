@@ -42,7 +42,7 @@ class PlanScreensUnknownValuesTest {
         val shown = ShownWords(compose)
 
         fun words(progress: GoalProgress) =
-            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), next = null, emptyList(), {}, {}) }
+            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), next = null, onOpenLearn = {}) }
 
         val known = progress()
         val plain = words(known)

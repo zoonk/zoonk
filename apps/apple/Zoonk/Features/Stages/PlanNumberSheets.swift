@@ -6,9 +6,6 @@ struct PlanStandingSheet: View {
   @Environment(LearnStore.self) private var home
   @Environment(PlanStore.self) private var store
 
-  /// Core keeps an exam's study progress under this share until its first mock exam or full review.
-  private static let untestedLimit = 0.75
-
   let goalID: String
   let completed: (lessons: GoalPlan.Numbers, share: Double)?
   /// Closes the sheet, then opens what a row leads to.
@@ -17,20 +14,18 @@ struct PlanStandingSheet: View {
   var body: some View {
     let preparation = store.standing(goalId: goalID).value?.preparation
     let syllabus = store.syllabus(goalId: goalID).value
+    let subjects = syllabus?.subjects ?? []
+    let lead = completed == nil ? preparation?.leadScore(subjects: subjects) : nil
 
     DetailsSheet(title: title) {
       if let completed {
         ShareReadout(share: completed.share, text: goalProgressPercent(completed.share))
+      } else if let lead {
+        ExamScoreSection(
+          lead: lead, projection: preparation?.writtenProjection, subjects: subjects,
+          openSubject: { leave(.route(.subject(subjectKey: $0))) })
       } else if let preparation {
-        if preparation.hasScore {
-          ExamScoreSection(
-            preparation: preparation, subjects: syllabus?.subjects ?? [],
-            openSubject: { leave(.route(.subject(subjectKey: $0))) })
-        } else {
-          ShareReadout(
-            share: preparation.value, text: preparation.value.formatted(.share()),
-            limit: preparation.components.mocks.holdsBackPreparation ? Self.untestedLimit : nil)
-        }
+        ShareReadout(share: preparation.value, text: preparation.value.formatted(.share()))
       }
 
       if let next {
@@ -40,7 +35,9 @@ struct PlanStandingSheet: View {
       Section {
         DisclosureGroup {
           PreparationParts(
-            share: completed == nil && preparation?.hasScore == true ? preparation?.value : nil,
+            objective: completed == nil && preparation?.writtenProjection?.combined != nil
+              ? preparation?.objectiveScore : nil,
+            share: lead == nil ? nil : preparation?.value,
             counts: studyCounts(syllabus, preparation), forExam: completed == nil,
             parts: preparation?.components)
 
@@ -60,10 +57,13 @@ struct PlanStandingSheet: View {
     .loads(home.learn, refreshable: false)
   }
 
-  /// What Learn leads with, once it's this goal's.
+  /// The stop Learn leads with in this goal; none when it leads with something else, such as the
+  /// exam's day, or with lessons nobody has outlined yet.
   private var next: GoalStop? {
-    guard let view = home.view, view.goal.id == goalID else { return nil }
-    return view.sessionNext.upNext
+    guard let view = home.view, view.goal.id == goalID, view.shownCover == .stop,
+      let stop = view.coverStop, stop.kind != .lesson || stop.lessonId != nil
+    else { return nil }
+    return stop
   }
 
   /// Main's `getStudyCounts`: a goal's lessons, or the topics the exam's Plan counts. An exam whose
@@ -92,6 +92,10 @@ struct PlanStandingSheet: View {
       Text(
         "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
         tableName: "Plan", comment: "How the goal's progress number is worked out")
+    } else if preparation?.components.mocks.holdsBackPreparation == false {
+      Text(
+        "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better.",
+        tableName: "Plan")
     } else if preparation?.components.mocks.kind == "fullReviews" {
       Text(
         "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
@@ -113,18 +117,13 @@ struct PlanStandingSheet: View {
 private struct ShareReadout: View {
   let share: Double
   let text: String
-  var limit: Double?
 
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         BigQuantity(text, style: .momentReadout)
 
-        Meter(value: share, fill: .success)
-          .overlay {
-            if let limit { MeterTick(share: limit) }
-          }
-          .accessibilityHidden(true)
+        Meter(value: share, fill: .success).accessibilityHidden(true)
       }
       .padding(.vertical, 4)
       .accessibilityElement(children: .combine)
@@ -161,6 +160,8 @@ private struct NextStopSection: View {
 /// nothing to show yet has no row.
 private struct PreparationParts: View {
   @Environment(\.stacksContent) private var stacked
+  /// What the total adds up, beside the written tests' own rows.
+  let objective: ScorePart?
   /// The preparation itself, where the sheet leads with the score.
   let share: Double?
   let counts: StudyCounts?
@@ -168,6 +169,10 @@ private struct PreparationParts: View {
   let parts: GoalStanding.Preparation.Parts?
 
   var body: some View {
+    if let objective {
+      row(Text(objective.name), value: Text(verbatim: objective.text))
+    }
+
     if let share {
       row(
         Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan"),

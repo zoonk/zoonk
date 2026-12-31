@@ -1,18 +1,19 @@
 import "server-only";
-import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
-import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { getUpNext } from "@zoonk/learn/session/set-stops";
+import { getLearn } from "@zoonk/core/view-models/learn/get-learn";
 import { getStudyTimeZone } from "../learner/learner-clock";
 
-/** The open goal's next stop, the one Learn leads with; null when nothing can be studied now. */
+/**
+ * The stop Learn leads with in the open goal. Null when it leads with something else, such as the
+ * exam's day, or with lessons nobody has outlined yet.
+ */
 export async function readNextStop(): Promise<GoalStop | null> {
-  const goalId = await getActiveGoalId();
+  const result = await getLearn({ timeZone: await getStudyTimeZone() });
 
-  if (!goalId) {
+  if (result.status !== "ready" || result.learn.cover !== "stop") {
     return null;
   }
 
-  const result = await getGoalNext({ goalId, timeZone: await getStudyTimeZone() });
-  return result.status === "ready" ? getUpNext(result.next) : null;
+  const { next } = result.learn;
+  return next?.kind === "lesson" && !next.lessonId ? null : next;
 }

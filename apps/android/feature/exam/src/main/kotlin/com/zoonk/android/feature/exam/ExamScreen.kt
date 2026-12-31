@@ -42,6 +42,8 @@ import com.zoonk.android.feature.mock.MockEntryButton
 import com.zoonk.android.feature.mock.mockEntryRoute
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPaperSection
+import com.zoonk.android.feature.stages.examStanding
+import com.zoonk.android.feature.stages.nextStop
 import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -103,7 +105,9 @@ internal fun GoalExam(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     TrackBarEdge(listState)
-    val refresh: () -> Unit = { listOf(exam, mocks).forEach { scope.launch { it.refresh() } } }
+    val refresh: () -> Unit = {
+        listOf(exam, mocks, app.plans.progress[goalId], app.plans.syllabus[goalId]).forEach { scope.launch { it.refresh() } }
+    }
     val loaded = state.value
     var landed by rememberSaveable { mutableStateOf(section == null) }
     LaunchedEffect(loaded != null) {
@@ -195,6 +199,13 @@ private fun ExamPage(
     listState: LazyListState,
 ) {
     val sheets = rememberExamSheets()
+    val progress by app.plans.progress[exam.goalId].collectShown()
+    val syllabus by app.plans.syllabus[exam.goalId].collectShown()
+    val next = app.home.nextStop(exam.goalId)
+    val preparation: (@Composable () -> Unit)? =
+        examStanding(exam.goalId, progress.value, syllabus.value)?.let { standing ->
+            { ExamPreparationRow(standing, next, syllabus.value?.subjects.orEmpty(), navigator, sheets.preparation) }
+        }
     // The day before, on the day and after it, the exam leads the page and the mock exams are one row.
     val entry = exam.isLastDays && options?.options?.isNotEmpty() == true
     val mocks: (@Composable () -> Unit)? =
@@ -206,7 +217,7 @@ private fun ExamPage(
     val aside: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
             if (!exam.isLastDays) ExamSubjects(exam)
-            ExamAboutRows(exam, sheets, mocks)
+            ExamAboutRows(exam, preparation, sheets, mocks)
         }
     }
 

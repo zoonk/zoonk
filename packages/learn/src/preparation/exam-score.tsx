@@ -26,70 +26,107 @@ type WrittenPart = WrittenProjection["parts"][number];
 const PERCENT = 100;
 const UNMEASURED = "–";
 
-type ScorePart = Pick<WrittenPart, "decimals" | "max" | "range"> & {
-  /** Opens where the part is practiced. */
-  href: string | null;
+type Range = { high: number; low: number };
+
+type ScorePart = Pick<WrittenPart, "decimals" | "max"> & {
   name: string;
+  range: Range;
   scale?: WrittenProjection["objectiveScale"];
   /** The exam's written test, which has its own minimum. */
-  written: WrittenPart | null;
+  written?: WrittenPart;
 };
 
-/** A written part goes by its subject's name, as the page behind the sheet lists it. */
-function useScoreParts({
-  subjectHref,
-  subjects,
-}: {
-  subjectHref: (key: string) => string;
-  subjects: SyllabusSectionView["subjects"];
-}) {
+type Subjects = SyllabusSectionView["subjects"];
+
+/** A written part goes by its subject's name, as the exam's page lists it. */
+function findSubject({ part, subjects }: { part: WrittenPart; subjects: Subjects }) {
+  return subjects.find(({ writtenPart }) => writtenPart === part.name);
+}
+
+function getPartName(props: { part: WrittenPart; subjects: Subjects }): string {
+  const subject = findSubject(props);
+  return subject ? (subject.shortName ?? subject.name) : props.part.name;
+}
+
+/** The objective test's likely score, which the sheet's details list when the total leads. */
+export function useObjectiveScore({ writtenProjection: projection }: Preparation) {
   const t = useExtracted();
 
-  return ({
-    estimatesScore,
-    projection,
-  }: {
-    estimatesScore: Preparation["estimatesScore"];
-    projection: WrittenProjection;
-  }): ScorePart[] => {
-    const written = projection.parts.map((part): ScorePart => {
-      const subject = subjects.find(({ writtenPart }) => writtenPart === part.name);
-
-      return {
-        decimals: part.decimals,
-        href: subject ? subjectHref(subject.key) : null,
-        max: part.max,
-        name: subject ? (subject.shortName ?? subject.name) : part.name,
-        range: part.range,
-        written: part,
-      };
-    });
-
-    if (estimatesScore === false && !projection.objective) {
-      return written;
+  return (
+    projection?.objective && {
+      max: projection.objectiveMax,
+      name: t("Objective test"),
+      range: projection.objective,
+      scale: projection.objectiveScale,
     }
+  );
+}
 
-    return [
-      {
-        href: null,
-        max: projection.objectiveMax,
-        name: t("Objective test"),
-        range: projection.objective,
-        scale: projection.objectiveScale,
-        written: null,
-      },
-      ...written,
-    ];
-  };
+/**
+ * What the learner would likely score: the total once every part has points, else the first part that
+ * does. Null until one does.
+ */
+export function useLeadScore({
+  preparation,
+  subjects,
+}: {
+  preparation: Preparation;
+  subjects: Subjects;
+}): ScorePart | null {
+  const t = useExtracted();
+  const objective = useObjectiveScore(preparation);
+  const { estimatedScore, writtenProjection: projection } = preparation;
+  const name = t("Estimated score");
+
+  if (!projection) {
+    return (
+      estimatedScore && { max: null, name, range: estimatedScore, scale: estimatedScore.scale }
+    );
+  }
+
+  if (projection.combined && projection.max !== null) {
+    return { decimals: 0, max: projection.max, name, range: projection.combined };
+  }
+
+  const part = projection.parts.find(({ range }) => range !== null);
+
+  return (
+    objective ??
+    (part?.range
+      ? {
+          decimals: part.decimals,
+          max: part.max,
+          name: getPartName({ part, subjects }),
+          range: part.range,
+          written: part,
+        }
+      : null)
+  );
+}
+
+/** A score in one line, "21–37 of 90", always a range so it never reads as a promise. */
+export function useScoreText() {
+  const t = useExtracted();
+  const formatRange = useFormatPointsRange();
+  const formatScore = useFormatScore();
+  const scoreRange = useScoreRange();
+
+  return ({ decimals, max, range, scale }: Omit<ScorePart, "name">): string =>
+    max === null
+      ? scoreRange({ ...range, scale: scale ?? "irt" })
+      : t("{range} of {max}", {
+          max: formatScore(max),
+          range: formatRange(range, { decimals, kind: "estimate" }),
+        });
 }
 
 /** Where the scale ends, which a percent has without the exam giving one. */
-function getScaleEnd({ max, scale }: ScorePart): number | null {
+function getScaleEnd({ max, scale }: Pick<ScorePart, "max" | "scale">): number | null {
   return scale === "percent" && max === null ? PERCENT : max;
 }
 
-/** The sheet's one big number: the total once every part has points, else the first part that does. */
-function LeadScore({ part }: { part: ScorePart & { range: NonNullable<ScorePart["range"]> } }) {
+/** The sheet's one big number. */
+function LeadScore({ part }: { part: ScorePart }) {
   const scoreRange = useScoreRange();
   const { decimals, max, name, range, scale, written } = part;
   const end = getScaleEnd(part);
@@ -116,111 +153,68 @@ function LeadScore({ part }: { part: ScorePart & { range: NonNullable<ScorePart[
   );
 }
 
-function PartValue({ decimals, max, range, scale, written }: ScorePart) {
+/** An exam's written test the big number leaves out or adds up, which opens where it's practiced. */
+function WrittenRow({
+  part,
+  subjectHref,
+  subjects,
+}: {
+  part: WrittenPart;
+  subjectHref: (key: string) => string;
+  subjects: Subjects;
+}) {
   const t = useExtracted();
-  const formatRange = useFormatPointsRange();
-  const formatScore = useFormatScore();
-  const scoreRange = useScoreRange();
+  const scoreText = useScoreText();
+  const subject = findSubject({ part, subjects });
+  const { range } = part;
 
-  if (!range) {
-    return (
-      <>
-        <span aria-hidden="true">{UNMEASURED}</span>
-        <span className="sr-only">{t("Not measured yet")}</span>
-      </>
-    );
-  }
-
-  return max === null
-    ? scoreRange({ ...range, scale: scale ?? "irt" })
-    : t("{range} of {max}", {
-        max: formatScore(max),
-        range: formatRange(range, { decimals, kind: written ? "estimate" : undefined }),
-      });
-}
-
-function PartRow({ part }: { part: ScorePart }) {
   const content = (
     <ListRowBody>
       <ListRowContent>
-        <ListRowTitle>{part.name}</ListRowTitle>
-        {part.written && <WrittenStandingLine part={part.written} />}
+        <ListRowTitle>{getPartName({ part, subjects })}</ListRowTitle>
+        <WrittenStandingLine part={part} />
       </ListRowContent>
       <ListRowTrailing>
-        <PartValue {...part} />
+        {range ? (
+          scoreText({ decimals: part.decimals, max: part.max, range })
+        ) : (
+          <>
+            <span aria-hidden="true">{UNMEASURED}</span>
+            <span className="sr-only">{t("Not measured yet")}</span>
+          </>
+        )}
       </ListRowTrailing>
     </ListRowBody>
   );
 
-  return part.href ? (
-    <ListRowLink href={part.href}>{content}</ListRowLink>
+  return subject ? (
+    <ListRowLink href={subjectHref(subject.key)}>{content}</ListRowLink>
   ) : (
     <ListRow>{content}</ListRow>
   );
 }
 
-function isMeasured(
-  part: ScorePart,
-): part is ScorePart & { range: NonNullable<ScorePart["range"]> } {
-  return part.range !== null;
-}
-
-/** Whether any part of the exam has a score yet, so there's one to show. */
-export function hasExamScore({ estimatedScore, writtenProjection }: Preparation): boolean {
-  return writtenProjection
-    ? writtenProjection.objective !== null ||
-        writtenProjection.parts.some(({ range }) => range !== null)
-    : estimatedScore !== null;
-}
-
-/**
- * What the learner would likely score: one big range, never 0 for a part nobody measured, and the
- * parts it leaves out as rows under it.
- */
+/** The likely score, and under it the written tests that aren't the big number itself. */
 export function ExamScore({
-  preparation: { estimatedScore, estimatesScore, writtenProjection: projection },
-  ...pages
+  lead,
+  projection,
+  subjectHref,
+  subjects,
 }: {
-  preparation: Preparation;
+  lead: ScorePart;
+  projection: Preparation["writtenProjection"];
   subjectHref: (key: string) => string;
-  subjects: SyllabusSectionView["subjects"];
+  subjects: Subjects;
 }) {
-  const t = useExtracted();
-  const listParts = useScoreParts(pages);
-  const estimated = { href: null, name: t("Estimated score"), written: null };
-
-  if (!projection) {
-    const { scale } = estimatedScore ?? {};
-
-    return (
-      estimatedScore && (
-        <LeadScore part={{ ...estimated, max: null, range: estimatedScore, scale }} />
-      )
-    );
-  }
-
-  const parts = listParts({ estimatesScore, projection });
-
-  const total =
-    projection.combined && projection.max !== null
-      ? { ...estimated, decimals: 0, max: projection.max, range: projection.combined }
-      : null;
-
-  const lead = total ?? parts.find((part) => isMeasured(part));
-
-  if (!lead) {
-    return null;
-  }
-
-  const rest = parts.filter((part) => part !== lead);
+  const written = projection?.parts.filter((part) => part !== lead.written) ?? [];
 
   return (
     <div className="flex flex-col gap-3" data-slot="exam-score">
       <LeadScore part={lead} />
-      {rest.length > 0 && (
+      {written.length > 0 && (
         <ListGroup>
-          {rest.map((part) => (
-            <PartRow key={part.name} part={part} />
+          {written.map((part) => (
+            <WrittenRow key={part.name} part={part} subjectHref={subjectHref} subjects={subjects} />
           ))}
         </ListGroup>
       )}

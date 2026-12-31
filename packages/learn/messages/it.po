@@ -11132,6 +11132,11 @@ msgid "How it’s calculated"
 msgstr "Scopri come si calcola"
 
 #: src/preparation/preparation-details.tsx
+msgctxt "Z8d9iu"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better."
+msgstr "Ogni materia conta in base al suo peso nell’esame. Il suo punteggio aumenta man mano che la studi e rispondi meglio."
+
+#: src/preparation/preparation-details.tsx
 msgctxt "lRXqZz"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
 msgstr "Ogni materia pesa quanto vale all’esame. Il suo punteggio aumenta man mano che la studi e rispondi meglio, e resta sotto il 75% finché non ripassi una volta ogni argomento."

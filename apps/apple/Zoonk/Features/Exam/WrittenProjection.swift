@@ -61,89 +61,99 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
   var parts: [WrittenPartPoints]
 }
 
-/// What the learner would likely score (main's `ExamScore`): one big range, never 0 for a part
-/// nobody measured, and the parts it leaves out as rows under it.
-struct ExamScoreSection: View {
-  let preparation: GoalStanding.Preparation
-  /// The exam's subjects, by whose names its written tests go.
-  let subjects: [SyllabusSubject]
-  let openSubject: (_ key: String) -> Void
-
-  var body: some View {
-    let lead = lead
-
-    Section {
-      // Its bar already closes it: a rule right under would be a second line.
-      if let lead { LeadScore(part: lead).listRowSeparator(.hidden, edges: .bottom) }
-
-      ForEach(parts.filter { $0.id != lead?.id }) { part in
-        if let key = part.subjectKey {
-          Button {
-            openSubject(key)
-          } label: {
-            PartRow(part: part).disclosureChevron()
-          }
-        } else {
-          PartRow(part: part)
-        }
-      }
-    }
-  }
-
-  /// The total once every part has points, else the first part that does.
-  private var lead: ScorePart? {
-    let estimated = String(localized: "Estimated score", table: "Plan")
-
-    guard let projection = preparation.writtenProjection else {
-      return preparation.estimatedScore.map {
-        ScorePart(
-          id: "score", name: estimated, range: WritingRange(high: $0.high, low: $0.low),
-          scale: $0.scale)
-      }
-    }
-
-    if let combined = projection.combined, let max = projection.max {
-      return ScorePart(id: "score", name: estimated, range: combined, max: max, decimals: 0)
-    }
-
-    return parts.first { $0.range != nil }
-  }
-
-  private var parts: [ScorePart] {
-    guard let projection = preparation.writtenProjection else { return [] }
-
-    let written = projection.parts.enumerated().map { index, part in
-      let subject = subjects.first { $0.writtenPart == part.name }
-      return ScorePart(
-        id: "written-\(index)", name: subject?.shortName ?? part.name, range: part.range,
-        max: part.max, decimals: part.decimals, written: part, subjectKey: subject?.key)
-    }
-
-    guard preparation.estimatesScore != false || projection.objective != nil else {
-      return written
-    }
-
-    let objective = ScorePart(
-      id: "objective", name: String(localized: "Objective test", table: "Plan"),
-      range: projection.objective, max: projection.objectiveMax, scale: projection.objectiveScale)
-    return [objective] + written
-  }
-}
-
-private struct ScorePart: Identifiable {
-  let id: String
+/// A part of the exam with a likely score, or the whole of it.
+struct ScorePart {
   let name: String
-  let range: WritingRange?
+  let range: WritingRange
   var max: Double?
   var scale: String?
   var decimals: Int?
   /// The exam's written test, which has its own minimum.
   var written: WrittenPartPoints?
-  /// The subject whose page the part is practiced on.
-  var subjectKey: String?
 
   /// Where the scale ends, which a percent has without the exam giving one.
   var scaleEnd: Double? { max ?? (scale == "percent" ? 100 : nil) }
+
+  /// "21–37 of 90", always a range so it never reads as a promise.
+  var text: String {
+    guard let max else {
+      return PlanScore.range(low: range.low, high: range.high, scale: scale)
+    }
+    return WritingLabels.range(range, of: max, decimals: decimals, headline: true)
+  }
+}
+
+extension [SyllabusSubject] {
+  /// A written part goes by its subject's name, as the exam's page lists it.
+  fileprivate func subject(of part: WrittenPartPoints) -> SyllabusSubject? {
+    first { $0.writtenPart == part.name }
+  }
+}
+
+extension GoalStanding.Preparation {
+  /// The objective test's likely score, which the sheet's details list when the total leads.
+  var objectiveScore: ScorePart? {
+    guard let projection = writtenProjection, let range = projection.objective else { return nil }
+    return ScorePart(
+      name: String(localized: "Objective test", table: "Plan"), range: range,
+      max: projection.objectiveMax, scale: projection.objectiveScale)
+  }
+
+  /// What the learner would likely score (main's `useLeadScore`): the total once every part has
+  /// points, else the first part that does. Nil until one does.
+  func leadScore(subjects: [SyllabusSubject]) -> ScorePart? {
+    let estimated = String(localized: "Estimated score", table: "Plan")
+
+    guard let projection = writtenProjection else {
+      return estimatedScore.map {
+        ScorePart(
+          name: estimated, range: WritingRange(high: $0.high, low: $0.low), scale: $0.scale)
+      }
+    }
+
+    if let combined = projection.combined, let max = projection.max {
+      return ScorePart(name: estimated, range: combined, max: max, decimals: 0)
+    }
+
+    return objectiveScore
+      ?? projection.parts.lazy.compactMap { part in
+        part.range.map {
+          ScorePart(
+            name: subjects.subject(of: part)?.shortName ?? part.name, range: $0, max: part.max,
+            decimals: part.decimals, written: part)
+        }
+      }.first
+  }
+}
+
+/// The likely score, and under it the written tests that aren't the big number itself (main's
+/// `ExamScore`).
+struct ExamScoreSection: View {
+  let lead: ScorePart
+  let projection: WrittenProjection?
+  let subjects: [SyllabusSubject]
+  let openSubject: (_ key: String) -> Void
+
+  var body: some View {
+    let written = projection?.parts.filter { $0 != lead.written } ?? []
+
+    Section {
+      // Its bar already closes it: a rule right under would be a second line.
+      LeadScore(part: lead).listRowSeparator(.hidden, edges: .bottom)
+
+      ForEach(written, id: \.name) { part in
+        if let subject = subjects.subject(of: part) {
+          Button {
+            openSubject(subject.key)
+          } label: {
+            WrittenRow(name: subject.shortName, part: part).disclosureChevron()
+          }
+        } else {
+          WrittenRow(name: part.name, part: part)
+        }
+      }
+    }
+  }
 }
 
 private struct LeadScore: View {
@@ -153,16 +163,14 @@ private struct LeadScore: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(part.name).typeStyle(.rowTitle)
 
-      if let range = part.range {
-        if let max = part.max {
-          PointsReadout(range: range, max: max, decimals: part.decimals)
-        } else {
-          BigQuantity(PlanScore.range(low: range.low, high: range.high, scale: part.scale))
-        }
+      if let max = part.max {
+        PointsReadout(range: part.range, max: max, decimals: part.decimals)
+      } else {
+        BigQuantity(part.text)
+      }
 
-        if let end = part.scaleEnd {
-          RangeBar(range: range, max: end, minimum: part.written?.minimumPoints)
-        }
+      if let end = part.scaleEnd {
+        RangeBar(range: part.range, max: end, minimum: part.written?.minimumPoints)
       }
 
       if let written = part.written {
@@ -174,14 +182,17 @@ private struct LeadScore: View {
   }
 }
 
-private struct PartRow: View {
-  let part: ScorePart
+private struct WrittenRow: View {
+  let name: String
+  let part: WrittenPartPoints
 
   var body: some View {
     LabeledContent {
       Group {
         if let range = part.range {
-          Text(verbatim: value(range))
+          Text(
+            verbatim: ScorePart(name: name, range: range, max: part.max, decimals: part.decimals)
+              .text)
         } else {
           Text(verbatim: "–")
             .accessibilityLabel(Text("Not measured yet", tableName: "Plan"))
@@ -191,21 +202,11 @@ private struct PartRow: View {
       .foregroundStyle(.mutedForeground)
     } label: {
       VStack(alignment: .leading, spacing: 2) {
-        Text(part.name).typeStyle(.rowTitle).foregroundStyle(Color(.foreground))
-        if let written = part.written {
-          WrittenStandingLine(part: written).typeStyle(.note)
-        }
+        Text(name).typeStyle(.rowTitle).foregroundStyle(Color(.foreground))
+        WrittenStandingLine(part: part).typeStyle(.note)
       }
     }
     .accessibilityElement(children: .combine)
-  }
-
-  private func value(_ range: WritingRange) -> String {
-    guard let max = part.max else {
-      return PlanScore.range(low: range.low, high: range.high, scale: part.scale)
-    }
-    return WritingLabels.range(
-      range, of: max, decimals: part.decimals, headline: part.written != nil)
   }
 }
 

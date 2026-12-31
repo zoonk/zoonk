@@ -2,12 +2,12 @@
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Meter, MeterFill, MeterTick } from "@zoonk/ui/components/meter";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
-import { ExamScore, hasExamScore } from "./exam-score";
+import { ExamScore, useLeadScore } from "./exam-score";
 import { NextStopRow } from "./next-stop-row";
 import { getPlanTopics } from "./study-counts";
 import {
@@ -19,27 +19,13 @@ import {
 } from "./use-preparation-parts";
 import { useScoreSource } from "./use-score-source";
 
-/** Core keeps an exam's study progress under this share until its first mock exam or full review. */
-const UNTESTED_LIMIT = 0.75;
-
-function ShareReadout({
-  limit = null,
-  share,
-  value,
-}: {
-  limit?: number | null;
-  share: number;
-  value: string;
-}) {
+function ShareReadout({ share, value }: { share: number; value: string }) {
   return (
     <div className="flex flex-col gap-2" data-slot="share-readout">
       <BigQuantity>{value}</BigQuantity>
-      <div className="relative">
-        <Meter>
-          <MeterFill className="bg-success" share={share} />
-        </Meter>
-        {limit !== null && <MeterTick share={limit} />}
-      </div>
+      <Meter>
+        <MeterFill className="bg-success" share={share} />
+      </Meter>
     </div>
   );
 }
@@ -97,9 +83,18 @@ function NumberDetails({
   );
 }
 
-/** A learner without mock exams reads the review their day names "Review", never a mock. */
+/**
+ * Core keeps each subject under 75% until the exam's first mock, or first review of every topic for a
+ * learner without mock exams, so only they read about it.
+ */
 function useExamNote({ components: { mocks } }: Preparation) {
   const t = useExtracted();
+
+  if (mocks.taken > 0 || mocks.kind === "weeklyChallenges") {
+    return t(
+      "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better.",
+    );
+  }
 
   return mocks.kind === "fullReviews"
     ? t(
@@ -125,29 +120,26 @@ export function ExamPreparationDetails({
   const formatShare = useFormatShare();
   const source = useScoreSource(preparation);
   const note = useExamNote(preparation);
-  const { mocks } = preparation.components;
-  const isScored = hasExamScore(preparation);
+  const subjects = syllabus?.subjects ?? [];
+  const lead = useLeadScore({ preparation, subjects });
 
   const parts = useExamParts({
     preparation,
-    showsShare: isScored,
+    showsShare: lead !== null,
     topics: syllabus && getPlanTopics(syllabus),
   });
 
   return (
     <NumberDetails next={next} notes={[source, note]} parts={parts}>
-      {isScored ? (
+      {lead ? (
         <ExamScore
-          preparation={preparation}
+          lead={lead}
+          projection={preparation.writtenProjection}
           subjectHref={subjectHref}
-          subjects={syllabus?.subjects ?? []}
+          subjects={subjects}
         />
       ) : (
-        <ShareReadout
-          limit={mocks.kind !== "weeklyChallenges" && mocks.taken === 0 ? UNTESTED_LIMIT : null}
-          share={preparation.value}
-          value={formatShare(preparation.value)}
-        />
+        <ShareReadout share={preparation.value} value={formatShare(preparation.value)} />
       )}
     </NumberDetails>
   );

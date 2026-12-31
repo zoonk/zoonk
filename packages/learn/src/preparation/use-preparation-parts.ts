@@ -4,6 +4,7 @@ import { type PathProgressView } from "@zoonk/core/view-models/progress/get-prog
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatShare } from "../_utils/percent";
+import { useObjectiveScore, useScoreText } from "./exam-score";
 import { type StudyCount, type getPlanTopics, getStudyCounts } from "./study-counts";
 
 export type Preparation = NonNullable<PathProgressView["preparation"]>;
@@ -67,10 +68,17 @@ export function useExamParts({
   const formatShare = useFormatShare();
   const countParts = useCountParts();
   const rightAnswersPart = useRightAnswersPart();
+  const objective = useObjectiveScore(preparation);
+  const scoreText = useScoreText();
+  const isTotal = Boolean(preparation.writtenProjection?.combined);
 
   const share = { key: "share", label: t("Study progress"), value: formatShare(preparation.value) };
 
   return [
+    // What the total adds up, beside the written tests' own rows.
+    ...(isTotal && objective
+      ? [{ key: "objective", label: objective.name, value: scoreText(objective) }]
+      : []),
     ...(showsShare ? [share] : []),
     ...countParts(getStudyCounts({ coverage: preparation.components.coverage, topics })),
     ...rightAnswersPart(preparation),

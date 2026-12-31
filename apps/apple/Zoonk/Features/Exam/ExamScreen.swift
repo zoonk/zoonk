@@ -246,6 +246,9 @@ struct ExamList: View {
     let formatRow = !exam.format.isEmpty && !exam.isLastDays
 
     let preparation = plan.standing(goalId: exam.goalId).value?.preparation
+    // The number its sheet leads with.
+    let lead = preparation?.leadScore(
+      subjects: plan.syllabus(goalId: exam.goalId).value?.subjects ?? [])
     if preparation != nil || mocksRow || formatRow || ExamScoringSheet.has(exam) {
       Section {
         if let preparation {
@@ -254,7 +257,8 @@ struct ExamList: View {
               localized: "Your preparation", table: "Plan",
               comment: "Title of the exam preparation sheet"),
             systemImage: "gauge.with.needle",
-            trailing: Text(preparation.value, format: .share())
+            trailing: lead.map { Text(verbatim: $0.text) }
+              ?? Text(preparation.value, format: .share())
           ) { sheet = .preparation }
         }
         if mocksRow {

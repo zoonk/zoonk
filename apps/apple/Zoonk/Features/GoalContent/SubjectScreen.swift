@@ -150,7 +150,7 @@ private struct SubjectContent: View {
         .frame(maxWidth: .infinity, minHeight: 44)
       } else if let written {
         WriteNowButton(
-          goalId: goal.id, taskKey: written.unfinished?.taskKey,
+          goalId: goal.id, taskKey: written.unfinished?.taskKey ?? written.nextTaskKey,
           continues: written.unfinished != nil, failed: $writeFailed
         )
         .keyboardShortcut(.defaultAction)

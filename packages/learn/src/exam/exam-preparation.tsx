@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 import { ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
 import { useFormatShare } from "../_utils/percent";
+import { useLeadScore, useScoreText } from "../preparation/exam-score";
 import { ExamPreparationDetails } from "../preparation/preparation-details";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { useExamScreen } from "./exam-context";
@@ -18,8 +19,8 @@ export type ExamPreparationView = {
 };
 
 /**
- * How ready the learner is, which the exam's own weights and their answers decide, and the score it
- * points to. The goal's number is another measure: how much of the plan is done.
+ * How ready the learner is, by the number its sheet leads with: their likely score, or until there is
+ * one, how prepared they are. The goal's number is another measure: how much of the plan is done.
  */
 export function ExamPreparation({
   syllabus,
@@ -30,7 +31,9 @@ export function ExamPreparation({
 }) {
   const t = useExtracted();
   const formatShare = useFormatShare();
+  const scoreText = useScoreText();
   const { hrefs } = useExamScreen();
+  const lead = useLeadScore({ preparation, subjects: syllabus?.subjects ?? [] });
 
   return (
     <SheetRow
@@ -40,7 +43,7 @@ export function ExamPreparation({
         </ListRowIcon>
       }
       title={t("Your preparation")}
-      trailing={formatShare(preparation.value)}
+      trailing={lead ? scoreText(lead) : formatShare(preparation.value)}
     >
       <ExamPreparationDetails
         next={next}
