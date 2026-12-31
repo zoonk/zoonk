@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism, homedir, totalmem } from "node:os";
-import { basename, join } from "node:path";
-import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
+import { basename, dirname, join } from "node:path";
+import { MS_PER_HOUR, MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
 import { type QueueRecord, readQueueRecords, usualSeconds } from "./load-queue.mts";
 import {
@@ -33,6 +33,15 @@ const STEPS_BACK_FOR_SECONDS = 1200;
 
 const defaultDirectory = join(homedir(), ".cache", "zoonk", "queue");
 export const queueDirectory = process.env.ZOONK_QUEUE_DIR ?? defaultDirectory;
+
+export const releaseMark = join(dirname(queueDirectory), "release-first");
+const RELEASE_HOURS = 3;
+
+/** `pnpm release:first` leaves the mark. It expires, so a release that stops halfway holds nobody up for good. */
+export function isReleaseFirst(): boolean {
+  const mark = statSync(releaseMark, { throwIfNoEntry: false });
+  return mark !== undefined && Date.now() - mark.mtimeMs < RELEASE_HOURS * MS_PER_HOUR;
+}
 
 const logDirectory =
   process.env.ZOONK_QUEUE_LOG_DIR ??
@@ -89,14 +98,14 @@ const secondsOf = ({ name }: Ticket) => Number(name.split("-")[2] ?? Infinity);
 
 const roundTenth = (value: number) => Math.round(value * ROUND) / ROUND;
 
-function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string }): never {
+function stopForGitHub({ reason, workflow }: { reason: string; workflow: string }): never {
   const branch =
     spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim() ||
     "<branch>";
 
   process.stderr.write(
     [
-      `The machine is busy (${ahead} jobs ahead), so this whole suite runs on GitHub instead.`,
+      `The machine is busy (${reason}), so this whole suite runs on GitHub instead.`,
       `If a pull request is already open for ${branch}, pushing already runs this check automatically.`,
       `Otherwise commit, push and run \`gh workflow run ${workflow} --ref ${branch}\`, then follow it with \`gh run list --branch ${branch}\`.`,
       "A narrowed run (a file, a filter, a task list) still runs here.",
@@ -218,8 +227,9 @@ export async function waitForTurn({
     state.beside = neighbors.filter(({ startedAt }) => startedAt !== false).length;
 
     return (
-      neighbors.length < queueSlots ||
-      (neighbors.length < mostJobs && fits(neighbors.map((ticket) => toJob(ticket))))
+      !isReleaseFirst() &&
+      (neighbors.length < queueSlots ||
+        (neighbors.length < mostJobs && fits(neighbors.map((ticket) => toJob(ticket)))))
     );
   }
 
@@ -246,14 +256,21 @@ export async function waitForTurn({
   process.once("exit", release);
   const ahead = line.getAhead()?.length ?? 0;
 
-  if (github && ahead >= queueSlots) {
+  const releaseFirst = isReleaseFirst();
+
+  if (github && (releaseFirst || ahead >= queueSlots)) {
     recordQueueEvent({ at: new Date().toISOString(), command, deferred: github, waitedSec: 0 });
 
     release();
-    stopForGitHub({ ahead, workflow: github });
+    stopForGitHub({
+      reason: releaseFirst ? "a release goes first" : `${ahead} jobs ahead`,
+      workflow: github,
+    });
   }
 
-  if (ahead >= queueSlots) {
+  if (releaseFirst) {
+    process.stderr.write("Waiting for a turn: a release goes first on this machine.\n");
+  } else if (ahead >= queueSlots) {
     process.stderr.write(
       `Waiting for a turn: ${ahead} jobs ahead. ${queueSlots} always run at once, more while the machine has memory for them.\n`,
     );

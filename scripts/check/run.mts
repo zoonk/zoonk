@@ -2,6 +2,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { waitForTurn } from "../dev/queue.mts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const SECOND = 1000;
@@ -112,6 +113,9 @@ function editedFiles(): Map<string, string> {
       ]),
   );
 }
+
+const turn = await waitForTurn();
+Object.assign(process.env, turn?.environment);
 
 const before = editedFiles();
 const failed = await runFixes();

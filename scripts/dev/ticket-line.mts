@@ -144,6 +144,8 @@ export function joinLine({ directory, label }: { directory: string; label?: stri
 
   return {
     getAhead: () => getPlace()?.ahead,
+    isSomeoneWaiting: () =>
+      getPlace()?.behind.some(({ startedAt }) => startedAt === false) ?? false,
     leave(): void {
       clearInterval(heartbeat);
       rmSync(pathOf(state.ticket), { force: true });
