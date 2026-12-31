@@ -23,7 +23,7 @@ import { detectResearchTopic } from "./research-topic";
 import { findSharedExamSources, getSharedExamToken, lookUpSharedExamFacts } from "./shared-exam";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
 import { ensureExamWords } from "./steps/exam-words-steps";
-import { findExamBlueprintStep } from "./steps/find-exam-blueprint-step";
+import { findExamBlueprintStep, findExamOfNoticeStep } from "./steps/find-exam-blueprint-step";
 import {
   linkGoalToBlueprintStep,
   refreshFollowerSummariesStep,
@@ -238,6 +238,20 @@ async function readExam({
 }): Promise<ResearchResult> {
   const { analytics, goal, uploads } = context;
   const { board, notDownloaded, sourceIds } = await findExamSources({ context, identity });
+  const [noticeId] = sourceIds;
+
+  const sameNotice =
+    noticeId && !blueprintId && uploads.length === 0
+      ? await findExamOfNoticeStep({
+          contentCountry: goal.contentCountry,
+          request: identity,
+          sourceId: noticeId,
+        })
+      : null;
+
+  if (sameNotice) {
+    return finishExam({ analytics, examBlueprintId: sameNotice, goal, isShared: true });
+  }
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
   // reach providers that train on prompts.

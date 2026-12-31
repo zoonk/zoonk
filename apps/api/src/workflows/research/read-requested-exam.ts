@@ -4,15 +4,23 @@ import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { readExamBlueprint } from "./read-exam-blueprint";
 import { findSharedExamSources, getSharedExamToken } from "./shared-exam";
-import { findExamBlueprintStep, findNamedExamStep } from "./steps/find-exam-blueprint-step";
+import {
+  findExamBlueprintStep,
+  findExamOfNoticeStep,
+  findNamedExamStep,
+} from "./steps/find-exam-blueprint-step";
 import { planRequestedExamStep } from "./steps/plan-research-step";
 
 /** What staff say about an exam nobody studies for yet. */
 type RequestedExam = { country: string; language: string; name: string; noticeUrl: string | null };
 
+function getContentCountry({ country }: RequestedExam): string | null {
+  return country === ANY_COUNTRY ? null : country;
+}
+
 function findExam({ plan, request }: { plan: ExamResearchPlan; request: RequestedExam }) {
   return findExamBlueprintStep({
-    contentCountry: request.country === ANY_COUNTRY ? null : request.country,
+    contentCountry: getContentCountry(request),
     identity: {
       board: plan.board,
       country: plan.country,
@@ -70,6 +78,21 @@ export async function readRequestedExam({
     noticeUrl: request.noticeUrl,
     plan,
   });
+
+  const [noticeId] = sourceIds;
+
+  const sameNotice =
+    noticeId && !latest.blueprintId
+      ? await findExamOfNoticeStep({
+          contentCountry: getContentCountry(request),
+          request: latest.identity,
+          sourceId: noticeId,
+        })
+      : null;
+
+  if (sameNotice) {
+    return sameNotice;
+  }
 
   const saved = await readExamBlueprint({
     analytics,

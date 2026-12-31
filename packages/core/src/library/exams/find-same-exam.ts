@@ -207,3 +207,30 @@ export async function findSameExam({
 
   return keepLinkedCopy({ blueprint, linkedBlueprintId });
 }
+
+/**
+ * The stored exam read from this notice under another name, which a search by name can miss. One
+ * notice can hold several jobs, each an exam of its own.
+ */
+export async function findExamOfNotice({
+  contentCountry,
+  request,
+  sourceId,
+}: {
+  contentCountry: string | null;
+  request: ExamRequest;
+  sourceId: string;
+}): Promise<ExamBlueprint | null> {
+  const candidates = await db.query.examBlueprints.findMany({
+    where: {
+      ...(contentCountry ? { country: { in: [contentCountry, ANY_COUNTRY] } } : {}),
+      language: request.language,
+      ownerId: { isNull: true },
+      sourceId,
+      visibility: "public",
+    },
+  });
+
+  const match = await decideExamIdentity({ candidates, request });
+  return candidates.find((candidate) => candidate.id === match?.id) ?? null;
+}

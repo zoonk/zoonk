@@ -225,6 +225,15 @@ async function examGoal() {
   return { goal, user };
 }
 
+/** Another learner's goal, once a first learner's research has read and stored the notice. */
+async function goalAfterResearchedNotice() {
+  const [first, second] = await Promise.all([examGoal(), examGoal()]);
+  const { plan } = await replayTcdfResearch();
+  const stored = await researchWorkflow({ goalId: first.goal.id });
+
+  return { goal: second.goal, plan, stored };
+}
+
 function askedMostFirst({ name, topics }: { name: string; topics: string[] }) {
   return {
     basis: "questões de 2020 a 2025",
@@ -1095,6 +1104,36 @@ describe(researchWorkflow, () => {
     });
 
     expect(extractExamBlueprint).toHaveBeenCalledOnce();
+  });
+
+  it("reads a notice once for learners whose research words the exam's name differently", async () => {
+    const { goal, plan, stored } = await goalAfterResearchedNotice();
+
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(
+      taskResult({ ...plan, name: `Seleção ${randomUUID()}`, searchTerms: [] }),
+    );
+
+    vi.mocked(decideExamIdentity).mockImplementation(async ({ candidates }) => {
+      const same = candidates.find((candidate) => candidate.name === plan.name);
+      return same ? { id: same.id, probability: 0.9 } : null;
+    });
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual(stored);
+    expect(extractExamBlueprint).toHaveBeenCalledOnce();
+  });
+
+  it("reads a notice again for another job in it", async () => {
+    const { goal, plan, stored } = await goalAfterResearchedNotice();
+
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(
+      taskResult({ ...plan, role: "Auditor de Controle Externo" }),
+    );
+
+    const other = await researchWorkflow({ goalId: goal.id });
+
+    expect(other).toMatchObject({ status: "ready" });
+    expect(other).not.toStrictEqual(stored);
+    expect(extractExamBlueprint).toHaveBeenCalledTimes(2);
   });
 
   it("looks up the position's last cut-off once a year for everyone aiming at it", async () => {
