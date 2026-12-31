@@ -201,7 +201,7 @@ function findImportantClasses(paths: string[]) {
   const classes = new Set<string>();
 
   for (const file of new Set(paths.flatMap((path) => listCode(path)))) {
-    const text = readFileSync(file, "utf8");
+    const text = readText(file);
 
     for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
       if (isBalanced(word)) {
@@ -275,6 +275,7 @@ export function findSheetSources(paths: {
   };
 }
 
+/** Empty for a file that's gone: a list written by the last build still names what was deleted since. */
 function readText(file: string) {
   try {
     return readFileSync(file, "utf8");
