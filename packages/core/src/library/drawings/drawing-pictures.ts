@@ -2,6 +2,7 @@ import "server-only";
 import { type IconNeed, normalizeIconName, toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { screenPicturesSchema } from "./drawn-contract";
 import { type LoadPicture } from "./page/sheet";
 import { type RecordedDrawing } from "./program/record-drawing";
@@ -50,7 +51,10 @@ export type FoundPictures = {
 };
 
 async function readPicture(url: string): Promise<Buffer> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  // The seed's are files in Main, by an address that only names the file.
+  const response = await fetch(new URL(url, MAIN_URL), {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
 
   if (!response.ok) {
     throw new Error(`The icon library answered ${String(response.status)} for a picture`);

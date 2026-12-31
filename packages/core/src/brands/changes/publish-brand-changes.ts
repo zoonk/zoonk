@@ -19,6 +19,7 @@ import { logBrandChange } from "./_utils/log-change";
 import {
   type EditedField,
   type SeenField,
+  type Submission,
   type SubmitRefusal,
   authorScope,
   findChangedSince,
@@ -177,6 +178,18 @@ export async function publishBrandChanges({
     const changes = readChanges(publisher, input);
     return "proposals" in changes ? { ...changes, kept } : changes;
   });
+}
+
+/** The same for an edit somebody's own code already turned into changes, such as a lesson drawn again. */
+export async function publishSubmission({
+  organizationId,
+  submission,
+}: {
+  organizationId: string;
+  submission: Submission;
+}): Promise<PublishResult> {
+  const actor = await getPublisher(organizationId);
+  return publish({ action: "publish", actor }, () => submission);
 }
 
 /** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
