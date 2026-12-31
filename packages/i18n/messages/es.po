@@ -219,10 +219,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {Hay # pregunta escrita en blanco.} many {Hay # respuestas escritas en blanco.} other {Hay # respuestas escritas en blanco.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "¿Necesitas más tiempo? Tu compa puede explicarlo de otra manera."
-
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
 msgid "Maps"
@@ -358,19 +354,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Tomar una foto"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Preguntar a tu compa"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} de {arg2} ({arg3}) a {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Esta pregunta es complicada. Tu compa puede explicarlo de otra manera."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -995,10 +982,6 @@ msgstr "Un ritmo de {count, plural, one {# paso} other {# pasos}} con un pulso c
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
 msgstr "El nombre es el que la persona registró en su cuenta de Zoonk; Zoonk no verifica documentos de identidad."
-
-msgctxt "HcmhP6"
-msgid "Taking your time? {arg1} can explain it another way."
-msgstr "¿Necesitas más tiempo? {arg1} puede explicarlo de otra manera."
 
 #. Asks the learner to confirm the exam's day
 msgctxt "HdOOQV"
@@ -2122,10 +2105,6 @@ msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "Crear una cuenta gratis para hacer preguntas"
 
-msgctxt "aYfqt2"
-msgid "No thanks"
-msgstr "No, gracias"
-
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2354,11 +2333,6 @@ msgstr "Semana siguiente"
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "Actualiza tu pago en el sitio web, donde te suscribiste."
-
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "Esta pregunta es complicada. {arg1} puede explicarlo de otra manera."
 
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
@@ -3284,7 +3258,7 @@ msgctxt "wteAOi"
 msgid "{count, plural, one {{arg1} left today} other {{arg1} left today}}"
 msgstr "{count, plural, one {Queda {arg1} hoy} many {Quedan {arg1} hoy} other {Quedan {arg1} hoy}}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "Preguntarle a {arg1}. {arg2} puede explicarte esto de otra manera."

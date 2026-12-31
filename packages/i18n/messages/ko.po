@@ -219,10 +219,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, other {서술형 문제 #개가 비어 있어요.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "생각할 시간이 더 필요한가요? 짝꿍이 다른 방식으로 설명해 줄 수 있어요."
-
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
 msgid "Maps"
@@ -358,19 +354,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "사진 찍기"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "짝꿍에게 질문하기"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}, {arg2} ({arg3})부터 {arg4} ({arg5})까지"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "이 문제는 좀 어려워요. 짝꿍이 다른 방식으로 설명해 줄 수 있어요."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -995,10 +982,6 @@ msgstr "{count, plural, other {#칸}}으로 된 리듬이며 {arg1}칸마다 박
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
 msgstr "이름은 학습자가 Zoonk 계정에 등록한 이름이에요. Zoonk는 신분증을 확인하지 않아요."
-
-msgctxt "HcmhP6"
-msgid "Taking your time? {arg1} can explain it another way."
-msgstr "생각할 시간이 더 필요한가요? {arg1}(이)가 다른 방식으로 설명해 줄 수 있어요."
 
 #. Asks the learner to confirm the exam's day
 msgctxt "HdOOQV"
@@ -2122,10 +2105,6 @@ msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "무료 계정 만들고 질문하기"
 
-msgctxt "aYfqt2"
-msgid "No thanks"
-msgstr "아니요, 괜찮아요"
-
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2354,11 +2333,6 @@ msgstr "다음 주"
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "구독한 웹사이트에서 결제 정보를 업데이트하세요."
-
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "이 문제는 좀 어려워요. {arg1}(이)가 다른 방식으로 설명해 줄 수 있어요."
 
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
@@ -3284,7 +3258,7 @@ msgctxt "wteAOi"
 msgid "{count, plural, one {{arg1} left today} other {{arg1} left today}}"
 msgstr "{count, plural, other {오늘 {arg1}개 남음}}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "{arg1}에게 물어보기. {arg2}에게 다른 방식의 설명을 들을 수 있어요."

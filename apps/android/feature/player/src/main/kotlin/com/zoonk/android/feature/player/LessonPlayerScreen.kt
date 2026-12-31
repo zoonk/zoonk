@@ -425,16 +425,16 @@ fun LessonPlayer(
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
     var pending by remember(stepId) { mutableStateOf<TutorSuggestion?>(null) }
-    // The screens whose help the learner already opened, which have nothing left to offer there.
-    var helpSeen by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // The screen whose help the learner already opened, which has nothing left to offer there.
+    var helpSeen by rememberSaveable { mutableStateOf<String?>(null) }
     val touches = remember { mutableIntStateOf(0) }
     val paused = rememberStrugglePause(screen?.step.takeIf { deferred == null }, state?.position ?: 0, touches)
     val offersHelp =
-        deferred == null && stepId !in helpSeen && (screen?.isStruggling == true || (paused && screen?.quickCheck == null))
+        deferred == null && stepId != helpSeen && (screen?.isStruggling == true || (paused && screen?.quickCheck == null))
     val ask = { suggestion: TutorSuggestion? ->
         pending = suggestion.takeIf { tutor.canAsk }
         asking = true
-        if (stepId != null) helpSeen = helpSeen + stepId
+        helpSeen = stepId
     }
     val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
