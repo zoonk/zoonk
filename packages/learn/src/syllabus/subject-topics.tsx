@@ -120,14 +120,14 @@ function useStatusText() {
   };
 }
 
-function ChildTopic({ child }: { child: Group["children"][number] }) {
+function ChildTopic({ child, isMarked }: { child: Group["children"][number]; isMarked: boolean }) {
   const statusText = useStatusText();
   const mark = getTopicMark(child.topic);
 
   return (
     <li className={cn("flex gap-3 py-2", CHILD_INDENT[Math.min(child.depth, 3)])}>
       <span className="flex h-5 items-center">
-        <TopicMark mark={mark} small />
+        <TopicMark holdsRoom={isMarked} mark={mark} small />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className={cn("text-sm", mark?.kind === "notPlanned" && "text-muted-foreground")}>
@@ -170,14 +170,17 @@ function getGroupFrequency(group: Group): SyllabusTopic["frequency"] {
   return groupItems(group).some((topic) => topic.frequency === "high") ? "high" : null;
 }
 
-function GroupLine({ group, showFrequency }: { group: Group; showFrequency: boolean }) {
+/** `isMarked` when any topic of the subject has a mark, so each keeps its room. */
+type GroupProps = { group: Group; isMarked: boolean; showFrequency: boolean };
+
+function GroupLine({ group, isMarked, showFrequency }: GroupProps) {
   const statusText = useStatusText();
   const mark = getGroupMark(groupItems(group));
 
   return (
     <>
       <ListRowLeading>
-        <TopicMark mark={mark} />
+        <TopicMark holdsRoom={isMarked} mark={mark} />
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
@@ -199,19 +202,15 @@ function GroupLine({ group, showFrequency }: { group: Group; showFrequency: bool
 
 function TopicGroupRow({
   chapterHref,
-  group,
-  showFrequency,
-}: {
-  chapterHref: ((chapterId: string) => string) | null;
-  group: Group;
-  showFrequency: boolean;
-}) {
+  ...props
+}: GroupProps & { chapterHref: ((chapterId: string) => string) | null }) {
+  const { group, isMarked } = props;
   const chapters = getGroupChapters(group);
 
   if (group.children.length === 0 && chapters.length === 0) {
     return (
       <ListRow>
-        <GroupLine group={group} showFrequency={showFrequency} />
+        <GroupLine {...props} />
       </ListRow>
     );
   }
@@ -219,7 +218,7 @@ function TopicGroupRow({
   return (
     <Collapsible>
       <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-        <GroupLine group={group} showFrequency={showFrequency} />
+        <GroupLine {...props} />
         <FoldChevron />
       </CollapsibleTrigger>
 
@@ -228,7 +227,7 @@ function TopicGroupRow({
           {group.children.length > 0 && (
             <ul className="flex flex-col">
               {group.children.map((child) => (
-                <ChildTopic child={child} key={child.topic.name} />
+                <ChildTopic child={child} isMarked={isMarked} key={child.topic.name} />
               ))}
             </ul>
           )}
@@ -268,6 +267,7 @@ export function SubjectTopics({
   topics: readonly SyllabusTopic[];
 }) {
   const showFrequency = setsApart(topics);
+  const isMarked = topics.some((topic) => topic.status !== null);
 
   return splitByHeading(topics).map((run, index) => (
     <div className="@container/topics flex flex-col gap-2" key={run.heading ?? `topics-${index}`}>
@@ -276,7 +276,12 @@ export function SubjectTopics({
       <ListGroup as="ul" aria-labelledby={run.heading ? getHeadingId(index) : labelledBy}>
         {groupTopics(run.topics).map((group) => (
           <li key={group.topic.name}>
-            <TopicGroupRow chapterHref={chapterHref} group={group} showFrequency={showFrequency} />
+            <TopicGroupRow
+              chapterHref={chapterHref}
+              group={group}
+              isMarked={isMarked}
+              showFrequency={showFrequency}
+            />
           </li>
         ))}
       </ListGroup>
