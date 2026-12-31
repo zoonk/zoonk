@@ -22,6 +22,8 @@ class WaitingGoal(
     val name: String,
     val kind: PathGoal.Kind,
     val needsSetup: Boolean,
+    /** A limit holds lesson 1, but not the lessons that are ready. */
+    val playsReady: Boolean,
     val wait: SetupWait,
     val run: GenerationRun,
     /** Reads the goal again, for a lesson that may have been the learner's last. */
@@ -50,12 +52,14 @@ fun rememberWaitingGoal(
     val lessonOne = followed.lessonOne
     return when {
         view != null -> {
+            val hold = view.guide.lesson.hold
             WaitingGoalRead.Shown(
                 WaitingGoal(
                     goalId,
                     view.goal.displayName,
                     view.goal.kind,
-                    view.required.isNotEmpty(),
+                    needsSetup = view.required.isNotEmpty(),
+                    playsReady = hold?.playsReady == true,
                     setupWait(
                         lessonOne.lesson,
                         planReady = false,

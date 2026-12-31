@@ -123,7 +123,7 @@ internal fun ColumnScope.PlanWait(
 
                     wait is SetupWait.Held -> {
                         val lessons = context.lessons.takeIf { guide.lesson.hold?.playsReady == true }
-                        LessonLimitAction(wait.limit, main, navigate, lessons = lessons)
+                        LessonLimitAction(wait.limit, main, navigate, other = lessons?.let { { PlayLessonNow(it, quiet = true) } })
                     }
 
                     context.lessons != null -> {

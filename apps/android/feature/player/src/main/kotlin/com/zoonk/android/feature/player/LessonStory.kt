@@ -152,6 +152,7 @@ private fun LessonEnd(
     val guestActions = ending.guest && mainAction == null && goal == null
     val readyLesson = (goal?.takeUnless { it.needsSetup }?.wait as? SetupWait.LessonReady)?.lesson
     val held = (goal?.wait as? SetupWait.Held)?.limit?.takeIf { it.hasWayOn }
+    val goOn = @Composable { QuietAction(onClick = exits::close) { Text(stringResource(R.string.steps_continue)) } }
     val guard = rememberPressGuard(readyLesson?.id, arrives = true)
     val back = story.back
     TaskScaffold(
@@ -167,7 +168,7 @@ private fun LessonEnd(
                         }
 
                         held != null -> {
-                            LessonLimitAction(held, main, navigate = exits::replace)
+                            LessonLimitAction(held, main, navigate = exits::replace, other = goOn.takeIf { goal.playsReady })
                         }
 
                         goal != null -> {

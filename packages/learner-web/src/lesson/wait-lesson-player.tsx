@@ -18,6 +18,7 @@ import { SetupStrip } from "@zoonk/learn/onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "@zoonk/learn/onboarding/steps/setup-wait";
 import { getRunStop } from "@zoonk/learn/onboarding/steps/wait-run";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
@@ -146,21 +147,33 @@ function OwnLessonActions({
   place: GoalPlace;
   readyLessonId: string | null;
 }) {
+  const t = useExtracted();
   const hasWayOn = useHasWayOn();
-  const held = useLiveLimit(hold && toLessonLimit(hold));
-  const limit = held && hasWayOn(held) ? held : null;
+  const lessonLimit = useLiveLimit(hold && toLessonLimit(hold));
+  const limit = lessonLimit && hasWayOn(lessonLimit) ? lessonLimit : null;
+  const playsReady = hold?.playsReady === true;
   // Back on this page the finished lesson would start over, so an account made here leads to the goal.
   const signUpHref = useSignUpHref(getGoalPlaceHref(place));
 
-  const pressGuard = usePressGuard(limit ? "held" : (readyLessonId ?? "waiting"), {
-    arrives: true,
-  });
+  const held = playsReady ? "playing" : "held";
+
+  const pressGuard = usePressGuard(limit ? held : (readyLessonId ?? "waiting"), { arrives: true });
 
   return (
     <TaskActionBar {...pressGuard}>
       <TaskActions
         back={back}
-        secondary={limit && needsAccount(limit) && <LogInLink href={signUpHref} />}
+        secondary={
+          limit &&
+          needsAccount(limit) &&
+          (playsReady ? (
+            <Link className={QUIET_ACTION_LINK_CLASS} href={getGoalPlaceHref(place)}>
+              {t("Continue")}
+            </Link>
+          ) : (
+            <LogInLink href={signUpHref} />
+          ))
+        }
       >
         <OwnLessonAction
           limit={limit}

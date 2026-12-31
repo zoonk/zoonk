@@ -863,8 +863,9 @@ private struct TriedInWaitLead: View {
 }
 
 /// "Start" once the learner's own lesson 1 is ready, a limit's way on while one holds it, and
-/// "Continue" until then, which like ✕ goes back where the lesson was opened. A Start that comes in
-/// by itself takes no press made before it showed.
+/// "Continue" until then or beside that way on for a guest who can still play a ready lesson, which
+/// like ✕ goes back where the lesson was opened. A Start that comes in by itself takes no press made
+/// before it showed.
 private struct TriedInWaitAction: View {
   let goalID: String
 
@@ -881,7 +882,13 @@ private struct TriedInWaitAction: View {
 
     Group {
       if let limit, limit.needsAccount || limit.offersSubscription {
-        LimitLogIn(limit: limit)
+        if view?.guide.lesson.hold?.playsReady == true {
+          goOn(ready: nil, needsSetup: needsSetup)
+            .quietAction()
+        } else {
+          LimitLogIn(limit: limit)
+        }
+
         LimitWayOn(limit: limit)
           .buttonStyle(.mainAction)
           .keyboardShortcut(.defaultAction)
