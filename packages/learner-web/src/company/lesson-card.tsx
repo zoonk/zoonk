@@ -95,7 +95,6 @@ export function LeadLessonCard({
   return (
     <Link
       className={cn(PROFILE_CARD_LINK_CLASS, "flex-col gap-3", isAlone && "wide-card")}
-      data-lead=""
       href={getCourseHref({ course, home })}
     >
       {course.cover && <StillPicture isMain={isMain} picture={course.cover} widths={LEAD_WIDTHS} />}
@@ -108,14 +107,14 @@ export function LeadLessonCard({
 const ROW_WIDTHS: Record<number, number> = { 1: 400, 2: 544, 3: 352, 4: 256 };
 const LEAST_WIDTH = 256;
 
-/** A lesson in a list: beside its picture on a phone, under it on a computer unless it's alone there. */
+/** A lesson in a list: beside its picture on a phone, under it on a computer unless it's alone in its row. */
 export function LessonCard({ inRow, ...card }: CardProps & { inRow: number }) {
   const { course, home } = card;
-  const isAlone = inRow === 1;
 
   return (
     <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS, isAlone && "wide-card")}
+      className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS, inRow === 1 && "beside-card")}
+      data-count={inRow}
       href={getCourseHref({ course, home })}
     >
       {course.cover && (

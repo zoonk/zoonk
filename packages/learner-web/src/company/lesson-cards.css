@@ -35,6 +35,10 @@
     gap: 1.25rem;
   }
 
+  .beside-card[data-count="1"] > [data-slot="still-picture"] {
+    width: 33.3333%;
+  }
+
   .beside-card[data-count="2"] > [data-slot="still-picture"] {
     width: 60%;
   }
@@ -43,7 +47,7 @@
     width: 50%;
   }
 
-  /* Alone in its row: the words stand at the picture's foot, inside one card, so no space is left empty. */
+  /* The page's only lesson: the words stand at the picture's foot, inside one card. */
   .wide-card {
     flex-direction: row;
     align-items: flex-end;
@@ -55,14 +59,10 @@
   }
 
   .wide-card > [data-slot="still-picture"] {
-    width: 33.3333%;
+    width: 58.3333%;
     border-width: 0;
     border-inline-end-width: 1px;
     border-radius: 0;
-  }
-
-  .wide-card[data-lead] > [data-slot="still-picture"] {
-    width: 58.3333%;
   }
 
   .wide-card > :last-child {

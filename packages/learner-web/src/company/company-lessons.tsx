@@ -137,9 +137,14 @@ function ProductPart({
   const HowTos = isFirst && whys.length === 0 ? LeadingLessons : LessonGrid;
 
   return (
-    <section aria-label={name ?? undefined} className="flex flex-col gap-8 lg:gap-12">
-      {name && <h2 className="text-section lg:text-2xl lg:leading-8">{name}</h2>}
-      <Whys home={home} lessons={whys} />
+    <section
+      aria-label={name ?? undefined}
+      className={cn("flex flex-col", whys.length > 0 ? "gap-8 lg:gap-12" : "gap-4 lg:gap-5")}
+    >
+      <div className="flex flex-col gap-4 empty:hidden lg:gap-5">
+        {name && <h2 className="text-section lg:text-2xl lg:leading-8">{name}</h2>}
+        <Whys home={home} lessons={whys} />
+      </div>
       {howTos.length > 0 && (
         <div className="flex flex-col gap-4 lg:gap-5">
           <Title className="text-section">
