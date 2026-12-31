@@ -387,13 +387,73 @@
       }
     },
     "At least %lld lines" : {
-      "comment" : "The fewest lines a written question asks for"
+      "comment" : "The fewest lines a written question asks for",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At least %lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At least %lld lines"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "At least %lld words" : {
-      "comment" : "The fewest words a written question asks for"
+      "comment" : "The fewest words a written question asks for",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At least %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At least %lld words"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Up to %lld words" : {
-      "comment" : "A written question's word limit"
+      "comment" : "A written question's word limit",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld words"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -21,6 +21,8 @@ import { type WritingSupplyInput, loadWritingSupply, readWritingPool } from "./w
 const WHOLE_ANSWER_WORD_FLOOR = 30;
 const SHORT_ANSWER_WORD_FLOOR = 10;
 const MINIMUM_WORDS_PER_LINE = 3;
+/** An answer that fits a short word limit is never too short to grade. */
+const MINIMUM_SHARE_OF_WORDS = 1 / 3;
 
 /** @internal */
 export function getWritingPromptId(runId: string, slot: number): string {
@@ -30,9 +32,11 @@ export function getWritingPromptId(runId: string, slot: number): string {
 function getAnswerWordFloor({
   classTest,
   lines,
+  maxWords = null,
 }: {
   classTest: boolean;
   lines: number | null;
+  maxWords?: number | null;
 }): number {
   if (classTest) {
     return SHORT_ANSWER_WORD_FLOOR;
@@ -41,6 +45,9 @@ function getAnswerWordFloor({
   return Math.min(
     WHOLE_ANSWER_WORD_FLOOR,
     (lines ?? WHOLE_ANSWER_WORD_FLOOR) * MINIMUM_WORDS_PER_LINE,
+    maxWords === null
+      ? WHOLE_ANSWER_WORD_FLOOR
+      : Math.max(1, Math.floor(maxWords * MINIMUM_SHARE_OF_WORDS)),
   );
 }
 
@@ -126,6 +133,7 @@ export function promptContent({
     minimumWords: getAnswerWordFloor({
       classTest: !task.minutes && task.key === "class-short-answer",
       lines: task.lines,
+      maxWords: task.maxWords,
     }),
     part: task.section,
     ...(partMinimum && { partMinimum }),

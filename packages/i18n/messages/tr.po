@@ -302,11 +302,6 @@ msgctxt "4kpEa_"
 msgid "Exam day: about {arg1}"
 msgstr "Sınav günü: yaklaşık {arg1} tarihinde"
 
-#. The fewest lines a written question asks for
-msgctxt "4mpJXY"
-msgid "At least {arg1} lines"
-msgstr "En az {arg1} satır"
-
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1} gün çalıştın (son {arg2} ayda)"
@@ -1022,11 +1017,6 @@ msgstr "{arg1} yeniden planında: bu konuyla ilgili bir soruyu yanlış cevaplad
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Store’da yönet"
-
-#. A written question's word limit
-msgctxt "K-n8Mq"
-msgid "Up to {arg1} words"
-msgstr "En fazla {arg1} kelime"
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -2334,11 +2324,6 @@ msgstr "Cevap yüklenmedi"
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1}. Keşfedilecek {count, plural, other {{arg2} yer}} var: {arg3}."
-
-#. The fewest words a written question asks for
-msgctxt "hVdUMH"
-msgid "At least {arg1} words"
-msgstr "En az {arg1} kelime"
 
 #. Learn failed to load
 msgctxt "hZQV4m"

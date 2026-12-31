@@ -302,11 +302,6 @@ msgctxt "4kpEa_"
 msgid "Exam day: about {arg1}"
 msgstr "試験日：約{arg1}"
 
-#. The fewest lines a written question asks for
-msgctxt "4mpJXY"
-msgid "At least {arg1} lines"
-msgstr "{arg1}行以上"
-
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1}日学習（過去{arg2}か月）"
@@ -1022,11 +1017,6 @@ msgstr "間違えた問題があったため、{arg1}を学習計画に戻しま
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Storeで管理する"
-
-#. A written question's word limit
-msgctxt "K-n8Mq"
-msgid "Up to {arg1} words"
-msgstr "最大{arg1}語"
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -2334,11 +2324,6 @@ msgstr "解答を読み込めませんでした"
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1}には{count, plural, other {見て回れる場所が{arg2}か所あります}}：{arg3}。"
-
-#. The fewest words a written question asks for
-msgctxt "hVdUMH"
-msgid "At least {arg1} words"
-msgstr "{arg1}語以上"
 
 #. Learn failed to load
 msgctxt "hZQV4m"

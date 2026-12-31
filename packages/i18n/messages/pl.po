@@ -302,11 +302,6 @@ msgctxt "4kpEa_"
 msgid "Exam day: about {arg1}"
 msgstr "Przybliżony dzień egzaminu: {arg1}"
 
-#. The fewest lines a written question asks for
-msgctxt "4mpJXY"
-msgid "At least {arg1} lines"
-msgstr "Co najmniej {arg1} linijek"
-
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1} dni nauki w ciągu ostatnich {arg2} miesięcy"
@@ -1022,11 +1017,6 @@ msgstr "{arg1} wraca do twojego planu: w odpowiedzi na pytanie z tego tematu b
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Zarządzaj w App Store"
-
-#. A written question's word limit
-msgctxt "K-n8Mq"
-msgid "Up to {arg1} words"
-msgstr "Do {arg1} słów"
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -2334,11 +2324,6 @@ msgstr "Nie udało się wczytać odpowiedzi"
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1}, {count, plural, many {{arg2} miejsc} one {{arg2} miejsce} other {{arg2} miejsca}} do odkrycia: {arg3}."
-
-#. The fewest words a written question asks for
-msgctxt "hVdUMH"
-msgid "At least {arg1} words"
-msgstr "Co najmniej {arg1} słów"
 
 #. Learn failed to load
 msgctxt "hZQV4m"

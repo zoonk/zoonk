@@ -33,31 +33,47 @@ const savedTaskSchema = z.object({
 type ZeroRule = z.infer<typeof zeroRuleSchema>;
 
 /** "Up to 7 lines earns zero" asks for 8. */
-function fewestLinesMarked(zeroing: readonly ZeroRule[]): number | null {
-  const zeroed = zeroing.flatMap(({ kinds, maxLines }) =>
-    kinds?.includes("tooFewLines") && maxLines ? [maxLines] : [],
+function linesPastZero(zeroing: readonly ZeroRule[]): number[] {
+  return zeroing.flatMap(({ kinds, maxLines }) =>
+    kinds?.includes("tooFewLines") && maxLines ? [maxLines + 1] : [],
   );
-
-  return zeroed.length > 0 ? Math.max(...zeroed) + 1 : null;
 }
 
-function toLength({ max, min, unit }: WritingLength): WritingLength | null {
-  const isMisread = max !== null && min !== null && min > max;
-  const length = { max, min: isMisread ? null : min, unit };
+/** The highest minimum counts, and one past the maximum was misread. */
+function toLength({
+  max = null,
+  minimums,
+  unit,
+}: {
+  max?: number | null;
+  minimums: readonly (number | null | undefined)[];
+  unit: WritingLength["unit"];
+}): WritingLength | null {
+  const possible = minimums.flatMap((min) => (min && (max === null || min <= max) ? [min] : []));
+  const min = possible.length > 0 ? Math.max(...possible) : null;
 
-  return length.max === null && length.min === null ? null : length;
+  return max === null && min === null ? null : { max, min, unit };
 }
 
 /** A saved task's length: in lines when the exam counts them, else in words. */
 export function readWritingLength(saved: unknown): WritingLength | null {
   const { grading, lines, maxWords, minLines, minWords } = savedTaskSchema.parse(saved);
-  const words = toLength({ max: maxWords ?? null, min: minWords ?? null, unit: "words" });
+  const words = toLength({ max: maxWords, minimums: [minWords], unit: "words" });
 
   return words && !lines && !minLines
     ? words
     : toLength({
-        max: lines ?? null,
-        min: minLines ?? fewestLinesMarked(grading?.zeroing ?? []),
+        max: lines,
+        minimums: [minLines, ...linesPastZero(grading?.zeroing ?? [])],
         unit: "lines",
       });
+}
+
+/** Whether a prompt written earlier still tells the learner the length its task asks for now. */
+export function hasSameLength({ prompt, task }: { prompt: unknown; task: unknown }): boolean {
+  const [written, asked] = [readWritingLength(prompt), readWritingLength(task)];
+
+  return (
+    written?.unit === asked?.unit && written?.min === asked?.min && written?.max === asked?.max
+  );
 }
