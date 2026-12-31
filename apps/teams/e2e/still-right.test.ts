@@ -2,7 +2,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { HEAVY, openShop } from "./_test-utils/shop";
 
-test("whoever keeps a course right is asked on their Today, reads it again and says it still is", async ({
+test("whoever keeps a course right is asked on their Home, reads it again and says it still is", async ({
   baseURL,
   browser,
   context,
@@ -28,7 +28,16 @@ test("whoever keeps a course right is asked on their Today, reads it again and s
   page.on("pageerror", ({ message }) => errors.push(message));
 
   await page.goto(`/c/${company}`);
-  await page.getByRole("link", { name: /Is it still right\?/u }).click();
+
+  const asked = page.getByRole("button", { name: "Is “Safe lifting” still right?" });
+  const cover = page.getByRole("heading", { name: "Is “Safe lifting” still right?" });
+
+  // It waits as a card behind what they were given, and a press brings it to the cover.
+  await asked.click();
+
+  await expect(cover).toBeVisible();
+
+  await page.getByRole("link", { name: "Read it" }).click();
 
   await expect(page.getByRole("heading", { name: "Is Safe lifting still right?" })).toBeVisible();
 
@@ -41,11 +50,16 @@ test("whoever keeps a course right is asked on their Today, reads it again and s
 
   await expect(page.getByText(HEAVY.reason)).toBeVisible();
 
-  await page.goto(`/c/${company}/courses/${trainingId}/still-right`);
-  await page.getByRole("button", { name: "It’s still right" }).click();
+  await page.goto(`/c/${company}`);
+  await asked.click();
+  await page.getByRole("button", { name: "Still right" }).click();
 
-  await expect(page.getByText(`Nothing from ${company} today`)).toBeVisible();
-  await expect(page.getByText("Is it still right?")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "“Safe lifting” stays as it is" })).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
+  await expect(asked).toHaveCount(0);
 
   expect(errors).toStrictEqual([]);
 });

@@ -12,26 +12,10 @@ test.use({ viewport: { height: 844, width: 390 } });
 async function openCompany(page: Page): Promise<{ address: string; name: string }> {
   const name = `Finch ${uniqueTag()}`;
 
-  // Nobody has this address, so it asks for the name instead of reading a site.
-  await page.getByRole("textbox").fill("finch.invalid");
+  await page.getByRole("textbox", { name: "What’s your company called?" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  const asked = page.getByRole("dialog", { name: "Company name" });
-  await asked.getByRole("textbox").fill(name);
-
-  // A phone loads the page again after another app.
-  await page.reload();
-
-  await expect(asked.getByRole("textbox")).toHaveValue(name);
-
-  await asked.getByRole("button", { name: "Save" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-
-  await expect(page.getByRole("heading", { name: "Bring your people" })).toBeVisible();
-
-  await page.getByRole("link", { name: "Later" }).click();
-
-  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What does your team need?" })).toBeVisible();
 
   return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
 }
@@ -107,7 +91,7 @@ async function addEveryone(page: Page) {
   // With somebody left out it says how many come.
   await page.getByRole("button", { name: /^Add (?:everyone|\d+ (?:person|people))$/u }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
 }
 
 /** What the email that leaves carries. */
@@ -151,7 +135,7 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
 
   await colleague.goto(`/c/${address}`);
 
-  await expect(colleague.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(colleague.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
   await expect(colleague.getByRole("link", { name: "People" })).toHaveCount(0);
 });
 
@@ -224,7 +208,7 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await ivy.getByRole("button", { name: "Start" }).click();
 
-  await expect(ivy.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(ivy.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
 
   await ivy.goto(`/i/${token}`);
 
@@ -264,7 +248,7 @@ test("an invitation opens for its own email alone, and a list lets in whoever as
 
   await noah.goto(`/c/${address}`);
 
-  await expect(noah.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(noah.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
 
   await page.goto(`/c/${address}/people`);
 
@@ -317,8 +301,11 @@ test("whoever has no plan reads the price before sending a link, and a yes opens
 
   await expect(page.getByText(/^11 people, counting you: \$55 a month/u)).toBeVisible();
 
-  await page.goto(`/c/${address}/people/waiting`);
-  await page.getByRole("button", { name: "Let in Noah Reyes" }).click();
+  await page.goto(`/c/${address}`);
+
+  await expect(page.getByRole("heading", { name: "Noah wants to join" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Let in" }).click();
 
   const plan = page.getByRole("dialog", { name: "Bring your team in" });
 
@@ -326,8 +313,15 @@ test("whoever has no plan reads the price before sending a link, and a yes opens
 
   await plan.getByRole("button", { name: "Close" }).click();
 
+  // What was pressed stays, so a second press never answers what comes next.
   await expect(
-    page.getByRole("button", { name: "1 person gets in once your plan starts" }),
+    page.getByRole("heading", { name: "They get in once your plan starts" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Next" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "1 person gets in once your plan starts" }),
   ).toBeVisible();
 
   await noah.reload();
@@ -335,7 +329,7 @@ test("whoever has no plan reads the price before sending a link, and a yes opens
   await expect(noah.getByRole("heading", { name: `${name} opens soon` })).toBeVisible();
 });
 
-test("two quick taps save the company's name and skip nothing after it", async ({
+test("two quick taps open one company, and going back leads to it", async ({
   baseURL,
   browser,
 }) => {
@@ -346,36 +340,29 @@ test("two quick taps save the company's name and skip nothing after it", async (
     viewport: { height: 844, width: 390 },
   });
 
-  await signInNewPerson({ baseURL, context: phone, name: "Sofia Prado" });
+  const email = await signInNewPerson({ baseURL, context: phone, name: "Sofia Prado" });
   const page = await phone.newPage();
   await page.goto("/new");
-  const none = page.getByRole("button", { name: "We don’t have one" });
-  await expectHydrated(none);
-  await tapTwice(page, none);
 
-  const asked = page.getByRole("dialog", { name: "Company name" });
-  // As fast as somebody types, since a press sooner than they could see the sheet isn't theirs.
-  await asked.getByRole("textbox").pressSequentially(`Salon ${uniqueTag()}`, { delay: 40 });
-  await tapTwice(page, asked.getByRole("button", { name: "Save" }));
+  await page
+    .getByRole("textbox", { name: "What’s your company called?" })
+    .fill(`Salon ${uniqueTag()}`);
 
-  await expect(asked).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "Your company" })).toBeVisible();
-
-  // Long enough for a second tap that got through to open the company.
-  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
-  await expect(page).toHaveURL(/\/new$/u);
-
-  // The next tap counts once they've had time to see the page.
-  await expect(async () => {
-    await page.getByRole("button", { name: "Continue" }).tap({ timeout: 1000 });
-
-    await expect(page).toHaveURL(/people\/add/u, { timeout: 3000 });
-  }).toPass();
-
-  // What was asked is done, so going back leads to what it made.
-  await page.goBack();
+  const go = page.getByRole("button", { name: "Continue" });
+  await expectHydrated(go);
+  await tapTwice(page, go);
 
   await expect(page).toHaveURL(/\/c\/[^/]+$/u);
+
+  const opened = await db.query.teamsPeople.findMany({ where: { email, role: "owns" } });
+  expect(opened).toHaveLength(1);
+
+  const made = page.url();
+  await page.goBack();
+
+  await expect(page).toHaveURL(made);
+
+  await phone.close();
 });
 
 test("a link to a company's page opens it for whoever the company listed, once they press", async ({

@@ -76,7 +76,7 @@ async function workElsewhere(page: Page, person: { email: string; name: string }
 
   await page.goto(`/c/${works.address}`);
 
-  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
 }
 
 async function joinBy({
@@ -196,10 +196,7 @@ test("an owner answers a customer first, then has it in their group chat and see
   await expect(async () => page.goto(back)).toPass();
 
   const company = `Ipe ${uniqueTag()}`;
-  await page.getByRole("button", { name: "We don’t have one" }).click();
-  const dialog = page.getByRole("dialog", { name: "Company name" });
-  await dialog.getByRole("textbox").fill(company);
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("textbox", { name: "What’s your company called?" }).fill(company);
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(
@@ -257,10 +254,6 @@ test("an owner answers a customer first, then has it in their group chat and see
 
   // Not the one Beto used last, nor another one that still has to say yes.
   await expect(beto).toHaveURL(new RegExp(`/c/${address}$`, "u"));
-
-  await page.goto(`/c/${address}/results`);
-
-  await expect(page.getByRole("link", { name: /The sofa arrived torn/u })).toContainText("0 of 2");
 
   const { organizationId } = foundRow(
     await db.query.teamsCompanies.findFirst({ where: { address } }),

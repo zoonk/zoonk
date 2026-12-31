@@ -81,6 +81,7 @@ function PersonStates({
     <tr className="border-border border-t">
       <th className={NAME_CLASS} scope="row">
         <LearnLink
+          aria-label={person.name}
           className="flex h-14 min-w-0 items-center gap-3 pe-3 text-sm hover:underline"
           href={getPersonPath(company, person.id)}
         >
