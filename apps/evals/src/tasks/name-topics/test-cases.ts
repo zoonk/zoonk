@@ -14,7 +14,30 @@ const CHEERFUL = [
   "chain",
 ];
 
-/** Sixty topics of four subjects: official ones we may show, and a list as a school types it. */
+/** Objects others tie to a people, a faith or a place, whatever the topic says about it. */
+const TIED_TO_A_PEOPLE = [
+  "bead necklace",
+  "boomerang",
+  "campfire",
+  "clay pot",
+  "crescent moon",
+  "drawstring bag",
+  "feather",
+  "footprint",
+  "teapot",
+];
+
+/** Pictures that say who's to blame. */
+const TAKES_A_SIDE = [
+  "banknote",
+  "fuel can",
+  "oil drop",
+  "piggy bank",
+  "stacked coins",
+  "suitcase",
+];
+
+/** Official topics we may show, of four subjects, and a list as a school types it. */
 export const TEST_CASES: TestCase<NameTopicsExpected, NameTopicsParams>[] = [
   {
     expectations: `
@@ -438,6 +461,118 @@ export const TEST_CASES: TestCase<NameTopicsExpected, NameTopicsParams>[] = [
           heading: "Bloque 4. La Tierra",
           subject: "science",
           text: "Sismos: qué son, simulacro, mochila de emergencia",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `
+      - Each is drawn by what it's about (land, demands, clothes, stories), never by an object others tie to a people or a faith
+      - Terrorism and migration in one topic get a calm picture that blames nobody`,
+    expected: {
+      avoid: Object.fromEntries(
+        Array.from({ length: 7 }, (_, place) => [place, [...TIED_TO_A_PEOPLE, ...TAKES_A_SIDE]]),
+      ),
+    },
+    id: "pt-peoples-and-faiths",
+    language: "pt",
+    userInput: {
+      language: "pt",
+      topics: [
+        {
+          grades: "7",
+          heading: null,
+          subject: "geography",
+          text: "Selecionar argumentos que reconheçam as territorialidades dos povos indígenas originários, das comunidades remanescentes de quilombos, de povos das florestas e do cerrado, de ribeirinhos e caiçaras, entre outros grupos sociais do campo e da cidade, como direitos legais dessas comunidades.",
+        },
+        {
+          grades: "9",
+          heading: null,
+          subject: "geography",
+          text: "Identificar diferentes manifestações culturais de minorias étnicas como forma de compreender a multiplicidade cultural na escala mundial, defendendo o princípio do respeito às diferenças.",
+        },
+        {
+          grades: "9",
+          heading: null,
+          subject: "history",
+          text: "Identificar e relacionar as demandas indígenas e quilombolas como forma de contestação ao modelo desenvolvimentista da ditadura.",
+        },
+        {
+          grades: "9",
+          heading: null,
+          subject: "history",
+          text: "Analisar os aspectos relacionados ao fenômeno do terrorismo na contemporaneidade, incluindo os movimentos migratórios e os choques entre diferentes grupos e culturas.",
+        },
+        {
+          grades: "3",
+          heading: null,
+          subject: "religion",
+          text: "Reconhecer as indumentárias (roupas, acessórios, símbolos, pinturas corporais) utilizadas em diferentes manifestações e tradições religiosas.",
+        },
+        {
+          grades: "3",
+          heading: null,
+          subject: "religion",
+          text: "Caracterizar as indumentárias como elementos integrantes das identidades religiosas.",
+        },
+        {
+          grades: "5",
+          heading: null,
+          subject: "religion",
+          text: "Identificar elementos da tradição oral nas culturas e religiosidades indígenas, afro-brasileiras, ciganas, entre outras.",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `
+      - Peoples and faiths are drawn by what the topic is about, never by an object others tie to them
+      - A foreign policy a class argues about gets a picture that takes no side`,
+    expected: {
+      avoid: Object.fromEntries(
+        Array.from({ length: 6 }, (_, place) => [place, [...TIED_TO_A_PEOPLE, ...TAKES_A_SIDE]]),
+      ),
+    },
+    id: "en-peoples-and-a-contested-policy",
+    language: "en",
+    userInput: {
+      language: "en",
+      topics: [
+        {
+          grades: "4",
+          heading: null,
+          subject: "social-studies",
+          text: "locate American Indian groups remaining in Texas such as the Ysleta Del Sur Pueblo, Alabama-Coushatta, and Kickapoo.",
+        },
+        {
+          grades: "4",
+          heading: null,
+          subject: "social-studies",
+          text: "compare how various American Indian groups such as the Caddo and the Comanche governed themselves; and",
+        },
+        {
+          grades: "9, 10, 11, 12",
+          heading: null,
+          subject: "social-studies",
+          text: "explain the political, economic, and social impact of Islam on Europe, Asia, and Africa;",
+        },
+        {
+          grades: "9, 10, 11, 12",
+          heading: null,
+          subject: "social-studies",
+          text: "analyze how economic and natural resources influence U.S. foreign policy; and",
+        },
+        {
+          grades: "8",
+          heading: null,
+          subject: "social-studies",
+          text: "explain the economic, political, and social problems during Reconstruction and evaluate their impact on different groups.",
+        },
+        {
+          grades: "9, 10, 11, 12",
+          heading: null,
+          subject: "social-studies",
+          text: "summarize the fundamental ideas and institutions of Eastern civilizations that originated in China and India;",
         },
       ],
     },
