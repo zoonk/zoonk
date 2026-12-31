@@ -254,6 +254,13 @@ export function hasLeft({ plan }: Pick<SchoolFacts, "plan">): boolean {
   return plan.state === "closed";
 }
 
+/** Whether it's a reason to be at this school. A town's role is one at many. */
+export function isOfSchool(grant: Grant, schoolId: string): boolean {
+  return grant.audience === "staff" && grant.reach.kind === "school"
+    ? grant.reach.schoolIds.includes(schoolId)
+    : grant.schoolId === schoolId;
+}
+
 /**
  * A school that keeps records, has named two people to answer when a student asks for someone, and hasn't
  * left.
