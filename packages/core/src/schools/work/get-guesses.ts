@@ -43,7 +43,7 @@ export async function getGuesses({ classSubjectId }: { classSubjectId: string })
   }
 
   const taught = await Promise.all(room.justTaughtIds.map((id) => readTopic(id)));
-  const groups = learning?.group ? [learning.group] : [];
+  const groups = learning?.groups ?? [];
 
   const askable = await listSkillsToPractice({
     skillIds: [
