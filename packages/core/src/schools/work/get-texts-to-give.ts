@@ -1,4 +1,5 @@
 import "server-only";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { listItemTasks } from "../library/shared-tasks";
@@ -10,7 +11,7 @@ import { seeToGive } from "./see-to-give";
 
 const MOST_IDEAS = 3;
 
-export type WritingIdea = { id: string; title: string };
+export type WritingIdea = { id: string; picture: LessonIcon | null; title: string };
 
 /** What we wrote for a class to write about the topics it's at, from the one it had last. */
 export async function getWritingIdeas({
@@ -31,9 +32,17 @@ export async function getWritingIdeas({
   const tasks = await Promise.all(topics.map(({ id }) => listItemTasks(id)));
 
   return tasks
-    .flatMap((own) => own.find(({ stage }) => isOldEnough({ age, stage })) ?? [])
-    .slice(0, MOST_IDEAS)
-    .map(({ content, id }) => ({ id, title: content.title }));
+    .flatMap((own, index) =>
+      own
+        .filter(({ stage }) => isOldEnough({ age, stage }))
+        .slice(0, 1)
+        .map(({ content, id }) => ({
+          id,
+          picture: topics[index]?.picture ?? null,
+          title: content.title,
+        })),
+    )
+    .slice(0, MOST_IDEAS);
 }
 
 /** What this class could read aloud, the easiest first. Null where the school doesn't listen. */
