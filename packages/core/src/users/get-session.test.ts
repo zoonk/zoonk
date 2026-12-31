@@ -27,9 +27,29 @@ describe(getSession, () => {
 
     await expect(getSession()).resolves.toBe(session);
 
-    expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({ headers: requestHeaders });
+    expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({
+      headers: requestHeaders,
+      query: { disableRefresh: false },
+    });
+
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag("user-id"));
   });
+
+  it.each([
+    ["page", { cookie: "better-auth.session_token=token" }],
+    ["call to the API", { authorization: "Bearer token", origin: "https://www.zoonk.com" }],
+  ])(
+    "leaves renewing the login of a browser's %s to the read that writes its cookie",
+    async (_, sent) => {
+      vi.mocked(headers).mockResolvedValue(new Headers(sent));
+
+      await getSession();
+
+      expect(authMocks.getSession).toHaveBeenCalledWith(
+        expect.objectContaining({ query: { disableRefresh: true } }),
+      );
+    },
+  );
 
   it.each(["www.zoonk.com", "api.zoonk.com", "localhost:3000", "branch.main.my-clone.localhost"])(
     "keeps the account on %s without selecting a company",

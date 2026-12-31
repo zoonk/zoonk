@@ -152,8 +152,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_unsupported_description">It won’t count against you.</string>
     <!-- Button that opens the app's store page to install the latest version. -->
     <string name="player_update_app">Update</string>
-    <string name="player_start_failed_title">We couldn’t open this lesson</string>
-    <string name="player_start_failed_description">Nothing you did was lost.</string>
     <string name="player_slow_down_title">Take a short break</string>
     <plurals name="player_slow_down_description">
         <item quantity="one">You opened a lot of lessons quickly. This one opens on its own in %1$s second.</item>
