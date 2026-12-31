@@ -116,9 +116,7 @@ class TryLessons(
 
 /** What the learner can still play of the ready lessons (main's `useReadyLessons`). */
 private class LessonsLeft(
-    /** How many they can start, once few enough are left to plan around. */
     val allowance: ShownAllowance?,
-    /** They can start none, so only the lesson they left ([unfinished]) goes on. */
     val limit: Limit?,
     val unfinished: AllowanceResponseUnfinishedLesson?,
 ) {
@@ -133,7 +131,6 @@ private fun TryLessons.left(): LessonsLeft {
     return LessonsLeft(shown.takeIf { it?.limit == null }, limit, read.value?.unfinishedLesson.takeIf { limit != null })
 }
 
-/** Whether a ready lesson is theirs to play while a limit holds lesson 1: one more of them, or the one they left. */
 @Composable
 fun TryLessons.playsReady(hold: LessonOneHold?): Boolean = hold?.playsReady == true || left().unfinished != null
 

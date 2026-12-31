@@ -15,7 +15,6 @@ import {
 /** Each visit to a lesson can leave a run open, so the last few can all be of one lesson. */
 const LATEST_RUNS = 20;
 
-/** The lesson outside their goals that the learner started last and hasn't finished. */
 export async function readUnfinishedLesson(userId: string): Promise<Allowance["unfinishedLesson"]> {
   "use cache: private";
 

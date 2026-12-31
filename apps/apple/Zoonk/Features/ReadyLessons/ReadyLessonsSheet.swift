@@ -149,9 +149,7 @@ struct ReadyLessonRow: View {
 
 /// What the learner can still play of the ready lessons.
 struct ReadyLessonsLeft {
-  /// How many they can start, once few enough are left to plan around.
   let allowance: Allowance?
-  /// They can start none, so only the lesson they left goes on.
   let limit: HelpLimit?
   let unfinished: PlanAllowance.UnfinishedLesson?
 

@@ -42,7 +42,6 @@ fun LessonAllowance(
     )
 }
 
-/** The cells with how many are left beside them ("2 left"), at a row's end. [words] says something else there, such as when more come back. */
 @Composable
 fun AllowanceLeft(
     shown: ShownAllowance,

@@ -122,8 +122,6 @@ extension GoalOnboarding {
     return held.isOpen(at: now) ? nil : held
   }
 
-  /// Whether a ready lesson is theirs to play while a limit holds lesson 1: one more of them, or the
-  /// one they left.
   func playsReady(_ allowance: PlanAllowance?) -> Bool {
     guide.lesson.hold?.playsReady == true || allowance?.unfinishedLesson != nil
   }

@@ -56,7 +56,6 @@ export function useReadyLessons() {
     : null;
 }
 
-/** Whether one of the ready lessons is theirs to play now. */
 export function usePlaysReadyLessons(): boolean {
   const lessons = useReadyLessons();
   return lessons !== null && (lessons.limit === null || lessons.unfinished !== null);
