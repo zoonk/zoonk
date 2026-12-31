@@ -70,31 +70,37 @@ function toEthiopicRow(char: string): string {
 }
 
 /** The basic letter a shape belongs to: Persian writes the "ي" of Arabic as "ی". */
-function toBasicLetter({ basic, char }: { basic: ReadonlySet<string>; char: string }): string {
+function toBasicLetter({ char, language }: { char: string; language: string }): string {
   const letter = OTHER_SHAPES.get(char);
 
-  if (basic.has(char) || letter === undefined) {
+  if (letter === undefined) {
+    return char;
+  }
+
+  const basic = listBasicSigns(language) ?? [];
+
+  if (basic.includes(char)) {
     return char;
   }
 
   const next = OTHER_SHAPES.get(letter);
-  return next !== undefined && basic.has(next) ? next : letter;
+  return next !== undefined && basic.includes(next) ? next : letter;
 }
 
 function toSign({
-  basic,
   char,
+  language,
   script,
 }: {
-  basic: ReadonlySet<string>;
   char: string;
+  language: string;
   script: string;
 }): string[] {
   if (script === "Kore") {
     return toHangulLetter(char);
   }
 
-  return [script === "Ethi" ? toEthiopicRow(char) : toBasicLetter({ basic, char })];
+  return [script === "Ethi" ? toEthiopicRow(char) : toBasicLetter({ char, language })];
 }
 
 /** Kana and Greek letters come apart from their marks ("が" is "か" and the voicing mark). */
@@ -127,12 +133,11 @@ export function listSigns({ language, text }: { language: string; text: string }
     return [...new Set(written.match(HAN))];
   }
 
-  const basic = new Set(listBasicSigns(language));
   const kanji = script === "Jpan" ? written.match(HAN) : null;
 
   const letters = listCharacters(takeApart({ script, text: written.replaceAll(HAN, "") }))
     .filter((char) => SIGN.test(char) && !LATIN.test(char))
-    .flatMap((char) => toSign({ basic, char, script }));
+    .flatMap((char) => toSign({ char, language, script }));
 
   return [...new Set([...letters, ...(kanji ?? [])])].filter(Boolean);
 }
