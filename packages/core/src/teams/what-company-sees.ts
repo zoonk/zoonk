@@ -6,6 +6,7 @@
  * - `email`: the one they log in with.
  * - `given`: what it gave, the day the person started and the day they finished.
  * - `excused`: why somebody was excused from a course, which an inspector may read too.
+ * - `face`: the photo of the account they log in with, or the face they picked instead.
  * - `askedByLaw`: what only the company can say of them and a law asks, such as being under 18.
  * - `tests`: "passed" or "not yet", on what it called a test.
  * - `minutes`: the course's paid minutes, the same for everyone who finishes.
@@ -15,6 +16,7 @@
  */
 export const COMPANY_SEES = [
   "email",
+  "face",
   "given",
   "excused",
   "askedByLaw",

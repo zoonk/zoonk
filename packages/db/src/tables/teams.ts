@@ -131,6 +131,8 @@ export const teamsPeople = pgTable(
     buddyId: uuid("buddy_id"),
     buddyUntil: date("buddy_until", { mode: "date" }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** The face they picked for themselves here, one of core's `DRAWN_FACES`. Null: their account's photo. */
+    drawnFace: text("drawn_face"),
     /** In lowercase, and the one they log in with: an account with another never gets this place. */
     email: text().notNull(),
     firstDay: date("first_day", { mode: "date" }),

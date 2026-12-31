@@ -3,6 +3,7 @@ import { type LessonIcon } from "../../../library/icons/lesson-icon-contract";
 import "server-only";
 import { type SystemDb } from "../../access/system-db";
 import { CLOCK, readClock } from "../../messages/owe-message";
+import { type PersonLook } from "../../people/person-look-contract";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../../pictures/read-pictures";
 import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
@@ -16,7 +17,7 @@ export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
   kind: PathThing["kind"];
   picture: LessonIcon | null;
   title: string;
-  who: Who | null;
+  who: (Who & { look: PersonLook }) | null;
   workId: string;
 };
 
@@ -68,6 +69,8 @@ export async function readMonths(
     readPictures(works.flatMap(({ situation, training }) => [training, situation])),
   ]);
 
+  const lookOf = await db.findLooks([...places.values()].flatMap(({ who }) => who?.id ?? []));
+
   const placed = works.flatMap(({ assignment, id: workId, situation, training, ...work }) => {
     const place = places.get(workId);
 
@@ -92,7 +95,7 @@ export async function readMonths(
         picture: pictureOf(training, situation),
         startedOn: work.startedOn,
         title: training?.title ?? situation?.title ?? assignment.words ?? "",
-        who,
+        who: who && { ...who, look: lookOf(who.id) },
         workId,
       },
     ];

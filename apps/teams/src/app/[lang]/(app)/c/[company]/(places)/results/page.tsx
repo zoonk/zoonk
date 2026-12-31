@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function readSeen(params: Props["params"]) {
-  const { address } = await getMyPlace({ params, place: "results" });
+  const { address } = await getMyPlace({ params, place: "home" });
   const seen = await getResults(address);
   return { address, seen: seen.status === "ready" ? seen.data : await missing() };
 }

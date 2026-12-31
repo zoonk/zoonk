@@ -15,6 +15,7 @@ import {
   openDoor,
   openTable,
 } from "./open-door";
+import { type FindsLooks, openLooks } from "./open-looks";
 
 const TABLES: readonly TeamsTable[] = [...TEAMS_COMPANY_TABLES, ...TEAMS_OWN_TABLES];
 
@@ -24,6 +25,7 @@ export type SystemDb = Adds<TeamsTable> &
   CountsTeam &
   Deletes<TeamsTable> &
   FindsEarlier &
+  FindsLooks &
   Groups<TeamsTable> &
   Reads<TeamsTable>;
 
@@ -42,6 +44,7 @@ export function systemDb(tx: TransactionClient, organizationId: string): SystemD
   return {
     ...openDoor(tx, rules),
     ...openEarlierRows(tx, organizationId),
+    ...openLooks(tx, whose),
     ...openTeamCount(tx, organizationId),
   } as unknown as SystemDb;
 }

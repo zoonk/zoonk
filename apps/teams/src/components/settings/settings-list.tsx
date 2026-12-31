@@ -105,7 +105,12 @@ function PendingRows() {
 function BackHome() {
   const t = useExtracted();
   const { company } = useParams<{ company: string }>();
-  return <PlaceBack href={getCompanyPath(company)} label={t("Home")} />;
+  return (
+    <PlaceBack
+      href={getCompanyPath(company)}
+      label={t({ description: "[app-home] The first page of a company's app.", message: "Home" })}
+    />
+  );
 }
 
 export function SettingsList() {
@@ -116,7 +121,21 @@ export function SettingsList() {
       <PageTopBar
         back={
           <div className={NO_WAY_BACK.computer.back}>
-            <AfterPage fallback={<BackLink aria-label={t("Home")}>{t("Home")}</BackLink>}>
+            <AfterPage
+              fallback={
+                <BackLink
+                  aria-label={t({
+                    description: "[app-home] The first page of a company's app.",
+                    message: "Home",
+                  })}
+                >
+                  {t({
+                    description: "[app-home] The first page of a company's app.",
+                    message: "Home",
+                  })}
+                </BackLink>
+              }
+            >
               <BackHome />
             </AfterPage>
           </div>

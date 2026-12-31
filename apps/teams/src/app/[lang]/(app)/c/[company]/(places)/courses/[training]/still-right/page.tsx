@@ -45,7 +45,10 @@ async function StillRight({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{ href: getCompanyPath(company), label: t("Today") }}
+      back={{
+        href: getCompanyPath(company),
+        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
+      }}
       bar={
         kept.isAsked && (
           <StillRightBar company={company} cost={cost} fixer={kept.fixer} trainingId={trainingId} />
@@ -67,7 +70,16 @@ export default async function StillRightPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton back={t("Today")} />}>
+    <Suspense
+      fallback={
+        <PlaceChildPageSkeleton
+          back={t({
+            description: "[app-home] The first page of a company's app.",
+            message: "Home",
+          })}
+        />
+      }
+    >
       <StillRight params={params} />
     </Suspense>
   );

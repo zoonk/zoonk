@@ -13,12 +13,27 @@ import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { PersonFace } from "../_components/person-face";
 
 type AccountProps = {
   children?: React.ReactNode;
   onLogout: () => void;
-  person: { email: string; image?: string | null; name: string };
+  /** With an `id`, they wear the face people know them by here. */
+  person: { email: string; id?: string; image?: string | null; name: string };
 };
+
+const FACE_SIZE = { default: 32, sm: 24 } as const;
+
+function AccountFace({
+  person: { id, image, name },
+  size = "sm",
+}: Pick<AccountProps, "person"> & { size?: keyof typeof FACE_SIZE }) {
+  return id ? (
+    <PersonFace isNamed person={{ id, image, name }} size={FACE_SIZE[size]} />
+  ) : (
+    <PersonAvatar person={{ image, name }} size={size} />
+  );
+}
 
 function AccountMenu({
   align,
@@ -32,7 +47,7 @@ function AccountMenu({
   return (
     <DropdownMenuContent align={align} className="w-64" side={side}>
       <div className="flex items-center gap-2.5 px-3 py-2">
-        <PersonAvatar person={person} size="default" />
+        <AccountFace person={person} size="default" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{person.name}</span>
           {person.email !== person.name && (
@@ -55,7 +70,7 @@ export function PlaceSideAccount({ children, onLogout, person }: AccountProps) {
     <DropdownMenu>
       <SidebarTooltip label={person.name}>
         <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
-          <PersonAvatar person={person} />
+          <AccountFace person={person} />
           <span className="min-w-0 flex-1 truncate">{person.name}</span>
         </DropdownMenuTrigger>
       </SidebarTooltip>
@@ -81,7 +96,7 @@ export function PlaceBarAccount({ children, onLogout, person }: AccountProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]">
-        <PersonAvatar person={person} size="default" />
+        <AccountFace person={person} size="default" />
         <span className="sr-only">{t("{name}, account", { name: person.name })}</span>
       </DropdownMenuTrigger>
       <AccountMenu align="end" onLogout={onLogout} person={person} side="bottom">

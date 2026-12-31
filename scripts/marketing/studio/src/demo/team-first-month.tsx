@@ -14,7 +14,7 @@ import { type ComponentProps } from "react";
 import { ADDRESS, toId } from "./team-day";
 import { TeamChildPage, TeamPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
-import { FINCH_HOME, LEO, NINA, NOAH } from "./team-people";
+import { FINCH_HOME, INITIALS, LEO, NINA, NOAH } from "./team-people";
 
 type Item = ComponentProps<typeof FirstMonth>["month"]["items"][number];
 type Open = ComponentProps<typeof MyToday>["open"][number];
@@ -22,8 +22,8 @@ type Open = ComponentProps<typeof MyToday>["open"][number];
 const FIRST_DAY = new Date("2027-01-04");
 const WEEK = Array.from({ length: 5 }, (_, index) => addDays(FIRST_DAY, index));
 
-const LEAD = { as: "lead", id: toId(1), name: LEO.name } as const;
-const BUDDY = { as: "buddy", id: toId(2), name: NINA.name } as const;
+const LEAD = { as: "lead", id: toId(1), look: INITIALS, name: LEO.name } as const;
+const BUDDY = { as: "buddy", id: toId(2), look: INITIALS, name: NINA.name } as const;
 
 type Planned = Pick<Item, "kind" | "title"> & Partial<Item>;
 
@@ -35,6 +35,7 @@ function toItems(planned: readonly Planned[]): Item[] {
     doneOn: null,
     dueOn: FIRST_DAY,
     isRequired: false,
+    picture: null,
     startedOn: null,
     who: null,
     workId: toId(index + 1),
@@ -56,6 +57,7 @@ function toOpen(open: Pick<Open, "id" | "title"> & Partial<Open>): Open {
     lessons: null,
     minutes: null,
     nextLessonId: null,
+    picture: null,
     situationId: null,
     trainingId: null,
     waitsFor: null,
@@ -83,7 +85,7 @@ export function FirstDay() {
   ]);
 
   return (
-    <TeamPage at="today" person={NOAH} title={t("Welcome, {name}", { name: "Noah" })}>
+    <TeamPage at="home" person={NOAH} title={t("Welcome, {name}", { name: "Noah" })}>
       <MyToday
         answers={[]}
         comingBack={[]}
@@ -149,7 +151,7 @@ export function NewHire() {
         />
       }
       at="team"
-      back={t("My team")}
+      back={t({ description: "The page of the team somebody leads.", message: "Team" })}
       person={LEO}
       title={
         <span className="flex items-center gap-3">

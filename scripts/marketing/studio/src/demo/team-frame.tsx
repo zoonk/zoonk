@@ -40,8 +40,8 @@ function TeamTabs({ at, name }: { at: PlaceId; name: string }) {
     return null;
   }
 
-  const places = mine.settings ? [...mine.places, mine.settings] : mine.places;
-  const place = places.find(({ href }) => href.endsWith(at === "today" ? ADDRESS : `/${at}`));
+  const { places } = mine;
+  const place = places.find(({ href }) => href.endsWith(at === "home" ? ADDRESS : `/${at}`));
 
   return <PlaceTabBar label={name} pathname={place?.href ?? null} places={places} />;
 }
@@ -52,12 +52,14 @@ function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } 
   const current = {
     ...company,
     address: ADDRESS,
+    drawnFace: null,
     hasReadNotice: true,
     id: toId(0),
     isClosed: false,
     language: null,
     leads: role === "leads",
     logo: null,
+    personId: toId(0),
     personName: name,
     role: role === "leads" ? ("learns" as const) : role,
   };

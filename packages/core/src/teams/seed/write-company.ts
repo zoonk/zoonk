@@ -17,6 +17,7 @@ import { readRows } from "../path/_utils/month-rows";
 import { giveRows, saveRows } from "../path/_utils/path-givings";
 import { savePath } from "../path/make-path";
 import { type PathThing } from "../path/path-contract";
+import { type DrawnFace } from "../people/person-look-contract";
 import { openStay } from "../people/stays";
 import { toPlainWords } from "../trainings/points/plain-words";
 import { findReachedPeople } from "../work/find-reached-people";
@@ -29,6 +30,8 @@ import { AI_PRICE_MICROS, writeContract, writePlan } from "./write-plan";
 type DaysAgo = number;
 
 export type SeededPerson = Partial<Pick<TeamsPerson, "language" | "number" | "place" | "role">> & {
+  /** About half have one, so a page shows faces and initials side by side, as at a real company. */
+  drawnFace?: DrawnFace;
   email: string;
   firstDay: DaysAgo;
   group?: string;

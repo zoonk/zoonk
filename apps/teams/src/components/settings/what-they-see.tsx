@@ -21,6 +21,7 @@ const STICKERS: Record<Seen, StickerName> = {
   askedByLaw: "balance scale",
   email: "envelope",
   excused: "sticky note",
+  face: "camera",
   given: "calendar",
   minutes: "clock",
   ownLearning: "globe",

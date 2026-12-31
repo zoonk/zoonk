@@ -2,8 +2,7 @@ import { CompanyChildPage } from "@/components/app/company-child-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { CertificateShelf } from "@/components/certificates/certificate-shelf";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getMyCompany } from "@/lib/my-company";
-import { missing } from "@/lib/ready-or-missing";
+import { getMyPlace } from "@/lib/my-company";
 import { getMyCertificates } from "@/lib/required-reads";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -27,11 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Certificates({ params }: Pick<Props, "params">) {
-  const [t, company] = await Promise.all([getExtracted(), getMyCompany(params)]);
-
-  if (!company) {
-    return missing();
-  }
+  const [t, company] = await Promise.all([getExtracted(), getMyPlace({ params, place: "home" })]);
 
   const { certificates } = await getMyCertificates(company.address);
 
@@ -73,7 +68,10 @@ export default async function MyCertificatesPage({ params }: Props) {
   return (
     <CompanyChildPage
       actions={<AddOne params={params} />}
-      back={{ label: t("Home"), path: "" }}
+      back={{
+        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
+        path: "",
+      }}
       params={params}
       title={await getTitle()}
     >

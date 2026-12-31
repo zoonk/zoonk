@@ -15,7 +15,7 @@ test("a lead finds somebody of theirs with the keyboard alone, and Esc gives the
   await page.goto(`/c/${company}`);
   await box.click();
 
-  await expect(palette.getByRole("option", { name: "My team" })).toBeVisible();
+  await expect(palette.getByRole("option", { name: "Team" })).toBeVisible();
 
   await page.keyboard.press("Escape");
 
