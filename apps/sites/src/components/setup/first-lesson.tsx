@@ -9,13 +9,13 @@ import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { CompanyCard } from "@zoonk/ui/patterns/company-page/company-card";
+import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { PencilIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Arrives } from "../arrives";
 import { AddProduct } from "../dashboard/products/add-product";
 import { ProductRows } from "../dashboard/products/product-rows";
-import { LookSample } from "../look-sample";
 import { SetupScreen } from "./setup-screen";
 
 async function Products({ language }: { language: SupportedLocale }) {

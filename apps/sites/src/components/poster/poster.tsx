@@ -7,8 +7,8 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { QrCode } from "@zoonk/ui/components/qr-code";
 import { toPaperLook } from "@zoonk/ui/lib/company-look";
 import { cn } from "@zoonk/ui/lib/utils";
+import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
 import { getExtracted } from "next-intl/server";
-import { LookSample } from "../look-sample";
 
 const PHOTO_WIDTH = 256;
 
@@ -32,8 +32,8 @@ export async function Poster({ course, site }: { course: CompanyCourse; site: Li
   return (
     <LookSample
       className={cn(
-        "@container aspect-210/297 w-full overflow-hidden rounded-sm bg-white font-sans shadow-lg [print-color-adjust:exact] print:h-dvh print:w-dvw print:rounded-none print:shadow-none",
-        look ? "text-foreground" : "text-neutral-950",
+        "@container aspect-210/297 w-full overflow-hidden rounded-sm bg-white shadow-lg [print-color-adjust:exact] print:h-dvh print:w-dvw print:rounded-none print:shadow-none",
+        !look && "text-neutral-950",
       )}
       look={look && toPaperLook(look)}
       role="article"

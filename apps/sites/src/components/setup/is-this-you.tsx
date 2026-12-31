@@ -10,12 +10,12 @@ import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { type DrawnLook } from "@zoonk/ui/lib/company-look";
 import { CompanyCard } from "@zoonk/ui/patterns/company-page/company-card";
+import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Arrives } from "../arrives";
-import { LookSample } from "../look-sample";
 import { EditCompany } from "./edit-company";
 import { SetupScreen } from "./setup-screen";
 

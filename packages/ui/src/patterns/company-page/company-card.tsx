@@ -23,7 +23,7 @@ export function CompanyCard({
     <div
       className={cn(
         "flex flex-col items-center gap-3 rounded-2xl px-5 py-8 text-center",
-        hasLook ? "bg-background text-foreground border font-sans" : "bg-muted",
+        hasLook ? "bg-background border" : "bg-muted",
       )}
     >
       {mark}
