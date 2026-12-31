@@ -474,9 +474,9 @@ data class StageLesson(
     /** At the row's end, such as the stage a fight left to win follows. */
     val detail: String? = null,
     val busy: Boolean = false,
-    val onClick: (() -> Unit)? = null,
     /** Done without being studied, since the learner already knew it. */
     val known: Boolean = false,
+    val onClick: (() -> Unit)? = null,
 ) {
     val outlined get() = !done || known
 }

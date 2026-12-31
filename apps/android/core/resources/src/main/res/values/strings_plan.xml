@@ -489,6 +489,8 @@
         <item quantity="one">%d more stage</item>
         <item quantity="other">%d more stages</item>
     </plurals>
+    <!-- [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject. -->
+    <string name="plan_stages_all">All</string>
     <!-- A row on the list of a plan's numbered stages: shows and hides the ones far ahead. -->
     <string name="plan_far_stages">More stages</string>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->

@@ -193,7 +193,7 @@ private fun StageList(
                 Modifier.fadingHorizontalScroll(rememberScrollState()).padding(horizontal = LIST_ITEM_INSET, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SelectionChip(stringResource(R.string.catalog_all), selected == null, { filter = null })
+                SelectionChip(stringResource(R.string.plan_stages_all), selected == null, { filter = null })
                 stages.subjects.forEach { subject ->
                     SelectionChip(subject.name, selected == subject.name, {
                         val detail = syllabus?.subjects?.firstOrNull { it.name == subject.name || it.shortName == subject.name }

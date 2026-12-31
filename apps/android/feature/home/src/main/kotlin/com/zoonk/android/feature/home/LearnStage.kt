@@ -166,7 +166,7 @@ internal fun LearnStage(
                                 style = if (wide) type.titleLarge else type.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
                             if (stage?.askedOften == true) FrequencyChip()
-                            stage?.subject?.let { Eyebrow(it, filled = true) }
+                            stage?.subject?.let { Eyebrow(it) }
                         }
                     }
                 }
