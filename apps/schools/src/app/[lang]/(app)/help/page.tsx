@@ -1,3 +1,4 @@
+import { HelpAccountMenu } from "@/components/app/help-account-menu";
 import { HelpForm } from "@/components/app/help-form";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
@@ -21,26 +22,38 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** For whoever has an account. A child asks an adult at school, and a family asks the school. */
 async function Help() {
-  const [person, current, accountUrl] = await Promise.all([
-    getSignedInPerson(),
-    getCurrentSchool(),
-    getZoonkUrl("/settings/privacy"),
-  ]);
+  const [person, current] = await Promise.all([getSignedInPerson(), getCurrentSchool()]);
 
   if (!person) {
     return <SignInGate next="/help" />;
   }
 
   return person.kind === "adult" ? (
-    <HelpForm accountUrl={accountUrl} email={person.email} schoolId={current?.school.id ?? null} />
+    <HelpForm email={person.email} schoolId={current?.school.id ?? null} />
   ) : (
     notFound()
   );
 }
 
+async function Options() {
+  const person = await getSignedInPerson();
+
+  return person?.kind === "adult" ? (
+    <HelpAccountMenu accountUrl={await getZoonkUrl("/settings/privacy")} />
+  ) : null;
+}
+
 export default async function HelpPage() {
   return (
-    <SchoolRootPage measure="column" title={await getTitle()}>
+    <SchoolRootPage
+      action={
+        <Suspense fallback={null}>
+          <Options />
+        </Suspense>
+      }
+      measure="column"
+      title={await getTitle()}
+    >
       <Suspense fallback={<FeedbackFormSkeleton />}>
         <Help />
       </Suspense>

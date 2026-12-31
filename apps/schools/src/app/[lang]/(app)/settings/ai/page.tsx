@@ -11,7 +11,7 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Artificial intelligence") };
+  return { title: t("AI") };
 }
 
 async function Ai({ schoolId }: { schoolId: string }) {
@@ -23,7 +23,7 @@ export default async function AiSettingsPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("Artificial intelligence")}>
+    <SettingsPage title={t("AI")}>
       <Suspense fallback={<ListSkeleton />}>
         <SchoolOnly can={canChangeRules} next="/settings/ai">
           {({ school }) => <Ai schoolId={school.id} />}

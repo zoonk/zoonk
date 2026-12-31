@@ -69,9 +69,7 @@ export function QuietHours({ hours, schoolId }: { hours: Hours; schoolId: string
           </SelectRow>
         ))}
       </ListGroup>
-      <PageSectionFooter>
-        {t("If a child isn’t at school, we tell their family anyway.")}
-      </PageSectionFooter>
+      <PageSectionFooter>{t("Families still hear about absences.")}</PageSectionFooter>
     </PageSection>
   );
 }
