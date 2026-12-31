@@ -98,6 +98,32 @@ function PersonStates({
   );
 }
 
+function Grid({ company, people, things }: Pick<Team, "people" | "things"> & { company: string }) {
+  const t = useExtracted();
+
+  return (
+    <div className="-mx-(--page-gutter,0px) scrollbar-none overflow-x-auto overscroll-x-contain px-(--page-gutter,0px)">
+      <table className="border-collapse" style={{ minWidth: "min(100%, 44rem)" }}>
+        <thead>
+          <tr>
+            <th className={NAME_CLASS} scope="col" style={{ minWidth: "8.5rem" }}>
+              <span className="sr-only">{t({ id: "coworkers", message: "People" })}</span>
+            </th>
+            {things.map((thing) => (
+              <ThingHead company={company} key={thing.id} thing={thing} />
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {people.map((person) => (
+            <PersonStates company={company} key={person.id} person={person} things={things} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Whom somebody leads, down, and what they have, across. Never a score. */
 export function TeamGrid({ company, groups, people, things }: Team & { company: string }) {
   const t = useExtracted();
@@ -139,25 +165,7 @@ export function TeamGrid({ company, groups, people, things }: Team & { company: 
           />
         </InputGroup>
       )}
-      <div className="-mx-(--page-gutter,0px) scrollbar-none overflow-x-auto overscroll-x-contain px-(--page-gutter,0px)">
-        <table className="border-collapse" style={{ minWidth: "min(100%, 44rem)" }}>
-          <thead>
-            <tr>
-              <th className={NAME_CLASS} scope="col" style={{ minWidth: "8.5rem" }}>
-                <span className="sr-only">{t({ id: "coworkers", message: "People" })}</span>
-              </th>
-              {things.map((thing) => (
-                <ThingHead company={company} key={thing.id} thing={thing} />
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((person) => (
-              <PersonStates company={company} key={person.id} person={person} things={things} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Grid company={company} people={shown} things={things} />
       {more > 0 && (
         <Button className="self-start" onClick={() => setIsWhole(true)} variant="outline">
           {t({

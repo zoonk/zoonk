@@ -1,5 +1,5 @@
-import { goHome } from "@/lib/go-home";
+import { ToHome } from "@/components/app/to-home";
 
 export default function OldPage({ params }: PageProps<"/[lang]/c/[company]/first-month">) {
-  return goHome(params);
+  return <ToHome params={params} />;
 }
