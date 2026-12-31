@@ -1,9 +1,10 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
@@ -379,6 +380,35 @@ describe(getGoalNext, () => {
     ]);
 
     expect(next.nextKey).toBe(pick(next.block.stops, 0).key);
+  });
+
+  it("never holds the lesson written for a guest as their fifth", async () => {
+    freezeClock(PATH_NOW);
+    const { lessons, goal, user } = await pathGoalFixture();
+    const written = pick(lessons, 0);
+
+    await Promise.all([
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id)),
+      usageRecordsFixture({ count: 4, createdAt: PATH_NOW, userId: user.id }),
+      db
+        .insert(tables.usageRecords)
+        .values({
+          createdAt: PATH_NOW,
+          generated: true,
+          kind: "lessonStart",
+          targetId: written.id,
+          userId: user.id,
+        }),
+    ]);
+
+    mockGuestSession(user.id);
+
+    const { block } = await readNext(goal.id);
+
+    expect(block.stops.slice(0, 2)).toMatchObject([
+      { hold: null, lessonId: written.id },
+      { hold: { limit: { tier: "guest" } } },
+    ]);
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

@@ -279,9 +279,32 @@ describe("what's public", () => {
     );
   });
 
+  it("keeps every job at one company together, even after they left and came back", async () => {
+    const { id: userId, username } = await personFixture();
+
+    const at = (placeName: string, startedYear: number, endedYear: number | null) =>
+      addRole({ endedYear, isCurrent: endedYear === null, placeName, startedYear, userId });
+
+    await Promise.all([
+      at("Harbor Machines", 2010, 2012),
+      at("Harbor Machines", 2012, 2014),
+      at("Tide Works", 2015, 2019),
+      at("Harbor Machines", 2020, null),
+    ]);
+
+    const person = await getPublicPerson(username);
+
+    expect(
+      person?.experience.map(({ name, roles }) => [name, roles.map((role) => role.started?.year)]),
+    ).toStrictEqual([
+      ["Harbor Machines", [2020, 2012, 2010]],
+      ["Tide Works", [2015]],
+    ]);
+  });
+
   it("shows a photo, a contact and a test only once each was chosen", async () => {
     const { id: userId, username } = await personFixture({
-      profile: { contact: "lena@harbor.example" },
+      profile: { contact: "lena@harbor.example", showsPhoto: false },
     });
 
     const testedAt = new Date("2026-11-20T10:00:00Z");

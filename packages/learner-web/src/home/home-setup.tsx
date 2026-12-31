@@ -67,11 +67,7 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
 
   // Around both, so the lessons opened while the plan is made stay open once it's ready.
   return (
-    <LazyReadyLessons
-      firstPage={readyLessons}
-      key={goal.id}
-      origin={{ goalId: goal.id, home: true }}
-    >
+    <LazyReadyLessons lessons={readyLessons} key={goal.id} origin={{ goalId: goal.id, home: true }}>
       {plan ? (
         <HomeReveal
           banner={banner}
@@ -87,6 +83,7 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
           firstLesson={firstLesson}
           goalId={goal.id}
           goalKind={goal.kind}
+          hold={guide.lesson.hold}
         />
       )}
     </LazyReadyLessons>

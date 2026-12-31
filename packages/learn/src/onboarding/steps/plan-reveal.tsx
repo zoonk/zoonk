@@ -4,6 +4,7 @@ import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
+import { type LessonLimit } from "../../_components/help-limit-notice";
 import { usePageVisit } from "../../_utils/use-page-visit";
 import { usePoll } from "../../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
@@ -99,6 +100,7 @@ export function PlanReveal({
   guide,
   initialPlan,
   lessonHref,
+  lessonLimit = null,
   lessonStop = null,
   onTailor,
   openStop,
@@ -115,6 +117,8 @@ export function PlanReveal({
   guide: OnboardingGuide;
   initialPlan: RevealedPlan | null;
   lessonHref: (lessonId: string) => string;
+  /** What holds lesson 1, where the learner came for it: a plan's own reveal shows the plan first. */
+  lessonLimit?: LessonLimit | null;
   /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
   lessonStop?: WaitStop | null;
   onTailor?: () => void;
@@ -139,6 +143,7 @@ export function PlanReveal({
 
   const wait = getSetupWait({
     firstLesson,
+    limit: lessonLimit,
     plan: { readingNotice: plan?.notice === "reading", ready: plan?.ready ?? false },
     planRevealed,
     stop: (plan?.ready ? getNoticeStop({ poll, run }) : getRunStop(followed)) ?? lessonStop,

@@ -1328,7 +1328,7 @@ class LessonPlayerViewModel(
     private suspend fun start(runId: String?): StartOutcome? {
         val shows = if (runId == null) ShownFailure.AnswersNotSent else ShownFailure.ChangeNotSaved
         val result =
-            cache.request(shows = shows) { session ->
+            cache.request(invalidating = setOf(DataDomain.Allowance), shows = shows) { session ->
                 if (session != owner) return@request null
                 try {
                     StartOutcome.Started(store.api.start(session, lessonId, studySessionId, runId, startsForGoalId))

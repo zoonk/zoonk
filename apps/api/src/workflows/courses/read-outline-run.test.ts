@@ -21,6 +21,7 @@ describe(isOutlining, () => {
       runId,
     };
 
+    const goalRun = { ...input, courseId: null, lessonsAskedAt: null };
     const retry = { courseId: course.id, workflowRunId: "retry" };
 
     vi.mocked(getRun).mockReturnValue({
@@ -34,6 +35,7 @@ describe(isOutlining, () => {
     });
 
     await expect(isOutlining(input)).resolves.toBe(true);
+    await expect(isOutlining(goalRun)).resolves.toBe(true);
 
     await expect(claimCourseOutlineStep(retry)).resolves.toMatchObject({ value: "running" });
 
@@ -45,6 +47,7 @@ describe(isOutlining, () => {
     } as ReturnType<typeof getRun>);
 
     await expect(isOutlining(input)).resolves.toBe(false);
+    await expect(isOutlining(goalRun)).resolves.toBe(false);
 
     await expect(getCourseOutlineOwner(course.id)).resolves.toBe(runId);
 

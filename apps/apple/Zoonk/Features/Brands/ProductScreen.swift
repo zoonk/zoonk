@@ -39,7 +39,7 @@ struct ProductScreen: View {
     return ProfileColumns {
       Section {
         ProfileHeading(name: summary.name, line: summary.line) {
-          CompanyMark(summary, size: 52)
+          CompanyMark(summary, size: $0 ? 80 : 52)
         } facts: {
           if let url = product.website { ProfileWebsite(url: url) }
           if let url = product.helpURL {

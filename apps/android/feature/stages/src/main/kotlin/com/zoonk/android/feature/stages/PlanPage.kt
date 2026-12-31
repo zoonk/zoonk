@@ -28,9 +28,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.goalcontent.PlanSyllabusSection
-import com.zoonk.android.feature.goalcontent.WriteNow
 import com.zoonk.android.feature.goalcontent.hasSubjectPages
-import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.home.LearnRead
 import com.zoonk.android.feature.home.LearnWeekSheet
 import com.zoonk.android.feature.home.daysThisWeek
@@ -60,7 +58,6 @@ import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathChapter
-import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
 import kotlinx.coroutines.launch
@@ -70,8 +67,6 @@ class PlanLinks(
     private val navigator: AppNavigator,
     private val page: PlanPageState,
     private val openFarTopic: ((FarTopic) -> Unit)? = null,
-    /** "Write" where the estimate waits on the written part. */
-    val writeNow: WriteNow? = null,
     private val leaving: () -> Unit = {},
 ) : PathListLinks {
     val hasExam: Boolean get() = page.isExam
@@ -110,6 +105,8 @@ class PlanLinks(
 
     fun exam() = open(AppRoute.Exam())
 
+    fun learn() = open(AppRoute.Learn)
+
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))
 
     fun buddy() = open(AppRoute.Buddy())
@@ -138,7 +135,6 @@ class PlanLinks(
             navigator,
             page,
             openFarTopic,
-            writeNow,
         ) { close() }
 
     fun open(route: AppRoute) {
@@ -171,7 +167,6 @@ internal fun PlanPage(
                 app.plans.progress[page.goal.id]
                     .collectShown()
                     .value.value,
-                syllabus.value,
             )
         }
     val alphabet =
@@ -215,7 +210,7 @@ internal fun PlanPage(
         )
     }
     var choosingFocus by rememberSaveable { mutableStateOf(focus == CHOOSE_FOCUS) }
-    val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator))
+    val links = PlanLinks(navigator, page, farTopics::open)
     val edits =
         planEdits(viewModel, onCreateAccount = {
             editing = false
@@ -357,7 +352,8 @@ internal fun PlanPage(
         }
 
         StagesSheet.Standing -> {
-            standing?.let { StandingSheet(page, it, leaving, close) }
+            val next = app.home.nextStop(page.goal.id)
+            standing?.let { StandingSheet(page, it, next, leaving, close) }
         }
 
         StagesSheet.Week -> {
@@ -541,12 +537,11 @@ internal fun PlanEvents(
     ActOn(viewModel.outcomes.saveFailed) { snackbars.show(R.string.plan_save_failed) }
 }
 
+/** How much of the plan is done, an exam's too: how ready the learner is for it is on the exam's page. */
 internal fun standingOf(
     page: PlanPageState,
     progress: GoalProgress?,
-    syllabus: PathSyllabus?,
 ): Standing? {
-    if (page.isExam) return examStanding(page.goal.id, progress, syllabus)
     val preparation = progress?.preparation ?: return null
     if (preparation.goalId != page.goal.id) return null
     val lessons = page.plan.numbers

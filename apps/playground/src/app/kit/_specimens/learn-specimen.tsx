@@ -37,6 +37,7 @@ function getAllowance(left: number): GoalLearnView["allowance"] {
     ],
     resets: { day: new Date("2027-01-01T00:00:00Z") },
     tier: "free",
+    unfinishedLesson: null,
   };
 }
 

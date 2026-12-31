@@ -480,7 +480,9 @@ private fun WriteButton(
         if (writeNow.failed) {
             InlineFailure(stringResource(R.string.essay_finish_failed), politeness = LiveRegionMode.Assertive)
         }
-        Button(onClick = { writeNow.write(null) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy, size = ButtonSize.Large) {
+        // Core lists the one written longest ago first. Without a key the goal would pick any paper's.
+        val next = actions.firstOrNull { it.status == AVAILABLE }?.taskKey
+        Button(onClick = { writeNow.write(next) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy, size = ButtonSize.Large) {
             Text(stringResource(R.string.essay_write))
         }
     }
@@ -496,5 +498,6 @@ internal fun LazyListScope.sectionTitle(
     }
 }
 
+private const val AVAILABLE = "available"
 private const val CONTINUE = "continue"
 private const val NEEDS_CHOICE = "needsChoice"

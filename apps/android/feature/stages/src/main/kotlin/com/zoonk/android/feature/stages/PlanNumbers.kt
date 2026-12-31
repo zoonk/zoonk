@@ -11,7 +11,6 @@ import com.zoonk.android.feature.speaking.SpeakingPracticeRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 
 @Composable

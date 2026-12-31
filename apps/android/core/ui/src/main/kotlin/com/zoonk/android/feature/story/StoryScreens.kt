@@ -168,7 +168,7 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
             StageReadout(
                 pluralStringResource(
                     R.plurals.story_answers_right,
-                    beat.total,
+                    beat.correct,
                     formatNumber(beat.correct.toDouble(), locale),
                     formatNumber(beat.total.toDouble(), locale),
                 ),

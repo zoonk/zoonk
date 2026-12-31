@@ -40,12 +40,12 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.goalcontent.PlanSyllabusSection
 import com.zoonk.android.feature.goalcontent.hasSubjectPages
-import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.mock.MockEntryButton
 import com.zoonk.android.feature.mock.mockEntryRoute
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPaperSection
 import com.zoonk.android.feature.stages.examStanding
+import com.zoonk.android.feature.stages.nextStop
 import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -206,8 +206,11 @@ private fun ExamPage(
 ) {
     val sheets = rememberExamSheets()
     val progress by app.plans.progress[exam.goalId].collectShown()
-    val standing = examStanding(exam.goalId, progress.value, syllabus)
-    val writeNow = rememberWriteNow(app, exam.goalId, navigator)
+    val next = app.home.nextStop(exam.goalId)
+    val preparation: (@Composable () -> Unit)? =
+        examStanding(exam.goalId, progress.value, syllabus)?.let { standing ->
+            { ExamPreparationRow(standing, next, syllabus?.subjects.orEmpty(), navigator, sheets.preparation) }
+        }
     // The day before, on the day and after it, the exam leads the page and the mock exams are one row.
     val entry = exam.isLastDays && options?.options?.isNotEmpty() == true
     val mocks: (@Composable () -> Unit)? =
@@ -219,7 +222,7 @@ private fun ExamPage(
     val aside: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
             if (!exam.isLastDays) ExamSubjects(exam)
-            ExamAboutRows(exam, standing, writeNow, sheets, mocks)
+            ExamAboutRows(exam, preparation, sheets, mocks)
         }
     }
 

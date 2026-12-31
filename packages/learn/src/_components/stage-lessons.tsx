@@ -3,16 +3,15 @@
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useAlreadyKnownWords } from "./already-known-words";
 import { coverSize, coverSquare } from "./cover-size";
-import { KindIcon, type LearnKind } from "./kind-tile";
-import { LessonPicture } from "./lesson-picture";
+import { type LearnKind } from "./kind-tile";
 import { ListRow, ListRowContent, ListRowLink, ListRowTitle, ListRowTrailing } from "./list-group";
 import { DoneMark, StatusMark } from "./status-mark";
 import { StepStartRow } from "./step-open-failed";
+import { StopPicture } from "./stop-picture";
 import { type StopOpen } from "./stop-row";
 
 /** In rem, the least a card takes beside the cover, and under it, where four still make one row. */
@@ -73,33 +72,6 @@ function PictureRoom({ children }: { children: React.ReactNode }) {
     >
       {children}
     </span>
-  );
-}
-
-/** What isn't a lesson, such as a set to play, goes by its own mark in the picture's room. */
-function RowPicture({
-  done,
-  kind,
-  picture,
-}: {
-  done: boolean;
-  kind: LearnKind;
-  picture: LessonIcon | null;
-}) {
-  return (
-    <PictureRoom>
-      {kind === "lesson" && (
-        <LessonPicture
-          className="size-full"
-          drawn={!done}
-          picture={picture}
-          size={PICTURE_SIZE}
-          sizes={PICTURE_SIZES}
-        />
-      )}
-      {kind === "challenge" && <TricksterFace className="size-full p-0.5" />}
-      {kind !== "lesson" && kind !== "challenge" && <KindIcon className="size-1/2" kind={kind} />}
-    </PictureRoom>
   );
 }
 
@@ -195,7 +167,15 @@ export function StageLesson({
   return (
     <li className={ITEM_CLASS}>
       <LessonRow end={end} open={open}>
-        <RowPicture done={done && !known} kind={kind} picture={picture} />
+        <PictureRoom>
+          <StopPicture
+            drawn={!done || known}
+            kind={kind}
+            picture={picture}
+            size={PICTURE_SIZE}
+            sizes={PICTURE_SIZES}
+          />
+        </PictureRoom>
         <ListRowContent className="min-h-0 justify-start" style={CARD_WORDS}>
           <ListRowTitle
             className={cn("long-words wrap-anywhere", done && "text-muted-foreground font-normal")}

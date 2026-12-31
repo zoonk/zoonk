@@ -53,8 +53,6 @@ import com.zoonk.android.feature.onboarding.setup.rememberTabReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
-import com.zoonk.android.feature.wait.TryLessonEntry
-import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -576,8 +574,8 @@ private fun PlanLoadFailed(
 
 /**
  * Main's Plan without a goal to plan (none yet, or only a quick explanation): Build my plan reads the words at once, and
- * goal setup opens on the draft it saved, already reading them; lessons to try sit under the box. Where no drawer
- * lists Mind maps, More holds the way there, which every learner has.
+ * goal setup opens on the draft it saved, already reading them. Where no drawer lists Mind maps, More holds the way
+ * there, which every learner has.
  */
 @Composable
 private fun PlanNoGoal(
@@ -590,7 +588,6 @@ private fun PlanNoGoal(
     SentGoalOpens(sender, words, navigator)
     val language = currentLocale().language
     val send = { goal: String -> sender.send(goal, language) }
-    val lessons = rememberEntryTries(app)
 
     Box(Modifier.padding(padding)) {
         PlanStateColumn(PaddingValues()) {
@@ -608,7 +605,6 @@ private fun PlanNoGoal(
                 onPasteMaterial = { sender.pasteToStart(it, words.text.toString()) },
             )
             GoalErrorAlert(sender.error, navigator::open)
-            TryLessonEntry(lessons, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
         }
     }
 }

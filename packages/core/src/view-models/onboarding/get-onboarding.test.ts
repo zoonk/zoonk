@@ -4,19 +4,146 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useIsolatedBudgetDay } from "../../_test-utils/isolated-budget-day";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../../entitlements/limits";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
+import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { getPathOnboarding } from "./get-onboarding";
 
 async function readFirstLesson(goalId: string) {
   const result = await getPathOnboarding({ goalId });
   return result.status === "ready" ? result.onboarding.firstLesson : undefined;
 }
+
+async function readLessonOne(goalId: string) {
+  const result = await getPathOnboarding({ goalId });
+
+  return result.status === "ready"
+    ? { ...result.onboarding.guide.lesson, status: result.onboarding.firstLesson?.status }
+    : null;
+}
+
+async function waitingGoalFixture({ guest: isGuest = true } = {}) {
+  const [guest, lesson] = await Promise.all([
+    signInLearner({ guest: isGuest }),
+    libraryLessonFixture(),
+  ]);
+
+  const goal = await goalFixture({
+    generationRunId: "goal-run",
+    openingLessonId: lesson.id,
+    planRevealedAt: null,
+    userId: guest.id,
+  });
+
+  return { goal, guest, lesson };
+}
+
+const GUEST_HOLD = { limit: { resource: "lessonStart", tier: "guest" }, status: "limitReached" };
+
+describe("a guest's lesson 1", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await useIsolatedBudgetDay();
+  });
+
+  it.each([
+    [
+      "they started five lessons, so none is left to play",
+      false,
+      (userId: string) => usageRecordsFixture({ count: 5, userId }),
+    ],
+    [
+      "their one new lesson was another",
+      true,
+      (userId: string) => usageRecordsFixture({ count: 1, generated: true, userId }),
+    ],
+    [
+      "all guests spent the day's budget",
+      true,
+      () =>
+        db
+          .insert(tables.guestSpendDays)
+          .values({
+            day: getUsagePeriodStarts(new Date()).day,
+            spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
+          }),
+    ],
+  ])("is held instead of being called written when %s", async (_, playsReady, useUp) => {
+    const { goal, guest, lesson } = await waitingGoalFixture();
+    await useUp(guest.id);
+
+    await expect(
+      requestLessonGenerationFor({ lessonId: lesson.id, userId: guest.id }),
+    ).resolves.toMatchObject({ status: "refused" });
+
+    await expect(readLessonOne(goal.id)).resolves.toMatchObject({
+      hold: { ...GUEST_HOLD, playsReady },
+      preparationMinutes: null,
+      status: "stopped",
+    });
+  });
+
+  it("is never held once it's written for them as their fifth, nor when their goal moves to another", async () => {
+    const { goal, guest, lesson } = await waitingGoalFixture();
+    await usageRecordsFixture({ count: 4, userId: guest.id });
+
+    const written = { hold: null, status: "writing" };
+    const ask = (lessonId: string) => requestLessonGenerationFor({ lessonId, userId: guest.id });
+
+    await expect(readLessonOne(goal.id)).resolves.toMatchObject(written);
+    await expect(ask(lesson.id)).resolves.toMatchObject({ status: "start" });
+    await expect(readLessonOne(goal.id)).resolves.toMatchObject(written);
+
+    const moved = await libraryLessonFixture();
+
+    await db
+      .update(tables.goals)
+      .set({ openingLessonId: moved.id })
+      .where(eq(tables.goals.id, goal.id));
+
+    await expect(readLessonOne(goal.id)).resolves.toMatchObject(written);
+    await expect(ask(moved.id)).resolves.toMatchObject({ status: "start" });
+  });
+
+  it.each([
+    ["a guest whose refusal passed", true],
+    ["the account a guest logged in to, refused writing it ahead", false],
+  ])("leads %s to the plan, whose start asks for it, once nothing else will", async (_, guest) => {
+    const { goal } = await waitingGoalFixture({ guest });
+    const plan = await builtPlanFixture({ goalId: goal.id });
+
+    const readWhile = async (preparing: { asked: boolean; running: boolean }) => {
+      vi.stubGlobal("zoonkOutlineRunReader", async () => preparing.running);
+
+      await db
+        .update(tables.plans)
+        .set({ lessonsAskedAt: preparing.asked ? new Date() : null })
+        .where(eq(tables.plans.id, plan.id));
+
+      return readLessonOne(goal.id);
+    };
+
+    const written = { hold: null, status: "writing" };
+
+    await expect(readWhile({ asked: false, running: true })).resolves.toMatchObject(written);
+    await expect(readWhile({ asked: true, running: false })).resolves.toMatchObject(written);
+
+    await expect(readWhile({ asked: false, running: false })).resolves.toMatchObject({
+      hold: null,
+      status: "stopped",
+    });
+  });
+});
 
 describe(getPathOnboarding, () => {
   it("never offers a booked exam a notice's day: only the day the learner booked is theirs", async () => {

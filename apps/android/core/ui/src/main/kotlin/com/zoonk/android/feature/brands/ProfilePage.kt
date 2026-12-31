@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
-import com.zoonk.android.feature.social.linkIcon
+import com.zoonk.android.feature.social.LinkIcon
 import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
@@ -227,7 +227,7 @@ fun ProfileHeader(
     }
 
     if (maxWidth >= CARDS_FROM) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(MARK_GAP), verticalAlignment = Alignment.CenterVertically) {
             mark(companyMarkSize(wideMark))
             Column(Modifier.widthIn(max = BRAND_COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 title()
@@ -322,7 +322,7 @@ fun SocialLinks(links: List<String>) {
     if (links.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         links.forEach { url ->
-            FactLink(url, linkName(url)) { MarkIcon(linkIcon(url), size = FACT_ICON) }
+            FactLink(url, linkName(url)) { LinkIcon(url, FACT_ICON) }
         }
     }
 }
@@ -357,6 +357,9 @@ fun LazyGridScope.empty(content: @Composable () -> Unit) =
 
 /** Main's `sm`: from here a page's header stands beside its mark and its courses are cards. */
 val CARDS_FROM = 600.dp
+
+/** Between a header's mark and the words beside it, on a wide page. */
+val MARK_GAP = 20.dp
 
 val FACT_ICON = 20.dp
 

@@ -25,12 +25,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.goalcontent.WriteNow
 import com.zoonk.android.feature.goalcontent.linked
 import com.zoonk.android.feature.goalcontent.sourceHost
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.stages.PreparationDetails
 import com.zoonk.android.feature.stages.Standing
 import com.zoonk.android.feature.stages.formatPlanDate
+import com.zoonk.android.feature.stages.leadScore
+import com.zoonk.android.feature.stages.scoreText
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider
@@ -50,6 +55,7 @@ import com.zoonk.api.models.ExamFormatDay
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewScoring
 import com.zoonk.api.models.NetCalibration
+import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.TargetCutoff
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
@@ -76,8 +82,7 @@ internal fun rememberExamSheets(): ExamSheets {
 @Composable
 internal fun ExamAboutRows(
     exam: ExamView,
-    standing: Standing.Preparation?,
-    writeNow: WriteNow,
+    preparation: (@Composable () -> Unit)?,
     sheets: ExamSheets,
     mocks: (@Composable () -> Unit)? = null,
 ) {
@@ -85,8 +90,8 @@ internal fun ExamAboutRows(
     val scoring = exam.scoring.rule != null || exam.cutoff != null || exam.passMarks != null || exam.scoring.noticeScale != null
     val rows =
         buildList<@Composable () -> Unit> {
-            standing?.let { add { ExamPreparationRow(it, writeNow, sheets.preparation) } }
-            mocks?.let { add(it) }
+            preparation?.let(::add)
+            mocks?.let(::add)
             format?.let { days -> add { ExamFormatRow(days, exam.days, exam.daysEstimated, sheets.format) } }
             if (scoring) add { ExamScoringRow(exam, sheets.scoring) }
         }
@@ -100,20 +105,35 @@ internal fun ExamAboutRows(
     }
 }
 
+/** How ready the learner is, by the number its sheet leads with. */
 @Composable
-private fun ExamPreparationRow(
+internal fun ExamPreparationRow(
     standing: Standing.Preparation,
-    writeNow: WriteNow,
+    next: PathStop?,
+    subjects: List<PathSyllabusSubject>,
+    navigator: AppNavigator,
     opened: MutableState<Boolean>,
 ) {
-    val share = standing.progress.preparation?.value ?: return
+    val preparation = standing.progress.preparation ?: return
+    val lead = leadScore(preparation, subjects)
+
+    fun leave(open: () -> Unit) {
+        opened.value = false
+        open()
+    }
     SheetRow(
         R.drawable.ic_speed,
         stringResource(R.string.plan_your_preparation),
         opened = opened,
-        trailing = { Text(formatPercent(share, currentLocale())) },
+        trailing = { Text(lead?.let { scoreText(it) } ?: formatPercent(preparation.value, currentLocale())) },
     ) {
-        PreparationDetails(standing, writeNow, onOpenExam = null)
+        PreparationDetails(
+            standing,
+            next,
+            onOpenLearn = { leave { navigator.showRoot(AppTab.Learn) } },
+            subjects = subjects,
+            onOpenSubject = { key -> leave { navigator.open(AppRoute.Subject(key)) } },
+        )
     }
 }
 

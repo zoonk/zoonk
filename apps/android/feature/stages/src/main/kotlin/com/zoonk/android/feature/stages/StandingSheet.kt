@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.stages
 
 import androidx.compose.runtime.Composable
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.api.models.PlanPlacementTest
 
@@ -8,6 +9,7 @@ import com.zoonk.api.models.PlanPlacementTest
 internal fun StandingSheet(
     page: PlanPageState,
     standing: Standing,
+    next: PathStop?,
     links: PlanLinks,
     close: () -> Unit,
 ) {
@@ -23,7 +25,7 @@ internal fun StandingSheet(
             }
 
             else -> {
-                PreparationDetails(standing, links.writeNow, onOpenExam = if (links.hasExam) links::exam else null)
+                PreparationDetails(standing, next, onOpenLearn = links::learn)
             }
         }
     }

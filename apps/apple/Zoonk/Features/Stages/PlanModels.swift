@@ -217,6 +217,12 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         writeActions?.first { $0.availability == .continue && $0.blockId != nil }
       }
 
+      /// What "Write" starts: core lists the one written longest ago first. Without a key the goal
+      /// would pick any paper's.
+      var nextTaskKey: String? {
+        writeActions?.first { $0.availability == .available }?.taskKey
+      }
+
       /// Whether answers can be estimated in points.
       var shownScale: WritingScale {
         scale ?? (points.range != nil || answers.contains { $0.range != nil } ? .points : .levels)
@@ -934,7 +940,8 @@ struct GoalStanding: Decodable, Equatable, Sendable {
         let kind: String
         let taken: Int
 
-        /// An exam's first mock exam, or first review of every topic, is still to come.
+        /// The exam's first mock, or first review of every topic, is still to come, and core keeps
+        /// each subject under 75% until then.
         var holdsBackPreparation: Bool { kind != "weeklyChallenges" && taken == 0 }
       }
 
@@ -967,19 +974,9 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     let writtenProjection: WrittenProjection?
     let value: Double
 
-    /// An estimated score, once there is one, comes before the study progress.
-    var leadsWithScore: Bool {
-      estimatedScore != nil || writtenProjection?.objective != nil
-        || writtenProjection?.parts.contains { $0.range != nil } == true
-    }
-  }
-
-  struct StillNeeded: Decodable, Equatable, Sendable {
-    let left: Int
   }
 
   let preparation: Preparation?
-  let stillNeeded: StillNeeded
 }
 
 /// Read and shown in UTC, so the day never moves with the device's zone. Every day shown in words

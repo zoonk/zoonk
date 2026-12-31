@@ -1,10 +1,10 @@
 "use client";
 
-import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
+import { type OfferedLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
 import { useSyncExternalStore } from "react";
 import { ReadyLessons } from "../components/learn/ready-lessons";
 import { TAILOR_PARAM } from "../lib/goals/goal-opens-href";
@@ -61,7 +61,7 @@ export function StepsClient({
   onboarding: OnboardingView;
   overview: boolean;
   questionsLeft: boolean;
-  readyLessons: ReadyLessonsPage;
+  readyLessons: OfferedLessons;
   tailor: boolean;
   userId: string;
 }) {
@@ -86,7 +86,7 @@ export function StepsClient({
   });
 
   return (
-    <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
+    <ReadyLessons lessons={readyLessons} origin={{ goalId }}>
       <GenerationFollowerProvider follower={WorkflowRunFollower}>
         {summaryGoal?.rebuild === "preparing" && (
           <RebuildFollower goalId={goalId} onSettled={readLearnerSummaryAgain} />

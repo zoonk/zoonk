@@ -53,6 +53,18 @@ export function useComesBackDay(limit: HelpLimit): string | undefined {
   });
 }
 
+export function useLeftWords() {
+  const t = useExtracted();
+
+  return (left: number): string =>
+    t({
+      description:
+        "On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.",
+      message: "{count, plural, one {# left} other {# left}}",
+      values: { count: left },
+    });
+}
+
 export function useLimitLabels() {
   const t = useExtracted("limits");
 

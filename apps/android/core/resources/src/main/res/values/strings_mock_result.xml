@@ -150,6 +150,7 @@
         <item quantity="one">Leaving the ones you weren’t sure of blank would have added %1$s point.</item>
         <item quantity="other">Leaving the ones you weren’t sure of blank would have added %1$s points.</item>
     </plurals>
+    <string name="mock_result_blank_gain_decimal">Leaving the ones you weren’t sure of blank would have added %1$s points.</string>
     <string name="mock_result_keep_answering">The answers you weren’t sure of still earned points, so keep answering them.</string>
     <string name="mock_result_question">Question %1$d</string>
     <string name="mock_result_left_blank">You left it blank.</string>

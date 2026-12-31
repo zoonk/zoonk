@@ -1,15 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Face the Trickster" : {},
-    "Keep going with your lessons" : {},
     "Lessons studied" : {},
     "Lessons you already knew" : {},
-    "Next" : {
-      "comment" : "[next-steps-heading] A section heading over the next steps toward the learner's goal, such as \"Take your first mock exam\". Not a button."
-    },
     "Remembered" : {},
-    "Review what you’re starting to forget" : {},
     "Right answers" : {
       "comment" : "[accuracy-rate] The share of answers that were correct."
     },
@@ -1272,7 +1266,6 @@
     "Goal %@" : {
       "comment" : "The learner's goal, such as B1+"
     },
-    "Graded by level" : {},
     "Grammar tips" : {
       "comment" : "Section of a unit's grammar tips"
     },
@@ -1947,7 +1940,7 @@
       "comment" : "Folds a unit's lesson summaries"
     },
     "Up next" : {
-      "comment" : "Spoken state of the next lesson"
+      "comment" : "Over the next thing to study\nSpoken state of the next lesson"
     },
     "up since you started" : {
       "comment" : "VoiceOver after a rising estimate"
@@ -2178,10 +2171,7 @@
         }
       }
     },
-    "Review every topic once" : {},
     "Reviews of every topic" : {},
-    "Study the topics that count most" : {},
-    "Take your first mock exam" : {},
     "Topics studied" : {},
     "Topics you already knew" : {},
     "All" : {
@@ -2259,7 +2249,8 @@
     },
     "**%@** prepared" : {
       "comment" : "How ready the learner is for their exam, in the words of \"Your preparation\", like \"14% prepared\""
-    }
+    },
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {}
   },
   "version" : "1.0"
 }

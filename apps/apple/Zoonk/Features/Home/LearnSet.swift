@@ -21,12 +21,7 @@ struct LearnActions: View {
   @ViewBuilder
   private func stopActions(_ stop: GoalStop) -> some View {
     if let limit = stop.hold?.helpLimit {
-      LimitLogIn(limit: limit)
-        .disabled(busy != nil)
-
-      LimitWayOn(limit: limit)
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
+      HeldCoverActions(limit: limit)
         .disabled(busy != nil)
     } else {
       if busy == .skip || (stop.canSkip && (offersSkip(stop) || failed)) {
@@ -97,5 +92,23 @@ struct LearnActions: View {
       label()
     }
     .disabled(busy != nil && busy != action)
+  }
+}
+
+/// Main's `HeldCover` buttons: a held lesson's way on under its picture, with "Log in" beside it for a
+/// guest who may already have an account.
+struct HeldCoverActions: View {
+  let limit: HelpLimit
+
+  var body: some View {
+    if limit.needsAccount {
+      LogInButton()
+        .buttonStyle(.outline)
+    }
+
+    LimitWayOn(limit: limit)
+      // main-action-in-page -- The next lesson's way on sits under its picture.
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
   }
 }

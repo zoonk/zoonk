@@ -23,19 +23,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.feature.mindmaps.reachedCap
 import com.zoonk.android.ui.components.AllowanceCells
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.comesBackDay
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import java.text.NumberFormat
 
-/** How much of something a Free learner gets, and how much of it is left. */
+/** How much of something a Free learner gets, how much of it is left and, once it's used up, its [limit] if it comes back on a day. */
 private data class Allowance(
     val left: Int,
     val total: Int,
+    val limit: Limit.Reached? = null,
 )
 
 private fun AllowanceResponse.item(
@@ -45,7 +49,7 @@ private fun AllowanceResponse.item(
     val item = items.firstOrNull { it.kind == kind } ?: return null
     val total = (if (daily) item.dailyLimit else item.rollingLimit) ?: return null
     val left = item.remaining ?: return null
-    return Allowance(left.toInt(), total.toInt())
+    return Allowance(left.toInt(), total.toInt(), reachedCap(kind))
 }
 
 private fun AllowanceResponse.goals(): Allowance? =
@@ -53,7 +57,7 @@ private fun AllowanceResponse.goals(): Allowance? =
 
 /**
  * Main's `FreeAllowance`: the Free plan a learner is on, with each allowance drawn as cells and what's
- * left of it, so they see what they have before what Plus adds.
+ * left of it or, once the cells are empty, the day more comes back, so they see what they have before what Plus adds.
  */
 @Composable
 internal fun FreeAllowance(
@@ -116,7 +120,9 @@ private fun AllowanceLine(
     allowance: Allowance,
 ) {
     val count = NumberFormat.getIntegerInstance(currentLocale())
-    val left = stringResource(R.string.subscription_allowance_left, count.format(allowance.left), count.format(allowance.total))
+    val left =
+        allowance.limit?.let { comesBackDay(it) }
+            ?: stringResource(R.string.subscription_allowance_left, count.format(allowance.left), count.format(allowance.total))
 
     Column(
         Modifier.semantics(mergeDescendants = true) {},

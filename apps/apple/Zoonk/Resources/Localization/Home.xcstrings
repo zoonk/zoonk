@@ -34,7 +34,7 @@
       }
     },
     "%lld left" : {
-      "comment" : "On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.",
+      "comment" : "On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.",
       "localizations" : {
         "en" : {
           "variations" : {

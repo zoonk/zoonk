@@ -407,7 +407,8 @@ private fun ColumnScope.SetupStep(
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, view.guide),
+        LocalSetupWait provides
+            SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, lessonOne.limit, view.guide),
         LocalOnboardingAnnounce provides announce,
         // The exam's job is required, yet a learner may not know it, so its question keeps its second answer.
         LocalRequired provides

@@ -5,10 +5,12 @@ import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
+import { HeldLessonLine } from "../../_components/held-lesson-line";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
 import {
+  HeldStrip,
   LessonOneFacts,
   ReadyStrip,
   StoppedStrip,
@@ -96,9 +98,16 @@ export function SetupStrip({
   lessonHref: (lessonId: string) => string;
   wait: SetupWait;
 }) {
+  const t = useExtracted();
   const pressGuard = usePressGuard(wait.kind, { arrives: true });
 
   switch (wait.kind) {
+    case "held":
+      return (
+        <HeldStrip title={wait.lesson?.title ?? t("Lesson 1")}>
+          <HeldLessonLine limit={wait.limit} />
+        </HeldStrip>
+      );
     case "lesson":
       return <LessonStrip goalKind={goalKind} phase={wait.phase} run={run} />;
     case "lessonReady":

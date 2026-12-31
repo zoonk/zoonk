@@ -273,7 +273,7 @@ fun GoalStop.toPathStop(): PathStop? {
         paper = paper,
         canSkip = canSkip,
         canSkipTopic = canSkipTopic == true,
-        hold = hold?.reached(),
+        hold = hold?.limit?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
         blockId = blockId,
         sessionId = sessionId,

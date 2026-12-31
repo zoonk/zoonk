@@ -1034,9 +1034,15 @@ private struct MockInsightsSection: View {
               "Sure: \(calibration.sure.right) of \(calibration.sure.answered) right. Not sure: \(calibration.unsure.right) of \(calibration.unsure.answered) right.",
               tableName: "Mock")
             if calibration.advice == .blankUnsure {
-              Text(
-                "Leaving the ones you weren’t sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
-                tableName: "Mock")
+              if let points = Int(exactly: calibration.blankingGain) {
+                Text(
+                  "Leaving the ones you weren’t sure of blank would have added \(points) points.",
+                  tableName: "Mock")
+              } else {
+                Text(
+                  "Leaving the ones you weren’t sure of blank would have added \(MockLabels.number(calibration.blankingGain)) points.",
+                  tableName: "Mock", comment: "The points have decimals, like 2.5")
+              }
             } else if calibration.advice == .keepAnswering {
               Text(
                 "The answers you weren’t sure of still earned points, so keep answering them.",

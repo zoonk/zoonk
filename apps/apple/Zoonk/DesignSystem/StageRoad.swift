@@ -63,8 +63,8 @@ struct StageRoad: View {
   private var side: CGFloat { min(58, max(arrival == nil ? 44 : 54, diameter)) }
   private var buddyHeight: CGFloat { arrival == nil ? 84 : 144 }
   private var axis: CGFloat {
-    let ink = BuddyArt(look: road.buddy, crop: .ink).viewBox
-    return max(100, ink.height * buddyHeight / 120 + side / 2 + (arrival == nil ? 8 : 44))
+    let buddy = BuddyFigure.size(of: road.buddy, height: buddyHeight)
+    return max(100, buddy.height + side / 2 + (arrival == nil ? 8 : 44))
   }
 
   var body: some View {

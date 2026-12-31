@@ -66,7 +66,6 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
-import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
@@ -224,8 +223,10 @@ fun LearnCover(
                     .widthIn(max = CARD_WORDS),
             ) {
                 CoverWords(cover, isCard = true)
-                Spacer(Modifier.height(20.dp))
-                if (action != null) CoverActions(action, second, least = 192.dp)
+                if (action != null) {
+                    Spacer(Modifier.height(20.dp))
+                    CoverActions(action, second, least = 192.dp)
+                }
                 note?.invoke()
             }
             if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(12.dp))
@@ -253,8 +254,10 @@ fun LearnCover(
         }
         Spacer(Modifier.height(16.dp))
         CoverWords(cover, isCard = false)
-        Spacer(Modifier.height(14.dp))
-        if (action != null) CoverActions(action, second)
+        if (action != null) {
+            Spacer(Modifier.height(14.dp))
+            CoverActions(action, second)
+        }
         note?.invoke()
     }
 }
@@ -480,6 +483,21 @@ fun LessonPicture(
     }
 }
 
+/** A stop in a list: a lesson by its picture, and what isn't one, such as a set to play, by its kind's mark. */
+@Composable
+fun StopPicture(
+    kind: LearnKind,
+    picture: LessonIcon?,
+    size: Dp,
+    outline: Boolean,
+) {
+    when (kind) {
+        LearnKind.Lesson -> LessonPicture(picture, size, outline)
+        LearnKind.Challenge -> Trickster(Modifier.size(size), face = true)
+        else -> Box(Modifier.size(size), contentAlignment = Alignment.Center) { KindMark(kind) }
+    }
+}
+
 /** A lesson of a stage, or what isn't one, such as a fight, which goes by its kind's mark. */
 data class StageLesson(
     val title: String,
@@ -520,13 +538,7 @@ private fun StageRows(lessons: List<StageLesson>) {
                 headline = {
                     Text(lesson.title, color = if (lesson.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
                 },
-                leading = {
-                    when (lesson.kind) {
-                        LearnKind.Lesson -> LessonPicture(lesson.picture, ROW_PICTURE_SIZE, lesson.outlined)
-                        LearnKind.Challenge -> Trickster(Modifier.size(ROW_PICTURE_SIZE), face = true)
-                        else -> RowPicture { KindMark(lesson.kind) }
-                    }
-                },
+                leading = { StopPicture(lesson.kind, lesson.picture, ROW_PICTURE_SIZE, outline = lesson.outlined) },
                 leadingIsGlyph = false,
                 stateDescription = lesson.spokenState(),
                 meta = lesson.detail?.let { { Text(it) } },

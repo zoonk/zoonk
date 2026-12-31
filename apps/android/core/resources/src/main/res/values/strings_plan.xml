@@ -55,7 +55,7 @@
         <item quantity="other">From your last %d shorter mock exams</item>
     </plurals>
     <string name="plan_full_mocks">From full mock exams</string>
-    <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
+    <!-- How much of the plan is done, big at the Plan's top, or read after the title of a lesson left halfway: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>
     <string name="plan_you_are_here_suffix">, you are here</string>
     <string name="plan_done_suffix">, done</string>
@@ -102,7 +102,7 @@
         <item quantity="other">%d more chapters</item>
     </plurals>
     <string name="plan_show_fewer_chapters">Show fewer chapters</string>
-    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d of %2$d lesson</item>
         <item quantity="other">%1$d of %2$d lessons</item>
@@ -157,16 +157,9 @@
     <string name="plan_measure_progress">The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_review_once">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you review every topic once.</string>
+    <string name="plan_measure_exam">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you take a mock exam.</string>
-    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
-    <string name="plan_next">Next</string>
-    <string name="plan_next_topics_count_most">Study the topics that count most</string>
-    <string name="plan_next_keep_going">Keep going with your lessons</string>
-    <string name="plan_next_review_forgetting">Review what you’re starting to forget</string>
-    <string name="plan_next_review_every_topic">Review every topic once</string>
-    <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_trickster">Face the Trickster</string>
 
     <string name="plan_change_changed">Your plan changed.</string>
     <string name="plan_change_own_level_first">For your new level, these come first: %1$s.</string>
