@@ -126,7 +126,7 @@ describe(lessonMarksWorkflow, () => {
 
     vi.mocked(generateLessonIconImage).mockImplementation(async ({ need: asked }) => {
       if (asked.name === nucleus) {
-        throw new Error("Your request was rejected by the safety system");
+        throw new Error("The image model is down");
       }
 
       return drawnIcon as never;

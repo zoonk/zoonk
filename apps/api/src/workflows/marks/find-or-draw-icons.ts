@@ -21,8 +21,8 @@ async function drawIcon({
   claim: IconClaim;
 }): Promise<{ iconId: string | null; name: string }> {
   try {
-    await drawLessonIconStep({ analytics, iconId, need });
-    return { iconId, name: need.name };
+    const isDrawn = await drawLessonIconStep({ analytics, iconId, need });
+    return { iconId: isDrawn ? iconId : null, name: need.name };
   } catch (error) {
     // A failed name is never drawn again, so what asked for it goes without an icon.
     await Promise.all([

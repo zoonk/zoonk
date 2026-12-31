@@ -19,6 +19,7 @@ const safetyRejectionSignals = [
   "violates our content policy",
   "content policy",
   "safety policy",
+  "safety policies",
   "disallowed content",
   "copyright",
   "trademark",
@@ -72,9 +73,12 @@ export async function generateImageWithSafetyRetry({
 
 /** Reads the wording, not the HTTP code: Gateway wraps the same rejection in different errors. */
 function isImageSafetyRejection({ error }: { error: unknown }): boolean {
-  const text = getErrorInspectionText({ error }).toLowerCase();
+  return saysImageRefused(getErrorInspectionText({ error }));
+}
 
-  return safetyRejectionSignals.some((signal) => text.includes(signal));
+export function saysImageRefused(text: string): boolean {
+  const words = text.toLowerCase();
+  return safetyRejectionSignals.some((signal) => words.includes(signal));
 }
 
 /** `JSON.stringify` skips an Error's non-enumerable `message`, so messages are added explicitly. */

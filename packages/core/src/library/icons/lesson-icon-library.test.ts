@@ -102,8 +102,8 @@ describe(drawLessonIcon, () => {
 
     vi.mocked(generateLessonIconImage).mockResolvedValue(drawnImage(await drawnIcon()) as never);
 
-    await drawLessonIcon({ iconId, need });
-    await drawLessonIcon({ iconId, need });
+    await expect(drawLessonIcon({ iconId, need })).resolves.toBe(true);
+    await expect(drawLessonIcon({ iconId, need })).resolves.toBe(true);
 
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
@@ -116,6 +116,19 @@ describe(drawLessonIcon, () => {
       status: "completed",
       url: expect.stringContaining("-256.webp"),
     });
+  });
+
+  it("records a refused name as failed without throwing, so its lesson doesn't wait for retries", async () => {
+    const need = needFor(`${randomWord()} mascot`);
+    const { iconId } = await claimOne(need);
+
+    vi.mocked(generateLessonIconImage).mockResolvedValue(null);
+
+    await expect(drawLessonIcon({ iconId, need })).resolves.toBe(false);
+
+    await expect(
+      db.query.lessonIcons.findFirst({ where: { id: iconId } }).then(foundRow),
+    ).resolves.toMatchObject({ status: "failed" });
   });
 
   it("throws on a file code can't use, so its step retries, and records the name as failed afterward so no lesson claims it again", async () => {

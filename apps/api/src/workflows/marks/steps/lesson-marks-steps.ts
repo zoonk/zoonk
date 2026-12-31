@@ -52,10 +52,10 @@ export async function drawLessonIconStep(input: {
   analytics?: AiGenerationContext;
   iconId: string;
   need: IconNeed;
-}): Promise<void> {
+}): Promise<boolean> {
   "use step";
 
-  await drawLessonIcon(input);
+  return drawLessonIcon(input);
 }
 
 export async function failLessonIconStep(iconId: string): Promise<void> {

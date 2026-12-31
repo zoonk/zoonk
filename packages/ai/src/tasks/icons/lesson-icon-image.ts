@@ -1,8 +1,11 @@
 import "server-only";
+import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { generateImage } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
+import { saysImageRefused } from "../_utils/generate-image-with-safety-retry";
 import { runImageChain } from "../_utils/run-image-chain";
 import { type IconNeed } from "./icon-need";
 import stylePrompt from "./lesson-icon-style.prompt.md";
@@ -12,6 +15,13 @@ import stylePrompt from "./lesson-icon-style.prompt.md";
  * subjects for a fraction of the price.
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
+
+/**
+ * Another maker's, never OpenAI's other model: OpenAI refuses a subject for all its models, and a
+ * lesson waits while each one is asked.
+ */
+const fallbackModels = ["microsoft/mai-image-2.7-flash"] as const;
+
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 const ICON_SIZE = "1024x1024";
 
@@ -28,9 +38,10 @@ export type LessonIconImageParams = {
 };
 
 /**
- * One image call, so its workflow step pays for one drawing per try. Icons are generic objects, so
- * a safety refusal is rare and the drawing is recorded as failed. The prompt keeps the no-training
- * filter: the icon's name may come from a private lesson.
+ * One image call, so its workflow step pays for one drawing per try. Null when the models refuse the
+ * subject, which asking again doesn't change. It's never rewritten into one they'd draw, as other
+ * pictures are: every lesson that asks for the name would show something else. The prompt keeps the
+ * no-training filter: the icon's name may come from a private lesson.
  */
 export async function generateLessonIconImage({
   analytics,
@@ -42,23 +53,36 @@ export async function generateLessonIconImage({
   const meaning = need.searchWords.length > 0 ? ` (${need.searchWords.join(", ")})` : "";
   const prompt = stylePrompt.replace("{{SUBJECT}}", () => `${need.name}${meaning}`);
 
-  const { provenance, result } = await runImageTaskGeneration({
-    analytics,
-    generate: ({ promptTraining }) =>
-      runImageChain({
-        background: "transparent",
-        draw: (call) => generateImage({ ...call, maxImagesPerCall: 1, prompt, size: ICON_SIZE }),
-        model,
-        promptTraining,
-        quality,
-        size: ICON_SIZE,
-        useFallback,
-      }),
-    promptVersion: `icon-style-v${LESSON_ICON_STYLE_VERSION}`,
-    requestedModel: model,
-    systemPrompt: stylePrompt,
-    task: "lesson-icon",
-  });
+  const { data, error } = await safeAsync(() =>
+    runImageTaskGeneration({
+      analytics,
+      generate: ({ promptTraining }) =>
+        runImageChain({
+          background: "transparent",
+          draw: (call) => generateImage({ ...call, maxImagesPerCall: 1, prompt, size: ICON_SIZE }),
+          fallbackModels,
+          model,
+          promptTraining,
+          quality,
+          size: ICON_SIZE,
+          useFallback,
+        }),
+      promptVersion: `icon-style-v${LESSON_ICON_STYLE_VERSION}`,
+      requestedModel: model,
+      systemPrompt: stylePrompt,
+      task: "lesson-icon",
+    }),
+  );
 
-  return { data: { image: result.image }, prompt, provenance };
+  // The message is the last model's answer: one that was only down may still draw what the first refused.
+  if (error && saysImageRefused(error.message)) {
+    logWarning("The image models refused a lesson icon");
+    return null;
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  return { data: { image: data.result.image }, prompt, provenance: data.provenance };
 }

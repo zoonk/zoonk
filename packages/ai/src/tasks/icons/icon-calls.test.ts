@@ -1,3 +1,5 @@
+import { GatewayInternalServerError } from "@ai-sdk/gateway";
+import { generateImage } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import { runUnderPromptTrainingRule } from "../../data-protection";
 import { matchLessonIcons } from "./icon-match";
@@ -22,6 +24,15 @@ vi.mock("../../data-protection", async (importOriginal) => ({
 const need = { name: "rubber stamp", searchWords: [] };
 const shared = { contentScope: "shared" as const };
 
+/** As the gateway throws it: the last model's answer, over what the ones before it said. */
+function lastAnswer(message: string) {
+  return new GatewayInternalServerError({
+    cause: { responseBody: "Your request was rejected by the safety system." },
+    message,
+    statusCode: 400,
+  });
+}
+
 describe("icon library calls", () => {
   it("keep the no-training filter for a shared lesson, since library icons may come from private lessons", async () => {
     await expect(
@@ -40,5 +51,14 @@ describe("icon library calls", () => {
     expect(
       vi.mocked(runUnderPromptTrainingRule).mock.calls.map(([input]) => input.libraryInput),
     ).toStrictEqual([undefined, undefined]);
+  });
+
+  it("takes the last model's refusal as final, but not its outage after another model refused", async () => {
+    vi.mocked(generateImage)
+      .mockRejectedValueOnce(lastAnswer("Output content violated safety policies."))
+      .mockRejectedValueOnce(lastAnswer("Service unavailable"));
+
+    await expect(generateLessonIconImage({ need })).resolves.toBeNull();
+    await expect(generateLessonIconImage({ need })).rejects.toThrow("Service unavailable");
   });
 });

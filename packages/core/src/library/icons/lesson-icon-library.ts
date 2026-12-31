@@ -107,6 +107,7 @@ export async function claimLessonIcons({
   });
 }
 
+/** Null when the image models refuse the subject. */
 export async function drawIcon({
   analytics,
   need,
@@ -114,7 +115,13 @@ export async function drawIcon({
   analytics?: AiGenerationContext;
   need: IconNeed;
 }) {
-  const { data, provenance } = await generateLessonIconImage({ analytics, need });
+  const generated = await generateLessonIconImage({ analytics, need });
+
+  if (!generated) {
+    return null;
+  }
+
+  const { data, provenance } = generated;
   const files = await toIconFiles(data.image.uint8Array);
   const slug = need.name.replaceAll(" ", "-");
 
@@ -141,7 +148,10 @@ export async function drawIcon({
   };
 }
 
-/** Internal workflow bridge: draws a name this run claimed and completes its row. */
+/**
+ * Internal workflow bridge: draws a name this run claimed and completes its row. A refused one is
+ * recorded as failed at once, since a lesson waits for its icons. Says whether the name has its icon.
+ */
 export async function drawLessonIcon({
   analytics,
   iconId,
@@ -150,7 +160,7 @@ export async function drawLessonIcon({
   analytics?: AiGenerationContext;
   iconId: string;
   need: IconNeed;
-}): Promise<void> {
+}): Promise<boolean> {
   const icon = await db.query.lessonIcons.findFirst({
     columns: { status: true },
     where: { id: iconId },
@@ -158,15 +168,22 @@ export async function drawLessonIcon({
 
   // A step replayed after its row completed has nothing left to draw.
   if (icon?.status !== "running") {
-    return;
+    return icon?.status === "completed";
   }
 
   const drawn = await drawIcon({ analytics, need });
+
+  if (!drawn) {
+    await failLessonIcon(iconId);
+    return false;
+  }
 
   await db
     .update(tables.lessonIcons)
     .set({ ...drawn, status: "completed" })
     .where(matching.lessonIcons({ id: iconId, status: "running" }));
+
+  return true;
 }
 
 /** After its draw step's retries, so later lessons skip the name instead of paying for it again. */
