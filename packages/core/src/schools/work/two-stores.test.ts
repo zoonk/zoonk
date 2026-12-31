@@ -191,6 +191,21 @@ describe("a lesson kept by Zoonk and by a school", () => {
     expect([school.status, zoonk.status]).toStrictEqual(["incomplete", "invalid"]);
   });
 
+  it("finishes with speaking off without putting any line on a teacher's list", async () => {
+    const both = await setUp(() => languageLessonFixture());
+
+    for (const step of both.loaded.steps.filter(
+      (item) => isAnswerableStep(item) && item.kind !== "spokenAnswer",
+    )) {
+      // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+      await both.answerBoth(step, "right");
+    }
+
+    const { school } = await both.finishBoth();
+
+    expect(school).toMatchObject({ finished: { waiting: 0 }, status: "finished" });
+  });
+
   it("leaves an unlisted line unscored in school when only the app has a judge", async () => {
     const both = await setUp(() => languageLessonFixture());
     const reading = both.loaded.steps.find((step) => step.kind === "reading");

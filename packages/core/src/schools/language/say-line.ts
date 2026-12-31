@@ -118,7 +118,7 @@ export async function hearLine(input: z.output<typeof spoken>, audio: SpokenAudi
       disputeId: isCorrect ? null : attemptId,
       explanation: null,
       isCorrect,
-      score,
+      score: heard.result.score ?? score,
       transcript: text,
       words,
       wordsToPractice: [],
