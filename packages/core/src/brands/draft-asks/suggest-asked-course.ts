@@ -31,6 +31,8 @@ import { draftReportSchema } from "./contract";
 /** Twice the longest course we measured. A whole help center is many courses. */
 const MOST_PAGES = 80;
 const MOST_INDEX = 6000;
+/** Four times the longest course's map, and what a suggestion's price covers. */
+const MOST_MAP = 160_000;
 
 type CoursePages = { index: string; pages: SourcePage[] };
 
@@ -84,7 +86,9 @@ export async function suggestAskedCourse({
     return fail("unreadable");
   }
 
-  if (pages.length > MOST_PAGES) {
+  const map = mapPages(pages);
+
+  if (pages.length > MOST_PAGES || map.length > MOST_MAP) {
     return fail("tooMuch");
   }
 
@@ -99,7 +103,7 @@ export async function suggestAskedCourse({
         .join("\n\n")
         .slice(0, MOST_INDEX),
       language: input.language,
-      pages: mapPages(pages),
+      pages: map,
       product,
       task: input.title.trim(),
     }),
@@ -116,7 +120,7 @@ export async function suggestAskedCourse({
   return { outline: toOutline({ pages, suggested: data.data }), status: "suggested" };
 }
 
-/** Lines the page never asks for twice: its title is its line when there's nothing more to say. */
+/** A line that repeats the title says nothing, so the course has none. */
 const isSaying = (line: string, title: string) => normalizeString(line) !== normalizeString(title);
 
 /**

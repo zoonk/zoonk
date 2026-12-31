@@ -43,6 +43,14 @@ async function openAttachments({
   );
 }
 
+/** Past this the model does without them. Code still says which lines are new. */
+const MOST_EARLIER = 30_000;
+
+function toEarlierText(files: AskedMaterial["earlier"]): string {
+  const text = formatEarlier(files);
+  return text.length > MOST_EARLIER ? "" : text;
+}
+
 export type WrittenDraft = { draft: LessonDraft; leftOut: LessonNote[]; status: "written" };
 
 /**
@@ -86,7 +94,7 @@ export async function writeAskedLesson({
       analytics: toAnalytics(ask, holdId),
       assertUsable: (written) => void check(written),
       company,
-      earlier: formatEarlier(earlier),
+      earlier: toEarlierText(earlier),
       language: place.language,
       lesson,
       material: formatMaterial(material),
