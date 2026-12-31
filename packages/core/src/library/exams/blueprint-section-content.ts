@@ -101,3 +101,23 @@ function toNavigation(section: ReadSection): SectionNavigation | null {
 
   return rules.forwardOnly || rules.mustAnswer || rules.itemSeconds ? rules : null;
 }
+
+const LENGTH_LIMITS = ["lines", "maxWords", "minLines", "minWords"] as const;
+type LengthLimits = Partial<Record<(typeof LENGTH_LIMITS)[number], number | null>>;
+
+export function toLengthLimits({
+  id,
+  kept,
+  task,
+}: {
+  id: string;
+  kept: KeptFacts;
+  task: LengthLimits;
+}) {
+  return Object.fromEntries(
+    LENGTH_LIMITS.flatMap((limit) => {
+      const value = task[limit];
+      return value && value > 0 && kept.has(`${id}.${limit}`) ? [[limit, value]] : [];
+    }),
+  );
+}

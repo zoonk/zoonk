@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -102,7 +101,6 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -133,7 +131,6 @@ import com.zoonk.api.models.Essay
 import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.WritingAttempt
-import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -693,73 +690,6 @@ private fun DraftVersion(
                 stringResource(R.string.essay_conflict_empty)
             },
             modifier = Modifier.heightIn(max = 128.dp).verticalScroll(rememberScrollState()),
-        )
-    }
-}
-
-/** An answer's count line, whether it's past the limit, and its share of the limit (null without one). */
-internal data class WritingCount(
-    val line: String,
-    val over: Boolean,
-    val share: Float?,
-)
-
-/** "about 23 of 30 lines" ("0 of 30 lines" while empty), or the words written where the question has no line limit. */
-@Composable
-internal fun writingCount(
-    text: String,
-    writing: WritingPromptOutput,
-): WritingCount {
-    val limit = writing.lines?.toInt()
-    if (limit == null) {
-        val words =
-            com.zoonk.android.feature.player.language
-                .countWords(text)
-        return WritingCount(pluralStringResource(R.plurals.essay_words, words, words), over = false, share = null)
-    }
-    val lines =
-        remember(text, writing.charactersPerLine, writing.maxCharactersPerLine, limit) {
-            countWritingLines(text, writing.charactersPerLine.toInt(), writing.maxCharactersPerLine.toInt(), limit)
-        }
-    val used = if (text.isBlank()) 0 else lines.estimated
-    val over = used > limit
-    val line =
-        if (used == 0) {
-            pluralStringResource(R.plurals.essay_lines_empty, limit, limit)
-        } else if (lines.ignoredFrom != null) {
-            pluralStringResource(R.plurals.essay_lines_end_unread, limit, used, limit)
-        } else if (over) {
-            pluralStringResource(R.plurals.essay_lines_may_not_fit, limit, used, limit)
-        } else {
-            pluralStringResource(R.plurals.essay_lines_used, limit, used, limit)
-        }
-    return WritingCount(line, over, used.toFloat() / limit)
-}
-
-/**
- * Main's `WritingLineCount`: "about 23 of 30 lines" under a meter that fills as the answer grows, warning once it's past
- * the limit; the words alone without one. Kept in view while the answer is written, since it says how much is left.
- */
-@Composable
-internal fun WritingLineCount(
-    count: WritingCount,
-    modifier: Modifier = Modifier,
-    meter: Boolean = true,
-) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (meter && count.share != null) {
-            Meter(
-                count.share,
-                color = if (count.over) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.tertiary,
-                height = 4.dp,
-            )
-        }
-        Text(
-            count.line,
-            // Lines change a few times an answer; words would announce every word.
-            if (count.share != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-            color = if (count.over) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
         )
     }
 }
