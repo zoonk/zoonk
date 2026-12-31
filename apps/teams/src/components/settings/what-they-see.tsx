@@ -107,7 +107,7 @@ export async function WhatTheySee({
           mark={
             <LessonPicture
               className="size-9 shrink-0"
-              picture={getSticker("padlock")}
+              picture={getSticker("fingerprint")}
               size={STICKER_SIZE}
             />
           }
