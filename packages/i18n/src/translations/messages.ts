@@ -6,7 +6,6 @@ import {
 } from "@formatjs/icu-messageformat-parser";
 import { canonicalText, distributed } from "./canonical.ts";
 import {
-  branchesOf,
   isBranching,
   isNamed,
   isPlainNumber,
@@ -15,22 +14,23 @@ import {
   walk,
 } from "./elements.ts";
 
-/** Printf conversions per argument name (`d`, `s`), from Apple's and Android's source strings. */
-export type Kinds = Partial<Record<string, string>>;
+type Tag = { name: string; words: string; shown?: number };
 
 export type Shape = {
-  /** The English with arguments, selectors and counts replaced by their positions, equal on every platform's copy. */
+  /** The English with arguments, counts and selectors replaced by their positions, equal on every platform's copy. */
   key: string;
-  /** Argument names in order of first appearance, plural counts left out. */
+  /**
+   * What the English shows, in order of first appearance: an argument's name, or a plural's `#` as `poundOf` names it.
+   * Apple and Android show a count as an ordinary argument, often text the app already formatted, so only its position
+   * says it's the web's `#`.
+   */
   names: string[];
   /** Each plural's and select's argument, in order. */
   selectors: string[];
-  /** Per selector, the argument this copy shows as the plural's count instead of `#`. */
-  counts: (string | undefined)[];
   /** Every exact plural branch the English writes, such as `=0`, which its translations must keep. */
   sourceExact: Set<string>;
-  /** Each tag the English writes, with the argument it wraps when it wraps exactly one (`#` for a plural's count). */
-  tags: { name: string; wraps?: string }[];
+  /** Each tag the English writes: the words it styles, and which of `names` they are when they're only that. */
+  tags: Tag[];
   /** Arguments the English formats as `{name, number}`, which reads like a native `%d` and the same as `{name}`. */
   numbers: Set<string>;
 };
@@ -38,32 +38,48 @@ export type Shape = {
 const NAME = "\u{E000}";
 const SELECTOR = "\u{E001}";
 const END = "\u{E002}";
+const SHOWN = new RegExp(`^${NAME}(\\d+)${END}$`, "u");
 const SPACES = /[\u00A0\u202F]/gu;
-const INTEGER_KINDS = new Set(["d", "i", "u"]);
 
-/**
- * Apple and Android put a plural's count in its branches as an ordinary integer argument (`{arg1}`) where the web
- * writes `#`. Only a plural whose branches show exactly one integer argument is read that way.
- */
-function countOf({ plural, kinds }: { plural: PluralElement; kinds: Kinds }) {
-  const integers = new Set<string>();
-
-  walk(branchesOf(plural).flat(), (element) => {
-    if (element.type === TYPE.argument && INTEGER_KINDS.has(kinds[element.value]?.at(-1) ?? "")) {
-      integers.add(element.value);
-    }
-  });
-
-  return integers.size === 1 ? [...integers][0] : undefined;
+/** The name a plural's `#` has among what a message shows, by the plural's position. */
+export function poundOf(selector: number) {
+  return `#${selector}`;
 }
 
-type Tokens = { names: string[]; selectors: string[]; counts: (string | undefined)[] };
+type Tokens = Pick<Shape, "names" | "selectors">;
 
 function token(prefix: string, index: number) {
   return `${prefix}${index}${END}`;
 }
 
-/** Renames a message's arguments to position tokens and its plurals' counts to `#`, so copies compare equal. */
+/** A tag only styles its text, so its words read as if it weren't there. */
+function withoutTags(elements: MessageFormatElement[]): MessageFormatElement[] {
+  return elements.flatMap((element) => {
+    if (element.type === TYPE.tag) {
+      return withoutTags(element.children);
+    }
+
+    if (!isBranching(element)) {
+      return [element];
+    }
+
+    const options = Object.fromEntries(
+      Object.entries(element.options).map(([key, option]) => [
+        key,
+        { ...option, value: withoutTags(option.value) },
+      ]),
+    );
+
+    return [{ ...element, options }];
+  });
+}
+
+/** What a message reads as on every platform, before its names are compared. */
+function flattened(elements: MessageFormatElement[]) {
+  return distributed(withoutTags(elements));
+}
+
+/** Renames what a message shows and its selectors to position tokens, so copies compare equal. */
 function tokenize({
   elements,
   tokens,
@@ -81,9 +97,10 @@ function tokenize({
     return byName === -1 ? (positions.get(element) ?? -1) : byName;
   }
 
-  function rename(element: MessageFormatElement, count?: string): MessageFormatElement {
-    if (element.type === TYPE.argument && count !== undefined && element.value === count) {
-      return { type: TYPE.pound };
+  function rename(element: MessageFormatElement, plural: number): MessageFormatElement {
+    if (element.type === TYPE.pound) {
+      const index = tokens.names.indexOf(poundOf(plural));
+      return index === -1 ? element : { type: TYPE.argument, value: token(NAME, index) };
     }
 
     if (isNamed(element)) {
@@ -92,14 +109,18 @@ function tokenize({
       return isPlainNumber(element) ? { type: TYPE.argument, value } : { ...element, value };
     }
 
+    if (element.type === TYPE.tag) {
+      return { ...element, children: element.children.map((item) => rename(item, plural)) };
+    }
+
     if (isBranching(element)) {
       const index = selectorIndex(element);
-      const inner = element.type === TYPE.plural ? tokens.counts[index] : count;
+      const inner = element.type === TYPE.plural ? index : plural;
 
       const options = Object.fromEntries(
         Object.entries(element.options).map(([key, option]) => [
           key,
-          { value: renameAll(option.value, inner) },
+          { value: option.value.map((item) => rename(item, inner)) },
         ]),
       );
 
@@ -109,32 +130,27 @@ function tokenize({
     return element;
   }
 
-  /** A tag only styles its text, so its words read as if it weren't there. */
-  function renameAll(list: MessageFormatElement[], count?: string): MessageFormatElement[] {
-    return list.flatMap((element) =>
-      element.type === TYPE.tag ? renameAll(element.children, count) : [rename(element, count)],
-    );
-  }
-
-  return renameAll(elements);
+  return elements.map((element) => rename(element, -1));
 }
 
-function namesOf({ elements, counts }: { elements: MessageFormatElement[]; counts: Set<string> }) {
-  const names: string[] = [];
+function namesOf({
+  elements,
+  selectors,
+}: {
+  elements: MessageFormatElement[];
+  selectors: string[];
+}) {
+  const names = new Set<string>();
 
   walk(elements, (element, plural) => {
-    if (!isNamed(element)) {
-      return;
-    }
-
-    const isCount = plural !== undefined && counts.has(element.value);
-
-    if (!isCount && !names.includes(element.value)) {
-      names.push(element.value);
+    if (element.type === TYPE.pound && plural) {
+      names.add(poundOf(selectors.indexOf(plural.value)));
+    } else if (isNamed(element)) {
+      names.add(element.value);
     }
   });
 
-  return names;
+  return [...names];
 }
 
 function exactBranches(elements: MessageFormatElement[]) {
@@ -179,24 +195,24 @@ function withoutRedundantExact(elements: MessageFormatElement[]): MessageFormatE
   });
 }
 
-function wrapped(element: MessageFormatElement | undefined) {
-  if (element?.type === TYPE.pound) {
-    return "#";
-  }
-
-  return element && isNamed(element) && "value" in element ? element.value : undefined;
-}
-
+/** The tags of a message whose names are position tokens, so two copies' tags around the same words match. */
 function tagsOf(elements: MessageFormatElement[]) {
-  const tags: Shape["tags"] = [];
+  const tags: Tag[] = [];
 
   walk(elements, (element) => {
     if (element.type !== TYPE.tag) {
       return;
     }
 
-    const [only, ...rest] = element.children;
-    tags.push({ name: element.value, wraps: rest.length === 0 ? wrapped(only) : undefined });
+    const words = withoutTags(element.children);
+    const [only, ...rest] = words;
+    const position = only && isNamed(only) && "value" in only && SHOWN.exec(only.value);
+
+    tags.push({
+      name: element.value,
+      shown: position && rest.length === 0 ? Number(position[1]) : undefined,
+      words: canonicalText(words),
+    });
   });
 
   return tags;
@@ -215,7 +231,7 @@ function plainNumbers(elements: MessageFormatElement[]) {
 }
 
 /** Reads an English source message's shape, or undefined when it doesn't parse as ICU. */
-export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kinds }) {
+export function shapeOf({ english }: { english: string }) {
   const normalized = english.normalize("NFC").replaceAll(SPACES, " ").trim();
   const parsed = normalized ? parseMessage(normalized) : undefined;
 
@@ -223,27 +239,17 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
     return;
   }
 
-  const elements = withoutRedundantExact(parsed);
-
-  const selectors = selectorsOf(elements);
-
-  const counts = selectors.map((selector) =>
-    selector.type === TYPE.plural ? countOf({ kinds, plural: selector }) : undefined,
-  );
-
-  const countNames = new Set(counts.filter((count) => count !== undefined));
-  const names = namesOf({ counts: countNames, elements });
-  const tokens = { counts, names, selectors: selectors.map((selector) => selector.value) };
-  const key = canonicalText(distributed(tokenize({ elements, tokens })));
+  const elements = flattened(withoutRedundantExact(parsed));
+  const selectors = selectorsOf(elements).map((selector) => selector.value);
+  const names = namesOf({ elements, selectors });
 
   return {
-    counts,
-    key,
+    key: canonicalText(tokenize({ elements, tokens: { names, selectors } })),
     names,
     numbers: plainNumbers(elements),
-    selectors: tokens.selectors,
+    selectors,
     sourceExact: exactBranches(parsed),
-    tags: tagsOf(parsed),
+    tags: tagsOf(tokenize({ elements: parsed, tokens: { names, selectors } })),
   } satisfies Shape;
 }
 
@@ -322,9 +328,10 @@ export function comparable({
     return;
   }
 
-  const tokens = { counts: shape.counts, names: shape.names, selectors: shape.selectors };
-
   return canonicalText(
-    effectiveBranches({ elements: distributed(tokenize({ elements, tokens })), locale }),
+    effectiveBranches({
+      elements: tokenize({ elements: flattened(elements), tokens: shape }),
+      locale,
+    }),
   );
 }

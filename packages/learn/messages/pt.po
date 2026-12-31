@@ -3069,7 +3069,7 @@ msgstr "Escudo do Pegadinha"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# de {segments} quebradas} one {# de {segments} quebradas} other {# de {segments} quebradas}}"
+msgstr "{cracked, plural, =0 {# de {segments} quebrada} one {# de {segments} quebrada} many {# de {segments} quebradas} other {# de {segments} quebradas}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx

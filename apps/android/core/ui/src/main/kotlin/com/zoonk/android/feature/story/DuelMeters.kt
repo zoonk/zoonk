@@ -57,7 +57,7 @@ fun ShieldPlates(
 ) {
     val cracked = minOf(broken, segments)
     val shield = stringResource(R.string.checkpoint_shield)
-    val value = pluralStringResource(R.plurals.checkpoint_shield_value, segments, cracked, segments)
+    val value = pluralStringResource(R.plurals.checkpoint_shield_value, cracked, cracked, segments)
     val said =
         if (spoken) {
             Modifier.semantics {

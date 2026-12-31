@@ -923,7 +923,7 @@ msgstr "{correct, plural, =0 {정확하게 발음한 단어는 <number>#</number
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {맞힌 문제는 <number>#</number>개예요 (전체 {answered}개)} other {문제 <number>#</number>개를 맞혔어요 (전체 {answered}개)}}"
+msgstr "{correct, plural, =0 {정답 <number>#</number>개 / 전체 {answered}개} other {정답 <number>#</number>개 / 전체 {answered}개}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2847,7 +2847,7 @@ msgstr "{count, plural, other {#개 맞히면 승리}}, {misses, plural, other {
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {맞힌 문제는 #개예요 (전체 {total}개)} other {문제 #개를 맞혔어요 (전체 {total}개)}}"
+msgstr "{correct, plural, =0 {정답 #개 / 전체 {total}개} other {정답 #개 / 전체 {total}개}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3200,7 +3200,7 @@ msgstr "{name} 미리 보기"
 #: src/collection/trophy-sheet.tsx
 msgctxt "Gjj99_"
 msgid "{count, plural, one {# win} other {# wins}}"
-msgstr "{count, plural, other {#회 우승}}"
+msgstr "{count, plural, other {#회 승리}}"
 
 #: src/collection/trophy-sheet.tsx
 msgctxt "wxHbzu"
@@ -4543,7 +4543,7 @@ msgstr "아직 모름"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {맞힌 문제는 #개예요 (전체 {total, number}개)} other {문제 #개를 맞혔어요 (전체 {total, number}개)}}"
+msgstr "{correct, plural, =0 {정답 #개 / 전체 {total, number}개} other {정답 #개 / 전체 {total, number}개}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts

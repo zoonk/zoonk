@@ -680,7 +680,7 @@ msgstr "más el <strong>{day}</strong>"
 #: src/_components/lesson-allowance.tsx
 msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
-msgstr "Quedan <strong>{left}</strong> de {total}"
+msgstr "<strong>{left}</strong> de {total} disponibles"
 
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
@@ -3069,7 +3069,7 @@ msgstr "El escudo del Tramposo"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# de {segments} rotos} one {# de {segments} rotos} other {# de {segments} rotos}}"
+msgstr "{cracked, plural, =0 {# de {segments} rotas} one {# de {segments} rotas} many {# de {segments} rotas} other {# de {segments} rotas}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx

@@ -3069,7 +3069,7 @@ msgstr "Tarcza Spryciarza"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# z {segments} rozbitych} one {# z {segments} rozbita} few {# z {segments} rozbite} many {# z {segments} rozbitych} other {# z {segments} rozbitej}}"
+msgstr "{cracked, plural, =0 {Rozbito # z {segments}} one {Rozbito # z {segments}} few {Rozbito # z {segments}} many {Rozbito # z {segments}} other {Rozbito # z {segments}}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -8860,7 +8860,7 @@ msgstr "<link>Utwórz bezpłatne konto</link>, aby dołączyć materiały do swo
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "sZeMHW"
 msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
-msgstr "<link>Załóż bezpłatne konto</link>, aby dodać PDF, zdjęcie notatek lub dowolny tekst do celu."
+msgstr "<link>Utwórz bezpłatne konto</link>, aby dodać do celu plik PDF, zdjęcie notatek lub dowolny tekst."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
 #: src/onboarding/entry/attach-notices.tsx
