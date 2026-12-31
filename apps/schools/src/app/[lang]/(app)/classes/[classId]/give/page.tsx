@@ -8,12 +8,8 @@ import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassWorkPath, getGivePath, getPiecePath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getSharedTask } from "@zoonk/core/schools/library/shared-tasks";
-import {
-  getGiveMenu,
-  getRubrics,
-  getTextsToGive,
-  getToGive,
-} from "@zoonk/core/schools/work/get-to-give";
+import { getRubrics, getTextsToGive } from "@zoonk/core/schools/work/get-texts-to-give";
+import { getGiveMenu, getToGive } from "@zoonk/core/schools/work/get-to-give";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
