@@ -113,6 +113,7 @@ struct ConversationIntro<Footer: View>: View {
         if let task = intro.speakingTask?.task {
           Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))
             .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
         } else if !intro.callsCharacter {
           Text(studyDuration(minutes: intro.minutes))
             .typeStyle(.note)
@@ -142,7 +143,7 @@ struct ConversationIntro<Footer: View>: View {
         SectionTitle(
           Text("Your task", tableName: "Voice", comment: "The speaking task to do on this call"))
       }
-      LastTrySection()
+      LastResultSection()
     } else if !intro.objectives.isEmpty {
       Section {
         ForEach(intro.objectives, id: \.label) { objective in
@@ -324,7 +325,7 @@ struct CharacterRow: View {
   }
 
   private static func symbol(isPartner: Bool) -> String {
-    isPartner ? "person.2" : "person.badge.clock"
+    isPartner ? "person.2" : "person.badge.checkmark"
   }
 
   /// Whom the AI plays; nothing for a role this version doesn't know.
@@ -362,7 +363,7 @@ struct CharacterRow: View {
 
       VStack(alignment: .leading, spacing: 2) {
         Text(name)
-          .typeStyle(.body.weight(.semibold))
+          .typeStyle(.body.weight(.medium))
           .layoutPart(.label, text: Text(name))
 
         if detail != nil || !facts.isEmpty {

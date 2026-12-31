@@ -17,24 +17,17 @@ struct UnwrittenExamTask: View {
         }
         Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))
           .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
       }
 
       if task.prepMinutes > 0 {
         Label(preparation, systemImage: "timer")
           .typeStyle(.note)
       }
-
-      if !task.criteria.isEmpty {
-        Text(
-          speakingRatedOn(
-            task.criteria.map { speakingCriterionName($0.key, officialName: $0.name) })
-        )
-        .foregroundStyle(.mutedForeground)
-      }
     }
     .listRowSeparator(.hidden)
 
-    LastTrySection()
+    LastResultSection()
   }
 
   private var preparation: String {
@@ -61,55 +54,38 @@ func examTaskTitle(_ exam: String, number: Int, of count: Int) -> Text {
     comment: "An exam task's place in its speaking paper")
 }
 
-/// How the learner's last try of an exam task went, with the way back to its result.
-struct LastTry {
-  let words: String
+/// The learner's last result of an exam task: its score and the way back to it.
+struct LastResult {
+  let score: String?
   let open: () -> Void
 
   init?(_ speakingTask: Components.Schemas.SpeakingTaskPreview, open: @escaping (String) -> Void) {
-    guard let last = speakingTask.task.lastTry,
-      last.rated == 0 || speakingTask.level != .unrecognized
-    else { return nil }
-    words = Self.words(last, level: speakingTask.level.rawValue)
+    guard let last = speakingTask.task.lastTry else { return nil }
+    score =
+      speakingTask.level == .unrecognized
+      ? nil
+      : levelScore(atLevel: last.atLevel, rated: last.rated, level: speakingTask.level.rawValue)
     self.open = { open(last.conversationId) }
-  }
-
-  private static func words(
-    _ lastTry: Components.Schemas.SpeakingPaperTask.LastTryPayload, level: String
-  ) -> String {
-    if lastTry.rated == 0 {
-      return String(
-        localized: "Last try: no estimate", table: "Voice")
-    }
-
-    if lastTry.atLevel > 0 {
-      return String(
-        localized: "Last try: at \(level) on \(lastTry.atLevel) of \(lastTry.rated) criteria",
-        table: "Voice", locale: .appLanguage)
-    }
-
-    return lastTry.nearLevel > 0
-      ? String(
-        localized: "Last try: near \(level) on \(lastTry.nearLevel) of \(lastTry.rated) criteria",
-        table: "Voice",
-        locale: .appLanguage)
-      : String(
-        localized: "Last try: below \(level)", table: "Voice")
   }
 }
 
 extension EnvironmentValues {
-  @Entry var lastTry: LastTry?
+  @Entry var lastResult: LastResult?
 }
 
-struct LastTrySection: View {
-  @Environment(\.lastTry) private var lastTry
+struct LastResultSection: View {
+  @Environment(\.lastResult) private var lastResult
 
   var body: some View {
-    if let lastTry {
+    if let lastResult {
       Section {
-        Button(action: lastTry.open) {
-          ListRow(lastTry.words) { RowSymbol("clock.arrow.circlepath") }.disclosureChevron()
+        Button(action: lastResult.open) {
+          ListRow(Text("Last result", tableName: "Voice")) {
+            RowSymbol("clock.arrow.circlepath")
+          } trailing: {
+            if let score = lastResult.score { Text(verbatim: score) }
+          }
+          .disclosureChevron()
         }
       }
     }

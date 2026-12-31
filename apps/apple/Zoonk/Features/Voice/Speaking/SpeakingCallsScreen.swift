@@ -51,7 +51,8 @@ private struct PastCalls: View {
         router.open(.conversation(conversationId: call.conversationId))
       } label: {
         ListRow(
-          call.title, descriptionFacts: [call.character, PlanDate.moment(call.endedAt)]
+          call.activity.map { speakingTaskActivity($0, officialName: call.title) } ?? call.title,
+          descriptionFacts: [call.character, PlanDate.moment(call.endedAt)]
         ) {
           EmptyView()
         } trailing: {
@@ -81,8 +82,15 @@ private struct CallStanding: View {
   var body: some View {
     if let low = call.bandLow, let high = call.bandHigh {
       Text(verbatim: SpeakingMockSteps.band(low: low, high: high))
-    } else if let atLevel = call.atLevel, let rated = call.rated, rated > 0 {
-      Text(verbatim: "\(call.level) \(atLevel)/\(rated)")
+    } else if let score = levelScore(atLevel: call.atLevel, rated: call.rated, level: call.level) {
+      Text(verbatim: score)
     }
   }
+}
+
+/// How many of the rated criteria reach the exam's level; nil without a rating.
+func levelScore(atLevel: Int?, rated: Int?, level: String) -> String? {
+  guard let atLevel, let rated, rated > 0 else { return nil }
+  let count = String(localized: "\(atLevel) of \(rated)", table: "DesignSystem")
+  return [level, count].joined(separator: " · ")
 }

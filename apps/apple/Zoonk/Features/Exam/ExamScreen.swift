@@ -1086,7 +1086,7 @@ struct SpeakingMockSection: View {
             .foregroundStyle(.mutedForeground)
           }
         } icon: {
-          Image(systemName: "phone.down")
+          Image(systemName: "pause.circle")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .noticeCard()

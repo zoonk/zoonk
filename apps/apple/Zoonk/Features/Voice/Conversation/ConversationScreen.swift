@@ -68,7 +68,7 @@ struct ConversationScreen: View {
       }
     }
     .interactiveDismissDisabled(isInCall)
-    .environment(\.lastTry, lastTry)
+    .environment(\.lastResult, lastResult)
     .onAppear {
       if case .preview(let source) = source, page == nil, checkpointCall == nil {
         refresh(source)
@@ -80,9 +80,9 @@ struct ConversationScreen: View {
     .onDisappear { intent = nil }
   }
 
-  private var lastTry: LastTry? {
+  private var lastResult: LastResult? {
     page?.value?.speakingTask.flatMap { speakingTask in
-      LastTry(speakingTask.value1) {
+      LastResult(speakingTask.value1) {
         intent = nil
         started = $0
       }

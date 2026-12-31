@@ -55,7 +55,7 @@ struct CallsPaused: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: "phone.down")
+      Image(systemName: "pause.circle")
         .foregroundStyle(.mutedForeground)
         .accessibilityHidden(true)
 

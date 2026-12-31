@@ -278,28 +278,6 @@
       "comment" : "[speaking-criterion] A speaking criterion"
     },
     "Last result" : {},
-    "Last try: at %@ on %lld of %lld criteria" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Last try: at %1$@ on %2$lld of %3$lld criteria"
-          }
-        }
-      }
-    },
-    "Last try: below %@" : {},
-    "Last try: near %@ on %lld of %lld criteria" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Last try: near %1$@ on %2$lld of %3$lld criteria"
-          }
-        }
-      }
-    },
-    "Last try: no estimate" : {},
     "Listen" : {
       "comment" : "[play-sound] A button that plays a sound"
     },
@@ -373,7 +351,6 @@
     "Pronunciation" : {},
     "Questions and answers" : {},
     "Range of language" : {},
-    "Rated on %@." : {},
     "Rating your speaking on the exam’s criteria. It usually takes about half a minute." : {},
     "Reconnecting…" : {},
     "Record" : {

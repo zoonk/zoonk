@@ -144,7 +144,7 @@ enum UnknownValueScreens {
       isLeftOut: { preview in
         var tried = preview
         tried.task.lastTry = .init(atLevel: 1, conversationId: "1", nearLevel: 0, rated: 2)
-        return LastTry(tried, open: { _ in }) == nil
+        return LastResult(tried, open: { _ in })?.score == nil
       }),
     "SpeakingTask.mode": speakingTask(\.mode, isNew: .unrecognized, known: .monologue),
     "SpeakingTask.stimulus": speakingTask(\.stimulus, isNew: .unrecognized, known: .topic),

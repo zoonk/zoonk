@@ -52,11 +52,6 @@ func speakingCriterionName(_ key: String, officialName: String?) -> String {
   }
 }
 
-func speakingRatedOn(_ criteria: [String]) -> String {
-  String(
-    localized: "Rated on \(criteria.formatted(.list(type: .and))).", table: "Voice")
-}
-
 /// Mirrors main's `useTaskActivity`. An unknown activity keeps the task's official name.
 func speakingTaskActivity(_ activity: String, officialName: String) -> String {
   switch activity {
