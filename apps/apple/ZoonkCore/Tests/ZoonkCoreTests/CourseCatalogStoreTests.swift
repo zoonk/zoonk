@@ -78,7 +78,7 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertFalse(store.isLoadingMore)
   }
 
-  func testANextPageForARefreshedFirstPageIsDropped() async {
+  func testANextPageForARefreshedFirstPageIsDropped() async throws {
     let api = SuspendedCourseCatalogAPI()
     let store = CourseCatalogStore(api: api, language: "en")
     let firstPage = CourseCatalogPage(courses: [.testFixture], hasMore: true, nextCursor: "two")
@@ -87,14 +87,14 @@ final class CourseCatalogStoreTests: XCTestCase {
     let resource = store.courses(category: nil)
 
     let load = Task { await resource.load() }
-    await waitForCourseRequests(1, in: api)
+    try await waitForCourseRequests(1, in: api)
     await api.resolveCourseRequest(at: 0, with: firstPage)
     await load.value
 
     let pagination = Task { await store.loadMoreCourses(category: nil) }
-    await waitForCourseRequests(2, in: api)
+    try await waitForCourseRequests(2, in: api)
     let refresh = Task { await resource.refresh() }
-    await waitForCourseRequests(3, in: api)
+    try await waitForCourseRequests(3, in: api)
     await api.resolveCourseRequest(at: 2, with: refreshedPage)
     await refresh.value
     await api.resolveCourseRequest(
@@ -167,14 +167,14 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertEqual(queries, [CatalogSearchQuery(language: "en", query: "stars")])
   }
 
-  func testLateCatalogSearchCannotReplaceANewerQuery() async {
+  func testLateCatalogSearchCannotReplaceANewerQuery() async throws {
     let api = SuspendedCourseCatalogAPI()
     let store = CourseCatalogStore(api: api, language: "en")
 
     let firstSearch = Task { await store.search(query: "stars")?.load() }
-    await waitForSearchRequests(1, in: api)
+    try await waitForSearchRequests(1, in: api)
     let secondSearch = Task { await store.search(query: "planets")?.load() }
-    await waitForSearchRequests(2, in: api)
+    try await waitForSearchRequests(2, in: api)
 
     await api.resolveSearchRequest(at: 1, with: .testFixture)
     await secondSearch.value
@@ -187,8 +187,8 @@ final class CourseCatalogStoreTests: XCTestCase {
   private func waitForCourseRequests(
     _ count: Int, in api: SuspendedCourseCatalogAPI, file: StaticString = #filePath,
     line: UInt = #line
-  ) async {
-    _ = try? await waitForTestCondition("Expected course requests", file: file, line: line) {
+  ) async throws {
+    try await waitForTestCondition("Expected course requests", file: file, line: line) {
       await api.courseRequestCount >= count
     }
   }
@@ -196,8 +196,8 @@ final class CourseCatalogStoreTests: XCTestCase {
   private func waitForSearchRequests(
     _ count: Int, in api: SuspendedCourseCatalogAPI, file: StaticString = #filePath,
     line: UInt = #line
-  ) async {
-    _ = try? await waitForTestCondition("Expected catalog searches", file: file, line: line) {
+  ) async throws {
+    try await waitForTestCondition("Expected catalog searches", file: file, line: line) {
       await api.searchRequestCount >= count
     }
   }
