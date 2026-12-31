@@ -1,6 +1,6 @@
 "use client";
 
-import { listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse, listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
 import { type PlacedCourse } from "@zoonk/core/brands/lessons/page-order";
 import {
   ListRowContent,
@@ -110,6 +110,13 @@ export function LessonOrderRow({
           </ListRowContent>
           {topic && (
             <ListRowTrailing className="max-w-1/3 truncate font-sans">{topic.name}</ListRowTrailing>
+          )}
+          {isCourse(course) && (
+            <ListRowTrailing>
+              {t("{count, plural, one {# lesson} other {# lessons}}", {
+                count: listCourseLessons(course).length,
+              })}
+            </ListRowTrailing>
           )}
         </ListRowLinkWithAction>
       </div>

@@ -20,11 +20,13 @@ async function writtenLesson({
   chapterId,
   language,
   organizationId,
+  originalId,
   title,
 }: {
   chapterId: string;
   language: string;
   organizationId: string;
+  originalId: string | null;
   title: string;
 }) {
   const [lesson, picture] = await Promise.all([
@@ -35,6 +37,7 @@ async function writtenLesson({
       language,
       normalizedTitle: `${normalizeString(title)} ${randomUUID()}`,
       organizationId,
+      originalId,
       title,
     }),
     mediaAssetFixture(PICTURE),
@@ -62,6 +65,22 @@ async function writtenLesson({
   return lesson;
 }
 
+/** The chapters and lessons a translation says again, in their order. */
+async function readOriginal(courseId: string) {
+  const places = await db.query.courseChapters.findMany({
+    orderBy: { position: "asc" },
+    where: { courseId },
+    with: {
+      chapter: { with: { lessons: { columns: { lessonId: true }, orderBy: { position: "asc" } } } },
+    },
+  });
+
+  return places.map(({ chapter }) => ({
+    id: chapter.id,
+    lessonIds: chapter.lessons.map(({ lessonId }) => lessonId),
+  }));
+}
+
 export async function pageCourseFixture({
   chapters = 1,
   hiddenAt = null,
@@ -83,12 +102,14 @@ export async function pageCourseFixture({
   lessons?: number;
   organizationId: string;
   originalId?: string;
-  position?: number;
+  /** Null for a course its team still makes. */
+  position?: number | null;
   productId: string;
   title?: string;
   topicId?: string | null;
 }) {
-  const place = originalId ? { originalId } : { hiddenAt, kind, position, productId };
+  const place = originalId ? { originalId, position } : { hiddenAt, kind, position, productId };
+  const original = originalId ? await readOriginal(originalId) : [];
 
   const course = await courseFixture({
     brandTopicId: topicId,
@@ -108,6 +129,7 @@ export async function pageCourseFixture({
       const chapter = await libraryChapterFixture({
         language,
         organizationId,
+        originalId: original[at]?.id ?? null,
         outlineStatus: "completed",
         title: chapters > 1 ? `${title}, chapter ${String(at + 1)}` : title,
       });
@@ -120,6 +142,7 @@ export async function pageCourseFixture({
             chapterId: chapter.id,
             language,
             organizationId,
+            originalId: original[at]?.lessonIds[index] ?? null,
             title:
               chapters * lessons > 1 ? `${title}, part ${String(at * lessons + index + 1)}` : title,
           });

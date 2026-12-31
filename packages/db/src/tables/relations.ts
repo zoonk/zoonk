@@ -387,6 +387,7 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.lessonQuestionThreads.chapterId,
     }),
     sources: r.many.chapterSources({ from: r.chapters.id, to: r.chapterSources.chapterId }),
+    translations: r.many.chapters({ from: r.chapters.id, to: r.chapters.originalId }),
   },
   codeRuns: { user: r.one.users({ from: r.codeRuns.userId, optional: false, to: r.users.id }) },
   contentFixes: {
@@ -824,6 +825,7 @@ export const relations = defineRelations(tables, (r) => ({
     icon: r.one.lessonIcons({ from: r.lessons.iconId, to: r.lessonIcons.id }),
     openingGoals: r.many.goals({ from: r.lessons.id, to: r.goals.openingLessonId }),
     organization: r.one.organizations({ from: r.lessons.organizationId, to: r.organizations.id }),
+    original: r.one.lessons({ from: r.lessons.originalId, to: r.lessons.id }),
     owner: r.one.users({ from: r.lessons.ownerId, to: r.users.id }),
     planItems: r.many.planItems({ from: r.lessons.id, to: r.planItems.lessonId }),
     qualityDecisions: r.many.lessonQualityDecisions({
@@ -846,6 +848,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.lessons.id,
       to: r.studySessionBlocks.lessonId,
     }),
+    translations: r.many.lessons({ from: r.lessons.id, to: r.lessons.originalId }),
     visitorDays: r.many.brandLessonDays({ from: r.lessons.id, to: r.brandLessonDays.lessonId }),
     visitorScreens: r.many.brandScreenDays({ from: r.lessons.id, to: r.brandScreenDays.lessonId }),
     words: r.many.lessonWords({ from: r.lessons.id, to: r.lessonWords.lessonId }),

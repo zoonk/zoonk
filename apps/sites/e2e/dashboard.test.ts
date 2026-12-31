@@ -259,7 +259,7 @@ test.describe("someone on the team of two companies", () => {
   // A read that isn't in the link's prefetch leaves a skeleton on every press.
   [
     {
-      links: ["problems", "lessons", "products", "sources", "people", "jobs", "settings"],
+      links: ["problems", "courses", "products", "sources", "people", "jobs", "settings"],
       page: "/dashboard",
     },
     {

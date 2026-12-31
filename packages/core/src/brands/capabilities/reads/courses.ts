@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
+import { toCourseLine } from "../../lessons/_utils/course-line";
 import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
@@ -26,6 +27,19 @@ const courseFields = {
         "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it",
     }),
   language: z.string(),
+  line: z
+    .string()
+    .nullable()
+    .meta({ description: "On the page: what someone has by the end of it, or null for none" }),
+  onPage: z
+    .boolean()
+    .meta({
+      description:
+        "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds",
+    }),
+  originalId: uuidSchema()
+    .nullable()
+    .meta({ description: "The course this one says in another language" }),
   productId: uuidSchema().nullable(),
   title: z.string(),
 };
@@ -40,13 +54,21 @@ function companyCourses(actor: BrandActor) {
 }
 
 const WITH_KIND = {
-  academyCourse: { columns: { kind: true }, with: { original: { columns: { kind: true } } } },
+  academyCourse: {
+    columns: { kind: true, originalId: true, position: true },
+    with: { original: { columns: { kind: true } } },
+  },
 } as const;
 
 type Kind = AcademyCourseKind | null;
 
 function toCourse(course: {
-  academyCourse: { kind: Kind; original: { kind: Kind } | null } | null;
+  academyCourse: {
+    kind: Kind;
+    original: { kind: Kind } | null;
+    originalId: string | null;
+    position: number | null;
+  } | null;
   archivedAt: Date | null;
   description: string | null;
   id: string;
@@ -62,6 +84,9 @@ function toCourse(course: {
     id: course.id,
     kind: course.academyCourse?.kind ?? course.academyCourse?.original?.kind ?? null,
     language: course.language,
+    line: course.academyCourse ? toCourseLine(course) : null,
+    onPage: (course.academyCourse?.position ?? null) !== null,
+    originalId: course.academyCourse?.originalId ?? null,
     productId: course.productId,
     title: course.title,
   };
@@ -70,7 +95,7 @@ function toCourse(course: {
 export const listCourses = defineCapability({
   command: "courses",
   description:
-    "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
+    "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
   effect: "read",
   input: z.strictObject({
     archived: z.boolean().default(false).meta({ description: "true: the archived ones" }),
@@ -140,12 +165,15 @@ const outlinedLesson = z.object({
   canDo: z.string().nullable(),
   description: z.string(),
   id: uuidSchema(),
+  originalId: uuidSchema()
+    .nullable()
+    .meta({ description: "In another language's course: the lesson this one says again" }),
   title: z.string(),
   written: z
     .boolean()
     .meta({
       description:
-        "false: send its screens with Lesson.setScreens, or Zoonk's AI writes them when the first person opens it",
+        "false: send its screens with Lesson.setScreens. Nobody sees one of the page until then; in a team's course, Zoonk's AI writes them when the first person opens it",
     }),
 });
 
@@ -153,6 +181,7 @@ const chapterSchema = z.object({
   description: z.string(),
   id: uuidSchema(),
   lessons: z.array(outlinedLesson),
+  originalId: uuidSchema().nullable(),
   title: z.string(),
 });
 
@@ -204,9 +233,11 @@ export const getCourse = defineCapability({
                 canDo: lesson.canDo,
                 description: lesson.description,
                 id: lesson.id,
+                originalId: lesson.originalId,
                 title: lesson.title,
                 written: lesson.contentStatus === "completed",
               })),
+              originalId: chapter.originalId,
               title: chapter.title,
             })),
           },

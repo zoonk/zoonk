@@ -166,7 +166,7 @@ export const brandLessonDrafts = pgTable(
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
-    /** The lesson it changes. Null for one that isn't on the page yet. */
+    /** The lesson it changes, or the one of a course it writes. Null for a new one by itself. */
     lessonId: uuid("lesson_id"),
     /** What the lesson said as this was started, to tell what changed there since. */
     live: jsonb(),

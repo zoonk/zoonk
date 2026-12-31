@@ -113,6 +113,7 @@ function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
       lesson={{
         canEdit: true,
         course: null,
+        courses: [],
         draft: toDraft(story, { cover, language }),
         embed: null,
         history: [],
@@ -121,7 +122,7 @@ function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
         isTranslation: false,
         numbers: reached ? toNumbers(reached) : null,
         pictures: story.screens.flatMap((screen, index) => toDraftPicture(screen, index)),
-        place: 1,
+        slug: null,
       }}
       onChanged={() => null}
       onPublished={() => null}

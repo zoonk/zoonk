@@ -5,8 +5,12 @@ import { type PublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { type NewCoursePart } from "@zoonk/core/brands/courses/add-course-part";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { usePublish } from "../use-publish";
+import { toLessonHref } from "./lesson-href";
 
-/** Adds a lesson, a chapter or a course, and opens its lesson for someone writing it themselves. */
+const isTeams = ({ kind }: NewCoursePart) =>
+  kind === "teamChapter" || kind === "teamCourse" || kind === "teamLesson";
+
+/** Adds a lesson, a chapter or a course, and opens what someone goes on with: its lesson, or an empty course. */
 export function useAddPart() {
   const router = useRouter();
   const { publish, publishing } = usePublish();
@@ -20,9 +24,10 @@ export function useAddPart() {
   }: {
     /** The course it joins; none for a new one, which says its own. */
     courseId?: string;
-    message: string;
+    /** What the person hears. Left out when what opens says it. */
+    message?: string;
     onAdded: () => void;
-    /** Whether to go on writing the lesson. */
+    /** Whether to go on with what's added. */
     opens: boolean;
     part: NewCoursePart;
   }) {
@@ -35,8 +40,12 @@ export function useAddPart() {
 
         const joined = courseId ?? added.courseId;
 
-        if (opens && joined && added.lessonId) {
-          router.push(`/dashboard/courses/${joined}/${added.lessonId}`);
+        if (opens && joined) {
+          router.push(
+            added.lessonId
+              ? toLessonHref({ courseId: joined, id: added.lessonId, teamOnly: isTeams(part) })
+              : `/dashboard/courses/${joined}`,
+          );
         }
       },
       save: async (keyOf): Promise<PublishAnswer> => {

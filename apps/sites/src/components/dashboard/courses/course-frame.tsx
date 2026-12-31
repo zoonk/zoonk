@@ -16,7 +16,7 @@ export function CourseFrame(props: FrameProps) {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+      back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
       measure="column"
       {...props}
@@ -24,34 +24,34 @@ export function CourseFrame(props: FrameProps) {
   );
 }
 
-/** A course customers find on the page: as they see it, its words changed in place. */
+/** A course of the page: its words changed where they're read, and its own way onto the page. */
 export function PageCourseFrame({
+  bar,
+  canEdit,
   children,
-  color,
   course,
   ...frame
-}: Omit<FrameProps, "bar" | "header" | "title"> & {
-  color: string | null;
+}: Omit<FrameProps, "header" | "title"> & {
+  canEdit: boolean;
   course: BrandCourseDetail & { onPage: NonNullable<BrandCourseDetail["onPage"]> };
 }) {
   const words = useCourseWords({ course });
-  const { imageUrl, versions } = course.onPage;
-  const language = versions.find(({ id }) => id === course.id)?.language ?? "en";
+  const { language, onPage } = course;
 
   return (
     <CourseFrame
       {...frame}
-      bar={<CourseWordsBar words={words} />}
+      bar={words.isChanged ? <CourseWordsBar isLive={onPage.isLive} words={words} /> : bar}
       header={
         <div className="flex flex-col gap-6">
           <PageLanguages
             current={language}
-            pages={versions.map((version) => ({
+            pages={onPage.versions.map((version) => ({
               href: `/dashboard/courses/${version.id}`,
               language: version.language,
             }))}
           />
-          <CourseWordsForm color={color} imageUrl={imageUrl} language={language} words={words} />
+          <CourseWordsForm canEdit={canEdit} language={language} onPage={onPage} words={words} />
         </div>
       }
     >

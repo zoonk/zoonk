@@ -12,11 +12,11 @@ export function PageMenu() {
 
   return (
     <ChangeMenu label={t("More for your lessons")}>
-      <DropdownMenuItem onClick={() => router.push("/dashboard/lessons/arrange")}>
+      <DropdownMenuItem onClick={() => router.push("/dashboard/courses/arrange")}>
         <ArrowUpDownIcon aria-hidden="true" />
         {t("Order and topics")}
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => router.push("/dashboard/courses/new")}>
+      <DropdownMenuItem onClick={() => router.push("/dashboard/courses/new?for=team")}>
         <LockIcon aria-hidden="true" />
         {t("New course for your team")}
       </DropdownMenuItem>

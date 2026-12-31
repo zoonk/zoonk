@@ -572,7 +572,14 @@ async function writeLesson(
     language,
     lesson: { screens, title },
     lessonId,
-  }: { chapterId: string; language: SeedLanguage; lesson: PageLesson; lessonId: string },
+    originalId,
+  }: {
+    chapterId: string;
+    language: SeedLanguage;
+    lesson: PageLesson;
+    lessonId: string;
+    originalId: string | null;
+  },
 ) {
   const lesson = {
     ...toWritten({ language, organizationId, title: title.in(language) }),
@@ -582,6 +589,7 @@ async function writeLesson(
     homeChapterId: chapterId,
     identityKey: lessonId,
     level: "beginner" as const,
+    originalId,
   };
 
   await db
@@ -622,7 +630,9 @@ async function writeChapter(
   },
 ) {
   const { companyId, db, organizationId } = writer;
-  const id = companyId(`page-chapter:${key}:${position}:${language}`);
+  const toId = (spoken: SeedLanguage) => companyId(`page-chapter:${key}:${position}:${spoken}`);
+  const isMain = language === MAIN;
+  const id = toId(language);
   const written = toWritten({ language, organizationId, title: title.in(language) });
 
   const chapter = {
@@ -631,6 +641,7 @@ async function writeChapter(
     homeCourseId: courseId,
     identityKey: id,
     level: "beginner" as const,
+    originalId: isMain ? null : toId(MAIN),
     outlineStatus: "completed" as const,
   };
 
@@ -646,13 +657,16 @@ async function writeChapter(
 
   await Promise.all(
     lessons.map(async (lesson, index) => {
-      const lessonId =
+      const row =
         "from" in lesson
-          ? companyId(toLessonRow({ key: lesson.from, language, place: "0:0" }))
-          : companyId(toLessonRow({ key, language, place: `${position}:${index}` }));
+          ? { key: lesson.from, place: "0:0" }
+          : { key, place: `${position}:${index}` };
+
+      const lessonId = companyId(toLessonRow({ ...row, language }));
+      const originalId = isMain ? null : companyId(toLessonRow({ ...row, language: MAIN }));
 
       if ("screens" in lesson) {
-        await writeLesson(writer, { chapterId: id, language, lesson, lessonId });
+        await writeLesson(writer, { chapterId: id, language, lesson, lessonId, originalId });
       }
 
       await db
@@ -708,10 +722,10 @@ export async function writeCompanyLessons({
 
     const place =
       language === MAIN
-        ? { icon, kind, position, productId }
+        ? { icon, kind, productId }
         : { originalId: companyId(`page-course:${key}:${MAIN}`) };
 
-    const listed = { ...place, hiddenAt: null, language };
+    const listed = { ...place, hiddenAt: null, language, position };
 
     await db
       .insert(tables.academyCourses)

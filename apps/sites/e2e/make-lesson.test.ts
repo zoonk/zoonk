@@ -42,7 +42,7 @@ async function writeLesson({ context, page, visitSite }: Fixtures): Promise<stri
   ]);
 
   const origin = await visitSite({ cookie: account.cookies, host });
-  await page.goto(`${origin}/dashboard/lessons`);
+  await page.goto(`${origin}/dashboard/courses`);
   await page.getByRole("link", { name: "New lesson" }).click();
   await page.getByRole("button", { name: /Do something with it/u }).click();
   await page.getByRole("textbox", { name: "Name of the lesson" }).fill(TITLE);

@@ -385,7 +385,7 @@ describe(publishLessonDraft, () => {
 
     expect(places).toMatchObject([
       { kind: "howTo", language: "en", originalId: null },
-      { kind: null, language: "pt", originalId: places[0]?.courseId, position: null },
+      { kind: null, language: "pt", originalId: places[0]?.courseId, position: 1 },
     ]);
 
     await expect(readDraft({ id: translated.lessonId, organizationId })).resolves.toMatchObject({

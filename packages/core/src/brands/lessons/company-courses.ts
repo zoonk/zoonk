@@ -7,17 +7,10 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 import { HIDDEN_COURSE, LISTED_COURSE } from "../academy/listed-course";
 import { PRODUCT_ORDER } from "../products/product-order";
+import { toCourseLine } from "./_utils/course-line";
 import { toLessonAddresses } from "./_utils/lesson-addresses";
 import { type CompanyCourse, type CoverPicture } from "./company-course";
 import { getIconLine } from "./cover-icon";
-
-const PLACE = {
-  columns: { courseId: true, icon: true, kind: true, position: true },
-  with: {
-    course: { columns: { brandTopicId: true } },
-    product: { columns: { id: true, name: true, slug: true } },
-  },
-} as const;
 
 const FIRST_PICTURE = {
   columns: { content: true },
@@ -27,14 +20,41 @@ const FIRST_PICTURE = {
   with: { mediaAsset: { columns: { height: true, url: true, width: true } } },
 } as const;
 
+const LESSON = {
+  columns: { id: true, language: true, slug: true, title: true },
+  with: { steps: FIRST_PICTURE },
+} as const;
+
+const WRITTEN = { contentStatus: "completed" } as const satisfies Filter<"lessons">;
+
+/** It can be one of the translated course's, or a lesson by itself this course took in. */
+const TRANSLATED = {
+  ...WRITTEN,
+  chapters: {
+    chapter: {
+      courses: {
+        course: { academyCourse: { position: { isNotNull: true } }, archivedAt: { isNull: true } },
+      },
+    },
+  },
+} as const satisfies Filter<"lessons">;
+
 const WRITTEN_LESSONS = {
   columns: {},
   orderBy: { position: "asc" },
-  where: { lesson: { contentStatus: "completed" } },
+  where: { lesson: WRITTEN },
   with: {
-    lesson: { columns: { id: true, slug: true, title: true }, with: { steps: FIRST_PICTURE } },
+    lesson: {
+      ...LESSON,
+      with: {
+        ...LESSON.with,
+        translations: { ...LESSON, orderBy: { id: "desc" }, where: TRANSLATED },
+      },
+    },
   },
 } as const;
+
+const COURSE_WORDS = { description: true, id: true, slug: true, title: true } as const;
 
 const framedSchema = z.object({ frame: pictureAreaSchema.optional() });
 
@@ -49,6 +69,7 @@ function toCoverPicture(step: PictureStep | undefined): CoverPicture | null {
     : null;
 }
 
+/** Each course in every language it's published in. Every one follows its original's chapters. */
 async function readVersions({
   organizationId,
   which,
@@ -57,75 +78,114 @@ async function readVersions({
   which: Filter<"academyCourses">;
 }) {
   const rows = await db.query.academyCourses.findMany({
-    columns: { ...PLACE.columns, language: true },
-    where: { AND: [which, { course: { organizationId } }] },
+    columns: { courseId: true, icon: true, kind: true, language: true, position: true },
+    where: { AND: [which, { course: { organizationId }, originalId: { isNull: true } }] },
     with: {
       course: {
-        columns: { brandTopicId: true, description: true, id: true, slug: true, title: true },
+        columns: { ...COURSE_WORDS, brandTopicId: true },
         with: {
           courseChapters: {
             columns: {},
             orderBy: { position: "asc" },
             with: {
-              chapter: { columns: { id: true, title: true }, with: { lessons: WRITTEN_LESSONS } },
+              chapter: {
+                columns: { id: true, title: true },
+                with: {
+                  lessons: WRITTEN_LESSONS,
+                  translations: { columns: { homeCourseId: true, id: true, title: true } },
+                },
+              },
             },
           },
         },
       },
-      original: PLACE,
-      product: PLACE.with.product,
+      product: { columns: { id: true, name: true, slug: true } },
+      translations: {
+        columns: { language: true },
+        orderBy: { language: "asc" },
+        where: { course: { archivedAt: { isNull: true } }, position: { isNotNull: true } },
+        with: { course: { columns: COURSE_WORDS } },
+      },
     },
   });
 
-  return rows.flatMap(({ course, language, original, ...own }) => {
-    const { courseId, icon, kind, position, product, ...place } = original ?? { ...own, course };
-    const chapters = course.courseChapters.map(({ chapter }) => chapter);
-    const lessons = chapters.flatMap((chapter) => chapter.lessons.map(({ lesson }) => lesson));
-    const addresses = toLessonAddresses(lessons);
-
-    const pictures = new Map(
-      lessons.map(({ id, steps }) => [id, toCoverPicture(steps[0])] as const),
-    );
-
-    const firstPicture = [...pictures.values()].find((picture) => picture !== null) ?? null;
+  return rows.flatMap(({ course: original, courseId, icon, kind, language: main, ...place }) => {
+    const { position, product, translations } = place;
     const line = getIconLine(icon);
 
-    return kind && position !== null && product && lessons.length > 0
-      ? [
-          {
-            course: {
-              chapters: chapters
-                .filter((chapter) => chapter.lessons.length > 0)
-                .map((chapter) => ({
-                  id: chapter.id,
-                  lessons: chapter.lessons.map(({ lesson: { id, title } }) => ({
-                    id,
-                    slug: addresses.get(id) ?? id,
-                    title,
+    if (!kind || position === null || !product) {
+      return [];
+    }
+
+    return [{ course: original, language: main }, ...translations].flatMap(
+      ({ course, language }) => {
+        const isOriginal = course.id === courseId;
+
+        const chapters = original.courseChapters
+          .map(({ chapter }) => {
+            const said = isOriginal
+              ? chapter
+              : chapter.translations.find(({ homeCourseId }) => homeCourseId === course.id);
+
+            return {
+              id: said?.id ?? chapter.id,
+              lessons: chapter.lessons.flatMap(
+                ({ lesson: { translations: others, ...lesson } }) => {
+                  const row = isOriginal
+                    ? lesson
+                    : others.find((translation) => translation.language === language);
+
+                  return row ? [{ ...row, originalId: lesson.id }] : [];
+                },
+              ),
+              title: said?.title ?? chapter.title,
+            };
+          })
+          .filter(({ lessons }) => lessons.length > 0);
+
+        const lessons = chapters.flatMap((chapter) => chapter.lessons);
+        const addresses = toLessonAddresses(lessons);
+
+        const pictures = new Map(
+          lessons.map(({ id, steps }) => [id, toCoverPicture(steps[0])] as const),
+        );
+
+        const firstPicture = [...pictures.values()].find((picture) => picture !== null) ?? null;
+
+        return lessons.length > 0
+          ? [
+              {
+                course: {
+                  chapters: chapters.map((chapter) => ({
+                    id: chapter.id,
+                    lessons: chapter.lessons.map(({ id, title }) => ({
+                      id,
+                      slug: addresses.get(id) ?? id,
+                      title,
+                    })),
+                    title: chapter.title,
                   })),
-                  title: chapter.title,
-                })),
-              cover: { icon: line, picture: line ? null : firstPicture },
-              id: course.id,
-              kind,
-              language,
-              line:
-                lessons.length > 1 && course.description !== course.title
-                  ? course.description
-                  : null,
-              product,
-              slug: course.slug,
-              title: course.title,
-              topicId: place.course.brandTopicId,
-            } satisfies CompanyCourse,
-            iconName: icon,
-            isOriginal: original === null,
-            pictures,
-            placeId: courseId,
-            position,
-          },
-        ]
-      : [];
+                  cover: { icon: line, picture: line ? null : firstPicture },
+                  id: course.id,
+                  kind,
+                  language,
+                  line: lessons.length > 1 ? toCourseLine(course) : null,
+                  product,
+                  slug: course.slug,
+                  title: course.title,
+                  topicId: original.brandTopicId,
+                } satisfies CompanyCourse,
+                iconName: icon,
+                isOriginal,
+                originals: lessons.map(({ id, originalId }) => [id, originalId] as const),
+                pictures,
+                placeId: courseId,
+                position,
+              },
+            ]
+          : [];
+      },
+    );
   });
 }
 
@@ -240,7 +300,8 @@ export async function listPlacedCourses(
 
 /**
  * The course at an address, which finds it in any language, since a printed one opens on every
- * reader's phone. Null once it left the page. `versions` has it in each language of the page.
+ * reader's phone. Null once it left the page. `versions` has it in each language of the page, and
+ * `originals` says which lesson each of theirs is, by its id in the main language.
  */
 export async function findCompanyCourse({
   language,
@@ -250,7 +311,11 @@ export async function findCompanyCourse({
   language: string;
   organizationId: string;
   slug: string;
-}): Promise<{ course: CompanyCourse; versions: CompanyCourse[] } | null> {
+}): Promise<{
+  course: CompanyCourse;
+  originals: ReadonlyMap<string, string>;
+  versions: CompanyCourse[];
+} | null> {
   "use cache";
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
@@ -268,10 +333,7 @@ export async function findCompanyCourse({
 
   const [{ offered }, versions] = await Promise.all([
     readPage(organizationId),
-    readVersions({
-      organizationId,
-      which: { AND: [LISTED_COURSE, { OR: [{ courseId: id }, { originalId: id }] }] },
-    }),
+    readVersions({ organizationId, which: { AND: [LISTED_COURSE, { courseId: id }] } }),
   ]);
 
   const shown = pickVersion({ language, offered, versions });
@@ -279,6 +341,7 @@ export async function findCompanyCourse({
   return shown
     ? {
         course: shown.course,
+        originals: new Map(versions.flatMap((version) => version.originals)),
         versions: versions.flatMap(({ course }) =>
           offered.includes(course.language) ? [course] : [],
         ),

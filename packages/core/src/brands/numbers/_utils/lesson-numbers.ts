@@ -18,7 +18,7 @@ export type LessonNumbers = {
 export const NUMBERS_DAYS = 30;
 
 /**
- * Every lesson a company has for its page, hidden ones included, with what visitors did in it over the
+ * Every lesson a company published on its page, hidden ones included, with what visitors did in it over the
  * last `days` UTC days, today's included: the most opened first. `lessonId` leaves only that one.
  */
 export async function countLessonNumbers({
@@ -37,8 +37,8 @@ export async function countLessonNumbers({
   return (
     await db.execute<LessonNumbers>(sql`
     SELECT
-      course.id AS "courseId",
-      course.language,
+      placed.id AS "courseId",
+      placed.language,
       lesson.id AS "lessonId",
       lesson.title,
       COALESCE(visits.opened, 0) AS opened,
@@ -50,11 +50,21 @@ export async function countLessonNumbers({
         'wentOn', COALESCE(visits.embedded_went_on, 0)
       ) AS embedded,
       COALESCE(screens.reached, '[]'::jsonb) AS screens
-    FROM academy_courses placed
-    JOIN courses course ON course.id = placed.course_id
-    JOIN course_chapters part ON part.course_id = course.id
-    JOIN chapter_lessons taught ON taught.chapter_id = part.chapter_id
-    JOIN library_lessons lesson ON lesson.id = taught.lesson_id
+    -- A lesson several courses have counts once, for the one it was made in.
+    FROM (
+      SELECT DISTINCT ON (taught.lesson_id) taught.lesson_id, course.id, course.language
+      FROM academy_courses listed
+      JOIN courses course ON course.id = listed.course_id
+      JOIN course_chapters part ON part.course_id = course.id
+      JOIN chapter_lessons taught ON taught.chapter_id = part.chapter_id
+      JOIN library_lessons own ON own.id = taught.lesson_id
+      WHERE course.organization_id = ${organizationId}::uuid
+        AND course.archived_at IS NULL
+        AND listed.position IS NOT NULL
+        ${lessonId ? sql`AND taught.lesson_id = ${lessonId}::uuid` : sql``}
+      ORDER BY taught.lesson_id, own.home_chapter_id = part.chapter_id DESC, course.id
+    ) placed
+    JOIN library_lessons lesson ON lesson.id = placed.lesson_id
     LEFT JOIN LATERAL (
       SELECT
         sum(counted.opened)::int AS opened,
@@ -79,10 +89,7 @@ export async function countLessonNumbers({
       FROM library_steps step
       WHERE step.lesson_id = lesson.id AND step.retired_at IS NULL AND NOT step.staged
     ) screens ON true
-    WHERE course.organization_id = ${organizationId}::uuid
-      AND course.archived_at IS NULL
-      ${lessonId ? sql`AND lesson.id = ${lessonId}::uuid` : sql``}
-      AND lesson.content_status = 'completed'
+    WHERE lesson.content_status = 'completed'
     ORDER BY opened DESC, lesson.title, lesson.id
   `)
   ).rows;

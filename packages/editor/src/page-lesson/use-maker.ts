@@ -17,9 +17,13 @@ export type MakerProps = {
   lesson: EditedPageLesson & { draft: LessonDraft };
   /** Whether it says something its page doesn't, each time that changes. */
   onChanged: (isChanged: boolean) => void;
+  /** For a lesson that goes live with its course: leaves it there, saved, instead of publishing it. */
+  onDone?: () => void;
   onPublished: (published: Published) => void;
   /** Goes to where the lesson is played as a visitor does. Everything written is saved by then. */
   onTry: () => void;
+  /** Opens at the first thing it lacks, and says what, as a press to publish does. */
+  opensAtMissing?: boolean;
   /** What someone picked before the lesson had an address of its own, given once. */
   takeFiles?: () => readonly File[];
 };
@@ -28,9 +32,12 @@ export type MakerProps = {
 export function useMaker({
   lesson,
   onPublished,
+  opensAtMissing = false,
   started,
   takeFiles,
-}: Pick<MakerProps, "lesson" | "onPublished" | "takeFiles"> & { started: KeptDraft }) {
+}: Pick<MakerProps, "lesson" | "onPublished" | "opensAtMissing" | "takeFiles"> & {
+  started: KeptDraft;
+}) {
   const { canEdit, id } = lesson;
 
   const pictures = usePictures({
@@ -69,6 +76,15 @@ export function useMaker({
 
   const takeFirst = useEffectEvent(() => takeHere(takeFiles?.() ?? []));
   useEffect(() => takeFirst(), []);
+
+  const askFirst = useEffectEvent(() => {
+    // One nobody started has nothing to point at.
+    if (opensAtMissing && written.draft.screens.length > 0) {
+      publish.askMissing();
+    }
+  });
+
+  useEffect(() => askFirst(), []);
   useFilesOnPage(takeHere);
 
   return {

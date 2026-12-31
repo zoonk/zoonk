@@ -1,7 +1,7 @@
 import { TeamCourses } from "@/components/dashboard/courses/team-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { OpenDraftAsks } from "@/components/dashboard/lessons/drafted/open-draft-asks";
-import { LessonLegend, LessonRow } from "@/components/dashboard/lessons/lesson-row";
+import { CourseRow, LessonLegend, LessonRow } from "@/components/dashboard/lessons/lesson-row";
 import { NoLessons } from "@/components/dashboard/lessons/no-lessons";
 import { PageMenu } from "@/components/dashboard/lessons/page-menu";
 import { PeopleAsked } from "@/components/dashboard/lessons/people-asked";
@@ -19,7 +19,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
-type Props = PageProps<"/[host]/[lang]/dashboard/lessons">;
+type Props = PageProps<"/[host]/[lang]/dashboard/courses">;
 
 const ASKED_SHOWN = 5;
 
@@ -32,7 +32,7 @@ async function DraftsInProgress() {
 async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
 
-  const [t, { drafts, lessons, page }, { problems }, team] = await Promise.all([
+  const [t, { courses, drafts, lessons, page }, { problems }, team] = await Promise.all([
     getExtracted(),
     listPageLessons({ language: toSearchText(query.language) }).then(readyOrMissing),
     listBrandProblems({ waiting: true }).then(readyOrMissing),
@@ -47,13 +47,19 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
       <PageLanguages
         current={page.language}
         pages={page.languages.map((code) => ({
-          href: `/dashboard/lessons?language=${code}`,
+          href: `/dashboard/courses?language=${code}`,
           language: code,
         }))}
       />
-      {rows.length === 0 ? (
-        <NoLessons />
-      ) : (
+      {courses.length > 0 && (
+        <ListGroup>
+          {courses.map((row) => (
+            <CourseRow key={row.id} row={row} />
+          ))}
+        </ListGroup>
+      )}
+      {rows.length === 0 && courses.length === 0 && <NoLessons />}
+      {rows.length > 0 && (
         <div className="flex flex-col gap-3">
           {isCounted && (
             <LessonLegend showsEmbedded={lessons.some(({ counts }) => counts?.embedded.opened)} />
@@ -74,7 +80,7 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
         label={t("Pages of courses")}
         page={team.page}
         pages={team.pages}
-        toHref={(number) => `/dashboard/lessons?language=${page.language}&page=${number}`}
+        toHref={(number) => `/dashboard/courses?language=${page.language}&page=${number}`}
       />
     </>
   );
@@ -92,14 +98,19 @@ export default async function LessonsPage({ searchParams }: Props) {
       }
       className="gap-10"
       measure="column"
-      title={t("Lessons")}
+      title={t("Courses")}
     >
       <Suspense fallback={<RowsSkeleton />}>
         <Lessons searchParams={searchParams} />
       </Suspense>
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href="/dashboard/lessons/new">{t("New lesson")}</EnterLink>
+          <EnterLink href="/dashboard/lessons/new">
+            {t({
+              description: "The button that starts a new lesson or course for a company's page.",
+              message: "New",
+            })}
+          </EnterLink>
         </BottomBarActions>
       </BottomBar>
     </DashboardRootPage>

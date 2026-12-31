@@ -1089,8 +1089,12 @@ export const academyCourses = pgTable(
     kind: academyCourseKind(),
     /** The course's own language. */
     language: varchar({ length: 10 }).notNull(),
-    /** The same course in the page's main language. Null for that one, the only one with a place. */
+    /** The same course in the page's main language. Null for that one, whose place every language takes. */
     originalId: uuid("original_id"),
+    /**
+     * Null until it's published, so nobody finds a course its team still makes. A translation stands
+     * where its original does, and has one only to say it's published too.
+     */
     position: smallint(),
     productId: uuid("product_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
