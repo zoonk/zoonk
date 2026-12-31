@@ -45,7 +45,7 @@ export function ReviewedPicture({
       {ring && (
         <span
           aria-hidden="true"
-          className="absolute rounded-lg border-3 border-(--viz-accent)"
+          className="border-viz-accent absolute rounded-lg border-2"
           style={placeRing({ area: ring, frame: shown })}
         />
       )}

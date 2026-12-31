@@ -1,0 +1,28 @@
+/* A row to swipe where there's no room, and as many across as fit elsewhere. Only a review loads this. */
+.lesson-board {
+  --review-picture: 19rem;
+
+  display: flex;
+  gap: 0.75rem;
+  width: max-content;
+}
+
+.lesson-board > li {
+  width: 15rem;
+}
+
+.lesson-board .review-figure {
+  zoom: 0.8;
+}
+
+@container (width >= 42rem) {
+  .lesson-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    width: auto;
+  }
+
+  .lesson-board > li {
+    width: auto;
+  }
+}

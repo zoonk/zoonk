@@ -1,3 +1,19 @@
+/* The picture is the lesson, and a phone's screen is tall: it takes all the room its one line and the
+   bar leave. The last screen's bar has a second button. */
+.product-picture {
+  --picture-max-h: 68dvh;
+}
+
+@media (width < 40rem) {
+  .product-picture {
+    --picture-max-h: clamp(8.75rem, 100dvh - 17rem, 68dvh);
+  }
+
+  .product-picture[data-last] {
+    --picture-max-h: clamp(8.75rem, 100dvh - 20.25rem, 68dvh);
+  }
+}
+
 /* A light edge on both sides, since it lies on any picture: a dark app, a photo of a workbench. */
 .product-ring {
   border: 3px solid var(--viz-accent);

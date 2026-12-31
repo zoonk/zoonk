@@ -45,7 +45,7 @@ export function PlainBars({
               </span>
               <Meter className="col-span-2 h-2.5">
                 <MeterFill
-                  className={value === largest ? "bg-(--viz-accent)" : "bg-muted-foreground/45"}
+                  className={value === largest ? "bg-viz-accent" : "bg-muted-foreground/40"}
                   share={whole > 0 ? value / whole : 0}
                 />
               </Meter>

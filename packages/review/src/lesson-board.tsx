@@ -7,6 +7,7 @@ import { ChangeItem } from "./change-item";
 import { type ReviewWords } from "./review-words";
 import { ScreenChange } from "./screen-change";
 import { withoutMarks } from "./without-marks";
+import "./lesson-board.css";
 
 type Screen = Extract<ReviewItem, { kind: "screen" }>;
 
@@ -50,10 +51,10 @@ export function LessonBoard({
         ))}
       </div>
       <SidewaysScroll label={title}>
-        <ol className="flex w-max gap-3 @2xl:grid @2xl:w-auto @2xl:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))]">
+        <ol className="lesson-board">
           {screens.map((screen, index) => (
             <li
-              className="w-60 rounded-xl border p-3 text-sm leading-6 [--review-figure:0.8] [--review-picture:19rem] @2xl:w-auto"
+              className="rounded-xl border p-3 text-sm leading-6"
               // oxlint-disable-next-line react/no-array-index-key -- a lesson's screens never reorder
               key={index}
             >

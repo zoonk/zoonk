@@ -196,7 +196,7 @@ function FigureSide({
   return (
     <div className="flex flex-col gap-1.5">
       {note && <p className="text-muted-foreground text-xs">{note}</p>}
-      <div className="zoom-(--review-figure,1)">
+      <div className="review-figure">
         <LessonVisual isPlain={isPage} visual={chart} />
         {compare && <WaysCompared compare={compare} />}
       </div>
