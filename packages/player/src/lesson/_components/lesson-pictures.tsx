@@ -8,7 +8,7 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { MediaPending } from "@zoonk/ui/components/media-pending";
-import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ImageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -66,12 +66,16 @@ export function LessonPicturesProvider({
   steps: readonly PlayableLibraryStep[];
 }) {
   const pendingKey = getPendingKeys(steps).join(",");
-  const startedAt = useMountTime().getTime();
+  // A lesson with every picture ready never reads the clock, so its page can be drawn ahead.
+  const openedAt = useFirstValue(() => (pendingKey ? Date.now() : null));
   const drawnRef = useRef<Record<string, PlayableStepImage>>({});
 
   const [state, setState] = useState<PicturesState>(() => ({
     drawn: {},
-    pending: getWaitingKeys({ drawn: {}, now: startedAt, startedAt, steps }),
+    pending:
+      openedAt === null
+        ? []
+        : getWaitingKeys({ drawn: {}, now: openedAt, startedAt: openedAt, steps }),
   }));
 
   useEffect(() => {
@@ -81,6 +85,7 @@ export function LessonPicturesProvider({
       return;
     }
 
+    const startedAt = openedAt ?? Date.now();
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
@@ -112,7 +117,7 @@ export function LessonPicturesProvider({
         clearTimeout(timer);
       }
     };
-  }, [getLessonPictures, pendingKey, startedAt, steps]);
+  }, [getLessonPictures, openedAt, pendingKey, steps]);
 
   const lostKey = getLostNumberedScreens({
     drawn: state.drawn,
