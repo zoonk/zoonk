@@ -22,7 +22,6 @@ import { listComingLessons } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getClassStages } from "@zoonk/core/schools/writing/get-writing";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -37,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A teacher's own day in this class. Null for whoever only looks after it. */
-async function readDay({ id, taught }: Pick<SeenClass, "id" | "taught">) {
+async function readDay({ id, schoolId, taught }: Pick<SeenClass, "id" | "schoolId" | "taught">) {
   if (!taught.some(({ isMine }) => isMine)) {
     return null;
   }
@@ -49,13 +48,18 @@ async function readDay({ id, taught }: Pick<SeenClass, "id" | "taught">) {
         asOf: today.data.asOf,
         coming: coming.filter(({ classId }) => classId === id),
         meetings: today.data.meetings.filter(({ classId }) => classId === id),
-        schools: today.data.schools,
+        school: today.data.schools.find((school) => school.id === schoolId),
         toCheck: today.data.toCheck.find(({ classId }) => classId === id)?.subjects ?? [],
       }
     : null;
 }
 
 type ClassDay = Awaited<ReturnType<typeof readDay>>;
+
+/** A lesson of one subject, or one that stands for the whole class. */
+function isOf(subjectId: string, { classSubjectId }: { classSubjectId: string | null }): boolean {
+  return classSubjectId === null || classSubjectId === subjectId;
+}
 
 /** What a class still lacks, for whoever can say it: who's in it, what it learns, then when it meets. */
 async function findMissing({ id, may, students }: SeenClass): Promise<MissingStep | null> {
@@ -94,32 +98,6 @@ function pickSubject({
 
   return (
     subjects.find(({ id }) => id === asked) ?? subjects.find(({ id }) => id === next) ?? subjects[0]
-  );
-}
-
-function ClassCover({
-  day,
-  seen,
-  subject,
-}: {
-  day: NonNullable<ClassDay>;
-  seen: SeenClass;
-  subject: SeenClass["subjects"][number] & { shownName: string };
-}) {
-  const isOfSubject = (one: { classSubjectId: string | null }) =>
-    one.classSubjectId === null || one.classSubjectId === subject.id;
-
-  const timeZone = day.schools.find(({ id }) => id === seen.schoolId)?.timeZone ?? "UTC";
-
-  return (
-    <NextCover
-      asOf={day.asOf}
-      coming={day.coming.filter((one) => isOfSubject(one))}
-      hasLessons={seen.hasLessons}
-      meetings={day.meetings.filter((one) => isOfSubject(one))}
-      subject={{ key: subject.key, languages: seen.languages, name: subject.shownName }}
-      today={getIsoDay({ now: new Date(day.asOf), timeZone })}
-    />
   );
 }
 
@@ -218,12 +196,16 @@ async function Class({ params, searchParams }: Props) {
       ) : (
         day &&
         subject && (
-          <ClassCover
-            day={day}
-            seen={seen}
+          <NextCover
+            asOf={day.asOf}
+            coming={day.coming.filter((one) => isOf(subject.id, one))}
+            meetings={day.meetings.filter((one) => isOf(subject.id, one))}
+            name={name}
+            school={day.school}
             subject={{
-              ...subject,
-              shownName: readName({ language, languages, name: subject.name }),
+              key: subject.key,
+              languages,
+              name: readName({ language, languages, name: subject.name }),
             }}
           />
         )

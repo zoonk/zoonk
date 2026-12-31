@@ -17,7 +17,7 @@ export function useOwnDay({
 }: {
   coming: readonly ComingLesson[];
   now: number;
-  today: Today;
+  today: Pick<Today, "meetings" | "schools">;
 }) {
   const { settled, waiting } = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
