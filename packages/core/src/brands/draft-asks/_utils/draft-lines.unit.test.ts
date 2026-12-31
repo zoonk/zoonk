@@ -11,7 +11,15 @@ const chart = (...bars: ReturnType<typeof bar>[]): LessonDraft => ({
   language: "en",
   problemId: null,
   productId: null,
-  screens: [{ bars, id: crypto.randomUUID(), source: "", text: "Hours a year", type: "bars" }],
+  screens: [
+    {
+      bars,
+      id: crypto.randomUUID(),
+      source: "Our customers, 2026",
+      text: "Hours a year",
+      type: "bars",
+    },
+  ],
   title: "Get your week back",
 });
 
@@ -30,14 +38,22 @@ describe(toTranslated, () => {
     ]);
   });
 
-  it("says what a number counts in the new language", () => {
+  it("says what a number counts and where it comes from in the new language", () => {
     const draft = chart(bar("By hand", "1,200 days"), bar("With us", "$45 per month"));
 
-    const words: Record<string, string> = { "$ per month": "$ por mês", days: "dias" };
+    const words: Record<string, string> = {
+      "$ per month": "$ por mês",
+      "Our customers, 2026": "Nossos clientes, 2026",
+      days: "dias",
+    };
+
     const texts = listLines(draft).map(({ text }) => words[text] ?? text);
 
     expect(toTranslated(draft, { language: "pt", texts }).screens).toMatchObject([
-      { bars: [{ value: "1.200 dias" }, { value: "$ 45 por mês" }] },
+      {
+        bars: [{ value: "1.200 dias" }, { value: "$ 45 por mês" }],
+        source: "Nossos clientes, 2026",
+      },
     ]);
   });
 });

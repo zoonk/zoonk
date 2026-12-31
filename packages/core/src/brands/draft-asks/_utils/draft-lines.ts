@@ -42,7 +42,7 @@ function writeScreen(
         return { ...bar, name, value: writeUnit(bar.value, { language, write }) };
       });
 
-      return { ...screen, bars, text };
+      return { ...screen, bars, source: write("bar", screen.source), text };
     }
     case "compare": {
       const text = write("line", screen.text);
