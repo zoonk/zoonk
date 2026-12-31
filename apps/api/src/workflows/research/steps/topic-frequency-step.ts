@@ -8,6 +8,7 @@ import {
 } from "@zoonk/core/library/exams/research-topic-frequency";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
+import { acquireRunToken } from "../../_shared/run-token";
 import { publishWithExamWords } from "../publish-exam-words";
 
 async function readTopicLookupStep(examBlueprintId: string) {
@@ -33,7 +34,8 @@ async function saveTopicFrequencyStep(input: Parameters<typeof recordTopicFreque
 /**
  * One search per subject: a lookup of every subject at once rated the first ones and left the rest
  * out. What its board asks elsewhere is looked up at the same time, since a learner waits for the
- * exam, and kept only for a subject whose own papers nobody counted.
+ * exam, and kept only for a subject whose own papers nobody counted. One run at a time looks an exam
+ * up, and only once it holds the turn does it read what's missing: the run before it may have saved it.
  */
 export async function lookUpTopicFrequencyStep({
   analytics,
@@ -42,7 +44,8 @@ export async function lookUpTopicFrequencyStep({
   analytics: ResearchAnalytics;
   examBlueprintId: string;
 }): Promise<void> {
-  const lookup = await readTopicLookupStep(examBlueprintId);
+  using turn = await acquireRunToken(`topic-frequency:${examBlueprintId}`);
+  const lookup = turn.conflict ? null : await readTopicLookupStep(examBlueprintId);
 
   if (!lookup) {
     return;

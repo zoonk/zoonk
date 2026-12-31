@@ -49,7 +49,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createHook } from "workflow";
+import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { requestedUrl } from "../../../../../packages/core/src/_test-utils/served-pages";
@@ -233,6 +233,12 @@ function askedMostFirst({ name, topics }: { name: string; topics: string[] }) {
     source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
     topics: [{ appearances: 9, level: "high" as const, topic: topics[0] ?? "" }],
   };
+}
+
+function rateEveryBoardSubject() {
+  vi.mocked(findBoardTopicFrequency).mockImplementation(async ({ subjects }) =>
+    taskResult({ subjects: subjects.map((subject) => askedMostFirst(subject)) }),
+  );
 }
 
 const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), total: 1 } } };
@@ -596,9 +602,7 @@ describe(researchWorkflow, () => {
       }),
     );
 
-    vi.mocked(findBoardTopicFrequency).mockImplementation(async ({ subjects }) =>
-      taskResult({ subjects: subjects.map((subject) => askedMostFirst(subject)) }),
-    );
+    rateEveryBoardSubject();
 
     const result = await researchWorkflow({ goalId: goal.id });
     const examBlueprintId = result.status === "ready" ? result.examBlueprintId : null;
@@ -694,6 +698,44 @@ describe(researchWorkflow, () => {
         .parse(blueprint.structure)
         .pastTopicFrequency?.subjects.map((subject) => subject.name),
     ).toStrictEqual(ranked.slice(0, -1).map((subject) => subject.name));
+  });
+
+  it("waits for another run already looking the topics up, and pays for no second search", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+
+    rateEveryBoardSubject();
+
+    const result = await researchWorkflow({ goalId: goal.id });
+    const examBlueprintId = result.status === "ready" ? (result.examBlueprintId ?? "") : "";
+    const isExam = matching.examBlueprints({ id: examBlueprintId });
+
+    const { structure } = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+    );
+
+    const { pastTopicFrequency: _found, ...unrated } = examStructureSchema.parse(structure);
+    await db.update(tables.examBlueprints).set({ structure: unrated }).where(isExam);
+
+    vi.mocked(findTopicFrequency).mockClear();
+    vi.mocked(findBoardTopicFrequency).mockClear();
+    otherRun("running");
+
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "other-run" },
+      { tokens: /^topic-frequency:/u },
+    );
+
+    // The other run saves what it found and lets go while this one waits.
+    vi.mocked(sleep).mockImplementationOnce(async () => {
+      await db.update(tables.examBlueprints).set({ structure }).where(isExam);
+      mockHookConflict(null);
+    });
+
+    await lookUpTopicFrequencyStep({ analytics: { contentScope: "shared" }, examBlueprintId });
+
+    expect(findTopicFrequency).not.toHaveBeenCalled();
+    expect(findBoardTopicFrequency).not.toHaveBeenCalled();
   });
 
   it("reads the notice when official pages that store no text come before it", async () => {
