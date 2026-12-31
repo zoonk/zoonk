@@ -11,8 +11,11 @@ const TOPIC_BELIEF = 3;
 const PROVEN_ANSWERS = 3;
 const PROVEN_CHANCE = 0.01;
 
-/** From here on the order puts a topic off as known, so a few answers of its own have to back it. */
-const TAKEN_AS_KNOWN = 0.5;
+/** From here on a topic may well be known, so answers of its own have to prove it. */
+const MAY_BE_KNOWN = 0.5;
+
+/** Of a subject a learner never spoke of nothing is known, and one miss says enough. */
+const UNSPOKEN = { before: MAY_BE_KNOWN, weight: 1 };
 
 /** The first unaided answer to a question on a topic this plan hadn't taught yet. */
 export type UntaughtAnswer = {
@@ -27,7 +30,7 @@ export type ExamKnowledge = {
   known: ReadonlyMap<string, number>;
   /** Topics answered right too often to be luck, with no miss since. */
   proven: ReadonlySet<string>;
-  /** Topics taken as known on too few answers of their own to be sure. */
+  /** Topics the learner may know, which their own answers haven't proven yet. */
   unproven: ReadonlySet<string>;
 };
 
@@ -67,12 +70,15 @@ export function readExamKnowledge({
   answers,
   graph,
   knownAreas,
+  saidWhichAreas = true,
 }: {
   /** Oldest first. */
   answers: readonly UntaughtAnswer[];
   graph: PlanGraph;
   /** The subjects the learner said they know. */
   knownAreas: ReadonlySet<string>;
+  /** False when they may know some and never said which, so their answers have to tell. */
+  saidWhichAreas?: boolean;
 }): ExamKnowledge {
   const areas = new Map(graph.skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
   const bySkill = Map.groupBy(answers, ({ skillId }) => skillId);
@@ -100,12 +106,19 @@ export function readExamKnowledge({
     ]),
   );
 
-  const isUnproven = ([skillId, belief]: [string, number]) =>
-    belief >= TAKEN_AS_KNOWN && (bySkill.get(skillId)?.length ?? 0) < PROVEN_ANSWERS;
+  const proven = new Set([...bySkill].flatMap(([id, own]) => (isProven(own) ? [id] : [])));
 
-  return {
-    known,
-    proven: new Set([...bySkill].flatMap(([id, own]) => (isProven(own) ? [id] : []))),
-    unproven: new Set([...known].flatMap((topic) => (isUnproven(topic) ? [topic[0]] : []))),
-  };
+  const open = new Set(
+    [...subjects.keys()].filter(
+      (area) =>
+        !saidWhichAreas &&
+        believe({ answers: byArea.get(area) ?? [], ...UNSPOKEN }) >= UNSPOKEN.before,
+    ),
+  );
+
+  const unproven = [...known].flatMap(([id, belief]) =>
+    (belief >= MAY_BE_KNOWN || open.has(areas.get(id) ?? "")) && !proven.has(id) ? [id] : [],
+  );
+
+  return { known, proven, unproven: new Set(unproven) };
 }

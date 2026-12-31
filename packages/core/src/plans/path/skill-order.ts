@@ -20,7 +20,7 @@ export type MockMiss = "missed" | "shortPart";
 /** Modest, so a missed topic moves ahead of its peers without outweighing the exam's own weights. */
 const MOCK_MISS_FACTORS: Record<MockMiss, number> = { missed: 1.5, shortPart: 2 };
 
-/** What a topic's lessons can still win a learner: its worth on the exam, less what they know of it. */
+/** What a topic's lessons can still win this learner: all they could, less what they know of it. */
 export function getExamValue({
   known,
   mockMiss,

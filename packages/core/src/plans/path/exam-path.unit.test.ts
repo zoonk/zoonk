@@ -8,6 +8,7 @@ import { getExamWorth } from "./exam-worth";
 import { type ExistingPlanItem } from "./plan-items";
 import { type PlanGraph, parsePlanSettings } from "./plan-state";
 import { getLessonKey } from "./plan-units";
+import { listAskedOften } from "./topic-weights";
 
 const LAW = "Law";
 const ENGLISH = "English";
@@ -37,6 +38,7 @@ type ExamOptions = Partial<BuildPathInput> & {
   knows?: string[];
   levels?: TopicLevel[];
   topics?: Topic[];
+  writtenAreas?: string[];
 };
 
 function examInput({
@@ -44,6 +46,7 @@ function examInput({
   knows = [],
   levels = [],
   topics = TOPICS,
+  writtenAreas = [],
   ...overrides
 }: ExamOptions = {}): BuildPathInput {
   const graph: PlanGraph = {
@@ -70,8 +73,15 @@ function examInput({
 
   return {
     exam: {
+      askedOften: listAskedOften({ graph, levels }),
       ...readExamKnowledge({ answers, graph, knownAreas: new Set(knows) }),
-      worth: getExamWorth({ graph, scoredAreas, topicLevels: levels, weighted }),
+      worth: getExamWorth({
+        graph,
+        scoredAreas,
+        topicLevels: levels,
+        weighted,
+        writtenAreas: new Set(writtenAreas),
+      }),
     },
     goal: { kind: "exam" },
     graph: weighted,
@@ -160,6 +170,14 @@ describe("an exam's path", () => {
     );
   });
 
+  it("gives an essay worth half the score a few lessons, since writing it wins most of its points", () => {
+    const built = buildPath(examInput({ writtenAreas: [LAW] }));
+    const lessons = countByArea(built, 40);
+
+    expect(lessons.get(LAW)).toBeGreaterThanOrEqual(4);
+    expect(lessons.get(LAW)).toBeLessThanOrEqual(10);
+  });
+
   it("teaches what past papers asked most first, and only the opening of what it builds on", () => {
     const topics = TOPICS.map((topic) =>
       topic.id === "Law 9" ? { ...topic, needs: ["Law 8"] } : topic,
@@ -181,6 +199,18 @@ describe("an exam's path", () => {
       "Law 9: 0",
       "Law 9: 1",
     ]);
+  });
+
+  it("keeps a subject's turn for its own topics, whatever they build on", () => {
+    const topics = TOPICS.map((topic) =>
+      topic.id === "English 0"
+        ? { ...topic, needs: ["Computing 0", "Computing 1", "Computing 2"] }
+        : topic,
+    );
+
+    expect(listTopics(buildPath(examInput({ topics })))).toStrictEqual(
+      listTopics(buildPath(examInput())),
+    );
   });
 
   it("opens each topic with the lessons it needs most", () => {
@@ -225,17 +255,27 @@ describe("an exam's path", () => {
     expect(after.indexOf(opened ?? "")).toBeLessThan(before.indexOf(opened ?? ""));
   });
 
-  it("has Review check the three topics worth most that it puts off as known, until three answers back each", () => {
+  it("follows what its board asks elsewhere half as much as its own papers, and never says it's asked a lot", () => {
+    const levels: TopicLevel[] = [
+      { level: "high", scope: "board", subject: LAW, topic: `${LAW} 5` },
+      { level: "high", subject: LAW, topic: `${LAW} 7` },
+    ];
+
+    const built = buildPath(examInput({ levels }));
+    const law = listTopics(built).filter((id) => id.startsWith(LAW));
+
+    expect(law.slice(0, 2)).toStrictEqual([`${LAW} 7`, `${LAW} 5`]);
+    expect(built.settings.askedOften).toStrictEqual([`${LAW} 7`]);
+  });
+
+  it("has Review check the three topics worth most that it puts off as known, and offers to skip one once it's proven", () => {
     const levels: TopicLevel[] = [
       { level: "high", subject: ENGLISH, topic: `${ENGLISH} 1` },
       { level: "high", subject: LAW, topic: `${LAW} 7` },
     ];
 
-    const sure = Array.from({ length: 3 }, () => ({
-      chance: 0.25,
-      isCorrect: true,
-      skillId: `${LAW} 7`,
-    }));
+    const rightAnswers = (length: number) =>
+      Array.from({ length }, () => ({ chance: 0.25, isCorrect: true, skillId: `${LAW} 7` }));
 
     const input = { knows: [LAW, ENGLISH], levels };
     const first = buildPath(examInput(input));
@@ -245,10 +285,15 @@ describe("an exam's path", () => {
     expect(others).toContain(`${LAW} 7`);
     expect(others).toHaveLength(2);
 
-    expect(rebuild(first, { ...input, answers: sure }).settings.reviewChecks).not.toContain(
-      `${LAW} 7`,
-    );
+    expect(first.settings.askedOften).toStrictEqual([`${LAW} 7`, `${ENGLISH} 1`]);
 
+    const lucky = rebuild(first, { ...input, answers: rightAnswers(3) }).settings;
+    const sure = rebuild(first, { ...input, answers: rightAnswers(4) }).settings;
+
+    expect(lucky).not.toHaveProperty("knownTopics");
+    expect(lucky.reviewChecks).toContain(`${LAW} 7`);
+    expect(sure.knownTopics).toStrictEqual([`${LAW} 7`]);
+    expect(sure.reviewChecks).not.toContain(`${LAW} 7`);
     expect(buildPath(examInput()).settings).not.toHaveProperty("reviewChecks");
   });
 
@@ -317,10 +362,13 @@ describe("an exam's path", () => {
             expect(new Set(stage.map((item) => item.skillId)).size).toBe(1);
           }
 
-          for (const { id, needs } of topics) {
-            const order = listTopics(built);
+          const areas = new Map(topics.map(({ area, id }) => [id, area]));
 
-            expect(needs.every((need) => order.indexOf(need) < order.indexOf(id))).toBe(true);
+          for (const { area, id, needs } of topics) {
+            const order = listTopics(built);
+            const own = needs.filter((need) => areas.get(need) === area);
+
+            expect(own.every((need) => order.indexOf(need) < order.indexOf(id))).toBe(true);
           }
 
           expect(again.items.map(({ key, stageId }) => [key, stageId])).toStrictEqual(

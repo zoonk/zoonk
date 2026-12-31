@@ -10,7 +10,9 @@ export type ExamTopic = {
 
 /** What a path reads about an exam's topics before it orders them. */
 export type ExamTopicFacts = ExamKnowledge & {
-  /** How much of the exam each topic is worth (`getExamWorth`). */
+  /** The topics its past papers ask a lot. */
+  askedOften: readonly string[];
+  /** How much of the exam each topic's lessons can win (`getExamWorth`). */
   worth: ReadonlyMap<string, number>;
 };
 

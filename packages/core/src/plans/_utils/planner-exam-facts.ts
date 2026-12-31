@@ -2,6 +2,7 @@ import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import "server-only";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamPicks, NO_EXAM_PICKS, toChosenStructure } from "../../exams/choices/exam-choices";
+import { isWrittenOnly } from "../../exams/mocks/written-subject";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { type ExamStructure, topicFrequencySchema } from "../../library/exams/blueprint-contract";
 import { type TopicLevel, listTopicLevels } from "../../library/exams/topic-frequency";
@@ -27,6 +28,8 @@ type ExamFacts = {
   examDomains?: ExamDomains;
   scoredAreas?: ReadonlySet<string>;
   topicLevels: TopicLevel[];
+  /** The plan's areas the exam asks only as a text to write. */
+  writtenAreas?: ReadonlySet<string>;
   writtenSkillIds?: string[];
 };
 
@@ -43,6 +46,20 @@ function matchPlanAreas(graph: PlanGraph, subjects: ExamStructure["subjects"]) {
       name,
       [name, ...areas.filter((area) => area !== name && matches.get(area) === index)],
     ]),
+  );
+}
+
+function listWrittenAreas({
+  areasBySubject,
+  structure,
+}: {
+  areasBySubject: ReadonlyMap<string, readonly string[]>;
+  structure: ExamStructure;
+}): Set<string> {
+  return new Set(
+    structure.subjects.flatMap((subject) =>
+      isWrittenOnly({ structure, subject }) ? (areasBySubject.get(subject.name) ?? []) : [],
+    ),
   );
 }
 
@@ -78,6 +95,7 @@ async function loadNoticeFacts({
     topicLevels: topicLevels.flatMap((level) =>
       (areasBySubject.get(level.subject) ?? []).map((area) => ({ ...level, subject: area })),
     ),
+    ...(parsed && { writtenAreas: listWrittenAreas({ areasBySubject, structure: parsed }) }),
     writtenSkillIds: [...getWritingSkillIds({ graph, structure: stored })],
   };
 }
