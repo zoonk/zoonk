@@ -1216,10 +1216,12 @@
         return id
       }
 
-      func groupKey(_ cell: ListCells.Cell) -> String {
+      /// `underCard` is an open row under a card in the card's cell: it's its section's, not the
+      /// card's.
+      func groupKey(_ cell: ListCells.Cell, underCard: Bool = false) -> String {
         let key = cellKey(cell)
         let section = nestOfCell[key].map { "\(cell.section).\($0.uuidString)" } ?? cell.section
-        guard let card = cardOfCell[key] else { return section }
+        guard !underCard, let card = cardOfCell[key] else { return section }
         let cardGroup = card.piece == .choiceList ? card.piece.rawValue : card.id.uuidString
         return "\(section).card.\(cardGroup)"
       }
@@ -1228,12 +1230,12 @@
         cardOfCell[cellKey(cell)]?.innerFrame.maxX ?? cell.contentEnd
       }
 
-      func sectionGroup(_ cell: ListCells.Cell, piece: String) -> String {
-        let key = groupKey(cell)
+      func sectionGroup(_ cell: ListCells.Cell, piece: String, underCard: CGRect? = nil) -> String {
+        let key = groupKey(cell, underCard: underCard != nil)
         let inGroup = cells.cells.filter { $0.section == cell.section && groupKey($0) == key }
         return group(
-          key, piece: piece, frames: inGroup.map(\.frame),
-          endEdge: inGroup.map(contentEnd).max() ?? cell.frame.maxX, source: nil)
+          key, piece: piece, frames: inGroup.map(\.frame) + (underCard.map { [$0] } ?? []),
+          endEdge: inGroup.map(contentEnd).max() ?? cell.contentEnd, source: nil)
       }
 
       let columns = Dictionary(grouping: cells.cells, by: \.section).mapValues {
@@ -1248,7 +1250,7 @@
           let index = column.firstIndex(where: { $0.view === cell.view })
         else { return cell.frame }
 
-        let around = Set(column[...index].map(groupKey))
+        let around = Set(column[...index].map { groupKey($0) })
         var frame = cell.frame
 
         for next in column[(index + 1)...] {
@@ -1292,7 +1294,9 @@
       for index in native {
         guard let cell = inCells[index] else { continue }
         let (id, record, piece) = declared[index]
-        let groupID = sectionGroup(cell, piece: piece.rawValue)
+        let isUnderCard = record.card == nil && cardOfCell[cellKey(cell)] != nil
+        let groupID = sectionGroup(
+          cell, piece: piece.rawValue, underCard: isUnderCard ? record.frame : nil)
         let row = Row(
           id: "\(groupID).r\(out.count)", group: groupID, frame: record.frame,
           surface: record.surface)
@@ -1302,8 +1306,8 @@
         let rowBounds = cardOfCell[cellKey(cell)] == nil ? held(cell) : cell.frame
         addRow(
           row, piece: piece.rawValue, bounds: alone ? rowBounds : record.frame,
-          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked,
-          current: record.current, cell: cell)
+          endEdge: isUnderCard ? cell.contentEnd : contentEnd(cell), flow: cell.section,
+          stacked: record.stacked, current: record.current, cell: cell)
       }
 
       for (id, record, block) in blocks {
