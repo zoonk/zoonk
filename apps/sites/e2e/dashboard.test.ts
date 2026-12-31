@@ -18,13 +18,11 @@ const recordRoutes = dashboardRoutes.filter((route) => /\[(?!tool)/u.test(route)
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
 
 /** One of everything a company's team opens, all of it with the same words in its name. */
-async function nameRecords(
-  { answer, organization, page, problem, product }: Company,
-  words: string,
-) {
+async function nameRecords({ answer, organization, problem, product }: Company, words: string) {
   const organizationId = organization.id;
   const courseId = answer.course.id;
   const [first] = answer.lessons;
+  const lessonIds = answer.lessons.map(({ lesson }) => lesson.id);
 
   if (!first) {
     throw new Error("Expected a lesson");
@@ -62,10 +60,10 @@ async function nameRecords(
             roots: {},
           },
           {
-            fields: [{ after: [courseId], before: [], field: "courses" }],
-            id: page.id,
-            model: "BrandPage",
-            op: "setCourses",
+            fields: [{ after: lessonIds.toReversed(), before: lessonIds, field: "lessons" }],
+            id: answer.chapter.id,
+            model: "Chapter",
+            op: "setLessons",
             roots: {},
           },
         ],
