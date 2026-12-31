@@ -32,21 +32,18 @@ import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenProjection
 
-/** A part of the exam with a likely score, or the whole of it. */
 data class ScorePart(
     val name: String,
     val range: WritingRangeOutput,
     val max: Double? = null,
     val decimals: Int = 0,
     val scale: EstimatedScore.Scale? = null,
-    /** The exam's written test, which has its own minimum. */
     val written: WrittenPartPoints? = null,
 ) {
     /** Where the scale ends, which a percent has without the exam giving one. */
     val scaleEnd: Double? get() = max ?: PERCENT.takeIf { scale == EstimatedScore.Scale.PERCENT }
 }
 
-/** The objective test's likely score, which the sheet's details list when the total leads. */
 @Composable
 internal fun objectiveScore(preparation: GoalPreparation): ScorePart? {
     val projection = preparation.writtenProjection ?: return null

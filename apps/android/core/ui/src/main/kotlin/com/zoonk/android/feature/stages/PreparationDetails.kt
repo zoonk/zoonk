@@ -52,7 +52,6 @@ import java.util.UUID
 @Composable
 fun PreparationDetails(
     standing: Standing,
-    /** What Learn leads with; null when nothing can be studied now. */
     next: PathStop?,
     onOpenLearn: () -> Unit,
     /** The exam's, by whose names its written tests go. */
@@ -201,7 +200,6 @@ fun scoreRange(
 private fun PreparationParts(
     standing: Standing,
     preparation: GoalPreparation,
-    /** The preparation itself, where the sheet leads with the score. */
     showsShare: Boolean,
 ) {
     val locale = currentLocale()

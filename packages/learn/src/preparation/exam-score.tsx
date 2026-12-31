@@ -32,7 +32,6 @@ type ScorePart = Pick<WrittenPart, "decimals" | "max"> & {
   name: string;
   range: Range;
   scale?: WrittenProjection["objectiveScale"];
-  /** The exam's written test, which has its own minimum. */
   written?: WrittenPart;
 };
 
@@ -48,7 +47,6 @@ function getPartName(props: { part: WrittenPart; subjects: Subjects }): string {
   return subject ? (subject.shortName ?? subject.name) : props.part.name;
 }
 
-/** The objective test's likely score, which the sheet's details list when the total leads. */
 export function useObjectiveScore({ writtenProjection: projection }: Preparation) {
   const t = useExtracted();
 
@@ -125,7 +123,6 @@ function getScaleEnd({ max, scale }: Pick<ScorePart, "max" | "scale">): number |
   return scale === "percent" && max === null ? PERCENT : max;
 }
 
-/** The sheet's one big number. */
 function LeadScore({ part }: { part: ScorePart }) {
   const scoreRange = useScoreRange();
   const { decimals, max, name, range, scale, written } = part;
@@ -194,7 +191,6 @@ function WrittenRow({
   );
 }
 
-/** The likely score, and under it the written tests that aren't the big number itself. */
 export function ExamScore({
   lead,
   projection,

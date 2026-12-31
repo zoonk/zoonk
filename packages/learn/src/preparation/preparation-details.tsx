@@ -54,7 +54,6 @@ function NumberDetails({
   notes,
   parts,
 }: {
-  /** The number. */
   children: React.ReactNode;
   next: GoalStop | null;
   notes: readonly (string | null)[];
@@ -145,7 +144,6 @@ export function ExamPreparationDetails({
   );
 }
 
-/** How much of the goal's plan is done. */
 export function GoalProgressDetails({
   lessons,
   next,

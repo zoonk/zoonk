@@ -53,7 +53,6 @@ async function loadStillNeeded(goal: Goal): Promise<PathProgressView["stillNeede
   });
 }
 
-/** How ready the learner is in the open goal. */
 export async function getPathPreparation(): Promise<
   ProgressUnavailable | { preparation: PathProgressView["preparation"]; status: "ready" }
 > {

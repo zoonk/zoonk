@@ -13,7 +13,6 @@ import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { useExamScreen } from "./exam-context";
 
 export type ExamPreparationView = {
-  /** What Learn leads with; null when nothing can be studied now. */
   next: GoalStop | null;
   preparation: NonNullable<PathProgressView["preparation"]>;
 };

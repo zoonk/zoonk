@@ -196,7 +196,6 @@ async function readTopicStatus(name: string) {
     .find((topic) => topic.name === name)?.status;
 }
 
-/** The syllabus of a learner whose plan teaches the exam's written test. */
 async function readWritingSyllabus(structure: ExamStructure) {
   const [user, blueprint, writing] = await Promise.all([
     userFixture(),

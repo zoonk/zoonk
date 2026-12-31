@@ -20,7 +20,6 @@ export type GoalStanding =
   | {
       kind: "lessons";
       lessons: SyllabusView["lessons"] | null;
-      /** What Learn leads with; null when nothing can be studied now. */
       next: GoalStop | null;
       preparation: NonNullable<PathProgressView["preparation"]>;
     }

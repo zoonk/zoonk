@@ -162,7 +162,6 @@ private struct PreparationParts: View {
   @Environment(\.stacksContent) private var stacked
   /// What the total adds up, beside the written tests' own rows.
   let objective: ScorePart?
-  /// The preparation itself, where the sheet leads with the score.
   let share: Double?
   let counts: StudyCounts?
   let forExam: Bool

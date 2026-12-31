@@ -61,14 +61,12 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
   var parts: [WrittenPartPoints]
 }
 
-/// A part of the exam with a likely score, or the whole of it.
 struct ScorePart {
   let name: String
   let range: WritingRange
   var max: Double?
   var scale: String?
   var decimals: Int?
-  /// The exam's written test, which has its own minimum.
   var written: WrittenPartPoints?
 
   /// Where the scale ends, which a percent has without the exam giving one.
@@ -91,7 +89,6 @@ extension [SyllabusSubject] {
 }
 
 extension GoalStanding.Preparation {
-  /// The objective test's likely score, which the sheet's details list when the total leads.
   var objectiveScore: ScorePart? {
     guard let projection = writtenProjection, let range = projection.objective else { return nil }
     return ScorePart(
