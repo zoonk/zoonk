@@ -8,9 +8,13 @@ import { claimEmails } from "../invitations/claim-emails";
 import { keepEmail } from "../invitations/keep-email";
 import { makeInvitations } from "../invitations/make-invitations";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { liveRole } from "../roles/role-rules";
 import { COLLEAGUE_ROLE } from "./close-admission";
 
-/** The colleague as somebody of the space, with no right of any kind there. */
+/**
+ * The colleague as somebody of the space, with no right of any kind there. One who's still here from a request that our
+ * team turned down or stopped is the same person, or their account would be somebody else's already.
+ */
 export async function addColleague({
   db,
   email,
@@ -22,6 +26,18 @@ export async function addColleague({
   language: string;
   name: string;
 }): Promise<string> {
+  const known = await db.query.schoolPeople.findFirst({
+    columns: { id: true },
+    where: {
+      contacts: { address: email, stoppedAt: { isNull: true } },
+      roles: { ...liveRole(new Date()), role: COLLEAGUE_ROLE },
+    },
+  });
+
+  if (known) {
+    return known.id;
+  }
+
   const read = readPersonName({ language, text: name }) ?? {
     calledName: null,
     familyName: null,

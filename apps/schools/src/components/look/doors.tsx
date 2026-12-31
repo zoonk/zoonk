@@ -14,6 +14,8 @@ const LEAST = 9;
 const COLUMNS: CSSPropertiesWithVariables = {
   ...pictureColumns({ fill: true, least: LEAST }),
   "--fill-inset": "0px",
+  // The cards of a cover's shelf share its row. On a page that's a column, that would stretch them down it.
+  flex: "none",
 };
 
 /**

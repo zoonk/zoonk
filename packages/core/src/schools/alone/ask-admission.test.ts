@@ -67,7 +67,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     await expect(seeColleagueAsk(link)).resolves.toStrictEqual({
       ask: {
-        classes: ["7B", "8A"],
+        classes: ["8A"],
         colleague: "Rita Bloom",
         isForGrownUps: false,
         saidYes: false,
