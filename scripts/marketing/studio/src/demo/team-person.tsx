@@ -30,6 +30,7 @@ function toWork({
     kind: "training" as const,
     language: null,
     passed: null,
+    picture: null,
     state: work.doneOn ? ("done" as const) : ("started" as const),
   };
 }

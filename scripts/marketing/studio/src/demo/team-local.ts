@@ -101,6 +101,7 @@ export function listSections(place: Place, taken: readonly string[]) {
   return toLawSections(place, {
     idOf: new Map(taken.map((cardId, index) => [cardId, toId(index + 1)])),
     ours: OUR_LAWS,
+    pictureOf: () => null,
     today: TODAY,
     work: SHOP_WORK,
   });

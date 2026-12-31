@@ -35,6 +35,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { chapterCoversWorkflow } from "../lessons/lesson-covers-workflow";
 import { startTeamsJob } from "./start-teams-job";
 import { teamsJobWorkflow } from "./teams-job-workflow";
 
@@ -277,12 +278,21 @@ describe(teamsJobWorkflow, () => {
   });
 
   it("names and writes a company's course on its holds, and gives back what's left", async () => {
-    const { job, lessonIds, organizationId } = await askedCourse("company");
+    const { chapterIds, job, lessonIds, organizationId } = await askedCourse("company");
 
     await teamsJobWorkflow(job);
 
     expect(findNaming()?.[1]).toStrictEqual([
       { analytics: { holdId: job.holdId }, target: { id: job.courseId, kind: "team" } },
+    ]);
+
+    // The pictures of what was named, on the same hold.
+    expect(
+      getStartMock().mock.calls.flatMap(([workflow, args]) =>
+        workflow === chapterCoversWorkflow ? args : [],
+      ),
+    ).toStrictEqual([
+      { analytics: { holdId: job.holdId }, chapterId: chapterIds[0], guestId: null },
     ]);
 
     const holds = await db.query.brandHolds.findMany({ where: { organizationId } });

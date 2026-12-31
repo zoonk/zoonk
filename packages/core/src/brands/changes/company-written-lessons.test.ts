@@ -277,9 +277,10 @@ describe("lessons a company's own AI writes", () => {
       setTitle: "Fit the bike",
     };
 
-    vi.mocked(generateLessonCovers).mockResolvedValue(
-      taskResult([{ line: cover.coverLine, picture: null, setTitle: cover.setTitle }]),
-    );
+    vi.mocked(generateLessonCovers).mockResolvedValue({
+      ...taskResult([{ line: cover.coverLine, picture: null, setTitle: cover.setTitle }]),
+      coursePicture: null,
+    });
 
     await expect(writeCoversAhead(goalId)).resolves.toBe(1);
     await expect(findLesson(theirs)).resolves.toMatchObject(cover);

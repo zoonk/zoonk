@@ -3,7 +3,9 @@ import { type TeamsEdition, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type SaidLesson, readLanguageGap } from "../languages/language-pair";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { findStuck } from "../writing/find-stuck";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
@@ -22,6 +24,7 @@ const lessonSchema = z.object({
   /** It may not say what the first language says. */
   isUnsure: z.boolean(),
   minutes: z.int(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
   writing: writingSchema,
 });
@@ -119,6 +122,11 @@ export async function readEdition(
 
   const stuck = await findStuck(db, { lessonIds: [...later], organizationId });
 
+  const pictureOf = await readLessonPictures([
+    ...lessonIds,
+    ...gap.lessons.flatMap(({ version }) => version?.id ?? []),
+  ]);
+
   const toShownWriting = (id: string, writing: ReturnType<typeof toWriting>) =>
     later.has(id) && !stuck.has(id) ? ("asTheyGo" as const) : writing;
 
@@ -133,6 +141,7 @@ export async function readEdition(
       chapterId,
       ...toShown({ id, read, said: said.get(id) }),
       minutes,
+      picture: pictureOf(id),
       title,
       writing: toShownWriting(
         id,

@@ -8,8 +8,8 @@ import { type CompanyHold, holdForCompany } from "../money/hold-for-company";
 import { wasTriedEnough } from "../money/tried-enough";
 import { openSetAside } from "./write-anew";
 
-/** Naming a course's lessons and reading what its documents ask for, at what it costs us. */
-const COURSE_COST_MICROS = 120_000;
+/** Naming a course's lessons, their pictures, and reading what its documents ask for, at what it costs us. */
+const COURSE_COST_MICROS = 160_000;
 
 /** `paused`: the company never paid a bill, and used what we let it use before that. `tooMany`: it failed enough today. */
 export type NotHeld = { status: "limitFull" | "noPlan" | "paused" | "tooMany" };

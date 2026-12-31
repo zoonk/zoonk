@@ -834,6 +834,7 @@
     "./library/lessons/lesson-write-target": "./src/library/lessons/lesson-write-target.ts",
     "./library/lessons/lesson-writer-speed": "./src/library/lessons/lesson-writer-speed.ts",
     "./library/lessons/name-lesson-laws": "./src/library/lessons/name-lesson-laws.ts",
+    "./library/lessons/owed-covers": "./src/library/lessons/owed-covers.ts",
     "./library/lessons/redraft-set-aside-lesson": "./src/library/lessons/redraft-set-aside-lesson.ts",
     "./library/lessons/regenerate-lessons": "./src/library/lessons/regenerate-lessons.ts",
     "./library/lessons/regeneration-filter": "./src/library/lessons/regeneration-filter.ts",

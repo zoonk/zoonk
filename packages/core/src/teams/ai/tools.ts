@@ -29,6 +29,11 @@ const daySchema = z.iso.date();
 /** For a person's eyes: to an AI it's two long addresses in each row. */
 const NO_PICTURE = { picture: true } as const;
 
+const editionSchema = seeTraining.output.shape.editions.element;
+const lessonsSchema = z.array(editionSchema.shape.lessons.element.omit(NO_PICTURE));
+const editionsSchema = z.array(editionSchema.extend({ lessons: lessonsSchema }));
+const practiceSchema = seeTraining.output.shape.situation.unwrap().omit(NO_PICTURE);
+
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
   notFound: "Nothing of this company has that id.",
@@ -119,10 +124,7 @@ const getTraining = defineCapability({
       .nullable(),
     training: seeTraining.output
       .omit(NO_PICTURE)
-      .extend({
-        situation: seeTraining.output.shape.situation.unwrap().omit(NO_PICTURE).nullable(),
-        today: daySchema,
-      }),
+      .extend({ editions: editionsSchema, situation: practiceSchema.nullable(), today: daySchema }),
   }),
   path: "/trainings/{trainingId}",
   products,

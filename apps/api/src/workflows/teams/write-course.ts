@@ -3,6 +3,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { settleEach } from "../_shared/workflow-report";
 import { startAnswer, waitForAnswer } from "../brands/problems/start-answer";
 import { settleHoldStep } from "../brands/steps/hold-steps";
+import { writeCourseCovers } from "../lessons/lesson-covers-workflow";
 import { lookWithHold } from "./check-course";
 import { askAboutPoints, readCoursePoints } from "./course-points";
 import { findPointCourseStep } from "./steps/point-steps";
@@ -10,6 +11,19 @@ import { closeWorkStep } from "./steps/writing-steps";
 import { writeNamedLessons } from "./write-named-lessons";
 
 type CourseJob = Extract<TeamsJob, { job: "writeCourse" }>;
+
+/** Beside the writing, which can wait weeks for room, so a draft has its pictures while its lessons come. */
+async function coverCourse({
+  analytics,
+  courseId,
+  holdId,
+}: Pick<CourseJob, "courseId" | "holdId"> & { analytics?: ContentAnalytics }): Promise<void> {
+  await writeCourseCovers({ analytics, courseId });
+
+  if (holdId) {
+    await settleHoldStep(holdId, { isMade: true });
+  }
+}
 
 /**
  * Its documents are read into rules first, so its lessons are named from every one of them, and the finished course
@@ -36,11 +50,14 @@ export async function writeCourse(job: CourseJob): Promise<void> {
     });
 
     if (isNamed) {
-      if (holdId) {
-        await settleHoldStep(holdId, { isMade: true });
+      const covered = coverCourse({ analytics, courseId, holdId });
+
+      try {
+        await writeNamedLessons(job);
+      } finally {
+        await covered;
       }
 
-      await writeNamedLessons(job);
       await lookWithHold({ course, isPaid: holdId !== null, requestId });
     }
   } finally {
