@@ -2,13 +2,13 @@
 
 import { type SchoolMenu, useSchoolPlaces } from "@/components/app/school-navigation";
 import { SchoolProviders } from "@/components/app/school-providers";
+import { SearchGlass } from "@/components/search/search-button";
 import { canSearch } from "@/lib/can-open";
 import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { PlaceIdentity } from "@zoonk/learn/shell/place-identity";
 import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceRootPage } from "@zoonk/learn/shell/place-page";
-import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { type ReactNode } from "react";
 import { useCast } from "./school-data";
 import { Crest, SCHOOLS } from "./school-frame";
@@ -23,8 +23,8 @@ const MENUS: Record<Who, SchoolMenu> = {
     hasResults: true,
   },
   student: { isStudent: true },
-  teacher: { areas: { classes: "change", teaching: "change" }, hasMessages: true },
-  town: { hasResults: true },
+  teacher: { areas: { classes: "see", people: "see", teaching: "change" }, hasMessages: true },
+  town: { hasResults: true, kind: "network" },
 };
 
 /** The schools app's own frame on a phone. What's inside is that app's own screen, with a made-up school. */
@@ -46,14 +46,7 @@ export function SchoolApp({
         account={null}
         identity={null}
         navigation={null}
-        tabs={
-          <PlaceTabBar
-            label=""
-            onSearch={canSearch(MENUS[who]) ? openCommandPalette : undefined}
-            pathname={at}
-            places={places}
-          />
-        }
+        tabs={<PlaceTabBar label="" pathname={at} places={places.filter(({ tab }) => tab)} />}
       >
         {children}
       </PlaceFrame>
@@ -64,15 +57,22 @@ export function SchoolApp({
 /** A page the menu lists, under whose school it is and who's looking. */
 export function SchoolRoot({
   person,
+  who = "teacher",
   ...page
 }: Omit<React.ComponentProps<typeof PlaceRootPage>, "account" | "identity"> & {
   person: Pick<React.ComponentProps<typeof PlaceBarAccount>["person"], "buddy" | "name">;
+  who?: Who;
 }) {
   const { school } = useCast();
 
   return (
     <PlaceRootPage
-      account={<PlaceBarAccount onLogout={() => null} person={{ email: null, ...person }} />}
+      account={
+        <>
+          {canSearch(MENUS[who]) && <SearchGlass />}
+          <PlaceBarAccount onLogout={() => null} person={{ email: null, ...person }} />
+        </>
+      }
       identity={
         <PlaceIdentity href="#" mark={<Crest school={school} />} name={SCHOOLS[school].name} />
       }
