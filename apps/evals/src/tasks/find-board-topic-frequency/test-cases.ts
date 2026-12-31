@@ -55,7 +55,8 @@ export const TEST_CASES: FindBoardTopicFrequencyCase[] = [
       today: TODAY,
     },
   },
-  // Its counts of the board's questions put rights ten times over the founding principles.
+  // Cebraspe asks rights ten times as much as the founding principles. When the page it picks shows
+  // only the ten most asked themes, none of those is `low`, the last one included.
   {
     expected: {
       found: [CONSTITUTIONAL],
@@ -111,12 +112,13 @@ export const TEST_CASES: FindBoardTopicFrequencyCase[] = [
       today: TODAY,
     },
   },
-  // Prep sites count its 10+2 papers: three number series in 25 questions, one of symbolic operations.
+  // SSC's other 10+2 exam, the CHSL, asked 286 number series and 302 codes in 3,421 questions, one
+  // of word building and none of emotional intelligence.
   {
     expected: {
       found: ["General Intelligence"],
-      notHigh: ["Emotional Intelligence", "Symbolic operations"],
-      notLow: ["Number Series"],
+      notHigh: ["Emotional Intelligence", "Word Building"],
+      notLow: ["Coding and de-coding", "Number Series"],
     },
     id: "en-ssc-selection-post-general-intelligence",
     userInput: {
