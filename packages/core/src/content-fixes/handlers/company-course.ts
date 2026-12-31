@@ -107,8 +107,13 @@ type CourseRow = z.infer<typeof courseRow>;
 
 type Company = { allocated?: CourseRow; organizationId: string; scope: FixScope };
 
-/** One name and one line for the lesson, its chapter and its course, which people see as one thing. */
+/**
+ * One name and one line for the lesson, its chapter and its course, which people see as one thing. A
+ * lesson alone has no other name, since whoever approves it reads only that one.
+ */
 function toPageChapter({ lessons, title }: PageCourseFields) {
+  const isAlone = lessons.length === 1;
+
   const description = (screens: PageCourseFields["lessons"][number]["screens"]) =>
     describeLesson(screens) || title;
 
@@ -117,7 +122,7 @@ function toPageChapter({ lessons, title }: PageCourseFields) {
     lessons: lessons.map((lesson) => ({
       description: description(lesson.screens),
       screens: lesson.screens,
-      title: lesson.title ?? title,
+      title: isAlone ? title : (lesson.title ?? title),
     })),
     title,
   };

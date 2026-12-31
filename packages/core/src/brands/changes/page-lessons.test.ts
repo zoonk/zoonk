@@ -14,6 +14,7 @@ import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
 import { approveBrandChanges } from "./decide-brand-changes";
+import { listBrandChanges } from "./list-brand-changes";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
 import { undoBrandChanges } from "./publish-brand-changes";
 
@@ -55,7 +56,9 @@ async function lessonOf({ organizationId, productId, user }: Company, example: E
     ...(screen.attachment && { attachment: { alt: screen.attachment.alt, id: ids[index] ?? "" } }),
   }));
 
-  return { create: { ...example, lessons: [{ screens: sent }], productId }, model: "Course" };
+  // Whoever approves it never reads a lesson's own name when it's alone, so nobody else does either.
+  const lessons = [{ screens: sent, title: "Not in the review" }];
+  return { create: { ...example, lessons, productId }, model: "Course" };
 }
 
 async function propose({ organizationId, user }: Company, ...changes: object[]) {
@@ -125,6 +128,13 @@ describe("a lesson for a company's page", () => {
       expect(opened?.course.cover).not.toBeNull();
       // Nobody starts it from zoonk.com's catalog.
       expect(course.isPublished).toBe(false);
+
+      // Named by the lesson, never by the first words on its screens.
+      await expect(
+        listBrandChanges({ organizationId: theirs.organizationId, show: "history" }),
+      ).resolves.toMatchObject({
+        changes: [{ changed: [{ title: example.title }], firstWords: null, kind: "created" }],
+      });
     },
   );
 
