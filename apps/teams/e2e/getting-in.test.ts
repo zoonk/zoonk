@@ -236,9 +236,9 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}$`, "u"));
 
-  await ivy.goto(`/en/c/${address}/courses`);
+  await ivy.goto(`/en/c/${address}/courses/certificates`);
 
-  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses$`, "u"));
+  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses/certificates$`, "u"));
 });
 
 test("an invitation opens for its own email alone, and a list lets in whoever asked with theirs", async ({
@@ -403,6 +403,7 @@ test("a link to a company's page opens it for whoever the company listed, once t
 
   await donna.getByRole("button", { name: "Continue" }).click();
 
-  await expect(donna).toHaveURL(new RegExp(`/c/${address}/courses$`, "u"));
-  await expect(donna.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
+  // Whoever learns there has their courses on Home.
+  await expect(donna).toHaveURL(new RegExp(`/c/${address}$`, "u"));
+  await expect(donna.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 });
