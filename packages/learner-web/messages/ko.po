@@ -1790,7 +1790,7 @@ msgstr "{color, select, white {흰띠} yellow {노란띠} orange {주황띠} gre
 #: src/lib/session/use-stop-taps.ts
 msgctxt "eFF99O"
 msgid "Topic skipped"
-msgstr ""
+msgstr "주제를 건너뛰었어요"
 
 #. A short notice after the learner skipped a lesson, beside an Undo button.
 #: src/lib/session/use-stop-taps.ts

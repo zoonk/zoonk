@@ -4942,7 +4942,7 @@ msgstr "다음 단계를 열지 못했어요. 다시 시도해 보세요."
 #: src/home/home-cover.tsx
 msgctxt "gjoo3m"
 msgid "Skip topic"
-msgstr ""
+msgstr "주제 건너뛰기"
 
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
@@ -9795,7 +9795,7 @@ msgstr "이 답변을 바탕으로 레슨을 어디서부터 시작할지 정할
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "fNCdIV"
 msgid "This tells me what your plan should aim for."
-msgstr ""
+msgstr "이 답변을 바탕으로 계획의 목표를 정할게요."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9810,7 +9810,7 @@ msgstr "목표 학과와 점수는 어떻게 되나요?"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "8-DHYl"
 msgid "Each position has its own exam, so I need yours to build your plan."
-msgstr ""
+msgstr "모집 분야마다 시험이 달라서, 계획을 세우려면 어떤 분야인지 알아야 해요."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"
@@ -13539,13 +13539,13 @@ msgstr "{course}의 경우 {institution}에서 시험의 모든 파트를 같은
 #: src/syllabus/syllabus-section.tsx
 msgctxt "7GQT3i"
 msgid "Your preparation: {share}"
-msgstr ""
+msgstr "준비도: {share}"
 
 #. Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long.
 #: src/syllabus/syllabus-section.tsx
 msgctxt "FRqGeg"
 msgid "What each subject is worth"
-msgstr ""
+msgstr "과목별 비중"
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx

@@ -4942,7 +4942,7 @@ msgstr "Wir konnten den nächsten Schritt nicht öffnen. Versuch es noch einmal.
 #: src/home/home-cover.tsx
 msgctxt "gjoo3m"
 msgid "Skip topic"
-msgstr ""
+msgstr "Thema überspringen"
 
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
@@ -9795,7 +9795,7 @@ msgstr "Daran erkenne ich, wo deine Lektionen anfangen sollen."
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "fNCdIV"
 msgid "This tells me what your plan should aim for."
-msgstr ""
+msgstr "Daran erkenne ich, worauf dein Plan hinarbeiten soll."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9810,7 +9810,7 @@ msgstr "Welchen Studiengang und welchen Score strebst du an?"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "8-DHYl"
 msgid "Each position has its own exam, so I need yours to build your plan."
-msgstr ""
+msgstr "Für jede Stelle gibt es eine eigene Prüfung. Ich brauche deine, um deinen Plan zu erstellen."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"
@@ -13539,13 +13539,13 @@ msgstr "Bei {course} an {institution} werden alle Teile der Prüfung gleich gewi
 #: src/syllabus/syllabus-section.tsx
 msgctxt "7GQT3i"
 msgid "Your preparation: {share}"
-msgstr ""
+msgstr "Deine Vorbereitung: {share}"
 
 #. Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long.
 #: src/syllabus/syllabus-section.tsx
 msgctxt "FRqGeg"
 msgid "What each subject is worth"
-msgstr ""
+msgstr "Wie viel jedes Fach zählt"
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx

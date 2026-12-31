@@ -1593,11 +1593,6 @@ msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Ton choix"
 
-#. The buddy, under the question of the learner's target, such as a score
-msgctxt "STwhNS"
-msgid "This tells me what your plan should aim for."
-msgstr "Ça me permet de savoir quel objectif viser dans ton plan."
-
 #. The button that opens the buddy's chat before the buddy's name is known.
 msgctxt "SVc1h6"
 msgid "Ask for help"
