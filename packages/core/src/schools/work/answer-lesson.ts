@@ -180,13 +180,18 @@ function isClosed({ earlier, input, receivedAt, verdict }: AnsweredScreen): bool
   );
 }
 
-function decideVerdict({ input, step, verdict }: AnsweredScreen): LessonAnswerRow["verdict"] {
+function decideVerdict({
+  input,
+  step,
+  verdict,
+  screen,
+}: AnsweredScreen): LessonAnswerRow["verdict"] {
   if (input.retryRound !== undefined || (!verdict.checked && step.kind === "activity")) {
     return "practice";
   }
 
   if (!verdict.checked) {
-    return "waiting";
+    return screen.row.lesson.targetLanguage ? "practice" : "waiting";
   }
 
   return verdict.isCorrect ? "right" : "wrong";
@@ -345,7 +350,7 @@ export async function answerLessonTry({
   const verdict = await gradeLessonAnswer({
     answer,
     lesson: row.lesson,
-    listDecides: true,
+    listDecides: !row.lesson.targetLanguage,
     savedIsCorrect: saved && isScored(saved) ? saved.verdict === "right" : undefined,
     step,
     useModel: false,

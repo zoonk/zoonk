@@ -18,6 +18,7 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { bringLanguagesAction } from "./bring-action";
 import { LanguageField } from "./language-field";
+import { type LanguageOptions } from "./language-options";
 
 export function BringLanguages({ schoolId }: { schoolId: string }) {
   const t = useExtracted();
@@ -68,6 +69,7 @@ export function BringLanguages({ schoolId }: { schoolId: string }) {
 }
 
 export function CheckLanguages({
+  languages,
   schoolId,
   importId,
   seen,
@@ -75,6 +77,7 @@ export function CheckLanguages({
   schoolId: string;
   importId: string;
   seen: SeenImport;
+  languages: LanguageOptions;
 }) {
   const t = useExtracted();
   const userLanguage = useAppLocale();
@@ -98,11 +101,11 @@ export function CheckLanguages({
   }
 
   function save(form: FormData) {
-    const languages = Object.fromEntries(
+    const selected = Object.fromEntries(
       duolingo.map(({ name }, index) => [name, form.get(String(index))]),
     );
 
-    const sent = { ...about, languages };
+    const sent = { ...about, languages: selected };
 
     change(
       () => saveImportAction(sent),
@@ -168,7 +171,7 @@ export function CheckLanguages({
             <div key={name} className="bg-muted/60 grid gap-2 rounded-xl p-4">
               <h3 className="font-medium">{name}</h3>
               <p className="text-muted-foreground text-sm">{room?.names.join(", ")}</p>
-              <LanguageField id={String(index)} initial={targetLanguage} />
+              <LanguageField languages={languages} id={String(index)} initial={targetLanguage} />
             </div>
           );
         })}

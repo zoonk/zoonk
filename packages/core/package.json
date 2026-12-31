@@ -1464,6 +1464,8 @@
     "./schools/reading/follow-reading": "./src/schools/reading/follow-reading.ts",
     "./schools/reading/hear-piece": "./src/schools/reading/hear-piece.ts",
     "./schools/reading/heard-in-person": "./src/schools/reading/heard-in-person.ts",
+    "./schools/language/review": "./src/schools/language/review.ts",
+    "./schools/language/say-line": "./src/schools/language/say-line.ts",
     "./schools/reading/piece-of-voice": "./src/schools/reading/piece-of-voice.ts",
     "./schools/reading/read-aloud": "./src/schools/reading/read-aloud.ts",
     "./schools/reading/reading-texts": "./src/schools/reading/reading-texts.ts",

@@ -53,6 +53,7 @@ import {
 import { emailClass } from "./keys/email-class";
 import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import { dismissSpokenLine } from "./language/say-line";
 import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
@@ -138,6 +139,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addContact,
   addGuardian,
   addStudent,
+  dismissSpokenLine,
   answerGivenLesson,
   answerImport,
   askToCorrectAlert,

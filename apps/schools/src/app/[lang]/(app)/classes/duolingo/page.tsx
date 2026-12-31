@@ -1,5 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { BringLanguages, CheckLanguages } from "@/components/language/bring-languages";
+import { languageOptions } from "@/components/language/language-options";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getImport } from "@zoonk/core/schools/imports/get-import";
@@ -40,7 +41,12 @@ async function MoveClasses({ searchParams }: Props) {
       back={{ href: "/classes", label: t("Classes") }}
     >
       {list && seen ? (
-        <CheckLanguages schoolId={schoolId} importId={list} seen={seen} />
+        <CheckLanguages
+          languages={await languageOptions()}
+          schoolId={schoolId}
+          importId={list}
+          seen={seen}
+        />
       ) : (
         <BringLanguages schoolId={schoolId} />
       )}

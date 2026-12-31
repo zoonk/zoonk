@@ -2,9 +2,6 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { SchoolCover } from "@/components/look/school-cover";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath } from "@/lib/school-paths";
-import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
-import { seeLanguageWeeks } from "@zoonk/core/schools/language/language-weeks";
-import { seeLanguageStudent } from "@zoonk/core/schools/language/placement";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -14,6 +11,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LearningNow } from "./learning-now";
+import { readPlacement, readWeeks } from "./read-language";
 import { Roster } from "./roster";
 import { weeklyShare } from "./week";
 
@@ -36,7 +34,7 @@ export async function LanguagePages({
     notFound();
   }
 
-  const answer = await askSchoolNow(seeLanguageWeeks, { classSubjectId });
+  const answer = await readWeeks(classSubjectId);
   const path = `/classes/language/${classSubjectId}`;
 
   if (answer.status === "signedOut") {
@@ -67,7 +65,7 @@ export async function LanguagePages({
 
   const { minutes, target, name, days } = student;
   const { courseId } = report;
-  const place = await askSchoolNow(seeLanguageStudent, { classSubjectId, courseId, personId });
+  const place = await readPlacement(classSubjectId, courseId, personId);
 
   return (
     <PlaceChildPage title={name.full} measure="column" back={{ href: path, label: title }}>

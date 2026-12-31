@@ -1,24 +1,19 @@
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { TTS_SUPPORTED_LANGUAGE_CODES, getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
+import { type LanguageOptions } from "./language-options";
 
 export function LanguageField({
   id,
   initial,
+  languages,
   onChange,
 }: {
   id: string;
+  languages: LanguageOptions;
   initial: string | null;
   onChange?: (code: string) => void;
 }) {
   const t = useExtracted();
-  const userLanguage = useAppLocale();
-
-  const languages = TTS_SUPPORTED_LANGUAGE_CODES.map((targetLanguage) => ({
-    code: targetLanguage,
-    name: getLanguageName({ targetLanguage, userLanguage }),
-  })).toSorted((a, b) => a.name.localeCompare(b.name, userLanguage));
 
   return (
     <NativeSelect

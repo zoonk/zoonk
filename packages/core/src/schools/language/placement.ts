@@ -1,5 +1,6 @@
 import "server-only";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { levelTestAnswerInputSchema } from "../../language/level-test/level-test-contract";
@@ -31,7 +32,11 @@ async function holdPlace(db: SchoolsDb, courseId: string, personId: string) {
   return foundRow(await db.query.studentCourses.findFirst({ where: { courseId, personId } }));
 }
 
-async function ownPath(given: SelfInClass, path: LanguagePath | null, classSubjectId: string) {
+export async function ownPath(
+  given: SelfInClass,
+  path: LanguagePath | null,
+  classSubjectId: string,
+) {
   const found = await findSelfInClass(given);
 
   if (!path || !found?.isYearOpen || !isOldEnough({ age: found.age ?? 0, stage: path.stage })) {
@@ -245,6 +250,7 @@ export const seeMyLanguage = defineSchoolRead({
   needsLessons: true,
   output: z.object({
     check: z.enum(["none", "offer", "start"]),
+    due: z.int(),
     lesson: z
       .object({
         id: uuidSchema(),
@@ -281,18 +287,29 @@ export const seeMyLanguage = defineSchoolRead({
     const week = await readMyWeek(given, classSubjectId);
 
     if (!loaded) {
-      return { check: "none" as const, lesson: null, targetLanguage, week };
+      return { check: "none" as const, due: 0, lesson: null, targetLanguage, week };
     }
 
     const path = await ownPath(given, loaded, classSubjectId);
     const { next, place, review } = await readLanguagePlace({ db, path, personId });
     const current = next ?? review.at(-1);
 
+    const due = await db.query.studentWords.findMany({
+      columns: { id: true },
+      limit: 10,
+      where: {
+        dueOn: { lte: getDateInTimeZone({ date: given.now, timeZone: given.school.timeZone }) },
+        language: targetLanguage,
+        personId,
+      },
+    });
+
     const entry = place?.check || grade.language.check ? ("start" as const) : ("offer" as const);
     const check = place?.level || place?.movedById || review.length > 0 ? ("none" as const) : entry;
 
     return {
       check,
+      due: due.length,
       lesson: current
         ? { id: current.id, picture: current.picture, review: !next, title: current.title }
         : null,

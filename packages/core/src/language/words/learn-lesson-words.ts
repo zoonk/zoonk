@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, sql } from "@zoonk/db";
+import { type TransactionClient, asc, db, sql } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { startSchedule } from "./word-schedule";
 
@@ -51,4 +51,16 @@ export async function readTaughtWords(stepIds: string[]) {
   });
 
   return rows.flatMap(({ word }) => (word ? [word] : []));
+}
+
+export async function readReviewWords(lessonIds: string[]) {
+  if (lessonIds.length === 0) {
+    return [];
+  }
+
+  return db.query.lessonWords.findMany({
+    columns: { lessonId: true, translation: true, wordId: true },
+    orderBy: (row) => [asc(row.lessonId), asc(row.position)],
+    where: { lessonId: { in: lessonIds } },
+  });
 }

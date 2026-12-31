@@ -26,6 +26,7 @@ export const LESSON_CASES: Partial<Record<string, CapabilityCase>> = {
       courseId,
     }),
   },
+  dismissSpokenLine: { ...OWN, input: ({ given: { workId } }) => ({ attemptId: ATTEMPT, workId }) },
   finishLesson: {
     ...OWN,
     input: ({ given: { lessonId, workId } }) => ({ lessonId, version: 1, workId }),
@@ -54,6 +55,15 @@ export const LESSON_CASES: Partial<Record<string, CapabilityCase>> = {
       classSubjectId,
       courseId,
       lessonId,
+    }),
+  },
+  reviewLanguageWords: {
+    ...OWN,
+    input: ({ classSubjectId, given: { courseId } }) => ({
+      answer: null,
+      classSubjectId,
+      courseId,
+      opener: false,
     }),
   },
   seeAiHelp: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },

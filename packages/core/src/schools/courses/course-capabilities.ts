@@ -5,6 +5,7 @@ import {
   seeLanguageStudent,
   seeMyLanguage,
 } from "../language/placement";
+import { reviewLanguageWords } from "../language/review";
 import {
   giveCourseToClass,
   giveCourseToGrade,
@@ -18,6 +19,7 @@ export const LANGUAGE_AND_COURSE_CAPABILITIES = [
   moveLanguageStudent,
   seeLanguageStudent,
   seeMyLanguage,
+  reviewLanguageWords,
   giveCourseToClass,
   giveCourseToGrade,
   giveLanguageToClass,

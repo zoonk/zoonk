@@ -1,4 +1,5 @@
 import { AddLanguage } from "@/components/language/add-language";
+import { languageOptions } from "@/components/language/language-options";
 import { getClassPath } from "@/lib/school-paths";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -25,7 +26,7 @@ async function PickLanguage({ params }: Props) {
       back={{ href: getClassPath(classId), label: t("Class") }}
       title={t("What are they learning?")}
     >
-      <AddLanguage classId={classId} />
+      <AddLanguage languages={await languageOptions()} classId={classId} />
     </PlaceChildPage>
   );
 }
