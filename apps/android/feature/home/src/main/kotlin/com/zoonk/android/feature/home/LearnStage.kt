@@ -208,13 +208,7 @@ internal fun LearnStage(
             val wait = rememberWaitState(viewModel.pending is LearnTap.Next)
             when {
                 picked != null -> CoverShelf(lessons)
-                day.cover == Turn.STOP -> {
-                    lead?.let {
-                        val askedOften = it.kind == StopKind.Lesson && stage?.askedOften == true
-                        CoverShelf(lessons) { StopCover(it, model, viewModel, actions, skipping, wait, askedOften) }
-                    }
-                }
-
+                day.cover == Turn.STOP -> lead?.let { CoverShelf(lessons) { StopCover(it, model, viewModel, actions, skipping, wait) } }
                 day.cover == Turn.EXAM_DAY -> day.exam?.let { CoverShelf(lessons) { ExamDayCover(it, ticks, actions) } }
                 day.cover == Turn.EXAM_OVER -> CoverShelf(lessons) { ExamOverCover(model, viewModel, actions) }
                 day.cover == Turn.FINISHED -> Finished(model, viewModel, actions, skipping, wait)
@@ -237,9 +231,9 @@ private fun StopCover(
     actions: LearnActions,
     skipping: Boolean,
     wait: WaitState,
-    askedOften: Boolean = false,
 ) {
     val cover = stop.cover()
+    val stage = model.read.learn.stage
     val limit = stop.hold
     val active = stop.status == StopStatus.Active
     val waiting = stop.kind == StopKind.Lesson && stop.lessonId == null
@@ -308,7 +302,7 @@ private fun StopCover(
         action,
         second = skip,
         progress = stop.answeredShare.takeIf { active && it > 0 },
-        askedOften = askedOften && limit == null,
+        askedOften = stop.kind == StopKind.Lesson && limit == null && stage?.askedOften == true,
     ) {
         OpeningWaitLine(wait)
         if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
