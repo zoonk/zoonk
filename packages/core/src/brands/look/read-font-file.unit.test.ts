@@ -8,27 +8,31 @@ const FONTS = join(import.meta.dirname, "../../images/fonts");
 const PAGE_FONTS = join(import.meta.dirname, "../../library/drawings/page/fonts");
 
 const BOMB_BYTES = 60_000_000;
+const HEADER_BYTES = 48;
 
-/** A small packed file with one table that opens into far more than it says. */
-function bomb(kind: "wOF2" | "wOFF"): Buffer {
-  const zeros = Buffer.alloc(BOMB_BYTES);
-  const packed = kind === "wOF2" ? brotliCompressSync(zeros) : deflateSync(zeros);
-  const header = Buffer.alloc(kind === "wOF2" ? 48 : 64);
-  header.write(kind, 0, "latin1");
-  header.writeUInt32BE(0x00_01_00_00, 4);
-  header.writeUInt16BE(1, 12);
-  header.writeUInt32BE(1000, 16);
-
-  if (kind === "wOF2") {
+/** Small packed files that say they open into little and would fill the server. */
+const BOMBS: Record<string, () => Buffer> = {
+  "a WOFF table": () => {
+    const packed = deflateSync(Buffer.alloc(BOMB_BYTES));
+    const header = Buffer.alloc(64);
+    header.write("wOFF", 0, "latin1");
+    header.writeUInt16BE(1, 12);
+    header.write("head", 44, "latin1");
+    header.writeUInt32BE(header.byteLength, 48);
+    header.writeUInt32BE(packed.byteLength, 52);
+    header.writeUInt32BE(packed.byteLength + 1, 56);
+    return Buffer.concat([header, packed]);
+  },
+  "a WOFF2 stream": () => {
+    const packed = brotliCompressSync(Buffer.alloc(BOMB_BYTES));
+    const header = Buffer.alloc(HEADER_BYTES);
+    header.write("wOF2", 0, "latin1");
+    header.writeUInt16BE(1, 12);
+    header.writeUInt32BE(1000, 16);
     header.writeUInt32BE(packed.byteLength, 20);
-    return Buffer.concat([header, Buffer.from([0, 100]), packed]);
-  }
-
-  header.writeUInt32BE(header.byteLength, 48);
-  header.writeUInt32BE(packed.byteLength, 52);
-  header.writeUInt32BE(BOMB_BYTES, 56);
-  return Buffer.concat([header, packed]);
-}
+    return Buffer.concat([header, Buffer.from([1, 54]), packed]);
+  },
+};
 
 describe(readFontFile, () => {
   it("reads what a typeface weighs and takes up", async () => {
@@ -47,19 +51,19 @@ describe(readFontFile, () => {
     expect(readFontFile(packed)?.metrics.width).toBeCloseTo(0.6, 2);
   });
 
-  it.each(["wOF2", "wOFF"] as const)(
-    "never opens a small %s that would fill the server",
-    (kind) => {
-      const file = bomb(kind);
+  it.each(Object.entries(BOMBS))("never opens %s that would fill the server", (_, pack) => {
+    const file = pack();
 
-      expect(file.byteLength).toBeLessThan(100_000);
-      expect(readFontFile(file)).toBeNull();
-    },
-  );
+    expect(file.byteLength).toBeLessThan(100_000);
+    expect(readFontFile(file)).toBeNull();
+  });
 
-  it("refuses what isn't a typeface", () => {
+  it("refuses what isn't a typeface, or stops halfway", async () => {
+    const packed = await readFile(join(PAGE_FONTS, "geist-mono-latin.woff2"));
+
     expect(readFontFile(Buffer.from("<svg onload=alert(1)>"))).toBeNull();
     expect(readFontFile(Buffer.from("wOF2"))).toBeNull();
     expect(readFontFile(Buffer.alloc(0))).toBeNull();
+    expect(readFontFile(packed.subarray(0, packed.byteLength / 2))).toBeNull();
   });
 });

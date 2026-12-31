@@ -49,6 +49,7 @@ describe(saveWebsiteLook, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store");
     vi.mocked(readWebsiteLook).mockReset().mockResolvedValue(READ);
+
     vi.mocked(fetch).mockImplementation(async () => new FileResponse(await readFile(FONT)));
 
     vi.mocked(put)
@@ -95,6 +96,7 @@ describe(saveWebsiteLook, () => {
       ...READ,
       colors: { ...COLORS, page: "#ff00ff" },
     });
+
     await saveWebsiteLook(organization.id);
 
     await expect(

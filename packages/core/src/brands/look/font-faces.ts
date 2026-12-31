@@ -5,7 +5,7 @@ const RULE = "@font-face";
 const MOST_RULES = 400;
 const LONGEST_RULE = 8000;
 
-const SOURCE = /url\(\s*(?<quote>["']?)(?<url>[^"'()]+)\k<quote>\s*\)/giu;
+const SOURCE = /url\((?<url>[^()]*)\)/giu;
 const LETTERS = /U\+(?<from>[\da-f?]+)(?:-(?<to>[\da-f]+))?/giu;
 const HEX = 16;
 
@@ -80,7 +80,7 @@ export function readFontFaces(css: string, base: string): FontFace[] {
     const family = readDescriptor(body, "font-family");
 
     const urls = [...body.matchAll(SOURCE)]
-      .flatMap(({ groups: source }) => toAddress(source?.url ?? "", base))
+      .flatMap(({ groups: source }) => toAddress(bare(source?.url ?? ""), base))
       .filter((url) => url.startsWith("https:") && !/\.(?:eot|svg)\b/iu.test(url))
       .toSorted((one, other) => Number(isPacked(other)) - Number(isPacked(one)));
 

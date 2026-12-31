@@ -34,7 +34,17 @@ describe(readFontFaces, () => {
     const started = performance.now();
 
     expect(readFontFaces("@font-face{".repeat(250_000), SITE)).toStrictEqual([]);
-    expect(readFontFaces(`@font-face{src:${"url(".repeat(500_000)}}`, SITE)).toStrictEqual([]);
+
+    for (const source of [
+      "url(".repeat(1500),
+      `url(${" ".repeat(7000)}`,
+      `src:${" ".repeat(7000)}`,
+    ]) {
+      const rule = `@font-face{font-family:Halden;src:${source}}`;
+
+      expect(readFontFaces(rule.repeat(400), SITE)).toStrictEqual([]);
+    }
+
     expect(performance.now() - started).toBeLessThan(1000);
   });
 });

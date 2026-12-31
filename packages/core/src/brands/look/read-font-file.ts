@@ -1,87 +1,91 @@
 import "server-only";
-import { type Font, create } from "fontkitten";
+import { type FontTables, openFont } from "./font-tables";
+import { readLetterWidths } from "./letter-widths";
 import { type FontFormat, type FontMetrics } from "./look-contract";
-import { opensInReason } from "./unpacked-font";
 
-const SIGNATURE_BYTES = 4;
-
-const SIGNATURES: Record<string, FontFormat> = {
-  "\u0000\u0001\u0000\u0000": "truetype",
-  OTTO: "opentype",
-  true: "truetype",
-  wOF2: "woff2",
-  wOFF: "woff",
-};
+const HEAD = { unitsAt: 18 };
+const HHEA = { ascentAt: 4, descentAt: 6, lineGapAt: 8 };
+const OS2 = { averageAt: 2, weightAt: 4 };
+const FVAR = { axesAt: 4, countAt: 8, entryAt: 10, maxAt: 12, minAt: 4, tag: 4 };
+/** A number with its fraction in the lower half of four bytes. */
+const FIXED = 65_536;
 
 const LIGHTEST = 1;
 const HEAVIEST = 1000;
 
 /** The letters of an average text, as often as they come. The faces a page shows meanwhile are measured by it too. */
-const AVERAGE_TEXT = "aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ".split("");
+const AVERAGE_TEXT = "aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ";
 
 export type ReadFont = {
-  family: string;
   format: FontFormat;
   metrics: FontMetrics;
   weights: { from: number; to: number };
 };
 
-function readFormat(bytes: Buffer): FontFormat | null {
-  return SIGNATURES[bytes.toString("latin1", 0, SIGNATURE_BYTES)] ?? null;
-}
-
-function measureWidth(font: Font): number {
-  const drawn = AVERAGE_TEXT.map((letter) => letter.codePointAt(0) ?? 0).filter((point) =>
-    font.hasGlyphForCodePoint(point),
-  );
-
-  const widths = drawn.map((point) => font.glyphForCodePoint(point).advanceWidth);
-  const total = widths.reduce((sum, width) => sum + width, 0);
+function measureWidth(font: FontTables, average: number): number {
+  const letters = Array.from(AVERAGE_TEXT, (letter) => letter.codePointAt(0) ?? 0);
+  const widths = readLetterWidths(font, letters);
 
   // One with none of our letters, such as a Japanese one, says its own average.
-  return total > 0 ? total / widths.length : font["OS/2"].xAvgCharWidth;
+  return widths.length > 0
+    ? widths.reduce((sum, width) => sum + width, 0) / widths.length
+    : average;
+}
+
+/** How light and how heavy one file can write. */
+function readWeightAxis(fvar: Buffer): { from: number; to: number } | null {
+  const first = fvar.readUInt16BE(FVAR.axesAt);
+  const entry = fvar.readUInt16BE(FVAR.entryAt);
+
+  const at = Array.from(
+    { length: fvar.readUInt16BE(FVAR.countAt) },
+    (_, axis) => first + axis * entry,
+  ).find((axis) => fvar.toString("latin1", axis, axis + FVAR.tag) === "wght");
+
+  return at === undefined
+    ? null
+    : {
+        from: fvar.readInt32BE(at + FVAR.minAt) / FIXED,
+        to: fvar.readInt32BE(at + FVAR.maxAt) / FIXED,
+      };
 }
 
 function toWeight(weight: number): number {
   return Math.round(Math.min(HEAVIEST, Math.max(LIGHTEST, weight)));
 }
 
-function readWeights(font: Font): ReadFont["weights"] {
-  const axis = font.variationAxes.wght;
-  const own = font["OS/2"].usWeightClass;
-  return { from: toWeight(axis?.min ?? own), to: toWeight(axis?.max ?? own) };
+function readFont(font: FontTables): ReadFont | null {
+  const [fvar, head, hhea, os2] = ["fvar", "head", "hhea", "OS/2"].map((tag) =>
+    font.tables.get(tag),
+  );
+
+  const units = head?.readUInt16BE(HEAD.unitsAt);
+
+  if (!hhea || !os2 || !units) {
+    return null;
+  }
+
+  const own = os2.readUInt16BE(OS2.weightAt);
+  const { from, to } = (fvar && readWeightAxis(fvar)) ?? { from: own, to: own };
+
+  return {
+    format: font.format,
+    metrics: {
+      ascent: hhea.readInt16BE(HHEA.ascentAt) / units,
+      descent: Math.abs(hhea.readInt16BE(HHEA.descentAt)) / units,
+      lineGap: Math.max(0, hhea.readInt16BE(HHEA.lineGapAt)) / units,
+      width: Math.abs(measureWidth(font, os2.readInt16BE(OS2.averageAt))) / units,
+    },
+    weights: { from: toWeight(from), to: toWeight(to) },
+  };
 }
 
 /** What a typeface's file says of itself. Null for anything a browser couldn't write with. */
 export function readFontFile(bytes: Uint8Array): ReadFont | null {
-  const file = Buffer.from(bytes);
-
   try {
-    const format = readFormat(file);
-
-    if (!format || !opensInReason(file, format)) {
-      return null;
-    }
-
-    const font = create(file);
-
-    if (font.isCollection) {
-      return null;
-    }
-
-    const { ascent, descent, familyName, lineGap, unitsPerEm } = font;
-
-    return {
-      family: familyName,
-      format,
-      metrics: {
-        ascent: ascent / unitsPerEm,
-        descent: Math.abs(descent) / unitsPerEm,
-        lineGap: lineGap / unitsPerEm,
-        width: measureWidth(font) / unitsPerEm,
-      },
-      weights: readWeights(font),
-    };
+    const font = openFont(Buffer.from(bytes));
+    const read = font && readFont(font);
+    return read && read.metrics.width > 0 ? read : null;
     // oxlint-disable-next-line zoonk/no-silent-catch -- Whoever sent it hears it can't be read.
   } catch {
     return null;

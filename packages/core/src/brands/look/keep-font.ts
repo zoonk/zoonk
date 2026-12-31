@@ -24,8 +24,7 @@ export type SentFont = {
     letters?: FontFile["letters"];
     weights?: FontFile["weights"];
   }[];
-  /** What to call it. Its own name when it's left out. */
-  name?: string;
+  name: string;
 };
 
 export type FontProblem = "tooBig" | "tooMany" | "unreadable";
@@ -106,7 +105,7 @@ export async function keepFont({
     .values({
       files: kept,
       metrics: regular.read.metrics,
-      name: (name?.trim() || regular.read.family.trim()).slice(0, LONGEST_NAME),
+      name: name.trim().slice(0, LONGEST_NAME),
       organizationId,
     })
     .returning()

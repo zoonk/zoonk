@@ -6,6 +6,7 @@ import { readWebsiteLook } from "./read-website-look";
 vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: vi.fn() }));
 
 const SITE = "https://halden.example/";
+
 const WORDS = "A lamp that turns on before you find the switch, and off once you sleep. ".repeat(
   12,
 );
