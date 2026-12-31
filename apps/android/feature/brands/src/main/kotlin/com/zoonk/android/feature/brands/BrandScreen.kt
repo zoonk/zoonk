@@ -80,7 +80,7 @@ internal fun BrandProfileScreen(
     val finder = rememberCourseFinder(brand.companyCourses, brand.allCourses, brand.topics, topic)
     val ask = rememberAskCompany(brand.slug, app)
     val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
-    val look = CardLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
+    val look = RowLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
     val site = brand.domain.takeIf { tab == BrandTab.Lessons && finder.entries.isEmpty() && brand.products.isNotEmpty() }
     val jobs = openJobs(brand.slug, brand.hasJobs, app)
     val people = rememberPeople(PeopleList.Company(brand.slug), isShown = tab == BrandTab.People, app)

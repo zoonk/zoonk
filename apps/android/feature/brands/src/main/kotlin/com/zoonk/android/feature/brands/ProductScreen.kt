@@ -79,7 +79,7 @@ private fun ProductPage(
     val jobs = openJobs(brand.slug, company.value?.hasJobs == true, app)
     val taught = remember(product) { product.companyCourses.map(PageEntry::Lesson) + product.courses.map(PageEntry::Course) }
     val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
-    val look = CardLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
+    val look = RowLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
     val people = rememberPeople(PeopleList.Product(brand.slug, product.slug), isShown = tab == ProductTab.People, app)
 
     ProfilePage(
@@ -95,7 +95,7 @@ private fun ProductPage(
     ) { width ->
         when (tab) {
             ProductTab.Lessons -> {
-                productLessons(taught, look, width) { noLessons() }
+                productLessons(taught, look) { noLessons() }
             }
 
             ProductTab.Updates -> {

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
@@ -66,7 +65,7 @@ class BrandsUnknownValuesTest {
     private fun shownLessons(lesson: CompanyCourse) =
         shown.of {
             LazyVerticalGrid(GridCells.Fixed(1)) {
-                productLessons(listOf(PageEntry.Lesson(lesson)), CardLook(color = null, finished = emptySet(), onOpen = {}), 400.dp) {}
+                productLessons(listOf(PageEntry.Lesson(lesson)), RowLook(color = null, finished = emptySet(), onOpen = {})) {}
             }
         }
 }

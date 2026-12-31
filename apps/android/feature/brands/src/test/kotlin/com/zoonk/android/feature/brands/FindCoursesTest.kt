@@ -4,6 +4,7 @@ import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandTopic
 import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.LessonCover
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
@@ -145,7 +146,7 @@ class FindCoursesTest {
         words: String = "",
     ) = PageEntry.Lesson(
         CompanyCourse(
-            cover = null,
+            cover = LessonCover(drawing = null, picture = null),
             id = id(title),
             kind = CompanyCourse.Kind.HOW_TO,
             language = "en",

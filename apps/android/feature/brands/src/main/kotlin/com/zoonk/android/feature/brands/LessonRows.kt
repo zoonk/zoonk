@@ -2,37 +2,35 @@ package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.PictureArea
+import com.zoonk.android.feature.session.LessonPicture
 import com.zoonk.android.feature.stages.lessonCount
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.BrandCoursePicture
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.FramedPicture
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.ProductPictureBox
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -40,6 +38,7 @@ import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.CoverPicture
 import com.zoonk.api.models.LessonCover
 import java.util.UUID
 
@@ -52,197 +51,102 @@ internal fun PageEntry.route(brandSlug: String): AppRoute =
         is PageEntry.Course -> AppRoute.CatalogCourse(id.toString())
     }
 
-internal class CardLook(
+internal class RowLook(
     val color: String?,
     val finished: Set<UUID>,
     val onOpen: (PageEntry) -> Unit,
 )
 
-/** How many cards share each row, so every row is full: up to [most], and the fuller rows last, since cards never grow down a page. */
-internal fun shareRows(
-    count: Int,
-    most: Int,
-): List<Int> {
-    val rows = (count + most - 1) / most
-    return List(rows) { row -> (count + row) / rows }
-}
+private val COVER = 48.dp
 
-internal fun LazyGridScope.entryCards(
+internal fun LazyGridScope.entryRows(
     id: String,
     entries: List<PageEntry>,
-    width: Dp,
-    look: CardLook,
+    look: RowLook,
     namesProduct: Boolean = false,
-) {
-    val across = courseColumns(width)
-    var start = 0
-    shareRows(entries.size, across).forEachIndexed { index, size ->
-        val row = entries.subList(start, start + size)
-        start += size
-        val top =
-            when {
-                index == 0 -> 0.dp
-                across > 1 -> 20.dp
-                else -> 4.dp
-            }
-        item(key = "$id/${row.first().id}", span = { GridItemSpan(maxLineSpan) }, contentType = "cards-$size") {
-            Row(Modifier.padding(top = top), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                row.forEach { entry ->
-                    val shape =
-                        when {
-                            across == 1 -> CardShape.Beside(104.dp)
-                            size == 1 -> CardShape.Wide(LONE_SHARE)
-                            else -> CardShape.Under
-                        }
-                    Box(Modifier.weight(1f)) { EntryCard(entry, look, shape, namesProduct) }
-                }
-            }
+) = items(entries, key = { "$id/${it.id}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "entry" }) { entry ->
+    when (entry) {
+        is PageEntry.Lesson -> {
+            val lesson = entry.lesson
+            TitleRow(
+                lesson.title,
+                lesson.facts(namesProduct),
+                onClick = { look.onOpen(entry) },
+                language = lesson.language,
+                isFinished = lesson.lessons.all { it.id in look.finished },
+            ) { LessonCoverPicture(lesson.cover, COVER) }
+        }
+
+        is PageEntry.Course -> {
+            TitleRow(
+                entry.title,
+                entry.course.lessonCount?.let { lessonCount(it.toInt()) },
+                onClick = { look.onOpen(entry) },
+            ) { BrandCoursePicture(look.color, entry.course.imageUrl, Modifier.size(COVER)) }
         }
     }
 }
 
-private sealed interface CardShape {
-    data class Beside(
-        val picture: Dp,
-    ) : CardShape
-
-    data object Under : CardShape
-
-    /** Alone across a wide page: its words stand at its picture's foot, inside one card, so no space is left empty. */
-    data class Wide(
-        val share: Float,
-    ) : CardShape
-}
-
+/** Main's `TitleRow`: people look for its title, so that leads, and the [picture] stays small. */
 @Composable
-private fun EntryCard(
-    entry: PageEntry,
-    look: CardLook,
-    shape: CardShape,
-    namesProduct: Boolean = false,
-    title: TextStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+private fun TitleRow(
+    title: String,
+    facts: String?,
+    onClick: () -> Unit,
+    language: String? = null,
+    isFinished: Boolean = false,
+    picture: @Composable () -> Unit,
+) = Row(
+    Modifier.opens(onClick).fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
 ) {
-    val picture: @Composable (Modifier) -> Unit = { size ->
-        when (entry) {
-            is PageEntry.Lesson -> entry.lesson.cover?.let { CoverPicture(it, size) }
-            is PageEntry.Course -> BrandCoursePicture(look.color, entry.course.imageUrl, size.aspectRatio(CARD_RATIO))
-        }
-    }
-    val words: @Composable (Modifier) -> Unit = { size ->
-        when (entry) {
-            is PageEntry.Lesson -> LessonWords(entry.lesson, look.finished, title, namesProduct, size)
-            is PageEntry.Course -> CourseWords(entry, title, size)
-        }
-    }
-    val onClick = { look.onOpen(entry) }
-
-    when (shape) {
-        is CardShape.Beside -> {
-            Row(
-                Modifier.opens(onClick),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                picture(Modifier.width(shape.picture))
-                words(Modifier.weight(1f))
-            }
-        }
-
-        CardShape.Under -> {
-            Column(Modifier.opens(onClick), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                picture(Modifier.fillMaxWidth())
-                words(Modifier)
-            }
-        }
-
-        is CardShape.Wide -> {
-            OutlinedCard(onClick, Modifier.fillMaxWidth()) {
-                Row(
-                    Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    picture(Modifier.weight(shape.share))
-                    words(Modifier.weight(1f - shape.share).padding(bottom = 12.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun LeadingLessons(
-    lead: CompanyCourse,
-    beside: List<CompanyCourse>,
-    look: CardLook,
-    isWide: Boolean,
-) {
-    val first = PageEntry.Lesson(lead)
-    when {
-        !isWide -> {
-            EntryCard(first, look, CardShape.Under, title = MaterialTheme.typography.titleLarge)
-        }
-
-        beside.isEmpty() -> {
-            EntryCard(first, look, CardShape.Wide(LEAD_SHARE), title = MaterialTheme.typography.headlineSmall)
-        }
-
-        else -> {
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Box(Modifier.weight(LEAD_SHARE)) {
-                    EntryCard(first, look, CardShape.Under, title = MaterialTheme.typography.headlineSmall)
-                }
-                BoxWithConstraints(Modifier.weight(1f - LEAD_SHARE)) {
-                    val shape = if (beside.size == 1) CardShape.Under else CardShape.Beside(maxWidth / 2)
-                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                        beside.forEach { EntryCard(PageEntry.Lesson(it), look, shape) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** On a wide page, as many as the first lesson's height holds. */
-internal const val MOST_BESIDE = 3
-
-@Composable
-internal fun CoverPicture(
-    cover: LessonCover,
-    modifier: Modifier,
-) {
-    val part =
-        cover.frame?.let { PictureArea(it.x.toFloat(), it.y.toFloat(), it.width.toFloat(), it.height.toFloat()) } ?: PictureArea.Whole
-    val width = cover.width ?: 0
-    val height = cover.height ?: 0
-    val shown = if (width > 0 && height > 0) part.croppedTo(CARD_RATIO, width.toFloat() / height) else PictureArea.Whole
-    ProductPictureBox(CARD_RATIO, modifier) { FramedPicture(cover.url, alt = null, shown, Modifier.fillMaxSize()) }
-}
-
-@Composable
-private fun LessonWords(
-    lesson: CompanyCourse,
-    finished: Set<UUID>,
-    title: TextStyle,
-    namesProduct: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val locale = currentLocale()
-    val facts =
-        factsLine(
-            lesson.product.name.takeIf { namesProduct },
-            if (lesson.isSeries) lessonCount(lesson.lessons.size) else null,
-            formatDuration(lesson.minutes * 60, locale),
-            if (lesson.language == locale.language) null else languageName(lesson.language, locale),
+    picture()
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            title,
+            style =
+                MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    localeList = language?.let(::LocaleList),
+                ),
         )
-
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(lesson.title, style = title.copy(localeList = LocaleList(lesson.language)))
-            Text(facts, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
-        }
-        if (lesson.lessons.all { it.id in finished }) FinishedMark(Modifier.padding(top = 4.dp))
+        facts?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data) }
     }
+    if (isFinished) FinishedMark()
+}
+
+@Composable
+private fun CompanyCourse.facts(namesProduct: Boolean): String {
+    val locale = currentLocale()
+    return factsLine(
+        product.name.takeIf { namesProduct },
+        if (isSeries) lessonCount(lessons.size) else null,
+        formatDuration(minutes * 60, locale),
+        if (language == locale.language) null else languageName(language, locale),
+    )
+}
+
+/**
+ * Main's `LessonCoverPicture`: the small square beside a lesson's title, which helps to find it again. One of our drawings,
+ * or the lesson's own photo.
+ */
+@Composable
+internal fun LessonCoverPicture(
+    cover: LessonCover,
+    size: Dp,
+) = Box(Modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+    cover.picture?.let { OwnPicture(it) } ?: LessonPicture(cover.drawing, size, outline = false)
+}
+
+@Composable
+private fun OwnPicture(picture: CoverPicture) {
+    val part =
+        picture.frame?.let { PictureArea(it.x.toFloat(), it.y.toFloat(), it.width.toFloat(), it.height.toFloat()) } ?: PictureArea.Whole
+    val width = picture.width ?: 0
+    val height = picture.height ?: 0
+    val shown = if (width > 0 && height > 0) part.croppedTo(1f, width.toFloat() / height) else PictureArea.Whole
+    ProductPictureBox(1f, Modifier.fillMaxSize()) { FramedPicture(picture.url, alt = null, shown, Modifier.fillMaxSize()) }
 }
 
 @Composable
@@ -250,20 +154,3 @@ internal fun FinishedMark(modifier: Modifier = Modifier) {
     val label = stringResource(R.string.brands_lesson_finished)
     DoneMark(modifier.semantics { contentDescription = label })
 }
-
-@Composable
-private fun CourseWords(
-    entry: PageEntry.Course,
-    title: TextStyle,
-    modifier: Modifier,
-) = Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    Text(entry.title, style = title)
-    entry.course.lessonCount?.let {
-        Text(lessonCount(it.toInt()), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.compact)
-    }
-}
-
-internal const val CARD_RATIO = 3f / 2
-
-private const val LEAD_SHARE = 7f / 12
-private const val LONE_SHARE = 1f / 3

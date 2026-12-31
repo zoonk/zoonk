@@ -30,7 +30,7 @@ import com.zoonk.api.models.CompanyCourse
 
 internal fun LazyGridScope.companyLessons(
     finder: CourseFinder,
-    look: CardLook,
+    look: RowLook,
     width: Dp,
     nothingYet: LazyGridScope.() -> Unit,
     pageName: String?,
@@ -46,36 +46,33 @@ internal fun LazyGridScope.companyLessons(
 
         found.isNullOrEmpty() -> {
             if (found != null) wide(key = "none") { NothingFound(notFound) }
-            everything(finder.entries, pageName, look, width)
+            everything(finder.entries, pageName, look)
         }
 
         else -> {
-            found(found, look, width)
+            found(found, look)
         }
     }
 }
 
 internal fun LazyGridScope.productLessons(
     entries: List<PageEntry>,
-    look: CardLook,
-    width: Dp,
+    look: RowLook,
     nothingYet: LazyGridScope.() -> Unit,
-) = if (entries.isEmpty()) nothingYet() else everything(entries, pageName = null, look, width)
+) = if (entries.isEmpty()) nothingYet() else everything(entries, pageName = null, look)
 
 private fun LazyGridScope.found(
     entries: List<PageEntry>,
-    look: CardLook,
-    width: Dp,
+    look: RowLook,
 ) {
     wide(key = "found") { Spacer(Modifier.padding(top = 20.dp)) }
-    entryCards("found", entries, width, look, namesProduct = entries.distinctBy { it.product.id }.size > 1)
+    entryRows("found", entries, look, namesProduct = entries.distinctBy { it.product.id }.size > 1)
 }
 
 private fun LazyGridScope.everything(
     entries: List<PageEntry>,
     pageName: String?,
-    look: CardLook,
-    width: Dp,
+    look: RowLook,
 ) {
     val parts =
         entries
@@ -88,7 +85,7 @@ private fun LazyGridScope.everything(
 
     parts.forEachIndexed { index, lessons ->
         val isPage = index == 0 && lessons.first().product.name == pageName
-        productPart(lessons, isFirst = index == 0, isNamed = parts.size > 1 && !isPage, look, width)
+        productPart(lessons, isFirst = index == 0, isNamed = parts.size > 1 && !isPage, look)
     }
     if (courses.isEmpty()) return
     if (parts.isEmpty()) {
@@ -96,48 +93,30 @@ private fun LazyGridScope.everything(
     } else {
         heading("courses-title") { stringResource(R.string.brands_courses_by_zoonk) }
     }
-    entryCards("courses", courses, width, look)
+    entryRows("courses", courses, look)
 }
 
 private fun LazyGridScope.productPart(
     lessons: List<CompanyCourse>,
     isFirst: Boolean,
     isNamed: Boolean,
-    look: CardLook,
-    width: Dp,
+    look: RowLook,
 ) {
     val product = lessons.first().product
     val (howTo, why) = lessons.partition { it.isHowTo }
-    val isOneList = !isFirst && howTo.size < HOW_TOS_WITH_HEADING
+    val isAllHowTo = isNamed && why.isEmpty()
+    val isOneList = isAllHowTo || (!isFirst && howTo.size < HOW_TOS_WITH_HEADING)
     val whys = if (isOneList) lessons else why
     val howTos = if (isOneList) emptyList() else howTo
 
     if (isNamed) heading("${product.id}/title", isProduct = true) { product.name }
     if (whys.isNotEmpty()) {
         if (!isNamed) wide(key = "${product.id}/top") { Spacer(Modifier.padding(top = TOP)) }
-        lessonRows("${product.id}/why", whys, isLeading = isFirst, look, width)
+        entryRows("${product.id}/why", whys.map(PageEntry::Lesson), look)
     }
     if (howTos.isEmpty()) return
     heading("${product.id}/howTo-title") { stringResource(R.string.brands_how_to) }
-    lessonRows("${product.id}/howTo", howTos, isLeading = isFirst && whys.isEmpty(), look, width)
-}
-
-private fun LazyGridScope.lessonRows(
-    id: String,
-    lessons: List<CompanyCourse>,
-    isLeading: Boolean,
-    look: CardLook,
-    width: Dp,
-) {
-    val isWide = width >= LEAD_BESIDE
-    val led = if (isLeading) 1 + (if (isWide) MOST_BESIDE else 0) else 0
-    val rest = lessons.drop(led)
-
-    if (isLeading) {
-        wide(key = "$id/lead") { LeadingLessons(lessons.first(), lessons.subList(1, lessons.size - rest.size), look, isWide) }
-        if (rest.isNotEmpty()) wide(key = "$id/gap") { Spacer(Modifier.padding(top = AFTER_LEAD)) }
-    }
-    entryCards(id, rest.map(PageEntry::Lesson), width, look)
+    entryRows("${product.id}/howTo", howTos.map(PageEntry::Lesson), look)
 }
 
 /** A kind newer than this build is one more reason to look. */
@@ -150,7 +129,7 @@ private fun LazyGridScope.heading(
 ) = wide(key = key) {
     WholeWordsText(
         title(),
-        if (isProduct) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+        MaterialTheme.typography.titleLarge,
         Modifier.padding(top = if (isProduct) 40.dp else 32.dp, bottom = 12.dp).semantics { heading() },
     )
 }
@@ -158,9 +137,8 @@ private fun LazyGridScope.heading(
 private const val HOW_TOS_WITH_HEADING = 3
 
 private val TOP = 24.dp
-private val AFTER_LEAD = 24.dp
 
-private val LEAD_BESIDE = 840.dp
+private const val PRODUCT_RATIO = 3f / 2
 
 @Composable
 private fun NothingFound(action: @Composable () -> Unit) =
@@ -203,7 +181,7 @@ private fun ProductRow(
         Box(Modifier.weight(1f)) {
             Column(Modifier.opens { onOpen(product) }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 product.imageUrl?.let { url ->
-                    BrandCoursePicture(color = null, url, Modifier.fillMaxWidth().aspectRatio(CARD_RATIO))
+                    BrandCoursePicture(color = null, url, Modifier.fillMaxWidth().aspectRatio(PRODUCT_RATIO))
                 }
                 Text(product.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
             }

@@ -1,11 +1,9 @@
 package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,31 +92,13 @@ internal fun SeriesPage(
     val scroll = rememberScrollState()
     TrackBarEdge(scroll)
     BeforeFold(Modifier.padding(padding)) { beforeFold ->
-        BoxWithConstraints(beforeFold.fillMaxSize().verticalScroll(scroll)) {
-            val cover: @Composable (Modifier) -> Unit = { size -> course.cover?.let { CoverPicture(it, size) } }
-            if (maxWidth >= PICTURE_BESIDE) {
-                Row(
-                    Modifier.centeredColumn(WIDE_COLUMN).padding(pagePadding()),
-                    horizontalArrangement = Arrangement.spacedBy(56.dp),
-                ) {
-                    cover(Modifier.weight(1f))
-                    SeriesLessons(course, finished, onOpen, Modifier.weight(1f))
-                }
-            } else {
-                Column(
-                    Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding()),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    cover(Modifier.fillMaxWidth())
-                    SeriesLessons(course, finished, onOpen)
-                }
-            }
+        Column(beforeFold.fillMaxSize().verticalScroll(scroll)) {
+            SeriesLessons(course, finished, onOpen, Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding()))
         }
     }
 }
 
-private val PICTURE_BESIDE = 840.dp
-private val WIDE_COLUMN = 960.dp
+private val COVER = 56.dp
 
 @Composable
 private fun SeriesLessons(
@@ -126,7 +107,10 @@ private fun SeriesLessons(
     onOpen: (place: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) = Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-    PageTitleRow(course.title)
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        LessonCoverPicture(course.cover, COVER)
+        PageTitleRow(course.title)
+    }
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         course.lessons.forEachIndexed { index, lesson ->
             if (index > 0) ListDivider()
