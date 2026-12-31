@@ -77,7 +77,7 @@ function HeadState({ required }: { required: Requirement }) {
 }
 
 /** Its picture, its name, and how many have it by which day. */
-export function RequirementHead({
+function RequirementHead({
   color,
   company,
   required,
@@ -184,10 +184,12 @@ function MainAction({
 }
 
 export function RequirementView({
+  color,
   cost,
   shown,
   ...given
 }: Shown & {
+  color: string | null;
   /** What writing costs, only while something isn't in a language some of them read. */
   cost: WritingCost | null;
   /** Which of its people, where they're too many for one page. */
@@ -205,6 +207,7 @@ export function RequirementView({
 
   const main = (
     <div className="flex min-w-0 flex-col gap-7">
+      <RequirementHead color={color} company={company} required={required} />
       {obstacle && (
         <ObstacleCard company={company} cost={cost} obstacle={obstacle} required={required} />
       )}

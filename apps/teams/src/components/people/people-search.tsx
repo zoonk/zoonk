@@ -7,7 +7,15 @@ import { PeopleInput } from "./people-input";
 const PAUSE_MS = 250;
 
 /** `path` is the page it searches, with whatever else its address says. */
-export function PeopleSearch({ path, search }: { path: string; search: string }) {
+export function PeopleSearch({
+  byEmail,
+  path,
+  search,
+}: {
+  byEmail?: boolean;
+  path: string;
+  search: string;
+}) {
   const router = useRouter();
   const [typed, setTyped] = useState(search);
   const [searching, startTransition] = useTransition();
@@ -33,5 +41,13 @@ export function PeopleSearch({ path, search }: { path: string; search: string })
     }, PAUSE_MS);
   };
 
-  return <PeopleInput aria-busy={searching} className="max-w-sm" onSearch={find} value={typed} />;
+  return (
+    <PeopleInput
+      aria-busy={searching}
+      byEmail={byEmail}
+      className="sm:max-w-72"
+      onSearch={find}
+      value={typed}
+    />
+  );
 }

@@ -30,6 +30,29 @@ export function PartToWrite({ row, ...ofPart }: OfPart & { row: PartRow }) {
   );
 }
 
+function SaidRow({ onEdit, row }: { onEdit: () => void; row: PartRow }) {
+  const t = useExtracted();
+
+  return (
+    <ListRowButton chevron={false} onClick={onEdit}>
+      <ListRowContent>
+        <ListRowTitle>{row.label}</ListRowTitle>
+        <ListRowDescription className="line-clamp-2">
+          {row.said ??
+            t({
+              description: "Under something a company may say or leave out.",
+              message: "If you have it",
+            })}
+        </ListRowDescription>
+      </ListRowContent>
+      <PencilIcon
+        aria-hidden="true"
+        className="text-muted-foreground size-4 shrink-0 self-center"
+      />
+    </ListRowButton>
+  );
+}
+
 /** Everything it says of its own, in one row that opens to be read again and changed. */
 export function PartSaid({ rows, ...ofPart }: OfPart & { rows: readonly PartRow[] }) {
   const t = useExtracted();
@@ -53,22 +76,7 @@ export function PartSaid({ rows, ...ofPart }: OfPart & { rows: readonly PartRow[
           <DrawerContent className="pt-2 pb-6">
             <ListGroup>
               {rows.map((row) => (
-                <ListRowButton chevron={false} key={row.id} onClick={() => setEditing(row)}>
-                  <ListRowContent>
-                    <ListRowTitle>{row.label}</ListRowTitle>
-                    <ListRowDescription className="line-clamp-2">
-                      {row.said ??
-                        t({
-                          description: "Under something a company may say or leave out.",
-                          message: "If you have it",
-                        })}
-                    </ListRowDescription>
-                  </ListRowContent>
-                  <PencilIcon
-                    aria-hidden="true"
-                    className="text-muted-foreground size-4 shrink-0 self-center"
-                  />
-                </ListRowButton>
+                <SaidRow key={row.id} onEdit={() => setEditing(row)} row={row} />
               ))}
             </ListGroup>
           </DrawerContent>

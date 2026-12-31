@@ -1,7 +1,7 @@
 "use client";
 
 import { FactSheet } from "@/components/company/fact-sheet";
-import { PlaceFields, WorkSheet } from "@/components/company/fact-sheets";
+import { PlaceFields } from "@/components/company/fact-sheets";
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
 import { SettleCard } from "@/components/look/settle-card";
 import { useChange } from "@/components/use-change";
@@ -10,42 +10,24 @@ import { getRegionName, listRegions } from "@/lib/regions";
 import { getLawsPath } from "@/lib/required-paths";
 import { type Activity } from "@zoonk/core/requirements/requirement-contract";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
-import { CHOICE_CHIP_CLASS, PICKED_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
+import { type readLawList } from "@zoonk/core/teams/required/list-laws";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
+import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type LucideIcon, MapPinIcon, PlusIcon } from "lucide-react";
+import { MapPinIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { startTransition, useOptimistic, useState } from "react";
+import { type z } from "zod";
 
 type Place = Pick<CompanyFacts, "country" | "region">;
 
 function toCode({ country, region }: Place): string {
   return [country, region].filter(Boolean).join("-");
-}
-
-function PickChip({
-  children,
-  icon: Icon,
-  isPicked = true,
-  onPress,
-}: {
-  children: React.ReactNode;
-  icon?: LucideIcon;
-  isPicked?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <button
-      className={cn(CHOICE_CHIP_CLASS, "press", isPicked && PICKED_CHIP_CLASS)}
-      onClick={onPress}
-      type="button"
-    >
-      {Icon && <Icon aria-hidden="true" className="text-muted-foreground size-4" />}
-      {children}
-    </button>
-  );
 }
 
 /** Another place's list, and never a move of the company's own. */
@@ -84,62 +66,160 @@ function OtherPlace({
   );
 }
 
-/** What decides the order of the list, changed right there. */
-export function LawPicks({
+type Kind = z.output<typeof readLawList.output>["workHere"][number];
+
+/** With the one that shows the rest, a whole row on a laptop. */
+const FIRST_KINDS = 7;
+
+const TILE_CLASS =
+  "bg-muted/70 hover:bg-muted focus-visible:ring-ring/50 press flex w-26 shrink-0 flex-col items-center justify-start gap-2 rounded-xl px-2 py-4 text-center text-sm font-medium outline-none focus-visible:ring-[3px] sm:w-auto sm:shrink";
+
+const PICTURE_SIZE = 56;
+
+function KindTile({
+  isMore,
+  isPicked,
+  kind: { activity, picture },
+  onPress,
+}: {
+  /** Past the first ones, which a phone's row scrolls to and a wider screen keeps folded. */
+  isMore: boolean;
+  isPicked: boolean;
+  kind: Kind;
+  onPress: () => void;
+}) {
+  const words = useWorkWords();
+
+  return (
+    <button
+      aria-pressed={isPicked}
+      className={cn(
+        TILE_CLASS,
+        isPicked && "bg-muted ring-foreground forced-fill ring-2 ring-inset",
+        isMore && "sm:hidden",
+      )}
+      onClick={onPress}
+      type="button"
+    >
+      <LessonPicture
+        className="text-muted-foreground size-14"
+        picture={picture}
+        size={PICTURE_SIZE}
+      />
+      <span className="narrow-words max-w-full leading-tight">{words[activity]}</span>
+    </button>
+  );
+}
+
+/** What the company's people do, which decides what's on the list. Each press is saved. */
+export function WorkKinds({
+  company,
+  kinds,
+  work: saved,
+}: {
+  company: string;
+  kinds: readonly Kind[];
+  work: readonly Activity[];
+}) {
+  const t = useExtracted();
+  const question = useWorkQuestion();
+  const { change } = useChange();
+  const [work, pick] = useOptimistic(saved);
+  const [isOpen, setIsOpen] = useState(false);
+
+  // As they were when the page opened, so nothing moves under a thumb.
+  const pickedFirst = useFirstValue(saved);
+
+  const ordered = kinds.toSorted(
+    (a, b) => Number(pickedFirst.includes(b.activity)) - Number(pickedFirst.includes(a.activity)),
+  );
+
+  const toggle = (activity: Activity) => {
+    const next = work.includes(activity)
+      ? work.filter((one) => one !== activity)
+      : [...work, activity];
+
+    startTransition(() => {
+      pick(next);
+      change(() => changeCompanyAction(company, { work: next }));
+    });
+  };
+
+  return (
+    <fieldset className="min-w-0">
+      <legend className="sr-only">{question}</legend>
+      <div className="-mx-(--page-gutter) flex gap-3 overflow-x-auto px-(--page-gutter) sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] sm:overflow-visible sm:px-0">
+        {ordered.map((kind, index) => (
+          <KindTile
+            isMore={!isOpen && index >= FIRST_KINDS}
+            isPicked={work.includes(kind.activity)}
+            key={kind.activity}
+            kind={kind}
+            onPress={() => toggle(kind.activity)}
+          />
+        ))}
+        {!isOpen && ordered.length > FIRST_KINDS && (
+          <button
+            className={cn(
+              TILE_CLASS,
+              "text-muted-foreground border-input hidden justify-center border border-dashed bg-transparent sm:flex",
+            )}
+            onClick={() => setIsOpen(true)}
+            type="button"
+          >
+            <PlusIcon aria-hidden="true" className="size-6" />
+            {t({
+              description: "A button after a few kinds of work, such as shops: shows the others.",
+              message: "More kinds",
+            })}
+          </button>
+        )}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Where the list is for. Another place is only looked at: the company doesn't move. */
+export function LawsPlace({
   company,
   facts,
   place,
   placeName,
-  shown,
 }: {
   company: string;
   facts: CompanyFacts;
   place: Place;
   placeName: string;
-  shown: readonly Activity[];
 }) {
   const t = useExtracted();
-  const words = useWorkWords();
-  const question = useWorkQuestion();
-  const { change, pending } = useChange();
-  const [editing, setEditing] = useState<"place" | "work" | null>(null);
-  const close = () => setEditing(null);
-  const { work } = facts;
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <PickChip icon={MapPinIcon} onPress={() => setEditing("place")}>
-        {placeName}
-      </PickChip>
-      {work.map((one) => (
-        <PickChip key={one} onPress={() => setEditing("work")}>
-          {words[one]}
-        </PickChip>
-      ))}
-      <PickChip icon={PlusIcon} isPicked={false} onPress={() => setEditing("work")}>
-        {work.length > 0
-          ? t({
-              description:
-                "A button. After the kinds of work a company ticked, such as shops and forklifts: ticks more.",
-              message: "What else?",
-            })
-          : question}
-      </PickChip>
-      {editing === "place" && (
-        <OtherPlace company={company} facts={facts} onClose={close} place={place} />
-      )}
-      {editing === "work" && (
-        <WorkSheet
-          busy={pending}
+    <PageSectionHeader>
+      <PageSectionTitle className="text-base">
+        {t({
+          description:
+            "Title over the trainings the laws of a place ask for. {place} is a country or a state, such as Brazil or New York.",
+          message: "In {place}",
+          values: { place: placeName },
+        })}
+      </PageSectionTitle>
+      <Button edge="end" onClick={() => setIsOpen(true)} size="sm" variant="ghost">
+        <MapPinIcon aria-hidden="true" data-icon="inline-start" />
+        {t({
+          description: "A button. Shows the laws on training of another state or country.",
+          message: "Another place",
+        })}
+      </Button>
+      {isOpen && (
+        <OtherPlace
+          company={company}
           facts={facts}
-          onClose={close}
-          onSave={(changed) =>
-            change(() => changeCompanyAction(company, changed), { onReady: close })
-          }
-          shown={shown}
+          onClose={() => setIsOpen(false)}
+          place={place}
         />
       )}
-    </div>
+    </PageSectionHeader>
   );
 }
 

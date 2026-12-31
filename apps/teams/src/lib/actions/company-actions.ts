@@ -27,6 +27,7 @@ import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice"
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { z } from "zod";
 import { findPeople } from "../find-people";
 import { getMyCompany } from "../my-company";
 import { writeNotice } from "../notice-words";
@@ -240,6 +241,27 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
 
 export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
   return findPeople({ company, search });
+}
+
+const moreSchema = z.object({
+  after: z.string(),
+  company: z.string(),
+  search: z.string().optional(),
+});
+
+/** The next ones of a long list, after the last one on the screen. */
+export async function findMorePeopleAction(
+  sent: Unchecked<z.input<typeof moreSchema>>,
+): Promise<Pick<z.output<typeof listPeople.output>, "next" | "people"> | null> {
+  const { data } = moreSchema.safeParse(sent);
+
+  if (!data) {
+    return null;
+  }
+
+  const { company, ...input } = data;
+  const found = await readTeams(listPeople, { company, input });
+  return found.status === "ready" ? { next: found.data.next, people: found.data.people } : null;
 }
 
 export async function pickLanguageAction(

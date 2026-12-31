@@ -73,7 +73,7 @@ export function TickRow({
   const { isDone = false, title } = task;
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-3">
       <Button
         aria-label={t({
           description: "A button. Says something on a list is done. {title} is that thing.",
@@ -82,7 +82,7 @@ export function TickRow({
         })}
         aria-pressed={isDone}
         busy={busy}
-        edge="start"
+        className="relative size-5 rounded-full border-0 after:absolute after:-inset-2.5"
         onClick={onTick}
         size="icon-sm"
         variant="ghost"

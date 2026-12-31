@@ -9,6 +9,7 @@ import { addWordsLanguageAction } from "@/lib/actions/training-actions";
 import { type WordsGap } from "@zoonk/core/teams/languages/words-gap";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { type Obstacle } from "./find-obstacle";
@@ -145,7 +146,10 @@ function OtherLanguage({
       description:
         "Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.",
       message: "{who}. {what}.",
-      values: { what: what(gap), who: who(reader) },
+      values: {
+        what: what(gap),
+        who: who({ ...reader, names: names.map((name) => getFirstName(name)) }),
+      },
     }),
   };
 

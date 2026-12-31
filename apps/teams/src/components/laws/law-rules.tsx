@@ -71,7 +71,79 @@ function toRow<One extends Clause>({
   };
 }
 
-function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
+/** What it says about everybody alike. */
+function useSharedRows({ card, rules }: { card: LawCard; rules: LawRules }): Named[] {
+  const t = useExtracted();
+  const claims = useClaims(card, rules.place);
+
+  return [
+    toRow({
+      clauses: pickClauses(card.before, rules.before),
+      id: "before",
+      name: t({
+        description: "Over what a company needs before it gives a training a law asks for.",
+        message: "First",
+      }),
+      say: claims.words,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "what you need first",
+      }),
+    }),
+    toRow({
+      clauses: pickClauses(card.proof.keeps, rules.keeps),
+      id: "keeps",
+      isAlways: true,
+      name: t({
+        description: "Over the papers and records a law wants a company to keep of a training.",
+        message: "What to keep",
+      }),
+      say: claims.keeps,
+    }),
+    toRow({
+      clauses: pickClauses(card.proof.keepFor, rules.keepFor),
+      id: "keepFor",
+      name: t({
+        description: "For how long a law wants the record of a training kept.",
+        message: "Kept",
+      }),
+      say: claims.keepFor,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "how long to keep it",
+      }),
+    }),
+    toRow({
+      clauses: pickClauses(card.online, rules.online),
+      id: "online",
+      name: t({
+        description: "Whether a training a law asks for can be given on a screen.",
+        message: "On a screen",
+      }),
+      say: claims.online,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "whether it can be on a screen",
+      }),
+    }),
+    toRow({
+      clauses: pickClauses(card.cost, rules.cost),
+      id: "cost",
+      name: t({
+        description: "Over what a company risks when it doesn't give a training a law asks for.",
+        message: "Without it",
+      }),
+      say: claims.words,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "what happens without it",
+      }),
+    }),
+  ];
+}
+
+/** What it says about each group of people it names. */
+function useGroupRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const claims = useClaims(card, rules.place);
@@ -161,72 +233,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
       : [];
   });
 
-  const all = [
-    toRow({
-      clauses: pickClauses(card.before, rules.before),
-      id: "before",
-      name: t({
-        description: "Over what a company needs before it gives a training a law asks for.",
-        message: "First",
-      }),
-      say: claims.words,
-      unread: t({
-        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
-        message: "what you need first",
-      }),
-    }),
-    toRow({
-      clauses: pickClauses(card.proof.keeps, rules.keeps),
-      id: "keeps",
-      isAlways: true,
-      name: t({
-        description: "Over the papers and records a law wants a company to keep of a training.",
-        message: "What to keep",
-      }),
-      say: claims.keeps,
-    }),
-    toRow({
-      clauses: pickClauses(card.proof.keepFor, rules.keepFor),
-      id: "keepFor",
-      name: t({
-        description: "For how long a law wants the record of a training kept.",
-        message: "Kept",
-      }),
-      say: claims.keepFor,
-      unread: t({
-        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
-        message: "how long to keep it",
-      }),
-    }),
-    toRow({
-      clauses: pickClauses(card.online, rules.online),
-      id: "online",
-      name: t({
-        description: "Whether a training a law asks for can be given on a screen.",
-        message: "On a screen",
-      }),
-      say: claims.online,
-      unread: t({
-        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
-        message: "whether it can be on a screen",
-      }),
-    }),
-    toRow({
-      clauses: pickClauses(card.cost, rules.cost),
-      id: "cost",
-      name: t({
-        description: "Over what a company risks when it doesn't give a training a law asks for.",
-        message: "Without it",
-      }),
-      say: claims.words,
-      unread: t({
-        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
-        message: "what happens without it",
-      }),
-    }),
-  ];
-
-  return { all, groups };
+  return groups;
 }
 
 /** Beside the group most people are in, another says its dates, even the same ones, and what else is its own. */
@@ -238,31 +245,12 @@ function listDifferent(rows: readonly Named[], others: readonly Named[]): Named[
   );
 }
 
-function RuleRows({ rows }: { rows: readonly LawRule[] }) {
-  return (
-    <dl className="flex flex-col gap-3.5 text-sm">
-      {rows.map(({ name, told }) => (
-        <div className="flex flex-col gap-0.5" key={name}>
-          <dt className="text-muted-foreground">{name}</dt>
-          {told.map(({ condition, text }, index) => (
-            <dd className="font-medium" key={`${condition}${text}`}>
-              {condition && condition !== told[index - 1]?.condition && (
-                <span className="text-muted-foreground block">{condition}</span>
-              )}
-              <span className="block first-letter:uppercase">{text}</span>
-            </dd>
-          ))}
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /** What a law says in one place, and what of it we haven't read. People with dates of their own have rows of their own. */
 export function useLawRules({ card, rules }: { card: LawCard; rules: LawRules }) {
   const t = useExtracted();
   const format = useFormatter();
-  const { all, groups } = useRows({ card, rules });
+  const all = useSharedRows({ card, rules });
+  const groups = useGroupRows({ card, rules });
 
   const notRead = [
     ...new Set(
@@ -299,37 +287,4 @@ export function useLawRules({ card, rules }: { card: LawCard; rules: LawRules })
     })),
     notRead: notRead.length > 0 ? format.list(notRead) : null,
   };
-}
-
-/** Who, by when and what to keep. */
-export function LawRuleList(law: Parameters<typeof useLawRules>[0]) {
-  const t = useExtracted();
-  const { all, groups, notRead } = useLawRules(law);
-
-  return (
-    <div className="flex flex-col gap-6">
-      {groups.map(({ id, place, rows, who }) => (
-        <section className="flex flex-col gap-3" key={id}>
-          <h3 className="font-semibold text-balance">
-            {place && (
-              <span className="text-muted-foreground block text-sm font-medium">{place}</span>
-            )}
-            {who}
-          </h3>
-          <RuleRows rows={rows} />
-        </section>
-      ))}
-      <RuleRows rows={all} />
-      {notRead && (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description:
-              "Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.",
-            message: "We haven’t read yet: {list}.",
-            values: { list: notRead },
-          })}
-        </p>
-      )}
-    </div>
-  );
 }

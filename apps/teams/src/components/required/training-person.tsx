@@ -181,6 +181,46 @@ function useRecord(about: { company: string; personId: string; trainingId: strin
   return { isReading, read, record };
 }
 
+function getFaceState(person: TrainingPerson) {
+  if (person.kind === "covered") {
+    return "done";
+  }
+
+  return person.hasStarted ? "underWay" : undefined;
+}
+
+function PersonHead({ person, today }: Shown) {
+  const facts = useFacts({ person, today });
+
+  return (
+    <div className="flex items-center gap-4">
+      <PersonFace isNamed person={person} size={64} state={getFaceState(person)} />
+      <p className="text-muted-foreground flex min-w-0 flex-col gap-1 text-sm">
+        {facts.map((fact) => (
+          <span key={fact}>{fact}</span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+function PageRow({ company, person }: Pick<Shown, "person"> & { company: string }) {
+  const t = useExtracted();
+
+  return (
+    <ListRowIconLink
+      href={getPersonPath(company, person.id)}
+      icon={<UserIcon aria-hidden="true" />}
+      title={t({
+        description:
+          "A button. Opens the page of somebody about to start, with what they'll get. {name} is that person.",
+        message: "Open {name}’s page",
+        values: { name: getFirstName(person.name) },
+      })}
+    />
+  );
+}
+
 export function TrainingPersonSheet({
   company,
   onClose,
@@ -190,7 +230,6 @@ export function TrainingPersonSheet({
   trainingId,
 }: Shown & { company: string; onClose: () => void; runs: boolean; trainingId: string }) {
   const t = useExtracted();
-  const facts = useFacts({ person, today });
   const { id, name } = person;
   const isMissing = person.kind === "missing";
   const excused = isMissing ? person.excused : null;
@@ -228,19 +267,7 @@ export function TrainingPersonSheet({
             <DrawerTitle>{name}</DrawerTitle>
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-4 pt-2 pb-6">
-            <div className="flex items-center gap-4">
-              <PersonFace
-                isNamed
-                person={person}
-                size={64}
-                state={isMissing ? (person.hasStarted ? "underWay" : undefined) : "done"}
-              />
-              <p className="text-muted-foreground flex min-w-0 flex-col gap-1 text-sm">
-                {facts.map((fact) => (
-                  <span key={fact}>{fact}</span>
-                ))}
-              </p>
-            </div>
+            <PersonHead person={person} today={today} />
             <ListGroup>
               {workId && !excused && (
                 <ActionRow icon={UserMinusIcon} onClick={() => setIsExcusing(true)}>
@@ -274,16 +301,7 @@ export function TrainingPersonSheet({
                   })}
                 </ActionRow>
               )}
-              <ListRowIconLink
-                href={getPersonPath(company, id)}
-                icon={<UserIcon aria-hidden="true" />}
-                title={t({
-                  description:
-                    "A button. Opens the page of somebody about to start, with what they'll get. {name} is that person.",
-                  message: "Open {name}’s page",
-                  values: { name: getFirstName(name) },
-                })}
-              />
+              <PageRow company={company} person={person} />
             </ListGroup>
           </DrawerContent>
         </DrawerPopup>

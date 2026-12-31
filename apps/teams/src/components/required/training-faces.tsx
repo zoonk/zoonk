@@ -23,7 +23,7 @@ function useDetail({ day, today }: { day: string | null; today: Date }) {
   const t = useExtracted();
   const words = useDayWords(today);
 
-  return (person: TrainingPerson): string | null => {
+  const detailOf = (person: TrainingPerson): string | null => {
     if (person.kind === "covered") {
       return null;
     }
@@ -41,6 +41,8 @@ function useDetail({ day, today }: { day: string | null; today: Date }) {
     const { dueOn } = person;
     return dueOn && dueOn !== day && new Date(dueOn) >= today ? words(new Date(dueOn)) : null;
   };
+
+  return detailOf;
 }
 
 function getState(person: TrainingPerson): "done" | "underWay" | undefined {

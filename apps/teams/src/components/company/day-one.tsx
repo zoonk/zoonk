@@ -1,5 +1,5 @@
 import { NowCard, NowTitle } from "@/components/given/now-card";
-import { PlanWaitsRow } from "@/components/people/plan-waits-row";
+import { PlanWaits } from "@/components/people/plan-waits";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLawsTitle } from "@/lib/required-words";
@@ -202,7 +202,7 @@ export async function DayOne({
           {day.others.total > 0 && <Faces {...day.others} />}
           <NowTitle>{now.title}</NowTitle>
         </NowCard>
-        <PlanWaitsRow company={company.address} offer={offer} />
+        <PlanWaits company={company.address} offer={offer} />
       </div>
       <PageSection>
         <PageSectionTitle>{t("When you’re ready")}</PageSectionTitle>

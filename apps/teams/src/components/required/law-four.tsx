@@ -1,4 +1,4 @@
-import { useClaims } from "@/components/laws/claim-words";
+import { useShortClaims } from "@/components/laws/claim-words";
 import { pickClauses } from "@/components/laws/law-rules";
 import { readWords } from "@/lib/read-words";
 import { getReadyLawPath } from "@/lib/required-paths";
@@ -19,31 +19,13 @@ import {
 import { useExtracted } from "next-intl";
 
 type Fact = { icon: LucideIcon; name: string; text: string | undefined };
-type Kept = LawCard["proof"]["keepFor"][number];
-
-function getYears(clause: Kept): number {
-  return clause.kind === "says" ? clause.years : 0;
-}
-
 /** What it says of most people. Where a law doesn't say, there's no line here, and its own page tells so. */
 function useFacts({ card, rules }: { card: LawCard; rules: LawRules }): Fact[] {
   const t = useExtracted();
   const locale = useAppLocale();
-  const claims = useClaims(card, rules.place);
+  const short = useShortClaims();
   const [rule] = rules.groups;
   const group = card.groups.find(({ id }) => id === rule?.id);
-
-  const said = <One extends { kind: string }>(claim: readonly One[], places: readonly number[]) =>
-    pickClauses(claim, places).filter(({ kind }) => kind === "says");
-
-  // The longest covers the others.
-  const [longest] = said(card.proof.keepFor, rules.keepFor).toSorted(
-    (a, b) => getYears(b) - getYears(a),
-  );
-
-  const kept = longest
-    ? claims.keepFor([longest])
-    : claims.keeps(said(card.proof.keeps, rules.keeps));
 
   return [
     {
@@ -60,7 +42,7 @@ function useFacts({ card, rules }: { card: LawCard; rules: LawRules }): Fact[] {
         description: "How often people take a training a law asks for.",
         message: "How often",
       }),
-      text: group && rule && claims.again(said(group.again, rule.again))[0]?.text,
+      text: group && rule && short.again(pickClauses(group.again, rule.again)),
     },
     {
       icon: ClockIcon,
@@ -68,7 +50,7 @@ function useFacts({ card, rules }: { card: LawCard; rules: LawRules }): Fact[] {
         description: "By which day somebody has to take a training a law asks for.",
         message: "By when",
       }),
-      text: group && rule && claims.first(said(group.first, rule.first))[0]?.text,
+      text: group && rule && short.first(pickClauses(group.first, rule.first)),
     },
     {
       icon: ArchiveIcon,
@@ -76,7 +58,7 @@ function useFacts({ card, rules }: { card: LawCard; rules: LawRules }): Fact[] {
         description: "Over the papers and records a law wants a company to keep of a training.",
         message: "What to keep",
       }),
-      text: kept[0]?.text,
+      text: short.keep(pickClauses(card.proof.keepFor, rules.keepFor)),
     },
   ];
 }

@@ -1,5 +1,4 @@
 import {
-  RequirementHead,
   RequirementView,
   canGive,
   getGiveFrom,
@@ -93,9 +92,11 @@ async function Requirement({ params, searchParams }: Props) {
           ? await getRequiredBack({ company: address, query, usual: "required" })
           : { href: getCompanyPath(address, "/team"), label: t("My team") }
       }
-      header={<RequirementHead color={color} company={address} required={required} />}
+      // Drawn beside the law, which starts level with it.
+      header={false}
     >
       <RequirementView
+        color={color}
         company={address}
         cost={cost?.status === "ready" ? cost.data : null}
         required={required}

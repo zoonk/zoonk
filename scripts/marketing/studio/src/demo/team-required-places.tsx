@@ -1,6 +1,6 @@
 "use client";
 
-import { RequiredList } from "@/components/required/required-list";
+import { RequiredCovers } from "@/components/required/required-covers";
 import { readWords } from "@/lib/read-words";
 import { getClock } from "@zoonk/core/requirements/clocks";
 import { getWayTaught } from "@zoonk/core/requirements/course-hours";
@@ -11,7 +11,7 @@ import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ADDRESS, TODAY } from "./team-day";
 import { TeamPage } from "./team-frame";
-import { listSections, useEuropeanPlace } from "./team-local";
+import { useEuropeanPlace } from "./team-local";
 import { FINCH_HOME, MAYA } from "./team-people";
 
 const DAY = "2027-01-15";
@@ -43,7 +43,9 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       isLaw: card.basis === "law",
       isWaiting: false,
       monthsAtFirst,
+      nextOn: done < all ? DAY : null,
       often: "says" as const,
+      picture: null,
       recorded: done,
       taught: getWayTaught(card, { place }),
     },
@@ -80,19 +82,9 @@ function RequiredPlace({
         message: "Required",
       })}
     >
-      <RequiredList
+      <RequiredCovers
+        color={company.color}
         company={ADDRESS}
-        loose={[]}
-        next={{
-          day: DAY,
-          isLate: false,
-          people: Math.max(...laws.map(({ all, done }) => all - done)),
-        }}
-        sections={listSections(
-          place,
-          laws.map(({ card }) => card),
-        )}
-        sent={0}
         today={TODAY}
         trainings={laws.map((law) => {
           const { row, title } = toTraining(law, place);

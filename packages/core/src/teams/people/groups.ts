@@ -2,10 +2,13 @@ import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
+import { WORKS_THERE } from "./_utils/find-by-name";
 
 const MAX_NAME = 80;
+const FACES = 4;
 
 const nameSchema = z.string().trim().min(1).max(MAX_NAME);
 const groupSchema = z.object({ id: uuidSchema(), name: z.string() });
@@ -15,27 +18,50 @@ export const listGroups = defineTeamsRead({
   name: "listGroups",
   needs: "leads",
   output: z.array(
-    groupSchema.extend({ leads: z.array(groupSchema), people: z.int().nonnegative() }),
+    groupSchema.extend({
+      /** The first few, whoever leads it before the others. */
+      faces: z.array(groupSchema),
+      leads: z.array(groupSchema),
+      people: z.int().nonnegative(),
+    }),
   ),
   reach: "people",
   run: async ({ db }) => {
-    const groups = await db.query.teamsGroups.findMany({
-      with: {
-        people: {
-          where: { person: { leftOn: { isNull: true } } },
-          with: { person: { columns: { id: true, name: true } } },
+    const [groups, counts, leads] = await Promise.all([
+      db.query.teamsGroups.findMany({
+        with: {
+          people: {
+            limit: FACES,
+            // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+            orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
+            where: { person: WORKS_THERE },
+            with: { person: { columns: { id: true, name: true } } },
+          },
         },
-      },
-    });
+      }),
+      db.$groups(
+        tables.teamsGroupPeople,
+        { by: ["groupId"] },
+        matching.teamsGroupPeople({ person: WORKS_THERE }),
+      ),
+      db.query.teamsGroupPeople.findMany({
+        columns: { groupId: true },
+        where: { leads: true, person: WORKS_THERE },
+        with: { person: { columns: { id: true, name: true } } },
+      }),
+    ]);
+
+    const countOf = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
     return groups.toSorted(byName).map(({ id, name, people }) => ({
+      faces: people.map(({ person }) => person),
       id,
-      leads: people
-        .filter(({ leads }) => leads)
+      leads: leads
+        .filter(({ groupId }) => groupId === id)
         .map(({ person }) => person)
         .toSorted(byName),
       name,
-      people: people.length,
+      people: countOf.get(id) ?? 0,
     }));
   },
   tool: false,

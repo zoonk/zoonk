@@ -34,7 +34,7 @@ export function readShownPeople({ search, shown, team }: Query): ShownPeople {
   };
 }
 
-export function getPeoplePath({
+function getPeoplePath({
   company,
   count,
   search,

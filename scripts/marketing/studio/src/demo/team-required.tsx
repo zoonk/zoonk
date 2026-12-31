@@ -1,10 +1,9 @@
 "use client";
 
-import { LawList, LawListTitle } from "@/components/required/law-list";
+import { LawList } from "@/components/required/law-list";
 import { RequirementView } from "@/components/required/requirement";
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { readWords } from "@/lib/read-words";
-import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
 import { listWorkHere } from "@zoonk/core/requirements/laws-here";
 import { listDuties } from "@zoonk/core/teams/required/_utils/duties";
 import { readLaw } from "@zoonk/core/teams/required/_utils/read-law";
@@ -29,18 +28,24 @@ function useRequiredTitle(): string {
   });
 }
 
+function useLawsTitle(): string {
+  const t = useExtracted("teamDemo");
+
+  return t({
+    description:
+      "Title of the page that lists the trainings the laws of a company's place ask for, by what its people do.",
+    message: "What does the law ask of you?",
+  });
+}
+
 export function RequiredLibrary() {
   const { place, taken } = useLaws();
   const region = place.region ?? null;
   const here = { country: place.country, region };
+  const title = useLawsTitle();
 
   return (
-    <TeamChildPage
-      at="required"
-      back={useRequiredTitle()}
-      person={MAYA}
-      title={<LawListTitle asksRegion={false} place={here} />}
-    >
+    <TeamChildPage at="required" back={useRequiredTitle()} person={MAYA} title={title}>
       <LawList
         company={ADDRESS}
         facts={{
@@ -57,7 +62,7 @@ export function RequiredLibrary() {
           place: here,
           sections: listSections(place, taken),
           work: [...SHOP_WORK],
-          workHere: listWorkHere(place),
+          workHere: listWorkHere(place).map((activity) => ({ activity, picture: null })),
         }}
       />
     </TeamChildPage>
@@ -92,6 +97,7 @@ function useRequired(): Required {
     canPickOther: true,
     changesOn: card.changes?.[0]?.since ?? null,
     classFields: [],
+    covered: [],
     duties: listDuties({
       coverage: TRAINED,
       law,
@@ -100,6 +106,7 @@ function useRequired(): Required {
       today,
     }),
     everyMonths: 12,
+    groups: [],
     id: toId(1),
     isGiven: true,
     isInPerson: false,
@@ -112,6 +119,7 @@ function useRequired(): Required {
     missing: MISSING.map((name, index) => ({
       dueOn: DAY,
       excused: null,
+      groupIds: [],
       hasStarted: false,
       id: toId(index + 1),
       left: null,
@@ -127,7 +135,9 @@ function useRequired(): Required {
       words: {},
       worksAt: { city: null, country: "US", region: "NY", work: [] },
     },
+    picture: null,
     recorded: 0,
+    remind: { dueOn: DAY, people: [] },
     saidGroups: [],
     selfId: null,
     takesClass: false,
@@ -140,8 +150,6 @@ function useRequired(): Required {
 
 export function RequiredCourse() {
   const t = useExtracted("teamDemo");
-  const locale = useAppLocale();
-  const { lessons } = useMainLaw();
   const required = useRequired();
 
   return (
@@ -151,7 +159,14 @@ export function RequiredCourse() {
           <Button icon={<DownloadIcon aria-hidden="true" />} size="bar" variant="outline">
             {t("Proof")}
           </Button>
-          <RequirementMenu company={ADDRESS} course={required} today={required.today} />
+          <RequirementMenu
+            company={ADDRESS}
+            course={required}
+            hasLessons
+            picked={null}
+            schedules={[]}
+            today={required.today}
+          />
         </>
       }
       at="required"
@@ -161,13 +176,11 @@ export function RequiredCourse() {
     >
       <RequirementView
         company={ADDRESS}
-        lessons={lessons.map(({ title }, index) => ({
-          id: toId(index),
-          minutes: LAW_LESSON_MINUTES,
-          title: readWords(title, locale),
-        }))}
+        color={FINCH_HOME.color}
+        cost={null}
         required={required}
         runs
+        shown={{ count: MISSING.length, search: "", team: null }}
       />
     </TeamChildPage>
   );

@@ -8,6 +8,7 @@ import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type Place } from "@zoonk/core/requirements/where";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -20,20 +21,16 @@ import {
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type Requirement } from "./part-words";
+import { type Ask, type Done, type Duty } from "./list-own";
 import { TaskRow, TickRow } from "./task-row";
 
-type Ask = Extract<LawCard["asks"][number], { by: "company" }>;
-type Done = Requirement["duties"][number]["done"];
 type InCompany = { company: string; trainingId: string };
-type MaybeKept = Omit<InCompany, "trainingId"> & { trainingId?: string };
 
-function useTick({ ask, company, done, trainingId }: MaybeKept & { ask: Ask; done: Done }) {
+function useTick({ ask, company, done, trainingId }: InCompany & { ask: Ask; done: Done }) {
   const t = useExtracted();
   const { change, pending } = useChange();
 
   const press = (onReady?: () => void) =>
-    trainingId &&
     change(
       () =>
         tickDutyAction({ company, input: { askId: ask.id, isDone: done === null, trainingId } }),
@@ -129,7 +126,7 @@ function DutySheet({
   onClose: () => void;
   place?: Place;
   textIds: readonly string[];
-  trainingId?: string;
+  trainingId: string;
 }) {
   const locale = useAppLocale();
   const conditionOf = useConditionWords(place);
@@ -161,22 +158,21 @@ function DutySheet({
             </a>
           )}
         </DrawerContent>
-        {trainingId && (
-          <SheetTick
-            ask={ask}
-            company={company}
-            done={done}
-            onClose={onClose}
-            trainingId={trainingId}
-          />
-        )}
+        <SheetTick
+          ask={ask}
+          company={company}
+          done={done}
+          onClose={onClose}
+          trainingId={trainingId}
+        />
       </DrawerPopup>
     </Drawer>
   );
 }
 
-function useChip({ ask, today }: { ask: Ask; today: string }): string | undefined {
+function useChip(ask: Ask): string | undefined {
   const t = useExtracted();
+  const today = useIsoToday();
   const locale = useAppLocale();
 
   return ask.since && ask.since > today
@@ -192,23 +188,17 @@ function useChip({ ask, today }: { ask: Ask; today: string }): string | undefine
 /** One thing a law asks that the company itself has to do, and no course can. */
 function DutyRow({
   changeHref,
-  today,
   ...duty
 }: Omit<React.ComponentProps<typeof DutySheet>, "onClose"> & {
   /** What's new in its law, while that's about this one. */
   changeHref?: string;
-  today: string;
 }) {
   const locale = useAppLocale();
   const [isOpen, setIsOpen] = useState(false);
   const { ask, company, done, trainingId } = duty;
   const { pending, press } = useTick({ ask, company, done, trainingId });
 
-  const task = {
-    chip: useChip({ ask, today }),
-    isDone: done !== null,
-    title: readWords(ask.todo, locale),
-  };
+  const task = { chip: useChip(ask), isDone: done !== null, title: readWords(ask.todo, locale) };
 
   const open = () => setIsOpen(true);
 
@@ -219,19 +209,17 @@ function DutyRow({
   return (
     <>
       {/* What our own records say is done isn't anybody's to tick. */}
-      {trainingId && done?.how !== "record" ? (
-        <TickRow {...task} busy={pending} onOpen={open} onTick={() => press()} />
-      ) : (
+      {done?.how === "record" ? (
         <TaskRow {...task} open={{ onClick: open }} />
+      ) : (
+        <TickRow {...task} busy={pending} onOpen={open} onTick={() => press()} />
       )}
       {isOpen && <DutySheet {...duty} onClose={() => setIsOpen(false)} />}
     </>
   );
 }
 
-/** Those still to do come first. Before the training is on the company's list there's nothing to tick yet. */
 export function DutyRows({
-  card,
   change,
   duties,
   ...where
@@ -240,28 +228,20 @@ export function DutyRows({
   /** What changes in its law, and the page about it. */
   change?: { href: string; since: string };
   company: string;
-  duties: Requirement["duties"];
+  duties: readonly Duty[];
   /** Where it's read for, whose own name no line says again. */
   place?: Place;
   /** Of the card's texts, those of the law's own place. */
   textIds: readonly string[];
-  today: string;
-  trainingId?: string;
+  trainingId: string;
 }) {
-  return card.asks
-    .flatMap((ask) => {
-      const duty = duties.find(({ id }) => id === ask.id);
-      return duty && ask.by === "company" ? [{ ask, done: duty.done }] : [];
-    })
-    .toSorted((a, b) => Number(a.done !== null) - Number(b.done !== null))
-    .map(({ ask, done }) => (
-      <DutyRow
-        ask={ask}
-        card={card}
-        changeHref={change && ask.since === change.since ? change.href : undefined}
-        done={done}
-        key={ask.id}
-        {...where}
-      />
-    ));
+  return duties.map(({ ask, done }) => (
+    <DutyRow
+      ask={ask}
+      changeHref={change && ask.since === change.since ? change.href : undefined}
+      done={done}
+      key={ask.id}
+      {...where}
+    />
+  ));
 }

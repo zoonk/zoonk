@@ -1,5 +1,6 @@
 import { AddLawBar } from "@/components/required/add-law";
-import { CompanyLines, LawLines } from "@/components/required/law-lines";
+import { CompanyLines } from "@/components/required/law-asks";
+import { LawLines } from "@/components/required/law-lines";
 import { AskState } from "@/components/required/law-picks";
 import { LawFactList, LawHead, LawMore, LawTexts } from "@/components/required/law-reading";
 import { NoCourseNote } from "@/components/required/no-course";
@@ -84,20 +85,22 @@ async function ReadyLaw(props: Props) {
 
   return (
     <>
-      {notForHere && <OtherPlace company={address} notForHere={notForHere} />}
-      <NoCourseNote taught={taught} />
-      <LawFactList card={card} rules={rules} whom={whom} />
-      <LawTexts card={card} rules={rules} />
-      <LawLines
-        askIds={askIds}
-        card={card}
-        company={address}
-        isTaughtHere={taught === "here" || taught === "soon"}
-        lessons={lessons}
-        place={rules.place}
-      />
-      <CompanyLines askIds={askIds} card={card} place={rules.place} />
-      <LawMore card={card} rules={rules} />
+      <div className="max-w-column flex flex-col gap-7">
+        {notForHere && <OtherPlace company={address} notForHere={notForHere} />}
+        <NoCourseNote taught={taught} />
+        <LawFactList card={card} rules={rules} whom={whom} />
+        <LawTexts card={card} rules={rules} />
+        <LawLines
+          askIds={askIds}
+          card={card}
+          company={address}
+          isTaughtHere={taught === "here" || taught === "soon"}
+          lessons={lessons}
+          place={rules.place}
+        />
+        <CompanyLines askIds={askIds} card={card} place={rules.place} />
+        <LawMore card={card} rules={rules} />
+      </div>
       {!trainingId && (
         <AddLawBar
           cardId={card.id}
@@ -126,7 +129,6 @@ async function ReadyLawFrame(props: Props) {
           : await getRequiredBack({ company: address, query, usual: "laws" })
       }
       header={<LawHead card={card} {...law} />}
-      measure="column"
     >
       <ReadyLaw {...props} />
     </PlaceChildPage>

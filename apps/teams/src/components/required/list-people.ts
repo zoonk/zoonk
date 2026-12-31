@@ -24,7 +24,11 @@ export type TeamCount = { all: number; done: number; id: string | null; name: st
 /** Each person in the first of their teams alone, so the bars add up to the number over them. */
 export function getTeamOf({ groups }: Requirement): (person: TrainingPerson) => string | null {
   const known = groups.map(({ id }) => id);
-  return ({ groupIds }) => known.find((id) => groupIds.includes(id)) ?? null;
+
+  const teamOf = ({ groupIds }: TrainingPerson) =>
+    known.find((id) => groupIds.includes(id)) ?? null;
+
+  return teamOf;
 }
 
 /** Those with most left come first, and whoever is in no team last. */
