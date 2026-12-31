@@ -1,6 +1,13 @@
 import { type ChapterMoves, createMoveMatch } from "./chapter-moves";
 import { type ChapterLesson } from "./chapter-turns";
-import { type Slice, countLessons, cutVisits, joinSlices, sliceItems } from "./cut-visits";
+import {
+  LESSONS_PER_STAGE,
+  type Slice,
+  countLessons,
+  cutVisits,
+  joinSlices,
+  sliceItems,
+} from "./cut-visits";
 import { type ExamOrder } from "./exam-order";
 import { orderVisits } from "./exam-visits";
 import { type OpenStage, takeNext } from "./fill-open-stage";
@@ -86,7 +93,7 @@ function findShownStage({
 
 /**
  * What the stages that stay hold now: a row saved for lessons nobody had written takes the topic's
- * first ones, which leave `free`.
+ * first ones, which leave `free`. A topic added back whole leaves it what one stage has no room for.
  */
 function holdStages<Item extends ChapterLesson>({
   free,
@@ -99,6 +106,25 @@ function holdStages<Item extends ChapterLesson>({
 }): CutStage<Item>[] {
   const byKey = new Map(items.map((item) => [item.key, item]));
 
+  const cutTo = ({
+    items: own,
+    size,
+    topic,
+  }: {
+    items: readonly Slice<Item>[];
+    size: number;
+    topic: string;
+  }): Slice<Item>[] => {
+    const slices = sliceItems({ items: own, sizes: [size] }).flat();
+
+    free.set(
+      topic,
+      slices.flatMap(({ set, slice }) => (set === 0 ? [] : [slice])),
+    );
+
+    return slices.flatMap(({ set, slice }) => (set === 0 ? [slice] : []));
+  };
+
   const fill = (row: ChapterLesson): Slice<Item>[] => {
     const item = byKey.get(row.key);
 
@@ -106,18 +132,22 @@ function holdStages<Item extends ChapterLesson>({
       return item ? [item] : [];
     }
 
-    const own = free.get(topicOf(row)) ?? [];
-    const slices = sliceItems({ items: own, sizes: [row.lessons] }).flat();
-
-    free.set(
-      topicOf(row),
-      slices.flatMap(({ set, slice }) => (set === 0 ? [] : [slice])),
-    );
-
-    return slices.flatMap(({ set, slice }) => (set === 0 ? [slice] : []));
+    const topic = topicOf(row);
+    return cutTo({ items: free.get(topic) ?? [], size: row.lessons, topic });
   };
 
-  return stages.map(({ id, items: rows }) => ({ id, items: rows.flatMap((row) => fill(row)) }));
+  return stages.map(({ id, items: rows }) => {
+    const own = rows.flatMap((row) => fill(row));
+    const [first] = own;
+
+    if (!first || !hasTodo({ items: own }) || countLessons(own) <= LESSONS_PER_STAGE) {
+      return { id, items: own };
+    }
+
+    const topic = topicOf(first);
+    const whole = [...own, ...(free.get(topic) ?? [])];
+    return { id, items: cutTo({ items: whole, size: LESSONS_PER_STAGE, topic }) };
+  });
 }
 
 /**

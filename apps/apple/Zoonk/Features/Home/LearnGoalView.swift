@@ -766,6 +766,7 @@ struct LearnGoalView: View {
         case .done(true) = await plans.addBack(
           goalId: view.goal.id, key: stop.key, topic: true)
       else { return false }
+      store.forgetSkip()
       await store.learn.load()
       router.showStage(nil)
       return true

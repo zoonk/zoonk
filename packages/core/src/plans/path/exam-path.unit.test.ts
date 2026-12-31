@@ -154,6 +154,8 @@ function listStages({ items }: BuiltPath): string[] {
   );
 }
 
+type MarkInput = { built: BuiltPath; done?: number; skillId: string; status: "testedOut" | "todo" };
+
 /** The path as saved, after the learner finished its first `done` lessons. */
 function save({ items }: BuiltPath, done = 0): ExistingPlanItem[] {
   const finished = new Set(
@@ -350,25 +352,30 @@ describe("an exam's path", () => {
     const first = buildPath(examInput());
     const [studied = "", known = ""] = listTopics(first);
 
-    const skip = (skillId: string) =>
+    const mark = ({ built, done = 0, skillId, status }: MarkInput) =>
       buildPath(
         examInput({
-          items: save(first, 2).map((item) =>
-            item.skillId === skillId
-              ? { ...item, completedAt: new Date(2026, 0, 2), status: "testedOut" as const }
-              : item,
+          items: save(built, done).map((item) =>
+            item.skillId === skillId ? { ...item, status } : item,
           ),
-          lastStage: first.lastStage,
+          lastStage: built.lastStage,
         }),
       );
 
+    const skip = (skillId: string) => mark({ built: first, done: 2, skillId, status: "testedOut" });
+
     const [opening, , next, ...rest] = listStages(first);
-    const after = listStages(skip(known));
+    const skipped = skip(known);
+    const after = listStages(skipped);
 
     expect(opening).toBe(`${studied} (2)`);
     expect(after.slice(0, 3)).toStrictEqual([opening, `${known} (${sizeOf(known)})`, next]);
     // The skip fills no fight, so the next one waits for another stage they study.
     expect(after.indexOf("fight")).toBe(rest.indexOf("fight") + 4);
+
+    const back = mark({ built: skipped, skillId: known, status: "todo" });
+
+    expect(listStages(back).slice(0, 3)).toStrictEqual([opening, `${known} (4)`, next]);
 
     const ahead = listTopics(first)[9] ?? "";
 
