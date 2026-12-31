@@ -33,7 +33,7 @@ async function Teach({ params }: Props) {
     return <LessonNotFound />;
   }
 
-  const { content, seen, shared } = answer.data;
+  const { content, item, seen, shared } = answer.data;
 
   return (
     <TeachClass
@@ -42,6 +42,7 @@ async function Teach({ params }: Props) {
       language={shared.language}
       planVersionId={shared.id}
       seen={seen}
+      title={item.title}
     />
   );
 }

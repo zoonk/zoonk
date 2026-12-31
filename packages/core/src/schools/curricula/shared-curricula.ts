@@ -4,6 +4,7 @@ import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { cacheTag } from "next/cache";
 import { type ReadsOf } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
+import { isOwnTopics } from "../library/own-topics";
 import { type CurriculumCount } from "./curriculum-count";
 
 export const CURRICULA_TAG = "school-curricula";
@@ -40,6 +41,7 @@ export async function listFrameworks(
 
   // The database would put a name in capitals first, such as "BNCC" before "Base".
   return frameworks
+    .filter(({ publisherId }) => !isOwnTopics(publisherId))
     .toSorted((a, b) => a.name.localeCompare(b.name))
     .map((framework) => ({
       ...framework,

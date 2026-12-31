@@ -15,11 +15,13 @@ export function useTeachingHistoryWords(): Partial<Record<string, string>> {
     giveCourseToGrade: t("Course given"),
     keepOwnLessons: t("Lessons from a file"),
     movePlan: plan,
+    planOwnTopic: plan,
     removePlan: plan,
     savePlans: plan,
     sendPlans: plan,
     takeCourseFromClass: t("Course taken back"),
     takeCourseFromGrade: t("Course taken back"),
     undoPlanChange: plan,
+    writePlanWords: plan,
   };
 }

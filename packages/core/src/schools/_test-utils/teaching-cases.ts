@@ -66,6 +66,12 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ ownItemId, schoolId }) => ({ itemId: ownItemId, schoolId }),
     shows: ({ ownItemId }) => ownItemId,
   },
+  listOwnItemNames: {
+    can: PLANS,
+    canElsewhere: PLANS,
+    input: ({ ownItemId }) => ({ itemIds: [ownItemId] }),
+    shows: ({ ownItemId }) => ownItemId,
+  },
   listOwnItems: {
     can: PLANS,
     canElsewhere: PLANS,
@@ -97,6 +103,16 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
   movePlan: {
     ...onPlan,
     input: ({ sessionId }) => ({ itemId: randomUUID(), sessionId, to: PLACE }),
+  },
+  planOwnTopic: {
+    can: PLANS_MATH,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({
+      ...PLACE,
+      classSubjectId,
+      gradeKey: null,
+      title: "Trip to the river",
+    }),
   },
   removePlan: { ...onPlan, input: ({ sessionId }) => ({ itemId: randomUUID(), sessionId }) },
   savePlans: {
@@ -130,4 +146,8 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ classSubjectId, sessionId }) => ({ classSubjectId, sessionIds: [sessionId] }),
   },
   undoPlanChange: { ...onPlan, input: ({ sessionId }) => ({ revision: 0, sessionId }) },
+  writePlanWords: {
+    ...onPlan,
+    input: ({ sessionId }) => ({ revision: 0, sessionId, words: "Leave at 9:10" }),
+  },
 };

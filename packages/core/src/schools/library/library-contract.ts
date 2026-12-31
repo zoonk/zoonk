@@ -9,7 +9,7 @@ export const creditSchema = z.object({ license: z.string().nullable(), words: z.
 export type Credit = z.output<typeof creditSchema>;
 
 /** An item as a list names it. */
-const namedItemSchema = z.object({
+export const namedItemSchema = z.object({
   code: z.string().nullable(),
   id: z.string(),
   title: z.string(),

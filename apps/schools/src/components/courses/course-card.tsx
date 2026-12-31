@@ -6,88 +6,64 @@ import {
   takeFromClassAction,
   takeFromGradeAction,
 } from "@/lib/course-actions";
-import { type CourseCover } from "@/lib/course-cover";
 import { useChange } from "@/lib/use-change";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { PictureCard } from "@zoonk/learn/_components/picture-card";
 import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import Image from "next/image";
+import { useState } from "react";
+import { getKindPicture } from "../look/kind-stickers";
+import { PlanSheet } from "../plan/plan-sheet";
 
-type ClassHas = { classId: string; has: boolean; name: string };
-
-/** One of Zoonk's own courses, which a grade can have beside what it's taught. */
+/** One of our own courses, which a class can have beside what it's taught. */
 export type CourseView = {
-  classes: ClassHas[];
-  cover: CourseCover | null;
+  /** The class it's opened from has it. */
+  has: boolean;
   id: string;
   lessons: number;
+  picture: LessonIcon | null;
   title: string;
 };
 
-const ART_SIZE = 64;
-
-function Art({ cover, title }: Pick<CourseView, "cover" | "title">) {
-  return (
-    <span
-      aria-hidden="true"
-      className="bg-muted text-muted-foreground flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-xl font-semibold"
-    >
-      {cover ? (
-        <Image
-          alt=""
-          className="size-full object-cover"
-          height={ART_SIZE}
-          src={cover.url}
-          unoptimized={cover.isOnMain}
-          width={ART_SIZE}
-        />
-      ) : (
-        title.charAt(0)
-      )}
-    </span>
-  );
-}
-
-/** Gives the course to every class of the grade at once, or for a teacher to one of theirs. */
+/** Gives the course to this class, or for whoever keeps the school's classes to every one of its grade. */
 export function CourseCard({
-  canGiveGrade,
-  course: { classes, cover, id: courseId, lessons, title },
+  classId,
+  className,
+  course: { has, id: courseId, lessons, picture, title },
   grade,
+  gradeName,
+  mayGiveGrade,
   schoolId,
 }: {
-  canGiveGrade: boolean;
+  classId: string;
+  className: string;
   course: CourseView;
   grade: string;
+  gradeName: string;
+  mayGiveGrade: boolean;
   schoolId: string;
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
-  const without = classes.filter(({ has }) => !has);
-  const [only] = without;
+  const { change } = useChange();
+  const [isAsking, setIsAsking] = useState(false);
   const course = { courseId, grade };
 
-  function give(to: ClassHas | null) {
-    const classId = to?.classId;
+  const give = (toGrade: boolean) => {
+    setIsAsking(false);
 
     const takeBack = (giftId: string) =>
       change<object>(() =>
-        classId
-          ? takeFromClassAction({ classId, giftId })
-          : takeFromGradeAction({ giftId, schoolId }),
+        toGrade
+          ? takeFromGradeAction({ giftId, schoolId })
+          : takeFromClassAction({ classId, giftId }),
       );
 
     change<{ giftId: string }>(
       () =>
-        classId
-          ? giveToClassAction({ ...course, classId })
-          : giveToGradeAction({ ...course, schoolId }),
+        toGrade
+          ? giveToGradeAction({ ...course, schoolId })
+          : giveToClassAction({ ...course, classId }),
       {
         onDone: ({ giftId }) =>
           showSuccessToast(t("{course} added", { course: title }), {
@@ -96,56 +72,46 @@ export function CourseCard({
           }),
       },
     );
-  }
-
-  const add = t({ description: "Gives a course to a class.", message: "Add" });
-  const picksClass = !canGiveGrade && without.length > 1;
+  };
 
   return (
-    <li className="ring-border flex items-center gap-4 rounded-2xl p-4 ring-1 ring-inset">
-      <Art cover={cover} title={title} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-base font-semibold tracking-[-0.01em] text-balance">{title}</span>
-        <span className="text-muted-foreground text-xs">
-          {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
-        </span>
-      </span>
-      {without.length === 0 && (
-        <span className="mr-3 flex">
-          <DoneMark className="size-5" />
-          <span className="sr-only">
-            {t({
-              description: "For screen readers: the classes already have this course.",
-              message: "Added",
-            })}
-          </span>
-        </span>
-      )}
-      {picksClass && (
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button busy={pending} size="bar" variant="outline" />}>
-            {add}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {without.map((one) => (
-              <DropdownMenuItem key={one.classId} onClick={() => give(one)}>
-                {one.name}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-      {only && !picksClass && (
-        <Button
-          aria-label={t("Add {course}", { course: title })}
-          busy={pending}
-          onClick={() => give(canGiveGrade ? null : only)}
-          size="bar"
-          variant="outline"
+    <>
+      <PictureCard
+        chevron={false}
+        open={has ? undefined : { onClick: () => (mayGiveGrade ? setIsAsking(true) : give(false)) }}
+        picture={picture ?? getKindPicture("lesson")}
+        state={has ? "done" : "ready"}
+        title={title}
+      >
+        {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+      </PictureCard>
+      {isAsking && (
+        <PlanSheet
+          foot={
+            <div className="flex w-full flex-col gap-2">
+              <Button onClick={() => give(false)} size="xl" variant="outline">
+                {t({
+                  description: "[button] Gives a course to one class. {name} is the class.",
+                  message: "Only {name}",
+                  values: { name: className },
+                })}
+              </Button>
+              <Button onClick={() => give(true)} size="xl" variant="outline">
+                {t({
+                  description: "[button] Gives a course to a grade. {name} is the grade: Grade 7.",
+                  message: "Every class of {name}",
+                  values: { name: gradeName },
+                })}
+              </Button>
+            </div>
+          }
+          kind="lesson"
+          onClose={() => setIsAsking(false)}
+          title={title}
         >
-          {add}
-        </Button>
+          {null}
+        </PlanSheet>
       )}
-    </li>
+    </>
   );
 }

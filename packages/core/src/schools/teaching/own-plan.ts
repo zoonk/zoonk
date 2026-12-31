@@ -55,10 +55,27 @@ const ownPlanSchema = z.object({
   said: z.string().nullable(),
   /** The latest last. */
   was: z.array(placeSchema),
+  /**
+   * What the teacher wrote themselves for one topic, where there's no plan of ours. It stays with its topic: taken off
+   * and put back, the class has it again, and another topic never shows it.
+   */
+  words: z.object({ itemId: z.string(), text: z.string() }).nullable().default(null),
 });
 export type OwnPlan = z.infer<typeof ownPlanSchema>;
 
-const NOTHING: OwnPlan = { byIds: [], content: null, revision: 0, said: null, was: [] };
+/** What a teacher wrote for what a class has now. Another topic's words aren't its own. */
+export function getOwnWords({ words }: OwnPlan, itemIds: readonly string[]): string {
+  return words && itemIds.includes(words.itemId) ? words.text : "";
+}
+
+const NOTHING: OwnPlan = {
+  byIds: [],
+  content: null,
+  revision: 0,
+  said: null,
+  was: [],
+  words: null,
+};
 
 export function readOwnPlan(stored: unknown): OwnPlan {
   return stored === null ? NOTHING : ownPlanSchema.parse(stored);
@@ -88,6 +105,7 @@ export function stepOwnPlan({
     revision: own.revision + 1,
     said,
     was: [...own.was, { byIds, content: before, planId, said: saidBefore }].slice(-MOST_BACK),
+    words: own.words,
   };
 }
 
@@ -97,8 +115,8 @@ export function moveOn(own: OwnPlan): OwnPlan {
 }
 
 /** What's left of a copy when another plan takes its place. */
-export function clearOwnPlan({ revision }: OwnPlan): OwnPlan {
-  return { ...NOTHING, revision };
+export function clearOwnPlan({ revision, words }: OwnPlan): OwnPlan {
+  return { ...NOTHING, revision, words };
 }
 
 /** Back to the one before, and the version that was about. Null when there's nothing to go back to. */
@@ -113,6 +131,7 @@ export function stepBack(own: OwnPlan): { own: OwnPlan; planId: string | null } 
           revision: own.revision + 1,
           said: last.said,
           was: own.was.slice(0, -1),
+          words: own.words,
         },
         planId: last.planId,
       }

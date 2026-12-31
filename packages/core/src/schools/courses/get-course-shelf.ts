@@ -40,9 +40,12 @@ function listHas({
  * first. What a class is taught has its course already, so it isn't here.
  */
 export async function getCourseShelf({
+  classId,
   grade,
   schoolId,
 }: {
+  /** The class it's opened from, whose grade it's for unless another is asked. */
+  classId?: string;
   grade?: string;
   schoolId: string;
 }): Promise<SchoolAnswer<Shelf>> {
@@ -55,7 +58,9 @@ export async function getCourseShelf({
   }
 
   const { classes, grades, languages } = answer.data;
-  const shown = grades.find(({ key }) => key === grade) ?? grades[0];
+  const ofClass = classes.find(({ id }) => id === classId)?.gradeKeys ?? [];
+  const suits = classId ? grades.filter(({ key }) => ofClass.includes(key)) : grades;
+  const shown = suits.find(({ key }) => key === grade) ?? suits[0];
 
   if (!shown) {
     return {
@@ -83,7 +88,7 @@ export async function getCourseShelf({
           classes: listHas({ classes: inGrade, courseId: course.id, grade: shown.key }),
         })),
       grade: shown.key,
-      grades,
+      grades: suits,
       languages,
     },
     status: "ready",

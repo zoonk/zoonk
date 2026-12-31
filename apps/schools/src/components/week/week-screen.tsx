@@ -148,7 +148,6 @@ export function WeekScreen({ week }: { week: Week }) {
             ...time,
             itemId: planned ? (itemIds[0] ?? null) : null,
           }))}
-          title={moving.title ?? movingTrack.className}
           today={schools.find(({ id }) => id === movingTrack.schoolId)?.today ?? week.from}
         />
       )}

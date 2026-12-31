@@ -20,22 +20,23 @@ export function FinishSheet({
 }) {
   const askFinish = useFinishTitle();
   const finish = useFinish({ meeting, onSaid });
+  const isPlanned = meeting.plans.length > 0;
   const topic = meeting.plans.flatMap(({ title }) => title ?? []).join(", ");
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
       <DrawerPopup>
         <SheetHeader>
-          <DrawerTitle>{askFinish(meeting)}</DrawerTitle>
+          <DrawerTitle>{askFinish({ className: meeting.className, isPlanned })}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-3 pt-1 pb-5">
           <p className="text-muted-foreground mb-2 text-base">
             {[meeting.className, topic].filter(Boolean).join(", ")}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <FinishAnswers finish={finish} meeting={meeting} />
+            <FinishAnswers finish={finish} isPlanned={isPlanned} />
           </div>
-          <FinishRest finish={finish} meeting={meeting} takesPhotos={takesPhotos} />
+          <FinishRest finish={finish} isPlanned={isPlanned} takesPhotos={takesPhotos} />
         </DrawerContent>
       </DrawerPopup>
     </Drawer>

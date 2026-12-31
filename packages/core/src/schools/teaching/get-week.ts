@@ -3,7 +3,6 @@ import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { listItemPlans, pickPlan } from "../library/shared-items";
-import { listTrackItems } from "../library/teaching-tracks";
 import {
   type ClassTime,
   type PlannedClass,
@@ -11,6 +10,7 @@ import {
   type TeachingTrack,
   listTeaching,
 } from "./list-teaching";
+import { readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
 import { type Suggestion, getTeachingLanguage, listSuggestions } from "./teaching-days";
 
@@ -104,7 +104,7 @@ export async function getWeek({
     tracks,
   } = shown.data;
 
-  const items = await Promise.all(tracks.map((track) => listTrackItems(track)));
+  const { items, names } = await readTopics(tracks);
 
   const isInside = (one: { day: string }) => one.day >= from && one.day <= until;
 
@@ -151,7 +151,9 @@ export async function getWeek({
           ? [...new Set([...planned.itemIds, ...planned.taughtItemIds])]
           : [suggested?.item.id ?? ""].filter(Boolean);
 
-        const topics = itemIds.flatMap((id) => own.find((item) => item.id === id) ?? []);
+        const topics = itemIds.flatMap(
+          (id) => [...own, ...names].find((item) => item.id === id) ?? [],
+        );
 
         return {
           itemIds,
