@@ -1,7 +1,8 @@
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { KindIcon } from "./kind-tile";
-import { LessonIconDrawing, LessonIconImage } from "./lesson-icon";
+import { LessonIconImage } from "./lesson-icon";
+import { LessonIconDrawing } from "./lesson-icon-drawing";
 
 /**
  * A lesson by its picture: in color once it's learned or next, a line drawing while it waits. One

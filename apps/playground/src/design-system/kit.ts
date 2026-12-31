@@ -1,4 +1,5 @@
 import { LEARN_KIT_PIECES } from "./kit-learn";
+import { PEOPLE_KIT_PIECES } from "./kit-people";
 import { STORY_STATES } from "./story-states";
 
 /**
@@ -16,6 +17,7 @@ export type KitPiece = {
 
 export const KIT_PIECES = [
   ...LEARN_KIT_PIECES,
+  ...PEOPLE_KIT_PIECES,
   {
     file: "packages/learn/src/_components/verdict-bar.tsx",
     id: "verdict-bar",
