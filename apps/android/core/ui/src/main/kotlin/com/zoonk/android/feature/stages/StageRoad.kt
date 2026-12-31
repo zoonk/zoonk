@@ -251,7 +251,6 @@ internal fun RoadStrip(
                     132.dp
                 }
             ) + (half - 24.dp) * 2
-        // The bubble grows with its text, so a large one needs a taller road.
         val height = if (said == null) drawing else maxOf(drawing, below + feet + SAID_ABOVE + saidSize.height)
         val marks = remember(layout) { layout.visible() }
         val slide = { travel * (1f - jump()) }
@@ -328,8 +327,10 @@ internal fun RoadStrip(
                     if (said != null) {
                         // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is toward
                         // who says it.
-                        val behind = layout.here + BUDDY_SIDE + saidSize.width > width - margin
-                        val start = if (behind) layout.here - BUDDY_SIDE - saidSize.width else layout.here + BUDDY_SIDE
+                        val ahead = layout.here + BUDDY_SIDE
+                        val back = layout.here - BUDDY_SIDE - saidSize.width
+                        val behind = ahead + saidSize.width > width - margin && back >= 0.dp
+                        val start = if (behind) back else minOf(ahead, width - saidSize.width)
                         Text(
                             said,
                             Modifier
