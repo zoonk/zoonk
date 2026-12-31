@@ -143,6 +143,7 @@ describe(getAllowance, () => {
     ]);
 
     mockGuestSession(guest.id);
+
     await expect(getAllowance()).resolves.toMatchObject({ unfinishedLesson: null });
 
     await usageRecordsFixture({ count: 1, createdAt: NOW, userId: guest.id });
