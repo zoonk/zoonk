@@ -1,38 +1,51 @@
 # Engineering posts
 
-An engineering post tells other people who build software one thing we did or found, in a few plain lines: something we made faster, a trap and its fix, something an AI agent did, a prompt that worked, a feature or a game we're building. It goes out from the owner's personal accounts, where people don't care about Zoonk. A developer who has never heard of us understands it on its own, and when it holds something to use, can use it the same day.
+An engineering post tells other people who build software one thing we did or found, in a few plain lines: something we made faster, a trap and its fix, something an AI agent did, a prompt that worked, a feature or a game we're building. It goes out from the owner's personal accounts, where people don't care about Zoonk, so a developer who has never heard of us understands it on its own.
 
 These rules win over the [voice](voice.md), the [platforms](platforms.md) and the AI tells where they differ: technical words instead of everyday ones, no learner example, no link, and arrows between measured values.
 
+## Find the point first
+
+What happened to us is never the point. Before writing, finish this sentence for a developer who has never heard of us: "This is worth your time because…". The answer is a problem they have too and what solves it, a way of working they can copy, or something they'd like to see exist. To find it, ask why we did the work and what we do differently since. Without an answer there's no post.
+
+The same work, as an event and as a point:
+
+| What happened to us                                                | Why someone else reads it                                                                           |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| 94% of our Gradle cache entries are never used again after 2 days. | Running many AI agents in parallel keeps filling up our disk. One Gradle setting frees about 22 GB. |
+| An AI agent got bored of our game after 2 minutes.                 | We're using an AI agent to find the boring parts of the game we're building.                        |
+| A mission in our game proves the Earth is round with three sticks. | We're building a space game where you learn random things by playing.                               |
+
+These have no point for others:
+
+- what most developers already do or know, such as giving small icons a bigger tap area
+- our own trouble ("our build ran for an hour until CI gave up"), or a bug that's really a library's
+
 ## What it says
 
-**The first line is the whole story,** in one plain sentence. Someone who reads only that line knows what happened and why it's interesting, so it carries the context a stranger lacks, such as what kind of game it is and that it isn't out yet. A post about one part of something says it's one part: "a game where you prove the Earth is round" makes one mission sound like the whole game.
-
-When we made something better, it says what, by how much, as one number, and how:
+**The first line is the point,** in one plain sentence, with the context a stranger lacks: what the thing is, that it isn't out yet. When we solved a problem, the problem comes before the fix, as someone would notice it: "the button spun for 25 seconds". When we made something better, it says what, by how much, as one number, and how:
 
 > We made our Next.js builds on Vercel 13 seconds faster with one flag:
 
-Otherwise a person, an agent or the team does something, and it says what came of it:
+It tells, and never gives an order: "we're using an agent to…", not "use an agent to…". Advice from a stranger reads as a lecture, so what we learned comes at the end, as what we do now.
 
-> We asked an AI agent to play the space game we're building and write down every time it gets bored.
+One part of a product never stands for all of it: say what the product is, then "in one mission, …".
 
-> We made our small icons easier to tap, and they started stealing taps from the link above them.
+**Then how, in two or three short lines:** what we did, clearly enough to copy, and the one fact that shows it works. An example has to work for someone who hasn't seen the product.
 
-**Then two or three short lines, one fact each:** the code or the setting that did it, why it works, what happened next. Stop at the last fact, a number or a quote if there's one.
+**It ends complete.** The reader knows what came of it: what changed, what we learned or what we do next, as a fact. An example or a slogan isn't an ending.
 
-**The surprise is all the storytelling a post needs:** a cache no build could use, an AI bored after two minutes, a type Apple says to avoid that turned out to be the fix. Say it as a plain fact. A scene set first, a point held back, a teaser ("we lost something: …") or a closing line that sums it up ("our tests never told us any of that") reads as machine-written. When nothing in it surprises, there's no post.
+**It can't be read the wrong way.** When the fix goes against what people are told to do, say so in so many words, and say why it was right here. First make sure it was: a fix we may still undo waits.
 
-**About 200 characters is right, code aside,** in either language. The [script](#where-it-goes) refuses more than 280, or 400 with the code. After writing it, take out each sentence in turn and leave out every one the post works without. These always go:
+**Between 200 and 280 characters, code aside,** in both languages. The [script](#where-it-goes) refuses more, or 400 with the code. Take out each sentence in turn and drop it if the post still works, never the point or the ending. These always go:
 
 - what only we care about: the times in a log, the names of keys and screens, how long it took us to understand
 - a value that isn't the point, the other results, the special cases
-- a sentence that explains the one before it
+- a sentence that explains the one before it, a teaser
 
-**It's about what others can take from it.** Our own trouble isn't a story: "our build ran for an hour until CI gave up" interests nobody, and what fixed it does. A bug that's really a library's isn't ours to tell.
+**The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. The text never describes them; only its code and its number appear in both. A number from a demo page built for the post never stands in for the gain in our app: it goes on a card.
 
-**The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. Someone curious swipes. The text never describes them; only its code and its number appear in both. A number from a demo page built for the post never stands in for the gain in our app: it goes on a card.
-
-**Say "our app"** and leave out Zoonk's name and what its learners gain. So nothing waits for a release: a merged fix can be posted today. For a feature, let people see it work, then say what was hard about building it. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
+**Say "our app"** and leave out Zoonk's name and what its learners gain. So nothing waits for a release: a merged fix can be posted today. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
 
 ## Where it goes
 
@@ -61,17 +74,17 @@ Keep the script beside the pictures, so the next person can run it.
 
 ## The tone
 
-The way you'd tell a colleague at the next desk, straight to the point:
+The way you'd tell a colleague at the next desk:
 
-> We asked an AI agent to play the space game we're building and write down every time it gets bored.
+> We're using an AI agent to find the boring parts of the game we're building.
 >
-> It got bored after 2 minutes.
+> It writes down every moment it doesn't know what to do next: 6 in 27 minutes, mostly in places with nothing to do.
 >
-> Later it got wings and wrote: "Still fun. But nothing to fly TO."
+> Our tests only say if the game works, so this is how we decide what to fix next.
 
 - **Short sentences with someone doing something:** "we were packing 396 MB into a cache no build could ever use".
 - **Facts as they are.** No joke, drama, adjective or moral of ours, and no question to get replies.
-- **Quote the agent, the log or the prompt word for word.** They're often the best line, and a prompt people can copy goes in whole. Look for them in the raw log or the conversation, since a pull request leaves them out.
+- **Quote the agent, the log or the prompt word for word,** when the quote makes the point. A prompt people can copy goes in whole.
 - **Use the technical name** when there is one: O(n²), ISR, `React.lazy`, p90. Describing a known thing in everyday words ("measure them", "pages nobody came back to") sounds like an ad for it. Explain only what's ours or what few developers know.
 - **Say "we" for what the team did.** "I" is for what the owner did.
 - **Keep a number honest where it's said:** "up to", the input size, "stretched for the test". An estimate never reads as something that happened, and a warning in a README doesn't fix that, because the owner posts without opening it. The device, the runs and the method go in the card's footer.
@@ -80,8 +93,8 @@ The way you'd tell a colleague at the next desk, straight to the point:
 
 Write it again from the facts, the way a Brazilian developer posts. Terms they say in English stay in English (cache, build, deploy, bundle, crawler, join), the ones they say in Portuguese don't (escritas no cache, latência, sob demanda), and verbs like "cachear" and "renderizar" are normal. Numbers print as 7,7 s, 40 mil and 1.600x.
 
-> Pedimos para um agente de IA jogar o jogo espacial que estamos criando e anotar toda vez que ficasse entediado.
+> Estamos usando um agente de IA para achar as partes chatas do jogo que estamos criando.
 >
-> Em 2 minutos, ele já estava entediado.
+> Ele anota quando não sabe o que fazer: 6 vezes em 27 minutos, a maioria em lugares sem nada para fazer.
 >
-> Mais tarde, ganhou asas e escreveu: "Ainda é divertido. Mas não tem PARA ONDE voar."
+> Os testes só dizem se o jogo funciona, então é assim que decidimos o que arrumar.
