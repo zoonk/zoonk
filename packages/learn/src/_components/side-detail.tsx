@@ -8,3 +8,6 @@ export const LIST_DETAIL_GRID_CLASS =
 
 export const SIDE_DETAIL_PANE_CLASS =
   "xl:in-data-signed-in:border-border xl:in-data-signed-in:flex xl:in-data-signed-in:min-w-0 xl:in-data-signed-in:flex-col xl:in-data-signed-in:border-s xl:in-data-signed-in:ps-(--page-gutter)";
+
+/** A detail's title beside the list's: a size down, on the same line. */
+export const SIDE_DETAIL_TITLE_CLASS = "xl:in-data-signed-in:text-section";
