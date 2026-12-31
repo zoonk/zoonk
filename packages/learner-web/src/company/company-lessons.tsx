@@ -17,10 +17,11 @@ import { CourseTopics } from "./course-topics";
 import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
 import { FinderField } from "./finder-field";
 import { LessonList } from "./lesson-list";
-import { CourseRow, LessonRow, TitleRows } from "./lesson-row";
+import { CourseRow, LessonRow } from "./lesson-row";
 import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
+import { TitleRows } from "./title-rows";
 
 type Page = {
   color: string | null;

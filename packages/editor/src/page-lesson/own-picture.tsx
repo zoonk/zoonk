@@ -17,7 +17,7 @@ export function OwnPicture({
   return (
     <span
       className={cn(
-        "bg-muted/40 relative block aspect-square overflow-hidden rounded-lg",
+        "bg-muted/40 relative block aspect-square overflow-hidden rounded-lg border",
         className,
       )}
     >

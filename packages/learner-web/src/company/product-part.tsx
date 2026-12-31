@@ -1,6 +1,7 @@
 import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { useExtracted } from "next-intl";
-import { LessonRow, TitleRows } from "./lesson-row";
+import { LessonRow } from "./lesson-row";
+import { TitleRows } from "./title-rows";
 
 const HOW_TOS_WITH_HEADING = 3;
 

@@ -1,9 +1,10 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { useExtracted } from "next-intl";
-import { CourseRow, TitleRows } from "./lesson-row";
+import { CourseRow } from "./lesson-row";
 import { PART_TITLE_CLASS, ProductPart } from "./product-part";
 import { NoLessons } from "./profile-empties";
+import { TitleRows } from "./title-rows";
 
 type Taught = {
   color: string | null;
