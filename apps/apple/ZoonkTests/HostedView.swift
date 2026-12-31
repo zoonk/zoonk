@@ -201,19 +201,22 @@ extension XCTestCase {
   }
 }
 
+/// Gives up after `turns` looks, 20 milliseconds or more apart, and not at a time: when something
+/// else keeps the main actor busy, neither this nor what it waits for gets to run.
 @MainActor
 func waitForTestCondition(
   _ message: @autoclosure () -> String = "Expected condition did not arrive",
-  timeout: Duration = .seconds(10),
+  turns: Int = 500,
   file: StaticString = #filePath, line: UInt = #line,
   _ condition: @MainActor () async throws -> Bool
 ) async throws {
-  let deadline = ContinuousClock.now + timeout
+  var turn = 0
   while try await !condition() {
-    guard ContinuousClock.now < deadline else {
+    guard turn < turns else {
       XCTFail(message(), file: file, line: line)
       throw WaitTimeout()
     }
+    turn += 1
     try await Task.sleep(for: .milliseconds(20))
   }
 }
@@ -300,7 +303,7 @@ func withTestContinuation<Value: Sendable>(
   // spans several of the test's steps, each with its own wait, so it only guards against a hang.
   let response = Task { @MainActor in
     try await waitForTestCondition(
-      "Fixture continuation was never resumed", timeout: .seconds(60), file: file, line: line
+      "Fixture continuation was never resumed", turns: 3_000, file: file, line: line
     ) { continuation.result != nil }
   }
   _ = try await response.value

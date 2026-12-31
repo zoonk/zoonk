@@ -22,6 +22,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
   const organizationId = organization.id;
   const courseId = answer.course.id;
   const [first] = answer.lessons;
+  const lessonIds = answer.lessons.map(({ lesson }) => lesson.id);
 
   if (!first) {
     throw new Error("Expected a lesson");
@@ -56,6 +57,13 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
             id: courseId,
             model: "Course",
             op: "set",
+            roots: {},
+          },
+          {
+            fields: [{ after: lessonIds.toReversed(), before: lessonIds, field: "lessons" }],
+            id: answer.chapter.id,
+            model: "Chapter",
+            op: "setLessons",
             roots: {},
           },
         ],
@@ -225,11 +233,13 @@ test.describe("someone on the team of two companies", () => {
       page: "/dashboard/settings",
     },
     { links: [""], page: "/dashboard/people" },
+    { links: ["changes/[batchId]"], page: "/dashboard/changes" },
   ].forEach(({ links, page: from }) => {
     links.forEach((link) => {
-      const to = ["/dashboard", link].filter(Boolean).join("/");
+      const route = ["/dashboard", link].filter(Boolean).join("/");
 
-      test(`shows ${to} at once from ${from}`, async ({ page, visitSite }) => {
+      test(`shows ${route} at once from ${from}`, async ({ page, visitSite }) => {
+        const to = fillRoute(route, ours);
         const origin = await visitSite({ cookie: account.cookies, host });
         const prefetched = waitForFullPrefetch(page, to);
         await page.goto(`${origin}${from}`);
