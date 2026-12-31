@@ -14,7 +14,7 @@ import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { FaceGrid } from "../class/face-grid";
+import { FaceGrid } from "../look/face-grid";
 import { AttendanceBar, CardsBar } from "./attendance-bar";
 import { AttendanceFace } from "./attendance-face";
 import { FoundStudents } from "./found-students";

@@ -3,14 +3,15 @@
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { CheckIcon, CircleAlertIcon, ClockIcon, MessageCircleIcon } from "lucide-react";
+import { CheckIcon, ClockIcon, HouseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FaceTile, type FaceTone } from "../class/face-grid";
+import { FaceTile } from "../look/face-grid";
+import { type TileTone } from "../look/student-tile";
 import { type RollCode } from "./roll-marks";
 
 type Student = Roll["students"][number];
 
-function getTone(meaning: RollCode["meaning"] | undefined): FaceTone {
+function getTone(meaning: RollCode["meaning"] | undefined): TileTone {
   if (!meaning || meaning === "present") {
     return "plain";
   }
@@ -31,7 +32,7 @@ function getMark({
     return <CheckIcon aria-hidden="true" />;
   }
 
-  return isTold && <MessageCircleIcon aria-hidden="true" />;
+  return isTold && <HouseIcon aria-hidden="true" />;
 }
 
 export function AttendanceFace({
@@ -39,7 +40,7 @@ export function AttendanceFace({
   disabled,
   languages,
   onPress,
-  student: { alerts, enrollmentId, found, name, told },
+  student: { alerts, enrollmentId, found, name, personId, told },
 }: {
   code: RollCode | null;
   disabled: boolean;
@@ -68,23 +69,22 @@ export function AttendanceFace({
             description: "Said by a screen reader after a student's name in the attendance list.",
             message: "their family told the school",
           })),
-    ...alerts,
   ]
     .filter(Boolean)
     .join(", ");
 
   return (
     <FaceTile
+      alerts={alerts}
       checked={isAway}
       disabled={disabled}
       id={enrollmentId}
-      initials={name.initials}
       mark={getMark({ isFound: isAway && Boolean(found), isLate, isTold: Boolean(told) })}
       name={name}
       note={note}
       onPress={onPress}
+      personId={personId}
       tone={getTone(code?.meaning)}
-      warning={alerts.length > 0 && <CircleAlertIcon aria-hidden="true" />}
     />
   );
 }

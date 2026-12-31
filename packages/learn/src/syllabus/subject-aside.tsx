@@ -5,7 +5,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { DetailAsideSection, DetailProperties, DetailProperty } from "../_components/detail-page";
 import { useExamQuestionsLabel } from "../exam/use-exam-question-count";
 import { type WrittenSubject } from "./subject-written-score";
-import { WrittenStanding } from "./subject-written-standing";
+import { WrittenStanding, hasWrittenStanding } from "./subject-written-standing";
 import { type SyllabusSubject } from "./syllabus-types";
 
 export function hasSubjectDetails(
@@ -76,14 +76,13 @@ export function SubjectAside({
   written: WrittenSubject | null;
 }) {
   const t = useExtracted();
-  const levels = written?.scale === "levels";
 
   return (
     <>
-      {written && (
+      {hasWrittenStanding(written) && (
         <DetailAsideSection
           className="hidden min-[72rem]:flex"
-          title={levels ? t("Grading") : t("Estimated score")}
+          title={t("Estimated score")}
           titleId="subject-written-standing-title"
         >
           <WrittenStanding titled={false} written={written} />

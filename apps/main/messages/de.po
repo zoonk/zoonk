@@ -5969,16 +5969,16 @@ msgctxt "marketing.FUKIDg"
 msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
 msgstr "Zwei Kriterien mit ihrer Bewertung: Struktur (Gut) und Sprache (Gut), jeweils mit einem Kommentar, dem Satz der lernenden Person und einem Beispiel."
 
-#. On the Writing feedback page: essays are placed among the lessons. <em> marks the part on its own line.
+#. On the Writing feedback page: the learner can write an essay whenever they want. <em> marks the part on its own line.
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.aO9_bB"
-msgid "Essays come <em>with your lessons.</em>"
-msgstr "Aufsätze gehören <em>zu deinen Lektionen.</em>"
+msgctxt "marketing.NfKBR_"
+msgid "Write an essay <em>any time.</em>"
+msgstr "Schreib einen Aufsatz, <em>wann immer du willst.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.QCNMiK"
-msgid "Between your lessons, write one and get your next step."
-msgstr "Schreib zwischen deinen Lektionen einen Aufsatz und erfahre, wie es weitergeht."
+msgctxt "marketing.wenUOh"
+msgid "Close to your exam, your plan asks for an essay a week."
+msgstr "Kurz vor deiner Prüfung sieht dein Plan einen Aufsatz pro Woche vor."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.eJj-PO"
@@ -6586,6 +6586,16 @@ msgstr "Jede Prüfung, zum Beispiel {exams}. Wir lesen die offiziellen Prüfungs
 msgctxt "marketing.m8yux8"
 msgid "Which exams can I study for?"
 msgstr "Für welche Prüfungen kann ich lernen?"
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.lGY7h_"
+msgid "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner."
+msgstr "Dein Plan beginnt mit dem, was die meisten Punkte bringt, und berücksichtigt jedes Fach. Was du schon kannst, kommt später dran, und was du falsch beantwortest, kommt früher wieder dran."
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.X0KkSI"
+msgid "What if I don’t have much time to study?"
+msgstr "Was, wenn ich nicht viel Zeit zum Lernen habe?"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"

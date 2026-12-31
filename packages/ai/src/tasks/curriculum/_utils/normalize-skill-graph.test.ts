@@ -381,24 +381,28 @@ describe(normalizeSkillGraph, () => {
     ]);
   });
 
-  it("keeps the skills of the notice's written test whole, as outcomes of an exam goal", () => {
+  it("marks the notice's written test as practiced by writing, never a subject that has lessons", () => {
+    const written = { group: "Prova discursiva (P3)", questions: null, weight: null };
+
     const outline = {
       name: "Concurso",
       notes: [],
       subjects: [
         {
+          ...written,
           group: "Conhecimentos básicos (P1)",
-          name: "Língua Portuguesa",
-          questions: null,
-          topics: ["1 Ortografia"],
-          weight: null,
+          name: "Redação Oficial",
+          topics: ["1 Ofício e memorando"],
         },
+        { ...written, name: "Prova Discursiva", topics: ["Questões", "Peça técnica"] },
+        { ...written, name: "Estudo de caso", topics: ["Um estudo de caso em 30 linhas"] },
+        { ...written, group: null, name: "Writing", topics: ["Task 1", "Task 2"] },
         {
-          group: "Prova discursiva (P3)",
-          name: "Prova Discursiva",
-          questions: null,
-          topics: ["Questões discursivas", "Peça técnica"],
-          weight: null,
+          ...written,
+          group: "Conhecimentos específicos (P2)",
+          name: "Registro e Redação",
+          questions: 90,
+          topics: ["1 Registro", "2 Revisão"],
         },
       ],
       topicFrequency: [],
@@ -406,15 +410,26 @@ describe(normalizeSkillGraph, () => {
 
     const graph = normalizeSkillGraph(
       rawGraph([
-        rawSkill({ area: "Língua Portuguesa", key: "spelling", topics: ["S1.1"] }),
+        rawSkill({ area: "Redação Oficial", key: "letters", topics: ["S1.1"] }),
         rawSkill({ area: "Prova Discursiva", key: "piece", topics: ["S2.2"] }),
+        rawSkill({ area: "Estudo de caso", key: "case", topics: ["S3.1"] }),
+        rawSkill({ area: "Writing", key: "report", outcome: true, topics: ["S4.1"] }),
+        rawSkill({ area: "Writing", key: "opinion", outcome: true, topics: ["S4.2"] }),
+        // Marked by mistake: with no lessons on them, the plan would teach nothing of its subject.
+        rawSkill({ area: "Registro e Redação", key: "record", outcome: true, topics: ["S5.1"] }),
+        rawSkill({ area: "Registro e Redação", key: "revise", outcome: true, topics: ["S5.2"] }),
       ]),
       outline,
     );
 
     expect(graph.skills.map((skill) => [skill.key, skill.outcome])).toStrictEqual([
-      ["spelling", false],
+      ["letters", false],
       ["piece", true],
+      ["case", true],
+      ["report", true],
+      ["opinion", true],
+      ["record", false],
+      ["revise", false],
     ]);
   });
 

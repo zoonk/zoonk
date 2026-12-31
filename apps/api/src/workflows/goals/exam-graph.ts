@@ -71,14 +71,17 @@ export async function prepareExamAhead({
 
   const levels = await readSkillLevelsStep(Object.values(saved.idsByKey));
 
-  const needs = groupGoalCourseBands({ graph: ahead, idsByKey: saved.idsByKey, levels }).map(
-    (need) => ({
-      ...need,
-      bands: need.bands.filter(
-        (band, index) => index === 0 || band.skills.some((skill) => opensPlan(skill.id)),
-      ),
-    }),
-  );
+  const needs = groupGoalCourseBands({
+    goal: inputs.goal,
+    graph: ahead,
+    idsByKey: saved.idsByKey,
+    levels,
+  }).map((need) => ({
+    ...need,
+    bands: need.bands.filter(
+      (band, index) => index === 0 || band.skills.some((skill) => opensPlan(skill.id)),
+    ),
+  }));
 
   const courses = toGoalCourses({
     courseIdsByKey: saved.courseIdsByKey,

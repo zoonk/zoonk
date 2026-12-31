@@ -24,7 +24,7 @@ async function reachedBoss() {
 
   await Promise.all([
     checkpointItemFixture({ kind: "boss", planId: plan.id, position: 6, stage: 2 }),
-    db.update(tables.plans).set({ inputsKey: "stages:2:test" }).where(eq(tables.plans.id, plan.id)),
+    db.update(tables.plans).set({ inputsKey: "stages:3:test" }).where(eq(tables.plans.id, plan.id)),
   ]);
 
   const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });

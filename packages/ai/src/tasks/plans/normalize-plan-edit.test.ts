@@ -449,37 +449,21 @@ describe(normalizePlanEdit, () => {
     expect(result.leftOut).toStrictEqual(["mirar 800 pontos", "x".repeat(300)]);
   });
 
-  it("spaces out written practice only for a plan with written tests, and its end only with a date", () => {
+  it("changes when writing comes only for a plan with written tests", () => {
     const raw = {
-      changes: [
-        change({ cadence: "finalWeeks", kind: "setWrittenCadence" }),
-        change({ cadence: "biweekly", kind: "setWrittenCadence" }),
-      ],
-      summary: "Redação só nas semanas finais.",
+      changes: [change({ cadence: "biweekly", kind: "setWrittenCadence" })],
+      summary: "Redação de vez em quando.",
       understood: true,
     };
 
-    const dated = normalizePlanEdit({
-      input: { ...input, targetDate: "2026-11-08", writtenParts: ["Redação"] },
-      raw,
-    });
+    const [withWriting, withoutWriting] = [["Redação"], []].map((writtenParts) =>
+      normalizePlanEdit({ input: { ...input, writtenParts }, raw }),
+    );
 
-    const undated = normalizePlanEdit({
-      input: { ...input, targetDate: null, writtenParts: ["Redação"] },
-      raw,
-    });
-
-    const withoutWriting = normalizePlanEdit({
-      input: { ...input, targetDate: "2026-11-08", writtenParts: [] },
-      raw,
-    });
-
-    expect(dated.operations).toStrictEqual([
-      { cadence: "finalWeeks", kind: "setWrittenCadence" },
+    expect(withWriting?.operations).toStrictEqual([
       { cadence: "biweekly", kind: "setWrittenCadence" },
     ]);
 
-    expect(undated.operations).toStrictEqual([{ cadence: "biweekly", kind: "setWrittenCadence" }]);
     expect(withoutWriting).toMatchObject({ operations: [], understood: false });
   });
 

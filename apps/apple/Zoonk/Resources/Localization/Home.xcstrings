@@ -424,9 +424,6 @@
     "With an account" : {
       "comment" : "Why an onboarding mission step can't be done by a guest"
     },
-    "Write an essay" : {
-      "comment" : "Onboarding mission step: an exam's writing"
-    },
     "You can take the test from your plan." : {
       "comment" : "After the learner dismissed Learn's suggestion of the Focus test"
     },
@@ -516,6 +513,12 @@
     },
     "Your next lessons" : {
       "comment" : "Title over the button that gets the next lessons written"
+    },
+    "Skip topic" : {
+      "comment" : "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan."
+    },
+    "Topic skipped" : {
+      "comment" : "A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button."
     }
   },
   "version" : "1.0"

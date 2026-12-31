@@ -329,13 +329,14 @@ struct TutorToolOfferCard: View {
     }
   }
 
-  /// About how many lessons apart the plan practices it; nil for the final weeks, which follow the
-  /// exam's date.
+  /// About how many lessons apart the plan practices it; nil when it waits until close to the exam.
   private func essayCadence(lessonsBetween: Int?) -> Text {
     guard let lessonsBetween else {
       return Text(
-        "Practiced in the final weeks before the exam, each draft graded.", tableName: "Tutor",
-        comment: "Describes when essay practice comes in the learner's plan.")
+        "Write one any time, each draft graded.", tableName: "Tutor",
+        comment:
+          "On a card that opens an exam's written test: the learner can write an answer to it whenever they want."
+      )
     }
 
     return Text(

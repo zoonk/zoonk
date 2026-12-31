@@ -340,18 +340,18 @@ internal fun MockResult(
                                         preparation,
                                         measuring = measuring,
                                     ) {
-                                        if (planChanged) {
+                                        movedTopics?.let {
+                                            AsideSection(stringResource(R.string.mock_result_plan_moved)) { MovedTopics(it) }
+                                        }
+                                        view.adapt?.let { adapt ->
                                             AsideSection(stringResource(R.string.mock_result_your_plan)) {
-                                                movedTopics?.let { MovedTopics(it) }
-                                                view.adapt?.let { adapt ->
-                                                    PlanChange(adapt, offers, true) {
-                                                        InlinePlanAnswers(
-                                                            offers,
-                                                            view.settling,
-                                                            offersViewModel::accept,
-                                                            offersViewModel::decline,
-                                                        )
-                                                    }
+                                                PlanChange(adapt, offers, true) {
+                                                    InlinePlanAnswers(
+                                                        offers,
+                                                        view.settling,
+                                                        offersViewModel::accept,
+                                                        offersViewModel::decline,
+                                                    )
                                                 }
                                             }
                                         }
@@ -432,7 +432,7 @@ private fun ResultAside(
         summary?.invoke()
         if (preparation != null) {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                PreparationReadout(preparation)
+                PreparationReadout(preparation, isNamed = true)
                 PreparationMeter(preparation)
             }
         } else if (measuring) {
