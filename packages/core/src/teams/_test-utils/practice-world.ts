@@ -150,7 +150,7 @@ export async function makePractices({
         words: {
           how: "personLeft",
           lines: [{ side: "person" as const, words: "When do you need it by?" }],
-          other: scene.person.name,
+          person: scene.person,
           title: scene.title,
         },
       })),

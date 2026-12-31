@@ -249,11 +249,8 @@ describe("after a practice", () => {
 
     expect(offered.people.map(({ id }) => id)).toContain(toId);
 
-    expect(listed.shown).toContainEqual(
-      expect.objectContaining({ by: "Priya Raman", id: shownId }),
-    );
-
-    expect(opened).toMatchObject({ by: "Priya Raman", id: shownId });
+    expect(listed.shown.find(({ id }) => id === shownId)?.by.name).toBe("Priya Raman");
+    expect(opened).toMatchObject({ by: { name: "Priya Raman" }, id: shownId });
     expect(facts).toStrictEqual({ from: "Priya Raman", path: `/practice/to-me/${shownId}` });
     expect(offeredLater.people.map(({ id }) => id)).not.toContain(toId);
     expect(shownLater).toStrictEqual({ status: "notFound" });
