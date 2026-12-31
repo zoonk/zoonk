@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { startSchedule } from "./word-schedule";
 
@@ -40,4 +40,15 @@ export async function learnLessonWords(
     ON CONFLICT (user_id, word_id) DO UPDATE SET due_on = EXCLUDED.due_on
     WHERE learner_words.due_on IS NULL
   `);
+}
+
+export async function readTaughtWords(stepIds: string[]) {
+  const rows = await db.query.steps.findMany({
+    columns: {},
+    orderBy: { wordId: "asc" },
+    where: { id: { in: stepIds }, kind: { in: ["vocabulary", "translation"] } },
+    with: { word: { columns: { id: true, targetLanguage: true, word: true } } },
+  });
+
+  return rows.flatMap(({ word }) => (word ? [word] : []));
 }

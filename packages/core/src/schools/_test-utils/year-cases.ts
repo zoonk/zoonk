@@ -79,6 +79,11 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     grade: "6",
     schoolId,
   })),
+  giveLanguageToClass: {
+    can: TEACHING,
+    canElsewhere: ["coordinator", "principal"],
+    input: ({ classId }) => ({ classId, targetLanguage: "es" }),
+  },
   listClassNames: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
     schoolId,
   })),

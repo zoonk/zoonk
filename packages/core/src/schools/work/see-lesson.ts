@@ -162,8 +162,15 @@ export const seeNextLesson = defineSchoolRead({
       return { lesson: null };
     }
 
-    const { next } = await readOpenLessons({ classSubjectId, db, followed, lessons, personId });
-    return { lesson: next };
+    const { next, open } = await readOpenLessons({
+      classSubjectId,
+      db,
+      followed,
+      lessons,
+      personId,
+    });
+
+    return { lesson: next ?? (Array.isArray(lessons) ? null : (open.at(-1) ?? null)) };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

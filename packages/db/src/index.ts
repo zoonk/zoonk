@@ -133,6 +133,8 @@ export type {
   StepExampleLine,
   StepOptionPicture,
   StudentEmail,
+  StudentWord,
+  StudentCourse,
   StudyReminder,
   StudySession,
   StudySessionBlock,

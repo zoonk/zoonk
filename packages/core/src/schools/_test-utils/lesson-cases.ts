@@ -18,6 +18,14 @@ export const LESSON_CASES: Partial<Record<string, CapabilityCase>> = {
       workId,
     }),
   },
+  checkLanguageStart: {
+    ...OWN,
+    input: ({ classSubjectId, given: { courseId } }) => ({
+      answer: null,
+      classSubjectId,
+      courseId,
+    }),
+  },
   finishLesson: {
     ...OWN,
     input: ({ given: { lessonId, workId } }) => ({ lessonId, version: 1, workId }),
@@ -55,6 +63,10 @@ export const LESSON_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeGivenWork: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeLessonStart: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
+  seeMyLanguage: {
+    ...OWN,
+    input: ({ classSubjectId, given: { courseId } }) => ({ classSubjectId, courseId }),
+  },
   seeNextLesson: {
     ...OWN,
     input: ({ classSubjectId, given: { courseId } }) => ({ classSubjectId, courseId }),

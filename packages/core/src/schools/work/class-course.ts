@@ -1,8 +1,10 @@
 import "server-only";
 import { type Filter, foundRow } from "@zoonk/db";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
+import { type LanguagePath } from "../../library/courses/load-language-path";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { type FollowedCourse, findFollowedCourse } from "../courses/followed-course";
+import { readLanguagePlace } from "../language/student-place";
 import { type YearRules } from "../places/year-schema";
 import { listClassLessons } from "./class-place";
 import { type ClassToGive } from "./given-to";
@@ -71,9 +73,13 @@ export async function readOpenLessons({
   classSubjectId: string;
   db: SchoolsDb;
   followed: FollowedCourse;
-  lessons: readonly CourseLesson[];
+  lessons: CourseLesson[] | LanguagePath;
   personId: string;
 }): Promise<{ next: CourseLesson | null; open: CourseLesson[] }> {
+  if (!Array.isArray(lessons)) {
+    return readLanguagePlace({ db, path: lessons, personId });
+  }
+
   const works = await db.query.works.findMany({
     columns: {},
     where: {
