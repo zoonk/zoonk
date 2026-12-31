@@ -1,6 +1,7 @@
 "use client";
 
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getPersonPath } from "@/lib/lead-paths";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
@@ -34,7 +35,7 @@ export function PeopleFaces({
             key={id}
             label={names.get(id)}
             open={{ href: getPersonPath(company, id) }}
-            person={person}
+            person={toFacePerson(person)}
             state={FACE_STATES[state]}
           />
         );

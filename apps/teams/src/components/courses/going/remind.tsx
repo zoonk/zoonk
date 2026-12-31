@@ -3,6 +3,7 @@
 import { useSheetHost } from "@/components/app/sheet-host";
 import { useDayWords } from "@/components/given/day";
 import { useLeavesAt } from "@/components/hears/use-leaves-at";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { writeToPeopleAction } from "@/components/results/lead-actions";
 import { useWritten } from "@/components/results/write-to";
 import { useChange } from "@/components/use-change";
@@ -95,7 +96,7 @@ function Message({
         <div className="flex flex-col gap-2">
           <FaceWall>
             {shown.slice(0, showsAll ? undefined : FIRST_FACES).map((person) => (
-              <FaceWallPerson key={person.id} person={person} />
+              <FaceWallPerson key={person.id} person={toFacePerson(person)} />
             ))}
           </FaceWall>
           {!showsAll && shown.length > FIRST_FACES && (

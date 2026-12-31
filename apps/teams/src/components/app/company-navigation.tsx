@@ -14,7 +14,7 @@ import { AfterPage, useOpenedCompany } from "./company-context";
 import { useCompanyPlaces } from "./company-places";
 import { PrefetchTurns } from "./prefetch-turns";
 
-const SKELETON_ROWS = ["today", "courses", "practice"];
+const SKELETON_ROWS = ["home", "courses", "practice"];
 
 function useNavigationLabel() {
   const t = useExtracted();
@@ -99,16 +99,12 @@ function TabBar() {
   const label = useNavigationLabel();
   const mine = useCompanyPlaces();
 
-  if (!mine) {
-    return null;
-  }
-
-  const places = mine.settings ? [...mine.places, mine.settings] : mine.places;
-
   return (
-    <WithPathname>
-      {(pathname) => <PlaceTabBar label={label} pathname={pathname} places={places} />}
-    </WithPathname>
+    mine && (
+      <WithPathname>
+        {(pathname) => <PlaceTabBar label={label} pathname={pathname} places={mine.places} />}
+      </WithPathname>
+    )
   );
 }
 

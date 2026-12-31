@@ -2,6 +2,7 @@
 
 import { useCompany } from "@/components/app/company-context";
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getPathPath } from "@/lib/month-paths";
 import { getCoursePath, getProposalPath } from "@/lib/training-paths";
 import { CourseChip, CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
@@ -45,7 +46,14 @@ function UnderCover({ today, under }: { today: Date; under: NonNullable<Under> }
         </>
       );
     case "faces":
-      return <FaceStack count={under.people} most={3} people={under.faces} size={FACE_SIZE} />;
+      return (
+        <FaceStack
+          count={under.people}
+          most={3}
+          people={under.faces.map((person) => toFacePerson(person))}
+          size={FACE_SIZE}
+        />
+      );
     case "lessons":
       return t("{count, plural, one {# lesson} other {# lessons}}", { count: under.count });
     case "making":

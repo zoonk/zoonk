@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readCoverage } from "../required/_utils/coverage";
 import { findTraining } from "./_utils/find-training";
 import { findWhoseDay } from "./_utils/whose-day";
@@ -14,7 +15,7 @@ export const listToRemind = defineTeamsRead({
   needs: "leads",
   output: z.object({
     dueOn: z.date().nullable(),
-    people: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+    people: z.array(shownPersonSchema),
     title: z.string(),
     today: z.date(),
   }),
@@ -27,7 +28,15 @@ export const listToRemind = defineTeamsRead({
 
     const coverage = await readCoverage(client, { today, trainingIds: [trainingId] });
     const waiting = coverage(trainingId).missing.filter(({ excused }) => !excused);
-    return { ...findWhoseDay(waiting, today), title: training.title, today };
+    const { dueOn, people } = findWhoseDay(waiting, today);
+    const lookOf = await client.findLooks(people.map(({ id }) => id));
+
+    return {
+      dueOn,
+      people: people.map(({ id, name }) => ({ id, look: lookOf(id), name })),
+      title: training.title,
+      today,
+    };
   },
   tool: false,
 });

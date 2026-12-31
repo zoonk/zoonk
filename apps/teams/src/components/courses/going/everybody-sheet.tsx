@@ -1,6 +1,7 @@
 "use client";
 
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { Signed } from "@/components/results/signed";
 import { listProgressAction } from "@/lib/actions/going-actions";
 import { getPersonPath } from "@/lib/lead-paths";
@@ -39,7 +40,14 @@ function PersonRow({
 
   return (
     <PictureRow
-      art={<PersonFace isNamed person={person} size="100cqw" state={FACE_STATES[state]} />}
+      art={
+        <PersonFace
+          isNamed
+          person={toFacePerson(person)}
+          size="100cqw"
+          state={FACE_STATES[state]}
+        />
+      }
       open={{ href: getPersonPath(company, id) }}
       title={
         <>

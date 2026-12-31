@@ -8,6 +8,7 @@ import { notThere } from "../access/teams-answer";
 import { BY_NAME, whoIsAfter } from "../people/_utils/after-person";
 import { findPeopleByName } from "../people/_utils/find-by-name";
 import { readToday } from "../people/_utils/read-today";
+import { personLookSchema } from "../people/person-look-contract";
 import { readCoverage } from "../required/_utils/coverage";
 import { signatureSchema } from "../work/work-facts";
 import { pickShown, readProvenOn } from "./_utils/describe-people";
@@ -64,6 +65,7 @@ export const listProgress = defineTeamsRead({
         doneOn: z.date().nullable(),
         dueOn: z.date().nullable(),
         id: uuidSchema(),
+        look: personLookSchema,
         name: z.string(),
         passed: z.enum(["notYet", "passed"]).nullable(),
         signed: signedSchema.nullable(),
@@ -128,10 +130,10 @@ export const listProgress = defineTeamsRead({
 
     const people = found.slice(0, PAGE_SIZE);
 
-    const provenOn = await readProvenOn(client, {
-      personIds: people.map(({ id }) => id),
-      trainingId,
-    });
+    const [provenOn, lookOf] = await Promise.all([
+      readProvenOn(client, { personIds: people.map(({ id }) => id), trainingId }),
+      client.findLooks(people.map(({ id }) => id)),
+    ]);
 
     const hashes = people.flatMap(({ works }) => toOwnHash(signedOf(works)));
 
@@ -156,6 +158,7 @@ export const listProgress = defineTeamsRead({
           doneOn: shown?.doneOn ?? (isDone && !news ? (provenOn.get(id) ?? null) : null),
           dueOn: shown?.dueOn ?? null,
           id,
+          look: lookOf(id),
           name,
           passed: shown?.result ?? null,
           signed: signed && version ? { on: new Date(signed.on), version } : null,

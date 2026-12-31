@@ -8,12 +8,11 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 
 const FACES = 3;
-
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const goingSchema = z.object({
   done: z.int(),
@@ -28,7 +27,7 @@ const goingSchema = z.object({
 });
 
 const monthSchema = z.object({
-  faces: z.array(personSchema),
+  faces: z.array(shownPersonSchema),
   id: uuidSchema(),
   people: z.int(),
   title: z.string(),
@@ -63,11 +62,18 @@ async function readMonths(client: PeopleDb, today: Date): Promise<z.output<typeo
   const pathOf = new Map(assignments.map(({ id, pathId }) => [id, pathId]));
   const worksOf = Map.groupBy(works, ({ assignmentId }) => pathOf.get(assignmentId));
 
-  return paths.map(({ id, title }) => {
+  const months = paths.map(({ id, title }) => {
     const inIt = new Set(worksOf.get(id)?.map(({ personId }) => personId));
     const them = people.filter((person) => inIt.has(person.id)).toSorted(byName);
     return { faces: them.slice(0, FACES), id, people: them.length, title };
   });
+
+  const lookOf = await client.findLooks(months.flatMap(({ faces }) => faces.map(({ id }) => id)));
+
+  return months.map((month) => ({
+    ...month,
+    faces: month.faces.map((person) => ({ ...person, look: lookOf(person.id) })),
+  }));
 }
 
 /** How each course and first month goes for whoever this person leads, counted as its own page counts it. */

@@ -47,7 +47,13 @@ async function Waiting({ params }: Pick<Props, "params">) {
               href: getCompanyPath(address, "/people"),
               label: t({ id: "coworkers", message: "People" }),
             }
-          : { href: getCompanyPath(address), label: t("Today") }
+          : {
+              href: getCompanyPath(address),
+              label: t({
+                description: "[app-home] The first page of a company's app.",
+                message: "Home",
+              }),
+            }
       }
       title={t({
         description: "Title over the people who asked to join a company.",

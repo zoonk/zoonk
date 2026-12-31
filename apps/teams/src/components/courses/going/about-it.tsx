@@ -2,6 +2,7 @@
 
 import { useDayWords } from "@/components/given/day";
 import { useLanguageName } from "@/components/given/given-title";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { HardSubjects, Helped, Said } from "@/components/results/progress";
 import {
   getDocumentPath,
@@ -242,7 +243,7 @@ export function AboutIt({
               message: "Keeps it right",
             })}
           >
-            <PersonFace isNamed person={keeper} size={FACE_SIZE} />
+            <PersonFace isNamed person={toFacePerson(keeper)} size={FACE_SIZE} />
             {keeper.name}
           </AboutRow>
         )}

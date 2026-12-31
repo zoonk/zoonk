@@ -24,6 +24,7 @@ import {
   openDoor,
   toCondition,
 } from "./open-door";
+import { type FindsLooks, openLooks } from "./open-looks";
 import { SHOWN, type ShownTable } from "./own-columns";
 
 export type OwnScope = {
@@ -38,7 +39,7 @@ const NAMES = ["id", "name"] as const;
 /** The company reads these rows too, so nothing else in them is theirs to change. */
 const CHANGED = {
   teamsNotes: ["answerSeenAt"],
-  teamsPeople: ["language", "noticeHash", "noticeReadOn", "timeZone"],
+  teamsPeople: ["drawnFace", "language", "noticeHash", "noticeReadOn", "timeZone"],
   teamsShownPractices: ["answerSeenAt"],
 } as const satisfies { [Name in ShownTable]?: readonly TeamsColumn<Name>[] };
 
@@ -85,17 +86,18 @@ type Delete = {
   (table: TableOf<"teamsShownPractices">): ChangingShown<"teamsShownPractices">;
 };
 
-export type OwnDb = Counts<TeamsOwnTable> & {
-  colleagues: ColumnReads<"teamsPeople", (typeof NAMES)[number]>;
-  delete: Delete;
-  insert: Insert;
-  /** Only of whoever gave them something, keeps it, answers about it, leads them or is their buddy. */
-  names: ColumnReads<"teamsPeople", (typeof NAMES)[number]>;
-  query: { [Name in ShownTable]: ColumnReads<Name, ShownColumn<Name>> } & {
-    [Name in TeamsOwnTable]: ColumnReads<Name>;
+export type OwnDb = Counts<TeamsOwnTable> &
+  FindsLooks & {
+    colleagues: ColumnReads<"teamsPeople", (typeof NAMES)[number]>;
+    delete: Delete;
+    insert: Insert;
+    /** Only of whoever gave them something, keeps it, answers about it, leads them or is their buddy. */
+    names: ColumnReads<"teamsPeople", (typeof NAMES)[number]>;
+    query: { [Name in ShownTable]: ColumnReads<Name, ShownColumn<Name>> } & {
+      [Name in TeamsOwnTable]: ColumnReads<Name>;
+    };
+    update: Update;
   };
-  update: Update;
-};
 
 type ShownScope = OwnScope & {
   /** No relation leads from the company's tables to a course begun alone, so they come by id. */
@@ -239,6 +241,7 @@ export function ownDb(
     $count: (table: AnyTable, condition?: SQL) =>
       isOwn(table) ? door.$count(table, condition) : refuse(findName(table)),
     colleagues: openNames(tx, { leftOn: { isNull: true }, organizationId, ...namesFor(scope) }),
+    ...openLooks(tx, { organizationId, ...namesFor(scope) }),
     delete: (table: AnyTable) => {
       if (isOwn(table)) {
         return door.delete(table);

@@ -1,7 +1,4 @@
-import { FreshVisit } from "@/components/app/fresh-visit";
-import { MyCourses } from "@/components/given/my-courses";
 import { getMyPlace } from "@/lib/my-company";
-import { getMyCourses } from "@/lib/my-learning";
 import { getPaths } from "@/lib/my-paths";
 import { getGoing, getProposals, getTrainings } from "@/lib/my-trainings";
 import { leadsPeople } from "@/lib/places";
@@ -21,17 +18,6 @@ function orElse<Data, Other>(answer: TeamsAnswer<Data>, other: Other): Data | Ot
   return answer.status === "ready" ? answer.data : other;
 }
 
-/** Whoever only learns has theirs on Home, and here what's open to anybody. */
-async function Learns({ company }: { company: string }) {
-  const seen = readyOrMissing(await getMyCourses(company));
-
-  return (
-    <FreshVisit>
-      <MyCourses company={company} {...seen} />
-    </FreshVisit>
-  );
-}
-
 export async function Yours({
   company,
   params,
@@ -44,10 +30,6 @@ export async function Yours({
 
   const writes = role !== "learns";
   const leadsSome = leadsPeople({ leads, role });
-
-  if (!writes && !leadsSome) {
-    return <Learns company={company} />;
-  }
 
   const [trainings, going, proposals, paths] = await Promise.all([
     writes ? getTrainings(company).then(readyOrMissing) : null,

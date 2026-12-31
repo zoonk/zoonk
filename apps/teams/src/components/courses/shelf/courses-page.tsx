@@ -1,7 +1,11 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { CourseField } from "@/components/courses/need/course-field";
-import { getMyPlace } from "@/lib/my-company";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getMyCompany, getMyPlace } from "@/lib/my-company";
+import { getPlaces } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -25,8 +29,9 @@ function ShelfSkeleton() {
 }
 
 async function Menu({ params }: { params: Params }) {
-  const { address, isClosed, role } = await getMyPlace({ params, place: "courses" });
-  return role !== "learns" && !isClosed && <CoursesMenu company={address} />;
+  const mine = await getMyCompany(params);
+
+  return mine && mine.role !== "learns" && !mine.isClosed && <CoursesMenu company={mine.address} />;
 }
 
 async function Content({
@@ -38,6 +43,13 @@ async function Content({
   params: Params;
   tab: ShelfTab;
 }) {
+  const mine = await getMyCompany(params);
+
+  // Theirs is on Home, where a link from before leads.
+  if (mine && !getPlaces(mine).includes("courses")) {
+    redirect({ href: getCompanyPath(mine.address), locale: await getAppLocale() });
+  }
+
   const { address, isClosed, role } = await getMyPlace({ params, place: "courses" });
   const writes = role !== "learns";
 

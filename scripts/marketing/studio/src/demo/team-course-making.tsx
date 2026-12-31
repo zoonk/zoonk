@@ -128,6 +128,7 @@ function useDraft(): SeenTraining {
     },
     notYet: "openPoints",
     official: null,
+    picture: null,
     points: { all: 12, leftOut: 0 },
     policy: null,
     questions: [

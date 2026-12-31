@@ -15,6 +15,7 @@ import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 import { takesClass } from "../required/_utils/takes-class";
@@ -128,7 +129,7 @@ export const seeProgress = defineTeamsRead({
     isInPerson: z
       .boolean()
       .describe("Only a person can teach it: there is nothing of it on a screen"),
-    keeper: z.object({ canSay: z.boolean(), id: uuidSchema(), name: z.string() }).nullable(),
+    keeper: shownPersonSchema.extend({ canSay: z.boolean() }).nullable(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
     news: z
@@ -178,10 +179,11 @@ export const seeProgress = defineTeamsRead({
       ...waiting.map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),
     ]);
 
-    const [pictureOf, who, teams] = await Promise.all([
+    const [pictureOf, who, teams, lookOf] = await Promise.all([
       readPictures([training]),
       stateOf.size <= MOST_FACES ? describePeople(client, { stateOf, trainingId }) : null,
       stateOf.size > MOST_FACES ? countByTeam(client, stateOf) : null,
+      client.findLooks(training.keeper ? [training.keeper.id] : []),
     ]);
 
     const toRemind = findWhoseDay(waiting, today).people;
@@ -206,6 +208,7 @@ export const seeProgress = defineTeamsRead({
               training.askKeeperOn !== null &&
               training.askKeeperOn <= today &&
               maySayStillRight(actor, training),
+            look: lookOf(training.keeper.id),
           }
         : null,
       languages: training.editions.map(({ language }) => language),
