@@ -237,7 +237,7 @@ private fun StopCover(
     actions: LearnActions,
     skipping: Boolean,
     wait: WaitState,
-    askedOften: Boolean,
+    askedOften: Boolean = false,
 ) {
     val cover = stop.cover()
     val limit = stop.hold
