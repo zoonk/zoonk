@@ -241,7 +241,7 @@ export function CompanyLessons(page: Page) {
             <FinderField onType={setTyped} value={typed} />
             {named.length > 0 && (
               <CourseTopics
-                className="page-topics"
+                className="max-lg:[--scroll-inset:var(--page-gutter)]"
                 current={words ? null : topicId}
                 home={home}
                 onPick={() => setTyped("")}

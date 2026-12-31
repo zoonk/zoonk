@@ -55,6 +55,7 @@ struct ZoonkApp: App {
         .followsKeyboard()
         .environment(\.locale, .appLanguage)
         .measuresWindow()
+        .keepsPageColor()
     }
     .commands {
       ShortcutCommands()

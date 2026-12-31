@@ -3,7 +3,7 @@
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { ProductRows } from "@zoonk/learner-web/company/product-rows";
 import { PEOPLE_GRID_CLASS, PersonCard } from "@zoonk/learner-web/people/person-card";
-import { ProfileLink, SocialLinks } from "@zoonk/learner-web/profile/profile-facts";
+import { CompanyLinks, ProfileLink } from "@zoonk/learner-web/profile/profile-facts";
 import { ProfileHeader } from "@zoonk/learner-web/profile/profile-header";
 import { useExtracted } from "next-intl";
 import { BrandScreen, CompanyMark, StepFrame } from "./brand-frame";
@@ -99,7 +99,7 @@ export function BrandProducts() {
                   message: "yourbookingapp.com",
                 })}
               </ProfileLink>
-              <SocialLinks links={LINKS} />
+              <CompanyLinks links={LINKS} />
             </>
           }
           line={t("A booking page for people who work by the hour.")}

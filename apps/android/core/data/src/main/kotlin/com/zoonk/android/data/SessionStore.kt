@@ -134,6 +134,9 @@ class SessionStore(
     private var didRestore = false
     private var restoring: StoredSession? = null
     private val signInMutex = Mutex()
+
+    /** The session a sign-in started from: the server ends a guest's before the app has the account's. */
+    private var signingInFrom: AuthenticatedSession? = null
     private val restoreMutex = Mutex()
 
     override val current: AuthenticatedSession?
@@ -165,6 +168,12 @@ class SessionStore(
         asGuest: Boolean = false,
         method: LoginMethod? = null,
         obtain: suspend (current: AuthenticatedSession?) -> String,
+    ): SignInResult = signingIn(from = current) { exchange(asGuest, method, obtain) }
+
+    private suspend fun exchange(
+        asGuest: Boolean,
+        method: LoginMethod?,
+        obtain: suspend (current: AuthenticatedSession?) -> String,
     ): SignInResult {
         if (asGuest && state.value !is SessionState.SignedOut) return SignInResult.Obsolete
         val started = current
@@ -180,6 +189,18 @@ class SessionStore(
             return SignInResult.Failed(e.toApiError(), (e as? ApiException)?.code)
         }
         return signInMutex.withLock { install(token, account, started, wasGuest, asGuest, method) }
+    }
+
+    private suspend fun <T> signingIn(
+        from: AuthenticatedSession?,
+        block: suspend () -> T,
+    ): T {
+        signingInFrom = from
+        return try {
+            block()
+        } finally {
+            signingInFrom = null
+        }
     }
 
     suspend fun startAppleSignIn(
@@ -202,7 +223,9 @@ class SessionStore(
         }
 
     /** A device that can't read or clear the sign-in it saved fails it, like a refusal, so every way back from Apple can say so. */
-    suspend fun completeAppleSignIn(callback: AppleCallback): SignInResult =
+    suspend fun completeAppleSignIn(callback: AppleCallback): SignInResult = signingIn(from = current) { exchangeApple(callback) }
+
+    private suspend fun exchangeApple(callback: AppleCallback): SignInResult =
         signInMutex.withLock {
             val pending =
                 try {
@@ -296,7 +319,11 @@ class SessionStore(
         if (signedIn.session == session) mutableState.value = signedIn.copy(account = account)
     }
 
-    override suspend fun expire(session: AuthenticatedSession) = leave(session, sessionEnded = true)
+    /** A guest's refused token says nothing while they sign in, since that ends it; if the sign-in fails, the next refusal does. */
+    override suspend fun expire(session: AuthenticatedSession) {
+        if (isGuest && session == signingInFrom) return
+        leave(session, sessionEnded = true)
+    }
 
     /** A request the deletion refused may have signed [session] out already; its drafts go either way. */
     suspend fun forgetDeletedAccount(session: AuthenticatedSession) =

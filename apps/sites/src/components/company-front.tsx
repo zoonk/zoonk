@@ -1,5 +1,5 @@
 import { CompanyLessons } from "@zoonk/learner-web/company/company-lessons";
-import { SocialLinks } from "@zoonk/learner-web/profile/profile-facts";
+import { CompanyLinks } from "@zoonk/learner-web/profile/profile-facts";
 import { CompanyPageTitle } from "@zoonk/ui/patterns/company-page/company-page";
 
 /** A company's page under its bar: what it offers in one line, then its lessons, its product leading. */
@@ -14,12 +14,12 @@ export function CompanyFront({
 }) {
   return (
     <>
-      <CompanyPageTitle end={<SocialLinks className="shrink-0 max-lg:hidden" links={links} />}>
+      <CompanyPageTitle end={<CompanyLinks className="shrink-0 max-lg:hidden" links={links} />}>
         {title}
       </CompanyPageTitle>
       <CompanyLessons {...page} />
       {/* A phone's first screen belongs to the product, so where else the company is comes last. */}
-      <SocialLinks className="pt-10 lg:hidden" links={links} />
+      <CompanyLinks className="pt-10 lg:hidden" links={links} />
     </>
   );
 }

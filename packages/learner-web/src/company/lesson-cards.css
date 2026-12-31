@@ -69,14 +69,3 @@
     padding-block: 2rem;
   }
 }
-
-/* On a phone the topics run to the screen's edges, so one cut short says there are more. */
-@media (width < 64rem) {
-  .page-topics {
-    margin-inline: calc(-1 * var(--page-gutter));
-  }
-
-  .page-topics [data-slot="horizontal-scroll-content"] {
-    padding-inline: var(--page-gutter);
-  }
-}

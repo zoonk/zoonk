@@ -20,7 +20,7 @@ import {
 
 /** A learn goal past onboarding whose topics each have a quick question and three to put in order. */
 async function createLearnGoal(userId: string, { onboarding = false } = {}) {
-  const goal = await createMappedGoal(userId);
+  const goal = await createMappedGoal(userId, { written: onboarding });
 
   if (!onboarding) {
     await db
@@ -272,9 +272,7 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { exact: true, name: "Start lesson 1" })).toBeVisible();
 });
 
 test("Leave opens Learn while an onboarding answer is still on its way", async ({

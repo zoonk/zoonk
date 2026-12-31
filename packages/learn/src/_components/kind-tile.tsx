@@ -68,7 +68,16 @@ export function KindDot({ className, kind }: { className?: string; kind: LearnKi
   );
 }
 
-export function KindIcon({ className, kind }: { className?: string; kind: LearnKind }) {
+export function KindIcon({
+  className,
+  kind,
+  size,
+}: {
+  className?: string;
+  kind: LearnKind;
+  /** For one inside another drawing, where a class sets no size. */
+  size?: number;
+}) {
   const Icon = KIND_MARKS[kind].icon;
 
   return (
@@ -76,6 +85,7 @@ export function KindIcon({ className, kind }: { className?: string; kind: LearnK
       aria-hidden="true"
       className={cn("size-4 shrink-0", KIND_MARKS[kind].text, className)}
       data-slot="kind-icon"
+      size={size}
     />
   );
 }

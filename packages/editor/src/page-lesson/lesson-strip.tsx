@@ -199,10 +199,10 @@ export function LessonStrip({
   return (
     <nav aria-label={t("Screens")}>
       <HorizontalScroll
-        className="-mx-(--page-gutter) [--scroll-inset:var(--page-gutter)]"
+        className="[--scroll-inset:var(--page-gutter)]"
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <div className="flex w-max items-start gap-2 px-(--page-gutter) py-1">
+        <div className="flex w-max items-start gap-2 px-(--scroll-inset)">
           <SortableList
             items={screens.map(({ id }) => ({ id, label: names.get(id) ?? "" }))}
             label={t("Screens")}
