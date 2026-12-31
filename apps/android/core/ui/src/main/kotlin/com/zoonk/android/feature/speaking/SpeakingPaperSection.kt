@@ -7,18 +7,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +49,7 @@ import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.SpeakingPaper
 import com.zoonk.api.models.SpeakingPaperTask
 import java.util.UUID
@@ -61,33 +59,28 @@ import kotlin.math.roundToLong
 fun SpeakingPaperSection(
     paper: SpeakingPaper,
     goalId: UUID,
-    openTask: String?,
     open: (AppRoute) -> Unit,
     openWeb: (String) -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
-    from: String? = null,
-    pausedAtHub: Boolean = false,
-    expandedTask: MutableState<String?> = rememberSaveable(goalId, openTask) { mutableStateOf(openTask) },
 ) {
-    val paused = pausedAtHub || paper.access == SpeakingPaper.Access.CALLS_PAUSED
-    val openCall = { id: UUID -> open(AppRoute.Conversation(id.toString(), from = from)) }
+    var expandedTask by rememberSaveable(goalId) { mutableStateOf<String?>(null) }
+    val paused = paper.access == SpeakingPaper.Access.CALLS_PAUSED
     Column(modifier) {
         Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader(title ?: stringResource(R.string.speaking_section), detail = if (title == null) paper.title else null)
-            if (paused && !pausedAtHub && paper.tasks.none { it.key == expandedTask.value }) CallsPaused()
+            if (paused && expandedTask == null) CallsPaused()
         }
         paper.tasks.forEachIndexed { index, task ->
             if (index > 0) HorizontalDivider()
             TaskRow(
                 task = task,
                 paper = paper,
-                openAtFirst = task.key == openTask,
-                open = task.key == expandedTask.value,
-                toggle = { expandedTask.value = task.key.takeUnless { expandedTask.value == it } },
+                open = task.key == expandedTask,
+                toggle = { expandedTask = task.key.takeUnless { expandedTask == it } },
                 paused = paused,
-                onStart = { open(AppRoute.Call("examSpeaking", goalId.toString(), task = task.key, from = from)) },
-                onLastResult = openCall,
+                onStart = { open(AppRoute.Call("examSpeaking", goalId.toString(), task = task.key)) },
+                onLastResult = { open(AppRoute.Conversation(it.toString())) },
             )
         }
         val official = stringResource(R.string.speaking_official_format)
@@ -129,7 +122,6 @@ fun CallsPaused(modifier: Modifier = Modifier) {
 private fun TaskRow(
     task: SpeakingPaperTask,
     paper: SpeakingPaper,
-    openAtFirst: Boolean,
     open: Boolean,
     toggle: () -> Unit,
     paused: Boolean,
@@ -137,8 +129,6 @@ private fun TaskRow(
     onLastResult: (UUID) -> Unit,
 ) {
     val locale = currentLocale()
-    val requester = remember { BringIntoViewRequester() }
-    LaunchedEffect(openAtFirst) { if (openAtFirst) requester.bringIntoView() }
     val level = paper.level.value
     val prep =
         when {
@@ -172,11 +162,13 @@ private fun TaskRow(
     val asks = taskActivity(task.activity, task.name)
     ListRow(
         headline = { if (asks == task.name) Text(inLanguage(asks, paper.language)) else Text(asks) },
-        modifier = Modifier.bringIntoViewRequester(requester).bleed(LIST_ITEM_INSET),
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = toggle,
         expanded = open,
         leading = { RoleMark(task.role == SpeakingPaperTask.Role.PARTNER) },
-        meta = { Text(taskMinutes(task.minutes.min, task.minutes.max), style = MaterialTheme.typography.bodyMedium) },
+        meta = {
+            Text(taskMinutes(task.minutes.min, task.minutes.max), style = MaterialTheme.typography.bodySmall.withTabularFigures())
+        },
         supporting = taskRoleLabel(task.role)?.let { { Text(it) } },
     )
     if (open) {
@@ -205,7 +197,7 @@ private fun TaskRow(
                     CallsPaused()
                 } else {
                     OutlinedButton(onClick = onStart, size = ButtonSize.Small) {
-                        Text(stringResource(R.string.speaking_start_task))
+                        Text(stringResource(R.string.speaking_open))
                     }
                 }
                 lastResult?.invoke()
@@ -226,7 +218,7 @@ private fun TaskFact(
 }
 
 @Composable
-fun RoleMark(partner: Boolean) = MarkIcon(if (partner) R.drawable.ic_group else R.drawable.ic_person)
+fun RoleMark(partner: Boolean) = MarkIcon(if (partner) R.drawable.ic_group else R.drawable.ic_person_check)
 
 @Composable
 fun SpeakingPracticeRow(

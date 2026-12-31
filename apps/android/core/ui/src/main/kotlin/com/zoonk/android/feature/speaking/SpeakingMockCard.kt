@@ -27,25 +27,11 @@ fun SpeakingMockCard(
     paused: Boolean,
     open: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
-    from: String? = null,
-    showStart: Boolean = true,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MarkedLine(MaterialTheme.typography.titleSmall, mark = { KindDot(LearnKind.Conversation) }) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    stringResource(
-                        if (exam ==
-                            SpeakingMockExam.TOEFL
-                        ) {
-                            R.string.conversation_toefl_mock
-                        } else {
-                            R.string.conversation_ielts_mock
-                        },
-                    ),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                Text(speakingMockTitle(exam), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
                 Text(
                     stringResource(if (exam == SpeakingMockExam.TOEFL) R.string.speaking_mock_toefl else R.string.speaking_mock_ielts),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -55,11 +41,15 @@ fun SpeakingMockCard(
         }
         if (paused) {
             CallsPaused()
-        } else if (showStart) {
+        } else {
             OutlinedButton(
-                onClick = { open(AppRoute.Call("speakingMock", goalId.toString(), from = from)) },
+                onClick = { open(AppRoute.Call("speakingMock", goalId.toString())) },
                 leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
-            ) { Text(stringResource(R.string.speaking_mock_start)) }
+            ) { Text(stringResource(R.string.speaking_open)) }
         }
     }
 }
+
+@Composable
+fun speakingMockTitle(exam: SpeakingMockExam): String =
+    stringResource(if (exam == SpeakingMockExam.TOEFL) R.string.conversation_toefl_mock else R.string.conversation_ielts_mock)

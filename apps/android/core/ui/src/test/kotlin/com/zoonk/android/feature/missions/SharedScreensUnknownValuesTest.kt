@@ -2,7 +2,10 @@ package com.zoonk.android.feature.missions
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.knownValue
@@ -52,9 +55,9 @@ class SharedScreensUnknownValuesTest {
         val shown = ShownWords(compose)
 
         fun words(task: SpeakingPaperTask) =
-            shown.of {
+            shown.of(then = { compose.onAllNodes(hasClickAction()).onFirst().performClick() }) {
                 val paper = knownValue<SpeakingPaper>("SpeakingPaper.level").copy(tasks = listOf(task))
-                SpeakingPaperSection(paper, UUID(0, 1), openTask = task.key, open = {}, openWeb = {})
+                SpeakingPaperSection(paper, UUID(0, 1), open = {}, openWeb = {})
             }
 
         val known = words(knownValue("SpeakingPaperTask.role"))

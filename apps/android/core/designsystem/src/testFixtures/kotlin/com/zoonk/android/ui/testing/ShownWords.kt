@@ -22,13 +22,21 @@ class ShownWords(
         compose.setContent { ZoonkTheme { key(content) { content() } } }
     }
 
-    /** What [content] shows, which has to be something: two blank screens would pass for alike. */
-    fun of(content: @Composable () -> Unit): List<String> = words(content).also { check(it.isNotEmpty()) { "Nothing is shown" } }
+    /** What [content] shows once [then] is done to it, which has to be something: two blank screens would pass for alike. */
+    fun of(
+        then: () -> Unit = {},
+        content: @Composable () -> Unit,
+    ): List<String> = words(content, then).also { check(it.isNotEmpty()) { "Nothing is shown" } }
 
     fun isEmpty(content: @Composable () -> Unit): Boolean = words(content).isEmpty()
 
-    private fun words(content: @Composable () -> Unit): List<String> {
+    private fun words(
+        content: @Composable () -> Unit,
+        then: () -> Unit = {},
+    ): List<String> {
         this.content = content
+        compose.waitForIdle()
+        then()
         compose.waitForIdle()
         return compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().flatMap { it.words() }
     }

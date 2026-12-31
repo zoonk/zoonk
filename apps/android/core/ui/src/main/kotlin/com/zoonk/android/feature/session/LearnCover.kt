@@ -277,7 +277,7 @@ private fun CoverWords(
     )
 }
 
-/** Across the cover, or from [least] on, only as wide as the labels need. */
+/** Across the cover, or from [least] on, only as wide as the labels need. Two share a line while both labels fit it, evenly unless one needs more. */
 @Composable
 private fun CoverActions(
     action: CoverAction,
@@ -296,21 +296,20 @@ private fun CoverActions(
             }
         },
     ) { buttons, constraints ->
-        val gap = 10.dp.roundToPx()
-        val widest = buttons.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val gap = 8.dp.roundToPx()
+        val needs = buttons.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val line = needs.sum() + gap * (buttons.size - 1)
         val width =
-            if (least == null) {
-                constraints.maxWidth
-            } else {
-                (widest * buttons.size + gap * (buttons.size - 1)).coerceAtLeast(least.roundToPx()).coerceAtMost(constraints.maxWidth)
-            }
-        val half = (width - gap) / 2
-        val beside = buttons.size == 2 && widest <= half
-        val placed = buttons.map { it.measure(Constraints.fixedWidth(if (beside) half else width)) }
+            if (least == null) constraints.maxWidth else line.coerceAtLeast(least.roundToPx()).coerceAtMost(constraints.maxWidth)
+        val beside = buttons.size == 2 && line <= width
+        val room = width - gap
+        val first = if (beside) (room / 2).coerceIn(needs.first(), room - needs.last()) else width
+        val widths = if (beside) listOf(first, room - first) else buttons.map { width }
+        val placed = buttons.mapIndexed { index, button -> button.measure(Constraints.fixedWidth(widths[index])) }
         val height = if (beside) placed.maxOf { it.height } else placed.sumOf { it.height } + gap * (placed.size - 1)
         layout(width, height) {
             placed.first().placeRelative(0, 0)
-            if (placed.size == 2) placed.last().placeRelative(if (beside) width - half else 0, height - placed.last().height)
+            if (placed.size == 2) placed.last().placeRelative(if (beside) first + gap else 0, height - placed.last().height)
         }
     }
 }

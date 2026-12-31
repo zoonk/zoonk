@@ -140,11 +140,16 @@ sealed interface AppRoute : NavKey {
         val code: String,
     ) : AppRoute
 
-    /** [task] opens that task's row, as main's `?task=` does. */
     @Serializable
-    data class Speaking(
-        val task: String? = null,
-    ) : AppRoute
+    data object Speaking : AppRoute
+
+    /** The exam's speaking tasks, opened from [Speaking]. */
+    @Serializable
+    data object SpeakingExam : AppRoute
+
+    /** Past calls, opened from [Speaking]. */
+    @Serializable
+    data object YourCalls : AppRoute
 
     @Serializable
     data object Settings : AppRoute
@@ -518,7 +523,6 @@ sealed interface AppRoute : NavKey {
         val goalId: String? = null,
     ) : AppRoute
 
-    /** [from] is `exam` for a task opened from the exam page, whose result leads back there; [mock] is the mock a call returns to. */
     @Serializable
     data class Call(
         val kind: String,
@@ -526,13 +530,12 @@ sealed interface AppRoute : NavKey {
         val chapterId: String? = null,
         val scenarioId: String? = null,
         val task: String? = null,
-        val from: String? = null,
     ) : AppRoute
 
+    /** [mock] is the mock a call returns to. */
     @Serializable
     data class Conversation(
         val conversationId: String,
-        val from: String? = null,
         val mock: String? = null,
     ) : AppRoute
 
@@ -634,7 +637,7 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
-            is AppRoute.Speaking, AppRoute.Collection,
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
             is AppRoute.Person, is AppRoute.PersonProject,
@@ -673,7 +676,7 @@ val AppRoute.requirement: Requirement
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMap, is AppRoute.MindMapStudy,
-            is AppRoute.Speaking, is AppRoute.TestOut,
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.FollowedGoal
 
@@ -713,7 +716,8 @@ val AppRoute.section: AppSection?
 val AppRoute.homeTab: AppTab
     get() =
         when (this) {
-            AppRoute.Practice, AppRoute.MockChooser, AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.Speaking,
+            AppRoute.Practice, AppRoute.MockChooser, AppRoute.Mistakes, is AppRoute.Lessons,
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls,
             is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
             -> AppTab.Practice
 

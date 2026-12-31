@@ -113,7 +113,7 @@ class PlanLinks(
 
     fun subject(key: String) = open(AppRoute.Subject(key))
 
-    fun speaking() = open(AppRoute.Speaking())
+    fun speaking() = open(AppRoute.Speaking)
 
     fun focusTest() = open(AppRoute.FocusTest(page.goal.id.toString()))
 

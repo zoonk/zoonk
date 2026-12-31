@@ -1,81 +1,90 @@
 package com.zoonk.android.feature.speaking
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.conversation.bandRange
 import com.zoonk.android.feature.conversation.offeredLimit
-import com.zoonk.android.feature.conversation.taskMinutes
+import com.zoonk.android.feature.session.Cover
+import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
+import com.zoonk.android.feature.session.HeldCover
+import com.zoonk.android.feature.session.LearnCover
+import com.zoonk.android.feature.session.startLabel
+import com.zoonk.android.feature.session.unitCallName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitLifted
-import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.components.limitWords
+import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.api.models.CallHistory
-import com.zoonk.api.models.PastCall
 import com.zoonk.api.models.UnitCall
 import com.zoonk.api.models.UnitCalls
 import kotlinx.coroutines.launch
-import java.time.ZoneId
-import kotlin.time.toJavaInstant
+import java.util.UUID
 
 @Composable
-fun SpeakingScreen(
-    route: AppRoute.Speaking,
+internal fun SpeakingScreen(
     app: AppContainer,
     navigator: AppNavigator,
+) {
+    SpeakingGoal(app, navigator) { goal ->
+        val scope = rememberCoroutineScope()
+        val units = app.speaking.units[goal]
+        val state by units.collectShown()
+        ResourceScaffold(
+            state = state,
+            onBack = { navigator.back() },
+            onRetry = { scope.launch { units.refresh() } },
+            onGoHome = { navigator.showRoot(AppTab.Learn) },
+        ) { calls -> SpeakingHub(calls, open = navigator::open, back = { navigator.back() }) }
+    }
+}
+
+/** The goal whose calls Speaking and the pages it opens show. A goal without calls has its exam page, or Learn, instead. */
+@Composable
+internal fun SpeakingGoal(
+    app: AppContainer,
+    navigator: AppNavigator,
+    content: @Composable (UUID) -> Unit,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     if (summary is LoadState.Failed) {
@@ -96,302 +105,111 @@ fun SpeakingScreen(
         PageLoading()
         return
     }
-
-    key(goal) {
-        val scope = rememberCoroutineScope()
-        val units = app.speaking.units[goal]
-        val state by units.collectShown()
-        val history = app.speaking.history[goal]
-        val past by history.collectShown()
-        ResourceScaffold(
-            state = state,
-            onBack = { navigator.back() },
-            onRetry = { scope.launch { units.refresh() } },
-            onGoHome = { navigator.showRoot(AppTab.Learn) },
-        ) { calls ->
-            val paper = app.speaking.paper(goal)
-            val read = if (calls.hasPaper) paper.collectShown().value else LoadState.Idle
-            SpeakingHub(
-                calls,
-                past,
-                navigator::open,
-                back = { navigator.back() },
-                retry = { scope.launch { history.refresh() } },
-                more = { app.speaking.more(goal) },
-                route = route,
-                paper = read,
-                retryPaper = { scope.launch { paper.refresh() } },
-            )
-        }
-    }
+    key(goal) { content(goal) }
 }
 
 @Composable
 internal fun SpeakingHub(
     calls: UnitCalls,
-    past: LoadState<CallHistory>,
     open: (AppRoute) -> Unit,
     back: () -> Unit,
-    retry: () -> Unit,
-    more: suspend () -> Boolean,
-    route: AppRoute.Speaking = AppRoute.Speaking(),
-    paper: LoadState<SpeakingRead>,
-    retryPaper: () -> Unit,
 ) {
-    val expandedTask = rememberSaveable(calls.goalId, route.task) { mutableStateOf(route.task) }
-    val tasks = (paper.value as? SpeakingRead.Paper)?.paper?.tasks.orEmpty()
-    var showAll by rememberSaveable { mutableStateOf(false) }
-    val goal = calls.goalId.toString()
+    val offered = calls.call.offeredLimit()
+    val limit = offered.takeUnless { limitLifted(it) }
     PageScaffold(
         onBack = back,
         title = { Text(stringResource(R.string.navigation_speaking), maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) { padding ->
-        PageWithSupportingPane(
-            modifier = Modifier.padding(padding),
-            supportingPane =
-                if (past.value?.items.isNullOrEmpty()) {
-                    null
-                } else {
-                    (
-                        {
-                            LazyColumn(contentPadding = pagePadding()) { history(past, open, retry, more) }
-                        }
-                    )
-                },
-        ) { beside ->
-            val list = rememberLazyListState()
-            var requested by rememberSaveable(route) { mutableStateOf(true) }
-            val earlier = if (showAll) calls.earlier else calls.earlier.take(EARLIER_LIMIT)
-            val showMore = earlier.size < calls.earlier.size
-            val paperIndex =
-                2 + earlier.size + listOf(calls.current != null, earlier.isNotEmpty(), showMore, calls.mock != null).count { it }
-            LaunchedEffect(route, paper) {
-                if (!requested) return@LaunchedEffect
-                if (route.task != null && calls.hasPaper) {
-                    if (paper == LoadState.Idle || paper == LoadState.Loading) return@LaunchedEffect
-                    if (tasks.any { it.key == route.task }) list.scrollToItem(paperIndex)
-                }
-                requested = false
-            }
-            LazyColumn(
-                state = list,
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                contentPadding = pagePadding(),
+        BeforeFold(Modifier.padding(padding)) { beforeFold ->
+            Column(
+                beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(pagePadding()),
+                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
             ) {
-                item("title") {
-                    Column(Modifier.pageItem(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        PageTitleRow(stringResource(R.string.navigation_speaking))
-                        CallStatus(calls, open, showPause = tasks.none { it.key == expandedTask.value })
-                        if (!calls.call.paused && calls.call.limit == null) SectionHeader(stringResource(R.string.speaking_now))
-                    }
-                }
-                calls.current?.let { unit ->
-                    item("current") { UnitRow(calls, unit, true, open) }
-                }
-                item("choose") {
-                    Column(Modifier.pageItem()) {
-                        ListRow(
-                            headline = { Text(stringResource(R.string.speaking_choose)) },
-                            modifier = Modifier.bleed(LIST_ITEM_INSET),
-                            leading = { MarkIcon(R.drawable.ic_edit) },
-                            onClick = { open(AppRoute.Call("personal", goal)) },
-                        )
-                        calls.personal?.let { last ->
-                            HorizontalDivider()
-                            ListRow(
-                                headline = { Text(last.title) },
-                                modifier = Modifier.bleed(LIST_ITEM_INSET),
-                                leading = { MarkIcon(R.drawable.ic_call) },
-                                onClick = { open(AppRoute.Call("personal", goal, scenarioId = last.scenarioId.toString())) },
-                            )
-                        }
-                    }
-                }
-                if (calls.earlier.isNotEmpty()) {
-                    item("earlier") { SectionHeader(stringResource(R.string.speaking_earlier), modifier = Modifier.section()) }
-                    items(
-                        earlier,
-                        key = { it.chapterId },
-                        contentType = { "unit" },
-                    ) {
-                        UnitRow(calls, it, false, open)
-                    }
-                    if (showMore) {
-                        item("all") { OutlinedButton(onClick = { showAll = true }) { Text(stringResource(R.string.speaking_show_more)) } }
-                    }
-                }
-                calls.mock?.let { exam ->
-                    item("mock") { SpeakingMockCard(exam, calls.goalId, false, open, Modifier.section(), showStart = !calls.call.paused) }
-                }
-                if (calls.hasPaper) {
-                    item("paper") {
-                        val context = LocalContext.current
-                        Column(Modifier.section()) {
-                            when (val value = paper.value) {
-                                is SpeakingRead.Paper -> {
-                                    SpeakingPaperSection(
-                                        value.paper,
-                                        calls.goalId,
-                                        route.task,
-                                        open,
-                                        { openWebPage(context, it) },
-                                        title = stringResource(R.string.speaking_exam),
-                                        pausedAtHub = calls.call.paused,
-                                        expandedTask = expandedTask,
-                                    )
-                                }
-
-                                SpeakingRead.NotLanguage -> {}
-
-                                null -> {
-                                    if (paper is LoadState.Failed) LoadFailedMessage(onRetry = retryPaper) else PageLoading()
-                                }
-                            }
-                        }
-                    }
-                }
-                if (!beside) history(past, open, retry, more)
+                PageTitleRow(stringResource(R.string.navigation_speaking))
+                CoverShelf(emptyList()) { CallCover(calls, limit, open) }
+                SpeakingRows(calls, canCall = !calls.call.paused && limit == null, open)
             }
         }
     }
 }
 
 @Composable
-private fun CallStatus(
+private fun CallCover(
     calls: UnitCalls,
-    open: (AppRoute) -> Unit,
-    showPause: Boolean,
-) {
-    val limit = calls.call.offeredLimit()
-    if (calls.call.paused) {
-        if (showPause) CallsPaused()
-    } else if (limit != null && !limitLifted(limit)) {
-        // Never says how much call time a plan has.
-        LimitNotice(limit, LimitSubject.Calls, { open(AppRoute.Login) }, { open(AppRoute.Subscription) })
-    }
-}
-
-@Composable
-private fun UnitRow(
-    calls: UnitCalls,
-    unit: UnitCall,
-    current: Boolean,
+    limit: Limit.Reached?,
     open: (AppRoute) -> Unit,
 ) {
-    val lengths = calls.call.minutes
-    val who = listOfNotNull(unit.character, unit.role)
-    Column(Modifier.pageItem()) {
-        ListRow(
-            headline = { Text(unit.title) },
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-            leading = { MarkIcon(R.drawable.ic_call) },
-            supporting = if (who.isEmpty()) null else ({ Text(who.factsLine()) }),
-            meta =
-                if (current &&
-                    lengths.isNotEmpty()
-                ) {
-                    (
-                        {
-                            val time = taskMinutes(lengths.min().toDouble(), lengths.max().toDouble())
-                            Text(time, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    )
-                } else {
-                    null
-                },
-            onClick = { open(AppRoute.Call("practice", calls.goalId.toString(), unit.chapterId.toString())) },
-        )
-        if (!current) HorizontalDivider()
-    }
-}
-
-private fun LazyListScope.history(
-    state: LoadState<CallHistory>,
-    open: (AppRoute) -> Unit,
-    retry: () -> Unit,
-    more: suspend () -> Boolean,
-) {
-    val history = state.value
-    if (history != null && history.items.isEmpty()) return
-    item("past") { SectionHeader(stringResource(R.string.speaking_your_calls), modifier = Modifier.section()) }
-    if (history == null) {
-        item("loading") { if (state is LoadState.Failed) LoadFailedMessage(onRetry = retry) else PageLoading() }
-        return
-    }
-    items(history.items, key = { it.conversationId }, contentType = { "pastCall" }) { item ->
-        PastRow(item, open)
-    }
-    if (history.nextCursor != null) {
-        item("more") {
-            val scope = rememberCoroutineScope()
-            var loading by remember { mutableStateOf(false) }
-            var failed by remember { mutableStateOf(false) }
-            OutlinedButton(
-                busy = loading,
-                onClick = {
-                    loading = true
-                    scope.launch {
-                        failed = !more()
-                        loading = false
-                    }
-                },
-            ) { Text(stringResource(if (failed) R.string.load_failed_try_again else R.string.speaking_show_more)) }
-        }
-    }
-}
-
-@Composable
-private fun PastRow(
-    call: PastCall,
-    open: (AppRoute) -> Unit,
-) {
-    val date =
-        call.endedAt
-            .toJavaInstant()
-            .atZone(ZoneId.systemDefault())
-            .toLocalDate()
-    Column(Modifier.pageItem()) {
-        ListRow(
-            headline = { Text(call.title) },
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-            leading = { MarkIcon(R.drawable.ic_check_circle) },
-            supporting = { Text(listOf(call.character, formatDate(date, currentLocale(), DateStyle.DayMonth)).factsLine()) },
-            meta = { CallScore(call) },
-            onClick = { open(AppRoute.Conversation(call.conversationId.toString())) },
-        )
-        HorizontalDivider()
-    }
-}
-
-@Composable
-private fun CallScore(call: PastCall) {
-    val low = call.bandLow
-    val high = call.bandHigh
-    val rated = call.rated
-    val atLevel = call.atLevel
-    val style = MaterialTheme.typography.bodyMedium
-    val locale = currentLocale()
-
-    fun count(value: Long) = formatNumber(value.toDouble(), locale)
+    val goal = calls.goalId.toString()
+    val current = calls.current
+    val cover = callCover(current)
     when {
-        low != null && high != null -> {
-            Text(bandRange(low, high), style = style)
+        calls.call.paused -> {
+            LearnCover(
+                cover.copy(title = stringResource(R.string.conversation_paused_title), line = stringResource(R.string.conversation_paused)),
+                action = null,
+            )
         }
 
-        rated != null && rated > 0 && atLevel != null -> {
-            val score = listOf(call.level, stringResource(R.string.conversation_goals_met, count(atLevel), count(rated))).factsLine()
-            Text(
-                "${call.level} ${count(atLevel)}/${count(rated)}",
-                Modifier.clearAndSetSemantics { contentDescription = score },
-                style = style,
+        limit != null -> {
+            val line = if (limit.needsAccount) cover.line else gateSentence(limitWords(limit, LimitSubject.Calls))
+            HeldCover(cover.copy(line = line), limit, open)
+        }
+
+        else -> {
+            val call =
+                if (current == null) AppRoute.Call("personal", goal) else AppRoute.Call("practice", goal, current.chapterId.toString())
+            LearnCover(cover, CoverAction(cover.startLabel(), { open(call) }))
+        }
+    }
+}
+
+@Composable
+private fun callCover(unit: UnitCall?): Cover =
+    if (unit == null) {
+        Cover(stringResource(R.string.speaking_topic_title), line = "", LearnKind.Conversation)
+    } else {
+        Cover(
+            title = unit.character?.let { unitCallName(it, scenarioTitle = null).title } ?: unit.title,
+            line = unit.situation ?: stringResource(R.string.conversation_about_unit),
+            kind = LearnKind.Conversation,
+        )
+    }
+
+private class SpeakingRow(
+    @param:DrawableRes val icon: Int,
+    val title: String,
+    val route: AppRoute,
+    val count: Long? = null,
+)
+
+@Composable
+private fun SpeakingRows(
+    calls: UnitCalls,
+    canCall: Boolean,
+    open: (AppRoute) -> Unit,
+) {
+    val goal = calls.goalId.toString()
+    val rows =
+        listOfNotNull(
+            SpeakingRow(R.drawable.ic_edit, stringResource(R.string.speaking_another_topic), AppRoute.Call("personal", goal))
+                .takeIf { canCall && calls.current != null },
+            SpeakingRow(PlaceIcon.Exam.icon, stringResource(R.string.speaking_exam), AppRoute.SpeakingExam).takeIf { calls.hasPaper },
+            calls.mock
+                ?.takeIf { canCall }
+                ?.let { SpeakingRow(PlaceIcon.MockExam.icon, speakingMockTitle(it), AppRoute.Call("speakingMock", goal)) },
+            SpeakingRow(PlaceIcon.Lessons.icon, stringResource(R.string.speaking_your_calls), AppRoute.YourCalls, calls.finished)
+                .takeIf { calls.finished > 0 },
+        )
+    if (rows.isEmpty()) return
+    Column(Modifier.bleed(LIST_ITEM_INSET).dividedRows()) {
+        rows.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            ListRow(
+                headline = { Text(row.title) },
+                onClick = { open(row.route) },
+                leading = { MarkIcon(row.icon) },
+                meta = row.count?.let { { Text(formatNumber(it.toDouble(), currentLocale())) } },
             )
         }
     }
 }
-
-private fun Modifier.pageItem() = widthIn(max = 720.dp).fillMaxWidth()
-
-private fun Modifier.section() = pageItem().padding(top = 24.dp, bottom = 8.dp)
-
-private const val EARLIER_LIMIT = 4

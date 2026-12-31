@@ -11,12 +11,14 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.api.models.CallPreparation
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageConversationIntro
+import com.zoonk.api.models.UnitCalls
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -29,6 +31,8 @@ internal data class OpenedCall(
 internal class CallPageModel(
     source: CallPreparation,
     private val store: ConversationStore,
+    /** What the learner can pick from while they choose what to talk about. */
+    val topics: Resource<UnitCalls>? = null,
 ) : ViewModel() {
     var source by mutableStateOf(source)
         private set

@@ -54,16 +54,6 @@ class AppNavigatorTest {
     }
 
     @Test
-    fun speakingOpenedAtItsNextTaskFromACallIsTheSpeakingPageAlreadyOpen() {
-        navigator.open(AppRoute.Speaking())
-        navigator.open(AppRoute.Conversation("conversation-1"))
-        navigator.open(AppRoute.Speaking(task = "2"))
-
-        assertEquals(listOf(AppRoute.Learn, AppRoute.Speaking(task = "2")), stack(AppTab.Learn))
-        assertFalse(navigator.isTaskOpen)
-    }
-
-    @Test
     fun backPopsTasksThenPagesThenGoesHomeThenLeaves() {
         navigator.select(AppTab.Practice)
         navigator.open(AppRoute.Subject("biology"))
@@ -205,7 +195,7 @@ class AppNavigatorTest {
     @Test
     fun eachPracticeToolReturnsToPractice() {
         navigator.select(AppTab.Practice)
-        for (tool in listOf(AppRoute.Mistakes, AppRoute.MockChooser, AppRoute.Speaking(), AppRoute.Lessons(), AppRoute.MindMaps())) {
+        for (tool in listOf(AppRoute.Mistakes, AppRoute.MockChooser, AppRoute.Speaking, AppRoute.Lessons(), AppRoute.MindMaps())) {
             navigator.open(tool)
             assertEquals(tool, navigator.currentRoute)
             assertTrue(navigator.back())

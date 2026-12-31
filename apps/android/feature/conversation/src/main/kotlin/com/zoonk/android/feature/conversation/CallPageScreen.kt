@@ -1,12 +1,15 @@
 package com.zoonk.android.feature.conversation
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +37,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.speaking.CallsPaused
 import com.zoonk.android.feature.subscription.GateWords
@@ -55,6 +59,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
@@ -104,11 +109,11 @@ internal fun CallPageScreen(
                     task = route.task,
                     scenarioId = route.scenarioId?.let(UUID::fromString),
                 )
-            CallPageModel(source, app.conversations)
+            CallPageModel(source, app.conversations, source.goalId?.takeIf { source.isChoosing }?.let { app.speaking.units[it] })
         }
     val exits = rememberConversationExits(navigator)
     CallPageContent(model, exits) { id, opened, preview ->
-        ConversationEntry(id, app, exits, ask, opened?.startWith, route.from, expected = opened?.expected, preview = preview)
+        ConversationEntry(id, app, exits, ask, opened?.startWith, expected = opened?.expected, preview = preview)
     }
 }
 
@@ -141,7 +146,7 @@ internal fun CallPageContent(
                 when {
                     id != null -> conversation(id, null, page)
                     intro != null -> PracticeIntro(model, page, intro, exits)
-                    else -> PreparingCall(model, page.title, page.topics, exits, page)
+                    else -> PreparingCall(model, page.title, exits, page)
                 }
             }
 
@@ -278,7 +283,6 @@ internal fun CallAccess(
 internal fun PreparingCall(
     model: CallPageModel,
     title: String,
-    topics: List<String>,
     exits: ConversationExits,
     page: CallPage? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
@@ -289,10 +293,15 @@ internal fun PreparingCall(
         CallWait(model, exits)
         return
     }
-    val choose = model.source.kind == CallPreparation.Kind.PERSONAL && model.source.scenarioId == null
+    val choose = model.source.isChoosing
     val text = rememberTextFieldState()
     var draftId by rememberSaveable(text.text.toString().trim()) { mutableStateOf<UUID?>(null) }
-    val heading = if (choose) stringResource(R.string.speaking_choose) else title
+    val read = if (choose) model.topics?.collectShown()?.value else null
+    if (read == LoadState.Idle || read == LoadState.Loading) {
+        TaskScaffold(onClose = exits::close) { PageLoading(Modifier.padding(it)) }
+        return
+    }
+    val heading = if (choose) stringResource(R.string.speaking_topic_title) else title
     CallFrame(
         title = {},
         onClose = exits::close,
@@ -316,7 +325,7 @@ internal fun PreparingCall(
                             model.prepare(source)
                         }
                     },
-                ) { Text(stringResource(R.string.conversation_get_ready)) }
+                ) { Text(stringResource(R.string.steps_continue)) }
             }
         },
     ) {
@@ -326,31 +335,78 @@ internal fun PreparingCall(
             }
         }
         if (choose) {
+            val topics = read?.value
             item("situation") {
-                OutlinedTextField(
-                    state = text,
-                    modifier = Modifier.callItem().semantics { contentDescription = heading },
-                    enabled = !model.busy,
-                    maxLength = MAX_SITUATION,
-                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4),
-                )
-            }
-            item("examples") {
-                Column(Modifier.callItem()) {
-                    SectionHeader(stringResource(R.string.speaking_examples))
-                    listOf(R.string.speaking_breakfast, R.string.speaking_ticket).forEach { id ->
-                        val example = stringResource(id)
-                        ListRow(
-                            headline = { Text(example) },
-                            modifier = Modifier.bleed(LIST_ITEM_INSET),
-                            leading = { MarkIcon(if (id == R.string.speaking_ticket) R.drawable.ic_train else R.drawable.ic_coffee) },
-                            chevron = false,
-                            onClick = { if (!model.busy) text.setTextAndPlaceCursorAtEnd(example) },
-                        )
+                Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        state = text,
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = heading },
+                        enabled = !model.busy,
+                        placeholder = { Text(stringResource(R.string.speaking_topic_placeholder)) },
+                        maxLength = MAX_SITUATION,
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+                    )
+                    topics?.personal?.let { last ->
+                        TopicRow(last.title, R.drawable.ic_edit) {
+                            exits.replace(AppRoute.Call("personal", topics.goalId.toString(), scenarioId = last.scenarioId.toString()))
+                        }
                     }
                 }
             }
-        } else if (topics.isNotEmpty()) {
+            topics?.earlier?.takeIf { it.isNotEmpty() }?.let { units ->
+                item("lessons") {
+                    Column(Modifier.callItem().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionHeader(stringResource(R.string.speaking_from_lessons))
+                        Column(Modifier.dividedRows()) {
+                            units.forEachIndexed { index, unit ->
+                                if (index > 0) HorizontalDivider()
+                                TopicRow(unit.title, R.drawable.ic_call) {
+                                    exits.replace(AppRoute.Call("practice", topics.goalId.toString(), unit.chapterId.toString()))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            unwrittenCall(model.source.kind, page)
+        }
+    }
+}
+
+@Composable
+private fun TopicRow(
+    title: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+) {
+    ListRow(
+        headline = { Text(title) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        leading = { MarkIcon(icon) },
+        onClick = onClick,
+    )
+}
+
+/** Main's `UnwrittenCall`: what a call is about while its situation isn't written yet. */
+private fun LazyListScope.unwrittenCall(
+    kind: CallPreparation.Kind,
+    page: CallPage?,
+) {
+    val topics = page?.topics.orEmpty()
+    when (kind) {
+        CallPreparation.Kind.PRACTICE -> {
+            item("description") {
+                Text(
+                    stringResource(R.string.conversation_about_unit),
+                    Modifier.callItem(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        CallPreparation.Kind.SPEAKING_MOCK, CallPreparation.Kind.EXAM_SPEAKING -> {
+            if (topics.isEmpty()) return
             item("topics") {
                 Column(Modifier.callItem()) {
                     val activity = page?.activity
@@ -359,11 +415,9 @@ internal fun PreparingCall(
                     labels.forEach { ChecklistRow(AnnotatedString(it), done = false) }
                 }
             }
-        } else {
-            item("description") {
-                Column(Modifier.callItem()) { Text(stringResource(R.string.conversation_get_ready_description)) }
-            }
         }
+
+        else -> {}
     }
 }
 
@@ -381,5 +435,8 @@ private fun CallWait(
         }
     }
 }
+
+/** The learner still says what the call is about. */
+private val CallPreparation.isChoosing get() = kind == CallPreparation.Kind.PERSONAL && scenarioId == null
 
 private const val MAX_SITUATION = 240
