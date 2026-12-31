@@ -1,5 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
+import { limitFunction } from "p-limit";
 import { type BrowserContext, type Page, type Route } from "playwright-core";
 import { z } from "zod";
 import { launchBrowser } from "../../library/drawings/page/launch-browser";
@@ -17,6 +18,7 @@ const LOAD_MS = 6000;
 const MOST_FILES = 120;
 const MOST_FILE_BYTES = 3_000_000;
 const MOST_BYTES = 8_000_000;
+const AT_ONCE = 8;
 const SCREEN = { height: 900, width: 1440 };
 
 /** Fewer letters than any real home page has: a wall, a notice or a page its scripts draw. */
@@ -75,16 +77,16 @@ function createServer(site: string) {
   const domain = toRegistrableDomain(site);
   const assets: Assets = { asked: new Set(), faces: [], lost: 0, sheets: 0 };
   const deadline = Date.now() + DEADLINE_MS;
-  let files = 0;
-  let bytes = 0;
+  let filesLeft = MOST_FILES;
+  let bytesLeft = MOST_BYTES;
   let hasPage = false;
 
-  const load = async (url: string, stays: boolean): Promise<FetchedDocument | null> => {
-    files += 1;
-
-    if (files > MOST_FILES || bytes > MOST_BYTES || !URL.canParse(url) || !isSecure(new URL(url))) {
+  const fetchFile = async (url: string, stays: boolean): Promise<FetchedDocument | null> => {
+    if (filesLeft === 0 || bytesLeft <= 0 || !URL.canParse(url) || !isSecure(new URL(url))) {
       return null;
     }
+
+    filesLeft -= 1;
 
     // oxlint-disable-next-line zoonk/no-silent-catch -- A page that lost its styles isn't read, and one file less changes nothing.
     const { data } = await safeAsync(() =>
@@ -92,13 +94,16 @@ function createServer(site: string) {
         allowRedirect: (target) =>
           isSecure(target) && (!stays || toRegistrableDomain(target.href) === domain),
         deadlineMs: Math.max(1, deadline - Date.now()),
-        maxBytes: MOST_FILE_BYTES,
+        maxBytes: Math.min(MOST_FILE_BYTES, bytesLeft),
       }),
     );
 
-    bytes += data?.bytes.byteLength ?? 0;
+    bytesLeft -= data?.bytes.byteLength ?? 0;
     return data;
   };
+
+  // What's left is counted as each file comes, so only a few are on their way at a time.
+  const load = limitFunction(fetchFile, { concurrency: AT_ONCE });
 
   const answer = async (route: Route, file: FetchedDocument, isHtml: boolean) => {
     const text = decodePage({ bytes: file.bytes, charset: file.charset, isHtml });

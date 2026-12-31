@@ -1,6 +1,7 @@
 import "server-only";
 import { type Font, create } from "fontkitten";
 import { type FontFormat, type FontMetrics } from "./look-contract";
+import { opensInReason } from "./unpacked-font";
 
 const SIGNATURE_BYTES = 4;
 
@@ -11,10 +12,6 @@ const SIGNATURES: Record<string, FontFormat> = {
   wOF2: "woff2",
   wOFF: "woff",
 };
-
-/** Where a packed file says how large it is once it's opened. */
-const OPENED_SIZE_AT = 16;
-const MOST_OPENED_BYTES = 12_000_000;
 
 const LIGHTEST = 1;
 const HEAVIEST = 1000;
@@ -31,14 +28,6 @@ export type ReadFont = {
 
 function readFormat(bytes: Buffer): FontFormat | null {
   return SIGNATURES[bytes.toString("latin1", 0, SIGNATURE_BYTES)] ?? null;
-}
-
-/** A small file can open into one that fills the server. */
-function opensTooLarge(bytes: Buffer, format: FontFormat): boolean {
-  return (
-    (format === "woff" || format === "woff2") &&
-    bytes.readUInt32BE(OPENED_SIZE_AT) > MOST_OPENED_BYTES
-  );
 }
 
 function measureWidth(font: Font): number {
@@ -70,7 +59,7 @@ export function readFontFile(bytes: Uint8Array): ReadFont | null {
   try {
     const format = readFormat(file);
 
-    if (!format || opensTooLarge(file, format)) {
+    if (!format || !opensInReason(file, format)) {
       return null;
     }
 

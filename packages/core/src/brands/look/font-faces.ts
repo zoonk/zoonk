@@ -1,7 +1,11 @@
 import { type FontFile, type LookFace } from "./look-contract";
 
-const FACE = /@font-face\s*\{(?<body>[^}]*)\}/giu;
-const SOURCE = /url\(\s*(?<quote>["']?)(?<url>[^"')]+)\k<quote>\s*\)/giu;
+const RULE = "@font-face";
+/** A stranger's stylesheet can open thousands and close none. */
+const MOST_RULES = 400;
+const LONGEST_RULE = 8000;
+
+const SOURCE = /url\(\s*(?<quote>["']?)(?<url>[^"'()]+)\k<quote>\s*\)/giu;
 const LETTERS = /U\+(?<from>[\da-f?]+)(?:-(?<to>[\da-f]+))?/giu;
 const HEX = 16;
 
@@ -61,10 +65,18 @@ function toAddress(url: string, base: string): string[] {
 
 const isPacked = (url: string) => /woff2/iu.test(url);
 
+function listRules(css: string): string[] {
+  return css
+    .split(RULE, MOST_RULES + 1)
+    .slice(1)
+    .map((rest) => rest.slice(0, LONGEST_RULE))
+    .filter((rest) => rest.includes("}"))
+    .map((rest) => rest.slice(rest.indexOf("{") + 1, rest.indexOf("}")));
+}
+
 /** The typefaces a site's stylesheet, or its page, brings with it. */
 export function readFontFaces(css: string, base: string): FontFace[] {
-  return [...css.matchAll(FACE)].flatMap(({ groups }) => {
-    const body = groups?.body ?? "";
+  return listRules(css).flatMap((body) => {
     const family = readDescriptor(body, "font-family");
 
     const urls = [...body.matchAll(SOURCE)]
