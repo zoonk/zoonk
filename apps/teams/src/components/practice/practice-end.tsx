@@ -143,7 +143,7 @@ export function PracticeEndScreen({
   runId: string;
 }) {
   const t = useExtracted();
-  const { isHard, lines, tryOf, whoAsked } = practice;
+  const { isHard, lines, situationId, whoAsked } = practice;
   const [isReading, setIsReading] = useState(false);
   const again = useAgain({ company, practice, runId });
   const drop = usePracticeAction();
@@ -213,7 +213,7 @@ export function PracticeEndScreen({
       }
     >
       <PracticeResult end={end} isReviewing={isReviewing} onReview={onReview} practice={practice}>
-        {!end.counts && !tryOf && (
+        {!end.counts && situationId && (
           <p className="text-muted-foreground text-sm">
             {t({
               description:

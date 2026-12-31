@@ -38,7 +38,6 @@ export const seeTeamPractice = defineTeamsRead({
     const [works, topics, trainings, { today }] = await Promise.all([
       db.query.teamsWorks.findMany({
         where: { kind: "situation", person: { leftOn: { isNull: true } } },
-        with: { situation: { columns: { page: true, title: true } } },
       }),
       db.query.teamsTopics.findMany({
         orderBy: { week: "desc" },
@@ -66,6 +65,12 @@ export const seeTeamPractice = defineTeamsRead({
 
     const given = Map.groupBy(works, ({ situationId }) => situationId);
 
+    // Once each: a page beside every work would be read as many times as there are people.
+    const situations = await db.query.teamsSituations.findMany({
+      columns: { id: true, page: true, title: true },
+      where: { id: { in: [...given.keys()].flatMap((id) => id ?? []) } },
+    });
+
     return {
       hard: newest.flatMap(([latest]) =>
         latest?.group && isStillShared(latest, null)
@@ -84,7 +89,7 @@ export const seeTeamPractice = defineTeamsRead({
           ofIt.map((work) => ({ ...work, doneOn: work.practicedOn })),
         );
 
-        const situation = ofIt[0]?.situation;
+        const situation = situations.find((one) => one.id === id);
 
         if (!id || !situation) {
           return [];
