@@ -183,7 +183,7 @@ private struct SkillTestStart: View {
                 }.disabled(starting.isRunning)
               }
             }
-          }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+          }.taskColumn(alignment: .leading)
         }.bottomBar(note: day == nil ? barNote : nil) {
           if day != nil {
             PracticeMainButton(
@@ -192,7 +192,7 @@ private struct SkillTestStart: View {
           } else {
             actions
           }
-        }
+        }.lonePage()
       }
     }.toolbar {
       ToolbarItem(placement: .cancellationAction) {

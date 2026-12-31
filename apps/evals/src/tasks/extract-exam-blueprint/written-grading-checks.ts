@@ -20,6 +20,9 @@ export type WrittenTaskFact = {
   /** How many caps on criteria the sheet holds at least. */
   limits?: number;
   lines?: number | null;
+  maxWords?: number | null;
+  minLines?: number | null;
+  minWords?: number | null;
   /** How many counted elements the sheet's criteria hold together. */
   parts?: number;
   points?: number | null;

@@ -2,7 +2,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { type ExamStructure } from "./blueprint-contract";
 import { type KeptFacts, keptOr } from "./blueprint-kept";
 import { toPointsScoring } from "./blueprint-points-content";
-import { toModules, toSectionDetails } from "./blueprint-section-content";
+import { toLengthLimits, toModules, toSectionDetails } from "./blueprint-section-content";
 import { toWrittenGrading } from "./blueprint-written-facts";
 import { getMarkingPenalty, normalizePenalty } from "./marking-penalty";
 import { findTaskSubjects } from "./written-task-subjects";
@@ -109,7 +109,7 @@ function toSections({
               ? keptOr({ gap: "", id: `${id}.description`, kept, value: task.description })
               : task.description;
 
-          const { handwritten, lines, officialIdentifier, points } = task;
+          const { handwritten, officialIdentifier, points } = task;
           const grading = toWrittenGrading({ grading: task.grading, id, kept });
           const verifiedPoints = points && points > 0 && kept.has(`${id}.points`) ? points : null;
 
@@ -122,7 +122,7 @@ function toSections({
               ...(typeof handwritten === "boolean" && kept.has(`${id}.handwritten`)
                 ? { handwritten }
                 : {}),
-              ...(lines && lines > 0 && kept.has(`${id}.lines`) ? { lines } : {}),
+              ...toLengthLimits({ id, kept, task }),
               ...(verifiedPoints ? { points: verifiedPoints } : {}),
               ...(officialIdentifier?.trim() && kept.has(`${id}.officialIdentifier`)
                 ? { officialIdentifier: officialIdentifier.trim() }

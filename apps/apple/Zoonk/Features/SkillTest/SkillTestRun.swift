@@ -98,11 +98,7 @@ struct SkillTestRun: View {
         }
       }
       .reportProblemSheet($report)
-      .safeAreaInset(edge: .top, spacing: 0) {
-        if !talking && !stopped && (asking || over) {
-          test.progress.listMarginsPadding().frame(maxWidth: 640).padding(.vertical, 8)
-        }
-      }
+      .taskProgressBar(!talking && !stopped && (asking || over) ? test.progress : nil)
       .alert(Text("Leave the test?", tableName: "SkillTest"), isPresented: $leaving) {
         Button(role: .cancel) {
         } label: {
@@ -163,27 +159,28 @@ struct SkillTestRun: View {
 
   @ViewBuilder private var content: some View {
     if let result = test.result?.value1 {
-      SkillTestEnd(test: test, result: result)
+      SkillTestEnd(test: test, result: result).lonePage()
     } else if checking {
       VStack(alignment: .leading, spacing: 24) {
         Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
         if failure == nil { ProgressView().frame(maxWidth: .infinity) }
-      }.scenePadding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      }.taskColumn().frame(maxHeight: .infinity, alignment: .top)
         .bottomBar { retry }
+        .lonePage()
     } else if over || stopped {
-      pauseOrFinish
+      pauseOrFinish.lonePage()
     } else if let next = test.next?.value1, next.format != .unrecognized,
       let question = try? PracticeJSON.recode(next, as: PracticeQuestion.self)
     {
       questionPage(question)
     } else if let writing = test.writing {
-      writingPage(writing)
+      writingPage(writing).lonePage()
     } else if let conversation = test.conversation?.value1 {
       SkillTestTalk(
         conversation: conversation, talking: $talking, silent: $silent, unheard: $unheard
       ) { live in
         send(live ? .talk : .read)
-      }.disabled(request.isRunning)
+      }.disabled(request.isRunning).lonePage()
     } else {
       BrandPageFailure { send(.read) }
     }
@@ -214,7 +211,7 @@ struct SkillTestRun: View {
             savedLine.foregroundStyle(.mutedForeground)
           }
         }
-      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+      }.taskColumn(alignment: .leading)
     }
     .bottomBar {
       retry
@@ -315,7 +312,7 @@ struct SkillTestRun: View {
             ].compactMap(\.self))
         }
       }.typeStyle(.data).foregroundStyle(.mutedForeground)
-    }.listMarginsPadding().readableColumn(640).bottomBar {
+    }.taskColumn().bottomBar(inTaskColumn: true) {
       retry
       PracticeMainButton(
         title: LocalizedStringResource(

@@ -845,7 +845,7 @@ final class WritingDraftTests: XCTestCase {
     "goalId":null,"gradesLeft":6,"itemId":"00000000-0000-4000-8000-0000000000e1","pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
     "sessionId":"01a1fac7-1f46-7548-a88d-e54152b01cad","status":"active",\
     "writing":{"charactersPerLine":55,"criteria":[{"id":"c1","name":"Content","points":null}],\
-    "keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,\
+    "keySource":"practiceKey","answerLength":{"max":30,"min":null,"unit":"lines"},"lines":30,"maxCharactersPerLine":160,"minimumWords":30,\
     "points":30,"taskKey":"short","title":"Internal and external control"}}
     """
   }

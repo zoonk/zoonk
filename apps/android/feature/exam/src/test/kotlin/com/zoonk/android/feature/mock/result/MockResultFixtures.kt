@@ -22,7 +22,7 @@ internal fun result(extra: String = ""): String {
 }
 
 private const val ESSAY_WRITING =
-    """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":null,
+    """{"charactersPerLine":87,"keySource":"practiceKey","answerLength":{"max":30,"min":null,"unit":"lines"},"lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":null,
     "taskKey":"essay","title":"Cities and transport","criteria":[{"id":"c1","name":"Argument","points":null},
     {"id":"c2","name":"Cohesion","points":null}]}"""
 

@@ -216,6 +216,18 @@ export function taskFacts({
           // "com 30 linhas" gives an answer 30 lines, which the check didn't read as a maximum.
           statement: `${task.description}: an answer may take up to ${task.lines} lines`,
         },
+        typeof task.minLines === "number" && {
+          id: `${taskId}.minLines`,
+          statement: `${task.description}: the answer asked for is at least ${task.minLines} lines long`,
+        },
+        typeof task.maxWords === "number" && {
+          id: `${taskId}.maxWords`,
+          statement: `${task.description}: the answer asked for is at most ${task.maxWords} words long`,
+        },
+        typeof task.minWords === "number" && {
+          id: `${taskId}.minWords`,
+          statement: `${task.description}: the answer asked for is at least ${task.minWords} words long`,
+        },
         typeof task.points === "number" && {
           id: `${taskId}.points`,
           statement: `${task.description} is worth ${task.points} points per answer`,

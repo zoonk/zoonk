@@ -123,6 +123,7 @@ struct PagePublication: View {
       }
       if let issue = request.issue { PageIssueNote(issue: issue) }
     }
+    .formRowEdges()
     .navigationTitle(
       Text(
         "Choose your address", tableName: "People", comment: "Pick a username before publishing.")
@@ -234,7 +235,7 @@ struct PagePublication: View {
             Text("Links", tableName: "People")
           }
         }
-      }.onChange(of: unsaved) { if let unsaved { refused = unsaved } }
+      }.formRowEdges().onChange(of: unsaved) { if let unsaved { refused = unsaved } }
         .onChange(of: refused) {
           if let refused { withAnimation { scroll.scrollTo(refused, anchor: .center) } }
         }
