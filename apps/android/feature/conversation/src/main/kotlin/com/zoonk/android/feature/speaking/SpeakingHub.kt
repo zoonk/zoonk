@@ -170,7 +170,7 @@ private fun callCover(unit: UnitCall?): Cover =
     } else {
         Cover(
             title = unit.character?.let { unitCallName(it, scenarioTitle = null).title } ?: unit.title,
-            line = unit.situation ?: stringResource(R.string.conversation_about_unit),
+            line = unit.situation.orEmpty(),
             kind = LearnKind.Conversation,
         )
     }

@@ -1,12 +1,10 @@
 package com.zoonk.android.feature.conversation
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
@@ -26,7 +24,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,7 +36,10 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.speaking.CallsPaused
+import com.zoonk.android.feature.speaking.speakingMockLine
+import com.zoonk.android.feature.speaking.speakingMockTitle
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.tutor.TutorScope
@@ -52,7 +52,6 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
@@ -71,6 +70,7 @@ import com.zoonk.api.models.CallPage
 import com.zoonk.api.models.CallPreparation
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
+import com.zoonk.api.models.SpeakingMockExam
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -301,9 +301,15 @@ internal fun PreparingCall(
         TaskScaffold(onClose = exits::close) { PageLoading(Modifier.padding(it)) }
         return
     }
-    val heading = if (choose) stringResource(R.string.speaking_topic_title) else title
+    val speakingTask = page?.speakingTask
+    val mock = page?.knownMock()
+    val heading =
+        when {
+            choose -> stringResource(R.string.speaking_topic_title)
+            else -> mock?.let { speakingMockTitle(it) } ?: title
+        }
     CallFrame(
-        title = {},
+        title = { speakingTask?.let { LessonTitle(examTaskTitle(it.title, it.number, it.taskCount)) } },
         onClose = exits::close,
         lonePage = true,
         blockSkip = blockSkip.copy(busy = blockSkip.busy || model.busy),
@@ -329,6 +335,10 @@ internal fun PreparingCall(
             }
         },
     ) {
+        if (speakingTask != null) {
+            unwrittenTask(speakingTask, exits::openResult)
+            return@CallFrame
+        }
         item("title") {
             Column(Modifier.callItem()) {
                 Text(heading, Modifier.pageTitle(), style = MaterialTheme.typography.headlineMedium)
@@ -347,7 +357,7 @@ internal fun PreparingCall(
                         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                     )
                     topics?.personal?.let { last ->
-                        TopicRow(last.title, R.drawable.ic_edit) {
+                        TopicRow(last.title) {
                             exits.replace(AppRoute.Call("personal", topics.goalId.toString(), scenarioId = last.scenarioId.toString()))
                         }
                     }
@@ -360,7 +370,7 @@ internal fun PreparingCall(
                         Column(Modifier.dividedRows()) {
                             units.forEachIndexed { index, unit ->
                                 if (index > 0) HorizontalDivider()
-                                TopicRow(unit.title, R.drawable.ic_call) {
+                                TopicRow(unit.title) {
                                     exits.replace(AppRoute.Call("practice", topics.goalId.toString(), unit.chapterId.toString()))
                                 }
                             }
@@ -369,7 +379,7 @@ internal fun PreparingCall(
                 }
             }
         } else {
-            unwrittenCall(model.source.kind, page)
+            item("about") { AboutCall(model.source.kind, mock, Modifier.callItem()) }
         }
     }
 }
@@ -377,47 +387,28 @@ internal fun PreparingCall(
 @Composable
 private fun TopicRow(
     title: String,
-    @DrawableRes icon: Int,
     onClick: () -> Unit,
 ) {
     ListRow(
         headline = { Text(title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leading = { MarkIcon(icon) },
         onClick = onClick,
     )
 }
 
-private fun LazyListScope.unwrittenCall(
+@Composable
+private fun AboutCall(
     kind: CallPreparation.Kind,
-    page: CallPage?,
+    mock: SpeakingMockExam?,
+    modifier: Modifier = Modifier,
 ) {
-    val topics = page?.topics.orEmpty()
-    when (kind) {
-        CallPreparation.Kind.PRACTICE -> {
-            item("description") {
-                Text(
-                    stringResource(R.string.conversation_about_unit),
-                    Modifier.callItem(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    val line =
+        when {
+            mock != null -> speakingMockLine(mock)
+            kind == CallPreparation.Kind.PRACTICE -> stringResource(R.string.conversation_about_unit)
+            else -> return
         }
-
-        CallPreparation.Kind.SPEAKING_MOCK, CallPreparation.Kind.EXAM_SPEAKING -> {
-            if (topics.isEmpty()) return
-            item("topics") {
-                Column(Modifier.callItem()) {
-                    val activity = page?.activity
-                    val labels = if (activity == null) topics else listOf(taskActivity(activity, topics.first()))
-                    SectionHeader(stringResource(R.string.conversation_practice_topics))
-                    labels.forEach { ChecklistRow(AnnotatedString(it), done = false) }
-                }
-            }
-        }
-
-        else -> {}
-    }
+    Text(line, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -434,6 +425,9 @@ private fun CallWait(
         }
     }
 }
+
+/** Null for an exam newer than the build. */
+internal fun CallPage.knownMock() = mock.takeUnless { it == SpeakingMockExam.UNKNOWN_DEFAULT_OPEN_API }
 
 private val CallPreparation.isChoosing get() = kind == CallPreparation.Kind.PERSONAL && scenarioId == null
 

@@ -2,12 +2,8 @@ package com.zoonk.android.feature.missions
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.R
 import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.session.blockTitle
@@ -15,7 +11,6 @@ import com.zoonk.android.feature.speaking.SpeakingPaperSection
 import com.zoonk.android.feature.wait.icon
 import com.zoonk.android.feature.writing.WrittenStandingLine
 import com.zoonk.android.ui.testing.ShownWords
-import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.OnboardingStepOpens
 import com.zoonk.api.models.ReadyLesson
@@ -51,11 +46,11 @@ class SharedScreensUnknownValuesTest {
     }
 
     @Test
-    fun aSpeakingTaskShowsAlikeInANewModeOrOnNewMaterialAndNamesNoPartnerItDoesNotKnow() {
+    fun aSpeakingTaskIsListedAlikeInANewModeOrOnNewMaterial() {
         val shown = ShownWords(compose)
 
         fun words(task: SpeakingPaperTask) =
-            shown.of(then = { compose.onAllNodes(hasClickAction()).onFirst().performClick() }) {
+            shown.of {
                 val paper = knownValue<SpeakingPaper>("SpeakingPaper.level").copy(tasks = listOf(task))
                 SpeakingPaperSection(paper, UUID(0, 1), open = {}, openWeb = {})
             }
@@ -63,11 +58,6 @@ class SharedScreensUnknownValuesTest {
         val known = words(knownValue("SpeakingPaperTask.role"))
         assertEquals(known, words(unknownValue("SpeakingPaperTask.mode")))
         assertEquals(known, words(unknownValue("SpeakingPaperTask.stimulus")))
-
-        val newRole = words(unknownValue("SpeakingPaperTask.role"))
-        val roles = listOf(appString(R.string.conversation_role_examiner_label), appString(R.string.conversation_role_partner_label))
-        assertTrue(known.any { it in roles })
-        assertEquals(known.filterNot { it in roles }, newRole)
     }
 
     @Test

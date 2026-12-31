@@ -167,7 +167,7 @@ private fun stepIcon(key: String): Int =
         "chapterTest" -> LearnKind.Test.icon
         "languageGoal" -> R.drawable.ic_translate
         "call" -> LearnKind.Conversation.icon
-        "pronunciation" -> R.drawable.ic_mic
+        "pronunciation" -> R.drawable.ic_graphic_eq
         "examGoal" -> R.drawable.ic_school
         "focus" -> R.drawable.ic_my_location
         "mock" -> LearnKind.Mock.icon

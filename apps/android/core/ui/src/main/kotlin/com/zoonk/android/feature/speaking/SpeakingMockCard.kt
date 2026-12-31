@@ -33,7 +33,7 @@ fun SpeakingMockCard(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(speakingMockTitle(exam), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(if (exam == SpeakingMockExam.TOEFL) R.string.speaking_mock_toefl else R.string.speaking_mock_ielts),
+                    speakingMockLine(exam),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -53,3 +53,7 @@ fun SpeakingMockCard(
 @Composable
 fun speakingMockTitle(exam: SpeakingMockExam): String =
     stringResource(if (exam == SpeakingMockExam.TOEFL) R.string.conversation_toefl_mock else R.string.conversation_ielts_mock)
+
+@Composable
+fun speakingMockLine(exam: SpeakingMockExam): String =
+    stringResource(if (exam == SpeakingMockExam.TOEFL) R.string.speaking_mock_toefl else R.string.speaking_mock_ielts)

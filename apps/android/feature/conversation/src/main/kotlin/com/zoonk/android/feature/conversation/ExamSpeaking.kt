@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonTitle
-import com.zoonk.android.feature.speaking.RoleMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.TextButton
@@ -54,8 +54,14 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 @Composable
-fun examTaskTitle(task: ExamSpeakingTask) =
-    stringResource(R.string.conversation_exam_task_title, task.title, task.number.toString(), task.taskCount.toString())
+fun examTaskTitle(task: ExamSpeakingTask) = examTaskTitle(task.title, task.number, task.taskCount)
+
+@Composable
+internal fun examTaskTitle(
+    exam: String,
+    number: Long,
+    count: Long,
+) = stringResource(R.string.conversation_exam_task_title, exam, number.toString(), count.toString())
 
 @Composable
 internal fun standingText(
@@ -180,10 +186,9 @@ internal fun ExamTaskIntro(
     prepStartedAt: Long?,
     onStartPrep: () -> Unit,
     onClose: () -> Unit,
+    lastTry: LazyListScope.() -> Unit,
     actions: @Composable () -> Unit,
 ) {
-    val partner = task.task.role == SpeakingTask.Role.PARTNER
-    val name = conversation.character.name
     val card: @Composable () -> Unit = { SpeakingCardView(task.card, conversation.targetLanguage) }
 
     CallFrame(
@@ -194,22 +199,26 @@ internal fun ExamTaskIntro(
         barUnderAside = true,
     ) { beside ->
         item(key = "header") {
-            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(taskMinutes(task.task.minutes.min, task.task.minutes.max), style = MaterialTheme.typography.labelLarge)
-                Text(
-                    taskActivity(task.task.activity, task.task.name),
-                    Modifier.semantics {
-                        heading()
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-            }
+            Text(
+                taskActivity(task.task.activity, task.task.name),
+                Modifier.callItem().semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+            )
         }
-        item(key = "character") { CharacterRow(name, taskRoleNoun(task.task.role), Modifier.callItem()) { RoleMark(partner) } }
+        item(key = "character") {
+            TaskPerson(
+                name = conversation.character.name,
+                detail = taskRoleNoun(task.task.role),
+                isPartner = task.task.role == SpeakingTask.Role.PARTNER,
+                minutes = taskMinutes(task.task.minutes.min, task.task.minutes.max),
+                modifier = Modifier.callItem(),
+            )
+        }
         if (task.task.prepMinutes > 0) {
             item(key = "prep") { PrepClock(task, prepStartedAt, onStartPrep, Modifier.callItem()) }
         }
         if (!beside) item(key = "card") { Column(Modifier.callItem()) { card() } }
+        lastTry()
     }
 }
 

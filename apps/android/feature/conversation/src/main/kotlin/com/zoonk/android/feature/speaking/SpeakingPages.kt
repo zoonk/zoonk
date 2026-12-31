@@ -38,7 +38,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.bleed
@@ -195,7 +194,6 @@ private fun PastRow(
     ListRow(
         headline = { Text(call.title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leading = { MarkIcon(R.drawable.ic_check_circle) },
         supporting = { Text(listOf(call.character, formatDate(date, currentLocale())).factsLine()) },
         meta = { CallScore(call) },
         onClick = { open(AppRoute.Conversation(call.conversationId.toString())) },

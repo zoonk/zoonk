@@ -260,6 +260,7 @@ private fun CoverWords(
         modifier = Modifier.semantics { heading() },
         style = if (isCard) MaterialTheme.typography.headlineSmall else MaterialTheme.zoonkType.sheetTitle,
     )
+    if (cover.line.isEmpty()) return
     Text(
         cover.line,
         Modifier.fillMaxWidth().padding(top = if (isCard) 8.dp else 4.dp),

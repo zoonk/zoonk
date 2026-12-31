@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="speaking_section">Speaking</string>
     <string name="speaking_gate">Speaking practice needs a subscription</string>
     <string name="speaking_official_format">Official format</string>
     <!-- [open-action] Opens what the row or card shows. -->
     <string name="speaking_open">Open</string>
-    <string name="speaking_last_result">Last result</string>
     <string name="speaking_last_none">Last try: no estimate</string>
     <string name="speaking_last_at">Last try: at %3$s on %1$s of %2$s criteria</string>
     <string name="speaking_last_near">Last try: near %3$s on %1$s of %2$s criteria</string>

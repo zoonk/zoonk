@@ -71,10 +71,12 @@ interface ConversationExits {
 }
 
 /** Another call in this one's place, so leaving it leads where this one was opened from. */
-internal fun ConversationExits.replace(route: AppRoute.Call) {
+internal fun ConversationExits.replace(route: AppRoute) {
     close()
     open(route)
 }
+
+internal fun ConversationExits.openResult(conversationId: UUID) = replace(AppRoute.Conversation(conversationId.toString()))
 
 @Composable
 internal fun rememberConversationExits(navigator: AppNavigator): ConversationExits =
@@ -364,7 +366,15 @@ private fun Conversation(
             }
             if (examTask != null) {
                 val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
-                ExamTaskIntro(conversation, examTask, prepStartedAt, model::startPrep, exits::close, actions = action)
+                ExamTaskIntro(
+                    conversation,
+                    examTask,
+                    prepStartedAt,
+                    model::startPrep,
+                    exits::close,
+                    lastTry = { preview?.speakingTask?.let { lastTry(it, exits::openResult) } },
+                    actions = action,
+                )
             } else {
                 CallIntro(intro, onClose = exits::close, actions = action, objectives = conversation.objectives)
             }
