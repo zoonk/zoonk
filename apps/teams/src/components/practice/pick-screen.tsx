@@ -1,35 +1,30 @@
 "use client";
 
+import { PracticeFace } from "@/components/look/practice-face";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type seeWhatToShow } from "@zoonk/core/practice/asked-to-show";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSubtitle } from "@zoonk/learn/_components/page";
+import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { ENDED } from "./how-ended";
 
 type Picks = z.output<typeof seeWhatToShow.output>;
 
 function RunRow({
   company,
-  run: { endedAt, how, name, runId },
+  run: { endedAt, how, person, runId },
 }: {
   company: string;
   run: Picks["runs"][number];
 }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
-  const first = getFirstName(name);
+  const first = getFirstName(person.name);
 
   const ended = {
     agreed: t({
@@ -57,15 +52,13 @@ function RunRow({
   }[how];
 
   return (
-    <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
-      <ListRowLeading>
-        <PersonAvatar person={{ name }} />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{ended}</ListRowTitle>
-        <ListRowDescription>{formatDate(endedAt, "row")}</ListRowDescription>
-      </ListRowContent>
-    </ListRowLink>
+    <PictureRow
+      art={<PracticeFace mood={ENDED[how]} person={person} size="100cqw" />}
+      open={{ href: getCompanyPath(company, `/practice/run/${runId}/show`) }}
+      title={ended}
+    >
+      {formatDate(endedAt, "row")}
+    </PictureRow>
   );
 }
 
@@ -74,7 +67,7 @@ export function PickScreen({ company, runs, title, to }: Picks & { company: stri
   const name = getFirstName(to);
 
   return (
-    <TaskFrame exitHref={getCompanyPath(company, "")} headerTitle={title}>
+    <TaskFrame exitHref={getCompanyPath(company)} headerTitle={title}>
       <header>
         <h1 className="text-title text-balance">
           {t({

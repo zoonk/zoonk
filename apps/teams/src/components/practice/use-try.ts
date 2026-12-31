@@ -3,37 +3,22 @@
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { useChange } from "@/components/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
-import { getFirstName } from "@zoonk/utils/first-name";
-import { MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { holdMicrophone, releaseMicrophone } from "./held-call";
 import { trySituationAction } from "./try-actions";
 
-/** Nobody else sees it, and it counts for nothing. */
-export function TryButton({
-  byPhone,
-  company,
-  person,
-  situationId,
-}: {
-  byPhone: boolean;
-  company: string;
-  person: string;
-  situationId: string;
-}) {
+/** Whoever writes one talks to them first. Nobody else sees it, and it counts for nothing. */
+export function useTry({ company, situationId }: { company: string; situationId: string }) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const { limitFull, paused, tooMany } = useCourseRefusals();
   const router = useRouter();
 
-  async function talk() {
-    if (byPhone) {
+  async function talk(channel: "chat" | "phone") {
+    if (channel === "phone") {
       await holdMicrophone();
     }
-
-    const channel = byPhone ? "phone" : "chat";
 
     const start = async () => {
       const { data: tried } = await safeAsync(() =>
@@ -59,18 +44,5 @@ export function TryButton({
     });
   }
 
-  return (
-    <Button
-      busy={pending}
-      icon={byPhone ? <PhoneIcon aria-hidden="true" /> : <MessageCircleIcon aria-hidden="true" />}
-      onClick={() => void talk()}
-      variant="outline"
-    >
-      {t({
-        description: "A button. Starts a call or a chat with an invented person, such as Diane.",
-        message: "Talk to {name}",
-        values: { name: getFirstName(person) },
-      })}
-    </Button>
-  );
+  return { isBusy: pending, talk: (channel: "chat" | "phone") => void talk(channel) };
 }

@@ -48,6 +48,14 @@ export function Give({
           message: "Give it to…",
         });
 
+  if (isMain && size) {
+    return (
+      <Button busy={busy} disabled={disabled} onClick={press} size={size}>
+        {words}
+      </Button>
+    );
+  }
+
   return isMain ? (
     <EnterButton busy={busy} disabled={disabled} onClick={press}>
       {words}

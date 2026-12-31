@@ -1,4 +1,5 @@
 import { getGround } from "@zoonk/learn/_components/ground";
+import { type FaceState } from "@zoonk/learn/_components/person-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { type FaceLook } from "./face/face-look";
@@ -38,6 +39,7 @@ export function PracticeCard({
   open,
   person,
   says,
+  state,
   who,
 }: {
   /** One small thing beside who they are, such as a `PeopleMeter`. */
@@ -48,6 +50,7 @@ export function PracticeCard({
   person: DrawnPerson;
   /** Without quotation marks. */
   says: string;
+  state?: FaceState;
   /** Their name and what they are to whoever practices: "Diane, a customer". */
   who: string;
 }) {
@@ -66,6 +69,7 @@ export function PracticeCard({
           mood={mood}
           person={person}
           size="var(--practice-face)"
+          state={state}
         />
         <span className="text-muted-foreground col-start-2 row-start-3 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs @xl/practice:col-start-1 @xl/practice:mt-3 @xl/practice:justify-center">
           {who}

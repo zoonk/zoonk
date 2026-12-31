@@ -1,24 +1,129 @@
 "use client";
 
+import { MoreMenu } from "@/components/more-menu";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getLessonPath } from "@/lib/learn-paths";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
-import { Button } from "@zoonk/ui/components/button";
-import { Trash2Icon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { ComesBackRow, LessonRow, ShowRow } from "./after-rows";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { getFirstName } from "@zoonk/utils/first-name";
 import {
-  deleteAction,
-  dropLineAction,
-  goBackAction,
-  startCallAction,
-  startChatAction,
-} from "./practice-actions";
+  BookOpenIcon,
+  FlameIcon,
+  MessagesSquareIcon,
+  RotateCcwIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { deleteAction, dropLineAction } from "./practice-actions";
 import { PracticeResult } from "./practice-result";
-import { trySituationAction } from "./try-actions";
+import { useAgain } from "./use-again";
 import { usePracticeAction } from "./use-practice-action";
-import { useStartCall } from "./use-start-call";
+import { WholeTalk, useWholeTalkWords } from "./whole-talk";
+
+/** A try is nobody's to see, and with nothing said there's nothing to show. */
+function canShow({ lines, tryOf }: SeenPractice): boolean {
+  return !tryOf && lines.some(({ side }) => side === "person");
+}
+
+function useShowWords(whoAsked: string | null): string {
+  const t = useExtracted();
+
+  return whoAsked
+    ? t({
+        description:
+          "Shows this practice to whoever asked to see one. {name} is that colleague, such as Leo.",
+        message: "Show {name}",
+        values: { name: getFirstName(whoAsked) },
+      })
+    : t({
+        description: "Shows one practice to a colleague somebody picks next.",
+        message: "Show it to somebody",
+      });
+}
+
+/** What few people come for after a practice. */
+function EndMenu({
+  again,
+  company,
+  end,
+  isAsked,
+  moment,
+  onRead,
+  practice,
+  runId,
+  showHref,
+  startOver,
+}: {
+  again: ReturnType<typeof useAgain>;
+  company: string;
+  end: PracticeEnd;
+  /** Showing it is a button already. */
+  isAsked: boolean;
+  /** Where it turned, which is what trying again goes back to. */
+  moment: number | undefined;
+  onRead: () => void;
+  practice: SeenPractice;
+  runId: string;
+  showHref: string;
+  startOver: string;
+}) {
+  const t = useExtracted();
+  const remove = usePracticeAction();
+  const wholeTalk = useWholeTalkWords(practice.channel === "phone");
+  const showWords = useShowWords(practice.whoAsked);
+  const isWon = end.how === "agreed";
+
+  return (
+    <MoreMenu busy={remove.isBusy}>
+      {canShow(practice) && !isAsked && (
+        <DropdownMenuItem render={<LearnLink href={showHref} />}>
+          <SendIcon aria-hidden="true" />
+          {showWords}
+        </DropdownMenuItem>
+      )}
+      {practice.lines.length > 0 && (
+        <DropdownMenuItem onClick={onRead}>
+          <MessagesSquareIcon aria-hidden="true" />
+          {wholeTalk}
+        </DropdownMenuItem>
+      )}
+      {end.review?.lessons.map(({ givenId, lessonId, title }) => (
+        <DropdownMenuItem
+          key={lessonId}
+          render={<LearnLink href={getLessonPath({ company, givenId, lessonId })} />}
+        >
+          <BookOpenIcon aria-hidden="true" />
+          {title}
+        </DropdownMenuItem>
+      ))}
+      {isAsked && (
+        <DropdownMenuItem disabled={again.isBusy} onClick={() => again.start(true)}>
+          <FlameIcon aria-hidden="true" />
+          {startOver}
+        </DropdownMenuItem>
+      )}
+      {!isWon && moment !== undefined && (
+        <DropdownMenuItem disabled={again.isBusy} onClick={() => again.start(practice.isHard)}>
+          <RotateCcwIcon aria-hidden="true" />
+          {startOver}
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem
+        onClick={() => remove.run(() => deleteAction({ company, runId }))}
+        variant="destructive"
+      >
+        <Trash2Icon aria-hidden="true" />
+        {t("Delete this practice")}
+      </DropdownMenuItem>
+    </MoreMenu>
+  );
+}
 
 export function PracticeEndScreen({
   company,
@@ -28,7 +133,6 @@ export function PracticeEndScreen({
   onReview,
   practice,
   runId,
-  title,
 }: {
   company: string;
   end: PracticeEnd;
@@ -37,133 +141,104 @@ export function PracticeEndScreen({
   onReview: () => void;
   practice: SeenPractice;
   runId: string;
-  title: string;
 }) {
   const t = useExtracted();
-  const { channel, comesBack, isHard, lines, situationId, tryOf, whoAsked, workId } = practice;
-  const isCall = channel === "phone";
-  const byChat = usePracticeAction();
-  const byPhone = useStartCall();
-  const again = isCall ? byPhone : byChat;
-  const backByChat = usePracticeAction();
-  const backByPhone = useStartCall();
-  const back = isCall ? backByPhone : backByChat;
+  const { isHard, lines, tryOf, whoAsked } = practice;
+  const [isReading, setIsReading] = useState(false);
+  const again = useAgain({ company, practice, runId });
   const drop = usePracticeAction();
-  const remove = usePracticeAction();
+  const showWords = useShowWords(whoAsked);
   const isWon = end.how === "agreed";
+  const showHref = getCompanyPath(company, `/practice/run/${runId}/show`);
+  const isAsked = isWon && canShow(practice) && whoAsked !== null;
+
   // Gone with its words after thirty days, and there's nothing left to go back into.
   const moment = lines.find(({ position }) => position === end.review?.moment)?.position;
 
-  const first = lines.find(({ side }) => side === "person")?.position;
+  const done = t({ description: "[button] Leaves a finished screen.", message: "Done" });
 
-  const toNote = (): string => {
-    if (tryOf) {
-      return t({
-        description: "After whoever writes a conversation tried it themselves.",
-        message: "Only a try. Nobody else sees it",
-      });
-    }
+  const harder = t({
+    description:
+      "A button after a practice that went well: the same conversation again, with somebody more upset.",
+    message: "Harder",
+  });
 
-    return end.counts
-      ? t({
-          description: "After a practice: nobody else sees the result.",
-          message: "Only you see how it went",
-        })
-      : t({
-          description: "After a practice somebody left too soon for it to be done.",
-          message: "Too short to count. Only you see how it went",
-        });
-  };
-
-  // One of their own has no page to start from, so it goes back to its first line.
-  const startAgain = (hard: boolean) =>
-    again.run(async () => {
-      if (situationId) {
-        const start = isCall ? startCallAction : startChatAction;
-        return start({ company, isHard: hard, situationId, workId });
-      }
-
-      if (tryOf) {
-        const tried = await trySituationAction({
-          channel: isCall ? "phone" : "chat",
-          company,
-          isHard: hard,
-          situationId: tryOf,
-        });
-
-        return tried.status === "ready" ? tried.data : ({ isFailed: true } as const);
-      }
-
-      return first === undefined
-        ? ({ isFailed: true } as const)
-        : goBackAction({ company, position: first, runId });
-    });
+  const startOver = again.canBeHarder && isWon ? harder : t("Start again");
 
   return (
     <TaskFrame
       exitHref={exitHref}
       footer={
         <TaskActions>
-          <Button busy={again.isBusy} onClick={() => startAgain(isWon || isHard)} variant="outline">
-            {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
-          </Button>
-          {isWon || moment === undefined ? (
-            <TaskMainLink href={exitHref}>
-              {t({ description: "[button] Leaves a finished screen.", message: "Done" })}
-            </TaskMainLink>
+          {isAsked && (
+            <LearnLink className={buttonVariants({ variant: "outline" })} href={showHref}>
+              {showWords}
+            </LearnLink>
+          )}
+          {isWon && !isAsked && (
+            <Button busy={again.isBusy} onClick={() => again.start(true)} variant="outline">
+              {startOver}
+            </Button>
+          )}
+          {isWon ? (
+            <TaskMainLink href={exitHref}>{done}</TaskMainLink>
           ) : (
-            <TaskMainButton
-              busy={back.isBusy}
-              onClick={() => back.run(() => goBackAction({ company, position: moment, runId }))}
-            >
-              {t({
-                description:
-                  "A button. Goes back to the moment a practice went wrong, to try again from there.",
-                message: "Go back to it",
-              })}
-            </TaskMainButton>
+            <>
+              <LearnLink className={buttonVariants({ variant: "outline" })} href={exitHref}>
+                {done}
+              </LearnLink>
+              <TaskMainButton
+                busy={again.isBusy}
+                onClick={() => (moment === undefined ? again.start(isHard) : again.goBack(moment))}
+              >
+                {t("Try again")}
+              </TaskMainButton>
+            </>
           )}
         </TaskActions>
       }
-      headerTitle={title}
+      headerEnd={
+        <EndMenu
+          again={again}
+          company={company}
+          end={end}
+          isAsked={isAsked}
+          moment={moment}
+          onRead={() => setIsReading(true)}
+          practice={practice}
+          runId={runId}
+          showHref={showHref}
+          startOver={startOver}
+        />
+      }
     >
-      <PracticeResult
-        drop={{
-          isBusy: drop.isBusy,
-          onDrop: (position) =>
-            drop.run(async () => {
-              const failed = await dropLineAction({ company, position, runId });
-              onReview();
-              return failed;
-            }),
-        }}
-        end={end}
-        isReviewing={isReviewing}
-        note={toNote()}
-        onReview={onReview}
-        practice={practice}
-      >
-        <ListGroup>
-          {end.review?.lessons.map((lesson) => (
-            <LessonRow company={company} key={lesson.lessonId} lesson={lesson} />
-          ))}
-          {comesBack && <ComesBackRow byPhone={isCall} {...comesBack} />}
-          {!tryOf && lines.some(({ side }) => side === "person") && (
-            <ShowRow company={company} runId={runId} whoAsked={whoAsked} />
-          )}
-        </ListGroup>
+      <PracticeResult end={end} isReviewing={isReviewing} onReview={onReview} practice={practice}>
+        {!end.counts && !tryOf && (
+          <p className="text-muted-foreground text-sm">
+            {t({
+              description:
+                "After a practice somebody left too soon for the company to count it as done.",
+              message: "Too short to count",
+            })}
+          </p>
+        )}
       </PracticeResult>
-
-      <Button
-        busy={remove.isBusy}
-        className="text-muted-foreground self-start"
-        edge="start"
-        icon={<Trash2Icon aria-hidden="true" />}
-        onClick={() => remove.run(() => deleteAction({ company, runId }))}
-        variant="ghost"
-      >
-        {t("Delete this practice")}
-      </Button>
+      {isReading && (
+        <WholeTalk
+          drop={{
+            isBusy: drop.isBusy,
+            onDrop: (position) =>
+              drop.run(async () => {
+                const failed = await dropLineAction({ company, position, runId });
+                onReview();
+                return failed;
+              }),
+          }}
+          end={end}
+          onClose={() => setIsReading(false)}
+          practice={practice}
+        />
+      )}
     </TaskFrame>
   );
 }

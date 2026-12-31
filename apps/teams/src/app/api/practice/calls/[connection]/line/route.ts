@@ -21,8 +21,8 @@ async function toAnswer({
     return null;
   }
 
-  const { danger, goalsDone, goOn, leaves, note } = heard.data;
-  return { goOn, goalsDone, isDanger: danger !== null, leaves, note };
+  const { danger, goOn, leaves, mood, note } = heard.data;
+  return { goOn, isDanger: danger !== null, leaves, mood, note };
 }
 
 type Context = RouteContext<"/api/practice/calls/[connection]/line">;

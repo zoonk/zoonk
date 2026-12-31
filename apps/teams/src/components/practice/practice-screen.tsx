@@ -85,7 +85,6 @@ export function PracticeScreen({
       onReview={askForReview}
       practice={practice}
       runId={runId}
-      title={practice.title}
     />
   );
 }

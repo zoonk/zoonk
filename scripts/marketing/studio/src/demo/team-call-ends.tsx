@@ -5,14 +5,13 @@ import { PracticeEndScreen } from "@/components/practice/practice-end";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { DemoHost } from "./demo-host";
-import { ADDRESS, TODAY, toId } from "./team-day";
+import { DIANE, HELEN } from "./team-calls";
+import { ADDRESS, toId } from "./team-day";
 import { useHotelGoals, useSofaGoals } from "./team-goals";
 import { useBillCurrency } from "./team-local";
 
 type ResultProps = ComponentProps<typeof PracticeEndScreen>;
 type Side = ResultProps["practice"]["lines"][number]["side"];
-
-const COMES_BACK = "2027-01-11";
 
 const ignore = () => null;
 
@@ -22,7 +21,7 @@ function CallEnd({
   lead,
   lesson,
   met,
-  name,
+  person,
   review,
   said,
   title,
@@ -32,7 +31,7 @@ function CallEnd({
   lead: string;
   lesson: string;
   met: readonly boolean[];
-  name: string;
+  person: ResultProps["practice"]["person"];
   review: { note: string; title: string; tryThis: string };
   said: readonly { side: Side; words: string }[];
   title: string;
@@ -67,7 +66,6 @@ function CallEnd({
         practice={{
           channel: "phone",
           code: null,
-          comesBack: { day: new Date(COMES_BACK), today: new Date(TODAY) },
           courseId: null,
           end: null,
           goals: [...goals],
@@ -75,9 +73,10 @@ function CallEnd({
           isHard: false,
           language: "en",
           lines,
+          mood: how === "agreed" ? "warm" : "gone",
           offer: "",
           partner: null,
-          person: { about: "", name, relation: "" },
+          person,
           side: null,
           situationId: toId(1),
           story: "",
@@ -87,7 +86,6 @@ function CallEnd({
           workId: null,
         }}
         runId={toId(3)}
-        title={title}
       />
     </DemoHost>
   );
@@ -103,7 +101,7 @@ export function SofaCallEnd() {
       lead="Leo Martins"
       lesson={t("Say no and still help")}
       met={[false, true, false]}
-      name="Diane Foster"
+      person={DIANE}
       review={{
         note: t("She was telling you there’s a date. Nobody asked which one."),
         title: "",
@@ -132,7 +130,7 @@ export function HotelCallEnd() {
       lead="Sam Okafor"
       lesson={t("Say your price and wait")}
       met={[true, false, true]}
-      name="Helen Marsh"
+      person={HELEN}
       review={{
         note: t("She didn’t say no. Your price fell {amount} anyway.", {
           amount: money(HOTEL_DEAL.fell),

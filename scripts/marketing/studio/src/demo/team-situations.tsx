@@ -3,22 +3,20 @@
 import { AnswererPart } from "@/components/practice/colleague-parts";
 import { GiveSituation } from "@/components/practice/give-situation";
 import { JoinColleague } from "@/components/practice/join-screens";
+import { PersonCard, PersonColumns, PersonFacts } from "@/components/practice/person-card";
+import { WrittenFacts } from "@/components/practice/person-facts";
 import { QuietLine } from "@/components/practice/practice-parts";
-import { SituationEditor } from "@/components/practice/situation-editor";
-import { TryButton } from "@/components/practice/try-button";
+import { WhoTried } from "@/components/practice/who-tried";
 import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DemoHost } from "./demo-host";
+import { DIANE } from "./team-calls";
 import { ADDRESS, TODAY, toId } from "./team-day";
 import { TeamChildPage } from "./team-frame";
 import { useSofaGoals } from "./team-goals";
-import { useBillCurrency } from "./team-local";
-import { MAYA, NINA } from "./team-people";
-
-const CUSTOMER = "Diane Foster";
+import { LEO, MAYA, NINA } from "./team-people";
 
 const ignore = () => null;
 
@@ -37,65 +35,56 @@ export function SituationPage() {
   const t = useExtracted("teamDemo");
   const { hides, limit, wants } = useDiane();
   const title = t("The sofa arrived torn");
-  const today = new Date(TODAY);
+  const says = t("Your driver just left me a sofa with a ripped corner.");
 
   return (
     <TeamChildPage
       at="practice"
       back={t("Practice")}
-      bar={
-        <BottomBar>
-          <BottomBarActions>
-            <TryButton byPhone company={ADDRESS} person={CUSTOMER} situationId={toId(1)} />
-            <GiveSituation
-              company={ADDRESS}
-              isMain
-              situation={{ id: toId(1), title }}
-              today={today}
-            />
-          </BottomBarActions>
-        </BottomBar>
+      actions={
+        <GiveSituation
+          company={ADDRESS}
+          isMain
+          situation={{ id: toId(1), title }}
+          size="bar"
+          today={new Date(TODAY)}
+        />
       }
+      header={false}
       person={MAYA}
       title={title}
     >
-      <SituationEditor
-        company={ADDRESS}
-        situation={{
-          channels: ["phone", "chat"],
-          costs: { callsOn: true, chatsOn: true, currency: useBillCurrency() },
-          id: toId(1),
-          inUse: null,
-          isOpen: true,
-          isTested: true,
-          language: "en",
-          page: {
-            goals: useSofaGoals(),
-            needsAsking: true,
-            offer: t("A new one in ten days, or the one on display by Friday. She pays nothing."),
-            opening: t("Ten days. No. No, that doesn’t work."),
-            person: {
-              about: t("in a hurry, not rude"),
-              age: 58,
-              gender: "woman",
-              name: CUSTOMER,
-              relation: "",
-            },
-            secrets: [{ cues: [], hides, limit }],
-            starts: "annoyed",
-            story: t("Her sofa came this morning with a ripped corner."),
-            title,
-            wants,
-            worse: [
-              t("“Unfortunately”"),
-              t("A second sorry with nothing after it"),
-              t("Being asked for the order number again"),
-            ],
-          },
-          test: null,
-          today,
-        }}
-      />
+      <PersonColumns>
+        <PersonCard person={{ ...DIANE, relation: t("a customer") }} says={says} />
+        <PersonFacts>
+          <WhoTried
+            company={ADDRESS}
+            done={1}
+            given={2}
+            people={[LEO, NINA].map(({ name }, index) => ({
+              id: toId(index + 1),
+              isDone: index === 1,
+              look: { drawnFace: index === 0 ? "clover" : "brook", photo: null },
+              name,
+            }))}
+          />
+          <WrittenFacts
+            page={{
+              goals: useSofaGoals(),
+              needsAsking: true,
+              offer: t("A new one in ten days, or the one on display by Friday. She pays nothing."),
+              opening: says,
+              person: DIANE,
+              secrets: [{ cues: [], hides, limit }],
+              starts: "annoyed",
+              story: t("Her sofa came this morning with a ripped corner."),
+              title,
+              wants,
+              worse: [],
+            }}
+          />
+        </PersonFacts>
+      </PersonColumns>
     </TeamChildPage>
   );
 }
@@ -127,20 +116,12 @@ export function OwnSituation() {
 }
 
 export function ColleaguePlays() {
-  const t = useExtracted("teamDemo");
-
   return (
     <DemoHost fullScreen>
       <JoinColleague
         code=""
         company={ADDRESS}
-        invite={{
-          by: NINA.name,
-          part: useDiane(),
-          person: CUSTOMER,
-          side: "play",
-          title: t("The sofa arrived torn"),
-        }}
+        invite={{ by: NINA.name, part: useDiane(), person: DIANE, side: "play" }}
       />
     </DemoHost>
   );
@@ -160,9 +141,8 @@ export function ColleagueAnswers() {
           offer: t(
             "A new one takes ten days. The shop has the same one on display, and a driver free on Friday.",
           ),
-          person: { name: CUSTOMER },
+          person: DIANE,
           story: t("Her sofa came this morning with a ripped corner."),
-          title: t("The sofa arrived torn"),
         }}
       />
     </DemoHost>

@@ -22,15 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Make({ params }: Props) {
   const { company } = await params;
-  const { status } = await getSituations(company);
+  const found = await getSituations(company);
 
-  if (status !== "ready") {
+  if (found.status !== "ready") {
     return missing();
   }
 
   return (
     <FreshVisit>
-      <MakeScreen company={company} />
+      <MakeScreen company={company} currency={found.data.costs.currency} />
     </FreshVisit>
   );
 }

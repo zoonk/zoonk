@@ -418,9 +418,7 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
 
   await expect(writer).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
 
-  await expect(
-    writer.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
-  ).toBeVisible();
+  await expect(writer.getByRole("heading", { level: 1, name: "Diane" })).toBeVisible();
 
   await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
 });
