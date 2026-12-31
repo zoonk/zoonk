@@ -36,7 +36,7 @@ export function PlanlessHeader({
 const SETUP_TITLE_ID = "goal-setup-title";
 const SETUP_TITLE_CLASS = "text-reading font-medium";
 
-/** A plan's lessons in order, still to come: what All stages holds once setup is done. */
+/** A plan's lessons in order, still to come: what Full plan holds once setup is done. */
 const COMING_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "later" },
   { kind: "lesson", state: "later" },

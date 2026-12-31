@@ -204,7 +204,7 @@ export function StepsFlow({
   };
 
   const required = state.view.required.includes(state.current);
-  // One goal has one name: the one the choice, Learn and All stages show.
+  // One goal has one name: the one the choice, Learn and Full plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const asksProfile = isProfileQuestion(state.current);

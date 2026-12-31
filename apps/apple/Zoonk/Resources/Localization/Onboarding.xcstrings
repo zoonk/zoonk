@@ -1326,7 +1326,7 @@
     "Each position has its own exam, so I need yours to build your plan." : {
       "comment" : "The buddy, under the question of which position a civil service exam is for"
     },
-    "Pause one in All stages to start another." : {
+    "Pause a goal in its full plan to start another." : {
       "comment" : "Pausing a goal keeps its progress"
     },
     "%@ done" : {

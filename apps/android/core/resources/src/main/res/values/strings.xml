@@ -4,7 +4,7 @@
     <string name="navigation_learn">Learn</string>
     <!-- [noun] The tab with practice activities. -->
     <string name="navigation_practice">Practice</string>
-    <string name="navigation_plan">All stages</string>
+    <string name="navigation_plan">Full plan</string>
     <string name="navigation_buddy">Buddy</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">Search</string>

@@ -55,7 +55,7 @@ type SubjectHrefs = {
   /** A past written answer's page; without it the written part lists no answers. */
   answer?: (attemptId: string) => string;
   back: string;
-  /** The name of the page `back` leads to, when it isn't All stages. */
+  /** The name of the page `back` leads to, when it isn't Full plan. */
   backLabel?: string;
   chapter: (chapterId: string) => string;
   /** An unfinished written task the learner asked for. */
@@ -249,7 +249,7 @@ export function SubjectScreen({
       asideLabel={isModule ? t("About this module") : t("About this subject")}
       bar={
         <LearnPageBar
-          back={{ href: hrefs.back, label: hrefs.backLabel ?? t("All stages") }}
+          back={{ href: hrefs.back, label: hrefs.backLabel ?? t("Full plan") }}
           title={subject.shortName ?? subject.name}
         >
           <ReportProblemMenu

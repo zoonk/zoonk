@@ -160,7 +160,7 @@ function earnedSomething({ beats }: CompletionStory): boolean {
 
 type StopSkip = { goalId: string; scope?: "topic"; stop: Pick<GoalStop, "key" | "kind"> };
 
-/** What a skip took off the path is in All stages' "Skipped", so one tap brings a slip back. */
+/** What a skip took off the path is in Full plan's "Skipped", so one tap brings a slip back. */
 function useOfferUndo() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();

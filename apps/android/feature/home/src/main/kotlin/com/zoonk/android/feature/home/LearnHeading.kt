@@ -55,7 +55,7 @@ internal fun LearnPageHeader(
     }
 }
 
-/** What Learn is on, the stage or a new plan's lesson 1, with "All stages" across from it. */
+/** What Learn is on, the stage or a new plan's lesson 1, with "Full plan" across from it. */
 @Composable
 internal fun LearnHeading(
     title: String?,

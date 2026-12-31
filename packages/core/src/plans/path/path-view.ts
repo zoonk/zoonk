@@ -86,7 +86,7 @@ async function readExamDate(
   };
 }
 
-/** Whether the exam has a notice All stages can open, and the written practice it asks for. */
+/** Whether the exam has a notice Full plan can open, and the written practice it asks for. */
 async function readNoticeFacts(
   { goal, state: { graph, settings } }: PlanContext,
   blueprint: LearnerExamBlueprint | null,

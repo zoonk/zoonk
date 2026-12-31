@@ -189,7 +189,7 @@ test.describe("Course certificates", () => {
     }
   });
 
-  test("leaving All stages during a claim keeps Learn open and the certificate unshown", async ({
+  test("leaving Full plan during a claim keeps Learn open and the certificate unshown", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {

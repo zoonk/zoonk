@@ -42,7 +42,7 @@ async function cachedPlanRow(goalId: string, userId: string) {
       : Promise.resolve(row);
 }
 
-describe("returning to All stages after answering a test question", () => {
+describe("returning to Full plan after answering a test question", () => {
   it("shows the next question of the course test", async () => {
     const user = await userFixture();
 

@@ -26,7 +26,7 @@ function findExplainedLesson(states: readonly ChapterView["lessons"][number]["st
   return next === -1 ? states.findIndex((state) => state !== "done") : next;
 }
 
-/** Every lesson of the chapter, split as All stages counts them, with next selection shared with Learn. */
+/** Every lesson of the chapter, split as Full plan counts them, with next selection shared with Learn. */
 export function buildChapterLessons({
   chapterId,
   connections,

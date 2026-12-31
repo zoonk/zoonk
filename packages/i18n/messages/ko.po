@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "남은 주제"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "전체 계획에서 목표를 일시 중지하거나, 한 번에 더 많이 학습하려면 구독하세요."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "답안 작성 완료"
@@ -1397,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "모의고사 선택하기"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "전체 단계에서 하나를 일시 중지하거나, 한 번에 더 많이 공부하려면 구독해 주세요."
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1979,10 +1979,6 @@ msgstr "사진을 추가하고 있어요…"
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "트릭스터에게 가기"
-
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "보관된 목표는 학습과 모든 단계에서 사라져요. 배운 내용은 진도에 남아 있어요."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"

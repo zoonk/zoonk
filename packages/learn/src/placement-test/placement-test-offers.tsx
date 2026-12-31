@@ -66,7 +66,7 @@ function useCourseCard(offer: CourseTestOffer): TestOfferCard<"test"> {
 type OnboardingWay = { firstLessonTitle: string | null; onFirstLesson: () => void };
 type PlanWay = { onNotNow: () => void };
 
-/** Onboarding offers the test, picked, beside the first lesson; All stages offers it alone. */
+/** Onboarding offers the test, picked, beside the first lesson; Full plan offers it alone. */
 export function CourseOffer({
   failed,
   offer,

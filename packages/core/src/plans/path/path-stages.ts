@@ -7,7 +7,7 @@ export function isPathLesson(item: Pick<PathItem, "kind" | "status">): boolean {
   return LEARN_KINDS.has(item.kind) && item.status !== "skipped";
 }
 
-/** The first thing left to do on a path: what Learn, All stages and Continue all name. */
+/** The first thing left to do on a path: what Learn, Full plan and Continue all name. */
 export function findNextItem<Item extends Pick<PathItem, "status">>(
   items: readonly Item[],
 ): Item | undefined {

@@ -8,7 +8,7 @@ type PlaceLinks = {
 };
 
 /**
- * What a place of the plan opens, on the road and in All stages alike: a number its stage, and the
+ * What a place of the plan opens, on the road and in Full plan alike: a number its stage, and the
  * Trickster his intro, or his result once he was fought. A call opens only while it's next. Null
  * can't be pressed.
  */
