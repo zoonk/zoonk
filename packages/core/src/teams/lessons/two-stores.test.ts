@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import {
   languageLessonFixture,
@@ -16,8 +17,10 @@ import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { updateLessonPlace } from "../../lesson-player/update-lesson-place";
 import { type AnswerPair, answerScreen } from "../_test-utils/answer-screen";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
+import { startPaying } from "../_test-utils/paying-team";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { loadToPlay } from "./_utils/given-content";
+import { answerGiven } from "./answer-given";
 
 const LAST = { atMap: true };
 
@@ -40,6 +43,15 @@ function withoutNotebook(outcome: { result?: object; status: string }) {
 
 async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
   const [world, { lesson }] = await Promise.all([makeTeamsWorld(), create()]);
+  // A line no listed answer matches is read by a model, which the company pays for.
+  await startPaying(world);
+
+  // With a mark to reach, a lesson of only questions is a check, which no model reads.
+  await world.db
+    .update(tables.teamsTrainings)
+    .set({ mark: null })
+    .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
+
   const givenId = world.refunds.workOf("nina");
   const lessonId = lesson.id;
   await writeCourse(world, { lessons: [lesson], trainingId: world.refunds.trainingId });
@@ -64,6 +76,21 @@ async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
   const { runId } = await readOwn();
   const given = playAs(world, "nina", { givenId, lessonId });
 
+  const answerAtWork = async (sent: { answer: object; attemptId: string; stepId: string }) => {
+    const answered = await world.as("nina", () =>
+      answerGiven({
+        company: world.address,
+        sent: { ...sent, givenId, lessonId, round: 1, version: 1 },
+      }),
+    );
+
+    if (answered.status !== "ready") {
+      throw new Error(`Expected an answer, not ${answered.status}`);
+    }
+
+    return answered.data.outcome;
+  };
+
   return {
     answerBoth: async (step: PlayableLibraryStep, side: keyof AnswerPair) => {
       const answer = answerScreen(step)[side];
@@ -77,7 +104,7 @@ async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
 
       const [own, atWork] = await Promise.all([
         world.as("nina", () => checkLessonStep({ input, stepId: step.id })),
-        given.answer({ answer, attemptId, stepId: step.id }),
+        answerAtWork({ answer, attemptId, stepId: step.id }),
       ]);
 
       return { atWork: withoutNotebook(atWork), own: withoutNotebook(own) };
