@@ -137,7 +137,7 @@ export function CoverPicker({
                   name={t("The lesson’s first picture")}
                   onPick={() => pick(OWN_PICTURE)}
                 >
-                  <OwnPicture className="size-13" picture={photo} />
+                  <OwnPicture className="h-full rounded-xl border-0" picture={photo} />
                 </Choice>
               )}
               {drawings ? (
