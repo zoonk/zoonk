@@ -51,6 +51,7 @@ type SchoolDueKind =
   /** A class was planned on an official item nobody has written. */
   | "writeItem"
   /** A lesson of the school's own, from a file one of its teachers brought. */
+  | "writeLanguageLesson"
   | "writeOwnLesson";
 
 /** What a missing child waits on. A worker that dies gives it back sooner than the next minute's look. */

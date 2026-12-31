@@ -1,0 +1,182 @@
+{
+  "lesson": {
+    "answer": {
+      "partner": "Sua nova colega de turma",
+      "turns": [
+        {
+          "cue": "Despeça-se da Emma.",
+          "reply": {
+            "sentence": "Bye, Emma",
+            "translation": "Tchau, Emma",
+            "explanation": "Quando a colega diz “Bye”, você pode responder com “Bye” também.",
+            "alsoRight": [],
+            "distractors": [],
+            "romanization": null
+          },
+          "them": { "text": "Bye, Anna.", "translation": "Tchau, Anna.", "romanization": null }
+        }
+      ]
+    },
+    "conversation": {
+      "partner": "Sua nova colega de turma",
+      "turns": [
+        {
+          "cue": "Você é a Anna. Dê oi e diga seu nome.",
+          "reply": {
+            "sentence": "Hi, I'm Anna",
+            "translation": "Oi, eu sou a Anna",
+            "explanation": "Quando a colega se apresenta, você pode responder com “Hi” e se apresentar também.",
+            "alsoRight": [],
+            "distractors": [],
+            "romanization": null
+          },
+          "them": {
+            "text": "Hi, I'm Emma.",
+            "translation": "Oi, eu sou a Emma.",
+            "romanization": null
+          }
+        },
+        {
+          "cue": "Vocês conversam um pouco. Agora a Emma precisa ir. Despeça-se dela.",
+          "reply": {
+            "sentence": "Bye, Emma",
+            "translation": "Tchau, Emma",
+            "explanation": "Para se despedir, você pode dizer o nome da colega depois de “Bye”.",
+            "alsoRight": [],
+            "distractors": [],
+            "romanization": null
+          },
+          "them": {
+            "text": "I have to go. Bye, Anna.",
+            "translation": "Tenho que ir. Tchau, Anna.",
+            "romanization": null
+          }
+        }
+      ]
+    },
+    "description": "Aprenda a dar oi, dizer seu nome e se despedir de uma colega de turma.",
+    "keyLine": "Hi, I'm Anna",
+    "keyLines": [],
+    "moments": [
+      {
+        "moment": "O sinal toca e Emma vai para outra sala. O que você diz a ela?",
+        "answer": "Bye",
+        "alsoRight": [],
+        "feedback": "“Bye” é o que você diz quando a colega vai embora.",
+        "distractors": []
+      }
+    ],
+    "names": { "learner": "Anna", "other": "Emma", "forms": [] },
+    "passage": null,
+    "patternTable": null,
+    "practice": [],
+    "rewrites": [],
+    "secondConversation": null,
+    "sentences": [
+      {
+        "sentence": "Hi, Emma",
+        "translation": "Oi, Emma",
+        "explanation": "Quando a colega acaba de dizer o nome dela, você pode cumprimentá-la pelo nome.",
+        "alsoRight": [],
+        "distractors": [],
+        "romanization": null,
+        "speakingPrompt": null,
+        "translationDistractors": []
+      },
+      {
+        "sentence": "I'm Anna",
+        "translation": "Eu sou a Anna",
+        "explanation": "O nome vem logo depois de “I'm”, sem uma palavra para o “a” de “a Anna”.",
+        "alsoRight": [],
+        "distractors": [],
+        "romanization": null,
+        "speakingPrompt": null,
+        "translationDistractors": []
+      },
+      {
+        "sentence": "Hi, I'm Anna",
+        "translation": "Oi, eu sou a Anna",
+        "explanation": "Você pode dizer seu nome logo depois de “Hi”, sem esperar que a colega pergunte.",
+        "alsoRight": [],
+        "distractors": [],
+        "romanization": null,
+        "speakingPrompt": null,
+        "translationDistractors": []
+      }
+    ],
+    "tip": {
+      "title": "O que dizer ao chegar e ao sair",
+      "steps": [
+        {
+          "text": "Ao chegar, comece com “Hi”.",
+          "sentence": "Hi, Emma",
+          "translation": "Oi, Emma",
+          "marks": ["Hi"],
+          "mistake": null,
+          "romanization": null
+        },
+        {
+          "text": "Na despedida, use “Bye”.",
+          "sentence": "Bye, Emma",
+          "translation": "Tchau, Emma",
+          "marks": ["Bye"],
+          "mistake": null,
+          "romanization": null
+        }
+      ]
+    },
+    "words": [
+      {
+        "word": "Hi",
+        "translation": "Oi",
+        "use": "Cumprimente uma colega ao chegar.",
+        "pronunciation": "RRAI",
+        "readingIpa": null,
+        "tip": "Solte o ar de leve no começo, como no som do “r” de “rato”.",
+        "note": null,
+        "distractors": [],
+        "romanization": null
+      },
+      {
+        "word": "I'm Anna",
+        "translation": "Eu sou a Anna",
+        "use": "Diga seu nome a uma colega nova.",
+        "pronunciation": "AIM É-na",
+        "readingIpa": null,
+        "tip": "Feche os lábios no fim de “I'm” para fazer o som de “m”.",
+        "note": null,
+        "distractors": [],
+        "romanization": null
+      },
+      {
+        "word": "Bye",
+        "translation": "Tchau",
+        "use": "Despeça-se de uma colega.",
+        "pronunciation": "BAI",
+        "readingIpa": null,
+        "tip": null,
+        "note": null,
+        "distractors": [],
+        "romanization": null
+      }
+    ],
+    "writing": null
+  },
+  "writer": {
+    "learnerLanguage": "pt",
+    "targetLanguage": "en",
+    "level": "A1",
+    "unitTitle": "Conhecer os colegas de turma",
+    "unitCanDos": [
+      "Se apresentar a um colega de turma",
+      "Perguntar o nome do colega e como ele está",
+      "Agradecer e pedir desculpas",
+      "Pedir para o colega repetir o que disse"
+    ],
+    "lessonTitle": "Dar oi, dizer o nome e se despedir",
+    "lessonDescription": "Um aluno se apresenta a um colega e se despede antes da aula.",
+    "lessonCanDo": "Dar oi, dizer o próprio nome e se despedir",
+    "chaptersBefore": 0,
+    "firstLesson": 1
+  }
+}

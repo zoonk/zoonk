@@ -1,0 +1,182 @@
+{
+  "lesson": {
+    "answer": {
+      "partner": "Your new classmate",
+      "turns": [
+        {
+          "cue": "Say goodbye to Diego.",
+          "reply": {
+            "sentence": "Adiós, Diego",
+            "translation": "Bye, Diego",
+            "explanation": "You can say “Adiós” back even if you're staying.",
+            "alsoRight": [],
+            "distractors": [],
+            "romanization": null
+          },
+          "them": { "text": "Adiós, Ana.", "translation": "Bye, Ana.", "romanization": null }
+        }
+      ]
+    },
+    "conversation": {
+      "partner": "Your new classmate",
+      "turns": [
+        {
+          "cue": "You're Ana. Say hi and give your name.",
+          "reply": {
+            "sentence": "Hola, soy Ana",
+            "translation": "Hi, I'm Ana",
+            "explanation": "When a classmate introduces himself, you can greet him and introduce yourself in one breath.",
+            "alsoRight": [],
+            "distractors": [],
+            "romanization": null
+          },
+          "them": {
+            "text": "Hola, soy Diego.",
+            "translation": "Hi, I'm Diego.",
+            "romanization": null
+          }
+        },
+        {
+          "cue": "You've talked for a while. Say goodbye to Diego.",
+          "reply": {
+            "sentence": "Adiós, Diego",
+            "translation": "Bye, Diego",
+            "explanation": "Put his name after “Adiós” to say goodbye directly to him.",
+            "alsoRight": [],
+            "distractors": [],
+            "romanization": null
+          },
+          "them": {
+            "text": "Ya me voy. Adiós, Ana.",
+            "translation": "I have to go now. Bye, Ana.",
+            "romanization": null
+          }
+        }
+      ]
+    },
+    "description": "Say hi to a new classmate, introduce yourself and say goodbye.",
+    "keyLine": "Hola, soy Ana",
+    "keyLines": [],
+    "moments": [
+      {
+        "moment": "Class is over and Diego is heading out the door. What do you say to him?",
+        "answer": "Adiós",
+        "alsoRight": [],
+        "feedback": "“Adiós” fits because Diego is leaving.",
+        "distractors": []
+      }
+    ],
+    "names": { "learner": "Ana", "other": "Diego", "forms": [] },
+    "passage": null,
+    "patternTable": null,
+    "practice": [],
+    "rewrites": [],
+    "secondConversation": null,
+    "sentences": [
+      {
+        "sentence": "Hola, Diego",
+        "translation": "Hi, Diego",
+        "explanation": "You can greet a new classmate by name once he's introduced himself.",
+        "alsoRight": [],
+        "distractors": [],
+        "romanization": null,
+        "speakingPrompt": null,
+        "translationDistractors": []
+      },
+      {
+        "sentence": "Soy Ana",
+        "translation": "I'm Ana",
+        "explanation": "“Soy” means “I'm,” so all you need after it is your name.",
+        "alsoRight": ["Hola"],
+        "distractors": [],
+        "romanization": null,
+        "speakingPrompt": null,
+        "translationDistractors": []
+      },
+      {
+        "sentence": "Hola, soy Ana",
+        "translation": "Hi, I'm Ana",
+        "explanation": "Start with “Hola” and then give your name with “soy.”",
+        "alsoRight": [],
+        "distractors": [],
+        "romanization": null,
+        "speakingPrompt": null,
+        "translationDistractors": []
+      }
+    ],
+    "tip": {
+      "title": "What to say when you meet and part",
+      "steps": [
+        {
+          "text": "Start with “Hola” when you meet.",
+          "sentence": "Hola, soy Ana",
+          "translation": "Hi, I'm Ana",
+          "marks": ["Hola"],
+          "mistake": null,
+          "romanization": null
+        },
+        {
+          "text": "Use “Adiós” when one of you leaves.",
+          "sentence": "Adiós, Diego",
+          "translation": "Bye, Diego",
+          "marks": ["Adiós"],
+          "mistake": null,
+          "romanization": null
+        }
+      ]
+    },
+    "words": [
+      {
+        "word": "Hola",
+        "translation": "Hi",
+        "use": "Greet a classmate.",
+        "pronunciation": "OH-lah",
+        "readingIpa": null,
+        "tip": "The h is silent, so start with the sound of “oh.”",
+        "note": null,
+        "distractors": [],
+        "romanization": null
+      },
+      {
+        "word": "Soy",
+        "translation": "I'm",
+        "use": "Tell someone your name.",
+        "pronunciation": "SOY",
+        "readingIpa": null,
+        "tip": null,
+        "note": "“Soy” already includes the idea of “I,” so your name can come right after it.",
+        "distractors": [],
+        "romanization": null
+      },
+      {
+        "word": "Adiós",
+        "translation": "Bye",
+        "use": "Say goodbye when someone leaves.",
+        "pronunciation": "ah-DYOHS",
+        "readingIpa": null,
+        "tip": "Say the second part in one beat, with your tongue moving straight from the d into a y sound.",
+        "note": null,
+        "distractors": [],
+        "romanization": null
+      }
+    ],
+    "writing": null
+  },
+  "writer": {
+    "learnerLanguage": "en",
+    "targetLanguage": "es",
+    "level": "A1",
+    "unitTitle": "Meet a new classmate",
+    "unitCanDos": [
+      "Introduce yourself to a new classmate",
+      "Ask a classmate’s name and how they are",
+      "Ask politely to hear something again",
+      "Say goodbye"
+    ],
+    "lessonTitle": "Say hello, give your name and say goodbye",
+    "lessonDescription": "A student greets a new classmate and gives a name before saying goodbye.",
+    "lessonCanDo": "Say hello, give a name and say goodbye",
+    "chaptersBefore": 0,
+    "firstLesson": 1
+  }
+}

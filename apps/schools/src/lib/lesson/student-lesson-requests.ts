@@ -9,6 +9,7 @@ import {
   type AnswerExplanationOutcome,
   type LessonCheckOutcome,
   type LessonPlayerAdapters,
+  type SpokenAnswerOutcome,
 } from "@zoonk/player/lesson/lesson-player-types";
 import { type z } from "zod";
 import { toCompletion } from "./to-completion";
@@ -84,6 +85,32 @@ export function createStudentAdapters({
           path: "/api/student-lesson/explanations",
         })) ?? { status: "failed" },
     }),
+    gradeSpokenAnswer: async ({ attemptId, audio, durationMs, stepId, usedHelp }) => {
+      const body = new FormData();
+      body.set("attemptId", attemptId);
+      body.set("stepId", stepId);
+      body.set("durationMs", String(durationMs));
+      body.set("workId", work.id);
+      body.set("audio", audio);
+
+      if (usedHelp !== undefined) {
+        body.set("usedHelp", String(usedHelp));
+      }
+
+      return (
+        (await postToApp<SpokenAnswerOutcome>({ body, path: "/api/student-lesson/speech" })) ?? {
+          status: "failed",
+        }
+      );
+    },
+    spokenTakes: {
+      dispute: async (attemptId) =>
+        (await postToApp<{ status: "counted" } | { status: "disputed"; recording: "notWanted" }>({
+          body: { attemptId, workId: work.id },
+          path: "/api/student-lesson/dismiss",
+        })) ?? { status: "failed" },
+      sendRecording: async () => "notWanted",
+    },
     startLesson: async () => {
       const answer = await noteAppWrite(
         postToApp<StartAnswer>({

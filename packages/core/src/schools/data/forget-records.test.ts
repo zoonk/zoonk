@@ -209,6 +209,12 @@ async function writeFamily(world: SchoolWorld, word: string) {
         })),
       );
 
+    await database.insert(tables.studentCourses).values({ courseId: randomUUID(), personId });
+
+    await database
+      .insert(tables.studentWords)
+      .values({ language: "es", personId, text: "hola", wordId: randomUUID() });
+
     await database.insert(tables.studentEmails).values({ address: word, personId });
 
     await database
