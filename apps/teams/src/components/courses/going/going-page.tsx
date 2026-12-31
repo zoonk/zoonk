@@ -142,7 +142,6 @@ function GiveIt({
   isMain = false,
   seen: { lawGiving: law, picture, title, today, trainingId },
 }: Pick<OfSeen, "company" | "seen"> & { isMain?: boolean }) {
-
   return (
     <Give
       company={company}
