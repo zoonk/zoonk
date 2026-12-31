@@ -5,6 +5,7 @@ import { makePath } from "../../path/make-path";
 import { get } from "../ask-teams";
 import { makeCatalogCourse } from "../catalog-course";
 import { type TeamsWorld } from "../teams-world";
+import { pickFaces } from "./fill-looks";
 import { type FullRead } from "./full-read";
 
 const today = () => new Date(new Date().toISOString().slice(0, "2026-01-15".length));
@@ -119,6 +120,7 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld(none, "nina"),
     inOwnWorld(async (world) => {
       await startMonth(world);
+      await pickFaces(world, ["marcus"]);
       return takeChapters(world);
     }, "nina"),
   ],
