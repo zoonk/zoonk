@@ -84,6 +84,25 @@ class SessionStoreTest {
         }
 
     @Test
+    fun aGuestRefusedWhileTheySignUpStillEndsUpSignedIn() =
+        runTest {
+            val sessions = store().apply { restore() }
+            sessions.signIn(asGuest = true) { "token-a" }
+            val guest = sessions.current!!
+            val gate = CompletableDeferred<Unit>()
+            api.gate = gate
+            val signUp = async { sessions.signIn { "token-b" } }
+            runCurrent()
+
+            // The server has already moved the guest into the account, so a request still using the guest's token is refused.
+            sessions.expire(guest)
+            gate.complete(Unit)
+
+            assertEquals(SignInResult.SignedIn, signUp.await())
+            assertEquals(BIA, sessions.current?.accountId)
+        }
+
+    @Test
     fun aSignInOvertakenByAnotherIsRevokedAndChangesNothing() =
         runTest {
             val sessions = store().apply { restore() }

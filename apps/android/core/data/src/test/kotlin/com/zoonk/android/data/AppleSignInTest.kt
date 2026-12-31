@@ -178,14 +178,14 @@ class AppleSignInTest {
                 if (duringValidation) validationGate = gate else exchangeGate = gate
                 val result = async { sessions.completeAppleSignIn(callback(state)) }
                 runCurrent()
-                sessions.expire(sessions.current!!)
+                sessions.signOut()
                 gate.complete(Unit)
                 assertEquals(SignInResult.Obsolete, result.await())
                 assertNull(sessions.current)
                 validationGate = null
                 exchangeGate = null
             }
-            assertEquals(listOf("apple", "apple"), revoked)
+            assertEquals(listOf("guest", "apple", "guest", "apple"), revoked)
         }
 
     @Test fun aGoogleSignInFinishingDuringTheAppleExchangeCannotOverwriteIt() =
