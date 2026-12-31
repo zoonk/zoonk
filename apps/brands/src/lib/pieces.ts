@@ -9,6 +9,7 @@ export const PIECES = {
   askAI: "brand-ask-ai",
   bikes: "brand-bikes",
   booking: "brand-booking",
+  course: "brand-course",
   draft: "brand-draft",
   film: "brand-film",
   freshBag: "brand-fresh-bag",
