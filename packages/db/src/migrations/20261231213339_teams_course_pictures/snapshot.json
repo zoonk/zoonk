@@ -3,37 +3,21 @@
   "version": "10",
   "dialect": "postgres",
   "id": "5ae40757-22af-423f-b608-1a39ae6b9d0c",
-  "prevIds": [
-    "eecc4767-c476-4e05-abd6-e5f4feb7e256",
-    "c93bd37d-2986-4559-9bd2-30b93cdf8947"
-  ],
+  "prevIds": ["eecc4767-c476-4e05-abd6-e5f4feb7e256", "c93bd37d-2986-4559-9bd2-30b93cdf8947"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_trainings",
-        "icon_id"
-      ],
+      "statementTarget": ["column", "public", "teams_trainings", "icon_id"],
       "writes": [
         "s|col|public.teams_trainings.icon_id",
         "n|col|public.teams_trainings.icon_id",
         "e|col|public.teams_trainings.icon_id"
       ],
-      "reads": [
-        "n|tbl|public.teams_trainings",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_trainings", "n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "teams_trainings",
-        "teams_trainings_icon_id_idx"
-      ],
+      "statementTarget": ["index", "public", "teams_trainings", "teams_trainings_icon_id_idx"],
       "writes": [
         "s|idx|public.teams_trainings_icon_id_idx",
         "n|idx|public.teams_trainings_icon_id_idx",
@@ -48,11 +32,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "teams_trainings"
-      ],
+      "statementTarget": ["table", "public", "teams_trainings"],
       "writes": [
         "s|fk|public.teams_trainings.teams_trainings_icon_id_fkey",
         "n|fk|public.teams_trainings.teams_trainings_icon_id_fkey",
@@ -117,14 +97,10 @@
         "table": "teams_trainings",
         "name": "teams_trainings_icon_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "icon_id"
-        ],
+        "columns": ["icon_id"],
         "schemaTo": "public",
         "tableTo": "lesson_icons",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
