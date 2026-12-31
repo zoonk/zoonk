@@ -2,8 +2,8 @@
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
-      "description": "Run a company's page on Zoonk. Make short lessons that show its real product, from pictures you take while using it, fix the ones that are out of date, see what people asked for and where they stop, and suggest changes a person approves. Use when someone asks to make a tutorial, a how-to or a lesson about their product, what their customers ask for, how many people are learning, or to add, change, reorder, hide or remove a lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).",
-      "digest": "sha256:5996ff9132011569a3bf04760299f11d89ee7ed808e55af3589f2aaccea123f1",
+      "description": "Run a company's page on Zoonk. Make short lessons and courses that show its real product, from pictures you take while using it or from its own code, fix the ones that are out of date, see what people asked for and where they stop, and suggest changes a person approves. Use when someone asks to make a tutorial, a how-to, a lesson or a course about their product, or to turn their docs into one, what their customers ask for, how many people are learning, or to add, change, reorder, hide or remove a lesson, course, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).",
+      "digest": "sha256:34a13113bf4a8876e63f967f350c5fefb8a98099db2e70bbf5bda8c918c1f15f",
       "name": "zoonk-brands",
       "type": "skill-md",
       "url": "/.well-known/agent-skills/zoonk-brands/SKILL.md"

@@ -1,11 +1,11 @@
 ---
 name: zoonk-brands
-description: Run a company's page on Zoonk. Make short lessons that show its real product, from pictures you take while using it, fix the ones that are out of date, see what people asked for and where they stop, and suggest changes a person approves. Use when someone asks to make a tutorial, a how-to or a lesson about their product, what their customers ask for, how many people are learning, or to add, change, reorder, hide or remove a lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
+description: Run a company's page on Zoonk. Make short lessons and courses that show its real product, from pictures you take while using it or from its own code, fix the ones that are out of date, see what people asked for and where they stop, and suggest changes a person approves. Use when someone asks to make a tutorial, a how-to, a lesson or a course about their product, or to turn their docs into one, what their customers ask for, how many people are learning, or to add, change, reorder, hide or remove a lesson, course, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
 ---
 
 # Zoonk for Brands
 
-A company's Zoonk page has short lessons made of real pictures of its product: why it's worth it, for people deciding, and how to do one thing with it, for people who have it. You read the page and suggest changes. An admin of the company approves each one with a passkey, so you never publish anything.
+A company's Zoonk page has short lessons made of its real product, in pictures or in its own code: why it's worth it, for people deciding, and how to do one thing with it, for people who have it. Lessons that add up to something bigger are a course, in chapters. You read the page and suggest changes. An admin of the company approves each one with a passkey, so you never publish anything.
 
 ## Connect
 
@@ -19,7 +19,7 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 
 ## Change something
 
-1. Find it: `get_page_lessons` for what the page shows, product by product, `why` before `howTo`, then `get_course` and `get_lesson`. Never guess an id.
+1. Find it: `get_page_lessons` for what the page shows, product by product, courses before lessons, then `get_course` and `get_lesson`. Never guess an id.
 2. `describe_changes` for the models you'll touch. A lesson's screen is a `Step`.
 3. A change sends whole fields, so start from the text that's there now and keep what the person didn't ask to change.
 4. `check_changes` when you're unsure, with the same input.
@@ -31,18 +31,27 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 
 ## Make a lesson
 
-A lesson shows the real product, one picture and one line at a time. Never write one from the website or marketing text: it answers its own questions and helps nobody.
+A lesson shows the real product, one picture or one piece of code and one line at a time. Never write one from marketing text: it answers its own questions and helps nobody.
 
-1. Ask `describe_changes` with `guide: "howTo"` for one task, or `guide: "why"` for people still deciding. Read it before you do anything else. It has the rules and a whole example.
-2. Do the task yourself in the product, in a browser or a simulator, with a demo account and made-up names. Save a picture at each step, all the same size. If you can't open the product, use `ask_for_pictures`: it answers a page where the person adds them, and the ids they'll have.
+1. Ask `describe_changes` with `guide: "howTo"` for one task, `guide: "code"` when that task is written in code, or `guide: "why"` for people still deciding. Read it before you do anything else. It has the rules and a whole example.
+2. Do the task yourself in the product, in a browser or a simulator, with a demo account and made-up names. Save a picture at each step, all the same size. If you can't open the product, use `ask_for_pictures`: it answers a page where the person adds them, and the ids they'll have. For code, copy it from the company's docs or repository, line for line, and run it to see what it prints.
 3. Send them: `npx zoonk brand upload 1.png 2.png 3.png`, or `attach_picture` for one at an https address or in this chat.
 4. Write one line for each, and send the lesson with `Course.create` to `check_changes`. Fix what it names.
 5. Look at your pictures and lines once more, as someone who never saw the product. Take out every step its own buttons already say.
 6. `propose_changes`, and give the person `approveAt`. They see each screen as visitors will.
 
-The same lesson in another language is a `Course.create` with `originalId`, its `placeId`. It takes the original's place, and each visitor gets theirs.
+The same lesson or course in another language is a `Course.create` with `originalId`, its `placeId`. It takes the original's place, and each visitor gets theirs.
 
-A company without a plan has one lesson, which you can make and change for free, in every language of its page.
+A company without a plan has one lesson, which you can make and change for free, in every language of its page. A course needs a plan.
+
+## Make a course
+
+A course is lessons in order that add up to one bigger thing, in chapters that each add an ability to it. Lessons about one subject in no order are a topic instead (`BrandTopic`).
+
+1. Agree on it with the person before you write any lesson: its title, one line on what people have by the end, its chapters and each lesson's title. Start from what's there: the lessons the page has, and the order of a course or a guide the company already teaches from.
+2. Make each lesson as above. Someone does it with only this one and the ones before it open, so every command, file and step they need is in one of them.
+3. Send all of it in one `Course.create` with `chapters`. `{ id }` puts in a lesson the page has, which stays on the page too.
+4. Too long for one request? Send the lessons that aren't ready with a title and no screens, fill each with `Lesson.setScreens`, then `AcademyCourse.publish`. It goes on the page whole, never half of it.
 
 A course only the company's team opens is another thing: `audience: "team"`, with `guide: "lesson"`.
 
