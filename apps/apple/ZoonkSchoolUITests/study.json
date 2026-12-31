@@ -13,14 +13,28 @@
       "after": "askForPerson",
       "body": {
         "data": {
-          "asked": { "coming": null, "known": ["Nadia"] },
+          "asked": {
+            "coming": null,
+            "known": ["Nadia"],
+            "knownIds": ["0190a000-0000-7000-8000-0000000000aa"]
+          },
           "helper": {
             "initials": "NY",
             "name": "Nadia Yoon",
             "place": "Room 12",
             "shortName": "Nadia"
           },
-          "lines": [{ "allDay": true, "name": "988 Lifeline", "phone": "988" }]
+          "lines": [{ "allDay": true, "name": "988 Lifeline", "phone": "988" }],
+          "helpers": [
+            {
+              "initials": "NY",
+              "name": "Nadia Yoon",
+              "place": "Room 12",
+              "shortName": "Nadia",
+              "personId": "0190a000-0000-7000-8000-0000000000aa"
+            }
+          ],
+          "isAnybodyThere": true
         }
       }
     },
@@ -36,7 +50,17 @@
             "place": "Room 12",
             "shortName": "Nadia"
           },
-          "lines": [{ "allDay": true, "name": "988 Lifeline", "phone": "988" }]
+          "lines": [{ "allDay": true, "name": "988 Lifeline", "phone": "988" }],
+          "helpers": [
+            {
+              "initials": "NY",
+              "name": "Nadia Yoon",
+              "place": "Room 12",
+              "shortName": "Nadia",
+              "personId": "0190a000-0000-7000-8000-0000000000aa"
+            }
+          ],
+          "isAnybodyThere": true
         }
       }
     },
@@ -3363,7 +3387,17 @@
             "place": "Room 12",
             "shortName": "Nadia"
           },
-          "lines": [{ "allDay": true, "name": "988 Lifeline", "phone": "988" }]
+          "lines": [{ "allDay": true, "name": "988 Lifeline", "phone": "988" }],
+          "helpers": [
+            {
+              "initials": "NY",
+              "name": "Nadia Yoon",
+              "place": "Room 12",
+              "shortName": "Nadia",
+              "personId": "0190a000-0000-7000-8000-0000000000aa"
+            }
+          ],
+          "isAnybodyThere": true
         }
       }
     },

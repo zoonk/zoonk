@@ -32,17 +32,15 @@ export function whoKnows({
   now: Date;
   settings: SchoolFacts["settings"];
 }): Helper[] {
-  const known = new Set(
-    listWhoKnows({
-      askedAt: concern.createdAt,
-      helperIds: helpers.map(({ personId }) => personId),
-      minutes: settings.helperMinutes,
-      now,
-      told: readTold(concern.told),
-    }),
-  );
+  const known = listWhoKnows({
+    askedAt: concern.createdAt,
+    helperIds: helpers.map(({ personId }) => personId),
+    minutes: settings.helperMinutes,
+    now,
+    told: readTold(concern.told),
+  });
 
-  return helpers.filter(({ personId }) => known.has(personId));
+  return known.flatMap((id) => helpers.find(({ personId }) => personId === id) ?? []);
 }
 
 export function findGoing(told: readonly ToldStep[]): string | null {
@@ -58,12 +56,15 @@ export async function holdAsks(db: SchoolsDb, personId: string) {
 
 /** Opens it once however often they press, with the telling it owes. Null when it was already open. */
 export async function openAsk({
+  askedId = null,
   db,
   now,
   personId,
   seen = [],
   why,
 }: {
+  /** Whom the student picked. */
+  askedId?: string | null;
   db: SchoolsDb;
   now: Date;
   personId: string;
@@ -72,12 +73,13 @@ export async function openAsk({
   why: (typeof WHY)[number];
 }): Promise<string | null> {
   const id = randomUUIDv7();
+  const told = askedId ? [{ at: now, personId: askedId, step: "asked" as const }] : [];
 
   const count =
     (
       await db
         .insert(tables.concerns)
-        .values({ createdAt: now, id, personId, seen: toJson(seen), told: [], why })
+        .values({ createdAt: now, id, personId, seen: toJson(seen), told: toJson(told), why })
         .onConflictDoNothing()
     ).rowCount ?? 0;
 

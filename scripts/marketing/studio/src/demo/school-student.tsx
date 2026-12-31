@@ -159,6 +159,13 @@ export function NeedToTalk() {
   const { place } = useSchoolPlace();
   const { helper } = useCast();
 
+  const adult = {
+    initials: helper.initials,
+    name: helper.full,
+    place: t("Room 12"),
+    shortName: helper.short,
+  };
+
   return (
     <SchoolApp at="/talk" who="student">
       <PlaceChildPage
@@ -169,12 +176,9 @@ export function NeedToTalk() {
         <Talk
           first={{
             asked: null,
-            helper: {
-              initials: helper.initials,
-              name: helper.full,
-              place: t("Room 12"),
-              shortName: helper.short,
-            },
+            helper: adult,
+            helpers: [{ ...adult, personId: "helper" }],
+            isAnybodyThere: true,
             lines: place.help ?? [],
           }}
         />
