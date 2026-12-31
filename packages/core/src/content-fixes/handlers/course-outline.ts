@@ -3,7 +3,7 @@ import { z } from "zod";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
 import { isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT } from "../_utils/resolved-change";
-import { collectionHandler, collectionIds } from "./collection-handler";
+import { collectionHandler, collectionIds, sharedProblem } from "./collection-handler";
 import { idSchema } from "./fix-handler";
 import { writeCourseChapters } from "./structure-placements";
 
@@ -17,11 +17,12 @@ async function readOutline(db: TransactionClient, courseId: string) {
   const rows = await db.query.courseChapters.findMany({
     orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { courseId },
-    with: { chapter: { columns: {}, with: { lessons: { orderBy: { position: "asc" } } } } },
+    with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
   });
 
   return rows.map(({ area, chapter, chapterId, level }) => ({
     area,
+    chapter,
     chapterId,
     lessonIds: chapter.lessons.map(({ lessonId }) => lessonId),
     level,
@@ -53,7 +54,14 @@ export const courseOutline = collectionHandler({
     }
 
     const rows = await readOutline(db, id);
-    const before = rows.map(({ chapterId, lessonIds }) => ({ chapterId, lessonIds }));
+    const lessonIds = rows.flatMap((row) => row.lessonIds);
+
+    const lessons =
+      lessonIds.length > 0
+        ? await db.query.lessons.findMany({ where: { id: { in: lessonIds } } })
+        : [];
+
+    const before = rows.map((row) => ({ chapterId: row.chapterId, lessonIds: row.lessonIds }));
 
     const problems = [
       isPrivateTo(scope, { ownerId: course.userId, visibility: course.visibility }) &&
@@ -62,8 +70,13 @@ export const courseOutline = collectionHandler({
         `A translation follows its original's order. Name that one: ${course.academyCourse.originalId}.`,
       !isSameContent(before, after) &&
         "Name every chapter of the course once, and between them every lesson it has.",
+      // A team's course can hold a chapter everyone reads, where nothing of the team's may move.
+      ...rows.map(({ chapter, chapterId }) => {
+        const next = after.find((row) => row.chapterId === chapterId);
+        return next && sharedProblem(chapter, lessons, next.lessonIds, scope);
+      }),
       course.visibility === "private" &&
-        after.some(({ lessonIds }) => lessonIds.length === 0) &&
+        after.some((row) => row.lessonIds.length === 0) &&
         "A chapter keeps at least one lesson. Archive the chapter instead.",
     ];
 
