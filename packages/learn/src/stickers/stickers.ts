@@ -282,6 +282,10 @@ export const STICKERS = {
     smallUrl: new URL("files/school-building-96.webp", import.meta.url).href,
     url: new URL("files/school-building-256.webp", import.meta.url).href,
   },
+  "school bus": {
+    smallUrl: new URL("files/school-bus-96.webp", import.meta.url).href,
+    url: new URL("files/school-bus-256.webp", import.meta.url).href,
+  },
   scroll: {
     smallUrl: new URL("files/scroll-96.webp", import.meta.url).href,
     url: new URL("files/scroll-256.webp", import.meta.url).href,
