@@ -25,7 +25,8 @@ export function KnownCompany({
   toTitle,
 }: {
   action: string;
-  children?: React.ReactNode;
+  /** Under the choice, for the company that's picked. */
+  children?: (company: string) => React.ReactNode;
   companies: CompanyStart["opened"];
   disabled?: boolean;
   /** The page they came for, which opens once they're in. */
@@ -88,7 +89,7 @@ export function KnownCompany({
           value={address}
         />
       )}
-      {children}
+      {children?.(picked?.name ?? "")}
     </StepPage>
   );
 }

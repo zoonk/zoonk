@@ -15,10 +15,7 @@ export const leavesAtSchema = z.date().nullable();
 export const hearsSchema = z.object({
   /** By when everybody has it. */
   leavesAt: leavesAtSchema,
-  /** Who can get it. */
   people: z.int().nonnegative(),
-  /** Who has neither an email here nor an account, so nothing we write reaches them. */
-  without: z.array(z.string()),
 });
 
 export type Hears = z.output<typeof hearsSchema>;
@@ -33,7 +30,7 @@ type Clocks = Reads<"teamsCompanies" | "teamsGroups" | "teamsPeople">;
 export async function findClocked(db: Clocks, personIds: readonly string[]) {
   const [people, groups, company] = await Promise.all([
     db.query.teamsPeople.findMany({
-      columns: { email: true, id: true, name: true, userId: true },
+      columns: { id: true },
       orderBy: { id: "asc" },
       where: { id: { in: [...personIds] }, leftOn: { isNull: true } },
       with: {
@@ -69,10 +66,6 @@ export function findLeavesAt(
   return moment && moment > now ? toWallClock(moment, person.company.timeZone) : null;
 }
 
-function isReached({ email, userId }: Clocked): boolean {
-  return email !== null || userId !== null;
-}
-
 /** What `oweMessages` would do for these people now, for a page that says it. */
 export async function findWhoHears(
   db: Clocks,
@@ -91,15 +84,12 @@ export async function findWhoHears(
 ): Promise<Hears> {
   const people = await findClocked(db, personIds);
 
-  const reached = people.filter((person) => isReached(person));
-
-  const later = reached
+  const later = people
     .filter(({ id }) => id !== exceptId)
     .flatMap((person) => findLeavesAt(person, { kind, now }) ?? []);
 
   return {
     leavesAt: later.toSorted((a, b) => Number(b) - Number(a))[0] ?? null,
-    people: reached.length,
-    without: people.filter((person) => !isReached(person)).map(({ name }) => name),
+    people: people.length,
   };
 }

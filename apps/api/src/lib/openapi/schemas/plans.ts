@@ -69,7 +69,12 @@ export const planResponseSchema = z
         }),
       mocksRequirePlus: z.boolean(),
     }),
-    areas: z.array(planAreaSchema),
+    areas: z
+      .array(planAreaSchema)
+      .meta({
+        description:
+          "The subjects the plan has lessons on, for choosing the ones that come first. A written test isn't one: `writtenPractice` says when the plan asks for an answer to it",
+      }),
     buddyProposals: z
       .array(planChangeSchema)
       .optional()
@@ -150,7 +155,7 @@ export const planResponseSchema = z
       .nullable()
       .meta({
         description:
-          "When the exam's written tests (an essay, a discursive test) are practiced, which the learner chooses; the total practice stays the same. Null for plans without written tests and for a test days away",
+          "The exam's written tests (an essay, a discursive test) and when the plan asks for them, which the learner chooses. Null for plans without written tests",
       }),
   })
   .meta({ id: "Plan" });

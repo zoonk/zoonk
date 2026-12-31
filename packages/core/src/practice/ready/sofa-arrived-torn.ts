@@ -81,5 +81,6 @@ export const sofaArrivedTorn: ReadySituation = {
       "Being asked for the order number again",
     ],
   },
+  picture: "sofa",
   team: "support",
 };

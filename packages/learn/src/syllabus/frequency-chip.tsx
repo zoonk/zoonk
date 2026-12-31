@@ -1,7 +1,8 @@
 "use client";
 
-import { Badge } from "@zoonk/ui/components/badge";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { CHIP_CLASS } from "../_components/chip";
 
 type Frequency = "high" | "medium" | "low" | null;
 
@@ -19,8 +20,10 @@ export function FrequencyChip({ frequency }: { frequency: Frequency }) {
   }
 
   return (
-    <Badge className="bg-warning/15 text-foreground font-sans">
+    <span
+      className={cn(CHIP_CLASS, "bg-warning/15 text-foreground text-xs whitespace-nowrap ring-0")}
+    >
       {t({ description: "Marks a topic that comes up often in the exam.", message: "Asked a lot" })}
-    </Badge>
+    </span>
   );
 }

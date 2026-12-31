@@ -16,6 +16,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { AwardIcon, BookOpenIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -41,11 +42,14 @@ function LeavingPage({
   certificates,
   company,
   day,
+  email,
 }: {
   certificates: readonly Certificate[];
   company: { color: string | null; logo: string | null; name: string };
   /** Their last day, or null once it passed. */
   day: string | null;
+  /** The one they log in with. */
+  email: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -88,21 +92,22 @@ function LeavingPage({
           {certificates.map((certificate) => (
             <CertificateRow certificate={certificate} key={certificate.code} />
           ))}
-          <ListRow>
+          <ListRowLink href={new URL("/profile", MAIN_URL).toString()}>
             <ListRowIcon>
               <UserRoundIcon aria-hidden="true" />
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{t("What you learn for yourself")}</ListRowTitle>
-              <ListRowDescription>
+              <ListRowDescription className="wrap-anywhere">
                 {t({
                   description:
-                    "Under what somebody learns for themselves, on their last day at a company: they keep it.",
-                  message: "It stays yours",
+                    "Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.",
+                  message: "You log in with {email}. Add a passkey, and you can without it.",
+                  values: { email },
                 })}
               </ListRowDescription>
             </ListRowContent>
-          </ListRow>
+          </ListRowLink>
         </ListGroup>
       </PageSection>
       {day && (

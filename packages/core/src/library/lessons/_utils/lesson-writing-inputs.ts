@@ -19,7 +19,7 @@ import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { companyBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
-import { toPrivateTo } from "../../private-to";
+import { isPrivateScope, toPrivateTo } from "../../private-to";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
@@ -46,6 +46,8 @@ export type LessonWritingInputs = {
   data: NonNullable<LessonWritingContext["data"]>;
   exams: NonNullable<LessonWritingContext["exams"]>;
   heldBackDrafts: HeldBackDraft[];
+  /** Everyone may open it: neither one learner's nor one company's. */
+  isShared: boolean;
   houseWords?: LessonWritingContext["houseWords"];
   language: string;
   level: CourseLevel;
@@ -161,6 +163,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       exams: material.length > 0 ? [] : exams,
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
       houseWords,
+      isShared: !isPrivateScope(lesson),
       language: lesson.language,
       lens,
       level: lesson.level,

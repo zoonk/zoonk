@@ -10,22 +10,23 @@ import { useTappedChoice } from "./use-tapped-choice";
 
 type WrittenCadence = WrittenPractice["cadence"];
 
-const CADENCES = ["weekly", "biweekly", "finalWeeks"] as const satisfies WrittenCadence[];
+/** From the least writing to the most. */
+const CADENCES = ["finalWeeks", "biweekly", "weekly"] as const satisfies WrittenCadence[];
 
 export function useWrittenCadenceWords() {
   const t = useExtracted();
 
   const changes: Record<WrittenCadence, string> = {
-    biweekly: t("Writing practice half as often as recommended from now on."),
-    finalWeeks: t("Writing practice only in the final weeks from now on."),
-    weekly: t("Writing practice as often as recommended from now on."),
+    biweekly: t("Writing practice now and then from now on."),
+    finalWeeks: t("Writing practice only close to the exam from now on."),
+    weekly: t("Writing practice more often from now on."),
   };
 
   return {
     changed: (cadence: WrittenCadence) => changes[cadence],
     label: (cadence: WrittenCadence, practice: WrittenPractice) =>
       cadence === "finalWeeks"
-        ? t("Only the final weeks")
+        ? t("Close to the exam")
         : t("{count, plural, one {Every # lesson} other {Every # lessons}}", {
             count: practice.lessonsBetween[cadence],
           }),
@@ -45,17 +46,13 @@ export function WrittenCadenceChoice({
   const words = useWrittenCadenceWords();
   const choice = useTappedChoice(practice.cadence);
 
-  const cadences = CADENCES.filter(
-    (cadence) => cadence !== "finalWeeks" || practice.finalWeeksFrom !== null,
-  );
-
   // The parts' names come from the notice, so none is set mid-sentence in a language's own casing.
   return (
     <SelectRow
       icon={<PenLineIcon />}
       label={t("When to practice writing")}
       onChange={(value) => {
-        const cadence = cadences.find((option) => option === value);
+        const cadence = CADENCES.find((option) => option === value);
 
         if (cadence) {
           onChange(cadence, choice.pick(cadence));
@@ -65,14 +62,9 @@ export function WrittenCadenceChoice({
       shown={words.label(choice.shown, practice)}
       value={choice.shown}
     >
-      {cadences.map((cadence) => (
+      {CADENCES.map((cadence) => (
         <option key={cadence} value={cadence}>
-          {cadence === "weekly"
-            ? t(
-                "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}",
-                { count: practice.lessonsBetween.weekly },
-              )
-            : words.label(cadence, practice)}
+          {words.label(cadence, practice)}
         </option>
       ))}
     </SelectRow>

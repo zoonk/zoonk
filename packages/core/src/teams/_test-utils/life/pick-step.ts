@@ -25,7 +25,6 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
     "bring back",
     "join by a link",
     "say their last day",
-    "say two are one",
     "take out",
     "undo a list",
   ],
@@ -121,7 +120,6 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "pay the month that failed": 14,
   "resume the card in Stripe": 6,
   "say their last day": 4,
-  "say two are one": 3,
   "set a limit": 3,
   "something is being made": 8,
   "take out": 3,
@@ -134,8 +132,8 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
 /** What people do about something once it's done: what it leads to, and what undoes it. */
 const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
   "Stripe can't charge a last bill": ["a last bill is paid"],
-  "answer who asked": ["bring a list", "say two are one"],
-  "bring a list": ["accept an invitation", "say two are one", "undo a list"],
+  "answer who asked": ["bring a list"],
+  "bring a list": ["accept an invitation", "undo a list"],
   "bring back": ["take out"],
   "cancel the card": ["keep the card"],
   close: ["Stripe can't charge a last bill", "open again"],
@@ -228,9 +226,9 @@ function pickKind(made: Made): Step["what"] {
 
 function whoOf({ life }: Made, step: Step): string | undefined {
   if (step.what === "bring a list") {
-    // Somebody who came by themselves before has two entries now.
-    const twice = step.people.find(({ name }) => life.model.accounts.has(name));
-    return twice?.name ?? step.moved[0]?.name ?? step.left[0];
+    // Somebody who came by themselves before, and the list has their email.
+    const came = step.people.find(({ name }) => life.model.accounts.has(name));
+    return came?.name ?? step.moved[0]?.name ?? step.left[0];
   }
 
   return "who" in step ? step.who : undefined;

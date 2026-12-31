@@ -2,9 +2,11 @@ import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { findLawCourse } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { readPictures } from "../pictures/read-pictures";
 import { listMissingNeeds } from "../required/company-part";
 import { isGoing, isUnchecked, readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
@@ -22,6 +24,7 @@ const trainingSchema = z.object({
   languages: z.array(z.string()),
   lessons: z.int(),
   open: z.int(),
+  picture: lessonIconSchema.nullable(),
   state: z.enum(["draft", "ready"]),
   title: z.string(),
   writing: z.boolean(),
@@ -90,6 +93,8 @@ export const listTrainings = defineTeamsRead({
       trainings.flatMap(({ editions }) => editions.slice(0, 1)),
     );
 
+    const pictureOf = await readPictures(trainings);
+
     return trainings.map((training) => {
       const { cardId, editions, id, keeper, points, state, title } = training;
       const brief = readBrief(training.brief);
@@ -111,6 +116,7 @@ export const listTrainings = defineTeamsRead({
           points.length +
           questions.filter(({ answer }) => answer === null).length +
           (card && state === "draft" ? listMissingNeeds(card, training).length : 0),
+        picture: pictureOf(training),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,
         writing: isGoing(brief, courseId),

@@ -12,7 +12,7 @@ import { measureLessons, readGoalNumber } from "../../plans/_utils/goal-number";
 import { groupBySubject, loadStageCards, toStageRows } from "../../plans/_utils/stage-view";
 import { loadStartedItems } from "../../plans/path/load-path-inputs";
 import { readPathItems } from "../../plans/path/path-items";
-import { parsePlanGraph } from "../../plans/path/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { listNumberedStages, listStages } from "../../plans/path/stages";
 import { leaveOutCalls } from "../../plans/path/unit-calls";
 import { type GoalStages } from "../../plans/stage-contract";
@@ -53,7 +53,12 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
   const stages = listStages(items);
 
   const [cards, progress] = await Promise.all([
-    loadStageCards({ graph, shown: listNumberedStages(stages), stages }),
+    loadStageCards({
+      graph,
+      settings: parsePlanSettings(plan.settings),
+      shown: listNumberedStages(stages),
+      stages,
+    }),
     readGoalNumber({ goal, items }),
   ]);
 

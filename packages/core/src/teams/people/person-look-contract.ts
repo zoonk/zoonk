@@ -1,3 +1,4 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 /** The faces somebody can pick for themselves. The app draws each, so one may be redrawn and never taken out. */
@@ -25,6 +26,13 @@ export const personLookSchema = z.object({
 });
 
 export type PersonLook = z.output<typeof personLookSchema>;
+
+/** Somebody a page shows by their face and their name. */
+export const shownPersonSchema = z.object({
+  id: uuidSchema(),
+  look: personLookSchema,
+  name: z.string(),
+});
 
 /** The column is text, so one we don't know shows as none. */
 export function toDrawnFace(face: string | null): DrawnFace | null {

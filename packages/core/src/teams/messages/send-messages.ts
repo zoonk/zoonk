@@ -63,19 +63,6 @@ function isKind(kind: string): kind is TeamsMessageKind {
   return kind in MESSAGE_READERS;
 }
 
-/** Where the company writes to them, or their own account's address, which the company never sees. */
-async function findAddress(
-  tx: TransactionClient,
-  { email, userId }: { email: string | null; userId: string | null },
-): Promise<string | null> {
-  if (email || !userId) {
-    return email;
-  }
-
-  const user = await tx.query.users.findFirst({ columns: { email: true }, where: { id: userId } });
-  return user?.email ?? null;
-}
-
 async function postpone(client: SystemDb, id: string, notBefore: Date): Promise<null> {
   await client
     .update(tables.teamsMessages)
@@ -195,16 +182,12 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
 
     const isLeaving = kind === TO_LEAVERS;
 
-    const [to, here] = await Promise.all([
-      // Their mailbox at the company may close with their last day, and it's their account that opens the page.
-      findAddress(tx, isLeaving ? { ...person, email: null } : person),
-      client.query.teamsPeople.findFirst({
-        columns: { id: true },
-        where: { id: person.id, leftOn: { isNull: true } },
-      }),
-    ]);
+    const here = await client.query.teamsPeople.findFirst({
+      columns: { id: true },
+      where: { id: person.id, leftOn: { isNull: true } },
+    });
 
-    if ((!here && !isLeaving) || person.company.closedAt || !to || !isKind(kind)) {
+    if ((!here && !isLeaving) || person.company.closedAt || !isKind(kind)) {
       return drop(client, id);
     }
 
@@ -254,7 +237,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
       kind,
       locale: locale ?? DEFAULT_LOCALE,
       personName: person.name,
-      to,
+      to: person.email,
       wayIn,
       words: message.words,
     } as TeamsEmail;

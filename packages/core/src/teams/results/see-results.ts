@@ -1,12 +1,14 @@
 import { asc, tables } from "@zoonk/db";
-import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import "server-only";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { countLearners } from "./_utils/count-learners";
 import { givenPracticeSchema, readGivenPractices } from "./_utils/given-practices";
 import { readStillShared } from "./_utils/still-shared";
@@ -16,6 +18,7 @@ const MONTH_DAYS = 30;
 const MOST_COURSES = 12;
 
 const rowSchema = z.object({
+  picture: lessonIconSchema.nullable(),
   steps: z.array(teamStepSchema.nullable()),
   title: z.string(),
   trainingId: uuidSchema(),
@@ -98,18 +101,21 @@ export const seeResults = defineTeamsRead({
     const known = [...new Set(teams.flatMap(({ steps }) => steps.map((step) => step.trainingId)))];
 
     const courses = await db.query.teamsTrainings.findMany({
-      columns: { id: true, title: true },
+      columns: { ...PICTURED_TRAINING, id: true, title: true },
       limit: MOST_COURSES,
       orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { id: { in: [...known] } },
     });
+
+    const pictureOf = await readPictures(courses);
 
     return {
       learned,
       minutes: paid[0]?.sum ?? 0,
       openedOn,
       practices,
-      rows: courses.map(({ id, title }) => ({
+      rows: courses.map(({ id, title, ...course }) => ({
+        picture: pictureOf(course),
         steps: teams.map(
           ({ steps }) => steps.find(({ trainingId }) => trainingId === id)?.step ?? null,
         ),

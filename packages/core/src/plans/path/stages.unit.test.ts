@@ -11,22 +11,13 @@ const COURSE = { kind: "learn" } as const;
 const INSTRUMENT = { kind: "learn", plays: true } as const;
 const LANGUAGE = { kind: "language" } as const;
 
-function exam(...areas: string[]): ChapterOrder {
-  const skills = areas.map((area) => ({ area, id: area }));
-
+function exam(...topics: string[]): ChapterOrder {
   return {
-    graph: {
-      courseIds: [],
-      skills: skills.map(({ area, id }) => ({ area, name: id, skillId: id, weight: 1 })),
-    } as unknown as Extract<ChapterOrder, { kind: "exam" }>["graph"],
+    asked: new Set(),
     kind: "exam",
-    skills: skills.map(({ area, id }) => ({
-      area,
-      beyondNotice: false,
-      focused: false,
-      reduced: false,
-      skillId: id,
-    })),
+    lessonOrders: new Map(),
+    proven: new Set(),
+    topics: new Map(topics.map((id) => [id, { missed: false, subject: id, value: 1 }])),
   };
 }
 
@@ -114,7 +105,7 @@ describe(listStages, () => {
 
   it("keeps an exam's subjects in stages of their own", () => {
     const rows = savedRows({
-      items: [...chapter("math", todo(2)), ...chapter("languages", todo(4))],
+      items: [...chapter("math", todo(2)), ...chapter("languages", todo(3))],
       order: exam("math", "languages"),
     });
 

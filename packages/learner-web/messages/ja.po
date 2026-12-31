@@ -1826,6 +1826,12 @@ msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
 msgstr "{color, select, white {白帯} yellow {黄帯} orange {オレンジ帯} green {緑帯} blue {青帯} purple {紫帯} brown {茶帯} red {赤帯} gray {グレー帯} black {黒帯} other {帯}}"
 
+#. A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button.
+#: src/lib/session/use-stop-taps.ts
+msgctxt "eFF99O"
+msgid "Topic skipped"
+msgstr "トピックをスキップしました"
+
 #. A short notice after the learner skipped a lesson, beside an Undo button.
 #: src/lib/session/use-stop-taps.ts
 msgctxt "e25CXp"

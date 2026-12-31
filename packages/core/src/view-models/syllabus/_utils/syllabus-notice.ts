@@ -7,7 +7,10 @@ import { listSubjectScores } from "../../../exams/subject-scores";
 import { getGroupLabel } from "../../../library/exams/group-label";
 import { getPassMarks } from "../../../library/exams/pass-marks";
 import { getSubjectQuestions } from "../../../library/exams/subject-questions";
-import { getTopicFrequencySource, listTopicLevels } from "../../../library/exams/topic-frequency";
+import {
+  getTopicFrequencySource,
+  listOwnTopicLevels,
+} from "../../../library/exams/topic-frequency";
 import { getTopicHeadings } from "../../../library/exams/topic-groups";
 import {
   type LearnerExamBlueprint,
@@ -60,7 +63,7 @@ export async function loadNotice(
   }
 
   const { blueprint, edition, fromMaterial, questionsSource, structure, topicFrequency } = notice;
-  const levels = listTopicLevels({ structure, topicFrequency });
+  const levels = listOwnTopicLevels({ structure, topicFrequency });
   const scores = listSubjectScores(structure);
 
   const subjects: NoticeSubject[] = scores.map(({ score, subject, weight }) => ({

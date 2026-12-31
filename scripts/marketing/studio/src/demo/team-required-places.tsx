@@ -96,7 +96,7 @@ function RequiredPlace({
         today={TODAY}
         trainings={laws.map((law) => {
           const { row, title } = toTraining(law, place);
-          return { ...row, title: readWords(title, locale) };
+          return { ...row, picture: null, title: readWords(title, locale) };
         })}
       />
     </TeamPage>

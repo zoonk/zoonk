@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { anEmail } from "../_test-utils/an-email";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type CompanySearch, searchCompany } from "./search-company";
 
@@ -13,7 +14,12 @@ async function addZephyrs({ db: client, groupId, organizationId, people, refunds
     const person = foundRow(
       await client
         .insert(tables.teamsPeople)
-        .values({ approvedAt: attrs.waits ? null : DAY, leftOn: attrs.left ? DAY : null, name })
+        .values({
+          approvedAt: attrs.waits ? null : DAY,
+          email: anEmail(),
+          leftOn: attrs.left ? DAY : null,
+          name,
+        })
         .returning(),
     );
 
@@ -225,7 +231,11 @@ describe(searchCompany, () => {
     await world.db
       .insert(tables.teamsPeople)
       .values(
-        Array.from({ length: 9 }, (_, index) => ({ approvedAt: DAY, name: `Quill ${index}` })),
+        Array.from({ length: 9 }, (_, index) => ({
+          approvedAt: DAY,
+          email: anEmail(),
+          name: `Quill ${index}`,
+        })),
       );
 
     await world.db.insert(tables.teamsTrainings).values({ state: "ready", title: "Quill pens" });

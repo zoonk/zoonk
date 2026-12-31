@@ -1,9 +1,11 @@
 import { type GoalKind } from "@zoonk/db";
 import { type ChapterOrder } from "./chapter-turns";
+import { type ExamOrder } from "./exam-order";
 import { getSkillArea } from "./graph-areas";
 import { type PlanGraph, type PlanSettings } from "./plan-state";
+import { getLessonKey } from "./plan-units";
 import { findSeparateSubjects } from "./separate-subjects";
-import { getSteer } from "./teaching-queue";
+import { type RankedSkill, type TeachingInput, getSteer } from "./teaching-queue";
 
 type Planned = {
   graph: PlanGraph;
@@ -38,16 +40,44 @@ export function mixSubjects({
   );
 }
 
+function getExamOrder({
+  exam,
+  lessonOrders = new Map(),
+  scoredAreas,
+  settings,
+  skills,
+}: Pick<TeachingInput, "exam" | "lessonOrders" | "scoredAreas" | "settings"> & {
+  skills: readonly RankedSkill[];
+}): ExamOrder {
+  return {
+    asked: new Set(
+      (settings.deepenings ?? []).flatMap(({ lessonIds }) =>
+        lessonIds.map((id) => getLessonKey(id)),
+      ),
+    ),
+    kind: "exam",
+    lessonOrders,
+    proven: exam?.proven ?? new Set(),
+    topics: new Map(
+      skills.map(({ area, missed, skillId, value }) => [
+        skillId,
+        { missed, subject: scoredAreas?.has(area) ? area : null, value },
+      ]),
+    ),
+  };
+}
+
 export function getChapterOrder({
   goal,
   skills,
   ...planned
-}: Planned & {
-  goal: { kind: GoalKind };
-  skills: Extract<ChapterOrder, { kind: "exam" }>["skills"];
-}): ChapterOrder {
+}: Planned &
+  Pick<TeachingInput, "exam" | "lessonOrders" | "scoredAreas"> & {
+    goal: { kind: GoalKind };
+    skills: readonly RankedSkill[];
+  }): ChapterOrder {
   if (goal.kind === "exam") {
-    return { graph: planned.graph, kind: "exam", skills };
+    return getExamOrder({ ...planned, skills });
   }
 
   const mixed = goal.kind === "learn" ? mixSubjects(planned) : null;

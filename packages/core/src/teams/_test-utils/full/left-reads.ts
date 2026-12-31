@@ -6,6 +6,7 @@ import { findLawCard } from "../../../requirements/requirements";
 import { keepPastList } from "../../proof/keep-past-list";
 import { writeLaw } from "../../work/_utils/kept-law";
 import { keepText } from "../../work/texts";
+import { anEmail } from "../an-email";
 import { get } from "../ask-teams";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
@@ -67,6 +68,7 @@ async function leaveMany(world: TeamsWorld): Promise<Record<string, never>> {
     .values(
       Array.from({ length: MANY }, (_, index) => ({
         approvedAt: DONE,
+        email: anEmail(),
         leftOn: new Date(),
         name: `Person ${index}`,
       })),

@@ -11,13 +11,14 @@ const CLOSER_STATE = { ...STAGE_STATE, skipped: "ahead" } as const satisfies Rec
 
 /** A goal's road as the API sends it, as the road draws it. */
 export function toRoadStages({ stages }: Pick<Road, "stages">): RoadStage[] {
-  return stages.map(({ closer, id, number, state, title }) => ({
+  return stages.map(({ closer, id, known, number, state, title }) => ({
     closer: closer && {
       kind: closer.kind,
       planItemId: closer.planItemId,
       state: CLOSER_STATE[closer.state],
     },
     id,
+    known,
     number,
     state: STAGE_STATE[state],
     title,

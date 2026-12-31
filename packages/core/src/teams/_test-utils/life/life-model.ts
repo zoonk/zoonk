@@ -32,8 +32,6 @@ export class LifeModel {
   readonly closings: number[] = [];
   /** All that happened, in order. */
   count = 1;
-  /** How many times two entries of somebody became one. */
-  joined = 0;
   lists: Listed[] = [];
   minute = MORNING;
   places: Place[];
@@ -64,9 +62,8 @@ export class LifeModel {
 
   byId = (id: string): Place | undefined => this.places.find((place) => place.id === id);
 
-  /** Whose entry this is, or was. One nobody has anymore came with a list that somebody undid. */
-  whoIs = (id: string): string =>
-    this.places.find((place) => place.id === id || place.was.includes(id))?.id ?? "undone";
+  /** Whose entry this is. One nobody has anymore came with a list that somebody undid. */
+  whoIs = (id: string): string => this.byId(id)?.id ?? "undone";
 
   works = (account: string | null) => account !== null && this.accounts.get(account) === "works";
 
@@ -74,12 +71,6 @@ export class LifeModel {
   isHere = ({ isOut, last }: Place) => !isOut && (last === null || last >= this.today);
 
   isIn = (place: Place) => this.isHere(place) && place.stays.at(-1)?.to === null;
-
-  /** Whoever the company said yes to, with an account of their own or without one. */
-  listLetIn = ({ hasAccount }: { hasAccount: boolean }): Place[] =>
-    this.places.filter(
-      (place) => this.isHere(place) && place.isYes && (place.account !== null) === hasAccount,
-    );
 
   mayAct = (place: Place, need: Role) =>
     this.isIn(place) && this.works(place.account) && holds(place.role, need);
@@ -100,18 +91,12 @@ export class LifeModel {
     for (const place of this.places) {
       this.plan.people.set(place.id, [
         ...(this.plan.people.get(place.id) ?? []),
-        ...place.past,
         ...place.stays.map((stay) => ({
           ...stay,
           to: stay.to ?? (this.isHere(place) ? null : place.last),
         })),
       ]);
     }
-  }
-
-  /** Of the month that's going on. Without a plan it's the first one that another plan could have. */
-  findFirstDay(): string {
-    return this.findMonth()?.from ?? this.plan.getFirstStart();
   }
 
   private isTaken(place: Place): boolean {
@@ -182,10 +167,10 @@ export class LifeModel {
 
     if (entered === "needsPlan" || entered === "notYet") {
       place.isOut = this.isTaken(place);
-      return place.isOut ? "taken" : entered;
     }
 
-    return entered;
+    place.wentAlone &&= place.isOut;
+    return place.isOut && entered !== "closed" ? "taken" : entered;
   }
 
   /** Everybody who waited, once there's a plan. */
@@ -270,7 +255,7 @@ export class LifeModel {
 
     for (const place of gone.filter(({ isOut }) => !isOut)) {
       this.leave(place);
-      place.email = null;
+      place.wentAlone = true;
     }
 
     const [waits] = this.plan.isClosed ? [] : this.listWaiting();

@@ -57,7 +57,7 @@ final class EveryScreenTests: XCTestCase {
     let isOnPhone = !ProcessInfo.processInfo.isMacCatalystApp
     if isOnPhone { try await readsWhatVoiceOverReads() }
 
-    let server = SampleServer(goal: screen.goal)
+    let server = SampleServer(goal: screen.goal, isCovered: screen.isCovered)
     let dependencies = AppDependencies.hosted(
       transport: server, account: screen.isSignedIn ? .planTestAccount : nil,
       learnerSummaryAPI: OneGoalSummary(kind: screen.goal))
@@ -107,6 +107,8 @@ private struct Screen: CustomStringConvertible {
   /// What the screen says once it's there, when no text of an answer is on it.
   let says: String?
   let isSignedIn: Bool
+  /// The company they work for pays for Plus.
+  var isCovered = false
   let open: @MainActor (AppRouter) -> Void
 
   /// Every text of a sample answer is the place it has there, such as "a.goal.title".
@@ -144,8 +146,10 @@ private struct Screen: CustomStringConvertible {
   }
 
   init(
-    sheet: AppSheet, _ detail: String = "", says: String? = nil, isSignedIn: Bool = true
+    sheet: AppSheet, _ detail: String = "", says: String? = nil, isSignedIn: Bool = true,
+    isCovered: Bool = false
   ) {
+    self.isCovered = isCovered
     name = Self.caseName(sheet)
     self.detail = detail
     goal = .learn
@@ -261,6 +265,7 @@ private struct Screen: CustomStringConvertible {
     Screen(sheet: .signIn, says: "Log in", isSignedIn: false),
     Screen(sheet: .signInAfterLesson, says: "Log in", isSignedIn: false),
     Screen(sheet: .subscription, says: "Every goal"),
+    Screen(sheet: .subscription, "covered", says: "pays for this", isCovered: true),
     Screen(sheet: .tutor(.chapter(chapterId: "c"), quote: nil)),
   ]
 }
@@ -287,9 +292,13 @@ private actor SampleServer: ClientTransport {
   }
 
   private let goal: LearnerGoal.Kind
+  private let isCovered: Bool
   private var lastRequest = ContinuousClock.now
 
-  init(goal: LearnerGoal.Kind) { self.goal = goal }
+  init(goal: LearnerGoal.Kind, isCovered: Bool) {
+    self.goal = goal
+    self.isCovered = isCovered
+  }
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
@@ -312,6 +321,10 @@ private actor SampleServer: ClientTransport {
       let shown = learn["goal"] as? [String: Any] ?? [:]
       learn["goal"] = shown.merging(["kind": goal.rawValue]) { $1 }
       json = try JSONSerialization.data(withJSONObject: learn)
+    }
+    if operationID == "getCurrentUserAllowance", !isCovered {
+      let allowance = try Self.fields(of: json).merging(["coveredBy": NSNull()]) { $1 }
+      json = try JSONSerialization.data(withJSONObject: allowance)
     }
     return offline(json, status: .init(code: answer.status))
   }

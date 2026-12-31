@@ -30,6 +30,7 @@ function toWork({
     kind: "training" as const,
     language: null,
     passed: null,
+    picture: null,
     state: work.doneOn ? ("done" as const) : ("started" as const),
   };
 }
@@ -113,7 +114,7 @@ export function PersonPage() {
       at="team"
       back={t("My team")}
       person={LEO}
-      subtitle={<PersonFacts company={ADDRESS} lastDay={null} {...person} />}
+      subtitle={<PersonFacts company={ADDRESS} email={null} lastDay={null} {...person} />}
       title={
         <span className="flex items-center gap-3">
           <PersonAvatar className="size-7" person={NINA} />

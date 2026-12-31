@@ -6,7 +6,8 @@ import { CHANGES } from "../_test-utils/operations";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 
 const lived = new Set(Object.values(LIVED).flat());
-const others = CHANGES.filter(({ name }) => !lived.has(name));
+// What it puts right is the email itself, of somebody who never logged in.
+const others = CHANGES.filter(({ name }) => !lived.has(name) && name !== "changeEmail");
 
 /** Everybody's place with the days said of it, and all that says who pays and until when. */
 async function readFacts({ db: client, organizationId }: TeamsWorld) {

@@ -3,7 +3,7 @@ import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { getFaceHue } from "./face-hue";
+import { getFaceGround } from "./face-ground";
 
 export type FacePerson = {
   /** What keeps their color the same everywhere. */
@@ -64,12 +64,15 @@ function Portrait({
   isPicked: boolean;
   person: FacePerson;
 }) {
+  const isInk = isPicked && !children && !person.image;
+
   return (
     <span
       className={cn(
         "absolute inset-0 grid place-items-center overflow-hidden rounded-full bg-(--face-ground)",
-        isPicked && !children && !person.image && "bg-selected text-selected-foreground",
+        isInk && "bg-selected text-selected-foreground",
       )}
+      style={isInk ? undefined : { backgroundColor: getFaceGround(person.id) }}
     >
       {children ?? (
         <span className="text-[34cqw] leading-none font-medium">{initialsOf(person.name)}</span>
@@ -157,8 +160,6 @@ export function PersonFace({
       <span
         aria-hidden="true"
         className="text-foreground @container-size absolute inset-0 select-none"
-        data-face
-        style={{ "--face-hue": getFaceHue(person.id) } as CSSPropertiesWithVariables}
       >
         <span className="absolute inset-0" style={RING}>
           {ring !== undefined && <Ring share={ring} />}
@@ -236,8 +237,8 @@ export function FaceStack({
             className="ring-background bg-muted text-muted-foreground @container-size relative grid shrink-0 place-items-center rounded-full ring-2"
             style={{ ...overlap, height: size, width: size }}
           >
-            <span className="text-[34cqw] leading-none font-medium tabular-nums">
-              {format.number(more, { signDisplay: "always" })}
+            <span className="text-[30cqw] leading-none font-medium tabular-nums">
+              {format.number(more, { notation: "compact", signDisplay: "always" })}
             </span>
           </span>
         )}

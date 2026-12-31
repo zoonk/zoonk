@@ -4,6 +4,7 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { notThere, refuse } from "../../access/teams-answer";
 import { MAX_CELL, MAX_COLUMNS, MAX_FILE_NAME, MAX_ROWS, UNDO_DAYS } from "./list-contract";
 
@@ -42,6 +43,18 @@ export async function startList(
   const { id } = foundRow(await db.insert(tables.teamsImports).values(list).returning());
   const { fileName } = list;
   return { aboutId: id, after: { fileName, lines }, before: null, output: { id } };
+}
+
+/** What somebody said of a list before it's added, kept on it. */
+export async function saveRows(db: PeopleDb, { listId, rows }: { listId: string; rows: object }) {
+  const { rowCount } = await db
+    .update(tables.teamsImports)
+    .set({ rows })
+    .where(matching.teamsImports({ appliedAt: { isNull: true }, id: listId }));
+
+  return rowCount
+    ? { aboutId: listId, after: null, before: null, output: { id: listId } }
+    : refuse("alreadyAdded");
 }
 
 export function getUndoEnd(appliedAt: Date): Date {

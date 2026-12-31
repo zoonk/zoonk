@@ -64,6 +64,7 @@ export function GivenCourses() {
             isRequired: false,
             lessons: 4,
             minutes: 22,
+            picture: null,
             title: t("Refunds after 30 days"),
             waitsFor: "practice",
           },
@@ -75,6 +76,7 @@ export function GivenCourses() {
             isRequired: true,
             lessons: law.lessons.length,
             minutes: law.lessons.length * LAW_LESSON_MINUTES,
+            picture: null,
             title: readWords(law.name, locale),
             waitsFor: "lessons",
           },
@@ -86,6 +88,7 @@ export function GivenCourses() {
           isExcused: false,
           isRequired: false,
           minutes: 0,
+          picture: null,
           waitsFor: null,
         }))}
         saved={[]}

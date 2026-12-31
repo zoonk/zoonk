@@ -11,7 +11,9 @@ import {
   undoPeopleFromList,
 } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink, stopJoinLink } from "@zoonk/core/teams/joining/join-links";
+import { writeListEmails } from "@zoonk/core/teams/joining/people-list";
 import { changeLastDay } from "@zoonk/core/teams/leaving/change-last-day";
+import { changeEmail } from "@zoonk/core/teams/people/change-email";
 import { changeGroupPeople } from "@zoonk/core/teams/people/change-group-people";
 import { changeRole } from "@zoonk/core/teams/people/change-role";
 import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
@@ -20,11 +22,6 @@ import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { pickFace } from "@zoonk/core/teams/people/pick-face";
 import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
 import { renamePerson } from "@zoonk/core/teams/people/rename-person";
-import {
-  findOtherEntries,
-  joinPeople,
-  tellPeopleApart,
-} from "@zoonk/core/teams/people/same-people";
 import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
@@ -62,23 +59,8 @@ export async function sendLogoAction(company: Unchecked<string>, file: Unchecked
 export async function approvePeopleAction(
   company: Unchecked<string>,
   personIds: Unchecked<string[]>,
-  same: Unchecked<Record<string, string | null>>,
 ) {
-  return changeFor(approvePeople, company, { personIds, same });
-}
-
-export async function joinPeopleAction(
-  company: Unchecked<string>,
-  pair: Unchecked<Input<typeof joinPeople>>,
-) {
-  return changeFor(joinPeople, company, pair);
-}
-
-export async function tellPeopleApartAction(
-  company: Unchecked<string>,
-  pair: Unchecked<Input<typeof tellPeopleApart>>,
-) {
-  return changeFor(tellPeopleApart, company, pair);
+  return changeFor(approvePeople, company, { personIds });
 }
 
 export async function declinePeopleAction(
@@ -122,6 +104,13 @@ export async function renamePersonAction(
   input: Unchecked<Input<typeof renamePerson>>,
 ) {
   return changeFor(renamePerson, company, input);
+}
+
+export async function changeEmailAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof changeEmail>>,
+) {
+  return changeFor(changeEmail, company, input);
 }
 
 export async function renameGroupAction(
@@ -237,6 +226,13 @@ export async function addListAction(
   return typeof company === "string" ? addPeopleFromList({ company, ...trust(input) }) : NOT_FOUND;
 }
 
+export async function writeListEmailsAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof writeListEmails>>,
+) {
+  return changeFor(writeListEmails, company, input);
+}
+
 export async function undoListAction(company: Unchecked<string>, listId: Unchecked<string>) {
   return typeof company === "string"
     ? undoPeopleFromList({ company, listId: trust(listId) })
@@ -245,18 +241,6 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
 
 export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
   return findPeople({ company, search });
-}
-
-export async function findOtherEntriesAction(
-  company: Unchecked<string>,
-  input: Unchecked<Input<typeof findOtherEntries>>,
-) {
-  const found =
-    typeof company === "string"
-      ? await readTeams(findOtherEntries, { company, input: trust(input) })
-      : NOT_FOUND;
-
-  return found.status === "ready" ? found.data : null;
 }
 
 export async function pickLanguageAction(

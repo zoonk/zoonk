@@ -5,11 +5,9 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
-import { personLookSchema } from "../people/person-look-contract";
+import { shownPersonSchema } from "../people/person-look-contract";
 
 const FACES = 5;
-
-const personSchema = z.object({ id: uuidSchema(), look: personLookSchema, name: z.string() });
 
 const givenSchema = z.object({
   dueInDays: z.int().nullable(),
@@ -31,10 +29,10 @@ export const seeGroup = defineTeamsRead({
   name: "seeGroup",
   needs: "leads",
   output: z.object({
-    faces: z.array(personSchema),
+    faces: z.array(shownPersonSchema),
     given: z.array(givenSchema),
     id: uuidSchema(),
-    leads: z.array(personSchema),
+    leads: z.array(shownPersonSchema),
     name: z.string(),
     paths: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     people: z.int(),

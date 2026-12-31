@@ -6,7 +6,7 @@ import { PersonFace } from "./person-face";
 const SIZE = 52;
 /** What each name has past its face, and the least that holds a first name: both in pixels. */
 const ROOM = 24;
-const LEAST = 74;
+const LEAST = 76;
 
 /** People as faces with their names. The first face stands on the page's edge. */
 export function FaceWall({

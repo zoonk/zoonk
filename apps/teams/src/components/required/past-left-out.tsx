@@ -12,15 +12,7 @@ import { type z } from "zod";
 
 const NAMED = 12;
 
-function LeftOutRow({
-  children,
-  end,
-  names,
-}: {
-  children: string;
-  end?: React.ReactNode;
-  names: readonly string[];
-}) {
+function LeftOutRow({ children, names }: { children: string; names: readonly string[] }) {
   const t = useExtracted();
   const format = useFormatter();
   const more = names.length - NAMED;
@@ -45,7 +37,6 @@ function LeftOutRow({
         <ListRowContent>
           <ListRowTitle>{format.list(listed)}</ListRowTitle>
           <ListRowDescription>{children}</ListRowDescription>
-          {end && <span className="pt-2">{end}</span>}
         </ListRowContent>
       </ListRow>
     )
@@ -54,14 +45,9 @@ function LeftOutRow({
 
 /** Who was left out, by name, and why, so nobody thinks a line was lost. */
 export function LeftOut({
-  children,
-  strangers,
   unread,
   withoutDay,
-}: Pick<z.output<typeof readPastTraining.output>, "strangers" | "unread" | "withoutDay"> & {
-  /** What can be done about whoever isn't in the company. */
-  children?: React.ReactNode;
-}) {
+}: Pick<z.output<typeof readPastTraining.output>, "unread" | "withoutDay">) {
   const t = useExtracted();
 
   const undated = withoutDay.map(({ name, training, written }) =>
@@ -69,7 +55,7 @@ export function LeftOut({
   );
 
   return (
-    strangers.length + unread.length + withoutDay.length > 0 && (
+    unread.length + withoutDay.length > 0 && (
       <PageSection>
         <PageSectionTitle>
           {t({
@@ -78,13 +64,6 @@ export function LeftOut({
           })}
         </PageSectionTitle>
         <ListGroup>
-          <LeftOutRow end={children} names={strangers}>
-            {t({
-              description:
-                "Under names on a list of past training that nobody on the company's own list has.",
-              message: "Not in your company here",
-            })}
-          </LeftOutRow>
           <LeftOutRow names={[...new Set(undated)]}>
             {t({
               description:

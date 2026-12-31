@@ -110,12 +110,15 @@ export function AwayUntil({ awayUntil, today }: Pick<SeenPerson, "awayUntil" | "
 export function PersonFacts({
   awayUntil,
   company,
+  email,
   groups,
   isAway,
   lastDay,
   today,
 }: Pick<SeenPerson, "awayUntil" | "groups" | "isAway" | "today"> & {
   company: string;
+  /** For whoever runs the company alone. */
+  email: string | null;
   lastDay: string | null;
 }) {
   const t = useExtracted();
@@ -123,6 +126,7 @@ export function PersonFacts({
 
   return (
     <>
+      {email && <span className="wrap-anywhere">{email}</span>}
       {groups.map(({ id, name }) => (
         <LearnLink
           className="hit-area hover:text-foreground relative hover:underline"

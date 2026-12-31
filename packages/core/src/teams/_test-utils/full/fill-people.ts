@@ -66,7 +66,7 @@ async function fillPlaces({ db: client, groupId, people }: TeamsWorld): Promise<
   ]);
 }
 
-/** On the list with nobody behind the name yet: somebody who waits and somebody who came may be them. */
+/** On the list, and they never logged in. */
 async function fillList({ db: client, groupId }: TeamsWorld): Promise<void> {
   const listed = await client
     .insert(tables.teamsPeople)
@@ -77,7 +77,7 @@ async function fillList({ db: client, groupId }: TeamsWorld): Promise<void> {
         name,
         role: "writes" as const,
       })),
-      { approvedAt: DONE, email: null, name: "Cida Alves", role: "learns" as const },
+      { approvedAt: DONE, email: "cida@home.example", name: "Cida Alves", role: "learns" as const },
     ])
     .returning();
 
@@ -196,9 +196,9 @@ const PEOPLE_ROWS = [
 ];
 
 const NIGHT_ROWS = [
-  ["Name", "Employee number", "Phone", "First day", "Manager"],
-  ["Ida Bloom", "2101", "607 555 0134", "2099-01-08", "Hugo Silva"],
-  ["Ida Bloom", "2102", "607 555 0177", "2099-01-15", ""],
+  ["Name", "Email", "Employee number", "First day", "Manager"],
+  ["Ida Bloom", "ida@finch.example", "2101", "2099-01-08", "Hugo Silva"],
+  ["Ida Bloom", "ida.bloom@finch", "2102", "2099-01-15", ""],
 ];
 
 const PAST_ROWS = [
@@ -210,13 +210,13 @@ const PAST_ROWS = [
   ["Marcus Lee", "ask Sam", "", "On leave"],
 ];
 
-/** Leo's number is on it without the email he never signed in with, and Noah was on the one before. */
+/** Leo never logged in and his number is on it with another email, and Noah was on the one before. */
 export async function startList(world: TeamsWorld): Promise<{ listId: string }> {
   const { addedListId, db: client, people } = world;
 
   await client
     .update(tables.teamsPeople)
-    .set({ email: null, number: "1007", userId: null })
+    .set({ email: "leo@finch.example", number: "1007", userId: null })
     .where(eq(tables.teamsPeople.id, people.leo.id));
 
   await client

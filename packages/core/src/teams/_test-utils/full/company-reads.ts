@@ -44,7 +44,9 @@ async function fillManyPeople(world: TeamsWorld): Promise<Record<string, never>>
 
   const people = await client
     .insert(tables.teamsPeople)
-    .values(users.map(({ id, name }) => ({ approvedAt: new Date(), name, userId: id })))
+    .values(
+      users.map(({ email, id, name }) => ({ approvedAt: new Date(), email, name, userId: id })),
+    )
     .returning();
 
   await client

@@ -84,7 +84,7 @@ describe("an exam plan after placement", () => {
 
   it("keeps what placement showed the learner knows out once its lessons are outlined", async () => {
     const { bank, goal, library, plan } = await setup();
-    const [foundation, rewrite] = library.skills;
+    const [foundation, ...others] = library.skills;
 
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
@@ -115,13 +115,10 @@ describe("an exam plan after placement", () => {
       with: { lesson: { columns: {}, with: { skills: { columns: { skillId: true } } } } },
     });
 
-    const skillOf = (item: (typeof planned)[number]) =>
-      item.skillId ?? item.lesson?.skills[0]?.skillId ?? null;
+    const topics = new Set(
+      planned.map((item) => item.skillId ?? item.lesson?.skills[0]?.skillId ?? null),
+    );
 
-    expect(planned.some((item) => skillOf(item) === foundation?.id)).toBe(false);
-
-    const [first] = planned;
-
-    expect(first && skillOf(first)).toBe(rewrite?.id);
+    expect(topics).toStrictEqual(new Set(others.map((skill) => skill.id)));
   });
 });

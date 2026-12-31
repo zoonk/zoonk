@@ -69,5 +69,6 @@ export const hardFeedback: ReadySituation = {
     wants: "To know if she’s in trouble.",
     worse: ["“You always”", "Anything about her attitude", "Being compared with a colleague"],
   },
+  picture: "notepad",
   team: "leads",
 };

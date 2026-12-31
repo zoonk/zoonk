@@ -46,7 +46,7 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
           left: [],
           list: "L1",
           moved: [],
-          people: [{ email: false, first: 1, name: "Fay Qaa" }],
+          people: [{ email: true, first: 1, name: "Fay Qaa" }],
           what: "bring a list",
         },
         { days: 1, jobs: "on time", minute: 5, what: "wait" },
@@ -94,7 +94,7 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
           left: [],
           list: "L1",
           moved: [],
-          people: [{ email: false, first: null, name: "Fay Qaa" }],
+          people: [{ email: true, first: null, name: "Fay Qaa" }],
           what: "bring a list",
         },
         { isHeard: true, what: "add a card" },
@@ -218,23 +218,6 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
     },
   },
   {
-    name: "somebody who's in, once a later entry of theirs only waits for a plan",
-    script: {
-      since: "2027-11-26",
-      steps: [
-        { by: "Ada", name: "Ed Qaa", typed: "Fay Qba", what: "join by a link" },
-        { isHeard: true, what: "add a card" },
-        bringOne("Ed Qaa"),
-        { what: "cancel the card" },
-        { days: 31, jobs: "on time", minute: 840, what: "wait" },
-        { days: 1, jobs: "on time", minute: 600, what: "wait" },
-        { by: "Ada", isYes: true, names: ["Fay Qba"], what: "answer who asked" },
-        { name: "Ed Qaa", what: "accept an invitation" },
-      ],
-      timeZone: "America/Phoenix",
-    },
-  },
-  {
     name: "a list undone the day after its plan ended, before another card that day",
     script: {
       since: "2027-09-26",
@@ -245,7 +228,7 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
           left: [],
           list: "L1",
           moved: [],
-          people: [{ email: false, first: 0, name: "Cy Qaa" }],
+          people: [{ email: true, first: 0, name: "Cy Qaa" }],
           what: "bring a list",
         },
         {

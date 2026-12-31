@@ -85,5 +85,6 @@ export const noToARaise: ReadySituation = {
       "“You should be glad to have a job”",
     ],
   },
+  picture: "piggy bank",
   team: "leads",
 };

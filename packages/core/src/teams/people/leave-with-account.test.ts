@@ -8,6 +8,7 @@ import { reconcileCompanyBill } from "../../brands/billing/handle-company-event"
 import { listBilledCompanies } from "../../brands/billing/list-billed-companies";
 import { readContracts } from "../../contracts/read-contracts";
 import { actWhileDeciding } from "../_test-utils/act-while";
+import { anEmail } from "../_test-utils/an-email";
 import { deleteAccount } from "../_test-utils/delete-account";
 import { makeCompany } from "../_test-utils/teams-world";
 import { everyCompanyDb } from "../access/system-db";
@@ -40,6 +41,7 @@ async function makeTeam(people: readonly Person[]) {
         .insert(tables.teamsPeople)
         .values({
           approvedAt: isWaiting ? null : new Date(),
+          email: anEmail(),
           name,
           role,
           roleSince: roleSince ? new Date(roleSince) : null,
@@ -113,7 +115,10 @@ describe("a company whose owner deletes their account", () => {
     await contractFixture({ organizationId });
     await leave("Ada");
 
-    await expect(read()).resolves.toMatchObject({ isClosed: true, said: ["closeOwnerless"] });
+    await expect(read()).resolves.toMatchObject({
+      isClosed: true,
+      said: ["accountGone", "closeOwnerless"],
+    });
 
     const [contract] = await readContracts({
       now: new Date(),
@@ -183,9 +188,14 @@ describe("a company whose owner deletes their account", () => {
 
   it.each([
     { others: ["Jo"], owners: ["Jo"], said: ["handOver"], what: "deletes their account" },
-    { others: [], owners: [], said: ["closeOwnerless"], what: "deletes their account" },
+    {
+      others: [],
+      owners: [],
+      said: ["accountGone", "closeOwnerless"],
+      what: "deletes their account",
+    },
     { others: ["Jo"], owners: ["Jo"], said: ["handOver"], what: "is banned for good" },
-    { others: [], owners: [], said: ["closeOwnerless"], what: "is banned for good" },
+    { others: [], owners: [], said: ["accountGone", "closeOwnerless"], what: "is banned for good" },
   ])(
     "goes to the next one in the same run when whoever was chosen $what right then, with $others left",
     async ({ others, owners, said, what }) => {
@@ -234,7 +244,10 @@ describe("a company whose owner deletes their account", () => {
       organizationId,
     });
 
-    await expect(read()).resolves.toMatchObject({ isClosed: true, said: ["closeOwnerless"] });
+    await expect(read()).resolves.toMatchObject({
+      isClosed: true,
+      said: ["accountGone", "closeOwnerless"],
+    });
   });
 
   it("never holds up the deletion, whoever is changing the company", async () => {
@@ -307,7 +320,11 @@ describe("a company whose owner deletes their account", () => {
 
     await reconcileCompanyBill(organizationId);
 
-    await expect(read()).resolves.toMatchObject({ isClosed: true, said: ["closeOwnerless"] });
+    await expect(read()).resolves.toMatchObject({
+      isClosed: true,
+      said: ["accountGone", "closeOwnerless"],
+    });
+
     await expect(listBilledCompanies()).resolves.not.toContain(organizationId);
   });
 

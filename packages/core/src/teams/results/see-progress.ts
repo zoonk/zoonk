@@ -1,10 +1,11 @@
-import "server-only";
 import { type Filter, db, tables } from "@zoonk/db";
 import { daysBetween } from "@zoonk/utils/calendar-day";
+import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
@@ -14,6 +15,7 @@ import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 import { takesClass } from "../required/_utils/takes-class";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
@@ -125,6 +127,7 @@ export const seeProgress = defineTeamsRead({
       .nullable(),
     notYet: z.int().describe("People who haven't started what they have of it now"),
     people: z.int(),
+    picture: lessonIconSchema.nullable(),
     /** For whoever keeps it right and whoever runs the company. */
     said: z.array(z.string()),
     started: z.int(),
@@ -146,6 +149,7 @@ export const seeProgress = defineTeamsRead({
     ]);
 
     const { all, done, missing } = coverage(trainingId);
+    const pictureOf = await readPictures([training]);
     const waiting = missing.filter(({ excused }) => !excused);
     const days = waiting.flatMap(({ dueOn }) => dueOn?.getTime() ?? []);
     const started = waiting.filter(({ hasStarted }) => hasStarted).length;
@@ -175,6 +179,7 @@ export const seeProgress = defineTeamsRead({
       news,
       notYet: waiting.length - started,
       people: all,
+      picture: pictureOf(training),
       said: await findFeedback(db, { actor, keeperId: training.keeperId, now, trainingId }),
       started,
       title: training.title,

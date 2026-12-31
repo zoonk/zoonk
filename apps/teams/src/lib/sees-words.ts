@@ -14,6 +14,7 @@ export async function getSeesWords({
 
   const they: Record<CompanySees, string> = {
     askedByLaw: t("Whether you’re under 18, where a law asks"),
+    email: t("The email you log in with"),
     excused: t("Why you were excused from a course. An inspector can read it too"),
     face: t("Your photo, or the face you pick instead"),
     given: t("What you were given, and the days you start and finish"),

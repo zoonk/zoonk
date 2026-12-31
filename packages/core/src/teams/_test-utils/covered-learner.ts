@@ -3,6 +3,7 @@ import { type TeamsCompany, type User, db, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { anEmail } from "./an-email";
 import { payingTeam } from "./paying-team";
 
 type Company = Awaited<ReturnType<typeof payingTeam>>;
@@ -62,7 +63,7 @@ export async function addOwner({ db: client }: Pick<Company, "db">): Promise<voi
   const owner = foundRow(
     await client
       .insert(tables.teamsPeople)
-      .values({ approvedAt: new Date(), name: "Victor Hale", role: "owns" })
+      .values({ approvedAt: new Date(), email: anEmail(), name: "Victor Hale", role: "owns" })
       .returning(),
   );
 
