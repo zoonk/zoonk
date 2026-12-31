@@ -1,8 +1,10 @@
 "use client";
 
-import { AlsoWaiting } from "@/components/today/also-waiting";
+import { WaitingCards } from "@/components/look/waiting-cards";
+import { LineCover } from "@/components/today/day-cover";
 import { useWaitingLines } from "@/components/today/use-waiting-lines";
-import { WaitingCard } from "@/components/today/waiting-card";
+import { useWaitingThings } from "@/components/today/use-waiting-things";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { TODAY, toId, useCast } from "./school-data";
 
 const NOW = `${TODAY}T09:30:00.000Z`;
@@ -36,18 +38,23 @@ export function PrincipalWaits() {
     ],
   });
 
+  const things = useWaitingThings({
+    crestOf: () => null,
+    dayAt: () => TODAY,
+    lines: others,
+    meetings: [],
+    news: [],
+    onFinish: () => null,
+    owed: [],
+    stuck: [],
+    today: { fixedTests: [], newcomers: [], toCheck: [] },
+    unsaid: [],
+  });
+
   return (
-    <>
-      {first && <WaitingCard line={first} />}
-      <AlsoWaiting
-        fixedTests={[]}
-        isAlone={false}
-        lines={others}
-        newcomers={[]}
-        news={[]}
-        toCheck={[]}
-        untaken={[]}
-      />
-    </>
+    <CoverShelf>
+      {first && <LineCover line={first} />}
+      <WaitingCards moreHref="/today" things={things} />
+    </CoverShelf>
   );
 }

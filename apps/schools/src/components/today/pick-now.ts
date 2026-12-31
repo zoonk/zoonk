@@ -2,15 +2,18 @@ import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 
 /** The next class shows this long before it starts, since the room fills up first. */
 const EARLY_MS = 600_000;
-/** How it went is asked while the class packs up. */
+/** Whether they finished is asked while the class packs up. */
 const WRAP_UP_MS = 600_000;
 
-export type DayStep = "attendance" | "howItWent" | null;
+/** `ready` is a class still to come, whose plan is all there is to open. */
+export type DayStep = "attendance" | "finish" | "ready" | "start";
 
 export type DayNow = {
   /** On now, or next when nothing is. Two at once when two schools gave the same hour. */
   current: TodayMeeting[];
   later: TodayMeeting[];
+  /** Over with their attendance taken, and nobody said whether they finished. */
+  unsaid: TodayMeeting[];
   /** Over, and nobody said who was there. */
   untaken: TodayMeeting[];
 };
@@ -20,7 +23,7 @@ export function getMeetingKey({ classId, classSubjectId, day, starts }: TodayMee
   return `${classId}:${classSubjectId}:${day}:${starts}`;
 }
 
-export function overlaps(a: TodayMeeting, b: TodayMeeting): boolean {
+function overlaps(a: TodayMeeting, b: TodayMeeting): boolean {
   return (
     a.startsAt !== null &&
     a.endsAt !== null &&
@@ -31,7 +34,7 @@ export function overlaps(a: TodayMeeting, b: TodayMeeting): boolean {
   );
 }
 
-function isUntaken({ roll }: TodayMeeting): boolean {
+export function isUntaken({ roll }: TodayMeeting): boolean {
   return roll !== null && roll.taken === null;
 }
 
@@ -48,21 +51,41 @@ export function isOver({ endsAt }: TodayMeeting, now: number): boolean {
   return endsAt !== null && Date.parse(endsAt) <= now;
 }
 
+/** Nobody asks how a class with nothing planned went once it's over. */
+function isUnsaid(meeting: TodayMeeting): boolean {
+  return (
+    meeting.classSubjectId !== null &&
+    meeting.state === "planned" &&
+    meeting.plans.length > 0 &&
+    !isUntaken(meeting)
+  );
+}
+
+/** Its attendance and how it went are both in the diary, so nothing of it is left to do. */
+function isSaid(meeting: TodayMeeting): boolean {
+  return meeting.state !== "planned" && !isUntaken(meeting);
+}
+
 /** Which class the clock is at. A class nobody gave a time comes after the ones that have one. */
 export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: number }): DayNow {
   const timed = meetings.filter(({ startsAt }) => startsAt !== null);
   const untimed = meetings.filter(({ startsAt }) => startsAt === null);
-  const over = timed.filter((meeting) => isOver(meeting, now));
+  const over = timed.filter((meeting) => isOver(meeting, now) || isSaid(meeting));
   const ahead = timed.filter((meeting) => !over.includes(meeting));
 
   const on = ahead.filter((meeting) => hasBegun(meeting, now));
 
   const [next] = ahead;
-  // While one class ends, the next one's ten minutes have begun: the one still on comes first.
+  // Once the next class's ten minutes begin it's the one to get ready for, unless the one still on owes its attendance.
   const started = on.filter(({ startsAt }) => startsAt !== null && Date.parse(startsAt) <= now);
+  const coming = on.filter((meeting) => !started.includes(meeting));
 
-  const [first = next ?? untimed.find((meeting) => isUntaken(meeting)) ?? untimed[0]] =
-    started.length > 0 ? started : on;
+  const left = untimed.filter((meeting) => !isSaid(meeting));
+
+  const [first = next ?? left.find((meeting) => isUntaken(meeting)) ?? left[0]] = [
+    ...started.filter((meeting) => isUntaken(meeting) || coming.length === 0),
+    ...coming,
+  ];
 
   const current = first
     ? [first, ...ahead.filter((meeting) => meeting !== first && overlaps(meeting, first))]
@@ -73,6 +96,9 @@ export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: numb
   return {
     current,
     later: [...ahead, ...untimed].filter((meeting) => !current.includes(meeting)),
+    unsaid: [...over, ...started].filter(
+      (meeting) => !current.includes(meeting) && isUnsaid(meeting),
+    ),
     untaken: over.filter(
       (meeting, index) =>
         isUntaken(meeting) &&
@@ -84,10 +110,14 @@ export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: numb
 }
 
 export function getStep({ meeting, now }: { meeting: TodayMeeting; now: number }): DayStep {
+  if (!hasBegun(meeting, now)) {
+    return "ready";
+  }
+
   if (isUntaken(meeting)) {
     return "attendance";
   }
 
   const isEnding = meeting.endsAt !== null && Date.parse(meeting.endsAt) - WRAP_UP_MS <= now;
-  return meeting.classSubjectId && meeting.state === "planned" && isEnding ? "howItWent" : null;
+  return meeting.classSubjectId && meeting.state === "planned" && isEnding ? "finish" : "start";
 }
