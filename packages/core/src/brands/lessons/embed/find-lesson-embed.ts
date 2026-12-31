@@ -7,7 +7,6 @@ import { findPublicLesson } from "./find-public-lesson";
 const STYLE = "display:block;width:100%;height:clamp(400px,65svh,500px);border:0";
 
 export type LessonEmbed = {
-  /** What a company pastes where the lesson should play. */
   html: string;
   /** For a site builder that takes only an address. */
   src: string;

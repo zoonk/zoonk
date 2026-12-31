@@ -9,7 +9,6 @@ export const LIVE_PAGE = {
 export const liveCompanyWhere = (brandSlug: string) =>
   ({ ...getAddressWhere(brandSlug), ...LIVE_PAGE }) satisfies Filter<"organizations">;
 
-/** Every course that `organization`'s live page shows. */
 export const pageCourseWhere = (organization: Filter<"organizations">) =>
   ({
     academyCourse: LISTED_COURSE,

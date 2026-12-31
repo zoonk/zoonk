@@ -27,7 +27,6 @@ function getSize({ height, width }: PlayableStepImage): { height: number; width:
   return height && width ? { height, width } : DRAWN_PICTURE_SIZE.scene;
 }
 
-/** What the box holds of the picture, in its own pixels. */
 export function getShownSize({
   frame = WHOLE_PICTURE,
   image,

@@ -5,7 +5,6 @@ import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
 import { useEffect, useEffectEvent } from "react";
 import { type LessonVisit } from "./lesson-visit";
 
-/** Tells the visit how far the lesson on screen got, and that its reader left. */
 export function useLessonVisit({
   steps,
   visit,
