@@ -1,10 +1,5 @@
 import { type PageLessonRow } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
-import {
-  ListRowContent,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListRowContent, ListRowLink, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted, useFormatter } from "next-intl";
 import { LessonCover } from "./lesson-cover";
@@ -16,7 +11,7 @@ function LessonMeter({
   counts: NonNullable<PageLessonRow["counts"]>;
 }) {
   return (
-    <span className="relative block h-1.5">
+    <span className="relative block h-1.5" data-slot="list-row-description">
       <Meter as="span">
         <MeterFill as="span" className="bg-success/40" share={opened > 0 ? finished / opened : 0} />
       </Meter>
@@ -41,22 +36,24 @@ export function LessonRow({
     <ListRowLink href={`/dashboard/lessons/${id}`}>
       <LessonCover cover={cover} />
       <ListRowContent className="gap-2">
-        <span className="flex items-baseline justify-between gap-3">
+        <span className="flex items-start justify-between gap-3">
           <ListRowTitle lang={language}>
             {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
           </ListRowTitle>
-          <ListRowTrailing className="shrink-0">
-            {isEdited &&
-              t({
-                description: "Beside a lesson with changes that aren't live.",
-                message: "Changed",
-              })}
-            {!counts &&
-              t({ description: "Beside a lesson that isn't on the page yet.", message: "Draft" })}
-            {isCounted && !isEdited && (
-              <span aria-hidden="true">{format.number(counts.opened)}</span>
-            )}
-          </ListRowTrailing>
+          <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
+            <span className="font-mono text-xs tabular-nums">
+              {isEdited &&
+                t({
+                  description: "Beside a lesson with changes that aren't live.",
+                  message: "Changed",
+                })}
+              {!counts &&
+                t({ description: "Beside a lesson that isn't on the page yet.", message: "Draft" })}
+              {isCounted && !isEdited && (
+                <span aria-hidden="true">{format.number(counts.opened)}</span>
+              )}
+            </span>
+          </span>
         </span>
         {isCounted && (
           <>

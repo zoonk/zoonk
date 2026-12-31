@@ -1,9 +1,9 @@
 import { type AskedProblem } from "@zoonk/core/brands/problems/list-brand-problems";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowLeading,
+  ListRowLinkWithAction,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -21,26 +21,27 @@ function AskedRow({ problem }: { problem: AskedProblem }) {
   const { id, language, title } = problem;
 
   return (
-    <ListRow className="items-center">
+    <ListRowLinkWithAction
+      action={
+        <LearnLink
+          aria-label={t("Make a lesson on “{title}”", { title })}
+          className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0")}
+          href={toNewLesson(id)}
+        >
+          {t("Make a lesson")}
+        </LearnLink>
+      }
+      className="items-center"
+      href={`/dashboard/problems/${id}`}
+    >
       <ListRowLeading className="text-muted-foreground min-w-7 justify-end self-center font-mono text-xs tabular-nums">
         <span aria-hidden="true">{toNumber(problem)}</span>
         <span className="sr-only">{asked}</span>
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle lang={language}>
-          <LearnLink className="hover:underline" href={`/dashboard/problems/${id}`}>
-            {title}
-          </LearnLink>
-        </ListRowTitle>
+        <ListRowTitle lang={language}>{title}</ListRowTitle>
       </ListRowContent>
-      <LearnLink
-        aria-label={t("Make a lesson on “{title}”", { title })}
-        className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0")}
-        href={toNewLesson(id)}
-      >
-        {t("Make a lesson")}
-      </LearnLink>
-    </ListRow>
+    </ListRowLinkWithAction>
   );
 }
 
