@@ -37,7 +37,6 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
@@ -179,7 +178,6 @@ import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.tutor.TutorAskButton
-import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.thread
 import com.zoonk.android.feature.wait.WaitingGoalRead
 import com.zoonk.android.navigation.AppNavigator
@@ -425,23 +423,12 @@ fun LessonPlayer(
         }
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
-    var pending by remember(stepId) { mutableStateOf<TutorSuggestion?>(null) }
-    var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
-    val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
-    val nudge = simpler?.takeIf { deferred == null && screen?.struggleOffer != null && stepId !in closedOffers }
-    val ask = { suggestion: TutorSuggestion? ->
-        pending = suggestion.takeIf { tutor.canAsk }
-        asking = true
-        closeOffer()
-    }
+    // The learner opened the buddy on this visit to the screen, so it has nothing left to offer.
+    var helpSeen by rememberSaveable(stepId, state?.position) { mutableStateOf(false) }
     val touches = remember { mutableIntStateOf(0) }
-    val offer: (@Composable () -> Unit)? =
-        if (simpler == null || stepId in closedOffers) {
-            null
-        } else {
-            { AskBuddyOffer(tutor.identity, onAsk = { ask(simpler) }, onDismiss = closeOffer) }
-        }
+    val paused = rememberStrugglePause(screen?.step.takeIf { deferred == null }, state?.position ?: 0, touches)
+    val offersHelp =
+        deferred == null && !helpSeen && (screen?.isStruggling == true || (paused && screen?.quickCheck == null))
     val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -472,8 +459,10 @@ fun LessonPlayer(
     }
     val askButton: @Composable () -> Unit = {
         if (context != null && !(beside && spreadShows())) {
-            TutorAskButton(context.scope, tutor.identity, nudged = nudge != null) {
-                ask(nudge)
+            TutorAskButton(context.scope, tutor.identity, nudged = offersHelp) {
+                tracker.track(AnalyticsEvent.TutorOpened(lesson.id, offersHelp))
+                asking = true
+                helpSeen = true
             }
         }
     }
@@ -513,14 +502,14 @@ fun LessonPlayer(
             if (docked && context != null) {
                 {
                     key(context.scope.thread) {
-                        tutor.conversation(context, tutor.suggestions, pending, { pending = null }, null)
+                        tutor.conversation(context, tutor.suggestions, null)
                     }
                 }
             } else {
                 null
             }
         if (asking && !docked && context != null) {
-            tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
+            tutor.conversation(context, tutor.suggestions) { asking = false }
         }
         if (state != null && state.run !is LessonRun.Refused && deferred != null && sketch != null) {
             key(exercise.id, deferred.runId) {
@@ -742,10 +731,8 @@ fun LessonPlayer(
                             language,
                             buddy,
                             freeLessons,
-                            offer,
                             help,
                             keepsWhole,
-                            touches,
                             canvasWork,
                             boardMisses,
                             padding.calculateBottomPadding(),
@@ -894,10 +881,8 @@ private fun Content(
     language: LessonLanguage,
     buddy: LearnerSummaryBuddy?,
     freeLessons: FreeLessons?,
-    offer: (@Composable () -> Unit)?,
     help: (@Composable () -> Unit)?,
     keepsWhole: Boolean,
-    touches: IntState,
     canvasWork: SaveableStateHolder,
     boardMisses: MutableState<(@Composable () -> Unit)?>,
     barHeight: Dp,
@@ -1059,9 +1044,6 @@ private fun Content(
                             work.Page(turn = true) { StepView(step, state, screen, actions, navigator, language, part) }
                         }
                         HeardWords(state, step, viewModel.disputeFor(step.id)?.localTake)
-                        if (!reading && offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
-                            StrugglePause(step, state.position, touches) { offer() }
-                        }
                         if (part.showsScreen) recap()
                         Spacer(Modifier.height(with(LocalDensity.current) { revealPage.extraRoom.toDp() }))
                     }

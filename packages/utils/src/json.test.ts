@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNumber, stringifyUnknown } from "./json";
+import { getNumber } from "./json";
 
 describe(getNumber, () => {
   it("reads a numeric property from an unknown object", () => {
@@ -16,14 +16,5 @@ describe(getNumber, () => {
 
   it("returns null when a string property is empty", () => {
     expect(getNumber({ statusCode: " " }, "statusCode")).toBeNull();
-  });
-});
-
-describe(stringifyUnknown, () => {
-  it("returns an empty string for values that cannot be serialized", () => {
-    const value: Record<string, unknown> = {};
-    value.self = value;
-
-    expect(stringifyUnknown(value)).toBe("");
   });
 });

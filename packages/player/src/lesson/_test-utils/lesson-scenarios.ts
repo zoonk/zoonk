@@ -83,6 +83,7 @@ function toShown(state: LessonPlayerState): Shown {
     firstVerdicts: state.firstVerdicts,
     helped: Object.keys(state.steps).filter((id) => state.helped.includes(id)),
     hyperdriveStreak: screen.hyperdriveStreak,
+    isStruggling: screen.isStruggling,
     notice: state.notice,
     phase: state.phase,
     position: screen.step && state.position,
@@ -99,7 +100,6 @@ function toShown(state: LessonPlayerState): Shown {
     shownAnswer: inView?.answers[screen.step?.id ?? ""] ?? null,
     shownResult: result ? toShownResult(result) : null,
     skippedWritingStepIds: state.skippedWritingStepIds,
-    struggleOffer: screen.struggleOffer?.id ?? null,
     tryAgain: state.missedTry !== null,
     unavailableStepIds: state.unavailableStepIds.filter((id) => !state.queue.includes(id)),
   };

@@ -1,9 +1,9 @@
 package com.zoonk.android.feature.tutor
 
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -16,9 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -29,11 +32,13 @@ import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TooltipBox
+import com.zoonk.android.ui.components.pickedBorderColor
+import com.zoonk.android.ui.theme.zoonk
 
 /**
- * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: the buddy's face
- * in a square, its name as the tooltip and what it's asked about for TalkBack, opening the conversation about [scope] under
- * its [quote].
+ * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: a question's
+ * bubble in a square, the buddy's name as the tooltip and what it's asked about for TalkBack, opening the conversation
+ * about [scope] under its [quote].
  */
 @Composable
 fun TutorAskButton(
@@ -70,35 +75,31 @@ fun TutorAskButton(
 ) {
     val name = identity.askText()
     val label = askLabel(scope, identity)
-    val badge = if (nudged) stringResource(R.string.tutor_offer_simpler, identity.name) else null
+    val offer = if (nudged) stringResource(R.string.tutor_offer_simpler, identity.name) else null
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(name) } },
         state = rememberTooltipState(),
     ) {
-        BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
-            OutlinedIconButton(
-                onClick = onClick,
-                modifier =
-                    Modifier.semantics {
-                        contentDescription = label
-                        if (badge != null) stateDescription = badge
-                    },
-            ) {
-                TutorAskIcon(identity)
-            }
+        OutlinedIconButton(
+            onClick = onClick,
+            modifier =
+                Modifier.semantics {
+                    contentDescription = label
+                    if (offer != null) {
+                        stateDescription = offer
+                        liveRegion = LiveRegionMode.Polite
+                    }
+                },
+            colors =
+                IconButtonDefaults.outlinedIconButtonColors(
+                    containerColor = if (nudged) MaterialTheme.zoonk.selectedTint else Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            border = BorderStroke(1.dp, if (nudged) pickedBorderColor() else MaterialTheme.colorScheme.outline),
+        ) {
+            Icon(painterResource(R.drawable.ic_contact_support), contentDescription = null)
         }
     }
 }
-
-@Composable
-private fun TutorAskIcon(identity: TutorIdentity) {
-    if (identity.look == null) {
-        Icon(painterResource(R.drawable.ic_contact_support), contentDescription = null)
-    } else {
-        TutorAvatar(identity, BUTTON_AVATAR_SIZE)
-    }
-}
-
-private val BUTTON_AVATAR_SIZE = 24.dp

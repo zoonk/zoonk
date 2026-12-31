@@ -99,4 +99,9 @@ export const TEST_CASES = [
     name: "cloud",
     searchWords: ["weather", "cloudy", "sky"],
   }),
+  iconCase({
+    expectations: "Harry Potter himself, never another boy or an object from his story",
+    name: "harry potter",
+    searchWords: ["boy wizard", "round glasses", "lightning scar", "black robe"],
+  }),
 ];

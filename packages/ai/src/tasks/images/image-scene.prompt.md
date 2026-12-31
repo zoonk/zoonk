@@ -25,7 +25,7 @@ The picture must teach. A learner who looks at it for two seconds should see the
 
 Write `focalObject`, `supportingObjects`, `relation`, `motion` and every `target` in English, whatever `LANGUAGE` is. Only label texts use `LANGUAGE`.
 
-People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
+People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children, or it's a character who is a child in that story. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
 
 # A picture of something written
 
@@ -34,7 +34,7 @@ When the picture is a thing people read (a poster, a sign, a web page, a cover, 
 {{^text}}
 The picture carries no text, legend or markers at all: when the screen points at parts, the app numbers them itself. Write every field in English.
 
-People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children.
+People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children, or it's a character who is a child in that story.
 {{/text}}
 
 {{#text}}
@@ -66,7 +66,8 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 {{#text}}
 - Numbers in labels must match SCREEN_TEXT exactly, or REQUEST in the words it quotes.
 {{/text}}
-- No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
+- A fictional character the screen is about (from a book, a comic, a cartoon, a film or a game) is drawn as itself, never as a stand-in or a generic one: `focalObject` says its name and where it's from, then its age in that story and the hair, clothes, colors and things people know it by ("Obelix from the Asterix comics as a little boy, chubby, with red braids and blue and white striped trousers").
+- No real living people, brands or logos. Show sensitive topics (health, violence, disasters) calmly and without gore.
 
 # Who draws it
 

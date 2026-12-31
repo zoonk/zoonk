@@ -216,6 +216,7 @@ private fun LessonPlayerState.offerSelfCorrection(
         firstVerdicts = if (stepId in firstVerdicts) firstVerdicts else firstVerdicts + (stepId to false),
         missedTry = result,
         phase = LessonPhase.Playing,
+        misses = missesAfter(counts = true, isCorrect = false, steps[stepId]),
         selfCorrected = selfCorrected + stepId,
     )
 
@@ -225,7 +226,10 @@ private fun LessonPlayerState.missesAfter(
     step: LessonStep?,
 ): List<Miss> {
     if (!counts || step == null || step.id in openerIds) return misses
-    return if (isCorrect) emptyList() else misses + Miss(step.id, step.skillId)
+    if (isCorrect) return emptyList()
+
+    // A drawn board asks about several situations, each one a question of its own.
+    return misses + List(missedSituations(step.id) ?: 1) { Miss(step.id, step.skillId) }
 }
 
 fun LessonPlayerState.resolveCheck(

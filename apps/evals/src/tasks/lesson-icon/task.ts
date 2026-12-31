@@ -43,12 +43,18 @@ async function generate({
   runId,
   useFallback,
 }: LessonIconInput & { model: string; runId: string; useFallback?: boolean }) {
-  const { data, prompt, provenance } = await generateLessonIconImage({
+  const generated = await generateLessonIconImage({
     analytics: SHARED_LIBRARY_IMAGE,
     model,
     need,
     useFallback,
   });
+
+  if (!generated) {
+    throw new Error(`${model} refused to draw ${need.name}`);
+  }
+
+  const { data, prompt, provenance } = generated;
 
   const imagePath = await saveEvalImage({
     image: data.image.uint8Array,

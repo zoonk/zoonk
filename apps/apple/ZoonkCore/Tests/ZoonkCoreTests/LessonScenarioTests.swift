@@ -220,6 +220,7 @@ extension LessonPlayerState {
       "helped": .array(lessonOrder.filter(helped.contains).map(JSONValue.string)),
       "hyperdriveStreak": (phase == .feedback ? step.flatMap { hyperdriveStreak(for: $0.id) } : nil)
         .map { .number(Double($0)) } ?? .null,
+      "isStruggling": .bool(isStruggling),
       "notice": notice.map { .string("\($0)") } ?? .null,
       "phase": .string("\(phase)"),
       "position": step == nil ? .null : .number(Double(position)),
@@ -234,7 +235,6 @@ extension LessonPlayerState {
       "shownAnswer": step == nil ? .null : inView.currentAnswer?.json ?? .null,
       "shownResult": step == nil ? .null : inView.currentResult?.json ?? .null,
       "skippedWritingStepIds": .array(skippedWritingStepIds.map(JSONValue.string)),
-      "struggleOffer": struggleOffer.map { .string($0.id) } ?? .null,
       "tryAgain": .bool(missedTry != nil),
       "unavailableStepIds": .array(
         unavailableStepIds.filter { !queue.contains($0) }.map(JSONValue.string)),

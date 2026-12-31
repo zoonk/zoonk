@@ -109,12 +109,6 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
     moment: "The buddy's chat",
   },
   {
-    act: "Glance",
-    beat: "As the buddy offers another explanation",
-    character: "The buddy's face on the Ask button",
-    moment: "Two misses on the same idea in a lesson",
-  },
-  {
     act: "Back to sly",
     beat: "As it opens: he blinks and his shield springs out. Once the challenge is won he's drawn beaten, still",
     character: "The Trickster behind his shield",

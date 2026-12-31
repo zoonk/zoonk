@@ -233,12 +233,21 @@ export async function saveFixIdeaIcon({
   });
 }
 
-/** Internal workflow bridge: a library icon drawn again, for the approver to see. */
+/**
+ * Internal workflow bridge: a library icon drawn again, for the approver to see. Null when the image
+ * models refuse the subject.
+ */
 export async function drawFixIcon({
   key,
   need,
-}: Extract<ContentFixMediaNeed, { kind: "icon" }>): Promise<ProducedContentFixMedia> {
-  const { generatedAt, ...drawing } = await drawIcon({ need });
+}: Extract<ContentFixMediaNeed, { kind: "icon" }>): Promise<ProducedContentFixMedia | null> {
+  const drawn = await drawIcon({ need });
+
+  if (!drawn) {
+    return null;
+  }
+
+  const { generatedAt, ...drawing } = drawn;
   return { ...drawing, generatedAt: generatedAt.toISOString(), key, kind: "icon" };
 }
 

@@ -185,10 +185,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {# yazılı sorunun cevabı boş.} other {# yazılı sorunun cevabı boş.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "Biraz daha zamana mı ihtiyacın var? Ders arkadaşın başka bir şekilde açıklayabilir."
-
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
 msgid "Maps"
@@ -320,19 +316,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Fotoğraf çek"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Ders arkadaşınla konuş"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}: {arg2} ({arg3}) ile {arg4} ({arg5}) arası"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Bu soru biraz zor. Arkadaşın başka bir şekilde anlatabilir."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -2147,11 +2134,6 @@ msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "Ödemeni, abone olduğun web sitesinden güncelle."
 
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "Bu soru biraz zor. {arg1} başka bir şekilde anlatabilir."
-
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# soru kaldı} other {# soru kaldı}}"
@@ -2979,7 +2961,7 @@ msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
 msgstr "{arg1}. adım, {arg2}. sıraya koymuştun: {arg3}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "{arg1} ile konuş. {arg2} bunu sana başka bir şekilde açıklayabilir."
