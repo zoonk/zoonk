@@ -12,7 +12,7 @@ A lesson taught on one drawing: how it's made, kept and sent. How it should feel
 
 `apps/api/src/workflows/lessons/draw-lesson.ts`, one model call per step:
 
-1. **Brief** (`lesson-brief`): the one idea, what's true about it, whether a drawing teaches it, and what the learner would do with their own hands on a tool. When a drawing can't teach it, the lesson is [on that tool](../tool-lessons/README.md). A company's lessons, languages, products and data tables have no brief: their screens are planned one by one (`startsFromBrief`).
+1. **Brief** (`lesson-brief`): the one idea, what's true about it, whether a drawing teaches it, and what the learner would do with their own hands on a tool. When a drawing can't teach it, the lesson is [on that tool](../tool-lessons/README.md). Languages, products, data tables and the lessons of a company's page have no brief: their screens are planned one by one (`startsFromBrief`).
 2. **The drawing** (`draw-lesson`): a plan and a small program. One that doesn't work, or where a ruler finds words on top of each other, cut or too small, goes back with what's wrong, twice at most, and a change that makes it worse is dropped.
 3. **The words** (`write-drawn-lesson`), checked against every place of the drawing by `check-drawn-lesson.ts`: what's broken stops the lesson, what's weak goes back once more and never does.
 4. **A last read** (`read-drawn-lesson`) by somebody who knows the subject and sees the drawing, while `crop-endings` looks at the drawing on a ruler: which part shows each ending when it's small, and which part each opening screen is about.
@@ -25,6 +25,7 @@ A quick lesson, a second take, one that goes further, one in a learner's world a
 
 - **A second take** reads the facts, cases and misses of the lesson it teaches again. That lesson may not be written now, and then its facts and outline are enough (`findSecondTakeSource`).
 - **A learner's own lesson** gives the library nothing of its own: it asks only for pictures every lesson is offered (`ownPictures`), and its prompts never count as the library's (`libraryInput`). The last read checks it against the pages, and each screen cites its page as any lesson does.
+- **A company's own lesson** ([Teams](../../teams/AGENTS.md)) is built from its pages, and the rules it was given are facts of it, whole. Its brief is always one lesson: the course was split into one idea each when its lessons were named, which is what the company saw before it paid. How the company talks goes to every call after it.
 - **An exam with written answers** ends on `typedAnswer` steps (`written` in the writer's answer), graded like any other. `reason` is shown with the verdict.
 
 ## Fixing one

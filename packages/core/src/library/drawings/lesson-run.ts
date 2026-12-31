@@ -34,7 +34,7 @@ export async function loadLessonRun({
   }
 
   const { inputs } = state;
-  const { chapterLessons, country, courseTitle, exams, language, isShared, level, spec } = inputs;
+  const { chapterLessons, country, courseTitle, exams, isShared, language, level, spec } = inputs;
   const { material, sources, usedSituations } = toWritingContext(inputs);
 
   return {
@@ -45,6 +45,7 @@ export async function loadLessonRun({
       courseTitle,
       exams,
       ...brief,
+      houseWords: inputs.houseWords,
       language,
       level,
       ownPictures: isShared,
