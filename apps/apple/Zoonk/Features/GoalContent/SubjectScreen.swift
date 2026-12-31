@@ -297,26 +297,22 @@ private struct SubjectContent: View {
 
   private var header: some View {
     let notice = subject.notPlannedReason.flatMap(SubjectNotPlannedNotice.Reason.init)
-    let isAlone = knownLine == nil && sharedExams.isEmpty && !showsReadouts && notice == nil
 
     return Section {
-      PageHeader(
-        subject.shortName,
-        facts: facts
-      )
-      .rowInsets(.bottom, isAlone ? 0 : asideRowGap)
+      VStack(alignment: .leading, spacing: 4) {
+        PageHeader(subject.shortName, facts: facts)
 
-      if let knownLine {
-        knownLine
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
+        if let knownLine {
+          knownLine
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
 
-      if !sharedExams.isEmpty {
         AlsoInExams(exams: sharedExams)
-          .listRowSeparator(.hidden)
       }
+      .listBlock()
+      .listRowSeparator(.hidden)
+      .rowInsets(.bottom, showsReadouts || notice != nil ? asideRowGap : 0)
 
       if showsReadouts {
         SubjectReadouts(subject: subject)
