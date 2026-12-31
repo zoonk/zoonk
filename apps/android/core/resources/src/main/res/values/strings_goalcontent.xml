@@ -87,6 +87,15 @@
     <string name="goalcontent_start">Start</string>
     <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
     <string name="goalcontent_right_of_answered">%1$s of %2$s right</string>
+    <!-- How many questions of an exam's written test are answered in writing, not by picking an option. -->
+    <plurals name="goalcontent_written_question_count">
+        <item quantity="one">%d written question</item>
+        <item quantity="other">%d written questions</item>
+    </plurals>
+    <!-- Labels an exam subject's questions that are answered in writing. -->
+    <string name="goalcontent_written_questions">Written questions</string>
+    <!-- Labels the topics an exam subject tests. -->
+    <string name="goalcontent_topics">Topics</string>
     <!-- A subject's row that opens the topics the exam asks about it. -->
     <string name="goalcontent_exam_asks">What the exam asks</string>
     <!-- A subject's row that opens the topics the learner's own material covers. -->

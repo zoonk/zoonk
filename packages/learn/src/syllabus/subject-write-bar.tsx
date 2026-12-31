@@ -8,37 +8,29 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterButton, EnterLink } from "../_components/enter-button";
-import { useFormatDuration } from "../_utils/time-format";
-import { useFormatScore } from "../essay/essay-labels";
-import { useExamQuestionCount } from "../exam/use-exam-question-count";
-import { useMinimumLine } from "../exam/use-subject-score";
 import { LearnLink } from "../learn-link";
 import { ChooseOnToday, ChooseOnTodayLink, useChoiceSentence } from "../writing/writing-choice";
 import { useWritingTaskName } from "../writing/writing-header";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { type WrittenSubject } from "./subject-written-score";
 
-/**
- * What the test asks for: its questions, their line limit when they share one, its points, its time
- * and its minimum, which the estimated score shows once there is one.
- */
+/** What the test asks for: its questions, and their line limit when they share one. */
 export function useWrittenFacts() {
   const t = useExtracted();
-  const minimumLine = useMinimumLine();
-  const questionCount = useExamQuestionCount();
-  const formatScore = useFormatScore();
-  const formatDuration = useFormatDuration();
 
-  return function writtenFacts({ minutes, points, questions }: WrittenSubject): string[] {
+  return function writtenFacts({ points, questions }: WrittenSubject): string[] {
     const limits = new Set(points.tasks.map((task) => task.writingTask?.lines ?? null));
     const [lines] = limits.size === 1 ? limits : [];
 
     return [
-      questions && questionCount(questions),
+      questions &&
+        t({
+          description:
+            "How many questions of an exam's written test are answered in writing, not by picking an option.",
+          message: "{count, plural, one {# written question} other {# written questions}}",
+          values: { count: questions },
+        }),
       lines && t("{lines, plural, one {Up to # line} other {Up to # lines}}", { lines }),
-      points.max !== null && t("{points} points", { points: formatScore(points.max) }),
-      minutes && formatDuration(minutes),
-      !points.range && minimumLine(points),
     ].filter((fact) => typeof fact === "string");
   };
 }

@@ -155,7 +155,8 @@ function SubjectBottomBar({
 
   return (
     <BottomBar>
-      <BottomBarActions ask={ask} secondary={writing && <WriteBesideLesson {...writing} />}>
+      <BottomBarActions ask={ask}>
+        {writing && <WriteBesideLesson {...writing} />}
         {nextId && (
           <DetailContinueLink href={hrefs.chapter(nextId)} started={subject.lessonsDone > 0} />
         )}
@@ -199,8 +200,8 @@ export function SubjectScreen({
   const t = useExtracted();
   const written = findWrittenSubject({ practice: syllabus.writtenPractice, subject });
   const isModule = namesModules(syllabus.goal.kind);
-  // With no lessons, there's no progress to show and nothing to draw a map of.
-  const isOnlyWritten = written !== null && subject.lessonsTotal === 0;
+  // No lesson teaches it: only writing moves its preparation, and there's nothing to draw a map of.
+  const onlyWritten = subject.lessonsTotal === 0 ? written : null;
 
   return (
     <DetailLayout
@@ -238,7 +239,9 @@ export function SubjectScreen({
     >
       <DetailAside>
         <SubjectHeader subject={subject} syllabus={syllabus} written={written} />
-        {!isOnlyWritten && <SubjectReadouts subject={subject} />}
+        {!hasWrittenStanding(onlyWritten) && (
+          <SubjectReadouts subject={subject} written={onlyWritten} />
+        )}
         <NotPlannedCallout actions={actions} isModule={isModule} subject={subject} />
       </DetailAside>
 
@@ -254,14 +257,17 @@ export function SubjectScreen({
         <SubjectMore
           chapterHref={hrefs.chapter}
           fromMaterial={syllabus.fromMaterial}
-          mindMapsHref={(!isOnlyWritten && hrefs.mindMaps?.(subject.key)) || null}
+          mindMapsHref={(!onlyWritten && hrefs.mindMaps?.(subject.key)) || null}
           subject={subject}
+          written={written}
         >
-          <SubjectWrittenPractice
-            actions={actions}
-            practice={syllabus.writtenPractice}
-            subject={subject}
-          />
+          {onlyWritten && (
+            <SubjectWrittenPractice
+              actions={actions}
+              practice={syllabus.writtenPractice}
+              subject={subject}
+            />
+          )}
         </SubjectMore>
 
         <SubjectMatrix matrix={subject.matrix} />

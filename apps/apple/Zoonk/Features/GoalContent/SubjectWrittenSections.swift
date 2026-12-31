@@ -37,9 +37,7 @@ private struct SubjectWrittenPoints: View {
         PointsReadout(range: range, max: points.max, decimals: decimals)
 
         if let max = points.max {
-          let minimum = points.minimum.flatMap { minimumShare($0, max: max) }.map { $0 * max }
-
-          RangeBar(range: range, max: max, minimum: minimum)
+          RangeBar(range: range, max: max, minimum: points.minimumPoints)
         }
 
         if points.minimumPoints != nil,
@@ -70,11 +68,6 @@ private struct SubjectWrittenPoints: View {
       }
     }
   }
-}
-
-/// Where a minimum falls on a scale, as a share of it.
-private func minimumShare(_ minimum: PointsMinimum, max: Double) -> Double? {
-  minimum.unit == .percent ? minimum.value / 100 : max > 0 ? minimum.value / max : nil
 }
 
 /// How each measure moved over the latest answers that assessed it, so a question without it leaves

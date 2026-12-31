@@ -10,7 +10,8 @@ import { useTappedChoice } from "./use-tapped-choice";
 
 type WrittenCadence = WrittenPractice["cadence"];
 
-const CADENCES = ["finalWeeks", "weekly", "biweekly"] as const satisfies WrittenCadence[];
+/** From the least writing to the most. */
+const CADENCES = ["finalWeeks", "biweekly", "weekly"] as const satisfies WrittenCadence[];
 
 export function useWrittenCadenceWords() {
   const t = useExtracted();

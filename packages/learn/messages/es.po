@@ -2931,7 +2931,9 @@ msgctxt "cZn6U5"
 msgid "Chapter summary"
 msgstr "Resumen del capítulo"
 
+#. Labels the topics an exam subject tests.
 #: src/chapter/chapter-screen.tsx
+#: src/syllabus/subject-more.tsx
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Temas"
@@ -13294,6 +13296,12 @@ msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "Ver todo ({count, number})"
 
+#. Labels an exam subject's questions that are answered in writing.
+#: src/syllabus/subject-more.tsx
+msgctxt "vyxb2C"
+msgid "Written questions"
+msgstr "Preguntas escritas"
+
 #: src/syllabus/subject-more.tsx
 msgctxt "GnLmWB"
 msgid "What your material covers"
@@ -13335,6 +13343,12 @@ msgstr "Este módulo aún no está en tu plan."
 msgctxt "H4tqqb"
 msgid "This subject isn’t in your plan yet."
 msgstr "Esta materia aún no está en tu plan."
+
+#: src/syllabus/subject-readouts.tsx
+#: src/writing/written-standing.tsx
+msgctxt "YUavTi"
+msgid "Can’t say yet whether this reaches the {minimum} points needed"
+msgstr "Aún no podemos saber si alcanza el mínimo de {minimum} puntos"
 
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
@@ -13397,17 +13411,17 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {{done, number} de # tema estudiado} other {{done, number} de # temas estudiados}}"
 
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-write-bar.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, one {# pregunta escrita} other {# preguntas escritas}}"
+
 #: src/syllabus/subject-write-bar.tsx
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
 msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
 msgstr "{lines, plural, one {Hasta # línea} other {Hasta # líneas}}"
-
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points} puntos"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Jq3FDz"
@@ -13883,6 +13897,11 @@ msgid "Back on {date}: no more grading today"
 msgstr "Vuelve el {date}: ya no calificamos nada más hoy"
 
 #: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points} puntos"
+
+#: src/writing/writing-question.tsx
 msgctxt "h5Dspx"
 msgid "From the exam notice."
 msgstr "Según el aviso del examen."
@@ -14074,8 +14093,3 @@ msgstr "Quita todo lo que te identifique"
 msgctxt "S2T3vo"
 msgid "Likely above the {minimum} points needed"
 msgstr "Probablemente supera el mínimo de {minimum} puntos"
-
-#: src/writing/written-standing.tsx
-msgctxt "YUavTi"
-msgid "Can’t say yet whether this reaches the {minimum} points needed"
-msgstr "Aún no podemos saber si alcanza el mínimo de {minimum} puntos"

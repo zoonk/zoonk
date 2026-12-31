@@ -1,5 +1,15 @@
 import Foundation
 
+/// A written test's question as the exam words it, with how many there are of it.
+struct WrittenTaskFact: Hashable, Decodable, Sendable {
+  var count: Int
+  var description: String
+
+  var label: String {
+    count > 1 ? "\(count.formatted(.number.locale(.appLanguage))) × \(description)" : description
+  }
+}
+
 struct WritingRange: Hashable, Decodable, Sendable {
   var high: Double
   var low: Double

@@ -35,11 +35,11 @@ struct WrittenCadenceChoice: View {
 }
 
 /// How often the exam's written parts are practiced, as the API names it: the spaced ones by about
-/// how many lessons apart they come.
+/// how many lessons apart they come, from the least writing to the most.
 enum WrittenCadence: String, CaseIterable {
   case finalWeeks
-  case weekly
   case biweekly
+  case weekly
 
   init(_ cadence: String) {
     self = WrittenCadence(rawValue: cadence) ?? .finalWeeks

@@ -58,7 +58,7 @@ internal fun writtenSubject(
     subject: PathSyllabusSubject,
 ): WrittenPracticeSubjectsInner? = practice?.subjects?.firstOrNull { it.points.name == subject.writtenPart }
 
-/** With no lessons, there's no progress to show and nothing to draw a map of. */
+/** No lesson teaches it: only writing moves its preparation, and there's nothing to draw a map of. */
 internal fun PathSyllabusSubject.isOnlyWritten(written: WrittenPracticeSubjectsInner?): Boolean = written != null && lessonsTotal == 0L
 
 /** A written part's page: where the learner stands in points, how the answers move, and each answer. */
@@ -173,7 +173,6 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
     val minimumLine = minimumLine(points)
     val max = points.max
     val decimals = (points.decimals ?: written.decimals)?.toInt() ?: 0
-    val share = points.readableMinimum()?.let { minimumShare(it.unit == WrittenPartPointsMinimum.Unit.PERCENT, it.value, max) }
 
     Column(
         Modifier.padding(horizontal = PAGE_PADDING).padding(top = 20.dp),
@@ -186,7 +185,7 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             PointsReadout(range.low, range.high, max, decimals = decimals)
-            max?.let { RangeMeter(range.low, range.high, it, minimumShare = share) }
+            max?.let { RangeMeter(range.low, range.high, it, minimumShare = points.minimumShare()) }
             val hasVerdict = points.standing == WrittenPartPoints.Standing.MET || points.standing == WrittenPartPoints.Standing.UNMEASURED
             when {
                 hasVerdict && points.minimumPoints() != null -> WrittenStandingLine(points)

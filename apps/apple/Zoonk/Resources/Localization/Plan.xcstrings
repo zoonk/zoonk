@@ -2246,7 +2246,36 @@
     "**%@** prepared" : {
       "comment" : "How ready the learner is for their exam, in the words of \"Your preparation\", like \"14% prepared\""
     },
-    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {}
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {},
+    "%lld written questions" : {
+      "comment" : "How many questions of an exam's written test are answered in writing, not by picking an option.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld written question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld written questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Topics" : {
+      "comment" : "Labels the topics an exam subject tests"
+    },
+    "Written questions" : {
+      "comment" : "Labels an exam subject's questions that are answered in writing"
+    }
   },
   "version" : "1.0"
 }

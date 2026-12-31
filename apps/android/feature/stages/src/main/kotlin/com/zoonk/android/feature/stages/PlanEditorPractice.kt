@@ -148,11 +148,12 @@ internal fun WrittenCadenceChoice(
         icon = R.drawable.ic_edit,
         label = stringResource(R.string.plan_when_to_practice_writing),
         shown = cadenceLabel(shown, practice),
+        // From the least writing to the most.
         options =
             listOf(
                 WrittenPractice.Cadence.FINAL_WEEKS,
-                WrittenPractice.Cadence.WEEKLY,
                 WrittenPractice.Cadence.BIWEEKLY,
+                WrittenPractice.Cadence.WEEKLY,
             ),
         optionLabel = { cadenceLabel(it, practice) },
         onPick = { if (it != shown) onChange(it) },

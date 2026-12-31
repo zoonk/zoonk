@@ -28,6 +28,7 @@ import {
   indexTopicSkills,
   namesAnyTopic,
   withHeadingStatuses,
+  withoutQuestions,
 } from "./syllabus-topics";
 
 function getSharedWith({
@@ -250,7 +251,7 @@ export function buildSyllabus(
 
     const topicSkills = { all: skillsByTopic, own: new Set(ownSkills) };
 
-    const built = draft.topics.map((topic) => ({
+    const built = withoutQuestions({ draft, practice: input.writtenPractice }).map((topic) => ({
       ...buildTopic({
         chapters: linked,
         items: { all: items, own },

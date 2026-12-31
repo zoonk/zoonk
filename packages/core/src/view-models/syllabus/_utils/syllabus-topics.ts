@@ -2,7 +2,7 @@ import { toTopicKey } from "../../../library/exams/topic-key";
 import { getWorkProgress, isWorkFinished } from "../../../plans/_utils/work-progress";
 import { type NotPlannedReason, type SyllabusTopic } from "../syllabus-contract";
 import { type KeyedChapter, chapterKeyOf, withoutKey } from "./syllabus-chapters";
-import { type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
+import { type SyllabusInput, type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 
 export function getNotPlannedReason({
   hasItems,
@@ -80,6 +80,19 @@ export function indexTopicSkills(skills: readonly SyllabusSkill[]): TopicSkills 
 /** Older notices may name no current topics. Extras alone don't establish coverage. */
 export function namesAnyTopic(skills: TopicSkills, topics: readonly string[]): boolean {
   return topics.some((topic) => skills.get(toTopicKey(topic))?.some((skill) => !skill.extra));
+}
+
+/** A written test's topics without those that only repeat one of its questions, which its page lists. */
+export function withoutQuestions({
+  draft: { topics, writtenPart },
+  practice,
+}: {
+  draft: { topics: readonly string[]; writtenPart: string | null };
+  practice: SyllabusInput["writtenPractice"];
+}): readonly string[] {
+  const test = practice?.subjects?.find(({ points }) => points.name === writtenPart);
+  const questions = test?.tasks?.map(({ description }) => toTopicKey(description)) ?? [];
+  return topics.filter((topic) => !questions.some((each) => each.includes(toTopicKey(topic))));
 }
 
 /** Claims status only for mapped topics; prefers the subject's own skills before other subjects. */

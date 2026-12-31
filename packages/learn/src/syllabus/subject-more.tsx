@@ -1,11 +1,13 @@
 "use client";
 
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { cn } from "@zoonk/ui/lib/utils";
 import { ListChecksIcon, NetworkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import {
   ListGroup,
+  ListRow,
   ListRowBody,
   ListRowButton,
   ListRowContent,
@@ -15,25 +17,71 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { PageSectionLabel } from "../_components/page";
 import { SheetHeader } from "../_components/sheet-header";
+import { writtenTaskFacts } from "../writing/written-task-facts";
 import { SubjectTopics } from "./subject-topics";
+import { type WrittenSubject } from "./subject-written-score";
 import { TopicFrequencySource } from "./syllabus-notes";
 import { type SyllabusSubject } from "./syllabus-types";
+
+function WrittenQuestionRow({ question }: { question: string }) {
+  return (
+    <ListRow>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{question}</ListRowTitle>
+        </ListRowContent>
+      </ListRowBody>
+    </ListRow>
+  );
+}
+
+/** The questions answered in writing, in the exam's own words: their kind, length and marks. */
+function WrittenQuestions({ isAlone, questions }: { isAlone: boolean; questions: string[] }) {
+  const t = useExtracted();
+  const labelId = useId();
+
+  return (
+    <div className="flex flex-col gap-2">
+      {!isAlone && (
+        <PageSectionLabel id={labelId}>
+          {t({
+            description: "Labels an exam subject's questions that are answered in writing.",
+            message: "Written questions",
+          })}
+        </PageSectionLabel>
+      )}
+      <ListGroup aria-labelledby={isAlone ? undefined : labelId} as="ul">
+        {questions.map((question) => (
+          <li key={question}>
+            <WrittenQuestionRow question={question} />
+          </li>
+        ))}
+      </ListGroup>
+    </div>
+  );
+}
 
 function TopicsRow({
   chapterHref,
   fromMaterial,
+  questions,
   subject,
 }: {
   chapterHref: (chapterId: string) => string;
   fromMaterial: boolean;
+  questions: string[];
   subject: SyllabusSubject;
 }) {
   const t = useExtracted();
   const titleId = useId();
+  const topicsId = useId();
   const [open, setOpen] = useState(false);
   const title = fromMaterial ? t("What your material covers") : t("What the exam asks");
   const total = subject.topics.length;
+  // Topics under the notice's own headings need no other name.
+  const namesTopics = questions.length > 0 && total > 0 && !subject.topics[0]?.heading;
 
   return (
     <>
@@ -47,7 +95,7 @@ function TopicsRow({
           <ListRowContent>
             <ListRowTitle>{title}</ListRowTitle>
           </ListRowContent>
-          <ListRowTrailing>
+          <ListRowTrailing className={cn(total === 0 && "hidden")}>
             {subject.topicsStudied === null
               ? t("{count, plural, one {# topic} other {# topics}}", { count: total })
               : t(
@@ -64,7 +112,19 @@ function TopicsRow({
             <DrawerTitle id={titleId}>{title}</DrawerTitle>
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-4 pt-2">
-            <SubjectTopics chapterHref={chapterHref} labelledBy={titleId} topics={subject.topics} />
+            {questions.length > 0 && (
+              <WrittenQuestions isAlone={total === 0} questions={questions} />
+            )}
+            {namesTopics && (
+              <PageSectionLabel id={topicsId}>
+                {t({ description: "Labels the topics an exam subject tests.", message: "Topics" })}
+              </PageSectionLabel>
+            )}
+            <SubjectTopics
+              chapterHref={chapterHref}
+              labelledBy={namesTopics ? topicsId : titleId}
+              topics={subject.topics}
+            />
             <TopicFrequencySource source={subject.topicFrequencySource} />
           </DrawerContent>
         </DrawerPopup>
@@ -80,22 +140,30 @@ export function SubjectMore({
   fromMaterial,
   mindMapsHref,
   subject,
+  written,
 }: {
   chapterHref: (chapterId: string) => string;
   fromMaterial: boolean;
   children: React.ReactNode;
   mindMapsHref: string | null;
   subject: SyllabusSubject;
+  written: WrittenSubject | null;
 }) {
   const t = useExtracted();
+  const questions = writtenTaskFacts(written?.tasks);
 
   return (
     <ListGroup className="empty:hidden" data-slot="subject-more">
       {mindMapsHref && (
         <ListRowIconLink href={mindMapsHref} icon={<NetworkIcon />} title={t("Mind maps")} />
       )}
-      {subject.topics.length > 0 && (
-        <TopicsRow chapterHref={chapterHref} fromMaterial={fromMaterial} subject={subject} />
+      {subject.topics.length + questions.length > 0 && (
+        <TopicsRow
+          chapterHref={chapterHref}
+          fromMaterial={fromMaterial}
+          questions={questions}
+          subject={subject}
+        />
       )}
       {children}
     </ListGroup>

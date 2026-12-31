@@ -45,7 +45,6 @@ import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.writing.ChooseOnLearn
 import com.zoonk.android.feature.writing.choiceAction
-import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
@@ -60,8 +59,7 @@ import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.components.besideMain
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
@@ -292,7 +290,7 @@ internal fun SubjectPage(
 
         subjectChapters(subject, actions)
 
-        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions, writes) }
+        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, written, actions, writes) }
 
         subjectMatrix(subject.matrix)
     }
@@ -318,28 +316,22 @@ private fun SubjectHero(
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
             Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        if (!subject.isOnlyWritten(written)) SubjectReadouts(subject, Modifier.padding(top = 16.dp))
+        val onlyWritten = written.takeIf { subject.isOnlyWritten(it) }
+        if (onlyWritten?.points?.range == null) SubjectReadouts(subject, Modifier.padding(top = 16.dp), onlyWritten)
     }
 }
 
-/**
- * What the test asks for: its questions, their line limit when they share one, its points, its time and its minimum, which
- * the estimated score shows once there is one.
- */
+/** What the test asks for: its questions, and their line limit when they share one. */
 @Composable
 private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
-    val locale = currentLocale()
     val lines =
         written.points.tasks
             .map { it.writingTask?.lines?.toInt() }
             .distinct()
             .singleOrNull()
     return listOfNotNull(
-        written.questions?.toInt()?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) },
+        written.questions?.toInt()?.let { pluralStringResource(R.plurals.goalcontent_written_question_count, it, it) },
         lines?.let { pluralStringResource(R.plurals.essay_up_to_lines, it, it) },
-        written.points.max?.let { stringResource(R.string.essay_points, formatPoints(it, locale)) },
-        written.minutes?.let { formatMinutes(it.toInt(), locale) },
-        minimumLine(written.points).takeIf { written.points.range == null },
     )
 }
 
@@ -444,7 +436,11 @@ private fun WriteBesideLesson(
     val next = actions.firstOrNull { it.status == AVAILABLE }?.taskKey
     if (unfinished == null && next == null) return
 
-    OutlinedButton(onClick = { if (unfinished != null) openEssay(unfinished) else writeNow.write(next) }, busy = writeNow.busy) {
+    OutlinedButton(
+        onClick = { if (unfinished != null) openEssay(unfinished) else writeNow.write(next) },
+        modifier = Modifier.besideMain(),
+        busy = writeNow.busy,
+    ) {
         Text(stringResource(R.string.essay_write))
     }
 }

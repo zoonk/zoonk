@@ -38,6 +38,11 @@ import com.zoonk.android.feature.stages.ChapterMark
 import com.zoonk.android.feature.stages.MoreChaptersRow
 import com.zoonk.android.feature.stages.WrittenCadenceChoice
 import com.zoonk.android.feature.stages.farTopicLine
+import com.zoonk.android.feature.writing.MinimumLegend
+import com.zoonk.android.feature.writing.formatPoints
+import com.zoonk.android.feature.writing.minimumLine
+import com.zoonk.android.feature.writing.minimumPoints
+import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.InlineFailure
@@ -46,6 +51,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
@@ -70,16 +76,19 @@ import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.PathSyllabusTopic
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
+import com.zoonk.api.models.WrittenTaskFact
 
 /**
  * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is
  * tested), what it rests on at the end ("11 of 15 right"), and the bar under both. An exam subject out of the plan
- * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show.
+ * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show. One that's all
+ * [written] has the mark to reach on its bar.
  */
 @Composable
 internal fun SubjectReadouts(
     subject: PathSyllabusSubject,
     modifier: Modifier = Modifier,
+    written: WrittenPracticeSubjectsInner? = null,
 ) {
     val preparation = subject.preparation
     if (preparation == null && subject.notPlannedReason?.value != null) return
@@ -112,8 +121,31 @@ internal fun SubjectReadouts(
                 )
             }
         }
-        CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
+        val minimum = written?.let { writtenMinimum(it) }
+        Box {
+            CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
+            minimum?.share?.let { MeterTick(it.toFloat(), Modifier.matchParentSize()) }
+        }
+        minimum?.let { MinimumLegend(it.line) }
     }
+}
+
+private data class WrittenMinimum(
+    val line: String,
+    val share: Double?,
+)
+
+/**
+ * The mark a written test's bar has to reach. Levels aren't the board's points, so once an answer is graded in them the line
+ * says it can't tell: past the mark, the bar would read as a pass.
+ */
+@Composable
+private fun writtenMinimum(written: WrittenPracticeSubjectsInner): WrittenMinimum? {
+    val points = written.points
+    val mark = minimumLine(points) ?: return null
+    if (written.answers.isEmpty()) return WrittenMinimum(mark, points.minimumShare())
+    val needed = points.minimumPoints() ?: return WrittenMinimum(mark, share = null)
+    return WrittenMinimum(stringResource(R.string.plan_written_cant_say, formatPoints(needed, currentLocale())), points.minimumShare())
 }
 
 /** Why the subject isn't in the plan, naming it as the Plan's list does: a [module] or a subject. */
@@ -363,15 +395,22 @@ internal fun writingLine(
 internal fun SubjectMore(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
+    written: WrittenPracticeSubjectsInner?,
     actions: SubjectActions,
     writes: SubjectWrites,
 ) {
     val openMindMaps = actions.openMindMaps
+    val questions = written?.tasks.orEmpty().map { writtenTaskFact(it) }
+    val asksAnything = subject.topics.isNotEmpty() || questions.isNotEmpty()
+    // It's the whole plan's choice, so a subject with lessons leaves it there.
     val practice =
         syllabus.writtenPractice?.takeIf { writing ->
-            !subject.isExtra && subject.notPlannedReason?.value == null && subject.areas.any { it in writing.parts }
+            subject.isOnlyWritten(written) &&
+                !subject.isExtra &&
+                subject.notPlannedReason?.value == null &&
+                subject.areas.any { it in writing.parts }
         }
-    if (openMindMaps == null && subject.topics.isEmpty() && practice == null) return
+    if (openMindMaps == null && !asksAnything && practice == null) return
 
     Column(Modifier.padding(top = DETAIL_GAP)) {
         openMindMaps?.let { open ->
@@ -381,12 +420,12 @@ internal fun SubjectMore(
                 leading = { MarkIcon(R.drawable.ic_lan) },
             )
         }
-        if (subject.topics.isNotEmpty()) {
+        if (asksAnything) {
             if (openMindMaps != null) ListDivider()
-            TopicsRow(syllabus, subject, actions)
+            TopicsRow(syllabus, subject, questions, actions)
         }
         if (practice != null) {
-            if (openMindMaps != null || subject.topics.isNotEmpty()) ListDivider()
+            if (openMindMaps != null || asksAnything) ListDivider()
             WrittenCadenceChoice(
                 practice = practice,
                 asked = writes.tappedCadence,
@@ -402,6 +441,7 @@ internal fun SubjectMore(
 private fun TopicsRow(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
+    questions: List<String>,
     actions: SubjectActions,
 ) {
     val topics = subject.topics
@@ -411,6 +451,7 @@ private fun TopicsRow(
         icon = R.drawable.ic_checklist,
         title = stringResource(if (syllabus.fromMaterial) R.string.goalcontent_material_covers else R.string.goalcontent_exam_asks),
         trailing = {
+            if (topics.isEmpty()) return@SheetRow
             Text(
                 if (studied == null) {
                     pluralStringResource(R.plurals.goalcontent_topic_count, topics.size, topics.size)
@@ -425,24 +466,40 @@ private fun TopicsRow(
             )
         },
     ) {
-        SubjectTopics(subject, actions)
+        SubjectTopics(subject, questions, actions)
     }
 }
 
-/** A subject's topics, grouped under the guide's headings, and where its "Asked a lot" marks come from. */
+/** A question answered in writing, as the exam words it, with how many there are of it. */
+@Composable
+private fun writtenTaskFact(task: WrittenTaskFact): String =
+    if (task.count > 1) "${formatNumber(task.count.toDouble(), currentLocale())} × ${task.description}" else task.description
+
+/**
+ * What the exam asks: the [questions] answered in writing in its own words (their kind, length and marks), then the subject's
+ * topics, grouped under the guide's headings, and where its "Asked a lot" marks come from.
+ */
 @Composable
 internal fun SubjectTopics(
     subject: PathSyllabusSubject,
+    questions: List<String>,
     actions: SubjectActions,
 ) {
     val topics = subject.topics
     val showFrequency = setsApart(topics.map { it.frequency == PathSyllabusTopic.Frequency.HIGH })
 
+    val labelRoom = Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 16.dp, bottom = 4.dp)
+    val hasBoth = questions.isNotEmpty() && topics.isNotEmpty()
+
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        splitByHeading(topics).forEach { run ->
-            if (run.heading != null) {
-                SectionLabel(run.heading, Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 16.dp, bottom = 4.dp))
-            }
+        if (hasBoth) SectionLabel(stringResource(R.string.goalcontent_written_questions), labelRoom)
+        questions.forEachIndexed { index, question ->
+            if (index > 0) ListDivider()
+            ListRow(headline = { Text(question) })
+        }
+        splitByHeading(topics).forEachIndexed { runIndex, run ->
+            val heading = run.heading ?: stringResource(R.string.goalcontent_topics).takeIf { hasBoth && runIndex == 0 }
+            if (heading != null) SectionLabel(heading, labelRoom)
             groupTopics(run.topics) { it.name }.forEachIndexed { index, group ->
                 if (index > 0) ListDivider()
                 TopicGroupRow(group, showFrequency, actions, topics.size.toString().length)

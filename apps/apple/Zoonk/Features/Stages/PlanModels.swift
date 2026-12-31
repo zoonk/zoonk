@@ -204,6 +204,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
       let decimals: Int?
       let minutes: Int?
       let points: WrittenPartPoints
+      var tasks: [WrittenTaskFact]?
       let questions: Int?
       let share: Double?
       let trend: [Sample]

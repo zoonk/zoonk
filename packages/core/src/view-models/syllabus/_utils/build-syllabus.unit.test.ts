@@ -521,13 +521,16 @@ describe(buildSyllabus, () => {
     expect(syllabus.subjects.some((subject) => subject.name === "Peça técnica")).toBe(false);
   });
 
-  it("shows a written test with nothing to study or missing from the plan", () => {
+  it("shows a written test with nothing to study or missing from the plan, and its questions once", () => {
     const part = DISCURSIVE.group;
-    const discursive = { ...DISCURSIVE, writtenSections: [part] };
+    const question = "1 (uma) questão discursiva, com 20 a 30 linhas";
+    const topics = [...DISCURSIVE.topics, "Questão discursiva"];
+    const discursive = { ...DISCURSIVE, topics, writtenSections: [part] };
 
     const answers = {
       answers: [],
       points: { max: 40, minimum: null, name: part, range: null, standing: null, tasks: [] },
+      tasks: [{ count: 1, description: question }],
       trend: [],
     };
 
@@ -554,7 +557,7 @@ describe(buildSyllabus, () => {
     expect(syllabus.subjects.find((subject) => subject.name === discursive.name)).toMatchObject({
       chapters: [],
       notPlannedReason: null,
-      topics: [{ name: discursive.topics[0], notPlannedReason: null, status: null }],
+      topics: [{ name: DISCURSIVE.topics[0], notPlannedReason: null, status: null }],
       topicsStudied: null,
       writtenPart: part,
     });

@@ -121,7 +121,9 @@ private struct SubjectContent: View {
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
     .presentsSheet(isPresented: $showsTopics) {
-      SubjectTopicsSheet(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
+      SubjectTopicsSheet(
+        goal: goal, syllabus: syllabus, subject: subject,
+        questions: written?.tasks?.map(\.label) ?? [], open: $openTopics)
     }
     .bottomBar(
       note: writeNote,
@@ -136,6 +138,7 @@ private struct SubjectContent: View {
         if let written, let taskKey = written.unfinished?.taskKey ?? written.nextTaskKey {
           WriteNowButton(goalId: goal.id, taskKey: taskKey, failed: $writeFailed)
             .buttonStyle(.outline)
+            .barBesideMain()
         }
 
         Button {
@@ -197,7 +200,7 @@ private struct SubjectContent: View {
     return written.points.range != nil || !written.trend.isEmpty || !written.answers.isEmpty
   }
 
-  /// With no lessons, there's no progress to show and nothing to draw a map of.
+  /// No lesson teaches it: only writing moves its preparation, and there's nothing to draw a map of.
   private var isOnlyWritten: Bool { written != nil && subject.lessonsTotal == 0 }
 
   private var writeNote: BarNote? {
@@ -239,19 +242,20 @@ private struct SubjectContent: View {
     return [origin].compactMap { $0 } + score
   }
 
-  /// What the test asks for: its questions, their line limit when they share one, its points, its
-  /// time and its minimum, which the estimated score shows once there is one.
+  /// What the test asks for: its questions, and their line limit when they share one.
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
     let limits = Set(written.points.tasks.map { $0.writingTask?.lines })
     let lines = limits.count == 1 ? limits.first.flatMap(\.self) : nil
 
     return [
-      written.questions.map { MockLabels.questionCount($0) },
+      written.questions.map { count in
+        String(
+          localized: "\(count) written questions", table: "Plan",
+          comment:
+            "How many questions of an exam's written test are answered in writing, not by picking an option."
+        )
+      },
       lines.map { WritingLabels.lineLimit($0) },
-      written.points.max.map { WritingLabels.pointCount($0) },
-      written.minutes.map { studyDuration(minutes: $0) },
-      written.points.range == nil
-        ? written.points.minimum.map { minimumText($0, max: written.points.max) } : nil,
     ].compactMap(\.self)
   }
 
@@ -301,8 +305,8 @@ private struct SubjectContent: View {
           .listRowSeparator(.hidden)
       }
 
-      if !isOnlyWritten {
-        SubjectReadouts(subject: subject)
+      if !isOnlyWritten || written?.points.range == nil {
+        SubjectReadouts(subject: subject, written: isOnlyWritten ? written : nil)
       }
 
       if let reason = subject.notPlannedReason.flatMap(SubjectNotPlannedNotice.Reason.init) {
@@ -326,7 +330,7 @@ private struct SubjectContent: View {
   private var moreSection: some View {
     let mindMaps = !isOnlyWritten && learner.summary.value?.places.mindMaps == true
 
-    if mindMaps || !subject.topics.isEmpty || cadencePractice != nil {
+    if mindMaps || asksAnything || cadencePractice != nil {
       Section {
         if mindMaps {
           Button {
@@ -340,14 +344,14 @@ private struct SubjectContent: View {
           }
         }
 
-        if !subject.topics.isEmpty {
+        if asksAnything {
           Button {
             showsTopics = true
           } label: {
             ListRow(SubjectTopicsSheet.title(fromMaterial: syllabus.fromMaterial)) {
               RowSymbol("checklist")
             } trailing: {
-              topicsCount
+              if !subject.topics.isEmpty { topicsCount }
             }
             .disclosureChevron()
           }
@@ -355,6 +359,10 @@ private struct SubjectContent: View {
         if let practice = cadencePractice { cadenceRow(practice) }
       }
     }
+  }
+
+  private var asksAnything: Bool {
+    !subject.topics.isEmpty || written?.tasks?.isEmpty == false
   }
 
   private var topicsCount: Text {
@@ -422,10 +430,10 @@ private struct SubjectContent: View {
     }
   }
 
-  /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on a subject the
-  /// plan teaches in one.
+  /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on the page of one
+  /// that's only written. It's the whole plan's choice, so a subject with lessons leaves it there.
   private var cadencePractice: GoalPlan.WrittenPractice? {
-    guard let practice = syllabus.writtenPractice, !subject.isExtra,
+    guard let practice = syllabus.writtenPractice, isOnlyWritten, !subject.isExtra,
       subject.notPlannedReason == nil,
       subject.areas.contains(where: practice.parts.contains)
     else { return nil }
@@ -651,9 +659,11 @@ private struct FarTopicSheets: ViewModifier {
 }
 
 /// An exam subject out of the plan keeps its preparation, since the exam still tests it; any
-/// other subject out of it has nothing to show.
+/// other subject out of it has nothing to show. One that's all `written` has the mark to reach on
+/// its bar.
 private struct SubjectReadouts: View {
   let subject: SyllabusSubject
+  let written: GoalPlan.WrittenPractice.Subject?
 
   var body: some View {
     if subject.preparation != nil || subject.notPlannedReason == nil {
@@ -678,12 +688,33 @@ private struct SubjectReadouts: View {
         }
 
         CoverageBar(studied: coverage.studied, known: coverage.known)
+          .overlay {
+            if let share = minimum?.share { MeterTick(share: share) }
+          }
+
+        if let minimum { MinimumLegend(minimum.text) }
       }
       .layoutBlock(.readout)
       .padding(.bottom, 8)
       .accessibilityElement(children: .combine)
       .listRowSeparator(.hidden)
     }
+  }
+
+  /// Levels aren't the board's points, so once an answer is graded in them the line says it can't
+  /// tell: past the mark, the bar would read as a pass.
+  private var minimum: (text: Text, share: Double?)? {
+    guard let written, let minimum = written.points.minimum else { return nil }
+
+    let mark = Text(minimumText(minimum, max: written.points.max))
+    guard !written.answers.isEmpty else { return (mark, written.points.minimumShare) }
+    guard let needed = written.points.minimumPoints else { return (mark, nil) }
+
+    return (
+      Text(
+        "Can’t say yet whether this reaches the \(WritingLabels.points(needed)) points needed",
+        tableName: "Plan"), written.points.minimumShare
+    )
   }
 
   private var coverage: (studied: Double, known: Double) {
@@ -824,6 +855,8 @@ private struct SubjectTopicsSheet: View {
   let goal: LearnerGoal
   let syllabus: GoalSyllabus
   let subject: SyllabusSubject
+  /// The questions answered in writing, in the exam's own words: their kind, length and marks.
+  let questions: [String]
   @Binding var open: Set<SyllabusSubject.Topic.ID>
 
   @State private var farTopic: FarTopic?
@@ -834,6 +867,19 @@ private struct SubjectTopicsSheet: View {
 
     NavigationStack {
       ZoonkList {
+        if !questions.isEmpty {
+          Section {
+            ForEach(questions, id: \.self) { ListRow(Text($0)) }
+          } header: {
+            if !runs.isEmpty {
+              SectionLabel(
+                Text(
+                  "Written questions", tableName: "Plan",
+                  comment: "Labels an exam subject's questions that are answered in writing"))
+            }
+          }
+        }
+
         ForEach(Array(runs.enumerated()), id: \.offset) { index, run in
           Section {
             ForEach(groupTopics(run.topics, name: \.name), id: \.topic.id) { group in
@@ -852,6 +898,9 @@ private struct SubjectTopicsSheet: View {
           } header: {
             if let heading = run.heading {
               SectionLabel(Text(heading))
+            } else if index == 0, !questions.isEmpty {
+              SectionLabel(
+                Text("Topics", tableName: "Plan", comment: "Labels the topics an exam subject tests"))
             }
           } footer: {
             if index == runs.count - 1, let source = subject.topicFrequencySource {
