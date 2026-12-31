@@ -24,6 +24,16 @@ enum CalendarSteps {
     return max(1, Int((Double(seconds) / Double(maximumSeconds) * 4).rounded(.up)))
   }
 
+  /// A day before the learner's first activity has no Energy, which isn't the same as an empty
+  /// battery.
+  static func energy(_ energy: Double?) -> Int {
+    guard let energy else {
+      return 0
+    }
+
+    return 1 + min(10, Int(energy / 10))
+  }
+
   static func defaultIndex(_ days: [CalendarDay]) -> Int {
     days.lastIndex { $0.step > 0 } ?? max(days.count - 1, 0)
   }
@@ -72,6 +82,7 @@ struct StatsCalendar: View {
   let low: Text
   let high: Text
   let shades: [Color]
+  var legendShades: [Color]?
   let days: [CalendarDay]
   let chartTitle: String
   /// How the Audio Graph speaks a day's value.
@@ -162,11 +173,12 @@ struct StatsCalendar: View {
     HStack(spacing: 4) {
       low.fixedSize()
 
-      ForEach(shades.indices.dropFirst(), id: \.self) { index in
+      ForEach(Array((legendShades ?? Array(shades.dropFirst())).enumerated()), id: \.offset) {
+        _, shade in
         RoundedRectangle(cornerRadius: 2, style: .continuous)
           .fill(shades[0])
           .overlay {
-            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(shades[index])
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(shade)
           }
           .aspectRatio(1, contentMode: .fit)
           .frame(maxWidth: swatchSize)

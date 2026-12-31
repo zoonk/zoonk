@@ -59,6 +59,8 @@ struct LearnGoalView: View {
   @State private var undoSkip = VisitRequest<Bool>()
 
   private var failed: Tap? { tapTask.outcome }
+  /// None before the learner's first activity.
+  private var energy: Double? { learner.summary.value?.buddy.energy }
 
   var body: some View {
     PaneBeside(primaryShare: 0.68) {
@@ -68,6 +70,7 @@ struct LearnGoalView: View {
         if !isBeside {
           main(isBeside: false)
         } else if !isPicking {
+          if let energy { Section { LearnEnergyRow(energy: energy) } }
           missions(isBeside: true)
           WeekSection(week: view.week) { open(.week) }
         }
@@ -198,7 +201,10 @@ struct LearnGoalView: View {
       UnfinishedGoalSection()
       Section {
         notice
-        if !isBeside { missions(isBeside: false) }
+        if !isBeside {
+          if let energy { LearnEnergyRow(energy: energy) }
+          missions(isBeside: false)
+        }
         if let shown = view.allowance?.shown(.lessonStart), view.notice == .allowance {
           LearnLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
         } else {

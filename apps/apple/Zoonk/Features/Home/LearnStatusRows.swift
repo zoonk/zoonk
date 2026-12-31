@@ -80,6 +80,26 @@ struct LearnRow<Mark: View, Value: View>: View {
   }
 }
 
+/// Main's `HomeEnergy`: the buddy's Energy now, opening its page.
+struct LearnEnergyRow: View {
+  @Environment(AppRouter.self) private var router
+
+  let energy: Double
+
+  var body: some View {
+    Button {
+      router.open(.statistics(section: .energy))
+    } label: {
+      LearnRow(title: Text(StatsSection.energy.title)) {
+        EnergyBattery(share: energy / 100).frame(width: 24)
+      } value: {
+        Text(verbatim: wholePercent(energy))
+      }.disclosureChevron()
+    }
+    .tint(.primary)
+  }
+}
+
 /// Main's `MissionsSection`: the day's missions in full, where there's room for them.
 private struct LearnMissionsSection: View {
   @Environment(LearnerSummaryStore.self) private var learner

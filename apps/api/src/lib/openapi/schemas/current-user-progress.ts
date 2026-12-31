@@ -122,6 +122,16 @@ export const currentUserEnergyResponseSchema = z
   .object({
     energy: z
       .object({
+        changes: z
+          .object({
+            correctAnswer: z.number(),
+            dayWithoutStudy: z.number(),
+            incorrectAnswer: z.number(),
+          })
+          .meta({
+            description:
+              "Points of Energy, out of 100, that one of each adds, or takes when negative. A day without study counts once it ends",
+          }),
         currentEnergy: z.number().min(0).max(100),
         days: z.array(
           z.object({ date: logicalDateSchema, energy: z.number().min(0).max(100).nullable() }),

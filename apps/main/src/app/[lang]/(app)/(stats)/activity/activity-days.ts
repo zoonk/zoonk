@@ -1,9 +1,9 @@
 import { type LearningActivityDay } from "@zoonk/core/progress/get-learning-activity";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
 import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";
 import { getProgressDayFormatter } from "../_components/progress-insight-date-label";
+import { type StatsCalendarDay } from "../_components/stats-calendar";
 import { getActivityCalendarIntensity } from "./_utils/activity-calendar-intensity";
 
 /** Blue means studied, as everywhere in the app. */
@@ -56,29 +56,28 @@ export async function getActivityDays(days: LearningActivityDay[]) {
     return [time, lessons].filter(Boolean).join(" · ");
   };
 
-  const shaded = days.map((day, index) => ({
-    date: day.date,
-    hasValue: day.lessonCompletions > 0,
-    intensityClass: classes[index] ?? INTENSITY_CLASSES[0],
-  }));
-
   return {
-    details: days.map((day): ChartPointDetail => [formatDay(day.date), formatStudy(day)]),
+    days: days.map((day, index): StatsCalendarDay => ({
+      date: day.date,
+      detail: [formatDay(day.date), formatStudy(day)],
+      hasValue: day.lessonCompletions > 0,
+      shadeClass: classes[index] ?? INTENSITY_CLASSES[0],
+    })),
     gridLabel: t("Activity by day"),
     legend: {
-      classes: INTENSITY_CLASSES.slice(1),
+      description: legend({
+        description: "Legend of a heatmap, from the lightest to the darkest squares.",
+        message: "Activity from less to more",
+      }),
       high: legend({
         description: "[activity-legend] The dark end of a heatmap's legend: more activity.",
         message: "More",
-      }),
-      label: legend({
-        description: "Legend of a heatmap, from the lightest to the darkest squares.",
-        message: "Activity from less to more",
       }),
       low: legend({
         description: "[activity-legend] The light end of a heatmap's legend: less activity.",
         message: "Less",
       }),
+      shadeClasses: INTENSITY_CLASSES.slice(1),
       title: t({
         description:
           "[activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.",
@@ -86,6 +85,5 @@ export async function getActivityDays(days: LearningActivityDay[]) {
         message: "Study time",
       }),
     },
-    shaded,
   };
 }

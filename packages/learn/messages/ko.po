@@ -4977,6 +4977,12 @@ msgctxt "vjjzth"
 msgid "Get lessons"
 msgstr "레슨 준비하기"
 
+#: src/home/home-energy.tsx
+#: src/session/story/story-screens.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "에너지"
+
 #. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
 #: src/home/home-exam-choice.tsx
 msgctxt "9xkM8-"
@@ -12340,11 +12346,6 @@ msgstr "{count, plural, other {#단계}}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "레벨 {level}"
-
-#: src/session/story/story-screens.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "에너지"
 
 #. Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.
 #: src/session/story/story-screens.tsx

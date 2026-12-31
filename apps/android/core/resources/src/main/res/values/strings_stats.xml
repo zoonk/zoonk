@@ -49,8 +49,6 @@
     <string name="stats_belt_gray">Gray</string>
     <string name="stats_belt_black">Black</string>
 
-    <string name="stats_today">Today</string>
-
     <string name="stats_past_year">Past 12 months</string>
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Past 6 months</string>
@@ -121,8 +119,8 @@
     <string name="stats_start_lesson">Start a lesson</string>
     <!-- [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
     <string name="stats_level_readout">%1$s %2$s</string>
-    <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
-    <string name="stats_bp">%1$s BP</string>
+    <!-- The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out. -->
+    <string name="stats_bp">%1$s Brain Power (BP)</string>
     <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
     <string name="stats_bp_to_go">%1$s BP to go</string>
     <!-- Section title over every belt in order, on the Level page. -->
@@ -131,13 +129,16 @@
     <string name="stats_belt_at">%1$s at %2$s BP</string>
     <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
     <string name="stats_energy_today">%1$s today</string>
-    <!-- Title of the Energy page's chart of the last 30 days. -->
-    <string name="stats_past_30_days">Past 30 days</string>
-    <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
-    <plurals name="stats_full_on_days">
-        <item quantity="one">Full on %1$s day</item>
-        <item quantity="other">Full on %1$s days</item>
-    </plurals>
-    <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
+    <!-- Under the big number on the Energy page, such as “72% today”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop. -->
+    <string name="stats_energy_meaning">How strong your study habit is</string>
+    <!-- Title over what raises and lowers Energy, on the Energy page. -->
+    <string name="stats_how_it_works">How it works</string>
+    <!-- What one right answer adds to Energy, beside its percent. -->
+    <string name="stats_right_answer">Right answer</string>
+    <!-- What one wrong answer takes from Energy, beside its percent. -->
+    <string name="stats_wrong_answer">Wrong answer</string>
+    <!-- What a day on which the learner studied nothing takes from Energy, beside its percent. Neutral: never “missed” or “skipped”. -->
+    <string name="stats_day_without_study">Day without study</string>
+    <!-- What a screen reader says for the Energy page's calendar. -->
     <string name="stats_energy_by_day">Energy by day</string>
 </resources>

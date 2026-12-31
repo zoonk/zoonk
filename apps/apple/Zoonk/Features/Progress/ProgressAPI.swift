@@ -114,6 +114,10 @@ private func makeEnergyProgress(
   }
 
   return EnergyProgress(
+    changes: EnergyChanges(
+      correctAnswer: energy.changes.correctAnswer,
+      dayWithoutStudy: energy.changes.dayWithoutStudy,
+      incorrectAnswer: energy.changes.incorrectAnswer),
     currentEnergy: energy.currentEnergy,
     days: try energy.days.map(makeEnergyProgressDay))
 }
