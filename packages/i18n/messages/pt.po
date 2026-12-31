@@ -953,6 +953,11 @@ msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "Você está sem conexão"
 
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+msgctxt "Ghmw-l"
+msgid "Next"
+msgstr "Próximos passos"
+
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
 msgid "Purchase couldn’t be linked"
@@ -1403,6 +1408,10 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "mais **amanhã**"
 
+msgctxt "OXTbzQ"
+msgid "Graded by level"
+msgstr "Avaliado por nível"
+
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -1593,6 +1602,10 @@ msgstr "A cada {arg1} aulas (recomendado)"
 msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Sua escolha"
+
+msgctxt "SSO804"
+msgid "Take your first mock exam"
+msgstr "Faça seu primeiro simulado"
 
 #. The buddy, under the question of the learner's target, such as a score
 msgctxt "STwhNS"
@@ -2004,6 +2017,10 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Não foi possível mostrar a notação desta música."
 
+msgctxt "ZtdGoX"
+msgid "Review what you’re starting to forget"
+msgstr "Revise o que você está começando a esquecer"
+
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
 msgctxt "ZuKWtr"
@@ -2391,6 +2408,10 @@ msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Carregando mais cursos…"
 
+msgctxt "eCosHU"
+msgid "Study the topics that count most"
+msgstr "Estude os tópicos que valem mais"
+
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
 msgid "Next"
@@ -2769,6 +2790,10 @@ msgstr "Não foi possível salvar o mapa mental. Tente de novo."
 msgctxt "mfc_vv"
 msgid "Nothing to skip"
 msgstr "Nada para pular"
+
+msgctxt "msRNmk"
+msgid "Keep going with your lessons"
+msgstr "Continue com suas aulas"
 
 #. The system asks for the camera with this reason.
 msgctxt "mvENMJ"
@@ -3152,6 +3177,10 @@ msgstr "Nenhuma pergunta restante"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Expandido"
+
+msgctxt "vF11iS"
+msgid "Review every topic once"
+msgstr "Revisar todos os tópicos uma vez"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

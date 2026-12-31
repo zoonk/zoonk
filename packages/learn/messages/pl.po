@@ -56,6 +56,7 @@ msgstr "Dla profesjonalistów"
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
+#: src/preparation/next-stop-row.tsx
 #: src/session/session-shell.tsx
 #: src/session/up-next.tsx
 msgctxt "nC-1Um"
@@ -6093,7 +6094,7 @@ msgstr "{range} z {max} pkt"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
-#: src/preparation/written-projection.tsx
+#: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "st8F-L"
@@ -7460,7 +7461,6 @@ msgid "Have a conversation"
 msgstr "Przećwicz rozmowę"
 
 #: src/missions/onboarding-mission-words.tsx
-#: src/preparation/use-still-needed.ts
 msgctxt "NjYD5A"
 msgid "Face the Trickster"
 msgstr "Zmierz się ze Spryciarzem"
@@ -8465,7 +8465,7 @@ msgstr "Około {correct} z {total}"
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 #: src/mock/use-mock-verdict.ts
-#: src/preparation/written-projection.tsx
+#: src/preparation/exam-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Test obiektywny"
@@ -8557,8 +8557,7 @@ msgid "{range} estimated"
 msgstr "{range} szacunkowo"
 
 #: src/mock/mock-result-score.tsx
-#: src/preparation/preparation-details.tsx
-#: src/preparation/written-projection.tsx
+#: src/preparation/exam-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -11120,20 +11119,17 @@ msgctxt "MFdiEM"
 msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
 msgstr "{count, plural, one {Co # lekcję (zalecane)} few {Co # lekcje (zalecane)} many {Co # lekcji (zalecane)} other {Co # lekcji (zalecane)}}"
 
-#: src/preparation/preparation-details.tsx
-msgctxt "3sXmpb"
-msgid "Answer more mock exam questions across subjects to get an estimated score."
-msgstr "Rozwiąż więcej pytań z egzaminu próbnego z różnych przedmiotów, aby poznać szacowany wynik."
+#: src/preparation/exam-score.tsx
+#: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
+msgctxt "dau4p7"
+msgid "Not measured yet"
+msgstr "Jeszcze nie zmierzono"
 
 #: src/preparation/preparation-details.tsx
-msgctxt "eMlJUc"
-msgid "{count, plural, one {Based on # review of every topic} other {Based on # reviews of every topic}}"
-msgstr "{count, plural, one {Podstawą jest # powtórka każdego tematu} few {Podstawą są # powtórki każdego tematu} many {Podstawą jest # powtórek każdego tematu} other {Podstawą jest # powtórki każdego tematu}}"
-
-#: src/preparation/preparation-details.tsx
-msgctxt "DJCbLV"
-msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, one {Na podstawie twojego ostatniego egzaminu próbnego} other {Na podstawie twoich ostatnich # egzaminów próbnych}}"
+msgctxt "i_kdgJ"
+msgid "How it’s calculated"
+msgstr "Zobacz, jak to obliczamy"
 
 #: src/preparation/preparation-details.tsx
 msgctxt "lRXqZz"
@@ -11150,22 +11146,6 @@ msgctxt "0dv4VS"
 msgid "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "Udział lekcji z twojego planu, które już udało ci się przerobić lub które były ci znane. Poprawne odpowiedzi, to, co pamiętasz, i walki ze Spryciarzem pokazują, jak dobrze je znasz."
 
-#: src/preparation/preparation-details.tsx
-msgctxt "YOHl99"
-msgid "Study progress"
-msgstr "Postęp w nauce"
-
-#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
-#: src/preparation/preparation-details.tsx
-msgctxt "preparationNextSteps"
-msgid "Next"
-msgstr "Kolejne kroki"
-
-#: src/preparation/preparation-details.tsx
-msgctxt "i_kdgJ"
-msgid "How it’s calculated"
-msgstr "Zobacz, jak to obliczamy"
-
 #: src/preparation/use-preparation-parts.ts
 msgctxt "m_Rw4I"
 msgid "Lessons you already knew"
@@ -11180,6 +11160,11 @@ msgstr "Przerobione tematy"
 msgctxt "6dJGDZ"
 msgid "Topics you already knew"
 msgstr "Tematy znane wcześniej"
+
+#: src/preparation/use-preparation-parts.ts
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "Postęp w nauce"
 
 #: src/preparation/use-preparation-parts.ts
 msgctxt "ntRjjB"
@@ -11202,66 +11187,35 @@ msgctxt "z8bUxd"
 msgid "{reviews, plural, one {# done} other {# done}}"
 msgstr "{reviews, plural, one {# ukończona} few {# ukończone} many {# ukończonych} other {# ukończonej}}"
 
-#: src/preparation/use-still-needed.ts
-msgctxt "_jCIXm"
-msgid "Study the topics that count most"
-msgstr "Ucz się najważniejszych tematów"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "F8O7UW"
-msgid "Keep going with your lessons"
-msgstr "Przerabiaj kolejne lekcje"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "b0dj76"
-msgid "Review what you’re starting to forget"
-msgstr "Powtórz to, co zaczynasz zapominać"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "v5t0w3"
-msgid "Review every topic once"
-msgstr "Powtórz każdy temat raz"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "ePGEKw"
-msgid "Take your first mock exam"
-msgstr "Podejdź do pierwszego egzaminu próbnego"
-
-#: src/preparation/written-projection.tsx
-msgctxt "RfVIN3"
-msgid "Graded by level"
-msgstr "Oceniane według poziomu"
-
-#: src/preparation/written-projection.tsx
-#: src/syllabus/subject-written-standing.tsx
-#: src/syllabus/use-subject-progress.ts
-msgctxt "dau4p7"
-msgid "Not measured yet"
-msgstr "Jeszcze nie zmierzono"
-
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "oqPO96"
 msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
 msgstr "{count, plural, one {Z ostatniego krótszego egzaminu próbnego} other {Z ostatnich # krótszych egzaminów próbnych}}"
 
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "Xxtutz"
 msgid "From shorter mock exams"
 msgstr "Na podstawie krótszych egzaminów próbnych"
 
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "GLXLkB"
 msgid "From full mock exams"
 msgstr "Na podstawie pełnych egzaminów próbnych"
 
-#: src/preparation/written-projection.tsx
-#: src/skill-test/skill-test-start.tsx
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-screen.tsx
-#: src/writing/writing-start.tsx
-msgctxt "k2veDA"
-msgid "Write"
-msgstr "Pisz"
+#: src/preparation/use-score-source.ts
+msgctxt "eMlJUc"
+msgid "{count, plural, one {Based on # review of every topic} other {Based on # reviews of every topic}}"
+msgstr "{count, plural, one {Podstawą jest # powtórka każdego tematu} few {Podstawą są # powtórki każdego tematu} many {Podstawą jest # powtórek każdego tematu} other {Podstawą jest # powtórki każdego tematu}}"
+
+#: src/preparation/use-score-source.ts
+msgctxt "DJCbLV"
+msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
+msgstr "{count, plural, one {Na podstawie twojego ostatniego egzaminu próbnego} other {Na podstawie twoich ostatnich # egzaminów próbnych}}"
+
+#: src/preparation/use-score-source.ts
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "Rozwiąż więcej pytań z egzaminu próbnego z różnych przedmiotów, aby poznać szacowany wynik."
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
@@ -12896,6 +12850,14 @@ msgstr "{count, number} do zaliczenia"
 msgctxt "eF6aGp"
 msgid "Read and listen"
 msgstr "Czytaj i słuchaj"
+
+#: src/skill-test/skill-test-start.tsx
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-screen.tsx
+#: src/writing/writing-start.tsx
+msgctxt "k2veDA"
+msgid "Write"
+msgstr "Pisz"
 
 #. Beside “Write”, before a test: how long the text has to be.
 #: src/skill-test/skill-test-start.tsx

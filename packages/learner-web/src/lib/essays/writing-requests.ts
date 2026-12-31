@@ -127,13 +127,11 @@ export async function saveWritingDraftFromBrowser({
 /** A written task the learner asked for: its block, then its start, as the tap's one request chain. */
 export async function writeNowFromBrowser({
   goalId,
-  taskKey,
 }: {
   goalId: string;
-  taskKey?: string;
 }): Promise<{ answer: WritingStartAnswer; blockId: string } | null> {
   const created = await sendFromBrowser({
-    body: taskKey ? { taskKey } : {},
+    body: {},
     method: "POST",
     path: `/v1/goals/${encodeURIComponent(goalId)}/writing-blocks`,
   });

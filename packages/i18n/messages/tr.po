@@ -953,6 +953,11 @@ msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "İnternet bağlantın yok"
 
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+msgctxt "Ghmw-l"
+msgid "Next"
+msgstr "Sıradaki adımlar"
+
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
 msgid "Purchase couldn’t be linked"
@@ -1403,6 +1408,10 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "Daha fazlası **yarın**"
 
+msgctxt "OXTbzQ"
+msgid "Graded by level"
+msgstr "Düzeye göre puanlanıyor"
+
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -1593,6 +1602,10 @@ msgstr "Her {arg1} derste bir (önerilen)"
 msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Seçimin"
+
+msgctxt "SSO804"
+msgid "Take your first mock exam"
+msgstr "İlk deneme sınavına gir"
 
 #. The buddy, under the question of the learner's target, such as a score
 msgctxt "STwhNS"
@@ -2004,6 +2017,10 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Bu parçanın notaları gösterilemedi."
 
+msgctxt "ZtdGoX"
+msgid "Review what you’re starting to forget"
+msgstr "Unutmaya başladıklarını tekrar et"
+
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
 msgctxt "ZuKWtr"
@@ -2391,6 +2408,10 @@ msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Daha fazla kurs yüklüyoruz…"
 
+msgctxt "eCosHU"
+msgid "Study the topics that count most"
+msgstr "En çok puan getiren konulara çalış"
+
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
 msgid "Next"
@@ -2769,6 +2790,10 @@ msgstr "Zihin haritası kaydedilemedi. Tekrar dene."
 msgctxt "mfc_vv"
 msgid "Nothing to skip"
 msgstr "Atlanacak ders yok"
+
+msgctxt "msRNmk"
+msgid "Keep going with your lessons"
+msgstr "Derslerine devam et"
 
 #. The system asks for the camera with this reason.
 msgctxt "mvENMJ"
@@ -3152,6 +3177,10 @@ msgstr "Soru kalmadı"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Genişletilmiş"
+
+msgctxt "vF11iS"
+msgid "Review every topic once"
+msgstr "Her konuyu bir kez tekrar et"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

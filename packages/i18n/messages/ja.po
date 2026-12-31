@@ -953,6 +953,11 @@ msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "オフラインです"
 
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+msgctxt "Ghmw-l"
+msgid "Next"
+msgstr "次にすること"
+
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
 msgid "Purchase couldn’t be linked"
@@ -1403,6 +1408,10 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "**明日**に追加"
 
+msgctxt "OXTbzQ"
+msgid "Graded by level"
+msgstr "レベルで評価"
+
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -1593,6 +1602,10 @@ msgstr "{arg1}レッスンごと（おすすめ）"
 msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "選んだ手順"
+
+msgctxt "SSO804"
+msgid "Take your first mock exam"
+msgstr "初めての模試を受ける"
 
 #. The buddy, under the question of the learner's target, such as a score
 msgctxt "STwhNS"
@@ -2004,6 +2017,10 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "楽譜を表示できませんでした。"
 
+msgctxt "ZtdGoX"
+msgid "Review what you’re starting to forget"
+msgstr "忘れかけている内容を復習する"
+
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
 msgctxt "ZuKWtr"
@@ -2391,6 +2408,10 @@ msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "さらにコースを読み込んでいます…"
 
+msgctxt "eCosHU"
+msgid "Study the topics that count most"
+msgstr "配点の高いトピックを学習する"
+
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
 msgid "Next"
@@ -2769,6 +2790,10 @@ msgstr "マインドマップを保存できませんでした。もう一度試
 msgctxt "mfc_vv"
 msgid "Nothing to skip"
 msgstr "スキップできるレッスンはありません"
+
+msgctxt "msRNmk"
+msgid "Keep going with your lessons"
+msgstr "レッスンを続ける"
 
 #. The system asks for the camera with this reason.
 msgctxt "mvENMJ"
@@ -3152,6 +3177,10 @@ msgstr "残りの問題はありません"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "展開されています"
+
+msgctxt "vF11iS"
+msgid "Review every topic once"
+msgstr "すべてのトピックを1回復習する"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

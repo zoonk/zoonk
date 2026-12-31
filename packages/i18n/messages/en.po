@@ -953,6 +953,11 @@ msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "You’re offline"
 
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+msgctxt "Ghmw-l"
+msgid "Next"
+msgstr "Next"
+
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
 msgid "Purchase couldn’t be linked"
@@ -1403,6 +1408,10 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "more **tomorrow**"
 
+msgctxt "OXTbzQ"
+msgid "Graded by level"
+msgstr "Graded by level"
+
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -1593,6 +1602,10 @@ msgstr "Every {arg1} lessons (recommended)"
 msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Your pick"
+
+msgctxt "SSO804"
+msgid "Take your first mock exam"
+msgstr "Take your first mock exam"
 
 #. The buddy, under the question of the learner's target, such as a score
 msgctxt "STwhNS"
@@ -2004,6 +2017,10 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "This music couldn’t be drawn."
 
+msgctxt "ZtdGoX"
+msgid "Review what you’re starting to forget"
+msgstr "Review what you’re starting to forget"
+
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
 msgctxt "ZuKWtr"
@@ -2391,6 +2408,10 @@ msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Loading more courses…"
 
+msgctxt "eCosHU"
+msgid "Study the topics that count most"
+msgstr "Study the topics that count most"
+
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
 msgid "Next"
@@ -2769,6 +2790,10 @@ msgstr "The mind map didn’t save. Try again."
 msgctxt "mfc_vv"
 msgid "Nothing to skip"
 msgstr "Nothing to skip"
+
+msgctxt "msRNmk"
+msgid "Keep going with your lessons"
+msgstr "Keep going with your lessons"
 
 #. The system asks for the camera with this reason.
 msgctxt "mvENMJ"
@@ -3152,6 +3177,10 @@ msgstr "No questions left"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Expanded"
+
+msgctxt "vF11iS"
+msgid "Review every topic once"
+msgstr "Review every topic once"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"
