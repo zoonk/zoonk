@@ -27,7 +27,7 @@ async function saveClosingLesson({
   lesson,
   level,
   provenance,
-  scope: { language, ownerId, targetLanguage },
+  scope: { language, ownerId, readerStage, targetLanguage },
   skillIds,
 }: ClosingContext & {
   identityKey: string;
@@ -45,6 +45,7 @@ async function saveClosingLesson({
     ownerId,
     provenance,
     skillIds,
+    stage: readerStage,
     targetLanguage,
     title: lesson.title,
   });
@@ -84,7 +85,12 @@ export async function saveClosingLessons({
 
   const readingKey =
     targetLanguage && !ownerId
-      ? getChapterReadingKey({ language, position, targetLanguage })
+      ? getChapterReadingKey({
+          language,
+          position,
+          stage: context.scope.readerStage,
+          targetLanguage,
+        })
       : null;
 
   const readingId =

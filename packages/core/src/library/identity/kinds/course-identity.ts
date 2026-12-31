@@ -12,7 +12,7 @@ import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
 type CourseTitleRequest = Pick<
   CourseIdentityRequest,
   "audience" | "country" | "format" | "language" | "ownerId" | "targetLanguage" | "title"
->;
+> & { readerStage?: Course["stage"] };
 
 /**
  * A language's own course never holds an exam's prep for it, so neither is found for the other. An
@@ -34,8 +34,10 @@ export async function findCourseByTitle(
         format: request.format === "language" ? "language" : { notIn: ["exam", "language"] },
         instrument: { isNull: true },
         language: request.language,
-        normalizedTitle: normalizeString(request.title),
-        stage: { isNull: true },
+        ...(request.readerStage && request.format === "language"
+          ? {}
+          : { normalizedTitle: normalizeString(request.title) }),
+        stage: sameAs(request.readerStage ?? null),
         targetLanguage: sameAs(request.targetLanguage),
       },
     })

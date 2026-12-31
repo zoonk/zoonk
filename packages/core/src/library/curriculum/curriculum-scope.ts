@@ -2,6 +2,7 @@ import { type CallReuse } from "@zoonk/ai/provider-options";
 import { type SearchTermsParams } from "@zoonk/ai/tasks/identity/library-search-terms";
 import {
   type ContentAudience,
+  type ContentStage,
   type CourseFormat,
   type CourseLevel,
   type GoalKind,
@@ -13,6 +14,7 @@ import { type CandidateExam } from "../exams/candidate-exams";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 
 export type CurriculumScope = {
+  readerStage?: ContentStage | null;
   audience?: ContentAudience | null;
   country?: string | null;
   exams?: CandidateExam[];
