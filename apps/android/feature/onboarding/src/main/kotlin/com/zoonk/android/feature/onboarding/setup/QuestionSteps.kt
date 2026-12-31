@@ -382,7 +382,6 @@ internal enum class TextQuestion { Admission, Position, Score }
 
 private data class TextQuestionCopy(
     @StringRes val title: Int,
-    @StringRes val label: Int,
     @StringRes val placeholder: Int?,
     @StringRes val why: Int = R.string.onboarding_why_target,
     @StringRes val skipLabel: Int? = null,
@@ -403,12 +402,11 @@ internal fun ColumnScope.TextStep(
             ),
         )
     }
-    val (title, label, placeholder, why, skipLabel) =
+    val (title, placeholder, why, skipLabel) =
         when (question) {
             TextQuestion.Admission -> {
                 TextQuestionCopy(
                     R.string.onboarding_admission_title,
-                    R.string.onboarding_target_label,
                     R.string.onboarding_admission_placeholder,
                 )
             }
@@ -416,7 +414,6 @@ internal fun ColumnScope.TextStep(
             TextQuestion.Position -> {
                 TextQuestionCopy(
                     R.string.onboarding_position_title,
-                    R.string.onboarding_position_label,
                     placeholder = null,
                     why = R.string.onboarding_why_position,
                     skipLabel = R.string.onboarding_dont_know_yet,
@@ -426,7 +423,6 @@ internal fun ColumnScope.TextStep(
             TextQuestion.Score -> {
                 TextQuestionCopy(
                     R.string.onboarding_score_title,
-                    R.string.onboarding_target_label,
                     R.string.onboarding_score_placeholder,
                 )
             }
@@ -442,9 +438,10 @@ internal fun ColumnScope.TextStep(
         why = stringResource(why),
     ) { continueStep ->
         AnswerField(
-            stringResource(label),
+            stringResource(title),
             placeholder?.let { stringResource(it) },
             words.fields[0],
+            hideLabel = true,
             onDone = { if (words.values[0].isNotBlank() && !pending) continueStep() },
         )
     }

@@ -66,22 +66,19 @@ function useExamTargetCopy(question: ExamTarget) {
 
   const copy: Record<
     ExamTarget,
-    Record<"label" | "reason" | "title", string> & { placeholder?: string; skipLabel?: string }
+    Record<"reason" | "title", string> & { placeholder?: string; skipLabel?: string }
   > = {
     admission: {
-      label: t("Your target"),
       placeholder: t("E.g., medicine, 750 points"),
       reason: aim,
       title: t("Which course and score are you aiming for?"),
     },
     position: {
-      label: t("Position"),
       reason: t("Each position has its own exam, so I need yours to build your plan."),
       skipLabel: t("I don’t know yet"),
       title: t("Which position are you applying for?"),
     },
     score: {
-      label: t("Your target"),
       placeholder: t({
         description: "An example score: a band is an IELTS-style score.",
         message: "E.g., band 7, 100 points",
@@ -114,7 +111,8 @@ export function TextStep({
       title={copy.title}
     >
       <TextField
-        label={copy.label}
+        hideLabel
+        label={copy.title}
         onChange={setValue}
         placeholder={copy.placeholder}
         value={value}

@@ -776,8 +776,8 @@ private struct TextQuestion: View {
 
       Section {
         LabeledField(
-          label: label, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
-          focusesOnAppear: true
+          label: title, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
+          hideLabel: true, focusesOnAppear: true
         ) {
           if !trimmed(text).isEmpty {
             onAnswer(answer(trimmed(text)))
@@ -835,17 +835,6 @@ private struct TextQuestion: View {
       Text(
         "What score do you need?", tableName: "Onboarding",
         comment: "Onboarding question for an exam goal")
-    }
-  }
-
-  private var label: Text {
-    switch kind {
-    case .admission, .score:
-      Text(
-        "Your target", tableName: "Onboarding",
-        comment: "Box for the course and score the learner aims for on the exam")
-    case .position:
-      Text("Position", tableName: "Onboarding", comment: "Box for the position an exam is for")
     }
   }
 

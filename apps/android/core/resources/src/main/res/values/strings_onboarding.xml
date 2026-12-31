@@ -306,10 +306,8 @@
     <string name="onboarding_subjects_description">Your plan starts past their basics. A quick test places you in the rest.</string>
     <string name="onboarding_subjects_label">Subjects you know well</string>
     <string name="onboarding_admission_title">Which course and score are you aiming for?</string>
-    <string name="onboarding_target_label">Your target</string>
     <string name="onboarding_admission_placeholder">E.g., medicine, 750 points</string>
     <string name="onboarding_position_title">Which position are you applying for?</string>
-    <string name="onboarding_position_label">Position</string>
     <string name="onboarding_reason_title">Why are you learning it?</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>
