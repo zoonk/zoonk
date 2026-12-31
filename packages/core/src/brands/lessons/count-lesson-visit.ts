@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, sql, tables } from "@zoonk/db";
+import { type TransactionClient, and, db, isNotNull, matching, sql, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { getSession, getSiteAccount } from "../../users/get-session";
 import { type LessonVisitInput } from "./contract";
@@ -71,6 +71,33 @@ async function addToDay(
   }
 }
 
+/** The least time someone gives a screen before it could be read. */
+const SCREEN_MS = 1000;
+
+/** An app says a lesson is opened as its first screen is left, and finished as its last one shows. */
+const SCREENS_OUTSIDE = 2;
+
+/** What a finish is checked against, since an app only claims it. */
+async function noteOpened(
+  tx: TransactionClient,
+  {
+    lessonId,
+    now,
+    organizationId,
+    userId,
+  }: { lessonId: string; now: Date; organizationId: string; userId: string },
+): Promise<void> {
+  await tx
+    .update(tables.brandPeople)
+    .set({ lessonOpenedAt: now, openLessonId: lessonId })
+    .where(
+      and(
+        matching.brandPeople({ organizationId, userId }),
+        isNotNull(tables.brandPeople.consentedAt),
+      ),
+    );
+}
+
 /**
  * Adds what just happened in a lesson on a company's page to that day's counts, which name nobody,
  * and saves the first finish of someone who shares their progress with the company. Its own team
@@ -88,7 +115,7 @@ export async function countLessonVisit({
   const lesson = await db.query.lessons.findFirst({
     columns: { id: true, organizationId: true, title: true },
     where: pageLessonWhere({ brandSlug, lessonId }),
-    with: { steps: { columns: { id: true }, where: { id: { in: reached }, staged: false } } },
+    with: { steps: { columns: { id: true }, where: { staged: false } } },
   });
 
   if (!lesson?.organizationId) {
@@ -108,11 +135,30 @@ export async function countLessonVisit({
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const stepIds = steps.map(({ id }) => id);
+    const stepIds = steps.map(({ id }) => id).filter((id) => reached.includes(id));
     await addToDay(tx, { finished, lessonId, now, opened, stepIds, wentOn });
 
-    if (finished && userId) {
-      await savePageFinish(tx, { lessonId, lessonTitle: title, now, organizationId, userId });
+    if (!userId) {
+      return;
+    }
+
+    // Before the opening is noted, so one request never says both.
+    if (finished) {
+      const played = Math.max(0, steps.length - SCREENS_OUTSIDE) * SCREEN_MS;
+      const openedBy = new Date(now.getTime() - played);
+
+      await savePageFinish(tx, {
+        lessonId,
+        lessonTitle: title,
+        now,
+        openedBy,
+        organizationId,
+        userId,
+      });
+    }
+
+    if (opened) {
+      await noteOpened(tx, { lessonId, now, organizationId, userId });
     }
   });
 

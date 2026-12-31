@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d54ba0f3-3715-4767-a917-3220a9c68aa4",
+  "prevIds": ["7ee0ca07-e0c3-42cf-9dc0-2efa2bd96dee"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_people", "lesson_opened_at"],
+      "writes": [
+        "s|col|public.brand_people.lesson_opened_at",
+        "n|col|public.brand_people.lesson_opened_at",
+        "e|col|public.brand_people.lesson_opened_at"
+      ],
+      "reads": ["n|tbl|public.brand_people", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_people", "open_lesson_id"],
+      "writes": [
+        "s|col|public.brand_people.open_lesson_id",
+        "n|col|public.brand_people.open_lesson_id",
+        "e|col|public.brand_people.open_lesson_id"
+      ],
+      "reads": ["n|tbl|public.brand_people", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_people",
+        "name": "lesson_opened_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_people",
+        "name": "open_lesson_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

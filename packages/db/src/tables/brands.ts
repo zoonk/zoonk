@@ -236,6 +236,10 @@ export const brandPeople = pgTable(
      * progress. Unfollowing the last of the company's pages clears it.
      */
     followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
+    /** By our clock, and only for someone who shares their progress: a finish is billed after it. */
+    lessonOpenedAt: timestamp("lesson_opened_at", { precision: 3 }),
+    /** The lesson on the company's page they opened last. */
+    openLessonId: uuid("open_lesson_id"),
     organizationId: uuid("organization_id").notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()

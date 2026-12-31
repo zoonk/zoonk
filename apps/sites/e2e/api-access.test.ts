@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { type LessonVisitInput } from "@zoonk/core/brands/lessons/contract";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { isLearnerOperation } from "../src/lib/learner-api";
 import { type Call, callAll, describeCalls } from "./call-api";
 import { forgetElsewhere } from "./forget-elsewhere";
@@ -255,13 +257,10 @@ test("a visit through a company's site counts for the lesson's own company, whic
     .insert(tables.brandPeople)
     .values({ consentedAt: new Date(), organizationId: elsewhere.organization.id, userId });
 
-  const visit = async (brand: typeof here, lessonId = "") => {
+  const visit = async (brand: typeof here, lessonId: string, data: LessonVisitInput) => {
     const response = await request.post(
       `${baseURL}/v1/brands/${brand.organization.slug}/lessons/${lessonId}/visits`,
-      {
-        data: { finished: true, opened: true },
-        headers: { cookie: cookies, host: subdomain, origin: `http://${subdomain}` },
-      },
+      { data, headers: { cookie: cookies, host: subdomain, origin: `http://${subdomain}` } },
     );
 
     return response.status();
@@ -270,9 +269,18 @@ test("a visit through a company's site counts for the lesson's own company, whic
   const myLesson = foundRow(mine?.lessons[0]).id;
   const theirLesson = foundRow(theirs?.lessons[0]).id;
 
-  await expect(visit(here, theirLesson)).resolves.toBe(404);
-  await expect(visit(here, myLesson)).resolves.toBe(204);
-  await expect(visit(elsewhere, theirLesson)).resolves.toBe(204);
+  await expect(visit(here, theirLesson, { opened: true })).resolves.toBe(404);
+  await expect(visit(here, myLesson, { opened: true })).resolves.toBe(204);
+  await expect(visit(elsewhere, theirLesson, { opened: true })).resolves.toBe(204);
+
+  // Long enough ago to have read either.
+  await db
+    .update(tables.brandPeople)
+    .set({ lessonOpenedAt: new Date(Date.now() - MS_PER_MINUTE) })
+    .where(eq(tables.brandPeople.userId, userId));
+
+  await expect(visit(here, myLesson, { finished: true })).resolves.toBe(204);
+  await expect(visit(elsewhere, theirLesson, { finished: true })).resolves.toBe(204);
 
   await expect(
     db.query.brandLessonDays.findMany({ where: { lessonId: theirLesson } }),

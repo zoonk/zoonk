@@ -5,7 +5,8 @@ import { billPageFinish } from "../billing/charges";
 
 /**
  * Saves a person's first finish of a lesson on a company's page, for someone who agreed that the
- * company sees their progress, and bills it in the same write. A repeat finds it saved, so it's never
+ * company sees their progress, and bills it in the same write, once we saw them open it by
+ * `openedBy`: an app only claims a finish. A repeat finds it saved, so it's never
  * billed twice, nor later when the company couldn't pay at first. The bill's lock comes first: a page
  * that changes hands takes it before it puts agreements away, so nobody is named to a team they never
  * agreed with.
@@ -16,15 +17,29 @@ export async function savePageFinish(
     lessonId,
     lessonTitle,
     now,
+    openedBy,
     organizationId,
     userId,
-  }: { lessonId: string; lessonTitle: string; now: Date; organizationId: string; userId: string },
+  }: {
+    lessonId: string;
+    lessonTitle: string;
+    now: Date;
+    openedBy: Date;
+    organizationId: string;
+    userId: string;
+  },
 ): Promise<void> {
   await lockBill(tx, organizationId);
 
   const agreed = await tx.query.brandPeople.findFirst({
     columns: { userId: true },
-    where: { consentedAt: { isNotNull: true }, organizationId, userId },
+    where: {
+      consentedAt: { isNotNull: true },
+      lessonOpenedAt: { lte: openedBy },
+      openLessonId: lessonId,
+      organizationId,
+      userId,
+    },
   });
 
   if (!agreed) {
