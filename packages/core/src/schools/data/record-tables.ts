@@ -3,6 +3,8 @@ export const RECORD_TABLES = [
   "school_people",
   "contacts",
   "student_emails",
+  "student_words",
+  "student_courses",
   "school_roles",
   "school_consents",
   "record_holds",

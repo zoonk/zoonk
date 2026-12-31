@@ -4,6 +4,7 @@ import { type ContentStage } from "@zoonk/db/enums";
 import { type LessonIcon } from "../icons/lesson-icon-contract";
 import { loadLessonCovers } from "../lessons/lesson-covers";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
+import { type LanguagePath, loadLanguagePath } from "./load-language-path";
 
 export type CourseLesson = {
   id: string;
@@ -79,7 +80,13 @@ export async function loadCourseUnits(
   return { stage: course.stage, units: units.filter(({ lessons }) => lessons.length > 0) };
 }
 
-export async function loadCourseLessons(courseId: string): Promise<CourseLesson[]> {
+export async function loadCourseLessons(courseId: string): Promise<CourseLesson[] | LanguagePath> {
+  const path = await loadLanguagePath(courseId);
+
+  if (path) {
+    return path;
+  }
+
   const course = await loadCourseUnits(courseId);
   return course?.units.flatMap(({ lessons }) => lessons) ?? [];
 }

@@ -6,6 +6,7 @@ import { type Reasoning, type ServedSpeed, type ServiceTier } from "../../provid
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { fillStageRules } from "../_utils/stage";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import { fillLanguageBasics } from "./_utils/language-basics";
 import { fillRespellingRules } from "./_utils/respelling-rules";
@@ -44,6 +45,7 @@ const fallbackModels = ["google/gemini-3.8-flash"] as const;
 export function getSystemPrompt({
   addendum,
   learnerLanguage,
+  readerStage,
   patternTable = true,
   planned = false,
   targetLanguage,
@@ -51,7 +53,13 @@ export function getSystemPrompt({
   ...place
 }: Pick<
   LanguageLessonParams,
-  "chaptersBefore" | "firstLesson" | "learnerLanguage" | "level" | "scene" | "targetLanguage"
+  | "chaptersBefore"
+  | "firstLesson"
+  | "learnerLanguage"
+  | "level"
+  | "readerStage"
+  | "scene"
+  | "targetLanguage"
 > & {
   addendum?: string;
   patternTable?: boolean;
@@ -68,7 +76,7 @@ export function getSystemPrompt({
   const teaches = wholeLesson && !scene;
 
   const template = selectPromptVariants({
-    template: basePrompt,
+    template: fillStageRules({ stage: readerStage, template: basePrompt }),
     variants: {
       basic: stage === "basic",
       bilingual: !sameLanguage,
@@ -88,6 +96,7 @@ export function getSystemPrompt({
       romanizeLines,
       sameLanguage,
       scene: wholeLesson && scene,
+      school: Boolean(readerStage),
       shortTurns: shape.maxTheirWords !== null,
       spacedOut: picksWrongOptions && isWrittenWithoutSpaces(targetLanguage),
       teaches,

@@ -2,6 +2,7 @@ import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { readAdultLanguages } from "../../library/courses/load-language-path";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -9,6 +10,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { findSchoolPlace } from "../schools/school-place";
 import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear, holdYears } from "../years/saved-year";
+import { importedLanguage } from "./duolingo";
 import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
 import { keepAnswers, keepNeeded } from "./keep-needed";
@@ -81,12 +83,13 @@ export const fillImport = defineSchoolChange({
   area: "people",
   input: importId.extend({
     chosen: chosenSchema,
+    duolingo: z.array(importedLanguage).optional(),
     leftOut: z.array(z.string()),
     sheets: sheetsSchema,
   }),
   name: "fillImport",
   output: z.object({}),
-  run: async ({ db, school }, { chosen, importId: id, leftOut, sheets }) => {
+  run: async ({ db, school }, { chosen, duolingo, importId: id, leftOut, sheets }) => {
     const kept = keepNeeded({
       chosen,
       keepsRecords: school.keepsRecords,
@@ -97,6 +100,7 @@ export const fillImport = defineSchoolChange({
     const content = {
       answers: NO_ANSWERS,
       chosen,
+      duolingo,
       filled: [],
       leftOut: [...new Set([...leftOut, ...kept.leftOut])],
       sheets: kept.sheets,
@@ -128,6 +132,7 @@ function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers 
     classForRest: given.classForRest ?? old.classForRest,
     classes: { ...old.classes, ...given.classes },
     emails: given.emails ?? old.emails,
+    language: given.language ?? old.language,
     names: given.names ?? old.names,
     pairs: given.pairs ?? old.pairs,
     rows: { ...old.rows, ...Object.fromEntries(rows) },
@@ -173,11 +178,14 @@ export const answerImport = defineSchoolChange({
 export const saveImport = defineSchoolChange({
   alsoChanges: ["classes", "contacts", "custody", "roles", "settings"],
   area: "people",
-  input: importId,
+  input: importId.extend({
+    languages: z.record(z.string(), importedLanguage.shape.targetLanguage.unwrap()).optional(),
+  }),
+  load: ({ languages }) => (languages ? readAdultLanguages({}) : Promise.resolve([])),
   name: "saveImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
-  run: async ({ db, may, mayUntil, now, school }, { importId: id }) => {
+  run: async ({ db, loaded, may, mayUntil, now, school }, { importId: id, languages }) => {
     const content = await holdAsking(db, id);
     const { list, place } = await understandImport({ content, db, now, school });
 
@@ -187,6 +195,15 @@ export const saveImport = defineSchoolChange({
 
     if (list.doubts.pair || list.doubts.sharedName || list.doubts.grades.length > 0) {
       return refuse("whichGrade");
+    }
+
+    if (
+      content.duolingo &&
+      (!languages ||
+        !may("change", "teaching") ||
+        content.duolingo.some((one) => !Object.hasOwn(languages, one.name)))
+    ) {
+      return refuse("notForYou");
     }
 
     const year = await findOrOpenYear({ db, now, school });
@@ -200,6 +217,10 @@ export const saveImport = defineSchoolChange({
         roles: mayUntil(null)("change", "roles"),
       },
       db,
+      duolingo:
+        content.duolingo && languages
+          ? { classes: content.duolingo, languages, loaded, now }
+          : undefined,
       keepsRecords: school.keepsRecords,
       list,
       place,

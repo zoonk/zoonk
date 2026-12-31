@@ -37,7 +37,7 @@ import {
   finishCourseOutline,
   getCourseBandContext,
 } from "./course-outline-state";
-import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
+import { findOrCreateGoalCourse, findOrCreateLanguageCourse } from "./find-or-create-goal-course";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
 
@@ -134,6 +134,23 @@ describe(saveGoalSkills, () => {
         matching.skills({ name: { in: skills.map((skill) => skill.name) } }),
       ),
     ).resolves.toBe(skills.length);
+  });
+});
+
+describe(findOrCreateLanguageCourse, () => {
+  it("gives two schools one course for classmates, listed under the adult course", async () => {
+    await aiOrganizationFixture();
+    const pair = { language: "pt", provenance, targetLanguage: "es" };
+    const school = { ...pair, readerStage: "youngTeens" as const };
+
+    const [first, second, adult] = await Promise.all([
+      findOrCreateLanguageCourse(school),
+      findOrCreateLanguageCourse(school),
+      findOrCreateLanguageCourse(pair),
+    ]);
+
+    expect(first).toMatchObject({ id: second.id, listedAsId: adult.id, stage: "youngTeens" });
+    expect(adult.stage).toBeNull();
   });
 });
 
@@ -522,6 +539,50 @@ describe(saveOutlineChapter, () => {
     const fifth = await save(4);
 
     expect(fifth.keys).toStrictEqual([fifth.scene]);
+  });
+
+  it("keeps a school's words, reading and scene out of the adult course for the same pair", async () => {
+    const { id: courseId } = await courseFixture({
+      format: "language",
+      stage: "youngTeens",
+      targetLanguage: "ru",
+    });
+
+    const word = uniqueWord();
+
+    const saved = await saveOutlineChapter({
+      chapter: outlineChapter({
+        lessons: [
+          outlineLesson("Meet a classmate", ["Say hello"]),
+          { ...outlineLesson("Read a name", []), reading: true },
+          { ...outlineLesson("Meet everyone", []), scene: true },
+        ],
+        title: "First day",
+      }),
+      courseId,
+      goalSkills: [],
+      keys: { chapter: word, skill: (name) => word + name },
+      level: "beginner",
+      position: 0,
+      provenance,
+      scope: { ...scope, generalGoal: null, readerStage: "youngTeens", targetLanguage: "ru" },
+      workflowRunId: randomUUID(),
+    });
+
+    const lessons = await db.query.lessons.findMany({
+      columns: { identityKey: true, stage: true },
+      where: { id: { in: saved.lessonIds } },
+    });
+
+    expect(lessons.map(({ stage }) => stage)).toStrictEqual([
+      "youngTeens",
+      "youngTeens",
+      "youngTeens",
+    ]);
+
+    expect(lessons.map(({ identityKey }) => identityKey)).toContain(
+      "alphabet:youngTeens:ru-Cyrl:1",
+    );
   });
 
   it("writes no search terms for a private course's chapter", async () => {

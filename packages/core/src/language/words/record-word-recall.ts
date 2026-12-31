@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearnerWord, type TransactionClient, sql } from "@zoonk/db";
+import { type LearnerWord, type TransactionClient, sql, tables } from "@zoonk/db";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type LineRecall, judgeWords } from "./line-recall";
 import { type WordSchedule, moveSchedule } from "./word-schedule";
@@ -22,8 +22,27 @@ export async function recordWordRecall(
     where: { language: recall.language, userId },
   });
 
+  await moveWordSchedules({ recall, table: tables.learnerWords, today, tx, words });
+}
+
+type Scheduled = Pick<LearnerWord, "text" | "id" | "recalledOn" | "dueOn" | "stage" | "learnedAt">;
+
+export async function moveWordSchedules({
+  tx,
+  recall,
+  today,
+  words,
+  table,
+}: {
+  tx: Pick<TransactionClient, "execute">;
+  recall: WordRecall;
+  today: Date;
+  words: readonly Scheduled[];
+  table: typeof tables.learnerWords | typeof tables.studentWords;
+}) {
   await saveSchedules(
     tx,
+    table,
     judge(recall, words).flatMap(({ isRight, word }) => {
       const schedule = moveSchedule({ isRight, today, word });
       return schedule ? [{ id: word.id, schedule }] : [];
@@ -31,7 +50,7 @@ export async function recordWordRecall(
   );
 }
 
-function judge(recall: WordRecall, words: readonly LearnerWord[]) {
+function judge(recall: WordRecall, words: readonly Scheduled[]) {
   return "learnedIds" in recall
     ? words
         .filter((word) => recall.learnedIds.includes(word.id))
@@ -40,7 +59,8 @@ function judge(recall: WordRecall, words: readonly LearnerWord[]) {
 }
 
 async function saveSchedules(
-  tx: TransactionClient,
+  tx: Pick<TransactionClient, "execute">,
+  table: typeof tables.learnerWords | typeof tables.studentWords,
   moved: readonly { id: string; schedule: WordSchedule }[],
 ): Promise<void> {
   if (moved.length === 0) {
@@ -48,7 +68,7 @@ async function saveSchedules(
   }
 
   await tx.execute(sql`
-    UPDATE learner_words AS word
+    UPDATE ${table} AS word
     SET stage = moved.stage, due_on = moved.due_on, recalled_on = moved.recalled_on
     FROM unnest(
       ${sql.param(moved.map(({ id }) => id))}::uuid[],

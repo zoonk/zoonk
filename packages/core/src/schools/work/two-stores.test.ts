@@ -138,7 +138,10 @@ async function expectSameVerdicts(
   { answerBoth }: Awaited<ReturnType<typeof setUp>>,
   step: PlayableLibraryStep,
 ) {
-  for (const side of ["wrong", "right"] as const) {
+  const sides: (keyof AnswerPair)[] =
+    step.kind === "reading" || step.kind === "listening" ? ["right"] : ["wrong", "right"];
+
+  for (const side of sides) {
     // oxlint-disable-next-line no-await-in-loop -- One answer comes after the other.
     const said = await answerBoth(step, side);
 
@@ -188,7 +191,28 @@ describe("a lesson kept by Zoonk and by a school", () => {
     expect([school.status, zoonk.status]).toStrictEqual(["incomplete", "invalid"]);
   });
 
-  it("agrees on every screen of a language lesson", async () => {
+  it("leaves an unlisted line unscored in school when only the app has a judge", async () => {
+    const both = await setUp(() => languageLessonFixture());
+    const reading = both.loaded.steps.find((step) => step.kind === "reading");
+
+    if (!reading) {
+      throw new Error("Expected a line to put together.");
+    }
+
+    const said = await both.answerBoth(reading, "wrong");
+
+    expect(said?.school).toMatchObject({
+      result: { checked: false, feedback: null },
+      status: "checked",
+    });
+
+    expect(said?.zoonk).toMatchObject({
+      result: { checked: true, isCorrect: false },
+      status: "checked",
+    });
+  });
+
+  it("agrees on language answers decided by the screen and restores them in order", async () => {
     const both = await setUp(() => languageLessonFixture());
 
     for (const step of both.loaded.steps.filter((item) => isAnswerableStep(item))) {
@@ -214,7 +238,10 @@ describe("a lesson kept by Zoonk and by a school", () => {
     const answered: { school: object; template: string; zoonk: object }[] = [];
 
     for (const step of both.loaded.steps) {
-      for (const side of ["wrong", "right"] as const) {
+      const sides: (keyof AnswerPair)[] =
+        step.kind === "reading" || step.kind === "listening" ? ["right"] : ["wrong", "right"];
+
+      for (const side of sides) {
         // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
         const said = await both.answerBoth(step, side);
 

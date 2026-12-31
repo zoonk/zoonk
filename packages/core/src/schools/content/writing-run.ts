@@ -21,6 +21,14 @@ import { toCategory } from "./subject-category";
  */
 export type OwnLessonRun = PieceRun & { isShared: boolean; kind: "ownLesson"; lessonId: string };
 
+export type LanguageRun = PieceRun & {
+  kind: "language";
+  stage: "youngTeens" | null;
+  language: string;
+  targetLanguage: string;
+  lessonId: string | null;
+};
+
 /** One piece this run writes: its row, and the school that pays for it, which may not be the other piece's. */
 export type PieceRun = { schoolId?: string; writingId: string };
 
@@ -137,13 +145,26 @@ async function readTaskInput({
  * Internal workflow bridge. What's left to write of an item, with everything an earlier run has of it. Null
  * when nothing is left, or when it failed so many times that a person has to look.
  */
-export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | WritingRun | null> {
+export async function beginWriting(
+  key: WritingKey,
+): Promise<LanguageRun | OwnLessonRun | WritingRun | null> {
   const rows = await takeWriting(key);
   const open = (rows ?? []).filter(({ state }) => state === "writing");
   const [first] = open;
 
   if (!rows || !first) {
     return null;
+  }
+
+  if (first.piece === "languageLesson") {
+    return {
+      ...toPiece(first),
+      kind: "language",
+      language: key.language,
+      lessonId: first.minutes === 0 ? null : key.itemId,
+      stage: key.stage === "youngTeens" ? "youngTeens" : null,
+      targetLanguage: first.subjectKey,
+    };
   }
 
   if (first.piece === "ownLesson" || first.piece === "topicLesson") {

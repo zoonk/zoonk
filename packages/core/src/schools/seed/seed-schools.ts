@@ -25,6 +25,7 @@ import { seedHeardLessons } from "./seed-heard-lessons";
 import { type SeededTalk, seedHistory, seedSteps, seedTalks } from "./seed-office";
 import { seedPictures } from "./seed-pictures";
 import { type SeededRound, seedRound } from "./seed-rounds";
+import { seedSpanish } from "./seed-spanish";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTownList } from "./seed-town-list";
 import { seedTraining } from "./seed-training";
@@ -1320,6 +1321,7 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedRiverbendTeam();
+  await seedSpanish(RIVERBEND);
   await seedUniversity();
   await seedClassYear(YEAR_AT_JARDIM);
   await seedClassYear({ className: "6.º A", school: ACACIAS });

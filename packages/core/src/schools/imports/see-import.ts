@@ -6,6 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { byClassName } from "../classes/class-order";
 import { localizedSchema } from "../places/place-schema";
 import { type Comparable } from "./compare-people";
+import { importedLanguage } from "./duolingo";
 import { openContent } from "./import-content";
 import { understandImport } from "./understand-import";
 
@@ -51,10 +52,11 @@ const nameDoubtSchema = z.object({ gradeKeys: z.array(z.string()), name: z.strin
 
 const doubtsSchema = z.object({
   classes: z.array(classSchema),
-  /** One of the emails nobody said whose they are: the students' own or their family's. */
   emails: z.string().nullable(),
   /** Classes of several grades, with the children nobody said the grade of. */
   grades: z.array(gradeDoubtSchema),
+  /** One of the emails nobody said whose they are: the students' own or their family's. */
+  language: z.boolean(),
   noClass: count,
   /** What its two numbers are, for every class named that way. */
   pair: nameDoubtSchema.nullable(),
@@ -79,6 +81,7 @@ const importSchema = z.object({
   classes: z.array(readClassSchema),
   counts: countsSchema,
   doubts: doubtsSchema,
+  duolingo: z.array(importedLanguage).optional(),
   grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
   keepsRecords: z.boolean(),
   /** People the old system still listed after they left. */
@@ -157,6 +160,7 @@ export const seeImport = defineSchoolRead({
         classes: list.doubts.classes,
         emails: list.doubts.emails,
         grades: list.doubts.grades,
+        language: list.doubts.language,
         noClass: list.doubts.noClass,
         pair: list.doubts.pair,
         rows: list.doubts.rows,
@@ -169,6 +173,7 @@ export const seeImport = defineSchoolRead({
         })),
         sharedName: list.doubts.sharedName,
       },
+      duolingo: content.duolingo,
       grades: place.stages.flatMap(({ grades }) => grades.map(({ key, name }) => ({ key, name }))),
       keepsRecords: school.keepsRecords,
       left: list.left,
