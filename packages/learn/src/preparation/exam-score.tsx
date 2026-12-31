@@ -7,6 +7,7 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -78,7 +79,9 @@ function WrittenRow({
     <ListRowBody>
       <ListRowContent>
         <ListRowTitle>{getPartName({ part, subjects })}</ListRowTitle>
-        <WrittenStandingLine part={part} />
+        <ListRowDescription className="empty:hidden">
+          <WrittenStandingLine part={part} />
+        </ListRowDescription>
       </ListRowContent>
       <ListRowTrailing>
         {range ? (
