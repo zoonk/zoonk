@@ -1,12 +1,12 @@
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { type TransactionClient, asc, db } from "@zoonk/db";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 
-function findDrawn(names: readonly string[]) {
-  return db.query.lessonIcons.findMany({
+function findDrawn(client: TransactionClient, names: readonly string[]) {
+  return client.query.lessonIcons.findMany({
     columns: { id: true, name: true, smallUrl: true, url: true },
     orderBy: (row) => [asc(row.name), asc(row.id)],
     where: { name: { in: [...names] }, status: "completed" },
@@ -14,8 +14,11 @@ function findDrawn(names: readonly string[]) {
 }
 
 /** Null for a name that isn't offered: a company never puts a word of its own in the library everybody shares. */
-export async function findOfferedPicture(name: string): Promise<string | null> {
-  const [icon] = LIBRARY_PICTURES.has(name) ? await findDrawn([name]) : [];
+export async function findOfferedPicture(
+  tx: TransactionClient,
+  name: string,
+): Promise<string | null> {
+  const [icon] = LIBRARY_PICTURES.has(name) ? await findDrawn(tx, [name]) : [];
   return icon?.id ?? null;
 }
 
@@ -27,7 +30,7 @@ export const listPictures = defineTeamsRead({
   output: z.array(z.object({ name: z.string(), picture: lessonIconSchema })),
   reach: "company",
   run: async () => {
-    const icons = await findDrawn([...LIBRARY_PICTURES]);
+    const icons = await findDrawn(db, [...LIBRARY_PICTURES]);
 
     return icons.flatMap(({ name, smallUrl, url }) =>
       smallUrl && url ? [{ name, picture: { smallUrl, url } }] : [],

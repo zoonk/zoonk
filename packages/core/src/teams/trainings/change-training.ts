@@ -154,7 +154,7 @@ export const changeTraining = defineTeamsChange({
       return notThere();
     }
 
-    const iconId = picture === undefined ? undefined : await findOfferedPicture(picture);
+    const iconId = picture === undefined ? undefined : await findOfferedPicture(tx, picture);
 
     if (iconId === null) {
       return notThere();
