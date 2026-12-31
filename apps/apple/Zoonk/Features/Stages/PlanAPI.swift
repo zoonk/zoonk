@@ -50,7 +50,8 @@ protocol PlanAPIClient: Sendable {
   func skipAlphabet(token: String, goalId: String) async throws -> Bool
   /// Brings back one row of the plan's `skipped`, or one lesson of a row. False when the plan
   /// changed while it saved.
-  func addBack(token: String, goalId: String, key: String) async throws -> Bool
+  /// With `topic`, `key` is a skipped lesson's, and everything left out of its topic comes back.
+  func addBack(token: String, goalId: String, key: String, topic: Bool) async throws -> Bool
   func goalGenerationId(token: String, goalId: String) async throws -> String?
   func restartGeneration(token: String, goalId: String) async throws -> String?
   func generationEvents(id: String, token: String) -> AsyncThrowingStream<GenerationEvent, Error>
@@ -319,10 +320,11 @@ struct PlanAPI: PlanAPIClient {
     }
   }
 
-  func addBack(token: String, goalId: String, key: String) async throws -> Bool {
+  func addBack(token: String, goalId: String, key: String, topic: Bool) async throws -> Bool {
     try await clients.perform(token: token) { client in
       switch try await client.addBackToPlan(
-        path: .init(goalId: goalId), body: .json(.init(key: key)))
+        path: .init(goalId: goalId),
+        body: .json(.init(key: key, scope: topic ? .topic : nil)))
       {
       case .ok(let response):
         let missions = try response.body.json.onboardingMissions

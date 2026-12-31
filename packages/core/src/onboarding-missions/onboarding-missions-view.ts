@@ -8,7 +8,6 @@ import {
 import { type GoalAgenda } from "../stops/goal-next-contract";
 import { countGuideQuestions } from "../view-models/onboarding/_utils/onboarding-guide";
 import { readPathOnboarding } from "../view-models/onboarding/get-onboarding";
-import { loadMissingSteps } from "./_utils/missing-steps";
 import { type MissionState, toMissionStates } from "./_utils/mission-states";
 import {
   type TargetFacts,
@@ -154,12 +153,9 @@ export async function loadOnboardingMissionsView({
     ["personalize", "firstSteps"].includes(key),
   );
 
-  const [missing, facts] = await Promise.all([
-    loadMissingSteps(client, userId),
-    loadTargetFacts({ ...input, asksSetup, client, current }),
-  ]);
+  const facts = await loadTargetFacts({ ...input, asksSetup, client, current });
 
-  const missions = toMissionStates({ missing, record }).map((mission) => ({
+  const missions = toMissionStates(record).map((mission) => ({
     ...mission,
     steps: mission.steps.map((step) =>
       step.state === "open" ? { ...step, ...toStepTarget(facts, step.key) } : step,

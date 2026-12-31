@@ -55,6 +55,9 @@ sealed interface LearnTap {
     data object Prepare : LearnTap
 
     data object KeepGoing : LearnTap
+
+    /** "Add back" on a stage that left the plan as known. */
+    data object AddBack : LearnTap
 }
 
 /** Every write starts from a tap; reading Learn never writes. */
@@ -141,6 +144,20 @@ class LearnViewModel(
         plans.keepGoing(offer).also { saved ->
             if (saved) store.learn.freshState.first { it is LoadState.Loaded || it is LoadState.Failed }
         }
+    }
+
+    /** Its lessons are the next ones again, so Learn opens on it as the learner's own stage. */
+    fun addBack(
+        read: LearnRead.Day,
+        stopKey: String,
+    ) = run(LearnTap.AddBack) { started ->
+        val goalId = read.learn.goal.id
+        val saved = plans.addBack(goalId, stopKey, topic = true) is MutationResult.Done
+        if (saved) {
+            store.learn.freshState.first { it is LoadState.Loaded || it is LoadState.Failed }
+            route.send(started, LearnRoute(AppRoute.Learn, goalId, read.week.today))
+        }
+        saved
     }
 
     private var resumeGoalId: UUID? = null

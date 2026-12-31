@@ -52,6 +52,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.goalcontent.FrequencyChip
 import com.zoonk.android.feature.session.LessonPicture
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
@@ -192,7 +193,7 @@ private fun StageList(
                 Modifier.fadingHorizontalScroll(rememberScrollState()).padding(horizontal = LIST_ITEM_INSET, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SelectionChip(stringResource(R.string.catalog_all), selected == null, { filter = null })
+                SelectionChip(stringResource(R.string.plan_stages_all), selected == null, { filter = null })
                 stages.subjects.forEach { subject ->
                     SelectionChip(subject.name, selected == subject.name, {
                         val detail = syllabus?.subjects?.firstOrNull { it.name == subject.name || it.shortName == subject.name }
@@ -308,6 +309,18 @@ private fun Modifier.stageTrack(
 }
 
 @Composable
+private fun StageMeta(
+    stage: GoalStageRow,
+    current: Boolean,
+) {
+    if (current) {
+        Text(stageCount(stage.lessonsDone.toInt(), stage.lessonsTotal.toInt()))
+    } else {
+        FrequencyChip()
+    }
+}
+
+@Composable
 private fun StageLine(
     stage: GoalStageRow,
     closer: StageCloser?,
@@ -331,6 +344,7 @@ private fun StageLine(
             RoadCloser.Call -> stringResource(R.string.session_block_call)
             null -> stage.title
         }
+    val known = closer == null && stage.known == true
     val range = closer == null && stage.lastNumber > stage.number
     val style =
         if (current) {
@@ -350,6 +364,7 @@ private fun StageLine(
         stateDescription =
             when {
                 current -> stringResource(R.string.catalog_you_are_here)
+                known -> stringResource(R.string.plan_skipped)
                 done -> stringResource(R.string.plan_done)
                 else -> null
             },
@@ -362,20 +377,20 @@ private fun StageLine(
                 if (range) {
                     StageRange(stage)
                 } else {
-                    RoadSymbol(RoadMark(stage.number, title, kind, done), current, false, isLargeText(), inList = true)
+                    RoadSymbol(RoadMark(stage.number, title, kind, done, known = known), current, false, isLargeText(), inList = true)
                 }
             }
         },
         meta =
-            if (current && closer == null) {
-                { Text(stageCount(stage.lessonsDone.toInt(), stage.lessonsTotal.toInt())) }
+            if (closer == null && (current || (stage.askedOften == true && !done))) {
+                { StageMeta(stage, current) }
             } else {
                 null
             },
         trailing =
             when {
                 closer == null && stage.picture != null -> {
-                    { LessonPicture(stage.picture, 32.dp, outline = !done && !current) }
+                    { LessonPicture(stage.picture, 32.dp, outline = !current && (!done || known)) }
                 }
 
                 closer != null && done -> {
@@ -421,24 +436,25 @@ private fun FarStages(
 
 @Composable
 private fun StageRange(stage: GoalStageRow) {
-    val done = stage.state == StageState.DONE
+    val known = stage.known == true
+    val studied = stage.state == StageState.DONE && !known
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .background(if (done) colors.tertiary else colors.surface, CircleShape)
-            .then(if (done) Modifier else Modifier.border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape))
+            .background(if (studied) colors.tertiary else colors.surface, CircleShape)
+            .then(if (studied) Modifier else Modifier.border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape))
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        RoadNumber(stage.number, filled = done)
-        if (done) {
-            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.background)
-        } else {
-            Spacer(Modifier.size(3.dp, 12.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape))
+        RoadNumber(stage.number, filled = studied)
+        when {
+            known -> Icon(painterResource(R.drawable.ic_fast_forward_filled), null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+            studied -> Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.background)
+            else -> Spacer(Modifier.size(3.dp, 12.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape))
         }
-        RoadNumber(stage.lastNumber, filled = done)
+        RoadNumber(stage.lastNumber, filled = studied)
     }
 }

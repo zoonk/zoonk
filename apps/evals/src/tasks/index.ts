@@ -47,6 +47,7 @@ import { explainSpokenAnswerTask } from "./explain-spoken-answer/task";
 import { explainWrongAnswerTask } from "./explain-wrong-answer/task";
 import { extractExamBlueprintTask } from "./extract-exam-blueprint/task";
 import { extractQuestionFormatsTask } from "./extract-question-formats/task";
+import { findBoardTopicFrequencyTask } from "./find-board-topic-frequency/task";
 import { findChangedLessonsTask } from "./find-changed-lessons/task";
 import { findChoiceOptionsTask } from "./find-choice-options/task";
 import { findCourseWeightsTask } from "./find-course-weights/task";
@@ -294,6 +295,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       findSubjectQuestionsTask,
       findTargetCutoffTask,
       findTopicFrequencyTask,
+      findBoardTopicFrequencyTask,
       findChoiceOptionsTask,
       extractExamBlueprintTask,
       extractQuestionFormatsTask,

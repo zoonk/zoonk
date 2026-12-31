@@ -111,9 +111,11 @@ async function createPlanAndOutlines({
     readSkillLevelsStep(Object.values(idsByKey)),
   ]);
 
+  const nearSkillIds = new Set([...standInSkillIds, ...(firstSkillId ? [firstSkillId] : [])]);
+
   const near = keepNearCourseBands({
-    nearSkillIds: new Set([...standInSkillIds, ...(firstSkillId ? [firstSkillId] : [])]),
-    needs: groupGoalCourseBands({ graph, idsByKey, levels }),
+    nearSkillIds,
+    needs: groupGoalCourseBands({ goal: inputs.goal, graph, idsByKey, levels, nearSkillIds }),
   });
 
   const courses = toGoalCourses({

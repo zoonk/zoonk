@@ -1,5 +1,6 @@
 import { isInPart } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
+import { isWrittenTestName } from "@zoonk/utils/written-test-name";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listOrderedSubjectGroups } from "../../library/exams/group-label";
 import { getPartQuestions } from "../../library/exams/part-questions";
@@ -12,10 +13,6 @@ type StructureSection = NonNullable<ExamStructure["mock"]>["sections"][number];
 export function isObjectiveSection(section: StructureSection): boolean {
   return section.kind === undefined || section.kind === "objective";
 }
-
-const WRITTEN_TEST = String.raw`(?:prova\s+)?(?:discursiva|reda[cç][aã]o|essay|pe[cç]a t[eé]cnica)`;
-
-const WRITTEN_SUBJECT_NAME = new RegExp(`^${WRITTEN_TEST}(?:\\s*\\(${WRITTEN_TEST}\\))?$`, "iu");
 
 function namesWrittenTest({
   structure,
@@ -36,10 +33,7 @@ function namesWrittenTest({
       [section.name, getSectionName(section)].some((name) => names.has(normalizeString(name))),
   );
 
-  return (
-    isWrittenSectionName ||
-    (subject.questions === null && WRITTEN_SUBJECT_NAME.test(subject.name.trim()))
-  );
+  return isWrittenSectionName || (subject.questions === null && isWrittenTestName(subject.name));
 }
 
 const PAPER_KINDS = ["listening", "practical", "speaking"] as const;
@@ -109,7 +103,7 @@ export function isWrittenTestInPart({ part, structure, subject }: SubjectPart): 
 
     if (
       subject.questions !== null &&
-      !WRITTEN_SUBJECT_NAME.test(subject.name.trim()) &&
+      !isWrittenTestName(subject.name) &&
       (namesObjectiveSitting({ part, structure }) || (questions !== null && !section))
     ) {
       return false;

@@ -10550,7 +10550,7 @@ msgstr "Wył."
 #: src/components/settings/ai-settings.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Włączone"
+msgstr "Włączona"
 
 #. AI helps a student only while a teacher has the class open.
 #: src/components/settings/ai-settings.tsx

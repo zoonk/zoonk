@@ -83,6 +83,7 @@ export type PlanEditContext = {
   skills?: readonly PlanEditSkill[];
   targetDate?: string | null;
   today: string;
+  writtenOnly?: readonly string[];
   writtenParts?: readonly string[];
 };
 
@@ -141,27 +142,15 @@ function toActivityOperation({
   return context.goalKind === "language" && activities.length > 0 ? { activities, kind } : null;
 }
 
-/**
- * Only a plan with written tests has a cadence to change, and only a plan with a date has final
- * weeks to keep them for.
- */
+/** Only a plan with written tests has a cadence to change. */
 function toCadenceOperation({
-  change,
+  change: { cadence },
   context,
 }: {
   change: RawChange;
   context: PlanEditContext;
 }): PlanEditOperation | null {
-  const { cadence } = change;
-  const hasWritten = (context.writtenParts ?? []).length > 0;
-
-  if (!hasWritten || !cadence) {
-    return null;
-  }
-
-  return cadence === "finalWeeks" && !context.targetDate
-    ? null
-    : { cadence, kind: "setWrittenCadence" };
+  return cadence && context.writtenParts?.length ? { cadence, kind: "setWrittenCadence" } : null;
 }
 
 function toBiasOperation(change: RawChange): PlanEditOperation | null {
@@ -205,6 +194,11 @@ function toOperation({
   change: RawChange;
   context: PlanEditContext;
 }): PlanEditOperation | null {
+  const withLessons = {
+    ...context,
+    areas: context.areas.filter((area) => !context.writtenOnly?.includes(area)),
+  };
+
   switch (change.kind) {
     case "setTargetDate":
       return toDateOperation({
@@ -213,13 +207,14 @@ function toOperation({
         today: context.today,
       });
     case "focusAreas":
-      return toFocusOperation({ areas: change.areas, context, parts: change.parts });
+      return toFocusOperation({ areas: change.areas, context: withLessons, parts: change.parts });
     case "skipAreas":
     case "restoreAreas":
-    case "reduceAreas":
       return toAreaOperation({ change, context, kind: change.kind });
+    case "reduceAreas":
+      return toAreaOperation({ change, context: withLessons, kind: change.kind });
     case "setAreaStart":
-      return toAreaStartOperation({ change, context });
+      return toAreaStartOperation({ change, context: withLessons });
     case "skipActivities":
     case "restoreActivities":
       return toActivityOperation({ change, context, kind: change.kind });

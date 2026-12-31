@@ -26,7 +26,6 @@
 
     <string name="plan_options">Plan options</string>
     <string name="plan_adjust_plan">Adjust plan</string>
-    <string name="plan_about_exam">About the exam</string>
     <string name="plan_full_course">See the full course</string>
     <string name="plan_share">Share the plan</string>
     <string name="plan_rename_goal">Rename goal</string>
@@ -47,8 +46,8 @@
     <string name="plan_goal_limit_reached">That’s as many goals as you can study at once. Pause another goal to resume this one.</string>
     <string name="plan_save_failed">That didn’t save. Try again.</string>
 
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
-    <string name="plan_readout_study">%1$s study progress</string>
+    <!-- How ready the learner is for their exam, in the words of "Your preparation": "14% prepared". -->
+    <string name="plan_readout_study">%1$s prepared</string>
     <string name="plan_study_progress">Study progress</string>
     <string name="plan_short_mocks">From shorter mock exams</string>
     <plurals name="plan_short_mocks_count">
@@ -189,9 +188,9 @@
     <string name="plan_change_harder">Harder lessons from now on.</string>
     <string name="plan_change_easier">Easier lessons from now on.</string>
     <string name="plan_change_usual_difficulty">Lessons at the usual difficulty from now on.</string>
-    <string name="plan_change_writing_weekly">Writing practice as often as recommended from now on.</string>
-    <string name="plan_change_writing_biweekly">Writing practice half as often as recommended from now on.</string>
-    <string name="plan_change_writing_final_weeks">Writing practice only in the final weeks from now on.</string>
+    <string name="plan_change_writing_weekly">Writing practice more often from now on.</string>
+    <string name="plan_change_writing_biweekly">Writing practice now and then from now on.</string>
+    <string name="plan_change_writing_final_weeks">Writing practice only close to the exam from now on.</string>
     <string name="plan_change_extras_added">Exam strategy added to your plan.</string>
     <string name="plan_change_extras_removed">Exam strategy isn’t in your plan.</string>
     <string name="plan_change_exam_choice">%1$s: %2$s.</string>
@@ -291,11 +290,7 @@
         <item quantity="one">Every %d lesson</item>
         <item quantity="other">Every %d lessons</item>
     </plurals>
-    <string name="plan_cadence_final_weeks">Only the final weeks</string>
-    <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Every %d lesson (recommended)</item>
-        <item quantity="other">Every %d lessons (recommended)</item>
-    </plurals>
+    <string name="plan_cadence_final_weeks">Close to the exam</string>
 
     <string name="plan_try_again">Try again</string>
     <string name="plan_full_course_switch">Keep studying after the exam</string>
@@ -482,6 +477,8 @@
         <item quantity="one">%d more stage</item>
         <item quantity="other">%d more stages</item>
     </plurals>
+    <!-- [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject. -->
+    <string name="plan_stages_all">All</string>
     <!-- A row on the list of a plan's numbered stages: shows and hides the ones far ahead. -->
     <string name="plan_far_stages">More stages</string>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->

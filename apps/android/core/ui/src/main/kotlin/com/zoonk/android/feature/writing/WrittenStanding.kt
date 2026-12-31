@@ -29,6 +29,10 @@ fun WrittenPartPoints.minimumPoints(): Double? {
     return max?.let { minimum.value / PERCENT * it }
 }
 
+/** Where the minimum falls on the part's scale, as a share of it. */
+fun WrittenPartPoints.minimumShare(): Double? =
+    readableMinimum()?.let { minimumShare(it.unit == WrittenPartPointsMinimum.Unit.PERCENT, it.value, max) }
+
 /**
  * A written part's estimate beside its own minimum, as Main's `WrittenStandingLine` says it. Reaching it is only ever
  * "likely": the estimate comes from how closely graders' marks match the board's. An estimate that doesn't surely reach

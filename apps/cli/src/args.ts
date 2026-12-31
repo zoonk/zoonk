@@ -64,6 +64,15 @@ function post(path: string, body: Record<string, unknown>): RequestCommand {
   return { name: "request", request: { body, method: "POST", path } };
 }
 
+/** A repair of the one row its argument names. Without `--apply` it only says what it would change. */
+function repairOne(path: string, idField: string): CommandSpec {
+  return {
+    arguments: 1,
+    build: ([id], { apply }) => post(path, { apply: apply === true, [idField]: id }),
+    options: ["apply"],
+  };
+}
+
 const COMMANDS = new Map<string, CommandSpec>([
   ["login", { arguments: 0, build: () => ({ name: "login" }), options: [] }],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
@@ -73,24 +82,8 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
-  [
-    "staff repair-birth-year",
-    {
-      arguments: 1,
-      build: ([userId], { apply }) =>
-        post("/staff/birth-year-repair", { apply: apply === true, userId }),
-      options: ["apply"],
-    },
-  ],
-  [
-    "staff repair-exam-reading",
-    {
-      arguments: 1,
-      build: ([examBlueprintId], { apply }) =>
-        post("/staff/exam-reading-repair", { apply: apply === true, examBlueprintId }),
-      options: ["apply"],
-    },
-  ],
+  ["staff repair-birth-year", repairOne("/staff/birth-year-repair", "userId")],
+  ["staff repair-exam-reading", repairOne("/staff/exam-reading-repair", "examBlueprintId")],
   [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },

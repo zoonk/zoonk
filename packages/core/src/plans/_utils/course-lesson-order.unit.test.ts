@@ -44,7 +44,6 @@ describe(withCourseLessonOrder, () => {
       items: [],
       lessons,
       prerequisites: new Map(),
-      readiness: new Map(),
       settings: parsePlanSettings({}),
     });
 
@@ -118,7 +117,6 @@ describe("a course level whose chapters only repeat earlier skills", () => {
         startChapterId: null,
       }),
       prerequisites: new Map(),
-      readiness: new Map(),
       settings: parsePlanSettings({}),
     });
 

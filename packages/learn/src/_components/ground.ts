@@ -16,7 +16,10 @@ export type Ground =
 
 type GroundProps = { className?: string; style?: React.CSSProperties };
 
-const NEUTRAL = { className: "bg-muted/70" } as const satisfies GroundProps;
+/** In a style, since a class only this uses would be in the stylesheet every page of Main waits for. */
+const NEUTRAL = {
+  style: { backgroundColor: "color-mix(in oklab, var(--muted) 70%, transparent)" },
+} as const satisfies GroundProps;
 
 const GROUNDS = {
   attention: { className: "bg-warning/15" },
