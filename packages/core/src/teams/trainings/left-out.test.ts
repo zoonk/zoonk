@@ -20,7 +20,7 @@ import { listOwedCourses, openChangedCourses } from "../documents/changed-docume
 import { linkPickedDocuments } from "../documents/link-picked-documents";
 import { openWork, takeLook } from "../writing/course-work";
 import { answerCourseQuestion } from "./answer-question";
-import { readBrief, toBrief } from "./brief";
+import { changeBrief, readBrief, toBrief } from "./brief";
 import { approveTraining, markLessonRead } from "./change-training";
 import { checkCourse } from "./check-course";
 import { giveRulesToLessons } from "./points/give-rules";
@@ -211,6 +211,15 @@ async function writtenCourse({ hasDocument = true, words = "wait the right days"
   await savePoints({ ...listed, course, found: found.flat(), unread: [] });
   await askQuestions({ ...run, course });
   const lessonIds = await writeLessons(world, requestId);
+
+  // As the press that has them written leaves it.
+  await db.transaction((tx) =>
+    changeBrief(tx, {
+      change: () => ({ askedToWrite: new Date().toISOString() }),
+      organizationId,
+      trainingId,
+    }),
+  );
 
   const place = async () => {
     const { lots } = await listPointsToPlace(course);

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   type LessonGenerationState,
@@ -269,6 +270,9 @@ export async function requestNaming(
   { courseId, now = new Date(), payer, trainingId, userId }: AskedCourse & { trainingId: string },
 ): Promise<NamingRefusal | { status: "owed" }> {
   const { organizationId } = payer;
+
+  // Many asks at once take turns, for the same course and for the day's limit.
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
 
   if (!(await isOwnCourse(tx, { courseId, isNamed: false, payer }))) {
     return { status: "notFound" };
