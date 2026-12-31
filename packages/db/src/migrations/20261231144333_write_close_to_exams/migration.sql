@@ -1,22 +1,3 @@
--- A plan now keeps when it asks for written answers only once the learner chose it. "Every 15 lessons"
--- was every plan's default, so the choices are the other two, and it for a learner who put the
--- written test among the subjects that come first. Anyone can choose again.
-UPDATE "plans"
-SET "settings" = jsonb_set("plans"."settings", '{writtenCadenceChoice}', "plans"."settings" -> 'writtenCadence')
-FROM "goals"
-WHERE "goals"."id" = "plans"."goal_id"
-  AND "goals"."kind" = 'exam'
-  AND (
-    "plans"."settings" ->> 'writtenCadence' IN ('biweekly', 'finalWeeks')
-    OR (
-      "plans"."settings" ->> 'writtenCadence' = 'weekly'
-      AND EXISTS (
-        SELECT FROM jsonb_path_query("plans"."graph", '$.skills[*] ? (@.outcome == true)') AS "skill"
-        WHERE "plans"."settings" -> 'focusAreas' ? ("skill" ->> 'area')
-      )
-    )
-  );
-
 -- An exam's outcome topics have no lessons now. Until this release, every topic of a subject whose
 -- name or part held a written test's words was marked as one ("Registro e Redação"), so a subject
 -- that isn't a written test loses the mark.
@@ -76,3 +57,39 @@ JOIN "exam_blueprints" ON "exam_blueprints"."id" = "goals"."exam_blueprint_id"
 WHERE "plan_changes"."id" = "plan_change_snapshots"."change_id"
   AND "goals"."kind" = 'exam'
   AND "plan_change_snapshots"."plan" @> '{"state": {"graph": {"skills": [{"outcome": true}]}}}';
+
+-- A plan now keeps when it asks for written answers only once the learner chose it. "Every 15 lessons"
+-- was every plan's default, so the choices are the other two, and it for a learner who put the
+-- written test among the subjects that come first. Anyone can choose again.
+CREATE FUNCTION pg_temp.keep_writing_choice("settings" jsonb, "graph" jsonb) RETURNS jsonb
+LANGUAGE sql IMMUTABLE AS $function$
+  SELECT CASE
+    WHEN "settings" ->> 'writtenCadence' IN ('biweekly', 'finalWeeks')
+      OR (
+        "settings" ->> 'writtenCadence' = 'weekly'
+        AND EXISTS (
+          SELECT FROM jsonb_path_query("graph", '$.skills[*] ? (@.outcome == true)') AS "skill"
+          WHERE "settings" -> 'focusAreas' ? ("skill" ->> 'area')
+        )
+      )
+    THEN jsonb_set("settings", '{writtenCadenceChoice}', "settings" -> 'writtenCadence')
+    ELSE "settings"
+  END
+$function$;
+
+UPDATE "plans"
+SET "settings" = pg_temp.keep_writing_choice("plans"."settings", "plans"."graph")
+FROM "goals"
+WHERE "goals"."id" = "plans"."goal_id"
+  AND "goals"."kind" = 'exam'
+  AND "plans"."settings" IS DISTINCT FROM pg_temp.keep_writing_choice("plans"."settings", "plans"."graph");
+
+-- What an open Undo restores.
+UPDATE "plan_change_snapshots"
+SET "plan" = jsonb_set("plan_change_snapshots"."plan", '{state,settings}', pg_temp.keep_writing_choice("plan_change_snapshots"."plan" #> '{state,settings}', "plan_change_snapshots"."plan" #> '{state,graph}'))
+FROM "plan_changes"
+JOIN "plans" ON "plans"."id" = "plan_changes"."plan_id"
+JOIN "goals" ON "goals"."id" = "plans"."goal_id"
+WHERE "plan_changes"."id" = "plan_change_snapshots"."change_id"
+  AND "goals"."kind" = 'exam'
+  AND "plan_change_snapshots"."plan" #> '{state,settings}' IS DISTINCT FROM pg_temp.keep_writing_choice("plan_change_snapshots"."plan" #> '{state,settings}', "plan_change_snapshots"."plan" #> '{state,graph}');
