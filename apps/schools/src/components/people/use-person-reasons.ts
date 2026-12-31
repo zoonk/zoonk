@@ -20,6 +20,7 @@ export function usePersonReasons(): Partial<Record<string, string>> {
     sharedEmail: t("The student logs in with that adult’s email. Change one of the two first."),
     tooEarly: t("That’s before they joined this class."),
     tooLate: t("Someone has written about them in the new class, so it can’t be undone."),
+    tooYoung: t("They’re too young to log in without your school."),
     unreadable: t("We can’t read that phone or email."),
     unreadableEmail: t("We can’t read that email."),
     yearDecided: t("Their year is closed, so their grade stays."),

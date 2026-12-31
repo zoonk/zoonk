@@ -5,6 +5,7 @@ import { FamilyDay } from "@/components/family/family-day";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
 import { ClassesToday } from "@/components/today/classes-today";
+import { ColleagueToday } from "@/components/today/colleague-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { MySteps } from "@/components/today/my-steps";
 import { NewDay } from "@/components/today/new-day";
@@ -102,6 +103,18 @@ async function Today() {
 
   if (hasFamily && !worksHere) {
     return <FamilyDay isOnly />;
+  }
+
+  const current = await getCurrentSchool();
+
+  // Whoever only answers beside a teacher alone has no class there, and nothing else to see.
+  if (current?.school.kind === "solo" && !current.areas.classes) {
+    return (
+      <div className="flex flex-col gap-12">
+        <ColleagueToday answers={current.areas.asks !== undefined} schoolId={current.school.id} />
+        {hasFamily && <FamilyDay isOnly={false} />}
+      </div>
+    );
   }
 
   // A teacher's own children come under their day, from whichever school they go to.

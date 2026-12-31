@@ -3,7 +3,7 @@ import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolList } from "../access/define-school-capability";
-import { letsStudentsIn } from "../access/grants";
+import { takesBoardPhotos } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { nameCoursesOf } from "../classes/name-courses";
 import { listItemNames } from "../library/shared-items";
@@ -121,7 +121,7 @@ export const todaySchema = z.object({
       /** Its classes have our plans and lessons to start from. */
       hasLessons: z.boolean(),
       id: z.string(),
-      /** Its students log in, so a photo of the board has somebody to see it. */
+      /** It keeps records and its students log in, so a photo of the board may be kept and has somebody to see it. */
       letsStudentsIn: z.boolean(),
       name: z.string(),
       timeZone: z.string(),
@@ -294,7 +294,7 @@ export const listToday = defineSchoolList({
         .map((school) => ({
           ...school,
           hasLessons: hasLessons(school.plan),
-          letsStudentsIn: letsStudentsIn(school),
+          letsStudentsIn: takesBoardPhotos(school),
         })),
       toCheck,
       untaken,

@@ -14,7 +14,7 @@ const STAGE_TONES: Record<SchoolCustomer["stage"], StateTone> = {
 };
 
 /** Somebody wrote to us, against what we noticed ourselves. */
-const ASKED: ReadonlySet<CustomerNeed["kind"]> = new Set(["asked", "confirm", "wantsIn"]);
+const ASKED: ReadonlySet<CustomerNeed["kind"]> = new Set(["asked", "confirm", "letIn", "wantsIn"]);
 
 /** What waits for us first. With nothing, how its plan is. */
 export function SchoolState({

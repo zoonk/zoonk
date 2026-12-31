@@ -68,6 +68,10 @@ function toDeletion(schoolId: string) {
       await tx.delete(tables.schoolDues).where(eq(tables.schoolDues.schoolId, schoolId));
 
       await tx
+        .delete(tables.schoolAdmissions)
+        .where(eq(tables.schoolAdmissions.schoolId, schoolId));
+
+      await tx
         .delete(tables.schoolAgreements)
         .where(eq(tables.schoolAgreements.schoolId, schoolId));
     },

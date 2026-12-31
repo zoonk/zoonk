@@ -75,6 +75,9 @@ export async function OfficeFile({ areas, person }: { areas: SchoolAreas; person
         timeZone={mine?.schools.find((school) => school.id === schoolId)?.timeZone ?? "UTC"}
       />
       <PersonFacts
+        canChangeEmail={
+          areas.contacts === "change" && contacts.status === "ready" && contacts.data.takesEmail
+        }
         canChangeReach={areas.contacts === "change" && person.keepsRecords}
         emails={contacts.status === "ready" ? contacts.data.studentEmails : []}
         homeAddress={contacts.status === "ready" ? contacts.data.homeAddress : null}

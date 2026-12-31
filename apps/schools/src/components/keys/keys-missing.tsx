@@ -9,10 +9,16 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
-import { CalendarCheckIcon, LifeBuoyIcon, SchoolIcon } from "lucide-react";
+import { CalendarCheckIcon, KeyRoundIcon, LifeBuoyIcon, SchoolIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-const ICONS = { helpers: LifeBuoyIcon, records: SchoolIcon, year: CalendarCheckIcon };
+const ICONS = {
+  age: SchoolIcon,
+  ask: KeyRoundIcon,
+  helpers: LifeBuoyIcon,
+  records: SchoolIcon,
+  year: CalendarCheckIcon,
+};
 
 /** Why no student can log in yet and, only for whoever can change that, the way to it. */
 export function KeysMissing({
@@ -29,6 +35,26 @@ export function KeysMissing({
 
   if (missing === "year") {
     return <MissingStep icon={Icon} title={t("That school year is closed.")} />;
+  }
+
+  if (missing === "age") {
+    return (
+      <MissingStep
+        description={t("Your school has to sign up for students this young.")}
+        icon={Icon}
+        title={t("This class can’t log in")}
+      />
+    );
+  }
+
+  if (missing === "ask") {
+    return (
+      <MissingStep icon={Icon} title={t("Your students can’t log in yet")}>
+        <LearnLink className={buttonVariants()} href={getSetupPath(schoolId, "students")}>
+          {t("Let them log in")}
+        </LearnLink>
+      </MissingStep>
+    );
   }
 
   if (!canChange) {

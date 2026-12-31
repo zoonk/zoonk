@@ -11,6 +11,7 @@ import { readLeaders } from "../roles/leaders";
 import { readAiMonth } from "./ai-month";
 import { sumStudents } from "./customer-row";
 import { readMonthlyUse } from "./monthly-use";
+import { readAdmissions } from "./read-admissions";
 
 function findRequest(id: string) {
   return db.query.organizationContracts
@@ -127,14 +128,17 @@ export async function getSchoolCustomer(id: string) {
 
   const holder = { id: school.id, lenderId: parent?.id ?? null };
 
-  const [plan, joins, leaders, plans] = await Promise.all([
+  const [plan, joins, leaders, plans, admissions] = await Promise.all([
     findPlan({ holder, now, product: "schools" }),
     readJoins([school, ...schools]),
     readLeaders([school.id, ...schools.map((one) => one.id)]),
     readPlans({ parent, school }),
+    school.kind === "solo" ? readAdmissions(school) : [],
   ]);
 
   return {
+    /** What a teacher alone asked, the last one first. */
+    admissions,
     agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
     contracts: contracts.map((contract) => toShownContract(contract, today)),
     /** The contract the page is about. Null while a card or its network's plan runs. */

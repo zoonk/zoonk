@@ -1,4 +1,10 @@
-import { canChangeRules, canKeepClasses, canSeeContract, canTakeRecords } from "@/lib/can-open";
+import {
+  canChangeRules,
+  canKeepClasses,
+  canSeeContract,
+  canSetStudentLogins,
+  canTakeRecords,
+} from "@/lib/can-open";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 
 export type Setting =
@@ -39,7 +45,7 @@ export function groupSettings(areas: SchoolAreas): Section[] {
   }
 
   if (settings) {
-    groups.push(areas.keys === undefined ? ["students", "notes"] : ["students", "talk", "notes"]);
+    groups.push(canSetStudentLogins(areas) ? ["students", "talk", "notes"] : ["students", "notes"]);
 
     if (areas.messages !== undefined) {
       groups.push(["messages"]);

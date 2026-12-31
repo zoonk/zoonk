@@ -30,6 +30,7 @@ import { SchoolLeaders } from "./school-leaders";
 import { SchoolMenu } from "./school-menu";
 import { SchoolPlaces } from "./school-places";
 import { SchoolUse } from "./school-use";
+import { TeacherAloneRequest } from "./teacher-alone-request";
 import { WaitingAgreements, listWaiting } from "./waiting-agreements";
 import { WaitingJoins } from "./waiting-joins";
 
@@ -218,6 +219,7 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
         <AdminDetailBody>
           <WaitingJoins customer={customer} />
           <WaitingAgreements customer={customer} />
+          <TeacherAloneRequest customer={customer} />
           <AdminRecordTabs
             current={tab}
             label={customer.school.name}

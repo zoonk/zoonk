@@ -14,7 +14,7 @@ import {
 import { type PlanNow } from "../../contracts/find-plans";
 import { readMonthlyUse } from "./monthly-use";
 
-export type CustomerNeed = ContractNeed | { kind: "confirm" | "wantsIn"; since: Date };
+export type CustomerNeed = ContractNeed | { kind: "confirm" | "letIn" | "wantsIn"; since: Date };
 
 export type SchoolCustomer = {
   color: string | null;
@@ -42,6 +42,8 @@ export type StoredCustomer = Pick<
   School,
   "color" | "crestUrl" | "id" | "kind" | "monthlyUse" | "name" | "place" | "timeZone"
 > & {
+  /** A teacher alone whose colleague said yes, waiting for our team. */
+  admissions: { colleagueSaidYesAt: Date | null }[];
   agreements: { createdAt: Date }[];
   isConfirmed: boolean;
   /** When somebody asked our team to get into it, or into one of its schools. */
@@ -64,6 +66,7 @@ const NEED_ORDER: CustomerNeed["kind"][] = [
   "asked",
   "wantsIn",
   "confirm",
+  "letIn",
   "late",
   "ended",
   "trialEndsSoon",
@@ -97,6 +100,12 @@ function findWaiting({ agreements, isConfirmed, schools }: StoredCustomer): Cust
 function findJoins({ joinsAsked }: StoredCustomer): CustomerNeed[] {
   const [oldest] = joinsAsked.toSorted((a, b) => Number(a) - Number(b));
   return oldest ? [{ kind: "wantsIn", since: oldest }] : [];
+}
+
+function findLetIn({ admissions }: StoredCustomer): CustomerNeed[] {
+  return admissions.flatMap(({ colleagueSaidYesAt: since }) =>
+    since ? [{ kind: "letIn", since }] : [],
+  );
 }
 
 function getStage({ current, last, next }: PlanNow, isAsking: boolean): SchoolCustomer["stage"] {
@@ -157,6 +166,7 @@ export function toCustomer({
   const needs = [
     ...findJoins(school),
     ...findWaiting(school),
+    ...findLetIn(school),
     ...listContractNeeds({
       contracts,
       people: sumStudents(inside, plan.current?.coveredIds),

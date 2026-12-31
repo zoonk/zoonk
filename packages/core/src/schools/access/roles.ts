@@ -18,6 +18,8 @@ const TEACHING: RoleAccess = {
 
 /** What every school starts with. A school changes any of them, and adds its own, in its settings. */
 const READY_ROLES = {
+  /** Who answers with a teacher alone when a student asks for an adult. Being named for it is all they have there. */
+  colleague: {},
   coordinator: {
     ...TEACHING,
     care: "change",
@@ -88,11 +90,16 @@ const READY_ROLES = {
     work: "see",
   },
   teacher: TEACHING,
-  /** A teacher alone answers for all of their own space, which has no staff, no families and no student logins. */
+  /**
+   * A teacher alone answers for all of their own space, which has no staff and no families. Their students log in once
+   * our team approved it: `contacts` is there for a student's own email, and the database refuses the rest of it.
+   */
   teacherAlone: {
     attendance: "change",
     classes: "change",
+    contacts: "change",
     exports: "change",
+    keys: "change",
     learning: "see",
     marks: "change",
     money: "change",

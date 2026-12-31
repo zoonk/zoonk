@@ -104,6 +104,7 @@ export type {
   ResultTally,
   School,
   RoundTest,
+  SchoolAdmission,
   SchoolAgreement,
   SchoolClass,
   SchoolConsent,
