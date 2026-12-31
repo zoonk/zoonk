@@ -7,7 +7,6 @@ const SOURCES = path.join(import.meta.dirname, "../Zoonk");
 
 const CLOSES: Record<string, string> = { "(": ")", "{": "}" };
 
-/** Where the group opening at `at` ends. */
 function endOfGroup(code: string, at: number): number {
   const open = code[at] ?? "";
   const close = CLOSES[open];
@@ -25,7 +24,6 @@ function endOfGroup(code: string, at: number): number {
   return code.length;
 }
 
-/** The modifiers chained after `at`, in order. */
 function modifiersAfter(code: string, at: number): string[] {
   const names: string[] = [];
   let index = at;
