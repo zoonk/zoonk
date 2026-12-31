@@ -6,7 +6,7 @@ The toolchain, the commands, the API client, StoreKit testing, local sign-in, lo
 
 - macOS with Xcode 27 or newer
 - Xcode command-line tools selected with `xcode-select`
-- The oldest iOS the app supports, as a simulator, for the full iPhone unit suite and UI tests: `make -C apps/apple oldest-ios`
+- The oldest iOS the app supports, as a simulator, for the full iPhone unit suite: `make -C apps/apple oldest-ios`
 
 ## Commands
 
@@ -26,13 +26,13 @@ Run commands from this directory:
 | `make build`         | Build the iPhone and iPad app in Debug configuration.               |
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
 | `make simulator-app` | Build the app `pnpm iphone` opens and print where it is.            |
-| `make oldest-ios`    | Install the simulator `make test` and `make ui-test` run on.        |
+| `make oldest-ios`    | Install the iOS `make test` runs on.                                |
 | `make store-app`     | Compile the app as the stores get it, without a version.            |
 | `make archive`       | Package that app as one release's, unsigned unless given a profile. |
-| `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
+| `make test`          | Run the hosted unit tests on the oldest iOS the app supports.       |
 | `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.             |
 | `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
-| `make ui-test`       | Run the UI tests on a free iPhone simulator.                        |
+| `make ui-test`       | Run the UI tests on the newest iOS.                                 |
 | `make format`        | Format Swift source files in place.                                 |
 | `make format-check`  | Check Swift formatting without changing files.                      |
 | `make strings-check` | Check that built strings are in their catalogs.                     |
@@ -42,7 +42,7 @@ From the repository root, add `-C apps/apple`, for example `make -C apps/apple c
 
 To check a Release build, run `make store-app`.
 
-`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. They share `pnpm iphone`'s build, and one waits while the other builds. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
+`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`. CI does the two halves on two Macs (`make build-iphone-tests`, `make run-iphone-tests`). They share `pnpm iphone`'s build, and one waits while the other builds. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
 ```sh
 make test TEST_DESTINATION='platform=iOS Simulator,id=<udid>'

@@ -22,10 +22,11 @@ final class EveryScreenTests: XCTestCase {
   func testEveryLessonScreenOpensAndTakesATap() async throws {
     for (name, lesson) in SampleLesson.byFirstScreen.sorted(by: { $0.key < $1.key }) {
       let screen = Screen(route: .lesson(lessonId: name), name, says: SampleLesson.title)
-      try await open(screen) { window in
-        guard let answer = lesson.answer, !ProcessInfo.processInfo.isMacCatalystApp else { return }
-        try await self.activate(answer, in: window)
-        try await self.activate("Check", in: window)
+      try? await open(screen) { window in
+        guard let tap = lesson.tap, !ProcessInfo.processInfo.isMacCatalystApp else { return }
+        try await self.activate(tap.answer, in: window)
+        try await Task.sleep(for: tap.fade)
+        try await self.activate(tap.button, in: window)
       }
     }
   }
@@ -52,7 +53,8 @@ final class EveryScreenTests: XCTestCase {
   }
 
   private func open(_ screens: [Screen]) async throws {
-    for screen in screens { try await open(screen) }
+    // One that fails has said so, and the rest still open.
+    for screen in screens { try? await open(screen) }
   }
 
   private func open(
@@ -76,6 +78,11 @@ final class EveryScreenTests: XCTestCase {
       AppTabView()
         .appDependencies(dependencies)
         .environment(router)
+        .environment(\.lessonPlayerRoutes, .routed(by: router))
+        .environment(\.practiceHooks, .routed(by: router, voice: dependencies.voice))
+        .environment(
+          \.tutorPlaces, .routed(by: router, onboarding: dependencies.onboardingStore)
+        )
         .environment(\.shownFailures, ShownFailures(send: { failures.append($0.message) }))
         .zoonkStyles())
     defer { takeDown(window) }
@@ -164,10 +171,10 @@ private struct Screen: CustomStringConvertible {
 
   static let tabs =
     [LearnerGoal.Kind.learn, .exam, .language].flatMap { goal in
-      [Screen(tab: .learn, goal), Screen(tab: .practice, goal)]
+      [Screen(tab: .learn, goal), Screen(tab: .practice, goal, says: "Mistakes notebook, 1")]
     }
     + [
-      Screen(tab: .buddy), Screen(tab: .search, says: "Search"),
+      Screen(tab: .buddy), Screen(tab: .search, says: "Send feedback"),
       Screen(tab: .learn, says: "Log in", isSignedIn: false),
     ]
 
@@ -185,12 +192,12 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .mistakes),
     Screen(route: .lessons()),
     Screen(route: .speaking, "", .language),
-    Screen(route: .statistics()),
-    Screen(route: .statistics(section: .level), "level"),
-    Screen(route: .statistics(section: .energy), "energy"),
-    Screen(route: .statistics(section: .activity), "activity"),
-    Screen(route: .statistics(section: .score), "score"),
-    Screen(route: .statistics(section: .patterns), "patterns"),
+    Screen(route: .statistics(), says: "Days studied"),
+    Screen(route: .statistics(section: .level), "level", says: "White belt"),
+    Screen(route: .statistics(section: .energy), "energy", says: "1% today"),
+    Screen(route: .statistics(section: .activity), "activity", says: "1 day studied"),
+    Screen(route: .statistics(section: .score), "score", says: "1 of 1 right"),
+    Screen(route: .statistics(section: .patterns), "patterns", says: "Best day"),
     Screen(route: .skillTest(.sitting("s"))),
     Screen(route: .ownPage()),
     Screen(route: .ownProject(SampleServer.ownProjectID)),
@@ -205,15 +212,15 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .job(slug: "j", brandSlug: "b")),
     Screen(route: .catalog),
     Screen(route: .course(courseId: "c", title: "Course")),
-    Screen(route: .search),
+    Screen(route: .search, says: "Explore courses"),
     Screen(route: .session),
     Screen(route: .collection),
-    Screen(route: .questionBlock(sessionId: "s", blockId: "b")),
+    Screen(route: .questionBlock(sessionId: "s", blockId: "b"), says: "The Trickster"),
     Screen(route: .mistakePractice()),
-    Screen(route: .testOut(.sitting(id: "t"))),
-    Screen(route: .focusTest(goalId: goalID), "", .exam),
-    Screen(route: .placementTest(goalId: goalID)),
-    Screen(route: .levelTest(goalId: goalID), "", .language),
+    Screen(route: .testOut(.sitting(id: "t")), says: "1 of 1 right"),
+    Screen(route: .focusTest(goalId: goalID), "", .exam, says: "Getting your test ready"),
+    Screen(route: .placementTest(goalId: goalID), says: "Getting your test ready"),
+    Screen(route: .levelTest(goalId: goalID), "", .language, says: "Preparing your level test"),
     Screen(route: .challenge(planItemId: "p")),
     Screen(route: .checkpoint(blockId: "b"), "", .language),
     Screen(route: .essay(blockId: "b"), "", .exam),
@@ -228,37 +235,39 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .pronunciation(), "", .language),
     Screen(route: .conversation(conversationId: "c"), "", .language),
     Screen(route: .call(.practice(chapterId: "c", goalId: goalID)), "", .language),
-    Screen(route: .startGoal()),
+    Screen(route: .startGoal(), says: "That’s all the goals"),
     Screen(route: .goalSetup(goalId: goalID)),
     Screen(route: .ask(.request(id: "r"))),
     Screen(route: .courseStart(courseId: "c")),
     Screen(route: .explain(goalId: goalID)),
     Screen(route: .planLink(planId: "p")),
     Screen(
-      route: .missionDone([MissionMoment(mission: .firstSteps, next: nil, nextSteps: 0, steps: 2)])),
+      route: .missionDone([MissionMoment(mission: .firstSteps, next: nil, nextSteps: 0, steps: 2)]),
+      says: "Mission done"),
   ]
 
   static let sheets = [
-    Screen(sheet: .account()),
+    Screen(sheet: .account(), says: "Log out"),
     Screen(sheet: .account(.aboutYou), "about you"),
     Screen(sheet: .account(.certificates), "certificates"),
     Screen(sheet: .account(.preferences), "preferences"),
-    Screen(sheet: .account(.profile), "profile"),
+    Screen(sheet: .account(.profile), "profile", says: "Username"),
     Screen(sheet: .account(.reminders), "reminders"),
-    Screen(sheet: .chooseFocus(goalId: goalID)),
-    Screen(sheet: .feedback(screen: "s")),
-    Screen(sheet: .examDateNote(label: "l", text: "t")),
-    Screen(sheet: .keyboardShortcuts),
+    Screen(sheet: .chooseFocus(goalId: goalID), says: "Where to focus"),
+    Screen(sheet: .feedback(screen: "s"), says: "Send message"),
+    Screen(sheet: .examDateNote(label: "Expected", text: "From last year"), says: "From last year"),
+    Screen(sheet: .keyboardShortcuts, says: "Show this list"),
     Screen(
       sheet: .makeRoom(
-        LearnerWaitingGoal(id: "g", input: .init(goals: []), locked: false, displayName: "Goal"))),
-    Screen(sheet: .makeRoomForPlan("p")),
-    Screen(sheet: .mindMapMaker),
+        LearnerWaitingGoal(id: "g", input: .init(goals: []), locked: false, displayName: "Goal")),
+      says: "Make room for Goal"),
+    Screen(sheet: .makeRoomForPlan("Plan"), says: "Make room for Plan"),
+    Screen(sheet: .mindMapMaker, says: "Make my map"),
     Screen(sheet: .readyLessons(.entry)),
-    Screen(sheet: .search),
+    Screen(sheet: .search, says: "Send feedback"),
     Screen(sheet: .signIn, says: "Log in", isSignedIn: false),
     Screen(sheet: .signInAfterLesson, says: "Log in", isSignedIn: false),
-    Screen(sheet: .subscription),
+    Screen(sheet: .subscription, says: "Every goal"),
     Screen(sheet: .tutor(.chapter(chapterId: "c"), quote: nil)),
   ]
 }
@@ -342,8 +351,15 @@ private enum SampleLesson {
   static let start =
     #"{"answers":[],"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":[],"place":null,"replay":false,"saved":false,"sessionId":null,"runId":"run","startedAt":"2026-12-27T09:00:00.000Z"}"#
 
-  /// `answer` is one to tap, where the screen offers any.
-  static let byFirstScreen: [String: (json: Data, answer: String?)] = {
+  /// An answer to tap, then what sends it.
+  struct Tap {
+    let answer: String
+    var button = "Check"
+    /// Its mark fades in as its word starts to play, and only then has the tap's drawing ended.
+    let fade = Duration.seconds(1)
+  }
+
+  static let byFirstScreen: [String: (json: Data, tap: Tap?)] = {
     do {
       return try read()
     } catch {
@@ -351,7 +367,7 @@ private enum SampleLesson {
     }
   }()
 
-  private static func read() throws -> [String: (json: Data, answer: String?)] {
+  private static func read() throws -> [String: (json: Data, tap: Tap?)] {
     let tests = testSourceURL().deletingLastPathComponent()
     func json(_ path: String) throws -> Any {
       try JSONSerialization.jsonObject(with: Data(contentsOf: tests.appending(path: path)))
@@ -369,6 +385,7 @@ private enum SampleLesson {
       scenarios.flatMap { $0["steps"] as? [[String: Any]] ?? [] }
       + (conversations?["italian"]?["steps"] as? [[String: Any]] ?? [])
     var samples = Dictionary(steps.map { ($0["kind"] as? String ?? "", $0) }) { $1 }
+    if let reply = samples["reply"] { samples["translation"] = try translation(from: reply) }
     samples.merge(drawn.map { ("drawn-\($0["kind"] as? String ?? "")", $0) }) { $1 }
     lesson["scriptChoices"] = [Any]()
 
@@ -378,17 +395,53 @@ private enum SampleLesson {
         "status": "ready", "lesson": lesson, "guestRuns": [Any](), "resume": [Any](),
         "saved": false, "tutorSuggestions": [Any](),
       ]
-      return (try JSONSerialization.data(withJSONObject: ready), answer(in: step))
+      return (try JSONSerialization.data(withJSONObject: ready), tap(in: step))
     }
   }
 
-  private static func answer(in step: [String: Any]) -> String? {
+  private static func tap(in step: [String: Any]) -> Tap? {
     let options = (step["content"] as? [String: Any])?["options"] as? [[String: Any]]
-    let words = (step["exercise"] as? [String: Any])?["wordBankOptions"] as? [[String: Any]]
+    let exercise = step["exercise"] as? [String: Any]
+    func first(_ list: String) -> String? {
+      (exercise?[list] as? [[String: Any]])?.first?["word"] as? String
+    }
     return switch step["kind"] as? String {
-    case "check": options?.first?["text"] as? String
-    case "reply": words?.first?["word"] as? String
+    case "check": (options?.first?["text"] as? String).map { Tap(answer: $0) }
+    case "translation": first("translationOptions").map { Tap(answer: $0) }
+    case "reply": first("wordBankOptions").map { Tap(answer: $0, button: "Send") }
     default: nil
     }
+  }
+
+  /// "Translate this word", whose options play as they're tapped. No fixture has one.
+  private static func translation(from reply: [String: Any]) throws -> [String: Any] {
+    var step = reply
+    var exercise = reply["exercise"] as? [String: Any] ?? [:]
+    let audio = try silence().absoluteString
+    let words = ["gate", "door", "key", "road"]
+    exercise["kind"] = "translation"
+    exercise["sentence"] = nil
+    exercise["word"] = [
+      "id": "gate", "word": "gate", "translation": "portão", "audioUrl": audio,
+      "distractors": [Any](),
+    ]
+    exercise["translationOptions"] = words.map { ["id": $0, "word": $0, "audioUrl": audio] }
+    step["exercise"] = exercise
+    step["kind"] = "translation"
+    return step
+  }
+
+  /// Half a second of a WAV file.
+  private static func silence() throws -> URL {
+    let samples = Data(count: 8_000)
+    func bytes(_ value: Int, _ count: Int) -> Data {
+      Data((0..<count).map { UInt8(truncatingIfNeeded: value >> (8 * $0)) })
+    }
+    var wav = Data("RIFF".utf8) + bytes(36 + samples.count, 4) + Data("WAVEfmt ".utf8)
+    wav += bytes(16, 4) + bytes(1, 2) + bytes(1, 2) + bytes(8_000, 4) + bytes(16_000, 4)
+    wav += bytes(2, 2) + bytes(16, 2) + Data("data".utf8) + bytes(samples.count, 4) + samples
+    let file = URL.temporaryDirectory.appending(path: "silence.wav")
+    try wav.write(to: file)
+    return file
   }
 }

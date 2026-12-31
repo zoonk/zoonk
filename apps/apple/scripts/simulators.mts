@@ -197,9 +197,9 @@ export function getNewestSimulators({
 }
 
 /**
- * The iPhone tests' system: the newest version of the oldest iOS the app supports. SwiftUI comes with
+ * The iPhone suite's system: the newest version of the oldest iOS the app supports. SwiftUI comes with
  * the system, so a screen that works on the newest iOS can break here, and only here. `pnpm iphone`,
- * walks and the Mac tests cover the newest.
+ * walks, the UI tests and the Mac tests cover the newest.
  */
 export const OLDEST_IOS = "26.5";
 export const OLDEST_RUNTIME = `com.apple.CoreSimulator.SimRuntime.iOS-${OLDEST_IOS.replace(".", "-")}`;
@@ -212,16 +212,22 @@ export function isOldestIosInstalled(): boolean {
     .some((line) => line.startsWith(`iOS ${OLDEST_IOS} `) && !line.includes("unavailable"));
 }
 
-export function getTestSimulators() {
-  if (!isOldestIosInstalled()) {
+/** `newest` is for the UI tests: iOS 26.5's simulated App Store has no products to sell. */
+export function getTestSimulators({ newest = false }: { newest?: boolean } = {}) {
+  if (!newest && !isOldestIosInstalled()) {
     throw new Error(
       `The iPhone tests run on iOS ${OLDEST_IOS}, which isn't installed. Install it with: make -C apps/apple oldest-ios`,
     );
   }
 
+  const catalog = listSimulators();
   const deviceTypeIdentifier = PREFERRED_DEVICE_TYPES.iphone;
 
-  const temporary = (listSimulators().devices[OLDEST_RUNTIME] ?? []).filter(
+  const runtimeIdentifier = newest
+    ? getNewestSimulators({ catalog, family: "iphone" }).runtimeIdentifier
+    : OLDEST_RUNTIME;
+
+  const temporary = (catalog.devices[runtimeIdentifier] ?? []).filter(
     (device) => device.name === TEMPORARY_TEST_SIMULATOR_NAME,
   );
 
@@ -233,7 +239,7 @@ export function getTestSimulators() {
           "create",
           TEMPORARY_TEST_SIMULATOR_NAME,
           deviceTypeIdentifier,
-          OLDEST_RUNTIME,
+          runtimeIdentifier,
         ],
         command: "xcrun",
       });
