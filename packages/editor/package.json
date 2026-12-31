@@ -19,6 +19,7 @@
     "./page-lesson/cover-picker": "./src/page-lesson/cover-picker.tsx",
     "./page-lesson/cut-clip": "./src/page-lesson/cut-clip.ts",
     "./page-lesson/first-pictures": "./src/page-lesson/first-pictures.tsx",
+    "./page-lesson/new-screen": "./src/page-lesson/new-screen.ts",
     "./page-lesson/page-lesson-actions": "./src/page-lesson/page-lesson-actions.tsx",
     "./page-lesson/page-lesson-editor": "./src/page-lesson/page-lesson-editor.tsx",
     "./page-lesson/pick-picture": "./src/page-lesson/pick-picture.tsx",

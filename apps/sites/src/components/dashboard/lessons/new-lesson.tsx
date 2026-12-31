@@ -1,8 +1,13 @@
 "use client";
 
 import { startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
-import { type LessonDraft, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import {
+  type DraftScreen,
+  type LessonDraft,
+  type LessonKind,
+} from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
+import { newScreen } from "@zoonk/editor/page-lesson/new-screen";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -216,7 +221,7 @@ export function NewLesson({
   // Opened again at a later question, there are no answers to the ones before it.
   const step = kind ? asks : "kind";
 
-  async function start(files: File[]) {
+  async function start(files: File[], screens: DraftScreen[] = []) {
     if (!kind) {
       return;
     }
@@ -231,7 +236,7 @@ export function NewLesson({
       language,
       problemId: asked?.id ?? null,
       productId: productId ?? null,
-      screens: [],
+      screens,
       title: title.trim(),
     };
 
@@ -304,6 +309,7 @@ export function NewLesson({
           busy={isStarting}
           isFree={isFree}
           kind={kind}
+          onCode={() => void start([], [newScreen("terminal")])}
           onDrafted={goTo}
           onFiles={(files) => void start(files)}
         />

@@ -9,12 +9,14 @@ export function PicturesStep({
   busy,
   isFree,
   kind,
+  onCode,
   onDrafted,
   onFiles,
 }: {
   busy: boolean;
   isFree: boolean;
   kind: LessonKind;
+  onCode: () => void;
   onDrafted: (step: "film" | "material") => void;
   onFiles: (files: File[]) => void;
 }) {
@@ -22,7 +24,7 @@ export function PicturesStep({
 
   return (
     <div className="flex flex-col gap-6">
-      <FirstPictures busy={busy} kind={kind} onFiles={onFiles} />
+      <FirstPictures busy={busy} kind={kind} onCode={onCode} onFiles={onFiles} />
       <ListGroup>
         {kind === "howTo" && (
           <DraftRows

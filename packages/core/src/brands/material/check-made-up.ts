@@ -85,6 +85,8 @@ function listWords(screen: DraftScreen): string[] {
     case "try":
     case "which":
       return [screen.question, screen.reveal];
+    case "sort":
+      return [screen.question, screen.reveal, ...screen.cases.map(({ why }) => why)];
     default:
       return screen satisfies never;
   }
