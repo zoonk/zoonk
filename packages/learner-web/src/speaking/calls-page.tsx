@@ -21,7 +21,14 @@ async function CallsContent() {
     return redirect({ href: MENU_URLS.speaking, locale: language });
   }
 
-  return <CallsClient goalId={result.goalId} history={result.history} key={result.goalId} />;
+  return (
+    <CallsClient
+      goalId={result.goalId}
+      history={result.history}
+      // “Show more” continues from this page's last call, so a new first call starts the list over.
+      key={result.history.items[0]?.conversationId}
+    />
+  );
 }
 
 async function CallsSkeleton() {

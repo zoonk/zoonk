@@ -51,21 +51,29 @@ function ConversationTutor({
   );
 }
 
-function getNextTask({
-  conversation: { goalId },
+/** A mock's task goes back to its exam: only a task practiced on its own leads to the next one. */
+function getTaskHrefs({
+  back,
+  conversation: { examTask, goalId },
   from,
 }: {
+  back: string;
   conversation: LanguageConversationView;
   from: CallOrigin;
-}): ConversationHrefs["nextTask"] {
-  return goalId
-    ? (task) => callHref({ from, source: { goalId, kind: "examSpeaking", task } })
-    : undefined;
+}): ConversationHrefs {
+  return {
+    exit: back,
+    next: back,
+    nextTask:
+      goalId && !examTask?.sectionId
+        ? (task) => callHref({ from, source: { goalId, kind: "examSpeaking", task } })
+        : undefined,
+  };
 }
 
 function getSpeakingHrefs(conversation: LanguageConversationView): ConversationHrefs {
   const back = conversation.examTask ? MENU_URLS.speakingExam : MENU_URLS.speaking;
-  return { exit: back, next: back, nextTask: getNextTask({ conversation, from: "speaking" }) };
+  return getTaskHrefs({ back, conversation, from: "speaking" });
 }
 
 function getHrefs({
@@ -82,7 +90,7 @@ function getHrefs({
   }
 
   if (from === "calls") {
-    return { exit: MENU_URLS.calls, next: MENU_URLS.calls };
+    return getTaskHrefs({ back: MENU_URLS.calls, conversation, from });
   }
 
   if (from === "speaking") {
@@ -103,11 +111,7 @@ function getHrefs({
   }
 
   if (from === "exam") {
-    return {
-      exit: MENU_URLS.exam,
-      next: MENU_URLS.exam,
-      nextTask: getNextTask({ conversation, from }),
-    };
+    return getTaskHrefs({ back: MENU_URLS.exam, conversation, from });
   }
 
   if (conversation.examTask) {

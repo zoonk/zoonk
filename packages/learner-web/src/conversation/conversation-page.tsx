@@ -11,6 +11,7 @@ import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
+import { readCallOrigin } from "../lib/language/call-href";
 import { getTutorAsker } from "../lib/learn/tutor-viewer";
 import { tagStudyRead } from "../lib/session/tag-study-read";
 import { ConversationClient } from "./conversation-client";
@@ -74,16 +75,7 @@ async function ConversationContent({ params, searchParams }: Props) {
       <StoryHostView>
         <ConversationClient
           conversation={result.conversation}
-          from={
-            query.from === "calls" ||
-            query.from === "exam" ||
-            query.from === "plan" ||
-            query.from === "buddy" ||
-            query.from === "speaking" ||
-            query.from === "unit"
-              ? query.from
-              : undefined
-          }
+          from={readCallOrigin(query.from)}
           fromMock={uuidSchema().safeParse(query.mock).data ?? null}
           tutor={tutor}
         />

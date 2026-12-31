@@ -13,6 +13,7 @@ import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { type RouteProps } from "../i18n/route-props";
+import { readCallOrigin } from "../lib/language/call-href";
 import { getTutorAsker } from "../lib/learn/tutor-viewer";
 import { CallClient } from "./call-client";
 
@@ -42,8 +43,7 @@ async function Content({ searchParams }: Props) {
     isChoosing ? listUnitCalls({ goalId: source.data.goalId }) : null,
   ]);
 
-  const origin =
-    from === "exam" || from === "unit" || from === "plan" || from === "buddy" ? from : "speaking";
+  const origin = readCallOrigin(from) ?? "speaking";
 
   if (!session || result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: "/call", query: { ...source.data, from: origin } }} />;
