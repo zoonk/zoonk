@@ -407,7 +407,7 @@ struct ExplanationStepView: View {
   }
 
   @ViewBuilder private var picture: some View {
-    if let product = step.productPicture(press: goOn) {
+    if let product = step.productPicture(pressRing: goOn) {
       product
         .pictureFrame(aspectRatio: product.aspectRatio, maxHeight: pageHeight * 0.68)
     } else {

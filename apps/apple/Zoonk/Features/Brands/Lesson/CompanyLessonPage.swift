@@ -68,7 +68,7 @@ struct CompanyLessonPage: View {
   private var picture: ProductPicture? {
     guard let step else { return nil }
     if case .hook(let hook) = step.content, hook.asksGuess { return nil }
-    return step.productPicture(always: true, isInView: isInView, press: press)
+    return step.productPicture(always: true, isInView: isInView, pressRing: press)
   }
 
   @ViewBuilder private var words: some View {

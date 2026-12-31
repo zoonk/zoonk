@@ -14,7 +14,7 @@ struct ProductPicture: View {
   var ringName: String?
   /// False while its screen waits beside the one in view, so nothing on it moves.
   var isInView = true
-  let press: () -> Void
+  let pressRing: () -> Void
 
   var aspectRatio: Double { frame.aspectRatio(of: image.pixels) }
 
@@ -45,7 +45,7 @@ struct ProductPicture: View {
       if let ring {
         let place = frame.ringPlace(around: ring, in: proxy.size)
 
-        ProductRing(name: ringName, isInView: isInView, press: press)
+        ProductRing(name: ringName, isInView: isInView, pressRing: pressRing)
           .frame(width: place.width, height: place.height)
           .offset(x: place.minX, y: place.minY)
       }
@@ -88,11 +88,11 @@ extension LessonStep {
   /// A screen's real picture of a product; nil for a picture drawn for the lesson.
   @MainActor
   func productPicture(
-    always: Bool = false, isInView: Bool = true, press: @escaping () -> Void
+    always: Bool = false, isInView: Bool = true, pressRing: @escaping () -> Void
   ) -> ProductPicture? {
     guard let image else { return nil }
     guard case .explanation(let content) = content else {
-      return always ? ProductPicture(image: image, isInView: isInView, press: press) : nil
+      return always ? ProductPicture(image: image, isInView: isInView, pressRing: pressRing) : nil
     }
     guard always || image.clip != nil || content.frame != nil || content.ring != nil else {
       return nil
@@ -102,7 +102,7 @@ extension LessonStep {
       image: image, frame: content.frame ?? .whole, ring: content.ring,
       ringName: content.ring == nil
         ? nil : content.text.firstMatch(of: /\*\*([^*]+)\*\*/).map { String($0.1) },
-      isInView: isInView, press: press)
+      isInView: isInView, pressRing: pressRing)
   }
 }
 
@@ -119,12 +119,12 @@ private struct ProductRing: View {
 
   let name: String?
   let isInView: Bool
-  let press: () -> Void
+  let pressRing: () -> Void
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
 
-    Button(action: press) {
+    Button(action: pressRing) {
       Color.clear
         .overlay {
           shape.inset(by: 1.5).strokeBorder(Color(.background), lineWidth: 2.5)
