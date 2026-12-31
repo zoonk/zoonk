@@ -76,6 +76,11 @@ export const changeHelpers = defineSchoolChange({
   needsSecondStep: () => true,
   output: z.object({ saved: z.literal(true) }),
   run: async ({ db, now, school }, { helpers, minutes }) => {
+    // The two our team approved are the only ones there, and another one is another request.
+    if (school.kind === "solo") {
+      return refuse("notYours");
+    }
+
     const ids = helpers.map(({ personId }) => personId);
 
     if (new Set(ids).size !== ids.length) {

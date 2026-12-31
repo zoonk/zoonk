@@ -102,6 +102,8 @@ export const schools = pgTable.withRLS(
     settings: jsonb().default({}).notNull(),
     /** When our team confirmed who answers for its records. A network's covers its schools. */
     confirmedAt: timestamp("confirmed_at", { precision: 3 }),
+    /** When our team let a teacher alone bring their own students in. Null again once that was stopped. */
+    admitsStudentsAt: timestamp("admits_students_at", { precision: 3 }),
     /** The last account that said it works here while nobody was in to answer, so our team does. */
     joinAskedAt: timestamp("join_asked_at", { precision: 3 }),
     joinAskedById: uuid("join_asked_by_id"),
@@ -134,6 +136,8 @@ export const schools = pgTable.withRLS(
     foreignKey({ columns: [t.parentId], foreignColumns: [t.id], name: "schools_parent_id_fkey" })
       .onUpdate("cascade")
       .onDelete("set null"),
+    // A school's students come in with its agreement, never this way.
+    check("schools_admits_students_check", sql`((admits_students_at IS NULL) OR (kind = 'solo'))`),
     uniqueIndex("schools_confirmed_official_school_key")
       .on(t.officialSchoolId)
       .where(sql`(confirmed_at IS NOT NULL)`),
@@ -186,6 +190,81 @@ export const schoolAgreements = pgTable.withRLS(
   ],
 );
 export type SchoolAgreement = typeof schoolAgreements.$inferSelect;
+
+/**
+ * A teacher alone asks to let their own students in: where they teach, their address there, the colleague who answers
+ * with them, and what they agreed to. One is open at a time, and what became of the others stays.
+ */
+export const schoolAdmissions = pgTable.withRLS(
+  "school_admissions",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    /** The teacher, by their id in their own space. */
+    askedById: uuid("asked_by_id").notNull(),
+    /** Where they say they teach, from the official list. Null for one they typed. */
+    officialSchoolId: uuid("official_school_id"),
+    schoolName: text("school_name").notNull(),
+    schoolTown: text("school_town"),
+    /** Their own address at that school, set only once a code sent there came back right. */
+    email: text(),
+    colleagueName: text("colleague_name"),
+    colleagueEmail: text("colleague_email"),
+    /** The colleague's id in the teacher's space, once the teacher agreed and they were written to. */
+    colleagueId: uuid("colleague_id"),
+    version: text(),
+    acceptedAt: timestamp("accepted_at", { precision: 3 }),
+    acceptedByName: text("accepted_by_name"),
+    /** Only the colleague's own link writes these two. */
+    colleagueSaidYesAt: timestamp("colleague_said_yes_at", { precision: 3 }),
+    colleagueSaidNoAt: timestamp("colleague_said_no_at", { precision: 3 }),
+    /** Our team's answer. */
+    approvedAt: timestamp("approved_at", { precision: 3 }),
+    refusedAt: timestamp("refused_at", { precision: 3 }),
+    /** It ended: our team stopped it, the colleague left, or the teacher named somebody else. */
+    stoppedAt: timestamp("stopped_at", { precision: 3 }),
+    /** The staff account that answered last. */
+    checkedById: uuid("checked_by_id"),
+    checkNote: text("check_note"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId],
+      foreignColumns: [schools.id],
+      name: "school_admissions_school_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    foreignKey({
+      columns: [t.officialSchoolId],
+      foreignColumns: [officialSchools.id],
+      name: "school_admissions_official_school_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    uniqueIndex("school_admissions_open_key")
+      .on(t.schoolId)
+      .where(
+        sql`((colleague_said_no_at IS NULL) AND (refused_at IS NULL) AND (stopped_at IS NULL))`,
+      ),
+    index("school_admissions_school_id_idx").on(t.schoolId),
+    check(
+      "school_admissions_approved_check",
+      sql`((approved_at IS NULL) OR ((email IS NOT NULL) AND (accepted_at IS NOT NULL) AND (colleague_said_yes_at IS NOT NULL) AND (colleague_said_no_at IS NULL) AND (refused_at IS NULL)))`,
+    ),
+  ],
+);
+export type SchoolAdmission = typeof schoolAdmissions.$inferSelect;
 
 /** A Zoonk account to its person at a school. It goes with the account, and the person stays. */
 export const schoolLogins = pgTable.withRLS(

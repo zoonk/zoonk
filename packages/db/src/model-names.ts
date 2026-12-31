@@ -185,6 +185,7 @@ export const MODEL_NAMES = {
   roundTests: "RoundTest",
   savedLessons: "SavedLesson",
   savedMindMaps: "SavedMindMap",
+  schoolAdmissions: "SchoolAdmission",
   schoolAgreements: "SchoolAgreement",
   schoolAiDays: "SchoolAiDay",
   schoolClasses: "SchoolClass",

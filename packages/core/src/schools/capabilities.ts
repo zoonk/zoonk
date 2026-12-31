@@ -1,6 +1,7 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { changeAiSettings, seeAiSettings } from "./ai/ai-settings";
 import { seeAiHelp } from "./ai/see-ai-help";
+import { ADMISSION_CAPABILITIES } from "./alone/admission-capabilities";
 import { ASK_CAPABILITIES } from "./ask/ask-capabilities";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
@@ -292,6 +293,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeToGive,
   startPractice,
   takeBackWork,
+  ...ADMISSION_CAPABILITIES,
   ...ASK_CAPABILITIES,
   ...DATA_CAPABILITIES,
   ...HAND_IN_CAPABILITIES,

@@ -1580,6 +1580,13 @@ export const relations = defineRelations(tables, (r) => ({
   savedMindMaps: {
     user: r.one.users({ from: r.savedMindMaps.userId, optional: false, to: r.users.id }),
   },
+  schoolAdmissions: {
+    officialSchool: r.one.officialSchools({
+      from: r.schoolAdmissions.officialSchoolId,
+      to: r.officialSchools.id,
+    }),
+    school: r.one.schools({ from: r.schoolAdmissions.schoolId, optional: false, to: r.schools.id }),
+  },
   schoolAgreements: {
     school: r.one.schools({ from: r.schoolAgreements.schoolId, optional: false, to: r.schools.id }),
   },
@@ -1852,6 +1859,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   schools: {
+    admissions: r.many.schoolAdmissions({ from: r.schools.id, to: r.schoolAdmissions.schoolId }),
     agreements: r.many.schoolAgreements({ from: r.schools.id, to: r.schoolAgreements.schoolId }),
     dues: r.many.schoolDues({ from: r.schools.id, to: r.schoolDues.schoolId }),
     holds: r.many.recordHolds({ from: r.schools.id, to: r.recordHolds.schoolId }),

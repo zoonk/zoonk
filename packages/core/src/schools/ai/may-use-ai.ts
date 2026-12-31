@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { listWholePerson } from "../people/person-ids";
 import { limitAiHelp } from "../places/ai-help";
+import { isGrownUp } from "../places/grown-ups";
 import { type AiHelp, type Grade } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { type AiTool } from "../schools/school-settings";
@@ -71,14 +72,17 @@ function hasMoney({
 const readChosen = ({ chosen, settings }: SchoolFacts, isSafety = false) =>
   isSafety ? chosen : settings;
 
-/** The student's grade, in a year that's open and a school that keeps records. */
+/**
+ * The student's grade, in a year that's open and a school that keeps records. With a teacher alone our team approved, a
+ * grown-up answers for themselves, and no model reads or hears anybody younger.
+ */
 async function findGrade({ db, enrollmentId, school }: Asked) {
   const enrollment = await db.query.enrollments.findFirst({
     where: { id: enrollmentId },
     with: { schoolClass: { with: { year: { columns: { rules: true, state: true } } } } },
   });
 
-  if (!enrollment || !school.keepsRecords || enrollment.schoolClass.year.state !== "open") {
+  if (!enrollment || enrollment.schoolClass.year.state !== "open") {
     return null;
   }
 
@@ -86,7 +90,8 @@ async function findGrade({ db, enrollmentId, school }: Asked) {
   const { stages } = yearRulesSchema.parse(schoolClass.year.rules);
 
   const grade = stages.flatMap((stage) => stage.grades).find(({ key }) => key === gradeKey);
-  return grade ? { classId, grade, personId } : null;
+  const isOpen = grade && (school.keepsRecords || (school.admitsStudents && isGrownUp(grade)));
+  return isOpen ? { classId, grade, personId } : null;
 }
 
 /**
