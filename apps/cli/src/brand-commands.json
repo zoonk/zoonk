@@ -261,7 +261,7 @@
   {
     "arguments": [],
     "command": "numbers",
-    "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
+    "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers, except where the lesson plays inside another page: nobody is known there, so the team's own plays count too.",
     "file": false,
     "method": "GET",
     "options": [

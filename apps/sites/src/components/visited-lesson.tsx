@@ -1,10 +1,8 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { readVisitedLesson } from "@/lib/visited-lesson";
+import { getPageLessonTitle } from "@zoonk/core/brands/lessons/company-course";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
-import {
-  CompanyLessonPage,
-  getPageLessonTitle,
-} from "@zoonk/learner-web/company/company-lesson-page";
+import { CompanyLessonPage } from "@zoonk/learner-web/company/company-lesson-page";
 import { CompanyLessonSkeleton } from "@zoonk/learner-web/company/company-lesson-skeleton";
 import { getLessonHref } from "@zoonk/learner-web/company/lesson-href";
 import { getLessonJsonLd } from "@zoonk/learner-web/company/lesson-json-ld";

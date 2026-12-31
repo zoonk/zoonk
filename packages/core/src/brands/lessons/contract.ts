@@ -30,6 +30,13 @@ export type CompanyLesson = {
 
 export const lessonVisitInputSchema = z
   .object({
+    embedded: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "It plays inside another page, such as the company's help. It counts, and nobody is looked up",
+      }),
     finished: z.boolean().optional().meta({ description: "They got to its last screen" }),
     opened: z.boolean().optional().meta({ description: "They pressed something in it" }),
     reached: z

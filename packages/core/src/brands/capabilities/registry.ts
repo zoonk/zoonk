@@ -18,7 +18,8 @@ import {
 import { getChapterMap } from "./reads/chapter-map";
 import { getCompany, getPage } from "./reads/company";
 import { listOpenings, listProducts, listSources } from "./reads/content";
-import { getCourse, getLesson, listCourses } from "./reads/courses";
+import { getCourse, listCourses } from "./reads/courses";
+import { getLesson } from "./reads/lesson";
 import { listLessonQuestions } from "./reads/lesson-parts";
 import { getBill, getNumbers } from "./reads/numbers";
 import { getPageLessons } from "./reads/page-lessons";

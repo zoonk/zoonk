@@ -78,16 +78,19 @@ type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sit
  * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.
  * `apiOnOwnOrigin` sends the browser's API calls to the app's own `/v1`, for one that serves domains
  * the API doesn't take requests from. `routeBase` is what its routes start with before the language, such as `/:host`.
+ * `framed` is the one place of the app that anyone may frame.
  *
  * @public
  */
 export function createLearnerNextConfig({
   apiOnOwnOrigin = false,
   app,
+  framed,
   routeBase = "",
 }: {
   apiOnOwnOrigin?: boolean;
   app: LearnerApp;
+  framed?: string;
   routeBase?: string;
 }) {
   const catalogs = getBuildCatalogs({ app, e2e: isE2E });
@@ -121,7 +124,7 @@ export function createLearnerNextConfig({
       ...(isThrowawayBuild ? { turbopackSourceMaps: false } : {}),
       ...localNextBuildExperimental(),
     },
-    headers: getPublicAppSecurityHeaders,
+    headers: async () => getPublicAppSecurityHeaders({ framed }),
     images: {
       minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
       remotePatterns: PUBLIC_IMAGE_HOSTS.map((host) => new URL(`https://${host}/**`)),

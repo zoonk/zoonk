@@ -3,6 +3,8 @@ import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 
 export type LessonNumbers = {
   courseId: string;
+  /** Of `finished`, `opened` and `wentOn`, those inside another page. */
+  embedded: { finished: number; opened: number; wentOn: number };
   finished: number;
   language: string;
   lessonId: string;
@@ -42,6 +44,11 @@ export async function countLessonNumbers({
       COALESCE(visits.opened, 0) AS opened,
       COALESCE(visits.finished, 0) AS finished,
       COALESCE(visits.went_on, 0) AS "wentOn",
+      jsonb_build_object(
+        'finished', COALESCE(visits.embedded_finished, 0),
+        'opened', COALESCE(visits.embedded_opened, 0),
+        'wentOn', COALESCE(visits.embedded_went_on, 0)
+      ) AS embedded,
       COALESCE(screens.reached, '[]'::jsonb) AS screens
     FROM academy_courses placed
     JOIN courses course ON course.id = placed.course_id
@@ -52,7 +59,10 @@ export async function countLessonNumbers({
       SELECT
         sum(counted.opened)::int AS opened,
         sum(counted.finished)::int AS finished,
-        sum(counted.went_on)::int AS went_on
+        sum(counted.went_on)::int AS went_on,
+        sum(counted.embedded_opened)::int AS embedded_opened,
+        sum(counted.embedded_finished)::int AS embedded_finished,
+        sum(counted.embedded_went_on)::int AS embedded_went_on
       FROM brand_lesson_days counted
       WHERE counted.lesson_id = lesson.id AND counted.day >= ${from}::date
     ) visits ON true

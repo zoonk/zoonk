@@ -1850,6 +1850,32 @@
                     "description": {
                       "type": "string"
                     },
+                    "embed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "html": {
+                              "type": "string",
+                              "description": "An iframe to paste into any page's HTML, as it is"
+                            },
+                            "src": {
+                              "type": "string",
+                              "description": "Its address alone, for a site builder that takes only an address"
+                            }
+                          },
+                          "required": [
+                            "html",
+                            "src"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Plays the lesson inside the company's own website, such as its help. The person who plays it isn't known there, so the team's own plays count in get_numbers. null while the lesson isn't public"
+                    },
                     "id": {
                       "type": "string",
                       "format": "uuid",
@@ -2267,6 +2293,7 @@
                   "required": [
                     "canDo",
                     "description",
+                    "embed",
                     "id",
                     "ideas",
                     "language",
@@ -3765,7 +3792,7 @@
     },
     "/companies/{company}/numbers": {
       "get": {
-        "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
+        "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers, except where the lesson plays inside another page: nobody is known there, so the team's own plays count too.",
         "operationId": "get_numbers",
         "security": [
           {
@@ -3817,6 +3844,33 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "embedded": {
+                            "type": "object",
+                            "properties": {
+                              "finished": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "opened": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "wentOn": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "finished",
+                              "opened",
+                              "wentOn"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Of finished, opened and wentOn, how many were inside another page, where get_lesson's embed was pasted"
+                          },
                           "finished": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -3854,6 +3908,7 @@
                         },
                         "required": [
                           "courseId",
+                          "embedded",
                           "finished",
                           "id",
                           "opened",

@@ -1,9 +1,7 @@
 import { type BrandParams, readBrand } from "@/lib/brands/read-brand";
+import { getPageLessonTitle } from "@zoonk/core/brands/lessons/company-course";
 import { getCompanyLesson } from "@zoonk/core/brands/lessons/get-company-lesson";
-import {
-  CompanyLessonPage,
-  getPageLessonTitle,
-} from "@zoonk/learner-web/company/company-lesson-page";
+import { CompanyLessonPage } from "@zoonk/learner-web/company/company-lesson-page";
 import { getLessonHref } from "@zoonk/learner-web/company/lesson-href";
 import { getLessonDescription } from "@zoonk/learner-web/company/lesson-words";
 import {
