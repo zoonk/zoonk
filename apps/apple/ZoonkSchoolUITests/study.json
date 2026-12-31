@@ -16,7 +16,8 @@
           "asked": {
             "coming": null,
             "known": ["Nadia"],
-            "knownIds": ["0190a000-0000-7000-8000-0000000000aa"]
+            "knownIds": ["0190a000-0000-7000-8000-0000000000aa"],
+            "comingId": null
           },
           "helper": {
             "initials": "NY",
