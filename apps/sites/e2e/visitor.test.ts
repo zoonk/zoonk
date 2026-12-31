@@ -72,6 +72,22 @@ test("a visitor taps through a lesson on the real product, to the company's butt
   ).resolves.toBe(0);
 });
 
+test("a small laptop shows the whole line under a tall picture", async ({ page }) => {
+  await page.setViewportSize({ height: 625, width: 1366 });
+  const company = await visitedCompany({ name: "Birch Lamps" });
+
+  const { course } = await pageCourseFixture({
+    organizationId: company.organizationId,
+    productId: company.product.id,
+  });
+
+  await page.goto(`${company.url}/lessons/${course.slug}`);
+
+  await expect(page.getByText(`Press the ${RINGED}.`).filter({ visible: true })).toBeInViewport({
+    ratio: 1,
+  });
+});
+
 test("a visitor who doesn't find it sends the company their words, and can try again when it fails", async ({
   page,
 }) => {

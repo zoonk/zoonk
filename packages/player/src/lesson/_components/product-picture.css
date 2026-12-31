@@ -1,19 +1,37 @@
-/* The picture is the lesson, and a phone's screen is tall: it takes all the room its one line and the
-   bar leave. The last screen's bar has a second button. */
+/* The picture is the lesson, so it takes all the room its line and the bar leave. */
 .product-picture {
-  --picture-max-h: 68dvh;
+  --picture-room: 17rem;
+  --picture-max-h: clamp(8.75rem, 100dvh - var(--picture-room), 68dvh);
+}
+
+/* The last screen's second button has a row of its own until the bar is wide enough for both. */
+@media (width < 64rem) {
+  .product-picture[data-last] {
+    --picture-room: 20.25rem;
+  }
 }
 
 @media (width < 40rem) {
   .product-picture {
     /* Larger text leaves less room, and the words in a picture don't grow with it, so it keeps this
        width and the screen scrolls. */
-    --picture-min-h: calc(13rem / var(--picture-ratio));
-    --picture-max-h: max(clamp(8.75rem, 100dvh - 17rem, 68dvh), var(--picture-min-h));
+    --picture-max-h: max(
+      clamp(8.75rem, 100dvh - var(--picture-room), 68dvh),
+      calc(13rem / var(--picture-ratio))
+    );
+  }
+}
+
+/* Where the line sits beside the picture (`question-pages-apart`), only the header and the bar take from its height. */
+@media (35rem <= width < 64rem) and (height < 480px),
+  (width >= 35rem) and (height < 480px) and (orientation: landscape) and (pointer: coarse) {
+  .product-picture {
+    --picture-room: 9.5rem;
+    --picture-max-h: calc(100dvh - var(--picture-room));
   }
 
   .product-picture[data-last] {
-    --picture-max-h: max(clamp(8.75rem, 100dvh - 20.25rem, 68dvh), var(--picture-min-h));
+    --picture-room: 12.75rem;
   }
 }
 
