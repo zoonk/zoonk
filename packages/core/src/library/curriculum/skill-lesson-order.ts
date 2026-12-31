@@ -1,16 +1,24 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { orderSkillLessons } from "@zoonk/ai/tasks/curriculum/skill-lesson-order";
-import { type Plan, db, matching, tables } from "@zoonk/db";
+import { type GoalKind, type PlanItem, db, matching, tables } from "@zoonk/db";
 import { hashKeyed } from "../../plans/_utils/plan-inputs-key";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { getSkillCourses } from "../../plans/_utils/skill-courses";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type PlannerLesson } from "../../plans/path/plan-units";
-import { listOverfullTopics } from "../../plans/path/topic-lessons";
+import { listTopicsToOrder } from "../../plans/path/topic-lessons";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { LIBRARY_BANK } from "../items/question-bank";
 import { EVERYONE } from "../private-to";
+
+/**
+ * How many of an exam's next topics get their order: a few evenings of short first visits. The ones
+ * after them get theirs as the path moves on, so nobody's far topics are paid for.
+ */
+const TOPICS_AHEAD = 8;
+
+type OrderedPlan = { goal: { kind: GoalKind }; graph: unknown; items: Pick<PlanItem, "skillId">[] };
 
 /** The Library's lessons for each skill: what every learner can be given. */
 function loadPublicLessons(
@@ -28,13 +36,19 @@ function getLessonSetKey(lessons: readonly PlannerLesson[]): string {
   return hashKeyed(new Set(lessons.map((lesson) => lesson.lessonId)));
 }
 
-/** The plan's shared topics whose courses hold more than it asks for, in no order it can use yet. */
+/** The topics an exam's path comes to next, each opened with only its first lessons. */
+function listOpeningTopics({ goal, items }: Omit<OrderedPlan, "graph">): Set<string> {
+  const topics = goal.kind === "exam" ? items.flatMap(({ skillId }) => skillId ?? []) : [];
+  return new Set([...new Set(topics)].slice(0, TOPICS_AHEAD));
+}
+
+/** The plan's shared topics whose lessons it takes only some of, in no order it can use yet. */
 async function listUnorderedSkills({
   only,
   plan,
 }: {
   only: ReadonlySet<string> | null;
-  plan: Pick<Plan, "graph">;
+  plan: OrderedPlan;
 }): Promise<string[]> {
   const graph = parsePlanGraph(plan.graph);
 
@@ -44,33 +58,33 @@ async function listUnorderedSkills({
     skillIds: graph.skills.map((skill) => skill.skillId),
   });
 
-  const overfull = listOverfullTopics({ graph, lessons }).filter(
+  const topics = listTopicsToOrder({ graph, lessons, opening: listOpeningTopics(plan) }).filter(
     ({ skill }) => !only || only.has(skill.skillId),
   );
 
-  if (overfull.length === 0) {
+  if (topics.length === 0) {
     return [];
   }
 
   const rows = await db.query.skills.findMany({
     columns: { id: true, lessonOrder: true },
-    where: { id: { in: overfull.map(({ skill }) => skill.skillId) }, visibility: "public" },
+    where: { id: { in: topics.map(({ skill }) => skill.skillId) }, visibility: "public" },
   });
 
   const orders = new Map(rows.map((row) => [row.id, new Set(row.lessonOrder)]));
 
-  return overfull.flatMap(({ lessons: own, skill }) => {
+  return topics.flatMap(({ lessons: own, skill }) => {
     const order = orders.get(skill.skillId);
     const ordered = own.filter((lesson) => order?.has(lesson.lessonId)).length;
-    return order && ordered < skill.lessons ? [skill.skillId] : [];
+    return order && ordered < Math.min(skill.lessons, own.length) ? [skill.skillId] : [];
   });
 }
 
 /**
- * Internal workflow bridge: the goals come from their authorized runs. The shared skills whose
- * courses hold more lessons than one of these plans asks for, and whose order doesn't say yet which
- * of them the plan should take. A private skill keeps its course's order: its lessons come from one
- * learner's or one team's own material, already sized to it.
+ * Internal workflow bridge: the goals come from their authorized runs. The shared skills one of
+ * these plans takes only some lessons of, or takes them a few at a time as an exam's does, and whose
+ * order doesn't say yet which ones come first. A private skill keeps its course's order: its lessons
+ * come from one learner's or one team's own material, already sized to it.
  */
 export async function listSkillsToOrder({
   goalIds,
@@ -83,6 +97,14 @@ export async function listSkillsToOrder({
   const plans = await db.query.plans.findMany({
     columns: { graph: true },
     where: { goal: { kind: { ne: "language" } }, goalId: { in: [...goalIds] } },
+    with: {
+      goal: { columns: { kind: true } },
+      items: {
+        columns: { skillId: true },
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", status: "todo" },
+      },
+    },
   });
 
   const only = skillIds ? new Set(skillIds) : null;

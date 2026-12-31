@@ -12,7 +12,7 @@ import { type ExamTopic } from "./exam-order";
 const FIRST_VISIT_LESSONS = 2;
 
 /** So few lessons are one visit: coming back for the last one would make a stage of it. */
-const ONE_VISIT_LESSONS = 3;
+export const ONE_VISIT_LESSONS = 3;
 
 /** The same points take fewer lessons in a small topic or subject, though not in proportion. */
 const EFFORT = 0.3;
@@ -21,6 +21,8 @@ const EFFORT = 0.3;
 const RECENT_LESSONS = 40;
 
 const UNKNOWN_TOPIC: ExamTopic = { subject: null, value: 0 };
+
+type Subject = string | null;
 
 type TopicQueue<Item> = { lessons: number; turn: number; visits: Slice<Item>[][] };
 
@@ -62,21 +64,32 @@ function perEffort({ lessons, value }: { lessons: number; value: number }): numb
   return value / Math.max(1, lessons) ** EFFORT;
 }
 
-/** What a topic builds on that the learner never opened, the deepest first; asked anew once one opens. */
+/**
+ * What a topic builds on in its own subject that the learner never opened, the deepest first; asked
+ * anew once one opens. Another subject's topics wait for that subject's turns: an essay builds on
+ * most of the grammar, and opening it all first would make days of nothing else.
+ */
 function createBaseFinder({
   isLeft,
   opened,
   prerequisites,
+  subjectOf,
 }: {
   isLeft: (topic: string) => boolean;
   opened: ReadonlySet<string>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  subjectOf: (topic: string) => Subject;
 }) {
   const found = { bases: new Map<string, string[]>(), opened: opened.size };
 
   const list = (topic: string, seen: Set<string>): string[] =>
     (prerequisites.get(topic) ?? []).flatMap((base) => {
-      if (seen.has(base) || opened.has(base) || !isLeft(base)) {
+      if (
+        seen.has(base) ||
+        opened.has(base) ||
+        !isLeft(base) ||
+        subjectOf(base) !== subjectOf(topic)
+      ) {
         return [];
       }
 
@@ -99,8 +112,6 @@ function createBaseFinder({
     return bases;
   };
 }
-
-type Subject = string | null;
 
 type Studied = { lessons: number; subject: Subject };
 
@@ -148,7 +159,7 @@ function pickSubject({
 /**
  * An exam's stages, each one visit to one topic, in the order to study them. Subjects take turns,
  * and a subject's turn goes to its topic worth most to this learner now, for less each time they
- * come back to it. What a topic builds on gets its own first visit just before, and together they
+ * come back to it. What a topic builds on there gets its own first visit just before, and together they
  * are worth their average, so a long way in waits behind a topic that stands alone. The same order
  * serves two weeks and a year: with less time a learner only gets less far down it.
  */
@@ -199,7 +210,14 @@ export function orderVisits<Item extends ChapterLesson>({
   }));
 
   const opened = new Set([...proven, ...studied.keys()]);
-  const listBases = createBaseFinder({ isLeft: (id) => queues.has(id), opened, prerequisites });
+
+  const listBases = createBaseFinder({
+    isLeft: (id) => queues.has(id),
+    opened,
+    prerequisites,
+    subjectOf: (id) => topicOf(id).subject,
+  });
+
   const stages: Slice<Item>[][] = [];
 
   const worthOf = (id: string) => {
