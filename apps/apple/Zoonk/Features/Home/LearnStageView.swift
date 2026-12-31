@@ -243,8 +243,13 @@ struct LearnStageView<Cover: View>: View {
       .layoutBlock(.heading, text: Text(withSigns: stage.title))
   }
 
+  /// A mock, a test or an essay comes before the stage's lessons, and isn't on their subject.
+  private var coversLongTask: Bool {
+    pick == nil && view.shownCover == .stop && view.coverStop?.isLongTask == true
+  }
+
   @ViewBuilder private func subject(_ stage: LearnStage) -> some View {
-    if let subject = stage.subject {
+    if let subject = stage.subject, !coversLongTask {
       Text(subject).chip(wraps: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
   }

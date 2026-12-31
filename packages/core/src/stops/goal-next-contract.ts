@@ -146,7 +146,7 @@ export const stopSchema = z
       .nullable()
       .meta({
         description:
-          "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+          "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
       }),
     wait: z
       .enum(["writing"])

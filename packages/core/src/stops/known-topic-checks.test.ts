@@ -232,15 +232,15 @@ async function answeredNextTopic(right: number) {
       const { block, nextKey } = await readNext(goal.id);
       return block.stops.find(({ key }) => key === nextKey);
     },
-    readStatuses: async () => {
-      const rows = await listItems(plan.id);
-      return topic.map(({ lessonId }) => rows.find((row) => row.lessonId === lessonId)?.status);
-    },
     /** The lessons of the stage they're on, from the first they haven't done. */
     readStage: async () => {
       const rows = await listItems(plan.id);
       const stageId = rows.find(({ status }) => status === "todo")?.stageId;
       return rows.flatMap((row) => (row.stageId === stageId ? [row.lessonId] : []));
+    },
+    readStatuses: async () => {
+      const rows = await listItems(plan.id);
+      return topic.map(({ lessonId }) => rows.find((row) => row.lessonId === lessonId)?.status);
     },
     skipTopic: () => skipStop({ goalId: goal.id, scope: "topic", stopKey, timeZone: PATH_ZONE }),
     stopKey,
@@ -256,6 +256,7 @@ describe("a topic an exam's learner has shown they know", () => {
     await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
 
     const stage = await readStage();
+
     await expect(skipTopic()).resolves.toMatchObject({ status: "skipped", story: null });
 
     await expect(readStatuses()).resolves.toStrictEqual([

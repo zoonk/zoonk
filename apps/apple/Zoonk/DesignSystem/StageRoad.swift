@@ -104,7 +104,9 @@ struct StageRoad: View {
         if let days = road.days {
           Text(verbatim: days)
             .typeStyle(.meta.weight(.semibold).monospacedDigit())
-            .padding(.horizontal, 8)
+            .padding(.leading, 8)
+            // It ends where the flag's drawing does, on the page's column.
+            .padding(.trailing, side / 4)
             .frame(
               width: min(layout.width, max(layout.width / 2, layout.flag + side / 2)),
               alignment: .trailing

@@ -5983,8 +5983,8 @@ msgstr "Due criteri con i rispettivi livelli: Struttura (Buona) e Lingua (Buona)
 
 #. On the Writing feedback page: the learner can write an essay whenever they want. <em> marks the part on its own line.
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.KMBcRe"
-msgid "Write one <em>any time.</em>"
+msgctxt "marketing.NfKBR_"
+msgid "Write an essay <em>any time.</em>"
 msgstr "Scrivi un tema <em>quando vuoi.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx

@@ -109,7 +109,9 @@ internal fun LearnStage(
         Column(Modifier.pageItem()) {
             if (road != null) {
                 val title = stage?.title ?: day.goal.displayName
-                LearnHeading(title.takeIf { day.cover != Turn.EXAM_OVER || picked != null }, all, stage?.subject, underRoad = true)
+                // A mock, a test or an essay comes before the stage's lessons, and isn't on their subject.
+                val subject = stage?.subject.takeUnless { lead?.kind?.isLong == true }
+                LearnHeading(title.takeIf { day.cover != Turn.EXAM_OVER || picked != null }, all, subject, underRoad = true)
             }
             val rows =
                 stage

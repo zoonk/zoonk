@@ -5983,9 +5983,9 @@ msgstr "Dois critérios com seus níveis: Estrutura (Bom) e Linguagem (Bom), cad
 
 #. On the Writing feedback page: the learner can write an essay whenever they want. <em> marks the part on its own line.
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.KMBcRe"
-msgid "Write one <em>any time.</em>"
-msgstr "Escreva uma <em>quando quiser.</em>"
+msgctxt "marketing.NfKBR_"
+msgid "Write an essay <em>any time.</em>"
+msgstr "Escreva uma redação <em>quando quiser.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.wenUOh"

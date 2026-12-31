@@ -81235,7 +81235,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           }
         },
@@ -85640,7 +85640,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           },
           "wait": {
@@ -85922,7 +85922,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           },
           "wait": {

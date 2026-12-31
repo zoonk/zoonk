@@ -78,7 +78,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         headline: t.rich({
           description:
             "On the Writing feedback page: the learner can write an essay whenever they want. <em> marks the part on its own line.",
-          message: "Write one <em>any time.</em>",
+          message: "Write an essay <em>any time.</em>",
           values: { em },
         }),
         id: "plan",

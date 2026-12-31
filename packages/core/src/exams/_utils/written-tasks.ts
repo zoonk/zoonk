@@ -147,6 +147,21 @@ export function getWrittenSections({
   return [...new Set(sections)];
 }
 
+/** What the plan calls a written test: its subject's name, or its paper's when several share it. */
+export function getWrittenTestName({
+  section,
+  structure,
+}: {
+  section: string;
+  structure: ExamStructure;
+}): string {
+  const [subject, ...others] = structure.subjects.filter((each) =>
+    getWrittenSections({ structure, subject: each }).includes(section),
+  );
+
+  return subject && others.length === 0 ? (subject.shortName ?? subject.name) : section;
+}
+
 /**
  * A plan can name its written test in words its notice doesn't use. When it's the only test without a
  * paper and one paper has no test, that paper is its own.

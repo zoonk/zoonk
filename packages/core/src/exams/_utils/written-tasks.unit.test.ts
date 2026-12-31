@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getWrittenSections } from "./written-tasks";
+import { getWrittenSections, getWrittenTestName } from "./written-tasks";
 
 const PAPER = "Prova de Conhecimentos Específicos e Redação";
 
@@ -99,5 +99,28 @@ describe(getWrittenSections, () => {
     expect(
       structure.subjects.map((own) => getWrittenSections({ structure, subject: own })),
     ).toStrictEqual([[], ["Redação"], ["Peça técnica"]]);
+  });
+});
+
+describe(getWrittenTestName, () => {
+  const section = "Prova objetiva e discursiva";
+  const tasks = [{ count: 1, description: "One essay, up to 30 lines." }];
+  const written = { day: 1, kind: "written" as const, minutes: 60, name: section, questions: null };
+  const mock = { sections: [{ ...written, tasks }] };
+
+  it("is what the plan calls it when its paper is named after both of the day's tests", () => {
+    const subjects = [subject("Contabilidade", { questions: 40 }), subject("Prova discursiva")];
+
+    expect(getWrittenTestName({ section, structure: blueprintStructure({ mock, subjects }) })).toBe(
+      "Prova discursiva",
+    );
+  });
+
+  it("is its paper's when no one subject is the test", () => {
+    const subjects = [subject("Contabilidade", { questions: 40 })];
+
+    expect(getWrittenTestName({ section, structure: blueprintStructure({ mock, subjects }) })).toBe(
+      section,
+    );
   });
 });

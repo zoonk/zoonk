@@ -101,14 +101,20 @@ describe("an essay between two blocks", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
   });
 
-  it("shows the written task's length before Start, asks for its prompt, then starts that task", async () => {
+  it("shows the written test's name and length before Start, asks for its prompt, then starts that task", async () => {
     const { goal, user } = await essayGoalFixture();
     const next = await readNext(goal.id);
 
     expect(next).toMatchObject({ block: { kind: "longTask" }, nextKey: ESSAY_KEY });
 
     expect(next.block.stops).toMatchObject([
-      { canSkip: true, key: ESSAY_KEY, kind: "essay", minutes: written.minutes },
+      {
+        canSkip: true,
+        key: ESSAY_KEY,
+        kind: "essay",
+        minutes: written.minutes,
+        title: written.name,
+      },
     ]);
 
     const input = { count: 1, goalId: goal.id, taskKey: "short", userId: user.id };
@@ -134,7 +140,7 @@ describe("an essay between two blocks", () => {
     const blockId = opening.kind === "essay" ? opening.blockId : "";
     const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
-    expect(stop).toMatchObject({ kind: "essay", status: "active" });
+    expect(stop).toMatchObject({ kind: "essay", status: "active", title: written.name });
 
     expect(block).toMatchObject({
       estimatedMinutes: written.minutes,
