@@ -20,6 +20,7 @@ function MarkedLink({ children, isFirst = false, inside, setting }: Props) {
 
   return (
     <ListRowLink
+      className="min-h-12"
       current={isOpenByItself || picked === setting || Boolean(picked && inside?.includes(picked))}
       // Its own address would open another copy, and lose what somebody just typed in this one.
       href={isOpenByItself ? "/settings" : `/settings/${setting}`}
@@ -33,7 +34,11 @@ function MarkedLink({ children, isFirst = false, inside, setting }: Props) {
 export function SettingLink(props: Props) {
   return (
     <Suspense
-      fallback={<ListRowLink href={`/settings/${props.setting}`}>{props.children}</ListRowLink>}
+      fallback={
+        <ListRowLink className="min-h-12" href={`/settings/${props.setting}`}>
+          {props.children}
+        </ListRowLink>
+      }
     >
       <MarkedLink {...props} />
     </Suspense>
