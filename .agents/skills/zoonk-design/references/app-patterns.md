@@ -15,4 +15,4 @@ For any app page, read the frame and its template; then read only the area you'r
 - [Onboarding](onboarding.md): the flow that builds a plan, and its tests.
 - [Exams, practice, mistakes and statistics](study-pages.md).
 - [The public site](public-site.md), the catalog included.
-- Elsewhere: [plan and progress](plan-and-progress.md), [language courses](language-courses.md), [language answers](language-answers.md), [the study loop](study-loop.md), [the buddy](buddy.md), [words](words.md).
+- Elsewhere: [plan and progress](plan-and-progress.md), [an exam's plan](exam-plan.md), [language courses](language-courses.md), [language answers](language-answers.md), [the study loop](study-loop.md), [the buddy](buddy.md), [words](words.md).

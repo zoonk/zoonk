@@ -1,0 +1,31 @@
+# An exam's plan
+
+How an exam's path is ordered, what a learner's answers change in it, and what its screens say about it. Core decides it (`plans/path/exam-*.ts`) and a screen only shows it. Stages, fights, long tasks and the exam's date are in [plan and progress](plan-and-progress.md).
+
+**It may be the last lesson they get to.** Many learners study for half an hour after work, some with two weeks left, so the lessons that can win the most points always come first. The same order serves two weeks and a year: with less time a learner only gets less far down it. So nothing asks how long they have, says it isn't enough or shows how much of the exam is left out.
+
+**The app does the weighing.** What each subject is worth, what the past papers ask, what this learner already knows and how much they study are all read for them; no screen asks them to choose what to cut. What they do by hand (a chapter next or later, a skip, "Add back", going deeper) stays possible, and always wins over the order.
+
+## The order
+
+- **It starts from the right paper.** Each position of a public selection has its own notice, so the position is asked before the exam is matched ([onboarding](onboarding.md)).
+- **Subjects take turns by what they can still win this learner:** the notice's share of the score, less what they know. Inside a turn, the topic worth the most goes first. The notice is a fact, so it decides between subjects; how much a topic is asked is an estimate, so it decides only inside one. One ranking of every topic lets a subject cut into a few large topics crowd out the others.
+- **A written test counts for a fifth of its points.** People who never studied for one already get about two thirds of them, and the plan's writing practice wins half of the rest, so a few lessons on planning, writing and revising are enough.
+- **A topic's first visit is two lessons,** the two it needs most (`Skill.lessonOrder`), or all three when that's all it has. It comes back later for the rest, for less each time. What it builds on in its own subject comes right before it; another subject's topics wait for that subject's turns, or an essay would open with days of grammar.
+- **How much a topic is asked** comes from this exam's own past papers. Where nobody counted those, what its organizer asks in its other exams counts for half (`scope: "board"`), and the plan's own estimate fills in the rest.
+- **What's begun stays put:** a stage the learner opened and a fight they reached. Everything untouched after it is ordered again whenever the plan is built.
+
+## What the learner shows
+
+- **What they say they know comes later, and is checked.** Review asks up to three of its ten questions on those topics, one of each subject before a second and the ones worth the most first, and a miss brings the topic back.
+- **A learner who never said gets asked.** Someone who skipped the question, or gave a level without naming subjects, may be strong in any of them, so Review checks each subject the same way until its first miss. Someone who said they start from zero is never asked about what nobody taught them.
+- **Only answers given before the plan taught a topic say it was known already.** What they answer afterward shows how the lesson went, which is Review's to act on, so it never moves the order.
+- **A known topic is offered to skip, never removed.** Once three or more unaided answers in a row are right and too unlikely to be luck, "Skip topic" sits beside Start when that topic comes up, with Undo after. A lesson that vanished on its own would read as missing content.
+- **The Focus test has two lengths in All stages.** The quick one (six questions) compares subjects, and it's the one onboarding and Learn offer. The full one asks up to 30, never more than half the exam's own paper, so it's no mock: two hard-to-guess answers skip a topic and the basics it builds on, until a practice miss brings them back. Once the learner has an answer, only the full one is offered. The subjects it suggests come from its own answers, never practice, so they always agree with the answers its result shows.
+- **A mock moves what it caught.** The topics missed come next, and the result names the ones that moved, once the plan has followed. A blank says nothing about what's known.
+- **Every other change is silent.** A learner who studied yesterday finds the next lesson, not a notice that the plan changed.
+
+## On screen
+
+- **"Asked a lot"** marks a topic this exam's own past papers ask often, on Learn's stage and on All stages' rows still ahead. It's the reason a lesson comes now, said once and only where it's still useful. What the organizer asks elsewhere moves the order and is never shown as this exam's.
+- **"What each subject is worth"** draws each subject's bar as long as its share of the score, filled with the learner's preparation, so a heavy subject with little blue is where the points are. It shows only when the notice gives every subject's share. Otherwise the rows show preparation alone.
