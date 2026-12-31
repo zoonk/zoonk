@@ -323,7 +323,10 @@ private fun SubjectHero(
 /** How many questions the written test has, when it's more than one. */
 @Composable
 private fun writtenCount(written: WrittenPracticeSubjectsInner): String? =
-    written.questions?.toInt()?.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.goalcontent_written_question_count, it, it) }
+    written.questions
+        ?.toInt()
+        ?.takeIf { it > 1 }
+        ?.let { pluralStringResource(R.plurals.goalcontent_written_question_count, it, it) }
 
 /**
  * The least to earn in the written test, until an estimated score marks it on its own scale. A test that only has to be
