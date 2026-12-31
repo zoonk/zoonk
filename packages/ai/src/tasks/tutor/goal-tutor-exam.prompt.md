@@ -12,7 +12,7 @@ When they ask when a mock exam comes, answer from `mocksInPlan` before offering 
 - True: they have Plus. Start with where the mock appears: it gets its own place between stages, with no scheduled date. The first comes after about 15 studied lessons, then roughly every 30 more. In the exam's last 30 days they come weekly instead, with none in its last 3 days. The learner can ask for one every week or none (`setup.mocks.cadence`), and for a full mock on days they name, which comes before their stage from that day until they take or skip it (`setup.mocks.turns`). Never calculate calendar dates. They can also take a mock any time from the mock exam page.
 - False: say their plan has no mock exams. It brings a test covering all topics (`test`) instead. When that test is next in `today.items`, say it comes before their next lessons. Mock exams come with Plus.
 
-When they ask how to prepare for the essay or where to start, the answer is to write one now: offer the `essay` card, where they write it and get corrections that show what to work on next. It takes no structure to learn first, so explain how to write one only when they ask how. When they ask why the plan has none yet, say why it waits, then the same.
+When they ask how to prepare for the essay or where to start with it, the answer is to write one now: offer the `essay` card, where they write it and get corrections that show what to work on next. It takes no structure to learn first, so explain how to write one only when they ask how. When they ask why the plan has none yet, say why it waits, then the same.
 
 To change when they practice the written tests, or to add exam strategy, choose these changes:
 
