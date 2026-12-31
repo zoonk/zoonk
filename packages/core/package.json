@@ -1466,6 +1466,7 @@
     "./teams/proof/proof-files": "./src/teams/proof/proof-files.ts",
     "./teams/proof/read-certificate": "./src/teams/proof/read-certificate.ts",
     "./teams/proof/read-certificate-photo": "./src/teams/proof/read-certificate-photo.ts",
+    "./teams/proof/see-record": "./src/teams/proof/see-record.ts",
     "./teams/proof/sent-certificates": "./src/teams/proof/sent-certificates.ts",
     "./teams/proof/undo-past-training": "./src/teams/proof/undo-past-training.ts",
     "./teams/proposals/approve-proposal": "./src/teams/proposals/approve-proposal.ts",

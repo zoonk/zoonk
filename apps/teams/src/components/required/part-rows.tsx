@@ -5,83 +5,76 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
+import { TaskRow } from "./task-row";
 
-export function PartRows({
-  company,
-  part,
-  rows,
-  trainingId,
-}: {
-  company: string;
-  part: Part;
-  rows: PartRow[];
-  trainingId: string;
-}) {
-  const t = useExtracted();
-  const [editing, setEditing] = useState<PartRow | null>(null);
-  const isMissing = rows.some((row) => row.isMissing);
+type OfPart = { company: string; part: Part; trainingId: string };
+
+/** What the company didn't say yet, and can say while people take the course. */
+export function PartToWrite({ row, ...ofPart }: OfPart & { row: PartRow }) {
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <PageSection>
-      <PageSectionHeader>
-        <PageSectionTitle>
-          {isMissing
-            ? t({
-                description:
-                  "Over what a company has to say before it can give a law's course, such as its policy and who to tell.",
-                message: "Fill these in",
-              })
-            : t({
-                description:
-                  "Over what a company said about a law's course, such as its policy and who to tell.",
-                message: "What people see from you",
-              })}
-        </PageSectionTitle>
-      </PageSectionHeader>
-      <ListGroup>
-        {rows.map((row) => (
-          <ListRowButton chevron={false} key={row.id} onClick={() => setEditing(row)}>
-            <ListRowLeading>
-              <StatusMark status={row.said === null ? "todo" : "done"} />
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{row.label}</ListRowTitle>
-              {(row.said || row.isOptional) && (
-                <ListRowDescription className="line-clamp-2">
-                  {row.said ??
-                    t({
-                      description: "Under something a company may say or leave out.",
-                      message: "If you have it",
-                    })}
-                </ListRowDescription>
-              )}
-            </ListRowContent>
-            <PencilIcon
-              aria-hidden="true"
-              className="text-muted-foreground size-4 shrink-0 self-center"
-            />
-          </ListRowButton>
-        ))}
-      </ListGroup>
-      {editing && (
-        <PartSheet
-          company={company}
-          onClose={() => setEditing(null)}
-          part={part}
-          row={editing}
-          trainingId={trainingId}
-        />
-      )}
-    </PageSection>
+    <>
+      <TaskRow open={{ onClick: () => setIsOpen(true) }} title={row.label} />
+      {isOpen && <PartSheet onClose={() => setIsOpen(false)} row={row} {...ofPart} />}
+    </>
+  );
+}
+
+/** Everything it says of its own, in one row that opens to be read again and changed. */
+export function PartSaid({ rows, ...ofPart }: OfPart & { rows: readonly PartRow[] }) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(false);
+  const [editing, setEditing] = useState<PartRow | null>(null);
+
+  const title = t({
+    description:
+      "Over what a company said about a law's course, such as its policy and who to tell.",
+    message: "What people see from you",
+  });
+
+  return (
+    <>
+      <TaskRow isDone open={{ onClick: () => setIsOpen(true) }} title={title} />
+      <Drawer onOpenChange={setIsOpen} open={isOpen && !editing}>
+        <DrawerPopup>
+          <SheetHeader>
+            <DrawerTitle>{title}</DrawerTitle>
+          </SheetHeader>
+          <DrawerContent className="pt-2 pb-6">
+            <ListGroup>
+              {rows.map((row) => (
+                <ListRowButton chevron={false} key={row.id} onClick={() => setEditing(row)}>
+                  <ListRowContent>
+                    <ListRowTitle>{row.label}</ListRowTitle>
+                    <ListRowDescription className="line-clamp-2">
+                      {row.said ??
+                        t({
+                          description: "Under something a company may say or leave out.",
+                          message: "If you have it",
+                        })}
+                    </ListRowDescription>
+                  </ListRowContent>
+                  <PencilIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground size-4 shrink-0 self-center"
+                  />
+                </ListRowButton>
+              ))}
+            </ListGroup>
+          </DrawerContent>
+        </DrawerPopup>
+      </Drawer>
+      {editing && <PartSheet onClose={() => setEditing(null)} row={editing} {...ofPart} />}
+    </>
   );
 }

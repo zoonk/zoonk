@@ -54,6 +54,9 @@ function LawLine({ line: { detail, href, number, title }, note }: { line: Line; 
   );
 }
 
+/** Where a law's page has the lessons of its course. */
+export const LESSONS_ID = "lessons";
+
 function useLawTitle(): (card: LawCard) => string {
   const t = useExtracted();
 
@@ -144,7 +147,7 @@ function CourseLines({
   const lines = useCourseLines({ asks, card, company, lessons, place });
 
   return (
-    <PageSection>
+    <PageSection className="scroll-mt-20" id={LESSONS_ID}>
       <PageSectionHeader>
         <PageSectionTitle>{title(card)}</PageSectionTitle>
         {action}
@@ -318,5 +321,39 @@ export function LawLines({
         recordHref={recordFor && getRequirementPath(company, recordFor, "/taught")}
       />
     </>
+  );
+}
+
+/** What it asks of the company itself, to be read before there's a training to tick it on. */
+export function CompanyLines({
+  askIds,
+  card,
+  place,
+}: {
+  askIds: readonly string[];
+  card: LawCard;
+  place: Place;
+}) {
+  const t = useExtracted();
+  const toLine = usePlainLine(card, place);
+  const asks = card.asks.filter(({ by, id }) => by === "company" && askIds.includes(id));
+
+  return (
+    asks.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>
+          {t({
+            description:
+              "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
+            message: "Your part",
+          })}
+        </PageSectionTitle>
+        <ListGroup>
+          {asks.map((ask) => (
+            <LawLine key={ask.id} line={toLine(ask)} />
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
   );
 }

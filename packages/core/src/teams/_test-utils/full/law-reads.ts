@@ -152,7 +152,7 @@ const theirOwn = inOwnWorld({
 });
 
 /** From before the company used Zoonk, so no training of its own. */
-async function keepByName({ db, people }: TeamsWorld): Promise<void> {
+export async function keepByName({ db, people }: TeamsWorld): Promise<void> {
   await db
     .insert(tables.teamsProofs)
     .values({

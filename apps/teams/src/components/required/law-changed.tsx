@@ -1,3 +1,5 @@
+"use client";
+
 import { readWords } from "@/lib/read-words";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type seeLawChange } from "@zoonk/core/teams/required/law-changes";
@@ -10,12 +12,13 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { BellIcon, type LucideIcon, PenLineIcon, RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { Duties } from "./duties";
+import { DutyRows } from "./duties";
 import { OfficialPages } from "./official-pages";
 import { TellChange } from "./tell-change";
 
@@ -130,18 +133,35 @@ export function LawChanged({
   company: string;
   trainingId: string;
 }) {
+  const t = useExtracted();
+  const today = useIsoToday();
   const card = findLawCard(change.cardId);
+  const duties = change.changes.flatMap((one) => one.duties);
 
   return (
     card && (
       <>
-        <Duties
-          card={card}
-          company={company}
-          duties={change.changes.flatMap(({ duties }) => duties)}
-          textIds={change.textIds}
-          trainingId={trainingId}
-        />
+        {duties.length > 0 && (
+          <PageSection>
+            <PageSectionTitle>
+              {t({
+                description:
+                  "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
+                message: "Your part",
+              })}
+            </PageSectionTitle>
+            <ListGroup>
+              <DutyRows
+                card={card}
+                company={company}
+                duties={duties}
+                textIds={change.textIds}
+                today={today}
+                trainingId={trainingId}
+              />
+            </ListGroup>
+          </PageSection>
+        )}
         <OurLines change={change} />
         <OfficialPages card={card} />
         {change.hasNews && (

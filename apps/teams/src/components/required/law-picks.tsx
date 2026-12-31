@@ -3,6 +3,7 @@
 import { FactSheet } from "@/components/company/fact-sheet";
 import { PlaceFields, WorkSheet } from "@/components/company/fact-sheets";
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
+import { SettleCard } from "@/components/look/settle-card";
 import { useChange } from "@/components/use-change";
 import { changeCompanyAction } from "@/lib/actions/company-actions";
 import { getRegionName, listRegions } from "@/lib/regions";
@@ -10,8 +11,8 @@ import { getLawsPath } from "@/lib/required-paths";
 import { type Activity } from "@zoonk/core/requirements/requirement-contract";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { CHOICE_CHIP_CLASS, PICKED_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LucideIcon, MapPinIcon, PlusIcon } from "lucide-react";
@@ -172,7 +173,6 @@ export function AskState({
 
   return (
     <form
-      className="flex w-full max-w-sm flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -183,11 +183,13 @@ export function AskState({
         }
       }}
     >
-      <h2 className="text-lg font-semibold tracking-[-0.01em] text-balance">{label}</h2>
-      <div className="flex gap-2">
+      <SettleCard
+        picture={<MapPinIcon aria-hidden="true" className="size-6 shrink-0" />}
+        title={label}
+      >
         <NativeSelect
           aria-label={label}
-          className="flex-1"
+          className="min-w-40 flex-1"
           onChange={(event) => setRegion(event.target.value)}
           value={region}
         >
@@ -198,10 +200,10 @@ export function AskState({
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <Button busy={pending} disabled={region === ""} size="lg" type="submit">
+        <EnterButton busy={pending} disabled={region === ""} size="lg" type="submit">
           {t("Show")}
-        </Button>
-      </div>
+        </EnterButton>
+      </SettleCard>
     </form>
   );
 }

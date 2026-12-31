@@ -52,7 +52,9 @@ function toText(value: string[] | string | undefined): string | undefined {
 function Tools({ company, search, total }: { company: string; search?: string; total: number }) {
   return total > 1 || search ? (
     <div className="flex items-center gap-3">
-      {(total > FEW || search) && <PeopleSearch company={company} search={search ?? ""} />}
+      {(total > FEW || search) && (
+        <PeopleSearch path={getCompanyPath(company, "/people")} search={search ?? ""} />
+      )}
       {total > 1 && <PickButton />}
     </div>
   ) : null;

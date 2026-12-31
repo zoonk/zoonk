@@ -90,7 +90,7 @@ describe("a course", () => {
         })),
       );
 
-    const [{ next, trainings }, course, everybody, done] = await Promise.all([
+    const [{ trainings }, course, everybody, done] = await Promise.all([
       get(world, { capability: listRequired }),
       get(world, { capability: seeProgress, sent: { trainingId } }),
       get(world, { capability: listProgress, sent: { trainingId } }),
@@ -108,6 +108,6 @@ describe("a course", () => {
     expect(course.done + course.started + course.notYet).toBe(course.people);
     expect(everybody.people).toHaveLength(course.people);
     expect(done.people.map(({ name }) => name)).toStrictEqual(["Nina Park", "Noah Fischer"]);
-    expect(next).toStrictEqual({ day: "2026-04-10", isLate: true, people: course.people - 2 });
+    expect(row?.nextOn).toBe("2026-04-10");
   });
 });

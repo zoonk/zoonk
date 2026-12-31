@@ -10,8 +10,22 @@ import { type ToldClaim } from "./use-told";
 type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: unknown };
 type Row = { isRead: boolean; name: string; told: readonly ToldClaim[]; unread?: string };
 
+export type LawRule = Pick<Named, "id" | "name" | "told">;
+
 /** What an owner always hears of, also when the law says nothing. The rest is there once the law says it. */
-type Named = Row & { isAlways: boolean; isDate: boolean };
+type Named = Row & { id: RuleId; isAlways: boolean; isDate: boolean };
+
+export type RuleId =
+  | "again"
+  | "before"
+  | "cost"
+  | "first"
+  | "holds"
+  | "keepFor"
+  | "keeps"
+  | "lasts"
+  | "online"
+  | "starts";
 
 export function pickClauses<One>(claim: readonly One[], places: readonly number[]): One[] {
   return places.flatMap((place) => claim[place] ?? []);
@@ -19,6 +33,7 @@ export function pickClauses<One>(claim: readonly One[], places: readonly number[
 
 function toRow<One extends Clause>({
   clauses,
+  id,
   isAlways = false,
   isDate = false,
   name,
@@ -26,6 +41,7 @@ function toRow<One extends Clause>({
   unread,
 }: {
   clauses: One[];
+  id: RuleId;
   isAlways?: boolean;
   isDate?: boolean;
   name: string;
@@ -42,6 +58,7 @@ function toRow<One extends Clause>({
       : clauses;
 
   return {
+    id,
     isAlways: isAlways || said.length > 0,
     isDate: isDate && said.length > 0,
     isRead: clauses.every(({ kind }) => kind !== "notRead") || said.length > 0,
@@ -74,6 +91,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
             rows: [
               toRow({
                 clauses: pickClauses(group.first, rule.first),
+                id: "first",
                 isAlways: true,
                 isDate: true,
                 name: t({
@@ -84,6 +102,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
               }),
               toRow({
                 clauses: pickClauses(group.again, rule.again),
+                id: "again",
                 isAlways: true,
                 isDate: true,
                 name: t({
@@ -94,6 +113,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
               }),
               toRow({
                 clauses: pickClauses(group.holds, rule.holds),
+                id: "holds",
                 name: t({
                   description: "Beside until when the certificate of a training is good.",
                   message: "Certificate",
@@ -107,6 +127,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
               }),
               toRow({
                 clauses: pickClauses(group.starts, rule.starts),
+                id: "starts",
                 name: t({
                   description:
                     "Over what brings a training back before its time, such as a new machine or a mistake somebody saw.",
@@ -121,6 +142,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
               }),
               toRow({
                 clauses: pickClauses(group.lasts, rule.lasts),
+                id: "lasts",
                 name: t({
                   description: "How long a training a law asks for takes.",
                   message: "How long",
@@ -142,6 +164,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   const all = [
     toRow({
       clauses: pickClauses(card.before, rules.before),
+      id: "before",
       name: t({
         description: "Over what a company needs before it gives a training a law asks for.",
         message: "First",
@@ -154,6 +177,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
     }),
     toRow({
       clauses: pickClauses(card.proof.keeps, rules.keeps),
+      id: "keeps",
       isAlways: true,
       name: t({
         description: "Over the papers and records a law wants a company to keep of a training.",
@@ -163,6 +187,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
     }),
     toRow({
       clauses: pickClauses(card.proof.keepFor, rules.keepFor),
+      id: "keepFor",
       name: t({
         description: "For how long a law wants the record of a training kept.",
         message: "Kept",
@@ -175,6 +200,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
     }),
     toRow({
       clauses: pickClauses(card.online, rules.online),
+      id: "online",
       name: t({
         description: "Whether a training a law asks for can be given on a screen.",
         message: "On a screen",
@@ -187,6 +213,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
     }),
     toRow({
       clauses: pickClauses(card.cost, rules.cost),
+      id: "cost",
       name: t({
         description: "Over what a company risks when it doesn't give a training a law asks for.",
         message: "Without it",
@@ -211,30 +238,28 @@ function listDifferent(rows: readonly Named[], others: readonly Named[]): Named[
   );
 }
 
-function RuleRows({ rows }: { rows: readonly Named[] }) {
+function RuleRows({ rows }: { rows: readonly LawRule[] }) {
   return (
     <dl className="flex flex-col gap-3.5 text-sm">
-      {rows
-        .filter(({ isAlways }) => isAlways)
-        .map(({ name, told }) => (
-          <div className="flex flex-col gap-0.5" key={name}>
-            <dt className="text-muted-foreground">{name}</dt>
-            {told.map(({ condition, text }, index) => (
-              <dd className="font-medium" key={`${condition}${text}`}>
-                {condition && condition !== told[index - 1]?.condition && (
-                  <span className="text-muted-foreground block">{condition}</span>
-                )}
-                <span className="block first-letter:uppercase">{text}</span>
-              </dd>
-            ))}
-          </div>
-        ))}
+      {rows.map(({ name, told }) => (
+        <div className="flex flex-col gap-0.5" key={name}>
+          <dt className="text-muted-foreground">{name}</dt>
+          {told.map(({ condition, text }, index) => (
+            <dd className="font-medium" key={`${condition}${text}`}>
+              {condition && condition !== told[index - 1]?.condition && (
+                <span className="text-muted-foreground block">{condition}</span>
+              )}
+              <span className="block first-letter:uppercase">{text}</span>
+            </dd>
+          ))}
+        </div>
+      ))}
     </dl>
   );
 }
 
-/** Who, by when and what to keep. People with dates of their own have rows of their own. */
-export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules }) {
+/** What a law says in one place, and what of it we haven't read. People with dates of their own have rows of their own. */
+export function useLawRules({ card, rules }: { card: LawCard; rules: LawRules }) {
   const t = useExtracted();
   const format = useFormatter();
   const { all, groups } = useRows({ card, rules });
@@ -266,9 +291,24 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
       .filter(({ rows }) => rows.some(({ isAlways }) => isAlways)),
   ];
 
+  return {
+    all: all.filter(({ isAlways }) => isAlways),
+    groups: shown.map((group) => ({
+      ...group,
+      rows: group.rows.filter(({ isAlways }) => isAlways),
+    })),
+    notRead: notRead.length > 0 ? format.list(notRead) : null,
+  };
+}
+
+/** Who, by when and what to keep. */
+export function LawRuleList(law: Parameters<typeof useLawRules>[0]) {
+  const t = useExtracted();
+  const { all, groups, notRead } = useLawRules(law);
+
   return (
     <div className="flex flex-col gap-6">
-      {shown.map(({ id, place, rows, who }) => (
+      {groups.map(({ id, place, rows, who }) => (
         <section className="flex flex-col gap-3" key={id}>
           <h3 className="font-semibold text-balance">
             {place && (
@@ -280,13 +320,13 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
         </section>
       ))}
       <RuleRows rows={all} />
-      {notRead.length > 0 && (
+      {notRead && (
         <p className="text-muted-foreground text-sm">
           {t({
             description:
               "Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.",
             message: "We haven’t read yet: {list}.",
-            values: { list: format.list(notRead) },
+            values: { list: notRead },
           })}
         </p>
       )}

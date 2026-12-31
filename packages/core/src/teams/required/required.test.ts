@@ -571,10 +571,9 @@ describe("a day in the room", () => {
       world.db.query.teamsProofs.findFirst({ where: { workId } }),
     ).resolves.toMatchObject({ fileUrl: sheet });
 
-    const { given, next, trainings } = await get(world, { capability: listRequired });
+    const { given, trainings } = await get(world, { capability: listRequired });
 
     expect(given).toStrictEqual({ all: 2, done: 1 });
-    expect(next).toStrictEqual({ day: null, isLate: false, people: 1 });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({
       all: 2,
@@ -650,8 +649,6 @@ describe("a day in the room", () => {
         { excused: { until: "2099-01-01", why: "Took it at Lakeside" }, name: person?.name },
       ],
     });
-
-    await expect(get(world, { capability: listRequired })).resolves.toMatchObject({ next: null });
   });
 });
 
