@@ -1,0 +1,234 @@
+import { type LineRange, readFenceInfo } from "@zoonk/utils/code-fence";
+import { findLanguage } from "../../library/activities/programs/program-languages";
+import { toCodeLines } from "./_utils/code-lines";
+import {
+  type BlockKind,
+  type Material,
+  type MaterialBlock,
+  type MaterialPage,
+  type MaterialPiece,
+} from "./material-contract";
+
+/** Indented as far as the list it's in, which a page's Markdown can nest deep. */
+const OPENING = /^(?<indent>\s*)(?<fence>`{3,}(?=[^`]*$)|~{3,})(?<info>.*)$/u;
+const HEADING = /^(?<marks>#{1,6})\s+(?<words>.+)$/u;
+const OPTIONAL = /\b(?:advanced|bonus|extra credit|go(?:ing)? further|optional|stretch)\b/iu;
+const SAYS_OUTPUT = /\b(?:expect(?:ed)?|logs?|output|prints?|returns?|see|shows?)\b/iu;
+const FILE_NAME = /^(?!https?:)[^\s:]*(?:\/|\.)[^\s:]*$|^(?:Dockerfile|Makefile|Procfile)$/u;
+/** Said in the line that leads to a block: "Update `src/app.ts`:". One without a folder is often just talked about. */
+const SAID_FILE = /`(?<file>[^`\s]*\/[^`\s]*\.[a-z]{1,8})`/giu;
+/** What a title adds after the file: `.env.local (for local override)`. */
+const ASIDE = /\s+\(.*\)$/u;
+const PLAIN: ReadonlySet<string> = new Set(["", "log", "output", "plaintext", "text", "txt"]);
+const SHELLS: ReadonlySet<string> = new Set(["cmd", "powershell", "ps1", "terminal", "zsh"]);
+const EXTENSION = /(?<!\.env)\.(?<extension>[a-z]{1,8})$/iu;
+/** How a line someone types starts, for a block that doesn't say what it is. */
+const TYPED =
+  /^\s*(?:sudo )?(?:brew|bun|bunx|cargo|cd|composer|curl|deno|docker|gem|git|go|kubectl|mkdir|node|npm|npx|pip3?|pnpm|python3?|uv|uvx|wget|yarn) \S/u;
+
+const PROMPT = /^\s*\$ /u;
+
+type Fence = { code: string; end: number; language: string; marked: LineRange[]; title: string };
+
+function isClosing(line: string, fence: string): boolean {
+  const text = line.trim();
+  return text.length >= fence.length && text === fence.charAt(0).repeat(text.length);
+}
+
+function findClosing(lines: readonly string[], { fence, from }: { fence: string; from: number }) {
+  for (let index = from; index < lines.length; index += 1) {
+    if (isClosing(lines[index] ?? "", fence)) {
+      return index;
+    }
+  }
+
+  return lines.length;
+}
+
+function unindent(line: string, indent: string): string {
+  const depth = line.length - line.trimStart().length;
+  return line.slice(Math.min(indent.length, depth));
+}
+
+function readFence(lines: readonly string[], index: number): Fence | null {
+  const { fence, indent = "", info = "" } = OPENING.exec(lines[index] ?? "")?.groups ?? {};
+
+  if (!fence) {
+    return null;
+  }
+
+  const close = findClosing(lines, { fence, from: index + 1 });
+  const { language, marked = [], title = "" } = readFenceInfo(info);
+
+  return {
+    code: lines
+      .slice(index + 1, close)
+      .map((line) => unindent(line, indent))
+      .join("\n"),
+    end: close + 1,
+    language: language ?? "",
+    marked,
+    title,
+  };
+}
+
+const isShell = (language: string) =>
+  SHELLS.has(language) || findLanguage(language)?.name === "Bash" || language === "console";
+
+function findSaidFile(words: string): string {
+  const line = words.trim().split("\n").at(-1) ?? "";
+  const [said, another] = [...line.matchAll(SAID_FILE)];
+  return line.endsWith(":") && said && !another ? (said.groups?.file ?? "") : "";
+}
+
+type Before = { kind: BlockKind | null; words: string };
+
+function isTyped(code: string): boolean {
+  const lines = toCodeLines(code).filter((line) => !line.trimStart().startsWith("#"));
+  return lines.length > 0 && lines.every((line) => TYPED.test(line));
+}
+
+function toKind(
+  { code, language, name }: { code: string; language: string; name: string },
+  before: Before,
+): BlockKind {
+  if (name) {
+    return "file";
+  }
+
+  if (isShell(language) || (PLAIN.has(language) && isTyped(code))) {
+    return "commands";
+  }
+
+  if (!PLAIN.has(language)) {
+    return "file";
+  }
+
+  const lastLine = before.words.trim().split("\n").at(-1) ?? "";
+  const isUnderCommands = before.kind === "commands" && before.words.trim() === "";
+  return isUnderCommands || SAYS_OUTPUT.test(lastLine) ? "output" : "text";
+}
+
+/** Pages often name a file and not its language, which its name says. */
+function toLanguage(language: string, name: string): string {
+  return PLAIN.has(language)
+    ? (EXTENSION.exec(name)?.groups?.extension?.toLowerCase() ?? language)
+    : language;
+}
+
+type Found = Omit<MaterialBlock, "number">;
+
+/** `$ npm test` over what it prints is a command and an output, and nobody types the `$`. */
+function splitSession(block: Found): Found[] {
+  const lines = block.code.split("\n");
+
+  if (block.kind !== "commands" || !lines.some((line) => PROMPT.test(line))) {
+    return [block];
+  }
+
+  const typed = lines.filter((line) => PROMPT.test(line));
+  const printed = lines.filter((line) => !PROMPT.test(line));
+  const commands = typed.map((line) => line.replace(PROMPT, "")).join("\n");
+  const output = printed.join("\n").trim();
+
+  return [
+    { ...block, code: commands, marked: [] },
+    ...(output ? [{ ...block, code: output, kind: "output" as const, marked: [] }] : []),
+  ];
+}
+
+type Heading = { depth: number; words: string };
+
+function enterHeading(path: readonly Heading[], line: string): Heading[] | null {
+  const { marks, words } = HEADING.exec(line)?.groups ?? {};
+
+  return marks && words
+    ? [...path.filter(({ depth }) => depth < marks.length), { depth: marks.length, words }]
+    : null;
+}
+
+type Read = { block: Found } | { words: string };
+
+function toBlocks(
+  { code, language, marked, title }: Fence,
+  { isOptional, ...before }: Before & { isOptional: boolean },
+): Found[] {
+  const file = title.replace(ASIDE, "");
+  const titled = FILE_NAME.test(file) ? file : "";
+  const guess = toKind({ code, language, name: titled }, before);
+  const said = guess === "file" || guess === "text" ? findSaidFile(before.words) : "";
+  const name = titled || said;
+
+  return splitSession({
+    code,
+    isOptional,
+    kind: name ? "file" : guess,
+    language: toLanguage(language, name),
+    marked,
+    name,
+  });
+}
+
+function readPieces(text: string): Read[] {
+  const lines = text.split(/\r?\n/u);
+  const pieces: Read[] = [];
+  let said: string[] = [];
+  let path: Heading[] = [];
+  let kind: BlockKind | null = null;
+  let index = 0;
+
+  const endWords = () => {
+    const words = said.join("\n").trim();
+    said = [];
+    pieces.push(...(words ? [{ words }] : []));
+  };
+
+  while (index < lines.length) {
+    const line = lines[index] ?? "";
+    const fence = readFence(lines, index);
+
+    if (fence) {
+      const isOptional = path.some((heading) => OPTIONAL.test(heading.words));
+
+      const found: Found[] = fence.code.trim()
+        ? toBlocks(fence, { isOptional, kind, words: said.join("\n") })
+        : [];
+
+      endWords();
+      pieces.push(...found.map((block) => ({ block })));
+      kind = found.at(-1)?.kind ?? kind;
+      index = fence.end;
+    } else {
+      path = enterHeading(path, line) ?? path;
+      said.push(line);
+      index += 1;
+    }
+  }
+
+  endWords();
+  return pieces;
+}
+
+/** What a lesson is written from: every block of its pages with a number of its own, in order. */
+export function readMaterial(
+  pages: readonly Pick<MaterialPage, "text" | "title" | "url">[],
+): Material {
+  const blocks: MaterialBlock[] = [];
+
+  return {
+    blocks,
+    pages: pages.map(({ text, title, url }) => ({
+      pieces: readPieces(text).map((piece): MaterialPiece => {
+        if ("words" in piece) {
+          return piece;
+        }
+
+        const number = blocks.length + 1;
+        blocks.push({ ...piece.block, number });
+        return { block: number };
+      }),
+      title,
+      url,
+    })),
+  };
+}
