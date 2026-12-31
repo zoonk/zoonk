@@ -9,8 +9,8 @@ import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   claimLessonIconsStep,
   drawLessonIconStep,
-  failLessonIconStep,
   pickLessonIconsStep,
+  releaseLessonIconStep,
 } from "./steps/lesson-marks-steps";
 
 async function drawIcon({
@@ -21,12 +21,11 @@ async function drawIcon({
   claim: IconClaim;
 }): Promise<{ iconId: string | null; name: string }> {
   try {
-    await drawLessonIconStep({ analytics, iconId, need });
-    return { iconId, name: need.name };
+    const isDrawn = await drawLessonIconStep({ analytics, iconId, need });
+    return { iconId: isDrawn ? iconId : null, name: need.name };
   } catch (error) {
-    // A failed name is never drawn again, so what asked for it goes without an icon.
     await Promise.all([
-      failLessonIconStep(iconId),
+      releaseLessonIconStep(iconId),
       reportFromWorkflow("Drawing a lesson icon failed", { error }),
     ]);
 
