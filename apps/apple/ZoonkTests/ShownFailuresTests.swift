@@ -111,7 +111,7 @@ final class ShownFailuresTests: XCTestCase {
     XCTAssertEqual(
       refuse(
         "Unable to verify webcredentials association of T.com.zoonk with domain api.zoonk.com. Please try again in a few seconds."
-      )?.reason, PasskeyRefusal.unverified)
+      )?.reason, "Unable to verify webcredentials association")
     XCTAssertEqual(refuse("ana@example.com has no passkey")?.reason, "unrecognized")
     XCTAssertNil(refuse(nil)?.reason)
   }

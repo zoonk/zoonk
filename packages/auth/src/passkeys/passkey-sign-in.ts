@@ -1,5 +1,7 @@
 import { browserSupportsWebAuthnAutofill, startAuthentication } from "@simplewebauthn/browser";
 import { safeAsync } from "@zoonk/utils/error";
+import { getString } from "@zoonk/utils/json";
+import { reportFailure } from "@zoonk/utils/logger";
 import { createAuthClient } from "better-auth/client";
 import { InferServerPlugin as inferServerPlugin } from "better-auth/client/plugins";
 import { type auth } from "../auth";
@@ -14,9 +16,18 @@ const client = createAuthClient({
 
 /**
  * `failed`: we couldn't check the passkey they picked. `gone`: it was deleted from their account.
- * `unavailable`: they were never asked for one.
+ * `refused`: the browser or the device wouldn't ask for one. `unavailable`: they were never asked.
  */
-export type PasskeySignIn = "cancelled" | "failed" | "gone" | "signedIn" | "unavailable";
+export type PasskeySignIn =
+  | "cancelled"
+  | "failed"
+  | "gone"
+  | "refused"
+  | "signedIn"
+  | "unavailable";
+
+/** Closing the prompt, leaving it too long or starting another is how a person says no. */
+const DECLINED = new Set(["AbortError", "NotAllowedError"]);
 
 type Attempt = { options: Parameters<typeof startAuthentication>[0]["optionsJSON"]; token: string };
 
@@ -78,13 +89,19 @@ export async function signInWithPasskey({
 
   const { options, token } = attempt;
 
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Closing the prompt, or starting another, is how a person says no.
-  const { data: response } = await safeAsync(() =>
+  const { data: response, error: refusal } = await safeAsync(() =>
     startAuthentication({ optionsJSON: options, useBrowserAutofill: autofill }),
   );
 
   if (!response) {
-    return "cancelled";
+    const cause = getString(refusal, "name") ?? "unknown";
+
+    if (autofill || DECLINED.has(cause)) {
+      return "cancelled";
+    }
+
+    reportFailure("Passkey login refused", { key: cause });
+    return "refused";
   }
 
   page.attempt = null;
