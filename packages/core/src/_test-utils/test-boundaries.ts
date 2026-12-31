@@ -159,6 +159,7 @@ export const boundaries = {
     isGptLiveSessionOn: vi.fn(),
     recordGptLiveUsage: vi.fn(),
   },
+  "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-sideband": { listenToGptLiveSession: vi.fn() },
   "@zoonk/ai/tasks/material/answer-from-material": { answerFromMaterial: vi.fn() },
   "@zoonk/ai/tasks/material/cite-material": { citeMaterial: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-extraction": { extractMemoryFacts: vi.fn() },

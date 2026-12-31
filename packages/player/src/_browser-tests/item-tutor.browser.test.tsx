@@ -139,7 +139,7 @@ function IdeaScreens() {
 }
 
 describe("the buddy beside a run of questions", () => {
-  it("shows its whole face at the end of a phone's bottom bar", async () => {
+  it("shows its whole mark at the end of a phone's bottom bar", async () => {
     stubTutorApi({});
     const { innerHeight, innerWidth } = globalThis;
     onTestFinished(() => page.viewport(innerWidth, innerHeight));
@@ -162,9 +162,9 @@ describe("the buddy beside a run of questions", () => {
 
     await expect.element(button).toBeVisible();
 
-    const face = button.element().querySelector("svg")?.getBoundingClientRect();
+    const mark = button.element().querySelector("svg")?.getBoundingClientRect();
 
-    expect(face?.width).toBeGreaterThanOrEqual(24);
+    expect(mark?.width).toBeGreaterThanOrEqual(16);
   });
 
   it("keeps the passage in place while asking about it with a tablet keyboard", async () => {
