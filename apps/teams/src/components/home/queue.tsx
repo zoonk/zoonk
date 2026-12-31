@@ -80,6 +80,7 @@ export function Queue({
   const others = settled ? waiting : waiting.filter((item) => item !== cover);
   const shown = isOpen ? others : others.slice(0, MOST_CARDS);
   const more = others.length - shown.length;
+  const cards = [...shown, ...finished.slice(0, Math.max(0, MOST_CARDS - shown.length))];
 
   const settle = (words: string) => cover && setSettled({ item: cover, words });
 
@@ -117,12 +118,9 @@ export function Queue({
             </CoverFrame>
           </QueueContext>
         )}
-        {shown.length + finished.length > 0 && (
-          <PictureCards>
-            {shown.map((item) => (
-              <Card item={item} key={item.key} onPick={() => pick(item.key)} />
-            ))}
-            {finished.slice(0, Math.max(0, MOST_CARDS - shown.length)).map((item) => (
+        {cards.length > 0 && (
+          <PictureCards beside={cards.length < MOST_CARDS ? cards.length : undefined}>
+            {cards.map((item) => (
               <Card item={item} key={item.key} onPick={() => pick(item.key)} />
             ))}
           </PictureCards>

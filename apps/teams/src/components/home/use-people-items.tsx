@@ -172,9 +172,9 @@ export function useNewPersonItem({ company, ground, today }: OnHome) {
           })
         : t({
             description:
-              "Under something somebody does for a new person at work, such as “Coffee together”. {name} is the new person.",
-            message: "For {name}, who’s new",
-            values: { name },
+              "Under something somebody does with a new person at work, such as “Coffee together”, or for them, such as “Order a headset”. {name} is the new person.",
+            message: "{isWith, select, yes {With {name}, who’s new} other {For {name}, who’s new}}",
+            values: { isWith: kind === "do" ? "no" : "yes", name },
           }),
       mark: name,
       title,

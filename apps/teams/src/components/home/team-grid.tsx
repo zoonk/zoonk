@@ -42,20 +42,24 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
     />
   );
 
-  const name = <span className="sr-only">{title}</span>;
+  const name = (
+    <span className="text-muted-foreground line-clamp-2 text-xs font-medium text-balance wrap-break-word max-lg:sr-only">
+      {title}
+    </span>
+  );
 
   return (
-    <th className="px-1 pb-3 font-normal" scope="col">
+    <th className="px-2 pb-3 align-top font-normal lg:w-32" scope="col">
       {kind === "training" ? (
         <LearnLink
-          className="focus-visible:ring-ring/50 inline-flex rounded-lg outline-none focus-visible:ring-[3px]"
+          className="focus-visible:ring-ring/50 flex flex-col items-center gap-2 rounded-lg outline-none focus-visible:ring-[3px]"
           href={getTrainingPath(company, id)}
         >
           {art}
           {name}
         </LearnLink>
       ) : (
-        <span className="inline-flex" title={title}>
+        <span className="flex flex-col items-center gap-2">
           {art}
           {name}
         </span>
