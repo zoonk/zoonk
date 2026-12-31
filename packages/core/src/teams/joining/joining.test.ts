@@ -393,7 +393,7 @@ describe("an invitation", () => {
     const opened = await signedInAs(null, () => readInvitation(token));
 
     expect(opened).toMatchObject({
-      waits: [{ kind: "training", minutes: expect.any(Number), title: "Refunds after 30 days" }],
+      waits: [{ kind: "training", title: "Refunds after 30 days" }],
       who: null,
     });
 

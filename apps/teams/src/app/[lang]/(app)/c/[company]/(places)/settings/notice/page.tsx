@@ -1,9 +1,7 @@
 import { NoticeSettings } from "@/components/settings/notice-settings";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { WhatTheySee } from "@/components/settings/what-they-see";
-import { CompanyName } from "@/components/steps/company-name";
 import { getNotice } from "@/lib/reads";
-import { Surface } from "@zoonk/learn/_components/surface";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -39,10 +37,7 @@ export default async function NoticePage({ params }: Props) {
             read={read}
             unread={unread}
           >
-            <Surface className="flex flex-col gap-8 p-5 sm:p-8">
-              <CompanyName {...company} />
-              <WhatTheySee companyName={company.name} line={line} />
-            </Surface>
+            <WhatTheySee company={company} line={line} />
           </NoticeSettings>
         );
       }}

@@ -28,7 +28,7 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
       title={t("Who sees what")}
       wide
     >
-      <WhatTheySee askedByLaw={askedByLaw} companyName={company.name} line={line} />
+      <WhatTheySee askedByLaw={askedByLaw} company={company} line={line} />
     </StepPage>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { EmailSeen } from "@/components/join/email-seen";
+import { useEmailSeen } from "@/components/join/use-email-seen";
 import { KnownName } from "@/components/steps/known-name";
 import { enterListedAction, joinByDomainAction } from "@/lib/actions/start-actions";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
@@ -22,6 +22,7 @@ export function AlreadyOpen({
 }: Known & Pick<CompanyStart, "email" | "personName">) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const emailSeen = useEmailSeen();
   const [name, setName] = useState(personName);
 
   return (
@@ -29,6 +30,7 @@ export function AlreadyOpen({
       {...known}
       action={t("Ask to join")}
       disabled={name.trim() === ""}
+      line={(company) => emailSeen({ company, email })}
       onJoin={(address) => joinByDomainAction(address, { locale, name })}
       toTitle={(company) =>
         t({
@@ -38,12 +40,7 @@ export function AlreadyOpen({
         })
       }
     >
-      {(company) => (
-        <>
-          <KnownName accountName={personName} onChange={setName} value={name} />
-          <EmailSeen company={company} email={email} />
-        </>
-      )}
+      <KnownName accountName={personName} onChange={setName} value={name} />
     </KnownCompany>
   );
 }

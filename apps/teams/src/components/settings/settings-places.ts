@@ -21,7 +21,6 @@ type SettingsPlace = {
   path: string;
 };
 
-export const AI_PATH = "/settings/ai";
 export const BILLING_PATH = "/settings/billing";
 export const DATA_PATH = "/settings/data";
 export const HISTORY_PATH = "/settings/history";
@@ -64,7 +63,7 @@ export function useSettingsPlaces(): SettingsPlace[] {
           "Setting: practice calls and chats and our help in a lesson, each on or off, and what they cost.",
         message: "Practice and AI",
       }),
-      path: AI_PATH,
+      path: "/settings/ai",
     },
     {
       icon: SparklesIcon,
