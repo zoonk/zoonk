@@ -1,22 +1,26 @@
 # Engineering posts
 
-An engineering post tells other people who build software something we learned: a trap we fell into, the cause of a strange bug, something we made faster, a way we help agents check their own work, a prompt that fixed a problem. It goes out from the owner's personal accounts, where people come for the tip and don't care about Zoonk. It works when a developer who has never heard of Zoonk understands it on its own and can check their own code the same day.
+An engineering post tells other people who build software a true story with something in it they can use: a trap we fell into, the cause of a strange bug, something we made faster, a way we help agents check their own work, a prompt that fixed a problem. It goes out from the owner's personal accounts, where people stop for a good story, stay for the tip and don't care about Zoonk. A developer who has never heard of Zoonk understands it on its own and can check their own code the same day.
 
 These rules win over the [voice](voice.md), the [platforms](platforms.md) and the AI tells where they differ: technical words instead of everyday ones, no learner example, no link, and arrows between measured values.
 
 ## What it tells
 
-**One find, in at most 400 characters, code included,** in either language. People read it between two other posts, so each line has to earn its place:
+**One find, told as the small true story it was, in at most 400 characters,** code included, in either language. Each line has to make someone want the next one:
 
-1. **What we made better, and by how much.** The first words say what we did and what someone does or waits for when they feel it, then the before and after, then the size it was measured at: "We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs)". Use time when there is one, not a count of what the computer did. When it only shows at a large size, that size's numbers are the ones to give, with "up to". A find with no gain opens with the trap as the reader would meet it: "You can find a missing index with 50 rows in the table".
-2. **The cause,** in a sentence, with the code that shows it.
-3. **The fix,** as code or a step they can copy.
+1. **Open on the strangest true moment,** as someone met it: what a person saw, waited for or couldn't explain. The reader is curious before knowing the cause. When the gain is the surprise, it opens instead: "We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs)".
+2. **Then why, which is the turn of the story.** It's usually two things that were each fine alone, or a precaution that caused the accident.
+3. **Then how it ended:** the fix, as code or a step they can copy, and what it's like now. When we made something better, the post always says by how much, in time when there is one. When it only shows at a large size, give that size's numbers, with "up to".
+
+**Find the story in the raw log, not in the summary.** A pull request says "14.2 → 0.9 s"; the build log, the agent's notes and the conversation hold what someone would repeat: the silent wait, the database that swore the session had 29 days left. Read those before drafting, pick the two to four moments that surprise, and quote them exactly.
+
+**Then say the post in one sentence to someone who builds software.** If it comes out as "they made X faster with a flag", the story isn't in it yet.
 
 A number from a demo page built for the post never stands in for the gain in our app: it goes on a card.
 
-**The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. Someone curious swipes; everyone else already has the tip. The text never describes them; only its code and its number appear in both.
+**The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. Someone curious swipes. The text never describes them; only its code and its number appear in both.
 
-**To shorten a draft, take things out;** don't squeeze the same facts into denser sentences. The gain, the cause and the fix stay. Out go the other results, the special cases, how we found it, the test's setup and any sentence that explains the one before it. When two finds are left, they're two posts.
+**To shorten a draft, take things out;** don't squeeze the same facts into denser sentences. The strange moment, the cause, the fix and the gain stay. Out go the other results, the special cases and any sentence that explains the one before it. When two finds are left, they're two posts.
 
 **It's a tip, not news about the app.** Say "our app" and leave out Zoonk's name, its features and what its learners gain. So nothing waits for a release: a merged fix can be posted today. A feature is the one case that shows the app: let people see it work, then tell what was hard about building it. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
 
@@ -47,13 +51,17 @@ Keep the script beside the pictures, so the next person can run it.
 
 ## The tone
 
-A developer telling another what they found. Something we made faster:
+A developer telling a friend about the odd thing that happened at work. "We made our deploys on Vercel 13 seconds faster with one flag" is a changelog entry. The same find, told:
 
-> We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs).
+> After every release build, our Next.js deploy on Vercel sat there for 14 seconds. The log said nothing.
 >
-> We joined all the previous paragraphs just to get their length: O(n²). Now we keep a running total.
+> Turborepo was packing 396 MB into a cache no build could ever use. With Skew Protection on, the deployment's ID goes into the hash, and it's always a new one. 314 builds, 0 hits.
+>
+> If you use both, your deploy does this too. One flag took us to 0.9 s:
+>
+> turbo run build --cache=local:,remote:
 
-A strange thing we ran into, in each language:
+A mystery, a culprit, an ending, and the reader may have the same problem. In each language:
 
 > Every time we uploaded our Android app, a robot asked our AI to write it a study plan.
 >
@@ -71,8 +79,11 @@ A strange thing we ran into, in each language:
 >
 > Se algum botão do seu app chama IA, veja se o robô do Google também não está apertando.
 
+- **The facts are the funny part, so tell them straight.** Add no joke, wordplay, exclamation or drama, and none of the lines that announce a story ("plot twist", "turns out", "you won't believe"). Forced is worse.
+- **Give each line one thing that happens,** with someone doing it: Turborepo packs, the database swears, the icons catch the taps. An odd detail beats an adjective.
+- **Never improve the story.** The moments, their order, the quotes and the numbers are what the log says. Leave out feelings nobody stated.
+- **End on the last thing that happened,** or on what the reader can check in their own code. No moral.
 - **Use the technical name** when there is one: O(n²), ISR, `React.lazy`, p90. Describing a known thing in everyday words ("measure them", "pages nobody came back to") sounds like an ad for it. Explain only what's ours or what few developers know.
-- **Plain verbs, stated flatly:** "we reduced", "made", "switched from X to Y". No number saved for a punchline, no line about how it felt.
 - **Say "we" for what the team did.** "I" is for what the owner did.
 - **Keep a number honest where it's said:** "up to", the input size, "stretched for the test". The device, the runs and the method go in the card's footer.
 - **Several results of the same kind go on a card,** and the strongest one in the text.

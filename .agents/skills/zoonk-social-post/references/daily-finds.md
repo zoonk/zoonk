@@ -5,7 +5,7 @@ How to go through a day of work and find every [engineering post](engineering-po
 ## Read the day
 
 - **Every pull request merged that day:** its description, then the diff and the discussion of the ones that look promising. A dull title can hide the best story: a `chore` that made builds twice as fast, a `test` that found a strange bug.
-- **The conversations behind them,** when the harness lets you read them: the prompt that worked after others failed, the wrong turn, how an agent tested its own work. A description leaves these out.
+- **The conversations behind them,** when the harness lets you read them: the prompt that worked after others failed, the wrong turn, how an agent tested its own work, what a log or an agent's notes say word for word. A description leaves these out, and [the story is usually in them](engineering-posts.md#what-it-tells).
 - **Changes to instructions, skills, hooks and scripts:** how we work with agents is one of the things people most want to see.
 
 ## What's worth a post
