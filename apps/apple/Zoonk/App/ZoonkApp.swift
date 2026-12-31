@@ -14,6 +14,9 @@ struct ZoonkApp: App {
   #endif
 
   init() {
+    #if targetEnvironment(simulator)
+      limitStackToPhone()
+    #endif
     shownFailures = ErrorReporting.start()
 
     // On its light capsule the system draws the current page white and the others gray, so the
