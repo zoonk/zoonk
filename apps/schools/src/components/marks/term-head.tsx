@@ -132,7 +132,7 @@ export function TermHead({
     );
 
     const [max] = limits;
-    return max && limits.size === 1 ? t("Out of {max}", { max }) : null;
+    return max && limits.size === 1 ? t("Out of {max, number}", { max }) : null;
   };
 
   return (

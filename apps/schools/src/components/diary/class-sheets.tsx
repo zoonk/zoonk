@@ -63,7 +63,7 @@ export async function AttendanceSheet({
             <th scope="col">{t("Students")}</th>
             {DAYS.map((day) => (
               <th className="h-10 w-1/10" key={day} scope="col">
-                <span className="sr-only">{t("Day {day}", { day })}</span>
+                <span className="sr-only">{t("Day {day, number}", { day })}</span>
               </th>
             ))}
           </tr>

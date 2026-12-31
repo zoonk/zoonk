@@ -24,6 +24,7 @@ export function YearBar({
   } = papers;
 
   const allClosed = papers.closedTerms.length === papers.facts.terms.length;
+
   if (!mayClose || (!isClosed && (!allClosed || (toDecide === 0 && waiting > 0)))) {
     return null;
   }

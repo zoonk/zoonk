@@ -245,7 +245,10 @@ export function ReportCards({
       readout={
         students.length > 0 && (
           <span className="text-muted-foreground text-sm tabular-nums">
-            {t("{ready} of {total} ready", { ready: review.ready, total: students.length })}
+            {t("{ready, number} of {total, number} ready", {
+              ready: review.ready,
+              total: students.length,
+            })}
           </span>
         )
       }

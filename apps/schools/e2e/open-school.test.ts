@@ -39,6 +39,7 @@ test("a principal opens a school no list has, brings its people, and takes them 
   await expect(add).toHaveCount(0);
 
   await page.getByRole("button", { name: "They’re learning it" }).click();
+
   await expect(add).toHaveCount(0);
 
   await page
