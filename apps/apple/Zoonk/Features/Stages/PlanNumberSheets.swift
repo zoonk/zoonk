@@ -11,6 +11,8 @@ struct PlanStandingSheet: View {
   /// Closes the sheet, then opens what a row leads to.
   let leave: (AppLink) -> Void
 
+  @State private var showsCalculation = false
+
   var body: some View {
     let preparation = store.standing(goalId: goalID).value?.preparation
     let syllabus = store.syllabus(goalId: goalID).value
@@ -43,7 +45,13 @@ struct PlanStandingSheet: View {
       }
 
       Section {
-        DisclosureGroup {
+        QuietFoldButton(
+          label: Text(
+            "How it’s calculated", tableName: "Plan",
+            comment: "Shows how a plan's number is worked out"),
+          isOpen: $showsCalculation)
+
+        if showsCalculation {
           PreparationParts(
             objective: completed == nil && preparation?.writtenProjection?.combined != nil
               ? preparation?.objectiveScore : nil,
@@ -57,10 +65,6 @@ struct PlanStandingSheet: View {
           }
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-        } label: {
-          Text(
-            "How it’s calculated", tableName: "Plan",
-            comment: "Shows how a plan's number is worked out")
         }
       }
     }
