@@ -127,7 +127,7 @@ describe("a company's lesson on its own product", () => {
           categoryLabel: "Reason",
           chart: "bar",
           kind: "chart",
-          series: [{ name: "Late invoices", values: [62, 38] }],
+          series: [{ name: "Late invoices", values: [61.875, 38.125] }],
           source: "A study of late invoices",
           title: "Why invoices are late",
           unit: "%",
@@ -163,6 +163,7 @@ describe("a company's lesson on its own product", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Most of them forgot." })).toBeVisible();
+    await expect.element(page.getByText("61.875%")).toBeVisible();
     await expect.element(page.getByText("Source: A study of late invoices")).toBeVisible();
     await expect.element(page.getByText("Why invoices are late")).not.toBeInTheDocument();
 

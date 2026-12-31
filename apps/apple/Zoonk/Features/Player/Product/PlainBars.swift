@@ -25,7 +25,7 @@ struct PlainBars: View {
               Text(verbatim: row.0)
                 .frame(maxWidth: .infinity, alignment: .leading)
               Text(
-                verbatim: LessonVisualValue.format(row.1, unit: chart.unit, locale: .appLanguage)
+                verbatim: LessonVisualValue.typed(row.1, unit: chart.unit, locale: .appLanguage)
               )
               .typeWeight(.medium)
               .monospacedDigit()

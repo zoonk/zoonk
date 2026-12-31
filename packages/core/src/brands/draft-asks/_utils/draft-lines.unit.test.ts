@@ -12,7 +12,7 @@ const draft: LessonDraft = {
   productId: null,
   screens: [
     {
-      bars: [bar("By hand", "1,200 h"), bar("With us", "2.5 h")],
+      bars: [bar("By hand", "1,200 h"), bar("With us", "2.5 h"), bar("Next year", "0.004 h")],
       id: crypto.randomUUID(),
       source: "",
       text: "Hours a year",
@@ -27,7 +27,7 @@ describe(toTranslated, () => {
     const texts = listLines(draft).map(({ text }) => text);
 
     expect(toTranslated(draft, { language: "pt", texts }).screens).toMatchObject([
-      { bars: [{ value: "1.200 h" }, { value: "2,5 h" }] },
+      { bars: [{ value: "1.200 h" }, { value: "2,5 h" }, { value: "0,004 h" }] },
     ]);
   });
 });
