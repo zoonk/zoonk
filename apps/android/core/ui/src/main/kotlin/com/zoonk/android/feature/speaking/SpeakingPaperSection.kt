@@ -107,7 +107,12 @@ private fun TaskRow(
         headline = { if (asks == task.name) Text(inLanguage(asks, language)) else Text(asks) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = onClick,
-        leading = { Text(formatNumber(number.toDouble(), currentLocale()), style = MaterialTheme.typography.bodyMedium.withTabularFigures()) },
+        leading = {
+            Text(
+                formatNumber(number.toDouble(), currentLocale()),
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            )
+        },
         leadingIsGlyph = false,
         meta = { Text(taskMinutes(task.minutes.min, task.minutes.max)) },
     )
