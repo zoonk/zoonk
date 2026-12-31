@@ -1771,6 +1771,9 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1781,6 +1784,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
       '@zoonk/i18n':
         specifier: workspace:*
         version: link:../i18n

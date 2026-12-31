@@ -5,6 +5,7 @@ import { isSameDraft } from "@zoonk/core/brands/lesson-drafts/merge-draft";
 import { FieldError } from "@zoonk/ui/components/field";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AddMenu } from "./add-menu";
 import { ClipDrawer } from "./clip-drawer";
 import { CoverField } from "./cover-field";
@@ -253,10 +254,9 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           <CurrentScreen
             maker={maker}
             onEnter={() => {
-              goOn();
-
-              // The next one is drawn by then, so someone types line after line.
-              requestAnimationFrame(() => focusFirstField(box.current));
+              // Drawn at once, so whatever someone types next lands in the next one.
+              flushSync(goOn);
+              focusFirstField(box.current);
             }}
           />
           {screens.length > 0 && !screen && (
