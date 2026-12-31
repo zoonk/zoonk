@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "残りのトピック"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "「学習計画全体」で目標を1つ一時停止するか、サブスクリプションに登録すると、同時にもっと学習できます。"
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "回答済み"
@@ -184,10 +189,6 @@ msgstr "{count, plural, other {正しく分類できた数：{arg1} / {arg2}}}"
 msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, other {記述式の問題が#問未回答です。}}"
-
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "考え中ですか？相棒が別の方法で説明できます。"
 
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
@@ -320,19 +321,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "写真を撮る"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "相棒に質問する"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}：{arg2}（{arg3}）から{arg4}（{arg5}）まで"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "少し難しい問題ですね。相棒に別の説明をしてもらえます。"
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -1410,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "模試を選ぶ"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "「すべてのフェーズ」で1つを一時停止するか、サブスクリプションに登録して同時にもっと学習しましょう。"
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -2008,10 +1995,6 @@ msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "トリックスターに挑戦する"
 
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "アーカイブした目標は「学ぶ」と「すべてのフェーズ」に表示されなくなります。学んだ内容は進捗に残ります。"
-
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
@@ -2161,11 +2144,6 @@ msgstr "次の週へ"
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "登録したウェブサイトでお支払い方法を更新してください。"
-
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "少し難しい問題ですね。{arg1}に別の説明をしてもらえます。"
 
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
@@ -2994,7 +2972,7 @@ msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
 msgstr "ステップ{arg1}（{arg2}番目に配置）：{arg3}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "{arg1}に聞く。{arg2}が別の方法で説明してくれます。"

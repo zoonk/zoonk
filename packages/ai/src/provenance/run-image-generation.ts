@@ -1,6 +1,5 @@
 import { type GenerateImageResult } from "ai";
 import { getModelFamily } from "../_utils/model-family";
-import { type PromptTrainingInput, runUnderPromptTrainingRule } from "../data-protection";
 import { computeCallCostUsd } from "../pricing/call-cost";
 import { sumKnown } from "./combine-task-provenance";
 import { readGatewayMetadata } from "./gateway-metadata";
@@ -45,25 +44,14 @@ function buildImageTaskProvenance({
 
 export async function runImageTaskGeneration<TGeneration extends ImageGeneration>({
   generate,
-  libraryInput,
   requestedModel,
   ...input
-}: TaskGenerationInput &
-  PromptTrainingInput & {
-    generate: (rule: { promptTraining: boolean }) => Promise<TGeneration>;
-    requestedModel: string;
-  }): Promise<{ provenance: TaskProvenance; result: TGeneration }> {
+}: TaskGenerationInput & {
+  generate: () => Promise<TGeneration>;
+  requestedModel: string;
+}): Promise<{ provenance: TaskProvenance; result: TGeneration }> {
   const run = startTaskRun(input);
-
-  const result = await run.attempt(
-    () =>
-      runUnderPromptTrainingRule({
-        contentScope: input.analytics?.contentScope,
-        generate,
-        libraryInput,
-      }),
-    requestedModel,
-  );
+  const result = await run.attempt(generate, requestedModel);
 
   const provenance = await run.finish((details) =>
     buildImageTaskProvenance({ ...details, generation: result, requestedModel }),

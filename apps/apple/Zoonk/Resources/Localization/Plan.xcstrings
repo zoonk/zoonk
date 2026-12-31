@@ -2183,10 +2183,10 @@
     "All" : {
       "comment" : "[stages-filter] All exam subjects"
     },
-    "All stages" : {
-      "comment" : "All stages in a learning goal"
+    "Full plan" : {
+      "comment" : "The page with the learner's whole study plan, every stage from first to last"
     },
-    "Archived goals leave Learn and All stages. What you learned stays in your progress." : {},
+    "Archived goals leave Learn. What you learned stays in your progress." : {},
     "planSkippedLessons" : {
       "comment" : "[skipped-lessons] Opens the lessons a learner's plan leaves out, each with a button that adds it back.",
       "extractionState" : "extracted_with_value",

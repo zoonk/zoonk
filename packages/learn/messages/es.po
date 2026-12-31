@@ -2902,13 +2902,14 @@ msgctxt "AH7TuQ"
 msgid "Nothing to practice in this chapter yet."
 msgstr "Aún no hay nada que practicar en este capítulo."
 
+#. A short label beside a stage's name, and the name of the page it opens: every stage of the learner's plan, where the app's home shows only a few. Never a subscription.
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
 #: src/shell/use-page-names.ts
 #: src/syllabus/subject-screen.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Todas las fases"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Plan completo"
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -9195,9 +9196,9 @@ msgid "You’ve started all the new goals you can"
 msgstr "Ya creaste el máximo de objetivos nuevos"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.vgEt1I"
-msgid "Pause one in All stages to start another."
-msgstr "Pausa un plan en Todas las fases para empezar otro."
+msgctxt "goalErrors.yxFM5T"
+msgid "Pause a goal in its full plan to start another."
+msgstr "Pausa un objetivo en su plan completo para empezar otro."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

@@ -1,24 +1,51 @@
 # Engineering posts
 
-An engineering post tells other people who build software something we learned: a trap we fell into, the cause of a strange bug, something we made faster, a way we help agents check their own work, a prompt that fixed a problem. It goes out from the owner's personal accounts, where people come for the tip and don't care about Zoonk. It works when a developer who has never heard of Zoonk understands it on its own and can check their own code the same day.
+An engineering post tells other people who build software one thing we did or found, in a few plain lines: something we made faster, a trap and its fix, something an AI agent did, a prompt that worked, a feature or a game we're building. It goes out from the owner's personal accounts, where people don't care about Zoonk, so a developer who has never heard of us understands it on its own.
 
 These rules win over the [voice](voice.md), the [platforms](platforms.md) and the AI tells where they differ: technical words instead of everyday ones, no learner example, no link, and arrows between measured values.
 
-## What it tells
+## Find the point first
 
-**One find, in at most 400 characters, code included,** in either language. People read it between two other posts, so each line has to earn its place:
+What happened to us is never the point. Before writing, finish this sentence for a developer who has never heard of us: "This is worth your time because…". The answer is a problem they have too and what solves it, a way of working they can copy, or something they'd like to see exist. To find it, ask why we did the work and what we do differently since. Without an answer there's no post.
 
-1. **What we made better, and by how much.** The first words say what we did and what someone does or waits for when they feel it, then the before and after, then the size it was measured at: "We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs)". Use time when there is one, not a count of what the computer did. When it only shows at a large size, that size's numbers are the ones to give, with "up to". A find with no gain opens with the trap as the reader would meet it: "You can find a missing index with 50 rows in the table".
-2. **The cause,** in a sentence, with the code that shows it.
-3. **The fix,** as code or a step they can copy.
+The same work, as an event and as a point:
 
-A number from a demo page built for the post never stands in for the gain in our app: it goes on a card.
+| What happened to us                                                | Why someone else reads it                                                                           |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| 94% of our Gradle cache entries are never used again after 2 days. | Running many AI agents in parallel keeps filling up our disk. One Gradle setting frees about 22 GB. |
+| An AI agent got bored of our game after 2 minutes.                 | We're using an AI agent to find the boring parts of the game we're building.                        |
+| A mission in our game proves the Earth is round with three sticks. | We're building a space game where you learn random things by playing.                               |
 
-**The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. Someone curious swipes; everyone else already has the tip. The text never describes them; only its code and its number appear in both.
+These have no point for others:
 
-**To shorten a draft, take things out;** don't squeeze the same facts into denser sentences. The gain, the cause and the fix stay. Out go the other results, the special cases, how we found it, the test's setup and any sentence that explains the one before it. When two finds are left, they're two posts.
+- what most developers already do or know, such as giving small icons a bigger tap area
+- our own trouble ("our build ran for an hour until CI gave up"), or a bug that's really a library's
 
-**It's a tip, not news about the app.** Say "our app" and leave out Zoonk's name, its features and what its learners gain. So nothing waits for a release: a merged fix can be posted today. A feature is the one case that shows the app: let people see it work, then tell what was hard about building it. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
+## What it says
+
+**The first line is the point,** in one plain sentence, with the context a stranger lacks: what the thing is, that it isn't out yet. When we solved a problem, the problem comes before the fix, as someone would notice it: "the button spun for 25 seconds". When we made something better, it says what, by how much, as one number, and how:
+
+> We made our Next.js builds on Vercel 13 seconds faster with one flag:
+
+**We share, we don't teach.** The post says what helped us, never what others should do or that we know better: "this helps us catch UX problems tests miss", not "use an agent to…".
+
+One part of a product never stands for all of it: say what the product is, then "in one mission, …".
+
+**Then how, in two or three short lines:** what we did, clearly enough to copy, and the one fact that shows it works. An example has to work for someone who hasn't seen the product.
+
+**It ends complete.** The reader knows what came of it: what changed, what we learned or what we do next, as a fact. An example or a slogan isn't an ending.
+
+**It can't be read the wrong way.** When the fix goes against what people are told to do, say so in so many words, and say why it was right here. First make sure it was: a fix we may still undo waits.
+
+**Between 200 and 280 characters, code aside,** in both languages. The [script](#where-it-goes) refuses more, or 400 with the code. Take out each sentence in turn and drop it if the post still works, never the point or the ending. These always go:
+
+- what only we care about: the times in a log, the names of keys and screens, how long it took us to understand
+- a value that isn't the point, the other results, the special cases
+- a sentence that explains the one before it, a teaser
+
+**The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. The text never describes them; only its code and its number appear in both. A number from a demo page built for the post never stands in for the gain in our app: it goes on a card.
+
+**Say "our app"** and leave out Zoonk's name and what its learners gain. So nothing waits for a release: a merged fix can be posted today. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
 
 ## Where it goes
 
@@ -29,7 +56,7 @@ A number from a demo page built for the post never stands in for the gain in our
   - A small change on a screen: screenshots, before and after when there is a before, cropped to the part that matters.
   - A number: a chart from the [card tool](../../zoonk-video/references/numbers-cards.md).
   - A cause, a fix, a check or a prompt: a code card from the same tool.
-- **Code goes in the text too,** with an empty line around a snippet. X shows no code formatting, so there it's set in Unicode's monospace letters (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜): write the draft with Markdown backticks, inline code included, and `node .agents/skills/zoonk-social-post/x-code.mjs <draft>` prints the post, or says how far over the limit it is. Those letters don't run when pasted and a screen reader may skip them, so every snippet is also in a picture, with the plain code in its alt text. On Threads code stays plain: `--plain` checks the length and prints the draft without its backticks.
+- **Code goes in the text too,** with an empty line around a snippet. X shows no code formatting, so there it's set in Unicode's monospace letters (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜): write the draft with Markdown backticks, a snippet in a fenced block, and `node .agents/skills/zoonk-social-post/x-code.mjs <draft>` prints the post, or says how far over the limit it is. Those letters don't run when pasted and a screen reader may skip them, so every snippet is also in a picture, with the plain code in its alt text. On Threads code stays plain: `--plain` checks the length and prints the draft without its backticks.
 - **No link in the text,** to the repository, the pull request or zoonk.com. The pictures carry zoonk.com beside the logo.
 
 ## Prove it before you write it
@@ -47,36 +74,27 @@ Keep the script beside the pictures, so the next person can run it.
 
 ## The tone
 
-A developer telling another what they found. Something we made faster:
+The way you'd tell a colleague at the next desk:
 
-> We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs).
+> We're using an AI agent to find the boring parts of the game we're building.
 >
-> We joined all the previous paragraphs just to get their length: O(n²). Now we keep a running total.
+> It writes down every moment it doesn't know what to do next: 6 in 27 minutes, mostly in places with nothing to do.
+>
+> Our tests only check if the game works, so this helps us catch UX problems they miss.
 
-A strange thing we ran into, in each language:
-
-> Every time we uploaded our Android app, a robot asked our AI to write it a study plan.
->
-> It's Google's, looking for crashes in new builds. One visit made 142 AI calls in our test.
->
-> Now it gets a copy of a plan we already have: 4 calls.
->
-> If a button in your app calls AI, check whether Google's robot is pressing it too.
-
-> Toda vez que a gente subia uma versão nova do app Android, um robô pedia um plano de estudos para a nossa IA.
->
-> É do Google e procura travamentos em cada versão. No nosso teste, uma visita fez 142 chamadas de IA.
->
-> Agora ele recebe a cópia de um plano pronto: 4 chamadas.
->
-> Se algum botão do seu app chama IA, veja se o robô do Google também não está apertando.
-
+- **Short sentences with someone doing something:** "we were packing 396 MB into a cache no build could ever use".
+- **Facts as they are.** No joke, drama, adjective or moral of ours, and no question to get replies.
+- **Quote the agent, the log or the prompt word for word,** when the quote makes the point. A prompt people can copy goes in whole.
 - **Use the technical name** when there is one: O(n²), ISR, `React.lazy`, p90. Describing a known thing in everyday words ("measure them", "pages nobody came back to") sounds like an ad for it. Explain only what's ours or what few developers know.
-- **Plain verbs, stated flatly:** "we reduced", "made", "switched from X to Y". No number saved for a punchline, no line about how it felt.
 - **Say "we" for what the team did.** "I" is for what the owner did.
-- **Keep a number honest where it's said:** "up to", the input size, "stretched for the test". The device, the runs and the method go in the card's footer.
-- **Several results of the same kind go on a card,** and the strongest one in the text.
+- **Keep a number honest where it's said:** "up to", the input size, "stretched for the test". An estimate never reads as something that happened, and a warning in a README doesn't fix that, because the owner posts without opening it. The device, the runs and the method go in the card's footer.
 
 ## In Portuguese
 
 Write it again from the facts, the way a Brazilian developer posts. Terms they say in English stay in English (cache, build, deploy, bundle, crawler, join), the ones they say in Portuguese don't (escritas no cache, latência, sob demanda), and verbs like "cachear" and "renderizar" are normal. Numbers print as 7,7 s, 40 mil and 1.600x.
+
+> Estamos usando um agente de IA para achar as partes chatas do jogo que estamos criando.
+>
+> Ele anota quando não sabe o que fazer: 6 vezes em 27 minutos, a maioria em lugares sem nada para fazer.
+>
+> Os testes só veem se o jogo funciona. Assim achamos os problemas de UX que escapam.

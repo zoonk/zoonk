@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "tema por cubrir"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "Pausa un objetivo en su plan completo o suscríbete para estudiar más a la vez."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "respondida"
@@ -184,10 +189,6 @@ msgstr "{count, plural, one {{arg1} de {arg2} en el grupo correcto} many {{arg1}
 msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {Hay # pregunta escrita en blanco.} many {Hay # respuestas escritas en blanco.} other {Hay # respuestas escritas en blanco.}}"
-
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "¿Necesitas más tiempo? Tu compa puede explicarlo de otra manera."
 
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
@@ -320,19 +321,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Tomar una foto"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Preguntar a tu compa"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} de {arg2} ({arg3}) a {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Esta pregunta es complicada. Tu compa puede explicarlo de otra manera."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -1410,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Elegir un simulacro de examen"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Pausa un plan en Todas las fases o suscríbete para estudiar más a la vez."
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -2008,10 +1995,6 @@ msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Ir con el Tramposo"
 
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "Los objetivos archivados desaparecen de Aprender y de Todas las fases. Lo que aprendiste sigue en tu progreso."
-
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
@@ -2161,11 +2144,6 @@ msgstr "Semana siguiente"
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "Actualiza tu pago en el sitio web, donde te suscribiste."
-
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "Esta pregunta es complicada. {arg1} puede explicarlo de otra manera."
 
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
@@ -2994,7 +2972,7 @@ msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
 msgstr "Paso {arg1}, lo pusiste en el lugar {arg2}: {arg3}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "Preguntarle a {arg1}. {arg2} puede explicarte esto de otra manera."

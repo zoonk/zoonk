@@ -177,6 +177,7 @@ private struct ZoonkButton: View {
   @Environment(\.controlsShareHeight) private var sharesHeight
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.buttonTone) private var tone
+  @Environment(\.colorSchemeContrast) private var contrast
 
   let configuration: ButtonStyleConfiguration
   let variant: ZoonkButtonStyle.Variant
@@ -213,7 +214,7 @@ private struct ZoonkButton: View {
           .frame(width: isIcon && edge != nil ? side : nil)
       }
       .overlay {
-        if variant == .outline && !isDestructive {
+        if variant == .outline && !isDestructive && (tone != .soft || contrast == .increased) {
           shape.strokeBorder(tone == .warning ? Color.warning : Color(.input))
         }
       }
@@ -268,7 +269,7 @@ private struct ZoonkButton: View {
     switch tone {
     case .warning: return .warningText
     case .quiet: return .mutedForeground
-    case .neutral: return Color(.foreground)
+    case .neutral, .soft: return Color(.foreground)
     }
   }
 
@@ -281,7 +282,7 @@ private struct ZoonkButton: View {
     case .main:
       return isEnabled ? Color(.primary).opacity(isPressed ? 0.8 : 1) : Color(.secondary)
     case .outline, .ghost:
-      return isPressed ? .muted : .clear
+      return isPressed ? .muted : tone == .soft ? .selectedTint : .clear
     }
   }
 }
@@ -342,11 +343,13 @@ extension View {
 
 /// Main's toned outline (`border-warning text-warning-text`), for a toggle whose on state is a
 /// warning, such as a mock exam question the learner isn't sure of. `quiet` is onboarding's one
-/// other action, muted text over the main one.
+/// other action, muted text over the main one. `soft` is main's `bg-selected-tint`, a quiet fill in
+/// the line's place, for the buddy's button while it offers help.
 enum ButtonTone {
   case neutral
   case warning
   case quiet
+  case soft
 }
 
 extension View {

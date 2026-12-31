@@ -106,7 +106,7 @@ async function reopenBases() {
   await page.getByRole("button", { name: "Open prerequisites" }).click();
 }
 
-describe("All stages' prerequisites sheet", () => {
+describe("Full plan's prerequisites sheet", () => {
   it("stays open when a save the learner closed answers after they open it again", async () => {
     await atViewport(PHONE, async () => {
       const held = renderPlan(<BasesSheetHost />, {

@@ -126,9 +126,9 @@ async function readDecisionChain(file: string): Promise<ChainModel[] | null> {
   }));
 }
 
-/** A picture's task names only its main model: `runImageChain` adds the backups every picture shares. */
+/** A picture's task names only its main model: every picture shares the same backups. */
 async function readImageFallbacks(file: string): Promise<NamedEntry[]> {
-  return /\brunImageChain\(/u.test(await readSource(file))
+  return /\b(?:drawPicture|runImageChain)\(/u.test(await readSource(file))
     ? resolveConstant(PROVIDER_OPTIONS, "IMAGE_FALLBACK_MODELS")
     : [];
 }

@@ -3,8 +3,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type ImageGenerationQuality } from "../../provider-options";
-import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
-import { runImageChain } from "../_utils/run-image-chain";
+import { drawPicture } from "../_utils/draw-picture";
 import {
   MIND_MAP_IMAGE_TEMPLATE,
   MIND_MAP_STYLE_VERSION,
@@ -21,9 +20,6 @@ import { type MindMapStructure } from "./mind-map-schema";
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
 
-const fallbackModels = ["meta/muse-image-2.0", "microsoft/mai-image-2.7-flash"] as const;
-
-/** For OpenAI models only: Muse takes no quality. */
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 
 /** Square, the size main draws icons at: the small print reads when the learner zooms in. */
@@ -57,25 +53,18 @@ export async function generateMindMapImage({
 
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
-    generate: ({ promptTraining }) =>
-      runImageChain({
-        draw: (call) =>
-          generateImageWithSafetyRetry({
-            ...call,
-            analytics,
-            buildPrompt: ({ input }) => buildMindMapImagePrompt(input),
-            input: content,
-            maxImagesPerCall: 1,
-            size: IMAGE_SIZE,
-          }),
-        fallbackModels,
+    generate: () =>
+      drawPicture({
+        analytics,
+        buildPrompt: buildMindMapImagePrompt,
+        // A map of a learner's file has the file's own points in its prompt.
+        holdsLearnerText: true,
+        input: content,
         model,
-        promptTraining,
         quality,
         size: IMAGE_SIZE,
         useFallback,
       }),
-    libraryInput: true,
     promptVersion: `mind-map-style-v${MIND_MAP_STYLE_VERSION}`,
     requestedModel: model,
     systemPrompt: MIND_MAP_IMAGE_TEMPLATE,

@@ -199,6 +199,34 @@ export const TEST_CASES: ImageSceneCase[] = [
   ...WRITTEN_CASES,
   {
     expectations:
+      "Goku himself, named with where he's from and what people know him by. Never an unnamed martial artist, and never an object from the story in his place.",
+    expected: { labels: "none", layout: "single" },
+    id: "story-character-en",
+    userInput: {
+      alt: "Young Goku flies on his yellow cloud toward an orange ball with four stars.",
+      context: "Dragon Ball › How the story begins",
+      language: "en",
+      request: "Young Goku on the Flying Nimbus, reaching for the four-star Dragon Ball.",
+      screenText: "Goku keeps the four-star ball because it reminds him of his grandfather.",
+      textAllowed: false,
+    },
+  },
+  {
+    expectations:
+      "Harry Potter e Edwiges, com o nome e de onde são. Nunca um bruxo qualquer, nem um livro ou uma varinha no lugar dele.",
+    expected: { labels: "none", layout: "single" },
+    id: "story-character-pt",
+    userInput: {
+      alt: "Harry Potter com a coruja branca Edwiges no braço.",
+      context: "Harry Potter › Os personagens principais",
+      language: "pt",
+      request: "Harry Potter com sua coruja Edwiges.",
+      screenText: "Edwiges é o presente de aniversário que Hagrid dá a Harry.",
+      textAllowed: false,
+    },
+  },
+  {
+    expectations:
       "A discount as before and after: an old price tag and a new one, maybe a -25% badge. Labels with the prices help here and must be exactly $80 and $60.",
     expected: { labels: "some" },
     id: "discount-en",

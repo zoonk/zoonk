@@ -23,12 +23,12 @@ async function SubjectBody({ params }: Props) {
 
     return (
       <>
-        <SiteTitle>{t("All stages")}</SiteTitle>
+        <SiteTitle>{t("Full plan")}</SiteTitle>
         <LearnNoGoal
           bar={<StagesPageBar root={Boolean(session)} />}
           description={t("What you’ll study until your goal, and what it covers.")}
           next={`/plan/${key}`}
-          title={t("All stages")}
+          title={t("Full plan")}
         />
       </>
     );

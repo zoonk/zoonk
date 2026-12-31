@@ -277,7 +277,7 @@ class LessonScenarioTest(
             "shownAnswer" to step?.let { inView.answers[it.id]?.written() },
             "shownResult" to step?.let { inView.results[it.id]?.shown() },
             "skippedWritingStepIds" to skippedWritingStepIds,
-            "struggleOffer" to screen.struggleOffer?.id,
+            "isStruggling" to screen.isStruggling,
             "tryAgain" to (missedTry != null),
             "unavailableStepIds" to unavailableStepIds.filterNot(queue::contains),
         )

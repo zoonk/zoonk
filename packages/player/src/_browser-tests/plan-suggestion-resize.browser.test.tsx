@@ -95,7 +95,7 @@ async function saveExamDate() {
   await press("Save");
 }
 
-describe("a request on All stages through a resize", () => {
+describe("a request on Full plan through a resize", () => {
   it(`keeps "Keep going" busy in the copy the resize shows and starts once`, async () => {
     await atViewport(LAPTOP, async () => {
       const held = renderPlanSlots();
@@ -165,7 +165,7 @@ function editorChange(id: string): PathChangeView {
   };
 }
 
-describe("All stages' requests belong to its screen", () => {
+describe("Full plan's requests belong to its screen", () => {
   it("shows another goal's Plan nothing of a request still running on the first", async () => {
     await atViewport(LAPTOP, async () => {
       const held = renderPlanSlots();

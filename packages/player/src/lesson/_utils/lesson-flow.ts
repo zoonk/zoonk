@@ -1,7 +1,7 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
-import { isDrawnDone } from "./drawn-steps";
+import { getFirstTaps, isDrawnDone } from "./drawn-steps";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { restorePractice } from "./lesson-place";
@@ -269,7 +269,14 @@ function getMisses({
     return state.misses;
   }
 
-  return isCorrect ? [] : [...state.misses, { skillId: step.skillId, stepId: step.id }];
+  if (isCorrect) {
+    return [];
+  }
+
+  const miss = { skillId: step.skillId, stepId: step.id };
+  // A drawn board asks about several situations, each one a question of its own.
+  const missed = getFirstTaps(state, step.id)?.incorrectCount ?? 1;
+  return [...state.misses, ...Array.from({ length: missed }, () => miss)];
 }
 
 export function resolveCheck(
@@ -287,7 +294,8 @@ export function resolveCheck(
     !state.quickCheck &&
     !state.selfCorrected.includes(stepId)
   ) {
-    return offerSelfCorrection({ isFirst, result, state, stepId });
+    const misses = getMisses({ counts, isCorrect: false, state, step });
+    return offerSelfCorrection({ isFirst, result, state: { ...state, misses }, stepId });
   }
 
   // Tiles put right in place were still missed.

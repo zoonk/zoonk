@@ -1,6 +1,6 @@
 # Learn
 
-The learning experience (Learn, All stages, Practice, Progress, Content and the screens around them) as app-agnostic components that render core's view models.
+The learning experience (Learn, Full plan, Practice, Progress, Content and the screens around them) as app-agnostic components that render core's view models.
 
 Like `@zoonk/player`, the package can use Next.js and next-intl but never an app's routes, auth or data fetching. Data comes in as view models, and the host injects the rest.
 

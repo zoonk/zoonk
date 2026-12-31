@@ -63,7 +63,7 @@ export function ExamDayCover({ exam }: { exam: ExamMomentView }) {
   );
 }
 
-/** After the exam: go on from here. What to do with the goal itself waits in All stages. */
+/** After the exam: go on from here. What to do with the goal itself waits in Full plan. */
 export function ExamOverCover({ resultReported }: { resultReported: boolean }) {
   const t = useExtracted();
   const { actions } = useHome();

@@ -48,7 +48,7 @@ function StagesNumber({
   );
 }
 
-/** All stages' bar: back to Learn, the goal by name and number, and what changes its plan. */
+/** Full plan's bar: back to Learn, the goal by name and number, and what changes its plan. */
 export function StagesBar({
   children,
   goalTitle,

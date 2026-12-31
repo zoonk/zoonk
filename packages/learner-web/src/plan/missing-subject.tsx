@@ -7,7 +7,7 @@ export async function MissingSubject() {
 
   return (
     <>
-      <SiteTitle>{t("All stages")}</SiteTitle>
+      <SiteTitle>{t("Full plan")}</SiteTitle>
       <LearnNotFound />
     </>
   );

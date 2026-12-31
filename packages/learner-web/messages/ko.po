@@ -1450,9 +1450,9 @@ msgstr "이 페이지를 찾을 수 없어요"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "전체 단계"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "전체 계획"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"

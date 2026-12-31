@@ -282,12 +282,13 @@ export function useLessonPlayerActions(options: ActionsInput) {
       startOnce();
     },
     explainFirst: () => dispatch({ type: "explainFirst" }),
-    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed" }),
+    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: true }),
     goBack: () => {
       writeExampleLines();
       dispatch({ direction: "prev", type: "navigate" });
     },
     knowThis: () => dispatch({ type: "knowThis" }),
+    missDrawnTry: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: false }),
     restoreSkipped: () => {
       const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
       setChosenToday(choice, false, kept);

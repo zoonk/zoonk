@@ -200,7 +200,7 @@ extension View {
       }
     } message: {
       Text(
-        "Archived goals leave Learn and All stages. What you learned stays in your progress.",
+        "Archived goals leave Learn. What you learned stays in your progress.",
         tableName: "Plan")
     }
   }

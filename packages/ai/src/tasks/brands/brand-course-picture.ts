@@ -2,8 +2,7 @@ import "server-only";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
-import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
-import { runImageChain } from "../_utils/run-image-chain";
+import { drawPicture } from "../_utils/draw-picture";
 import promptTemplate from "./brand-course-picture.prompt.md";
 
 const defaultModel = "openai/gpt-image-2.5-flare";
@@ -30,33 +29,24 @@ export async function drawBrandCoursePicture({
 }: BrandCoursePictureParams) {
   const template = promptTemplate.replace("{{COLOR}}", () => color);
 
-  const buildPrompt = ({ input }: { input: string }) =>
-    template.replace("{{SUBJECT}}", () => input);
+  const buildPrompt = (input: string) => template.replace("{{SUBJECT}}", () => input);
 
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
-    generate: ({ promptTraining }) =>
-      runImageChain({
-        draw: (call) =>
-          generateImageWithSafetyRetry({
-            ...call,
-            analytics,
-            buildPrompt,
-            input: subject,
-            maxImagesPerCall: 1,
-            size: SIZE,
-          }),
+    generate: () =>
+      drawPicture({
+        analytics,
+        buildPrompt,
+        input: subject,
         model,
-        promptTraining,
         quality,
         size: SIZE,
         useFallback,
       }),
-    libraryInput: true,
     requestedModel: model,
     systemPrompt: promptTemplate,
     task: "brand-course-picture",
   });
 
-  return { data: { image: result.image }, prompt: buildPrompt({ input: subject }), provenance };
+  return { data: { image: result.image }, prompt: buildPrompt(subject), provenance };
 }

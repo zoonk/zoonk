@@ -114,7 +114,7 @@ const OWNERS: Record<string, string> = {
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanRevealParts.swift: revealStart":
-    "Learn or All stages itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
+    "Learn or Full plan itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":

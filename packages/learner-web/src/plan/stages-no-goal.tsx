@@ -21,7 +21,7 @@ export async function StagesNoGoal() {
         bar={<LearnPageBar back={{ href: "/learn" }} />}
         description={t("What you’ll study until your goal, and what it covers.")}
         next="/plan"
-        title={t("All stages")}
+        title={t("Full plan")}
       />
     );
   }
@@ -31,7 +31,7 @@ export async function StagesNoGoal() {
       <LearnPageBar back={{ href: "/learn" }} />
       <PageHeader>
         <PageHeaderContent>
-          <PageTitle>{t("All stages")}</PageTitle>
+          <PageTitle>{t("Full plan")}</PageTitle>
           <PageSubtitle>
             {t("Tell us what you want to learn, and we’ll plan your lessons until you get there.")}
           </PageSubtitle>
