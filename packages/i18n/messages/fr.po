@@ -2204,6 +2204,11 @@ msgctxt "elIHOM"
 msgid "Loading course"
 msgstr "Chargement du cours"
 
+#. Spoken label of the button that closes the on-screen keyboard
+msgctxt "evRVxK"
+msgid "Hide keyboard"
+msgstr "Masquer le clavier"
+
 #. A mock exam of half of one day of an exam held over several days
 msgctxt "eyD_ha"
 msgid "Half of day {arg1}"

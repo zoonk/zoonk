@@ -29,12 +29,30 @@ extension View {
 
   /// A page's bar at its bottom edge, over the keyboard while one shows. Where the keyboard leaves
   /// the page no height to spare, the bar and the navigation bar wait for it to go
-  /// (`keyboardFillsWindow`); a bar that `holdsField` stays with what's being typed in it.
+  /// (`keyboardFillsWindow`), with a button beside the page that closes it; a bar that `holdsField`
+  /// stays with what's being typed in it.
   func bottomSafeAreaBar<Bar: View>(holdsField: Bool = false, @ViewBuilder _ bar: () -> Bar)
     -> some View
   {
     modifier(BottomSafeAreaBar(holdsField: holdsField, bar: bar()))
       .ignoresStaleKeyboard()
+  }
+}
+
+extension View {
+  /// The top of a page's own header while the navigation bar over it is away for the keyboard: an
+  /// iPhone on its side has no safe area there, so it would touch the window's edge.
+  func standsInForNavigationBar() -> some View {
+    modifier(NavigationBarStandIn())
+  }
+}
+
+private struct NavigationBarStandIn: ViewModifier {
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
+  @Environment(\.isInSheet) private var isInSheet
+
+  func body(content: Content) -> some View {
+    content.padding(.top, keyboardFillsWindow && !isInSheet ? 8 : 0)
   }
 }
 
@@ -54,7 +72,51 @@ private struct BottomSafeAreaBar<Bar: View>: ViewModifier {
           bar
         }
       }
+      .safeAreaInset(edge: .trailing, alignment: .bottom, spacing: 0) {
+        if leaves, !holdsField {
+          HideKeyboardButton()
+        }
+      }
       .toolbarVisibility(leaves ? .hidden : .automatic, for: .navigationBar)
+  }
+}
+
+/// The way back to the bars that left for the keyboard. An iPhone's has no key that closes it, and
+/// where Return starts a line only a drag down into it would.
+private struct HideKeyboardButton: View {
+  var body: some View {
+    Button {
+      UIApplication.shared.sendAction(
+        #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    } label: {
+      Label {
+        Text(
+          "Hide keyboard", tableName: "Navigation",
+          comment: "Spoken label of the button that closes the on-screen keyboard")
+      } icon: {
+        Image(systemName: "keyboard.chevron.compact.down")
+      }
+      .labelStyle(.iconOnly)
+    }
+    .buttonStyle(.glass)
+    .buttonBorderShape(.circle)
+    .controlSize(.large)
+    .padding(8)
+    .background {
+      GeometryReader { room in
+        Color.clear.preference(key: KeyboardButtonRoomKey.self, value: room.size.width)
+      }
+    }
+  }
+}
+
+/// The width the button that closes the keyboard takes beside the page, for what lines up with the
+/// page from outside its bar, such as a task's progress.
+struct KeyboardButtonRoomKey: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = max(value, nextValue())
   }
 }
 

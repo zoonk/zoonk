@@ -88,12 +88,14 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
   let progress: Progress?
 
   @State private var isSplit = false
+  @State private var keyboardButtonRoom: CGFloat = 0
 
   // The page's own color behind the segments, so what scrolls under them never shows through, and
   // no line: at rest the bar and the page are one surface, as main's header is.
   func body(content: Content) -> some View {
     content
       .onPreferenceChange(PaneSplitKey.self) { isSplit = $0 }
+      .onPreferenceChange(KeyboardButtonRoomKey.self) { keyboardButtonRoom = $0 }
       .safeAreaBar(edge: .top) {
         if let progress {
           progress
@@ -101,6 +103,8 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
             .frame(maxWidth: .infinity)
             .scenePadding(.horizontal)
             .lonePage()
+            .padding(.trailing, keyboardButtonRoom)
+            .standsInForNavigationBar()
             .padding(.bottom, 4)
             .background(Color(.background))
         }

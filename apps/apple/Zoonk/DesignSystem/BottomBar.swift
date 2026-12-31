@@ -78,9 +78,10 @@ private struct BandUncovering: ViewModifier {
   }
 }
 
+/// Words that take their own height, and past their room scroll, fading where more waits.
 /// One copy of the words, never one measured and another drawn: what they decide about themselves,
 /// such as a verdict leaving its reason to Explain, must decide their height.
-private struct ScrollsPast<Content: View>: View {
+struct ScrollsPast<Content: View>: View {
   var cap: CGFloat?
   var floor: CGFloat = 0
   @ViewBuilder let content: Content
