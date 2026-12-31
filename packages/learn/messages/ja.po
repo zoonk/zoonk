@@ -56,6 +56,7 @@ msgstr "実務者向け"
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
+#: src/preparation/next-stop-row.tsx
 #: src/session/session-shell.tsx
 #: src/session/up-next.tsx
 msgctxt "nC-1Um"
@@ -529,11 +530,18 @@ msgid "{percent} of {level} done"
 msgstr "{percent}完了（{level}）"
 
 #. How much of the plan is done. {percent} is like "3%".
+#. After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".
 #: src/_components/goal-percent.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
 #: src/syllabus/subject-readouts.tsx
 msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "完了：{percent}"
+
+#: src/_components/held-lesson-line.tsx
+msgctxt "IP60sy"
+msgid "Keep going with a free account. Everything you learned comes with you."
+msgstr "無料アカウントで続けましょう。学んだことはすべて引き継がれます。"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -827,6 +835,12 @@ msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "{date}にまた使える"
 
+#. On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.
+#: src/_components/limit-row-words.ts
+msgctxt "4JBtJN"
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {残り#}}"
+
 #. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.6klpOH"
@@ -923,7 +937,7 @@ msgstr "{correct, plural, =0 {正しく発音できたのは<number>#</number>�
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {正解は<number>#</number>問でした（全{answered}問）} other {<number>#</number>問に正解しました（全{answered}問）}}"
+msgstr "{correct, plural, =0 {<number>#</number>問正解（全{answered}問）} other {<number>#</number>問正解（全{answered}問）}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2847,7 +2861,7 @@ msgstr "{count, plural, other {正解#問で勝利}}, {misses, plural, other {�
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {正解は#問でした（全{total}問）} other {#問に正解しました（全{total}問）}}"
+msgstr "{correct, plural, =0 {#問正解（全{total}問）} other {#問正解（全{total}問）}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4543,7 +4557,7 @@ msgstr "まだわからない"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {正解は#問でした（全{total, number}問）} other {#問に正解しました（全{total, number}問）}}"
+msgstr "{correct, plural, =0 {#問正解（全{total, number}問）} other {#問正解（全{total, number}問）}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5037,12 +5051,6 @@ msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "学習を続ける"
 
-#. On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.
-#: src/home/home-list.tsx
-msgctxt "4JBtJN"
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {残り#}}"
-
 #: src/home/home-list.tsx
 msgctxt "AFQMLq"
 msgid "Practice your mistakes"
@@ -5058,6 +5066,7 @@ msgstr "フェーズ{number, number}に戻る"
 #: src/home/home-preparing.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/setup-strip.tsx
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "レッスン1"
@@ -6093,7 +6102,7 @@ msgstr "{range}点（{max}点満点）"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
-#: src/preparation/written-projection.tsx
+#: src/preparation/lead-score.ts
 #: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "st8F-L"
@@ -7454,7 +7463,6 @@ msgid "Have a conversation"
 msgstr "会話練習をする"
 
 #: src/missions/onboarding-mission-words.tsx
-#: src/preparation/use-still-needed.ts
 msgctxt "NjYD5A"
 msgid "Face the Trickster"
 msgstr "トリックスターに挑む"
@@ -8459,7 +8467,7 @@ msgstr "約{correct}／{total}"
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 #: src/mock/use-mock-verdict.ts
-#: src/preparation/written-projection.tsx
+#: src/preparation/lead-score.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "選択式テスト"
@@ -8551,8 +8559,7 @@ msgid "{range} estimated"
 msgstr "{range}（推定）"
 
 #: src/mock/mock-result-score.tsx
-#: src/preparation/preparation-details.tsx
-#: src/preparation/written-projection.tsx
+#: src/preparation/lead-score.ts
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -8860,7 +8867,7 @@ msgstr "<link>無料アカウントを作成</link>すると、目標にPDFや�
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
-msgstr "{count, plural, other {残り#件のアップロード}}"
+msgstr "{count, plural, other {アップロード残り#件}}"
 
 #. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
 #: src/onboarding/entry/attach-notices.tsx
@@ -11109,20 +11116,22 @@ msgctxt "MFdiEM"
 msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
 msgstr "{count, plural, other {#レッスンごと（おすすめ）}}"
 
-#: src/preparation/preparation-details.tsx
-msgctxt "3sXmpb"
-msgid "Answer more mock exam questions across subjects to get an estimated score."
-msgstr "推定スコアを出すには、複数の科目で模試の問題にもっと答える必要があります。"
+#: src/preparation/exam-score.tsx
+#: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
+msgctxt "dau4p7"
+msgid "Not measured yet"
+msgstr "まだ測定されていません"
 
 #: src/preparation/preparation-details.tsx
-msgctxt "eMlJUc"
-msgid "{count, plural, one {Based on # review of every topic} other {Based on # reviews of every topic}}"
-msgstr "{count, plural, other {全トピックを#回復習した結果に基づいています}}"
+msgctxt "i_kdgJ"
+msgid "How it’s calculated"
+msgstr "計算方法"
 
 #: src/preparation/preparation-details.tsx
-msgctxt "DJCbLV"
-msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, =1 {前回の模試をもとに算出} other {直近#回の模試の結果に基づいています}}"
+msgctxt "Z8d9iu"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better."
+msgstr "各科目は、試験での配点に応じて準備状況に反映されます。学習を進め、問題に正しく答えるほど数値が上がります。"
 
 #: src/preparation/preparation-details.tsx
 msgctxt "lRXqZz"
@@ -11139,22 +11148,6 @@ msgctxt "0dv4VS"
 msgid "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "学習した、またはすでに知っていた学習計画のレッスンの割合です。正解した数、覚えていること、トリックスターとの対戦から、どれだけ身についているかがわかります。"
 
-#: src/preparation/preparation-details.tsx
-msgctxt "YOHl99"
-msgid "Study progress"
-msgstr "学習の進捗"
-
-#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
-#: src/preparation/preparation-details.tsx
-msgctxt "preparationNextSteps"
-msgid "Next"
-msgstr "次にすること"
-
-#: src/preparation/preparation-details.tsx
-msgctxt "i_kdgJ"
-msgid "How it’s calculated"
-msgstr "計算方法"
-
 #: src/preparation/use-preparation-parts.ts
 msgctxt "m_Rw4I"
 msgid "Lessons you already knew"
@@ -11169,6 +11162,11 @@ msgstr "学習済みのトピック"
 msgctxt "6dJGDZ"
 msgid "Topics you already knew"
 msgstr "もともと知っていたトピック"
+
+#: src/preparation/use-preparation-parts.ts
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "学習の進捗"
 
 #: src/preparation/use-preparation-parts.ts
 msgctxt "ntRjjB"
@@ -11191,66 +11189,35 @@ msgctxt "z8bUxd"
 msgid "{reviews, plural, one {# done} other {# done}}"
 msgstr "{reviews, plural, other {#回完了}}"
 
-#: src/preparation/use-still-needed.ts
-msgctxt "_jCIXm"
-msgid "Study the topics that count most"
-msgstr "配点の高いトピックを学習する"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "F8O7UW"
-msgid "Keep going with your lessons"
-msgstr "レッスンを続ける"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "b0dj76"
-msgid "Review what you’re starting to forget"
-msgstr "忘れかけている内容を復習する"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "v5t0w3"
-msgid "Review every topic once"
-msgstr "すべてのトピックを1回復習する"
-
-#: src/preparation/use-still-needed.ts
-msgctxt "ePGEKw"
-msgid "Take your first mock exam"
-msgstr "初めての模試を受ける"
-
-#: src/preparation/written-projection.tsx
-msgctxt "RfVIN3"
-msgid "Graded by level"
-msgstr "レベルで評価"
-
-#: src/preparation/written-projection.tsx
-#: src/syllabus/subject-written-standing.tsx
-#: src/syllabus/use-subject-progress.ts
-msgctxt "dau4p7"
-msgid "Not measured yet"
-msgstr "まだ測定されていません"
-
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "oqPO96"
 msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
 msgstr "{count, plural, =1 {直近の短時間模試から} other {直近の短時間模試#回分から}}"
 
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "Xxtutz"
 msgid "From shorter mock exams"
 msgstr "短縮版の模試から"
 
-#: src/preparation/written-projection.tsx
+#: src/preparation/use-score-source.ts
 msgctxt "GLXLkB"
 msgid "From full mock exams"
 msgstr "全範囲の模試から"
 
-#: src/preparation/written-projection.tsx
-#: src/skill-test/skill-test-start.tsx
-#: src/syllabus/subject-write-bar.tsx
-#: src/writing/writing-screen.tsx
-#: src/writing/writing-start.tsx
-msgctxt "k2veDA"
-msgid "Write"
-msgstr "書く"
+#: src/preparation/use-score-source.ts
+msgctxt "eMlJUc"
+msgid "{count, plural, one {Based on # review of every topic} other {Based on # reviews of every topic}}"
+msgstr "{count, plural, other {全トピックを#回復習した結果に基づいています}}"
+
+#: src/preparation/use-score-source.ts
+msgctxt "DJCbLV"
+msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
+msgstr "{count, plural, =1 {前回の模試をもとに算出} other {直近#回の模試の結果に基づいています}}"
+
+#: src/preparation/use-score-source.ts
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "推定スコアを出すには、複数の科目で模試の問題にもっと答える必要があります。"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
@@ -12157,11 +12124,6 @@ msgid "Writing your test"
 msgstr "テストを作成しています"
 
 #: src/session/next-stop-words.tsx
-msgctxt "IP60sy"
-msgid "Keep going with a free account. Everything you learned comes with you."
-msgstr "無料アカウントで続けましょう。学んだことはすべて引き継がれます。"
-
-#: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"
 msgid "We couldn’t get this lesson ready"
 msgstr "このレッスンを準備できませんでした"
@@ -12879,6 +12841,14 @@ msgstr "合格に必要な正解数：{count, number}"
 msgctxt "eF6aGp"
 msgid "Read and listen"
 msgstr "読む・聞く"
+
+#: src/skill-test/skill-test-start.tsx
+#: src/syllabus/subject-write-bar.tsx
+#: src/writing/writing-screen.tsx
+#: src/writing/writing-start.tsx
+msgctxt "k2veDA"
+msgid "Write"
+msgstr "書く"
 
 #. Beside “Write”, before a test: how long the text has to be.
 #: src/skill-test/skill-test-start.tsx

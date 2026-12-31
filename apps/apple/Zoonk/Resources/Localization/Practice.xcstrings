@@ -323,27 +323,7 @@
       }
     },
     "%lld to fix" : {
-      "comment" : "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld to fix"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld to fix"
-                }
-              }
-            }
-          }
-        }
-      }
+      "comment" : "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”."
     },
     "%lld topics" : {
       "comment" : "How many topics of an area a fight asks about, at the end of its row",

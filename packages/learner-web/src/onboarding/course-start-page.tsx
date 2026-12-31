@@ -157,14 +157,7 @@ async function loadCourseStart(courseId: string, language: string) {
     ? resolveCourseStartLanguage({ course: { ...course, editions }, language })
     : null;
 
-  return {
-    course,
-    existing,
-    hasAccount: Boolean(session && !session.user.isAnonymous),
-    hasSession: Boolean(session),
-    limit,
-    start,
-  };
+  return { course, existing, hasSession: Boolean(session), limit, start };
 }
 
 type CourseStartViewProps = {
@@ -208,10 +201,7 @@ async function CourseStartContent({ params, searchParams }: Props) {
   const t = await getExtracted();
   const [{ courseId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const { course, existing, hasAccount, hasSession, limit, start } = await loadCourseStart(
-    courseId,
-    lang,
-  );
+  const { course, existing, hasSession, limit, start } = await loadCourseStart(courseId, lang);
 
   if (!course || !start) {
     return <OnboardingNotFound />;
@@ -262,7 +252,7 @@ async function CourseStartContent({ params, searchParams }: Props) {
             },
           })
         : null,
-    note: hasAccount ? null : (
+    note: hasSession ? null : (
       <p className="text-muted-foreground text-sm lg:text-right">
         {t("Start free, no account needed.")}
       </p>

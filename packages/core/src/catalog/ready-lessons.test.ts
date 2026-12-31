@@ -22,15 +22,15 @@ async function titles(input: Parameters<typeof listReadyLessons>[0]) {
 }
 
 describe(listReadyLessons, () => {
-  it("pages written first lessons by title, finds them by title, and skips unwritten ones", async () => {
+  it("pages written first lessons by title, finds them by the names they show, and skips unwritten ones", async () => {
     const language = "ts";
 
-    await Promise.all([
+    const [rome] = await Promise.all([
+      openingCourseFixture({ language, title: "Ancient Rome" }),
       ...Array.from({ length: 13 }, (_, index) =>
         openingCourseFixture({ language, title: `Course ${String(index).padStart(2, "0")}` }),
       ),
       openingCourseFixture({ chapters: [{ written: false }], language, title: "Course 99" }),
-      openingCourseFixture({ language, title: "Ancient Rome" }),
     ]);
 
     const first = await listReadyLessons({ language });
@@ -55,6 +55,15 @@ describe(listReadyLessons, () => {
     await expect(titles({ language, query: "ancient ROME" })).resolves.toStrictEqual([
       "Ancient Rome",
     ]);
+
+    const [shown, later] = rome.chapters[0]?.lessons ?? [];
+
+    await expect(titles({ language, query: shown?.title.toUpperCase() })).resolves.toStrictEqual([
+      "Ancient Rome",
+    ]);
+
+    // Written too, but its course's row offers the first lesson.
+    await expect(titles({ language, query: later?.title })).resolves.toStrictEqual([]);
   });
 
   it("reads past pages with nothing to play, so a page is empty only when it's the last", async () => {

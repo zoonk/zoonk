@@ -1,8 +1,9 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
+import { CompanyMark } from "../../components/company-mark";
 import { ProjectPicture } from "./project-picture";
 import { PersonRowWords } from "./rows";
-import { type PersonBrand, PlaceMark } from "./timeline";
+import { type PersonBrand } from "./timeline";
 
 const MAX_WORK = 3;
 
@@ -51,8 +52,8 @@ export function SkillWork({
       {shown.map(({ id, imageUrl }) => (
         <ProjectPicture className="h-8 w-12 rounded-md" imageUrl={imageUrl} key={id} sizes="3rem" />
       ))}
-      {brands.slice(0, MAX_WORK - shown.length).map((brand) => (
-        <PlaceMark brand={brand} className="size-8 sm:size-8" key={brand.name} name={brand.name} />
+      {brands.slice(0, MAX_WORK - shown.length).map(({ color, logo, name }) => (
+        <CompanyMark className="size-8" color={color} key={name} logo={logo} name={name} />
       ))}
     </span>
   );

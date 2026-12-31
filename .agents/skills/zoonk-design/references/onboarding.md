@@ -7,7 +7,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 ## The start page
 
 - Inputs only: "What do you want to learn?", the goal box, "Try a lesson" as one row between the box and the examples, four examples (an exam, a language, a subject, a quick question with its minutes), Continue as the one filled button. No buddy, no missions, no "how it works" rail: the overview says the way. An example's tap sends its words as the goal.
-- "Try a lesson" opens the ready lessons (`GET /v1/ready-lessons`): a sheet on phones, a dialog on laptops, with search and one line saying they're ready to play now, no waiting. Rows: the course, its lesson, a play mark. No minutes: a time reads as something still to prepare. It opens on the list, never the search field, so a phone's keyboard stays down; later pages load as the list's end scrolls in. Hidden when the app language has none. It's the only list of ready lessons in the app: every wait offers it as "Play a lesson now", never rows of its own.
+- "Try a lesson" opens the ready lessons (`GET /v1/ready-lessons`): a sheet on phones, a dialog on laptops, with search and one line saying they're ready now, no waiting. Rows: the course, its lesson, a play mark. No minutes: a time reads as something to prepare. It opens on the list, not the field, so the keyboard stays down. Hidden when the app language has none and at the [limit](limits.md#a-cap). Above it, a lesson left halfway keeps its own row for a week (`unfinishedLesson`). It's the app's only list of ready lessons: a wait has no rows of its own.
 
 ## After the goal is read
 
@@ -27,11 +27,11 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 
 ## Waits
 
-- **The goal's steps say what's coming** (`GuideSteps`, the overview's): the goal's name as the title, the buddy's line, and the step being written as a ring that fills with about how long is left ("Writing lesson 1", then "Building your plan"); put-off questions read "Questions for later". The wait's top bar is ✕ and ⋯: it's where the questions led, so it leaves rather than goes back. Its time ends on the run's deadline, however often it reconnects. When reads keep failing it says "Connection lost" with "Reconnect", which reads again without restarting the run.
-- **"Play a lesson now"** is the wait's one way out, an outlined bar button: it opens the ready lessons, the goal's own course left out (`goalId`). Back returns to the wait. Other waits (lesson 1 in the player, Learn preparing, Up next) have it there. The list stays open as the wait ends.
-- **A test's wait** (its questions still being written) has Skip as the quiet action beside "Play a lesson now", and no line under them, which would pull the eye away from Skip.
-- **Nothing moves on by itself.** When lesson 1 is ready its title and a play ring take the strip's place (never a check, which means done) and "Start lesson 1" is the bar's one action. A press made before the change was visible never lands on what came up (`usePressGuard`).
-- A stopped run turns the strip into "Try again".
+- **The goal's steps say what's coming** (`GuideSteps`, the overview's): the goal's name as the title, the buddy's line, and the step being written as a ring that fills with about how long is left ("Writing lesson 1", then "Building your plan"); put-off questions read "Questions for later". The wait's top bar is ✕ and ⋯: it's where the questions led, so it leaves rather than goes back. Its time ends on the run's deadline, however often it reconnects. When reads keep failing it says "Connection lost" with "Reconnect", which only reads again.
+- **"Play a lesson now"** is the wait's one way out, an outlined bar button: it opens the ready lessons, the goal's own course left out (`goalId`). Back returns to the wait. Lesson 1 in the player, Learn preparing and Up next have it too. The list stays open as the wait ends.
+- **A test's wait** (its questions still being written) has Skip as the quiet action beside "Play a lesson now", and no line under them to pull the eye from it.
+- **Nothing moves on by itself.** When lesson 1 is ready its title and a play ring take the strip's place (never a check, which means done) and "Start lesson 1" is the bar's one action. A press made before it showed never lands on it (`usePressGuard`).
+- A stopped run turns the strip into "Try again", and a cap on lesson 1 turns the wait into [its gate](limits.md#a-cap).
 
 ## Its frame
 

@@ -124,6 +124,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("settleTestOutPlans"),
   }),
   z.object({ input: z.object({}), kind: z.literal("expirePersonPage") }),
+  z.object({ input: z.object({}), kind: z.literal("keepGooglePhoto") }),
   z.object({
     input: z.object({
       city: z.string().nullable(),

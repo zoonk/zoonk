@@ -8,14 +8,14 @@ import {
 } from "@zoonk/ui/patterns/person-page/project-tile";
 import { PERSON_ROW_CLASS, PersonRows } from "@zoonk/ui/patterns/person-page/rows";
 import { SkillWords, SkillWork } from "@zoonk/ui/patterns/person-page/skill-row";
-import { Timeline, TimelinePlace, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
+import { PLACE_LINK_CLASS, Timeline, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
 import { useExtracted } from "next-intl";
-import { BrandNameLink } from "./brand-name-link";
 import { getPersonHref } from "./person-href";
 import { PersonLink } from "./person-link";
 import { type PersonTab } from "./person-tab-list";
 import { PROJECT_GRID_SIZES, ProjectGrid } from "./project-grid";
 import { RolePictures } from "./role-pictures";
+import { useEducationName } from "./use-education-name";
 import { useInterestNames } from "./use-interest-names";
 import { useRoleWords } from "./use-role-words";
 import { useSkillFacts, useSkillName } from "./use-skill-words";
@@ -24,25 +24,33 @@ type Props = { person: PublicPerson };
 
 function Experience({ person: { experience, username } }: Props) {
   const getWords = useRoleWords();
+  const education = useEducationName();
 
   return (
-    <Timeline className="max-w-form">
-      {experience.map(({ brand, name, roles }) => (
-        <TimelinePlace
-          brand={brand}
-          key={roles[0]?.id ?? name}
-          name={name}
-          renderName={
-            brand ? (content) => <BrandNameLink brand={brand}>{content}</BrandNameLink> : undefined
-          }
+    <Timeline
+      className="max-w-form"
+      education={education}
+      places={experience}
+      renderPlace={({ name, place: { brand } }) =>
+        brand ? (
+          <PersonLink className={PLACE_LINK_CLASS} href={`/b/${brand.slug}`}>
+            {name}
+          </PersonLink>
+        ) : (
+          name
+        )
+      }
+    >
+      {({ heading, place, role }) => (
+        <TimelineRole
+          heading={heading}
+          key={role.id}
+          kind={place.kind}
+          {...getWords({ company: place.name, role })}
         >
-          {roles.map((role) => (
-            <TimelineRole key={role.id} {...getWords({ company: name, role })}>
-              <RolePictures home={getPersonHref(username)} projects={role.projects} />
-            </TimelineRole>
-          ))}
-        </TimelinePlace>
-      ))}
+          <RolePictures home={getPersonHref(username)} projects={role.projects} />
+        </TimelineRole>
+      )}
     </Timeline>
   );
 }

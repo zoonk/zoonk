@@ -648,6 +648,9 @@
     "Keep them" : {
       "comment" : "Keeps the known lessons"
     },
+    "Leaving the ones you weren’t sure of blank would have added %@ points." : {
+      "comment" : "The points have decimals, like 2.5"
+    },
     "Leaving the ones you weren’t sure of blank would have added %lld points." : {
       "localizations" : {
         "en" : {

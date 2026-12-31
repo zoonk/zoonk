@@ -91,7 +91,7 @@ describe("the mission to fill one's own page", () => {
     await expect(skipPageMission()).resolves.toStrictEqual({ status: "accountNeeded" });
   });
 
-  it("counts only a photo of theirs, never the one Google sent", async () => {
+  it("asks for no photo from someone whose Google account has one", async () => {
     const user = await learnerFixture();
 
     await db
@@ -99,12 +99,9 @@ describe("the mission to fill one's own page", () => {
       .set({ image: "https://lh3.googleusercontent.com/a/ana" })
       .where(eq(tables.users.id, user.id));
 
-    const before = await read(user.id);
-    await addPhoto(user.id);
-    const after = await read(user.id);
+    const mission = await read(user.id);
 
-    expect(before?.steps).toContainEqual({ isDone: false, key: "photo" });
-    expect(after?.steps).toContainEqual({ isDone: true, key: "photo" });
+    expect(mission?.steps).toContainEqual({ isDone: true, key: "photo" });
   });
 
   it("has no publishing for someone who isn't an adult yet, and ends without it, for good", async () => {

@@ -123,17 +123,19 @@ function ExamAbout({
   entry,
   lastDays,
   preparation,
+  syllabus,
 }: {
   entry: boolean;
   lastDays: boolean;
   preparation: ExamPreparationView | null;
+  syllabus: SyllabusSectionView | null;
 }) {
   const format = useExamFormatRow();
   const scoring = useExamScoringRow();
 
   return (
     <ListGroup data-slot="exam-about">
-      {preparation && <ExamPreparation {...preparation} />}
+      {preparation && <ExamPreparation syllabus={syllabus} view={preparation} />}
       {lastDays && <MocksRow entry={entry} />}
       {format && !lastDays && (
         <SheetRow
@@ -250,6 +252,7 @@ export function ExamScreen({
               entry={lastDays && mockAction !== null}
               lastDays={lastDays}
               preparation={preparation}
+              syllabus={syllabus}
             />
           </div>
         }

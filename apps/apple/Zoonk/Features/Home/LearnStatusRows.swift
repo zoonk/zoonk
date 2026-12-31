@@ -148,10 +148,7 @@ struct LearnLimitRow: View {
       return limit.comesBackDay()
     }
 
-    return String(
-      localized: "\(allowance.left) left", table: "Home", locale: .appLanguage,
-      comment:
-        "On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.")
+    return allowance.leftWords
   }
 }
 

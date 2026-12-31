@@ -11,21 +11,21 @@ struct CVReading: View {
       generationID: run, kind: .cvImport, readResult: store.readAfterCV,
       onStop: { onStop($0 == "contentValidationFailed" ? .empty : .failed) }
     ) { followed in
-      VStack(alignment: .leading, spacing: 20) {
-        HStack(spacing: 16) {
-          Image(systemName: "doc.text").foregroundStyle(.mutedForeground)
-            .frame(width: 48, height: 48)
-            .background(.muted, in: RoundedRectangle(cornerRadius: Radius.lg))
-            .accessibilityHidden(true)
-          name.typeStyle(.reading.weight(.semibold)).lineLimit(1).truncationMode(.middle)
-        }
+      UnderPhoto { wordsStart in
+        VStack(alignment: .leading, spacing: 20) {
+          HStack(spacing: 8) {
+            Image(systemName: "doc.text").foregroundStyle(.mutedForeground).accessibilityHidden(
+              true)
+            name.typeStyle(.reading.weight(.medium)).lineLimit(1).truncationMode(.middle)
+          }
 
-        if let failure = followed.failure {
-          GenerationFailureNotice(
-            failure: failure, isActing: followed.isRestarting, act: followed.retry)
-        } else {
-          GenerationWaitBar(wait: followed.wait, isTitled: false)
-        }
+          if let failure = followed.failure {
+            GenerationFailureNotice(
+              failure: failure, isActing: followed.isRestarting, act: followed.retry)
+          } else {
+            GenerationWaitBar(wait: followed.wait, isTitled: false)
+          }
+        }.padding(.leading, wordsStart)
       }
     }.listRowSeparator(.hidden)
   }

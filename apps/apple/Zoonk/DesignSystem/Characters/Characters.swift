@@ -21,13 +21,19 @@ struct BuddyFigure: View {
   var height: CGFloat = 96
   var expression: BuddyExpression?
   var reaction: ActReaction<BuddyAct>?
+  var cue: ActCue<BuddyAct>?
+
+  static func size(of look: BuddyLook, height: CGFloat) -> CGSize {
+    let ink = BuddyArt(look: look, crop: .ink).viewBox
+    let scale = height / BuddyArt.standingBoxHeight
+    return CGSize(width: ink.width * scale, height: ink.height * scale)
+  }
 
   var body: some View {
-    let ink = BuddyArt(look: look, crop: .ink).viewBox
-    let scale = height / BuddyArt(look: look).viewBox.height
+    let size = Self.size(of: look, height: height)
 
-    BuddyCharacter(look: look, expression: expression, crop: .ink, reaction: reaction)
-      .frame(width: ink.width * scale, height: ink.height * scale)
+    BuddyCharacter(look: look, expression: expression, crop: .ink, reaction: reaction, cue: cue)
+      .frame(width: size.width, height: size.height)
   }
 }
 

@@ -2,6 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { HeldLessonLine } from "../_components/held-lesson-line";
 import {
   type LessonLimit,
   needsAccount,
@@ -89,7 +90,6 @@ export function LockedWords({
   start: StartAction;
   stop: NextStopView;
 }) {
-  const t = useExtracted();
   const words = useLessonLimitWords(limit);
 
   // What waits is the lesson itself, a free account away: its title and size stay.
@@ -99,7 +99,7 @@ export function LockedWords({
         <StageTitle>{stop.title}</StageTitle>
         <UnderTitle data-slot="next-stop-limit">
           <p className={LINE_CLASS}>
-            {t("Keep going with a free account. Everything you learned comes with you.")}
+            <HeldLessonLine limit={limit} />
           </p>
           <StopFacts facts={stop.facts} />
         </UnderTitle>

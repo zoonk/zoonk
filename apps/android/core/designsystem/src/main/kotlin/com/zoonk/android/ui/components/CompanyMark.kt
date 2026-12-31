@@ -31,14 +31,15 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
  * Main's `CompanyMark`: a company's own icon in the app's tile shape, or its initials on its color when it has none. Its
- * name sits beside it, so TalkBack hears nothing for the mark. Under [TINY] it shows one larger letter, where two are too
- * small to read.
+ * name sits beside it, so TalkBack hears nothing for the mark. [isTiny] shows one larger letter, where two are too small
+ * to read; pass it for a mark that large text makes larger, so its letter stays.
  */
 @Composable
 fun CompanyMark(
     brand: BrandMark,
     modifier: Modifier = Modifier,
     size: Dp = companyMarkSize(),
+    isTiny: Boolean = size < TINY,
 ) {
     val shape = RoundedCornerShape(size * CORNER_SHARE)
     val tile = modifier.size(size).clip(shape).clearAndSetSemantics {}
@@ -72,11 +73,10 @@ fun CompanyMark(
         } else {
             Modifier
         }
-    val tiny = size < TINY
     MarkLetters(
-        brand.initials(if (tiny) 1 else 2),
+        brand.initials(if (isTiny) 1 else 2),
         size,
-        if (tiny) TINY_LETTER_SHARE else LETTERS_SHARE,
+        if (isTiny) TINY_LETTER_SHARE else LETTERS_SHARE,
         ink,
         tile.background(fill).then(edge),
     )

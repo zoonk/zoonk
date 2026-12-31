@@ -1,7 +1,7 @@
 import { type ReadyLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getReadyLessonHref } from "@zoonk/learner-web/lib/lessons/lesson-origin";
-import { readReadyLessons } from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
+import { readReadyLessonsPage } from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
 import { BookOpenIcon, GraduationCapIcon, LanguagesIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
@@ -37,7 +37,7 @@ function LessonLink({ course, kind, lesson }: ReadyLesson) {
 }
 
 export async function HomeLessons() {
-  const [t, { lessons: ready }] = await Promise.all([getExtracted(), readReadyLessons()]);
+  const [t, { lessons: ready }] = await Promise.all([getExtracted(), readReadyLessonsPage()]);
   const lessons = ready.slice(0, SHOWN);
 
   if (lessons.length === 0) {

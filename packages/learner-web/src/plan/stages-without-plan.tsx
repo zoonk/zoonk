@@ -44,7 +44,7 @@ export async function StagesWithoutPlan({
   if (plan && !required && props.goalStatus === "active") {
     return (
       <LazyReadyLessons
-        firstPage={setup.readyLessons}
+        lessons={setup.readyLessons}
         key={goal.id}
         origin={{ goalId: goal.id, home: true }}
       >

@@ -12,7 +12,7 @@ import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { type PressGuard, usePressGuard } from "../_utils/use-press-guard";
 import { useSlowWait } from "../_utils/use-slow-wait";
-import { useReadyLessons } from "../ready-lessons/ready-lessons-context";
+import { usePlaysReadyLessons } from "../ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { type StoryEnd } from "./story/story";
@@ -222,7 +222,7 @@ export function NextStopActionBar({
 }) {
   const skips = state === "failed" && skip && !limit;
 
-  const offersLessons = useReadyLessons() !== null && waits;
+  const offersLessons = usePlaysReadyLessons() && waits;
   // A disabled Start takes no press, so only another button in its place can have one on its way.
   const offersMeanwhile = state === "waiting" && (offersLessons || alternative !== null);
   const pressGuard = usePressGuard(String(offersMeanwhile), { arrives: true });

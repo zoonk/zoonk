@@ -27,15 +27,17 @@ struct LearnerAllowance: Decodable, Equatable, Sendable {
   static let showsFrom = 3
 
   /// Main's `findShownAllowance`: a free learner's allowance of one kind, once few enough are left
-  /// to plan around, with the refusal once it's used up.
-  func shown(_ kind: Item.Kind) -> (allowance: Allowance, limit: HelpLimit?)? {
-    guard tier == LearnerTier.free.rawValue, let item = items.first(where: { $0.kind == kind }),
-      let remaining = item.remaining, remaining <= Self.showsFrom, let total = item.bindingTotal
+  /// to plan around, with the refusal once it's used up, and a guest's with `guests`.
+  func shown(_ kind: Item.Kind, guests: Bool = false) -> (allowance: Allowance, limit: HelpLimit?)?
+  {
+    guard let tier = LearnerTier(rawValue: tier), tier == .free || (guests && tier == .guest),
+      let item = items.first(where: { $0.kind == kind }), let remaining = item.remaining,
+      remaining <= Self.showsFrom, let total = item.bindingTotal
     else {
       return nil
     }
 
-    return (Allowance(left: remaining, total: total), item.reachedCap(tier: .free))
+    return (Allowance(left: remaining, total: total), item.reachedCap(tier: tier))
   }
 
   /// Main's `withSpent`: the allowance once `count` more of a kind are used, before the server's

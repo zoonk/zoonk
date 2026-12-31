@@ -2,6 +2,7 @@ import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalSettings } from "@zoonk/core/goals/get-active-goal-settings";
 import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { type GoalStages } from "@zoonk/core/plans/stage-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
 import { getGoalStages } from "@zoonk/core/view-models/learn/get-goal-stages";
@@ -9,7 +10,10 @@ import { getGoalWeek } from "@zoonk/core/view-models/learn/get-goal-week";
 import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
 import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
-import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
+import {
+  type PathProgressView,
+  getPathPreparation,
+} from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
@@ -31,6 +35,7 @@ import { skipAlphabetAction } from "../lib/language/skip-alphabet-action";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
 import { getReadAt } from "../lib/learn/read-at";
 import { getStudyTimeZone } from "../lib/learner/learner-clock";
+import { readNextStop } from "../lib/session/read-next-stop";
 import { continueNextLevelAction } from "./plan-actions";
 import { StagesClient, StagesFocusClient } from "./stages-client";
 import { StagesNoGoal } from "./stages-no-goal";
@@ -122,26 +127,18 @@ function getPlanGoal({
   };
 }
 
-type Standing = Extract<
-  Awaited<ReturnType<typeof getPathStanding>>,
-  { status: "ready" }
->["standing"];
-
 /** What the goal's number counts, for its sheet. */
 function getLessonsStanding({
-  standing,
+  next,
+  preparation,
   syllabus,
 }: {
-  standing: Standing | null;
+  next: GoalStop | null;
+  preparation: PathProgressView["preparation"];
   syllabus: SyllabusView | null;
 }) {
-  return standing?.preparation
-    ? {
-        kind: "lessons" as const,
-        lessons: syllabus?.lessons ?? null,
-        preparation: standing.preparation,
-        stillNeeded: standing.stillNeeded,
-      }
+  return preparation
+    ? { kind: "lessons" as const, lessons: syllabus?.lessons ?? null, next, preparation }
     : null;
 }
 
@@ -149,14 +146,19 @@ async function loadPlanDetails() {
   const language = await getLanguageProgressView();
 
   if (language.status === "ready") {
-    return { language: language.progress, standing: null, syllabus: null };
+    return { language: language.progress, next: null, preparation: null, syllabus: null };
   }
 
-  const [progress, syllabus] = await Promise.all([getPathStanding(), getPathSyllabusView()]);
+  const [progress, next, syllabus] = await Promise.all([
+    getPathPreparation(),
+    readNextStop(),
+    getPathSyllabusView(),
+  ]);
 
   return {
     language: null,
-    standing: progress.status === "ready" ? progress.standing : null,
+    next,
+    preparation: progress.status === "ready" ? progress.preparation : null,
     syllabus: syllabus.status === "ready" ? syllabus.syllabus : null,
   };
 }
@@ -234,7 +236,7 @@ async function StagesContent({ searchParams }: Props) {
     readAt,
     result,
     listed,
-    { language, standing, syllabus },
+    { language, next, preparation, syllabus },
     alphabet,
     buddy,
     activeGoal,
@@ -303,7 +305,7 @@ async function StagesContent({ searchParams }: Props) {
       goalStatus={getGoalStatus(activeGoal)}
       key={goal.id}
       language={language}
-      lessons={getLessonsStanding({ standing, syllabus })}
+      lessons={getLessonsStanding({ next, preparation, syllabus })}
       outliningNext={outliningNext}
       // The stages come as rows of their own, so the plan's copy of them stays on the server.
       plan={{ ...plan, stages: [] }}

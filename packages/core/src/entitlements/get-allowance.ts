@@ -2,6 +2,7 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../cache/tags";
 import { getRequestInstant } from "../learner/facts/request-instant";
+import { readUnfinishedLesson } from "../learner/facts/unfinished-lesson";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { toAllowance, toShownAllowance } from "./_utils/allowance-view";
 import { readEntitlementViewer } from "./_utils/entitlement-viewer";
@@ -22,11 +23,12 @@ export async function getAllowance(): Promise<Allowance | null> {
 
   cacheTag(getUserSubscriptionCacheTag(viewer.userId));
 
-  const { sponsorId, tier, userId } = viewer;
+  const { organizationId, sponsorId, tier, userId } = viewer;
 
-  const [now, totals] = await Promise.all([
+  const [now, totals, unfinishedLesson] = await Promise.all([
     getRequestInstant(),
     readUsageTotals(userId, sponsorId ?? null),
+    organizationId ? null : readUnfinishedLesson(userId),
   ]);
 
   const allowance = toAllowance({
@@ -37,5 +39,5 @@ export async function getAllowance(): Promise<Allowance | null> {
     totals,
   });
 
-  return viewer.organizationId ? toShownAllowance(allowance) : allowance;
+  return { ...(organizationId ? toShownAllowance(allowance) : allowance), unfinishedLesson };
 }

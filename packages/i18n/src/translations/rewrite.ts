@@ -12,11 +12,16 @@ import {
   selectorsOf,
   walk,
 } from "./elements.ts";
-import { type Shape } from "./messages.ts";
+import { type Shape, poundOf } from "./messages.ts";
 import { withTagsOf } from "./tags.ts";
 
 /** The number a plural's `one` exists for. */
 const MAIN_OF_ONE = "=1";
+
+function replaced({ element, text }: { element: MessageFormatElement; text: string }): Edit[] {
+  const { location } = element;
+  return location ? [{ end: location.end.offset, start: location.start.offset, text }] : [];
+}
 
 function nameEdit({
   message,
@@ -50,13 +55,11 @@ function namedEdit({
   name: string;
   to: Shape;
 }): Edit[] {
-  const { location } = element;
   const isPlain = element.type === TYPE.argument;
   const wantsNumber = to.numbers.has(name);
 
-  if (location && (isPlain || isPlainNumber(element)) && isPlain === wantsNumber) {
-    const text = wantsNumber ? `{${name}, number}` : `{${name}}`;
-    return [{ end: location.end.offset, start: location.start.offset, text }];
+  if ((isPlain || isPlainNumber(element)) && isPlain === wantsNumber) {
+    return replaced({ element, text: wantsNumber ? `{${name}, number}` : `{${name}}` });
   }
 
   return nameEdit({ element, message, name });
@@ -82,12 +85,11 @@ function showsArgument(value: MessageFormatElement[]) {
   return found.value;
 }
 
-function showsCount({ value, counts }: { value: MessageFormatElement[]; counts: Set<string> }) {
+function showsPound(value: MessageFormatElement[]) {
   const found = { value: false };
 
   walk(value, (element) => {
-    found.value ||=
-      element.type === TYPE.pound || (element.type === TYPE.argument && counts.has(element.value));
+    found.value ||= element.type === TYPE.pound;
   });
 
   return found.value;
@@ -99,15 +101,7 @@ function showsCount({ value, counts }: { value: MessageFormatElement[]; counts: 
  * for it ("Foque nesta matéria"), keeps its own when it shows the number, and otherwise takes `other`'s ("didn't come
  * up" was written for 0 once `=1` said "once").
  */
-function withoutExact({
-  message,
-  locale,
-  counts,
-}: {
-  message: string;
-  locale?: string;
-  counts: Set<string>;
-}) {
+function withoutExact({ message, locale }: { message: string; locale?: string }) {
   const elements = parseMessage(message);
 
   if (!elements) {
@@ -145,7 +139,7 @@ function withoutExact({
       return;
     }
 
-    if (own?.location && !showsCount({ counts, value: own.value })) {
+    if (own?.location && !showsPound(own.value)) {
       edits.push({
         end: own.location.end.offset,
         start: own.location.start.offset,
@@ -244,7 +238,8 @@ export function rewrite({
   /** Where the translation goes; a web catalog's exact branches then read as that locale shows their number. */
   locale?: string;
 }) {
-  const elements = parseMessage(translation);
+  const source = storesExact ? translation : withoutExact({ locale, message: translation });
+  const elements = parseMessage(source);
 
   if (!elements || from.key !== to.key) {
     return;
@@ -263,38 +258,30 @@ export function rewrite({
   };
 
   function visit(element: MessageFormatElement, plural: PluralElement | undefined) {
-    const pluralIndex = plural ? selectorIndex(plural) : -1;
-    const fromCount = from.counts[pluralIndex];
-    const toCount = to.counts[pluralIndex];
-    const { location } = element;
+    const pound = plural ? poundOf(selectorIndex(plural)) : undefined;
 
-    if (element.type === TYPE.pound && toCount !== undefined && location) {
-      edits.push({ end: location.end.offset, start: location.start.offset, text: `{${toCount}}` });
-      return;
-    }
+    if (element.type === TYPE.pound || isNamed(element)) {
+      const shown = element.type === TYPE.pound ? pound : element.value;
+      const name = to.names[from.names.indexOf(shown ?? "")];
 
-    if (element.type === TYPE.argument && fromCount !== undefined && element.value === fromCount) {
-      const text = toCount === undefined ? "#" : `{${toCount}}`;
-
-      if (location) {
-        edits.push({ end: location.end.offset, start: location.start.offset, text });
+      if (name === undefined) {
+        isValid.value &&= element.type === TYPE.pound;
+      } else if (name.startsWith("#")) {
+        isValid.value &&= name === pound;
+        edits.push(...replaced({ element, text: "#" }));
+      } else if (element.type === TYPE.pound) {
+        edits.push(...replaced({ element, text: `{${name}}` }));
+      } else {
+        edits.push(...namedEdit({ element, message: source, name, to }));
       }
 
-      return;
-    }
-
-    if (isNamed(element)) {
-      const index = from.names.indexOf(element.value);
-      const name = to.names[index] ?? "";
-      isValid.value &&= index !== -1;
-      edits.push(...namedEdit({ element, message: translation, name, to }));
       return;
     }
 
     if (isBranching(element)) {
       const index = selectorIndex(element);
       const name = to.selectors[index] ?? element.value;
-      edits.push(...nameEdit({ element, message: translation, name }));
+      edits.push(...nameEdit({ element, message: source, name }));
     }
   }
 
@@ -304,16 +291,11 @@ export function rewrite({
     return;
   }
 
-  const renamed = withTagsOf({ message: applyEdits({ edits, text: translation }), to });
+  const renamed = withTagsOf({ from, message: applyEdits({ edits, text: source }), to });
 
-  if (renamed === undefined) {
-    return;
+  if (renamed === undefined || !storesExact || !locale) {
+    return renamed;
   }
 
-  if (!storesExact) {
-    const counts = new Set(to.counts.filter((count) => count !== undefined));
-    return withoutExact({ counts, locale, message: renamed });
-  }
-
-  return locale ? withExact({ keys: to.sourceExact, locale, message: renamed }) : renamed;
+  return withExact({ keys: to.sourceExact, locale, message: renamed });
 }

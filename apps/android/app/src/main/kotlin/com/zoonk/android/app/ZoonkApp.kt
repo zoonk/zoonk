@@ -250,7 +250,7 @@ fun ZoonkApp(
             val sendFeedback = rememberSendFeedback(app, "sidebar")
 
             SearchHost(app, navigator) {
-                ReadyLessonsHost(app.readyLessons, navigator, summary.value?.activeGoalId?.toString()) {
+                ReadyLessonsHost(app.readyLessons, app.subscriptions.allowance, navigator, summary.value?.activeGoalId?.toString()) {
                     AppShell(
                         navigator,
                         entryProvider,

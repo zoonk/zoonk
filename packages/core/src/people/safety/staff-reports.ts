@@ -259,7 +259,8 @@ export async function takeDownPersonPage({
 
     await tx
       .update(tables.profiles)
-      .set({ removedAt: new Date(), removedReason: reason })
+      // A photo from their Google account that's still being checked never lands on it either.
+      .set({ removedAt: new Date(), removedReason: reason, showsPhoto: false })
       .where(eq(tables.profiles.userId, personId));
 
     await removePictures(tx, personId);

@@ -3,92 +3,103 @@ import { type Edit, applyEdits } from "./edits.ts";
 import { isNamed, parseMessage, walk } from "./elements.ts";
 import { type Shape } from "./messages.ts";
 
-type Located = { location?: { start: { offset: number }; end: { offset: number } } };
+type TagElement = Extract<MessageFormatElement, { type: TYPE.tag }>;
 
-function tagEdits({
-  message,
-  tag,
-}: {
-  message: string;
-  tag: MessageFormatElement & Located;
-}): Edit[] {
-  if (tag.type !== TYPE.tag || !tag.location) {
-    return [];
-  }
+function tagElements(message: string) {
+  const tags: TagElement[] = [];
 
-  const first = tag.children.at(0)?.location;
-  const last = tag.children.at(-1)?.location;
-  const closing = `</${tag.value}>`;
-  const openEnd = first ? first.start.offset : message.indexOf(">", tag.location.start.offset) + 1;
-  const closeStart = last ? last.end.offset : tag.location.end.offset - closing.length;
-
-  return [
-    { end: openEnd, start: tag.location.start.offset, text: "" },
-    { end: tag.location.end.offset, start: closeStart, text: "" },
-  ];
-}
-
-function wrapEdits({
-  elements,
-  tag,
-}: {
-  elements: MessageFormatElement[];
-  tag: Shape["tags"][number];
-}) {
-  const found: (MessageFormatElement & Located)[] = [];
-
-  walk(elements, (element) => {
-    const isPound = tag.wraps === "#" && element.type === TYPE.pound;
-    const isArgument = isNamed(element) && "value" in element && element.value === tag.wraps;
-
-    if (isPound || isArgument) {
-      found.push(element);
-    }
-  });
-
-  const located = found.flatMap((element) => (element.location ? [element.location] : []));
-
-  return located.length > 0
-    ? located.flatMap((location) => [
-        { end: location.start.offset, start: location.start.offset, text: `<${tag.name}>` },
-        { end: location.end.offset, start: location.end.offset, text: `</${tag.name}>` },
-      ])
-    : undefined;
-}
-
-/**
- * Apple and Android hold no tags, so a copy written there loses the web's; one written to the web gets back each tag
- * its English wraps around a single argument. A tag around words can't be placed in a translation it never saw, so
- * that copy can only come from a web copy. Undefined then.
- */
-export function withTagsOf({ message, to }: { message: string; to: Shape }) {
-  const elements = parseMessage(message);
-
-  if (!elements) {
-    return message;
-  }
-
-  const tags: MessageFormatElement[] = [];
-
-  walk(elements, (element) => {
+  walk(parseMessage(message) ?? [], (element) => {
     if (element.type === TYPE.tag) {
       tags.push(element);
     }
   });
 
-  if (to.tags.length === 0) {
-    return applyEdits({ edits: tags.flatMap((tag) => tagEdits({ message, tag })), text: message });
+  return tags;
+}
+
+/** Renames a tag, or removes it and keeps its words when `name` is undefined. */
+function tagEdits({
+  message,
+  tag,
+  name,
+}: {
+  message: string;
+  tag: TagElement;
+  name: string | undefined;
+}): Edit[] {
+  if (!tag.location || tag.value === name) {
+    return [];
   }
 
-  if (tags.length > 0) {
+  const first = tag.children.at(0)?.location;
+  const last = tag.children.at(-1)?.location;
+  const { start, end } = tag.location;
+  const openEnd = first ? first.start.offset : message.indexOf(">", start.offset) + 1;
+  const closeStart = last ? last.end.offset : end.offset - `</${tag.value}>`.length;
+
+  return [
+    { end: openEnd, start: start.offset, text: name ? `<${name}>` : "" },
+    { end: end.offset, start: closeStart, text: name ? `</${name}>` : "" },
+  ];
+}
+
+/** Wraps every place the message shows `shown`, an argument's name or a plural's `#`; undefined when none does. */
+function wrapped({ message, name, shown }: { message: string; name: string; shown: string }) {
+  const edits: Edit[] = [];
+
+  walk(parseMessage(message) ?? [], (element) => {
+    const isShown = shown.startsWith("#")
+      ? element.type === TYPE.pound
+      : isNamed(element) && "value" in element && element.value === shown;
+
+    if (isShown && element.location) {
+      const { start, end } = element.location;
+
+      edits.push(
+        { end: start.offset, start: start.offset, text: `<${name}>` },
+        { end: end.offset, start: end.offset, text: `</${name}>` },
+      );
+    }
+  });
+
+  return edits.length > 0 ? applyEdits({ edits, text: message }) : undefined;
+}
+
+/**
+ * Gives a copy the tags its own English writes: one around the same words takes that English's name for it, one its
+ * English doesn't have goes, and one only its English has is put back around the single argument it wraps. A tag around
+ * words can't be placed in a translation that never had it, so that copy can only come from one that does. Undefined
+ * then.
+ */
+export function withTagsOf({ message, from, to }: { message: string; from: Shape; to: Shape }) {
+  if (from.tags.length === 0 && to.tags.length === 0) {
     return message;
   }
 
-  /** A plural repeats a tag in each branch, and each copy of what it wraps gets it once. */
-  const unique = [...new Map(to.tags.map((tag) => [`${tag.name}\u{0}${tag.wraps}`, tag])).values()];
-  const wraps = unique.map((tag) => wrapEdits({ elements, tag }));
+  const names = new Map(
+    from.tags.flatMap((tag) => {
+      const match = to.tags.find(({ words }) => words === tag.words);
+      return match ? [[tag.name, match.name] as const] : [];
+    }),
+  );
 
-  return wraps.every((edits) => edits !== undefined)
-    ? applyEdits({ edits: wraps.flat(), text: message })
-    : undefined;
+  const tags = tagElements(message);
+  const written = new Set(tags.map((tag) => names.get(tag.value)));
+
+  const renamed = applyEdits({
+    edits: tags.flatMap((tag) => tagEdits({ message, name: names.get(tag.value), tag })),
+    text: message,
+  });
+
+  /** A plural repeats a tag in each branch, and each copy of what it wraps gets it once. */
+  const missing = new Map(
+    to.tags
+      .filter(({ name }) => !written.has(name))
+      .map((tag) => [`${tag.name}\u{0}${tag.shown}`, tag]),
+  );
+
+  return [...missing.values()].reduce<string | undefined>((text, { name, shown }) => {
+    const argument = shown === undefined ? undefined : to.names[shown];
+    return text && argument ? wrapped({ message: text, name, shown: argument }) : undefined;
+  }, renamed);
 }
