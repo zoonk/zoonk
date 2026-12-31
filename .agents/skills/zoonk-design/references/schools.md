@@ -23,10 +23,11 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in. The button says what goes out.
 - **"They don't know where he is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says he's been found, and where.
+- **A student isn't always a child, or always without an email.** Universities use this too, and a 15-year-old often has an address. So a student gets in with a class's code and a card or with an email of their own, both offered everywhere, and a rule for children asks the student's age first (`isGrownUp`).
 - **A child asks for an adult with the raised hand,** in the same place on every page and task, and never from behind the buddy. A face, then one big button with the hand: a child who can't read can't choose between two boxes of words. Nothing makes a sound or tells other children.
 - **A question to the class shows who answered in full color,** the rest faded: a check there reads as "right". Only "Show everyone the answer" puts it on the wall.
 - **We never write to a student,** so work not handed in has no "Remind". No teacher or class is named as the one who's behind.
 - **A family sees what a class said** ("Here at 7:41"), never when their child came in, which nobody recorded.
 - **A term ends on one page:** who's ready, what's missing, close, then share, each its own press.
 - **An official standard's wording is never a title.** Every topic has a short name a teacher says aloud and a picture; the code opens the official text.
-- **A language is practiced by the minute,** each student at their own place in a course written for their age. A ring shows the week. Minutes never become a grade.
+- **A language is practiced by the minute,** each student at their own place in a course written for their age: a university's class has the adults' one. A ring shows the week. Minutes never become a grade.
