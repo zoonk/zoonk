@@ -112,7 +112,9 @@ private struct BrandPage: View {
           Section {
             ForEach(profile.products) { product in
               PageLink(route: .product(slug: product.slug, brandSlug: brand.slug)) {
-                DirectoryCard(brand: brand, product: product, markSize: 64)
+                DirectoryCard(
+                  brand: brand, product: product, markSize: 64,
+                  hasMark: profile.products.contains { $0.imageURL != nil })
               }.listRowSeparator(.hidden)
             }
           }
@@ -156,19 +158,24 @@ private struct BrandPage: View {
   }
 
   @ViewBuilder private var lessons: some View {
-    if !typed.isEmpty {
-      let found = finder.matches(words: typed, language: OnboardingAPI.language)
-      if found.isEmpty { nothingFound } else { FoundLessons(lessons: found, brand: brand) }
+    let found = typed.isEmpty ? [] : finder.matches(words: typed, language: OnboardingAPI.language)
+
+    if !typed.isEmpty, found.isEmpty { nothingFound }
+
+    if !found.isEmpty {
+      FoundLessons(lessons: found, brand: brand)
+    } else if typed.isEmpty, let topicID {
+      FoundLessons(lessons: finder.lessons(on: topicID), brand: brand)
+    } else if !finder.isEmpty {
+      BrandLessonList(finder: finder, brand: brand)
+    } else if profile.products.isEmpty {
+      NoLessons()
     } else {
-      if let topicID {
-        FoundLessons(lessons: finder.lessons(on: topicID), brand: brand)
-      } else if !finder.isEmpty {
-        BrandLessonList(finder: finder, brand: brand)
-      } else if profile.products.isEmpty {
-        NoLessons()
-      } else {
-        ProductPictures(products: profile.products, brandSlug: brand.slug)
-      }
+      ProductPictures(products: profile.products, brandSlug: brand.slug)
+    }
+
+    // A long page has a field at its top already, which sends what nobody finds.
+    if brand.kind == .company ? !finder.isLong : typed.isEmpty {
       AskSection(ask: ask, brand: brand)
     }
   }

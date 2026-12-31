@@ -30,23 +30,32 @@ import com.zoonk.api.models.CompanyCourse
 
 /**
  * Main's `CompanyLessons`: what a page teaches, or [nothingYet] while it's nothing. One with many gets a field and a row of
- * topics, and [notFound] is what someone can do with words that find nothing.
+ * topics, and [notFound] is what someone can do with words that find nothing. [pageName] is over the page already.
  */
 internal fun LazyGridScope.companyLessons(
     finder: CourseFinder,
     look: CardLook,
     width: Dp,
     nothingYet: LazyGridScope.() -> Unit,
+    pageName: String? = null,
     notFound: (@Composable () -> Unit)? = null,
 ) {
     if (finder.isLong) wide(key = "finder") { Box(Modifier.padding(top = 20.dp)) { CourseFinderBar(finder, width) } }
     val found = finder.found
 
     when {
-        finder.entries.isEmpty() -> nothingYet()
-        found == null -> everything(finder.entries, look, width)
-        found.isEmpty() -> wide(key = "none") { NothingFound(notFound) }
-        else -> found(found, look, width)
+        finder.entries.isEmpty() -> {
+            nothingYet()
+        }
+
+        found.isNullOrEmpty() -> {
+            if (found != null) wide(key = "none") { NothingFound(notFound) }
+            everything(finder.entries, pageName, look, width)
+        }
+
+        else -> {
+            found(found, look, width)
+        }
     }
 }
 
@@ -63,6 +72,7 @@ private fun LazyGridScope.found(
 /** Everything a page teaches, in its own order: a part for each product, then Zoonk's own courses. */
 private fun LazyGridScope.everything(
     entries: List<PageEntry>,
+    pageName: String?,
     look: CardLook,
     width: Dp,
 ) {
@@ -76,7 +86,8 @@ private fun LazyGridScope.everything(
     val courses = entries.filterIsInstance<PageEntry.Course>()
 
     parts.forEachIndexed { index, lessons ->
-        productPart(lessons, isFirst = index == 0, isNamed = parts.size > 1, look, width)
+        val isPage = index == 0 && lessons.first().product.name == pageName
+        productPart(lessons, isFirst = index == 0, isNamed = parts.size > 1 && !isPage, look, width)
     }
     if (courses.isEmpty()) return
     if (parts.isEmpty()) {
@@ -96,7 +107,10 @@ private fun LazyGridScope.productPart(
     width: Dp,
 ) {
     val product = lessons.first().product
-    val (howTos, whys) = lessons.partition { it.isHowTo }
+    val (howTo, why) = lessons.partition { it.isHowTo }
+    val isOneList = !isFirst && howTo.size < HOW_TOS_WITH_HEADING
+    val whys = if (isOneList) lessons else why
+    val howTos = if (isOneList) emptyList() else howTo
 
     if (isNamed) heading("${product.id}/title", isProduct = true) { product.name }
     if (whys.isNotEmpty()) {
@@ -140,6 +154,9 @@ private fun LazyGridScope.heading(
         Modifier.padding(top = if (isProduct) 40.dp else 32.dp, bottom = 12.dp).semantics { heading() },
     )
 }
+
+/** Fewer than this read as one list, whichever kind each is. */
+private const val HOW_TOS_WITH_HEADING = 3
 
 private val TOP = 24.dp
 private val AFTER_LEAD = 24.dp

@@ -18,7 +18,8 @@ class FindCoursesTest {
     private val languages = BrandTopic(id("languages"), "Languages")
 
     private val notes = course("Why you blank on what you studied", "Rereading makes notes feel familiar to you.", topic = exams)
-    private val taxi = lesson("Catch what the taxi driver just said", listOf("Hear the fare", "Ask for a receipt"), languages)
+    private val taxi =
+        lesson("Catch what the taxi driver just said", listOf("Hear the fare", "Ask for a receipt"), languages, "Read the **meter**.")
     private val price =
         course("Set your price without copying a competitor", "Your competitor’s price covers their rent, not yours.", topic = business)
     private val plan = course("Turn your goal into a plan", "Leave out what you know.")
@@ -46,6 +47,8 @@ class FindCoursesTest {
     @Test
     fun aLessonATopicAProductAndHalfAWordFindACourse() {
         assertEquals(listOf(taxi), index.find("receipt"))
+        assertEquals(listOf(taxi), index.find("meter"))
+        assertEquals(emptyList<PageEntry>(), index.find("meteorite"))
         assertEquals(setOf(price, book), index.find("business").toSet())
         assertEquals(all.size, index.find("lumen").size)
         assertEquals(listOf(taxi), index.find("rece or taxi"))
@@ -140,6 +143,7 @@ class FindCoursesTest {
         title: String,
         lessons: List<String>,
         topic: BrandTopic,
+        words: String = "",
     ) = PageEntry.Lesson(
         CompanyCourse(
             cover = null,
@@ -152,6 +156,7 @@ class FindCoursesTest {
             slug = title,
             title = title,
             topicId = topic.id,
+            words = words,
         ),
     )
 

@@ -391,7 +391,8 @@ extension CompanyCourse {
       title: course.title, cover: course.cover.flatMap { Cover($0.value1) },
       language: course.language,
       lessons: course.lessons.map { Lesson(id: $0.id, title: $0.title) }, minutes: course.minutes,
-      productID: course.product.id, productName: course.product.name, topicID: course.topicId)
+      productID: course.product.id, productName: course.product.name, topicID: course.topicId,
+      words: course.words)
   }
 }
 

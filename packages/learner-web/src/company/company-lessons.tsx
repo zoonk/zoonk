@@ -18,7 +18,8 @@ import { CourseCard } from "./course-card";
 import { CourseTopics } from "./course-topics";
 import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
 import { FinderField } from "./finder-field";
-import { BesideLessonCard, LeadLessonCard, LessonCard } from "./lesson-card";
+import { LessonCard } from "./lesson-card";
+import { ProductPart } from "./product-part";
 import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
@@ -40,10 +41,13 @@ type Page = {
   website: string | null;
 };
 
-type Entry = { about: string[]; id: string; title: string; topicId: string | null } & (
-  | { course: BrandCourse; lesson: null }
-  | { course: null; lesson: CompanyCourse }
-);
+type Entry = {
+  about: string[];
+  id: string;
+  said: string;
+  title: string;
+  topicId: string | null;
+} & ({ course: BrandCourse; lesson: null } | { course: null; lesson: CompanyCourse });
 
 function toEntries({ courses, lessons }: Pick<Page, "courses" | "lessons">): Entry[] {
   return [
@@ -52,6 +56,7 @@ function toEntries({ courses, lessons }: Pick<Page, "courses" | "lessons">): Ent
       course: null,
       id: lesson.id,
       lesson,
+      said: lesson.words,
       title: lesson.title,
       topicId: lesson.topicId,
     })),
@@ -60,6 +65,7 @@ function toEntries({ courses, lessons }: Pick<Page, "courses" | "lessons">): Ent
       course,
       id: course.id,
       lesson: null,
+      said: "",
       title: course.title,
       topicId: course.topicId,
     })),
@@ -73,92 +79,6 @@ function useOpenTopic(topics: readonly { id: string; slug: string }[]): string |
   const open = topics.find(({ slug }) => [slug, encodeURIComponent(slug)].includes(topic ?? ""));
 
   return open?.id ?? null;
-}
-
-/** On a computer, as many as the lead's height holds. */
-const MOST_BESIDE = 3;
-
-/** The first lesson large, the next few beside it on a computer, then the rest in full rows. */
-function LeadingLessons({ home, lessons }: { home: string; lessons: readonly CompanyCourse[] }) {
-  const [lead, ...others] = lessons;
-  const beside = others.slice(0, MOST_BESIDE);
-
-  if (!lead) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col gap-8 lg:gap-10">
-      <div className="lead-lessons grid gap-8">
-        <LeadLessonCard course={lead} home={home} isAlone={beside.length === 0} isMain />
-        {beside.length > 0 && (
-          <ul className="grid content-start gap-5 sm:grid-cols-2 sm:gap-6">
-            {beside.map((course) => (
-              <li key={course.id}>
-                <BesideLessonCard count={beside.length} course={course} home={home} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <LessonGrid home={home} lessons={others.slice(MOST_BESIDE)} />
-    </div>
-  );
-}
-
-function LessonGrid({ home, lessons }: { home: string; lessons: readonly CompanyCourse[] }) {
-  return (
-    lessons.length > 0 && (
-      <CardGrid cards={lessons}>
-        {(course, inRow) => <LessonCard course={course} home={home} inRow={inRow} />}
-      </CardGrid>
-    )
-  );
-}
-
-/** One product's lessons: why it's worth it, then how to use it. The page's first is large. */
-function ProductPart({
-  home,
-  isFirst,
-  lessons,
-  name,
-}: {
-  home: string;
-  isFirst: boolean;
-  lessons: readonly CompanyCourse[];
-  /** Over its lessons, when the page has another product's too. */
-  name: string | null;
-}) {
-  const t = useExtracted();
-  const whys = lessons.filter(({ kind }) => kind === "why");
-  const howTos = lessons.filter(({ kind }) => kind === "howTo");
-  const Title = name ? "h3" : "h2";
-  const Whys = isFirst ? LeadingLessons : LessonGrid;
-  const HowTos = isFirst && whys.length === 0 ? LeadingLessons : LessonGrid;
-
-  return (
-    <section
-      aria-label={name ?? undefined}
-      className={cn("flex flex-col", whys.length > 0 ? "gap-8 lg:gap-12" : "gap-4 lg:gap-5")}
-    >
-      <div className="flex flex-col gap-4 empty:hidden lg:gap-5">
-        {name && <h2 className="text-section lg:text-2xl lg:leading-8">{name}</h2>}
-        <Whys home={home} lessons={whys} />
-      </div>
-      {howTos.length > 0 && (
-        <div className="flex flex-col gap-4 lg:gap-5">
-          <Title className="text-section">
-            {t({
-              description:
-                "Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.",
-              message: "How to",
-            })}
-          </Title>
-          <HowTos home={home} lessons={howTos} />
-        </div>
-      )}
-    </section>
-  );
 }
 
 function ZoonkCourses({
@@ -188,8 +108,14 @@ function ZoonkCourses({
 }
 
 /** Everything the page teaches, in its own order. */
-function Everything({ color, courses, home, lessons }: Page) {
+function Everything({ color, company, courses, home, lessons }: Page) {
   const parts = [...Map.groupBy(lessons, ({ product }) => product.id).values()];
+
+  /** The page's own name is over all of it already. */
+  const toName = (part: readonly CompanyCourse[]) => {
+    const name = part[0]?.product.name ?? null;
+    return parts.length === 1 || (part === parts[0] && name === company?.name) ? null : name;
+  };
 
   return (
     <>
@@ -199,7 +125,7 @@ function Everything({ color, courses, home, lessons }: Page) {
           isFirst={index === 0}
           key={part[0]?.product.id}
           lessons={part}
-          name={parts.length > 1 ? (part[0]?.product.name ?? null) : null}
+          name={toName(part)}
         />
       ))}
       {courses.length > 0 && (
@@ -328,13 +254,13 @@ export function CompanyLessons(page: Page) {
         {words && found.length === 0 && (
           <NothingFound company={company} isUnclaimed={isUnclaimed} words={words} />
         )}
-        {!words && topicId === null && (
+        {found.length === 0 && (
           <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
             {entries.length > 0 ? <Everything {...page} /> : <NothingYet {...page} />}
           </div>
         )}
       </div>
-      {!words && company && <AskCompany company={company} />}
+      {company && !isLong && <AskCompany company={company} />}
       {!words && isUnclaimed && <StartOnZoonk />}
     </div>
   );

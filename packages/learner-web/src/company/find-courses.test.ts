@@ -75,6 +75,22 @@ describe(findCourses, () => {
     expect(find("compet")).toStrictEqual(["Set your price without copying a competitor"]);
   });
 
+  it("finds a course by what its screens say, and never by a word that only starts alike", () => {
+    const own = indexCourses({
+      courses: [
+        { ...course({ title: "Ligue para alugar" }), said: "Você só precisa **falar**." },
+        { ...course({ title: "Corrija um erro" }), said: "Ele volta em três dias." },
+      ],
+      topics: [],
+    });
+
+    const titles = (words: string) =>
+      findCourses({ index: own, language: "pt", words }).map(({ title }) => title);
+
+    expect(titles("falar")).toStrictEqual(["Ligue para alugar"]);
+    expect(titles("preço")).toStrictEqual([]);
+  });
+
   it("finds nothing for what no course is about", () => {
     expect(find("fix my bicycle")).toStrictEqual([]);
   });

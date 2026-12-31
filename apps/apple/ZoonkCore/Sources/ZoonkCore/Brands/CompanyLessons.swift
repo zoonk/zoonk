@@ -48,10 +48,13 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let productID: String
   public let productName: String
   public let topicID: String?
+  /// Everything its screens say, to find it by.
+  public let words: String
 
   public init(
     id: String, slug: String, kind: Kind, title: String, cover: Cover?, language: String,
-    lessons: [Lesson], minutes: Int, productID: String, productName: String, topicID: String?
+    lessons: [Lesson], minutes: Int, productID: String, productName: String, topicID: String?,
+    words: String
   ) {
     self.id = id
     self.slug = slug
@@ -64,6 +67,7 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
     self.productID = productID
     self.productName = productName
     self.topicID = topicID
+    self.words = words
   }
 
   public var isSeries: Bool { lessons.count > 1 }

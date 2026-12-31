@@ -108741,6 +108741,10 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "words": {
+            "type": "string",
+            "description": "Everything its screens say, to find it by"
           }
         },
         "required": [
@@ -108753,7 +108757,8 @@
           "product",
           "slug",
           "title",
-          "topicId"
+          "topicId",
+          "words"
         ],
         "additionalProperties": false,
         "description": "A lesson the company made about its product, or a few that go in order"

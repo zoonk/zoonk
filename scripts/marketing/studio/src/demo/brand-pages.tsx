@@ -33,6 +33,7 @@ function toCourse(
     slug: title,
     title,
     topicId: null,
+    words: "",
   };
 }
 

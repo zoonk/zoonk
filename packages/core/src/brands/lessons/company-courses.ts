@@ -6,6 +6,7 @@ import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 import { HIDDEN_COURSE, LISTED_COURSE } from "../academy/listed-course";
+import { readScreenTexts } from "../changes/_utils/screen-lines";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { type CompanyCourse, type LessonCover } from "./company-course";
 
@@ -116,6 +117,7 @@ async function readVersions({
               slug: course.slug,
               title: course.title,
               topicId: place.course.brandTopicId,
+              words: screens.flatMap(({ content }) => readScreenTexts(content)).join("\n"),
             } satisfies CompanyCourse,
             isOriginal: original === null,
             placeId: courseId,

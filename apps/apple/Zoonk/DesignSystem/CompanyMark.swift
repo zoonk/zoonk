@@ -10,21 +10,29 @@ struct CompanyMark: View {
   @Environment(\.imageLoader) private var images
   @Environment(\.displayScale) private var displayScale
   @Environment(\.colorScheme) private var colorScheme
-  @ScaledMetric private var size: Double
+  @ScaledMetric private var scaled: Double
+  /// Nobody reads a logo, so with the largest text it stops growing before its name does.
+  private let most: Double
+
+  private var size: Double { min(scaled, most) }
 
   init(_ brand: Brand, size: Double = 40) {
     self.brand = brand
     product = nil
     isTiny = size < 24
-    _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    most = size * Self.mostGrowth
+    _scaled = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
   init(_ product: ProductSummary, size: Double = 40) {
     self.product = product
     brand = nil
     isTiny = size < 24
-    _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    most = size * Self.mostGrowth
+    _scaled = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
+
+  private static let mostGrowth = 1.6
 
   private var initials: String {
     guard let brand else { return String(product?.name.prefix(1) ?? "").uppercased() }

@@ -130,13 +130,15 @@ final class BrandsStoreTests: XCTestCase {
     let mill = CompanyCourse(
       id: "mill", slug: "mill", kind: .howTo, title: "Choose a tool", cover: nil, language: "en",
       lessons: [.init(id: "1", title: "Acabamento de peças")], minutes: 1, productID: "mill",
-      productName: "Mill", topicID: "parts")
+      productName: "Mill", topicID: "parts", words: "Press **Chamfer**.")
     let finder = BrandFinder(
       lessons: [mill], courses: (1...7).map { course("Your drawing \($0)") },
       topics: [BrandTopic(id: "parts", name: "Parts"), BrandTopic(id: "empty", name: "Empty")])
     XCTAssertEqual(
       finder.matches(words: "your draw").map(\.id), (1...7).map { "Your drawing \($0)" })
     XCTAssertEqual(finder.matches(words: "your pecas").map(\.id), ["mill"])
+    XCTAssertEqual(finder.matches(words: "chamfer").map(\.id), ["mill"])
+    XCTAssertEqual(finder.matches(words: "preserve").map(\.id), [])
     XCTAssertEqual(finder.lessons(on: "parts").map(\.id), ["mill"])
     XCTAssertEqual(finder.topics.map(\.id), ["parts"])
   }
@@ -246,7 +248,7 @@ private func companyCourse(_ slug: String, lessons: [String]) -> CompanyCourse {
   CompanyCourse(
     id: slug, slug: slug, kind: .howTo, title: slug, cover: nil, language: "en",
     lessons: lessons.map { .init(id: $0, title: $0) }, minutes: 1, productID: slug,
-    productName: slug, topicID: nil)
+    productName: slug, topicID: nil, words: "")
 }
 
 private actor BrandsAPIStub: BrandsAPIClient {

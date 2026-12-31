@@ -49,6 +49,8 @@ struct DirectoryCard: View {
   var isNew = false
   var inDirectory = true
   var markSize: Double = 48
+  /// Left out where no product of a list has a picture, since a letter for each says nothing.
+  var hasMark = true
 
   private var line: Text? {
     if let news {
@@ -65,7 +67,7 @@ struct DirectoryCard: View {
   var body: some View {
     AccessibilityStack(spacing: 16) {
       if let product {
-        CompanyMark(product, size: markSize)
+        if hasMark { CompanyMark(product, size: markSize) }
       } else {
         CompanyMark(brand, size: inDirectory ? markSize : 40)
       }

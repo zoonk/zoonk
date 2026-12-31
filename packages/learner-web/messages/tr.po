@@ -957,12 +957,6 @@ msgctxt "BO17zl"
 msgid "More from {company}"
 msgstr "{company} şirketinin diğer dersleri"
 
-#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
-#: src/company/company-lessons.tsx
-msgctxt "1VBd52"
-msgid "How to"
-msgstr "Nasıl yapılır"
-
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/company-lessons.tsx
 msgctxt "DedT4t"
@@ -1160,6 +1154,12 @@ msgstr "{count} dk."
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company} dersleri yeniden {date} tarihinde sunmaya başlıyor"
+
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
+#: src/company/product-part.tsx
+msgctxt "1VBd52"
+msgid "How to"
+msgstr "Nasıl yapılır"
 
 #. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx

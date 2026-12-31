@@ -116,8 +116,10 @@ internal fun BrandProfileScreen(
                             productPictures(brand.products, width) { navigator.open(AppRoute.Product(brand.slug, it.slug)) }
                         }
                     },
+                    pageName = brand.name,
                 ) { WantedAction(brand, finder.words, ask, navigator) }
-                if (finder.words.isEmpty()) {
+                // A long page has a field at its top already, which sends what nobody finds.
+                if (if (brand.isClaimed) !finder.isLong else finder.words.isEmpty()) {
                     wide(key = "ask") {
                         Box(Modifier.padding(top = 40.dp)) {
                             if (brand.isClaimed) AskCompany(brand.name, ask) else StartOnZoonk(navigator)
@@ -203,6 +205,8 @@ private fun LazyGridScope.products(
         empty { EmptyState(stringResource(R.string.brands_products_empty), description = null, R.drawable.ic_package_2) }
         return
     }
+    // A letter for each says nothing, so they have marks once one has a picture.
+    val hasPictures = products.any { it.imageUrl != null }
     itemsIndexed(
         products,
         key = { _, product -> product.id.toString() },
@@ -212,7 +216,7 @@ private fun LazyGridScope.products(
             product.name,
             product.line,
             Modifier.padding(top = if (index < across) 16.dp else 8.dp),
-            mark = { ProductMark(product.name, product.imageUrl, size = companyMarkSize(64.dp)) },
+            mark = { if (hasPictures) ProductMark(product.name, product.imageUrl, size = companyMarkSize(64.dp)) },
             isAmongOthers = across > 1,
         ) { onOpen(product) }
     }

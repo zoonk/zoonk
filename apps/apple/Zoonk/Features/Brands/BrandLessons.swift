@@ -22,19 +22,27 @@ struct BrandLessonList: View {
     }
   }
 
+  /// Fewer than this read as one list, whichever kind each is.
+  private static let howTosWithHeading = 3
+
   var body: some View {
     let parts = parts
 
     ForEach(parts) { part in
-      let lead = part.id == parts.first?.id ? part.lessons.first : nil
-      let whys = part.lessons.filter { $0.kind == .why }
-      let howTos = part.lessons.filter { $0.kind == .howTo }
+      let isFirst = part.id == parts.first?.id
+      let lead = isFirst ? part.lessons.first : nil
+      // The page's own name is over all of it already.
+      let isNamed = parts.count > 1 && !(isFirst && part.name == brand.name)
+      let howTo = part.lessons.filter { $0.kind == .howTo }
+      let isOneList = !isFirst && howTo.count < Self.howTosWithHeading
+      let whys = isOneList ? part.lessons : part.lessons.filter { $0.kind == .why }
+      let howTos = isOneList ? [] : howTo
 
       if !whys.isEmpty {
         Section {
           LessonCards(lessons: whys, lead: lead, brandSlug: brand.slug)
         } header: {
-          if parts.count > 1 { productTitle(part.name) }
+          if isNamed { productTitle(part.name) }
         }
       }
 
@@ -42,13 +50,13 @@ struct BrandLessonList: View {
         Section {
           LessonCards(lessons: howTos, lead: lead, brandSlug: brand.slug)
         } header: {
-          if parts.count > 1, whys.isEmpty { productTitle(part.name).padding(.bottom, 8) }
+          if isNamed, whys.isEmpty { productTitle(part.name).padding(.bottom, 8) }
           SectionTitle(
             Text(
               "How to", tableName: "Brands",
               comment:
                 "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words."
-            ), role: parts.count > 1 ? .sectionTitle : .section)
+            ), role: isNamed ? .sectionTitle : .section)
         }
       }
     }

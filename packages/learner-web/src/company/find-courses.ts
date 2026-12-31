@@ -11,6 +11,8 @@ type Findable = {
   /** What else it can be found by: its line, its product, its lessons. */
   about: readonly string[];
   id: string;
+  /** Everything its screens say. */
+  said?: string;
   title: string;
   topicId: string | null;
 };
@@ -47,6 +49,12 @@ export function listCourseTopics({
 const LETTERS_STEM = { share: 0.65, shortest: 4 };
 const HANGUL_STEM = { share: 0.5, shortest: 2 };
 const HANGUL = /^\p{Script=Hangul}/u;
+
+/**
+ * Screens say many words, so one of theirs has to be most of the longer word too: "speaking" finds
+ * "speak", and "preço" never finds "precisa".
+ */
+const SAID_SHARE = 0.6;
 
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
 
@@ -89,11 +97,14 @@ function countShared(one: string, other: string): number {
 function isSameWord({
   fillers,
   isFinished,
+  isSaid,
   typed,
   written,
 }: {
   fillers: ReadonlySet<string>;
   isFinished: boolean;
+  /** Only a screen says it. */
+  isSaid: boolean;
   typed: string;
   written: string;
 }): boolean {
@@ -107,10 +118,15 @@ function isSameWord({
 
   const { share, shortest } = HANGUL.test(typed) ? HANGUL_STEM : LETTERS_STEM;
   const shared = countShared(typed, written);
-  return shared >= shortest && shared >= Math.min(typed.length, written.length) * share;
+
+  return (
+    shared >= shortest &&
+    shared >= Math.min(typed.length, written.length) * share &&
+    (!isSaid || shared >= Math.max(typed.length, written.length) * SAID_SHARE)
+  );
 }
 
-type Indexed<Course> = { course: Course; title: string[]; words: string[] };
+type Indexed<Course> = { course: Course; said: string[]; title: string[]; words: string[] };
 
 /** Every word a course can be found by: what it's called, says, is about and teaches. */
 export function indexCourses<Course extends Findable>({
@@ -124,7 +140,12 @@ export function indexCourses<Course extends Findable>({
     const topic = topics.find(({ id }) => id === course.topicId)?.name ?? "";
     const about = [course.title, topic, ...course.about];
 
-    return { course, title: toWords(course.title), words: [...new Set(toWords(about.join("\n")))] };
+    return {
+      course,
+      said: [...new Set(toWords(course.said ?? ""))],
+      title: toWords(course.title),
+      words: [...new Set(toWords(about.join("\n")))],
+    };
   });
 }
 
@@ -148,27 +169,39 @@ export function findCourses<Course>({
   const fillers = FILLER_WORDS[language];
   const typed = [...new Set(toTellingWords(words, fillers))];
 
-  const has = (written: readonly string[], word: string, place: number) =>
+  const has = (
+    written: readonly string[],
+    { isSaid = false, place, word }: { isSaid?: boolean; place: number; word: string },
+  ) =>
     written.some((entry) =>
-      isSameWord({ fillers, isFinished: place < typed.length - 1, typed: word, written: entry }),
+      isSameWord({
+        fillers,
+        isFinished: place < typed.length - 1,
+        isSaid,
+        typed: word,
+        written: entry,
+      }),
     );
 
+  const hasAnywhere = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
+    has(entry.words, asked) || has(entry.said, { ...asked, isSaid: true });
+
   const weights = typed.map((word, place) => {
-    const count = index.filter((entry) => has(entry.words, word, place)).length;
+    const count = index.filter((entry) => hasAnywhere(entry, { place, word })).length;
     return Math.log(1 + index.length / Math.max(count, 1));
   });
 
   const scored = index
-    .map(({ course, title, words: written }) => ({
-      course,
+    .map((entry) => ({
+      course: entry.course,
       score: typed.reduce((total, word, place) => {
         const weight = weights[place] ?? 0;
 
-        if (has(title, word, place)) {
+        if (has(entry.title, { place, word })) {
           return total + weight * TITLE_WEIGHT;
         }
 
-        return has(written, word, place) ? total + weight : total;
+        return hasAnywhere(entry, { place, word }) ? total + weight : total;
       }, 0),
     }))
     .filter(({ score }) => score > 0);

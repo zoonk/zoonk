@@ -26,6 +26,9 @@ internal sealed interface PageEntry {
     /** What else it can be found by. */
     val about: List<String>
 
+    /** Everything its screens say. */
+    val said: String
+
     data class Lesson(
         val lesson: CompanyCourse,
     ) : PageEntry {
@@ -34,6 +37,7 @@ internal sealed interface PageEntry {
         override val topicId get() = lesson.topicId
         override val product get() = lesson.product
         override val about get() = lesson.lessons.map { it.title }
+        override val said get() = lesson.words
     }
 
     data class Course(
@@ -44,6 +48,7 @@ internal sealed interface PageEntry {
         override val topicId get() = course.topicId
         override val product get() = course.product
         override val about get() = listOf(course.line)
+        override val said get() = ""
     }
 }
 
@@ -81,6 +86,7 @@ internal class CourseIndex(
         val entry: PageEntry,
         val title: List<String>,
         val words: Set<String>,
+        val said: Set<String>,
     )
 
     private val fillers = FILLER_WORDS[locale.language].orEmpty()
@@ -89,7 +95,7 @@ internal class CourseIndex(
         entries.map { entry ->
             val topic = topics.find { it.id == entry.topicId }?.name.orEmpty()
             val about = listOf(entry.title, topic, entry.product.name) + entry.about
-            Indexed(entry, words(entry.title), words(about.joinToString("\n")).toSet())
+            Indexed(entry, words(entry.title), words(about.joinToString("\n")).toSet(), words(entry.said).toSet())
         }
 
     /**
@@ -101,7 +107,11 @@ internal class CourseIndex(
         val scores = DoubleArray(entries.size)
         asked.forEachIndexed { place, word ->
             val isFinished = place < asked.lastIndex
-            val isFound = entries.map { entry -> entry.words.any { isSameWord(word, it, isFinished) } }
+            val isFound =
+                entries.map { entry ->
+                    entry.words.any { isSameWord(word, it, isFinished) } ||
+                        entry.said.any { isSameWord(word, it, isFinished, isSaid = true) }
+                }
             val weight = ln(1 + entries.size / max(isFound.count { it }, 1).toDouble())
             entries.forEachIndexed { index, entry ->
                 scores[index] +=
@@ -134,12 +144,15 @@ internal class CourseIndex(
         typed: String,
         written: String,
         isFinished: Boolean,
+        isSaid: Boolean = false,
     ): Boolean {
         if (written == typed || written in fillers) return written == typed
         if (!isFinished && written.startsWith(typed)) return true
         val stem = if (Character.UnicodeScript.of(typed.codePointAt(0)) == Character.UnicodeScript.HANGUL) HANGUL_STEM else LETTERS_STEM
         val shared = typed.commonPrefixWith(written).length
-        return shared >= stem.shortest && shared >= min(typed.length, written.length) * stem.share
+        return shared >= stem.shortest &&
+            shared >= min(typed.length, written.length) * stem.share &&
+            (!isSaid || shared >= max(typed.length, written.length) * SAID_SHARE)
     }
 
     private fun words(text: String): List<String> {
@@ -164,6 +177,12 @@ private class Stem(
 
 private val LETTERS_STEM = Stem(shortest = 4, share = 0.65)
 private val HANGUL_STEM = Stem(shortest = 2, share = 0.5)
+
+/**
+ * Screens say many words, so one of theirs has to be most of the longer word too: "speaking" finds "speak", and "preço" never
+ * finds "precisa".
+ */
+private const val SAID_SHARE = 0.6
 
 /** What a lesson is called says more of what it's about than anything else it holds. */
 private const val TITLE_WEIGHT = 2

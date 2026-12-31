@@ -53,6 +53,7 @@ export const companyCourseSchema = z
     topicId: uuidSchema()
       .nullable()
       .meta({ description: "The one of the brand's `topics` it's in, or null for none" }),
+    words: z.string().meta({ description: "Everything its screens say, to find it by" }),
   })
   .meta({
     description: "A lesson the company made about its product, or a few that go in order",

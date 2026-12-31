@@ -40,6 +40,14 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
     case .zoonk(let course): [course.productName, course.line]
     }
   }
+
+  /// Everything its screens say.
+  fileprivate var said: String {
+    switch self {
+    case .company(let course): course.words
+    case .zoonk: ""
+    }
+  }
 }
 
 public struct BrandFinder: Equatable, Sendable {
@@ -54,6 +62,7 @@ public struct BrandFinder: Equatable, Sendable {
   private struct Entry: Equatable, Sendable {
     let title: [String]
     let words: [String]
+    let said: [String]
   }
 
   private let all: [BrandLesson]
@@ -72,7 +81,8 @@ public struct BrandFinder: Equatable, Sendable {
       let topic = lesson.topicID.flatMap { names[$0] } ?? ""
       return Entry(
         title: Self.words(lesson.title),
-        words: Self.words(([lesson.title, topic] + lesson.about).joined(separator: "\n")))
+        words: Self.words(([lesson.title, topic] + lesson.about).joined(separator: "\n")),
+        said: Self.words(lesson.said))
     }
   }
 
@@ -156,6 +166,10 @@ public struct BrandFinder: Equatable, Sendable {
       "acaba ama bana ben beni benim bir biraz bu bunu cok da daha de degil diye en gibi hem icin ile ise istiyorum kadar ki mi mu nasil ne neden nerede o olarak olan onu sen senin siz sonra su var ve veya ya yok",
   ].mapValues { Set($0.split(separator: " ").map(String.init)) }
 
+  /// Screens say many words, so one of theirs has to be most of the longer word too: "speaking" finds
+  /// "speak", and "preço" never finds "precisa".
+  private static let saidShare = 0.6
+
   private func find(_ query: String, language: String) -> [BrandLesson] {
     let filler = Self.fillers[language] ?? []
     let words = Self.words(query)
@@ -165,7 +179,7 @@ public struct BrandFinder: Equatable, Sendable {
     for (place, word) in typed.enumerated() {
       let partial = place == typed.count - 1
       let hangul = word.firstMatch(of: /^\p{Script=Hangul}/) != nil
-      func matches(_ candidate: String) -> Bool {
+      func isSame(_ candidate: String, isSaid: Bool) -> Bool {
         if word == candidate { return true }
         if filler.contains(candidate) { return false }
         if partial && candidate.hasPrefix(word) { return true }
@@ -175,13 +189,18 @@ public struct BrandFinder: Equatable, Sendable {
           shared += 1
         }
         let shorter = min(word.utf16.count, candidate.utf16.count)
+        let longer = max(word.utf16.count, candidate.utf16.count)
         return shared >= (hangul ? 2 : 4)
           && Double(shared) >= Double(shorter) * (hangul ? 0.5 : 0.65)
+          && (!isSaid || Double(shared) >= Double(longer) * Self.saidShare)
       }
-      let hits = index.map { $0.words.contains(where: matches) }
+      let hits = index.map { entry in
+        entry.words.contains { isSame($0, isSaid: false) }
+          || entry.said.contains { isSame($0, isSaid: true) }
+      }
       let weight = log(1 + Double(index.count) / Double(max(hits.count(where: { $0 }), 1)))
       for i in index.indices {
-        if index[i].title.contains(where: matches) {
+        if index[i].title.contains(where: { isSame($0, isSaid: false) }) {
           scores[i] += 2 * weight
         } else if hits[i] {
           scores[i] += weight
