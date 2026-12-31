@@ -55,7 +55,7 @@ async function findMade(batchId: string): Promise<string | null> {
 
 /**
  * What the draft says over the lesson as it's live now, which its team or their AI may have changed
- * since the draft was started. Null once they changed the same words.
+ * since the draft was started. Null once they changed the same thing.
  */
 function overLive({ draft, live }: SavedDraft, lesson: PageLesson): LessonDraft | null {
   if (!live || !lesson.draft) {
@@ -65,7 +65,7 @@ function overLive({ draft, live }: SavedDraft, lesson: PageLesson): LessonDraft 
   const was = { ...live, problemId: draft.problemId };
   const theirs = { ...lesson.draft, problemId: draft.problemId };
   const merged = mergeDraft({ mine: draft, theirs, was });
-  return merged.theirs.length > 0 ? null : merged.draft;
+  return merged.isContested ? null : merged.draft;
 }
 
 async function moveOnto({ draft, id, live }: SavedDraft, lesson: PageLesson): Promise<void> {

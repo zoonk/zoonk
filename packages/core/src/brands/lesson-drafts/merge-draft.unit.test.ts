@@ -32,6 +32,11 @@ const was: LessonDraft = {
   title: "Send an invoice",
 };
 
+const pictured = (change?: Parameters<typeof picture>[1]): LessonDraft => ({
+  ...was,
+  screens: [picture(first, { pictureId: second, ...change }), picture(second)],
+});
+
 describe("two people making one lesson", () => {
   it("keeps what each of them did in another place", () => {
     const { draft, theirs } = mergeDraft({
@@ -91,5 +96,21 @@ describe("two people making one lesson", () => {
     });
 
     expect(merged.draft.screens[0]).toMatchObject({ frame: mine });
+    expect(merged).toMatchObject({ isContested: true, theirs: [] });
+  });
+
+  it("never puts what one of them ringed on the picture the other one swapped in", () => {
+    const ringed = pictured({ ring: { height: 0.1, width: 0.2, x: 0.4, y: 0.6 } });
+    const swapped = pictured({ pictureId: third });
+
+    for (const [mine, theirs] of [
+      [ringed, swapped],
+      [swapped, ringed],
+    ] as const) {
+      const merged = mergeDraft({ mine, theirs, was: pictured() });
+
+      expect(merged.draft.screens[0]).toMatchObject({ pictureId: third, ring: null });
+      expect(merged.isContested).toBe(true);
+    }
   });
 });

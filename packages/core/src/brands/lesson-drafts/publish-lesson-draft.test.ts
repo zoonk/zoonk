@@ -2,6 +2,7 @@ import { put } from "@vercel/blob";
 import { type Product, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
+import { isJsonObject } from "@zoonk/utils/json";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -82,6 +83,17 @@ async function readDraft(place: { id: string; organizationId: string }): Promise
 
   return answer.lesson.draft;
 }
+
+/** A lesson on the page, and what its editor opens with. */
+async function liveLesson() {
+  const made = await madeLesson();
+  const { organizationId } = made;
+  const { lessonId } = await published(made);
+  const live = await readDraft({ id: lessonId, organizationId });
+  return { lessonId, live, organizationId };
+}
+
+const ringed = (x: number) => ({ height: 0.1, width: 0.2, x, y: 0.5 });
 
 function withWhich(draft: LessonDraft, pictureIds: readonly string[]): LessonDraft {
   const [first, ...rest] = draft.screens;
@@ -216,10 +228,7 @@ describe(publishLessonDraft, () => {
   });
 
   it("has nothing left to publish once a draft says what's live, however it was typed", async () => {
-    const made = await madeLesson();
-    const { organizationId } = made;
-    const { lessonId } = await published(made);
-    const live = await readDraft({ id: lessonId, organizationId });
+    const { lessonId, live, organizationId } = await liveLesson();
     const draft: LessonDraft = { ...live, title: `${live.title} ` };
 
     await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
@@ -346,17 +355,47 @@ describe(publishLessonDraft, () => {
   });
 
   it("says so when the live lesson changed under the same words", async () => {
-    const made = await madeLesson();
-    const { organizationId } = made;
-    const { lessonId } = await published(made);
-    const was = await readDraft({ id: lessonId, organizationId });
-    const draft = { ...was, title: "Mine" };
+    const { lessonId, live, organizationId } = await liveLesson();
+    const draft = { ...live, title: "Mine" };
 
-    await saveLessonDraft({ input: { draft, id: lessonId, was }, organizationId });
+    await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
     await db.update(tables.lessons).set({ title: "Theirs" }).where(eq(tables.lessons.id, lessonId));
 
     await expect(press({ draft, id: lessonId, organizationId })).resolves.toStrictEqual({
       status: "changed",
+    });
+  });
+
+  it("says so when the live lesson has another ring on the picture someone ringed too", async () => {
+    const { lessonId, live, organizationId } = await liveLesson();
+
+    const draft: LessonDraft = {
+      ...live,
+      screens: live.screens.map((screen, index) =>
+        index === 0 && screen.type === "picture" ? { ...screen, ring: ringed(0.1) } : screen,
+      ),
+    };
+
+    await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
+
+    const screen = await db.query.steps.findFirst({
+      orderBy: { position: "asc" },
+      where: { lessonId, retiredAt: { isNull: true } },
+    });
+
+    const { content, id } = foundRow(screen);
+
+    await db
+      .update(tables.steps)
+      .set({ content: { ...(isJsonObject(content) && content), ring: ringed(0.7) } })
+      .where(eq(tables.steps.id, id));
+
+    await expect(press({ draft, id: lessonId, organizationId })).resolves.toStrictEqual({
+      status: "changed",
+    });
+
+    await expect(published({ draft, id: lessonId, organizationId })).resolves.toMatchObject({
+      lessonId,
     });
   });
 });
