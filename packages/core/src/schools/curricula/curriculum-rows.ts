@@ -27,17 +27,17 @@ export function toFrameworkRow({
   };
 }
 
-/** `ids` gives each of the publisher's ids its row. A title we wrote stays when the publisher has none. */
+/** `ids` gives each of the publisher's ids its row. A name and a picture it had stay when its file has none. */
 export function toItemRow({
   frameworkId,
   ids,
   item,
-  shortTitle = null,
+  saved,
 }: {
   frameworkId: string;
   ids: ReadonlyMap<string, string>;
   item: CurriculumItem;
-  shortTitle?: string | null;
+  saved?: { picture: string | null; shortTitle: string | null };
 }) {
   return {
     code: item.code,
@@ -49,10 +49,11 @@ export function toItemRow({
     kind: item.kind,
     otherCodes: item.otherCodes,
     parentId: (item.parent && ids.get(item.parent)) || null,
+    picture: item.picture ?? saved?.picture ?? null,
     position: item.order,
     publisherId: item.id,
     replacedBy: item.replacedBy,
-    shortTitle: item.shortTitle ?? shortTitle,
+    shortTitle: item.shortTitle ?? saved?.shortTitle ?? null,
     subjectKeys: item.subjects,
     text: item.text,
   };
