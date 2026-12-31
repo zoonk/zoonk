@@ -2,22 +2,20 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "../i18n/navigation";
 import { getGoalStartHref } from "../lib/goals/goal-start-hrefs";
 
 export function StartOnZoonk({ words }: { words?: string }) {
   const t = useExtracted();
-  const id = useId();
   const router = useRouter();
   const [typed, setTyped] = useState("");
   const wanted = (words ?? typed).trim();
 
   return (
     <form
-      className={cn("flex flex-col items-start gap-3", words === undefined && "max-w-form")}
+      className="flex flex-col items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -27,19 +25,15 @@ export function StartOnZoonk({ words }: { words?: string }) {
       }}
     >
       {words === undefined && (
-        <>
-          <label className="text-section" htmlFor={id}>
-            {t("What do you want to do?")}
-          </label>
-          <Input
-            autoComplete="off"
-            id={id}
-            onChange={(event) => setTyped(event.target.value)}
-            value={typed}
-          />
-        </>
+        <Input
+          aria-label={t("What do you want to do?")}
+          autoComplete="off"
+          onChange={(event) => setTyped(event.target.value)}
+          placeholder={t("What do you want to do?")}
+          value={typed}
+        />
       )}
-      <Button disabled={!wanted} type="submit" variant="outline">
+      <Button className={wanted ? "" : "invisible"} type="submit" variant="outline">
         {t("Build my plan")}
       </Button>
     </form>

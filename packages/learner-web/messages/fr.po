@@ -949,13 +949,6 @@ msgctxt "C9SkPE"
 msgid "Looking for something else?"
 msgstr "Tu cherches autre chose ?"
 
-#: src/company/ask-company.tsx
-#: src/company/finder-field.tsx
-#: src/company/start-on-zoonk.tsx
-msgctxt "uS3qEu"
-msgid "What do you want to do?"
-msgstr "Que veux-tu faire ?"
-
 #. The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
 #: src/company/company-lesson-player.tsx
 msgctxt "54CX_3"
@@ -997,6 +990,12 @@ msgstr "Faire défiler vers la gauche"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Faire défiler vers la droite"
+
+#: src/company/finder-field.tsx
+#: src/company/start-on-zoonk.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "Que veux-tu faire ?"
 
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx

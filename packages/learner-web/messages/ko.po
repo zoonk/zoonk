@@ -949,13 +949,6 @@ msgctxt "C9SkPE"
 msgid "Looking for something else?"
 msgstr "다른 내용을 찾고 계신가요?"
 
-#: src/company/ask-company.tsx
-#: src/company/finder-field.tsx
-#: src/company/start-on-zoonk.tsx
-msgctxt "uS3qEu"
-msgid "What do you want to do?"
-msgstr "무엇을 하고 싶으세요?"
-
 #. The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
 #: src/company/company-lesson-player.tsx
 msgctxt "54CX_3"
@@ -997,6 +990,12 @@ msgstr "왼쪽으로 스크롤하기"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "오른쪽으로 스크롤하기"
+
+#: src/company/finder-field.tsx
+#: src/company/start-on-zoonk.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "무엇을 하고 싶으세요?"
 
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx

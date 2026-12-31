@@ -54,7 +54,7 @@ function TitleRow({
     <Link
       className={cn(
         PROFILE_CARD_LINK_CLASS,
-        "text-base leading-snug lg:text-lg lg:leading-snug",
+        "text-base leading-snug lg:text-xl lg:leading-snug",
         hasPhotos ? "items-center gap-4 lg:gap-5" : "hit-area relative items-start gap-3.5",
       )}
       href={href}
@@ -107,9 +107,9 @@ export function LessonRow({
       title={title}
     >
       <LessonCoverPicture
-        className={hasPhotos ? cn(PHOTO_CLASS, "bg-muted/60") : "size-6"}
+        className={hasPhotos ? cn(PHOTO_CLASS, "bg-muted") : "size-6"}
         cover={cover}
-        iconClassName={hasPhotos ? "size-6" : undefined}
+        iconClassName={hasPhotos ? "size-7" : undefined}
         width={PHOTO_WIDTH}
       />
     </TitleRow>

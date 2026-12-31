@@ -21,7 +21,7 @@ import { CourseRow, LessonRow } from "./lesson-row";
 import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
-import { TitleRows } from "./title-rows";
+import { TitleColumn, TitleRows } from "./title-rows";
 
 type Page = {
   color: string | null;
@@ -197,8 +197,16 @@ export function CompanyLessons(page: Page) {
           </div>
         )}
       </div>
-      {company && !isLong && <AskCompany company={company} />}
-      {!words && isUnclaimed && <StartOnZoonk />}
+      {company && !isLong && (
+        <TitleColumn>
+          <AskCompany company={company} />
+        </TitleColumn>
+      )}
+      {!words && isUnclaimed && (
+        <TitleColumn>
+          <StartOnZoonk />
+        </TitleColumn>
+      )}
     </div>
   );
 }

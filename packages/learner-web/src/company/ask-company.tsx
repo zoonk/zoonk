@@ -9,7 +9,7 @@ import { Input, InputError } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { getBrowserApiUrl } from "../lib/browser-api-url";
 
 type Company = { name: string; slug: string };
@@ -106,7 +106,12 @@ export function SendToCompany({
           {sent}
         </p>
       ) : (
-        <Button busy={busy} disabled={!words.trim()} type="submit" variant="outline">
+        <Button
+          busy={busy}
+          className={words.trim() ? "" : "invisible"}
+          type="submit"
+          variant="outline"
+        >
           {send}
         </Button>
       )}
@@ -119,24 +124,22 @@ export function SendToCompany({
 
 export function AskCompany({ company }: { company: Company }) {
   const t = useExtracted();
-  const id = useId();
   const [words, setWords] = useState("");
 
+  const label = t({
+    description:
+      "Over the field at the end of a company's page, for someone who didn't find what they came for.",
+    message: "Looking for something else?",
+  });
+
   return (
-    <SendToCompany className="max-w-form" company={company} words={words}>
-      <label className="text-section" htmlFor={id}>
-        {t({
-          description:
-            "Over the field at the end of a company's page, for someone who didn't find what they came for.",
-          message: "Looking for something else?",
-        })}
-      </label>
+    <SendToCompany company={company} words={words}>
       <Input
+        aria-label={label}
         autoComplete="off"
-        id={id}
         maxLength={MAX_ASK_WORDS}
         onChange={(event) => setWords(event.target.value)}
-        placeholder={t("What do you want to do?")}
+        placeholder={label}
         value={words}
       />
     </SendToCompany>

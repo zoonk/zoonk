@@ -949,13 +949,6 @@ msgctxt "C9SkPE"
 msgid "Looking for something else?"
 msgstr "Looking for something else?"
 
-#: src/company/ask-company.tsx
-#: src/company/finder-field.tsx
-#: src/company/start-on-zoonk.tsx
-msgctxt "uS3qEu"
-msgid "What do you want to do?"
-msgstr "What do you want to do?"
-
 #. The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
 #: src/company/company-lesson-player.tsx
 msgctxt "54CX_3"
@@ -997,6 +990,12 @@ msgstr "Scroll left"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Scroll right"
+
+#: src/company/finder-field.tsx
+#: src/company/start-on-zoonk.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "What do you want to do?"
 
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
