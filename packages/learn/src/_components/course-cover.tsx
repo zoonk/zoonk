@@ -1,0 +1,146 @@
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { cn } from "@zoonk/ui/lib/utils";
+import { LearnLink } from "../learn-link";
+import { type Ground, getGround } from "./ground";
+import { LessonPicture } from "./lesson-picture";
+import { pictureColumns } from "./picture-columns";
+
+/** In rem: five of them beside a sidebar on a laptop. */
+const COURSE_LEAST = 13;
+
+export function CourseShelf({ className, style, ...props }: React.ComponentProps<"ul">) {
+  return (
+    <ul
+      className={cn("grid gap-y-7", className)}
+      data-slot="course-shelf"
+      style={{ ...pictureColumns({ least: COURSE_LEAST }), ...style }}
+      {...props}
+    />
+  );
+}
+
+const PICTURE_SIZE = 160;
+
+/** A course's picture on its ground, as large as the box it's given: on its shelf, or beside its own title. */
+export function CourseArt({
+  children,
+  className,
+  ground = "neutral",
+  isDraft = false,
+  photo,
+  picture,
+  style,
+  ...props
+}: React.ComponentProps<"span"> & {
+  ground?: Ground;
+  /** A line drawing with no color, until it's ready. */
+  isDraft?: boolean;
+  /** One somebody added, in the sticker's place. */
+  photo?: string | null;
+  picture: LessonIcon | null;
+}) {
+  const tint = getGround(isDraft ? "neutral" : ground);
+
+  return (
+    <span
+      className={cn(
+        "relative grid aspect-3/2 place-items-center overflow-hidden rounded-xl",
+        tint.className,
+        className,
+      )}
+      data-slot="course-art"
+      style={{ ...tint.style, ...style }}
+      {...props}
+    >
+      {photo ? (
+        // oxlint-disable-next-line next/no-img-element -- The packages have no image service; a photo is stored small.
+        <img
+          alt=""
+          className={cn("absolute inset-0 size-full object-cover", isDraft && "grayscale")}
+          decoding="async"
+          src={photo}
+        />
+      ) : (
+        <span className="absolute inset-y-[16%] flex aspect-square rotate-4 items-center justify-center">
+          <LessonPicture
+            className="text-muted-foreground size-full"
+            drawn={isDraft}
+            picture={picture}
+            size={PICTURE_SIZE}
+          />
+        </span>
+      )}
+      {children}
+    </span>
+  );
+}
+
+const OPEN_CLASS =
+  "focus-visible:after:ring-ring/50 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px]";
+
+/** The picture answers a press on any part of the course. */
+const PRESSABLE_CLASS =
+  "after:bg-foreground after:absolute after:inset-0 after:opacity-0 after:transition-opacity group-active/course:after:opacity-8 [@media(hover:hover)]:group-hover/course:after:opacity-4";
+
+/** A course on a `CourseShelf`: its picture, its name and one thing under it. */
+export function CourseCover({
+  children,
+  chip,
+  mark,
+  open,
+  title,
+  ...art
+}: Pick<React.ComponentProps<typeof CourseArt>, "ground" | "isDraft" | "photo" | "picture"> & {
+  /** Under its name: one thing, or one at each end. */
+  children?: React.ReactNode;
+  /** In its first corner, such as "Draft" (`CourseChip`). */
+  chip?: React.ReactNode;
+  /** In its last corner, such as an icon. */
+  mark?: React.ReactNode;
+  /** Left out, it can't be pressed. */
+  open?: { href: string } | { onClick: () => void };
+  title: string;
+}) {
+  return (
+    <li className="group/course relative flex min-w-0 flex-col" data-slot="course-cover">
+      <CourseArt className={open && PRESSABLE_CLASS} {...art}>
+        {chip && <span className="absolute start-2 top-2 z-10 flex">{chip}</span>}
+        {mark && (
+          <span className="text-muted-foreground absolute end-2.5 top-2.5 z-10 flex">{mark}</span>
+        )}
+      </CourseArt>
+      <span className="long-words mt-3 text-sm font-medium text-balance wrap-anywhere">
+        {open && "href" in open && (
+          <LearnLink className={OPEN_CLASS} href={open.href}>
+            {title}
+          </LearnLink>
+        )}
+        {open && "onClick" in open && (
+          <button className={cn(OPEN_CLASS, "text-start")} onClick={open.onClick} type="button">
+            {title}
+          </button>
+        )}
+        {!open && title}
+      </span>
+      {children && (
+        <span className="text-muted-foreground mt-1.5 flex min-h-5 items-center justify-between gap-3 text-xs">
+          {children}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** What a course waits for a person to do, such as reading a draft. */
+export function CourseChip({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "bg-warning/20 text-warning-text text-2xs inline-flex h-5.5 items-center gap-1 rounded-sm px-2 font-medium [&_svg]:size-3",
+        className,
+      )}
+      data-slot="course-chip"
+      {...props}
+    />
+  );
+}
