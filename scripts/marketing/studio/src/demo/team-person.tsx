@@ -1,5 +1,6 @@
 "use client";
 
+import { toFacePerson } from "@/components/look/to-face-person";
 import { GiveCourse } from "@/components/people/give-course";
 import { PersonHead, PersonPlaces } from "@/components/people/person-head";
 import { PersonMenu } from "@/components/people/person-menu";
@@ -12,7 +13,7 @@ import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, toId } from "./team-day";
 import { TeamChildPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
-import { FINCH_HOME, LEO, NINA } from "./team-people";
+import { FINCH_HOME, INITIALS, LEO, NINA } from "./team-people";
 
 type Seen = ComponentProps<typeof TheirCovers>["person"];
 type Work = Seen["works"][number];
@@ -64,6 +65,7 @@ function usePerson(): Seen {
     hasMonth: false,
     id: toId(1),
     isAway: false,
+    look: INITIALS,
     name: NINA.name,
     shown: [{ id: toId(1), picture: null, title: t("The sofa arrived torn") }],
     today: new Date(TODAY),
@@ -118,10 +120,10 @@ export function PersonPage() {
         </>
       }
       at="team"
-      back={t("My team")}
+      back={t({ description: "The page of the team somebody leads.", message: "Team" })}
       person={LEO}
       header={
-        <PersonHead person={person}>
+        <PersonHead face={toFacePerson(person)} name={person.name}>
           <PersonPlaces company={ADDRESS} lastDay={null} {...person} />
         </PersonHead>
       }

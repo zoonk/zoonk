@@ -2,27 +2,21 @@ import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 
 export const PLACE_PATHS = {
   courses: "/courses",
+  home: "",
   people: "/people",
   practice: "/practice",
   required: "/required",
-  results: "/results",
   settings: "/settings",
   team: "/team",
-  today: "",
 } as const;
 
 export type PlaceId = keyof typeof PLACE_PATHS;
 
-const LEARNS = ["today", "courses", "practice"] as const satisfies readonly PlaceId[];
+const LEARNS = ["home", "practice"] as const satisfies readonly PlaceId[];
+const WRITES = ["home", "courses", "practice"] as const satisfies readonly PlaceId[];
+const LEADS = [...WRITES, "team"] as const satisfies readonly PlaceId[];
 
-const RUNS = [
-  "today",
-  "people",
-  "courses",
-  "practice",
-  "required",
-  "results",
-] as const satisfies readonly PlaceId[];
+const RUNS = [...WRITES, "required", "people"] as const satisfies readonly PlaceId[];
 
 /**
  * A page outside somebody's list answers them as one that isn't there. What a page then shows is
@@ -33,7 +27,11 @@ export function getPlaces({ leads, role }: Pick<MyCompany, "leads" | "role">): r
     return RUNS;
   }
 
-  return leads ? [...LEARNS, "team"] : LEARNS;
+  if (leads) {
+    return LEADS;
+  }
+
+  return role === "writes" ? WRITES : LEARNS;
 }
 
 export function runsCompany({ role }: Pick<MyCompany, "role">): boolean {

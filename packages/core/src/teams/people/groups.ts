@@ -7,8 +7,11 @@ import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
 import { WORKS_THERE } from "./_utils/find-by-name";
 import { LEADS_FIRST } from "./_utils/leads-first";
+import { shownPersonSchema } from "./person-look-contract";
 
 const MAX_NAME = 80;
+
+/** As many as a team shows overlapped. */
 const FACES = 4;
 
 const nameSchema = z.string().trim().min(1).max(MAX_NAME);
@@ -21,7 +24,7 @@ export const listGroups = defineTeamsRead({
   output: z.array(
     groupSchema.extend({
       /** The first few, whoever leads it before the others. */
-      faces: z.array(groupSchema),
+      faces: z.array(shownPersonSchema),
       leads: z.array(groupSchema),
       people: z.int().nonnegative(),
     }),
@@ -44,8 +47,12 @@ export const listGroups = defineTeamsRead({
 
     const countOf = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
+    const lookOf = await db.findLooks(
+      groups.flatMap(({ people }) => people.map(({ personId }) => personId)),
+    );
+
     return groups.toSorted(byName).map(({ id, name, people }) => ({
-      faces: people.map(({ person }) => person),
+      faces: people.map(({ person }) => ({ ...person, look: lookOf(person.id) })),
       id,
       leads: leads
         .filter(({ groupId }) => groupId === id)

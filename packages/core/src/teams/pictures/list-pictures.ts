@@ -22,7 +22,11 @@ export async function findOfferedPicture(
   return icon?.id ?? null;
 }
 
-/** What a course's picture can be. */
+/**
+ * What a course's picture can be.
+ *
+ * @lintignore The page that changes a course's picture reads it.
+ */
 export const listPictures = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPictures",

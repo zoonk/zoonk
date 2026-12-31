@@ -1,5 +1,6 @@
 "use client";
 
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGroupPath } from "@/lib/lead-paths";
 import { type listGroups } from "@zoonk/core/teams/people/groups";
@@ -37,7 +38,12 @@ function TeamCard({ company, team: { faces, id, name, people } }: { company: str
     >
       {/* An empty team keeps the room of its faces. */}
       <span className="flex h-9">
-        <FaceStack isNamed most={MOST_FACES} people={faces.slice(0, MOST_FACES)} size={36} />
+        <FaceStack
+          isNamed
+          most={MOST_FACES}
+          people={faces.slice(0, MOST_FACES).map((person) => toFacePerson(person))}
+          size={36}
+        />
       </span>
       <span className="flex items-baseline justify-between gap-2 text-sm">
         <span className="long-words line-clamp-2 min-w-0 font-medium wrap-anywhere">{name}</span>

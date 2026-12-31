@@ -1,9 +1,10 @@
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getGroupPath } from "@/lib/lead-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
 import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { PageTitle } from "@zoonk/learn/_components/page";
-import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { type FacePerson, PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
@@ -16,20 +17,22 @@ const LEAD_SIZE = 22;
 /** As `PlaceChildPage`'s `header`: somebody's face beside their name, and over it on a phone. */
 export function PersonHead({
   children,
-  person,
+  face,
+  name,
 }: {
   /** One line under their name. */
   children?: React.ReactNode;
-  person: { id: string; name: string };
+  face: FacePerson;
+  name: string;
 }) {
   return (
     <header
       className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-7 sm:text-start"
       data-slot="person-head"
     >
-      <PersonFace isNamed person={person} size="clamp(6.5rem, 12vw, 7.5rem)" />
+      <PersonFace isNamed person={face} size="clamp(6.5rem, 12vw, 7.5rem)" />
       <div className="flex min-w-0 flex-col items-center gap-2 sm:items-start">
-        <PageTitle className="long-words wrap-anywhere">{person.name}</PageTitle>
+        <PageTitle className="long-words wrap-anywhere">{name}</PageTitle>
         {children}
       </div>
     </header>
@@ -64,7 +67,7 @@ export function PersonPlaces({
           </LearnLink>
           {lead && (
             <span className="flex items-center gap-1.5">
-              <PersonFace isNamed person={lead} size={LEAD_SIZE} />
+              <PersonFace isNamed person={toFacePerson(lead)} size={LEAD_SIZE} />
               {t({
                 description:
                   "Beside somebody's team, after a small face: who leads it. {name} is a first name.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getGroupPath, getPersonPath } from "@/lib/lead-paths";
 import { FaceWall, FaceWallAdd, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -42,7 +43,7 @@ export function TeamFaces({
             key={person.id}
             label={labels.get(person.id)}
             open={{ href: getPersonPath(company, person.id) }}
-            person={person}
+            person={toFacePerson(person)}
           />
         ))}
         {runs && <FaceWallAdd label={t("Add people")} onClick={() => setIsAdding(true)} />}

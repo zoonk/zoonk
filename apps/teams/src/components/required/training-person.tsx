@@ -2,6 +2,7 @@
 
 import { ActionRow } from "@/components/action-row";
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { useAway } from "@/components/people/away-sheet";
 import { useChange } from "@/components/use-change";
 import { excusePersonAction, seeRecordAction } from "@/lib/actions/required-actions";
@@ -158,7 +159,7 @@ function PersonHead({ person, today }: Shown) {
 
   return (
     <div className="flex items-center gap-4">
-      <PersonFace isNamed person={person} size={64} state={getFaceState(person)} />
+      <PersonFace isNamed person={toFacePerson(person)} size={64} state={getFaceState(person)} />
       <p className="text-muted-foreground flex min-w-0 flex-col gap-1 text-sm">
         {facts.map((fact) => (
           <span key={fact}>{fact}</span>

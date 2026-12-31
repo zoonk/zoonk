@@ -6,6 +6,7 @@ import { matching } from "../access/matching";
 import { BY_NAME, whoIsAfter } from "./_utils/after-person";
 import { WORKS_THERE, findPeopleByName } from "./_utils/find-by-name";
 import { readToday } from "./_utils/read-today";
+import { personLookSchema } from "./person-look-contract";
 
 const PAGE_SIZE = 50;
 const MAX_SEARCH = 80;
@@ -15,6 +16,7 @@ const personSchema = z.object({
   groups: z.array(z.object({ id: uuidSchema(), leads: z.boolean(), name: z.string() })),
   hasCome: z.boolean(),
   id: uuidSchema(),
+  look: personLookSchema,
   name: z.string(),
   role: z.enum(["learns", "writes", "runs", "owns"]),
 });
@@ -71,6 +73,8 @@ export const listPeople = defineTeamsRead({
 
     const people = found.slice(0, PAGE_SIZE);
 
+    const lookOf = await db.findLooks(people.map(({ id }) => id));
+
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
       openedOn,
@@ -79,6 +83,7 @@ export const listPeople = defineTeamsRead({
         groups: groups.map(({ group, leads: isLead }) => ({ ...group, leads: isLead })),
         hasCome: userId !== null,
         id,
+        look: lookOf(id),
         name,
         role,
       })),

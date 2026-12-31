@@ -28,6 +28,7 @@ import { type Sorted, sortNeed } from "@zoonk/core/teams/trainings/sort-need";
 import { startBlankCourse, startCourse } from "@zoonk/core/teams/trainings/start-course";
 import { takeLibraryCourse } from "@zoonk/core/teams/trainings/take-library-course";
 import { writeWhatFailed } from "@zoonk/core/teams/trainings/write-again";
+import { writeCourse } from "@zoonk/core/teams/trainings/write-course";
 import { addPoints, changeInWords } from "@zoonk/core/teams/trainings/write-points";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type Input, NOT_FOUND, changeFor } from "./change-for";
@@ -200,6 +201,14 @@ export async function writeAgainAction(
   input: Unchecked<Input<typeof writeWhatFailed>>,
 ) {
   return changeFor(writeWhatFailed, company, input);
+}
+
+/** @lintignore The step that names a new course's lessons presses it. */
+export async function writeCourseAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof writeCourse>>,
+) {
+  return changeFor(writeCourse, company, input);
 }
 
 export async function publishChangesAction(

@@ -11,6 +11,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { type FindPicture, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { readWaitingProposals } from "../proposals/see-proposals";
 import { listLate, listMissingNeeds } from "../required/company-part";
@@ -18,17 +19,15 @@ import { listBlankCourses } from "../trainings/list-blank-courses";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { countLearners } from "./_utils/count-learners";
+import { readNewPeople } from "./_utils/read-new-people";
 import { readSignatures } from "./_utils/read-signatures";
 import { findWhoseDay } from "./_utils/whose-day";
 import { countStates } from "./_utils/work-state";
 
 const WEEKS = 8;
-const STARTS_WITHIN_DAYS = 7;
 const DUE_WITHIN_DAYS = 21;
 const MOST_ROWS = 6;
 const MOST_PROPOSALS = 100;
-
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 /** A decision about one course, which its picture says first. */
 const aboutSchema = z.object({
@@ -294,7 +293,7 @@ export const seeHome = defineTeamsRead({
   output: z.object({
     decisions: z.array(decisionSchema),
     more: z.int(),
-    newPeople: z.object({ day: z.date(), people: z.array(personSchema) }).nullable(),
+    newPeople: z.object({ day: z.date(), people: z.array(shownPersonSchema) }).nullable(),
     people: z.int(),
     today: z.date(),
     trainings: z.int(),
@@ -303,35 +302,19 @@ export const seeHome = defineTeamsRead({
   reach: "people",
   run: async ({ actor: { organizationId, personId }, db, now }) => {
     const { today } = await readToday(db, now);
-    const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
 
-    const [decisions, starting, weeks, people, trainings] = await Promise.all([
+    const [decisions, newPeople, weeks, people, trainings] = await Promise.all([
       readDecisions({ db, now, organizationId, personId }, today),
-      db.query.teamsPeople.findMany({
-        columns: { firstDay: true, id: true, name: true },
-        orderBy: (row) => [asc(row.firstDay), asc(row.name)],
-        where: {
-          approvedAt: { isNotNull: true },
-          firstDay: { gt: today, lte: until },
-          leftOn: { isNull: true },
-        },
-      }),
+      readNewPeople(db, today),
       countLearners(db, { periodDays: DAYS_PER_WEEK, periods: WEEKS, today }),
       db.countThere(),
       db.$count(tables.teamsTrainings),
     ]);
 
-    const day = starting[0]?.firstDay ?? null;
-
     return {
       decisions: decisions.slice(0, MOST_ROWS),
       more: Math.max(0, decisions.length - MOST_ROWS),
-      newPeople: day && {
-        day,
-        people: starting
-          .filter(({ firstDay }) => Number(firstDay) === Number(day))
-          .map(({ id, name }) => ({ id, name })),
-      },
+      newPeople,
       people,
       today,
       trainings,

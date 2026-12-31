@@ -72,9 +72,11 @@ export async function openWaitingLessons(
     .values(
       lessons.map((lesson) => ({
         canDo: lesson.canDo,
+        coverLine: lesson.coverLine,
         description: lesson.description,
         estimatedMinutes: lesson.estimatedMinutes,
         homeChapterId: lesson.homeChapterId,
+        iconId: lesson.iconId,
         identityKey: toWaitingKey({ lessonId: lesson.id, organizationId }),
         language: lesson.language,
         level: lesson.level,
@@ -83,6 +85,7 @@ export async function openWaitingLessons(
         organizationId,
         promptVersion: lesson.promptVersion,
         runId: lesson.runId,
+        setTitle: lesson.setTitle,
         slug: `${lesson.slug}-${lesson.id}`,
         title: lesson.title,
         visibility: lesson.visibility,

@@ -1,4 +1,5 @@
 import { getPeopleBack } from "@/components/app/people-back";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { GiveCourse } from "@/components/people/give-course";
 import { InvitedLine } from "@/components/people/invited-line";
 import { LeftPersonRecords } from "@/components/people/left-person";
@@ -66,7 +67,7 @@ async function LeftPersonPage({
       actions={canComeBack && <LetBackIn company={address} person={{ id, name }} size="bar" />}
       back={back}
       header={
-        <PersonHead person={person}>
+        <PersonHead face={person} name={name}>
           <p className="text-muted-foreground">
             {t({
               description: "Under the name of somebody who left the company. {day} is a date.",
@@ -144,13 +145,13 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       }
       back={back}
       header={
-        <PersonHead person={seen.data}>
+        <PersonHead face={toFacePerson(seen.data)} name={name}>
           <PersonPlaces company={address} lastDay={place?.lastDay ?? null} {...seen.data} />
           {place?.invitation && !place.hasCome && <InvitedLine invitation={place.invitation} />}
         </PersonHead>
       }
     >
-      {month && <TheirRoad company={address} month={month} person={seen.data} />}
+      {month && <TheirRoad company={address} month={month} face={toFacePerson(seen.data)} />}
       <TheirCovers color={color} company={address} person={seen.data} runs={runs} />
       <TheirCertificates company={address} person={seen.data} />
       <OpenedPerson company={address} personId={id} />

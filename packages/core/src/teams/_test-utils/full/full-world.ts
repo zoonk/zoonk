@@ -1,5 +1,6 @@
 import { type TeamsWorld, makeTeamsWorld } from "../teams-world";
 import { fillCourses } from "./fill-courses";
+import { fillPhotos } from "./fill-looks";
 import { fillPeople } from "./fill-people";
 import { fillPictures } from "./fill-pictures";
 import { fillPractice } from "./fill-practice";
@@ -13,5 +14,6 @@ export async function makeFullWorld(): Promise<TeamsWorld> {
   await fillPractice(world);
   await fillTopics(world);
   await fillPictures(world);
+  await fillPhotos(world);
   return world;
 }

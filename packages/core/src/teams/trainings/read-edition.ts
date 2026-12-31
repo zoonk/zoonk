@@ -3,10 +3,12 @@ import { type TeamsEdition, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type SaidLesson, readLanguageGap } from "../languages/language-pair";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { findStuck } from "../writing/find-stuck";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { type Brief, TEST_WORK, isGoing } from "./brief";
+import { type Brief, TEST_WORK, isGoing, isNamedOnly } from "./brief";
 import {
   type TeachableCourse,
   findTeachableCourse,
@@ -22,6 +24,7 @@ const lessonSchema = z.object({
   /** It may not say what the first language says. */
   isUnsure: z.boolean(),
   minutes: z.int(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
   writing: writingSchema,
 });
@@ -110,14 +113,20 @@ export async function readEdition(
   const read = new Set(readLessonIds);
   const isOwn = course?.isOwn ?? true;
 
+  // What's only named waits for somebody's press, so it didn't fail.
   const isWorkedOn = (...works: string[]) =>
-    isOwn ? works.some((work) => isGoing(brief, work)) : null;
+    isOwn ? isNamedOnly(brief) || works.some((work) => isGoing(brief, work)) : null;
 
   // Another language's test is written on its own, or with the rest of that language.
   const testWorks = isMain ? [TEST_WORK] : [TEST_WORK, courseId];
   const later = listLater(course);
 
   const stuck = await findStuck(db, { lessonIds: [...later], organizationId });
+
+  const pictureOf = await readLessonPictures([
+    ...lessonIds,
+    ...gap.lessons.flatMap(({ version }) => version?.id ?? []),
+  ]);
 
   const toShownWriting = (id: string, writing: ReturnType<typeof toWriting>) =>
     later.has(id) && !stuck.has(id) ? ("asTheyGo" as const) : writing;
@@ -133,6 +142,7 @@ export async function readEdition(
       chapterId,
       ...toShown({ id, read, said: said.get(id) }),
       minutes,
+      picture: pictureOf(id),
       title,
       writing: toShownWriting(
         id,
@@ -145,7 +155,10 @@ export async function readEdition(
       ),
     })),
     lost: gap.lessons.flatMap(({ lost }) => lost),
-    naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),
+    naming: toNaming({
+      isGoing: isOwn ? isGoing(brief, courseId) : null,
+      status: row?.outlineStatus,
+    }),
     toWrite: gap.toWrite,
     waiting: waiting.length,
     waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,

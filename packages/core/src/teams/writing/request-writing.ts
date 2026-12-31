@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   type LessonGenerationState,
@@ -11,7 +12,7 @@ import { type TeamsJob, type WritingPayer } from "../jobs";
 import { dropTired } from "../money/tried-enough";
 import { changeBrief } from "../trainings/brief";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
-import { findLook, isAtWork, openWork } from "./course-work";
+import { findLook, hasNamedEnough, isAtWork, openWork } from "./course-work";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
 const MAX_FREE_LESSONS = 12;
@@ -24,6 +25,7 @@ type Asked = {
 };
 
 export type WritingRefusal = NotHeld | { status: "freeUsed" };
+export type NamingRefusal = { status: "freeUsed" | "namedEnough" | "notFound" };
 
 function owe(tx: TransactionClient, { input, userId }: { input: TeamsJob; userId: string }) {
   return oweFollowUps({ db: tx, followUps: [{ input, kind: "teams" }], userId });
@@ -229,7 +231,7 @@ async function askForCourse(
     now = new Date(),
     payer,
     userId,
-  }: AskedCourse & { job: "checkCourse" | "writeCourse" | "writeLanguage"; lessons: number },
+  }: AskedCourse & { job: "checkCourse" | "writeLanguage"; lessons: number },
 ): CourseAnswer {
   const { organizationId } = payer;
 
@@ -259,14 +261,18 @@ async function askForCourse(
 }
 
 /**
- * Nobody can say yes to what isn't there, so a course for Teams is never written one lesson ahead of whoever
- * takes it. `notFound` is any but the payer's own.
+ * Reads its documents and names its lessons, on us: nothing is held or charged. Nobody can say yes to what isn't there,
+ * so a course for Teams is never written one lesson ahead of whoever takes it. The one free course goes on to be
+ * written by itself. Every other waits for `writeCourse`, the press that spends.
  */
-export async function requestCourseWriting(
+export async function requestNaming(
   tx: TransactionClient,
-  asked: AskedCourse,
-): CourseAnswer {
-  const { courseId, payer, userId } = asked;
+  { courseId, now = new Date(), payer, trainingId, userId }: AskedCourse & { trainingId: string },
+): Promise<NamingRefusal | { status: "owed" }> {
+  const { organizationId } = payer;
+
+  // Many asks at once take turns, for the same course and for the day's limit.
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
 
   if (!(await isOwnCourse(tx, { courseId, isNamed: false, payer }))) {
     return { status: "notFound" };
@@ -276,8 +282,30 @@ export async function requestCourseWriting(
     return { status: "freeUsed" };
   }
 
-  // Nobody knows how many lessons it has before they're named.
-  return askForCourse(tx, { ...asked, job: "writeCourse", lessons: 1 });
+  if (await isAtWork(tx, { courseId, organizationId })) {
+    return { status: "owed" };
+  }
+
+  if (await hasNamedEnough(tx, { now, organizationId })) {
+    return { status: "namedEnough" };
+  }
+
+  const requestId = randomUUID();
+  const askedAt = now.toISOString();
+
+  await openWork(tx, { by: requestId, courseId, organizationId });
+
+  await changeBrief(tx, {
+    change: ({ namings }) => ({
+      ...(payer.kind === "free" && { askedToWrite: askedAt }),
+      namings: [...namings, askedAt],
+    }),
+    organizationId,
+    trainingId,
+  });
+
+  await owe(tx, { input: { courseId, job: "nameCourse", payer, requestId }, userId });
+  return { status: "owed" };
 }
 
 /** Never part of a free course. `lessons` is how many it writes, and the bill has room for all of them or none is. */

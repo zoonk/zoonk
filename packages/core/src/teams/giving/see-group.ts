@@ -10,6 +10,7 @@ import { notThere } from "../access/teams-answer";
 import { WORKS_THERE } from "../people/_utils/find-by-name";
 import { LEADS_FIRST } from "../people/_utils/leads-first";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 import { countStates } from "../results/_utils/work-state";
@@ -18,9 +19,7 @@ import { countStates } from "../results/_utils/work-state";
 const FACES = 24;
 const MOST_FACES = 2000;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
-
-const faceSchema = personSchema.extend({ leads: z.boolean() });
+const faceSchema = shownPersonSchema.extend({ leads: z.boolean() });
 
 const givenSchema = z.object({
   dueInDays: z.int().nullable(),
@@ -150,13 +149,18 @@ export const seeGroup = defineTeamsRead({
       return notThere();
     }
 
-    const [countOf, pictureOf] = await Promise.all([
+    const [countOf, lookOf, pictureOf] = await Promise.all([
       countTheirs(db, { assignments, groupId, today }),
+      db.findLooks(group.people.map(({ personId }) => personId)),
       readPictures(assignments.flatMap(({ situation, training }) => [training, situation])),
     ]);
 
     return {
-      faces: group.people.map(({ leads, person }) => ({ ...person, leads })),
+      faces: group.people.map(({ leads, person }) => ({
+        ...person,
+        leads,
+        look: lookOf(person.id),
+      })),
       given: assignments.map(({ situation, training, words, ...assignment }) => ({
         ...assignment,
         isRequired: Boolean(training?.cardId),

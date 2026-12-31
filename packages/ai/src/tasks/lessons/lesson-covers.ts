@@ -8,7 +8,11 @@ import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-lan
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import pictures from "../drawn-lesson/pictures.prompt.md";
-import { type CoverLesson, normalizeLessonCovers } from "./_utils/normalize-lesson-covers";
+import {
+  type CoverLesson,
+  normalizeLessonCovers,
+  pickCoursePicture,
+} from "./_utils/normalize-lesson-covers";
 import promptTemplate from "./lesson-covers.prompt.md";
 
 /**
@@ -25,12 +29,16 @@ const template = promptTemplate.replace("{{PICTURES}}", () => pictures.trim());
 /** The most lessons one stage of a learner's path holds, whichever lesson it starts at. */
 const SET_LESSONS = 4;
 
-const schema = z.object({
+const chapterSchema = z.object({
   covers: z.array(z.object({ lesson: z.int(), line: z.string(), pictures: z.array(z.string()) })),
   sets: z.array(z.object({ from: z.int(), title: z.string() })),
 });
 
+const teamSchema = chapterSchema.extend({ course: z.array(z.string()) });
+
 export type LessonCoversParams = {
+  /** A company's course for its own people, which gets a picture of its own too. */
+  forTeam?: boolean;
   chapterTitle: string;
   courseTitle: string;
   /** The country the course is set in; null is the language's own. */
@@ -50,6 +58,7 @@ export type LessonCoversParams = {
 
 function buildSystemPrompt({
   country,
+  forTeam,
   language,
   practitioner,
   targetLanguage,
@@ -60,7 +69,11 @@ function buildSystemPrompt({
     targetLanguage: targetLanguage ?? undefined,
     template: selectPromptVariants({
       template,
-      variants: { languageCourse: Boolean(targetLanguage), practitioner: Boolean(practitioner) },
+      variants: {
+        languageCourse: Boolean(targetLanguage),
+        practitioner: Boolean(practitioner),
+        team: Boolean(forTeam),
+      },
     }),
   });
 }
@@ -125,7 +138,7 @@ export async function generateLessonCovers(params: LessonCoversParams) {
     fallbackModels,
     model,
     reasoning,
-    schema,
+    schema: params.forTeam ? teamSchema : chapterSchema,
     serviceTier: taskServiceTier("lesson-covers"),
     systemPrompt,
     task: "lesson-covers",
@@ -140,5 +153,14 @@ export async function generateLessonCovers(params: LessonCoversParams) {
     raw: result.output,
   });
 
-  return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
+  const course = teamSchema.safeParse(result.output).data?.course ?? [];
+
+  return {
+    coursePicture: pickCoursePicture({ covers: data, drawn: params.drawn, names: course }),
+    data,
+    provenance,
+    systemPrompt,
+    usage: result.usage,
+    userPrompt,
+  };
 }

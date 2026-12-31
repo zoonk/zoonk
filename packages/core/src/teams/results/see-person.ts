@@ -12,6 +12,7 @@ import { WORKS_THERE } from "../people/_utils/find-by-name";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { personLookSchema, shownPersonSchema } from "../people/person-look-contract";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getProofFile } from "../proof/_utils/proof-file";
 import { findWhatWaits } from "../work/give-missing";
@@ -147,12 +148,13 @@ export const seePerson = defineTeamsRead({
     groups: z.array(
       namedSchema.extend({
         /** Whoever else leads it, besides them and whoever reads. */
-        leads: z.array(namedSchema),
+        leads: z.array(shownPersonSchema),
       }),
     ),
     hasMonth: z.boolean(),
     id: uuidSchema(),
     isAway: z.boolean(),
+    look: personLookSchema,
     name: z.string(),
     shown: z.array(
       z.object({
@@ -225,7 +227,11 @@ export const seePerson = defineTeamsRead({
     }
 
     const { organizationId } = actor;
-    const waits = await readWaits(client, { now, organizationId, person, today });
+
+    const [waits, lookOf] = await Promise.all([
+      readWaits(client, { now, organizationId, person, today }),
+      client.findLooks([personId, ...leads.map(({ person: lead }) => lead.id)]),
+    ]);
 
     const pictureOf = await readPictures([
       ...works.flatMap(({ situation, training }) => [training, situation]),
@@ -253,13 +259,14 @@ export const seePerson = defineTeamsRead({
           ...group,
           leads: leads
             .filter(({ groupId }) => groupId === group.id)
-            .map((lead) => lead.person)
+            .map(({ person: lead }) => ({ ...lead, look: lookOf(lead.id) }))
             .toSorted(byName),
         }))
         .toSorted(byName),
       hasMonth: works.some((work) => isInAMonth(work)),
       id: person.id,
       isAway: isAwayOn(today, person),
+      look: lookOf(personId),
       name: person.name,
       shown: shown.map(({ id, situation }) => ({
         id,

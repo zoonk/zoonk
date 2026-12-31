@@ -14,7 +14,7 @@ type Props = PageProps<"/[lang]/c/[company]/team">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "The page of the team somebody leads.", message: "My team" }) };
+  return { title: t({ description: "The page of the team somebody leads.", message: "Team" }) };
 }
 
 async function Team({ params }: Pick<Props, "params">) {
@@ -46,7 +46,7 @@ export default async function TeamPage({ params }: Props) {
 
   return (
     <CompanyRootPage
-      title={t({ description: "The page of the team somebody leads.", message: "My team" })}
+      title={t({ description: "The page of the team somebody leads.", message: "Team" })}
     >
       <Suspense fallback={<RowsSkeleton />}>
         <Team params={params} />

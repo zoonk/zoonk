@@ -2779,6 +2779,9 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "isNamedOnly": {
+                            "type": "boolean"
+                          },
                           "isOurs": {
                             "type": "boolean"
                           },
@@ -2846,6 +2849,7 @@
                         "required": [
                           "documents",
                           "id",
+                          "isNamedOnly",
                           "isOurs",
                           "isRequired",
                           "isUnchecked",
@@ -3289,6 +3293,44 @@
                     "training": {
                       "type": "object",
                       "properties": {
+                        "about": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "cents": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "enum": [
+                                    "usd",
+                                    "brl",
+                                    "eur",
+                                    "gbp",
+                                    "mxn"
+                                  ]
+                                },
+                                "lessonCents": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "cents",
+                                "currency",
+                                "lessonCents"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "documents": {
                           "type": "array",
                           "items": {
@@ -4057,6 +4099,16 @@
                             }
                           ]
                         },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "named",
+                            "naming",
+                            "notNamed",
+                            "writing",
+                            "written"
+                          ]
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -4142,6 +4194,7 @@
                         }
                       },
                       "required": [
+                        "about",
                         "documents",
                         "editions",
                         "id",
@@ -4159,6 +4212,7 @@
                         "questions",
                         "said",
                         "situation",
+                        "stage",
                         "state",
                         "test",
                         "title",
@@ -6085,6 +6139,179 @@
           },
           "404": {
             "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/trainings/named": {
+      "post": {
+        "description": "Has Zoonk read what a course should teach and name its lessons, which is free. Use it when the person wants Zoonk to write the course; use propose_changes when you write the lessons yourself. The names come within a minute: get_training has them, with stage and about how much writing them costs. No lesson is written until a person presses Write at writeAt: always give them that link.",
+        "operationId": "name_course",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Name a course",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's id, which list_companies answers"
+            },
+            "required": true,
+            "description": "The company's id, which list_companies answers"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documentIds": {
+                    "default": [],
+                    "description": "The documents it's written from, by the ids get_work_documents answers",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "pt",
+                      "fr",
+                      "de",
+                      "it",
+                      "ja",
+                      "ko",
+                      "tr",
+                      "pl"
+                    ]
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Make one up for this course. The same one again finds the same course"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "words": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "What people need to be able to do, and every rule the person told you, in their words. May be empty with documentIds"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "title",
+                  "words"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Name a course",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "trainingId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "writeAt": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Give this to the person: they read the names there and press Write"
+                    }
+                  },
+                  "required": [
+                    "trainingId",
+                    "writeAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The company has no active plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
             "content": {
               "application/json": {
                 "schema": {

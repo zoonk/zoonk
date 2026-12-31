@@ -1,0 +1,1 @@
+ALTER TABLE "teams_people" ADD COLUMN "drawn_face" text;

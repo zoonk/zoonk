@@ -11,6 +11,7 @@ import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { type WordsGap, findWordsGaps, wordsGapSchema } from "../languages/words-gap";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
 import { listLooseFor, looseSchema } from "../proof/loose-records";
 import { findWhoseDay } from "../results/_utils/whose-day";
@@ -35,7 +36,7 @@ import { notForHereSchema, readNotForHere } from "./see-law";
 const daySchema = z.iso.date();
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
-const inGroupsSchema = namedSchema.extend({ groupIds: z.array(uuidSchema()) });
+const inGroupsSchema = shownPersonSchema.extend({ groupIds: z.array(uuidSchema()) });
 
 const coveredSchema = inGroupsSchema.extend({
   doneOn: daySchema.nullable(),
@@ -243,12 +244,15 @@ export const readRequired = defineTeamsRead({
 
     const remind = listToRemind(missing, { gap, isInPerson: inPerson.has(trainingId), today });
 
-    const [groups, pictureOf] = await Promise.all([
+    const people = [...counted, ...missing];
+
+    const [groups, lookOf, pictureOf] = await Promise.all([
       db.query.teamsGroups.findMany({
         columns: { id: true, name: true },
         orderBy: (row) => [asc(row.name), asc(row.id)],
-        where: { id: { in: [...counted, ...missing].flatMap(({ groupIds }) => groupIds) } },
+        where: { id: { in: people.flatMap(({ groupIds }) => groupIds) } },
       }),
+      db.findLooks(people.map(({ id }) => id)),
       readPictures([training]),
     ]);
 
@@ -265,6 +269,7 @@ export const readRequired = defineTeamsRead({
       covered: counted.map(({ doneOn, until, ...person }) => ({
         ...person,
         doneOn: doneOn && toIsoDay(doneOn),
+        look: lookOf(person.id),
         until: until && toIsoDay(until),
       })),
       done,
@@ -282,6 +287,7 @@ export const readRequired = defineTeamsRead({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
+        look: lookOf(person.id),
       })),
       notForHere,
       part: {

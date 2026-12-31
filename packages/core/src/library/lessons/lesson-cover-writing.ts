@@ -5,6 +5,7 @@ import { db, sql } from "@zoonk/db";
 import { settleHold } from "../../brands/billing/charges";
 import { holdBoundedCompanyWork } from "../../brands/billing/hold-company-work";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
+import { findCourseWithoutPicture, giveCoursePicture } from "../../teams/pictures/course-picture";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { findDrawnIcons } from "../icons/drawn-icons";
 import { MAX_COVER_ATTEMPTS, OWES_COVER } from "./owed-covers";
@@ -74,7 +75,10 @@ async function readChapter(chapterId: string) {
         visibility: true,
       },
       where: { id: chapterId },
-      with: { homeCourse: { columns: { audience: true, country: true, title: true } } },
+      with: {
+        homeCourse: { columns: { audience: true, country: true, id: true, title: true } },
+        organization: { columns: { kind: true } },
+      },
     }),
     db.execute<ChapterLessonRow>(sql`
       SELECT lesson.id, lesson.title, lesson.description, lesson.set_title AS "setTitle",
@@ -94,6 +98,8 @@ async function readChapter(chapterId: string) {
 export type ChapterCovers = {
   attempt: number;
   chapterId: string;
+  /** The picture of the company's course the chapter is from, while it has none. */
+  coursePicture: { courseId: string; iconId: string } | null;
   covers: {
     iconId: string | null;
     lessonId: string;
@@ -139,8 +145,12 @@ export async function draftChapterCovers({
   const { homeCourse, language, lessons, organizationId, targetLanguage, title, visibility } =
     chapter;
 
+  const teamCourseId =
+    organizationId && homeCourse ? await findCourseWithoutPicture(homeCourse.id) : null;
+
+  // Naming a course in Teams is on us, its pictures included.
   const holdId =
-    organizationId && !guestId
+    organizationId && !guestId && chapter.organization?.kind !== "teams"
       ? await holdBoundedCompanyWork({
           costMicros: CHAPTER_COVERS_MICROS,
           id: `covers:${workflowRunId}:${attempt}`,
@@ -148,7 +158,7 @@ export async function draftChapterCovers({
         })
       : null;
 
-  const { data } = await generateLessonCovers({
+  const { coursePicture, data } = await generateLessonCovers({
     analytics: toContentAnalytics({
       analytics: { ...analytics, ...(holdId && { holdId }) },
       scope: { visibility },
@@ -158,6 +168,7 @@ export async function draftChapterCovers({
     country: homeCourse?.country ?? null,
     courseTitle: homeCourse?.title ?? title,
     drawn: new Set(drawn.keys()),
+    forTeam: teamCourseId !== null,
     language,
     lessons: lessons.map(({ owed, picture, setTitle, ...lesson }) => ({
       ...lesson,
@@ -167,9 +178,13 @@ export async function draftChapterCovers({
     targetLanguage,
   }).finally(() => holdId && settleHold(holdId));
 
+  const courseIconId = drawn.get(coursePicture ?? "");
+
   return {
     attempt,
     chapterId,
+    coursePicture:
+      teamCourseId && courseIconId ? { courseId: teamCourseId, iconId: courseIconId } : null,
     covers: lessons.flatMap((lesson, index) => {
       const cover = data[index];
 
@@ -197,6 +212,7 @@ export async function draftChapterCovers({
 export async function saveChapterCovers({
   attempt,
   chapterId,
+  coursePicture,
   covers,
 }: ChapterCovers): Promise<"changed" | "written"> {
   return db.transaction(async (tx) => {
@@ -208,6 +224,10 @@ export async function saveChapterCovers({
 
     if (!isCurrent) {
       return "changed";
+    }
+
+    if (coursePicture) {
+      await giveCoursePicture(tx, coursePicture);
     }
 
     const { rowCount: saved } = await tx.execute<never>(sql`

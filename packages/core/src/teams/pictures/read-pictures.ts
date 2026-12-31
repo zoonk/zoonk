@@ -46,5 +46,9 @@ export async function readPictures(rows: readonly Maybe<Pictured>[]): Promise<Fi
     "iconId" in row && row.iconId ? row.iconId : byName[getName(row) ?? ""];
 
   const icons = await loadLessonIcons(known.flatMap((row) => toId(row) ?? []));
-  return (...asked) => asked.flatMap((row) => (row && icons.get(toId(row) ?? "")) ?? [])[0] ?? null;
+
+  const findFirst: FindPicture = (...asked) =>
+    asked.flatMap((row) => (row && icons.get(toId(row) ?? "")) ?? [])[0] ?? null;
+
+  return findFirst;
 }

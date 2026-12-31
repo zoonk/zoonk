@@ -32,12 +32,15 @@ type Props = PageProps<"/[lang]/c/[company]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Today") };
+
+  return {
+    title: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
+  };
 }
 
 /** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readDay(params: Props["params"]) {
-  const company = await getMyPlace({ params, place: "today" });
+  const company = await getMyPlace({ params, place: "home" });
   const { address, isClosed } = company;
   const runs = runsCompany(company) && !isClosed;
   const day = runs ? await getDayOne(address) : null;
@@ -59,7 +62,7 @@ async function Title({ params }: Pick<Props, "params">) {
         message: "Welcome, {name}",
         values: { name: getFirstName(company.personName) },
       })
-    : t("Today");
+    : t({ description: "[app-home] The first page of a company's app.", message: "Home" });
 }
 
 async function Today({ params }: Pick<Props, "params">) {
@@ -157,7 +160,12 @@ export default async function TodayPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <CompanyRootPage title={t("Today")}>
+        <CompanyRootPage
+          title={t({
+            description: "[app-home] The first page of a company's app.",
+            message: "Home",
+          })}
+        >
           <RowsSkeleton />
         </CompanyRootPage>
       }

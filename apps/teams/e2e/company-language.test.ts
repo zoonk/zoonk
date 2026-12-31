@@ -19,7 +19,7 @@ test("a company's page opens in the language somebody picked, or else their brow
   await expect(portuguese).toHaveURL(new RegExp(`/pt/c/${company}$`, "u"));
   await expect(portuguese.locator("html")).toHaveAttribute("lang", "pt");
   await expect(english).toHaveURL(new RegExp(`[^/]/c/${company}$`, "u"));
-  await expect(english.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(english.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 
   await portuguese.goto(`/pt/c/${company}/nothing-here`);
 
@@ -50,7 +50,7 @@ test("a company's page opens in the language somebody picked, or else their brow
   await lead.addCookies([{ name: "ZOONK_LOCALE", url: baseURL ?? "", value: "en" }]);
   await portuguese.goto(`/c/${company}`);
 
-  await expect(portuguese.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(portuguese.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 
   const pressed = await lead.request.post(`/c/${company}`, {
     headers: { "accept-language": "pt-BR,pt;q=0.9", "next-action": "0".repeat(42) },

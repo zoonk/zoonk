@@ -1,6 +1,7 @@
 "use client";
 
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { listShortNames } from "@/components/people/short-names";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { useExtracted } from "next-intl";
@@ -74,7 +75,7 @@ export function TrainingFaces({
             key={person.id}
             label={labels.get(person.id)}
             open={{ onClick: () => setOpenId(person.id) }}
-            person={person}
+            person={toFacePerson(person)}
             state={getState(person)}
           />
         ))}

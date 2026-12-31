@@ -90,7 +90,10 @@ async function Requirement({ params, searchParams }: Props) {
       back={
         runs
           ? await getRequiredBack({ company: address, query, usual: "required" })
-          : { href: getCompanyPath(address, "/team"), label: t("My team") }
+          : {
+              href: getCompanyPath(address, "/team"),
+              label: t({ description: "The page of the team somebody leads.", message: "Team" }),
+            }
       }
       // Drawn beside the law, which starts level with it.
       header={false}

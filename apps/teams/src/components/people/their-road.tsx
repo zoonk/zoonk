@@ -3,9 +3,10 @@
 import { useDayWords } from "@/components/given/day";
 import { MonthFlag, MonthRoad, MonthStop, type MonthStopState } from "@/components/look/month-road";
 import { SettleCard } from "@/components/look/settle-card";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { type ShownMonthItem } from "@zoonk/core/teams/path/month-contract";
 import { type seeFirstMonth } from "@zoonk/core/teams/path/see-first-month";
-import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { type FacePerson, PersonFace } from "@zoonk/learn/_components/person-face";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
@@ -93,12 +94,13 @@ function getState(item: ShownMonthItem, next: ShownMonthItem | undefined): Month
 /** Somebody's first month, for whoever leads them: what waits for whoever reads, then the road to its last day. */
 export function TheirRoad({
   company,
+  face,
   month: { items, lastDay, me, today },
-  person,
 }: {
   company: string;
   month: Month;
-  person: { id: string; name: string };
+  /** Theirs, whose month it is. */
+  face: FacePerson;
 }) {
   const t = useExtracted();
   const whenOf = useWhen(today);
@@ -111,7 +113,7 @@ export function TheirRoad({
     <>
       {mine && (
         <SettleCard
-          picture={<PersonFace isNamed person={person} size={56} />}
+          picture={<PersonFace isNamed person={face} size={56} />}
           title={mine.item.title}
           line={whenOf(mine.item)}
         >
@@ -130,7 +132,7 @@ export function TheirRoad({
 
           return (
             <MonthStop
-              art={whose && <PersonFace isNamed person={whose} size="72%" />}
+              art={whose && <PersonFace isNamed person={toFacePerson(whose)} size="72%" />}
               day={whenOf(item)}
               key={item.workId}
               open={by ? { onClick: () => setOpen({ by, item }) } : undefined}

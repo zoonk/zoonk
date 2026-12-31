@@ -15,7 +15,7 @@ import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, toId } from "./team-day";
 import { TeamChildPage } from "./team-frame";
 import { OUR_LAWS, SHOP_WORK, listSections, useLaws, useMainLaw } from "./team-local";
-import { FINCH_HOME, MAYA } from "./team-people";
+import { FINCH_HOME, INITIALS, MAYA } from "./team-people";
 
 type Required = ComponentProps<typeof RequirementView>["required"];
 
@@ -123,6 +123,7 @@ function useRequired(): Required {
       hasStarted: false,
       id: toId(index + 1),
       left: null,
+      look: INITIALS,
       name,
       workId: toId(index + 1),
     })),
