@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
-import com.zoonk.android.feature.social.linkIcon
+import com.zoonk.android.feature.social.LinkIcon
 import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
@@ -322,7 +322,7 @@ fun SocialLinks(links: List<String>) {
     if (links.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         links.forEach { url ->
-            FactLink(url, linkName(url)) { MarkIcon(linkIcon(url), size = FACT_ICON) }
+            FactLink(url, linkName(url)) { LinkIcon(url, FACT_ICON) }
         }
     }
 }
