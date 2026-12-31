@@ -1,5 +1,6 @@
 import { NowCard, NowTitle } from "@/components/given/now-card";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
+import { OWN_AI_PATH } from "@/components/settings/settings-places";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLawsTitle } from "@/lib/required-words";
@@ -159,7 +160,7 @@ async function readRows({ course, hasLaws, laws, need, others, situation }: Day)
       label: t("Hard conversations to practice"),
       path: "/practice",
     },
-    { icon: SparklesIcon, label: t("Connect your own AI"), path: "/settings/ai" },
+    { icon: SparklesIcon, label: t("Connect your own AI"), path: OWN_AI_PATH },
   ];
 
   return rows.filter((row) => row !== false);

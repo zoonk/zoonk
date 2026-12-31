@@ -75,21 +75,32 @@ describe("a company's settings", () => {
     expect(texts).toMatchObject([{ language: "en", words: "We see what you finish." }]);
   });
 
-  it("counts each of the five roles, with a lead who only learns otherwise in two of them", async () => {
+  it("says who has each role somebody is given, a lead by their mark on a team", async () => {
     const world = await makeTeamsWorld();
+
+    const { elena, leo, maya, victor, writer } = world.people;
 
     const roles = await world.as("maya", () =>
       askTeams(listRoles, { company: world.address, input: {} }),
     );
 
     expect(roles).toStrictEqual({
-      data: [
-        { names: [], people: 10, role: "learns" },
-        { names: ["Elena Petrova", "Leo Martins"], people: 2, role: "leads" },
-        { names: ["Aisha Bello"], people: 1, role: "writes" },
-        { names: ["Maya Torres"], people: 1, role: "runs" },
-        { names: ["Victor Hale"], people: 1, role: "owns" },
-      ],
+      data: {
+        emailDomain: null,
+        roles: [
+          { count: 1, people: [{ id: victor.id, name: "Victor Hale" }], role: "owns" },
+          { count: 1, people: [{ id: maya.id, name: "Maya Torres" }], role: "runs" },
+          { count: 1, people: [{ id: writer.id, name: "Aisha Bello" }], role: "writes" },
+          {
+            count: 2,
+            people: [
+              { id: elena.id, name: "Elena Petrova" },
+              { id: leo.id, name: "Leo Martins" },
+            ],
+            role: "leads",
+          },
+        ],
+      },
       status: "ready",
     });
   });

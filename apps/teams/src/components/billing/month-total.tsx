@@ -6,7 +6,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useMoney } from "./use-money";
 
-/** A company's month starts on the day it paid, not on the 1st. */
+/** A company's month starts on the day it paid, which is said when that isn't the 1st. */
 export function MonthTotal({
   cents,
   currency,
@@ -21,13 +21,16 @@ export function MonthTotal({
   const day = useFormatIsoDate();
 
   return (
-    <div className="flex flex-col gap-1">
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
       <BigQuantity>{money(cents)}</BigQuantity>
-      {startsOn && (
-        <span className="text-muted-foreground text-sm">
-          {t("since {date}", { date: day(toIsoDay(startsOn)) })}
-        </span>
-      )}
-    </div>
+      <span className="text-muted-foreground">
+        {startsOn && startsOn.getUTCDate() !== 1
+          ? t("since {date}", { date: day(toIsoDay(startsOn)) })
+          : t({
+              description: "Beside a large amount of money: what a company spent since the 1st.",
+              message: "this month",
+            })}
+      </span>
+    </p>
   );
 }

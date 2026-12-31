@@ -6,25 +6,24 @@ import { TeamField } from "@/components/people/team-field";
 import { useChange } from "@/components/use-change";
 import { changeGroupPeopleAction, changeRoleAction } from "@/lib/actions/company-actions";
 import { useRoleWords } from "@/lib/role-words";
-import { type RoleRow } from "@zoonk/core/teams/settings/roles";
+import { type GivenRole } from "@zoonk/core/teams/settings/roles";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
+  ListRowPicture,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { Button } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { KeyRoundIcon, PlusIcon } from "lucide-react";
+import { KeyRoundIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 
 type Named = { id: string; name: string };
 type Group = Named & { leads: Named[] };
 type RolePerson = Named & { teams: Named[] };
-type Given = Exclude<RoleRow, "learns">;
 
 /** Leading is a mark on a team, so it asks which one. */
 function useRoleChange({
@@ -34,7 +33,7 @@ function useRoleChange({
 }: {
   company: string;
   groups: Group[];
-  role: Given;
+  role: GivenRole;
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
@@ -90,7 +89,7 @@ function TakeRole({
   company: string;
   groups: Group[];
   person: RolePerson;
-  role: Given;
+  role: GivenRole;
 }) {
   const t = useExtracted();
   const { pending, take } = useRoleChange(change);
@@ -104,19 +103,25 @@ function TakeRole({
       })}
       busy={pending}
       className="self-center"
+      edge="end"
       onClick={() => take(person)}
-      variant="outline"
+      size="icon-sm"
+      variant="ghost"
     >
-      {t({
-        description: "[company-content] Takes somebody off a list of people who may do something.",
-        id: "removeCompanyContent",
-        message: "Remove",
-      })}
+      <XIcon aria-hidden="true" />
     </Button>
   );
 }
 
-function AddToRole({ company, groups, role }: { company: string; groups: Group[]; role: Given }) {
+function AddToRole({
+  company,
+  groups,
+  role,
+}: {
+  company: string;
+  groups: Group[];
+  role: GivenRole;
+}) {
   const t = useExtracted();
   const words = useRoleWords();
   const { give, pending } = useRoleChange({ company, groups, role });
@@ -166,7 +171,7 @@ export function RolePeople({
   groups: Group[];
   isOwner: boolean;
   people: RolePerson[];
-  role: Given;
+  role: GivenRole;
 }) {
   const t = useExtracted();
   const format = useFormatter();
@@ -192,10 +197,10 @@ export function RolePeople({
       ) : (
         <ListGroup>
           {rows.map((person) => (
-            <ListRow key={`${person.id}-${person.teams[0]?.id ?? ""}`}>
-              <ListRowLeading>
-                <PersonAvatar person={person} />
-              </ListRowLeading>
+            <ListRow className="min-h-14" key={`${person.id}-${person.teams[0]?.id ?? ""}`}>
+              <ListRowPicture>
+                <PersonFace isNamed person={person} size="100cqw" />
+              </ListRowPicture>
               <ListRowContent>
                 <ListRowTitle>{person.name}</ListRowTitle>
                 {person.teams.length > 0 && (

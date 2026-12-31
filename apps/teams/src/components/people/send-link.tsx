@@ -70,11 +70,14 @@ function LinkReady({
 }
 
 export function SendLink({
+  children,
   company,
   groups,
   listed,
   offer,
 }: {
+  /** Under what makes one: the links there are. */
+  children?: React.ReactNode;
   company: MyCompany;
   groups: readonly { id: string; name: string }[];
   /** On the list with no email, so the link is for them first, and the price has them already. */
@@ -174,6 +177,7 @@ export function SendLink({
             {runs && <NativeSelectOption value="">{t("No team")}</NativeSelectOption>}
           </TeamField>
         )}
+        {children}
       </StepPage>
     </form>
   );
