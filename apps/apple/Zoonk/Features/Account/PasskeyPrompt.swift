@@ -111,7 +111,7 @@ final class PasskeyPrompt: PasskeyPrompting {
       case .matchedExcludedCredential:
         throw .alreadyAdded
       default:
-        FailedRequests.shared.heard(.passkey, error)
+        FailedRequests.shared.heard(.passkey, error, reason: PasskeyRefusal.reason(for: error))
         throw .failed
       }
     }
@@ -130,6 +130,24 @@ final class PasskeyPrompt: PasskeyPrompting {
       return String(decoding: try JSONEncoder().encode(response), as: UTF8.self)
     } catch {
       throw .failed
+    }
+  }
+}
+
+/// iOS gives its refusals one code, so only its words tell them apart. A report gets the words listed
+/// here and no others, which could name the account.
+enum PasskeyRefusal {
+  /// The device has no copy of the address's `apple-app-site-association`, which iOS gets from Apple:
+  /// the app was just installed, the network blocks Apple's server, or the file is gone.
+  static let unverified = "Unable to verify webcredentials association"
+
+  private static let known = [
+    unverified, "is not associated with domain", "Request already in progress",
+  ]
+
+  static func reason(for error: any Error) -> String? {
+    (error as NSError).localizedFailureReason.map { words in
+      known.first(where: words.contains) ?? "unrecognized"
     }
   }
 }

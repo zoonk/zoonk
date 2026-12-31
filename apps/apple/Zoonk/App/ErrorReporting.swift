@@ -29,10 +29,13 @@ enum ErrorReporting {
       options.experimental.metrickit.enabledDiagnosticReports = [
         .crash, .memoryException, .cpuException, .diskWriteException, .appLaunch,
       ]
-      // App Review's phones run Apple's internal iOS, where the app's first launch takes seconds.
-      // Their crashes, their errors and a hang that ends the app are still real.
+      // App Review's phones run Apple's internal iOS, where the app's first launch takes seconds and
+      // passkeys have failed at once, probably because they can't reach Apple's copy of our file.
+      // Their crashes, their other errors and a hang that ends the app are still real.
       if isAppleInternalSystem() {
-        options.beforeSend = { event in isRecoveredHang(event) ? nil : event }
+        options.beforeSend = { event in
+          isRecoveredHang(event) || isUnverifiedPasskey(event) ? nil : event
+        }
         options.experimental.metrickit.enabledDiagnosticReports.remove(.appLaunch)
       }
       // The API reports its own failures, and the app reports a refusal it shows (`ShownFailures`).
@@ -74,9 +77,15 @@ enum ErrorReporting {
         request.status.map { scope.setTag(value: String($0), key: "failure.status") }
         request.code.map { scope.setTag(value: $0, key: "failure.code") }
         request.cause.map { scope.setTag(value: $0, key: "failure.cause") }
-        request.reason.map { scope.setExtra(value: $0, key: "failure.reason") }
+        request.reason.map { scope.setExtra(value: $0, key: reasonKey) }
       }
     }
+  }
+
+  private static let reasonKey = "failure.reason"
+
+  private static func isUnverifiedPasskey(_ event: Event) -> Bool {
+    event.extra?[reasonKey] as? String == PasskeyRefusal.unverified
   }
 
   private static func isRecoveredHang(_ event: Event) -> Bool {

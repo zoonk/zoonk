@@ -1546,6 +1546,10 @@ msgctxt "Rk1lxz"
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, other {#スキル}}"
 
+msgctxt "RlhkAA"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "このデバイスでは現在パスキーを使用できません。別の方法でログインしてください。"
+
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
 msgid "Step {arg1}, you had it at {arg2}:"

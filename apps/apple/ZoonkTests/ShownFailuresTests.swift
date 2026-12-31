@@ -98,6 +98,24 @@ final class ShownFailuresTests: XCTestCase {
     XCTAssertEqual(failures.take().map(\.reason), ["missing goals"])
   }
 
+  func testARefusedPasskeySendsOnlyTheWordsWeKnow() {
+    let failures = FailedRequests()
+    func refuse(_ words: String?) -> FailedRequest? {
+      let error = NSError(
+        domain: "com.apple.AuthenticationServices.AuthorizationError", code: 1004,
+        userInfo: words.map { [NSLocalizedFailureReasonErrorKey: $0] } ?? [:])
+      failures.heard(.passkey, error, reason: PasskeyRefusal.reason(for: error))
+      return failures.take().first
+    }
+
+    XCTAssertEqual(
+      refuse(
+        "Unable to verify webcredentials association of T.com.zoonk with domain api.zoonk.com. Please try again in a few seconds."
+      )?.reason, PasskeyRefusal.unverified)
+    XCTAssertEqual(refuse("ana@example.com has no passkey")?.reason, "unrecognized")
+    XCTAssertNil(refuse(nil)?.reason)
+  }
+
   private func answer(
     _ status: Int, _ text: String, through failures: FailedRequests
   ) async throws -> String {
