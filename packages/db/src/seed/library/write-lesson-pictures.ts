@@ -21,7 +21,7 @@ export async function writeLessonPictures({
 }): Promise<ReadonlyMap<string, string>> {
   const names = [
     ...new Set(
-      courses.flatMap(({ covers }) => Object.values(covers).map(({ picture }) => picture)),
+      courses.flatMap(({ covers }) => Object.values(covers ?? {}).map(({ picture }) => picture)),
     ),
   ].toSorted();
 

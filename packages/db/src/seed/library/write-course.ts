@@ -153,6 +153,10 @@ async function writeSteps(
 }
 
 function coverOf({ course, language, pictureIds }: CourseContext, lesson: SeedLesson) {
+  if (!course.covers) {
+    return {};
+  }
+
   const cover = course.covers[lesson.key];
   const iconId = cover && pictureIds.get(cover.picture);
 
