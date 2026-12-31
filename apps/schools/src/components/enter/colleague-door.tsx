@@ -179,10 +179,12 @@ function AskPage({ ask, link }: { ask: ColleagueAsk; link: string }) {
 function ColleagueFlow() {
   const t = useExtracted();
 
-  const [{ link, seen }, setOpened] = useState<{
+  const [opened, setOpened] = useState<{
     link: string;
     seen: Awaited<ReturnType<typeof seeColleagueAskAction>> | null;
   }>(() => ({ link: readLink(), seen: null }));
+
+  const { link, seen } = opened;
 
   useEffect(() => {
     tabStorage.set(KEPT, link);

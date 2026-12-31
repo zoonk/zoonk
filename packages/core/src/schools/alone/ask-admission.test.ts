@@ -135,7 +135,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
       changeSchool(nameColleague, { email: sent, name: "Rita Bloom", schoolId });
 
     // Nobody is named before the teacher's own address is proved, and only its code proves it.
-    await expect(name(address("rita"))).resolves.toMatchObject({ status: "notFound" });
+    await expect(name(address("rita"))).resolves.toMatchObject({ reason: "notFound" });
 
     await ready(askSchoolEmailCode({ email, schoolId }));
 
@@ -191,7 +191,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
       email: null,
     });
 
-    await expect(agree(alone)).resolves.toMatchObject({ status: "notFound" });
+    await expect(agree(alone)).resolves.toMatchObject({ reason: "notFound" });
     expect(mailsTo(alone.address("rita"))).toHaveLength(0);
   });
 

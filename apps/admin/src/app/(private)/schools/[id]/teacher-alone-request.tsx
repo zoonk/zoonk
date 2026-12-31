@@ -118,9 +118,9 @@ export async function TeacherAloneRequest({ customer }: { customer: SchoolCustom
                 note={
                   colleagueSaidYesAt
                     ? `Said yes on ${dayOf(colleagueSaidYesAt)}`
-                    : (colleagueSaidNoAt
+                    : colleagueSaidNoAt
                       ? `Said “That’s not me” on ${dayOf(colleagueSaidNoAt)}`
-                      : "Hasn’t answered")
+                      : "Hasn’t answered"
                 }
               />
             </DetailField>
