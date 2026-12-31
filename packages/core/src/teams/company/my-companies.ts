@@ -9,11 +9,14 @@ import { isSessionOpen } from "../../users/is-session-open";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { stillHere } from "../access/still-here";
 import { wasTold } from "../joining/_utils/was-told";
+import { type DrawnFace, toDrawnFace } from "../people/person-look-contract";
 import { getNoticeVersion } from "../settings/notice-version";
 
 export type MyCompany = {
   address: string;
   color: string | null;
+  /** The face they picked for themselves there, in place of their account's photo. */
+  drawnFace: DrawnFace | null;
   id: string;
   language: SupportedLocale | null;
   hasReadNotice: boolean;
@@ -127,19 +130,22 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
     account: { email, image: image ?? null, name },
     companies: sorted
       .filter((person) => isIn(person))
-      .map(({ company, groups, language, look, name: personName, noticeHash, role }) => ({
-        address: company.address,
-        color: company.color,
-        hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
-        id: look.id,
-        isClosed: company.closedAt !== null,
-        language: language && isValidLocale(language) ? language : null,
-        leads: groups.length > 0,
-        logo: look.logo,
-        name: look.name,
-        personName,
-        role,
-      })),
+      .map(
+        ({ company, drawnFace, groups, language, look, name: personName, noticeHash, role }) => ({
+          address: company.address,
+          color: company.color,
+          drawnFace: toDrawnFace(drawnFace),
+          hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
+          id: look.id,
+          isClosed: company.closedAt !== null,
+          language: language && isValidLocale(language) ? language : null,
+          leads: groups.length > 0,
+          logo: look.logo,
+          name: look.name,
+          personName,
+          role,
+        }),
+      ),
     waiting: await Promise.all(
       sorted
         .filter((person) => !isIn(person))

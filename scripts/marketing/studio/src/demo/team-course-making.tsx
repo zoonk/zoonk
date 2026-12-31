@@ -127,6 +127,7 @@ function useDraft(): SeenTraining {
     },
     notYet: "openPoints",
     official: null,
+    picture: null,
     points: { all: 12, leftOut: 0 },
     policy: null,
     questions: [
@@ -143,6 +144,7 @@ function useDraft(): SeenTraining {
       id: toId(1),
       isRead: false,
       isTested: true,
+      picture: null,
       title: t("{name} wants her money back", { name: "Diane" }),
     },
     state: "draft",

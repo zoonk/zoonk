@@ -3,11 +3,17 @@ import { HAIR } from "./hair";
 
 /** The stickers' own line. */
 export const INK = "#15130f";
+/** What the drawing and its file share: the box, and what a mood moves. */
+export const FACE_BOX = 120;
+export const EYES = { left: 50, right: 70, top: 58.7 };
+export const EYE = { height: 2.9, width: 2.7 };
+export const MOOD_LINE = 3;
+
 const PAPER = "#fffaf0";
 const LINE = 3.4;
 const THIN = 2.6;
 const FINE = 1.9;
-const FAINT = { middle: 0.35, nose: 0.7, old: 0.4 };
+const FAINT = { nose: 0.7, old: 0.4 };
 
 /** One path: filled, outlined in ink or both. */
 export type FacePart = {
@@ -111,9 +117,7 @@ export function getMouthColor({ beard, hairColor }: FaceLook): string {
 }
 
 const AGE_LINES: Readonly<Record<FaceLook["age"], FacePart[]>> = {
-  middle: [
-    line("M45 66.5c1.5 1.2 3.5 1.5 5.5 1M75 66.5c-1.5 1.2-3.5 1.5-5.5 1", FINE, FAINT.middle),
-  ],
+  middle: [],
   old: [
     line("M44 66.5c2 1.7 4.5 2 7 1.3M76 66.5c-2 1.7-4.5 2-7 1.3", FINE, FAINT.old),
     line("M46.5 71c-1.3 2-1.5 4-.8 6M73.5 71c1.3 2 1.5 4 .8 6", FINE, FAINT.old),

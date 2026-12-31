@@ -8,6 +8,7 @@ import { isOnMonthAlone } from "../path/_utils/in-a-month";
 import { BY_NAME, whoIsAfter } from "./_utils/after-person";
 import { WORKS_THERE, findPeopleByName } from "./_utils/find-by-name";
 import { readToday } from "./_utils/read-today";
+import { personLookSchema } from "./person-look-contract";
 
 const PAGE_SIZE = 50;
 const MAX_SEARCH = 80;
@@ -18,6 +19,7 @@ const personSchema = z.object({
   hasCome: z.boolean(),
   id: uuidSchema(),
   lead: z.string().nullable(),
+  look: personLookSchema,
   name: z.string(),
   role: z.enum(["learns", "writes", "runs", "owns"]),
   /** As many as their own page lists. */
@@ -87,8 +89,11 @@ export const listPeople = defineTeamsRead({
 
     const people = found.slice(0, PAGE_SIZE);
 
-    const leads = await findGroupLeads(db, [
-      ...new Set(people.flatMap(({ groups }) => groups.map((own) => own.groupId))),
+    const [leads, lookOf] = await Promise.all([
+      findGroupLeads(db, [
+        ...new Set(people.flatMap(({ groups }) => groups.map((own) => own.groupId))),
+      ]),
+      db.findLooks(people.map(({ id }) => id)),
     ]);
 
     const findLead = (id: string, groups: readonly { groupId: string }[]) =>
@@ -106,6 +111,7 @@ export const listPeople = defineTeamsRead({
         hasCome: userId !== null,
         id,
         lead: findLead(id, groups),
+        look: lookOf(id),
         name,
         role,
         toGo: works.filter((work) => !isOnMonthAlone(work)).length,

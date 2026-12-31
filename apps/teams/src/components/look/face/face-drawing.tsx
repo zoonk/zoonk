@@ -1,11 +1,16 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACE_GROUNDS, type FaceLook } from "./face-look";
 import { EXPRESSIONS, type FaceMood } from "./face-mood";
-import { type FacePart, INK, getFaceParts, getMouthColor } from "./face-parts";
-
-const EYES = { left: 50, right: 70, top: 58.7 };
-const EYE = { height: 2.9, width: 2.7 };
-const LINE = 3;
+import {
+  EYE,
+  EYES,
+  FACE_BOX,
+  type FacePart,
+  INK,
+  MOOD_LINE,
+  getFaceParts,
+  getMouthColor,
+} from "./face-parts";
 
 /** It holds still for whoever asked for less motion: the token is 0 there. */
 const MOVES_CLASS = "transition-[d,scale,translate] duration-settle ease-out";
@@ -32,14 +37,14 @@ function Line({ path, stroke }: { path: string; stroke: string }) {
       d={path}
       fill="none"
       stroke={stroke}
-      strokeWidth={LINE}
+      strokeWidth={MOOD_LINE}
       // oxlint-disable-next-line id-length -- CSS calls it that.
       style={{ d: `path("${path}")` }}
     />
   );
 }
 
-function Eye({ at, look }: { at: number; look: { away: number; open: number } }) {
+function Eye({ at, look }: { at: number; look: { away: number; open: number; wide?: number } }) {
   return (
     <ellipse
       className={cn(MOVES_CLASS, "origin-center transform-fill")}
@@ -48,7 +53,7 @@ function Eye({ at, look }: { at: number; look: { away: number; open: number } })
       fill={INK}
       rx={EYE.width}
       ry={EYE.height}
-      style={{ scale: `1 ${look.open}`, translate: `${look.away}px 0` }}
+      style={{ scale: `${look.wide ?? 1} ${look.open}`, translate: `${look.away}px 0` }}
     />
   );
 }
@@ -78,9 +83,9 @@ export function FaceDrawing({
       focusable="false"
       strokeLinecap="round"
       strokeLinejoin="round"
-      viewBox="0 0 120 120"
+      viewBox={`0 0 ${FACE_BOX} ${FACE_BOX}`}
     >
-      <rect fill={FACE_GROUNDS[look.clothesColor]} height="120" width="120" />
+      <rect fill={FACE_GROUNDS[look.clothesColor]} height={FACE_BOX} width={FACE_BOX} />
       <Parts parts={behind} />
       <Line path={mouth} stroke={getMouthColor(look)} />
       <Eye at={EYES.left} look={eyes} />

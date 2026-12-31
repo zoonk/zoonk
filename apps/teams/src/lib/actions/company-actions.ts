@@ -19,6 +19,7 @@ import { changeRole } from "@zoonk/core/teams/people/change-role";
 import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
+import { pickFace } from "@zoonk/core/teams/people/pick-face";
 import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
 import { renamePerson } from "@zoonk/core/teams/people/rename-person";
 import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
@@ -247,4 +248,11 @@ export async function pickLanguageAction(
   input: Unchecked<Input<typeof pickLanguage>>,
 ) {
   return changeOwnFor(pickLanguage, company, input);
+}
+
+export async function pickFaceAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof pickFace>>,
+) {
+  return changeOwnFor(pickFace, company, input);
 }
