@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.tutor
 
-import androidx.compose.material3.Badge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -18,7 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -77,18 +80,43 @@ fun TutorAskButton(
         tooltip = { PlainTooltip { Text(name) } },
         state = rememberTooltipState(),
     ) {
-        BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
+        BadgedBox(badge = { TutorAskMark(isFilled = nudged) }) {
             OutlinedIconButton(
                 onClick = onClick,
                 modifier =
                     Modifier.semantics {
                         contentDescription = label
-                        if (badge != null) stateDescription = badge
+                        if (badge != null) {
+                            stateDescription = badge
+                            liveRegion = LiveRegionMode.Polite
+                        }
                     },
             ) {
                 TutorAskIcon(identity)
             }
         }
+    }
+}
+
+/**
+ * The buddy's face alone reads as a picture of somebody, so a question's bubble on the button's corner says what a press does.
+ * It fills once the learner looks stuck.
+ */
+@Composable
+private fun TutorAskMark(isFilled: Boolean) {
+    val colors = MaterialTheme.colorScheme
+
+    Box(Modifier.size(MARK_SIZE)) {
+        Icon(
+            painterResource(R.drawable.ic_contact_support_solid),
+            contentDescription = null,
+            tint = if (isFilled) colors.onPrimary else colors.surface,
+        )
+        Icon(
+            painterResource(if (isFilled) R.drawable.ic_contact_support_filled else R.drawable.ic_contact_support),
+            contentDescription = null,
+            tint = if (isFilled) colors.primary else colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -102,3 +130,4 @@ private fun TutorAskIcon(identity: TutorIdentity) {
 }
 
 private val BUTTON_AVATAR_SIZE = 24.dp
+private val MARK_SIZE = 20.dp

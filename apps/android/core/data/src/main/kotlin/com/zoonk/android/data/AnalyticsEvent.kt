@@ -92,6 +92,16 @@ sealed class AnalyticsEvent(
         val verdict: String,
     ) : AnalyticsEvent("Answer Explained", mapOf("lesson_id" to lessonId, "step_kind" to stepKind, "verdict" to verdict))
 
+    /** The learner pressed the buddy's button in a lesson; [offered] when it was offering help. */
+    data class TutorOpened(
+        val lessonId: String,
+        val offered: Boolean,
+        val stepKind: String?,
+    ) : AnalyticsEvent(
+            "Tutor Opened",
+            mapOf("lesson_id" to lessonId, "offered" to offered) + listOfNotNull(stepKind?.let { "step_kind" to it }),
+        )
+
     data class ActivityUsed(
         val lessonId: String,
         val template: String,
