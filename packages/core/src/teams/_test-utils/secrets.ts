@@ -106,7 +106,11 @@ async function hideTheirOwn(hiding: Hiding): Promise<void> {
         createdAt: at,
         endedAt: at,
         ending: "personLeft",
-        page: { isHard: false, language: "en", scene: { ...scene, title: say("own practice") } },
+        page: {
+          isHard: false,
+          language: "en",
+          scene: { ...scene, opening: say("own practice"), title: say("own practice") },
+        },
         userId,
       })
       .returning(),
