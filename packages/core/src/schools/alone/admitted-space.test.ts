@@ -7,11 +7,11 @@ import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { resetMail } from "../_test-utils/reset-mail";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import {
-  admitTeacherAlone,
   EIGHTH,
-  makeTeacherAlone,
   SEVENTH,
   type TeacherAlone,
+  admitTeacherAlone,
+  makeTeacherAlone,
 } from "../_test-utils/teacher-alone";
 import { ready } from "../_test-utils/test-school";
 import { isStudentsSchoolGone } from "../access/reader";
@@ -26,7 +26,7 @@ import { askForPerson } from "../safety/asks";
 import { changeHelpers } from "../safety/helper-settings";
 import { seeAsks } from "../safety/see-asks";
 import { getMySchools } from "../schools/my-schools";
-import { codeTo, countSessions, enterWithCard, type Staff, stop } from "./_test-utils/ask-flow";
+import { type Staff, codeTo, countSessions, enterWithCard, stop } from "./_test-utils/ask-flow";
 import { stopAnswering } from "./colleague";
 import { seeAdmission } from "./see-admission";
 
@@ -125,7 +125,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
         const said = await tried.then(
           () => "saved",
           // oxlint-disable-next-line zoonk/no-silent-catch -- What it says is the answer.
-          (error: Error) => String(error.cause),
+          (error: unknown) => (error instanceof Error ? String(error.cause) : ""),
         );
 
         return [name, said.includes('policy "school_records') ? "refused" : said];
@@ -163,9 +163,12 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await ready(changeSchool(changeClass, { classId: classId("8A"), gradeKeys: ["7", "8"] }));
 
     comeBack();
+
     await expect(getMySchools()).resolves.toBeNull();
     await expect(isStudentsSchoolGone()).resolves.toBe(true);
+
     signOutOfSchool();
+
     await expect(findSignInClass(classCode)).resolves.toBe("schoolLeft");
 
     await expect(signInWithCard({ isSharedDevice: true, link })).resolves.toMatchObject({
@@ -181,6 +184,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     );
 
     comeBack();
+
     await expect(getMySchools()).resolves.not.toBeNull();
 
     await alone.within((client) =>
@@ -197,6 +201,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     const { address, personId } = alone;
     const email = `iris.${randomUUID()}@gmail.com`;
     const flush = runDeferredWork();
+
     const save = (emails: string) =>
       changeSchool(saveStudentEmails, { emails, personId: personId("Iris") });
 
@@ -207,6 +212,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     );
 
     await expect(save(address("rita"))).resolves.toMatchObject({ reason: "familyEmail" });
+
     await ready(save(email));
     signOutOfSchool();
 
@@ -229,23 +235,29 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     const { schoolId } = alone;
     const { classCode, comeBack, link } = await enterWithCard(alone);
     comeBack();
+
     await expect(getMySchools()).resolves.not.toBeNull();
 
     await expect(stop(staff, admitted.admissionId)).resolves.toStrictEqual({ status: "stopped" });
     await expect(stop(staff, admitted.admissionId)).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(countSessions(schoolId)).resolves.toBe(0);
+
     comeBack();
+
     await expect(getMySchools()).resolves.toBeNull();
 
     signOutOfSchool();
+
     await expect(findSignInClass(classCode)).resolves.toBe("schoolLeft");
+
     await expect(signInWithCard({ isSharedDevice: true, link })).resolves.toMatchObject({
       session: { status: "schoolLeft" },
     });
 
     // A key and a session are the database's to refuse again.
     await alone.signIn();
+
     await expect(
       changeSchool(makeClassCards, { classId: alone.classId("8A") }),
     ).resolves.toMatchObject({ reason: "practiceSpace" });
@@ -261,6 +273,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
       .where(matching.schoolLogins({ personId: admitted.colleagueId }));
 
     comeBack();
+
     await expect(getMySchools()).resolves.toBeNull();
     await expect(isStudentsSchoolGone()).resolves.toBe(true);
 
@@ -293,8 +306,11 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await ready(changeSchool(stopAnswering, { schoolId }));
 
     comeBack();
+
     await expect(getMySchools()).resolves.toBeNull();
+
     await signInToSchool(admitted.colleague);
+
     await expect(getMySchools()).resolves.toMatchObject({ schools: [] });
 
     await alone.signIn();
@@ -321,6 +337,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     }
 
     await signInToSchool(admitted.colleague);
+
     await expect(askSchool(seeAdmission, { schoolId })).resolves.toStrictEqual({
       status: "notFound",
     });
@@ -330,6 +347,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     });
 
     const classes = await askSchool(listClasses, { schoolId });
+
     expect(JSON.stringify(classes)).not.toContain("8A");
   });
 
@@ -409,7 +427,9 @@ describe("a space nobody approved", { timeout: 60_000 }, () => {
 
   it("can't be a school's way around its own agreement", async () => {
     const account = await userFixture({ name: "Paula" });
+
     expect(account.id).toBeTruthy();
+
     const { schoolId } = await makeTeacherAlone();
 
     await expect(

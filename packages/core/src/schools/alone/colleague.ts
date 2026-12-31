@@ -1,23 +1,23 @@
 import "server-only";
-import { type SchoolAdmission, db, eq, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { besideSchools } from "../access/in-schools";
+import { type SchoolsDb, besideSchools } from "../access/in-schools";
 import { getSchoolTag } from "../access/school-tags";
 import { toSchoolTarget } from "../access/targets";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
-import { type NotOpen, findInvitation } from "../invitations/find-invitation";
+import { findInvitation } from "../invitations/find-invitation";
 import { joinSchool } from "../invitations/join-school";
 import { findAccountId } from "../invitations/read-accounts-outside";
 import { isForGrownUps } from "../places/grown-ups";
 import { COLLEAGUE_ROLE, closeAdmission, holdSpace } from "./close-admission";
-import { readAdmissionOf, readOpenAdmission } from "./open-admission";
+import { type OwnAdmission, readAdmissionOf, readOpenAdmission } from "./open-admission";
 import { tellTeam } from "./tell-team";
 
-type Named = { admission: SchoolAdmission; colleagueId: string; mailbox: string; schoolId: string };
+type Named = { admission: OwnAdmission; colleagueId: string; mailbox: string; schoolId: string };
 
 /**
  * The open request a colleague's link is about. Only the link their own email holds opens it, since that shows they have
@@ -36,7 +36,7 @@ async function findNamed(link: string): Promise<Named | { status: "ended" | "not
     return { status: "notFound" };
   }
 
-  const admission = await readAdmissionOf({ colleagueId, schoolId });
+  const admission = await workInSchool(schoolId, ({ db }) => readAdmissionOf(db, colleagueId));
   return admission ? { admission, colleagueId, mailbox, schoolId } : { status: "ended" };
 }
 
@@ -91,38 +91,60 @@ export async function seeColleagueAsk(
 async function isSomeoneElse({ colleagueId, mailbox, schoolId }: Named): Promise<boolean> {
   const userId = await findAccountId(mailbox);
 
-  if (!userId) {
-    return false;
-  }
+  const login =
+    userId === null
+      ? null
+      : await workInSchool(schoolId, ({ db }) =>
+          db.query.schoolLogins.findFirst({ columns: { personId: true }, where: { userId } }),
+        );
 
-  const login = await db.query.schoolLogins.findFirst({
-    columns: { personId: true },
-    where: { schoolId, userId },
-  });
-
-  return login !== undefined && login.personId !== colleagueId;
+  return Boolean(login) && login?.personId !== colleagueId;
 }
 
-/** Their yes, once: whoever presses twice, or in two tabs, said it once. False when it closed meanwhile. */
-function keepYes({ colleagueId, schoolId }: Named): Promise<"first" | "kept" | null> {
-  return db.transaction(async (tx) => {
-    await holdSpace(tx, schoolId);
-    const admission = await readAdmissionOf({ colleagueId, schoolId }, tx);
+/** What a colleague answers, with the space held and the request read again, or null when it closed meanwhile. */
+async function answerHeld<Answer>(
+  { colleagueId, schoolId }: Named,
+  answer: (held: { admission: OwnAdmission; db: SchoolsDb }) => Promise<Answer>,
+): Promise<Answer | null> {
+  const answered = await workInSchool(schoolId, async ({ db }) => {
+    await besideSchools(db, (tx) => holdSpace(tx, schoolId));
+    const admission = await readAdmissionOf(db, colleagueId);
+    return admission && { said: await answer({ admission, db }) };
+  });
 
-    if (!admission) {
-      return null;
-    }
+  return answered?.said ?? null;
+}
 
+/** Their yes, once: whoever presses twice, or in two tabs, said it once. */
+function keepYes(named: Named): Promise<"first" | "kept" | null> {
+  const { colleagueId, schoolId } = named;
+
+  return answerHeld(named, async ({ admission, db }) => {
     if (admission.colleagueSaidYesAt) {
-      return "kept";
+      return "kept" as const;
     }
 
-    await tx
-      .update(tables.schoolAdmissions)
-      .set({ colleagueSaidYesAt: new Date() })
-      .where(eq(tables.schoolAdmissions.id, admission.id));
+    await besideSchools(db, (tx) =>
+      tx
+        .update(tables.schoolAdmissions)
+        .set({ colleagueSaidYesAt: new Date() })
+        .where(eq(tables.schoolAdmissions.id, admission.id)),
+    );
 
-    return "first";
+    await writeSchoolHistory({
+      db,
+      entry: {
+        action: "change",
+        actor: { name: admission.colleagueName ?? "", personId: colleagueId, role: COLLEAGUE_ROLE },
+        after: { saidYes: true },
+        area: "settings",
+        before: null,
+        capability: "answerTeacherAlone",
+        target: toSchoolTarget(schoolId),
+      },
+    });
+
+    return "first" as const;
   });
 }
 
@@ -135,9 +157,8 @@ function clearSpace(schoolId: string): void {
 }
 
 export type ColleagueYes =
-  | { sentTo: string; status: "codeNeeded" }
-  | { status: "codeGone" | "codeWrong" | "tooMany" | "yes" }
-  | { status: Extract<NotOpen, "ended" | "notFound" | "otherPerson"> };
+  | { status: "yes" }
+  | Exclude<Awaited<ReturnType<typeof joinSchool>>, { status: "ready" }>;
 
 /**
  * "Yes": they log in as themselves, since that's how they read who asked for them, and only then does it count. An
@@ -163,18 +184,7 @@ export async function sayYesAsColleague({
   const joined = await joinSchool({ link }, code);
 
   if (joined.status !== "ready") {
-    switch (joined.status) {
-      case "codeNeeded":
-        return joined;
-      case "codeGone":
-      case "codeWrong":
-      case "notFound":
-      case "otherPerson":
-      case "tooMany":
-        return { status: joined.status };
-      default:
-        return { status: "ended" };
-    }
+    return joined;
   }
 
   const kept = await keepYes(named);
@@ -183,28 +193,8 @@ export async function sayYesAsColleague({
     return { status: "ended" };
   }
 
-  const { admission, colleagueId, schoolId } = named;
-
   if (kept === "first") {
-    await workInSchool(schoolId, ({ db: client }) =>
-      writeSchoolHistory({
-        db: client,
-        entry: {
-          action: "change",
-          actor: {
-            name: admission.colleagueName ?? "",
-            personId: colleagueId,
-            role: COLLEAGUE_ROLE,
-          },
-          after: { saidYes: true },
-          area: "settings",
-          before: null,
-          capability: "answerTeacherAlone",
-          target: toSchoolTarget(schoolId),
-        },
-      }),
-    );
-
+    const { admission, schoolId } = named;
     clearSpace(schoolId);
 
     await tellTeam({
@@ -232,23 +222,18 @@ export async function sayNotMe(
 
   const { colleagueId, schoolId } = named;
 
-  const closed = await db.transaction(async (tx) => {
-    await holdSpace(tx, schoolId);
-    const admission = await readAdmissionOf({ colleagueId, schoolId }, tx);
-
-    if (!admission) {
-      return null;
-    }
-
+  const closed = await answerHeld(named, async ({ admission, db }) => {
     const by = admission.colleagueSaidYesAt ? "colleagueLeft" : "colleagueSaidNo";
 
-    await closeAdmission(tx, {
-      actor: { name: admission.colleagueName ?? "", personId: colleagueId, role: COLLEAGUE_ROLE },
-      admissionId: admission.id,
-      by,
-      now: new Date(),
-      schoolId,
-    });
+    await besideSchools(db, (tx) =>
+      closeAdmission(tx, {
+        actor: { name: admission.colleagueName ?? "", personId: colleagueId, role: COLLEAGUE_ROLE },
+        admissionId: admission.id,
+        by,
+        now: new Date(),
+        schoolId,
+      }),
+    );
 
     return { admission, by };
   });

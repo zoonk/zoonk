@@ -1230,6 +1230,7 @@
     "./schools/ai/watch-words": "./src/schools/ai/watch-words.ts",
     "./schools/alone/admission-version": "./src/schools/alone/admission-version.ts",
     "./schools/alone/ask-admission": "./src/schools/alone/ask-admission.ts",
+    "./schools/alone/ask-colleague-again": "./src/schools/alone/ask-colleague-again.ts",
     "./schools/alone/colleague": "./src/schools/alone/colleague.ts",
     "./schools/alone/get-admission": "./src/schools/alone/get-admission.ts",
     "./schools/alone/prove-school-email": "./src/schools/alone/prove-school-email.ts",

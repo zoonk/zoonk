@@ -1,6 +1,6 @@
 "use client";
 
-import { type CodeProblem, CodeBoxes } from "@/components/family/family-code";
+import { CodeBoxes, type CodeProblem } from "@/components/family/family-code";
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { QuestionPage } from "@/components/look/question-page";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";

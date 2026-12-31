@@ -2,10 +2,10 @@
 
 import {
   type agreeToLetStudentsIn,
-  askAnotherColleague,
   nameColleague,
   sayWhereYouTeach,
 } from "@zoonk/core/schools/alone/ask-admission";
+import { askAnotherColleague } from "@zoonk/core/schools/alone/ask-colleague-again";
 import {
   type ColleagueAsk,
   seeColleagueAsk,

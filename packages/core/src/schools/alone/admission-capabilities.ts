@@ -1,11 +1,10 @@
 import {
   agreeToLetStudentsIn,
-  askAnotherColleague,
   keepSchoolEmail,
   nameColleague,
   sayWhereYouTeach,
-  writeColleagueAgain,
 } from "./ask-admission";
+import { askAnotherColleague, writeColleagueAgain } from "./ask-colleague-again";
 import { stopAnswering } from "./colleague";
 import { seeAdmission } from "./see-admission";
 

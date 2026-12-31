@@ -10,7 +10,7 @@ import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
 import { CONTACTS, contactSchema, toContacts } from "./shown-contacts";
-import { mayHaveEmail, isChildsEmail, listSharedEmails, readStudentEmails } from "./student-emails";
+import { isChildsEmail, listSharedEmails, mayHaveEmail, readStudentEmails } from "./student-emails";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;

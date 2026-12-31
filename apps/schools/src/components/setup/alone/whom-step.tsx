@@ -17,6 +17,7 @@ export function WhomStep({
   opening: boolean;
 }) {
   const t = useExtracted();
+
   const openAs = (isUniversity: boolean) => () => {
     if (!opening) {
       onPick(isUniversity);

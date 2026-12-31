@@ -71,9 +71,9 @@ export async function makeTeacherAlone({
 
   return {
     account,
-    classId: (name: string) => seededClassId(key, name),
     /** An address at the school they teach at. */
     address: (name: string) => `${name}@${domain}`,
+    classId: (name: string) => seededClassId(key, name),
     domain,
     enrollmentId: (name: string) => seededEnrollmentId(key, [name, ""]),
     personId: (name: string) => seededPersonId(key, [name, ""]),

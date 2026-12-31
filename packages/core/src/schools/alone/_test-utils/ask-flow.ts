@@ -67,7 +67,9 @@ export const agree = (
 /** The colleague's link, once the teacher agreed. */
 export async function askColleague(alone: TeacherAlone) {
   await fillIn(alone);
+
   await expect(agree(alone)).resolves.toMatchObject({ data: { isSent: true } });
+
   return linkTo(alone.address("rita"));
 }
 
@@ -90,6 +92,7 @@ export function stop(staff: Staff, admissionId: string) {
 /** A student's device, in with their card. */
 export async function enterWithCard({ classId, schoolId, signIn }: TeacherAlone) {
   await signIn();
+
   const { cards, classCode } = await ready(
     changeSchool(makeClassCards, { classId: classId("8A") }),
   );

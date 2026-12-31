@@ -19,10 +19,12 @@ export function isPublicAddress(address: string): boolean {
 /** One mailbox, however it's written: many services ignore dots and whatever comes after a plus. */
 function toMailbox(address: string): string {
   const domain = getMailDomain(address);
+
   const [name = ""] = address
     .toLowerCase()
     .slice(0, -domain.length - 1)
     .split("+");
+
   return `${name.replaceAll(".", "")}@${domain}`;
 }
 

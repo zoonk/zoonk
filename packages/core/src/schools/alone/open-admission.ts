@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type SchoolAdmission, type TransactionClient, db } from "@zoonk/db";
+import { type Filter, type SchoolAdmission } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { findPlace } from "../places/find-place";
@@ -35,14 +35,15 @@ export function readLastAdmission(client: SchoolsDb): Promise<OwnAdmission | nul
     .then((row) => row ?? null);
 }
 
-/** The open request a colleague was named in, for whoever holds their link. */
+/** The open request a colleague was named in, once the teacher agreed. */
 export function readAdmissionOf(
-  { colleagueId, schoolId }: { colleagueId: string; schoolId: string },
-  client: Pick<TransactionClient, "query"> = db,
-): Promise<SchoolAdmission | null> {
+  client: SchoolsDb,
+  colleagueId: string,
+): Promise<OwnAdmission | null> {
   return client.query.schoolAdmissions
     .findFirst({
-      where: { ...OPEN_ADMISSION, acceptedAt: { isNotNull: true }, colleagueId, schoolId },
+      columns: OWN_COLUMNS,
+      where: { ...OPEN_ADMISSION, acceptedAt: { isNotNull: true }, colleagueId },
     })
     .then((row) => row ?? null);
 }

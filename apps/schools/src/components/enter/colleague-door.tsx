@@ -1,6 +1,6 @@
 "use client";
 
-import { type CodeProblem, CodeBoxes } from "@/components/family/family-code";
+import { CodeBoxes, type CodeProblem } from "@/components/family/family-code";
 import { ClassCircle } from "@/components/look/class-circle";
 import { type PictureKind, getKindPicture } from "@/components/look/kind-stickers";
 import { QuestionPage } from "@/components/look/question-page";
@@ -84,27 +84,16 @@ function AskPage({ ask, link }: { ask: ColleagueAsk; link: string }) {
         return;
       }
 
-      switch (data.status) {
-        case "yes":
-          tabStorage.remove(KEPT);
-          location.replace(getPathname({ href: "/today", locale }));
-          return;
-        case "codeNeeded":
-          setAsked({ problem: null, sentTo: data.sentTo });
-          return;
-        case "codeGone":
-        case "codeWrong":
-          setAsked(
-            (earlier) =>
-              earlier && { ...earlier, problem: data.status === "codeGone" ? "gone" : "wrong" },
-          );
-          return;
-        case "otherPerson":
-        case "tooMany":
-          setEnd(data.status);
-          return;
-        default:
-          setEnd("ended");
+      if (data.status === "yes") {
+        tabStorage.remove(KEPT);
+        location.replace(getPathname({ href: "/today", locale }));
+      } else if (data.status === "codeNeeded" && "sentTo" in data) {
+        setAsked({ problem: null, sentTo: data.sentTo });
+      } else if (data.status === "codeGone" || data.status === "codeWrong") {
+        const problem = data.status === "codeGone" ? "gone" : "wrong";
+        setAsked((earlier) => earlier && { ...earlier, problem });
+      } else {
+        setEnd(data.status === "otherPerson" || data.status === "tooMany" ? data.status : "ended");
       }
     });
 
@@ -189,16 +178,18 @@ function AskPage({ ask, link }: { ask: ColleagueAsk; link: string }) {
 
 function ColleagueFlow() {
   const t = useExtracted();
-  const [link] = useState(readLink);
 
-  const [seen, setSeen] = useState<Awaited<ReturnType<typeof seeColleagueAskAction>> | null>(null);
+  const [{ link, seen }, setOpened] = useState<{
+    link: string;
+    seen: Awaited<ReturnType<typeof seeColleagueAskAction>> | null;
+  }>(() => ({ link: readLink(), seen: null }));
 
   useEffect(() => {
     tabStorage.set(KEPT, link);
     history.replaceState(history.state, "", location.pathname);
 
     void safeAsync(() => seeColleagueAskAction(link)).then(({ data }) =>
-      setSeen(data ?? { status: "notFound" }),
+      setOpened({ link, seen: data ?? { status: "notFound" } }),
     );
   }, [link]);
 

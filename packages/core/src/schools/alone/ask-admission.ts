@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { eq, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -7,15 +7,11 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb, besideSchools } from "../access/in-schools";
 import { letsStudentsIn } from "../access/lets-in";
 import { type SchoolFacts } from "../access/school-facts";
-import { readPersonName } from "../imports/read-person-name";
-import { claimEmails } from "../invitations/claim-emails";
-import { keepEmail } from "../invitations/keep-email";
-import { makeInvitations } from "../invitations/make-invitations";
-import { toSchoolSearch } from "../official-schools/official-school";
 import { isForGrownUps } from "../places/grown-ups";
 import { findSchoolPlace } from "../schools/school-place";
 import { ADMISSION_VERSIONS, getAdmissionVersion } from "./admission-version";
-import { COLLEAGUE_ROLE, closeAdmission, holdSpace } from "./close-admission";
+import { closeAdmission, holdSpace } from "./close-admission";
+import { addColleague, inviteColleague, letterSchema } from "./invite-colleague";
 import { type OwnAdmission, readAgeAlone, readOpenAdmission } from "./open-admission";
 import {
   getMailDomain,
@@ -30,11 +26,11 @@ const MOST_ASKS_A_DAY = 3;
 const COUNTRY_CODE = 2;
 
 const text = z.string().trim().min(1).max(MAX_TEXT);
-const onSchool = z.strictObject({ schoolId: uuidSchema() });
-const target = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
+export const onSchool = z.strictObject({ schoolId: uuidSchema() });
+export const toSpace = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
 
 /** Only a teacher alone asks, and only in a place whose law clearly lets one. */
-function mustBeAbleToAsk(school: SchoolFacts): void {
+export function mustBeAbleToAsk(school: SchoolFacts): void {
   if (readAgeAlone(school) === null) {
     refuse("notHere");
   }
@@ -153,7 +149,7 @@ export const sayWhereYouTeach = defineSchoolChange({
 
     return { after: { school: name }, before: { school: draft?.schoolName ?? null }, output: {} };
   },
-  target,
+  target: toSpace,
 });
 
 /**
@@ -192,7 +188,7 @@ export const keepSchoolEmail = defineSchoolChange({
 
     return { after: { proved: true }, before: null, output: {} };
   },
-  target,
+  target: toSpace,
 });
 
 /** The addresses this teacher is known by: the one they proved, and their own account's. */
@@ -248,76 +244,8 @@ export const nameColleague = defineSchoolChange({
 
     return { after: { colleague: name }, before: { colleague: draft.colleagueName }, output: {} };
   },
-  target,
+  target: toSpace,
 });
-
-/** The colleague as somebody of the space, with no right of any kind there. */
-async function addColleague({
-  db,
-  email,
-  language,
-  name,
-}: {
-  db: SchoolsDb;
-  email: string;
-  language: string;
-  name: string;
-}): Promise<string> {
-  const read = readPersonName({ language, text: name }) ?? {
-    calledName: null,
-    familyName: null,
-    givenName: name,
-  };
-
-  const { id } = foundRow(
-    await db
-      .insert(tables.schoolPeople)
-      .values({ ...read, searchName: toSchoolSearch(read.givenName, read.familyName) })
-      .returning({ id: tables.schoolPeople.id }),
-  );
-
-  await db
-    .insert(tables.schoolRoles)
-    .values({ personId: id, reach: "school", role: COLLEAGUE_ROLE });
-
-  await keepEmail({ db, email, personId: id });
-  return id;
-}
-
-const letterSchema = z.object({
-  /** It was just emailed, so it isn't sent again. */
-  isOnItsWay: z.boolean(),
-});
-
-/** One letter to the colleague, counted with everything else this space emails. */
-async function inviteColleague({
-  actorId,
-  colleague: { email, id, name },
-  db,
-  now,
-  school,
-}: {
-  actorId: string;
-  colleague: { email: string; id: string; name: string };
-  db: SchoolsDb;
-  now: Date;
-  school: SchoolFacts;
-}): Promise<z.output<typeof letterSchema>> {
-  const [invited] = await makeInvitations({
-    db,
-    isNew: false,
-    now,
-    people: [{ email, id, name, roles: [COLLEAGUE_ROLE] }],
-  });
-
-  if (!invited) {
-    throw new Error(`No invitation was made for the colleague of ${school.id}`);
-  }
-
-  const { isOnItsWay } = invited;
-  await claimEmails({ count: isOnItsWay ? 0 : 1, db, personId: actorId, school });
-  return { isOnItsWay };
-}
 
 /** "I agree": the colleague is written to, and nothing opens until they and our team say yes. */
 export const agreeToLetStudentsIn = defineSchoolChange({
@@ -372,73 +300,5 @@ export const agreeToLetStudentsIn = defineSchoolChange({
       }),
     };
   },
-  target,
-});
-
-/** The request a colleague hasn't answered yet. */
-async function readWaiting(db: SchoolsDb) {
-  const open = await readOpenAdmission(db);
-  const { colleagueEmail: email, colleagueId: id, colleagueName: name } = open ?? {};
-
-  return open?.acceptedAt && !open.colleagueSaidYesAt && email && id && name
-    ? { colleague: { email, id, name }, open }
-    : refuse("changed");
-}
-
-/** The same letter once more, for a colleague who can't find it or whose link is over. */
-export const writeColleagueAgain = defineSchoolChange({
-  area: "settings",
-  input: onSchool,
-  name: "writeColleagueAgain",
-  output: letterSchema,
-  run: async ({ actor, db, now, school }) => {
-    mustBeAbleToAsk(school);
-    const { colleague } = await readWaiting(db);
-
-    return {
-      after: { colleague: colleague.name },
-      before: null,
-      output: await inviteColleague({ actorId: actor.personId, colleague, db, now, school }),
-    };
-  },
-  target,
-});
-
-/** Somebody else than the colleague who didn't answer. What was proved stays, and the teacher agrees again. */
-export const askAnotherColleague = defineSchoolChange({
-  alsoChanges: ["people", "roles"],
-  area: "settings",
-  input: onSchool,
-  name: "askAnotherColleague",
-  output: z.object({}),
-  run: async ({ actor, db, now, school }) => {
-    mustBeAbleToAsk(school);
-    const { colleague, open } = await readWaiting(db);
-
-    await besideSchools(db, async (tx) => {
-      await holdSpace(tx, school.id);
-
-      await closeAdmission(tx, {
-        actor: { name: open.acceptedByName ?? "", personId: actor.personId, role: actor.role },
-        admissionId: open.id,
-        by: "teacherTookBack",
-        now,
-        schoolId: school.id,
-      });
-
-      await tx
-        .insert(tables.schoolAdmissions)
-        .values({
-          askedById: actor.personId,
-          email: open.email,
-          officialSchoolId: open.officialSchoolId,
-          schoolId: school.id,
-          schoolName: open.schoolName,
-          schoolTown: open.schoolTown,
-        });
-    });
-
-    return { after: { colleague: null }, before: { colleague: colleague.name }, output: {} };
-  },
-  target,
+  target: toSpace,
 });

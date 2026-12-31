@@ -6,7 +6,7 @@ import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { resetMail } from "../_test-utils/reset-mail";
 import { signOutOfSchool } from "../_test-utils/sign-in";
-import { makeTeacherAlone, type TeacherAlone } from "../_test-utils/teacher-alone";
+import { type TeacherAlone, makeTeacherAlone } from "../_test-utils/teacher-alone";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { joinSchool } from "../invitations/join-school";
@@ -15,6 +15,7 @@ import { seeFirstDay } from "../schools/first-day";
 import { getMySchools } from "../schools/my-schools";
 import { settleAdmission } from "../staff/settle-admission";
 import {
+  type Staff,
   agree,
   askColleague,
   codeTo,
@@ -23,12 +24,12 @@ import {
   mailsTo,
   readAdmission,
   settle,
-  type Staff,
   teamMails,
   wrongFor,
 } from "./_test-utils/ask-flow";
 import { ADMISSION_VERSIONS } from "./admission-version";
-import { askAnotherColleague, nameColleague, sayWhereYouTeach } from "./ask-admission";
+import { nameColleague, sayWhereYouTeach } from "./ask-admission";
+import { askAnotherColleague } from "./ask-colleague-again";
 import { sayNotMe, sayYesAsColleague, seeColleagueAsk } from "./colleague";
 import { askSchoolEmailCode, proveSchoolEmail } from "./prove-school-email";
 import { seeAdmission } from "./see-admission";
@@ -53,7 +54,9 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     const cards = () => changeSchool(makeClassCards, { classId: classId("8A") });
 
     await expect(see()).resolves.toBe("filling");
+
     const link = await askColleague(alone);
+
     await expect(see()).resolves.toBe("colleague");
     await expect(cards()).resolves.toMatchObject({ reason: "practiceSpace" });
 
@@ -78,14 +81,17 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     expect(teamMails()).toStrictEqual(["Schools: Teresa Orr asks to let their students log in"]);
 
     await signIn();
+
     await expect(see()).resolves.toBe("checking");
     await expect(cards()).resolves.toMatchObject({ reason: "practiceSpace" });
 
     const { id } = await readAdmission(schoolId);
+
     await expect(settle(staff, id)).resolves.toStrictEqual({ status: "approved" });
     expect(mailsTo(alone.account.email)).toHaveLength(1);
 
     await signIn();
+
     await expect(see()).resolves.toBe("approved");
 
     await expect(askSchool(seeFirstDay, { schoolId })).resolves.toMatchObject({
@@ -94,6 +100,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     const { comeBack } = await enterWithCard(alone);
     comeBack();
+
     await expect(getMySchools()).resolves.toMatchObject({ kind: "student" });
   });
 
@@ -123,11 +130,13 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     }
 
     const email = address("teresa.orr");
+
     const name = (sent: string) =>
       changeSchool(nameColleague, { email: sent, name: "Rita Bloom", schoolId });
 
     // Nobody is named before the teacher's own address is proved, and only its code proves it.
     await expect(name(address("rita"))).resolves.toMatchObject({ status: "notFound" });
+
     await ready(askSchoolEmailCode({ email, schoolId }));
 
     await expect(
@@ -142,6 +151,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     await ready(proveSchoolEmail({ code: codeTo(email), email, schoolId }));
 
     await expect(name("rita@other.example")).resolves.toMatchObject({ reason: "otherDomain" });
+
     await expect(name(`rita@sub.${alone.domain}`)).resolves.toMatchObject({
       reason: "otherDomain",
     });
@@ -205,6 +215,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     await fillIn(alone);
 
     const answers = await Promise.all([agree(alone), agree(alone)]);
+
     expect(answers.filter(({ status }) => status === "ready")).toHaveLength(1);
     expect(mailsTo(address("rita"))).toHaveLength(1);
 
@@ -225,6 +236,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     await ready(changeSchool(askAnotherColleague, { schoolId }));
     await ready(changeSchool(nameColleague, { email: address("dan"), name: "Dan", schoolId }));
+
     await expect(agree(alone)).resolves.toMatchObject({ reason: "tooManyEmails" });
   });
 
@@ -232,6 +244,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     const { address, schoolId, signIn } = alone;
     const link = await askColleague(alone);
     const [key = "", proof = ""] = link.split(".");
+
     expect(proof).not.toBe("");
 
     const other = await makeTeacherAlone();
@@ -253,6 +266,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     // The teacher, signed in at the same computer, isn't who answers: the mailbox's owner is.
     await signIn();
+
     await expect(sayYesAsColleague({ code: null, link })).resolves.toStrictEqual({ status: "yes" });
 
     const { colleagueId, colleagueSaidYesAt } = await readAdmission(schoolId);
@@ -266,6 +280,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     // Twice says it once.
     signOutOfSchool();
+
     await expect(sayYesAsColleague({ code: null, link })).resolves.toMatchObject({
       sentTo: address("rita"),
       status: "codeNeeded",
@@ -286,7 +301,9 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     // The ordinary page of an invitation lets them in and says no yes.
     await expect(joinSchool({ link })).resolves.toMatchObject({ status: "ready" });
+
     const { colleagueSaidYesAt, id } = await readAdmission(schoolId);
+
     expect(colleagueSaidYesAt).toBeNull();
     await expect(settle(staff, id)).resolves.toStrictEqual({ status: "notBothHere" });
 
@@ -316,6 +333,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
 
     await expect(sayNotMe(link)).resolves.toStrictEqual({ status: "stopped" });
     await expect(sayNotMe(link)).resolves.toStrictEqual({ status: "ended" });
+
     await expect(sayYesAsColleague({ code: null, link })).resolves.toStrictEqual({
       status: "ended",
     });
@@ -343,6 +361,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     const { schoolId, signIn } = alone;
     const link = await askColleague(alone);
     const { id } = await readAdmission(schoolId);
+
     await expect(settle(staff, id)).resolves.toStrictEqual({ status: "notBothHere" });
 
     // The teacher asking for themselves.
@@ -362,6 +381,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     ).resolves.toMatchObject({ status: "approvalNeeded" });
 
     const both = await Promise.all([settle(staff, id), settle(staff, id)]);
+
     expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["approved", "notFound"]);
     await expect(settle(staff, id, false)).resolves.toStrictEqual({ status: "notFound" });
     await expect(settle(staff, randomUUID())).resolves.toStrictEqual({ status: "notFound" });

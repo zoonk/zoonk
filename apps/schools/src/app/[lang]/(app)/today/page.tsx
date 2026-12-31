@@ -106,6 +106,18 @@ async function Today() {
     return <FamilyDay isOnly />;
   }
 
+  const current = await getCurrentSchool();
+
+  // Whoever only answers beside a teacher alone has no class there, and nothing else to see.
+  if (current?.school.kind === "solo" && !current.areas.classes) {
+    return (
+      <div className="flex flex-col gap-12">
+        <ColleagueToday answers={current.areas.asks !== undefined} schoolId={current.school.id} />
+        {hasFamily && <FamilyDay isOnly={false} />}
+      </div>
+    );
+  }
+
   // A teacher's own children come under their day, from whichever school they go to.
   return (
     <div className="flex flex-col gap-12">
@@ -167,16 +179,6 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
 
   if (!current || !waiting) {
     return <NoSchool />;
-  }
-
-  // Whoever only answers beside a teacher alone has no class there, and nothing else to see.
-  if (current.school.kind === "solo" && !current.areas.classes) {
-    return (
-      <>
-        <LeftSchool />
-        <ColleagueToday answers={current.areas.asks !== undefined} schoolId={current.school.id} />
-      </>
-    );
   }
 
   if (onlySeesMoney(current.areas)) {

@@ -9,7 +9,8 @@ import { sendLetters } from "../invitations/send-invitations";
 import { makeKeyLink } from "../keys/derive-key";
 import { listLiveKeys } from "../keys/live-keys";
 import { getSchoolLanguage } from "../messages/read-message";
-import { agreeToLetStudentsIn, writeColleagueAgain } from "./ask-admission";
+import { agreeToLetStudentsIn } from "./ask-admission";
+import { writeColleagueAgain } from "./ask-colleague-again";
 import { readOpenAdmission } from "./open-admission";
 
 /** Everything the letter needs, read from what was saved: nothing in it comes from the page that asked. */

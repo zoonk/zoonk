@@ -21,9 +21,10 @@ const ALL_ON = Object.fromEntries(AI_TOOLS.map((tool) => [tool, true]));
 function askAll({ enrollmentId, schoolId }: TeacherAlone, name: string) {
   return workInSchool(schoolId, async ({ db: client, school }) => {
     const about = { db: client, enrollmentId: enrollmentId(name), school };
-    const answers: Record<string, boolean> = {};
 
-    answers.help = await mayUseAi({ ...about, now: new Date() });
+    const answers: Record<string, boolean> = {
+      help: await mayUseAi({ ...about, now: new Date() }),
+    };
 
     for (const tool of STUDENT_TOOLS) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
@@ -51,9 +52,11 @@ describe("AI with a teacher alone our team approved", { timeout: 60_000 }, () =>
   it("is a grown-up's at a university, speaking included, and only while it's approved", async () => {
     const alone = await makeTeacherAlone({ classes: [CALCULUS], isUniversity: true });
     await setSettings(alone.schoolId, { ai: { university: "on" }, aiTools: ALL_ON });
+
     await expect(askAll(alone, "Kenji")).resolves.toStrictEqual(all(false));
 
     await admitTeacherAlone(alone);
+
     await expect(askAll(alone, "Kenji")).resolves.toStrictEqual(all(true));
 
     await db
