@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { GraduationCapIcon, type LucideIcon, SchoolIcon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { Door, Doors } from "../look/doors";
+import { type PictureKind } from "../look/kind-stickers";
 import { StepBack } from "./step-back";
 import { StepPage } from "./step-page";
 
@@ -26,11 +20,11 @@ export function KindStep({
 }) {
   const t = useExtracted();
 
-  const kinds: { icon: LucideIcon; kind: SchoolKind; label: string }[] = [
-    { icon: SchoolIcon, kind: "school", label: t("A school") },
-    { icon: GraduationCapIcon, kind: "university", label: t("A university or a college") },
+  const kinds: { icon: PictureKind; kind: SchoolKind; label: string }[] = [
+    { icon: "school", kind: "school", label: t("A school") },
+    { icon: "training", kind: "university", label: t("A university or a college") },
     {
-      icon: UserIcon,
+      icon: "wall",
       kind: "alone",
       label: t({
         description:
@@ -42,29 +36,24 @@ export function KindStep({
 
   return (
     <StepPage
+      picture={null}
+      wide
       start={<StepBack onBack={onBack} />}
       title={t({
         description: "Asked of whoever sets Zoonk up: a school, a university, or one teacher.",
         message: "Who’s going to use Zoonk?",
       })}
     >
-      <ListGroup>
-        {kinds.map(({ icon: Icon, kind, label }) => (
-          <ListRowButton
-            aria-busy={opening && kind === "alone"}
-            disabled={opening}
+      <Doors>
+        {kinds.map(({ icon, kind, label }) => (
+          <Door
+            title={label}
             key={kind}
-            onClick={() => onPick(kind)}
-          >
-            <ListRowIcon>
-              <Icon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{label}</ListRowTitle>
-            </ListRowContent>
-          </ListRowButton>
+            kind={icon}
+            open={opening ? undefined : { onClick: () => onPick(kind) }}
+          />
         ))}
-      </ListGroup>
+      </Doors>
     </StepPage>
   );
 }
