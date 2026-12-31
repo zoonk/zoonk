@@ -1,3 +1,4 @@
+import { ONE_VISIT_LESSONS } from "./exam-visits";
 import { type ExistingPlanItem } from "./plan-items";
 import { type PlanGraph, type PlanSettings } from "./plan-state";
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
@@ -55,20 +56,28 @@ function listCountedSkills({
   );
 }
 
-/** The topics a plan cuts, each with all the lessons the path gives it before the cut. */
-export function listOverfullTopics<Lesson extends PlannerLesson>({
+/**
+ * The topics whose lessons need an order, each with all the ones the path could give it: the topics
+ * a plan cuts, and the ones an exam opens next with only a few of theirs (`opening`).
+ */
+export function listTopicsToOrder<Lesson extends PlannerLesson>({
   graph,
   lessons,
+  opening,
 }: {
   graph: PlanGraph;
   lessons: readonly Lesson[];
+  opening: ReadonlySet<string>;
 }) {
   const assigned = assignLessonSkills({ lessons, skills: graph.skills });
+  const written = Map.groupBy(lessons, (lesson) => assigned.get(lesson.lessonId));
+  const cut = new Set(listCountedSkills({ assigned, graph, spare: SPARE_LESSONS }));
 
-  return listCountedSkills({ assigned, graph, spare: SPARE_LESSONS }).map((skill) => ({
-    lessons: lessons.filter((lesson) => assigned.get(lesson.lessonId) === skill.skillId),
-    skill,
-  }));
+  return graph.skills.flatMap((skill) => {
+    const own = written.get(skill.skillId) ?? [];
+    const isSplit = opening.has(skill.skillId) && own.length > ONE_VISIT_LESSONS;
+    return cut.has(skill) || isSplit ? [{ lessons: own, skill }] : [];
+  });
 }
 
 /**

@@ -272,7 +272,14 @@ fun GoalSetupScreen(
             }
         },
         actions = {
-            if (view != null && step != null && testing == null && frame != SetupFrame.Required && frame != SetupFrame.Overview) {
+            // A question with no way past it has Back only. The exam's job is required too, but a learner can leave to look it up.
+            val offersMore =
+                when (frame) {
+                    SetupFrame.Required -> step == PathOnboardingStep.TARGET
+                    SetupFrame.Overview -> false
+                    else -> true
+                }
+            if (view != null && step != null && testing == null && offersMore) {
                 val profile = step.profileQuestion != null
                 MoreMenu(
                     enabled = !vm.isStartingOver && vm.leaving == null,
@@ -403,7 +410,9 @@ private fun ColumnScope.SetupStep(
         LocalSetupWait provides
             SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, lessonOne.limit, view.guide),
         LocalOnboardingAnnounce provides announce,
-        LocalRequired provides (frame == SetupFrame.Required && vm.isRequired(step, view)),
+        // The exam's job is required, yet a learner may not know it, so its question keeps its second answer.
+        LocalRequired provides
+            (frame == SetupFrame.Required && step != PathOnboardingStep.TARGET && vm.isRequired(step, view)),
     ) {
         val questions = rememberSaveableStateHolder()
         when {

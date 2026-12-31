@@ -12,7 +12,7 @@ fun com.zoonk.api.models.Road.toRoad(
         buildList {
             for (stage in stages) {
                 val route = if (stage.id == current?.id) AppRoute.Learn else AppRoute.Stage(stage.id)
-                add(RoadMark(stage.number, stage.title, done = stage.state == StageState.DONE, route = route))
+                add(RoadMark(stage.number, stage.title, done = stage.state == StageState.DONE, route = route, known = stage.known == true))
                 val closer = stage.closer ?: continue
                 val kind =
                     when (closer.kind) {

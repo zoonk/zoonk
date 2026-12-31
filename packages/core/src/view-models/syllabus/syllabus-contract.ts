@@ -81,6 +81,12 @@ export const pathSyllabusViewSchema = z
     topicsMapped: z
       .boolean()
       .describe("The plan says which skills teach which topic, so topics have a status"),
+    worthKnown: z
+      .boolean()
+      .optional()
+      .describe(
+        "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups, the group of the heaviest one first",
+      ),
     writtenPractice: writtenPracticeSchema
       .nullable()
       .meta({

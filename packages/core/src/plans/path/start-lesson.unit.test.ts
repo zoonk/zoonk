@@ -49,7 +49,6 @@ function shortExam({
       })),
     ),
     prerequisites,
-    readiness: new Map(),
     settings: parsePlanSettings({ focusAreas }),
     startLessonId,
   };

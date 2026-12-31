@@ -1,7 +1,7 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
-import { listFollowUps } from "../../follow-ups/follow-up-rows";
+import { endFollowUp, listFollowUps } from "../../follow-ups/follow-up-rows";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { finishStudyBlockFor } from "../../sessions/finish-study-block";
 import { settleOwedSessionDay } from "../../sessions/settle-owed-session-day";
@@ -78,13 +78,16 @@ describe(settleMock, () => {
 
     await settle();
 
+    // The result says what the plan moved, so it settles once the plan has followed it.
     await expect(viewMock(blockId)).resolves.toMatchObject({
       missionMoment: { completed: ["mock"] },
-      settling: false,
+      settling: true,
       status: "finished",
     });
 
-    await expect(findOwed(user.id, "catchUpMockReplan")).resolves.toBeDefined();
+    await endFollowUp(foundRow(await findOwed(user.id, "catchUpMockReplan")));
+
+    await expect(viewMock(blockId)).resolves.toMatchObject({ settling: false });
   });
 
   it("leaves an answer typed while an earlier section was graded to its own settlement", async () => {

@@ -1,13 +1,16 @@
 import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
-import { runsOf } from "./cut-visits";
+import { countLessons, runsOf } from "./cut-visits";
 import { type CutStage, type PathSection } from "./keep-stages";
 import { type Closer } from "./opening-chapters";
 import { isAllSkipped } from "./path-stages";
-import { type SavedGroup, isReached } from "./saved-groups";
+import { type SavedGroup, isKnownStage, isReached } from "./saved-groups";
 import { findCallUnit, repeatsCall } from "./unit-calls";
 
 /** How many stages a fight or a call comes after. */
 const STAGES_PER_CLOSER = 3;
+
+/** An exam opens each topic with a short stage, and three of those are too little to fight about. */
+const LESSONS_PER_EXAM_FIGHT = 8;
 
 export function getCloserKind(order: ChapterOrder): Closer["kind"] | null {
   switch (order.kind) {
@@ -128,16 +131,37 @@ function canClose<Item extends ChapterLesson>({
   );
 }
 
+function isFull<Item extends ChapterLesson>({
+  isExam,
+  stages,
+}: {
+  isExam: boolean;
+  stages: readonly CutStage<Item>[];
+}): boolean {
+  if (!isExam) {
+    return stages.length >= STAGES_PER_CLOSER;
+  }
+
+  // Skipping a topic they know never brings a fight on.
+  const own = stages.filter((stage) => !isKnownStage(stage));
+  const lessons = countLessons(own.flatMap(({ items }) => items));
+
+  return own.length >= STAGES_PER_CLOSER && lessons >= LESSONS_PER_EXAM_FIGHT;
+}
+
 /**
- * A closer comes after every third stage and at the end, where a lone last stage joins the group
- * before it. A call that would repeat waits for the first stage of another unit.
+ * A closer comes after every third stage, once an exam's hold enough lessons, and at the end, where
+ * a lone last stage joins the group before it. A call that would repeat waits for the first stage of
+ * another unit.
  */
 function groupStages<Item extends ChapterLesson>({
   before,
+  isExam,
   kind,
   stages,
 }: {
   before: readonly CutGroup<Item>[];
+  isExam: boolean;
   kind: Closer["kind"];
   stages: CutStage<Item>[];
 }): CutGroup<Item>[] {
@@ -149,7 +173,7 @@ function groupStages<Item extends ChapterLesson>({
   for (const stage of stages) {
     open.push(stage);
 
-    if (open.length >= STAGES_PER_CLOSER && isClosed()) {
+    if (isFull({ isExam, stages: open }) && isClosed()) {
       groups.push({ closes: true, saved: null, stages: open.splice(0) });
     }
   }
@@ -167,11 +191,13 @@ function groupStages<Item extends ChapterLesson>({
 }
 
 export function listGroups<Item extends ChapterLesson>({
+  isExam,
   kind,
   oneFight,
   savedGroups,
   sections,
 }: {
+  isExam: boolean;
   kind: Closer["kind"];
   oneFight: boolean;
   savedGroups: readonly SavedGroup[];
@@ -203,11 +229,11 @@ export function listGroups<Item extends ChapterLesson>({
     } else if (
       group &&
       !group.closer &&
-      own.length < STAGES_PER_CLOSER &&
+      (isExam || own.length < STAGES_PER_CLOSER) &&
       next &&
       next.group === null
     ) {
-      // The next stages join a group that lost what closed it when the learner moved chapters.
+      // The next stages join a group that lost what closed it: its own were moved or ordered again.
       open.push(...own);
     } else if (group) {
       const isKept = group.closer !== null && isReached(group.closer);
@@ -218,7 +244,7 @@ export function listGroups<Item extends ChapterLesson>({
         [...open.splice(0), ...own],
         ({ items: [first] }) => first?.courseLevel,
       )) {
-        groups.push(...groupStages({ before: groups, kind, stages: level }));
+        groups.push(...groupStages({ before: groups, isExam, kind, stages: level }));
       }
     }
   }

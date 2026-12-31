@@ -124,7 +124,8 @@ const planScopeSnapshotSchema = z.object({
       practice: z.object({ amount: z.string(), until: z.string().nullable() }).optional(),
       review: z.object({ off: z.boolean(), until: z.string().nullable() }).optional(),
       writtenCadence: z.string().nullable(),
-      writtenLessonsBetween: z.object({ biweekly: z.number(), weekly: z.number() }).optional(),
+      writtenLessonsBetween: z.record(z.string(), z.number()).optional(),
+      writtenTests: z.array(z.object({ name: z.string(), skipped: z.boolean() })).optional(),
     })
     .nullable(),
   stage: z

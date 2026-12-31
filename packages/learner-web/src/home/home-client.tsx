@@ -34,6 +34,7 @@ import { useStopTaps } from "../lib/session/use-stop-taps";
 import { getSessionHref } from "../lib/session/use-study-navigation";
 import { getFocusTestActions } from "../onboarding/focus-test-client-actions";
 import {
+  addBackToPlanAction,
   changePlanAction,
   chooseExamOptionAction,
   decidePlanChangeAction,
@@ -207,6 +208,11 @@ export function HomeClient({
         actions={{
           ...focusTestActions,
           acceptNextLevel,
+          addBack: async (stopKey) => {
+            const added = await hear(addBackToPlanAction(goalId, { key: stopKey, scope: "topic" }));
+
+            return added !== null;
+          },
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
           collectionHref: MENU_URLS.collection,
           courseHref: getCourseHref,

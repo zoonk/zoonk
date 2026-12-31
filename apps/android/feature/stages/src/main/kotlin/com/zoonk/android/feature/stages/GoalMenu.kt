@@ -161,7 +161,7 @@ internal fun PlanItems(
     if (active) {
         MenuItem(R.drawable.ic_event_available, stringResource(R.string.learn_week_title), closing { open(StagesSheet.Week) })
     }
-    if (exam) MenuItem(R.drawable.ic_school, stringResource(R.string.plan_about_exam), closing(links::exam))
+    if (exam) MenuItem(R.drawable.ic_school, stringResource(R.string.navigation_exam), closing(links::exam))
     libraryCourse?.let { course ->
         MenuItem(
             R.drawable.ic_library,
