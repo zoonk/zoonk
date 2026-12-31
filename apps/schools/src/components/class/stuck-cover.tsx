@@ -22,6 +22,7 @@ import { SchoolCover } from "../look/school-cover";
 import { useStudentNames } from "./student-names";
 
 const MOST_NAMED = 4;
+const MOST_FACES = 3;
 
 export type StuckGroup = ClassLearningView["groups"][number] & {
   classSubjectId: string;
@@ -36,7 +37,7 @@ function StuckLine({ group: { choice, skillName } }: { group: StuckGroup }) {
 
   const words = t({
     description: "What some students of a class can't do yet. {skill} is its name.",
-    message: "Stuck on {skill}",
+    message: "Stuck on: {skill}",
     values: { skill: skillName },
   });
 
@@ -151,7 +152,10 @@ export function StuckCover({
         actions={<HelpLink group={group} seen={seen} />}
         art={
           <CoverFaces
-            people={stuck.map(({ name, personId }) => ({ id: personId, name: name.full }))}
+            // The title counts the rest.
+            people={stuck
+              .slice(0, MOST_FACES)
+              .map(({ name, personId }) => ({ id: personId, name: name.full }))}
           />
         }
         chip={

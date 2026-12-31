@@ -83,7 +83,7 @@ async function Students({ params }: Params) {
           <SchoolCover
             actions={setup && <AddStudents isMain schoolClass={setup} />}
             art={<ClassCircle className="size-24 sm:size-32" name={name} />}
-            ground={setup ? "next" : "unwritten"}
+            ground={setup ? "next" : "calm"}
             title={
               setup
                 ? t({

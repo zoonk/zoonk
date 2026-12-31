@@ -53,7 +53,7 @@ export function KeysMissing({
     return (
       <CoverShelf>
         <SchoolCover
-          ground="unwritten"
+          ground="calm"
           picture={getKindPicture("records")}
           title={t("That school year is closed.")}
         />
@@ -79,7 +79,7 @@ export function KeysMissing({
         />
       ) : (
         <SchoolCover
-          ground="unwritten"
+          ground="calm"
           line={wait}
           picture={getKindPicture(kind)}
           title={t("Your students can’t log in yet")}

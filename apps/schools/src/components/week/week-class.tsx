@@ -75,12 +75,14 @@ const CELL_CLASS =
 /** Its picture, whose class it is and, where there's room, what it's about. */
 function CellBody({
   crest,
+  isOneClass,
   label,
   languages,
   shown: { picture, planned, title },
   track,
 }: {
   crest: React.ComponentProps<typeof SchoolCrest>["school"] | null;
+  isOneClass: boolean;
   label: string;
   languages: readonly string[];
   shown: WeekClass;
@@ -90,9 +92,11 @@ function CellBody({
 
   return (
     <span aria-hidden="true" className="contents">
-      {title ? (
+      {/* A subject with no topic yet is its own picture as a line drawing, where its class goes without saying. */}
+      {title || isOneClass ? (
         <LessonPicture
-          className="size-9 shrink-0 lg:size-11"
+          className="text-muted-foreground size-9 shrink-0 lg:size-11"
+          drawn={!title}
           picture={picture ?? getSubjectPicture({ languages, subjectKey: track.subjectKey })}
           size={PICTURE_SIZE}
         />
@@ -102,7 +106,11 @@ function CellBody({
         </span>
       )}
       <span className="flex max-w-full min-w-0 flex-col">
-        <span className="truncate text-xs font-semibold lg:text-sm">{label}</span>
+        <span
+          className={cn("truncate text-xs font-semibold lg:text-sm", isOneClass && "max-lg:hidden")}
+        >
+          {label}
+        </span>
         {title && (
           <span
             className={cn(
@@ -125,6 +133,7 @@ function CellBody({
 /** One class of the week. Dashed until somebody keeps it. While classes are being moved, a press picks it. */
 export function WeekClassCell({
   crest,
+  isOneClass,
   isTarget,
   label,
   languages,
@@ -138,6 +147,8 @@ export function WeekClassCell({
 }: {
   /** For whoever works at more than one school. */
   crest: React.ComponentProps<typeof SchoolCrest>["school"] | null;
+  /** They have one class, so a subject is what tells its hours apart. */
+  isOneClass: boolean;
   /** While something is dragged, whether it could land here. */
   isTarget: boolean;
   /** Which class it is, or which subject for whoever has one class. */
@@ -158,16 +169,21 @@ export function WeekClassCell({
 
   const look = cn(
     CELL_CLASS,
-    shown.planned?.itemIds.length
-      ? "bg-muted/70 hover:bg-muted"
-      : "border-input border border-dashed",
+    shown.planned ? "bg-muted/70 hover:bg-muted" : "border-input border border-dashed",
     isTarget && "ring-ring ring-2 ring-inset",
     onMove && !isMovable && "opacity-40",
     onMove && isMovable && "ring-foreground ring-2 ring-inset",
   );
 
   const body = (
-    <CellBody crest={crest} label={label} languages={languages} shown={shown} track={track} />
+    <CellBody
+      crest={crest}
+      isOneClass={isOneClass}
+      label={label}
+      languages={languages}
+      shown={shown}
+      track={track}
+    />
   );
 
   return onMove ? (

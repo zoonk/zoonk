@@ -84,7 +84,7 @@ export function OwnClasses({
           <PictureCard
             art={
               <ClassCircle
-                className="*:data-[slot=class-circle-face]:bg-background"
+                className="**:data-[slot=class-circle-face]:bg-background"
                 crest={
                   schools.length > 1 ? (schools.find(({ id }) => id === schoolId) ?? null) : null
                 }

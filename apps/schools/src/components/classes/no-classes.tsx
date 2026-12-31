@@ -22,7 +22,7 @@ export function NoClasses({ canAdd }: { canAdd: boolean }) {
         />
       ) : (
         <SchoolCover
-          ground="unwritten"
+          ground="calm"
           picture={getKindPicture("nothing")}
           title={t("You don’t have a class yet")}
         />

@@ -274,7 +274,7 @@ export function AttendanceScreen({
       ) : (
         <CoverShelf>
           <SchoolCover
-            ground="unwritten"
+            ground="calm"
             picture={getKindPicture("nothing")}
             title={t("No class this day")}
           />

@@ -117,7 +117,7 @@ async function ShownWeek({ searchParams }: Props) {
       {week.classes.length === 0 ? (
         <CoverShelf>
           <SchoolCover
-            ground="unwritten"
+            ground="calm"
             line={over.join(" · ")}
             picture={getKindPicture("nothing")}
             title={t("No classes on these days")}

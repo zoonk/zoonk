@@ -73,6 +73,7 @@ export function WeekGrid({
     return (
       <WeekClassCell
         crest={schools.length > 1 && school ? school : null}
+        isOneClass={!hasClasses}
         isTarget={dragged !== null && takes({ from: dragged, to: shown })}
         key={toPlaceKey(shown)}
         label={hasClasses ? labelClass(track) : subjectName}
