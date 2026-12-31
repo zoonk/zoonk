@@ -42,6 +42,9 @@ const SIDEWAYS = "[@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]
 const PICTURE_SIDEWAYS =
   "[@media(max-height:30rem)]:w-auto [@media(max-height:30rem)]:max-w-[45%] [@media(max-height:30rem)]:[--picture-max-h:52dvh]";
 
+/** Written on the glyph, since a button sizes its own from the app's stylesheet and only a child's is this large. */
+const SPEAKER_SIZE = { height: "2.25rem", width: "2.25rem" };
+
 /**
  * Says it again, as large as a small hand needs. While a browser waits for a first touch to let anything speak,
  * it takes the ink of a main action, a moment late so a voice that does start never makes it blink.
@@ -68,7 +71,7 @@ function EarButton({ onPress, voice }: { onPress: () => void; voice: HeardVoice 
       type="button"
       variant="secondary"
     >
-      <Volume2Icon aria-hidden="true" className="size-9!" />
+      <Volume2Icon aria-hidden="true" style={SPEAKER_SIZE} />
     </Button>
   );
 }
@@ -90,6 +93,8 @@ function getOptionResult({
 }
 
 /** On the card's edge, so it never lies over what a child has to count. */
+const VERDICT_PLACE = { top: "-1.25rem" };
+
 function VerdictBadge({ result }: { result: AnswerOptionResult | null }) {
   if (result !== "right" && result !== "wrong") {
     return null;
@@ -101,9 +106,10 @@ function VerdictBadge({ result }: { result: AnswerOptionResult | null }) {
     <span
       aria-hidden="true"
       className={cn(
-        "text-background border-background absolute -top-5 left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full border-2",
+        "text-background border-background absolute left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full border-2",
         result === "right" ? "bg-success" : "bg-destructive",
       )}
+      style={VERDICT_PLACE}
     >
       <Icon className="size-5" strokeWidth={3} />
     </span>
