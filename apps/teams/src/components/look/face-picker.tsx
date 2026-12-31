@@ -18,6 +18,7 @@ function Choice({
   image,
   isPicked,
   label,
+  name,
   onPick,
   person,
   value,
@@ -25,6 +26,7 @@ function Choice({
   image: string | null | undefined;
   isPicked: boolean;
   label: string;
+  name: string;
   onPick: (face: DrawnFace | null) => void;
   person: FacePerson;
   value: DrawnFace | "";
@@ -41,7 +43,7 @@ function Choice({
         checked={isPicked}
         className="absolute inset-0 size-full cursor-pointer opacity-0"
         id={id}
-        name="face"
+        name={name}
         onChange={() => onPick(toDrawnFace(value))}
         value={value}
       />
@@ -58,21 +60,26 @@ function Choice({
 
 /**
  * How somebody looks to their team: the photo of their account (or their initials), or a face drawn for
- * them. In a form it's sent as `face`, empty for the photo.
+ * them.
  */
 export function FacePicker({
   className,
+  name,
   onPick,
   person,
   picked,
 }: {
   className?: string;
+  /** For a form, which sends it empty for the photo. */
+  name?: string;
   onPick: (face: DrawnFace | null) => void;
   /** Them, with their account's photo when it has one. */
   person: FacePerson;
   picked: DrawnFace | null;
 }) {
   const t = useExtracted();
+  const ownName = useId();
+  const group = name ?? ownName;
 
   return (
     <div
@@ -89,6 +96,7 @@ export function FacePicker({
         image={person.image}
         isPicked={picked === null}
         label={person.image ? t("Your photo") : t("Your initials")}
+        name={group}
         onPick={onPick}
         person={person}
         value=""
@@ -103,6 +111,7 @@ export function FacePicker({
             message: "Drawn face {number, number}",
             values: { number: index + 1 },
           })}
+          name={group}
           onPick={onPick}
           person={person}
           value={face}

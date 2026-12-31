@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { ask } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
@@ -11,6 +11,7 @@ import { changeBrief } from "./brief";
 import { createTraining } from "./create-training";
 import { BY_HAND } from "./find-teachable-course";
 import { seeTraining } from "./see-training";
+import { writeWhatFailed } from "./write-again";
 import { writeCourse } from "./write-course";
 
 const NAMES = ["Money back", "Store credit", "Free repair"];
@@ -148,7 +149,7 @@ describe("a course whose lessons are named", () => {
   it("is one of at most thirty a day the company never paid to write, even asked at once", async () => {
     const { lessonIds, trainingId, world } = await namedCourse();
     const { organizationId } = world;
-    const [first = "", ...rest] = lessonIds;
+    const [first = ""] = lessonIds;
     const [one, another, later] = await Promise.all([1, 2, 3].map(() => ownCourse(world)));
 
     await db.transaction((tx) =>
@@ -167,17 +168,24 @@ describe("a course whose lessons are named", () => {
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["namedEnough", "owed"]);
 
-    // One typed by hand pays for nothing.
+    // Typed by hand they pay for nothing, and neither does trying again with none left to write.
     await db
       .update(tables.lessons)
       .set({ contentStatus: "completed", promptVersion: BY_HAND })
-      .where(eq(tables.lessons.id, first));
+      .where(matching.lessons({ id: { in: [...lessonIds] } }));
+
+    await ask(world, { as: "writer", capability: writeWhatFailed, sent: { trainingId } });
 
     await expect(askForNames(world, foundRow(later))).resolves.toStrictEqual({
       status: "namedEnough",
     });
 
-    await write(world, { lessonIds: rest, trainingId });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending", promptVersion: "test" })
+      .where(eq(tables.lessons.id, first));
+
+    await write(world, { lessonIds: [first], trainingId });
 
     await expect(askForNames(world, foundRow(later))).resolves.toStrictEqual({ status: "owed" });
   });

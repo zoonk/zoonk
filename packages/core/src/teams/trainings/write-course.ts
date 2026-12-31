@@ -59,11 +59,7 @@ export const writeCourse = defineTeamsChange({
       return { after: null, before: null, isRepeat: true, output: { lessons: lessons.length } };
     }
 
-    if (!isNamedOnly(brief)) {
-      return notThere();
-    }
-
-    if (unwritten.length === 0) {
+    if (!isNamedOnly(brief) || unwritten.length === 0) {
       return refuse("stillNaming");
     }
 

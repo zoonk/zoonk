@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
-import { lockCourseHome } from "@zoonk/db/course-home";
 import { systemDb } from "../access/system-db";
 import { readDayStart } from "../money/_utils/read-day-start";
 import {
@@ -69,14 +68,13 @@ export const MAX_NAMINGS_A_DAY = 30;
 /**
  * Whether a company had us name as many courses today as it can without paying for any lesson of them. Each ask is one,
  * another try of the same course included, and only `writeCourse` after it takes it off: a lesson somebody typed
- * themselves pays for nothing. The caller's write adds its own (`namings`), and asks of one company take turns until
- * then, so many at once can't pass it together.
+ * themselves pays for nothing. The caller's write adds its own (`namings`), and holds the company's course home from
+ * before this until then, so many at once can't pass it together.
  */
 export async function hasNamedEnough(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<boolean> {
-  await lockCourseHome({ homeId: organizationId, transaction: tx });
   const since = await readDayStart(tx, { now, organizationId });
 
   // Every ask changes its row, so the rest of the list has none from today.
