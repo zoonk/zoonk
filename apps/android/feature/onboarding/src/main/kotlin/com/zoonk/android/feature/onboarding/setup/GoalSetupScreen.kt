@@ -272,7 +272,14 @@ fun GoalSetupScreen(
             }
         },
         actions = {
-            if (view != null && step != null && testing == null && frame != SetupFrame.Required && frame != SetupFrame.Overview) {
+            // A question with no way past it has Back only. The exam's job is required too, but a learner can leave to look it up.
+            val offersMore =
+                when (frame) {
+                    SetupFrame.Required -> step == PathOnboardingStep.TARGET
+                    SetupFrame.Overview -> false
+                    else -> true
+                }
+            if (view != null && step != null && testing == null && offersMore) {
                 val profile = step.profileQuestion != null
                 MoreMenu(
                     enabled = !vm.isStartingOver && vm.leaving == null,

@@ -223,8 +223,9 @@ export function StepsFlow({
         bar={{
           ...toPrevious,
           backDisabled: pending,
-          // A required question has Back only: nothing to put off, nothing to skip.
-          end: !required && (
+          // A question with no way past it has Back only. The exam's job is required too, but a
+          // learner can leave to look it up.
+          end: (!required || state.current === "target") && (
             <StepsBarEnd
               canSkipAll={canSkipAll}
               disabled={pending}
