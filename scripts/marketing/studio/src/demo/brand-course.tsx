@@ -4,9 +4,11 @@ import { type CompanyCourse, listCourseLessons } from "@zoonk/core/brands/lesson
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { keepFinishedLesson } from "@zoonk/learner-web/company/finished-lessons";
+import { LessonEnd } from "@zoonk/learner-web/company/lesson-end";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { SiteFrame } from "./brand-frame";
+import { BrandScreen, SiteFrame } from "./brand-frame";
 
 /** Far enough in for the button to say Continue. */
 const DONE = 4;
@@ -25,8 +27,8 @@ function toChapter(
   };
 }
 
-/** A roastery's course, as someone finds it on the day they come back. */
-export function CoursePage() {
+/** A roastery's course, with the first lessons finished here. */
+function useCoffeeCourse(): CompanyCourse {
   const t = useExtracted("brandDemo");
   const language = useAppLocale();
   const title = t("Café coffee at home");
@@ -67,9 +69,40 @@ export function CoursePage() {
       .forEach(({ id }) => keepFinishedLesson(id));
   });
 
+  return course;
+}
+
+/** The course on the day someone comes back to it. */
+export function CoursePage() {
   return (
     <SiteFrame company="roastery">
-      <CourseScreen course={course} home="" />
+      <CourseScreen course={useCoffeeCourse()} home="" />
     </SiteFrame>
+  );
+}
+
+/** Where a lesson of it ends: at the next one. */
+export function CourseNext() {
+  const course = useCoffeeCourse();
+  const lessons = listCourseLessons(course);
+  const next = lessons[DONE];
+
+  return (
+    <BrandScreen company="roastery">
+      <div className="flex h-110 flex-col">
+        <header className="flex h-14 shrink-0 items-center px-4">
+          <XIcon aria-hidden="true" className="size-5" />
+        </header>
+        <LessonEnd
+          action={null}
+          company={{ name: "" }}
+          course={course}
+          home=""
+          next={next ? { courseSlug: course.slug, lessonSlug: next.slug, title: next.title } : null}
+          title={lessons[DONE - 1]?.title ?? ""}
+          visit={null}
+        />
+      </div>
+    </BrandScreen>
   );
 }

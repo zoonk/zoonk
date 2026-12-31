@@ -438,9 +438,9 @@ msgstr "Accueil"
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-maker.tsx
 #: src/demo/brand-profile.tsx
-msgctxt "brandDemo.iqLF8D"
-msgid "Lessons"
-msgstr "Leçons"
+msgctxt "brandDemo.R85gsW"
+msgid "Courses"
+msgstr ""
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-profile.tsx

@@ -135,10 +135,10 @@ function MakerPage({ company, ...props }: MakerProps & { company: StandIn }) {
   const isMounted = useIsMounted();
 
   return (
-    <DashboardFrame company={company} current="lessons" isTask>
+    <DashboardFrame company={company} current="courses" isTask>
       <div className="flex flex-col items-start">
-        <BackLink aria-label={t("Lessons")} href="#">
-          {t("Lessons")}
+        <BackLink aria-label={t("Courses")} href="#">
+          {t("Courses")}
         </BackLink>
       </div>
       <div className="-mt-4 flex min-h-0 flex-1 flex-col justify-between">

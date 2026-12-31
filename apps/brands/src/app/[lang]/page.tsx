@@ -1,6 +1,12 @@
 import { HiringIdea, ProfileIdea } from "@/components/home-company-ideas";
 import { HomeExamples } from "@/components/home-examples";
-import { HowToIdea, NumbersIdea, OwnSiteIdea, WhyIdea } from "@/components/home-lesson-ideas";
+import {
+  CourseIdea,
+  HowToIdea,
+  NumbersIdea,
+  OwnSiteIdea,
+  WhyIdea,
+} from "@/components/home-lesson-ideas";
 import { AIIdea, FilmIdea, PicturesIdea } from "@/components/home-making-ideas";
 import { HeroPieces } from "@/components/home-pieces";
 import { Prices } from "@/components/prices";
@@ -70,6 +76,7 @@ export default async function HomePage() {
       <div className="scroll-mt-10" id={HOW_ID}>
         <WhyIdea />
         <HowToIdea />
+        <CourseIdea />
         <PicturesIdea />
         <AIIdea />
         <FilmIdea />
