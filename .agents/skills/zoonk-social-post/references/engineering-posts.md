@@ -6,7 +6,7 @@ These rules win over the [voice](voice.md), the [platforms](platforms.md) and th
 
 ## What it says
 
-**The first line is the whole story,** in one plain sentence. Someone who reads only that line knows what happened and why it's interesting, so it carries the context a stranger lacks, such as that it's a game and that it isn't out yet.
+**The first line is the whole story,** in one plain sentence. Someone who reads only that line knows what happened and why it's interesting, so it carries the context a stranger lacks, such as what kind of game it is and that it isn't out yet. A post about one part of something says it's one part: "a game where you prove the Earth is round" makes one mission sound like the whole game.
 
 When we made something better, it says what, by how much, as one number, and how:
 
@@ -14,7 +14,7 @@ When we made something better, it says what, by how much, as one number, and how
 
 Otherwise a person, an agent or the team does something, and it says what came of it:
 
-> We asked an AI agent to play the game we're building and write down every time it gets bored.
+> We asked an AI agent to play the space game we're building and write down every time it gets bored.
 
 > We made our small icons easier to tap, and they started stealing taps from the link above them.
 
@@ -63,11 +63,11 @@ Keep the script beside the pictures, so the next person can run it.
 
 The way you'd tell a colleague at the next desk, straight to the point:
 
-> We asked an AI agent to play the game we're building and write down every time it gets bored.
+> We asked an AI agent to play the space game we're building and write down every time it gets bored.
 >
 > It got bored after 2 minutes.
 >
-> Later it found out it could fly. Its note: "Still fun. But nothing to fly TO."
+> Later it got wings and wrote: "Still fun. But nothing to fly TO."
 
 - **Short sentences with someone doing something:** "we were packing 396 MB into a cache no build could ever use".
 - **Facts as they are.** No joke, drama, adjective or moral of ours, and no question to get replies.
@@ -80,8 +80,8 @@ The way you'd tell a colleague at the next desk, straight to the point:
 
 Write it again from the facts, the way a Brazilian developer posts. Terms they say in English stay in English (cache, build, deploy, bundle, crawler, join), the ones they say in Portuguese don't (escritas no cache, latência, sob demanda), and verbs like "cachear" and "renderizar" are normal. Numbers print as 7,7 s, 40 mil and 1.600x.
 
-> Pedimos para um agente de IA jogar o jogo que estamos criando e anotar toda vez que ficasse entediado.
+> Pedimos para um agente de IA jogar o jogo espacial que estamos criando e anotar toda vez que ficasse entediado.
 >
 > Em 2 minutos, ele já estava entediado.
 >
-> Mais tarde, descobriu que podia voar. A anotação: "Ainda é divertido. Mas não tem PARA ONDE voar."
+> Mais tarde, ganhou asas e escreveu: "Ainda é divertido. Mas não tem PARA ONDE voar."
