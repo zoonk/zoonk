@@ -246,6 +246,12 @@ msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Progression dans la leçon"
 
+#. [coverage-label] Label for material covered by studying.
+#: src/_components/coverage-bar.tsx
+msgctxt "cMaydB"
+msgid "Studied"
+msgstr "Étudié"
+
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
 msgid "Already knew"
@@ -257,11 +263,13 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "Nouveau"
 
-#. [coverage-label] Label for material covered by studying.
 #: src/_components/coverage-bar.tsx
-msgctxt "cMaydB"
-msgid "Studied"
-msgstr "Étudié"
+#: src/exam/exam-preparation.tsx
+#: src/mock/mock-result-plan.tsx
+#: src/mock/mock-result-view.tsx
+msgctxt "BcEbrR"
+msgid "Your preparation"
+msgstr "Ta préparation"
 
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
@@ -3980,13 +3988,6 @@ msgstr "Ajoute ton résultat officiel quand il sera publié."
 msgctxt "yMXlRJ"
 msgid "How did it go?"
 msgstr "Comment ça s’est passé ?"
-
-#: src/exam/exam-preparation.tsx
-#: src/mock/mock-result-plan.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "BcEbrR"
-msgid "Your preparation"
-msgstr "Ta préparation"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
@@ -13541,7 +13542,7 @@ msgctxt "7GQT3i"
 msgid "Your preparation: {share}"
 msgstr "Ta préparation : {share}"
 
-#. Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long.
+#. Title over an exam's subjects: each row leads with the share of the exam it counts for.
 #: src/syllabus/syllabus-section.tsx
 msgctxt "FRqGeg"
 msgid "What each subject is worth"

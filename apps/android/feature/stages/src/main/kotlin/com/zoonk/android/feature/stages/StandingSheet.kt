@@ -23,7 +23,7 @@ internal fun StandingSheet(
             }
 
             else -> {
-                PreparationDetails(standing, links)
+                PreparationDetails(standing, links.writeNow, onOpenExam = if (links.hasExam) links::exam else null)
             }
         }
     }

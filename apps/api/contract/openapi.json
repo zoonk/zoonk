@@ -41771,7 +41771,7 @@
             "description": "A row of the plan's `skipped`, or one lesson of a row's `items`"
           },
           "scope": {
-            "description": "Undoes a stop skipped with the same `scope`: `key` is that stop's, and every lesson left out of its topic comes back",
+            "description": "Undoes a stop skipped with the same `scope`: `key` is that stop's, and every lesson that skip took off its topic comes back",
             "type": "string",
             "enum": [
               "topic"
@@ -93666,7 +93666,7 @@
             "description": "The plan says which skills teach which topic, so topics have a status"
           },
           "worthKnown": {
-            "description": "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups",
+            "description": "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups, the group of the heaviest one first",
             "type": "boolean"
           },
           "writtenPractice": {

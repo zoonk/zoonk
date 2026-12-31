@@ -36,7 +36,7 @@ internal fun SharedExamsNote(
 
 /** "Also in …" for a subject the learner's other exams also teach, or null when none does. */
 @Composable
-internal fun alsoInLine(
+fun alsoInLine(
     sharedExams: List<PathSyllabusSharedExamsInner>,
     sharedWith: List<UUID>,
 ): String? {

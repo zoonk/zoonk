@@ -43,8 +43,8 @@ struct CoverageLegend: View {
   var body: some View {
     // Rows that wrap like web's, so a large text size moves a part to the next line, never off the edge.
     FlowLayout(spacing: 12, rowSpacing: 4) {
-      item(
-        Text(
+      LegendItem(
+        label: Text(
           LocalizedStringResource(
             "coverageStudied", defaultValue: "Studied", table: "Plan",
             comment: "[coverage-label] Legend of a progress bar's part: the lessons studied"))
@@ -52,8 +52,8 @@ struct CoverageLegend: View {
         Circle().fill(.success)
       }
 
-      item(
-        Text(
+      LegendItem(
+        label: Text(
           LocalizedStringResource(
             "coverageKnown", defaultValue: "Already knew", table: "Plan",
             comment: "Legend of a progress bar's part: the lessons the learner already knew"))
@@ -61,8 +61,8 @@ struct CoverageLegend: View {
         Circle().fill(Self.knownColor)
       }
 
-      item(
-        Text(
+      LegendItem(
+        label: Text(
           LocalizedStringResource(
             "coverageNew", defaultValue: "New", table: "Plan",
             comment: "Legend of a progress bar's part: the lessons still new to the learner"))
@@ -70,18 +70,36 @@ struct CoverageLegend: View {
         Circle().strokeBorder(Self.knownColor, lineWidth: 1)
       }
     }
-    .typeStyle(.small)
-    .foregroundStyle(.mutedForeground)
-    .accessibilityHidden(true)
   }
+}
 
-  private func item(_ label: Text, @ViewBuilder dot: () -> some View) -> some View {
+/// Main's `PreparationLegend`: what an exam's meters measure where each row leads with another
+/// number.
+struct PreparationLegend: View {
+  var body: some View {
+    LegendItem(
+      label: Text(
+        "Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet")
+    ) {
+      Circle().fill(.success)
+    }
+  }
+}
+
+private struct LegendItem<Dot: View>: View {
+  let label: Text
+  @ViewBuilder let dot: Dot
+
+  var body: some View {
     HStack(spacing: 6) {
-      dot()
+      dot
         .frame(width: 6, height: 6)
 
       label
     }
     .fixedSize()
+    .typeStyle(.small)
+    .foregroundStyle(.mutedForeground)
+    .accessibilityHidden(true)
   }
 }

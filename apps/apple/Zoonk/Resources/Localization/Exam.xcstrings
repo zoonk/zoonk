@@ -131,33 +131,24 @@
     "Answer only when you’re more than %@ sure." : {
       "comment" : "When answering pays"
     },
-    "By subject" : {
-      "comment" : "Each subject's latest result"
-    },
     "Calls are paused" : {
       "comment" : "Live calls are paused"
     },
     "Continue" : {
       "comment" : "A running mock"
     },
-    "Date to be confirmed" : {
-
-    },
+    "Date to be confirmed" : {},
     "Day %lld" : {
       "comment" : "An exam day"
     },
-    "Day not set yet" : {
-
-    },
+    "Day not set yet" : {},
     "Did you pass?" : {
       "comment" : "Asks whether the learner passed"
     },
     "Each right answer counts one point" : {
       "comment" : "Raw scoring"
     },
-    "Easy questions count more" : {
-
-    },
+    "Easy questions count more" : {},
     "Estimated dates" : {
       "comment" : "Tag after estimated exam dates"
     },
@@ -271,9 +262,7 @@
     "Start" : {
       "comment" : "[start-button] Starts the speaking mock exam"
     },
-    "Take a mock exam" : {
-
-    },
+    "Take a mock exam" : {},
     "That didn’t go through. Try again in a moment." : {
       "comment" : "Changing the date failed\nSaving the result failed"
     },
@@ -327,9 +316,7 @@
     "Use %@" : {
       "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'\n[date-button] The date the plan will use"
     },
-    "We’ll tell you the day once it’s set." : {
-
-    },
+    "We’ll tell you the day once it’s set." : {},
     "What you may use: %@" : {
       "comment" : "The tools the exam allows"
     },
@@ -342,12 +329,8 @@
     "When the gates close and the exam starts" : {
       "comment" : "Checklist"
     },
-    "When you’re not sure, leave it blank: those answers cost more than they earn." : {
-
-    },
-    "When you’re not sure, still answer: those answers earn points." : {
-
-    },
+    "When you’re not sure, leave it blank: those answers cost more than they earn." : {},
+    "When you’re not sure, still answer: those answers earn points." : {},
     "Yes" : {
       "comment" : "[pass-option] Passed"
     },
@@ -377,6 +360,9 @@
     },
     "Your total score (400 to 1600)" : {
       "comment" : "SAT field"
+    },
+    "Mock exams by subject" : {
+      "comment" : "Each subject's latest result"
     }
   },
   "version" : "1.0"

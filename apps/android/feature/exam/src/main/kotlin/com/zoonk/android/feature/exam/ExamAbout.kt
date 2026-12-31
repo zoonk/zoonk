@@ -25,8 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.goalcontent.WriteNow
 import com.zoonk.android.feature.goalcontent.linked
 import com.zoonk.android.feature.goalcontent.sourceHost
+import com.zoonk.android.feature.stages.PreparationDetails
+import com.zoonk.android.feature.stages.Standing
 import com.zoonk.android.feature.stages.formatPlanDate
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkText
@@ -56,6 +59,7 @@ import java.time.LocalTime
 internal class ExamSheets(
     val format: MutableState<Boolean>,
     val mocks: MutableState<Boolean>,
+    val preparation: MutableState<Boolean>,
     val scoring: MutableState<Boolean>,
 )
 
@@ -63,30 +67,53 @@ internal class ExamSheets(
 internal fun rememberExamSheets(): ExamSheets {
     val format = rememberSaveable { mutableStateOf(false) }
     val mocks = rememberSaveable { mutableStateOf(false) }
+    val preparation = rememberSaveable { mutableStateOf(false) }
     val scoring = rememberSaveable { mutableStateOf(false) }
-    return remember(format, mocks, scoring) { ExamSheets(format, mocks, scoring) }
+    return remember(format, mocks, preparation, scoring) { ExamSheets(format, mocks, preparation, scoring) }
 }
 
-/** Main's `ExamAbout`: the exam's days and how it's scored, each a row whose sheet holds the rest. */
+/** Main's `ExamAbout`: how ready the learner is, the exam's days and how it's scored, each a row whose sheet holds the rest. */
 @Composable
 internal fun ExamAboutRows(
     exam: ExamView,
+    standing: Standing.Preparation?,
+    writeNow: WriteNow,
     sheets: ExamSheets,
     mocks: (@Composable () -> Unit)? = null,
 ) {
     val format = exam.format.takeIf { it.isNotEmpty() && !exam.isLastDays }
     val scoring = exam.scoring.rule != null || exam.cutoff != null || exam.passMarks != null || exam.scoring.noticeScale != null
-    if (format == null && !scoring && mocks == null) return
+    val rows =
+        buildList<@Composable () -> Unit> {
+            standing?.let { add { ExamPreparationRow(it, writeNow, sheets.preparation) } }
+            mocks?.let { add(it) }
+            format?.let { days -> add { ExamFormatRow(days, exam.days, exam.daysEstimated, sheets.format) } }
+            if (scoring) add { ExamScoringRow(exam, sheets.scoring) }
+        }
+    if (rows.isEmpty()) return
 
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        mocks?.invoke()
-        format?.let { days ->
-            ExamFormatRow(days, exam.days, exam.daysEstimated, sheets.format)
+        rows.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            row()
         }
-        if (scoring) {
-            if (mocks != null || format != null) ListDivider()
-            ExamScoringRow(exam, sheets.scoring)
-        }
+    }
+}
+
+@Composable
+private fun ExamPreparationRow(
+    standing: Standing.Preparation,
+    writeNow: WriteNow,
+    opened: MutableState<Boolean>,
+) {
+    val share = standing.progress.preparation?.value ?: return
+    SheetRow(
+        R.drawable.ic_speed,
+        stringResource(R.string.plan_your_preparation),
+        opened = opened,
+        trailing = { Text(formatPercent(share, currentLocale())) },
+    ) {
+        PreparationDetails(standing, writeNow, onOpenExam = null)
     }
 }
 

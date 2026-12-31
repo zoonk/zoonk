@@ -740,7 +740,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
   }
 
   /// Main's `groupSubjects`: the subjects with no group first, so none reads as part of the group
-  /// above it, then the notice's groups in its order or one run of modules, then the optional study.
+  /// above it, then the notice's groups in their order or one run of modules, then the optional
+  /// study. A test of its own at the top of the list would say its name twice.
   func subjectGroups(pending: [String]) -> [SubjectGroup] {
     let modules = kind != "notice"
 
@@ -759,10 +760,16 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
     let ungrouped = keys.filter { $0 == "" }
     let named = keys.filter { $0 != nil && $0 != "" }
 
-    return (ungrouped + named + keys.filter { $0 == nil }).map { groupKey in
+    let ordered = ungrouped + named + keys.filter { $0 == nil }
+
+    return ordered.enumerated().map { index, groupKey in
       let inGroup = subjects.filter { key($0) == groupKey }
+      let repeatsName = index == 0 && inGroup.map(\.shortName) == [groupKey]
+
       return SubjectGroup(
-        extra: groupKey == nil, name: groupKey.flatMap { $0.isEmpty ? nil : $0 }, subjects: inGroup)
+        extra: groupKey == nil,
+        name: groupKey.flatMap { $0.isEmpty || repeatsName ? nil : $0 },
+        subjects: inGroup)
     }
   }
 

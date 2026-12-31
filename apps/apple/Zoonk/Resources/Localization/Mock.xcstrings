@@ -1140,9 +1140,6 @@
     "What stood out" : {
       "comment" : "The mock's insights"
     },
-    "What you missed now comes sooner" : {
-      "comment" : "On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line."
-    },
     "Work on: %@." : {
       "comment" : "Under a mock exam's score when only the subject to work on is named: the words of the second half of “Strongest: {best}. Work on: {worst}.”"
     },
@@ -1263,6 +1260,9 @@
     },
     "Take a mock exam" : {
       "comment" : "Title shown instead of the page that starts a mock exam until it can open"
+    },
+    "These topics now come sooner" : {
+      "comment" : "On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line."
     }
   },
   "version" : "1.0"

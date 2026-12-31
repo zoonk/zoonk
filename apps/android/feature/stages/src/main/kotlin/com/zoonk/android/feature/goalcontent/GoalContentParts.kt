@@ -1,13 +1,9 @@
 package com.zoonk.android.feature.goalcontent
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,19 +12,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -39,7 +27,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.NotFoundMessage
@@ -47,28 +34,12 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.layoutNoWords
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
-
-internal val PAGE_PADDING = 16.dp
-
-@Composable
-internal fun SectionNote(
-    text: AnnotatedString,
-    modifier: Modifier = Modifier,
-) {
-    LinkText(
-        text = text,
-        modifier = modifier.padding(horizontal = PAGE_PADDING),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
 
 /** [number] as it's written ("4", or a notice's "1.2"), in the lesson list's quiet data face with its period. */
 @Composable
@@ -85,49 +56,6 @@ internal fun numberedTitle(
         withStyle(style) { append("$written ") }
         append(title)
     }
-}
-
-/** Main's progress bar: studied in blue, then known in gray, on the track; hidden from TalkBack. */
-@Composable
-fun CoverageBar(
-    studied: Double,
-    modifier: Modifier = Modifier,
-    known: Double = 0.0,
-) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val studiedColor = MaterialTheme.colorScheme.tertiary
-    val knownColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = KNOWN_ALPHA)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val studiedShare = studied.coerceIn(0.0, 1.0).toFloat()
-    val knownShare = known.coerceIn(0.0, 1.0 - studiedShare).toFloat()
-
-    Canvas(
-        modifier
-            .fillMaxWidth()
-            .height(BAR_HEIGHT)
-            .clip(RoundedCornerShape(BAR_CORNER))
-            .layoutNoWords()
-            .clearAndSetSemantics {},
-    ) {
-        drawRect(track)
-        val studiedWidth = size.width * studiedShare
-        val knownWidth = size.width * knownShare
-
-        fun x(
-            start: Float,
-            width: Float,
-        ) = if (rtl) size.width - start - width else start
-        drawRect(studiedColor, Offset(x(0f, studiedWidth), 0f), Size(studiedWidth, size.height))
-        drawRect(knownColor, Offset(x(studiedWidth, knownWidth), 0f), Size(knownWidth, size.height))
-    }
-}
-
-@Composable
-internal fun FilledDot(
-    color: Color,
-    modifier: Modifier,
-) {
-    Canvas(modifier) { drawCircle(color) }
 }
 
 /** Decorative: the row's words carry its state for TalkBack. */
@@ -236,14 +164,8 @@ internal fun WithPlanGoal(
     }
 }
 
-private const val KNOWN_ALPHA = 0.7f
-
 private const val SMALL_MARK = 0.85f
 
 private const val MINUS_SHARE = 0.7f
 
 private const val MIN_RING_SHARE = 0.15
-
-private val BAR_HEIGHT = 6.dp
-
-private val BAR_CORNER = 3.dp

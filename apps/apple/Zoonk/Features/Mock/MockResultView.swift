@@ -1277,9 +1277,9 @@ private enum MockPlanWords {
 
   static var moved: Text {
     Text(
-      "What you missed now comes sooner", tableName: "Mock",
+      "These topics now come sooner", tableName: "Mock",
       comment:
-        "On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line."
+        "On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line."
     )
   }
 }

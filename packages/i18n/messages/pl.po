@@ -1819,11 +1819,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Dla bezpieczeństwa wpisz kod wysłany na adres {arg1}."
 
-#. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
-msgctxt "W7Pp5B"
-msgid "What you missed now comes sooner"
-msgstr "Zagadnienia, które ci umknęły, pojawią się wcześniej"
-
 #. Opens Zoonk's Help page
 msgctxt "WTIBy7"
 msgid "Ask us"

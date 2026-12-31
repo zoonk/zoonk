@@ -122,14 +122,10 @@ export function statesEveryWeight(drafts: readonly SubjectDraft[]): boolean {
   );
 }
 
-/** Heaviest first inside each of the notice's groups, which keep their order. */
+/** Heaviest first inside each of the notice's groups, and the group of the heaviest one first. */
 function orderByWeight(drafts: readonly SubjectDraft[]): SubjectDraft[] {
-  const groups = [...new Set(drafts.map((draft) => draft.group))];
-
-  return drafts.toSorted(
-    (a, b) =>
-      groups.indexOf(a.group) - groups.indexOf(b.group) || (b.weight ?? 0) - (a.weight ?? 0),
-  );
+  const byWeight = drafts.toSorted((a, b) => (b.weight ?? 0) - (a.weight ?? 0));
+  return [...Map.groupBy(byWeight, (draft) => draft.group).values()].flat();
 }
 
 /**

@@ -792,7 +792,8 @@ private struct TextQuestion: View {
         skipLabel: kind == .position
           ? Text(
             "I don’t know yet", tableName: "Onboarding",
-            comment: "Answers a setup question, such as the exam's date: the learner doesn't know yet")
+            comment:
+              "Answers a setup question, such as the exam's date: the learner doesn't know yet")
           : nil,
         skipIcon: kind == .position ? .skip : nil
       ) {
@@ -960,7 +961,8 @@ private struct DateQuestion: View {
             ? Text("Not booked yet", tableName: "Onboarding")
             : Text(
               "I don’t know yet", tableName: "Onboarding",
-              comment: "Answers a setup question, such as the exam's date: the learner doesn't know yet"),
+              comment:
+                "Answers a setup question, such as the exam's date: the learner doesn't know yet"),
           skipIcon: .skip
         ) {
           let targetDate: Any = if let date { isoDay(date) } else { NSNull() }

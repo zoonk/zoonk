@@ -39,6 +39,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusCourseWeights
@@ -61,13 +62,13 @@ fun PlanSyllabusSection(
     val groups =
         groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES, pending = pending.keys.filterNotNull())
     val exam = syllabus.isExam
-    val heaviest = if (syllabus.worthKnown == true) syllabus.subjects.maxOfOrNull { it.displayWeight?.share ?: 0.0 } else null
+    val showWorth = syllabus.worthKnown == true
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
+        val stacked = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
         val questions =
-            maxWidth >= QUESTIONS_FROM && !stackNote &&
+            maxWidth >= QUESTIONS_FROM && !stacked &&
                 syllabus.subjects.any { (it.questions ?: 0) > 0 } &&
                 syllabus.subjects.all { it.writtenPart != null || (it.questions ?: 0) > 0 }
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
@@ -75,9 +76,10 @@ fun PlanSyllabusSection(
 
         Column {
             if (exam) {
-                // An exam's bar is one fill, which needs no key.
-                val title = if (heaviest != null) R.string.goalcontent_subjects_worth else R.string.goalcontent_subjects
-                SectionHeader(stringResource(title), Modifier.padding(horizontal = PAGE_PADDING))
+                val title = if (showWorth) R.string.goalcontent_subjects_worth else R.string.goalcontent_subjects
+                SectionHeader(stringResource(title), Modifier.padding(horizontal = PAGE_PADDING)) {
+                    if (showWorth) PreparationLegend()
+                }
                 SharedExamsNote(syllabus.sharedExams, Modifier.padding(top = 8.dp))
             } else {
                 SectionHeader(stringResource(R.string.goalcontent_modules), Modifier.padding(horizontal = PAGE_PADDING)) {
@@ -92,11 +94,11 @@ fun PlanSyllabusSection(
                     if (index > 0) ListDivider()
                     SubjectRow(
                         subject = subject,
-                        heaviest = heaviest,
+                        showWorth = showWorth,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
                         questions = questions,
                         wide = wide,
-                        stackNote = stackNote,
+                        stacked = stacked,
                         barWidth = barWidth,
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
@@ -137,48 +139,35 @@ fun PlanSyllabusSection(
     }
 }
 
-/** [heaviest] is the largest share of the exam a subject has, once the exam says what each is worth. */
 @Composable
 private fun SubjectRow(
     subject: PathSyllabusSubject,
-    heaviest: Double?,
+    showWorth: Boolean,
     alsoIn: String?,
     questions: Boolean,
     wide: Boolean,
-    stackNote: Boolean,
+    stacked: Boolean,
     barWidth: Dp,
     module: Boolean,
     onClick: () -> Unit,
 ) {
     val notPlanned = subject.notPlannedReason != null
-    val worth = subject.displayWeight?.takeIf { heaviest != null && it.percent > 0 }
-    val length = if (worth != null && heaviest != null && !notPlanned) (worth.share / heaviest).toFloat() else null
+    val worth = subject.displayWeight.takeIf { showWorth }
     // Optional study's count says its progress where a bar goes; a share or a bar would sit under Preparation, which the exam doesn't measure for it.
-    val unmeasured = !module && subject.preparation == null && !subject.isExtra && length == null
-    val bar = if (notPlanned || subject.isExtra || unmeasured || length != null) null else subject.bar
+    val unmeasured = !module && subject.preparation == null && !subject.isExtra
+    val bar = if (notPlanned || subject.isExtra || unmeasured) null else subject.bar
     val share = bar?.share ?: subject.preparation
     val locale = currentLocale()
-    val progressText = share?.takeUnless { subject.isExtra || length != null }?.let { formatProgressShare(it, locale) }
+    // One number a row: beside what the subject is worth, its meter speaks for itself.
+    val progressText = share?.takeUnless { subject.isExtra || (worth != null && bar != null) }?.let { formatProgressShare(it, locale) }
     val questionCount = subject.questions?.takeIf { it > 0 }?.toInt()
 
     val name: @Composable (Modifier) -> Unit = { nameModifier ->
         Column(nameModifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = subject.shortName,
-                    modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
-                    color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                )
-                if (worth != null) {
-                    Text(
-                        text = formatProgressShare(worth.percent / 100.0, locale),
-                        modifier = Modifier.alignByBaseline(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = factsStyle(),
-                        maxLines = 1,
-                    )
-                }
-            }
+            Text(
+                text = subject.shortName,
+                color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
             if (alsoIn != null) {
                 Text(alsoIn, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
@@ -195,40 +184,54 @@ private fun SubjectRow(
 
     ListRow(
         headline = {
-            Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
-                name(Modifier.weight(1f))
-                if (questions) {
-                    Text(
-                        text = questionCount?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) }.orEmpty(),
-                        modifier = Modifier.width(QUESTIONS_WIDTH),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = factsStyle(),
-                        textAlign = layoutEnd(),
-                        maxLines = 1,
-                    )
+            val meter: @Composable (Modifier) -> Unit = { meterModifier ->
+                when {
+                    bar == null -> Unit
+                    worth != null -> PreparationMeter(bar.studied, meterModifier)
+                    else -> CoverageBar(studied = bar.studied, known = bar.known, modifier = meterModifier)
                 }
-                if (length != null) {
-                    WorthBar(length, subject.preparation ?: 0.0, Modifier.width(barWidth))
-                } else if (bar != null) {
-                    CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.width(barWidth))
-                } else if (note != null && !stackNote) {
-                    val space = if (progressText == null) SHARE_WIDTH + 12.dp else 0.dp
-                    Text(
-                        note,
-                        if (questions) {
-                            Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp)
-                        } else {
-                            Modifier.upToHalf()
-                        },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (wide) null else layoutEnd(),
-                        style = MaterialTheme.typography.bodySmall.balanced(),
-                    )
+            }
+            if (stacked && bar != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    name(Modifier)
+                    meter(Modifier)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
+                    name(Modifier.weight(1f))
+                    if (questions) {
+                        Text(
+                            text = questionCount?.let { pluralStringResource(R.plurals.goalcontent_question_count, it, it) }.orEmpty(),
+                            modifier = Modifier.width(QUESTIONS_WIDTH),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.zoonkType.data,
+                            textAlign = layoutEnd(),
+                            maxLines = 1,
+                        )
+                    }
+                    if (bar != null) {
+                        meter(Modifier.width(barWidth))
+                    } else if (note != null && !stacked) {
+                        val space = if (progressText == null) SHARE_WIDTH + 12.dp else 0.dp
+                        Text(
+                            note,
+                            if (questions) {
+                                Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp)
+                            } else {
+                                Modifier.upToHalf()
+                            },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = if (wide) null else layoutEnd(),
+                            style = MaterialTheme.typography.bodySmall.balanced(),
+                        )
+                    }
                 }
             }
         },
         onClick = onClick,
-        supporting = if (note != null && stackNote) ({ Text(note, style = LocalTextStyle.current.balanced()) }) else null,
+        leading = worth?.let { { SubjectWorth(it.percent.toInt(), muted = notPlanned) } },
+        leadingIsGlyph = false,
+        supporting = if (note != null && stacked) ({ Text(note, style = LocalTextStyle.current.balanced()) }) else null,
         meta =
             progressText?.let {
                 {
@@ -236,7 +239,7 @@ private fun SubjectRow(
                         text = it,
                         modifier = Modifier.widthIn(min = SHARE_WIDTH),
                         color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                        style = factsStyle(),
+                        style = MaterialTheme.zoonkType.data,
                         textAlign = layoutEnd(),
                     )
                 }
@@ -244,18 +247,36 @@ private fun SubjectRow(
     )
 }
 
-/** As long as what the subject is worth beside the heaviest one, and blue as far as the learner is ready in it. */
+/** What a subject counts for on its exam, as the number that leads its row. */
 @Composable
-private fun WorthBar(
-    length: Float,
+private fun SubjectWorth(
+    percent: Int,
+    muted: Boolean,
+) {
+    Text(
+        text = if (percent > 0) formatProgressShare(percent / 100.0, currentLocale()) else "",
+        modifier =
+            Modifier.width(
+                with(LocalDensity.current) {
+                    MaterialTheme.zoonkType.data.fontSize
+                        .toDp()
+                } * WORTH_EMS,
+            ),
+        color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.zoonkType.data,
+        textAlign = layoutEnd(),
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun PreparationMeter(
     preparation: Double,
     modifier: Modifier,
 ) {
     val spoken = stringResource(R.string.goalcontent_subject_preparation, formatProgressShare(preparation, currentLocale()))
 
-    Box(modifier.semantics { contentDescription = spoken }) {
-        CoverageBar(studied = preparation, modifier = Modifier.widthIn(min = WORTH_MIN).fillMaxWidth(length))
-    }
+    Box(modifier.semantics { contentDescription = spoken }) { CoverageBar(studied = preparation) }
 }
 
 /** Main's `fit-content(50%)`: a note takes the room it needs, up to half the row. */
@@ -316,14 +337,14 @@ private val QUESTIONS_WIDTH = 104.dp
 
 private val SHARE_WIDTH = 40.dp
 
-/** The lightest subject still shows a bar. */
-private val WORTH_MIN = 6.dp
+/** Room for "100%" at the learner's text size, so every name starts on one edge. */
+private const val WORTH_EMS = 2.7f
 
 private val COLUMN_GAP = 14.dp
 
 /** Why a row isn't in the plan; one the learner took out names it as its list does, a [module] or a subject. */
 @Composable
-internal fun planOutsideReason(
+fun planOutsideReason(
     reason: String?,
     module: Boolean,
 ): String =

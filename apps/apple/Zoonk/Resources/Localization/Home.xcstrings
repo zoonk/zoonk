@@ -516,6 +516,12 @@
     },
     "Your next lessons" : {
       "comment" : "Title over the button that gets the next lessons written"
+    },
+    "Skip topic" : {
+      "comment" : "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan."
+    },
+    "Topic skipped" : {
+      "comment" : "A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button."
     }
   },
   "version" : "1.0"

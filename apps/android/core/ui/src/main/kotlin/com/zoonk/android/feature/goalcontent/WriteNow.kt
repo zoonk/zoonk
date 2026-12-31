@@ -59,7 +59,7 @@ data class WriteNow(
 )
 
 @Composable
-internal fun rememberWriteNow(
+fun rememberWriteNow(
     app: AppContainer,
     goalId: UUID,
     navigator: AppNavigator,

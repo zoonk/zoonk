@@ -629,9 +629,7 @@ struct PlanSyllabusSection: View {
     let showQuestions =
       syllabus.subjects.contains { ($0.questions ?? 0) > 0 }
       && syllabus.subjects.allSatisfy { $0.writtenPart != nil || ($0.questions ?? 0) > 0 }
-    let heaviest =
-      syllabus.worthKnown == true
-      ? syllabus.subjects.compactMap(\.displayWeight?.share).max() : nil
+    let showsWorth = syllabus.worthKnown == true
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
@@ -649,8 +647,8 @@ struct PlanSyllabusSection: View {
         ForEach(group.subjects) { subject in
           PageLink(route: .subject(subjectKey: subject.key)) {
             SyllabusSubjectRow(
-              subject: subject, isExam: isExam, heaviest: heaviest, showQuestions: showQuestions,
-              sharedExams: syllabus.sharedExams(of: subject),
+              subject: subject, isExam: isExam, showsWorth: showsWorth,
+              showQuestions: showQuestions, sharedExams: syllabus.sharedExams(of: subject),
               width: $rowWidth)
           }
         }
@@ -668,9 +666,10 @@ struct PlanSyllabusSection: View {
       }
     } header: {
       SectionTitle(title(isExam: isExam)) {
-        // An exam's bar is one fill, which needs no key.
         if !isExam {
           CoverageLegend()
+        } else if showsWorth {
+          PreparationLegend()
         }
       }
     } footer: {
@@ -689,7 +688,7 @@ struct PlanSyllabusSection: View {
       ? Text(
         "What each subject is worth", tableName: "Plan",
         comment:
-          "Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long."
+          "Title over an exam's subjects: each row leads with the share of the exam it counts for."
       )
       : Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
   }
@@ -774,8 +773,8 @@ struct SyllabusSubjectRow: View {
 
   let subject: SyllabusSubject
   let isExam: Bool
-  /// The largest share of the exam a subject has, once the exam says what each is worth.
-  var heaviest: Double?
+  /// The exam says what each subject counts for, so that leads its row.
+  var showsWorth = false
   var showQuestions = false
   var sharedExams: [GoalSyllabus.SharedExam] = []
   /// The row's own width, which its section's headings follow.
@@ -787,9 +786,9 @@ struct SyllabusSubjectRow: View {
   private static let questionsWidth: CGFloat = 104
   private static let columnGap: CGFloat = 14
 
-  /// Main's `minmax(5rem, 40%)` beside the name, then up to 14rem.
-  private static func barWidth(_ width: CGFloat) -> CGFloat {
-    width < wideFrom ? max(80, width * 0.4) : 224
+  /// Main's `minmax(5rem, 40%)` of what a leading number leaves the row, then up to 14rem.
+  private var barWidth: CGFloat {
+    width < Self.wideFrom ? max(80, width * (worth == nil ? 0.4 : 0.3)) : 224
   }
 
   /// As wide as the widest share, so every subject's bar ends on one edge.
@@ -801,30 +800,29 @@ struct SyllabusSubjectRow: View {
       dynamicTypeSize: dynamicTypeSize, legibility: legibility)
   }
 
-  /// How much of the exam the subject counts for, once the exam says so.
   private var worth: Double? {
-    guard heaviest != nil, let weight = subject.displayWeight, weight.percent > 0 else {
-      return nil
-    }
-
+    guard showsWorth, let weight = subject.displayWeight else { return nil }
     return Double(weight.percent) / 100
   }
-
-  /// Its bar is as long as what it's worth.
-  private var showsWorth: Bool { worth != nil && subject.notPlannedReason == nil }
 
   var body: some View {
     let share = isExam ? (subject.preparation ?? 0) : subject.lessonShare
     // The exam doesn't test its optional study, so its row counts lessons where others measure.
     let measured =
-      showsWorth
-      || (subject.notPlannedReason == nil && !subject.isExtra
-        && (!isExam || subject.preparation != nil))
+      subject.notPlannedReason == nil && !subject.isExtra && (!isExam || subject.preparation != nil)
+    // One number a row: beside what the subject is worth, its meter speaks for itself.
     let shownShare =
-      subject.isExtra || showsWorth ? nil : (measured ? share : subject.preparation)
+      subject.isExtra || (worth != nil && measured)
+      ? nil : (measured ? share : subject.preparation)
     let shareWidth = Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
 
-    RowLayout {
+    RowLayout(hasMark: worth != nil) {
+      if let worth {
+        Text(verbatim: worth > 0 ? worth.formatted(.share()) : "")
+          .typeStyle(.data)
+          .foregroundStyle(nameColor)
+          .frame(minWidth: shareWidth, alignment: .trailing)
+      }
     } words: {
       if isStacked || dynamicTypeSize.isAccessibilitySize {
         VStack(alignment: .leading, spacing: measured ? 6 : 2) {
@@ -842,13 +840,13 @@ struct SyllabusSubjectRow: View {
           }
 
           if measured {
-            bar.frame(width: Self.barWidth(width))
+            bar.frame(width: barWidth)
           } else {
             note
               .multilineTextAlignment(width >= Self.questionsFrom ? .leading : .trailing)
               .frame(
                 minWidth: width >= Self.questionsFrom
-                  ? Self.barWidth(width) + (shownShare == nil ? shareWidth + 12 : 0) : nil,
+                  ? barWidth + (shownShare == nil ? shareWidth + 12 : 0) : nil,
                 alignment: .leading)
           }
         }
@@ -865,6 +863,9 @@ struct SyllabusSubjectRow: View {
             alignment: .trailing)
       }
     }
+    // The width the list gives it, never the one its words need: every row writes the same value, or
+    // two of them would go on correcting each other without end.
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     .onGeometryChange(for: CGFloat.self) {
       $0.size.width
     } action: {
@@ -894,11 +895,8 @@ struct SyllabusSubjectRow: View {
   /// Main's subject bar: an exam's preparation, else the lessons studied and those already known.
   @ViewBuilder private var bar: some View {
     Group {
-      if showsWorth, let heaviest, let weight = subject.displayWeight {
-        worthBar(length: weight.share / heaviest)
-      } else if isExam {
-        Meter(value: subject.preparation ?? 0, fill: .success)
-          .accessibilityHidden(true)
+      if isExam {
+        preparationMeter
       } else {
         CoverageBar(studied: subject.coverage.studied, known: subject.coverage.known)
       }
@@ -906,43 +904,34 @@ struct SyllabusSubjectRow: View {
     .layoutPart(.note, words: false)
   }
 
-  /// As long as what the subject is worth, and blue as far as the learner is ready in it.
-  private func worthBar(length: Double) -> some View {
+  private var preparationMeter: some View {
     let preparation = subject.preparation ?? 0
 
-    return GeometryReader { column in
-      Meter(value: preparation, fill: .success)
-        .frame(width: max(6, column.size.width * length))
-    }
-    .frame(height: 6)
-    .accessibilityElement()
-    .accessibilityLabel(
-      Text(
-        "Your preparation: \(preparation.formatted(.share()))", tableName: "Plan",
-        comment:
-          "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent."
-      ))
+    return Meter(value: preparation, fill: .success)
+      .accessibilityElement()
+      .accessibilityLabel(
+        Text(
+          "Your preparation: \(preparation.formatted(.share()))", tableName: "Plan",
+          comment:
+            "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent."
+        )
+      )
+      // Without what it's worth beside it, the row's own number says how ready they are.
+      .accessibilityHidden(worth == nil)
   }
 
-  /// Its name, what it's worth, the other exams that share it, and why it isn't in the plan.
+  private var nameColor: Color {
+    subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
+  }
+
+  /// Its name, the other exams that share it, and why it isn't in the plan.
   private var name: some View {
     VStack(alignment: .leading, spacing: 2) {
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Text(subject.shortName)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(
-            subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
-          )
-          .layoutPart(.label, text: Text(subject.shortName))
-          .wholeWords(subject.shortName, in: .rowTitle)
-
-        if let worth {
-          Text(worth, format: .share())
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-            .fixedSize()
-        }
-      }
+      Text(subject.shortName)
+        .typeStyle(.rowTitle)
+        .foregroundStyle(nameColor)
+        .layoutPart(.label, text: Text(subject.shortName))
+        .wholeWords(subject.shortName, in: .rowTitle)
 
       AlsoInExams(exams: sharedExams)
     }

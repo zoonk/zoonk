@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.goalcontent
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -115,47 +113,6 @@ internal fun SubjectReadouts(
             }
         }
         CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
-    }
-}
-
-enum class LegendDot { Studied, Known, New }
-
-/**
- * Main's `CoverageLegend`: what the coverage bar's parts are, in its order. The words beside the bar say the numbers,
- * so TalkBack skips it.
- */
-@Composable
-fun CoverageLegend(modifier: Modifier = Modifier) {
-    FlowRow(
-        modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        LegendItem(LegendDot.Studied, stringResource(R.string.goalcontent_studied))
-        LegendItem(LegendDot.Known, stringResource(R.string.goalcontent_known))
-        LegendItem(LegendDot.New, stringResource(R.string.goalcontent_new))
-    }
-}
-
-@Composable
-private fun LegendItem(
-    dot: LegendDot,
-    label: String,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        LegendMark(dot)
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-@Composable
-private fun LegendMark(dot: LegendDot) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-    val modifier = Modifier.size(6.dp)
-    when (dot) {
-        LegendDot.Studied -> FilledDot(MaterialTheme.colorScheme.tertiary, modifier)
-        LegendDot.Known -> FilledDot(quiet, modifier)
-        LegendDot.New -> Box(modifier.border(1.dp, quiet, CircleShape))
     }
 }
 

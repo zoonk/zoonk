@@ -85,7 +85,7 @@ export const pathSyllabusViewSchema = z
       .boolean()
       .optional()
       .describe(
-        "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups",
+        "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups, the group of the heaviest one first",
       ),
     writtenPractice: writtenPracticeSchema
       .nullable()

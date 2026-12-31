@@ -14,7 +14,6 @@ import com.zoonk.android.feature.goalcontent.SubjectActions
 import com.zoonk.android.feature.goalcontent.TopicGroup
 import com.zoonk.android.feature.goalcontent.TopicGroupRow
 import com.zoonk.android.feature.mindmaps.isDrawing
-import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.GoalPreparation
@@ -41,11 +40,9 @@ class PlanScreensUnknownValuesTest {
     @Test
     fun howReadyALearnerIsKeepsItsNumbersAndSaysToKeepGoing() {
         val shown = ShownWords(compose)
-        val summary = learnerSummary()
-        val page = PlanPageState(summary.goals.first(), learnPlan(), summary)
 
         fun words(progress: GoalProgress) =
-            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), PlanLinks(rememberAppNavigator(), page)) }
+            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), writeNow = null, onOpenExam = null) }
 
         val known = progress()
         val plain = words(known)

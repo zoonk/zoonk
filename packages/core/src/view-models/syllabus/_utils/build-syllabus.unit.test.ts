@@ -162,12 +162,12 @@ function noticeNames({ subjects }: ReturnType<typeof buildSyllabus>) {
 }
 
 describe(buildSyllabus, () => {
-  it("puts what counts most first inside each group once the notice weighs every subject, and only then says what each is worth", () => {
-    const stated = weighed([0.1, 0.3, 0.6]);
+  it("leads with the subject that counts most and its part, once the notice weighs every subject, and only then says what each is worth", () => {
+    const stated = weighed([0.25, 0.35, 0.4]);
     const partly = weighed([0.1, 0.3, null]);
 
     expect(stated.worthKnown).toBe(true);
-    expect(noticeNames(stated)).toStrictEqual([CONSTITUTIONAL, PT, PROCESS]);
+    expect(noticeNames(stated)).toStrictEqual([PROCESS, CONSTITUTIONAL, PT]);
     expect(partly.worthKnown).toBe(false);
     expect(noticeNames(partly)).toStrictEqual([PT, CONSTITUTIONAL, PROCESS]);
   });
