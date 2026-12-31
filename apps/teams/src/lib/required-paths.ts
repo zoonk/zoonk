@@ -1,6 +1,5 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getCompanyPath } from "./company-paths";
-import { getDraftPath } from "./training-paths";
 
 /** The list of old records whoever adds its people comes back to. */
 export const PAST_PARAM = "past";
@@ -46,14 +45,6 @@ export function readPlaceParam(
 ): string | undefined {
   const place = query[PLACE_PARAM];
   return typeof place === "string" ? place : undefined;
-}
-
-/** One of ours on a law: where it's kept once it's on the company's list, and until then where it's put there. */
-export function getLawCoursePath(
-  company: string,
-  { cardId, trainingId }: { cardId: string; trainingId: string | null },
-): string {
-  return trainingId ? getDraftPath({ company, trainingId }) : getReadyLawPath(company, cardId);
 }
 
 const FROM_PARAM = "from";

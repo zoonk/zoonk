@@ -11,7 +11,10 @@ export function ThingHead({
   children,
   title,
   ...art
-}: Pick<React.ComponentProps<typeof CourseArt>, "ground" | "isDraft" | "photo" | "picture"> & {
+}: Pick<
+  React.ComponentProps<typeof CourseArt>,
+  "art" | "ground" | "isDraft" | "photo" | "picture"
+> & {
   /** One thing under its name: `HeadCount`, or `HeadLine`. */
   children?: React.ReactNode;
   title: string;

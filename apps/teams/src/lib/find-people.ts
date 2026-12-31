@@ -19,6 +19,7 @@ export async function findPeople({
   }
 
   const found = await readTeams(listPeople, { company, input: { ...only, search } });
+
   return found.status === "ready"
     ? found.data.people.map(({ id, look, name }) => ({ id, look, name }))
     : null;

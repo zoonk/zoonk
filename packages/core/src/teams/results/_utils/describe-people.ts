@@ -21,7 +21,7 @@ type CourseWork = z.output<typeof courseWorkSchema>;
 const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const satisfies Record<WorkState, number>;
 
 /** Whoever has something left comes first, by its day. */
-export function byStateThenDay(a: CourseWork, b: CourseWork): number {
+function byStateThenDay(a: CourseWork, b: CourseWork): number {
   const toDay = ({ dueOn, state }: CourseWork) =>
     dueOn && state !== "done" ? dueOn.getTime() : Number.MAX_SAFE_INTEGER;
 

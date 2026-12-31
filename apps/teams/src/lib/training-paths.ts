@@ -2,9 +2,6 @@ import { getCompanyPath } from "./company-paths";
 
 export const NEW_COURSE_PATH = "/courses/new";
 export const DOCUMENTS_PATH = "/courses/documents";
-export const DOCUMENT_PARAM = "document";
-export const OWN_AI_PATH = "/courses/new/your-ai";
-
 type OfTraining = { company: string; trainingId: string };
 
 /** One page from the first second somebody asks for it: its names, its draft, and how it goes once people have it. */
@@ -13,11 +10,7 @@ export function getCoursePath({ company, trainingId }: OfTraining): string {
 }
 
 export function getDraftPath({ company, trainingId }: OfTraining): string {
-  return getCompanyPath(company, `/courses/${trainingId}/draft`);
-}
-
-export function getCourseFromPath(company: string, documentId: string): string {
-  return getCompanyPath(company, `${NEW_COURSE_PATH}?${DOCUMENT_PARAM}=${documentId}`);
+  return getCoursePath({ company, trainingId });
 }
 
 export function getDocumentPath({
@@ -49,19 +42,15 @@ export function getDocumentFilePath({
   return `/api/documents/${company}/${documentId}`;
 }
 
-export function getPointsPath({ company, trainingId }: OfTraining): string {
-  return getCompanyPath(company, `/courses/${trainingId}/left-out`);
-}
-
 export function getStillRightPath({ company, trainingId }: OfTraining): string {
-  return getCompanyPath(company, `/courses/${trainingId}/still-right`);
+  return getCoursePath({ company, trainingId });
 }
 
 export function getStillRightLessonPath({
   lessonId,
   ...training
 }: OfTraining & { lessonId: string }): string {
-  return `${getStillRightPath(training)}/${lessonId}`;
+  return `${getCoursePath(training)}/still-right/${lessonId}`;
 }
 
 export function getLanguagesPath({ company, trainingId }: OfTraining): string {
@@ -70,10 +59,6 @@ export function getLanguagesPath({ company, trainingId }: OfTraining): string {
 
 export function getTaughtPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/taught`);
-}
-
-export function getChangesPath({ company, trainingId }: OfTraining): string {
-  return getCompanyPath(company, `/courses/${trainingId}/changes`);
 }
 
 /** As people will get it. */
@@ -88,7 +73,7 @@ export function getLessonEditPath({
   lessonId,
   ...training
 }: OfTraining & { lessonId: string }): string {
-  return `${getDraftPath(training)}/${lessonId}`;
+  return `${getCoursePath(training)}/draft/${lessonId}`;
 }
 
 export function getSituationPath({

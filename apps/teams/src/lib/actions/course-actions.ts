@@ -8,6 +8,7 @@ import { searchLibrary } from "@zoonk/core/teams/library/search-library";
 import { type Sorted, sortNeed } from "@zoonk/core/teams/trainings/sort-need";
 import { startCourse } from "@zoonk/core/teams/trainings/start-course";
 import { toTitle } from "@zoonk/core/teams/try/tried";
+import { safeAsync } from "@zoonk/utils/error";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
@@ -54,10 +55,13 @@ export async function askForCourseAction(
   const { documentIds, requestId, words } = need;
   const planned = words ? await findPlanned(words) : null;
 
-  const sorted =
+  // Its lessons are named all the same when nothing could say what else the sentence is.
+  const { data: sorted } =
     words && !planned
-      ? await sortNeed({ company, input: { hasDocuments: documentIds.length > 0, words } })
-      : null;
+      ? await safeAsync(() =>
+          sortNeed({ company, input: { hasDocuments: documentIds.length > 0, words } }),
+        )
+      : { data: null };
 
   if (sorted && sorted.status !== "ready") {
     return sorted;

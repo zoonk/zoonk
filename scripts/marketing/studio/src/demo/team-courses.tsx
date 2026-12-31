@@ -1,12 +1,11 @@
 "use client";
 
+import { ZoonkShelves } from "@/components/courses/shelf/zoonk-shelves";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { MyCourses } from "@/components/given/my-courses";
 import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
-import { LibrarySearch } from "@/components/library/library-search";
 import { CertificatesRow } from "@/components/required/certificates-row";
 import { readWords } from "@/lib/read-words";
-import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
 import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -18,25 +17,26 @@ import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shel
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, toId } from "./team-day";
-import { TeamChildPage, TeamPage } from "./team-frame";
-import { useBillCurrency, useMainLaw } from "./team-local";
+import { TeamPage } from "./team-frame";
+import { useMainLaw } from "./team-local";
 import { FINCH_HOME, MAYA, OMAR } from "./team-people";
 
 const ignore = () => null;
 
 export function ZoonkCourses() {
   const t = useExtracted("teamDemo");
-  const currency = useBillCurrency();
 
   return (
-    <TeamChildPage at="courses" back={t("Courses")} person={MAYA} title={t("Zoonk’s courses")}>
-      <LibrarySearch
+    <TeamPage at="courses" person={MAYA} title={t("Courses")}>
+      <ZoonkShelves
+        canStart
         company={ADDRESS}
-        cost={{ currency, kind: "company", lessonCents: TEAM_PRICES[currency].lesson }}
+        has={{}}
         mayGive
+        opensOn={null}
         today={new Date(TODAY)}
       />
-    </TeamChildPage>
+    </TeamPage>
   );
 }
 

@@ -1,71 +1,43 @@
 "use client";
 
-import { BOX_CLASSES } from "@/components/app/box-link";
-import { CourseDraft as Draft, type SeenTraining } from "@/components/courses/seen-training";
 import { CourseMenu } from "@/components/courses/course-menu";
-import { DraftBar } from "@/components/courses/draft-bar";
-import { useNeedWords } from "@/components/courses/need-words";
+import { DraftBar } from "@/components/courses/draft/draft-bar";
+import { DraftBody } from "@/components/courses/draft/draft-body";
+import { listToSettle } from "@/components/courses/draft/list-to-settle";
+import { NewLessons } from "@/components/courses/need/new-lessons";
+import { type SeenTraining } from "@/components/courses/seen-training";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { CompanyBoxButton } from "@zoonk/learn/company/problem-box";
-import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
-import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
-import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
-import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
-import { FolderIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ADDRESS, TODAY, toId } from "./team-day";
-import { Row, TeamChildPage } from "./team-frame";
+import { TeamChildPage } from "./team-frame";
 import { useBillCurrency } from "./team-local";
 import { MAYA } from "./team-people";
 
-const ignore = () => null;
-
 export function CourseStart() {
   const t = useExtracted("teamDemo");
-  const { example, label } = useNeedWords();
-  const goal = useGoalFieldAction({ onSend: ignore });
+  const training = useDraft();
+  const [edition] = training.editions;
+  const currency = useBillCurrency();
 
   return (
-    <TeamChildPage at="courses" back={t("Courses")} person={MAYA} title={t("New course")}>
-      <ComposerBox
-        classNames={BOX_CLASSES}
-        defaultValue={example.replace(/…$/u, "")}
-        example=""
-        goal={goal}
-        label={label}
-        material={
-          <AttachedChips
-            items={[
-              {
-                id: toId(1),
-                kind: "file",
-                readStatus: "readable",
-                title: t({ description: "A file's name.", message: "Refund policy 2027.pdf" }),
-              },
-            ]}
-            onRemove={ignore}
-          />
-        }
-      >
-        <Paperclip canAttach full={false} onAsk={ignore} onFiles={ignore} />
-        <CompanyBoxButton busy={false}>{t("Continue")}</CompanyBoxButton>
-      </ComposerBox>
-      <PageSection>
-        <PageSectionTitle>{t("Or start from")}</PageSectionTitle>
-        <ListGroup>
-          <Row icon={FolderIcon} opens>
-            {t("Your documents")}
-          </Row>
-          <Row icon={SparklesIcon} opens>
-            {t("Your own AI")}
-          </Row>
-          <Row icon={PlusIcon} opens>
-            {t("A blank one")}
-          </Row>
-        </ListGroup>
-      </PageSection>
+    <TeamChildPage at="courses" back={t("Courses")} person={MAYA} title={training.title}>
+      <NewLessons
+        company={ADDRESS}
+        cost={{ currency, kind: "company", lessonCents: TEAM_PRICES[currency].lesson }}
+        fits={[]}
+        training={{
+          ...training,
+          editions: edition
+            ? [
+                {
+                  ...edition,
+                  lessons: edition.lessons.map((lesson) => ({ ...lesson, writing: "notStarted" })),
+                },
+              ]
+            : [],
+          stage: "named",
+        }}
+      />
     </TeamChildPage>
   );
 }
@@ -146,6 +118,7 @@ function useDraft(): SeenTraining {
       id: toId(1),
       isRead: false,
       isTested: true,
+      person: { age: 58, gender: "woman", name: "Diane" },
       picture: null,
       title: t("{name} wants her money back", { name: "Diane" }),
     },
@@ -170,15 +143,17 @@ export function CourseDraft() {
       actions={<CourseMenu company={ADDRESS} training={training} />}
       at="courses"
       back={t("Courses")}
-      bar={<DraftBar company={ADDRESS} cost={cost} openPointIds={[]} training={training} />}
+      bar={<DraftBar company={ADDRESS} cost={cost} isSettled={false} training={training} />}
       person={MAYA}
       title={training.title}
     >
-      <Draft
+      <DraftBody
         company={ADDRESS}
         cost={cost}
+        items={listToSettle(training, { points: [] })}
         signable={[]}
         situations={{ ready: [], yours: [] }}
+        toWrite={null}
         training={training}
       />
     </TeamChildPage>

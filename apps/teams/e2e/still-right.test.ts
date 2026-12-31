@@ -30,7 +30,7 @@ test("whoever keeps a course right is asked on their Today, reads it again and s
   await page.goto(`/c/${company}`);
   await page.getByRole("link", { name: /Is it still right\?/u }).click();
 
-  await expect(page.getByRole("heading", { name: "Is Safe lifting still right?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Is it still right?" })).toBeVisible();
 
   await page.reload();
   await page.getByRole("link", { name: HEAVY.title }).click();

@@ -36,10 +36,7 @@ type OfCourse = { company: string; trainingId: string };
 type Opened = Extract<Awaited<ReturnType<typeof openReminderAction>>, { status: "ready" }>["data"];
 
 /** “Remind Ivy and Marcus” while they're two at most, or how many. */
-export function useRemindLabel(): (toRemind: {
-  names: readonly string[];
-  people: number;
-}) => string {
+function useRemindLabel(): (toRemind: { names: readonly string[]; people: number }) => string {
   const t = useExtracted();
   const format = useFormatter();
 
