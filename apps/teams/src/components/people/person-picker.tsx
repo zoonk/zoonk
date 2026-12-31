@@ -8,6 +8,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -17,7 +18,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PeopleChecks } from "./people-checks";
@@ -70,7 +70,7 @@ function FoundPeople({
           onClick={() => onPick(person)}
         >
           <ListRowLeading>
-            <PersonAvatar person={person} />
+            <PersonFace isNamed person={person} />
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{person.name}</ListRowTitle>

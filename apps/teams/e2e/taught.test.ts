@@ -110,7 +110,9 @@ test("a class that still has to be signed says so, with a message for whoever wa
 
   await page.goto(`/c/${company}/required/${trainingId}`);
 
-  await expect(page.getByText("Signature left")).toBeVisible();
+  await page.getByRole("button", { name: worker }).click();
+
+  await expect(page.getByRole("dialog").getByText("Signature left")).toBeVisible();
 
   const { id: workId } = foundRow(await db.query.teamsWorks.findFirst({ where: { trainingId } }));
   const theirs = await phone.newPage();

@@ -1506,7 +1506,6 @@
     "./teams/results/see-my-team": "./src/teams/results/see-my-team.ts",
     "./teams/results/see-person": "./src/teams/results/see-person.ts",
     "./teams/results/see-progress": "./src/teams/results/see-progress.ts",
-    "./teams/results/see-results": "./src/teams/results/see-results.ts",
     "./teams/results/see-written": "./src/teams/results/see-written.ts",
     "./teams/results/write-to-people": "./src/teams/results/write-to-people.ts",
     "./teams/search/search-company": "./src/teams/search/search-company.ts",

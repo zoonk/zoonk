@@ -6,6 +6,7 @@ import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
 import { WORKS_THERE } from "./_utils/find-by-name";
+import { LEADS_FIRST } from "./_utils/leads-first";
 
 const MAX_NAME = 80;
 const FACES = 4;
@@ -28,17 +29,7 @@ export const listGroups = defineTeamsRead({
   reach: "people",
   run: async ({ db }) => {
     const [groups, counts, leads] = await Promise.all([
-      db.query.teamsGroups.findMany({
-        with: {
-          people: {
-            limit: FACES,
-            // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
-            orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
-            where: { person: WORKS_THERE },
-            with: { person: { columns: { id: true, name: true } } },
-          },
-        },
-      }),
+      db.query.teamsGroups.findMany({ with: { people: { ...LEADS_FIRST, limit: FACES } } }),
       db.$groups(
         tables.teamsGroupPeople,
         { by: ["groupId"] },

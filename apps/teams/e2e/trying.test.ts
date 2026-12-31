@@ -247,20 +247,15 @@ test("an owner answers a customer first, then has it in their group chat and see
   await joinBy({ baseURL, context: phones[1], link, name: "Lia Torres" });
 
   // Neither page is loaded again: whoever asks shows up, and whoever is let in gets in.
-  await page.getByRole("link", { name: "Beto Lima and Lia Torres want to join" }).click();
   await page.getByRole("button", { name: "Let both in" }).click();
 
-  await expect(page.getByText("Nobody is waiting")).toBeVisible();
+  await expect(page.getByText("2 people are in")).toBeVisible();
   await expect(beto.getByRole("heading", { name: "The sofa arrived torn" })).toBeVisible();
 
   const address = new URL(page.url()).pathname.split("/")[2] ?? "";
 
   // Not the one Beto used last, nor another one that still has to say yes.
   await expect(beto).toHaveURL(new RegExp(`/c/${address}$`, "u"));
-
-  await page.goto(`/c/${address}/results`);
-
-  await expect(page.getByRole("link", { name: /The sofa arrived torn/u })).toContainText("0 of 2");
 
   const { organizationId } = foundRow(
     await db.query.teamsCompanies.findFirst({ where: { address } }),

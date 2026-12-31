@@ -14,6 +14,13 @@ type Picked = Parameters<ReturnType<Page["locator"]>["setInputFiles"]>[0];
 /** Playwright picks a file the moment the page is drawn, before anything listens to it. */
 async function drop(page: Page, { file, path }: { file: Picked; path: string }) {
   await page.goto(path);
+
+  if (path.endsWith("/people/add")) {
+    const list = page.getByRole("button", { name: "Paste a list, or drop a file" });
+    await expectHydrated(list);
+    await list.click();
+  }
+
   const input = page.locator("input[type=file]").first();
   await expectHydrated(input);
   await input.setInputFiles(file);

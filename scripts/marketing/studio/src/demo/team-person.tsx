@@ -1,19 +1,20 @@
 "use client";
 
-import { Give } from "@/components/give/give";
-import { LedPersonMenu } from "@/components/people/led-person-menu";
-import { Person, PersonFacts } from "@/components/results/person";
+import { GiveCourse } from "@/components/people/give-course";
+import { PersonHead, PersonPlaces } from "@/components/people/person-head";
+import { PersonMenu } from "@/components/people/person-menu";
+import { TheirCertificates } from "@/components/people/their-certificates";
+import { TheirCovers } from "@/components/people/their-covers";
 import { readWords } from "@/lib/read-words";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, toId } from "./team-day";
 import { TeamChildPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
-import { LEO, NINA } from "./team-people";
+import { FINCH_HOME, LEO, NINA } from "./team-people";
 
-type Seen = Omit<ComponentProps<typeof Person>, "company" | "runs">;
+type Seen = ComponentProps<typeof TheirCovers>["person"];
 type Work = Seen["works"][number];
 
 function toWork({
@@ -30,6 +31,7 @@ function toWork({
     kind: "training" as const,
     language: null,
     passed: null,
+    picture: null,
     state: work.doneOn ? ("done" as const) : ("started" as const),
   };
 }
@@ -55,6 +57,7 @@ function usePerson(): Seen {
     groups: [
       {
         id: toId(1),
+        leads: [],
         name: t({ description: "A team that answers customers.", message: "Support" }),
       },
     ],
@@ -62,7 +65,7 @@ function usePerson(): Seen {
     id: toId(1),
     isAway: false,
     name: NINA.name,
-    shown: [{ id: toId(1), title: t("The sofa arrived torn") }],
+    shown: [{ id: toId(1), picture: null, title: t("The sofa arrived torn") }],
     today: new Date(TODAY),
     waits: [],
     works: [
@@ -100,27 +103,31 @@ export function PersonPage() {
     <TeamChildPage
       actions={
         <>
-          <Give
+          <GiveCourse
             company={ADDRESS}
             from={{ people: [{ firstDay: null, id, name }] }}
-            size="bar"
             today={today}
           />
-          <LedPersonMenu company={ADDRESS} person={{ id, isAway: false, name }} />
+          <PersonMenu
+            company={ADDRESS}
+            month={null}
+            person={{ groups: [], id, isAway: false, name }}
+            place={null}
+            teams={[]}
+          />
         </>
       }
       at="team"
       back={t("My team")}
       person={LEO}
-      subtitle={<PersonFacts company={ADDRESS} email={null} lastDay={null} {...person} />}
-      title={
-        <span className="flex items-center gap-3">
-          <PersonAvatar className="size-7" person={NINA} />
-          {name}
-        </span>
+      header={
+        <PersonHead person={person}>
+          <PersonPlaces company={ADDRESS} lastDay={null} {...person} />
+        </PersonHead>
       }
     >
-      <Person company={ADDRESS} runs={false} {...person} />
+      <TheirCovers color={FINCH_HOME.color} company={ADDRESS} person={person} runs={false} />
+      <TheirCertificates company={ADDRESS} person={person} />
     </TeamChildPage>
   );
 }

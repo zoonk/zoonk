@@ -118,6 +118,7 @@ async function teachWithEverything({ db, people, refunds }: TeamsWorld) {
       taughtQualification: "Engineer",
       title: "Refunds",
       trainingId: refunds.trainingId,
+      validUntil: new Date("2099-03-20"),
     });
 
   return { personId, trainingId: refunds.trainingId };
@@ -147,6 +148,12 @@ export const LEFT_READS: Partial<Record<string, readonly FullRead[]>> = {
         to: { groupIds: [], kind: "some", personIds: [personId] },
         what: { kind: "training", trainingId: world.refunds.trainingId },
       };
+    }),
+  ],
+  readRequired: [
+    inOwnWorld(async (world) => {
+      const { trainingId } = await teachWithEverything(world);
+      return { trainingId };
     }),
   ],
   seePerson: [inOwnWorld(startLater)],

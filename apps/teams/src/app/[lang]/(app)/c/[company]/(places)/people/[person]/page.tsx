@@ -1,24 +1,24 @@
 import { getPeopleBack } from "@/components/app/people-back";
-import { Give } from "@/components/give/give";
-import { FirstMonthRow } from "@/components/path/first-month-row";
-import { LedPersonMenu } from "@/components/people/led-person-menu";
+import { GiveCourse } from "@/components/people/give-course";
+import { InvitedLine } from "@/components/people/invited-line";
 import { LeftPersonRecords } from "@/components/people/left-person";
 import { LetBackIn } from "@/components/people/let-back-in";
-import { NotInYet } from "@/components/people/not-in-yet";
-import { PersonActions } from "@/components/people/person-actions";
-import { PersonRole } from "@/components/people/person-role";
+import { PersonHead, PersonPlaces } from "@/components/people/person-head";
+import { PersonMenu } from "@/components/people/person-menu";
+import { TheirCertificates } from "@/components/people/their-certificates";
+import { TheirCovers } from "@/components/people/their-covers";
+import { TheirRoad } from "@/components/people/their-road";
 import { OpenedPerson } from "@/components/results/opened-person";
-import { Person, PersonFacts } from "@/components/results/person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLeftPerson, getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
+import { getFirstMonth } from "@/lib/my-paths";
 import { runsCompany } from "@/lib/places";
 import { getGroups } from "@/lib/reads";
 import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type Metadata } from "next";
@@ -40,15 +40,6 @@ async function readPerson({ params }: Pick<Props, "params">) {
 }
 
 type Read = Awaited<ReturnType<typeof readPerson>>;
-
-function PersonTitle({ name }: { name: string }) {
-  return (
-    <span className="flex items-center gap-3">
-      <PersonAvatar className="size-7" person={{ name }} />
-      {name}
-    </span>
-  );
-}
 
 /** Whoever left has the same page, with what the company still has of them. */
 async function LeftPersonPage({
@@ -74,20 +65,25 @@ async function LeftPersonPage({
     <PlaceChildPage
       actions={canComeBack && <LetBackIn company={address} person={{ id, name }} size="bar" />}
       back={back}
-      subtitle={t({
-        description: "Under the name of somebody who left the company. {day} is a date.",
-        message: "Left on {day}",
-        values: {
-          day: formatIsoDate({
-            isoDate: leftDay,
-            locale,
-            role: "sentence",
-            today: leftDay,
-            year: "always",
-          }),
-        },
-      })}
-      title={<PersonTitle name={name} />}
+      header={
+        <PersonHead person={person}>
+          <p className="text-muted-foreground">
+            {t({
+              description: "Under the name of somebody who left the company. {day} is a date.",
+              message: "Left on {day}",
+              values: {
+                day: formatIsoDate({
+                  isoDate: leftDay,
+                  locale,
+                  role: "sentence",
+                  today: leftDay,
+                  year: "always",
+                }),
+              },
+            })}
+          </p>
+        </PersonHead>
+      }
     >
       <LeftPersonRecords
         company={address}
@@ -118,51 +114,45 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
     return missing();
   }
 
-  const { address } = mine;
-  const { hasMonth, id, isAway, name, today } = seen.data;
+  const { address, color } = mine;
+  const { firstDay, groups, hasMonth, id, isAway, name, today } = seen.data;
+  const runs = runsCompany(mine);
 
-  const [place, teams] = runsCompany(mine)
-    ? await Promise.all([getPlace({ company: address, personId: id }), getGroups(address)])
-    : [null, []];
+  const [read, teams, seenMonth, back] = await Promise.all([
+    runs ? getPlace({ company: address, personId: id }) : null,
+    runs ? getGroups(address) : [],
+    hasMonth ? getFirstMonth({ company: address, personId: id }) : null,
+    getPeopleBack(mine),
+  ]);
+
+  const place = read?.status === "ready" ? read.data : null;
+  const month = seenMonth?.status === "ready" && !seenMonth.data.isOver ? seenMonth.data : null;
 
   return (
     <PlaceChildPage
       actions={
         <>
-          <Give
+          <GiveCourse company={address} from={{ people: [{ firstDay, id, name }] }} today={today} />
+          <PersonMenu
             company={address}
-            from={{ people: [{ firstDay: seen.data.firstDay, id, name }] }}
-            size="bar"
-            today={today}
+            month={month}
+            person={{ groups, id, isAway, name }}
+            place={place}
+            teams={teams}
           />
-          {place?.status === "ready" ? (
-            <PersonActions
-              company={address}
-              person={{ ...place.data, groups: seen.data.groups, id, isAway, name }}
-              teams={teams}
-            />
-          ) : (
-            <LedPersonMenu company={address} person={{ id, isAway, name }} />
-          )}
         </>
       }
-      back={await getPeopleBack(mine)}
-      subtitle={
-        <PersonFacts
-          company={address}
-          email={place?.status === "ready" ? place.data.email : null}
-          lastDay={place?.status === "ready" ? place.data.lastDay : null}
-          {...seen.data}
-        />
+      back={back}
+      header={
+        <PersonHead person={seen.data}>
+          <PersonPlaces company={address} lastDay={place?.lastDay ?? null} {...seen.data} />
+          {place?.invitation && !place.hasCome && <InvitedLine invitation={place.invitation} />}
+        </PersonHead>
       }
-      title={<PersonTitle name={name} />}
     >
-      {place?.status === "ready" && !place.data.hasCome && (
-        <NotInYet company={address} id={id} {...place.data} />
-      )}
-      {hasMonth && <FirstMonthRow company={address} personId={id} />}
-      <Person company={address} runs={runsCompany(mine)} {...seen.data} />
-      {place?.status === "ready" && <PersonRole company={address} role={place.data.role} />}
+      {month && <TheirRoad company={address} month={month} person={seen.data} />}
+      <TheirCovers color={color} company={address} person={seen.data} runs={runs} />
+      <TheirCertificates company={address} person={seen.data} />
       <OpenedPerson company={address} personId={id} />
     </PlaceChildPage>
   );

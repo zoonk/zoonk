@@ -23,7 +23,7 @@ import { useStayOnEscape } from "./use-stay-on-escape";
 
 type OnSend = (form: FormData) => void;
 
-const ACCEPT = ".csv,.tsv,.txt,.xlsx,.ods,.docx,.pdf";
+export const LIST_FILES = ".csv,.tsv,.txt,.xlsx,.ods,.docx,.pdf";
 
 /** Browsers name a file by its ending or not at all, so the ending decides when they don't. */
 const TYPES: Readonly<Record<string, string>> = {
@@ -36,7 +36,7 @@ const TYPES: Readonly<Record<string, string>> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
-function useSendFile(onSend: OnSend): (file: File | undefined) => void {
+export function useSendFile(onSend: OnSend): (file: File | undefined) => void {
   const t = useExtracted();
 
   return (file) => {
@@ -68,7 +68,7 @@ export function DropList({ onSend, reading }: { onSend: OnSend; reading: boolean
     >
       <UploadIcon aria-hidden="true" className="text-muted-foreground size-6" />
       <span className="text-lg font-semibold">{t("Drop any list")}</span>
-      <FileButton accept={ACCEPT} onChange={(event) => sendFile(takeFiles(event.target)[0])}>
+      <FileButton accept={LIST_FILES} onChange={(event) => sendFile(takeFiles(event.target)[0])}>
         {t("Choose a file")}
       </FileButton>
     </FileDropArea>
@@ -94,7 +94,7 @@ export function PickList({ onSend, reading }: { onSend: OnSend; reading: boolean
         <ListRowTitle>{reading ? t("Reading your list…") : t("Choose a file")}</ListRowTitle>
       </ListRowContent>
       <input
-        accept={ACCEPT}
+        accept={LIST_FILES}
         className="sr-only"
         disabled={reading}
         onChange={(event) => sendFile(takeFiles(event.target)[0])}

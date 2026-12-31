@@ -1,12 +1,12 @@
 "use client";
 
-import { FirstMonth } from "@/components/path/first-month";
+import { PersonHead } from "@/components/people/person-head";
+import { TheirRoad } from "@/components/people/their-road";
 import { MyToday } from "@/components/today/my-today";
 import { readWords } from "@/lib/read-words";
 import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -16,7 +16,7 @@ import { TeamChildPage, TeamPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
 import { FINCH_HOME, LEO, NINA, NOAH } from "./team-people";
 
-type Item = ComponentProps<typeof FirstMonth>["month"]["items"][number];
+type Item = ComponentProps<typeof TheirRoad>["month"]["items"][number];
 type Open = ComponentProps<typeof MyToday>["open"][number];
 
 const FIRST_DAY = new Date("2027-01-04");
@@ -35,6 +35,7 @@ function toItems(planned: readonly Planned[]): Item[] {
     doneOn: null,
     dueOn: FIRST_DAY,
     isRequired: false,
+    picture: null,
     startedOn: null,
     who: null,
     workId: toId(index + 1),
@@ -56,6 +57,7 @@ function toOpen(open: Pick<Open, "id" | "title"> & Partial<Open>): Open {
     lessons: null,
     minutes: null,
     nextLessonId: null,
+    picture: null,
     situationId: null,
     trainingId: null,
     waitsFor: null,
@@ -126,7 +128,7 @@ const LATER = new Date("2027-01-12");
 
 export function NewHire() {
   const t = useExtracted("teamDemo");
-  const name = "Noah";
+  const noah = { id: toId(3), name: NOAH.name };
 
   const items = toItems([
     { dueOn: new Date("2027-01-15"), kind: "meet", title: t("Talk about the week"), who: LEAD },
@@ -151,30 +153,20 @@ export function NewHire() {
       at="team"
       back={t("My team")}
       person={LEO}
-      title={
-        <span className="flex items-center gap-3">
-          <PersonAvatar className="size-7" person={NOAH} />
-          {t("{name}’s first month", { name })}
-        </span>
-      }
+      header={<PersonHead person={noah} />}
     >
-      <FirstMonth
+      <TheirRoad
         company={ADDRESS}
-        firstName={name}
-        me={LEAD.id}
         month={{
-          awayUntil: null,
           buddy: { ...BUDDY, met: 1, until: null },
-          id: toId(3),
-          isAway: false,
+          id: noah.id,
+          isOver: false,
           items,
+          lastDay: new Date("2027-01-29"),
           me: LEAD.id,
-          name: NOAH.name,
-          shown: [{ id: toId(1), title: t("“Where is my order?”") }],
           today: LATER,
-          week: 2,
-          weeks: 4,
         }}
+        person={noah}
       />
     </TeamChildPage>
   );

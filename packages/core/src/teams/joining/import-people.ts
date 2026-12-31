@@ -77,6 +77,43 @@ export async function addPeopleFromList({
   return agreed;
 }
 
+/**
+ * People somebody typed one by one. With nothing to ask about them they're in at once, and otherwise nobody is until
+ * somebody looks at the list.
+ */
+export async function bringPeople({
+  company,
+  people,
+}: {
+  company: string;
+  people: readonly { email: string; name: string }[];
+}): Promise<TeamsAnswer<{ asks: boolean; id: string }>> {
+  const rows = people.map(({ email, name }) => [name, email]);
+
+  const started = await changeTeams(startPeopleList, {
+    company,
+    input: { fileName: null, isWhole: false, sheets: [{ name: null, rows }] },
+  });
+
+  if (started.status !== "ready") {
+    return started;
+  }
+
+  const { id: listId } = started.data;
+  const list = await askTeams(readPeopleList, { company, input: { listId } });
+
+  if (list.status !== "ready") {
+    return list;
+  }
+
+  if (list.data.added.length !== people.length) {
+    return { data: { asks: true, id: listId }, status: "ready" };
+  }
+
+  const added = await addPeopleFromList({ answers: {}, company, left: [], listId });
+  return added.status === "ready" ? { data: { asks: false, id: listId }, status: "ready" } : added;
+}
+
 export async function undoPeopleFromList({ company, listId }: { company: string; listId: string }) {
   const undone = await changeTeams(undoPeopleList, { company, input: { listId } });
 

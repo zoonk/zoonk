@@ -1,43 +1,37 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { DaySheet } from "@/components/given/day-sheet";
+import { useGivenTitle } from "@/components/given/given-title";
+import { useGivenRefusals } from "@/components/given/use-given-refusals";
+import { useStop } from "@/components/given/use-stop";
 import { useChange } from "@/components/use-change";
 import { changeTheirDayAction, takeBackAction } from "@/lib/actions/given-actions";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { DaySheet } from "./day-sheet";
-import { GivenMenu } from "./given-menu";
-import { useGivenRefusals } from "./use-given-refusals";
-import { useStop } from "./use-stop";
-
-type TheirWork = {
-  assignmentId: string;
-  by: "everyone" | "firstMonth" | "name" | "team";
-  canTakeBack: boolean;
-  dueOn: Date | null;
-  id: string;
-  isStarted: boolean;
-};
+import { GivenSheet } from "./given-sheet";
+import { type Work } from "./their-work";
 
 function TakeBackTheirs({
   company,
   name,
   onClose,
   title,
-  work: { id: workId, isStarted },
+  work: { id: workId, state },
 }: {
   company: string;
   name: string;
   onClose: () => void;
   title: string;
-  work: TheirWork;
+  work: Work;
 }) {
   const t = useExtracted();
   const refusals = useGivenRefusals();
   const { change, pending } = useChange();
   const firstName = getFirstName(name);
+  const isStarted = state === "started";
 
   return (
     <ConfirmDialog
@@ -87,70 +81,90 @@ function TakeBackTheirs({
   );
 }
 
-export function TheirGivenMenu({
+function TheirDay({
   company,
-  hasDay,
   name,
+  onClose,
   title,
   today,
   work,
 }: {
   company: string;
-  hasDay: boolean;
   name: string;
+  onClose: () => void;
   title: string;
   today: Date;
-  work: TheirWork;
+  work: Work;
 }) {
   const t = useExtracted();
   const refusals = useGivenRefusals();
-  const stop = useStop({ assignmentId: work.assignmentId, company, title });
   const { change, pending } = useChange();
-  const [open, setOpen] = useState<"day" | "takeBack" | null>(null);
-  const takeBack = work.by === "name" ? () => setOpen("takeBack") : stop.ask;
+
+  return (
+    <DaySheet
+      busy={pending}
+      day={{ dueInDays: null, dueInMonths: null, dueOn: work.dueOn }}
+      note={t({
+        description:
+          "Under a new day for something one person has to do. Whoever else has it keeps their day.",
+        message: "Only {name}’s day changes.",
+        values: { name: getFirstName(name) },
+      })}
+      onClose={onClose}
+      onSave={(when) =>
+        change(
+          () =>
+            changeTheirDayAction(company, {
+              day: when.kind === "day" || when.kind === "week" ? when.day : null,
+              workId: work.id,
+            }),
+          { onReady: onClose, refusals },
+        )
+      }
+      title={title}
+      today={today}
+    />
+  );
+}
+
+/** What can be done about one thing somebody has to do. */
+export function WorkSheet({
+  company,
+  name,
+  onClose,
+  today,
+  work,
+}: {
+  company: string;
+  name: string;
+  onClose: () => void;
+  today: Date;
+  work: Work;
+}) {
+  const title = useGivenTitle()(work);
+  const stop = useStop({ assignmentId: work.assignmentId, company, title });
+  const [step, setStep] = useState<"day" | "rows" | "takeBack">("rows");
+  const askBack = work.by === "name" ? () => setStep("takeBack") : stop.ask;
+  const takeBack = work.canTakeBack ? askBack : undefined;
+  const about = { company, name, onClose, title, work };
+
+  if (step === "day") {
+    return <TheirDay {...about} today={today} />;
+  }
+
+  if (step === "takeBack") {
+    return <TakeBackTheirs {...about} />;
+  }
 
   return (
     <>
-      <GivenMenu
+      <GivenSheet
         busy={stop.pending}
-        onDay={hasDay ? () => setOpen("day") : undefined}
-        onTakeBack={work.canTakeBack ? takeBack : undefined}
+        onClose={onClose}
+        onDay={work.kind === "language" ? undefined : () => setStep("day")}
+        onTakeBack={takeBack}
         title={title}
       />
-      {open === "day" && (
-        <DaySheet
-          busy={pending}
-          day={{ dueInDays: null, dueInMonths: null, dueOn: work.dueOn }}
-          note={t({
-            description:
-              "Under a new day for something one person has to do. Whoever else has it keeps their day.",
-            message: "Only {name}’s day changes.",
-            values: { name: getFirstName(name) },
-          })}
-          onClose={() => setOpen(null)}
-          onSave={(when) =>
-            change(
-              () =>
-                changeTheirDayAction(company, {
-                  day: when.kind === "day" || when.kind === "week" ? when.day : null,
-                  workId: work.id,
-                }),
-              { onReady: () => setOpen(null), refusals },
-            )
-          }
-          title={title}
-          today={today}
-        />
-      )}
-      {open === "takeBack" && (
-        <TakeBackTheirs
-          company={company}
-          name={name}
-          onClose={() => setOpen(null)}
-          title={title}
-          work={work}
-        />
-      )}
       {stop.dialog}
     </>
   );

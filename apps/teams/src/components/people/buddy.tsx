@@ -1,20 +1,16 @@
 "use client";
 
-import { useDayWords } from "@/components/given/day";
-import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { changeBuddyAction } from "@/lib/actions/path-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
-  ListGroup,
   ListRowButton,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -24,17 +20,18 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { UserPlusIcon } from "lucide-react";
+import { HeartHandshakeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { PersonPicker } from "./person-picker";
 
-type Buddy = { id: string; met: number; name: string; until: Date | null };
+export type MonthBuddy = { id: string; met: number; name: string; until: Date | null };
 type Named = { id: string; name: string };
 
 const FOUR_WEEKS = 28;
@@ -69,7 +66,7 @@ function BuddySheet({
   onAnother: () => void;
   onClose: () => void;
   personId: string;
-  picked: Named;
+  picked: Named & { met?: number };
   today: Date;
   until: Date | null;
 }) {
@@ -100,10 +97,15 @@ function BuddySheet({
         <DrawerContent className="flex flex-col gap-6 pt-2">
           <ListRowButton onClick={onAnother}>
             <ListRowLeading>
-              <PersonAvatar person={picked} />
+              <PersonFace isNamed person={picked} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{picked.name}</ListRowTitle>
+              {picked.met ? (
+                <ListRowDescription>
+                  {t("{count, plural, one {met once} other {met # times}}", { count: picked.met })}
+                </ListRowDescription>
+              ) : null}
             </ListRowContent>
           </ListRowButton>
           <Field>
@@ -143,102 +145,74 @@ function BuddySheet({
   );
 }
 
-export function BuddyRow({
-  buddy,
+/** In the menu of somebody new: who helps them settle in, or picks who will. */
+export function useBuddy({
   company,
-  firstName,
-  personId,
-  today,
+  month,
+  person: { id: personId, name },
 }: {
-  buddy: Buddy | null;
   company: string;
-  firstName: string;
-  personId: string;
-  today: Date;
+  month: { buddy: MonthBuddy | null; today: Date } | null;
+  person: Named;
 }) {
   const t = useExtracted();
-  const dayOf = useDayWords(today);
-  const [picked, setPicked] = useState<Named | null>(null);
+  const [picked, setPicked] = useState<(Named & { met?: number }) | null>(null);
   const [isPicking, setIsPicking] = useState(false);
+  const firstName = getFirstName(name);
 
-  return (
-    <>
-      <ListGroup>
-        {buddy ? (
-          <ListRowButton onClick={() => setPicked(buddy)}>
-            <ListRowLeading>
-              <PersonAvatar person={buddy} />
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description:
-                    "{buddy} helps {name}, a new person at work, settle in. Both are first names.",
-                  message: "{buddy} is {name}’s buddy",
-                  values: { buddy: getFirstName(buddy.name), name: firstName },
-                })}
-              </ListRowTitle>
-              {buddy.until && buddy.until >= today && (
-                <ListRowDescription>
-                  {t({
-                    description: "Under a new person's buddy. {day} is a date.",
-                    message: "Until {day}",
-                    values: { day: dayOf(buddy.until) },
-                  })}
-                </ListRowDescription>
-              )}
-            </ListRowContent>
-            {buddy.met > 0 && (
-              <ListRowTrailing>
-                {t("{count, plural, one {met once} other {met # times}}", { count: buddy.met })}
-              </ListRowTrailing>
-            )}
-          </ListRowButton>
-        ) : (
-          <ListRowButton onClick={() => setIsPicking(true)}>
-            <ListRowIcon>
-              <UserPlusIcon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description: "Row that picks who helps a new person at work settle in.",
-                  message: "Pick a buddy for {name}",
-                  values: { name: firstName },
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-          </ListRowButton>
+  if (!month) {
+    return { item: null, sheet: null };
+  }
+
+  const { buddy, today } = month;
+
+  const pickWords = t({
+    description: "Title of a sheet that picks who helps a new person at work settle in.",
+    message: "Pick a buddy for {name}",
+    values: { name: firstName },
+  });
+
+  return {
+    item: (
+      <DropdownMenuItem onClick={() => (buddy ? setPicked(buddy) : setIsPicking(true))}>
+        <HeartHandshakeIcon aria-hidden="true" />
+        {buddy
+          ? t({
+              description:
+                "{buddy} helps {name}, a new person at work, settle in. Both are first names.",
+              message: "{buddy} is {name}’s buddy",
+              values: { buddy: getFirstName(buddy.name), name: firstName },
+            })
+          : pickWords}
+      </DropdownMenuItem>
+    ),
+    sheet: (
+      <>
+        {isPicking && (
+          <PersonPicker
+            busy={false}
+            company={company}
+            onClose={() => setIsPicking(false)}
+            onPick={(person) => {
+              setPicked(person);
+              setIsPicking(false);
+            }}
+            title={pickWords}
+          />
         )}
-      </ListGroup>
-      {isPicking && (
-        <PersonPicker
-          busy={false}
-          company={company}
-          onClose={() => setIsPicking(false)}
-          onPick={(person) => {
-            setPicked(person);
-            setIsPicking(false);
-          }}
-          title={t({
-            description: "Title of a sheet that picks who helps a new person at work settle in.",
-            message: "Pick a buddy for {name}",
-            values: { name: firstName },
-          })}
-        />
-      )}
-      {picked && !isPicking && (
-        <BuddySheet
-          company={company}
-          firstName={firstName}
-          onAnother={() => setIsPicking(true)}
-          onClose={() => setPicked(null)}
-          personId={personId}
-          picked={picked}
-          today={today}
-          until={buddy?.until ?? null}
-        />
-      )}
-    </>
-  );
+        {picked && !isPicking && (
+          <BuddySheet
+            company={company}
+            firstName={firstName}
+            onAnother={() => setIsPicking(true)}
+            onClose={() => setPicked(null)}
+            personId={personId}
+            picked={picked}
+            today={today}
+            until={buddy?.until ?? null}
+          />
+        )}
+      </>
+    ),
+  };
 }

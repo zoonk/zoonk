@@ -8,6 +8,7 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { notThere } from "../access/teams-answer";
 import { isInAMonth, isOnMonthAlone } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
+import { WORKS_THERE } from "../people/_utils/find-by-name";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
@@ -15,6 +16,8 @@ import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures
 import { getProofFile } from "../proof/_utils/proof-file";
 import { findWhatWaits } from "../work/give-missing";
 import { toState, workStateSchema } from "./_utils/work-state";
+
+const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
@@ -141,12 +144,23 @@ export const seePerson = defineTeamsRead({
     ),
     /** Only while it's ahead. */
     firstDay: z.date().nullable(),
-    groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+    groups: z.array(
+      namedSchema.extend({
+        /** Whoever else leads it, besides them and whoever reads. */
+        leads: z.array(namedSchema),
+      }),
+    ),
     hasMonth: z.boolean(),
     id: uuidSchema(),
     isAway: z.boolean(),
     name: z.string(),
-    shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
+    shown: z.array(
+      z.object({
+        id: uuidSchema(),
+        picture: lessonIconSchema.nullable(),
+        title: z.string().nullable(),
+      }),
+    ),
     today: z.date(),
     /** What they get on their first day. */
     waits: z.array(waitSchema),
@@ -161,10 +175,20 @@ export const seePerson = defineTeamsRead({
 
     const earlier = await client.findEarlier(listed);
 
-    const [person, works, shown, proofs, { today }] = await Promise.all([
+    const [person, leads, works, shown, proofs, { today }] = await Promise.all([
       client.query.teamsPeople.findFirst({
         where: { id: personId, leftOn: { isNull: true } },
         with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
+      }),
+      client.query.teamsGroupPeople.findMany({
+        columns: { groupId: true },
+        where: {
+          group: { people: { personId } },
+          leads: true,
+          person: WORKS_THERE,
+          personId: { notIn: [actor.personId, personId] },
+        },
+        with: { person: { columns: { id: true, name: true } } },
       }),
       client.query.teamsWorks.findMany({
         orderBy: (row) => [desc(row.doneOn), asc(row.dueOn), asc(row.id)],
@@ -181,7 +205,7 @@ export const seePerson = defineTeamsRead({
       client.query.teamsShownPractices.findMany({
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { personId, until: { gt: now } },
-        with: { situation: { columns: { title: true } } },
+        with: { situation: { columns: { ...PICTURED_SITUATION, title: true } } },
       }),
       client.query.teamsProofs.findMany({
         orderBy: { doneOn: "desc" },
@@ -203,9 +227,10 @@ export const seePerson = defineTeamsRead({
     const { organizationId } = actor;
     const waits = await readWaits(client, { now, organizationId, person, today });
 
-    const pictureOf = await readPictures(
-      works.flatMap(({ situation, training }) => [training, situation]),
-    );
+    const pictureOf = await readPictures([
+      ...works.flatMap(({ situation, training }) => [training, situation]),
+      ...shown.map(({ situation }) => situation),
+    ]);
 
     // One that ended is still what somebody typed from an old list, so it says until when it was good.
     const kept = proofs.filter(
@@ -223,12 +248,24 @@ export const seePerson = defineTeamsRead({
         validUntil: proof.validUntil,
       })),
       firstDay: person.firstDay && person.firstDay > today ? person.firstDay : null,
-      groups: person.groups.map(({ group }) => group).toSorted(byName),
+      groups: person.groups
+        .map(({ group }) => ({
+          ...group,
+          leads: leads
+            .filter(({ groupId }) => groupId === group.id)
+            .map((lead) => lead.person)
+            .toSorted(byName),
+        }))
+        .toSorted(byName),
       hasMonth: works.some((work) => isInAMonth(work)),
       id: person.id,
       isAway: isAwayOn(today, person),
       name: person.name,
-      shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
+      shown: shown.map(({ id, situation }) => ({
+        id,
+        picture: pictureOf(situation),
+        title: situation?.title ?? null,
+      })),
       today,
       // One they have already is among their works.
       waits: waits.filter(({ id }) => !works.some(({ assignmentId }) => assignmentId === id)),
