@@ -50,6 +50,7 @@ test("someone follows a company and one of its products, and finds both first on
   await expect(page.getByRole("button", { name: `Following ${name}` })).toBeVisible();
 
   await page.getByRole("link", { exact: true, name: "Products" }).click();
+  await page.waitForURL(`**/b/${organization.slug}/products`);
   await page.getByRole("link", { name: product.name }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: product.name })).toBeVisible();

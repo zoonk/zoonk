@@ -77,6 +77,15 @@ async function writeLesson({ context, page, visitSite }: Fixtures): Promise<stri
   return origin;
 }
 
+/** A new lesson can be published once someone played it. */
+async function tryOut(page: Page) {
+  await page.getByRole("button", { name: "Try it" }).click();
+
+  await expect(player(page).getByText(FIRST)).toBeVisible();
+
+  await page.goBack();
+}
+
 test("makes a lesson from three pictures, tries it, and a visitor takes it", async ({
   browser,
   context,
@@ -84,11 +93,7 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
   visitSite,
 }) => {
   const origin = await writeLesson({ context, page, visitSite });
-  await page.getByRole("button", { name: "Try it" }).click();
-
-  await expect(player(page).getByText(FIRST)).toBeVisible();
-
-  await page.goBack();
+  await tryOut(page);
   await page.reload();
   await page.getByRole("button", { name: /Where it leads/u }).click();
   await page.getByRole("button", { name: "Publish" }).click();
@@ -129,6 +134,7 @@ test("never publishes over a picture that didn't get through", async ({
   visitSite,
 }) => {
   await writeLesson({ context, page, visitSite });
+  await tryOut(page);
   const [first] = await takePictures(page);
   const publish = page.getByRole("button", { name: "Publish" });
 
