@@ -85,7 +85,9 @@ export async function resolveScreenList(
   if (scope.kind === "company") {
     problems.push(
       ...companyScreenProblems({ lesson, list, screens }),
-      ...(lesson.page ? pageLessonProblems({ list, page: lesson.page, screens }) : []),
+      ...(lesson.page
+        ? pageLessonProblems({ language: lesson.language, list, steps: screens })
+        : []),
     );
   }
 

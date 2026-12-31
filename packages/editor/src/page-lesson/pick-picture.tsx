@@ -1,9 +1,11 @@
 "use client";
 
+import { BoldWords } from "@zoonk/review/bold-words";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ImagesIcon } from "lucide-react";
+import { CameraIcon, ImagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PICTURE_TYPES, listMedia } from "./read-picture";
@@ -40,6 +42,7 @@ export function PicturePlace({
   className,
   multiple = false,
   onFiles,
+  shot = "",
   title,
 }: {
   busy?: boolean;
@@ -47,8 +50,11 @@ export function PicturePlace({
   className?: string;
   multiple?: boolean;
   onFiles: (files: File[]) => void;
+  /** What to take, for a step nobody has a picture of yet. */
+  shot?: string;
   title: string;
 }) {
+  const t = useExtracted();
   const take = useTakeFiles(onFiles);
   const [isOver, setIsOver] = useState(false);
 
@@ -66,8 +72,25 @@ export function PicturePlace({
       onDrop={() => setIsOver(false)}
       {...fileInputProps(take)}
     >
-      <ImagesIcon aria-hidden="true" className="text-muted-foreground mb-2 size-6" />
-      <span className="text-base font-medium">{title}</span>
+      {shot.trim() ? (
+        <>
+          <CameraIcon aria-hidden="true" className="mb-2 size-7" />
+          <span className="max-w-72 text-base leading-relaxed font-normal text-balance">
+            <BoldWords text={shot} />
+          </span>
+          <span className={cn(buttonVariants({ size: "lg", variant: "outline" }), "mt-3")}>
+            {t({
+              description: "Under what to take a picture of, for a step of a lesson.",
+              message: "Add the picture",
+            })}
+          </span>
+        </>
+      ) : (
+        <>
+          <ImagesIcon aria-hidden="true" className="text-muted-foreground mb-2 size-6" />
+          <span className="text-base font-medium">{title}</span>
+        </>
+      )}
       {children && <span className="text-muted-foreground text-sm font-normal">{children}</span>}
     </FileButton>
   );

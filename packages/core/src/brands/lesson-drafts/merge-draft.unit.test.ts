@@ -115,4 +115,58 @@ describe("two people making one lesson", () => {
       expect(merged.isContested).toBe(true);
     }
   });
+
+  it("joins a colleague's edit into a screen of code, whose marks stay on the lines they were made on", () => {
+    const code: Extract<DraftScreen, { type: "code" }> = {
+      blocks: [
+        {
+          code: "const a = 1;\nsend(a);",
+          id: "0",
+          language: "ts",
+          marked: [{ from: 1, to: 1 }],
+          name: "send.ts",
+          type: "file",
+        },
+        { commands: "node send.ts", id: "1", output: "Sent", type: "terminal" },
+      ],
+      fixes: [],
+      id: first,
+      link: null,
+      text: "Send it.",
+      type: "code",
+      why: "",
+    };
+
+    const [file, terminal] = code.blocks;
+
+    if (file?.type !== "file" || terminal?.type !== "terminal") {
+      throw new Error("Expected a file and a terminal");
+    }
+
+    const longer = {
+      ...file,
+      code: "const b = 0;\nconst a = 1;\nsend(a);",
+      marked: [{ from: 2, to: 2 }],
+    };
+
+    const { draft, theirs } = mergeDraft({
+      mine: {
+        ...was,
+        screens: [
+          { ...code, blocks: [{ ...file, marked: [{ from: 2, to: 2 }] }, terminal], why: "Once." },
+        ],
+      },
+      theirs: {
+        ...was,
+        screens: [{ ...code, blocks: [longer, { ...terminal, output: "Sent 1" }] }],
+      },
+      was: { ...was, screens: [code] },
+    });
+
+    expect(theirs).toStrictEqual([]);
+
+    expect(draft.screens).toStrictEqual([
+      { ...code, blocks: [longer, { ...terminal, output: "Sent 1" }], why: "Once." },
+    ]);
+  });
 });

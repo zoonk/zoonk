@@ -1,25 +1,44 @@
-import { type AcademyCourseKind } from "@zoonk/db/enums";
 import { describe, expect, it } from "vitest";
 import { pageScreenProblems } from "./page-rules";
 
 const image = { alt: "The invoice", prompt: "one" };
 const action = { label: "Send it", url: "https://papertrail.example/new" };
 const text = "Press **Send**.";
+const FILE = '```ts title="send.ts" {2}\nconst a = 1;\nsend(a);\n```';
+const OUTPUT = "```text\nSent\n```";
+const RUN = `\`\`\`bash\nnode send.ts\n\`\`\`\n${OUTPUT}`;
 
-function problemsOf({
+type Sent = { content: object; kind?: "activity" | "check" | "explanation" | "hook" };
+
+const toStep = ({ content, kind = "explanation" }: Sent, index: number) => ({
   content,
-  index = 1,
-  isLast = false,
-  kind = "explanation",
-  page = "howTo",
-}: {
-  content: object;
-  index?: number;
-  isLast?: boolean;
-  kind?: "check" | "explanation" | "hook";
-  page?: AcademyCourseKind;
-}) {
-  return pageScreenProblems({ content, kind }, { index, isLast, page, path: "screens[1]" });
+  id: `step-${String(index)}`,
+  kind,
+  mediaAssetId: "image" in content ? "picture" : null,
+  optionPictures: [
+    { mediaAssetId: "one", optionId: "a" },
+    { mediaAssetId: "two", optionId: "b" },
+  ],
+  originId: null,
+});
+
+const shown: Sent = { content: { image, text } };
+
+/** Second of three screens, unless it's said to be first or last. */
+function problemsOf(screen: Sent, place: "first" | "last" | "middle" = "middle") {
+  const places = {
+    first: [screen, shown, shown],
+    last: [shown, shown, screen],
+    middle: [shown, screen, shown],
+  };
+
+  const steps = places[place].map((one, index) => toStep(one, index));
+
+  return pageScreenProblems({
+    language: "en",
+    stepId: `step-${String(places[place].indexOf(screen))}`,
+    steps,
+  });
 }
 
 const guess = {
@@ -37,31 +56,109 @@ const pictured = {
   options: guess.options.map((option) => ({ ...option, picture: { ...image, alt: "A list" } })),
 };
 
+const sort = {
+  check: { explanation: "The first is a slip.", kind: "interaction" },
+  fields: {
+    groups: ["wait", "call"].map((id) => ({ id, label: id, rule: id })),
+    items: ["wait", "call", "wait", "call"].map((groupId, index) => ({
+      groupId,
+      id: String(index),
+      text: `Case ${String(index)}`,
+      why: "It's late.",
+    })),
+  },
+  prompt: "What does each late invoice need?",
+  template: "categorize",
+};
+
 describe(pageScreenProblems, () => {
   it.each([
     [
       "a step with a picture",
       { content: { image, ring: { height: 0.1, width: 0.1, x: 0, y: 0 }, text } },
+      "middle",
     ],
-    ["the button on the last one", { content: { action, image, text }, isLast: true }],
-    ["a guess that opens a why", { content: guess, index: 0, kind: "hook", page: "why" }],
-    ["two pictures to tell apart", { content: pictured, kind: "hook" }],
-    ["bold marks past the limit", { content: { image, text: `**${"a".repeat(120)}**` } }],
-  ] as const)("takes %s", (_name, screen) => {
-    expect(problemsOf(screen)).toStrictEqual([]);
+    ["the button on the last one", { content: { action, image, text } }, "last"],
+    ["an end with no button", shown, "last"],
+    ["a place to open on the way", { content: { action, image, text } }, "middle"],
+    ["a guess", { content: guess, kind: "hook" }, "middle"],
+    ["two pictures to tell apart", { content: pictured, kind: "hook" }, "first"],
+    ["bold marks past the limit", { content: { image, text: `**${"a".repeat(120)}**` } }, "middle"],
+    [
+      "what a terminal prints, first",
+      { content: { text: `Your tests ran.\n\n${OUTPUT}` } },
+      "first",
+    ],
+    [
+      "a file, what may go wrong and why",
+      {
+        content: {
+          text: `Send it.\n\n${FILE}\n\n| It says | Do this |\n| - | - |\n| \`401\` | Log in |\n\nOnce is enough.`,
+        },
+      },
+      "middle",
+    ],
+    ["cases to sort", { content: sort, kind: "activity" }, "middle"],
+    ["an end in a terminal", { content: { text: `Run it.\n\n${RUN}` } }, "last"],
+  ] as const)("takes %s", (_name, screen, place) => {
+    expect(problemsOf(screen, place)).toStrictEqual([]);
   });
 
   it.each([
-    ["a question about what it said", { content: {}, kind: "check" }, "never tests anyone"],
-    ["words alone", { content: { text } }, "attachment: { id, alt }"],
-    ["a title", { content: { image, text, title: "Send it" } }, "Leave the title out"],
-    ["a long line", { content: { image, text: "a".repeat(121) } }, "121 characters"],
-    ["a button in the middle", { content: { action, image, text } }, "only the last screen"],
-    ["an end that leads nowhere", { content: { image, text }, isLast: true }, "opens your product"],
     [
-      "a guess in the middle of a why",
-      { content: guess, kind: "hook", page: "why" },
-      "first screen",
+      "a question about what it said",
+      { content: {}, kind: "check" },
+      "middle",
+      "never tests anyone",
+    ],
+    ["words alone", { content: { text } }, "middle", "attachment: { id, alt }"],
+    [
+      "a title",
+      { content: { image, text, title: "Send it" } },
+      "middle",
+      "content.title: leave it out",
+    ],
+    [
+      "a long line",
+      { content: { image, text: "a".repeat(121) } },
+      "middle",
+      "content.text: too long",
+    ],
+    ["a list under a picture", { content: { image, text: "- One\n- Two" } }, "middle", "one line"],
+    [
+      "too few cases to sort",
+      {
+        content: { ...sort, fields: { ...sort.fields, items: sort.fields.items.slice(0, 3) } },
+        kind: "activity",
+      },
+      "middle",
+      "content.cases: use 4 to 6 cases",
+    ],
+    ["a guess with nothing after it", { content: guess, kind: "hook" }, "last", "end on a picture"],
+    [
+      "a command before its file",
+      { content: { text: `Run it.\n\n${RUN}` } },
+      "first",
+      "what it prints",
+    ],
+    [
+      "words between two blocks",
+      { content: { text: `A\n\n${FILE}\n\nB\n\n${RUN}` } },
+      "middle",
+      "between the blocks",
+    ],
+    ["code under a picture", { content: { image, text: `A\n\n${FILE}` } }, "middle", "its own"],
+    [
+      "three pictures to tell apart",
+      {
+        content: {
+          ...pictured,
+          options: [...pictured.options, { ...pictured.options[1], id: "c" }],
+        },
+        kind: "hook",
+      },
+      "middle",
+      "content.options: use 2 real pictures",
     ],
     [
       "a ring its frame cuts off",
@@ -73,10 +170,10 @@ describe(pageScreenProblems, () => {
           text,
         },
       },
+      "middle",
       "Widen the frame",
     ],
-    ["a guess in words in a how-to", { content: guess, index: 0, kind: "hook" }, "2 real pictures"],
-  ] as const)("refuses %s, saying what to do", (_name, screen, says) => {
-    expect(problemsOf(screen).join(" ")).toContain(says);
+  ] as const)("refuses %s, saying what to do", (_name, screen, place, says) => {
+    expect(problemsOf(screen, place).join(" ")).toContain(says);
   });
 });

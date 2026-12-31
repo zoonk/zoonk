@@ -3,9 +3,11 @@ import {
   type ReviewLine,
   type ScreenPicture,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { findCodeFences } from "@zoonk/utils/code-fence";
 import { CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
 import { ChangedText } from "./changed-text";
 import { Labeled, Note } from "./labeled";
@@ -69,9 +71,22 @@ function PickLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
   );
 }
 
+/** Code reads as code, not as marks around words, until some of it changes. */
+function readsAsCode({ after, before }: ReviewLine): boolean {
+  return (
+    after !== null &&
+    (before === null || before === after) &&
+    findCodeFences(after.split("\n")).length > 0
+  );
+}
+
 export function ScreenLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
   if (line.role === "answer" || line.role === "step") {
     return <PickLine line={line} words={words} />;
+  }
+
+  if (line.after !== null && readsAsCode(line)) {
+    return <RichTextBlocks className="w-full" text={line.after} />;
   }
 
   return line.role === "title" ? (

@@ -214,20 +214,37 @@ export function parseRichBlocks(text: string): RichBlock[] {
   return readBlocks(text.split(/\r?\n/u), 0);
 }
 
-const isFigure = ({ kind }: RichBlock) => kind === "code" || kind === "table";
+/** The line after the code and tables that start on this one, one right after the other. */
+function findFiguresEnd(lines: readonly string[], index: number): number {
+  const next = lines.findIndex((line, at) => at >= index && line.trim() !== "");
+  const read = next === -1 ? null : readBlockAt(lines, next);
+  return read ? findFiguresEnd(lines, read.end) : index;
+}
 
 /**
- * A text that ends in code or tables, as its words and what they're about, for a wide screen to set
- * side by side. Null for any other text.
+ * A text with one run of code and tables, as what they are and the words before and after them, for
+ * a wide screen to set side by side. Null for any other text.
  */
-export function splitAtFigures(text: string): { figures: string; words: string } | null {
+export function splitAtFigures(
+  text: string,
+): { after: string; figures: string; words: string } | null {
   const lines = text.split(/\r?\n/u);
   const start = lines.findIndex((_, index) => readBlockAt(lines, index) !== null);
-  const words = lines.slice(0, Math.max(start, 0)).join("\n").trim();
-  const figures = lines.slice(start).join("\n");
 
-  return words && parseRichBlocks(figures).every((block) => isFigure(block))
-    ? { figures, words }
+  if (start === -1) {
+    return null;
+  }
+
+  const end = findFiguresEnd(lines, start);
+  const words = lines.slice(0, start).join("\n").trim();
+  const after = lines.slice(end).join("\n").trim();
+
+  const isSplitAgain = parseRichBlocks(after).some(
+    ({ kind }) => kind === "code" || kind === "table",
+  );
+
+  return words && !isSplitAgain
+    ? { after, figures: lines.slice(start, end).join("\n"), words }
     : null;
 }
 

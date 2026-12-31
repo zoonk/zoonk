@@ -17,21 +17,24 @@ const MIN_GUESSES = 2;
 
 export type DraftProblem = {
   code:
-    | "addPicture"
-    | "endOnPicture"
+    | "addScreen"
+    | "answerNext"
+    | "caseCount"
+    | "commandFirst"
+    | "emptyGroup"
+    | "endOnProduct"
     | "fillIn"
     | "notAddress"
     | "notNumber"
     | "oneRight"
     | "oneUnit"
-    | "onlyFirst"
-    | "openOnPicture"
+    | "openOnResult"
     | "pickCover"
     | "pickPicture"
     | "tooLong"
+    | "tooManyGuesses"
     | "tooManyScreens"
-    | "tooManyWithoutPicture"
-    | "wrongKind";
+    | "twoButtons";
   field: string;
   /** Null for what the lesson itself lacks. */
   screenId: string | null;
@@ -65,15 +68,19 @@ function guessProblems({
   options,
   question,
   reveal,
-}: Pick<ScreenOf<"try">, "options" | "question" | "reveal">): Found[] {
+  type,
+}: Pick<ScreenOf<"try">, "options" | "question" | "reveal"> & { type: "try" | "which" }): Found[] {
+  const isRightCount =
+    type === "which"
+      ? options.length === PAGE_LESSON_LIMITS.whichPictures
+      : options.length >= MIN_GUESSES && options.length <= MAX_GUESSES;
+
   return [
     ...wordsProblem("question", question, PAGE_LESSON_LIMITS.line),
     ...options.flatMap(({ id, text }) =>
       wordsProblem(`options.${id}.text`, text, PAGE_LESSON_LIMITS.optionWords),
     ),
-    ...(options.length < MIN_GUESSES || options.length > MAX_GUESSES
-      ? [{ code: "fillIn" as const, field: "options" }]
-      : []),
+    ...(isRightCount ? [] : [{ code: "fillIn" as const, field: "options" }]),
     ...(options.filter(({ isCorrect }) => isCorrect).length === 1
       ? []
       : [{ code: "oneRight" as const, field: "options" }]),
@@ -114,21 +121,20 @@ const linkProblems = (link: ScreenOf<"picture">["link"]): Found[] =>
       ]
     : [];
 
-const countLines = (code: string) => code.split("\n").length;
+const countLines = (code: string) => code.trim().split("\n").length;
 
 function codeProblems({ blocks, fixes, text, why }: ScreenOf<"code">): Found[] {
-  const isEmpty = (block: (typeof blocks)[number]) =>
-    (block.type === "file" ? block.code : block.commands + block.output).trim() === "";
-
   return [
     ...wordsProblem("text", text, PAGE_LESSON_LIMITS.line),
     ...(blocks.length === 0 ? [{ code: "fillIn" as const, field: "blocks" }] : []),
     ...blocks.flatMap((block): Found[] => {
-      if (isEmpty(block)) {
+      const code = block.type === "file" ? block.code : `${block.commands}\n${block.output}`;
+
+      if (code.trim() === "") {
         return [{ code: "fillIn", field: `blocks.${block.id}` }];
       }
 
-      return block.type === "file" && countLines(block.code) > PAGE_LESSON_LIMITS.codeLines
+      return countLines(code) > PAGE_LESSON_LIMITS.codeLines
         ? [{ code: "tooLong", field: `blocks.${block.id}` }]
         : [];
     }),
@@ -140,6 +146,32 @@ function codeProblems({ blocks, fixes, text, why }: ScreenOf<"code">): Found[] {
       ...wordsProblem(`fixes.${id}.fix`, fix, PAGE_LESSON_LIMITS.line),
     ]),
     ...(why.trim() === "" ? [] : wordsProblem("why", why, PAGE_LESSON_LIMITS.why)),
+  ];
+}
+
+function sortProblems({ cases, groups, question, reveal }: ScreenOf<"sort">): Found[] {
+  const { cases: mostCases, groups: mostGroups, minCases, minGroups } = PAGE_LESSON_LIMITS;
+  const isIn = (id: string) => cases.some(({ groupId }) => groupId === id);
+  const isSomewhere = (groupId: string) => groups.some(({ id }) => id === groupId);
+
+  return [
+    ...wordsProblem("question", question, PAGE_LESSON_LIMITS.line),
+    ...groups.flatMap(({ id, name }): Found[] => [
+      ...wordsProblem(`groups.${id}.name`, name, MAX_NAME),
+      ...(isIn(id) ? [] : [{ code: "emptyGroup" as const, field: `groups.${id}` }]),
+    ]),
+    ...(groups.length < minGroups || groups.length > mostGroups
+      ? [{ code: "fillIn" as const, field: "groups" }]
+      : []),
+    ...cases.flatMap(({ groupId, id, text, why }): Found[] => [
+      ...wordsProblem(`cases.${id}.text`, text, PAGE_LESSON_LIMITS.optionWords),
+      ...wordsProblem(`cases.${id}.why`, why, PAGE_LESSON_LIMITS.line),
+      ...(isSomewhere(groupId) ? [] : [{ code: "fillIn" as const, field: `cases.${id}.groupId` }]),
+    ]),
+    ...(cases.length < minCases || cases.length > mostCases
+      ? [{ code: "caseCount" as const, field: "cases" }]
+      : []),
+    ...wordsProblem("reveal", reveal, PAGE_LESSON_LIMITS.line),
   ];
 }
 
@@ -164,6 +196,8 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
           : []),
         ...wayProblems("ours", screen.ours),
       ];
+    case "sort":
+      return sortProblems(screen);
     case "try":
       return guessProblems(screen);
     case "which":
@@ -178,57 +212,101 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
   }
 }
 
-function placeProblems({ kind, screens }: LessonDraft, index: number): Found[] {
-  const type = screens[index]?.type;
-  const isOnlyWhy = type === "bars" || type === "compare" || type === "try";
+const isGuess = ({ type }: DraftScreen) => type === "try" || type === "which";
+
+/** A sort asks as much of someone as every guess a lesson may have. */
+const countGuesses = (screens: LessonScreens) =>
+  screens.filter((screen) => isGuess(screen)).length +
+  screens.filter(({ type }) => type === "sort").length * PAGE_LESSON_LIMITS.guesses;
+
+/** The first screen shows what they'll have, never a command that can't give it yet. */
+function firstProblem(first: DraftScreen): Found[] {
+  if (first.type === "picture" || isGuess(first)) {
+    return [];
+  }
+
+  const blocks = first.type === "code" ? first.blocks : [];
+
+  if (blocks.length === 0 || blocks.some(({ type }) => type === "file")) {
+    return [{ code: "openOnResult", field: "screen" }];
+  }
+
+  return blocks.some((block) => block.type === "terminal" && block.commands.trim())
+    ? [{ code: "commandFirst", field: "screen" }]
+    : [];
+}
+
+function placeProblems(
+  screen: DraftScreen,
+  { hasButton, index, screens }: { hasButton: boolean; index: number; screens: LessonScreens },
+): Found[] {
+  const next = screens[index + 1];
+  const isProduct = screen.type === "picture" || screen.type === "code";
 
   return [
-    ...((kind === "howTo" && isOnlyWhy) || (kind === "why" && type === "which")
-      ? [{ code: "wrongKind" as const, field: "screen" }]
+    ...(index === 0 ? firstProblem(screen) : []),
+    ...(!next && !isProduct ? [{ code: "endOnProduct" as const, field: "screen" }] : []),
+    ...(screen.type === "try" && next && (isGuess(next) || next.type === "sort")
+      ? [{ code: "answerNext" as const, field: "screen" }]
       : []),
-    ...(index === 0 && (type === "bars" || type === "compare")
-      ? [{ code: "openOnPicture" as const, field: "screen" }]
-      : []),
-    ...(type === "try" && index > 0 ? [{ code: "onlyFirst" as const, field: "screen" }] : []),
-    ...(index === screens.length - 1 && type !== "picture" && type !== "code"
-      ? [{ code: "endOnPicture" as const, field: "screen" }]
+    ...(!next && isProduct && screen.link && hasButton
+      ? [{ code: "twoButtons" as const, field: "link" }]
       : []),
   ];
 }
 
-const showsProduct = ({ type }: DraftScreen) =>
-  type === "picture" || type === "code" || type === "which";
-
-function lessonProblems({ action, cover, productId, screens, title }: LessonDraft): Found[] {
-  const without = screens.filter((screen) => !showsProduct(screen)).length;
-
+function listProblems(screens: LessonScreens): Found[] {
   return [
-    ...wordsProblem("title", title, PAGE_LESSON_LIMITS.title),
-    ...(cover ? [] : [{ code: "pickCover" as const, field: "cover" }]),
-    ...(productId ? [] : [{ code: "fillIn" as const, field: "productId" }]),
     ...(screens.length < PAGE_LESSON_LIMITS.minScreens
-      ? [{ code: "addPicture" as const, field: "screens" }]
+      ? [{ code: "addScreen" as const, field: "screens" }]
       : []),
     ...(screens.length > MAX_COMPANY_SCREENS
       ? [{ code: "tooManyScreens" as const, field: "screens" }]
       : []),
-    ...(without > PAGE_LESSON_LIMITS.screensWithoutPicture
-      ? [{ code: "tooManyWithoutPicture" as const, field: "screens" }]
+    ...(countGuesses(screens) > PAGE_LESSON_LIMITS.guesses
+      ? [{ code: "tooManyGuesses" as const, field: "screens" }]
       : []),
-    ...wordsProblem("action.label", action.label, PAGE_LESSON_LIMITS.buttonWords),
-    ...(toActionUrl(action.url) ? [] : [{ code: "notAddress" as const, field: "action.url" }]),
   ];
 }
 
-/** What keeps a draft from its page, in the order someone meets it: each screen's, then the lesson's. */
-export function findDraftProblems(draft: LessonDraft): DraftProblem[] {
+const actionProblems = ({ label, url }: LessonDraft["action"]): Found[] => [
+  ...wordsProblem("action.label", label, PAGE_LESSON_LIMITS.buttonWords),
+  ...(toActionUrl(url) ? [] : [{ code: "notAddress" as const, field: "action.url" }]),
+];
+
+type LessonScreens = LessonDraft["screens"];
+
+/** What keeps a page's lesson from being one, whoever made it: each screen's, then the lesson's. */
+export function findLessonProblems({
+  action,
+  language,
+  screens,
+}: Pick<LessonDraft, "action" | "language" | "screens">): DraftProblem[] {
+  const hasButton = `${action.label}${action.url}`.trim() !== "";
+
   return [
-    ...draft.screens.flatMap((screen, index) =>
-      [...screenProblems(screen, draft.language), ...placeProblems(draft, index)].map((found) => ({
-        ...found,
-        screenId: screen.id,
-      })),
+    ...screens.flatMap((screen, index) =>
+      [
+        ...screenProblems(screen, language),
+        ...placeProblems(screen, { hasButton, index, screens }),
+      ].map((found) => ({ ...found, screenId: screen.id })),
     ),
-    ...lessonProblems(draft).map((found) => ({ ...found, screenId: null })),
+    ...[...listProblems(screens), ...(hasButton ? actionProblems(action) : [])].map((found) => ({
+      ...found,
+      screenId: null,
+    })),
   ];
+}
+
+/** What keeps a draft from its page, in the order someone meets it. */
+export function findDraftProblems(draft: LessonDraft): DraftProblem[] {
+  const { cover, productId, title } = draft;
+
+  const about: Found[] = [
+    ...wordsProblem("title", title, PAGE_LESSON_LIMITS.title),
+    ...(cover ? [] : [{ code: "pickCover" as const, field: "cover" }]),
+    ...(productId ? [] : [{ code: "fillIn" as const, field: "productId" }]),
+  ];
+
+  return [...findLessonProblems(draft), ...about.map((found) => ({ ...found, screenId: null }))];
 }

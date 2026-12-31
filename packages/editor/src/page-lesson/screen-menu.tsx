@@ -23,6 +23,7 @@ import {
   ArrowRightIcon,
   EarIcon,
   EllipsisIcon,
+  LinkIcon,
   ReplaceIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -80,6 +81,7 @@ export function ScreenMenu({
   onAlt,
   onEarlier,
   onLater,
+  onLink,
   onRemove,
   onReplace,
   screen,
@@ -88,6 +90,8 @@ export function ScreenMenu({
   onAlt: (alt: string) => void;
   onEarlier?: () => void;
   onLater?: () => void;
+  /** Nothing for a screen that has no button of its own. */
+  onLink?: () => void;
   onRemove: () => void;
   onReplace: (files: File[]) => void;
   screen: DraftScreen;
@@ -117,6 +121,18 @@ export function ScreenMenu({
               <DropdownMenuItem aria-haspopup="dialog" onClick={() => setIsDescribing(true)}>
                 <EarIcon aria-hidden="true" />
                 {t("For people who can’t see it")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {onLink && (
+            <>
+              <DropdownMenuItem aria-haspopup="dialog" onClick={onLink}>
+                <LinkIcon aria-hidden="true" />
+                {t({
+                  description: "A button on a lesson's screen that opens a page elsewhere.",
+                  message: "Link",
+                })}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>

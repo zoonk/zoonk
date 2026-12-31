@@ -1,6 +1,10 @@
 import { type LineRange, findCodeFences, isProgramOutput } from "@zoonk/utils/code-fence";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
-import { type MarkdownTable, readMarkdownTable } from "@zoonk/utils/markdown-table";
+import {
+  type MarkdownTable,
+  findMarkdownTables,
+  readMarkdownTable,
+} from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
 import { type CodeBlock, type ScreenOf } from "./draft-contract";
 
@@ -54,11 +58,9 @@ function writeBlock(block: CodeBlock): string[] {
       ].filter((part) => part !== "");
 }
 
-const toCell = (text: string) =>
-  text
-    .trim()
-    .replaceAll(/\s+/gu, " ")
-    .replaceAll("|", String.raw`\|`);
+export const toLine = (text: string) => text.trim().replaceAll(/\s+/gu, " ");
+
+const toCell = (text: string) => toLine(text).replaceAll("|", String.raw`\|`);
 
 function writeFixes(fixes: CodeParts["fixes"], language: string): string {
   const [says, fix] = FIX_WORDS[isValidLocale(language) ? language : "en"];
@@ -71,10 +73,10 @@ function writeFixes(fixes: CodeParts["fixes"], language: string): string {
 /** What to notice, the code or the terminal, what else may come out, and why: one text to play. */
 export function writeCodeText({ blocks, fixes, text, why }: CodeParts, language: string): string {
   return [
-    text.trim(),
+    toLine(text),
     ...blocks.flatMap((block) => writeBlock(block)),
     fixes.length > 0 && writeFixes(fixes, language),
-    why.trim(),
+    toLine(why),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -131,9 +133,26 @@ export function readCodeText(text: string): CodeParts | null {
     blocks: readBlocks(fences),
     fixes: table ? readFixes(table.table) : [],
     text: lines.slice(0, first.start).join("\n").trim(),
-    why: rest
-      .slice(table?.end ?? 0)
-      .join("\n")
-      .trim(),
+    why: [...rest.slice(0, Math.max(at, 0)), ...rest.slice(table?.end ?? 0)].join("\n").trim(),
   };
+}
+
+const FIX_CELLS = 2;
+
+/** Whether everything a text says has a place among those parts: words between blocks don't. */
+export function hasOnlyCodeParts(text: string): boolean {
+  const parts = readCodeText(text);
+  const lines = text.split(/\r?\n/u);
+  const fences = findCodeFences(lines);
+
+  const isSplit = fences.some(({ start }, index) =>
+    lines.slice(fences[index - 1]?.end ?? start, start).some((line) => line.trim()),
+  );
+
+  return (
+    parts !== null &&
+    !isSplit &&
+    ![parts.text, parts.why].some((words) => words.includes("\n")) &&
+    findMarkdownTables(text).every(({ header }) => header.length === FIX_CELLS)
+  );
 }

@@ -7,7 +7,7 @@ import { writeBarValue } from "./bar-value";
 import { readCodeText } from "./code-text";
 import { type DraftScreen, type LessonDraft } from "./draft-contract";
 
-type LiveStep = Pick<Step, "content" | "id" | "kind" | "mediaAssetId" | "originId"> & {
+export type LiveStep = Pick<Step, "content" | "id" | "kind" | "mediaAssetId" | "originId"> & {
   optionPictures: readonly { mediaAssetId: string; optionId: string }[];
 };
 
@@ -43,6 +43,25 @@ function readGuess(step: LiveStep, id: string): DraftScreen | null {
       text,
     })),
     type: "which",
+  };
+}
+
+function readSort(step: LiveStep, id: string): DraftScreen | null {
+  const { data } = safeParseStepContent("activity", step.content);
+
+  if (data?.template !== "categorize" || data.check.kind !== "interaction") {
+    return null;
+  }
+
+  const { groups, items } = data.fields;
+
+  return {
+    cases: items,
+    groups: groups.map(({ id: key, label }) => ({ id: key, name: label })),
+    id,
+    question: data.prompt,
+    reveal: data.check.explanation,
+    type: "sort",
   };
 }
 
@@ -113,20 +132,19 @@ function readScreen(step: LiveStep, language: string): DraftScreen | null {
     return readGuess(step, id);
   }
 
+  if (step.kind === "activity") {
+    return readSort(step, id);
+  }
+
   return step.kind === "explanation" ? readExplanation(step, id, language) : null;
 }
 
-/**
- * A lesson on the page as someone changes it. Null when it holds something its editor has no place
- * for, such as a lesson from before pages were made of pictures.
- */
-export function toDraft({
-  steps,
-  ...lesson
-}: Pick<LessonDraft, "cover" | "kind" | "language" | "productId" | "title"> & {
-  steps: readonly LiveStep[];
-}): LessonDraft | null {
-  const screens = steps.map((step) => readScreen(step, lesson.language));
+/** The screens of a lesson and what it leads to. Null when one holds something a draft has no place for. */
+export function readLessonSteps(
+  steps: readonly LiveStep[],
+  language: string,
+): Pick<LessonDraft, "action" | "screens"> | null {
+  const screens = steps.map((step) => readScreen(step, language));
 
   if (!screens.every((screen) => screen !== null)) {
     return null;
@@ -137,11 +155,23 @@ export function toDraft({
   const link = last && "link" in last ? last.link : null;
 
   return {
-    ...lesson,
     action: link ?? { label: "", url: "" },
-    problemId: null,
     screens: screens.map((screen) =>
       screen === last && "link" in screen ? { ...screen, link: null } : screen,
     ),
   };
+}
+
+/**
+ * A lesson on the page as someone changes it. Null for one its editor has no place for, such as a
+ * lesson from before pages were made of pictures.
+ */
+export function toDraft({
+  steps,
+  ...lesson
+}: Pick<LessonDraft, "cover" | "kind" | "language" | "productId" | "title"> & {
+  steps: readonly LiveStep[];
+}): LessonDraft | null {
+  const read = readLessonSteps(steps, lesson.language);
+  return read && { ...lesson, ...read, problemId: null };
 }

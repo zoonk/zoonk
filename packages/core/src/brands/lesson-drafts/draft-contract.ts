@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
+import { MAX_COMPANY_SCREENS } from "../lessons/contract";
 import { coverChoiceSchema } from "../lessons/cover-icons";
 
 export const MAX_ADDRESS = 2000;
@@ -14,14 +15,14 @@ export const MAX_GUESSES = 4;
 export const MAX_OTHER_WAYS = 3;
 
 /** How many screens people take before they start leaving. */
-export const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
+const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
 
 /** Far past any lesson's, so typing is never refused; `findDraftProblems` says what's too long. */
 const MOST_TEXT = 2000;
-const MOST_CODE = 40_000;
+export const MOST_CODE = 40_000;
 const MOST_LINE = 5000;
 const MOST_SCREENS = 40;
-const MOST_ROWS = 20;
+export const MOST_ROWS = 20;
 
 const text = z.string().max(MOST_TEXT);
 const code = z.string().max(MOST_CODE);
@@ -121,6 +122,14 @@ const whichScreenSchema = z.strictObject({
   type: z.literal("which"),
 });
 
+/** Cases someone puts where they go, one at a time. Its groups and cases keep the order they're in here. */
+const sortScreenSchema = z.strictObject({
+  cases: z.array(z.strictObject({ groupId: rowId, id: rowId, text, why: text })).max(MOST_ROWS),
+  groups: z.array(z.strictObject({ id: rowId, name: text })).max(MOST_ROWS),
+  ...guessFields,
+  type: z.literal("sort"),
+});
+
 const draftScreenSchema = z.discriminatedUnion("type", [
   pictureScreenSchema,
   codeScreenSchema,
@@ -128,6 +137,7 @@ const draftScreenSchema = z.discriminatedUnion("type", [
   compareScreenSchema,
   tryScreenSchema,
   whichScreenSchema,
+  sortScreenSchema,
 ]);
 
 export const lessonDraftSchema = z.strictObject({
@@ -166,6 +176,7 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
       case "bars":
       case "code":
       case "compare":
+      case "sort":
       case "try":
         return [];
       default:
@@ -174,6 +185,24 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
   });
 
   return [...new Set(ids.filter((id) => id !== null))];
+}
+
+/** Someone who builds with a product stays for every file and command, as long as a lesson may be. */
+export function getGoodLength({ kind, screens }: Pick<LessonDraft, "kind" | "screens">): number {
+  return screens.some(({ type }) => type === "code") ? MAX_COMPANY_SCREENS : GOOD_LENGTH[kind];
+}
+
+/** How many pictures its steps still wait for. */
+export function countShots({ screens }: Pick<LessonDraft, "screens">): number {
+  return screens.reduce((count, screen) => {
+    if (screen.type === "picture") {
+      return count + (screen.pictureId ? 0 : 1);
+    }
+
+    return screen.type === "which"
+      ? count + screen.options.filter(({ pictureId }) => !pictureId).length
+      : count;
+  }, 0);
 }
 
 export const saveLessonDraftSchema = z.strictObject({

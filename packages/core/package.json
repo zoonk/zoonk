@@ -132,6 +132,7 @@
     "./brands/following/list-followed-brands": "./src/brands/following/list-followed-brands.ts",
     "./brands/lesson-drafts/action-address": "./src/brands/lesson-drafts/action-address.ts",
     "./brands/lesson-drafts/bar-value": "./src/brands/lesson-drafts/bar-value.ts",
+    "./brands/lesson-drafts/code-text": "./src/brands/lesson-drafts/code-text.ts",
     "./brands/lesson-drafts/draft-contract": "./src/brands/lesson-drafts/draft-contract.ts",
     "./brands/lesson-drafts/draft-problems": "./src/brands/lesson-drafts/draft-problems.ts",
     "./brands/lesson-drafts/drop-lesson-draft": "./src/brands/lesson-drafts/drop-lesson-draft.ts",

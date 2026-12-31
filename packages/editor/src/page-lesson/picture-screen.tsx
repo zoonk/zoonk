@@ -138,7 +138,11 @@ export function PictureScreen({
             <Spinner aria-hidden="true" />
           </div>
         ) : (
-          <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
+          <PicturePlace
+            onFiles={onFiles}
+            shot={screen.shot}
+            title={t("Add a photo, screenshot or clip")}
+          />
         )}
         {refused && (
           <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />
