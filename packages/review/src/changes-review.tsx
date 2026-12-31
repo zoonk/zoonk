@@ -129,13 +129,14 @@ function Drawing({
 
 /** One change as the people who read it will see it, with what goes struck out and what's new marked. */
 function ChangeReview({
-  change: { items, media, newMedia, title, unit },
+  change: { items, media, newMedia, status, title, unit },
   words,
 }: {
   change: ReviewedChange;
   words: ReviewWords;
 }) {
-  const heading = title ?? words.units[unit];
+  const isLook = items.length > 0 && items.every((item) => item.kind === "look");
+  const heading = title ?? (isLook ? words.look.title : words.units[unit]);
   const lesson = readNewLesson(items);
   const told = items.filter((item) => !lesson.some((entry) => entry === item));
 
@@ -153,8 +154,13 @@ function ChangeReview({
         </h2>
       )}
       {told.map((item, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
-        <ChangeItem item={item} key={index} words={words} />
+        <ChangeItem
+          isDecided={status !== "approved" && status !== "proposed"}
+          item={item}
+          // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
+          key={index}
+          words={words}
+        />
       ))}
       {lesson.length > 0 && <NewLesson items={lesson} words={words} />}
       <Drawing change={{ media, newMedia }} words={words} />

@@ -1,17 +1,13 @@
 import "server-only";
 import { put } from "@vercel/blob";
-import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
+import { type BrandFont, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { digestFile } from "../attachments/_utils/digest-file";
+import { withTeamLocked } from "../team/lock-team";
 import { toCompanyFont } from "./company-fonts";
 import { type CompanyFont } from "./draw-look";
-import {
-  FONT_TYPES,
-  type FontFile,
-  MOST_FONT_BYTES,
-  MOST_FONT_FILES,
-  fontFilesSchema,
-} from "./look-contract";
+import { MOST_FONT_BYTES, MOST_FONT_FILES } from "./font-limits";
+import { FONT_TYPES, type FontFile, fontFilesSchema } from "./look-contract";
 import { type ReadFont, readFontFile } from "./read-font-file";
 
 const REGULAR = 400;
@@ -24,17 +20,37 @@ export type SentFont = {
     letters?: FontFile["letters"];
     weights?: FontFile["weights"];
   }[];
-  /** What to call it. Its own name when it's left out. */
-  name?: string;
+  name: string;
 };
 
-export type FontProblem = "tooBig" | "tooMany" | "unreadable";
+/** `file` is its place among those sent. */
+type FontFileProblem = { file: number; problem: "tooBig" | "unreadable" };
+
+export type FontRefusal =
+  | { problems: FontFileProblem[]; status: "refused" }
+  | { status: "tooMany" };
 
 type OpenedFile = SentFont["files"][number] & { digest: string; read: ReadFont };
 
-function openFile(file: SentFont["files"][number]): OpenedFile | null {
-  const read = readFontFile(file.bytes);
-  return read && { ...file, digest: digestFile(Buffer.from(file.bytes)), read };
+function openFile(
+  sent: SentFont["files"][number],
+  file: number,
+): FontFileProblem | (OpenedFile & { problem?: undefined }) {
+  if (sent.bytes.byteLength > MOST_FONT_BYTES) {
+    return { file, problem: "tooBig" };
+  }
+
+  const read = readFontFile(sent.bytes);
+
+  return read
+    ? { ...sent, digest: digestFile(Buffer.from(sent.bytes)), read }
+    : { file, problem: "unreadable" };
+}
+
+/** Whoever picks a whole typeface sends its italics too, and a page writes nothing with them. */
+function withoutItalics(files: readonly OpenedFile[]): readonly OpenedFile[] {
+  const upright = files.filter(({ read }) => !read.isSlanted);
+  return upright.length > 0 ? upright : files;
 }
 
 const fromRegular = ({ read, weights = read.weights }: OpenedFile) =>
@@ -44,7 +60,7 @@ const fromRegular = ({ read, weights = read.weights }: OpenedFile) =>
 async function findSameFont(
   { digests, organizationId }: { digests: readonly string[]; organizationId: string },
   client: TransactionClient = db,
-) {
+): Promise<BrandFont | undefined> {
   const rows = await client.query.brandFonts.findMany({ where: { organizationId } });
 
   return rows.find(({ files }) => {
@@ -71,25 +87,26 @@ async function keepFile({ file, organizationId }: { file: OpenedFile; organizati
   return { digest, format, letters, pathname, weights } satisfies FontFile;
 }
 
-/** Keeps a typeface as it came, for the company's own pages alone. */
+/**
+ * Keeps a typeface as it came, for the company's own pages alone. All of its files or none, so a
+ * page never lacks a weight its team thinks it has.
+ */
 export async function keepFont({
   files,
   name,
   organizationId,
-}: SentFont & { organizationId: string }): Promise<CompanyFont | { status: FontProblem }> {
+}: SentFont & { organizationId: string }): Promise<CompanyFont | FontRefusal> {
   if (files.length > MOST_FONT_FILES) {
     return { status: "tooMany" };
   }
 
-  if (files.some(({ bytes }) => bytes.byteLength > MOST_FONT_BYTES)) {
-    return { status: "tooBig" };
-  }
-
-  const opened = files.map((file) => openFile(file)).filter((file) => file !== null);
+  const read = files.map((file, index) => openFile(file, index));
+  const problems = read.filter((file) => file.problem !== undefined);
+  const opened = withoutItalics(read.filter((file) => file.problem === undefined));
   const [regular] = opened.toSorted((one, other) => fromRegular(one) - fromRegular(other));
 
-  if (!regular || opened.length < files.length) {
-    return { status: "unreadable" };
+  if (!regular || problems.length > 0) {
+    return { problems, status: "refused" };
   }
 
   const digests = opened.map(({ digest }) => digest);
@@ -101,16 +118,21 @@ export async function keepFont({
 
   const kept = await Promise.all(opened.map((file) => keepFile({ file, organizationId })));
 
-  const added = await db
-    .insert(tables.brandFonts)
-    .values({
-      files: kept,
-      metrics: regular.read.metrics,
-      name: (name?.trim() || regular.read.family.trim()).slice(0, LONGEST_NAME),
-      organizationId,
-    })
-    .returning()
-    .then(foundRow);
+  const added = await withTeamLocked(
+    organizationId,
+    async (tx) =>
+      (await findSameFont({ digests, organizationId }, tx)) ??
+      tx
+        .insert(tables.brandFonts)
+        .values({
+          files: kept,
+          metrics: regular.read.metrics,
+          name: name.trim().slice(0, LONGEST_NAME),
+          organizationId,
+        })
+        .returning()
+        .then(foundRow),
+  );
 
   return toCompanyFont(added);
 }

@@ -66,6 +66,7 @@ export type ChangeKind =
   | "hidden"
   | "highlight"
   | "links"
+  | "look"
   | "merged"
   | "order"
   | "picture"
@@ -98,6 +99,10 @@ export function readChangeKind(
 
   if (items.some((item) => item.kind === "cover" || item.kind === "picture")) {
     return "picture";
+  }
+
+  if (items.some((item) => item.kind === "look")) {
+    return "look";
   }
 
   if (items.some((item) => item.kind === "release")) {

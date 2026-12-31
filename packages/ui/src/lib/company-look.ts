@@ -13,6 +13,7 @@ export type DrawnFont = {
     url: string;
     weights: { from: number; to: number };
   }[];
+  id: string;
   /** What its letters take up, as shares of their size, so the face before them can take the same. */
   metrics: { ascent: number; descent: number; lineGap: number; width: number };
 };
@@ -197,27 +198,55 @@ function writeRange(letters: DrawnFont["files"][number]["letters"]): string {
   return ranges ? `unicode-range:${ranges.join(",")};` : "";
 }
 
+type Face = { font: DrawnFont | null; kind: LookFace };
+
+/** Its own on a page, where a look can stand beside another one. */
+const nameFace = ({ id }: DrawnFont) => `Company ${id}`;
+const nameStandIn = (font: DrawnFont, kind: LookFace) => `${nameFace(font)} ${kind}`;
+
 /** The company's face, then one every device has at the same measures, so no line moves as it arrives. */
-function writeFaces({ font, kind, name }: { font: DrawnFont; kind: LookFace; name: string }) {
+function writeFace({ font, kind }: Face): string[] {
+  if (!font) {
+    return [];
+  }
+
   const files = font.files.map(
     ({ format, letters, url, weights }) =>
-      `@font-face{font-family:"${name}";font-style:normal;font-display:swap;font-weight:${weights.from} ${weights.to};${writeRange(letters)}src:url("${url}") format("${format}")}`,
+      `@font-face{font-family:"${nameFace(font)}";font-style:normal;font-display:swap;font-weight:${weights.from} ${weights.to};${writeRange(letters)}src:url("${url}") format("${format}")}`,
   );
 
   const { local, width } = STAND_INS[kind];
   const { ascent, descent, lineGap, width: own } = font.metrics;
   const size = own / width;
 
-  const standIn = `@font-face{font-family:"${name} Sized";src:local("${local}");size-adjust:${toPercent(size)};ascent-override:${toPercent(ascent / size)};descent-override:${toPercent(descent / size)};line-gap-override:${toPercent(lineGap / size)}}`;
+  const standIn = `@font-face{font-family:"${nameStandIn(font, kind)}";src:local("${local}");size-adjust:${toPercent(size)};ascent-override:${toPercent(ascent / size)};descent-override:${toPercent(descent / size)};line-gap-override:${toPercent(lineGap / size)}}`;
 
-  return [...files, standIn].join("");
+  return [...files, standIn];
 }
 
-function toStack({ font, kind, name }: { font: DrawnFont | null; kind: LookFace; name: string }) {
-  return font ? `"${name}", "${name} Sized", ${SYSTEM_FACES[kind]}` : SYSTEM_FACES[kind];
+/** What a stylesheet needs before anything is written in these faces, each file named once. */
+export function getFaceSheet(faces: readonly Face[]): string {
+  return [...new Set(faces.flatMap((face) => writeFace(face)))].join("\n");
 }
 
-const FACES = { text: "Company Text", title: "Company Title" };
+export function getFaceStack({ font, kind }: Face): string {
+  return font
+    ? `"${nameFace(font)}", "${nameStandIn(font, kind)}", ${SYSTEM_FACES[kind]}`
+    : SYSTEM_FACES[kind];
+}
+
+const CALM = "(prefers-contrast:no-preference)";
+
+/** Our own design's colors, for a sample of a page that has no look, by day or by night. */
+export const OUR_COLORS = {
+  dark: { button: "#ebebed", page: "#0a0a0b", text: "#ebebed" },
+  light: { button: "#121214", page: "#ffffff", text: "#121214" },
+} satisfies Record<string, LookColors>;
+
+/** Only colors, for whatever `selector` names. The letters and the corners stay the page's. */
+export function getColorSheet(colors: LookColors, selector: string): string {
+  return `@media ${CALM}{${writeRule(selector, getColors(colors))}}`;
+}
 
 /**
  * A company's look as a stylesheet, for whatever `selector` names. A device that asks for more
@@ -225,8 +254,7 @@ const FACES = { text: "Company Text", title: "Company Title" };
  */
 export function getLookSheet(look: DrawnLook, selector: string): string {
   const { colors, corner, dark, text, title } = look;
-  const calm = "(prefers-contrast:no-preference)";
-  const words = toStack({ ...text, name: FACES.text });
+  const words = getFaceStack(text);
 
   const shape: Partial<Variables> = {
     "--button-radius": corner === "pill" ? "999px" : `${corner}px`,
@@ -234,18 +262,17 @@ export function getLookSheet(look: DrawnLook, selector: string): string {
     "--font-geist-mono": words,
     "--font-geist-sans": words,
     "--radius": `${corner === "pill" ? BOX_BESIDE_PILLS : corner}px`,
-    "--title-font": toStack({ ...title, name: FACES.title }),
+    "--title-font": getFaceStack(title),
     "--title-tracking": `${title.tracking / EM_SHARE}em`,
     "--title-weight": String(title.weight),
   };
 
   return [
-    text.font && writeFaces({ font: text.font, kind: text.kind, name: FACES.text }),
-    title.font && writeFaces({ font: title.font, kind: title.kind, name: FACES.title }),
+    getFaceSheet([text, title]),
     writeRule(selector, shape),
-    `@media ${calm}{${writeRule(selector, getColors(colors))}}`,
+    getColorSheet(colors, selector),
     dark &&
-      `@media ${calm} and (prefers-color-scheme:dark){${writeRule(selector, getColors(dark))}}`,
+      `@media ${CALM} and (prefers-color-scheme:dark){${writeRule(selector, getColors(dark))}}`,
   ]
     .filter(Boolean)
     .join("\n");

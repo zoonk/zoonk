@@ -25,6 +25,8 @@ const AVERAGE_TEXT = "aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ".split("");
 export type ReadFont = {
   family: string;
   format: FontFormat;
+  /** Italics, which a page has no use for. */
+  isSlanted: boolean;
   metrics: FontMetrics;
   weights: { from: number; to: number };
 };
@@ -63,6 +65,11 @@ function readWeights(font: Font): ReadFont["weights"] {
   return { from: toWeight(axis?.min ?? own), to: toWeight(axis?.max ?? own) };
 }
 
+function isSlanted(font: Font): boolean {
+  const { italic, oblique } = font["OS/2"].fsSelection;
+  return italic || oblique || font.italicAngle !== 0;
+}
+
 /** What a typeface's file says of itself. Null for anything a browser couldn't write with. */
 export function readFontFile(bytes: Uint8Array): ReadFont | null {
   const file = Buffer.from(bytes);
@@ -85,6 +92,7 @@ export function readFontFile(bytes: Uint8Array): ReadFont | null {
     return {
       family: familyName,
       format,
+      isSlanted: isSlanted(font),
       metrics: {
         ascent: ascent / unitsPerEm,
         descent: Math.abs(descent) / unitsPerEm,

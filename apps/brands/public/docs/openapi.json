@@ -89,7 +89,7 @@
     },
     "/companies/{company}": {
       "get": {
-        "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+        "description": "The company this connection works for: its page's address, whether everyone can open it, languages, colors, typefaces, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
         "operationId": "get_company",
         "security": [
           {
@@ -123,9 +123,10 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                      "description": "The BrandSite id, to change color or languages"
+                      "description": "The BrandSite id, to change look, color or languages"
                     },
                     "color": {
+                      "description": "Behind its initials, while it has no logo. The page's are in look",
                       "type": [
                         "string",
                         "null"
@@ -136,6 +137,54 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "fonts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "What look takes as fontId, in text and in title"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "weights": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "to": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "One for each file. A file that varies goes from one weight to another"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "weights"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The company's own typefaces, for look. attach_font keeps another"
                     },
                     "id": {
                       "type": "string",
@@ -184,6 +233,11 @@
                           ],
                           "description": "Where an owner shows the page to everyone. Null once it's live"
                         },
+                        "look": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "Where a person changes the page's colors and typefaces"
+                        },
                         "people": {
                           "type": "string",
                           "format": "uri",
@@ -205,11 +259,22 @@
                         "changes",
                         "domain",
                         "live",
+                        "look",
                         "people",
                         "team",
                         "tools"
                       ],
                       "additionalProperties": false
+                    },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/CompanyLook"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "name": {
                       "type": "string"
@@ -272,10 +337,12 @@
                     "brandSiteId",
                     "color",
                     "description",
+                    "fonts",
                     "id",
                     "isLive",
                     "languages",
                     "links",
+                    "look",
                     "name",
                     "paysForApplicants",
                     "seesTeamOnly",
@@ -5741,6 +5808,165 @@
         }
       }
     },
+    "/companies/{company}/fonts": {
+      "post": {
+        "description": "Keeps a typeface of the company's for its page, by the id it answers. Send every file of one typeface together, such as its regular and its bold one: a file sent later is another typeface. Only send one the company may use on a website. Nobody outside its team sees it until a look that names it is approved: BrandSite's look, in propose_changes. get_company lists the ones it already has.",
+        "operationId": "attach_font",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Attach a typeface",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "What the company calls it, such as Newsreader"
+                  },
+                  "urls": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The https address of each file: woff2, woff, ttf or otf, 400 KB at most"
+                  }
+                },
+                "required": [
+                  "name",
+                  "urls"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attach a typeface",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "What look takes as fontId, in text and in title"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "weights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "to": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "One for each file. A file that varies goes from one weight to another"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "weights"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/companies/{company}/monthly-limit": {
       "post": {
         "description": "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
@@ -6641,6 +6867,171 @@
           "error"
         ],
         "additionalProperties": false
+      },
+      "CompanyLook": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "type": "object",
+            "properties": {
+              "button": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$",
+                "description": "What a main button is filled with. We pick its words' color"
+              },
+              "page": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$",
+                "description": "What the page is painted"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$",
+                "description": "Its words. A faint one is drawn darker, until people can read it"
+              }
+            },
+            "required": [
+              "button",
+              "page",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "corner": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16
+              },
+              {
+                "type": "string",
+                "const": "pill"
+              }
+            ],
+            "description": "The corner of a button, in px, or pill for one that's round at its ends"
+          },
+          "dark": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "button": {
+                    "type": "string",
+                    "pattern": "^#[\\da-f]{6}$",
+                    "description": "What a main button is filled with. We pick its words' color"
+                  },
+                  "page": {
+                    "type": "string",
+                    "pattern": "^#[\\da-f]{6}$",
+                    "description": "What the page is painted"
+                  },
+                  "text": {
+                    "type": "string",
+                    "pattern": "^#[\\da-f]{6}$",
+                    "description": "Its words. A faint one is drawn darker, until people can read it"
+                  }
+                },
+                "required": [
+                  "button",
+                  "page",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For whoever's device asks for dark. null shows colors to everyone"
+          },
+          "text": {
+            "type": "object",
+            "properties": {
+              "fontId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "One of get_company's fonts. null for a face every device has"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mono",
+                  "sans",
+                  "serif"
+                ],
+                "description": "What the device shows until the typeface is there, or instead of one"
+              }
+            },
+            "required": [
+              "fontId",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "fontId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "One of get_company's fonts. null for a face every device has"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mono",
+                  "sans",
+                  "serif"
+                ],
+                "description": "What the device shows until the typeface is there, or instead of one"
+              },
+              "tracking": {
+                "type": "integer",
+                "minimum": -60,
+                "maximum": 60,
+                "description": "Space between its letters, in thousandths of an em"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 300,
+                "maximum": 900
+              }
+            },
+            "required": [
+              "fontId",
+              "kind",
+              "tracking",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "colors",
+          "corner",
+          "dark",
+          "text",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "The page's colors, corners and typefaces"
       },
       "__schema0": {
         "anyOf": [

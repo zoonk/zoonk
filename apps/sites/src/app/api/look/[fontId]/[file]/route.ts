@@ -1,4 +1,4 @@
-import { readFont } from "@zoonk/core/brands/look/read-font";
+import { readPageFont } from "@zoonk/core/brands/look/read-font";
 import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type NextRequest } from "next/server";
@@ -13,7 +13,7 @@ function missing() {
   return new Response(null, { status: 404 });
 }
 
-/** One file of a typeface of the company whose address this is, and of no other. */
+/** One file of the typeface the company at this address wears, and no other. */
 export async function GET(_: NextRequest, { params }: RouteContext<"/api/look/[fontId]/[file]">) {
   const [site, { file, fontId }] = await Promise.all([getRequestTeamSite(), params]);
 
@@ -21,7 +21,11 @@ export async function GET(_: NextRequest, { params }: RouteContext<"/api/look/[f
     return missing();
   }
 
-  const font = await readFont({ file: Number(file), fontId, organizationId: site.organizationId });
+  const font = await readPageFont({
+    file: Number(file),
+    fontId,
+    organizationId: site.organizationId,
+  });
 
   return font
     ? new Response(font.stream, { headers: { ...KEPT, "Content-Type": font.contentType } })

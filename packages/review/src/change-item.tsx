@@ -18,6 +18,7 @@ import { ChangedText } from "./changed-text";
 import { CoverChange } from "./cover-change";
 import { Labeled, Note } from "./labeled";
 import { listChanges } from "./list-changes";
+import { LookSides } from "./look-sides";
 import { MarkedWords } from "./marked-words";
 import { type ReviewWords } from "./review-words";
 import { ScreenChange, ScreenLine } from "./screen-change";
@@ -267,7 +268,16 @@ function MarkChange({
   );
 }
 
-export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWords }) {
+export function ChangeItem({
+  isDecided = false,
+  item,
+  words,
+}: {
+  /** Nobody has to decide on it anymore, so what it replaces isn't there now. */
+  isDecided?: boolean;
+  item: ReviewItem;
+  words: ReviewWords;
+}) {
   switch (item.kind) {
     case "cover":
       return <CoverChange item={item} words={words} />;
@@ -287,6 +297,8 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
       );
     case "list":
       return <ListChange item={item} words={words} />;
+    case "look":
+      return <LookSides isDecided={isDecided} item={item} words={words} />;
     case "outline":
       return <Outline item={item} words={words} />;
     case "release":

@@ -6,6 +6,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
+import { type LookNames, loadLookNames } from "./look-names";
 import { readScreenTexts } from "./screen-lines";
 
 /** Read by the team, so its files are at an address only they can open. */
@@ -24,6 +25,8 @@ export type ReviewNames = {
   drawn?: ReadonlyMap<string, ReviewPicture>;
   /** The lesson a practice question is about, by the question's id. */
   lessons: ReadonlyMap<string, string>;
+  /** What a look is drawn with. Null when no change has one. */
+  look: LookNames | null;
   onPage: ReadonlySet<string>;
   /** What a practice question asks, for a change that only names it. */
   questions: ReadonlyMap<string, unknown>;
@@ -197,6 +200,7 @@ export async function loadReviewNames({
     skills,
     topicNames,
     onPage,
+    look,
   ] = await Promise.all([
     db.query.courses.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.chapters.findMany({ columns: { id: true, title: true }, where: own }),
@@ -253,6 +257,7 @@ export async function loadReviewNames({
     }),
     loadTopicNames({ ids, organizationId }),
     findOnPage({ ids, organizationId }),
+    loadLookNames({ changes, organizationId }),
   ]);
 
   const pictures = await loadPictures({
@@ -280,6 +285,7 @@ export async function loadReviewNames({
     lessons: new Map(
       items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
     ),
+    look,
     onPage,
     pictures,
     questions: new Map(items.map(({ content, id }) => [id, content])),

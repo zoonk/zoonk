@@ -10,7 +10,7 @@ export function toCompanyLook(stored: unknown): CompanyLook | null {
   return companyLookSchema.nullable().parse(stored);
 }
 
-const listFontIds = ({ text, title }: CompanyLook) =>
+export const listFontIds = ({ text, title }: CompanyLook) =>
   [text.fontId, title.fontId].filter((id) => id !== null);
 
 /** Every typeface the look names is one of the company's own. */
@@ -41,5 +41,5 @@ export async function getDrawnLook(organizationId: string) {
 
   const look = toCompanyLook(site?.look ?? null);
   const fonts = look && (await listCompanyFonts({ ids: listFontIds(look), organizationId }));
-  return look && fonts && drawLook({ fonts, look });
+  return look && fonts && drawLook({ fonts, look, reader: "page" });
 }

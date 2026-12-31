@@ -145,6 +145,7 @@ const NOTHING = () => ({});
 /** One request each. A new capability fails here until it has one, so no test below skips it. */
 const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   ask_for_pictures: () => ({ pictures: ["The Invoices list, right after you press Send"] }),
+  attach_font: () => ({ name: "Halden", urls: ["https://papertrail.example/halden.woff2"] }),
   attach_picture: () => ({ url: "https://papertrail.example/shot.png" }),
   check_changes: renameCourse,
   describe_changes: NOTHING,
@@ -281,9 +282,10 @@ describe("every capability", () => {
 
     expect(collectJsonStrings(answers).filter((text) => theirs.has(text))).toStrictEqual([]);
 
-    // No picture is at that address, and nothing published is there to undo.
+    // No picture or typeface is at that address, and nothing published is there to undo.
     expect(toStatuses(answers)).toStrictEqual({
       ...allOf("ok"),
+      attach_font: "invalid",
       attach_picture: "invalid",
       undo_changes: "invalid",
     });
@@ -467,6 +469,7 @@ describe("every capability", () => {
       ...Object.fromEntries(
         BRAND_CAPABILITIES.map(({ name, open }) => [name, open ? "ok" : "subscriptionNeeded"]),
       ),
+      attach_font: "invalid",
       attach_picture: "invalid",
       check_changes: "subscriptionNeeded",
       propose_changes: "subscriptionNeeded",

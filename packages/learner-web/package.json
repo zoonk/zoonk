@@ -21,6 +21,7 @@
     "./api/screen-answer-route": "./src/api/screen-answer-route.ts",
     "./api/step-check-route": "./src/api/step-check-route.ts",
     "./api/study-answer-route": "./src/api/study-answer-route.ts",
+    "./api/team-font-route": "./src/api/team-font-route.ts",
     "./api/visitor-summary-route": "./src/api/visitor-summary-route.ts",
     "./brands/brand-directory": "./src/brands/brand-directory.tsx",
     "./brands/brand-mark": "./src/brands/brand-mark.tsx",

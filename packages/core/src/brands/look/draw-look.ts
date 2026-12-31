@@ -8,26 +8,31 @@ export type CompanyFont = {
   name: string;
 };
 
-/** What a page of the company asks its own address for. */
-const getFontPath = ({ file, fontId }: { file: number; fontId: string }) =>
-  `/look/${fontId}/${file}`;
+/**
+ * Where a page gets a typeface's files. `page` answers anyone, with what the company's page wears
+ * now. `team` answers its team, on its site and on zoonk.com, with every one it has.
+ */
+const FONT_PATHS = { page: "/look", team: "/api/company-fonts" } as const;
 
-function drawFace<Face extends LookFace>(face: Face, fonts: readonly CompanyFont[]) {
-  const { fontId, ...style } = face;
-  const found = fonts.find(({ id }) => id === fontId);
+type Reader = keyof typeof FONT_PATHS;
 
-  const font = found && {
-    files: found.files.map((file, index) => ({
-      ...file,
-      url: getFontPath({ file: index, fontId: found.id }),
-    })),
-    metrics: found.metrics,
+export function drawFont({ files, id, metrics }: CompanyFont, reader: Reader) {
+  return {
+    files: files.map((file, index) => ({ ...file, url: `${FONT_PATHS[reader]}/${id}/${index}` })),
+    id,
+    metrics,
   };
+}
 
-  return { ...style, font: font ?? null };
+type Fonts = { fonts: readonly CompanyFont[]; reader: Reader };
+
+function drawFace<Face extends LookFace>(face: Face, { fonts, reader }: Fonts) {
+  const { fontId, ...style } = face;
+  const font = fonts.find(({ id }) => id === fontId);
+  return { ...style, font: font ? drawFont(font, reader) : null };
 }
 
 /** The look with its typefaces' files, for the page's stylesheet and for a sample of it. */
-export function drawLook({ fonts, look }: { fonts: readonly CompanyFont[]; look: CompanyLook }) {
+export function drawLook({ look, ...fonts }: Fonts & { look: CompanyLook }) {
   return { ...look, text: drawFace(look.text, fonts), title: drawFace(look.title, fonts) };
 }

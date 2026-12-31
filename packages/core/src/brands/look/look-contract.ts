@@ -72,10 +72,6 @@ export const FONT_TYPES: Record<FontFormat, string> = {
 const LAST_CODE_POINT = 1_114_111;
 const codePoint = z.int().min(0).max(LAST_CODE_POINT);
 
-/** A regular and a bold one, for the letters of a few alphabets. */
-export const MOST_FONT_FILES = 6;
-export const MOST_FONT_BYTES = 400_000;
-
 /** One file of a typeface, as `brand_fonts.files` keeps it. */
 export const fontFilesSchema = z.array(
   z.strictObject({
