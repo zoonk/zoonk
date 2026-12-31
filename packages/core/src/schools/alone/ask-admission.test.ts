@@ -3,9 +3,9 @@ import { db, eq, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockAdminSession } from "../../_test-utils/mock-session";
-import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { resetMail } from "../_test-utils/reset-mail";
-import { signOutOfSchool } from "../_test-utils/sign-in";
+import { asAccount, signOutOfSchool } from "../_test-utils/sign-in";
 import { type TeacherAlone, makeTeacherAlone } from "../_test-utils/teacher-alone";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -380,7 +380,18 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
       settleAdmission({ admissionId: id, isApproved: true, note: null }),
     ).resolves.toMatchObject({ status: "approvalNeeded" });
 
-    const both = await Promise.all([settle(staff, id), settle(staff, id)]);
+    // Two of us at the same moment, each with a passkey of their own.
+    const other = await signInStaffWithPasskey();
+
+    const both = await Promise.all(
+      [staff, other].map(({ key, user }) =>
+        asAccount(user, () =>
+          withApproval(key, (approval) =>
+            settleAdmission({ admissionId: id, approval, isApproved: true, note: "Called" }),
+          ),
+        ),
+      ),
+    );
 
     expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["approved", "notFound"]);
     await expect(settle(staff, id, false)).resolves.toStrictEqual({ status: "notFound" });
