@@ -15,7 +15,7 @@ export function PicturesStep({
   busy: boolean;
   isFree: boolean;
   kind: LessonKind;
-  onDrafted: (step: "film" | "page") => void;
+  onDrafted: (step: "film" | "material") => void;
   onFiles: (files: File[]) => void;
 }) {
   useFilesOnPage((files) => !busy && onFiles(files));
@@ -28,7 +28,7 @@ export function PicturesStep({
           <DraftRows
             isFree={isFree}
             onFilm={() => onDrafted("film")}
-            onPage={() => onDrafted("page")}
+            onMaterial={() => onDrafted("material")}
           />
         )}
         <OwnAIRow />

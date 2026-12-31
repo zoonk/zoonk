@@ -23,7 +23,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
 import { FilmIt } from "./drafted/film-it";
-import { HelpPage } from "./drafted/help-page";
+import { FromMaterial } from "./drafted/from-material";
 import { KindPicture } from "./kind-picture";
 import { leaveFiles } from "./picked-files";
 import { PicturesStep } from "./pictures-step";
@@ -34,7 +34,7 @@ type Product = { id: string; imageUrl: string | null; name: string };
 const STEP_PARAM = "step";
 
 const STEPS = ["kind", "title", "product", "pictures"] as const;
-const DRAFTED_STEPS = ["film", "page"] as const;
+const DRAFTED_STEPS = ["film", "material"] as const;
 type Step = (typeof DRAFTED_STEPS | typeof STEPS)[number];
 
 /** Each question is a step of its own in the browser's history, so Back goes to the one before. */
@@ -262,7 +262,7 @@ export function NewLesson({
   const questions: Record<Step, string> = {
     film: t("Film it once"),
     kind: t("What should people get from it?"),
-    page: t("Which help page?"),
+    material: t("What do we write it from?"),
     pictures: kind === "why" ? t("Show your product doing it") : t("Show it being done"),
     product: t("Which product?"),
     title: kind === "why" ? t("What will be better for them?") : t("What will they be able to do?"),
@@ -309,7 +309,7 @@ export function NewLesson({
         />
       )}
       {step === "film" && <FilmIt isFree={isFree} place={place} />}
-      {step === "page" && <HelpPage isFree={isFree} onFilm={() => goTo("film")} place={place} />}
+      {step === "material" && <FromMaterial isFree={isFree} place={place} />}
     </DashboardChildPage>
   );
 }

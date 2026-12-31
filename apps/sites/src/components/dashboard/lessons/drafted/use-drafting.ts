@@ -29,11 +29,13 @@ export type DraftingProblem =
 
 export type Drafting =
   | { phase: "idle" }
-  | { phase: "failed"; problem: DraftingProblem }
+  | { phase: "failed"; problem: DraftingProblem; said?: string }
   /** `share` is how much of the recording this device went through, from 0 to 1. */
   | { phase: "looking"; share: number }
   | { phase: "reading" }
   | { phase: "cutting"; total: number };
+
+const LOST: Drafting = { phase: "failed", problem: "slow" };
 
 type Place = Omit<Extract<DraftAskInput, { kind: "recording" }>, "frames" | "kind">;
 
@@ -57,7 +59,8 @@ async function sendFrames(
   return stored.ok ? { pathname } : { problem: "broke" };
 }
 
-export function useDrafting() {
+/** `opens` is where what it makes is changed: a lesson's draft, or a suggested course. */
+export function useDrafting(opens: "courses" | "lessons" = "lessons") {
   const router = useRouter();
   const [state, setState] = useState<Drafting>({ phase: "idle" });
   const [askId, setAskId] = useState<string | null>(null);
@@ -72,12 +75,12 @@ export function useDrafting() {
     return () => current.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  const fail = (problem: DraftingProblem) => {
+  const fail = (problem: DraftingProblem, said?: string) => {
     setAskId(null);
-    setState({ phase: "failed", problem });
+    setState({ phase: "failed", problem, said });
   };
 
-  const open = (draftId: string) => router.replace(`/dashboard/lessons/${draftId}`);
+  const open = (madeId: string) => router.replace(`/dashboard/${opens}/${madeId}`);
 
   /** `press` tells one press from another, for a recording whose pictures go to a new place each time. */
   async function ask(input: DraftAskInput, press = JSON.stringify(input)) {
@@ -138,7 +141,7 @@ export function useDrafting() {
         return;
       }
 
-      const { id, problem, state: now } = answer.ask;
+      const { id, problem, report, state: now } = answer.ask;
       setAskId(null);
 
       if (now === "ready") {
@@ -146,7 +149,7 @@ export function useDrafting() {
       } else if (now === "cutting" && recording.current) {
         void cut(answer.ask, recording.current);
       } else {
-        fail(problem ?? "broke");
+        fail(problem ?? "broke", report?.said);
       }
     },
   });
@@ -186,7 +189,7 @@ export function useDrafting() {
       setState({ phase: "idle" });
     },
     sendRecording: (file: File, place: Place) => void sendRecording(file, place),
-    state: isLost ? ({ phase: "failed", problem: "slow" } as const) : state,
+    state: isLost ? LOST : state,
     stills,
   };
 }

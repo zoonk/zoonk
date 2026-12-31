@@ -1528,9 +1528,21 @@ importers:
       free-email-domains:
         specifier: 1.16.47
         version: 1.16.47
+      hast-util-from-html:
+        specifier: 2.1.0
+        version: 2.1.0
+      hast-util-to-mdast:
+        specifier: 10.1.4
+        version: 10.1.4
       jose:
         specifier: 'catalog:'
         version: 6.3.1
+      mdast-util-gfm:
+        specifier: 3.1.0
+        version: 3.1.0(supports-color@10.2.2)
+      mdast-util-to-markdown:
+        specifier: 2.2.6
+        version: 2.2.6
       mediabunny:
         specifier: 1.66.8
         version: 1.66.8
@@ -1616,6 +1628,9 @@ importers:
       '@types/geojson':
         specifier: 7946.0.16
         version: 7946.0.16
+      '@types/hast':
+        specifier: 3.0.5
+        version: 3.0.5
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4

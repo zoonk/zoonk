@@ -2,6 +2,7 @@ import { COURSE_PARAM, MISSING_PARAM } from "@/components/dashboard/courses/less
 import { DashboardBack } from "@/components/dashboard/dashboard-back";
 import { AlsoIn } from "@/components/dashboard/lessons/also-in";
 import { ChangedLesson } from "@/components/dashboard/lessons/changed-lesson";
+import { LeftOut } from "@/components/dashboard/lessons/drafted/left-out";
 import { LessonMaker } from "@/components/dashboard/lessons/lesson-maker";
 import { LessonMenu } from "@/components/dashboard/lessons/lesson-menu";
 import { toLessonPath } from "@/components/dashboard/lessons/lesson-path";
@@ -81,6 +82,9 @@ async function Lesson({ params, searchParams }: Props) {
           lesson={{ ...lesson, draft }}
           opensAtMissing={query[MISSING_PARAM] !== undefined}
         />
+        <Suspense>
+          <LeftOut draftId={lesson.id} />
+        </Suspense>
       </Page>
       {path && query[PUBLISHED_PARAM] && (
         <PublishedDrawer address={company.address} embed={lesson.embed} path={path} />

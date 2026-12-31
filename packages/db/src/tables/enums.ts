@@ -138,8 +138,10 @@ export const brandBillNoticeKind = pgEnum("BrandBillNoticeKind", BrandBillNotice
 export const brandChargeKind = pgEnum("BrandChargeKind", BrandChargeKind);
 export const draftAskKind = pgEnum("DraftAskKind", DraftAskKind);
 export const draftAskProblem = namedEnum("DraftAskProblem", DraftAskProblem, {
-  noPictures: "no_pictures",
+  madeUp: "made_up",
+  noLesson: "no_lesson",
   noSteps: "no_steps",
+  tooMuch: "too_much",
 });
 export const draftAskState = pgEnum("DraftAskState", DraftAskState);
 export const academyCourseKind = namedEnum("AcademyCourseKind", AcademyCourseKind, { why: "idea" });

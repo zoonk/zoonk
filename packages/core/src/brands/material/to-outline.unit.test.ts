@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { type SourcePage, listSections, orderPages } from "./order-pages";
+import { toOutline } from "./to-outline";
+
+const SITE = "https://marlowick.example/learn";
+
+const page = (path: string, links: string[] = [], text = path): SourcePage => ({
+  id: path,
+  links: links.map((link) => `${SITE}/${link}`),
+  text,
+  title: path,
+  url: `${SITE}/${path}`,
+});
+
+const LONG = "Start here.\n\n## Draft it\n\nOne.\n\n## Send it\n\nTwo.\n\n## Check it\n\nThree.";
+
+describe("a course suggested from a company's pages", () => {
+  it("follows the company's own list, however the pages were read", () => {
+    const pages = [
+      page("invoices/send"),
+      page("invoices/draft"),
+      page("invoices", ["invoices/draft", "invoices/send"]),
+      page("taxes/file"),
+      page("taxes", ["taxes/set-up", "taxes/file"]),
+      page("taxes/set-up"),
+      page("changelog"),
+    ];
+
+    const ordered = orderPages(pages);
+
+    expect(ordered.map(({ id }) => id)).toStrictEqual([
+      "taxes",
+      "taxes/set-up",
+      "taxes/file",
+      "invoices",
+      "invoices/draft",
+      "invoices/send",
+      "changelog",
+    ]);
+
+    expect(listSections({ base: SITE, pages: ordered })).toMatchObject([
+      { address: `${SITE}/taxes`, pageIds: ["taxes/set-up", "taxes/file"], title: "taxes" },
+      { address: `${SITE}/invoices`, pageIds: ["invoices/draft", "invoices/send"] },
+    ]);
+  });
+
+  it("keeps every page once, in order, with a split page whole between its lessons", () => {
+    const pages = [page("draft"), page("long", [], LONG), page("forgotten"), page("news")];
+    const lesson = { from: "", pictures: 0, to: "" };
+
+    const outline = toOutline({
+      pages,
+      suggested: {
+        chapters: [
+          {
+            lessons: [
+              { ...lesson, from: "2.3", page: 2, title: "Send it" },
+              { ...lesson, from: "2.1", page: 2, title: "Draft it" },
+            ],
+            title: "Send",
+          },
+          {
+            lessons: [
+              { ...lesson, page: 1, title: "First" },
+              { ...lesson, page: 1, title: "First again" },
+              { ...lesson, page: 9, title: "From nowhere" },
+            ],
+            title: "Start",
+          },
+        ],
+        leftOut: [{ page: 4, why: "Only news" }],
+        line: "",
+        title: "Invoices",
+      },
+    });
+
+    const lessons = outline.chapters.flatMap((chapter) => chapter.lessons);
+
+    expect(lessons.map(({ pageId, parts, title }) => ({ pageId, parts, title }))).toStrictEqual([
+      { pageId: "draft", parts: [], title: "First" },
+      { pageId: "long", parts: ["", "Draft it"], title: "Draft it" },
+      { pageId: "long", parts: ["Send it", "Check it"], title: "Send it" },
+      { pageId: "forgotten", parts: [], title: "forgotten" },
+    ]);
+
+    expect(outline.leftOut).toStrictEqual([{ title: "news", why: "Only news" }]);
+  });
+});

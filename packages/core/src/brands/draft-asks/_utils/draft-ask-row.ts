@@ -1,11 +1,18 @@
 import "server-only";
 import { type BrandDraftAsk, type TransactionClient, asc, db, desc } from "@zoonk/db";
-import { type DraftAsk, type DraftAskInput, draftAskInputSchema } from "../contract";
+import {
+  type DraftAsk,
+  type DraftAskInput,
+  type DraftReport,
+  draftAskInputSchema,
+  draftReportSchema,
+} from "../contract";
 import { type RecordedSteps, recordedStepsSchema } from "./recorded-steps";
 import { placeScreen } from "./to-draft";
 
-export type AskRow = Omit<BrandDraftAsk, "input" | "steps"> & {
+export type AskRow = Omit<BrandDraftAsk, "input" | "report" | "steps"> & {
   input: DraftAskInput;
+  report: DraftReport | null;
   steps: RecordedSteps | null;
 };
 
@@ -13,6 +20,7 @@ function toAskRow(row: BrandDraftAsk): AskRow {
   return {
     ...row,
     input: draftAskInputSchema.parse(row.input),
+    report: row.report === null ? null : draftReportSchema.parse(row.report),
     steps: row.steps === null ? null : recordedStepsSchema.parse(row.steps),
   };
 }
@@ -28,7 +36,8 @@ export async function findAsk(
 export async function listOpenAsks(organizationId: string): Promise<AskRow[]> {
   const rows = await db.query.brandDraftAsks.findMany({
     orderBy: (row) => [desc(row.createdAt), asc(row.id)],
-    where: { organizationId, state: { in: ["reading", "cutting"] } },
+    // A lesson of a course says so where the course is.
+    where: { kind: { ne: "lesson" }, organizationId, state: { in: ["reading", "cutting"] } },
   });
 
   return rows.map((row) => toAskRow(row));
@@ -60,6 +69,7 @@ export function toDraftAsk({
   input,
   kind,
   problem,
+  report,
   state,
   steps,
 }: AskRow): DraftAsk {
@@ -76,8 +86,9 @@ export function toDraftAsk({
     id,
     kind,
     problem,
+    report,
     seconds: steps?.seconds ?? null,
     state,
-    title: (input.kind === "language" ? "" : input.title.trim()) || (steps?.title ?? ""),
+    title: ("title" in input ? input.title.trim() : "") || (steps?.title ?? ""),
   };
 }

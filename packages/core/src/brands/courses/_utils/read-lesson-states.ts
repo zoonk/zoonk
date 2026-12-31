@@ -1,5 +1,6 @@
 import "server-only";
 import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
+import { type LessonAsk, readLessonAsks } from "../../draft-asks/_utils/lesson-asks";
 import { countShots } from "../../lesson-drafts/count-shots";
 import { lessonDraftSchema } from "../../lesson-drafts/draft-contract";
 import { findDraftProblems } from "../../lesson-drafts/draft-problems";
@@ -23,6 +24,22 @@ function toWritten(status: GenerationStatus, isOpen: boolean): LessonState {
   return status === "running" ? { ...UNWRITTEN, status: "writing" } : UNWRITTEN;
 }
 
+/** One nobody wrote, with where our AI is on it and how many pictures it will wait for. */
+function toWaiting(ask: LessonAsk | undefined, shots: number): LessonState {
+  if (ask?.state === "reading") {
+    return { ...UNWRITTEN, shots, status: "writing" };
+  }
+
+  return {
+    ...UNWRITTEN,
+    problem:
+      ask?.state === "failed"
+        ? { code: ask.problem ?? "broke", said: ask.report?.said ?? "", screenId: null }
+        : null,
+    shots,
+  };
+}
+
 /** Each lesson's state, by its id. `lessonIds` are the company's own. */
 export async function readLessonStates(
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
@@ -34,7 +51,7 @@ export async function readLessonStates(
 
   const ids = { in: [...lessonIds] };
 
-  const [lessons, open, drafts] = await Promise.all([
+  const [lessons, open, drafts, { asks, shots }] = await Promise.all([
     client.query.lessons.findMany({
       columns: { contentStatus: true, id: true },
       where: { id: ids },
@@ -60,6 +77,7 @@ export async function readLessonStates(
       },
     }),
     client.query.brandLessonDrafts.findMany({ where: { lessonId: ids, organizationId } }),
+    readLessonAsks(client, { lessonIds, organizationId }),
   ]);
 
   const opened = new Set(open.map(({ id }) => id));
@@ -74,7 +92,10 @@ export async function readLessonStates(
       const isSaid = draft && !(row.live && isSameDraft(draft, lessonDraftSchema.parse(row.live)));
 
       if (!isSaid) {
-        return [id, written];
+        return [
+          id,
+          written.status === "unwritten" ? toWaiting(asks.get(id), shots.get(id) ?? 0) : written,
+        ];
       }
 
       const [problem] = findDraftProblems(draft);

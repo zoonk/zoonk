@@ -1,58 +1,27 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
-import {
-  type PageLesson,
-  draftLessonFromPage,
-} from "@zoonk/ai/tasks/brands/draft-lesson-from-page";
 import { draftLessonFromRecording } from "@zoonk/ai/tasks/brands/draft-lesson-from-recording";
 import { NoStepsFoundError } from "@zoonk/ai/tasks/brands/drafted-lesson";
 import { translateCompanyLesson } from "@zoonk/ai/tasks/brands/translate-company-lesson";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { type DraftAskProblem } from "@zoonk/db/enums";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
-import { readUploadedBlob } from "../../library/sources/upload-blob";
 import { deleteSentFile, readSentFile } from "../attachments/_utils/sent-file";
-import { storeAttachment } from "../attachments/_utils/store-attachment";
 import { findHold } from "../billing/holds";
 import { findPageLesson } from "../lesson-drafts/_utils/find-page-lesson";
 import { type LessonDraft } from "../lesson-drafts/draft-contract";
 import { toAskWork } from "./_utils/ask-cost";
-import { type AskRow, findAsk } from "./_utils/draft-ask-row";
+import { type Failure, fail, getAsk, readNames, toAnalytics } from "./_utils/ask-place";
+import { findAsk } from "./_utils/draft-ask-row";
 import { listLines, toTranslated } from "./_utils/draft-lines";
 import { findProductWords } from "./_utils/find-product-words";
 import { openFrames } from "./_utils/open-frames";
 import { type RecordedSteps } from "./_utils/recorded-steps";
 import { saveAskedDraft } from "./_utils/save-asked-draft";
-import { toDraft } from "./_utils/to-draft";
-import { type DraftAskInput } from "./contract";
-import { readHelpPage } from "./read-help-page";
+import { draftReportSchema } from "./contract";
 
 /** Internal workflow bridge: a run drafts one lesson with these, each call a step of its own. */
-
-type Failure = { problem: DraftAskProblem; status: "failed" };
-type InputOf<Kind extends DraftAskInput["kind"]> = Extract<DraftAskInput, { kind: Kind }>;
-
-function isFor<Kind extends DraftAskInput["kind"]>(
-  input: DraftAskInput,
-  kind: Kind,
-): input is InputOf<Kind> {
-  return input.kind === kind;
-}
-
-const fail = (problem: DraftAskProblem): Failure => ({ problem, status: "failed" });
-
-async function getAsk<Kind extends DraftAskInput["kind"]>(askId: string, kind: Kind) {
-  const ask = foundRow(await findAsk({ id: askId }));
-  const { input } = ask;
-
-  if (!isFor(input, kind)) {
-    throw new Error(`Ask ${askId} isn't for a ${kind}`);
-  }
-
-  return { ask, input };
-}
 
 /** What the run is for, and what the company set aside for it. Null once nobody waits for it. */
 export async function openDraftAsk(askId: string) {
@@ -64,34 +33,24 @@ export async function openDraftAsk(askId: string) {
   return ask?.state === "reading" ? { holdId: hold?.id ?? null, kind: ask.kind } : null;
 }
 
-/** A company's recording and its unpublished words stay with providers that never train on them. */
-function toAnalytics({ askedById }: AskRow, holdId: string | null): AiGenerationContext {
-  return {
-    contentScope: "personal",
-    ...(askedById && { distinctId: askedById }),
-    ...(holdId && { holdId }),
-  };
-}
+/**
+ * Whether the files and addresses an ask names are read. `false` while one still is: a file someone
+ * just added is read on its own run.
+ */
+export async function areAskedDocumentsRead(askId: string): Promise<Failure | boolean> {
+  const input = (await findAsk({ id: askId }))?.input;
+  const ids = input && "documentIds" in input ? input.documentIds : [];
 
-async function readNames({
-  organizationId,
-  productId,
-}: {
-  organizationId: string;
-  productId: string | null;
-}) {
-  const [organization, product] = await Promise.all([
-    db.query.organizations.findFirst({ columns: { name: true }, where: { id: organizationId } }),
-    productId
-      ? db.query.products.findFirst({
-          columns: { name: true, website: true },
-          where: { id: productId, organizationId },
-        })
-      : undefined,
-  ]);
+  const documents = await db.query.brandDocuments.findMany({
+    columns: { state: true, title: true },
+    where: { archivedAt: { isNull: true }, id: { in: ids } },
+  });
 
-  const company = foundRow(organization).name;
-  return { company, product: product?.name ?? company, website: product?.website ?? null };
+  const failed = documents.find(({ state }) => state === "failed");
+
+  return failed
+    ? fail("unreadable", failed.title)
+    : documents.every(({ state }) => state === "ready");
 }
 
 export async function readAskedRecording({
@@ -143,129 +102,6 @@ export async function readAskedRecording({
   return { status: "read" };
 }
 
-export type AskedPage = { pictureIds: string[]; status: "read"; text: string };
-
-export async function readAskedPage(askId: string): Promise<AskedPage | Failure> {
-  const { ask, input } = await getAsk(askId, "page");
-  const { askedById: userId, organizationId } = ask;
-
-  // Whoever pressed deleted their account, so nobody waits for it and the pictures would be nobody's.
-  if (!userId) {
-    return fail("broke");
-  }
-
-  const page = await readHelpPage({
-    keep: async (picture) => {
-      const stored = await storeAttachment({ actor: { organizationId, userId }, picture });
-      return stored && "id" in stored ? stored.id : null;
-    },
-    url: input.url,
-  });
-
-  if (!page) {
-    return fail("unreadable");
-  }
-
-  return page.pictures.length === 0
-    ? fail("noPictures")
-    : { pictureIds: page.pictures, status: "read", text: page.text };
-}
-
-/** The page's pictures as the lesson will show them, so a ring lands where the model saw it. */
-async function openPictures({
-  organizationId,
-  pictureIds,
-}: {
-  organizationId: string;
-  pictureIds: readonly string[];
-}) {
-  const rows = await db.query.brandAttachments.findMany({
-    columns: { id: true, url: true },
-    where: { id: { in: [...pictureIds] }, organizationId },
-  });
-
-  const urls = new Map(rows.map(({ id, url }) => [id, url]));
-
-  return Promise.all(
-    pictureIds.map(async (id) => {
-      const { bytes: data, contentType: mediaType } = foundRow(
-        await readUploadedBlob(urls.get(id) ?? ""),
-      );
-
-      return { data, mediaType };
-    }),
-  );
-}
-
-export async function draftAskedPage({
-  askId,
-  holdId,
-  page: { pictureIds, text },
-}: {
-  askId: string;
-  holdId: string | null;
-  page: AskedPage;
-}): Promise<Failure | { lesson: PageLesson; status: "drafted" }> {
-  const { ask, input } = await getAsk(askId, "page");
-  const { organizationId } = ask;
-
-  const [{ company, product }, pictures] = await Promise.all([
-    readNames({ organizationId, productId: input.productId }),
-    openPictures({ organizationId, pictureIds }),
-  ]);
-
-  const { data, error } = await safeAsync(() =>
-    draftLessonFromPage({
-      analytics: toAnalytics(ask, holdId),
-      company,
-      language: input.language,
-      page: text,
-      pictures,
-      product,
-      task: input.title.trim(),
-    }),
-  );
-
-  if (error instanceof NoStepsFoundError) {
-    return fail("noSteps");
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  return { lesson: data.data, status: "drafted" };
-}
-
-export async function saveDraftedPage({
-  askId,
-  lesson,
-  pictureIds,
-}: {
-  askId: string;
-  lesson: PageLesson;
-  pictureIds: readonly string[];
-}): Promise<void> {
-  const { ask, input } = await getAsk(askId, "page");
-
-  const { website } = await readNames({
-    organizationId: ask.organizationId,
-    productId: input.productId,
-  });
-
-  const draft = toDraft({
-    ...lesson,
-    place: input,
-    screens: lesson.screens.map(({ picture, ...screen }) => ({
-      ...screen,
-      pictureId: pictureIds[picture] ?? null,
-    })),
-    website,
-  });
-
-  await saveAskedDraft({ askId, draft });
-}
-
 export async function draftAskedLanguage({
   askId,
   holdId,
@@ -311,13 +147,16 @@ export async function saveDraftedLanguage(input: {
 export async function failDraftAsk({
   askId,
   problem,
+  said = "",
 }: {
   askId: string;
   problem: DraftAskProblem;
+  /** What's wrong, in the material's own words. */
+  said?: string;
 }): Promise<void> {
   const [failed] = await db
     .update(tables.brandDraftAsks)
-    .set({ problem, state: "failed", steps: null })
+    .set({ problem, report: draftReportSchema.parse({ said }), state: "failed", steps: null })
     .where(matching.brandDraftAsks({ id: askId, state: { in: ["reading", "cutting"] } }))
     .returning({ organizationId: tables.brandDraftAsks.organizationId });
 
