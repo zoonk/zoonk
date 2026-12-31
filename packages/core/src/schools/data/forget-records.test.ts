@@ -166,6 +166,7 @@ async function writeLife(
 /** The rest of what's here about a student and their family: `word` is in every table that forgets them. */
 async function writeFamily(world: SchoolWorld, word: string) {
   const { enrollmentId, classId, classSubjectId, personId, schoolId } = world.home;
+  const courseId = randomUUID();
   const skillId = randomUUID();
   const about = { childIds: [personId] };
   const file = `schools/${schoolId}/messages/${randomUUID()}/signed.pdf`;
@@ -209,11 +210,11 @@ async function writeFamily(world: SchoolWorld, word: string) {
         })),
       );
 
-    await database.insert(tables.studentCourses).values({ courseId: randomUUID(), personId });
+    await database.insert(tables.studentCourses).values({ courseId, personId });
 
     await database
       .insert(tables.studentWords)
-      .values({ language: "es", personId, text: "hola", wordId: randomUUID() });
+      .values({ language: "es", personId, text: word, wordId: randomUUID() });
 
     await database.insert(tables.studentEmails).values({ address: word, personId });
 
@@ -371,7 +372,7 @@ async function writeFamily(world: SchoolWorld, word: string) {
     return `schools/${schoolId}/messages/${copyId}/replaced.pdf`;
   });
 
-  return { files: [file, replaced ?? ""], skillId };
+  return { courseId, files: [file, replaced ?? ""], skillId };
 }
 
 /** Every table that says any of these, with what's sealed opened. */
@@ -539,10 +540,10 @@ describe("records whose time is over", () => {
   it("are forgotten when a family asks, once the child left, and again on a restored backup", async () => {
     const { enrollmentId, personId, schoolId } = world.home;
     keepFiles(await writeLife(world.home, "CHILDWORD"));
-    const { files, skillId } = await writeFamily(world, "CHILDWORD");
+    const { courseId, files, skillId } = await writeFamily(world, "CHILDWORD");
     keepFiles(files);
 
-    const theirs = ["CHILDWORD", skillId];
+    const theirs = ["CHILDWORD", courseId, skillId];
     const ask = () => world.as("office", () => changeSchool(forgetChildRecords, { personId }));
 
     const leave = (endsOn: Date) =>
