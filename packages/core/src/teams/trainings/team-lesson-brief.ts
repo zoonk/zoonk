@@ -1,13 +1,9 @@
 import "server-only";
-import { type Lesson, asc, db } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
-import { findLanguagePair } from "../languages/language-pair";
+import { type TeamLesson, findTwin } from "../languages/language-pair";
 import { readWaitedLessonId } from "../writing/waiting-lessons";
 import { readLessonTexts } from "./points/lesson-text";
-
-type TeamLesson = Pick<Lesson, "id" | "identityKey" | "organizationId" | "ownerId"> & {
-  homeChapter: { homeCourse: { id: string } | null } | null;
-};
 
 const RULES = "It has to say each of these, with its number, its condition and its exception:";
 
@@ -34,65 +30,30 @@ async function listRules({ id, organizationId }: { id: string; organizationId: s
 }
 
 /** The lesson it says again, and the rules it lost the last time it did. */
-async function readFirstLanguage({
-  courseId,
-  id,
-  organizationId,
-}: {
-  courseId: string;
-  id: string;
-  organizationId: string;
-}): Promise<{ lost: string[]; text: string } | null> {
-  const client = systemDb(db, organizationId);
-  const edition = await client.query.teamsEditions.findFirst({ where: { courseId } });
-  const trainingId = edition?.trainingId;
-
-  const pair = trainingId
-    ? await findLanguagePair(db, { courseId, organizationId, trainingId })
-    : null;
-
-  const place = pair?.other.lessons.findIndex((lesson) => lesson.id === id) ?? -1;
-  const twin = pair?.first.lessons[place];
-
-  if (!trainingId || !pair || !twin) {
-    return null;
-  }
-
-  const [[text], lost] = await Promise.all([
-    readLessonTexts(db, [twin.id]),
-    client.query.teamsPoints.findMany({
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { key: { in: pair.untold[id] ?? [] }, trainingId },
-    }),
-  ]);
-
-  return text
-    ? { lost: toList(lost.map(({ words }) => words)), text: `${text.title}\n${text.text}` }
-    : null;
+async function readFirstLanguage(
+  lesson: TeamLesson,
+): Promise<{ lost: string[]; text: string } | null> {
+  const twin = await findTwin(lesson);
+  const [text] = twin ? await readLessonTexts(db, [twin.id]) : [];
+  return twin && text ? { lost: toList(twin.lost), text: `${text.title}\n${text.text}` } : null;
 }
 
 /**
  * The rules it was given to teach, and in another language, the lesson it repeats. Null for any lesson that
  * isn't a team's.
  */
-export async function readTeamLessonBrief({
-  homeChapter,
-  id: writtenId,
-  identityKey,
-  organizationId,
-  ownerId,
-}: TeamLesson): Promise<string | null> {
-  const courseId = homeChapter?.homeCourse?.id;
+export async function readTeamLessonBrief(lesson: TeamLesson): Promise<string | null> {
+  const { homeChapter, identityKey, organizationId, ownerId } = lesson;
 
-  if (!organizationId || ownerId || !courseId) {
+  if (!organizationId || ownerId || !homeChapter?.homeCourse) {
     return null;
   }
 
-  const id = readWaitedLessonId({ identityKey, organizationId }) ?? writtenId;
+  const id = readWaitedLessonId({ identityKey, organizationId }) ?? lesson.id;
 
   const [{ gone, said }, twin] = await Promise.all([
     listRules({ id, organizationId }),
-    readFirstLanguage({ courseId, id, organizationId }),
+    readFirstLanguage(lesson),
   ]);
 
   const rules = [...said, ...(twin?.lost ?? [])];
