@@ -48,7 +48,7 @@ function Sample({
     <li
       className={cn(
         ACTIVITY_CARD_CLASS,
-        "flex min-h-9 items-center gap-2 py-1.5 font-mono text-sm",
+        "font-code flex min-h-9 items-center gap-2 py-1.5 text-sm",
         result && (result.passes ? ACTIVITY_LINE_CLASS.right : ACTIVITY_LINE_CLASS.wrong),
       )}
     >

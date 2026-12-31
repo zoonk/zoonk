@@ -15,7 +15,7 @@ export function TracerVariables({ values }: { values: readonly WatchedValue[] })
   return (
     <dl
       aria-label={t("Variables")}
-      className="flex flex-wrap gap-1.5 border-t px-3 py-2.5 font-mono"
+      className="font-code flex flex-wrap gap-1.5 border-t px-3 py-2.5"
     >
       {values.map((item) => (
         <div
@@ -64,7 +64,7 @@ export function TracerInput({
         {t("Input")}
       </p>
 
-      <ol aria-labelledby={labelId} className="-mx-1.5 flex flex-col font-mono text-sm leading-6">
+      <ol aria-labelledby={labelId} className="font-code -mx-1.5 flex flex-col text-sm leading-6">
         {keyedByPosition(lines, (line) => line).map(({ item: line, key }, index) => {
           const isDone = index < readBefore;
           const isCurrent = !isDone && index < read;

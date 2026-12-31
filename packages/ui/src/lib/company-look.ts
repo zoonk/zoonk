@@ -64,21 +64,51 @@ const EM_SHARE = 1000;
 const PERCENT = 100;
 const HEX = 16;
 
-/** Our own colors that mean something, by day and by night. No look ever changes them. */
+/** Our own colors that mean something, a chart's and code's included, by day and by night. No look ever changes them. */
 export const LOOK_MEANINGS = {
   dark: {
     "--destructive": "oklch(0.74 0.15 6)",
     "--destructive-text": "oklch(0.76 0.15 6)",
+    "--selected-tint": "color-mix(in srgb, var(--selected) 9%, transparent)",
     "--success": "oklch(0.77 0.11 248)",
     "--success-text": "var(--success)",
+    "--viz-highlight": "oklch(0.84 0.13 80)",
+    "--viz-highlight-soft": "var(--color-amber-950)",
+    "--viz-highlight-text": "var(--viz-highlight)",
+    "--viz-secondary": "oklch(0.8 0.13 325)",
+    "--viz-secondary-soft": "var(--color-fuchsia-950)",
+    "--viz-secondary-text": "var(--viz-secondary)",
+    "--viz-series-4": "oklch(0.66 0.16 145)",
+    "--viz-series-5": "oklch(0.58 0.03 260)",
+    "--viz-series-6": "oklch(0.52 0.14 40)",
+    "--viz-step-1": "oklch(0.38 0.05 182)",
+    "--viz-step-2": "oklch(0.5 0.075 182)",
+    "--viz-step-3": "oklch(0.62 0.09 182)",
+    "--viz-step-4": "oklch(0.75 0.105 182)",
+    "--viz-step-5": "oklch(0.87 0.1 182)",
     "--warning": "oklch(0.83 0.12 80)",
     "--warning-text": "var(--warning)",
   },
   light: {
     "--destructive": "oklch(0.65 0.19 6)",
     "--destructive-text": "oklch(0.5 0.2 4)",
+    "--selected-tint": "color-mix(in srgb, var(--selected) 6%, transparent)",
     "--success": "oklch(0.66 0.14 252)",
     "--success-text": "oklch(0.476 0.15 255)",
+    "--viz-highlight": "oklch(0.6 0.13 62)",
+    "--viz-highlight-soft": "var(--color-amber-100)",
+    "--viz-highlight-text": "oklch(0.47 0.11 62)",
+    "--viz-secondary": "oklch(0.56 0.19 325)",
+    "--viz-secondary-soft": "var(--color-fuchsia-100)",
+    "--viz-secondary-text": "oklch(0.5 0.19 325)",
+    "--viz-series-4": "oklch(0.48 0.13 120)",
+    "--viz-series-5": "oklch(0.32 0.03 260)",
+    "--viz-series-6": "oklch(0.42 0.12 40)",
+    "--viz-step-1": "oklch(0.9 0.05 185)",
+    "--viz-step-2": "oklch(0.8 0.075 185)",
+    "--viz-step-3": "oklch(0.69 0.095 185)",
+    "--viz-step-4": "oklch(0.57 0.1 185)",
+    "--viz-step-5": "oklch(0.45 0.085 185)",
     "--warning": "oklch(0.74 0.14 70)",
     "--warning-text": "oklch(0.482 0.11 60)",
   },
@@ -275,7 +305,7 @@ export function getLookSheet(look: DrawnLook, selector: string): string {
   const shape: Partial<Variables> = {
     "--button-radius": corner === "pill" ? "999px" : `${corner}px`,
     // A count beside a title is one of the page's words, not one of ours.
-    "--font-geist-mono": words,
+    "--data-font": words,
     "--font-geist-sans": words,
     "--radius": `${corner === "pill" ? BOX_BESIDE_PILLS : corner}px`,
     "--title-font": getFaceStack(title),

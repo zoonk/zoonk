@@ -16,9 +16,9 @@ export { CodeTokens, gluedTokens } from "./code-tokens";
  * column (`1ch`) wide and a field wraps where its mirror does, so neither takes the page's tracking
  * or `pretty` wrapping.
  */
-const CODE_TEXT = "font-mono text-block tracking-normal text-wrap [tab-size:4]";
+const CODE_TEXT = "text-start font-code text-block tracking-normal text-wrap [tab-size:4]";
 export const CODE_EDITOR_TEXT =
-  "font-mono text-sm leading-6 tracking-normal text-wrap [tab-size:4]";
+  "text-start font-code text-sm leading-6 tracking-normal text-wrap [tab-size:4]";
 
 const CONTINUATION_ARROW =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>';
@@ -324,7 +324,7 @@ export function isBoxedInlineCode(code: string): boolean {
 export function InlineCode({ children }: { children: React.ReactNode }) {
   const chip = (
     <code
-      className="bg-muted text-foreground rounded-sm box-decoration-clone px-0.5 py-0.5 font-mono text-[0.85em] leading-tight wrap-anywhere whitespace-pre-wrap"
+      className="bg-muted text-foreground font-code rounded-sm box-decoration-clone px-0.5 py-0.5 text-[0.85em] leading-tight wrap-anywhere whitespace-pre-wrap"
       translate="no"
     >
       {typeof children === "string" ? withWordBreakPoints(children) : children}

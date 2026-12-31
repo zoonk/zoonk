@@ -198,6 +198,10 @@
     var(--font-geist-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
+    var(--data-font, var(--font-geist-mono, ui-monospace)), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* What a computer reads: every letter as wide as any other, whatever a company's page is set in. */
+  --font-code:
     var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
   --radius-sm: calc(var(--radius) - 4px);

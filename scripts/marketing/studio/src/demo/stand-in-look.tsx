@@ -71,7 +71,7 @@ export function StandInLook({ children, company }: { children: ReactNode; compan
   const { faces, ...look } = LOOKS[company];
 
   const style: CSSPropertiesWithVariables = {
-    "--font-geist-mono": faces.text.style.fontFamily,
+    "--data-font": faces.text.style.fontFamily,
     "--font-geist-sans": faces.text.style.fontFamily,
     "--title-font": faces.title.style.fontFamily,
   };
