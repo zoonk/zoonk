@@ -170,6 +170,11 @@ struct PlanAllowance: Equatable, Sendable {
     var needsSeveralPauses: Bool { pausesNeeded > 1 }
   }
 
+  struct UnfinishedLesson: Equatable, Sendable {
+    let id: String
+    let title: String
+  }
+
   let tier: LearnerTier
   /// Goals followed at once.
   var activeGoals = Cap()
@@ -179,6 +184,8 @@ struct PlanAllowance: Equatable, Sendable {
   var newGoalsMonthly = Cap()
   /// Each kind's caps, as Learn reads them.
   var items: LearnerAllowance?
+  /// With no lessons left, the last one started outside their goals and not finished.
+  var unfinishedLesson: UnfinishedLesson?
 
   /// A free learner's uploads from three left, with the limit once none are; `spent` counts the
   /// uploads a page started since this read.
@@ -250,6 +257,9 @@ extension PlanAllowance {
             rollingLimit: item.rollingLimit, totalLimit: item.totalLimit,
             usedToday: item.usedToday, usedLast30Days: item.usedLast30Days,
             usedTotal: item.usedTotal, availableAt: item.availableAt)
-        }))
+        }),
+      unfinishedLesson: allowance.unfinishedLesson.map {
+        UnfinishedLesson(id: $0.id, title: $0.title)
+      })
   }
 }
