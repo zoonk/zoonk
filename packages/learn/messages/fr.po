@@ -12645,7 +12645,7 @@ msgstr "Explications rapides"
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
 msgid "{done, plural, =0 {# of {total} missions today} one {# of {total} missions today} other {# of {total} missions today}}"
-msgstr "{done, plural, =0 {# mission accomplie sur {total} aujourd’hui} one {# mission terminée sur {total} aujourd’hui} other {# missions terminées sur {total} aujourd’hui}}"
+msgstr "{done, plural, =0 {# mission terminée sur {total} aujourd’hui} one {# mission terminée sur {total} aujourd’hui} other {# missions terminées sur {total} aujourd’hui}}"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "Uzc7nh"

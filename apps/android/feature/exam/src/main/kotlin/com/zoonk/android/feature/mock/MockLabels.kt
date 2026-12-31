@@ -7,6 +7,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.pluralQuantity
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.MockExamSectionsInner
 import com.zoonk.api.models.MockShape
@@ -45,7 +46,9 @@ fun mockMeasure(mock: ExamMockSummary): String? {
         return stringResource(R.string.mock_net_score, formatNumber(mock.measure, locale), mock.total)
     }
     val correct = (mock.correct * HUNDREDTHS).roundToLong() / HUNDREDTHS
-    return pluralStringResource(R.plurals.mock_right_answers, correct.toInt(), formatNumber(correct, locale), mock.total)
+    val shown = formatNumber(correct, locale)
+    return pluralQuantity(correct, locale)?.let { pluralStringResource(R.plurals.mock_right_answers, it, shown, mock.total) }
+        ?: stringResource(R.string.mock_right_answers_decimal, shown, mock.total)
 }
 
 private const val HUNDREDTHS = 100.0

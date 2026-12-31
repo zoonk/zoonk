@@ -418,6 +418,11 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "直近{arg1}回の短縮版模試から"
 
+#. The points have decimals, like 2.5
+msgctxt "6UeZTE"
+msgid "Leaving the ones you weren’t sure of blank would have added {arg1} points."
+msgstr "「自信なし」を付けた問題を空欄にしていれば、{arg1}点多く取れていました。"
+
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "この章について{arg1}に質問する"
@@ -526,11 +531,6 @@ msgstr "{count, plural, other {#秒後に停止しました。終わらないル
 msgctxt "8PTOkB"
 msgid "Couldn’t load more while offline."
 msgstr "オフラインのため、続きを読み込めませんでした。"
-
-#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
-msgctxt "8RCbuD"
-msgid "{count, plural, one {# to fix} other {# to fix}}"
-msgstr "{count, plural, other {#件未克服}}"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -2103,11 +2103,6 @@ msgstr "メッセージを停止する"
 msgctxt "cHjvy4"
 msgid "From your last shorter mock exam"
 msgstr "直近の短時間模試から"
-
-#. About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total.
-msgctxt "cbhIf_"
-msgid "{count, plural, one {{arg1} of {arg2} answered} other {{arg1} of {arg2} answered}}"
-msgstr "{count, plural, other {{arg1}/{arg2}問回答済み}}"
 
 #. The lesson's version of a sentence the learner got right in another order.
 #. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.

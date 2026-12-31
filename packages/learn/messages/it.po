@@ -918,12 +918,12 @@ msgstr "<number>+{points}</number> <words>Potenza Mentale</words>"
 #: src/_components/moment-readouts.tsx
 msgctxt "b73TgX"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} sounded right} one {<number>#</number> of {answered} sounded right} other {<number>#</number> of {answered} sounded right}}"
-msgstr "{correct, plural, =0 {<number>#</number> pronunciate bene su {answered}} one {<number>#</number> su {answered} pronunciata bene} other {<number>#</number> su {answered} pronunciate bene}}"
+msgstr "{correct, plural, =0 {<number>#</number> su {answered} pronunciate bene} one {<number>#</number> su {answered} pronunciata bene} other {<number>#</number> su {answered} pronunciate bene}}"
 
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> giuste su {answered}} one {<number>#</number> su {answered} giusta} other {<number>#</number> su {answered} giuste}}"
+msgstr "{correct, plural, =0 {<number>#</number> su {answered} giuste} one {<number>#</number> su {answered} giusta} other {<number>#</number> su {answered} giuste}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2847,7 +2847,7 @@ msgstr "{count, plural, one {# risposta corretta per vincere} other {# risposte 
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# giuste su {total}} one {# su {total} giusta} other {# su {total} giuste}}"
+msgstr "{correct, plural, =0 {# su {total} giuste} one {# su {total} giusta} other {# su {total} giuste}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4543,7 +4543,7 @@ msgstr "Ancora da imparare"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# giuste su {total, number}} one {# su {total, number} giusta} other {# su {total, number} giuste}}"
+msgstr "{correct, plural, =0 {# su {total, number} giuste} one {# su {total, number} giusta} other {# su {total, number} giuste}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -12645,7 +12645,7 @@ msgstr "Spiegazioni rapide"
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
 msgid "{done, plural, =0 {# of {total} missions today} one {# of {total} missions today} other {# of {total} missions today}}"
-msgstr "{done, plural, =0 {Oggi # missioni su {total}} one {# missione su {total} oggi} other {# missioni su {total} oggi}}"
+msgstr "{done, plural, =0 {# missioni su {total} oggi} one {# missione su {total} oggi} other {# missioni su {total} oggi}}"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "Uzc7nh"

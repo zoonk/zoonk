@@ -418,6 +418,11 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "Aus deinen letzten {arg1} kürzeren Probeprüfungen"
 
+#. The points have decimals, like 2.5
+msgctxt "6UeZTE"
+msgid "Leaving the ones you weren’t sure of blank would have added {arg1} points."
+msgstr "Wenn du die Antworten, bei denen du dir unsicher warst, leer gelassen hättest, hättest du {arg1} Punkte mehr bekommen."
+
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Frag {arg1} zu diesem Kapitel"
@@ -526,11 +531,6 @@ msgstr "{count, plural, one {Nach # Sekunde gestoppt. Gibt es eine Schleife, die
 msgctxt "8PTOkB"
 msgid "Couldn’t load more while offline."
 msgstr "Offline konnten keine weiteren Kurse geladen werden."
-
-#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
-msgctxt "8RCbuD"
-msgid "{count, plural, one {# to fix} other {# to fix}}"
-msgstr "{count, plural, one {# offen} other {# offen}}"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -2103,11 +2103,6 @@ msgstr "Nachricht stoppen"
 msgctxt "cHjvy4"
 msgid "From your last shorter mock exam"
 msgstr "Aus deiner letzten kürzeren Probeprüfung"
-
-#. About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total.
-msgctxt "cbhIf_"
-msgid "{count, plural, one {{arg1} of {arg2} answered} other {{arg1} of {arg2} answered}}"
-msgstr "{count, plural, one {{arg1} von {arg2} beantwortet} other {{arg1} von {arg2} beantwortet}}"
 
 #. The lesson's version of a sentence the learner got right in another order.
 #. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
