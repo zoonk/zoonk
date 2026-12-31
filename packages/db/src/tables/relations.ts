@@ -189,6 +189,7 @@ export const relations = defineRelations(tables, (r) => ({
     lesson: r.one.lessons({ from: r.brandLessonDays.lessonId, optional: false, to: r.lessons.id }),
   },
   brandDraftAsks: {
+    draft: r.one.brandLessonDrafts({ from: r.brandDraftAsks.id, to: r.brandLessonDrafts.id }),
     organization: r.one.organizations({
       from: r.brandDraftAsks.organizationId,
       optional: false,
@@ -196,7 +197,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandLessonDrafts: {
-    asks: r.many.brandDraftAsks({ from: r.brandLessonDrafts.id, to: r.brandDraftAsks.draftId }),
+    ask: r.one.brandDraftAsks({ from: r.brandLessonDrafts.id, to: r.brandDraftAsks.id }),
     lesson: r.one.lessons({ from: r.brandLessonDrafts.lessonId, to: r.lessons.id }),
     organization: r.one.organizations({
       from: r.brandLessonDrafts.organizationId,

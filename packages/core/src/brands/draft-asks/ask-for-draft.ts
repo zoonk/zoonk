@@ -8,6 +8,7 @@ import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { type PrivateUpload, createPrivateUpload } from "../_utils/private-upload";
 import { claimAttachmentFile } from "../attachments/_utils/claim-attachment";
 import { isSentFile } from "../attachments/_utils/sent-file";
+import { isDraftIdTaken } from "../lesson-drafts/_utils/draft-id";
 import { withTeamLocked } from "../team/lock-team";
 import { type Admission, admitAsk } from "./_utils/admit-ask";
 import { findAsk, listDraftedLanguages } from "./_utils/draft-ask-row";
@@ -123,6 +124,10 @@ export async function askForDraft({
 
     if (earlier) {
       return { status: earlier.organizationId === organizationId ? "asked" : "invalid" } as const;
+    }
+
+    if (await isDraftIdTaken(tx, id)) {
+      return { status: "invalid" } as const;
     }
 
     // Two people can press the same language at once, and only one of its drafts could go live.

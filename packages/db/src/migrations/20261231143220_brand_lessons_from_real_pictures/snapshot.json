@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "2b990723-d107-4cea-9329-18ace6dc7b28",
+  "id": "5f657b7d-64a3-4fc9-9e4c-6ae1d45ac50f",
   "prevIds": [
     "0c9bed8c-8e06-4270-bb44-d798ae5f2e8e",
     "d92e9086-30ea-43e9-b876-fc1009e75d6c",
@@ -375,21 +375,6 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "brand_draft_asks", "brand_draft_asks_draft_id_idx"],
-      "writes": [
-        "s|idx|public.brand_draft_asks_draft_id_idx",
-        "n|idx|public.brand_draft_asks_draft_id_idx",
-        "e|idx|public.brand_draft_asks_draft_id_idx",
-        "n|rel|public.brand_draft_asks_draft_id_idx"
-      ],
-      "reads": [
-        "n|tbl|public.brand_draft_asks",
-        "n|sch|public",
-        "n|col|public.brand_draft_asks.draft_id"
-      ]
-    },
-    {
-      "statementType": "create_index",
       "statementTarget": [
         "index",
         "public",
@@ -547,25 +532,6 @@
         "n|col|public.brand_draft_asks.asked_by_id",
         "n|col|public.users.id",
         "e|uniqueness|public.users.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": ["table", "public", "brand_draft_asks"],
-      "writes": [
-        "s|fk|public.brand_draft_asks.brand_draft_asks_draft_id_fkey",
-        "n|fk|public.brand_draft_asks.brand_draft_asks_draft_id_fkey",
-        "e|fk|public.brand_draft_asks.brand_draft_asks_draft_id_fkey",
-        "n|con|public.brand_draft_asks.brand_draft_asks_draft_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.brand_draft_asks",
-        "n|sch|public",
-        "n|tbl|public.brand_lesson_drafts",
-        "n|sch|public",
-        "n|col|public.brand_draft_asks.draft_id",
-        "n|col|public.brand_lesson_drafts.id",
-        "e|uniqueness|public.brand_lesson_drafts.id"
       ]
     },
     {
@@ -1019,22 +985,6 @@
         "notNull": true,
         "dimensions": 0,
         "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "brand_draft_asks",
-        "name": "draft_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -1759,29 +1709,6 @@
       "row": {
         "schema": "public",
         "table": "brand_draft_asks",
-        "name": "brand_draft_asks_draft_id_idx",
-        "nameExplicit": true,
-        "columns": [
-          {
-            "value": "draft_id",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          }
-        ],
-        "isUnique": false,
-        "where": null,
-        "with": "",
-        "method": "btree",
-        "entityType": "indexes"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "brand_draft_asks",
         "name": "brand_draft_asks_organization_id_created_at_idx",
         "nameExplicit": true,
         "columns": [
@@ -1962,22 +1889,6 @@
         "columns": ["asked_by_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": ["id"],
-        "onUpdate": "CASCADE",
-        "onDelete": "SET NULL",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "brand_draft_asks",
-        "name": "brand_draft_asks_draft_id_fkey",
-        "nameExplicit": true,
-        "columns": ["draft_id"],
-        "schemaTo": "public",
-        "tableTo": "brand_lesson_drafts",
         "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",

@@ -41,7 +41,7 @@ export async function listDraftedLanguages(
 ): Promise<string[]> {
   const rows = await client.query.brandDraftAsks.findMany({
     where: {
-      OR: [{ state: { in: ["reading", "cutting"] } }, { draftId: { isNotNull: true } }],
+      OR: [{ state: { in: ["reading", "cutting"] } }, { draft: true }],
       kind: "language",
       organizationId,
     },
@@ -56,7 +56,6 @@ export async function listDraftedLanguages(
 
 export function toDraftAsk({
   createdAt,
-  draftId,
   id,
   input,
   kind,
@@ -74,7 +73,6 @@ export function toDraftAsk({
             still: screen.still,
           }))
         : null,
-    draftId,
     id,
     kind,
     problem,

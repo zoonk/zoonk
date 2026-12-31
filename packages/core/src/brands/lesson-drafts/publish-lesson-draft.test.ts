@@ -16,6 +16,7 @@ import { listOpenLanguages } from "../draft-asks/get-draft-asks";
 import { countLessonVisit } from "../lessons/count-lesson-visit";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { type LessonDraft } from "./draft-contract";
+import { dropLessonDraft } from "./drop-lesson-draft";
 import { getLessonDraft } from "./get-lesson-draft";
 import { listPageLessons } from "./list-page-lessons";
 import { publishLessonDraft } from "./publish-lesson-draft";
@@ -270,12 +271,23 @@ describe(publishLessonDraft, () => {
 
     const live = await readDraft({ id: lessonId, organizationId });
 
-    const id = await saveAskedDraft({
+    await saveAskedDraft({
       askId,
       draft: { ...live, language: "pt", productId: draft.productId, title: "Mandar uma fatura" },
     });
 
-    const place = { id: id ?? "", organizationId };
+    const place = { id: askId, organizationId };
+
+    // Deleted and brought back, it's still the same lesson in another language.
+    const dropped = await dropLessonDraft(place);
+
+    await expect(
+      startLessonDraft({
+        input: { draft: "draft" in dropped ? dropped.draft : null, id: askId },
+        organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "started" });
+
     const was = await readDraft(place);
     const said = { ...was, title: "Enviar uma fatura" };
 

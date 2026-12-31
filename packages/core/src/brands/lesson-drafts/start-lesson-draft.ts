@@ -1,9 +1,11 @@
 import "server-only";
-import { db, eq, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { findAsk } from "../draft-asks/_utils/draft-ask-row";
+import { isDraftIdTaken } from "./_utils/draft-id";
 import { hasDraftRoom } from "./_utils/draft-room";
 import { findDraft } from "./_utils/find-draft";
 import { startLessonDraftSchema } from "./draft-contract";
@@ -37,17 +39,14 @@ export async function startLessonDraft({
       return "started" as const;
     }
 
-    // The device picks the id, and one a lesson or a course has would pass for that one.
-    const isTaken = await Promise.all([
-      tx.$count(tables.lessons, eq(tables.lessons.id, id)),
-      tx.$count(tables.courses, eq(tables.courses.id, id)),
-    ]);
-
-    if (isTaken.some((count) => count > 0)) {
+    if (await isDraftIdTaken(tx, id)) {
       return "invalid" as const;
     }
 
-    if (!(await hasDraftRoom({ adds: 1, organizationId }, tx))) {
+    // Another language of a lesson, brought back, is no lesson more.
+    const isTranslation = (await findAsk({ id, organizationId }, tx))?.kind === "language";
+
+    if (!(await hasDraftRoom({ adds: isTranslation ? 0 : 1, organizationId }, tx))) {
       return "subscriptionNeeded" as const;
     }
 

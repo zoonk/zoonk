@@ -20,7 +20,6 @@ CREATE TABLE "brand_attachments" (
 CREATE TABLE "brand_draft_asks" (
 	"asked_by_id" uuid,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
-	"draft_id" uuid,
 	"frames_url" text,
 	"id" uuid PRIMARY KEY,
 	"input" jsonb NOT NULL,
@@ -82,7 +81,6 @@ CREATE INDEX "brand_attachments_expires_at_idx" ON "brand_attachments" ("expires
 CREATE INDEX "brand_attachments_organization_id_created_at_idx" ON "brand_attachments" ("organization_id","created_at");
 CREATE INDEX "brand_attachments_uploaded_by_id_idx" ON "brand_attachments" ("uploaded_by_id");
 CREATE INDEX "brand_draft_asks_asked_by_id_idx" ON "brand_draft_asks" ("asked_by_id");
-CREATE INDEX "brand_draft_asks_draft_id_idx" ON "brand_draft_asks" ("draft_id");
 CREATE INDEX "brand_draft_asks_organization_id_created_at_idx" ON "brand_draft_asks" ("organization_id","created_at");
 CREATE INDEX "brand_draft_asks_state_updated_at_idx" ON "brand_draft_asks" ("state","updated_at");
 CREATE INDEX "brand_finishes_organization_id_finished_at_idx" ON "brand_finishes" ("organization_id","finished_at");
@@ -91,7 +89,6 @@ CREATE UNIQUE INDEX "brand_lesson_drafts_organization_id_lesson_id_key" ON "bran
 ALTER TABLE "brand_attachments" ADD CONSTRAINT "brand_attachments_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_attachments" ADD CONSTRAINT "brand_attachments_uploaded_by_id_fkey" FOREIGN KEY ("uploaded_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "brand_draft_asks" ADD CONSTRAINT "brand_draft_asks_asked_by_id_fkey" FOREIGN KEY ("asked_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "brand_draft_asks" ADD CONSTRAINT "brand_draft_asks_draft_id_fkey" FOREIGN KEY ("draft_id") REFERENCES "brand_lesson_drafts"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "brand_draft_asks" ADD CONSTRAINT "brand_draft_asks_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_finishes" ADD CONSTRAINT "brand_finishes_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_finishes" ADD CONSTRAINT "brand_finishes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

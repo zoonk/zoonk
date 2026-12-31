@@ -140,7 +140,6 @@ describe("a lesson our AI drafts for a company", () => {
     );
 
     await expect(run(id)).resolves.toMatchObject({
-      draftId: null,
       framesUrl: null,
       state: "cutting",
       steps: { screens: [screen], seconds: 5 },
@@ -197,7 +196,7 @@ describe("a lesson our AI drafts for a company", () => {
       }),
     );
 
-    const { draftId, state } = await run(id);
+    const { state } = await run(id);
 
     expect(state).toBe("ready");
 
@@ -210,9 +209,7 @@ describe("a lesson our AI drafts for a company", () => {
 
     const [attachment] = await db.query.brandAttachments.findMany({ where: { organizationId } });
 
-    await expect(
-      db.query.brandLessonDrafts.findFirst({ where: { id: draftId ?? "" } }),
-    ).resolves.toMatchObject({
+    await expect(db.query.brandLessonDrafts.findFirst({ where: { id } })).resolves.toMatchObject({
       draft: {
         screens: [
           { pictureId: attachment?.id, ring: null, text: "A folder anyone can open." },

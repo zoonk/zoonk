@@ -13,7 +13,7 @@ export async function findTranslated({
 }): Promise<string | null> {
   const ask = await db.query.brandDraftAsks.findFirst({
     columns: { input: true },
-    where: { draftId, kind: "language", organizationId },
+    where: { id: draftId, kind: "language", organizationId },
   });
 
   const input = ask && draftAskInputSchema.parse(ask.input);

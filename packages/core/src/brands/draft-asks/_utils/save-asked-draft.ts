@@ -6,7 +6,7 @@ import { type LessonDraft, lessonDraftSchema } from "../../lesson-drafts/draft-c
 import { findAsk } from "./draft-ask-row";
 
 /**
- * Makes the draft and ends its ask, once however often it's asked. Null when the ask was given up
+ * Makes the draft and ends its ask, once however often it's asked. False when the ask was given up
  * meanwhile. The work was admitted already, so it's kept even if the page filled up since.
  */
 export async function saveAskedDraft({
@@ -15,7 +15,7 @@ export async function saveAskedDraft({
 }: {
   askId: string;
   draft: LessonDraft;
-}): Promise<string | null> {
+}): Promise<boolean> {
   const written = lessonDraftSchema.parse(draft);
 
   const saved = await db.transaction(async (tx) => {
@@ -23,27 +23,24 @@ export async function saveAskedDraft({
     const ask = await findAsk({ id: askId }, tx);
 
     if (!ask || ask.state === "failed" || ask.state === "ready") {
-      return { draftId: ask?.draftId ?? null, organizationId: null };
+      return { isReady: ask?.state === "ready", organizationId: null };
     }
 
     const { organizationId } = ask;
-    const draftId = crypto.randomUUID();
 
-    await tx
-      .insert(tables.brandLessonDrafts)
-      .values({ draft: written, id: draftId, organizationId });
+    await tx.insert(tables.brandLessonDrafts).values({ draft: written, id: askId, organizationId });
 
     await tx
       .update(tables.brandDraftAsks)
-      .set({ draftId, state: "ready", steps: null })
+      .set({ state: "ready", steps: null })
       .where(eq(tables.brandDraftAsks.id, askId));
 
-    return { draftId, organizationId };
+    return { isReady: true, organizationId };
   });
 
   if (saved.organizationId) {
     revalidateCacheTags([brandTeamTag(saved.organizationId)]);
   }
 
-  return saved.draftId;
+  return saved.isReady;
 }

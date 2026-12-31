@@ -122,7 +122,7 @@ export function useDrafting() {
     );
 
     if (data?.status === "ready") {
-      open(data.draftId);
+      open(id);
     } else {
       fail("video");
     }
@@ -138,11 +138,11 @@ export function useDrafting() {
         return;
       }
 
-      const { draftId, problem, state: now } = answer.ask;
+      const { id, problem, state: now } = answer.ask;
       setAskId(null);
 
-      if (now === "ready" && draftId) {
-        open(draftId);
+      if (now === "ready") {
+        open(id);
       } else if (now === "cutting" && recording.current) {
         void cut(answer.ask, recording.current);
       } else {

@@ -17,7 +17,7 @@ export async function finishRecordedDraft({
 }: {
   input: unknown;
   organizationId?: string;
-}): Promise<BrandRefusal | { draftId: string; status: "ready" } | { status: "invalid" }> {
+}): Promise<BrandRefusal | { status: "invalid" | "ready" }> {
   const actor = await getBrandActor({ organizationId: asked, role: "member" });
 
   if (actor.status !== "ready") {
@@ -38,8 +38,8 @@ export async function finishRecordedDraft({
     return { status: "notFound" };
   }
 
-  if (ask.draftId) {
-    return { draftId: ask.draftId, status: "ready" };
+  if (ask.state === "ready") {
+    return { status: "ready" };
   }
 
   if (
@@ -68,7 +68,7 @@ export async function finishRecordedDraft({
     return { status: "invalid" };
   }
 
-  const draftId = await saveAskedDraft({
+  const isReady = await saveAskedDraft({
     askId: id,
     draft: toDraft({
       ...steps,
@@ -81,5 +81,5 @@ export async function finishRecordedDraft({
     }),
   });
 
-  return draftId ? { draftId, status: "ready" } : { status: "notFound" };
+  return { status: isReady ? "ready" : "notFound" };
 }

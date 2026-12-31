@@ -58,8 +58,7 @@ export type DraftAsk = {
   createdAt: Date;
   /** What this device takes from the recording, screen by screen, while the ask is `cutting`. */
   cuts: PictureCut[] | null;
-  /** The draft to open, once it's `ready`. */
-  draftId: string | null;
+  /** The draft's too, once it's `ready`. */
   id: string;
   kind: DraftAskKind;
   problem: DraftAskProblem | null;

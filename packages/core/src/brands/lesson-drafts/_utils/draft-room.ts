@@ -14,7 +14,7 @@ export async function hasDraftRoom(
     client.$count(
       tables.brandLessonDrafts,
       matching.brandLessonDrafts({
-        NOT: { asks: { kind: "language" } },
+        NOT: { ask: { kind: "language" } },
         lessonId: { isNull: true },
         organizationId,
       }),
