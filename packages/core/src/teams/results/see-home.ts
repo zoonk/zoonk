@@ -1,4 +1,4 @@
-import { type TeamsTraining, asc, foundRow } from "@zoonk/db";
+import { type TeamsTraining, asc, db as database, foundRow } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import "server-only";
@@ -9,9 +9,12 @@ import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
+import { hasLivePlan } from "../has-live-plan";
 import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
+import { countWaitingForPlan } from "../money/_utils/count-waiting";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { type FindPicture, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
 import { readWaitingProposals } from "../proposals/see-proposals";
@@ -27,8 +30,6 @@ const CLASS_WITHIN_DAYS = 21;
 const MOST_PROPOSALS = 100;
 const MOST_JOINING = 100;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
-
 /** A decision about one course, which its picture says first. */
 const aboutSchema = z.object({
   id: uuidSchema(),
@@ -40,18 +41,22 @@ const decisionSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("join"),
     people: z.array(
-      personSchema.extend({
+      z.object({
         /** The one they logged in with. They typed the name. */
         email: z.string(),
         group: z.string().nullable(),
+        id: uuidSchema(),
+        name: z.string(),
       }),
     ),
   }),
   /** Whoever takes a course and reads a language that what the company wrote about it isn't in. */
   aboutSchema.extend({ gap: wordsGapSchema, kind: z.literal("otherLanguage") }),
+  /** People somebody said yes to, who get in once the company has a plan. */
+  z.object({ count: z.int(), kind: z.literal("plan") }),
   z.object({
     /** Null: whoever wrote it left their name off. */
-    from: personSchema.nullable(),
+    from: shownPersonSchema.nullable(),
     id: uuidSchema(),
     /** They say something in it is wrong. Otherwise they ask. */
     isWrong: z.boolean(),
@@ -60,7 +65,7 @@ const decisionSchema = z.discriminatedUnion("kind", [
     words: z.string(),
   }),
   z.object({
-    from: personSchema,
+    from: shownPersonSchema,
     id: uuidSchema(),
     kind: z.literal("shown"),
     title: z.string().nullable(),
@@ -115,6 +120,14 @@ async function readJoining(db: PeopleDb): Promise<DecisionOf<"join">[]> {
   return people.length > 0 ? [{ kind: "join", people }] : [];
 }
 
+async function readWaitingForPlan(
+  organizationId: string,
+  now: Date,
+): Promise<DecisionOf<"plan">[]> {
+  const count = await countWaitingForPlan(database, organizationId);
+  return count > 0 && !(await hasLivePlan(organizationId, { now })) ? [{ count, kind: "plan" }] : [];
+}
+
 /** To this person alone, whoever else runs the company. */
 async function readShown(db: PeopleDb, now: Date): Promise<DecisionOf<"shown">[]> {
   const shown = await db.query.teamsShownPractices.findMany({
@@ -123,8 +136,10 @@ async function readShown(db: PeopleDb, now: Date): Promise<DecisionOf<"shown">[]
     with: { person: { columns: { id: true, name: true } }, situation: true },
   });
 
+  const lookOf = await db.findLooks(shown.map(({ personId }) => personId));
+
   return shown.map(({ id, person, situation }) => ({
-    from: { id: person.id, name: person.name },
+    from: { id: person.id, look: lookOf(person.id), name: person.name },
     id,
     kind: "shown",
     title: situation?.title ?? null,
@@ -141,16 +156,24 @@ async function readNotes(db: PeopleDb, personId: string): Promise<DecisionOf<"no
 
   const waiting = notes.filter(({ kind }) => kind !== "feedback");
 
-  const [titles, names] = await Promise.all([
+  const fromIds = waiting.flatMap(({ fromId }) => fromId ?? []);
+
+  const [titles, names, lookOf] = await Promise.all([
     db.query.teamsTrainings.findMany({
       columns: { id: true, title: true },
       where: { id: { in: waiting.flatMap(({ trainingId }) => trainingId ?? []) } },
     }),
-    db.names.findMany({ where: { id: { in: waiting.flatMap(({ fromId }) => fromId ?? []) } } }),
+    db.names.findMany({ where: { id: { in: fromIds } } }),
+    db.findLooks(fromIds),
   ]);
 
+  const findPerson = (id: string | null) => {
+    const person = names.find((one) => one.id === id);
+    return person ? { id: person.id, look: lookOf(person.id), name: person.name } : null;
+  };
+
   return waiting.map(({ fromId, id, kind, trainingId, words }) => ({
-    from: names.find((person) => person.id === fromId) ?? null,
+    from: findPerson(fromId),
     id,
     isWrong: kind === "wrong",
     kind: "note",
@@ -355,6 +378,7 @@ export const seeHome = defineTeamsRead({
 
     const found = await Promise.all([
       readFor(leads, () => readJoining(db)),
+      readFor(runs, () => readWaitingForPlan(organizationId, now)),
       readFor(runs, () => readOtherLanguages(db, now)),
       readNotes(db, personId),
       readShown(db, now),

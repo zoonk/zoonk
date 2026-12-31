@@ -77,6 +77,11 @@ function WhoSeesWhat() {
         "In the list of what a company sees about each person: why they don't need to take a course for now.",
       message: "Why somebody was excused from a course, which an inspector can read too",
     }),
+    face: t({
+      description:
+        "In the list of what a company sees about each person: the picture beside their name.",
+      message: "The photo of the account they log in with, or the face they pick instead",
+    }),
     given: t({
       description: "In the list of what a company sees about each person: the courses it gave.",
       message: "What each person was given, and the days they start and finish",

@@ -22,6 +22,7 @@ import {
 import { readNeeds } from "../lessons/read-needs";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
 import {
   type PracticePerson,
@@ -39,7 +40,7 @@ const itemSchema = z.object({
   /** Of a course with several, the one they're in, which `lessons` and `minutes` are about. */
   chapter: z.string().nullable(),
   dueOn: z.date().nullable(),
-  givenBy: z.object({ id: uuidSchema(), name: z.string() }).nullable(),
+  givenBy: shownPersonSchema.nullable(),
   id: uuidSchema(),
   /** Then it has no day: nobody waits for it. */
   isExcused: z.boolean(),
@@ -141,7 +142,9 @@ async function readOpenWork(
     return training ? [{ training, work }] : [];
   });
 
-  const [names, courses, pictureOf] = await Promise.all([
+  const givers = assignments.flatMap(({ givenById }) => givenById ?? []);
+
+  const [names, courses, pictureOf, lookOf] = await Promise.all([
     database.names.findMany({
       where: {
         id: {
@@ -153,9 +156,15 @@ async function readOpenWork(
     }),
     readCourses(database, { given, organizationId }),
     readPictures([...trainings, ...situations]),
+    database.findLooks(givers),
   ]);
 
-  const findPerson = (id?: string | null) => names.find((person) => person.id === id) ?? null;
+  const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
+
+  const findGiver = (id?: string | null) => {
+    const name = nameOf(id);
+    return id && name ? { id, look: lookOf(id), name } : null;
+  };
 
   const toItem = (work: (typeof works)[number]): TodayItem => {
     const { assignmentId, id, kind, situationId, startedOn, trainingId } = work;
@@ -168,7 +177,7 @@ async function readOpenWork(
       ...toLength(kind, { course: courses.get(id), needs: needs.get(id) ?? [] }),
       atTime: assignment?.atTime ?? null,
       dueOn: getTheirDay(work, { needs: needs.get(id), today }),
-      givenBy: findPerson(assignment?.givenById),
+      givenBy: findGiver(assignment?.givenById),
       id,
       isExcused,
       isStarted: startedOn !== null,
@@ -178,7 +187,7 @@ async function readOpenWork(
       situationId: situationId ?? training?.situationId ?? null,
       title: courses.get(id)?.title ?? training?.title ?? situation?.title ?? null,
       trainingId,
-      waitsForPerson: findPerson(assignment?.checkerId)?.name ?? null,
+      waitsForPerson: nameOf(assignment?.checkerId),
       who: situation ? readPracticePerson(situation) : null,
       words: assignment?.words ?? null,
     };
@@ -196,7 +205,7 @@ async function readOpenWork(
 const answerSchema = z.object({
   /** Their own words, which the answer is to. Null for a practice they showed, which its page has. */
   asked: z.string().nullable(),
-  from: z.string().nullable(),
+  from: shownPersonSchema.nullable(),
   id: uuidSchema(),
   kind: z.enum(["note", "practice"]),
   words: z.string(),
@@ -214,9 +223,12 @@ async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answ
     }),
   ]);
 
-  const names = await database.names.findMany({
-    where: { id: { in: [...notes, ...shown].flatMap(({ toId }) => toId ?? []) } },
-  });
+  const ids = [...notes, ...shown].flatMap(({ toId }) => toId ?? []);
+
+  const [names, lookOf] = await Promise.all([
+    database.names.findMany({ where: { id: { in: ids } } }),
+    database.findLooks(ids),
+  ]);
 
   const toAnswer = ({
     answer,
@@ -226,11 +238,15 @@ async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answ
     answer: string | null;
     id: string;
     toId: string | null;
-  }) => ({
-    from: names.find((person) => person.id === toId)?.name ?? null,
-    id,
-    words: answer ?? "",
-  });
+  }) => {
+    const person = names.find((one) => one.id === toId);
+
+    return {
+      from: person ? { id: person.id, look: lookOf(person.id), name: person.name } : null,
+      id,
+      words: answer ?? "",
+    };
+  };
 
   return [
     ...notes.map((note) => ({ ...toAnswer(note), asked: note.words, kind: "note" as const })),

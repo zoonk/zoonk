@@ -96,7 +96,7 @@ describe("the one queue of each person", () => {
         {
           answer: null,
           answerBy: null,
-          from: "Nina Park",
+          from: null,
           id: "q",
           title: "Lifting",
           words: "How?",

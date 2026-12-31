@@ -9,11 +9,14 @@ import { isSessionOpen } from "../../users/is-session-open";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { stillHere } from "../access/still-here";
 import { wasTold } from "../joining/_utils/was-told";
+import { type DrawnFace, toDrawnFace } from "../people/person-look-contract";
 import { getNoticeVersion } from "../settings/notice-version";
 
 export type MyCompany = {
   address: string;
   color: string | null;
+  /** The face they picked for themselves there, in place of their account's photo. */
+  drawnFace: DrawnFace | null;
   id: string;
   language: SupportedLocale | null;
   hasReadNotice: boolean;
@@ -131,6 +134,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
       .map(
         ({
           company,
+          drawnFace,
           groups,
           id: personId,
           language,
@@ -141,6 +145,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
         }) => ({
           address: company.address,
           color: company.color,
+          drawnFace: toDrawnFace(drawnFace),
           hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
           id: look.id,
           isClosed: company.closedAt !== null,

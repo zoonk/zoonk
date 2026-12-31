@@ -52,6 +52,7 @@ function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } 
   const current = {
     ...company,
     address: ADDRESS,
+    drawnFace: null,
     hasReadNotice: true,
     id: toId(0),
     isClosed: false,

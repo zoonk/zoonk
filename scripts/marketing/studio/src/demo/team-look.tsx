@@ -15,6 +15,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FileTextIcon } from "lucide-react";
+import { LookPeople } from "./team-look-people";
 import { LookPractice } from "./team-look-practice";
 import { LookSection } from "./team-look-section";
 import { FINCH_HOME } from "./team-people";
@@ -248,6 +249,7 @@ export function TeamLook() {
         <Fields />
         <Settle />
         <Months />
+        <LookPeople />
         <LookPractice />
       </main>
     </DemoLearnProvider>

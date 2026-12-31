@@ -33,6 +33,7 @@ type Waiting = {
 /** Somebody is stopped until they act. */
 const STOPS_SOMEBODY = [
   "join",
+  "plan",
   "otherLanguage",
   "note",
   "shown",

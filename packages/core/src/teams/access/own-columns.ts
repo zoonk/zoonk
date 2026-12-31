@@ -56,6 +56,7 @@ export const SHOWN = {
     "awayUntil",
     "buddyId",
     "buddyUntil",
+    "drawnFace",
     "email",
     "firstDay",
     "id",

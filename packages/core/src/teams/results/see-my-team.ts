@@ -6,6 +6,7 @@ import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
 import { toState, workStateSchema } from "./_utils/work-state";
@@ -27,9 +28,7 @@ const thingSchema = z.object({
   who: practicePersonSchema.nullable(),
 });
 
-const personSchema = z.object({
-  id: uuidSchema(),
-  name: z.string(),
+const personSchema = shownPersonSchema.extend({
   /** One for each thing. Null for what they weren't given. */
   states: z.array(workStateSchema.nullable()),
 });
@@ -105,7 +104,7 @@ export const seeMyTeam = defineTeamsRead({
 
     const ids = given.map(([id]) => id);
 
-    const [trainings, situations] = await Promise.all([
+    const [trainings, situations, lookOf] = await Promise.all([
       db.query.teamsTrainings.findMany({
         columns: { ...PICTURED_TRAINING, id: true, title: true },
         where: { id: { in: ids } },
@@ -114,6 +113,7 @@ export const seeMyTeam = defineTeamsRead({
         columns: { id: true, page: true, readyId: true, title: true },
         where: { id: { in: ids } },
       }),
+      db.findLooks(people.map(({ id }) => id)),
     ]);
 
     const pictureOf = await readPictures([...trainings, ...situations]);
@@ -143,6 +143,7 @@ export const seeMyTeam = defineTeamsRead({
       groups,
       people: people.map(({ id, name }) => ({
         id,
+        look: lookOf(id),
         name,
         states: things.map(({ byPerson }) => {
           const theirs = byPerson.get(id);

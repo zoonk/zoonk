@@ -10,6 +10,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 import { notExcusedOn } from "../work/_utils/not-excused";
@@ -31,8 +32,6 @@ const courseSchema = z.object({
   title: z.string(),
   underWay: z.int(),
 });
-
-const startsSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 type Course = z.output<typeof courseSchema>;
 
@@ -122,7 +121,7 @@ export const seeDaysAhead = defineTeamsRead({
         day: z.date(),
         /** What the day holds beyond these. */
         more: z.int(),
-        starts: z.array(startsSchema),
+        starts: z.array(shownPersonSchema),
       }),
     ),
     /** How many learned something in the last seven days. Null for fewer than five people. */
@@ -187,15 +186,19 @@ export const seeDaysAhead = defineTeamsRead({
 
     const shownNow = nowIds.slice(0, MOST_A_DAY);
 
-    const courses = await readCourses(db, {
-      ids: [...shownNow, ...days.flatMap(({ ids }) => ids)],
-      today,
-    });
+    const [courses, lookOf] = await Promise.all([
+      readCourses(db, { ids: [...shownNow, ...days.flatMap(({ ids }) => ids)], today }),
+      db.findLooks(days.flatMap(({ starts }) => starts.map(({ id }) => id))),
+    ]);
 
     const listCourses = (ids: readonly string[]) => ids.flatMap((id) => courses.get(id) ?? []);
 
     return {
-      days: days.map(({ ids, ...day }) => ({ ...day, courses: listCourses(ids) })),
+      days: days.map(({ ids, starts, ...day }) => ({
+        ...day,
+        courses: listCourses(ids),
+        starts: starts.map((person) => ({ ...person, look: lookOf(person.id) })),
+      })),
       learned: people >= LEAST_PEOPLE && count > 0 ? { count, people } : null,
       now: { courses: listCourses(shownNow), more: nowIds.length - shownNow.length },
       today,
