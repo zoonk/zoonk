@@ -272,15 +272,23 @@ describe("onboarding an exam with a choice", () => {
     });
   });
 
-  it("asks which specialty when the learner types one they don't want as their position", async () => {
+  it.each<(string | null)[][]>([
+    [["Ainda não sei, mas não quero Auditoria"]],
+    [["Auditoria", "Ainda não sei, mas não quero Auditoria"]],
+    [["Auditoria", "Auditor Federal de Finanças e Controle, Desenvolvimento de Sistemas"]],
+    [["Auditoria", null]],
+  ])("asks which specialty when the last job they gave names none (%j)", async (jobs) => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
       examTarget: "position",
     });
 
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { question: "target", target: "Ainda não sei, mas não quero Auditoria" },
-    });
+    for (const target of jobs) {
+      // oxlint-disable-next-line no-await-in-loop -- Each answer corrects the one before it.
+      await answerPathOnboardingQuestion({
+        goalId: goal.id,
+        input: { question: "target", target },
+      });
+    }
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 

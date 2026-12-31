@@ -15,7 +15,7 @@ import { fromIsoDate, toIsoDate } from "../../../plans/path/plan-date";
 import { applyPlanOperations } from "../../../plans/path/plan-operations";
 import { assertTargetDates } from "../../../plans/target-date-range";
 import { getAnsweredQuestions, isPlanQuestion } from "../onboarding-steps";
-import { getExamChoiceOperations } from "./exam-choice-answer";
+import { settleExamChoices } from "./exam-choice-answer";
 import {
   type GoalAnswerInput,
   getCountryAnswerData,
@@ -139,7 +139,8 @@ export async function saveAnswerInputs({
         answered: [...new Set([...getAnsweredQuestions(details), answer.question])],
       };
 
-      const operations = await getExamChoiceOperations({
+      const choices = await settleExamChoices({
+        before: current,
         goal: { ...current, details: answeredDetails },
         input: answer,
         state,
@@ -148,11 +149,11 @@ export async function saveAnswerInputs({
 
       // Options the goal's exam doesn't offer come from a screen drawn before research moved the
       // goal to another notice: nothing is saved, and the steps returned ask again with its options.
-      if (!operations) {
+      if (!choices) {
         return unchanged({ status: "saved" });
       }
 
-      const applied = applyPlanOperations({ goalKind: current.kind, operations, state, today });
+      const applied = applyPlanOperations({ ...choices, goalKind: current.kind, today });
 
       if ("error" in applied) {
         return unchanged({ status: "invalid" });
