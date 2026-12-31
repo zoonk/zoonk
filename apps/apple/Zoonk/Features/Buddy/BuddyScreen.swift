@@ -699,12 +699,8 @@ private struct StandingBuddy<Name: View, Energy: View>: View {
   @ScaledMetric(relativeTo: .largeTitle) private var height = 120.0
 
   var body: some View {
-    let ink = BuddyArt(look: look, crop: .ink).viewBox
-    let scale = height / BuddyArt(look: look).viewBox.height
-
     VStack(spacing: 0) {
-      BuddyCharacter(look: look, crop: .ink, cue: cue)
-        .frame(width: ink.width * scale, height: ink.height * scale)
+      BuddyFigure(look: look, height: height, cue: cue)
         .padding(.bottom, 8)
         .accessibilityHidden(true)
 
