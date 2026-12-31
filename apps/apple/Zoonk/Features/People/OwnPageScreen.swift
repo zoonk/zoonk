@@ -302,11 +302,12 @@ private struct OwnPageView: View {
             addButton(.job(nil), Text("Add your work", tableName: "People"))
             if schools.isEmpty { addSchool }
           }.padding(.leading, wordsStart)
-        }.listRowSeparator(.hidden)
+        }.rowInsets(.top, PersonRole.ownGap / 2).listRowSeparator(.hidden)
         if !schools.isEmpty {
-          EducationTitle()
+          EducationTitle(isOwn: true)
           places(schools)
-          UnderPhoto { addSchool.padding(.leading, $0) }.listRowSeparator(.hidden)
+          UnderPhoto { addSchool.padding(.leading, $0) }
+            .rowInsets(.top, PersonRole.ownGap / 2).listRowSeparator(.hidden)
         }
       case .projects:
         ForEach(page.projects, id: \.id) { project in

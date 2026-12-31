@@ -279,7 +279,7 @@ struct PersonRole: View {
             open(nil)
           } label: {
             // A title alone still has 44pt to press, in the room its row leaves around it.
-            summary(wordsStart).contentShape(.rect.inset(by: -rowPadding))
+            summary(wordsStart).contentShape(.rect.inset(by: -gapInside / 2))
           }.buttonStyle(.plain)
         } else {
           summary(wordsStart)
@@ -288,13 +288,18 @@ struct PersonRole: View {
       }
     }
     .listBlock()
-    .rowInsets(.top, isFirst ? listSectionGap / 2 : gapInside / 2)
-    .rowInsets(.bottom, isLast ? listSectionGap / 2 : gapInside / 2)
+    .rowInsets(.top, (isFirst ? gapBetween : gapInside) / 2)
+    .rowInsets(.bottom, (isLast ? gapBetween : gapInside) / 2)
     .listRowSeparator(.hidden)
   }
 
   /// Between two jobs at one place.
-  private var gapInside: CGFloat { editable ? rowPadding * 2 : 12 }
+  private var gapInside: CGFloat { editable ? 24 : 12 }
+
+  /// Between two places: twice that, or a job alone on its line belongs to neither.
+  private var gapBetween: CGFloat { editable ? Self.ownGap : listSectionGap }
+
+  static let ownGap: CGFloat = 48
 
   private var work: some View {
     HStack(spacing: 8) {
@@ -410,7 +415,6 @@ struct UnderPhoto<Content: View>: View {
   var body: some View {
     WideOrPhone {
       content(photo + ProfileTopMetrics.gap)
-        .frame(maxWidth: 640, alignment: .leading)
     } phone: {
       content(0)
     }
@@ -436,8 +440,12 @@ struct EducationTitle: View {
       comment: "On somebody's page, over the schools and courses, under their jobs.")
   }
 
+  /// Under a button that adds a job, whose jobs are further apart than a visitor's.
+  var isOwn = false
+
   var body: some View {
-    SectionTitle(Self.name, role: .section).rowInsets(.top, 24).listRowSeparator(.hidden)
+    SectionTitle(Self.name, role: .section).rowInsets(.top, isOwn ? 52 : 24)
+      .listRowSeparator(.hidden)
   }
 }
 
