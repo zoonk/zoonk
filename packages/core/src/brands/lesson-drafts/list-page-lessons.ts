@@ -25,6 +25,8 @@ export type PageLessonRow = {
   id: string;
   isEdited: boolean;
   language: string;
+  /** What the lessons it's one of go by on the page. Null for one on its own. */
+  series: string | null;
   title: string;
 };
 
@@ -139,15 +141,17 @@ export async function listPageLessons({
       id,
       isEdited: false,
       language: draft.language,
+      series: null,
       title: draft.title,
     })),
-    lessons: courses.flatMap(({ cover, language, lessons }) =>
+    lessons: courses.flatMap(({ cover, language, lessons, title: series }) =>
       lessons.map(({ id, title }) => ({
         counts: counts.get(id) ?? { finished: 0, opened: 0, wentOn: 0 },
         cover: toTeamCover(cover),
         id,
         isEdited: edited.has(id),
         language,
+        series: lessons.length > 1 ? series : null,
         title,
       })),
     ),

@@ -29,7 +29,7 @@ function LessonMeter({
 }
 
 export function LessonRow({
-  row: { counts, cover, id, isEdited, language, title },
+  row: { counts, cover, id, isEdited, language, series, title },
 }: {
   row: PageLessonRow;
 }) {
@@ -43,6 +43,7 @@ export function LessonRow({
       <ListRowContent className="gap-2">
         <span className="flex items-start justify-between gap-3">
           <ListRowTitle lang={language}>
+            {series && <span className="text-muted-foreground">{`${series} · `}</span>}
             {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
           </ListRowTitle>
           <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
