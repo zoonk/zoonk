@@ -16,9 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
 import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.StageLesson
-import com.zoonk.android.feature.session.StageRows
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.UpNextStop
 import com.zoonk.android.feature.session.startLabel
@@ -61,9 +61,9 @@ private val fight = Cover("The Trickster", "“Think you know light? Show me.”
 private val zu = BuddyLook(belt = Belt.Yellow, energy = 90.0)
 private val rows =
     listOf(
-        StageLesson("White balance settings", picture("light-bulb"), true) {},
         StageLesson("Mixed light sources", picture("window"), false) {},
         StageLesson("Color relationships in composition", picture("paint-palette"), false) {},
+        StageLesson("White balance settings", picture("light-bulb"), true) {},
     )
 
 private fun road(
@@ -124,8 +124,11 @@ private fun Sample(
     action: String = cover.startLabel(),
     second: String? = null,
     progress: Float? = null,
+    lessons: List<StageLesson> = emptyList(),
 ) {
-    LearnCover(cover, CoverAction(action, {}), second = second?.let { CoverAction(it, {}) }, progress = progress)
+    CoverShelf(lessons) {
+        LearnCover(cover, CoverAction(action, {}), second = second?.let { CoverAction(it, {}) }, progress = progress)
+    }
 }
 
 @Composable
@@ -155,8 +158,7 @@ internal val learnPieces =
         },
         GallerySection("Lesson cover") {
             RoadSample(road(11))
-            Sample(photo)
-            StageRows(rows)
+            Sample(photo, lessons = rows)
         },
         GallerySection("Lesson in progress") {
             Sample(photo, "Continue", progress = 0.45f)
@@ -192,12 +194,11 @@ internal val learnPieces =
                 ),
                 "Continuar",
                 "Pular",
-            )
-            StageRows(
-                listOf(
-                    StageLesson("Lichtempfindlichkeit", null, false),
-                    StageLesson("Configurações de iluminação", picture("camera"), true),
-                ),
+                lessons =
+                    listOf(
+                        StageLesson("Lichtempfindlichkeit", null, false),
+                        StageLesson("Configurações de iluminação", picture("camera"), true),
+                    ),
             )
         },
         GallerySection("Lesson done") {

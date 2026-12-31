@@ -30,6 +30,8 @@ struct StudyRoad {
   let current: Place
   let buddy: BuddyLook
   var days: String?
+  /// How much of the goal is done, where the screen doesn't say it itself.
+  var percent: String?
   var continues = false
 }
 
@@ -116,6 +118,28 @@ struct StageRoad: View {
           )
           .frame(width: 0, height: 0, alignment: .bottom)
           .position(x: x, y: axis - layout.above)
+
+          if let percent = road.percent {
+            // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is
+            // toward who says it.
+            let isBehind = layout.width - x < 116
+            Text(verbatim: percent)
+              .typeStyle(.verdictWord.weight(.semibold).monospacedDigit())
+              .foregroundStyle(Color.successText)
+              .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+              .padding(.horizontal, 10)
+              .padding(.vertical, 5)
+              .background(
+                Color.success.opacity(0.15),
+                in: UnevenRoundedRectangle(
+                  topLeadingRadius: Radius.xl, bottomLeadingRadius: isBehind ? Radius.xl : 4,
+                  bottomTrailingRadius: isBehind ? 4 : Radius.xl, topTrailingRadius: Radius.xl,
+                  style: .continuous)
+              )
+              .fixedSize()
+              .frame(width: 0, alignment: isBehind ? .trailing : .leading)
+              .position(x: x + (isBehind ? -32 : 32), y: axis - layout.above - 49)
+          }
         }
       }
       .frame(width: layout.width, height: proxy.size.height, alignment: .topLeading)
@@ -236,14 +260,21 @@ private struct RoadLayout {
     let edge = width - gutter - side / 4
     // A narrow phone still shows five places before the dots.
     let fifth = edge - 32 - side / 2
-    let step = min(side + 22, max(side + 18, (fifth - first) / 4))
-    self.step = step
+    let near = min(side + 22, max(side + 18, (fifth - first) / 4))
     let from = arrival.flatMap { arrival in marks.firstIndex { $0.id == .stage(arrival.from) } }
     let progress = CGFloat(arrival?.progress ?? 1)
     let gap: Int? = if case .stage = road.current { nil } else { current }
     self.gap = gap
+    let starts = marks.first?.id == .stage(1)
+    // On a page a plan that fits whole goes from the page's edge to the flag at the other.
+    let isWhole = arrival == nil && starts && !road.continues
+    // The buddy that arrived stands right beside the flag, not a place away.
+    let beside: CGFloat? = arrival == nil && road.current == .flag ? side * 0.75 : nil
+    let places = CGFloat(marks.count - (gap == nil || beside != nil ? 1 : 0))
+    let step = isWhole ? max(near, (edge - first - (beside ?? 0)) / max(1, places)) : near
+    self.step = step
     let focus = selectedIndex ?? (arrival?.landed != nil ? from : nil) ?? current ?? 0
-    let space = gap == nil ? 0 : step * progress
+    let space = beside ?? (gap == nil ? 0 : step * progress)
     self.space = space
     let mid =
       arrival == nil && width < 640
@@ -253,7 +284,6 @@ private struct RoadLayout {
     let target = CGFloat(focus) * step + ((gap ?? focus) < focus ? space : 0)
     let source = CGFloat(from ?? focus) * step
     let length = CGFloat(marks.count - 1) * step + space
-    let starts = marks.first?.id == .stage(1)
     var origin = center - (source + (target - source) * progress)
     // On a page the road never starts after the page's edge, nor ends before the flag's.
     if arrival == nil {

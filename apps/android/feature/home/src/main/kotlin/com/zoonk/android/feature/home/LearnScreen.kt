@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,6 +69,7 @@ import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
 import com.zoonk.android.feature.session.HeldLessonCover
 import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -692,6 +694,7 @@ private fun LearnPreparing(
     val offersTry = waits || (held && lessons.playsReady(onboarding.guide.lesson.hold))
     LearnPage(
         padding,
+        columnWidth = Dp.Unspecified,
         bottomBar =
             if (offersTry) {
                 {
@@ -706,9 +709,10 @@ private fun LearnPreparing(
         val name = stringResource(R.string.wait_lesson_one)
         LearnHeading(name.takeIf { title != null || !waits }, allStages)
         val cover = Cover(title ?: name, lesson?.line.orEmpty(), LearnKind.Lesson, lesson?.picture)
+        val action = ready?.let { CoverAction(cover.startLabel(), guard.guarded { start(it.lesson.id) }) }
         when {
-            wait is SetupWait.Held -> HeldLessonCover(cover, wait.limit, navigator::open)
-            title != null -> LearnCover(cover, ready?.let { CoverAction(cover.startLabel(), guard.guarded { start(it.lesson.id) }) })
+            wait is SetupWait.Held -> CoverShelf(emptyList()) { HeldLessonCover(cover, wait.limit, navigator::open) }
+            title != null -> CoverShelf(emptyList()) { LearnCover(cover, action) }
         }
         if (waits) {
             LessonOneReadyStatus(false) {
@@ -814,10 +818,14 @@ internal fun LearnAtRest(
     }
 }
 
-/** One readable column, scrolled, as main's `Page`, over the page's [bottomBar] when it has one. */
+/**
+ * One readable column, scrolled, as main's `Page`, over the page's [bottomBar] when it has one. With no [columnWidth] it's as
+ * wide as the page.
+ */
 @Composable
 internal fun LearnPage(
     padding: PaddingValues,
+    columnWidth: Dp = PAGE_WIDTH,
     note: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -841,7 +849,7 @@ internal fun LearnPage(
                     Column(
                         modifier =
                             Modifier
-                                .widthIn(max = PAGE_WIDTH)
+                                .widthIn(max = columnWidth)
                                 .fillMaxWidth()
                                 .padding(pagePadding())
                                 .padding(bottom = noteRoom.height),
@@ -852,7 +860,7 @@ internal fun LearnPage(
                     }
                 }
                 if (bottomBar != null) {
-                    BottomBar(note = note, columnWidth = PAGE_WIDTH, columnAtStart = atStart, noteRoom = noteRoom, content = bottomBar)
+                    BottomBar(note = note, columnWidth = columnWidth, columnAtStart = atStart, noteRoom = noteRoom, content = bottomBar)
                 }
             }
         }

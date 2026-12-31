@@ -1,11 +1,9 @@
 "use client";
 
-import { type GoalNumber } from "@zoonk/core/plans/goal-number-contract";
 import { DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { GoalPercent } from "../_components/goal-percent";
 import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalKind } from "./goal-menu-row";
 
@@ -16,8 +14,6 @@ export type SwitcherGoal = {
   id: string;
   kind: GoalKind;
   languageFlag: string | null;
-  /** How much of it is done, known for the goal the learner is on. */
-  progress?: GoalNumber | null;
   status: "active" | "completed" | "paused";
   targetDateEstimated: boolean;
   targetLanguage: string | null;
@@ -55,11 +51,7 @@ function CurrentGoalName({
       <span className={cn("flex shrink-0", placement === "bar" && "me-2")}>
         <GoalMark goal={goal} />
       </span>
-      {/* The number sits right after the name, and a long name gives way to it. */}
-      <span className={cn(TITLE_CLASS[placement], goal.progress && "flex-initial")}>
-        {goal.displayName}
-      </span>
-      {goal.progress && <GoalPercent className="ms-1.5 me-auto" progress={goal.progress} />}
+      <span className={TITLE_CLASS[placement]}>{goal.displayName}</span>
       {/* After the title, so the trigger's name starts with the words on screen. */}
       <GoalCountryName goal={goal} />
       <GoalCompanyName goal={goal} />

@@ -1,29 +1,22 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { runForegroundCommand } from "../../../scripts/dev/process.mts";
-import { waitForTurn } from "../../../scripts/dev/queue.mts";
-import { ensureApiClient } from "./api-client.mts";
 import { assertDeviceUnclaimed } from "./device-claims.mts";
 import { leaseSimulator, releaseLease } from "./leases.mts";
+import { buildSimulatorApp } from "./simulator-build.mts";
 import {
   type DeviceFamily,
   type Simulator,
-  appleDirectory,
   getNewestSimulators,
   listSimulators,
   readCommand,
   runCommand,
 } from "./simulators.mts";
-import { xcodebuildLocalArguments } from "./xcodebuild-args.mts";
 
 const APP_SCHEME = "Zoonk";
 
 const SIMULATOR_APP_BUNDLE_IDENTIFIERS = ["com.apple.iphonesimulator", "com.apple.dt.Devices"];
-
-const SIMULATOR_HOST_ARCH = process.arch === "arm64" ? "arm64" : "x86_64";
-
-const derivedDataPath = path.join(appleDirectory, "DerivedData", "Simulator");
-const projectPath = path.join(appleDirectory, `${APP_SCHEME}.xcodeproj`);
 
 function getDeviceFamily(value: string | undefined): DeviceFamily {
   if (value === "iphone" || value === "ipad") {
@@ -41,57 +34,14 @@ function waitUntilBooted(device: Simulator) {
   runCommand({ arguments: ["simctl", "bootstatus", device.udid, "-b"], command: "xcrun" });
 }
 
-/** Signed so it carries its entitlements: an unsigned build can't use the Keychain to save sign-in. */
-async function buildApp() {
-  ensureApiClient();
-  const turn = await waitForTurn();
+async function buildApp(copyTo: string) {
+  const result = await buildSimulatorApp({ copyTo });
 
-  try {
-    const result = await runForegroundCommand({
-      args: [
-        "-quiet",
-        "-skipPackagePluginValidation",
-        "-packageAuthorizationProvider",
-        "netrc",
-        "-project",
-        projectPath,
-        "-scheme",
-        APP_SCHEME,
-        "-configuration",
-        "Debug",
-        "-destination",
-        "generic/platform=iOS Simulator",
-        `ARCHS=${SIMULATOR_HOST_ARCH}`,
-        "ONLY_ACTIVE_ARCH=YES",
-        "-derivedDataPath",
-        derivedDataPath,
-        ...xcodebuildLocalArguments({ configuration: "Debug", derivedDataPath }),
-        "build",
-      ],
-      command: "xcodebuild",
-      currentDirectory: appleDirectory,
-      environment: { ...process.env, ZOONK_API_CLIENT_READY: "1", ...turn?.environment },
-      stdio: ["inherit", "inherit", "inherit"],
-    });
-
-    if (result.code !== 0 || result.signal) {
-      throw new Error(
-        `xcodebuild exited with ${result.signal ? `signal ${result.signal}` : `status ${result.code ?? 1}`}.`,
-      );
-    }
-  } finally {
-    turn?.release();
+  if (result.code !== 0 || result.signal) {
+    throw new Error(
+      `xcodebuild exited with ${result.signal ? `signal ${result.signal}` : `status ${result.code ?? 1}`}.`,
+    );
   }
-}
-
-function getAppPath() {
-  return path.join(
-    derivedDataPath,
-    "Build",
-    "Products",
-    "Debug-iphonesimulator",
-    `${APP_SCHEME}.app`,
-  );
 }
 
 function getBundleIdentifier(appPath: string) {
@@ -136,16 +86,7 @@ function installAndLaunchApp({ appPath, device }: { appPath: string; device: Sim
   });
 }
 
-/** Builds before leasing a simulator, then holds the lease until the app is launched. */
-async function runSimulator(family: DeviceFamily) {
-  const { runtimeIdentifier } = getNewestSimulators({ catalog: listSimulators(), family });
-
-  process.stdout.write(
-    `Building ${APP_SCHEME} for ${family} (${getRuntimeName(runtimeIdentifier)})...\n`,
-  );
-
-  await buildApp();
-
+async function openApp({ appPath, family }: { appPath: string; family: DeviceFamily }) {
   const { lease, turn } = await leaseSimulator({
     getCandidates: () => getNewestSimulators({ catalog: listSimulators(), family }),
     kind: "launch",
@@ -161,12 +102,30 @@ async function runSimulator(family: DeviceFamily) {
       turn?.release();
     }
 
-    installAndLaunchApp({ appPath: getAppPath(), device });
+    installAndLaunchApp({ appPath, device });
   } finally {
     releaseLease(lease);
   }
 
   process.stdout.write(`${APP_SCHEME} is running on ${device.name}.\n`);
+}
+
+/** Builds before leasing a simulator, then holds the lease until the app is launched. */
+async function runSimulator(family: DeviceFamily) {
+  const { runtimeIdentifier } = getNewestSimulators({ catalog: listSimulators(), family });
+
+  process.stdout.write(
+    `Building ${APP_SCHEME} for ${family} (${getRuntimeName(runtimeIdentifier)})...\n`,
+  );
+
+  const appPath = path.join(mkdtempSync(path.join(tmpdir(), "zoonk-app-")), `${APP_SCHEME}.app`);
+
+  try {
+    await buildApp(appPath);
+    await openApp({ appPath, family });
+  } finally {
+    rmSync(path.dirname(appPath), { force: true, recursive: true });
+  }
 }
 
 try {

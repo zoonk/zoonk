@@ -4,7 +4,7 @@ What a goal's number measures, how its path is cut into stages, when the Trickst
 
 ## One number per goal
 
-- **The percent beside a goal's name is the share of its plan's lessons done**, studied or already known (core's `readGoalNumber`). It's the same on the road, at a stage's end and on an exam's subject filters, and finishing every lesson reads 100%. A language counts its current level's lessons. A skipped lesson leaves both counts.
+- **The goal's percent is the share of its plan's lessons done**, studied or already known (core's `readGoalNumber`). It's the same on the road, at a stage's end and on an exam's subject filters, and finishing every lesson reads 100%. A language counts its current level's lessons. A skipped lesson leaves both counts.
 - When a stage's end wouldn't change the whole number, it shows one decimal ("14.2%" to "14.6%"), so finishing always moves it.
 - **Preparation is an exam's own reading**, never the goal's percent: it multiplies what's covered by how well it's known, so it can fall, and studying alone never brings it to 100%. It shows on the exam's and a subject's pages, under that name. The exam's is its subjects' together, each weighted by its share of the exam (by importance when the exam has no shares; core's `measurePreparation`). Each subject stays under 75% until its harder topics are answered and a test is taken: the hold belongs to that subject's sheet, never to the whole as a cap. A subject with too few new questions answered has no right-answers number yet: its page shows a dash until then (why is behind its tap) and "6 of 8 right" after.
 - Right answers, what's remembered and the Trickster's fights show how well the learner knows the material without moving the goal's percent.
@@ -35,6 +35,6 @@ What a goal's number measures, how its path is cut into stages, when the Trickst
 ## On screen
 
 - Every goal shows its structure in the learner's terms, each part with its progress: an exam's subjects and topics in its official guide's own words and order (grouped as the guide groups them), a course's chapters, a language's levels and [chapters](language-courses.md).
-- The goal's number is one ring or one fill, with a decimal under 10%, so each stage of a long plan moves it. Keep it separate from the count of lessons in the current stage.
+- The goal's number is one ring, one fill or [Learn's road](learn.md), with a decimal under 10%, so each stage of a long plan moves it. Keep it separate from the count of lessons in the current stage.
 - The details behind a number (preparation, progress, level) open in a sheet: its parts at a glance, the estimate only when there's evidence for it, and at most two things still to do.
 - One date rule: `Jan 24` this year, `Jan 24, 2028` in any other year, so the same day a year ahead never reads as today. An estimated date has no tilde (a screen reader still hears "About …"). An exam's day is a `DateLeaf`.

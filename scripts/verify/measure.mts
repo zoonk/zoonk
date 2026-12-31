@@ -18,6 +18,7 @@ import {
 } from "./browser.mts";
 import { type Finding, type LoadMeasurement, judgeLoad, totalBlockingTime } from "./checks.mts";
 import { measureFrames } from "./content-frames.mts";
+import { findControlEdges } from "./control-edges.mts";
 import { readCraft } from "./craft-probe.mts";
 import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
@@ -213,6 +214,7 @@ export async function measureLoad(
       timeOrigin: loaded.timeOrigin,
     });
 
+    const controlEdges = await findControlEdges({ cdp, page });
     const appearances = await checkSchemes(page, { name, schemes });
     const html = (await response?.text().catch(() => "")) ?? "";
 
@@ -258,7 +260,7 @@ export async function measureLoad(
 
     const measurement: LoadMeasurement = {
       ...measured,
-      accessibility: appearances.accessibility,
+      accessibility: [...appearances.accessibility, ...controlEdges],
       console: seen.console,
       lastPaintMs: paints.at(-1) ?? null,
       pageErrors: seen.pageErrors,

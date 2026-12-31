@@ -38,6 +38,7 @@ struct AppView: View {
         }
       }
       .task(id: session.account?.user.id) {
+        reminders.finishPush()
         await messageLanguage.followApp()
       }
       // A purchase's alert is for the sign-in it was made for, even when it came while another
@@ -73,6 +74,7 @@ struct AppView: View {
 
       Task {
         await session.reconcileSynchronizedCredential()
+        reminders.finishPush()
         await messageLanguage.followApp()
 
         await subscriptions.reconcileUnfinishedTransactions(

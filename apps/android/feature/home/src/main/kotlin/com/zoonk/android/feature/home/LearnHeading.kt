@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.TitleBuddy
@@ -34,6 +36,7 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.spaceAfterSentence
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 
 /** The page's title, under the buddy where [buddy] is given, wearing [expression]. */
 @Composable
@@ -56,9 +59,13 @@ internal fun LearnHeading(
     title: String?,
     allStages: () -> Unit,
     subject: String? = null,
+    underRoad: Boolean = false,
 ) {
+    val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    val type = MaterialTheme.typography
+    val room = if (underRoad) PaddingValues(top = if (wide) 32.dp else 16.dp, bottom = 12.dp) else PaddingValues()
     FlowRow(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().padding(room),
         itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -71,7 +78,7 @@ internal fun LearnHeading(
                 WholeWordsText(
                     it,
                     modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = if (wide) type.titleLarge else type.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
                 subject?.let { name -> Eyebrow(name, filled = true) }
             }

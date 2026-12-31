@@ -4,7 +4,6 @@ import { observeScrollBox, revealFocused } from "@zoonk/ui/lib/scroll-overflow";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { buttonVariants } from "./button";
 
 /**
@@ -23,17 +22,17 @@ const SCROLL_BUTTON_CLASS = cn(
  * can be wider than its room (a table, a program, a keyboard) is a `SidewaysScroll`, which puts
  * nothing over what it scrolls. What scrolls is measured from its children's boxes, so a child is
  * as wide as its content (`w-max` or `min-w-max`), not cut by its own width.
+ *
+ * A box that scrolls cuts what reaches past it, such as a chip's focus ring and its 44px press. So
+ * it's bigger than its chips, by `--scroll-inset` at the sides and 8px over and under them, and its
+ * margins give that room back.
  */
 function HorizontalScroll({
   className,
   children,
-  controls = "overlay",
   labels,
   ...props
-}: React.ComponentProps<"div"> & {
-  controls?: "beside" | "overlay";
-  labels: { left: string; right: string };
-}) {
+}: React.ComponentProps<"div"> & { labels: { left: string; right: string } }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -78,19 +77,10 @@ function HorizontalScroll({
     scrollRef.current?.scrollBy({ behavior: "smooth", left: direction === "left" ? -200 : 200 });
   }
 
-  function revealItem(event: React.FocusEvent) {
-    revealFocused(event);
-
-    // The button this scroll brings beside the row pushes the item back under the fade.
-    flushSync(checkScroll);
-    revealFocused(event);
-  }
-
   return (
     <div
       className={cn(
-        "relative overflow-x-clip",
-        controls === "beside" && "pointer-fine:flex pointer-fine:gap-1",
+        "relative -mx-(--scroll-inset) overflow-x-clip [--scroll-inset:--spacing(1)]",
         className,
       )}
       data-slot="horizontal-scroll"
@@ -98,13 +88,13 @@ function HorizontalScroll({
     >
       <div
         className={cn(
-          "min-w-0 scroll-px-[min(25%,max(64px,2.25rem))] scrollbar-none overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
+          "-my-2 scroll-px-[min(25%,max(64px,2.25rem))] scrollbar-none overflow-x-auto overflow-y-hidden py-2 [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
           (canScrollLeft || canScrollRight) &&
             "mask-[linear-gradient(to_right,transparent,black_var(--fade-left,0px),black_calc(100%-var(--fade-right,0px)),transparent)]",
           canScrollLeft && "[--fade-left:min(25%,64px)]",
           canScrollRight && "[--fade-right:min(25%,64px)]",
         )}
-        onFocus={revealItem}
+        onFocus={revealFocused}
         ref={scrollRef}
       >
         {children}
@@ -113,12 +103,7 @@ function HorizontalScroll({
       {canScrollLeft && (
         <button
           aria-label={labels.left}
-          className={cn(
-            SCROLL_BUTTON_CLASS,
-            controls === "beside"
-              ? "relative order-first size-(--control-height)"
-              : "left-(--scroll-button-inset,var(--scroll-inset,0px))",
-          )}
+          className={cn(SCROLL_BUTTON_CLASS, "left-(--scroll-button-inset,var(--scroll-inset))")}
           onClick={() => scroll("left")}
           type="button"
         >
@@ -129,12 +114,7 @@ function HorizontalScroll({
       {canScrollRight && (
         <button
           aria-label={labels.right}
-          className={cn(
-            SCROLL_BUTTON_CLASS,
-            controls === "beside"
-              ? "relative size-(--control-height)"
-              : "right-(--scroll-button-inset,var(--scroll-inset,0px))",
-          )}
+          className={cn(SCROLL_BUTTON_CLASS, "right-(--scroll-button-inset,var(--scroll-inset))")}
           onClick={() => scroll("right")}
           type="button"
         >
@@ -154,7 +134,7 @@ function HorizontalScrollContent({
 }: React.HTMLAttributes<HTMLElement> & { as?: "div" | "ul" }) {
   return (
     <Element
-      className={cn("flex w-max min-w-full gap-2 px-(--scroll-inset,0px) pb-2", className)}
+      className={cn("flex w-max min-w-full gap-2 px-(--scroll-inset)", className)}
       data-slot="horizontal-scroll-content"
       {...props}
     >

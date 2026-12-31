@@ -16,7 +16,7 @@ extension AccountFailure {
   /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
   var shown: ShownFailure? {
     switch self {
-    case .signIn:
+    case .passkeyUnavailable, .signIn:
       .signIn
     case .emailCodeDelivery, .passkeyChange, .profileSave, .accountDeletion, .signOut:
       .change
