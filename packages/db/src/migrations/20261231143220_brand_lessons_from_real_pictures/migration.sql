@@ -67,6 +67,7 @@ CREATE TABLE "brand_screen_days" (
 ALTER TABLE "academy_courses" DROP CONSTRAINT "academy_courses_asked_id_fkey";
 ALTER TABLE "onboarding_drafts" DROP CONSTRAINT "onboarding_drafts_brand_hold_id_fkey";
 DROP INDEX "academy_courses_asked_id_idx";
+ALTER TABLE "academy_courses" ADD COLUMN "icon_id" uuid;
 ALTER TABLE "brand_people" ADD COLUMN "lesson_opened_at" timestamp(3);
 ALTER TABLE "brand_people" ADD COLUMN "open_lesson_id" uuid;
 ALTER TABLE "brand_problems" ADD COLUMN "ask_count" integer DEFAULT 0 NOT NULL;
@@ -87,6 +88,7 @@ CREATE INDEX "brand_draft_asks_state_updated_at_idx" ON "brand_draft_asks" ("sta
 CREATE INDEX "brand_finishes_organization_id_finished_at_idx" ON "brand_finishes" ("organization_id","finished_at");
 CREATE INDEX "brand_lesson_drafts_lesson_id_idx" ON "brand_lesson_drafts" ("lesson_id");
 CREATE UNIQUE INDEX "brand_lesson_drafts_organization_id_lesson_id_key" ON "brand_lesson_drafts" ("organization_id","lesson_id");
+CREATE INDEX "academy_courses_icon_id_idx" ON "academy_courses" ("icon_id") WHERE (icon_id IS NOT NULL);
 ALTER TABLE "brand_attachments" ADD CONSTRAINT "brand_attachments_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_attachments" ADD CONSTRAINT "brand_attachments_uploaded_by_id_fkey" FOREIGN KEY ("uploaded_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "brand_draft_asks" ADD CONSTRAINT "brand_draft_asks_asked_by_id_fkey" FOREIGN KEY ("asked_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -98,6 +100,7 @@ ALTER TABLE "brand_lesson_days" ADD CONSTRAINT "brand_lesson_days_lesson_id_fkey
 ALTER TABLE "brand_lesson_drafts" ADD CONSTRAINT "brand_lesson_drafts_lesson_id_fkey" FOREIGN KEY ("lesson_id") REFERENCES "library_lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_lesson_drafts" ADD CONSTRAINT "brand_lesson_drafts_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "brand_screen_days" ADD CONSTRAINT "brand_screen_days_lesson_id_fkey" FOREIGN KEY ("lesson_id") REFERENCES "library_lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "academy_courses" ADD CONSTRAINT "academy_courses_icon_id_fkey" FOREIGN KEY ("icon_id") REFERENCES "lesson_icons"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- People who brought a problem count beside whoever asks it now, the company's own team left out.
 UPDATE brand_problems problem SET ask_count = asked.people

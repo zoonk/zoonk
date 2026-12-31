@@ -6,6 +6,8 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type LessonCover } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
+import { findCoverDrawings } from "../lessons/cover-drawing-files";
+import { OWN_PICTURE } from "../lessons/cover-drawings";
 import {
   type LessonNumbers,
   NUMBERS_DAYS,
@@ -19,19 +21,56 @@ import { isSameDraft } from "./merge-draft";
 export type PageLessonRow = {
   /** What visitors did over the last `NUMBERS_DAYS`. Null for one that isn't on the page yet. */
   counts: Pick<LessonNumbers, "finished" | "opened" | "wentOn"> | null;
-  cover: LessonCover | null;
+  cover: LessonCover;
   id: string;
   isEdited: boolean;
   language: string;
   title: string;
 };
 
-function findCover({ screens }: LessonDraft) {
+function findOwnPicture({ cover, screens }: LessonDraft) {
   const first = screens.find((screen) => screen.type === "picture" && screen.pictureId);
 
-  return first?.type === "picture" && first.pictureId
+  return cover === OWN_PICTURE && first?.type === "picture" && first.pictureId
     ? { frame: first.frame, pictureId: first.pictureId }
     : null;
+}
+
+async function readDraftCovers({
+  drafts,
+  organizationId,
+}: {
+  drafts: readonly LessonDraft[];
+  organizationId: string;
+}): Promise<(draft: LessonDraft) => LessonCover> {
+  const [drawings, pictures] = await Promise.all([
+    findCoverDrawings(drafts.flatMap(({ cover }) => cover ?? [])),
+    readDraftPictures({
+      ids: drafts.flatMap((draft) => findOwnPicture(draft)?.pictureId ?? []),
+      organizationId,
+    }),
+  ]);
+
+  return (draft) => {
+    const own = findOwnPicture(draft);
+    const picture = pictures.find(({ id }) => id === own?.pictureId);
+
+    return {
+      drawing: drawings.get(draft.cover ?? "") ?? null,
+      picture: own && picture ? { ...picture, frame: own.frame } : null,
+    };
+  };
+}
+
+/** A file of the company's own, at an address its team can open before the page is live. */
+function toTeamCover({ drawing, picture }: LessonCover): LessonCover {
+  return {
+    drawing,
+    picture: picture && {
+      ...picture,
+      url: toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: picture.url }),
+    },
+  };
 }
 
 async function readDrafts(organizationId: string) {
@@ -87,33 +126,25 @@ export async function listPageLessons({
   const edited = new Set(saved.flatMap(({ isEdited, lessonId }) => (isEdited && lessonId) || []));
   const counts = new Map(numbers.map((row) => [row.lessonId, row]));
 
-  const pictures = await readDraftPictures({
-    ids: drafts.flatMap(({ draft }) => findCover(draft)?.pictureId ?? []),
+  const coverOf = await readDraftCovers({
+    drafts: drafts.map(({ draft }) => draft),
     organizationId,
   });
 
   return {
     canAdd,
-    drafts: drafts.map(({ draft, id }) => {
-      const cover = findCover(draft);
-      const picture = pictures.find((row) => row.id === cover?.pictureId);
-
-      return {
-        counts: null,
-        cover: cover && picture ? { ...picture, frame: cover.frame } : null,
-        id,
-        isEdited: false,
-        language: draft.language,
-        title: draft.title,
-      };
-    }),
+    drafts: drafts.map(({ draft, id }) => ({
+      counts: null,
+      cover: coverOf(draft),
+      id,
+      isEdited: false,
+      language: draft.language,
+      title: draft.title,
+    })),
     lessons: courses.flatMap(({ cover, language, lessons }) =>
       lessons.map(({ id, title }) => ({
         counts: counts.get(id) ?? { finished: 0, opened: 0, wentOn: 0 },
-        cover: cover && {
-          ...cover,
-          url: toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: cover.url }),
-        },
+        cover: toTeamCover(cover),
         id,
         isEdited: edited.has(id),
         language,

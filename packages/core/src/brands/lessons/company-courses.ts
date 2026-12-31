@@ -3,12 +3,13 @@ import { type Filter, db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { siteTag } from "../../cache/tags";
+import { toLessonIcon } from "../../library/icons/to-lesson-icon";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 import { HIDDEN_COURSE, LISTED_COURSE } from "../academy/listed-course";
 import { readScreenTexts } from "../changes/_utils/screen-lines";
 import { PRODUCT_ORDER } from "../products/product-order";
-import { type CompanyCourse, type LessonCover } from "./company-course";
+import { type CompanyCourse, type CoverPicture } from "./company-course";
 
 const SECONDS_PER_SCREEN = 12;
 const SECONDS_PER_MINUTE = 60;
@@ -16,7 +17,8 @@ const SECONDS_PER_MINUTE = 60;
 const PLACE = {
   columns: { courseId: true, kind: true, position: true },
   with: {
-    course: { columns: { brandTopicId: true, imageUrl: true } },
+    course: { columns: { brandTopicId: true } },
+    icon: { columns: { name: true, smallUrl: true, url: true } },
     product: { columns: { id: true, name: true, slug: true } },
   },
 } as const;
@@ -47,8 +49,8 @@ type Screen = {
   mediaAsset: { height: number | null; kind: string; url: string; width: number | null } | null;
 };
 
-function findCover(screens: readonly Screen[]): LessonCover | null {
-  const [cover] = screens.flatMap(({ content, mediaAsset }) => {
+function findPicture(screens: readonly Screen[]): CoverPicture | null {
+  const [picture] = screens.flatMap(({ content, mediaAsset }) => {
     if (mediaAsset?.kind !== "image") {
       return [];
     }
@@ -57,7 +59,7 @@ function findCover(screens: readonly Screen[]): LessonCover | null {
     return [{ frame: framedSchema.safeParse(content).data?.frame ?? null, height, url, width }];
   });
 
-  return cover ?? null;
+  return picture ?? null;
 }
 
 const countMinutes = (screens: readonly Screen[]) =>
@@ -75,7 +77,7 @@ async function readVersions({
     where: { AND: [which, { course: { organizationId } }] },
     with: {
       course: {
-        columns: { brandTopicId: true, id: true, imageUrl: true, slug: true, title: true },
+        columns: { brandTopicId: true, id: true, slug: true, title: true },
         with: {
           courseChapters: {
             columns: {},
@@ -84,27 +86,28 @@ async function readVersions({
           },
         },
       },
+      icon: PLACE.with.icon,
       original: PLACE,
       product: PLACE.with.product,
     },
   });
 
   return rows.flatMap(({ course, language, original, ...own }) => {
-    const { courseId, kind, position, product, ...place } = original ?? { ...own, course };
+    const { courseId, icon, kind, position, product, ...place } = original ?? { ...own, course };
 
     const lessons = course.courseChapters.flatMap(({ chapter }) =>
       chapter.lessons.map(({ lesson }) => lesson),
     );
 
     const screens = lessons.flatMap(({ steps }) => steps);
+    const firstPicture = findPicture(screens);
+    const drawing = icon && toLessonIcon(icon);
 
     return kind && position !== null && product && screens.length > 0
       ? [
           {
             course: {
-              cover: place.course.imageUrl
-                ? { frame: null, height: null, url: place.course.imageUrl, width: null }
-                : findCover(screens),
+              cover: { drawing, picture: drawing ? null : firstPicture },
               id: course.id,
               kind,
               language,
@@ -116,6 +119,8 @@ async function readVersions({
               topicId: place.course.brandTopicId,
               words: screens.flatMap(({ content }) => readScreenTexts(content)).join("\n"),
             } satisfies CompanyCourse,
+            drawingName: icon?.name ?? null,
+            firstPicture,
             isOriginal: original === null,
             placeId: courseId,
             position,
@@ -158,8 +163,14 @@ async function readPage(organizationId: string) {
   return { offered: site?.languages ?? [], products: products.map(({ id }) => id) };
 }
 
-/** `placeId` is the course its place goes by: the one in the page's main language. */
-export type PlacedCourse = CompanyCourse & { placeId: string };
+export type PlacedCourse = CompanyCourse & {
+  /** Null while its own picture stands beside its title. */
+  drawingName: string | null;
+  /** The first one someone sees in it, which may not be its cover. */
+  firstPicture: CoverPicture | null;
+  /** The course its place goes by: the one in the page's main language. */
+  placeId: string;
+};
 
 /**
  * Courses in the page's order: product by product, why it's worth it before how to use it. One the
@@ -192,7 +203,12 @@ async function readPlaced({
       (one.placeId < other.placeId ? -1 : 1),
   );
 
-  return placed.map(({ course, placeId }) => ({ ...course, placeId }));
+  return placed.map(({ course, drawingName, firstPicture, placeId }) => ({
+    ...course,
+    drawingName,
+    firstPicture,
+    placeId,
+  }));
 }
 
 type Page = { language: string; organizationId: string };
@@ -203,7 +219,10 @@ export async function listCompanyCourses(page: Page): Promise<CompanyCourse[]> {
   cacheTag(siteTag(page.organizationId));
 
   const placed = await readPlaced({ ...page, which: LISTED_COURSE });
-  return placed.map(({ placeId: _placeId, ...course }) => course);
+
+  return placed.map(
+    ({ drawingName: _drawing, firstPicture: _picture, placeId: _placeId, ...course }) => course,
+  );
 }
 
 export async function listPlacedCourses(

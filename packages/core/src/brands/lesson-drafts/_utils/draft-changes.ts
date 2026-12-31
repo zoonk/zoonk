@@ -87,10 +87,11 @@ function toEntry(
 
 /** Adds the lesson to the page, as the only one of its course, which nobody reads as a course. */
 export function toNewLesson(draft: LessonDraft, originalId: string | null): object {
-  const { kind, language, problemId, productId, title } = draft;
+  const { cover, kind, language, problemId, productId, title } = draft;
 
   return {
     create: {
+      ...(cover && !originalId && { cover }),
       kind,
       language,
       lessons: [{ screens: toWrittenScreens(draft).map((row) => toEntry(row)) }],
@@ -126,14 +127,21 @@ export function toLessonEdits({
     screens.length === steps.length &&
     screens.every((entry, index) => isDeepStrictEqual(entry, { id: steps[index]?.id }));
 
+  const isRenamed = title !== live?.title;
   // One lesson and its course go by one name, and the course's change renames both.
-  const named =
-    course.isSeries || title === course.title
-      ? { id, model: "Lesson" }
-      : { id: course.id, model: "AcademyCourse" };
+  const renames = isRenamed && !course.isSeries && title !== course.title;
+
+  // Every language shows the cover of the one in the page's main language.
+  const placed = [
+    ...(renames ? [{ id: course.id, set: { title } }] : []),
+    ...(draft.cover && draft.cover !== live?.cover
+      ? [{ id: course.placeId, set: { cover: draft.cover } }]
+      : []),
+  ];
 
   return [
     ...(isSameList ? [] : [{ id, model: "Lesson", setScreens: { screens, version } }]),
-    ...(title === live?.title ? [] : [{ ...named, set: { title } }]),
+    ...(isRenamed && !renames ? [{ id, model: "Lesson", set: { title } }] : []),
+    ...placed.map((change) => ({ ...change, model: "AcademyCourse" })),
   ];
 }

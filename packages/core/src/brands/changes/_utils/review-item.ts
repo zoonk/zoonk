@@ -1,4 +1,5 @@
 import { type OpeningSection } from "@zoonk/db/enums";
+import { type LessonIcon } from "../../../library/icons/lesson-icon-contract";
 import {
   type Compare,
   type PictureArea,
@@ -59,11 +60,16 @@ export type ScreenPicture = ReviewPicture & { frame: PictureArea | null; ring: P
 
 export type ScreenFigure = { chart: ChartVisual | null; compare: Compare | null };
 
+/** `drawing` is null for the lesson's own first picture. */
+type ReviewCover = { drawing: LessonIcon | null; name: string };
+
 /** What one lesson's screens say, with its map of ideas. */
 export type LessonItem = Extract<ReviewItem, { kind: "lesson" | "screen" }>;
 
 export type ReviewItem =
   | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
+  /** The small picture beside a lesson's title on the page. */
+  | { after: ReviewCover; before: ReviewCover | null; kind: "cover" }
   | {
       after: string[];
       before: string[];

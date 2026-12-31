@@ -2,12 +2,13 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
-import { type CompanyCourse, type LessonCover } from "./company-course";
-import { findCompanyCourse, listCompanyCourses } from "./company-courses";
+import { type CompanyCourse, type CoverPicture } from "./company-course";
+import { type PlacedCourse, findCompanyCourse, listPlacedCourses } from "./company-courses";
 import { type CompanyLesson, type NextCompanyLesson } from "./contract";
 
 export type PageLesson = Omit<CompanyLesson, "brand"> & {
-  nextCover: LessonCover | null;
+  /** The first one the next lesson shows, for the device to ask for before it's opened. */
+  nextPicture: CoverPicture | null;
   slugs: Record<string, string>;
 };
 
@@ -17,15 +18,15 @@ function findNext({
   place,
 }: {
   course: CompanyCourse;
-  courses: readonly CompanyCourse[];
+  courses: readonly PlacedCourse[];
   place: number;
-}): { next: NextCompanyLesson | null; nextCover: LessonCover | null } {
+}): { next: NextCompanyLesson | null; nextPicture: CoverPicture | null } {
   const within = course.lessons[place];
 
   if (within) {
     return {
       next: { courseSlug: course.slug, place: place + 1, title: within.title },
-      nextCover: null,
+      nextPicture: null,
     };
   }
 
@@ -33,8 +34,11 @@ function findNext({
 
   // Each product has its own people, so its last lesson leads back to the page.
   return after?.product.id === course.product.id
-    ? { next: { courseSlug: after.slug, place: 1, title: after.title }, nextCover: after.cover }
-    : { next: null, nextCover: null };
+    ? {
+        next: { courseSlug: after.slug, place: 1, title: after.title },
+        nextPicture: after.firstPicture,
+      }
+    : { next: null, nextPicture: null };
 }
 
 /**
@@ -56,9 +60,9 @@ export async function getCompanyLesson({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const [found, courses] = await Promise.all([
+  const [found, { listed: courses }] = await Promise.all([
     findCompanyCourse({ language, organizationId, slug: courseSlug }),
-    listCompanyCourses({ language, organizationId }),
+    listPlacedCourses({ language, organizationId }),
   ]);
 
   const listed = found?.course.lessons[place - 1];

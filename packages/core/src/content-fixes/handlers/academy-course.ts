@@ -1,10 +1,11 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { OWN_PICTURE, coverChoiceSchema } from "../../brands/lessons/cover-drawings";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
-import { renameOnlyLesson } from "./page-course";
+import { coverProblem, findCoverIcon, renameOnlyLesson } from "./page-course";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
@@ -12,18 +13,36 @@ const MODEL = "AcademyCourse";
 const NOT_ON_PAGE =
   "This course was never on the page. A lesson there is made for it: describe_changes says how, with guide howTo or why.";
 
-const wordFields = {
+const cardFields = {
+  cover: coverChoiceSchema.meta({
+    description:
+      "The small picture beside its title, never with words on it: picture, when its first one is a photo, or a drawing's name",
+  }),
   title: outlineTitle,
   topicId: idSchema
     .nullable()
     .meta({ description: "The BrandTopic people find it under, or null for none" }),
 };
 
-/** A course and every translation of it stand in one place, on one of its own page's topics. */
-async function topicProblem(
+const ICON = { columns: { name: true } } as const;
+
+const cardSchema = z.object(cardFields).partial();
+
+type Rows = Parameters<typeof changesField>[0];
+
+/** A course and every translation of it stand in one place, on one topic and under one cover. */
+async function placeProblem(
   db: TransactionClient,
-  { id, topicId }: { id: string; topicId: string | null },
+  { id, rows }: { id: string; rows: Rows },
 ): Promise<string | null> {
+  const { cover, topicId } = cardSchema.parse(rows.next);
+  const isMoved = changesField(rows, "topicId");
+  const isRedrawn = changesField(rows, "cover");
+
+  if (!isMoved && !isRedrawn) {
+    return null;
+  }
+
   const course = await db.query.courses.findFirst({ where: { id }, with: { academyCourse: true } });
   const originalId = course?.academyCourse?.originalId;
 
@@ -32,28 +51,38 @@ async function topicProblem(
   }
 
   const topic =
-    topicId && course?.organizationId
+    isMoved && topicId && course?.organizationId
       ? await db.query.brandTopics.findFirst({
           where: { id: topicId, organizationId: course.organizationId },
         })
       : null;
 
-  return topicId && !topic ? `No BrandTopic with id ${topicId}.` : null;
+  if (isMoved && topicId && !topic) {
+    return `No BrandTopic with id ${topicId}.`;
+  }
+
+  return isRedrawn ? coverProblem(db, cover) : null;
 }
 
 export const academyCourseSet = sharedRowHandler({
   audience: "everyone",
-  fields: wordFields,
+  fields: cardFields,
   load: async (db, id) => {
     const course = await db.query.courses.findFirst({
       where: { id },
-      with: { academyCourse: true },
+      with: { academyCourse: { with: { icon: ICON, original: { with: { icon: ICON } } } } },
     });
+
+    const place = course?.academyCourse?.original ?? course?.academyCourse;
 
     return (
       course && {
         problem: course.academyCourse ? undefined : NOT_ON_PAGE,
-        row: { title: course.title, topicId: course.brandTopicId },
+        row: {
+          cover: place?.icon?.name ?? OWN_PICTURE,
+          title: course.title,
+          topicId: course.brandTopicId,
+        },
         unit: { id, kind: "course" },
       }
     );
@@ -61,31 +90,40 @@ export const academyCourseSet = sharedRowHandler({
   model: MODEL,
   named: ({ topicId }) => topicId,
   rules:
-    "A lesson on the company's page, by its course id: its title, in its own language, and the topic it's on, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
+    "A lesson on the company's page, by its course id: its title, in its own language, and the topic it's on and its cover, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
   table: "courses",
-  validate: async (row, next, { db, id }) =>
-    changesField({ next, row }, "topicId")
-      ? topicProblem(db, { id, topicId: wordFields.topicId.parse(next.topicId ?? null) })
-      : null,
+  validate: (row, next, { db, id }) => placeProblem(db, { id, rows: { next, row } }),
   write: async (tx, id, values) => {
-    const { title, topicId } = z.object(wordFields).partial().parse(values);
+    const { cover, title, topicId } = cardSchema.parse(values);
 
-    foundRow(
-      await tx
-        .update(tables.courses)
-        .set({
-          // No model's anymore, as for any part people wrote.
-          ...(title && {
-            model: null,
-            normalizedTitle: normalizeString(title),
-            promptVersion: null,
-            title,
-          }),
-          ...(topicId !== undefined && { brandTopicId: topicId }),
-        })
-        .where(eq(tables.courses.id, id))
-        .returning({ id: tables.courses.id }),
-    );
+    if (cover) {
+      foundRow(
+        await tx
+          .update(tables.academyCourses)
+          .set({ iconId: await findCoverIcon(tx, cover) })
+          .where(eq(tables.academyCourses.courseId, id))
+          .returning({ courseId: tables.academyCourses.courseId }),
+      );
+    }
+
+    if (title || topicId !== undefined) {
+      foundRow(
+        await tx
+          .update(tables.courses)
+          .set({
+            // No model's anymore, as for any part people wrote.
+            ...(title && {
+              model: null,
+              normalizedTitle: normalizeString(title),
+              promptVersion: null,
+              title,
+            }),
+            ...(topicId !== undefined && { brandTopicId: topicId }),
+          })
+          .where(eq(tables.courses.id, id))
+          .returning({ id: tables.courses.id }),
+      );
+    }
 
     if (title) {
       await renameOnlyLesson(tx, {

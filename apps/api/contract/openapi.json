@@ -108773,13 +108773,7 @@
         "type": "object",
         "properties": {
           "cover": {
-            "nullable": true,
-            "description": "Its first real picture, or the one the company picked. Null without one",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LessonCover"
-              }
-            ]
+            "$ref": "#/components/schemas/LessonCover"
           },
           "id": {
             "type": "string",
@@ -108865,6 +108859,29 @@
         "description": "A lesson the company made about its product, or a few that go in order"
       },
       "LessonCover": {
+        "type": "object",
+        "properties": {
+          "drawing": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "picture": {
+            "nullable": true,
+            "description": "Its first picture",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CoverPicture"
+              }
+            ]
+          }
+        },
+        "required": [
+          "drawing",
+          "picture"
+        ],
+        "additionalProperties": false,
+        "description": "One of our drawings, or its own first picture when that has no words to read. Both are null for a lesson with neither, which shows a lesson's mark"
+      },
+      "CoverPicture": {
         "type": "object",
         "properties": {
           "frame": {

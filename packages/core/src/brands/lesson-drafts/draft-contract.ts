@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
+import { coverChoiceSchema } from "../lessons/cover-drawings";
 
 export const MAX_ADDRESS = 2000;
 export const MAX_NAME = 40;
@@ -84,6 +85,8 @@ const draftScreenSchema = z.discriminatedUnion("type", [
 
 export const lessonDraftSchema = z.strictObject({
   action: z.strictObject({ label: text, url: text }),
+  /** The small picture beside its title on the page. Null until someone picks. */
+  cover: coverChoiceSchema.nullable(),
   kind: z.enum(AcademyCourseKind),
   language: z.string().min(2).max(10),
   problemId: uuidSchema().nullable(),

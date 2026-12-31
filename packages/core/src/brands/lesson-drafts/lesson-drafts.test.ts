@@ -12,6 +12,7 @@ import { startLessonDraft } from "./start-lesson-draft";
 
 const EMPTY: LessonDraft = {
   action: { label: "", url: "" },
+  cover: null,
   kind: "howTo",
   language: "en",
   problemId: null,

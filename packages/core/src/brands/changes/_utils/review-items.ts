@@ -3,6 +3,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { isCoverField } from "../../../content-fixes/handlers/lesson-cover-fields";
+import { coverItem } from "./cover-item";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
 import { toFieldItem } from "./field-item";
@@ -13,6 +14,8 @@ import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { archivedProducts, foundLines } from "./review-websites";
 
 const saidSchema = z.object({ line: z.string() }).nullable();
+
+const coverFieldSchema = z.object({ after: z.string(), before: z.string() });
 
 const lineOf = (said: unknown) => saidSchema.parse(said ?? null)?.line ?? null;
 
@@ -298,6 +301,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
           of: "products",
         },
       ];
+    }
+
+    if (change.model === "AcademyCourse" && field.field === "cover") {
+      const { after, before } = coverFieldSchema.parse(field);
+      return [coverItem({ after, before, names })];
     }
 
     if (field.field === "topicId") {

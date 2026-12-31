@@ -9,9 +9,13 @@ import {
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { findLastPlace } from "../../brands/academy/last-place";
+import { type CoverChoice, OWN_PICTURE } from "../../brands/lessons/cover-drawings";
 import { hasLessonRoom } from "../../brands/lessons/lesson-room";
+import { findDrawnIcons } from "../../library/icons/drawn-icons";
 
 type PageCourse = {
+  /** A translation has none, since its original's shows for both. */
+  cover?: CoverChoice;
   id: string;
   kind: AcademyCourseKind;
   language: string;
@@ -129,6 +133,27 @@ export async function findLessonProduct(
     : { id: product.id };
 }
 
+/** The drawing a cover names, null for the lesson's own picture, or undefined for one nobody drew. */
+export async function findCoverIcon(
+  db: TransactionClient,
+  cover: CoverChoice,
+): Promise<string | null | undefined> {
+  return cover === OWN_PICTURE ? null : (await findDrawnIcons([cover], db)).get(cover);
+}
+
+export async function coverProblem(
+  db: TransactionClient,
+  cover: CoverChoice | undefined,
+): Promise<string | null> {
+  if (!cover) {
+    return "cover: say what stands beside its title: picture, when its first one is a photo, or the name of a drawing when it's a screenshot.";
+  }
+
+  return (await findCoverIcon(db, cover)) === undefined
+    ? `cover: nobody has drawn a ${cover} yet. Name another drawing.`
+    : null;
+}
+
 /** Asked again as it goes live, one at a time, so two approved at once can't both be the free one. */
 export async function roomProblem(
   tx: TransactionClient,
@@ -149,7 +174,16 @@ export function describeLesson(screens: readonly { content?: Record<string, unkn
 
 export async function placeOnPage(
   tx: TransactionClient,
-  { id: courseId, kind, language, organizationId, originalId, problemId, productId }: PageCourse,
+  {
+    cover = OWN_PICTURE,
+    id: courseId,
+    kind,
+    language,
+    organizationId,
+    originalId,
+    problemId,
+    productId,
+  }: PageCourse,
 ): Promise<void> {
   if (originalId) {
     // One taken back leaves its place to the next in its language.
@@ -166,7 +200,12 @@ export async function placeOnPage(
 
   const place = originalId
     ? { originalId }
-    : { kind, position: (await findLastPlace(tx, { kind, organizationId })) + 1, productId };
+    : {
+        iconId: await findCoverIcon(tx, cover),
+        kind,
+        position: (await findLastPlace(tx, { kind, organizationId })) + 1,
+        productId,
+      };
 
   await tx.insert(tables.academyCourses).values({ ...place, courseId, language });
 

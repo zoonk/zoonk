@@ -5,6 +5,8 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type LessonChange, readApplied, readHistory } from "../courses/_utils/lesson-history";
+import { findTranslated } from "../draft-asks/_utils/find-translated";
+import { type NamedDrawing, findNamedDrawing } from "../lessons/cover-drawing-files";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { readDraftPictures } from "./_utils/draft-pictures";
 import { hasDraftRoom } from "./_utils/draft-room";
@@ -36,10 +38,14 @@ export type EditedPageLesson = {
   } | null;
   /** Null for a lesson on the page that holds something this editor has no place for. */
   draft: LessonDraft | null;
+  /** What its cover shows. Null for its own picture, and while nobody picked one. */
+  drawing: NamedDrawing | null;
   history: LessonChange[];
   /** What names it: the lesson's, or the draft's until it's live. */
   id: string;
   isEdited: boolean;
+  /** One more language of a lesson on the page, which stands under that one's cover. */
+  isTranslation: boolean;
   numbers: DraftNumbers | null;
   pictures: DraftPicture[];
   /** From 1, in its course. */
@@ -55,12 +61,16 @@ async function findEdited(place: { id: string; organizationId: string }) {
       ? null
       : await findPageLesson({ lessonId, organizationId: place.organizationId });
 
+  const isTranslation = live
+    ? live.course.id !== live.course.placeId
+    : (await findTranslated({ draftId: place.id, organizationId: place.organizationId })) !== null;
+
   if (!saved) {
-    return live && { draft: live.draft, id: live.id, isEdited: false, live };
+    return live && { draft: live.draft, id: live.id, isEdited: false, isTranslation, live };
   }
 
   const isEdited = !saved.live || !isSameDraft(saved.draft, saved.live);
-  return { draft: saved.draft, id: live?.id ?? saved.id, isEdited, live };
+  return { draft: saved.draft, id: live?.id ?? saved.id, isEdited, isTranslation, live };
 }
 
 async function readLiveHistory({
@@ -126,13 +136,14 @@ export async function getLessonDraft({
     return { status: "notFound" };
   }
 
-  const { draft, id: ownId, isEdited, live } = found;
+  const { draft, id: ownId, isEdited, isTranslation, live } = found;
 
-  const [canEdit, history, numbers, pictures] = await Promise.all([
+  const [canEdit, history, numbers, pictures, drawing] = await Promise.all([
     hasDraftRoom({ organizationId }),
     live ? readLiveHistory({ live, organizationId }) : [],
     live ? readNumbers({ live, organizationId }) : null,
     draft ? readDraftPictures({ ids: listPictureIds(draft), organizationId }) : [],
+    findNamedDrawing(draft?.cover ?? null),
   ]);
 
   return {
@@ -140,9 +151,11 @@ export async function getLessonDraft({
       canEdit,
       course: live?.course ?? null,
       draft,
+      drawing,
       history,
       id: ownId,
       isEdited,
+      isTranslation,
       numbers,
       pictures,
       place: live?.place ?? 1,

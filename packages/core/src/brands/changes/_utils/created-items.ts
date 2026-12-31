@@ -2,6 +2,7 @@ import { OpeningSection } from "@zoonk/db/enums";
 import { z } from "zod";
 import { storedScreensSchema } from "../../../content-fixes/handlers/lesson-screens/schema";
 import { newProductWords } from "../../../content-fixes/handlers/product-words";
+import { coverItem } from "./cover-item";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems } from "./review-screens";
@@ -38,6 +39,7 @@ const createdSchema = z.strictObject({
   closesOn: z.string().nullish(),
   company: z.array(z.string()).optional(),
   courseId: z.string().optional(),
+  cover: z.string().optional(),
   customersKnow: z.string().nullish(),
   description: z.string().optional(),
   does: z.array(z.string()).optional(),
@@ -149,6 +151,7 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
 
   return [
     { change: "created", kind: "presence" },
+    ...(row.cover ? [coverItem({ after: row.cover, before: null, names })] : []),
     ...fields.flatMap(([part, after]): ReviewItem[] =>
       after ? [{ after, before: null, kind: "field", part }] : [],
     ),

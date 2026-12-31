@@ -66,6 +66,7 @@ export function toDraft({
 }): LessonDraft {
   return {
     action: { label: button, url: website ? toShownAddress(website) : "" },
+    cover: null,
     kind: "howTo",
     language: place.language,
     problemId: place.problemId,

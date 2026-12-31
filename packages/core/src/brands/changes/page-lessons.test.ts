@@ -10,6 +10,7 @@ import {
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../content-fixes/handlers/page-course-example";
+import { iconNamed } from "../../library/icons/_test-utils/icon-named";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
@@ -21,6 +22,7 @@ import { undoBrandChanges } from "./publish-brand-changes";
 vi.mock("@vercel/blob");
 
 type Example = {
+  cover: string;
   kind: string;
   lessons: {
     screens: { attachment?: { alt: string; id: string }; content: object; kind: string }[];
@@ -122,7 +124,12 @@ describe("a lesson for a company's page", () => {
       });
 
       expect(opened?.lesson.steps).toHaveLength(lesson?.screens.length ?? 0);
-      expect(opened?.course.cover).not.toBeNull();
+
+      expect(opened?.course.cover).toMatchObject({
+        drawing: { url: expect.stringContaining(example.cover) },
+        picture: null,
+      });
+
       // Nobody starts it from zoonk.com's catalog.
       expect(course.isPublished).toBe(false);
 
@@ -241,6 +248,74 @@ describe("a lesson for a company's page", () => {
     await expect(listCompanyCourses({ language: "pt", organizationId })).resolves.toMatchObject([
       { title: "De novo" },
     ]);
+  });
+
+  it("has one cover in every language, which someone chose and can change back", async () => {
+    const theirs = await company();
+    const { organizationId, user } = theirs;
+    const { create, model } = await lessonOf(theirs, HOW_TO_EXAMPLE);
+    await iconNamed("robot", "failed");
+
+    await expect(
+      propose(theirs, { create: { ...create, cover: undefined }, model }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("say what stands beside its title"),
+      status: "invalid",
+    });
+
+    await expect(
+      propose(theirs, { create: { ...create, cover: "robot" }, model }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("nobody has drawn a robot"),
+      status: "invalid",
+    });
+
+    await approve(theirs, await proposed(theirs, { create, model }));
+    const original = await findCourse(theirs, HOW_TO_EXAMPLE.title);
+
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    const again = await lessonOf(theirs, { ...HOW_TO_EXAMPLE, title: "Mande uma fatura" });
+    const translated = { ...again.create, language: "pt", originalId: original.id };
+    await approve(theirs, await proposed(theirs, { create: translated, model }));
+    const translation = await findCourse(theirs, "Mande uma fatura");
+
+    const readCovers = async () => {
+      const pages = await Promise.all(
+        ["en", "pt"].map((language) => listCompanyCourses({ language, organizationId })),
+      );
+
+      return pages.flat().map(({ cover }) => (cover.drawing ? "drawing" : cover.picture?.url));
+    };
+
+    await expect(readCovers()).resolves.toStrictEqual(["drawing", "drawing"]);
+
+    const change = { model: "AcademyCourse", set: { cover: "picture" } };
+
+    await expect(propose(theirs, { ...change, id: translation.id })).resolves.toMatchObject({
+      message: expect.stringContaining(original.id),
+      status: "invalid",
+    });
+
+    const batchId = await proposed(theirs, { ...change, id: original.id });
+
+    await expect(approve(theirs, batchId)).resolves.toMatchObject({
+      fixes: [{ status: "applied" }],
+    });
+
+    const [english, portuguese] = await readCovers();
+
+    expect(english).toStrictEqual(expect.stringContaining("library/images"));
+    expect(portuguese).toStrictEqual(expect.stringContaining("library/images"));
+    expect(portuguese).not.toBe(english);
+
+    await signInAs(user);
+    await undoBrandChanges({ input: { batchId }, organizationId });
+
+    await expect(readCovers()).resolves.toStrictEqual(["drawing", "drawing"]);
   });
 
   it("is never a quiz, a drawing or words our AI has to finish", async () => {

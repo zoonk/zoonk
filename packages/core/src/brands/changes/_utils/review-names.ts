@@ -4,8 +4,10 @@ import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
+import { type LessonIcon } from "../../../library/icons/lesson-icon-contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
+import { findCoverDrawings } from "../../lessons/cover-drawing-files";
 import { readScreenTexts } from "./screen-lines";
 
 /** Read by the team, so its files are at an address only they can open. */
@@ -20,6 +22,8 @@ export type ReviewPicture = {
 export type ReviewNames = {
   /** What the screen or the question says that an answer, an explanation or a drawing sits beside, by either's id. */
   beside: ReadonlyMap<string, string>;
+  /** What a lesson's cover can name, by that name. */
+  covers: ReadonlyMap<string, LessonIcon>;
   /** The pictures drawn for this change, by the key its screens ask for them with. */
   drawn?: ReadonlyMap<string, ReviewPicture>;
   /** The lesson a practice question is about, by the question's id. */
@@ -169,11 +173,10 @@ export async function loadReviewNames({
   units: readonly { unit: ContentFixUnit; unitId: string }[];
   viewer: Pick<BrandActor, "clientId" | "seesTeam">;
 }): Promise<ReviewNames> {
+  const said = collectJsonStrings(changes);
+
   const ids = [
-    ...new Set([
-      ...units.map(({ unitId }) => unitId),
-      ...collectJsonStrings(changes).filter((text) => isUuid(text)),
-    ]),
+    ...new Set([...units.map(({ unitId }) => unitId), ...said.filter((text) => isUuid(text))]),
   ];
 
   const where = { id: { in: [...ids] } } satisfies Filter<"answerExplanations">;
@@ -197,6 +200,7 @@ export async function loadReviewNames({
     skills,
     topicNames,
     onPage,
+    covers,
   ] = await Promise.all([
     db.query.courses.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.chapters.findMany({ columns: { id: true, title: true }, where: own }),
@@ -253,6 +257,7 @@ export async function loadReviewNames({
     }),
     loadTopicNames({ ids, organizationId }),
     findOnPage({ ids, organizationId }),
+    findCoverDrawings(said),
   ]);
 
   const pictures = await loadPictures({
@@ -277,6 +282,7 @@ export async function loadReviewNames({
 
   return {
     beside: new Map([...beside, ...asked]),
+    covers,
     lessons: new Map(
       items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
     ),

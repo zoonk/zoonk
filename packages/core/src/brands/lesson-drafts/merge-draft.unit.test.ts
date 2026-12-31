@@ -23,6 +23,7 @@ function picture(id: string, change: Partial<Extract<DraftScreen, { type: "pictu
 
 const was: LessonDraft = {
   action: { label: "Try it", url: "example.com" },
+  cover: null,
   kind: "howTo",
   language: "en",
   problemId: null,

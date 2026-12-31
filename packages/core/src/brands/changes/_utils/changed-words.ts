@@ -96,7 +96,7 @@ export function readChangeKind(
     return merge.into === null ? "separated" : "merged";
   }
 
-  if (items.some((item) => item.kind === "picture")) {
+  if (items.some((item) => item.kind === "cover" || item.kind === "picture")) {
     return "picture";
   }
 

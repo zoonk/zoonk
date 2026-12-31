@@ -115,7 +115,7 @@ function readScreen(step: LiveStep, language: string): DraftScreen | null {
 export function toDraft({
   steps,
   ...lesson
-}: Pick<LessonDraft, "kind" | "language" | "productId" | "title"> & {
+}: Pick<LessonDraft, "cover" | "kind" | "language" | "productId" | "title"> & {
   steps: readonly LiveStep[];
 }): LessonDraft | null {
   const screens = steps.map((step) => readScreen(step, lesson.language));

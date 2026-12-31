@@ -5,6 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { coverChoiceSchema } from "../../brands/lessons/cover-drawings";
 import { PAGE_LESSON_LIMITS } from "../../brands/lessons/page-lesson-limits";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { type FixScope } from "../_utils/fix-scope";
@@ -29,6 +30,7 @@ import { idSchema } from "./fix-handler";
 import { writtenScreensFields } from "./lesson-screens/schema";
 import {
   answerProblem,
+  coverProblem,
   describeLesson,
   findLessonProduct,
   findOriginal,
@@ -47,6 +49,12 @@ const productId = idSchema.meta({ description: "The product it's about, from lis
 const pageCourseFields = z.strictObject({
   ...courseWords,
   audience: z.literal("public"),
+  cover: coverChoiceSchema
+    .optional()
+    .meta({
+      description:
+        "The small picture beside its title on the page, never with words on it: picture, when its first one is a photo, or one of these drawings when it's a screenshot. A translation takes the other's",
+    }),
   kind: z
     .enum(AcademyCourseKind)
     .meta({
@@ -95,6 +103,7 @@ const courseRow = z.strictObject({
   ...courseWords,
   audience: z.enum(["public", "team"]).default("public"),
   chapters: z.array(chapterRow).min(1),
+  cover: coverChoiceSchema.optional(),
   description: outlineText,
   kind: z.enum(AcademyCourseKind).optional(),
   originalId: idSchema.optional(),
@@ -132,14 +141,15 @@ async function preparePageCourse(
   fields: PageCourseFields,
   { allocated, organizationId, scope }: Company,
 ) {
-  const { language, lessons, originalId, problemId, ...course } = fields;
+  const { cover, language, lessons, originalId, problemId, ...course } = fields;
   const adds = originalId ? 0 : lessons.length;
 
   // First, since it also makes two of one language approved at once wait for each other.
   const problem =
     (allocated ? await roomProblem(db, { adds, organizationId }) : null) ??
     (await languageProblem(db, { language, organizationId })) ??
-    (problemId ? await answerProblem(db, { language, problemId }) : null);
+    (problemId ? await answerProblem(db, { language, problemId }) : null) ??
+    (originalId ? null : await coverProblem(db, cover));
 
   if (problem) {
     return { problem };
@@ -172,6 +182,7 @@ async function preparePageCourse(
     (chapters): CourseRow => ({
       ...course,
       chapters,
+      ...(cover && !originalId && { cover }),
       description: chapter.description,
       kind,
       language,
@@ -267,7 +278,7 @@ export const courseCreate = createHandler({
       : prepareTeamCourse(db, fields, company);
   },
   row: courseRow,
-  rules: `A lesson on the company's page: create: { kind, title, language, lessons: [{ screens }], productId?, problemId?, originalId? }. kind is why or howTo, and describe_changes with guide: why or howTo says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen has action: { label, url }, which opens the product. Send one lesson; more than one, each with its own title, only when someone has to take them in order. originalId: the same lesson in another language. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
+  rules: `A lesson on the company's page: create: { kind, title, language, cover, lessons: [{ screens }], productId?, problemId?, originalId? }. kind is why or howTo, and describe_changes with guide: why or howTo says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen has action: { label, url }, which opens the product. Send one lesson; more than one, each with its own title, only when someone has to take them in order. originalId: the same lesson in another language. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
   table: "courses",
   toFields: toCourseFields,
   undo: courseArchive.undoCreate,
@@ -275,7 +286,7 @@ export const courseCreate = createHandler({
   write: async (tx, { id, organizationId, row }, context) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
     const visibility = row.audience === "team" ? "private" : "public";
-    const { kind, language, originalId, problemId, title } = row;
+    const { cover, kind, language, originalId, problemId, title } = row;
 
     await tx.insert(tables.courses).values({
       ...companyProvenance(context),
@@ -303,6 +314,7 @@ export const courseCreate = createHandler({
 
     if (kind && row.productId) {
       await placeOnPage(tx, {
+        cover,
         id,
         kind,
         language,

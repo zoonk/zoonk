@@ -6,6 +6,7 @@ const bar = (name: string, value: string) => ({ id: name, name, value });
 
 const draft: LessonDraft = {
   action: { label: "", url: "example.com" },
+  cover: null,
   kind: "why",
   language: "en",
   problemId: null,

@@ -149,6 +149,8 @@
     "./brands/lessons/company-courses": "./src/brands/lessons/company-courses.ts",
     "./brands/lessons/contract": "./src/brands/lessons/contract.ts",
     "./brands/lessons/count-lesson-visit": "./src/brands/lessons/count-lesson-visit.ts",
+    "./brands/lessons/cover-drawing-files": "./src/brands/lessons/cover-drawing-files.ts",
+    "./brands/lessons/cover-drawings": "./src/brands/lessons/cover-drawings.ts",
     "./brands/lessons/get-company-lesson": "./src/brands/lessons/get-company-lesson.ts",
     "./brands/lessons/old-app-request": "./src/brands/lessons/old-app-request.ts",
     "./brands/lessons/page-lesson-limits": "./src/brands/lessons/page-lesson-limits.ts",

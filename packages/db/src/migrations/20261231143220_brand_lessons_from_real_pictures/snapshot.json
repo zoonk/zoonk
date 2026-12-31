@@ -2,8 +2,12 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "2a1112e7-fdc9-4c1e-9df7-fdabdf1c535f",
-  "prevIds": ["0c9bed8c-8e06-4270-bb44-d798ae5f2e8e", "53407209-83c0-4ee8-b2f1-9c63c65c3665"],
+  "id": "7a5a390b-c640-4bf3-8e2d-2b742141b6a1",
+  "prevIds": [
+    "0c9bed8c-8e06-4270-bb44-d798ae5f2e8e",
+    "d92e9086-30ea-43e9-b876-fc1009e75d6c",
+    "53407209-83c0-4ee8-b2f1-9c63c65c3665"
+  ],
   "footprints": [
     {
       "statementType": "create_enum",
@@ -172,6 +176,16 @@
         "e|col|public.academy_courses.asked_id"
       ],
       "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "academy_courses", "icon_id"],
+      "writes": [
+        "s|col|public.academy_courses.icon_id",
+        "n|col|public.academy_courses.icon_id",
+        "e|col|public.academy_courses.icon_id"
+      ],
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -479,6 +493,21 @@
       ]
     },
     {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "academy_courses", "academy_courses_icon_id_idx"],
+      "writes": [
+        "s|idx|public.academy_courses_icon_id_idx",
+        "n|idx|public.academy_courses_icon_id_idx",
+        "e|idx|public.academy_courses_icon_id_idx",
+        "n|rel|public.academy_courses_icon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.academy_courses",
+        "n|sch|public",
+        "n|col|public.academy_courses.icon_id"
+      ]
+    },
+    {
       "statementType": "create_fk",
       "statementTarget": ["table", "public", "brand_attachments"],
       "writes": [
@@ -685,6 +714,25 @@
         "n|col|public.brand_screen_days.lesson_id",
         "n|col|public.library_lessons.id",
         "e|uniqueness|public.library_lessons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "academy_courses"],
+      "writes": [
+        "s|fk|public.academy_courses.academy_courses_icon_id_fkey",
+        "n|fk|public.academy_courses.academy_courses_icon_id_fkey",
+        "e|fk|public.academy_courses.academy_courses_icon_id_fkey",
+        "n|con|public.academy_courses.academy_courses_icon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.academy_courses",
+        "n|sch|public",
+        "n|tbl|public.lesson_icons",
+        "n|sch|public",
+        "n|col|public.academy_courses.icon_id",
+        "n|col|public.lesson_icons.id",
+        "e|uniqueness|public.lesson_icons.id"
       ]
     }
   ],
@@ -1526,6 +1574,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "academy_courses",
+        "name": "icon_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "brand_people",
         "name": "lesson_opened_at",
         "type": "timestamp(3)",
@@ -1894,6 +1958,29 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "academy_courses",
+        "name": "academy_courses_icon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "icon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "(icon_id IS NOT NULL)",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "brand_attachments",
         "name": "brand_attachments_organization_id_fkey",
         "nameExplicit": true,
@@ -2070,6 +2157,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "academy_courses",
+        "name": "academy_courses_icon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["icon_id"],
+        "schemaTo": "public",
+        "tableTo": "lesson_icons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "brand_finishes",
         "name": "brand_finishes_pkey",
         "columns": ["user_id", "lesson_id"],
@@ -2178,6 +2281,7 @@
           "settle_test_out_plans",
           "expire_person_page",
           "find_role_brands",
+          "keep_google_photo",
           "make_chapter_mind_map",
           "make_mind_map",
           "prepare_content_fix_media",

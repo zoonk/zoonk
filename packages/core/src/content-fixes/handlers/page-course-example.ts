@@ -1,4 +1,5 @@
 export const HOW_TO_EXAMPLE = {
+  cover: "receipt",
   kind: "howTo",
   language: "en",
   lessons: [
@@ -68,6 +69,7 @@ export const HOW_TO_EXAMPLE = {
 };
 
 export const WHY_EXAMPLE = {
+  cover: "banknote",
   kind: "why",
   language: "en",
   lessons: [

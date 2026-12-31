@@ -26,6 +26,7 @@ vi.mock("@vercel/blob");
 function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): LessonDraft {
   return {
     action: { label: "Open Invoices", url: "example.com/invoices" },
+    cover: "picture",
     kind: "howTo",
     language: "en",
     problemId: null,
@@ -186,6 +187,7 @@ describe(publishLessonDraft, () => {
 
     const draft: LessonDraft = {
       ...live,
+      cover: "receipt",
       screens: live.screens.map((screen, index) =>
         index === 0 && screen.type === "picture"
           ? { ...screen, text: "Press **Send** now." }
@@ -271,6 +273,8 @@ describe(publishLessonDraft, () => {
     await expect(
       saveLessonDraft({ input: { draft: said, id: place.id, was }, organizationId }),
     ).resolves.toMatchObject({ status: "saved" });
+
+    await expect(getLessonDraft(place)).resolves.toMatchObject({ lesson: { isTranslation: true } });
 
     const translated = await published({ ...place, draft: said });
 

@@ -1,6 +1,7 @@
 import { type AcademyCourseKind } from "@zoonk/db/enums";
 import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../../content-fixes/handlers/page-course-example";
 import { MAX_COMPANY_SCREENS } from "../../lessons/contract";
+import { COVER_DRAWINGS } from "../../lessons/cover-drawings";
 import { PAGE_LESSON_LIMITS } from "../../lessons/page-lesson-limits";
 
 const { buttonWords, line, minScreens, optionWords, title } = PAGE_LESSON_LIMITS;
@@ -27,8 +28,17 @@ Each is { "kind": "explanation", attachment: { id, alt }, content: { text, frame
 - alt: what the picture shows, for someone who can't see it.
 - frame: the part of the picture to show: { x, y, width, height }, as shares of the whole picture from its top left corner. Keep only what the line is about, and cut out empty space, the product's own top bar and its main button at the bottom, unless the step is about them: on a phone that button sits right over the lesson's own, and people press the wrong one. What you leave out is cut off for good, so nobody can find it. Each picture gets its own: a list with two rows needs less than one with six. A clip has no frame: crop the file before you send it.
 - ring: the same four numbers, around **the one thing to press**. Take the element's own box with 8 pixels of room on every side, so the ring goes around it and never over it, divided by the window's width and height, **after the screen has stopped moving, right before you save the picture**. Then draw the ring on your picture and look: one that sits beside the button sends people to the wrong place, and check_changes can't see it. The next picture has to be what that press opened. Never ring something nobody presses: bold is enough.
-- The first screen shows the finished result. Its picture is also the lesson's cover, which is 3 wide by 2 tall, so frame it no wider than that or its sides are cut off.
+- The first screen shows the finished result.
 - The last screen shows the product too, with content.action: { label, url }: a button of up to ${String(buttonWords)} characters, in words such as "Send an invoice", to the address where someone does exactly this, with what they need already filled in when the product allows it.`;
+
+const COVER = `## Pick its cover
+
+cover is the small square beside its title on the page, so it never has words to read.
+
+- When the first picture is a photo: "picture". The square keeps its middle, so that's where the thing it's about has to be.
+- When it's a screenshot, whose words are too small to read there: one of our drawings, by its name. Take the thing people do this with or get from it, such as receipt for sending an invoice, never a symbol of an idea, and never one another lesson of the page has, which get_page_lessons says.
+
+The drawings: ${COVER_DRAWINGS.join(", ")}.`;
 
 const CHECK = `## Before you propose
 
@@ -37,9 +47,9 @@ const CHECK = `## Before you propose
 3. Does each line match its picture, word for word? Is each ring on what its line says to press?
 4. propose_changes, then give the person approveAt. To correct one that still waits, withdraw_changes first: its pictures are free again, with the same ids. They see every picture and line as visitors will, and nothing is on the page before an admin approves it.
 
-To change one later, get_lesson shows its screens and ids. Lesson.setScreens with {id} for each screen that stays, and AcademyCourse.set renames it.
+To change one later, get_lesson shows its screens and ids. Lesson.setScreens with {id} for each screen that stays, and AcademyCourse.set changes its title or its cover.
 
-The same lesson in another language is a Course.create with originalId, the placeId get_page_lessons gives, and the same kind. Take its pictures again with the product in that language when it has it. It stands in the same place, and each visitor sees theirs.`;
+The same lesson in another language is a Course.create with originalId, the placeId get_page_lessons gives, and the same kind. Take its pictures again with the product in that language when it has it. It stands in the same place under the same cover, and each visitor sees theirs.`;
 
 const example = (lesson: object) => `## A whole lesson
 
@@ -58,6 +68,8 @@ ${CAPTURE}
 ${SCREENS}
 
 One screen may ask "Which is right?" where people really get it wrong: { "kind": "hook", content: { "variant": "guess", question, options: [{ text, isCorrect, picture: { attachment: id, alt } }, ...], reveal } }, with two pictures you took, one right and one with the mistake. There are no other questions: no quiz, no test, no summary.
+
+${COVER}
 
 ${CHECK}
 
@@ -80,6 +92,8 @@ ${CAPTURE}
 ${SCREENS}
 
 There are no other questions: no quiz, no test, no summary.
+
+${COVER}
 
 ${CHECK}
 

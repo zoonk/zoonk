@@ -33,7 +33,7 @@ describe(getCompanyLesson, () => {
 
     await expect(read(why.course.slug)).resolves.toMatchObject({
       next: { courseSlug: series.course.slug, place: 1, title: "Hang a lamp" },
-      nextCover: { frame: { height: 0.5 } },
+      nextPicture: { frame: { height: 0.5 } },
     });
 
     await expect(read(series.course.slug)).resolves.toMatchObject({

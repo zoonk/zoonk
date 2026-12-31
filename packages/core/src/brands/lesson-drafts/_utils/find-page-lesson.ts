@@ -1,7 +1,10 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
+import { OWN_PICTURE, coverChoiceSchema } from "../../lessons/cover-drawings";
 import { toDraft } from "../from-steps";
+
+const ICON = { columns: { name: true } } as const;
 
 /** A lesson of one of the company's page courses, whatever language, hidden or not. */
 export async function findPageLesson(
@@ -17,7 +20,7 @@ export async function findPageLesson(
       organizationId,
     },
     with: {
-      academyCourse: { with: { original: true } },
+      academyCourse: { with: { icon: ICON, original: { with: { icon: ICON } } } },
       courseChapters: {
         columns: {},
         orderBy: { position: "asc" },
@@ -66,6 +69,7 @@ export async function findPageLesson(
       title: course.title,
     },
     draft: toDraft({
+      cover: coverChoiceSchema.safeParse(place.icon?.name ?? OWN_PICTURE).data ?? null,
       kind: place.kind,
       language: lesson.language,
       productId: place.productId,

@@ -26,6 +26,7 @@ export type DraftProblem = {
     | "oneUnit"
     | "onlyFirst"
     | "openOnPicture"
+    | "pickCover"
     | "pickPicture"
     | "tooLong"
     | "tooManyScreens"
@@ -157,11 +158,12 @@ function placeProblems({ kind, screens }: LessonDraft, index: number): Found[] {
 
 const showsPicture = ({ type }: DraftScreen) => type === "picture" || type === "which";
 
-function lessonProblems({ action, productId, screens, title }: LessonDraft): Found[] {
+function lessonProblems({ action, cover, productId, screens, title }: LessonDraft): Found[] {
   const without = screens.filter((screen) => !showsPicture(screen)).length;
 
   return [
     ...wordsProblem("title", title, PAGE_LESSON_LIMITS.title),
+    ...(cover ? [] : [{ code: "pickCover" as const, field: "cover" }]),
     ...(productId ? [] : [{ code: "fillIn" as const, field: "productId" }]),
     ...(screens.length < PAGE_LESSON_LIMITS.minScreens
       ? [{ code: "addPicture" as const, field: "screens" }]

@@ -1,13 +1,14 @@
 import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 
 export const brandCourseProductSchema = z
   .object({ id: uuidSchema(), name: z.string(), slug: z.string() })
   .meta({ description: "What the course is about", id: "BrandCourseProduct" });
 
-const lessonCoverSchema = z
+const coverPictureSchema = z
   .object({
     frame: pictureAreaSchema
       .nullable()
@@ -16,17 +17,26 @@ const lessonCoverSchema = z
     url: z.string(),
     width: z.int().nullable(),
   })
-  .meta({ id: "LessonCover" });
+  .meta({ id: "CoverPicture" });
+
+export type CoverPicture = z.infer<typeof coverPictureSchema>;
+
+const lessonCoverSchema = z
+  .object({
+    drawing: lessonIconSchema,
+    picture: coverPictureSchema.nullable().meta({ description: "Its first picture" }),
+  })
+  .meta({
+    description:
+      "One of our drawings, or its own first picture when that has no words to read. Both are null for a lesson with neither, which shows a lesson's mark",
+    id: "LessonCover",
+  });
 
 export type LessonCover = z.infer<typeof lessonCoverSchema>;
 
 export const companyCourseSchema = z
   .object({
-    cover: lessonCoverSchema
-      .nullable()
-      .meta({
-        description: "Its first real picture, or the one the company picked. Null without one",
-      }),
+    cover: lessonCoverSchema,
     id: uuidSchema(),
     kind: z
       .enum(AcademyCourseKind)

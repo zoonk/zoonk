@@ -7,7 +7,7 @@ import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
 import { libraryIds } from "../library/library-ids";
 import { writeLibraryCourse } from "../library/write-course";
-import { writeLessonPictures } from "../library/write-lesson-pictures";
+import { listCoverPictures, writeLessonPictures } from "../library/write-lesson-pictures";
 import { writeSeedPeople } from "../people/write-people";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
 import { writeCompanyLessons } from "./company-lessons";
@@ -236,7 +236,7 @@ async function writeProblem({
     course: paidOnTimeCourse,
     db,
     organizationId,
-    pictureIds: await writeLessonPictures({ courses: [paidOnTimeCourse], db }),
+    pictureIds: await writeLessonPictures({ db, names: listCoverPictures([paidOnTimeCourse]) }),
   });
 
   const data = {

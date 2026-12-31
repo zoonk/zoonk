@@ -11,6 +11,7 @@ function picture(text = "Press **Send**."): DraftScreen {
 
 const ready: LessonDraft = {
   action: { label: "Open Invoices", url: "example.com/invoices" },
+  cover: "receipt",
   kind: "why",
   language: "en",
   problemId: null,
@@ -51,10 +52,16 @@ describe("what keeps a lesson from its page", () => {
     };
 
     expect(
-      codes({ ...ready, action: { label: "", url: "example" }, screens: [picture(), empty] }),
+      codes({
+        ...ready,
+        action: { label: "", url: "example" },
+        cover: null,
+        screens: [picture(), empty],
+      }),
     ).toStrictEqual([
       "picture: pickPicture",
       "text: fillIn",
+      "cover: pickCover",
       "action.label: fillIn",
       "action.url: notAddress",
     ]);
