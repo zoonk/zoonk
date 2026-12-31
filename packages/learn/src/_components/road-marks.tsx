@@ -3,8 +3,9 @@
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { emSquare } from "./em-square";
 import { KindIcon } from "./kind-tile";
 import { type RoadPlace, type RoadStage } from "./road-places";
@@ -20,6 +21,7 @@ export const DISC_SIZE = 2.25;
 export const LARGE_DISC_SIZE = 2.75;
 const CHECK_SIZE = 1.125;
 const LARGE_CHECK_SIZE = 1.375;
+const KNOWN_SIZE = 1;
 
 /** How far the halo of the learner's place, or of what closes a group on its turn, reaches past it. */
 const HALO = "0.375em";
@@ -30,14 +32,15 @@ const LARGE_DISC = {
   style: { boxShadow: `0 0 0 ${HALO} color-mix(in oklab, var(--success) 25%, transparent)` },
 };
 
+const QUIET_DISC_CLASS =
+  "bg-background ring-foreground/30 ring-1 ring-inset contrast-more:ring-foreground";
+
+const SEEN_SHADOW = "0 0 0 2px var(--background), 0 0 0 4px var(--foreground)";
+
 const DISC = {
-  ahead: {
-    className:
-      "bg-background text-foreground ring-foreground/30 ring-1 ring-inset contrast-more:ring-foreground",
-    size: DISC_SIZE,
-    style: {},
-  },
+  ahead: { className: cn(QUIET_DISC_CLASS, "text-foreground"), size: DISC_SIZE, style: {} },
   done: { className: "bg-success text-background", size: DISC_SIZE, style: {} },
+  known: { className: cn(QUIET_DISC_CLASS, "text-muted-foreground"), size: DISC_SIZE, style: {} },
   landed: LARGE_DISC,
   now: LARGE_DISC,
   seen: {
@@ -48,11 +51,18 @@ const DISC = {
   seenDone: {
     className: "bg-success text-background",
     size: DISC_SIZE,
-    style: { boxShadow: "0 0 0 2px var(--background), 0 0 0 4px var(--foreground)" },
+    style: { boxShadow: SEEN_SHADOW },
+  },
+  seenKnown: {
+    className: "bg-background text-muted-foreground",
+    size: DISC_SIZE,
+    style: { boxShadow: SEEN_SHADOW },
   },
 } as const;
 
 const CHECKED_LOOKS = new Set<keyof typeof DISC>(["done", "landed", "seenDone"]);
+
+const KNOWN_LOOKS = new Set<keyof typeof DISC>(["known", "seenKnown"]);
 
 /** From here a number is wider than its disc at the usual size. */
 export const WIDE_NUMBER = 1000;
@@ -65,7 +75,30 @@ function getNumberSize({ isLarge, number }: { isLarge: boolean; number: number }
   return isLarge ? "1em" : "0.875em";
 }
 
-/** A stage's mark on every drawing of the plan, drawn in `em`. */
+function DiscSign({ look, number }: { look: keyof typeof DISC; number: number }) {
+  if (CHECKED_LOOKS.has(look)) {
+    return (
+      <CheckIcon
+        aria-hidden="true"
+        style={emSquare(look === "landed" ? LARGE_CHECK_SIZE : CHECK_SIZE)}
+      />
+    );
+  }
+
+  if (KNOWN_LOOKS.has(look)) {
+    return (
+      <FastForwardIcon aria-hidden="true" className="fill-current" style={emSquare(KNOWN_SIZE)} />
+    );
+  }
+
+  const isLarge = look === "now" || look === "seen";
+  return <span style={{ fontSize: getNumberSize({ isLarge, number }) }}>{number}</span>;
+}
+
+/**
+ * A stage's mark on every drawing of the plan, drawn in `em`: a check once it's studied, `StatusMark`'s
+ * fast-forward when the learner already knew it.
+ */
 export function StageDisc({
   arrives = false,
   look,
@@ -78,7 +111,6 @@ export function StageDisc({
   /** One size for every look, in a list where each has the same room. */
   size?: number;
 }) {
-  const isLarge = look === "now" || look === "seen";
   const disc = DISC[look];
 
   return (
@@ -95,14 +127,7 @@ export function StageDisc({
         ...(arrives && look !== "landed" && LANDS),
       }}
     >
-      {CHECKED_LOOKS.has(look) ? (
-        <CheckIcon
-          aria-hidden="true"
-          style={emSquare(look === "landed" ? LARGE_CHECK_SIZE : CHECK_SIZE)}
-        />
-      ) : (
-        <span style={{ fontSize: getNumberSize({ isLarge, number }) }}>{number}</span>
-      )}
+      <DiscSign look={look} number={number} />
     </span>
   );
 }
@@ -155,10 +180,12 @@ export function RoadCloserMark({
   );
 }
 
+const SEEN_LOOK = { ahead: "seen", done: "seenDone", known: "seenKnown", now: "now" } as const;
+
 function getLook({
   isLanded,
   isSeen,
-  stage,
+  stage: { known, state },
 }: {
   isLanded: boolean;
   isSeen: boolean;
@@ -168,11 +195,8 @@ function getLook({
     return "landed";
   }
 
-  if (isSeen && stage.state !== "now") {
-    return stage.state === "done" ? "seenDone" : "seen";
-  }
-
-  return stage.state;
+  const look = state === "done" && known ? "known" : state;
+  return isSeen ? SEEN_LOOK[look] : look;
 }
 
 export function PlaceMark({
@@ -206,8 +230,9 @@ export function PlaceMark({
 
 export function usePlaceName() {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
-  return ({ closer, kind, stage: { number, state, title } }: RoadPlace): string => {
+  return ({ closer, kind, stage: { known, number, state, title } }: RoadPlace): string => {
     if (kind === "closer") {
       return closer.kind === "trickster"
         ? t({
@@ -222,6 +247,16 @@ export function usePlaceName() {
             message: "Call, after Stage {number, number}",
             values: { number },
           });
+    }
+
+    const name = t({
+      description: "Read aloud for a stage still ahead on the line of a plan's numbered stages.",
+      message: "Stage {number, number}, {title}",
+      values: { number, title },
+    });
+
+    if (state === "done" && known) {
+      return `${name}${alreadyKnown}`;
     }
 
     if (state === "done") {
@@ -241,10 +276,6 @@ export function usePlaceName() {
       });
     }
 
-    return t({
-      description: "Read aloud for a stage still ahead on the line of a plan's numbered stages.",
-      message: "Stage {number, number}, {title}",
-      values: { number, title },
-    });
+    return name;
   };
 }

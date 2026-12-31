@@ -24,10 +24,7 @@ type MockStopState = "mock-answered" | "mock-in-progress" | "mock-ready";
 
 const DAYS_TO_EXAM = 21;
 
-/**
- * Puts the persona between two stages in its exam's last weeks, when a mock comes every week,
- * whatever the plan's own cadence says.
- */
+/** Puts the persona between two stages in its exam's last weeks, having asked for a mock every week. */
 async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promise<void> {
   const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const facts = await loadPathFacts({ goal, now });
@@ -54,6 +51,15 @@ async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promis
       .update(tables.goals)
       .set({ targetDate: addDays(facts.today, DAYS_TO_EXAM) })
       .where(eq(tables.goals.id, goalId))
+      .returning()
+      .then(foundRow);
+
+    await tx
+      .update(tables.plans)
+      .set({
+        settings: { ...facts.settings, mocks: { ...facts.settings.mocks, cadence: "weekly" } },
+      })
+      .where(eq(tables.plans.goalId, goalId))
       .returning()
       .then(foundRow);
   });

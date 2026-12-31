@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { blueprintStructure, subject } from "./_test-utils/exam-structure";
 import { examStructureSchema } from "./blueprint-contract";
 import { findTopicFrequencyLookup, recordTopicFrequency } from "./record-topic-frequency";
-import { listTopicLevels } from "./topic-frequency";
+import { getTopicFrequencySource, listOwnTopicLevels, listTopicLevels } from "./topic-frequency";
 
 const citation = { passage: "…", sourceId: "notice" };
 
@@ -37,6 +37,7 @@ describe(recordTopicFrequency, () => {
       findTopicFrequencyLookup({ examBlueprintId: blueprint.id }),
     ).resolves.toStrictEqual({
       board: "Inep",
+      boardSubjects: [{ name: "Ciências da Natureza e suas Tecnologias", topics: NATUREZA }],
       exam: "ENEM",
       subjects: [{ name: "Ciências da Natureza e suas Tecnologias", topics: NATUREZA }],
     });
@@ -136,5 +137,35 @@ describe(recordTopicFrequency, () => {
     const blueprint = await examBlueprintFixture({ board: "Inep", ownerId: owner.id, structure });
 
     await expect(findTopicFrequencyLookup({ examBlueprintId: blueprint.id })).resolves.toBeNull();
+  });
+});
+
+describe("what an exam's board asks in its other exams", () => {
+  it("is kept apart from this exam's own papers, so no screen shows it as theirs", async () => {
+    const blueprint = await examBlueprintFixture({ board: "Cebraspe", structure });
+    const [natureza] = structure.subjects;
+
+    const rated = {
+      basis: "questões do Cebraspe de 2020 a 2025",
+      name: natureza?.name ?? "",
+      source: { title: null, url: "https://example.com/cebraspe" },
+      topics: [{ appearances: 9, level: "high" as const, topic: NATUREZA[0] ?? "" }],
+    };
+
+    await recordTopicFrequency({
+      complete: false,
+      examBlueprintId: blueprint.id,
+      subjects: [{ ...rated, scope: "board" }],
+    });
+
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
+
+    const read = { structure: examStructureSchema.parse(stored.structure), topicFrequency: [] };
+
+    expect(listTopicLevels(read)).toMatchObject([{ level: "high", scope: "board" }]);
+    expect(listOwnTopicLevels(read)).toStrictEqual([]);
+    expect(getTopicFrequencySource({ ...read, subject: rated })).toBeNull();
   });
 });

@@ -12,6 +12,7 @@ import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { getLearnerTier } from "../lookahead/learner-lookahead";
+import { listReviewChecks, listUntaughtTopics } from "../plans/path/known-topics";
 import { isReviewOff } from "../plans/path/study-choices";
 import {
   getLatelySince,
@@ -85,13 +86,18 @@ async function askForReview({
     timeZone: facts.timeZone,
   });
 
-  // A Review asks one question on a claim and no more, and those are written apart.
-  const claimed = new Set(await loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId }));
+  const claims = await loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId });
+
+  // A Review asks one question on a check and no more, and those are written apart.
+  const apart = new Set([
+    ...listReviewChecks({ claims, ...facts }),
+    ...listUntaughtTopics({ goal, items: facts.items }),
+  ]);
 
   const [skills, { picks }, bank] = await Promise.all([
     loadReviewSkills({
       horizon,
-      skillIds: getPlanSkillIds(facts).filter((skillId) => !claimed.has(skillId)),
+      skillIds: getPlanSkillIds(facts).filter((skillId) => !apart.has(skillId)),
       userId: goal.userId,
     }),
     loadQuestionFacts({ facts, goal }),

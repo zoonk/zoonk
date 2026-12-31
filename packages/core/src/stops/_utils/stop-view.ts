@@ -66,6 +66,7 @@ const ITEM_STATUS = { done: "done", skipped: "skipped", testedOut: "known", todo
 
 export function toLessonStop({
   canSkip,
+  canSkipTopic = false,
   hold,
   item,
   key,
@@ -75,6 +76,7 @@ export function toLessonStop({
   ...work
 }: Work & {
   canSkip: boolean;
+  canSkipTopic?: boolean;
   hold: HeldStart | null;
   item: Pick<PathItem, "id" | "status"> | null;
   key: string;
@@ -91,6 +93,7 @@ export function toLessonStop({
       ? { answeredShare: 1, status }
       : { status, ...toWorkFields(work, work.progress.screens) }),
     canSkip,
+    ...(canSkipTopic && { canSkipTopic }),
     hold,
     key,
     kind: "lesson",

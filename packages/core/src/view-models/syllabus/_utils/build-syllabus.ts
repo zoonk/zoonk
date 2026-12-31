@@ -8,12 +8,18 @@ import {
 import { getDisplayWeights } from "./display-weights";
 import { getSubjectProgress } from "./subject-progress";
 import { chapterKeyOf, getItemAreas, listSubjectChapters, withoutKey } from "./syllabus-chapters";
-import { type SyllabusInput, type SyllabusItem, hasSyllabusNotice } from "./syllabus-input";
+import {
+  type SyllabusInput,
+  type SyllabusItem,
+  type SyllabusSkill,
+  hasSyllabusNotice,
+} from "./syllabus-input";
 import {
   draftSubjects,
-  findWrittenPart,
   getShortName,
   listAreas,
+  matchWrittenParts,
+  statesEveryWeight,
   toKeys,
 } from "./syllabus-subjects";
 import {
@@ -21,7 +27,9 @@ import {
   getNotPlannedReason,
   indexTopicSkills,
   namesAnyTopic,
+  readWrittenTest,
   withHeadingStatuses,
+  withoutQuestions,
 } from "./syllabus-topics";
 
 function getSharedWith({
@@ -97,19 +105,59 @@ function listHeldExtras({
   );
 }
 
+/** How the plan covers a subject: what keeps it out, and whether each of its topics says how far it is. */
+function readCoverage({
+  draft,
+  extra,
+  input,
+  mapped,
+  own,
+  ownSkills,
+  skillsByTopic,
+}: {
+  draft: { areas: readonly string[]; topics: readonly string[]; writtenPart: string | null };
+  extra: boolean;
+  input: SyllabusInput;
+  mapped: boolean;
+  own: readonly SyllabusItem[];
+  ownSkills: readonly SyllabusSkill[];
+  skillsByTopic: ReturnType<typeof indexTopicSkills>;
+}) {
+  const skipped =
+    draft.areas.length > 0 && draft.areas.every((area) => input.skippedAreas.includes(area));
+
+  // Practiced by writing answers alone, so no topic of it is studied or missing.
+  const isWrittenTest =
+    draft.writtenPart !== null && !skipped && ownSkills.every((skill) => skill.written);
+
+  const toLearn = ownSkills.filter((skill) => !input.knownSkillIds.has(skill.skillId));
+
+  return {
+    notPlannedReason: isWrittenTest
+      ? null
+      : getNotPlannedReason({
+          hasItems: own.length > 0,
+          hasSkills: ownSkills.length + own.length > 0,
+          known: toLearn.length === 0,
+          pastBasics: toLearn.every((skill) => input.pastBasicsSkillIds.has(skill.skillId)),
+          skipped,
+          skippedBase: toLearn.every((skill) => input.skippedBaseIds?.has(skill.skillId)),
+        }),
+    skipped,
+    // A plan built from an older notice may teach the subject without mapping its current topic names.
+    subjectMapped:
+      !extra &&
+      !isWrittenTest &&
+      mapped &&
+      (ownSkills.length === 0 || namesAnyTopic(skillsByTopic, draft.topics)),
+  };
+}
+
 /** Topic status requires evidence from mapped plan skills; otherwise display notice topics without claiming coverage. */
 export function buildSyllabus(
   input: SyllabusInput,
 ): Omit<SyllabusView, "examDocument" | "goal" | "knownTopicsReturn" | "sharedExams"> {
-  const {
-    areaCourses,
-    knownSkillIds,
-    notice,
-    sections = null,
-    shared,
-    skills,
-    skippedAreas,
-  } = input;
+  const { areaCourses, knownSkillIds, notice, sections = null, shared, skills } = input;
 
   const { items } = input;
 
@@ -128,9 +176,38 @@ export function buildSyllabus(
   ];
 
   const extraAreas = areas(true);
-  const { drafts: subjectsInScope, kind } = draftSubjects({ areas: areas(false), notice });
+  const { drafts: official, kind } = draftSubjects({ areas: areas(false), notice });
+
+  const taughtAreas = new Set(listAreas(ordinary.filter((skill) => !skill.written)));
+  const writtenAreas = new Set(listAreas(ordinary).filter((area) => !taughtAreas.has(area)));
+
+  const writtenParts = matchWrittenParts({
+    drafts: official,
+    practice: input.writtenPractice,
+    writtenAreas,
+  });
+
+  const itemArea = getItemAreas({ items, skills });
+  const itemAreas = new Set(items.map((item) => itemArea(item)));
+
+  const subjectsInScope = official.flatMap((draft, index) => {
+    const writtenPart = writtenParts[index] ?? null;
+
+    // The plan's own name for a written test with no question to practice: nothing is behind it.
+    const isEmpty =
+      draft.source === "plan" &&
+      writtenPart === null &&
+      draft.areas.every((area) => writtenAreas.has(area) && !itemAreas.has(area));
+
+    return isEmpty ? [] : [{ ...draft, writtenPart }];
+  });
+
   const { drafts: extraDrafts } = draftSubjects({ areas: extraAreas, notice: null });
-  const drafts = [...subjectsInScope, ...extraDrafts];
+
+  const drafts = [
+    ...subjectsInScope,
+    ...extraDrafts.map((draft) => ({ ...draft, writtenPart: null })),
+  ];
 
   const displayWeights = getDisplayWeights(
     drafts.map(({ source, weight }) => ({ share: weight, source })),
@@ -138,7 +215,6 @@ export function buildSyllabus(
 
   const mapped = kind === "notice" && ordinary.some((skill) => skill.topics.length > 0);
   const skillsByTopic = indexTopicSkills(skills);
-  const itemArea = getItemAreas({ items, skills });
   const skillNames = new Map(skills.map((skill) => [skill.skillId, skill.name]));
   const next = items.find((item) => item.status === "todo");
   const nextKey = next ? chapterKeyOf(next) : null;
@@ -160,20 +236,24 @@ export function buildSyllabus(
   });
 
   const subjects = rows.map(({ chapters, draft, extra, linked, own }, index): SyllabusSubject => {
-    const skipped =
-      draft.areas.length > 0 && draft.areas.every((area) => skippedAreas.includes(area));
-
     const ownSkills = (extra ? extraSkills : ordinary).filter((skill) =>
       draft.areas.includes(skill.area),
     );
 
-    // A plan built from an older notice may teach the subject without mapping its current topic names.
-    const subjectMapped =
-      !extra && mapped && (ownSkills.length === 0 || namesAnyTopic(skillsByTopic, draft.topics));
+    const { notPlannedReason, skipped, subjectMapped } = readCoverage({
+      draft,
+      extra,
+      input,
+      mapped,
+      own,
+      ownSkills,
+      skillsByTopic,
+    });
 
     const topicSkills = { all: skillsByTopic, own: new Set(ownSkills) };
+    const { test, wrote } = readWrittenTest(draft.writtenPart, input.writtenPractice);
 
-    const built = draft.topics.map((topic) => ({
+    const built = withoutQuestions({ test, topics: draft.topics }).map((topic) => ({
       ...buildTopic({
         chapters: linked,
         items: { all: items, own },
@@ -184,25 +264,13 @@ export function buildSyllabus(
         skipped,
         skippedBaseIds: input.skippedBaseIds,
         topic,
+        wrote,
       }),
       frequency: draft.topicFrequency?.get(topic) ?? null,
       heading: draft.topicHeadings?.get(topic) ?? null,
     }));
 
     const topics = withHeadingStatuses(built);
-
-    const toLearn = ownSkills.filter((skill) => !knownSkillIds.has(skill.skillId));
-
-    const notPlannedReason = getNotPlannedReason({
-      hasItems: own.length > 0,
-      hasSkills: ownSkills.length + own.length > 0,
-      known: toLearn.length === 0,
-      pastBasics: toLearn.every((skill) => input.pastBasicsSkillIds.has(skill.skillId)),
-      skipped,
-      skippedBase: toLearn.every((skill) => input.skippedBaseIds?.has(skill.skillId)),
-    });
-
-    const writtenPart = extra ? undefined : findWrittenPart(draft, input.writtenPractice);
 
     return {
       areas: draft.areas,
@@ -237,7 +305,7 @@ export function buildSyllabus(
       topicsStudied: subjectMapped
         ? topics.filter((topic) => topic.status === "studied").length
         : null,
-      ...(writtenPart && { writtenPart }),
+      ...(draft.writtenPart && { writtenPart: draft.writtenPart }),
     };
   });
 
@@ -258,6 +326,7 @@ export function buildSyllabus(
     subjects,
     topicCount: subjects.reduce((sum, subject) => sum + subject.topics.length, 0),
     topicsMapped: mapped,
+    worthKnown: statesEveryWeight(subjectsInScope),
     writtenPractice: input.writtenPractice ?? null,
   };
 }

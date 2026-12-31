@@ -113,15 +113,20 @@ async function toLessonStops({
     }),
   ]);
 
+  const known = new Set(facts.settings.knownTopics);
+
   return Promise.all(
     lessons.map(async (item) => {
-      const { key, lessonId, status, title } = item;
+      const { key, lessonId, skillId, status, title } = item;
       const open = status === "todo" || status === "skipped";
       const block = lessonId && open ? findLessonBlock(facts.active, item) : null;
+      const canSkip = canSkipLesson({ item, items: facts.items });
 
       return toLessonStop({
         block,
-        canSkip: canSkipLesson({ item, items: facts.items }),
+        canSkip,
+        canSkipTopic:
+          canSkip && !block && status === "todo" && skillId !== null && known.has(skillId),
         hold: (lessonId && holds.get(lessonId)) || null,
         item,
         key,
@@ -184,6 +189,22 @@ export async function toReturningStop({
   });
 }
 
+type LongTaskSize = Parameters<typeof toLongTaskStop>[0]["size"];
+
+async function loadEssaySize({
+  active,
+  ...context
+}: Parameters<typeof loadEssayTask>[0] & Pick<CurrentLongTask, "active">): Promise<LongTaskSize> {
+  const essay = await loadEssayTask({ ...context, taskKey: active?.payload.writing?.taskKey });
+
+  return {
+    minutes: essay?.minutes ?? null,
+    number: null,
+    questions: null,
+    title: essay?.test ?? null,
+  };
+}
+
 async function loadSize({
   facts,
   goal,
@@ -192,7 +213,7 @@ async function loadSize({
   readBlueprint,
 }: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & {
   longTask: CurrentLongTask;
-}): Promise<Parameters<typeof toLongTaskStop>[0]["size"]> {
+}): Promise<LongTaskSize> {
   if (task.kind === "mock") {
     const { identity, minutes, number, questions, requested, summary, title } = await loadMockPaper(
       {
@@ -216,23 +237,22 @@ async function loadSize({
     };
   }
 
-  if (task.kind === "test") {
-    const before =
-      facts.longTask?.records.filter(
-        (record) => record.kind === "test" && record.lessons < task.lessons,
-      ).length ?? 0;
-
-    const test = await buildTopicTest({ facts, goal, now, readBlueprint });
-
-    return {
-      minutes: test?.estimatedMinutes ?? null,
-      number: before + 1,
-      questions: test ? getBlockItemIds(test.payload).length : null,
-    };
+  if (task.kind === "essay") {
+    return loadEssaySize({ active, facts, goal, readBlueprint });
   }
 
-  const essay = await loadEssayTask({ facts, goal, readBlueprint });
-  return { minutes: essay?.minutes ?? null, number: null, questions: null };
+  const before =
+    facts.longTask?.records.filter(
+      (record) => record.kind === "test" && record.lessons < task.lessons,
+    ).length ?? 0;
+
+  const test = await buildTopicTest({ facts, goal, now, readBlueprint });
+
+  return {
+    minutes: test?.estimatedMinutes ?? null,
+    number: before + 1,
+    questions: test ? getBlockItemIds(test.payload).length : null,
+  };
 }
 
 export async function toLongTaskStopView({

@@ -42,6 +42,8 @@ fun StatusMark(
     contentDescription: String? = null,
 ) {
     val box = if (LocalMarkEdge.current == null) markSize() else rowMarkSize()
+    // One size in a row's narrower slot too, as main's 8px dot is.
+    val dot = markSize() * DOT_SHARE
     val tertiary = MaterialTheme.colorScheme.tertiary
     val todo = MaterialTheme.colorScheme.onSurface.copy(alpha = TODO_ALPHA)
     val skipped = MaterialTheme.colorScheme.onSurfaceVariant
@@ -60,7 +62,7 @@ fun StatusMark(
                 Icon(
                     painter = painterResource(R.drawable.ic_fast_forward_filled),
                     contentDescription = null,
-                    modifier = Modifier.size(box * SKIPPED_SHARE),
+                    modifier = Modifier.size(markSize() * SKIPPED_SHARE),
                     tint = skipped,
                 )
             }
@@ -70,7 +72,7 @@ fun StatusMark(
                     val stroke = 1.5.dp.toPx()
                     drawCircle(
                         skipped.copy(alpha = 0.5f),
-                        radius = (size.minDimension * DOT_SHARE - stroke) / 2,
+                        radius = (dot.toPx() - stroke) / 2,
                         style = Stroke(width = stroke),
                     )
                 }
@@ -78,15 +80,15 @@ fun StatusMark(
 
             MarkStatus.Next -> {
                 Canvas(Modifier.size(box)) {
-                    val dot = size.minDimension * DOT_SHARE / 2
-                    drawCircle(tertiary.copy(alpha = HALO_ALPHA), radius = dot * HALO_SCALE)
-                    drawCircle(tertiary, radius = dot)
+                    val radius = dot.toPx() / 2
+                    drawCircle(tertiary.copy(alpha = HALO_ALPHA), radius = radius * HALO_SCALE)
+                    drawCircle(tertiary, radius = radius)
                 }
             }
 
             MarkStatus.Todo -> {
                 Canvas(Modifier.size(box)) {
-                    drawCircle(todo, radius = size.minDimension * DOT_SHARE / 2)
+                    drawCircle(todo, radius = dot.toPx() / 2)
                 }
             }
 
@@ -179,7 +181,7 @@ internal fun Modifier.markSemantics(contentDescription: String?): Modifier =
     }
 
 internal const val ICON_SHARE = 0.75f
-private const val SKIPPED_SHARE = 0.55f
+private const val SKIPPED_SHARE = 0.5f
 private const val RING_SHARE = 0.8f
 
 const val DOT_SHARE = 1 / 3f

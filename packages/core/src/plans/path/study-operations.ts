@@ -129,7 +129,7 @@ export function applyStudyOperation({
     case "setDifficultyBias":
       return withSettings({ difficultyBias: operation.bias });
     case "setWrittenCadence":
-      return withSettings({ writtenCadence: operation.cadence });
+      return withSettings({ writtenCadenceChoice: operation.cadence });
     case "setFullCourse":
       return goalKind === "exam"
         ? withSettings({ fullCourse: operation.fullCourse })

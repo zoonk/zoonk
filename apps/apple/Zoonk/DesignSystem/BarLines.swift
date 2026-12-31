@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Compact bars give the main action the row with the bar's icons. Secondary labels take their
-/// own lines above it when there are icons or more than two actions. Two labeled buttons can
-/// share the row while they fit. Wide bars wrap at the end, with the way back at the start.
+/// own lines above it when there are icons or more than two actions, but for a short one that asks
+/// to stay beside it (`barBesideMain()`). Two labeled buttons can share the row while they fit. Wide bars wrap at the end, with the way back at the start.
 /// Compact sheet footers without a way back put the primary action on top. A quiet action alone on
 /// the first line (`quietAction()`) keeps its box to press but draws no edge, so its blank over and
 /// under its words is all the room it needs: it rises by `quietLift`, the room over the lines, and
@@ -52,6 +52,7 @@ struct BarLinesLayout: Layout {
     var isGlyph = false
     var isWayBack = false
     var ownLine = false
+    var staysBeside = false
   }
 
   var spacing: CGFloat
@@ -132,7 +133,8 @@ struct BarLinesLayout: Layout {
         oneLine: subview.sizeThatFits(.unspecified).width,
         isMain: index == main, isGlyph: index != main && isGlyph(subview),
         isWayBack: subview.containerValues.isBarWayBack,
-        ownLine: subview.containerValues.isBarQuiet || subview.containerValues.isBarOwnLine
+        ownLine: subview.containerValues.isBarQuiet || subview.containerValues.isBarOwnLine,
+        staysBeside: subview.containerValues.isBarBesideMain
       )
     }
 
@@ -189,7 +191,9 @@ struct BarLinesLayout: Layout {
       !isWide && (slots.count > 2 || keepsIcons || slots.contains(where: \.ownLine))
 
     let above =
-      splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
+      splits
+      ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph && !slots[$0].staysBeside }
+      : []
 
     if keepsIcons, let main = slots.firstIndex(where: \.isMain) {
       let iconsWidth = glyphs.reduce(-gap) { $0 + $1.oneLine + gap }
@@ -260,6 +264,13 @@ extension View {
   }
 }
 
+extension View {
+  /// A second action of a word or two, which shares the main one's row while they fit.
+  func barBesideMain() -> some View {
+    containerValue(\.isBarBesideMain, true)
+  }
+}
+
 private struct BarAskKey: LayoutValueKey {
   static let defaultValue = false
 }
@@ -290,6 +301,7 @@ extension ContainerValues {
   @Entry var isBarMain = false
   @Entry var isBarAsk = false
   @Entry var isBarOwnLine = false
+  @Entry var isBarBesideMain = false
 
   /// A quiet action (`quietAction()`), which draws no edge.
   @Entry var isBarQuiet = false

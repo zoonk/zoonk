@@ -8,10 +8,10 @@ import { getSkillLessonOrderToken, skillLessonOrderWorkflow } from "./skill-less
 import { listSkillsToOrderStep } from "./steps/topic-lessons-steps";
 
 /**
- * Orders the lessons of the topics whose courses hold more than these plans ask for, so each plan
- * takes the ones its topic needs most. Plans that share a topic wait for the one run ordering it, or
- * the others would be laid out in its course's order. A topic whose order fails keeps that order.
- * Whether any run finished.
+ * Orders the lessons of the topics these plans take only some of, so each plan takes the ones its
+ * topic needs most, and an exam opens each topic with them. Plans that share a topic wait for the
+ * one run ordering it, or the others would be laid out in its course's order. A topic whose order
+ * fails keeps that order. Whether any run finished.
  */
 export async function orderTopicLessons({
   analytics,

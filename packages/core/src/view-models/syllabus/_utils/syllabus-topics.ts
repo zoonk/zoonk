@@ -2,7 +2,7 @@ import { toTopicKey } from "../../../library/exams/topic-key";
 import { getWorkProgress, isWorkFinished } from "../../../plans/_utils/work-progress";
 import { type NotPlannedReason, type SyllabusTopic } from "../syllabus-contract";
 import { type KeyedChapter, chapterKeyOf, withoutKey } from "./syllabus-chapters";
-import { type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
+import { type SyllabusInput, type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 
 export function getNotPlannedReason({
   hasItems,
@@ -82,6 +82,25 @@ export function namesAnyTopic(skills: TopicSkills, topics: readonly string[]): b
   return topics.some((topic) => skills.get(toTopicKey(topic))?.some((skill) => !skill.extra));
 }
 
+/** The written test a subject is asked in, and whether the learner has answered it, or any of the exam's when it has none. */
+export function readWrittenTest(part: string | null, practice: SyllabusInput["writtenPractice"]) {
+  const tests = practice?.subjects ?? [];
+  const test = tests.find(({ points }) => points.name === part);
+
+  return { test, wrote: (test ? [test] : tests).some(({ answers }) => answers.length > 0) };
+}
+
+/** A written test's topics without those that only repeat one of its questions, which its page lists. */
+export function withoutQuestions({
+  test,
+  topics,
+}: Pick<ReturnType<typeof readWrittenTest>, "test"> & {
+  topics: readonly string[];
+}): readonly string[] {
+  const questions = test?.tasks?.map(({ description }) => toTopicKey(description)) ?? [];
+  return topics.filter((topic) => !questions.some((each) => each.includes(toTopicKey(topic))));
+}
+
 /** Claims status only for mapped topics; prefers the subject's own skills before other subjects. */
 export function buildTopic({
   chapters,
@@ -93,6 +112,7 @@ export function buildTopic({
   skipped,
   skippedBaseIds = new Set(),
   topic,
+  wrote,
 }: {
   chapters: readonly KeyedChapter[];
   /** Fall back to all lessons only when another subject teaches the topic. */
@@ -105,6 +125,8 @@ export function buildTopic({
   skipped: boolean;
   skippedBaseIds?: ReadonlySet<string>;
   topic: string;
+  /** The learner has answered the written test that asks it. */
+  wrote: boolean;
 }): Omit<SyllabusTopic, "frequency" | "heading"> {
   const empty = { chapters: [], name: topic };
 
@@ -118,6 +140,11 @@ export function buildTopic({
   const skillIds = new Set(teaching.map((skill) => skill.skillId));
   const lessons = own.length > 0 ? items.own : items.all;
   const taught = lessons.filter((item) => item.skillId && skillIds.has(item.skillId));
+
+  // No lesson teaches it: writing an answer is what studies it.
+  if (!skipped && teaching.length > 0 && teaching.every((skill) => skill.written)) {
+    return { ...empty, notPlannedReason: null, status: wrote ? "studied" : "toStudy" };
+  }
 
   const toLearn = teaching.filter((skill) => !knownSkillIds.has(skill.skillId));
 

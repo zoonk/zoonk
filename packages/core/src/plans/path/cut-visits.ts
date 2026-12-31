@@ -1,6 +1,6 @@
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
 
-const LESSONS_PER_STAGE = 4;
+export const LESSONS_PER_STAGE = 4;
 const FIRST_STAGE_LESSONS = 2;
 
 export type Slice<Item> = Item & { offset?: number };
@@ -23,12 +23,12 @@ export function runsOf<Item, Key>(items: readonly Item[], key: (item: Item) => K
 
 type Sized = Pick<ChapterLesson, "lessons">;
 
-function countLessons(items: readonly Sized[]): number {
+export function countLessons(items: readonly Sized[]): number {
   return items.reduce((total, item) => total + (item.lessons ?? 1), 0);
 }
 
 /** How many lessons each set of a visit holds: as even as they come, the longer ones first. */
-function balanceSizes(size: number): number[] {
+export function balanceSizes(size: number): number[] {
   const count = Math.ceil(size / LESSONS_PER_STAGE);
 
   return Array.from(
