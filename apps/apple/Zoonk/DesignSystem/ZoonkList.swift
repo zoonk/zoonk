@@ -9,8 +9,9 @@ let detailSectionGap: CGFloat = 32
 
 let rowPadding: CGFloat = 12
 
-/// A section's title sits this far above its first row: main's `PageSection` gap (`gap-3`).
-private let sectionTitleGap: CGFloat = 12
+/// A section's title sits this far above what it names, in a list or a stack: main's `PageSection`
+/// gap (`gap-3`).
+let sectionTitleGap: CGFloat = 12
 
 let minimumRowHeight: CGFloat = 44
 

@@ -62,11 +62,7 @@ export function SharedPlanAtLimit({
   };
 
   return (
-    <PageSection
-      aria-labelledby={titleId}
-      className="mt-8 max-w-xl gap-4"
-      data-slot="shared-plan-slots"
-    >
+    <PageSection aria-labelledby={titleId} className="mt-8 max-w-xl" data-slot="shared-plan-slots">
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>{t("Your goals")}</PageSectionTitle>
       </PageSectionHeader>

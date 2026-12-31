@@ -28,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -108,10 +107,11 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.RowPicture
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
@@ -419,11 +419,11 @@ internal fun FirstGoalPage(
             if (explanation != null) ExplanationContinue(explanation, navigate)
             page()
             unfinished()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // A titled section above it, so the box's title keeps them apart.
-                if (explanation != null) {
-                    SectionHeader(title = stringResource(R.string.learn_start_goal))
-                }
+            // A titled section above it, so the box's title keeps them apart.
+            PageSection(
+                if (explanation != null) stringResource(R.string.learn_start_goal) else null,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 GoalBox(
                     state = goal,
                     onSubmit = onSend,
@@ -456,13 +456,12 @@ private fun ExplanationContinue(
     explanation: LearnerSummaryGoal,
     navigate: (AppRoute) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(title = stringResource(R.string.learn_quick_explanation))
+    PageSection(stringResource(R.string.learn_quick_explanation)) {
         ListRow(
             headline = { Text(explanation.displayName) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             highlighted = true,
-            leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
+            leading = { MarkIcon(R.drawable.ic_play_arrow) },
             supporting = listRowDescription(stringResource(R.string.learn_continue_draft)),
             onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
@@ -485,7 +484,6 @@ internal fun UnfinishedGoal(
         supporting = listRowDescription(stringResource(R.string.learn_unfinished_setup)),
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         leading = { RowPicture { PlaceMark(R.drawable.ic_edit) } },
-        leadingIsGlyph = false,
         onClick = { navigate(AppRoute.StartGoal(draftId = draft.draftId.toString())) },
     )
 }

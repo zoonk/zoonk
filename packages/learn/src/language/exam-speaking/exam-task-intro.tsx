@@ -106,7 +106,7 @@ export function ExamTaskIntro({
       {examTask.task.prepMinutes > 0 && <PrepTimer cardId={cardId} task={examTask.task} />}
 
       <TaskAsideContent className="w-full">
-        <PageSectionTitle className="mb-2">{t("Your task")}</PageSectionTitle>{" "}
+        <PageSectionTitle className="mb-3">{t("Your task")}</PageSectionTitle>{" "}
         <SpeakingCard card={examTask.card} language={conversation.targetLanguage} />
       </TaskAsideContent>
       {lastResult}

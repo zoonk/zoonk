@@ -105,7 +105,7 @@ internal fun PointsByTest(
     if (rows.isEmpty() && written.isEmpty() && points.unjudged.isEmpty()) return
 
     val hasRows = rows.isNotEmpty() || written.isNotEmpty()
-    ResultSection(stringResource(R.string.mock_result_by_test), rows = hasRows) {
+    ResultSection(stringResource(R.string.mock_result_by_test)) {
         if (hasRows) {
             Column {
                 rows.forEachIndexed { index, row ->

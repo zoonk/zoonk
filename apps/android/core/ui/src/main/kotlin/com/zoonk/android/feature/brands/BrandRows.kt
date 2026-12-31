@@ -48,7 +48,6 @@ fun FollowedBrandRow(
         modifier = modifier,
         onClick = onClick,
         leading = { CompanyMark(brand.mark, size = ROW_PICTURE_SIZE) },
-        leadingIsGlyph = false,
         supporting = listRowDescription(brand.news?.headline()),
         // At the row's end at any text size, where a value would move under the words.
         trailing = if (brand.isNew) ({ NewMark() }) else null,

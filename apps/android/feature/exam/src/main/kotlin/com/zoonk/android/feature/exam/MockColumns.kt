@@ -53,7 +53,7 @@ import com.zoonk.android.feature.stages.formatPlanDate
 import com.zoonk.android.feature.stages.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -77,16 +77,15 @@ internal fun MockColumnsSection(
     exam: ExamView,
     navigator: AppNavigator,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            stringResource(R.string.exam_mocks_title),
-            detail =
-                when {
-                    exam.mocks.isEmpty() -> null
-                    exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET } -> stringResource(R.string.exam_mocks_score)
-                    else -> stringResource(R.string.exam_mocks_right_answers)
-                },
-        )
+    PageSection(
+        stringResource(R.string.exam_mocks_title),
+        detail =
+            when {
+                exam.mocks.isEmpty() -> null
+                exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET } -> stringResource(R.string.exam_mocks_score)
+                else -> stringResource(R.string.exam_mocks_right_answers)
+            },
+    ) {
         MockColumnsChart(exam, navigator)
     }
 }

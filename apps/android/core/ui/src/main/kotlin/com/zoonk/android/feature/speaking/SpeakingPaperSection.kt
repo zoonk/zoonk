@@ -31,7 +31,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -49,11 +49,8 @@ fun SpeakingPaperSection(
     modifier: Modifier = Modifier,
     title: String? = null,
 ) {
-    Column(modifier) {
-        Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader(title ?: stringResource(R.string.speaking_exam), detail = if (title == null) paper.title else null)
-            if (paper.access == SpeakingPaper.Access.CALLS_PAUSED) CallsPaused()
-        }
+    PageSection(title ?: stringResource(R.string.speaking_exam), modifier, detail = paper.title.takeIf { title == null }) {
+        if (paper.access == SpeakingPaper.Access.CALLS_PAUSED) CallsPaused(Modifier.padding(bottom = 8.dp))
         paper.tasks.forEachIndexed { index, task ->
             if (index > 0) HorizontalDivider()
             TaskRow(task, number = index + 1, language = paper.language) {
@@ -113,7 +110,6 @@ private fun TaskRow(
                 style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
             )
         },
-        leadingIsGlyph = false,
         meta = { Text(taskMinutes(task.minutes.min, task.minutes.max)) },
     )
 }

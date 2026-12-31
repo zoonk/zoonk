@@ -66,8 +66,8 @@ import com.zoonk.android.ui.characters.label
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
@@ -177,8 +177,7 @@ private fun CollectionPage(
                 ) {
                     Text(title, Modifier.pageTitle(), style = MaterialTheme.typography.headlineMedium)
                     CollectionHero(look, collection.trophy) { trophyOpen = true }
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SectionHeader(stringResource(R.string.buddy_glasses))
+                    PageSection(stringResource(R.string.buddy_glasses)) {
                         GlassesGrid(
                             pairs,
                             worn,

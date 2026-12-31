@@ -3,7 +3,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { PageSectionTitle } from "../../_components/page";
+import { PageSection, PageSectionTitle } from "../../_components/page";
 import { TryLessonRow } from "../../ready-lessons/ready-lessons-sheet";
 import { FreeStartNote } from "../free-start-note";
 import { type GoalError } from "../goal-errors";
@@ -62,8 +62,6 @@ export function GoalEntry({
       bar={!section && <GoalEntrySubmit busy={sending} hasMaterial={hasMaterial} form={formId} />}
       className={cn(section && "gap-4")}
     >
-      {section && host.keepsTitle && <PageSectionTitle>{t("Start a goal")}</PageSectionTitle>}
-
       {!section && (
         <OnboardingHeading>
           <OnboardingTitle>{t("What do you want to learn?")}</OnboardingTitle>
@@ -75,7 +73,9 @@ export function GoalEntry({
         </OnboardingHeading>
       )}
 
-      <div className="flex flex-col gap-3">
+      <PageSection>
+        {section && host.keepsTitle && <PageSectionTitle>{t("Start a goal")}</PageSectionTitle>}
+
         <GoalBox
           classNames={{ label: hasMaterial ? "sr-only" : undefined }}
           defaultValue={defaultGoal}
@@ -92,7 +92,7 @@ export function GoalEntry({
         </GoalBox>
 
         {notices}
-      </div>
+      </PageSection>
 
       {section && host.isVisitor && !asksAccount && (
         <FreeStartNote className="min-[72rem]:hidden" />
