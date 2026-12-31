@@ -85,7 +85,7 @@ private fun LazyGridScope.everything(
 
     parts.forEachIndexed { index, lessons ->
         val isPage = index == 0 && lessons.first().product.name == pageName
-        productPart(lessons, isFirst = index == 0, isNamed = parts.size > 1 && !isPage, look)
+        productPart(lessons, isNamed = parts.size > 1 && !isPage, look)
     }
     if (courses.isEmpty()) return
     if (parts.isEmpty()) {
@@ -98,29 +98,18 @@ private fun LazyGridScope.everything(
 
 private fun LazyGridScope.productPart(
     lessons: List<CompanyCourse>,
-    isFirst: Boolean,
     isNamed: Boolean,
     look: RowLook,
 ) {
     val product = lessons.first().product
-    val (howTo, why) = lessons.partition { it.isHowTo }
-    val isAllHowTo = isNamed && why.isEmpty()
-    val isOneList = isAllHowTo || (!isFirst && howTo.size < HOW_TOS_WITH_HEADING)
-    val whys = if (isOneList) lessons else why
-    val howTos = if (isOneList) emptyList() else howTo
 
-    if (isNamed) heading("${product.id}/title", isProduct = true) { product.name }
-    if (whys.isNotEmpty()) {
-        if (!isNamed) wide(key = "${product.id}/top") { Spacer(Modifier.padding(top = TOP)) }
-        entryRows("${product.id}/why", whys.map(PageEntry::Lesson), look)
+    if (isNamed) {
+        heading("${product.id}/title", isProduct = true) { product.name }
+    } else {
+        wide(key = "${product.id}/top") { Spacer(Modifier.padding(top = TOP)) }
     }
-    if (howTos.isEmpty()) return
-    heading("${product.id}/howTo-title") { stringResource(R.string.brands_how_to) }
-    entryRows("${product.id}/howTo", howTos.map(PageEntry::Lesson), look)
+    entryRows(product.id.toString(), lessons.map(PageEntry::Lesson), look)
 }
-
-/** A kind newer than this build is one more reason to look. */
-private val CompanyCourse.isHowTo get() = kind == CompanyCourse.Kind.HOW_TO
 
 private fun LazyGridScope.heading(
     key: String,
@@ -133,8 +122,6 @@ private fun LazyGridScope.heading(
         Modifier.padding(top = if (isProduct) 40.dp else 32.dp, bottom = 12.dp).semantics { heading() },
     )
 }
-
-private const val HOW_TOS_WITH_HEADING = 3
 
 private val TOP = 24.dp
 

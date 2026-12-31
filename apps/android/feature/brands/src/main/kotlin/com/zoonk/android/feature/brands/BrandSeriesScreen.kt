@@ -98,7 +98,8 @@ internal fun SeriesPage(
     }
 }
 
-private val COVER = 56.dp
+private val PHOTO = 56.dp
+private val ICON = 32.dp
 
 @Composable
 private fun SeriesLessons(
@@ -108,7 +109,7 @@ private fun SeriesLessons(
     modifier: Modifier = Modifier,
 ) = Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        LessonCoverPicture(course.cover, COVER)
+        LessonCoverPicture(course.cover, PHOTO, ICON)
         PageTitleRow(course.title)
     }
     Column(Modifier.bleed(LIST_ITEM_INSET)) {

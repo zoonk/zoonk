@@ -146,7 +146,7 @@ class FindCoursesTest {
         words: String = "",
     ) = PageEntry.Lesson(
         CompanyCourse(
-            cover = LessonCover(drawing = null, picture = null),
+            cover = LessonCover(icon = null, picture = null),
             id = id(title),
             kind = CompanyCourse.Kind.HOW_TO,
             language = "en",

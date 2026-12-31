@@ -1,31 +1,41 @@
 package com.zoonk.android.feature.brands
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.PictureArea
-import com.zoonk.android.feature.session.LessonPicture
 import com.zoonk.android.feature.stages.lessonCount
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.BrandCoursePicture
@@ -34,8 +44,8 @@ import com.zoonk.android.ui.components.FramedPicture
 import com.zoonk.android.ui.components.ProductPictureBox
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.CoverPicture
@@ -57,86 +67,136 @@ internal class RowLook(
     val onOpen: (PageEntry) -> Unit,
 )
 
-private val COVER = 48.dp
+private val PHOTO = 48.dp
+private val ICON = 24.dp
+
+private val PageEntry.hasPhoto get() = this !is PageEntry.Lesson || lesson.cover.picture != null
 
 internal fun LazyGridScope.entryRows(
     id: String,
     entries: List<PageEntry>,
     look: RowLook,
     namesProduct: Boolean = false,
-) = items(entries, key = { "$id/${it.id}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "entry" }) { entry ->
-    when (entry) {
-        is PageEntry.Lesson -> {
-            val lesson = entry.lesson
-            TitleRow(
-                lesson.title,
-                lesson.facts(namesProduct),
-                onClick = { look.onOpen(entry) },
-                language = lesson.language,
-                isFinished = lesson.lessons.all { it.id in look.finished },
-            ) { LessonCoverPicture(lesson.cover, COVER) }
-        }
+) {
+    val hasPhotos = entries.any { it.hasPhoto }
+    items(entries, key = { "$id/${it.id}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "entry" }) { entry ->
+        when (entry) {
+            is PageEntry.Lesson -> {
+                val lesson = entry.lesson
+                TitleRow(
+                    lesson.title,
+                    lesson.facts(namesProduct),
+                    hasPhotos,
+                    onClick = { look.onOpen(entry) },
+                    language = lesson.language,
+                    isFinished = lesson.lessons.all { it.id in look.finished },
+                ) { LessonCoverPicture(lesson.cover, PHOTO, ICON, isAmongPhotos = hasPhotos) }
+            }
 
-        is PageEntry.Course -> {
-            TitleRow(
-                entry.title,
-                entry.course.lessonCount?.let { lessonCount(it.toInt()) },
-                onClick = { look.onOpen(entry) },
-            ) { BrandCoursePicture(look.color, entry.course.imageUrl, Modifier.size(COVER)) }
+            is PageEntry.Course -> {
+                TitleRow(
+                    entry.title,
+                    entry.course.lessonCount?.let { lessonCount(it.toInt()) },
+                    hasPhotos,
+                    onClick = { look.onOpen(entry) },
+                ) { BrandCoursePicture(look.color, entry.course.imageUrl, Modifier.size(PHOTO)) }
+            }
         }
     }
 }
 
-/** Main's `TitleRow`: people look for its title, so that leads, and the [picture] stays small. */
+/**
+ * Main's `TitleRow`: people look for its title, so that leads. In a list with a photo, every row has a photo's room, so the
+ * titles start on one edge.
+ */
 @Composable
 private fun TitleRow(
     title: String,
     facts: String?,
+    hasPhotos: Boolean,
     onClick: () -> Unit,
     language: String? = null,
     isFinished: Boolean = false,
     picture: @Composable () -> Unit,
-) = Row(
-    Modifier.opens(onClick).fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    verticalAlignment = Alignment.CenterVertically,
 ) {
-    picture()
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            title,
-            style =
-                MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    localeList = language?.let(::LocaleList),
-                ),
-        )
-        facts?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data) }
+    val style = MaterialTheme.typography.titleMedium.copy(localeList = language?.let(::LocaleList))
+    val firstLine = Modifier.heightIn(min = with(LocalDensity.current) { style.lineHeight.toDp() })
+
+    Row(
+        Modifier.opens(onClick).fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(if (hasPhotos) 16.dp else 14.dp),
+        verticalAlignment = if (hasPhotos) Alignment.CenterVertically else Alignment.Top,
+    ) {
+        Box(firstLine, contentAlignment = Alignment.Center) { picture() }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = style)
+            facts?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data) }
+        }
+        if (isFinished) Box(firstLine, contentAlignment = Alignment.Center) { FinishedMark() }
     }
-    if (isFinished) FinishedMark()
 }
 
 @Composable
-private fun CompanyCourse.facts(namesProduct: Boolean): String {
+private fun CompanyCourse.facts(namesProduct: Boolean): String? {
     val locale = currentLocale()
     return factsLine(
         product.name.takeIf { namesProduct },
         if (isSeries) lessonCount(lessons.size) else null,
-        formatDuration(minutes * 60, locale),
         if (language == locale.language) null else languageName(language, locale),
-    )
+    ).ifEmpty { null }
 }
 
 /**
- * Main's `LessonCoverPicture`: the small square beside a lesson's title, which helps to find it again. One of our drawings,
- * or the lesson's own photo.
+ * Main's `LessonCoverPicture`: what helps to find a lesson again beside its title. A thin icon in the title's ink, or the
+ * lesson's own photo. [isAmongPhotos] gives an icon a photo's room.
  */
 @Composable
 internal fun LessonCoverPicture(
     cover: LessonCover,
-    size: Dp,
-) = Box(Modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-    cover.picture?.let { OwnPicture(it) } ?: LessonPicture(cover.drawing, size, outline = false)
+    photo: Dp,
+    icon: Dp,
+    isAmongPhotos: Boolean = false,
+) {
+    val picture = cover.picture
+    val tile =
+        Modifier.background(
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = TILE_ALPHA),
+            RoundedCornerShape(ZoonkRadius.xl),
+        )
+
+    Box(
+        Modifier
+            .size(if (picture != null || isAmongPhotos) photo else icon)
+            .then(if (picture == null && isAmongPhotos) tile else Modifier)
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        if (picture != null) OwnPicture(picture) else cover.icon?.let { ThinIcon(it, Modifier.size(icon)) }
+    }
+}
+
+private const val TILE_ALPHA = 0.6f
+
+private const val GRID = 24f
+
+@Composable
+private fun ThinIcon(
+    line: String,
+    modifier: Modifier,
+) {
+    val icon =
+        remember(line) {
+            ImageVector
+                .Builder(defaultWidth = ICON, defaultHeight = ICON, viewportWidth = GRID, viewportHeight = GRID)
+                .addPath(
+                    addPathNodes(line),
+                    stroke = SolidColor(Color.Black),
+                    strokeLineWidth = 1.5f,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                ).build()
+        }
+    Icon(icon, contentDescription = null, modifier, tint = MaterialTheme.colorScheme.onSurface)
 }
 
 @Composable
