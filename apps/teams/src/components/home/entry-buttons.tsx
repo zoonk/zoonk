@@ -1,0 +1,158 @@
+"use client";
+
+import { usePlanSheet } from "@/components/billing/plan-sheet-context";
+import { tickWorkAction } from "@/components/today/today-actions";
+import { useChange } from "@/components/use-change";
+import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
+import { answerForNewPersonAction } from "@/lib/actions/path-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { Button } from "@zoonk/ui/components/button";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { useSettle } from "./queue-context";
+
+/** `isNews`: they read what changed, so nothing was done. */
+export function TickButton({
+  company,
+  isNews = false,
+  settled,
+  workId,
+}: {
+  company: string;
+  isNews?: boolean;
+  settled: string;
+  workId: string;
+}) {
+  const t = useExtracted();
+  const settle = useSettle();
+  const { change, pending } = useChange();
+
+  return (
+    <EnterButton
+      busy={pending}
+      onClick={() =>
+        change(() => tickWorkAction({ company, workId }), { onReady: () => settle(settled) })
+      }
+      size="lg"
+    >
+      {isNews
+        ? t({ description: "A button. They read what changed in a course.", message: "Got it" })
+        : t({ description: "A button. Says they did something on their list.", message: "I did it" })}
+    </EnterButton>
+  );
+}
+
+/** Something somebody does for a new person: a coffee, or a yes to whether they're ready. */
+export function NewPersonButtons({
+  asks,
+  company,
+  settled,
+  workId,
+}: {
+  /** It's a question. "Not yet" asks again in a week and is kept nowhere. */
+  asks: boolean;
+  company: string;
+  settled: string;
+  workId: string;
+}) {
+  const t = useExtracted();
+  const settle = useSettle();
+  const no = useChange();
+  const yes = useChange();
+
+  return (
+    <>
+      {asks && (
+        <Button
+          busy={no.pending}
+          disabled={yes.pending}
+          onClick={() =>
+            no.change(() => answerForNewPersonAction(company, { answer: "notYet", workId }), {
+              onReady: () =>
+                settle(
+                  t({
+                    description:
+                      "After somebody said a new person isn't ready for something yet. The question comes back.",
+                    message: "We’ll ask again in a week",
+                  }),
+                ),
+            })
+          }
+          size="lg"
+          variant="outline"
+        >
+          {t({
+            description:
+              "[goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.",
+            id: "notYet",
+            message: "Not yet",
+          })}
+        </Button>
+      )}
+      <EnterButton
+        busy={yes.pending}
+        disabled={no.pending}
+        onClick={() =>
+          yes.change(() => answerForNewPersonAction(company, { answer: "yes", workId }), {
+            onReady: () => settle(settled),
+          })
+        }
+        size="lg"
+      >
+        {asks
+          ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
+          : t({
+              description: "A button. Says they did something on their list.",
+              message: "I did it",
+            })}
+      </EnterButton>
+    </>
+  );
+}
+
+export function StillRightButton({
+  company,
+  settled,
+  trainingId,
+}: {
+  company: string;
+  settled: string;
+  trainingId: string;
+}) {
+  const t = useExtracted();
+  const settle = useSettle();
+  const { change, pending } = useChange();
+
+  return (
+    <EnterButton
+      busy={pending}
+      onClick={() =>
+        change(() => sayStillRightAction({ company, input: { trainingId } }), {
+          onReady: () => settle(settled),
+        })
+      }
+      size="lg"
+    >
+      {t({ description: "A button. What a course teaches is still true.", message: "Still right" })}
+    </EnterButton>
+  );
+}
+
+/** For whoever is in as soon as the company has a plan. */
+export function PlanButton() {
+  const t = useExtracted();
+  const openPlan = usePlanSheet();
+  const [isOpening, setIsOpening] = useState(false);
+
+  const press = async () => {
+    setIsOpening(true);
+    await openPlan();
+    setIsOpening(false);
+  };
+
+  return (
+    <EnterButton busy={isOpening} onClick={() => void press()} size="lg">
+      {t({ description: "A button. Opens what a plan costs, to start it.", message: "See the plan" })}
+    </EnterButton>
+  );
+}

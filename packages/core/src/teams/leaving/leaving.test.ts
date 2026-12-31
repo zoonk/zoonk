@@ -5,10 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
-import { listJoining } from "../_test-utils/list-joining";
 import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { approvePeople } from "../joining/answer-people";
+import { approvePeople, listWaitingPeople } from "../joining/answer-people";
 import { joinWithLink } from "../joining/ask-to-join";
 import { findDoor } from "../joining/find-door";
 import { makeJoinLink } from "../joining/join-links";
@@ -180,7 +179,7 @@ describe("somebody who leaves", () => {
     const token = path.slice("/j/".length);
     await world.as("nina", () => joinWithLink({ locale: "en", name: "Nina Park", token }));
 
-    const waiting = await listJoining(world);
+    const waiting = await get(world, { capability: listWaitingPeople });
     const personIds = waiting.filter(({ name }) => name === "Nina Park").map(({ id }) => id);
     await get(world, { capability: approvePeople, sent: { personIds } });
 

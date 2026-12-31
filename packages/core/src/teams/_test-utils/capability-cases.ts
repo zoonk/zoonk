@@ -115,6 +115,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listRoles: { can: RUN, input: () => ({}) },
   listSignedWords: { can: RUN, input: () => ({}) },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  listWaitingPeople: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listWhoLeft: { can: RUN, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeJoinLink: {

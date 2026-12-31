@@ -13,13 +13,22 @@ import { useAskForCourse } from "./use-ask-for-course";
 const FIELD_ID = "our-team-needs";
 
 /** Enter names it as a course, and shows what's there already. It never filters the shelf, and nothing is paid for. */
-export function CourseField({ company }: { company: string }) {
+export function CourseField({
+  company,
+  need = "",
+  size,
+}: {
+  company: string;
+  /** What they typed before there was a company to make it for. */
+  need?: string;
+  size?: "large";
+}) {
   const t = useExtracted();
   const takeReadable = useReadableFiles();
   const { askAndWait } = useAskForCourse(company);
   const failed = useChangeSaveFailed();
   // The form resets to this as it sends, so words that don't go stay in it.
-  const [held, setHeld] = useState(readCarriedNeed);
+  const [held, setHeld] = useState(() => readCarriedNeed() || need);
 
   const send = async (data: FormData) => {
     const typed = data.get("need");
@@ -55,6 +64,7 @@ export function CourseField({ company }: { company: string }) {
         description: "The empty box's example on a company's Courses page, after “Our team needs”.",
         message: "to handle refunds after 30 days…",
       })}
+      size={size}
     />
   );
 }

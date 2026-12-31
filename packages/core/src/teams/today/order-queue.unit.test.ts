@@ -54,7 +54,7 @@ const listKinds = (waiting: Partial<Waiting>) =>
     newPeople: [],
     questions: [],
     ...waiting,
-  }).map((entry) => entry.kind);
+  }).map((entry) => (entry.kind === "decision" ? entry.decision.kind : entry.kind));
 
 describe("the one queue of each person", () => {
   it("puts whoever is stopped first, and what an AI wrote after every person and every law", () => {

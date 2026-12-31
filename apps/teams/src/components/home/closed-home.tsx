@@ -12,7 +12,7 @@ import {
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export function ClosedToday({ company }: { company: MyCompany }) {
+export function ClosedHome({ company }: { company: MyCompany }) {
   const t = useExtracted();
   const { address, name, role } = company;
 
@@ -22,7 +22,7 @@ export function ClosedToday({ company }: { company: MyCompany }) {
         <p className="text-title text-balance">
           {t({
             description:
-              "On the Today page of a company that closed its account. {company} is the company's name.",
+              "On the first page of a company that closed its account. {company} is the company's name.",
             message: "{company} is closed",
             values: { company: name },
           })}

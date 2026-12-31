@@ -1,0 +1,46 @@
+import { useDayWords } from "@/components/given/day";
+import { MonthFlag, MonthRoad, MonthStop } from "@/components/look/month-road";
+import { toFacePerson } from "@/components/look/to-face-person";
+import { findNextStop } from "@zoonk/core/teams/today/find-next-stop";
+import { type seeToday } from "@zoonk/core/teams/today/see-today";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
+import { useExtracted } from "next-intl";
+import { type z } from "zod";
+
+type Month = NonNullable<z.output<typeof seeToday.output>["month"]>;
+
+/** Their whole first month, to the day it's over. What only their lead says is on it with nothing to press. */
+export function HomeMonth({ month, today }: { month: Month; today: Date }) {
+  const t = useExtracted();
+  const toDay = useDayWords(today);
+  const { items } = month;
+  const next = findNextStop(month);
+  const last = items.at(-1)?.dueOn;
+
+  return (
+    <MonthRoad>
+      {items.map((item) => (
+        <MonthStop
+          art={
+            item.who && <PersonFace isNamed person={toFacePerson(item.who)} size="72%" />
+          }
+          day={item.dueOn ? toDay(item.dueOn) : undefined}
+          key={item.workId}
+          picture={item.picture ?? getSticker(item.kind === "learn" ? "open book" : "notebook")}
+          state={item.doneOn ? "done" : item === next ? "next" : "ahead"}
+          title={item.title}
+        />
+      ))}
+      <MonthFlag
+        day={last ? toDay(last) : undefined}
+        isReached={items.every(({ doneOn }) => doneOn !== null)}
+        title={t({
+          description:
+            "Where the road of a new person's first month at a company ends, at a flag.",
+          message: "Your first month",
+        })}
+      />
+    </MonthRoad>
+  );
+}

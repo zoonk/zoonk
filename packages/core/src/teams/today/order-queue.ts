@@ -2,6 +2,7 @@ import { type z } from "zod";
 import { type seeNewPeopleToMe } from "../path/for-new-people";
 import { type seeQuestionsToMe } from "../required/questions";
 import { type Decision, type seeHome } from "../results/see-home";
+import { findNextStop } from "./find-next-stop";
 import { type TodayItem, type seeToday } from "./see-today";
 
 type Today = z.output<typeof seeToday.output>;
@@ -11,7 +12,7 @@ type NewPerson = z.output<typeof seeNewPeopleToMe.output>["rows"][number];
 
 /** One thing that waits for somebody, whatever they are there. */
 export type QueueEntry =
-  | Decision
+  | { decision: Decision; kind: "decision" }
   | { answer: Today["answers"][number]; kind: "answer" }
   | { count: number; kind: "returns" }
   | { day: Date; kind: "lastDay" }
@@ -46,20 +47,6 @@ const IS_ASKED = [
   "yourPart",
   "stillRight",
 ] as const satisfies readonly Decision["kind"][];
-
-function isTicked({ kind, who }: Month["items"][number]): boolean {
-  return kind === "meet" || (kind === "do" && who === null);
-}
-
-/** What they can do now of their first month: something they tick, or something that opens. */
-export function findNextStop({ items, open }: Month): Month["items"][number] | null {
-  return (
-    items.find(
-      (item) =>
-        !item.doneOn && (isTicked(item) || open.some(({ id: workId }) => workId === item.workId)),
-    ) ?? null
-  );
-}
 
 function listMonth(month: Today["month"]): QueueEntry[] {
   const next = month && findNextStop(month);
@@ -111,21 +98,26 @@ export function orderQueue({ home, mine, newPeople, questions }: Waiting): Queue
   const waiting = questions.filter(({ answer }) => answer === null);
   const asked = new Set(waiting.map(({ id }) => id));
 
-  const pick = (kinds: readonly Decision["kind"][]) =>
-    kinds.flatMap((kind) => home.decisions.filter((decision) => decision.kind === kind));
+  // A question about a course reaches them both ways, and is answered as a question.
+  const decisions = home.decisions.filter((one) => !("id" in one && asked.has(one.id)));
 
-  const drafts = home.decisions
+  const pick = (kinds: readonly Decision["kind"][]) =>
+    kinds.flatMap((kind) => decisions.filter((decision) => decision.kind === kind));
+
+  const drafts = decisions
     .filter((decision) => decision.kind === "draft" || decision.kind === "proposal")
     .toSorted((a, b) => a.since.getTime() - b.since.getTime());
 
+  const decide = (some: readonly Decision[]) =>
+    some.map((decision) => ({ decision, kind: "decision" as const }));
+
   return [
-    // A question about a course reaches them both ways, and is answered as a question.
-    ...pick(STOPS_SOMEBODY).filter(({ kind, ...one }) => !("id" in one && asked.has(one.id))),
+    ...decide(pick(STOPS_SOMEBODY)),
     ...waiting.map((question) => ({ kind: "question" as const, question })),
     ...newPeople.map((row) => ({ kind: "newPerson" as const, row })),
     ...listOwn(mine),
     ...(mine.nowOwns ? [{ kind: "nowOwns" as const, ...mine.nowOwns }] : []),
-    ...pick(IS_ASKED),
-    ...drafts,
+    ...decide(pick(IS_ASKED)),
+    ...decide(drafts),
   ];
 }
