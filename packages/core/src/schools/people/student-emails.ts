@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isLetInAlone, mayBeInOn } from "../access/lets-in";
+import { type SchoolFacts } from "../access/school-facts";
 import { readEmails } from "../imports/read-contacts";
 import { listWholePerson } from "./person-ids";
 
@@ -87,6 +88,30 @@ export async function isChildsEmail(
   return count > 0;
 }
 
+/** Whether an email of their own may be kept: a teacher alone keeps none of a student who may not log in. */
+export async function mayHaveEmail({
+  db,
+  now,
+  personIds,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personIds: readonly string[];
+  school: SchoolFacts;
+}): Promise<boolean> {
+  if (!isLetInAlone(school)) {
+    return school.keepsRecords;
+  }
+
+  const mayBeIn = await db.query.enrollments.findFirst({
+    columns: { id: true },
+    where: { AND: [mayBeInOn({ now, schools: [school] })], personId: { in: [...personIds] } },
+  });
+
+  return mayBeIn !== undefined;
+}
+
 async function isStaffAddress(db: SchoolsDb, addresses: readonly string[]): Promise<boolean> {
   const count = await db.$count(
     tables.contacts,
@@ -112,16 +137,9 @@ export const saveStudentEmails = defineSchoolChange({
 
     const ids = await listWholePerson(db, personId);
 
-    // A teacher alone keeps no address of a student who may not log in, and can always take one out.
-    if (typed && isLetInAlone(school)) {
-      const mayBeIn = await db.query.enrollments.findFirst({
-        columns: { id: true },
-        where: { AND: [mayBeInOn({ now, schools: [school] })], personId: { in: ids } },
-      });
-
-      if (!mayBeIn) {
-        return refuse("tooYoung");
-      }
+    // One that's there can always be taken out.
+    if (typed && !(await mayHaveEmail({ db, now, personIds: ids, school }))) {
+      return refuse("tooYoung");
     }
 
     const addresses = readEmails(typed).map(({ address }) => address);

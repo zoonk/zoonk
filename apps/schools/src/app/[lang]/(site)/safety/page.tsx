@@ -106,6 +106,17 @@ async function SafetyQuestions() {
         },
         {
           answer: t({
+            description: "Answers “Can a teacher start without the school?”",
+            message:
+              "Yes, with their classes and no student logins. In the United States, their students can log in too if they’re 13 or older, once a colleague at the same school says yes and we’ve checked both. Then we keep only first names, logins and their work, and AI stays off for anyone under 18. Younger students wait for the school.",
+          }),
+          question: t({
+            description: "A parent or a teacher asks if one teacher can use it alone.",
+            message: "Can a teacher start without the school?",
+          }),
+        },
+        {
+          answer: t({
             description: "Answers “Who can see a student's records?”",
             message:
               "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once.",

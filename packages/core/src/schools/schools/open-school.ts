@@ -60,7 +60,14 @@ const inputSchema = z.discriminatedUnion("from", [
     place: country,
     town: text,
   }),
-  z.strictObject({ ...shared, from: z.literal("alone"), name: text, place: country }),
+  z.strictObject({
+    ...shared,
+    from: z.literal("alone"),
+    /** They teach at a university or a college, where everyone who studies is a grown-up. */
+    isUniversity: z.boolean().default(false),
+    name: text,
+    place: country,
+  }),
 ]);
 
 export type OpenSchoolInput = z.input<typeof inputSchema>;
@@ -170,10 +177,9 @@ async function findNew({
     officialNumber: null,
     officialSchoolId: null,
     place: input.place,
-    settings:
-      input.from === "typed" && input.isUniversity
-        ? { place: startUniversity(findPlace({ code: input.place })) }
-        : {},
+    settings: input.isUniversity
+      ? { place: startUniversity(findPlace({ code: input.place })) }
+      : {},
     town: input.from === "typed" ? input.town : null,
   };
 }

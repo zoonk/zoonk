@@ -19,14 +19,17 @@ import { Face } from "../class/face";
 import { useNoteKindName } from "../notes/note-kind-name";
 import { goToStudentAction, openAsksAction, sayWeTalkedAction } from "./talk-actions";
 
-type Opened = { asks: SeenAsk[] };
+type Opened = { asks: SeenAsk[]; opensStudents: boolean };
 
 function AskRow({
   ask: { askedAt, className, going, id, initials, name, notes, personId, why, words },
   onChanged,
+  opens,
 }: {
   ask: SeenAsk;
   onChanged: () => void;
+  /** Whoever only answers here has no page of the student's to open. */
+  opens: boolean;
 }) {
   const t = useExtracted();
   const nameOf = useNoteKindName();
@@ -70,12 +73,16 @@ function AskRow({
       <div className="flex items-center gap-3">
         <Face className="size-11 text-sm" initials={initials} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <LearnLink
-            className="text-lg font-semibold wrap-anywhere"
-            href={getStudentPath(personId)}
-          >
-            {name}
-          </LearnLink>
+          {opens ? (
+            <LearnLink
+              className="text-lg font-semibold wrap-anywhere"
+              href={getStudentPath(personId)}
+            >
+              {name}
+            </LearnLink>
+          ) : (
+            <span className="text-lg font-semibold wrap-anywhere">{name}</span>
+          )}
           <span className="text-muted-foreground text-sm">
             {[className, when].filter(Boolean).join(" · ")}
           </span>
@@ -185,7 +192,7 @@ export function Asks({ schoolId }: { schoolId: string }) {
   return seen.asks.length > 0 ? (
     <ul className="flex flex-col gap-3">
       {seen.asks.map((ask) => (
-        <AskRow ask={ask} key={ask.id} onChanged={open} />
+        <AskRow ask={ask} key={ask.id} onChanged={open} opens={seen.opensStudents} />
       ))}
     </ul>
   ) : (

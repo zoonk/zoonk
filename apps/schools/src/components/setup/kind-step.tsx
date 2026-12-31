@@ -18,11 +18,9 @@ export type SchoolKind = "alone" | "school" | "university";
 export function KindStep({
   onBack,
   onPick,
-  opening,
 }: {
   onBack: () => void;
   onPick: (kind: SchoolKind) => void;
-  opening: boolean;
 }) {
   const t = useExtracted();
 
@@ -50,12 +48,7 @@ export function KindStep({
     >
       <ListGroup>
         {kinds.map(({ icon: Icon, kind, label }) => (
-          <ListRowButton
-            aria-busy={opening && kind === "alone"}
-            disabled={opening}
-            key={kind}
-            onClick={() => onPick(kind)}
-          >
+          <ListRowButton key={kind} onClick={() => onPick(kind)}>
             <ListRowIcon>
               <Icon aria-hidden="true" />
             </ListRowIcon>

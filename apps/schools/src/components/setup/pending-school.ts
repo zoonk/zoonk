@@ -11,7 +11,13 @@ const pendingSchema = z.object({ at: z.number(), chosen: z.string(), key: uuidSc
 const toName = (chosen: ChosenSchool) =>
   chosen.from === "list"
     ? chosen.id
-    : [chosen.from, chosen.name, chosen.place, chosen.from === "typed" && chosen.town].join("|");
+    : [
+        chosen.from,
+        chosen.name,
+        chosen.place,
+        chosen.from === "typed" && chosen.town,
+        chosen.isUniversity,
+      ].join("|");
 
 /**
  * They pressed to open it and had to log in first, so it opens when this same tab is back. An address

@@ -1,5 +1,5 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
-import { getClassPath, getTimetablePath } from "@/lib/school-paths";
+import { getClassKeysPath, getClassPath, getTimetablePath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import {
@@ -21,6 +21,8 @@ import {
   ClockIcon,
   FileTextIcon,
   HeartHandshakeIcon,
+  IdCardIcon,
+  KeyRoundIcon,
   type LucideIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -63,6 +65,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
     facts.needsHelpers ||
     facts.needsHours ||
     facts.needsTeam ||
+    facts.studentLogins !== null ||
     facts.isChecking
   );
 }
@@ -157,7 +160,15 @@ export async function FirstDay({
     );
   }
 
+  const cards = facts.studentLogins === "cards" && {
+    action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+    href: facts.onlyClassId ? getClassKeysPath(facts.onlyClassId) : ("/classes" as const),
+    icon: IdCardIcon,
+    label: t("Print their login cards"),
+  };
+
   const jobs: Job[] = [
+    cards,
     !facts.hasYear && {
       action: t({
         description: "[start-button] Opens the first step of setting a school up.",
@@ -193,6 +204,13 @@ export async function FirstDay({
       label: t("Your school is confirmed. Bring your whole list."),
     },
     ...(await listTeamJobs({ facts, schoolId })),
+    facts.students > 0 &&
+      facts.studentLogins === "ask" && {
+        action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+        href: getSetupPath(schoolId, "students"),
+        icon: KeyRoundIcon,
+        label: t("Let your students log in"),
+      },
     facts.needsAgreement && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
@@ -226,6 +244,17 @@ export async function FirstDay({
             ))}
           </ListGroup>
         </PageSection>
+      )}
+      {(facts.studentLogins === "colleague" || facts.studentLogins === "checking") && (
+        <LearnLink
+          className="text-muted-foreground flex items-center gap-3 text-sm"
+          href={getSetupPath(schoolId, "students")}
+        >
+          <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+          {facts.studentLogins === "colleague"
+            ? t("Your students can log in once your colleague answers and we check.")
+            : t("We’re checking. Your students can log in once it’s done.")}
+        </LearnLink>
       )}
       {facts.isChecking && (
         <p className="text-muted-foreground flex items-center gap-3 text-sm">

@@ -10,7 +10,7 @@ import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
 import { CONTACTS, contactSchema, toContacts } from "./shown-contacts";
-import { isChildsEmail, listSharedEmails, readStudentEmails } from "./student-emails";
+import { mayHaveEmail, isChildsEmail, listSharedEmails, readStudentEmails } from "./student-emails";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
@@ -39,8 +39,10 @@ export const seeContacts = defineSchoolRead({
     own: z.array(contactSchema),
     /** What a student logs in with. Never where their family is written to. */
     studentEmails: z.array(z.string()),
+    /** They may log in with an email of their own: not in a practice space, nor too young for a teacher alone. */
+    takesEmail: z.boolean(),
   }),
-  run: async ({ db, school }, { personId }) => {
+  run: async ({ db, now, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
     const guardians = await db.query.guardians.findMany({
@@ -73,6 +75,7 @@ export const seeContacts = defineSchoolRead({
       homeAddress: await readHomeAddress(db, personId),
       own: toContacts({ contacts: own, person, school }),
       studentEmails: (await readStudentEmails(db, ids)).map(({ address }) => address),
+      takesEmail: await mayHaveEmail({ db, now, personIds: ids, school }),
     };
   },
   target,
