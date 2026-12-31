@@ -103,7 +103,6 @@ type LoadOptions = {
   tx?: TransactionClient;
 };
 
-/** Each lesson's screens, in the order of `lessons`. */
 export async function loadPlayableLessons({
   lessons,
   metBefore,

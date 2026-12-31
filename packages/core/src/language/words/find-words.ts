@@ -57,7 +57,6 @@ function listUnspacedPieces({ language, line }: { language: string; line: string
 
 type IndexedWord<TWord> = { index: number; key: string; word: TWord };
 
-/** Every run of a line's pieces in a row that's as long as a word can be, looked up in the words. */
 function findRuns<TWord>({
   pieces,
   separator,

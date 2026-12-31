@@ -119,7 +119,6 @@ async function findLessonLinks({
 
 type LessonLinks = ReturnType<Awaited<ReturnType<typeof findLessonLinks>>>;
 
-/** The target-language words a lesson's screens offer beside its own. */
 function listOfferedWords({
   links: { lessonSentences, lessonWords },
   rows,
@@ -194,7 +193,6 @@ function toLessonResources({
   };
 }
 
-/** Each lesson's words and sentences by its ID, read for all of them at once. */
 export async function loadExerciseResources({
   forCompletion = false,
   lessons,
