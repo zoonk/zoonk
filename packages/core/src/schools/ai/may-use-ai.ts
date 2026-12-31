@@ -117,11 +117,22 @@ export async function mayTeacherUseAi({
   return found !== null && !(await familySaidNo(asked.db, found.personId));
 }
 
-type Rules = Pick<SchoolFacts, "aiStop" | "place" | "settings">;
+type Rules = Pick<SchoolFacts, "aiStop" | "keepsRecords" | "kind" | "place" | "settings">;
+
+/** With no school to answer for them, a teacher alone turns no AI on for anybody under 18. */
+export function isTooYoungForAi({
+  grade,
+  school: { keepsRecords, kind },
+}: {
+  grade: Grade;
+  school: Pick<SchoolFacts, "keepsRecords" | "kind">;
+}): boolean {
+  return kind === "solo" && !keepsRecords && !isGrownUp(grade);
+}
 
 /** What the school chose for a grade, never past what its place allows today. */
 function getHelp({ grade, school }: { grade: Grade; school: Omit<Rules, "aiStop"> }): AiHelp {
-  const asked = school.settings.ai[grade.key];
+  const asked = isTooYoungForAi({ grade, school }) ? undefined : school.settings.ai[grade.key];
   return asked ? limitAiHelp({ asked, code: school.place, grade }).help : "off";
 }
 
@@ -165,7 +176,7 @@ export async function mayUseAi({
   }
 
   const { classId, grade, personId } = found;
-  const help = getHelp({ grade, school: { place: school.place, settings } });
+  const help = getHelp({ grade, school: { ...school, settings } });
 
   if (help === "off" || (await familySaidNo(db, personId))) {
     return false;

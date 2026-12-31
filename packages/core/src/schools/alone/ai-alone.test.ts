@@ -8,7 +8,10 @@ import {
   admitTeacherAlone,
   makeTeacherAlone,
 } from "../_test-utils/teacher-alone";
+import { ready } from "../_test-utils/test-school";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { changeAiSettings, seeAiSettings } from "../ai/ai-settings";
 import { STUDENT_TOOLS, mayTeacherUseAi, mayUseAi } from "../ai/may-use-ai";
 import { AI_TOOLS } from "../schools/school-settings";
 
@@ -74,5 +77,19 @@ describe("AI with a teacher alone our team approved", { timeout: 60_000 }, () =>
 
     await expect(askAll(alone, "Lena")).resolves.toStrictEqual(all(false));
     await expect(askAll(alone, "Iris")).resolves.toStrictEqual(all(false));
+  });
+
+  it("isn't offered for anybody under 18 in the settings either", async () => {
+    const { schoolId, signIn } = await makeTeacherAlone({ classes: [EIGHTH] });
+    await signIn();
+
+    await expect(
+      changeSchool(changeAiSettings, { change: { grades: ["8"], help: "on" }, schoolId }),
+    ).resolves.toMatchObject({ reason: "pastTheLaw" });
+
+    const { stages } = await ready(askSchool(seeAiSettings, { schoolId }));
+    const most = new Set(stages.flatMap(({ grades }) => grades.map((grade) => grade.most)));
+
+    expect([...most]).toStrictEqual(["off"]);
   });
 });
