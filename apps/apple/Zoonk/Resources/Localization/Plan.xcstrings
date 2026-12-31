@@ -882,9 +882,6 @@
         }
       }
     },
-    "About the exam" : {
-      "comment" : "Opens the exam's page"
-    },
     "Add %@ back to your plan?" : {
       "comment" : "Asks to bring subjects the learner took out back into the plan"
     },
