@@ -8,12 +8,27 @@ import {
 
 type Write = (kind: LessonLine["kind"], text: string) => string;
 
+/** “days”, “per month”. “h” and “km” are the same everywhere. */
+const HAS_WORD = /\p{L}{3}/u;
+
+/** What the number counts, when that's in words, and the number as it was. */
+function writeUnit(value: string, { language, write }: { language: string; write: Write }) {
+  const read = readBarValue({ language, value });
+
+  return read && HAS_WORD.test(read.unit)
+    ? writeBarValue({ ...read, language, unit: write("bar", read.unit) })
+    : value;
+}
+
 function writeWay(way: ScreenOf<"compare">["ours"], write: Write) {
   const name = write("name", way.name);
   return { goodFor: write("goodFor", way.goodFor), name, stopsAt: write("stopsAt", way.stopsAt) };
 }
 
-function writeScreen(screen: DraftScreen, write: Write): DraftScreen {
+function writeScreen(
+  screen: DraftScreen,
+  { language, write }: { language: string; write: Write },
+): DraftScreen {
   switch (screen.type) {
     case "picture": {
       const text = write("line", screen.text);
@@ -21,7 +36,11 @@ function writeScreen(screen: DraftScreen, write: Write): DraftScreen {
     }
     case "bars": {
       const text = write("line", screen.text);
-      const bars = screen.bars.map((bar) => ({ ...bar, name: write("bar", bar.name) }));
+
+      const bars = screen.bars.map((bar) => {
+        const name = write("bar", bar.name);
+        return { ...bar, name, value: writeUnit(bar.value, { language, write }) };
+      });
 
       return { ...screen, bars, text };
     }
@@ -59,7 +78,10 @@ function writeScreen(screen: DraftScreen, write: Write): DraftScreen {
 function rewriteDraft(draft: LessonDraft, write: Write): LessonDraft {
   const some: Write = (kind, text) => (text.trim() === "" ? text : write(kind, text));
   const title = some("title", draft.title);
-  const screens = draft.screens.map((screen) => writeScreen(screen, some));
+
+  const screens = draft.screens.map((screen) =>
+    writeScreen(screen, { language: draft.language, write: some }),
+  );
 
   return {
     ...draft,
