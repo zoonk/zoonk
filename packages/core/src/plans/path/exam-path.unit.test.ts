@@ -300,6 +300,7 @@ describe("an exam's path", () => {
   it("keeps the stage the learner is in and the one Learn shows next, and orders the rest again", () => {
     const first = buildPath(examInput());
     const again = rebuild(first, { done: 1, knows: [LAW, ENGLISH] });
+
     const [now, before] = [again, first].map((built) =>
       listLessons(built)
         .slice(0, 4)
