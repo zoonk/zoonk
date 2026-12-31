@@ -502,7 +502,6 @@ private fun StageRows(lessons: List<StageLesson>) {
                     Text(lesson.title, color = if (lesson.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
                 },
                 leading = { StopPicture(lesson.kind, lesson.picture, ROW_PICTURE_SIZE, outline = !lesson.done) },
-                leadingIsGlyph = false,
                 stateDescription = if (lesson.done) stringResource(R.string.plan_done) else null,
                 meta = lesson.detail?.let { { Text(it) } },
                 trailing =

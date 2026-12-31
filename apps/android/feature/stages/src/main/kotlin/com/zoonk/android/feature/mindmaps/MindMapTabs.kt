@@ -42,6 +42,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OpeningDay
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.rememberOpeningDay
 import com.zoonk.android.ui.format.currentLocale
@@ -246,7 +247,7 @@ internal fun LazyListScope.notMadeBlock(
     val folded = stop != null && mindMaps.createOffer.startable == 0L
 
     item(key = "not-made-title", contentType = "title") {
-        val modifier = Modifier.padding(top = if (beside) 0.dp else 24.dp, bottom = 8.dp)
+        val modifier = Modifier.padding(top = if (beside) 0.dp else 24.dp, bottom = SECTION_TITLE_GAP)
         val title = stringResource(R.string.mindmaps_other_chapters)
         if (mapsLeft == null) {
             SectionHeader(title, modifier, detail = formatNumber(notMade.size.toDouble(), currentLocale()))
@@ -559,7 +560,7 @@ internal fun LazyListScope.savedTab(
 
     if (gone.isNotEmpty()) {
         item(key = "saved-gone", contentType = "section") {
-            SectionHeader(stringResource(R.string.mindmaps_no_longer_available), Modifier.padding(top = 24.dp, bottom = 8.dp))
+            SectionHeader(stringResource(R.string.mindmaps_no_longer_available), Modifier.padding(top = 24.dp, bottom = SECTION_TITLE_GAP))
         }
         items(gone, key = { "gone-${it.key}" }, contentType = { "gone" }) { entry ->
             Divided(entry != gone.first()) {

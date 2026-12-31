@@ -59,6 +59,7 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.ProductMark
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.format.currentLocale
@@ -375,16 +376,18 @@ private fun LazyGridScope.allRows(
     }
 }
 
+private val ROW_GAP = 8.dp
+
 private fun LazyGridScope.listTitle(
     key: String,
     @StringRes title: Int,
-) = wide(key) { SectionHeader(stringResource(title), Modifier.padding(top = 24.dp, bottom = 8.dp)) }
+) = wide(key) { SectionHeader(stringResource(title), Modifier.padding(top = 24.dp, bottom = SECTION_TITLE_GAP - ROW_GAP)) }
 
 private fun <T> LazyGridScope.brandItems(
     brands: List<T>,
     key: (T) -> String,
     row: @Composable (T) -> Unit,
-) = items(brands, key = key, contentType = { "brand" }) { brand -> Box(Modifier.padding(top = 8.dp)) { row(brand) } }
+) = items(brands, key = key, contentType = { "brand" }) { brand -> Box(Modifier.padding(top = ROW_GAP)) { row(brand) } }
 
 /** What the learner follows, with its news in the place of its line and a dot until they open it. */
 @Composable

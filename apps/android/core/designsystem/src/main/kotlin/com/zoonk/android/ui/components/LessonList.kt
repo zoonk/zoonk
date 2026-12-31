@@ -72,12 +72,9 @@ fun LessonList(
             else -> R.string.plan_not_in_your_plan
         }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        title?.let { SectionHeader(stringResource(it), modifier = Modifier.padding(horizontal = LIST_ITEM_INSET)) }
-        Column {
-            LessonRows(shown, upNext, onOpen, after = after)
-            if (left.isNotEmpty()) LeftOutLessons(left, onOpen)
-        }
+    PageSection(title?.let { stringResource(it) }, modifier, titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET)) {
+        LessonRows(shown, upNext, onOpen, after = after)
+        if (left.isNotEmpty()) LeftOutLessons(left, onOpen)
     }
 }
 

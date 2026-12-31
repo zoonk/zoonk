@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -86,13 +86,12 @@ fun ExamChecklist(
     if (supported.isEmpty()) return
     var done by ticked
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            stringResource(R.string.exam_checklist_title),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            detail = stringResource(R.string.exam_checklist_count, done.size, supported.size),
-        )
-
+    PageSection(
+        stringResource(R.string.exam_checklist_title),
+        titleModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        detail = stringResource(R.string.exam_checklist_count, done.size, supported.size),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Column {
             supported.forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider()

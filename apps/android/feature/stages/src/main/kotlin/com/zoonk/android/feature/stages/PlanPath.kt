@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.stages
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -21,16 +20,14 @@ import com.zoonk.android.feature.home.FoldChevron
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.markSize
 
 /** Main's `PendingRedoSection`: the lessons the learner asked to study again. */
 @Composable
 internal fun PendingRedoSection(page: PlanPageState) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_lessons_to_redo))
-
+    PageSection(stringResource(R.string.plan_lessons_to_redo), Modifier.fillMaxWidth()) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             page.plan.pendingRedos.orEmpty().forEachIndexed { index, redo ->
                 if (index > 0) ListDivider()

@@ -178,14 +178,14 @@ export function MockResultBreakdown({ counts, result }: { counts: Counts; result
 
   if (result.areas.length <= 1) {
     return (
-      <ResultSection rows title={t("By topic")}>
+      <ResultSection title={t("By topic")}>
         <TopicRows counts={counts} topics={result.topics} />
       </ResultSection>
     );
   }
 
   return (
-    <ResultSection rows title={t("By subject")}>
+    <ResultSection title={t("By subject")}>
       <StepRows>
         {result.areas.toSorted(byWidth).map((area) => (
           <AreaRow

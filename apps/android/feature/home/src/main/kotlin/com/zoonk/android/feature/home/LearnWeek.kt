@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -17,11 +15,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.Resource
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.WeekDayCell
 import com.zoonk.android.ui.components.WeekDaysRow
@@ -64,7 +61,8 @@ private fun WeekSection(
 ) {
     val locale = currentLocale()
     val spoken = daysThisWeek(week)
-    Column(
+    PageSection(
+        stringResource(R.string.learn_week_title),
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ZoonkRadius.lg))
@@ -74,12 +72,8 @@ private fun WeekSection(
                 role = Role.Button
                 onClick { open().let { true } }
             },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        detail = week.daysStudied.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.learn_week_days, it, it) },
     ) {
-        SectionHeader(
-            stringResource(R.string.learn_week_title),
-            detail = week.daysStudied.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.learn_week_days, it, it) },
-        )
         WeekDaysRow {
             week.days.forEach { day ->
                 WeekDayCell(weekdayNames(locale).narrow.getValue(day.date.toJavaLocalDate().dayOfWeek), today = day.date == week.today) {

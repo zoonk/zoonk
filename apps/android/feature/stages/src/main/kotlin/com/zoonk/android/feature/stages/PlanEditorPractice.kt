@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.stages
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -9,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -37,8 +36,7 @@ internal fun PlanActivities(
         page.plan.steering.skippedActivities
             .toSet()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_what_you_practice))
+    PageSection(stringResource(R.string.plan_what_you_practice), modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SelectionChips {
             planActivities.forEach { activity ->
                 val isOn = activity !in skipped

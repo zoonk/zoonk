@@ -79,7 +79,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.bleed
@@ -358,11 +358,11 @@ private fun UnitObjectives(
     objectives: List<String>,
     finished: Boolean,
 ) {
-    Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        SectionHeader(
-            stringResource(if (finished) R.string.language_can_already else R.string.language_unit_objectives),
-            Modifier.padding(horizontal = LIST_ITEM_INSET),
-        )
+    PageSection(
+        stringResource(if (finished) R.string.language_can_already else R.string.language_unit_objectives),
+        Modifier.bleed(LIST_ITEM_INSET),
+        titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET),
+    ) {
         objectives.take(SHOWN_OBJECTIVES).forEachIndexed { index, objective ->
             if (index > 0) ListDivider()
             CanDoRow(objective, done = finished)
@@ -411,8 +411,11 @@ private fun UnitPractice(
             }
         }
 
-    Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.language_unit_practice), Modifier.padding(horizontal = LIST_ITEM_INSET))
+    PageSection(
+        stringResource(R.string.language_unit_practice),
+        Modifier.bleed(LIST_ITEM_INSET),
+        titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET),
+    ) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) ListDivider()
@@ -539,8 +542,11 @@ private fun UnitReference(
             }
         }
 
-    Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.language_unit_reference), Modifier.padding(horizontal = LIST_ITEM_INSET))
+    PageSection(
+        stringResource(R.string.language_unit_reference),
+        Modifier.bleed(LIST_ITEM_INSET),
+        titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET),
+    ) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) ListDivider()

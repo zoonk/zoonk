@@ -681,7 +681,7 @@ private struct LessonPlayerContent: View {
         Label {
           Text(LessonMapView.name)
         } icon: {
-          Image(systemName: LessonMapView.symbol)
+          Image(systemName: ActionIcon.mindMap.rawValue)
         }
       }
     }

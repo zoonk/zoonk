@@ -200,7 +200,7 @@ export function OtherSubjects({
   }
 
   return (
-    <PageSection aria-labelledby={titleId} className="w-full gap-0">
+    <PageSection aria-labelledby={titleId} className="w-full">
       <PageSectionTitle id={titleId}>
         {focusKeys.length > 0 ? t("Other subjects") : t("Subjects")}
       </PageSectionTitle>

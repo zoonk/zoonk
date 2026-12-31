@@ -176,7 +176,7 @@ struct SkillTestEnd: View {
         }
       }.frame(maxWidth: .infinity, alignment: .leading)
       if topic.lessonId != nil {
-        Image(systemName: "chevron.forward").foregroundStyle(.mutedForeground)
+        DisclosureChevron()
       }
     }.contentShape(.rect)
   }

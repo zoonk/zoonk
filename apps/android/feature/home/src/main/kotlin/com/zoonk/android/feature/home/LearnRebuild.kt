@@ -55,7 +55,6 @@ internal fun LearnRebuildRow(state: LearnNoticeState) {
                 )
             }
         },
-        leadingIsGlyph = false,
         leading = {
             RowPicture {
                 if (rebuild.stopped) {

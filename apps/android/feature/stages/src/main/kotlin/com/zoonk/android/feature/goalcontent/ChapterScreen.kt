@@ -69,7 +69,7 @@ import com.zoonk.android.ui.components.ListedLesson
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.everyLessonDone
@@ -369,8 +369,7 @@ private fun ChapterPractice(
     val mistakes = !finished && chapter.mistakes.open > 0
     if (!canTestOut && !mistakes) return
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.goalcontent_practice), Modifier.padding(horizontal = LIST_ITEM_INSET))
+    PageSection(stringResource(R.string.goalcontent_practice), modifier, titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET)) {
         Column {
             if (canTestOut) TestOutRow(title = chapter.chapter.title, onOpen = actions.testOut)
             if (mistakes) {
@@ -436,11 +435,7 @@ private fun ChapterReference(
 
     var expanded by rememberSaveable { mutableStateOf(false) }
 
-    Column(modifier) {
-        SectionHeader(
-            stringResource(R.string.goalcontent_for_reference),
-            Modifier.padding(horizontal = PAGE_PADDING).padding(bottom = 12.dp),
-        )
+    PageSection(stringResource(R.string.goalcontent_for_reference), modifier, titleModifier = Modifier.padding(horizontal = PAGE_PADDING)) {
         if (mapFirst && mindMap != null) mindMap()
         if (hasSummary) {
             if (mapFirst && mindMap != null) ListDivider()

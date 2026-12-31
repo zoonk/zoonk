@@ -67,8 +67,8 @@ import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -721,8 +721,7 @@ internal fun ColumnScope.ExamChoiceStep(
                 choice.options.map { option ->
                     Choice(option.name, option.shortName ?: option.name)
                 }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (asked == null) SectionHeader(examChoiceQuestion(choice))
+            PageSection(if (asked == null) examChoiceQuestion(choice) else null, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice)

@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
@@ -139,8 +139,7 @@ internal fun AsideSection(
     title: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader(title, Modifier.padding(horizontal = PAGE_PADDING))
+    PageSection(title, titleModifier = Modifier.padding(horizontal = PAGE_PADDING), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         content()
     }
 }

@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.ui.components.BandScale
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -64,10 +64,8 @@ internal fun ScoreStep(
         verdict?.let { Text(it, style = MaterialTheme.zoonkType.shortReading, fontWeight = FontWeight.Medium) }
         val points = result.points
         if (!points?.written.isNullOrEmpty()) {
-            Column {
-                if (view.scoreNotes.total != null && view.scoreNotes.counts == MockScoreNotes.Counts.RAW_POINTS) {
-                    SectionHeader(stringResource(R.string.mock_result_raw_points))
-                }
+            val inRawPoints = view.scoreNotes.total != null && view.scoreNotes.counts == MockScoreNotes.Counts.RAW_POINTS
+            PageSection(if (inRawPoints) stringResource(R.string.mock_result_raw_points) else null) {
                 val rows =
                     testRows(points).filter {
                         (result.irt == null && view.scoreNotes.total != null) ||
