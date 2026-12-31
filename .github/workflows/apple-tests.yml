@@ -1,7 +1,7 @@
 name: Apple Unit Tests
 
-# Runs the full iPhone suite on the oldest iOS the app supports and the newest, before a store build is
-# uploaded (apps-build.yml) and on demand. Main runs the same tests on Mac after each merge, where the few that
+# Runs the full iPhone suite on the oldest iOS the app supports and the newest, for each store build
+# (apps-build.yml) and on demand. Main runs the same tests on Mac after each merge, where the few that
 # need an iPhone skip themselves.
 on:
   workflow_call:
