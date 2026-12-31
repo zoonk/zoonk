@@ -1,20 +1,15 @@
 import SwiftUI
 
-/// One screen of a company's lesson: a real picture as large as its one line allows, or the line over
-/// bars, ways compared or a guess. A wide or open screen has the two side by side.
 struct CompanyLessonPage: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
 
   let play: CompanyLessonPlay
-  /// Nil on the screen after the last one, which says it's done.
   let step: LessonStep?
   let isInView: Bool
   let panes: PaneSpace.Panes?
   let height: CGFloat
-  /// The bar's, where it stands over the trailing pane alone.
   let barHeight: CGFloat
-  /// Pressing the ringed part of the picture.
   let press: () -> Void
 
   private static let gap: CGFloat = 20
@@ -162,7 +157,6 @@ struct CompanyLessonPage: View {
 }
 
 extension ExplanationContent {
-  /// Something under the words that they say the meaning of.
   fileprivate var hasFigure: Bool { visual != nil || compare != nil }
 }
 

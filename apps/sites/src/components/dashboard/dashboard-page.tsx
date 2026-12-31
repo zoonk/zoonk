@@ -70,7 +70,6 @@ export function DashboardChildPage({
   ...page
 }: PageProps & {
   actions?: React.ReactNode;
-  /** The page it was opened from, or the way back itself where that isn't a page. */
   back: React.ReactElement | { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;

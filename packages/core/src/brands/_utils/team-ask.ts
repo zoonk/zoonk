@@ -1,7 +1,6 @@
 import { type z } from "zod";
 import { type BrandRefusal, getBrandEditor } from "./brand-actor";
 
-/** What someone on a paying company's team asked our AI for, once it's something we can read. */
 export async function readTeamAsk<Ask>({
   ask,
   organizationId,

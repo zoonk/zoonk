@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The company's own words into its product.
 struct ProductActionButton: View {
   @Environment(AppRouter.self) private var router
 
@@ -20,8 +19,6 @@ struct ProductActionButton: View {
 extension AppRouter {
   private static let ownHosts: Set<String> = ["zoonk.com", "www.zoonk.com"]
 
-  /// A page in the browser, a phone number or an email address. One of Zoonk's own pages has its
-  /// place in the app.
   func open(_ action: ProductAction) {
     guard let url = URL(string: action.url), let scheme = url.scheme?.lowercased(),
       ["https", "mailto", "tel"].contains(scheme)

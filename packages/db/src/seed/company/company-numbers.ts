@@ -9,18 +9,15 @@ const STAY = 6;
 const GO_ON = 3;
 const TENTHS = 10;
 
-/** What visitors sent when nothing on the page answered them, and how many times. */
 const ASKED = [
   { askCount: 9, words: "Can I send an invoice in two currencies?" },
   { askCount: 4, words: "how do i add my logo" },
   { askCount: 1, words: "Does it work with my bank in Portugal?" },
 ] as const;
 
-/** Busier at the end of the month than on its first days, and the first lesson more than the others. */
 const openedOn = ({ day, place }: { day: number; place: number }) =>
   Math.max(1, 14 - place * 4 - Math.floor(day / 4));
 
-/** What visitors did in the lessons of the company's page, for its dashboard. */
 export async function writeCompanyNumbers(
   db: TransactionClient,
   {
@@ -109,7 +106,6 @@ export async function writeCompanyNumbers(
   });
 }
 
-/** One customer agreed that the company sees their progress, and finished its first two lessons. */
 async function writeNamedFinishes(
   db: TransactionClient,
   {

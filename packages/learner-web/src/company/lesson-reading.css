@@ -1,4 +1,3 @@
-/* A lesson is played on a screen, and read whole on paper or without scripts. */
 .lesson-played {
   display: contents;
 }

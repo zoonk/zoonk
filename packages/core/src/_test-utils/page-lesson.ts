@@ -1,7 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 
-/** A lesson on a company's page, as a visitor finds it. */
 export async function pageLesson({
   organizationId,
   title = "Send your first invoice",

@@ -91,7 +91,6 @@ data class StepImage(
     val alt: String,
     val width: Long?,
     val height: Long?,
-    /** The same picture moving, without sound. */
     val clip: String? = null,
 )
 

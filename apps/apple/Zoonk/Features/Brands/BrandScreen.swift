@@ -45,7 +45,6 @@ private struct BrandPage: View {
   private var finder: BrandFinder { profile.finder }
   private var typed: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-  /// Where someone goes when the company teaches nothing yet.
   private var website: String? {
     tab == .lessons && finder.isEmpty && !profile.products.isEmpty ? brand.domain : nil
   }
@@ -230,7 +229,6 @@ private struct WebsiteBar: ViewModifier {
   }
 }
 
-/// Narrows a long page's lessons to what someone types.
 private struct BrandFinderField: View {
   @Binding var words: String
   @FocusState private var isFocused: Bool

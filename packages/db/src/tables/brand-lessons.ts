@@ -109,7 +109,6 @@ export const brandAttachments = pgTable(
   {
     /** The changes that use it, which nothing else can while they wait. */
     batchId: uuid("batch_id"),
-    /** The same picture moving, for one sent as a video. */
     clipDigest: text("clip_digest"),
     clipUrl: text("clip_url"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
@@ -122,7 +121,6 @@ export const brandAttachments = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     organizationId: uuid("organization_id").notNull(),
-    /** Who sent it. Null once their account is gone. */
     uploadedById: uuid("uploaded_by_id"),
     url: text().notNull(),
     width: integer().notNull(),
@@ -204,7 +202,6 @@ export const brandDraftAsks = pgTable(
   {
     askedById: uuid("asked_by_id"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    /** What it became, in `brand_lesson_drafts`. */
     draftId: uuid("draft_id"),
     /** Pictures of a recording's moments, in private storage. Null once they were read. */
     framesUrl: text("frames_url"),

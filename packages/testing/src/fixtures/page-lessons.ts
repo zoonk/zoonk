@@ -12,10 +12,8 @@ const PICTURE = {
   width: 390,
 };
 
-/** The button into the company's product every lesson here ends on. */
 export const PRODUCT_ACTION = { label: "Try the switch", url: "https://lamps.example/switch" };
 
-/** What the first screen's ring is on, by the name its line gives it. */
 export const RINGED = "Wall switch";
 
 async function writtenLesson({
@@ -64,7 +62,6 @@ async function writtenLesson({
   return lesson;
 }
 
-/** A course on a company's page, written: one lesson, or a few that go in order. */
 export async function pageCourseFixture({
   hiddenAt = null,
   kind = "howTo",
@@ -82,7 +79,6 @@ export async function pageCourseFixture({
   language?: string;
   lessons?: number;
   organizationId: string;
-  /** The course it translates, which holds its place. */
   originalId?: string;
   position?: number;
   productId: string;

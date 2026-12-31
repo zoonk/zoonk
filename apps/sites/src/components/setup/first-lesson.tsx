@@ -17,7 +17,6 @@ import { AddProduct } from "../dashboard/products/add-product";
 import { ProductRows } from "../dashboard/products/product-rows";
 import { SetupScreen } from "./setup-screen";
 
-/** What it sells, by the picture its website shows each with. Each opens where it's changed. */
 async function Products({ language }: { language: SupportedLocale }) {
   const [t, page] = await Promise.all([
     getExtracted(),
@@ -42,15 +41,12 @@ async function Products({ language }: { language: SupportedLocale }) {
   );
 }
 
-/** What we read of the company, each part opening where it's corrected, and the way to its first lesson. */
 export async function FirstLesson({
   canEditCompany,
   language,
   site,
 }: {
-  /** Its name, logo and color are an admin's. */
   canEditCompany: boolean;
-  /** The page's main one, which its words are in. */
   language: SupportedLocale;
   site: LiveSite;
 }) {

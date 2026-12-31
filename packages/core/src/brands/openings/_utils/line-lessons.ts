@@ -4,7 +4,6 @@ import { getOpeningChapterKey } from "./opening-chapter";
 
 type TaughtLine = { id: string; skills: readonly { skillId: string }[] };
 
-/** How many of the job's own lessons in a language teach each line. */
 export async function countLineLessons({
   language,
   lines,

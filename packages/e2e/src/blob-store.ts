@@ -11,7 +11,6 @@ const FOLDER = join(tmpdir(), "zoonk-e2e-blobs");
 const PRIVATE_HOST = "e2e.private.blob.vercel-storage.com";
 const [PUBLIC_HOST] = PUBLIC_IMAGE_HOSTS;
 
-/** Where a page's browser sends an upload, which only a test answers. */
 export const UPLOAD_ORIGIN = `https://${PRIVATE_HOST}`;
 
 if (process.env.NEXT_RUNTIME && process.env.E2E_TESTING !== "true") {

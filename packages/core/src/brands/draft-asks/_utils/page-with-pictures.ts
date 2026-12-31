@@ -40,7 +40,6 @@ const BLOCKS = new Set([
   "ul",
 ]);
 
-/** Its address on the web over https, or null for anything else, such as a picture in the page itself. */
 function toPictureUrl({ base, src }: { base: string; src: string | undefined }): string | null {
   const address = src?.trim();
 
@@ -61,7 +60,6 @@ function readDensity(entry: string): number {
   return Number(/\s(?<size>[\d.]+)[wx]$/u.exec(entry)?.groups?.size ?? 1);
 }
 
-/** The sharpest file a picture is offered in. */
 function readLargest(srcset: string | undefined): string | undefined {
   const [largest] = (srcset ?? "")
     .split(/,\s+/u)

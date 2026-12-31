@@ -162,7 +162,6 @@ public final class BrandsStore {
     return first.lastReadFailed ? .failed : .loading
   }
 
-  /// What a course's screen reads: its first lesson only once the profile is there without it.
   public func reads(ofCourse slug: String, brandSlug: String) -> [any CachedResource] {
     let profile = profile(slug: brandSlug)
 

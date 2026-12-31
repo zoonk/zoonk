@@ -158,12 +158,10 @@ export type BrandChargeKind = (typeof BrandChargeKind)[keyof typeof BrandChargeK
 export const AcademyCourseKind = {
   /** Why its product is worth it, for someone deciding. */
   why: "why",
-  /** How to do one thing with it, for someone who has it. */
   howTo: "howTo",
 } as const;
 export type AcademyCourseKind = (typeof AcademyCourseKind)[keyof typeof AcademyCourseKind];
 
-/** What our AI drafts a page's lesson from. */
 export const DraftAskKind = {
   recording: "recording",
   page: "page",
@@ -174,21 +172,17 @@ export type DraftAskKind = (typeof DraftAskKind)[keyof typeof DraftAskKind];
 
 /** What the person who pressed waits for. */
 export const DraftAskState = {
-  /** Our AI to read what they sent. */
   reading: "reading",
   /** Their own device to cut the pictures out of the recording, which only it has. */
   cutting: "cutting",
-  /** Nothing: the draft is there. */
   ready: "ready",
   failed: "failed",
 } as const;
 export type DraftAskState = (typeof DraftAskState)[keyof typeof DraftAskState];
 
 export const DraftAskProblem = {
-  /** What they sent shows no task. */
   noSteps: "noSteps",
   noPictures: "noPictures",
-  /** The page or the recording can't be opened. */
   unreadable: "unreadable",
   /** Ours: pressing again can work. */
   broke: "broke",

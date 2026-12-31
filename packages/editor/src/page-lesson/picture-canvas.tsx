@@ -13,14 +13,12 @@ import { fitRing } from "./fit-ring";
 import { readPixels } from "./read-pixels";
 
 const MIDDLE = { x: 0.5, y: 0.5 };
-/** For a press where no button stands out, such as on a photo. */
 const RING_SHARE = 0.18;
 
 /** Leaves its line and the way on in sight, on a phone too. */
 const HEIGHT_CLASS =
   "[--picture-max-h:clamp(15rem,calc(100dvh_-_32rem),44rem)] lg:[--picture-max-h:clamp(16rem,calc(100dvh_-_22rem),52rem)]";
 
-/** The picture as large as its shape lets it be, and its tools right beside it. */
 const ROW_CLASS =
   "grid w-full grid-cols-[min(100%_-_3.25rem,var(--picture-max-h)*var(--picture-ratio))_auto] justify-center gap-2";
 
@@ -65,10 +63,6 @@ function Shown({
   );
 }
 
-/**
- * A picture as its lesson shows it. A press rings what people press; while it's being framed, the
- * whole picture shows and a box over it says which part stays.
- */
 export function PictureCanvas({
   frame,
   framing,
@@ -81,16 +75,13 @@ export function PictureCanvas({
   tools,
 }: {
   frame: PictureArea | null;
-  /** The frame being drawn. Null when nobody is framing it. */
   framing: PictureArea | null;
   onFraming: (area: PictureArea) => void;
-  /** Left out where nothing on the picture is pressed. */
   onRing?: (area: PictureArea | null) => void;
   /** Leaves the frame as it was. */
   onUnframe: () => void;
   picture: DraftPicture;
   ring: PictureArea | null;
-  /** Says how a ring is put there, for someone who never did. */
   teaches: boolean;
   tools: React.ReactNode;
 }) {

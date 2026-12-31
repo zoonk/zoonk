@@ -6,7 +6,6 @@ import { MAX_COMPANY_SCREENS } from "@zoonk/core/brands/lessons/contract";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
 
-/** What a screen goes by where only its picture shows. */
 export function useScreenName() {
   const t = useExtracted();
 
@@ -27,7 +26,6 @@ export function useScreenName() {
 
 type Line = { example: string; label: string };
 
-/** What to ask for under a picture, and a good answer, by the job the screen does there. */
 export function useLineWords({
   kind,
   place,
@@ -114,7 +112,6 @@ export function useLineWords({
   return words[kind][place];
 }
 
-/** What to do about something missing, where it's missing. */
 export function useProblemWords() {
   const t = useExtracted();
 

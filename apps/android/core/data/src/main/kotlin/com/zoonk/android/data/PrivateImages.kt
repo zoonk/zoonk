@@ -46,7 +46,6 @@ class PrivateImages(
     fun isPrivate(url: HttpUrl): Boolean =
         url.scheme == files.scheme && url.host == files.host && url.port == files.port && url.encodedPath.startsWith(files.encodedPath)
 
-    /** What a player sends to read the file at [url], which only a private one asks for. */
     fun headers(
         url: String,
         session: AuthenticatedSession?,

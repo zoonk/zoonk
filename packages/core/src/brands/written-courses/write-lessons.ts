@@ -42,7 +42,6 @@ export async function listPlacedLessons(target: CourseTarget): Promise<string[]>
   return lessons.map((lesson) => lesson.lessonId);
 }
 
-/** The course on how the company works, which a job's course waits for. */
 export async function findCultureTarget(target: CourseTarget): Promise<CourseTarget | null> {
   const brief = target.kind === "opening" ? await readBrief(target) : null;
 
@@ -56,7 +55,6 @@ export async function findCultureTarget(target: CourseTarget): Promise<CourseTar
 
 export type WrittenLessons = { chapter: BrandAnswer; provenance: LibraryProvenance };
 
-/** Each kind has its own writer, and each reads only what the company published or gave its team. */
 async function writeFor({
   brief,
   courseId,

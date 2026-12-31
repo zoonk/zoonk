@@ -8,10 +8,6 @@ import { useId, useState } from "react";
 import { useRouter } from "../i18n/navigation";
 import { getGoalStartHref } from "../lib/goals/goal-start-hrefs";
 
-/**
- * On the page of a company nobody claimed, what someone wants opens Zoonk's own start with their
- * words in it. `words` are the ones another field on the page already has.
- */
 export function StartOnZoonk({ words }: { words?: string }) {
   const t = useExtracted();
   const id = useId();

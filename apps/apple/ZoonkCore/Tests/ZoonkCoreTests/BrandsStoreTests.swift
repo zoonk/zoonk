@@ -94,7 +94,6 @@ final class BrandsStoreTests: XCTestCase {
 
   func testALinkInAnotherLanguageOpensTheCompanysLessonsInsteadOfItsPage() async throws {
     let chain = series("chain")
-    // The page in the app's language holds one series, and the links name it in other languages.
     let api = BrandsAPIStub(
       held: [chain], linked: ["corrente": chain, "freio": lesson("freio")])
     let store = makeStore(api: api)
@@ -261,7 +260,6 @@ private actor BrandsAPIStub: BrandsAPIClient {
   private(set) var pageSizes: [Int] = []
   private var following: Set<FollowTarget>
   private(set) var counted: [CompanyLessonVisit.Moment] = []
-  /// The lessons in the profile, and what an address answers.
   private let held: [CompanyCourse]
   private let linked: [String: CompanyCourse]
   private var isOffline = false

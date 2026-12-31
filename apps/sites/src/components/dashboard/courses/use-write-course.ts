@@ -8,7 +8,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-/** Has a course written for the team and opens it, where its lessons show up as they're named. */
 export function useWriteCourse() {
   const t = useExtracted();
   const router = useRouter();

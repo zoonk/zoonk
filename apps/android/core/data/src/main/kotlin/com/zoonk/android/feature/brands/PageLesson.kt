@@ -16,7 +16,6 @@ data class PageLessonAddress(
     val language: String,
 )
 
-/** A lesson on a company's page, for anyone: nothing about it is anybody's own. */
 @Immutable
 data class PageLesson(
     val id: UUID,
@@ -42,5 +41,4 @@ fun CompanyLesson.toPageLesson() =
         next = next,
     )
 
-/** A few lessons that go in order, which list before they play. */
 val CompanyCourse.isSeries: Boolean get() = lessons.size > 1

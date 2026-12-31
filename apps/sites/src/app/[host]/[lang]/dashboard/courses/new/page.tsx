@@ -24,7 +24,6 @@ async function NewCourse() {
   );
 }
 
-/** A course only the company's own people take. What visitors see starts at New lesson. */
 export default async function NewCoursePage() {
   const t = await getExtracted();
 

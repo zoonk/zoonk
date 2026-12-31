@@ -5,7 +5,6 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useAskedLabel } from "./asked-count";
 import { MakeLessonLink } from "./make-lesson";
 
-/** What to do first: what people ask most that no lesson answers. */
 export function TopProblem({ problem }: { problem: AskedProblem }) {
   const asked = useAskedLabel(problem);
 

@@ -5,7 +5,6 @@ import { type StoredChange } from "../../content-fixes/contract";
 import { findBrandSubscription } from "../sites/subscription";
 import { findPageKind } from "./_utils/page-kind";
 
-/** What a company makes before any plan, and goes on changing for free. */
 const FREE_LESSONS = 1;
 
 const onPageOf = (organizationId: string) =>
@@ -77,7 +76,6 @@ async function isAboutPageLesson(db: TransactionClient, { changes, unit }: Fix):
     : false;
 }
 
-/** Whether changes are only about the lesson a company makes without a plan. */
 export async function isFreeLesson(
   db: TransactionClient,
   { fixes, organizationId }: { fixes: readonly Fix[]; organizationId: string },

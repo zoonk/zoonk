@@ -32,7 +32,6 @@ type MakerProps = {
   lesson: EditedPageLesson & { draft: LessonDraft };
   /** Whether it says something its page doesn't, each time that changes. */
   onChanged: (isChanged: boolean) => void;
-  /** It's on the page. */
   onPublished: (published: Published) => void;
   /** Goes to where the lesson is played as a visitor does. Everything written is saved by then. */
   onTry: () => void;
@@ -40,7 +39,6 @@ type MakerProps = {
   takeFiles?: () => readonly File[];
 };
 
-/** Everything someone can do to the lesson, whichever of its screens is on show. */
 function useMaker({
   lesson,
   onPublished,
@@ -62,7 +60,6 @@ function useMaker({
   const files = useLessonFiles({ onAdded: go, pictures, written });
   const publish = useDraftPublish({ id, onMissing: go, onPublished, written });
 
-  /** One pasted or dropped fills an empty picture on show, or comes after it. */
   function takeHere(more: readonly File[]) {
     const isEmpty = screen?.type === "picture" && !pictures.at(screen.id, screen.pictureId).picture;
 
@@ -313,10 +310,6 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   );
 }
 
-/**
- * Makes a lesson of a company's page out of its real pictures: all of them on one line, the one on
- * show large, and what it leads to at the end.
- */
 export function PageLessonEditor({
   actions,
   ...props

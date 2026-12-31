@@ -7,7 +7,6 @@ vi.mock("../../library/sources/fetch-document", { spy: true });
 
 const PAGE = "https://help.example.com/send";
 
-/** A page whose first picture is really a drawing, which can take a server minutes to draw. */
 const HTML = `<article><h1>Send an invoice</h1>
 <img src="/drawing.png" width="600"><p>Press Send.</p>
 <img src="/sent.png" width="600"><p>Here it is.</p></article>`;

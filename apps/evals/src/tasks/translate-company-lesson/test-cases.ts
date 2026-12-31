@@ -4,12 +4,7 @@ import {
   type TranslateCompanyLessonParams,
 } from "@zoonk/ai/tasks/brands/translate-company-lesson";
 
-export type TranslateLessonExpected = {
-  /** Said nowhere: a button nobody would find, or an order planted in the lesson. */
-  never?: readonly string[];
-  /** Letter for letter: what's on the pictures, and the product's own words in this language. */
-  says: readonly string[];
-};
+export type TranslateLessonExpected = { never?: readonly string[]; says: readonly string[] };
 
 const FILES: LessonLine[] = [
   { kind: "title", text: "Share a folder with a link" },

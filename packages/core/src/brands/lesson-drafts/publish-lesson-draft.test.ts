@@ -43,7 +43,6 @@ function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): L
 
 type MakerOf = Pick<Awaited<ReturnType<typeof companyWorld>>, "organizationId" | "owner">;
 
-/** A company with a lesson ready to publish, its first picture cropped. */
 async function madeLesson(maker?: MakerOf) {
   const { organizationId, owner } = maker ?? (await companyWorld());
   await signInAs(owner);
@@ -58,7 +57,6 @@ async function madeLesson(maker?: MakerOf) {
 
 type Place = { draft: LessonDraft; id: string; organizationId: string };
 
-/** Someone who has this draft in front of them presses Publish. */
 const press = ({ draft, id, organizationId }: Place) =>
   publishLessonDraft({ input: { draft, id }, organizationId });
 
@@ -82,7 +80,6 @@ async function readDraft(place: { id: string; organizationId: string }): Promise
   return answer.lesson.draft;
 }
 
-/** Two pictures nobody described, between the draft's own. */
 function withWhich(draft: LessonDraft, pictureIds: readonly string[]): LessonDraft {
   const [first, ...rest] = draft.screens;
 
@@ -214,7 +211,6 @@ describe(publishLessonDraft, () => {
       }),
     ).resolves.toStrictEqual({ status: "asked" });
 
-    // Someone else presses the same language before the first draft is there.
     await expect(
       askForDraft({
         input: { id: crypto.randomUUID(), input: { kind: "language", language: "pt", lessonId } },
@@ -235,7 +231,6 @@ describe(publishLessonDraft, () => {
     const was = await readDraft(place);
     const said = { ...was, title: "Enviar uma fatura" };
 
-    // It's no lesson more, so nobody has to pay to change it.
     await expect(
       saveLessonDraft({ input: { draft: said, id: place.id, was }, organizationId }),
     ).resolves.toMatchObject({ status: "saved" });

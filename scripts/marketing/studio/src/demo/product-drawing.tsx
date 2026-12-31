@@ -4,7 +4,6 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { type CSSProperties, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-/** A real picture of a made-up company's product: a photo, or a screen drawn here. */
 export type ProductPictureFile = { height: number; url: string; width: number };
 
 const PHOTO = { height: 720, width: 1080 };
@@ -59,7 +58,6 @@ export function drawScreen({
 
 type Size = { height: number; width: number };
 
-/** Around what to press, with some room between them. */
 export function ringOn({
   box,
   picture,

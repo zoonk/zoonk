@@ -24,7 +24,6 @@ function screen(text: string, id: string = crypto.randomUUID()) {
   return { alt: "", frame: null, id, pictureId: null, ring: null, text, type: "picture" as const };
 }
 
-/** Sent long enough ago to be deleted, unless something keeps it. */
 async function picture(organizationId: string) {
   const { id } = foundRow(
     await db
@@ -158,7 +157,6 @@ describe("a lesson someone at a company is making", () => {
 
     await expect(left()).resolves.toStrictEqual([used]);
 
-    // What it said last, for whoever takes that back.
     await expect(dropLessonDraft({ id, organizationId })).resolves.toStrictEqual({
       draft,
       status: "dropped",

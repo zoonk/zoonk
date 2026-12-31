@@ -10,7 +10,6 @@ const HIDDEN = new RegExp(
 
 const SPACES_AND_CONTROLS = /[\s\p{Cc}]+/gu;
 
-/** What someone typed on one line, as a person reads it: empty when there's nothing to see. */
 export function toVisibleWords(words: string): string {
   return words.replaceAll(SPACES_AND_CONTROLS, " ").replaceAll(HIDDEN, "$<shown>").trim();
 }

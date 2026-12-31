@@ -68,7 +68,6 @@ export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer"
   );
 }
 
-/** A page's title, and what ends its row on a computer. */
 export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-7">
@@ -80,7 +79,6 @@ export function CompanyPageTitle({ children, end }: { children: ReactNode; end?:
   );
 }
 
-/** Lessons or courses listed together: a list on a phone, two to a row from there on. A page shares out its own rows on a computer. */
 export const COURSE_GRID_CLASS = "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3";
 
 export const COURSE_CARD_CLASS = "items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3";
@@ -90,7 +88,6 @@ export const COURSE_PICTURE_CLASS =
 
 const NEXT_LESSONS = ["one", "two", "three"];
 
-/** The room of the page's lessons: the first with its picture large, then the ones listed under it. */
 function CompanyPageLessonsRoom() {
   return (
     <div className="flex flex-col gap-10 lg:gap-12">

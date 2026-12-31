@@ -196,7 +196,6 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandLessonDrafts: {
-    /** What our AI made it from, for one it did. */
     asks: r.many.brandDraftAsks({ from: r.brandLessonDrafts.id, to: r.brandDraftAsks.draftId }),
     lesson: r.one.lessons({ from: r.brandLessonDrafts.lessonId, to: r.lessons.id }),
     organization: r.one.organizations({

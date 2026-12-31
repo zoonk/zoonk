@@ -10,9 +10,7 @@ struct ProductPicture: View {
   let image: LessonStepImage
   var frame = PictureArea.whole
   var ring: PictureArea?
-  /// What the screen's own words call it.
   var ringName: String?
-  /// False while its screen waits beside the one in view, so nothing on it moves.
   var isInView = true
   let pressRing: () -> Void
 
@@ -87,7 +85,6 @@ private struct PictureLostKey: PreferenceKey {
 }
 
 extension LessonStepImage {
-  /// Its size, or the shape a screen's picture is drawn at while it doesn't say.
   @MainActor fileprivate var pixels: CGSize {
     guard let width, let height, width > 0, height > 0 else {
       return CGSize(width: LessonPicturePlaceholder.screenAspectRatio, height: 1)
@@ -118,7 +115,6 @@ extension LessonStep {
   }
 }
 
-/// A thin line that goes out from it three times says where to press, and then it holds still.
 private struct ProductRing: View {
   private nonisolated static let pulses = 3.0
   private static let length = 1.8
@@ -126,7 +122,6 @@ private struct ProductRing: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  /// Changes each time its screen comes into view, which starts the pulses again.
   @State private var arrivals = 0
 
   let name: String?

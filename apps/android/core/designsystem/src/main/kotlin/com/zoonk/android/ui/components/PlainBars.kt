@@ -17,7 +17,6 @@ import com.zoonk.android.ui.format.formatVisualValue
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
-/** One value for each thing compared, none under zero, which a row's name and its number say whole. */
 val LessonVisual.Chart.isPlain: Boolean
     get() = chart == LessonVisual.Chart.Kind.Bar && series.size == 1 && series.first().values.none { it < 0 }
 

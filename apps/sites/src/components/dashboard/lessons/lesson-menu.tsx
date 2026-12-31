@@ -31,7 +31,6 @@ import { LanguageDrawer } from "./drafted/language-drawer";
 import { toLessonPath } from "./lesson-path";
 import { LessonLinkDrawer } from "./published-drawer";
 
-/** Throws the draft away, which one press brings back. */
 function useDropDraft({ course, id }: EditedPageLesson) {
   const t = useExtracted();
   const router = useRouter();
@@ -67,7 +66,6 @@ function useDropDraft({ course, id }: EditedPageLesson) {
   };
 }
 
-/** What someone does with a lesson people can open. */
 function OnPageItems({ onLink, path }: { onLink: () => void; path: string }) {
   const t = useExtracted();
 
@@ -110,16 +108,13 @@ function DropItem({ isNew, onPress }: { isNew: boolean; onPress: () => void }) {
   );
 }
 
-/** What can be done with a whole lesson. */
 export function LessonMenu({
   address,
   languages,
   lesson,
   placeId,
 }: {
-  /** Where the company's page is, such as `acme.zoonk.app`. */
   address: string;
-  /** The page's other languages it isn't in yet. */
   languages: readonly string[];
   lesson: EditedPageLesson;
   placeId: string | null;

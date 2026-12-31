@@ -1,4 +1,3 @@
-/** What this browser can record its screen as, best first. */
 const TYPES = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9", "video/webm"];
 
 export function canRecordScreen(): boolean {

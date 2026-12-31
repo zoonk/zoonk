@@ -50,7 +50,6 @@ function toOptions(
   });
 }
 
-/** A screen as the change engine takes it: its words, and the picture someone sent or the live one. */
 function toEntry(
   { content, id, kind, optionPictures, pictureId }: WrittenScreen,
   live?: LiveStep,

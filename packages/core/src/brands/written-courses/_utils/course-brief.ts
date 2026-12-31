@@ -2,7 +2,6 @@ import "server-only";
 import { type Filter, type TransactionClient, db } from "@zoonk/db";
 import { type CourseTarget } from "../course-target";
 
-/** What a course is written for, in words everyone who studies it shares. */
 export type CourseBrief = {
   language: string;
   need: { summary: string; title: string };
@@ -11,7 +10,6 @@ export type CourseBrief = {
   teamId: string | null;
 };
 
-/** What the company published about how it works, with something in it to read. */
 const CULTURE_DOCUMENT = {
   archivedAt: { isNull: true },
   audience: "public",
@@ -23,7 +21,6 @@ function toNeed(title: string) {
   return { summary: title, title };
 }
 
-/** A company whose page is up, and only in a language it offers. */
 function publicCompany(language: string) {
   return {
     brandSite: {

@@ -37,7 +37,6 @@ function toCourse(
   };
 }
 
-/** A company's page as it opens on a phone, down to where the screen ends. */
 function LessonsPage({
   company,
   howTos,

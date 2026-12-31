@@ -1,6 +1,5 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
-/** A company's lesson before its first screen: the way out, its picture, its line and the way on. */
 export function CompanyLessonSkeleton() {
   return (
     <div aria-hidden="true" className="bg-background flex h-dvh flex-col">

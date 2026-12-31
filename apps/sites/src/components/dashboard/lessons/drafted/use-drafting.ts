@@ -37,7 +37,6 @@ export type Drafting =
 
 type Place = Omit<Extract<DraftAskInput, { kind: "recording" }>, "frames" | "kind">;
 
-/** What asking can answer besides yes. */
 function toRefusal(status = "failed"): DraftingProblem {
   return status === "limitReached" || status === "limited" || status === "subscriptionNeeded"
     ? status
@@ -58,7 +57,6 @@ async function sendFrames(
   return stored.ok ? { pathname } : { problem: "broke" };
 }
 
-/** Asks for a draft, follows it, cuts a recording's pictures on this device and opens the draft. */
 export function useDrafting() {
   const router = useRouter();
   const [state, setState] = useState<Drafting>({ phase: "idle" });
@@ -182,7 +180,6 @@ export function useDrafting() {
 
   return {
     ask: (input: DraftAskInput) => void ask(input),
-    /** For steps found earlier, whose recording was chosen again. */
     cutAgain: (found: Pick<DraftAsk, "cuts" | "id">, file: File) => void cut(found, file),
     reset: () => {
       setAskId(null);

@@ -10,7 +10,6 @@ import { TheirWords, type Theirs } from "./their-words";
 
 const NEAR_LIMIT = 25;
 
-/** The one line of a screen, as it reads there. Bold is a press on the words, never a mark. */
 export function LineField({
   example,
   label,
@@ -22,16 +21,13 @@ export function LineField({
   tools,
   value,
 }: {
-  /** What a good one says, where they type theirs. */
   example: string;
   label: string;
   language: string;
   onChange: (text: string) => void;
-  /** It's one line, so Enter goes on. */
   onEnter: () => void;
   problem?: string;
   theirs: Theirs;
-  /** What else can be done with the screen, at the end of its first row. */
   tools?: React.ReactNode;
   value: string;
 }) {

@@ -43,7 +43,6 @@ export function toScreenPicture(picture: ReviewPicture | null, content: unknown)
 
 type Pictures = ReviewNames["pictures"];
 
-/** An option without its real picture, once that's shown beside it with what it says. */
 function withoutRealPicture(option: unknown, pictures: Pictures): unknown {
   if (!isJsonObject(option)) {
     return option;
@@ -53,7 +52,6 @@ function withoutRealPicture(option: unknown, pictures: Pictures): unknown {
   return pictures.has(imageSchema.safeParse(picture).data?.prompt ?? "") ? words : option;
 }
 
-/** A screen's words without what its pictures, its figure, its button and `readProduct` tell. */
 export function withoutShown(content: unknown, pictures: Pictures): unknown {
   if (!isJsonObject(content)) {
     return content;
@@ -89,7 +87,6 @@ function toFigure({ chart, compare }: ReturnType<typeof readShown>): ScreenFigur
   return chart || compare ? { chart, compare } : null;
 }
 
-/** Its button, its figure, what its picture says to people who can't see it, and whether that's a real one. */
 export function readProduct({
   after,
   before,
@@ -118,7 +115,6 @@ const optionsSchema = z.object({
   ),
 });
 
-/** A screen with the pictures saved for its options, when they aren't only named in its words. */
 type PicturedScreen = {
   content: unknown;
   optionPictures?: readonly { mediaAssetId: string; optionId: string }[];

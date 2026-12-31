@@ -358,7 +358,6 @@ struct ExplanationStepView: View {
   let content: ExplanationContent
   let part: LessonStepPart
   var applied: Components.Schemas.AppliedFigure?
-  /// What pressing the ringed part of a product's picture does.
   var goOn: () -> Void = {}
   @Environment(\.lessonPageHeight) private var pageHeight
 

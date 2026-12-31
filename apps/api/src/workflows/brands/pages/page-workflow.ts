@@ -45,7 +45,6 @@ async function findProducts(input: Reading, searched: boolean) {
   return { ...reading, ...(more ? await findPageProductsStep(reading) : found) };
 }
 
-/** Whether we understood the company its website is about. */
 async function readWebsite({ holdId, ...run }: Run): Promise<boolean> {
   const start = await deliverCourseContent(beginPageStep(run));
 

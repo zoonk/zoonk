@@ -15,7 +15,6 @@ export function getPageLessonTitle({
   return course.lessons.length > 1 ? lesson.title : course.title;
 }
 
-/** A company's lesson, filling the screen: someone taps through it at once, whoever they are. */
 export function CompanyLessonPage({
   company,
   counts,

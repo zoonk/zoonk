@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { pictureAreaSchema } from "../../../library/steps/contract/product-screen-schemas";
 
-/** What the model found in a recording, as the ask keeps it until its pictures are cut. */
 export const recordedStepsSchema = z.object({
   area: pictureAreaSchema.nullable(),
   button: z.string(),

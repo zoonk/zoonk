@@ -21,7 +21,6 @@ vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({
 
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
 
-/** The course looks again this often while its document is read. */
 const READING_POLL_MS = 5000;
 
 async function writtenPath() {

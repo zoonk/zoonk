@@ -28,10 +28,6 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.api.models.BrandProductSummary
 import com.zoonk.api.models.CompanyCourse
 
-/**
- * Main's `CompanyLessons`: what a page teaches, or [nothingYet] while it's nothing. One with many gets a field and a row of
- * topics, and [notFound] is what someone can do with words that find nothing. [pageName] is over the page already.
- */
 internal fun LazyGridScope.companyLessons(
     finder: CourseFinder,
     look: CardLook,
@@ -59,7 +55,6 @@ internal fun LazyGridScope.companyLessons(
     }
 }
 
-/** Main's `Found`: what's about the words someone typed, or on the topic they opened. */
 private fun LazyGridScope.found(
     entries: List<PageEntry>,
     look: CardLook,
@@ -69,7 +64,6 @@ private fun LazyGridScope.found(
     entryCards("found", entries, width, look, namesProduct = entries.distinctBy { it.product.id }.size > 1)
 }
 
-/** Everything a page teaches, in its own order: a part for each product, then Zoonk's own courses. */
 private fun LazyGridScope.everything(
     entries: List<PageEntry>,
     pageName: String?,
@@ -98,7 +92,6 @@ private fun LazyGridScope.everything(
     entryCards("courses", courses, width, look)
 }
 
-/** One product's lessons: why it's worth it, then how to use it. The page's first is large. */
 private fun LazyGridScope.productPart(
     lessons: List<CompanyCourse>,
     isFirst: Boolean,
@@ -155,13 +148,11 @@ private fun LazyGridScope.heading(
     )
 }
 
-/** Fewer than this read as one list, whichever kind each is. */
 private const val HOW_TOS_WITH_HEADING = 3
 
 private val TOP = 24.dp
 private val AFTER_LEAD = 24.dp
 
-/** Main's `lg` page: from here the next lessons stand beside the first. */
 private val LEAD_BESIDE = 840.dp
 
 @Composable
@@ -179,7 +170,6 @@ private fun NothingFound(action: (@Composable () -> Unit)?) =
 internal fun LazyGridScope.noLessons() =
     empty { EmptyState(stringResource(R.string.brands_lessons_empty), description = null, R.drawable.ic_menu_book) }
 
-/** Main's `ProductPictures`: what a company makes, by its real pictures. One without a picture shows its name alone. */
 internal fun LazyGridScope.productPictures(
     products: List<BrandProductSummary>,
     width: Dp,

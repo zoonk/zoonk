@@ -13,7 +13,6 @@ const LAST = "Sent. You’ll know when it’s paid.";
 const player = (page: Page) => page.getByRole("main", { name: "Lesson content" });
 const line = (page: Page) => page.locator("[data-line-field]");
 
-/** Three pictures of a screen, each unlike the others. */
 async function takePictures(page: Page) {
   const pictures: { buffer: Buffer; mimeType: string; name: string }[] = [];
 
@@ -31,7 +30,6 @@ async function takePictures(page: Page) {
 
 type Fixtures = Pick<PlaywrightTestArgs, "context" | "page"> & { visitSite: VisitSite };
 
-/** A company's new lesson, written up to its last button and not published. Answers where its site is. */
 async function writeLesson({ context, page, visitSite }: Fixtures): Promise<string> {
   const [account, { organization }] = await Promise.all([siteAccount(), brandSiteFixture()]);
   const host = `${organization.slug}.zoonk.app`;
@@ -127,7 +125,6 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
 
   await visitor.close();
 
-  // Thrown away, what someone wrote after stays gone.
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^1\. /u }).click();
   await line(page).click();

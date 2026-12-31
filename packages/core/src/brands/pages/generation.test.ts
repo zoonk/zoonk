@@ -30,7 +30,6 @@ vi.mock("../../staff/staff-write-approval", () => ({
 
 type Found = Parameters<typeof saveFoundCompany>[0];
 
-/** A website staff asked for before its company did, as we read it. */
 async function page(): Promise<Found> {
   const domain = `fern${randomUUID()}.com`;
   const request = await requestBrandPage({ locale: "en", website: domain });

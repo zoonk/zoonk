@@ -14,7 +14,6 @@ import { QrCode } from "@zoonk/ui/components/qr-code";
 import { useExtracted } from "next-intl";
 import { CopyLink } from "./copy-link";
 
-/** Where a lesson is, to hand to someone at once: its address to paste and its code to scan. */
 export function LessonLinkDrawer({
   address,
   onClose,
@@ -22,7 +21,6 @@ export function LessonLinkDrawer({
 }: {
   address: string;
   onClose: () => void;
-  /** On the company's page, such as `/lessons/send-an-invoice`. */
   path: string;
 }) {
   const t = useExtracted();
@@ -54,7 +52,6 @@ export function LessonLinkDrawer({
   );
 }
 
-/** The same, once a new lesson is on the page. */
 export function PublishedDrawer(place: { address: string; path: string }) {
   const router = useRouter();
   const pathname = usePathname();

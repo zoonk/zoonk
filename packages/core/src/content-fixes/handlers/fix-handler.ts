@@ -35,7 +35,6 @@ export const planRootsSchema = z.object({
 export type PlanRoots = z.infer<typeof planRootsSchema>;
 
 export type FixContext = {
-  /** The real pictures it takes, copied where its readers can open them. */
   copies: AttachedCopies;
   /** Who approved it, whom the work it leads to is owed to. Absent while an undo is prepared. */
   deciderId?: string;

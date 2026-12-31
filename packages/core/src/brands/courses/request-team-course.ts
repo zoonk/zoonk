@@ -18,7 +18,6 @@ const askSchema = z.union([
   z.strictObject({
     /** The language to write in; one the company doesn't offer gets its main one. */
     language: z.string(),
-    /** What people will be able to do. */
     words: z.string().trim().min(1).max(MAX_COURSE_WORDS),
   }),
 ]);

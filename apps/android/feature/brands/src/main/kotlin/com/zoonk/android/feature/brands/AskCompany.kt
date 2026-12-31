@@ -50,7 +50,6 @@ internal class AskCompanyViewModel(
     private val brandSlug: String,
     private val brands: BrandsStore,
 ) : ViewModel() {
-    /** What was sent last, and whether it went through. */
     data class Said(
         val words: String,
         val isSent: Boolean,
@@ -63,7 +62,6 @@ internal class AskCompanyViewModel(
     var isSending by mutableStateOf(false)
         private set
 
-    /** What came of sending [words], until they change. */
     fun saidOf(words: String): Said? = said.value?.takeIf { it.words == words }
 
     fun send(
@@ -93,7 +91,6 @@ internal fun rememberAskCompany(
     viewModel(key = "ask-$brandSlug") { AskCompanyViewModel(brandSlug, app.brands) }
         .also { VisitOf(it.visit) }
 
-/** The last thing on a company's page: what they still want, in their own words. */
 @Composable
 internal fun AskCompany(
     company: String,
@@ -105,7 +102,6 @@ internal fun AskCompany(
     }
 }
 
-/** On the page of a company nobody claimed, what someone wants opens Zoonk's own start with their words in it. */
 @Composable
 internal fun StartOnZoonk(navigator: AppNavigator) {
     val words = rememberTextFieldState()
@@ -170,7 +166,6 @@ internal fun StartPlanButton(
     Text(stringResource(R.string.goal_box_submit))
 }
 
-/** Who what's typed on a brand's page goes to: the company that runs it, or Zoonk while nobody does. */
 @Composable
 internal fun WantedAction(
     brand: BrandProfile,

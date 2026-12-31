@@ -122,7 +122,6 @@ export function useTileDrag() {
   return { isDragging: drag?.isDragging ?? false, listeners: Object.fromEntries(listeners) };
 }
 
-/** A row that's moved by something in it, which reads how from the context. */
 function HeldRow({
   children,
   className,
@@ -146,7 +145,6 @@ function TileRow(props: React.ComponentProps<typeof SortableRow>) {
 const LIFTED_ROW_CLASS =
   "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md";
 
-/** A row with controls of its own, which moves by the `SortableGrip` it holds. */
 function GripRow(props: React.ComponentProps<typeof SortableRow>) {
   return <HeldRow {...props} className={props.drag?.isDragging && LIFTED_ROW_CLASS} />;
 }

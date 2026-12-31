@@ -50,7 +50,6 @@ import com.zoonk.api.models.BrandProductSummary
 import com.zoonk.api.models.BrandProfile
 import kotlinx.coroutines.launch
 
-/** Main's page of one brand: who it is, then its lessons, products, jobs and people, all always there. */
 @Composable
 fun BrandScreen(
     route: AppRoute.Brand,
@@ -150,7 +149,6 @@ internal fun BrandProfileScreen(
     }
 }
 
-/** A company that teaches nothing yet: its own website is the way on. */
 @Composable
 private fun VisitSite(domain: String) {
     val context = LocalContext.current

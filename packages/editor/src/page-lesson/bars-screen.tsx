@@ -20,7 +20,6 @@ import { type Tell } from "./use-problems";
 
 const MAX_VALUE = 20;
 
-/** The bars as they're drawn, each with its own name and number to type. */
 export function BarsScreen({
   language,
   onChange,

@@ -30,7 +30,6 @@ export type DraftProblem = {
     | "tooManyScreens"
     | "tooManyWithoutPicture"
     | "wrongKind";
-  /** Within the screen, or of the lesson itself, such as `action.url`. */
   field: string;
   /** Null for what the lesson itself lacks. */
   screenId: string | null;
@@ -131,7 +130,6 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
   }
 }
 
-/** Where the screen stands among the others, and whether this kind of lesson has one. */
 function placeProblems({ kind, screens }: LessonDraft, index: number): Found[] {
   const type = screens[index]?.type;
   const isOnlyWhy = type === "bars" || type === "compare" || type === "try";

@@ -15,7 +15,6 @@ async function findLinks(organizationId: string): Promise<void> {
   }
 }
 
-/** The accounts on social networks that brands' own websites link to. */
 export async function findOwedLinks() {
   const brands = await listBrandsOwedLinksStep();
 

@@ -73,7 +73,6 @@ export async function findPageLesson(
       title: lesson.title,
     }),
     id: lesson.id,
-    /** From 1. */
     place: ids.indexOf(lessonId) + 1,
     skillIds: lesson.skills.map(({ skillId }) => skillId),
     steps: lesson.steps,

@@ -10,7 +10,6 @@ import { readScreenTexts } from "../changes/_utils/screen-lines";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { type CompanyCourse, type LessonCover } from "./company-course";
 
-/** A picture and a line, looked at and read. */
 const SECONDS_PER_SCREEN = 12;
 const SECONDS_PER_MINUTE = 60;
 
@@ -48,7 +47,6 @@ type Screen = {
   mediaAsset: { height: number | null; kind: string; url: string; width: number | null } | null;
 };
 
-/** The first screen that shows the product, as it shows it. */
 function findCover(screens: readonly Screen[]): LessonCover | null {
   const [cover] = screens.flatMap(({ content, mediaAsset }) => {
     if (mediaAsset?.kind !== "image") {
@@ -65,7 +63,6 @@ function findCover(screens: readonly Screen[]): LessonCover | null {
 const countMinutes = (screens: readonly Screen[]) =>
   Math.max(1, Math.round((screens.length * SECONDS_PER_SCREEN) / SECONDS_PER_MINUTE));
 
-/** Courses in every language they're in, each with where its original stands. */
 async function readVersions({
   organizationId,
   which,
@@ -130,7 +127,6 @@ async function readVersions({
 
 type Version = Awaited<ReturnType<typeof readVersions>>[number];
 
-/** The one in the reader's language, or the original, or any the page still has. */
 function pickVersion({
   language,
   offered,
@@ -201,7 +197,6 @@ async function readPlaced({
 
 type Page = { language: string; organizationId: string };
 
-/** What a company teaches about its products. */
 export async function listCompanyCourses(page: Page): Promise<CompanyCourse[]> {
   "use cache";
   cacheLife("catalog");
@@ -211,7 +206,6 @@ export async function listCompanyCourses(page: Page): Promise<CompanyCourse[]> {
   return placed.map(({ placeId: _placeId, ...course }) => course);
 }
 
-/** The same for its team, with what it took off its page. */
 export async function listPlacedCourses(
   page: Page,
 ): Promise<{ hidden: PlacedCourse[]; listed: PlacedCourse[] }> {

@@ -9,10 +9,8 @@ import { readPicture } from "./read-picture";
 
 export type PictureProblem = Exclude<AttachAnswer["status"], "added">;
 
-/** A picture on its way: this device shows it before our storage has it. */
 export type SentPicture = { preview: DraftPicture | null; problem: PictureProblem | null };
 
-/** What someone picked for one place, read and cut on this device. */
 export type Picked = { clip: CutClip["clip"] | null; file: File };
 
 /**
@@ -23,7 +21,6 @@ export function usePictures({
   onAdded,
   saved,
 }: {
-  /** Puts the picture where it was picked for, unless that's gone by now. */
   onAdded: (place: string, pictureId: string) => void;
   saved: readonly DraftPicture[];
 }) {
@@ -68,7 +65,6 @@ export function usePictures({
 
     const { data } = await safeAsync(() => attach({ clip, id: preview.id, still: read.file }));
 
-    // Another one was picked for the same place meanwhile.
     if (picked.current.get(place)?.file !== file) {
       return;
     }
@@ -95,7 +91,6 @@ export function usePictures({
           ? new Map([...current, ...news.map((row) => [row.id, row] as const)])
           : current;
       }),
-    /** What a place shows: what's on its way there, or the picture the draft names. */
     at: (place: string, pictureId: string | null) => {
       const now = sent.get(place);
 

@@ -15,7 +15,6 @@ import { type Tell } from "./use-problems";
 
 const MIN_GUESSES = 2;
 
-/** A surprising question to open with: its answers, the right one marked. */
 export function TryScreen({
   language,
   onChange,

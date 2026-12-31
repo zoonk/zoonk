@@ -15,7 +15,6 @@ import { useExtracted } from "next-intl";
 import { ChangeMenu, MoveItems } from "../courses/change-menu";
 import { listMoves } from "./list-moves";
 
-/** What someone picks from over a long page, in its order, each with how many lessons are on it. */
 export function TopicRows({
   countOn,
   label,

@@ -7,7 +7,6 @@ import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { useMemo } from "react";
 import { useChangeActions } from "../dashboard-context";
 
-/** What the maker asks of this app's server. */
 export function useMakerActions() {
   const changes = useChangeActions();
 

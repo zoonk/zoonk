@@ -126,7 +126,6 @@ export function AskedPictures({ pictures }: { pictures: Asked }) {
   const [picked, setPicked] = useState<ById<Picked>>({});
   const [problems, setProblems] = useState<ById<Problem>>({});
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
-  /** A video waiting for someone to pick its moment. */
   const [video, setVideo] = useState<{ file: File; id: string } | null>(null);
   const [sending, startTransition] = useTransition();
 

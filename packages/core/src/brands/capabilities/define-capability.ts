@@ -20,7 +20,6 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   destructive?: boolean;
   /** `propose` stores something for a person to approve. Nothing here changes what people see. */
   effect: "propose" | "read";
-  /** The inputs an AI's app can fill with a file of the chat. */
   fileInputs?: readonly string[];
   input: Input;
   name: string;
@@ -31,7 +30,6 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   method?: "GET" | "POST";
   /** Its address after `/v1/companies/{company}`; `{name}` is an input. */
   path: string;
-  /** Reads an address someone else runs. */
   reachesOut?: boolean;
   role: BrandRole;
   run: (

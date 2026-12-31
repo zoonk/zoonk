@@ -18,7 +18,6 @@ import { useReadableFiles } from "../sources/use-readable-files";
 import { useCourseMaterial } from "./use-course-material";
 import { useWriteCourse } from "./use-write-course";
 
-/** What people on the team will be able to do, for our AI to write them a course. */
 export function CourseBox() {
   const t = useExtracted();
   const language = useAppLocale();

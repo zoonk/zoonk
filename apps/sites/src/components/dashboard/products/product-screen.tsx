@@ -23,7 +23,6 @@ function clean({ line, name }: Words): Words {
   return { line: line?.trim() || null, name: name.trim() };
 }
 
-/** A product's picture and name, and what the company's page says of it in one language. */
 export function ProductScreen({ saved }: { saved: TeamProduct }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();

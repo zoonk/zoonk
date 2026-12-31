@@ -40,10 +40,6 @@ import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.showing
 import com.zoonk.android.ui.theme.animationsOff
 
-/**
- * A picture moving over its still, silent and in a loop. It holds still for whoever asked their phone for less motion until
- * they play it, and the still stays when it can't play.
- */
 @Composable
 internal fun ProductClip(
     url: String,

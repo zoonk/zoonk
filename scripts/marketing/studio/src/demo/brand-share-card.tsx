@@ -15,7 +15,6 @@ function Phone({ className, screen }: { className: string; screen: string }) {
   );
 }
 
-/** What a shared link to the companies' site shows: its headline beside two lessons. */
 export function BrandShareCard() {
   const t = useExtracted("brandDemo");
 

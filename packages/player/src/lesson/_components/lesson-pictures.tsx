@@ -201,7 +201,6 @@ function PictureFrame({ children, className }: { children: React.ReactNode; clas
   );
 }
 
-/** What a screen says about its picture, for one that shows a product being used. */
 function getProductParts(step: PlayableLibraryStep) {
   if (step.kind !== "explanation") {
     return {};

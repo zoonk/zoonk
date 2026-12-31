@@ -9,7 +9,6 @@ import { contentStep, explanationStep, inlineImage } from "../preview/preview-st
 const image = { alt: "The call, with Help under it", prompt: "The call" };
 const shown = { image: inlineImage({ alt: image.alt }) };
 
-/** A picture whose file isn't one. */
 const gone = (alt: string) => ({ ...inlineImage({ alt }), url: "data:image/png;base64,AAAA" });
 
 const guessStep = contentStep("hook", {

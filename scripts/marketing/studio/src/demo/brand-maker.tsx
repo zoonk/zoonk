@@ -77,13 +77,7 @@ function toDraft({ screens, title }: CompanyLessonStory, language: string): Less
 
 type Reached = { people: number };
 
-type MakerProps = {
-  /** The screen it's open on, from the first. */
-  at: number;
-  /** How many people got to each screen, for a lesson that's live. */
-  reached?: readonly Reached[];
-  story: CompanyLessonStory;
-};
+type MakerProps = { at: number; reached?: readonly Reached[]; story: CompanyLessonStory };
 
 function toNumbers(reached: readonly Reached[]): DraftNumbers {
   return {
@@ -142,12 +136,10 @@ function MakerPage({ company, ...props }: MakerProps & { company: StandIn }) {
 
 const RINGED_ROW = 1;
 
-/** The booking app's lesson being made, its ring on the row to press. */
 export function MakerScreen() {
   return <MakerPage at={RINGED_ROW} company="booking" story={useRemindersLesson()} />;
 }
 
-/** The roastery's lesson as its video became one. */
 export function DraftScreenPage() {
   return <MakerPage at={RINGED_ROW} company="roastery" story={useIcedCoffeeLesson()} />;
 }
@@ -162,7 +154,6 @@ const REACHED = [
 
 const WHERE_THEY_STOP = 2;
 
-/** The same lesson once it's live, with how many people got to each picture. */
 export function NumbersScreen() {
   return (
     <MakerPage
@@ -176,7 +167,6 @@ export function NumbersScreen() {
 
 const ADDRESS = "yourroastery.zoonk.app/lessons/iced";
 
-/** What a new lesson hands its company: its code to print and its address. */
 export function PublishedScreen() {
   const t = useExtracted("brandDemo");
 

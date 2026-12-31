@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { type LessonDraft, lessonDraftSchema } from "../draft-contract";
 
-/** A draft by its own id, or by the lesson it changes. */
 export async function findDraft(
   { id, organizationId }: { id: string; organizationId: string },
   client: TransactionClient = db,

@@ -1,7 +1,6 @@
 import SwiftUI
 
 extension LessonChart {
-  /// One value for each thing compared, none under zero, which a row's name and its number say whole.
   var isPlain: Bool {
     chart == .bar && series.count == 1 && series[0].values.allSatisfy { $0 >= 0 }
   }

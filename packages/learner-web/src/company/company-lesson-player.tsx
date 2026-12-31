@@ -39,7 +39,6 @@ type CompanyLessonPlayerProps = {
   company: { name: string; slug: string };
   /** The page is live, so what happens in the lesson counts for the company. */
   counts: boolean;
-  /** Where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
   home: string;
   lesson: PlayableLibraryLesson;
   next: NextCompanyLesson | null;
@@ -90,7 +89,6 @@ function NextLink({
   );
 }
 
-/** Follows someone through the lesson: what it counts for the company, and the check their device keeps. */
 function FollowVisit({
   lesson: { id, steps },
   nextCover,
@@ -155,7 +153,6 @@ function FollowVisit({
   );
 }
 
-/** The end of a lesson whose last screen has no button into the product. */
 function LessonEnd({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <>

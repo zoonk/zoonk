@@ -7,7 +7,6 @@ const recordingFramesSchema = z.strictObject({
     .array(z.strictObject({ jpeg: z.base64().min(1), second: z.number().int().nonnegative() }))
     .min(1)
     .max(RECORDING_LIMITS.frames),
-  /** How long the recording is. */
   seconds: z.number().positive().max(RECORDING_LIMITS.seconds),
 });
 
@@ -19,7 +18,6 @@ export function packFrames(recording: RecordingFrames): Blob {
   return new Blob([JSON.stringify(recording)], { type: FRAMES_CONTENT_TYPE });
 }
 
-/** Null for a file that isn't one. */
 export function unpackFrames(bytes: Uint8Array): RecordingFrames | null {
   const text = new TextDecoder().decode(bytes);
 

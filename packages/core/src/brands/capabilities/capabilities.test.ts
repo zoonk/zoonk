@@ -118,7 +118,6 @@ async function scene(): Promise<Scene> {
       .returning(),
   );
 
-  // Waiting with it: that question is the same as another one.
   await db
     .insert(tables.contentFixes)
     .values({

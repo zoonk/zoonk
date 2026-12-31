@@ -1,6 +1,5 @@
 import { createErrorResponse, httpStatus } from "./api-errors";
 
-/** Answered wherever a company's plan starts, until the person accepts what the company sees. */
 export function companyConsentNeeded(brandSlug: string) {
   return createErrorResponse({
     code: "CONSENT_NEEDED",

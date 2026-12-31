@@ -11,7 +11,6 @@ function getImage(step: PlayableLibraryLesson["steps"][number]): string | undefi
   return url?.startsWith("https:") ? url : undefined;
 }
 
-/** The lesson as search engines read it: how to do one thing, step by step, or why it's worth it. */
 export function getLessonJsonLd({
   company,
   course: { kind, language, minutes },

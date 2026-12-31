@@ -9,7 +9,6 @@ const HOURS = ["9:00", "10:30", "11:15", "13:00", "14:30", "16:00", "18:15", "19
 const TAKEN = new Set(["10:30", "13:00", "16:00"]);
 const HOUR = { gap: 12, height: 56, top: 184, width: 108 };
 
-/** What a client sees: the free hours of the day they picked. */
 export function useHours(): ProductPictureFile {
   const t = useExtracted("brandDemo");
   const days = ["12", "13", "14", "15", "16"];

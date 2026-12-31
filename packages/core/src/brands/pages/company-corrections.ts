@@ -4,7 +4,6 @@ import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type CompanyCorrections } from "./corrections-contract";
 
-/** Their own words about the company go on its page, over what its website says. */
 async function keepLine(
   tx: TransactionClient,
   { line, organizationId }: { line: string; organizationId: string },

@@ -52,7 +52,6 @@ function toStep(
   };
 }
 
-/** A draft as the player shows it, without anything being live. */
 export function toPlayableLesson({
   draft,
   id,

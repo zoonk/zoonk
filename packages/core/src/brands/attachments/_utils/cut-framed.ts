@@ -17,7 +17,6 @@ const framedSchema = z.looseObject({
 
 type Framed = z.infer<typeof framedSchema>;
 
-/** The screens inside a change, wherever its kind keeps them, each replaced by what `cut` makes of it. */
 async function mapFramed(
   value: unknown,
   cut: (screen: Framed) => Promise<object>,
@@ -57,7 +56,6 @@ async function findSent(id: string, organizationId: string) {
 
 type Sender = Pick<BrandActor, "organizationId" | "userId">;
 
-/** The screen with only the part of its picture it shows. */
 async function cutScreen(
   actor: Sender,
   { screen, sent }: { screen: Framed; sent: BrandAttachment },

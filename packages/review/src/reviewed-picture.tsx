@@ -4,7 +4,6 @@ import { WHOLE_PICTURE, placePicture, placeRing } from "@zoonk/player/lesson/_ut
 /** The most of a screen one takes, so a phone's tall picture is read whole; less where many are read together. */
 const HEIGHT = "var(--review-picture,28rem)";
 
-/** A lesson's picture as its visitors see it: the part of it, and what they press. */
 function Shown({
   children,
   picture: { frame, height, ring, width },

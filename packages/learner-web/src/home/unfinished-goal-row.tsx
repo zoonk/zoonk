@@ -17,7 +17,6 @@ import { DRAFT_PARAM } from "../onboarding/start-params";
 
 export type UnfinishedGoal = { draftId: string; prompt: string };
 
-/** A goal someone typed and left before it was set up, which goes on in the goal box. */
 export function UnfinishedGoalRow({
   goal: { draftId, prompt },
   leads,

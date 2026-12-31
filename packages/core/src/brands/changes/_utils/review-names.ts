@@ -11,7 +11,6 @@ import { readScreenTexts } from "./screen-lines";
 /** Read by the team, so its files are at an address only they can open. */
 export type ReviewPicture = {
   alt: string | null;
-  /** The same picture moving. */
   clipUrl: string | null;
   height: number | null;
   url: string;
@@ -25,7 +24,6 @@ export type ReviewNames = {
   drawn?: ReadonlyMap<string, ReviewPicture>;
   /** The lesson a practice question is about, by the question's id. */
   lessons: ReadonlyMap<string, string>;
-  /** The chapters, lessons and screens on the company's page, which are shown as its visitors see them. */
   onPage: ReadonlySet<string>;
   /** What a practice question asks, for a change that only names it. */
   questions: ReadonlyMap<string, unknown>;
@@ -40,7 +38,6 @@ function readQuestionText(content: unknown): string | null {
   return typeof asked === "string" ? asked : (readScreenTexts(content)[0] ?? null);
 }
 
-/** The topics of the company's page, each by a name it has. */
 async function loadTopicNames({
   ids,
   organizationId,
@@ -69,7 +66,6 @@ function toTeamPicture(picture: ReviewPicture): ReviewPicture {
   };
 }
 
-/** Pictures by id: the ones lessons show, and the company's own that no lesson shows yet. */
 async function loadPictures({
   ids,
   organizationId,
@@ -100,7 +96,6 @@ async function loadPictures({
   ]);
 }
 
-/** The changed chapters, lessons and screens that are on the company's page, by id. */
 async function findOnPage({
   ids,
   organizationId,

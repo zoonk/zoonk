@@ -7,9 +7,7 @@ import { findCompanyCourse, listCompanyCourses } from "./company-courses";
 import { type CompanyLesson, type NextCompanyLesson } from "./contract";
 
 export type PageLesson = Omit<CompanyLesson, "brand"> & {
-  /** What the next lesson opens on, for a screen that gets it ready. */
   nextCover: LessonCover | null;
-  /** The course's address in each language of the page. */
   slugs: Record<string, string>;
 };
 

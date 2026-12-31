@@ -84,7 +84,6 @@ async function Lesson({ params }: { params: LessonParams }) {
   );
 }
 
-/** A company's lesson on its own site. Its team opens it the same way before the page is live. */
 export function VisitedLesson({ params }: { params: LessonParams }) {
   return (
     <Suspense fallback={<CompanyLessonSkeleton />}>

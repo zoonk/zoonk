@@ -4,7 +4,6 @@ import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PROFILE_CARD_LINK_CLASS } from "./course-card";
 
-/** What a company makes, each by its picture, its name and what it's for. None has a mark while none has a picture. */
 export function ProductRows({
   home,
   products,

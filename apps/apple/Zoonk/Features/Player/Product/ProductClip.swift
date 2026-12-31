@@ -1,13 +1,10 @@
 import AVFoundation
 import SwiftUI
 
-/// A picture moving: it plays over its still, silent and in a loop, and holds still for whoever asked
-/// their device for less motion or no autoplay, until they press Play.
 struct ProductClip: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
   @State private var loop = ClipLoop()
-  /// What the person pressed; nil until they do.
   @State private var wantsMotion: Bool?
 
   let url: URL

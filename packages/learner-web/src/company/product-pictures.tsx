@@ -6,7 +6,6 @@ import { PROFILE_CARD_LINK_CLASS } from "./course-card";
 const NAME_CLASS =
   "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
 
-/** What a company makes, by its real pictures. One without a picture shows its name alone. */
 export function ProductPictures({
   home,
   products,

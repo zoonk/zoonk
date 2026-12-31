@@ -7,7 +7,6 @@ export type SeatEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
 
 export type SeatPicture = { base64: string; mediaType: string };
 
-/** What a question holds, in order: words, and the pictures between them. */
 export type SeatPart = SeatPicture | string;
 
 export function isPicture(part: SeatPart): part is SeatPicture {

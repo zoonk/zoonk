@@ -23,12 +23,10 @@ function siteLearner({ organizationId, userId }: SiteLearner) {
   } satisfies LearnerSession;
 }
 
-/** Signs the learner in on a company's own site. */
 export function mockSiteSession(learner: SiteLearner): void {
   vi.mocked(getLearnerSession).mockResolvedValue(siteLearner(learner));
 }
 
-/** The same for what asks who is logged in there, whatever they agreed to. */
 export function mockSiteAccount(learner: SiteLearner): void {
   vi.mocked(getSiteAccount).mockResolvedValue(
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What reads the site's account needs only who and where.

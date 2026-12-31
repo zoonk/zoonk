@@ -134,7 +134,6 @@ export function isPrivateFileUrl(url: string): boolean {
 /** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
 const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
 
-/** Keys whose values are pictures with their size, stored at `url`. */
 const FILE_KEYS = new Set(["clip", "cover", "image"]);
 
 function rewriteFileObject(

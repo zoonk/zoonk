@@ -1,5 +1,3 @@
-/* What only the companies' site has: its wordmark, the two price cards and the guide. */
-
 .brands-home {
   @apply hit-area;
   position: relative;

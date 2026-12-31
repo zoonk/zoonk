@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// A lesson on a company's page: a press plays it, or lists the few that go in order.
 struct CompanyLessonCard: View {
   enum Size {
-    /// The page's first: its product large, the one thing someone sees before reading.
     case lead
     case row
-    /// In a grid, on a screen with room for one.
     case tile
   }
 
@@ -17,7 +14,6 @@ struct CompanyLessonCard: View {
   let course: CompanyCourse
   let brandSlug: String
   var size = Size.row
-  /// Its product, where the list around it doesn't say.
   var group: String?
 
   private var first: CompanyLessonPlace {
@@ -37,7 +33,6 @@ struct CompanyLessonCard: View {
           card.contentShape(.rect)
         }
         .buttonStyle(.plain)
-        // Its lesson is there before the press.
         .task { await store.lesson(at: first).prepare() }
       }
     }

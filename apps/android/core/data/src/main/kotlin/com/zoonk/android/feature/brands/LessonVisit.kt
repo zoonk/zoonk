@@ -13,7 +13,6 @@ import kotlin.time.Duration.Companion.seconds
  * nothing on screen waits for it or hears that it failed.
  */
 class LessonVisit(
-    /** Times the pause on a screen. */
     private val scope: CoroutineScope,
     private val send: (LessonVisitInput) -> Unit,
 ) {
@@ -55,7 +54,6 @@ class LessonVisit(
         tell(LessonVisitInput(wentOn = true))
     }
 
-    /** Sends the screens they passed since the last call, as they stop on one or leave. */
     fun leave() {
         if (isOpened && waiting.isNotEmpty()) tell(LessonVisitInput())
     }

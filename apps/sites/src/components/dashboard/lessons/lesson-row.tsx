@@ -4,7 +4,6 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted, useFormatter } from "next-intl";
 import { LessonCover } from "./lesson-cover";
 
-/** How far people got: the ones who went to the product, over the ones who finished, over all. */
 function LessonMeter({
   counts: { finished, opened, wentOn },
 }: {
@@ -22,7 +21,6 @@ function LessonMeter({
   );
 }
 
-/** A lesson with its picture and how far people get in it, or that nobody sees it yet. */
 export function LessonRow({
   row: { counts, cover, id, isEdited, language, title },
 }: {
@@ -72,7 +70,6 @@ export function LessonRow({
   );
 }
 
-/** What the parts of every bar are, where any lesson has one. The number over it counts all of it. */
 export function LessonLegend() {
   const t = useExtracted();
 

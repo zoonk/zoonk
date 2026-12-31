@@ -27,12 +27,10 @@ const toStorageKey = (id: string) => `page-lesson:${id}`;
 
 export type KeptDraft = z.infer<typeof keptSchema>;
 
-/** What this device wrote and couldn't send, after a refresh or a day later. */
 export function readKept(id: string): KeptDraft | null {
   return keptSchema.safeParse(deviceStorage.getJson(toStorageKey(id))).data ?? null;
 }
 
-/** For a draft that's thrown away, whose last words may not have been sent. */
 export function forgetKept(id: string): void {
   deviceStorage.remove(toStorageKey(id));
 }
@@ -89,10 +87,6 @@ export function useSavedDraft({
     kept.current = null;
   }
 
-  /**
-   * Sends what's new, and again while someone goes on writing. Answers what's saved then, or null
-   * once it can't be.
-   */
   async function send(isAsking = false): Promise<LessonDraft | null> {
     const { draft: sent, was } = latest.current;
 
@@ -200,7 +194,6 @@ export function useSavedDraft({
     editScreen,
     flush,
     problem,
-    /** What a colleague wrote in the place this path names, and what forgets it. */
     theirsAt: (...path: string[]) => {
       const found = theirs.find((one) => isAt(one, path));
 

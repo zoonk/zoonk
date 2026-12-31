@@ -8,7 +8,6 @@ import { hasDraftRoom } from "./_utils/draft-room";
 import { findDraft } from "./_utils/find-draft";
 import { startLessonDraftSchema } from "./draft-contract";
 
-/** Saves a new lesson for the team to go on with, on any of their devices. Nobody else sees it. */
 export async function startLessonDraft({
   input,
   organizationId: asked,

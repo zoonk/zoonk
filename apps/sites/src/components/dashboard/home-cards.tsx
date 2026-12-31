@@ -37,7 +37,6 @@ function useCardWords(): Record<HomeCard, { href: string; title: string }> {
   };
 }
 
-/** What else the company can do, each drawn as it looks, until it does it or puts it away. */
 export function HomeCards({ cards: saved }: { cards: readonly HomeCard[] }) {
   const t = useExtracted();
   const words = useCardWords();

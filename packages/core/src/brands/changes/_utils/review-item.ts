@@ -55,10 +55,8 @@ export const FIELD_PARTS = [
 /** What a changed text is, for a screen to name in the reader's language. */
 export type ReviewPart = (typeof FIELD_PARTS)[number] | "drawing";
 
-/** A screen's picture as it's shown: the part of it, and what someone presses there. */
 export type ScreenPicture = ReviewPicture & { frame: PictureArea | null; ring: PictureArea | null };
 
-/** What a screen draws under its words instead of a picture. */
 export type ScreenFigure = { chart: ChartVisual | null; compare: Compare | null };
 
 /** What one lesson's screens say, with its map of ideas. */
@@ -81,7 +79,6 @@ export type ReviewItem =
         | "topics";
     }
   | {
-      /** The screen's own button and where it goes, before and after. */
       button: { after: ProductAction | null; before: ProductAction | null };
       change: "added" | "changed" | "removed";
       /** What it has beside its own words, when that changes. */
@@ -90,17 +87,13 @@ export type ReviewItem =
         before: string | null;
         part: "alt" | "drawing" | "highlight" | "source";
       }[];
-      /** Its bars or the ways it compares, drawn as people see them. */
       figure: { after: ScreenFigure | null; before: ScreenFigure | null };
       /** Something changes that no line or picture shows, such as how an activity works. */
       hasUnseen: boolean;
-      /** On the company's page, where bars are drawn plain. */
       isPage: boolean;
-      /** Its picture is the product's own, so its line reads under it. */
       isProduct: boolean;
       kind: "screen";
       lines: ReviewLine[];
-      /** What each option shows, by its place among the options. */
       optionPictures: {
         after: ReviewPicture | null;
         before: ReviewPicture | null;

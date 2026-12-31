@@ -28,13 +28,11 @@ type Example = {
   title: string;
 };
 
-/** New words for a lesson's first screen, whichever kind it is. */
 const REWORDED: Partial<Record<string, object>> = {
   explanation: { text: "Rosa gets **this**." },
   hook: { reveal: "31 days, against 9." },
 };
 
-/** A company that pays nothing, whose page anyone can open, and an admin of it. */
 async function company() {
   const site = await brandSiteFixture({ site: { state: "ready" } });
   const organizationId = site.organization.id;
@@ -44,7 +42,6 @@ async function company() {
 
 type Company = Awaited<ReturnType<typeof company>>;
 
-/** The guide's own example as an AI sends it, with a real picture on every screen that has one. */
 async function lessonOf({ organizationId, productId, user }: Company, example: Example) {
   const screens = example.lessons.flatMap((lesson) => lesson.screens);
   await logInCommandLine(user);
@@ -129,7 +126,6 @@ describe("a lesson for a company's page", () => {
       // Nobody starts it from zoonk.com's catalog.
       expect(course.isPublished).toBe(false);
 
-      // Named by the lesson, never by the first words on its screens.
       await expect(
         listBrandChanges({ organizationId: theirs.organizationId, show: "history" }),
       ).resolves.toMatchObject({
@@ -235,7 +231,6 @@ describe("a lesson for a company's page", () => {
       { title: "Em português" },
     ]);
 
-    // One taken back leaves room for another in its language.
     await signInAs(theirs.user);
     await undoBrandChanges({ input: { batchId }, organizationId });
 

@@ -4,7 +4,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type PictureProblem } from "./use-pictures";
 
-/** Why a picture didn't get to us, with what to do about it. */
 export function PictureProblemNote({
   onAgain,
   problem,

@@ -11,17 +11,11 @@ const MAX_LINE = 140;
 const MAX_TITLE_WORDS = 10;
 const MAX_BUTTON_WORDS = 5;
 
-/** How many times larger or smaller than the control a box can be and still point at it. */
 const MAX_SIZE_RATIO = 3.5;
 
 type Box = readonly [x: number, y: number, width: number, height: number];
 
-export type ExpectedStep = {
-  /** What a lesson without it leaves someone wondering. */
-  name: string;
-  /** What to press, for a step whose picture has to mark it. */
-  press?: Box;
-};
+export type ExpectedStep = { name: string; press?: Box };
 
 export type Check = { passed: boolean; problem: string };
 
@@ -52,7 +46,6 @@ function isOnControl({
   );
 }
 
-/** What someone at the company would have to fix in every lesson, whatever it was made from. */
 export function checkLessonWords({
   button,
   screens,
@@ -82,7 +75,6 @@ export function checkLessonWords({
   ];
 }
 
-/** Whether a step's own screen marks its control. A step with no control to mark always passes. */
 export function checkPress(
   { name, press }: ExpectedStep,
   screens: readonly DraftedScreen[],

@@ -12,10 +12,8 @@ final class CompanyAsk {
     case sent
   }
 
-  /// What the field at the page's end holds.
   var words = ""
   let request = VisitRequest<Outcome>()
-  /// What the outcome is about: other words can be sent again.
   private var asked = ""
 
   func outcome(of words: String) -> Outcome? { asked == words ? request.outcome : nil }
@@ -34,7 +32,6 @@ final class CompanyAsk {
   }
 }
 
-/// `words` are the ones a field on the page already has.
 struct SendToCompany: View {
   @Environment(BrandsStore.self) private var store
 
@@ -86,8 +83,6 @@ struct SendToCompany: View {
   }
 }
 
-/// The last thing on a brand's page: what someone still wants, in their own words. A company that
-/// runs its page gets them; on the page of one nobody claimed they start a plan on Zoonk.
 struct AskSection: View {
   @FocusState private var isFocused: Bool
 
@@ -132,7 +127,6 @@ struct AskSection: View {
   }
 }
 
-/// On the page of a company nobody claimed, what someone wants starts a plan with their words.
 struct StartOnZoonk: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
@@ -159,7 +153,6 @@ enum BrandWords {
     "What do you want to do?", tableName: "Brands",
     comment: "Names a field for someone's own words on a brand's page.")
 
-  /// The tab with what a page teaches: a company makes lessons, and Zoonk writes courses.
   static func lessons(of brand: Brand) -> Text {
     brand.kind == .company
       ? Text("Lessons", tableName: "Brands") : Text("Courses", tableName: "Brands")

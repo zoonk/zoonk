@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** A ring that sits off its button sends whoever follows the lesson to the wrong place, as main's `picture-place.test.ts` checks. */
 class PictureAreaTest {
     @Test
     fun aRingStaysOnItsButtonWhateverPartOfThePictureShows() {

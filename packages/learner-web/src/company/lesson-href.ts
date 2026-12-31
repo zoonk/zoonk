@@ -12,7 +12,6 @@ export function getLessonHref({
   return place > 1 ? `${first}/${place}` : first;
 }
 
-/** What a card opens: a lesson at once, or the list of a few that go in order. */
 export function getCourseHref({
   course: { lessons, slug },
   home,
@@ -25,7 +24,6 @@ export function getCourseHref({
     : getLessonHref({ courseSlug: slug, home, place: 1 });
 }
 
-/** Zoonk's own course about the company's product, in the catalog. */
 export function getZoonkCourseHref({ home, slug }: { home: string; slug: string }): string {
   return `${home}/c/${slug}`;
 }

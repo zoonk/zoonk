@@ -4,12 +4,8 @@ import { type PageParts } from "@zoonk/core/brands/sites/site-content";
 import { CompanyName } from "@zoonk/learner-web/company/company-home-link";
 import { CompanyFront } from "../company-front";
 
-export type PreviewedPage = PageParts & {
-  /** Its own website, such as `acme.com`. */
-  website: string | null;
-};
+export type PreviewedPage = PageParts & { website: string | null };
 
-/** The company's page in small, with what's typed beside it. It's a picture: nothing in it can be pressed. */
 export function PagePreview({
   color,
   line,

@@ -50,7 +50,6 @@ export function loadTeamPages(input: Omit<AboutCourse, "productIds">): Promise<s
 const MAX_CULTURE_CHARACTERS = 20_000;
 const MAX_POSTING_CHARACTERS = 12_000;
 
-/** How the company works, and a job, which is done that way. */
 const WRITTEN_USES = [
   { kind: "culture", uses: ["culture"] },
   { kind: "opening", uses: ["culture", "product"] },

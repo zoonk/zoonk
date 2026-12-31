@@ -61,7 +61,6 @@ const CLIENTS = [
 
 const MOVED = "Mei Tanaka";
 
-/** The day as the app shows it once everyone answered. */
 function useDay(): ProductPictureFile {
   const t = useExtracted("brandDemo");
 
@@ -271,7 +270,6 @@ const REMINDERS_ROW = {
   y: ROWS_TOP + 2 * ROW_HEIGHT + EDGE,
 };
 
-/** The booking app's own screens, one picture each. */
 export function useBookingScreens() {
   return {
     day: useDay(),

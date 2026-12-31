@@ -216,7 +216,6 @@ class BrandsStore(
         }
     }
 
-    /** False when it didn't go through. */
     suspend fun ask(
         brandSlug: String,
         words: String,

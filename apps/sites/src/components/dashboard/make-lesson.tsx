@@ -5,7 +5,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-/** `problemId`: what people asked that the lesson answers. */
 export const toNewLesson = (problemId: string) =>
   `/dashboard/lessons/new?${new URLSearchParams({ problem: problemId })}`;
 

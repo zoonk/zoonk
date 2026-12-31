@@ -13,7 +13,6 @@ export function toPartArea(area: PictureArea, part: PictureArea): PictureArea {
   };
 }
 
-/** The part of a picture in its own pixels, for whoever cuts it out. */
 export function toPartPixels(
   part: PictureArea,
   { height, width }: { height: number; width: number },

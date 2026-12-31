@@ -7,7 +7,6 @@ import {
 import { BotIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The other way to a new lesson, for whoever already works with an AI. */
 export function OwnAIRow() {
   const t = useExtracted();
 

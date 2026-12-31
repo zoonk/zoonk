@@ -4,7 +4,6 @@ import { isSameContent, mergeContent } from "../courses/merge-content";
 import { mergeOrder } from "../courses/merge-order";
 import { type DraftScreen, type LessonDraft, lessonDraftSchema } from "./draft-contract";
 
-/** Words someone else wrote where this person wrote too. */
 export type TheirWords = {
   /** Starts with the screen's id, or with the name of what the lesson itself has. */
   path: string[];

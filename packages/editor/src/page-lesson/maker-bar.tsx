@@ -20,11 +20,9 @@ export function MakerBar({
   publishing,
 }: {
   canPublish: boolean;
-  /** False while a picture is still on its way. */
   canTry: boolean;
   isLeaving: boolean;
   isOffline: boolean;
-  /** Left out at the end. */
   onNext?: () => void;
   onPublish: () => void;
   onTry: () => void;

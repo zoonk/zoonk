@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Each way someone does this today with what it's good for and where it stops, and the company's
-/// last.
 struct WaysCompared: View {
   let compare: WaysToCompare
 

@@ -51,7 +51,6 @@ import com.zoonk.android.ui.theme.animationsOff
 import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.delay
 
-/** What a screen shows of its picture, and what someone presses on it to go on. */
 val ExplanationStepContent.pictureFrame: PictureArea
     get() =
         frame?.let { PictureArea(it.x.toFloat(), it.y.toFloat(), it.width.toFloat(), it.height.toFloat()) } ?: PictureArea.Whole
@@ -65,10 +64,6 @@ private val StepImage.ratio: Float
         return if (wide > 0 && tall > 0) wide.toFloat() / tall else PictureShape.Landscape.ratio
     }
 
-/**
- * Main's `ProductPicture`: a real picture of a product, the part of it that matters, still or moving, and the one thing to
- * press on it. Pressing it goes on, as it would in the product. It's as large as its room allows.
- */
 @Composable
 fun ProductPicture(
     image: StepImage,
@@ -100,7 +95,6 @@ internal fun ringName(text: String): String? = BOLD.find(text)?.groupValues?.get
 
 private val BOLD = Regex("\\*\\*([^*]+)\\*\\*")
 
-/** [place] is where it sits, as shares of the box around it. */
 @Composable
 private fun Ring(
     place: PictureArea,
@@ -166,7 +160,6 @@ private fun Modifier.ring(): Modifier {
     }
 }
 
-/** A rounded line [width] wide whose middle runs [outside] of the box. */
 private fun DrawScope.line(
     color: Color,
     width: Dp,

@@ -109,7 +109,6 @@ export const brandSites = pgTable(
 );
 export type BrandSite = typeof brandSites.$inferSelect;
 
-/** A company's page in one language. */
 export const brandPages = pgTable(
   "brand_pages",
   {
@@ -121,7 +120,6 @@ export const brandPages = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
-    /** Says what the company offers, from its website's own words until it writes its own. */
     line: text(),
     model: text(),
     organizationId: uuid("organization_id").notNull(),

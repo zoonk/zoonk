@@ -25,7 +25,6 @@ function readBox(file: Buffer, { end, start }: Omit<Box, "type">): Box | null {
       };
 }
 
-/** The boxes of an MP4, inside another or at the top of the file. */
 function listBoxes(file: Buffer, { end, start }: Omit<Box, "type">): Box[] {
   const boxes: Box[] = [];
   let box = readBox(file, { end, start });

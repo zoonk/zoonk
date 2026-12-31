@@ -12,7 +12,6 @@ export type { PersonLearning } from "./_utils/person-learning";
 
 export type BrandPersonDetail = {
   email: string;
-  /** What they finished on the company's page, the newest first. */
   finished: PageFinish[];
   /** They only follow the company, so it sees nothing they learn. */
   followsOnly: boolean;

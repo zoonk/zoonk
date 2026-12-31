@@ -25,12 +25,7 @@ export const areaSchema = z.object({
 /** Part of a picture, as shares of its width and height from its top left corner. */
 export type DraftedArea = z.infer<typeof areaSchema>;
 
-export type DraftedScreen = {
-  line: string;
-  press: DraftedArea | null;
-  /** What the picture shows, for someone who can't see it. */
-  shows: string;
-};
+export type DraftedScreen = { line: string; press: DraftedArea | null; shows: string };
 
 export type DraftedLesson<Screen> = { button: string; screens: Screen[]; title: string };
 
@@ -78,7 +73,6 @@ export function tidyHeading(text: string): string {
 
 const toShare = (value: number) => Math.min(1, Math.max(0, value));
 
-/** Inside the picture, or null for one that marks nothing. */
 export function tidyArea(area: DraftedArea | null): DraftedArea | null {
   if (!area || !Object.values(area).every((side) => Number.isFinite(side))) {
     return null;

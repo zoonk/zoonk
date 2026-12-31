@@ -1,6 +1,5 @@
 import { type Moves } from "../courses/change-menu";
 
-/** What moves one row of a list a place up or down, where there's a place to go. */
 export function listMoves({
   ids,
   index,

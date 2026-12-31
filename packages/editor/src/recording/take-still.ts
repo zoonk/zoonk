@@ -5,7 +5,7 @@ import { openVideo } from "./open-video";
 /** A frame can be asked for a moment past the last one a recording has. */
 const BEFORE_END = 0.1;
 
-/** One moment of a recording as a picture, at the size it was filmed. Null when it has none there. */
+/** Null when the recording has no picture at that moment. */
 export async function takeStill({ at, file }: { at: number; file: Blob }): Promise<File | null> {
   const { VideoSampleSink } = await import("mediabunny");
   using video = await openVideo(file);

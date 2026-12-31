@@ -127,7 +127,6 @@ function toSeatPart(part: UserPart): SeatPart | null {
   };
 }
 
-/** Null when it holds what no seat takes, such as a recording. */
 function toSeatParts(parts: readonly UserPart[]): SeatPart[] | null {
   const taken = parts.map((part) => toSeatPart(part));
   return taken.every((part) => part !== null) ? taken : null;

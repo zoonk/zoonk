@@ -84,7 +84,6 @@ export type OptionPictureRequest = {
   screenText: string;
 };
 
-/** A question or a guess, whose options may be pictures. */
 function readChoice({ content, kind }: StepWithContent) {
   if (kind === "check") {
     const { data } = safeParseStepContent("check", content);

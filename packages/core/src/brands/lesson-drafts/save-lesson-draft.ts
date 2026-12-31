@@ -18,17 +18,10 @@ import { type TheirWords, isSameDraft, mergeDraft } from "./merge-draft";
 export type SaveDraftAnswer =
   | BrandRefusal
   | { status: "invalid" | "subscriptionNeeded" }
-  | {
-      /** With what a colleague wrote meanwhile. */
-      draft: LessonDraft;
-      pictures: DraftPicture[];
-      status: "saved";
-      theirs: TheirWords[];
-    };
+  | { draft: LessonDraft; pictures: DraftPicture[]; status: "saved"; theirs: TheirWords[] };
 
 type Found = Pick<SavedDraft, "draft"> & { isNew: boolean; lessonId: string | null };
 
-/** The draft as it is, or a lesson on the page nobody is changing yet, which this starts. */
 async function findCurrent(
   tx: TransactionClient,
   place: { id: string; organizationId: string },

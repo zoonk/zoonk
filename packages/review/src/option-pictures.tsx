@@ -17,7 +17,6 @@ function OptionPicture({ note, picture, words }: OptionSide & { words: ReviewWor
 
 type OptionSide = { note: string | null; picture: NonNullable<Option["after"]> };
 
-/** What an option shows, with what it showed when either its picture or what that says changes. */
 export function OptionPictures({
   isNew,
   option: { after, before },

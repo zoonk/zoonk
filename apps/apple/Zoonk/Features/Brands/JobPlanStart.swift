@@ -19,7 +19,6 @@ final class JobPlanStart {
   }
 
   fileprivate(set) var stop: Stop?
-  /// The job whose company sees who prepares for it, which the person hasn't accepted yet.
   fileprivate var consent: Job?
   private(set) var isStarting = false
   @ObservationIgnored private var task: Task<Void, Never>?

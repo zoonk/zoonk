@@ -90,7 +90,6 @@ extension JobPay {
   }
 }
 
-/// Main's `Fact`: a quiet name over what it is.
 struct FactRow: View {
   let label: Text
   let value: Text

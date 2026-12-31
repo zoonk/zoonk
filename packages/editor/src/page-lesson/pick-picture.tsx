@@ -8,7 +8,6 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PICTURE_TYPES, listMedia } from "./read-picture";
 
-/** What a file input or a drop gave, said out loud when none of it is a picture. */
 export function useTakeFiles(onFiles: (files: File[]) => void) {
   const t = useExtracted();
 
@@ -35,7 +34,6 @@ export function fileInputProps(take: (files: Iterable<File> | null) => void) {
   };
 }
 
-/** A large place to put pictures: a press opens the camera roll or the files, and a drop lands on it. */
 export function PicturePlace({
   busy = false,
   children,
@@ -45,7 +43,6 @@ export function PicturePlace({
   title,
 }: {
   busy?: boolean;
-  /** Under its title. */
   children?: React.ReactNode;
   className?: string;
   multiple?: boolean;

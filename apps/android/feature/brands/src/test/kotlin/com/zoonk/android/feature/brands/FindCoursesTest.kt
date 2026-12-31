@@ -10,7 +10,6 @@ import java.util.Locale
 import java.util.UUID
 import com.zoonk.api.models.LanguageLevelTestResultResultNextLesson as CourseLesson
 
-/** What a company's page teaches, found in the words someone types, as main's `find-courses.test.ts` finds them. */
 class FindCoursesTest {
     private val lumen = BrandCourseProduct(id("Lumen"), "Lumen", "lumen")
     private val business = BrandTopic(id("business"), "Business")

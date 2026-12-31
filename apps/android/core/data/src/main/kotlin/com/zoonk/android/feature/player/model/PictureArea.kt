@@ -33,7 +33,6 @@ data class PictureArea(
         return copy(x = x + (width - shown) / 2, width = shown)
     }
 
-    /** This part's width over its height, in a picture of [pictureRatio]. */
     fun ratioIn(pictureRatio: Float): Float = pictureRatio * width / height
 
     companion object {

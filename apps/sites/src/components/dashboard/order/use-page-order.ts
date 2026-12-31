@@ -13,7 +13,6 @@ type Lessons = readonly PlacedCourse[];
 
 const toPlaces = (lessons: Lessons) => lessons.map(({ placeId }) => placeId);
 
-/** Each list of the page's lessons, changed. */
 function changeLists(order: PageOrder, change: (lessons: PlacedCourse[]) => PlacedCourse[]) {
   return {
     ...order,
@@ -25,7 +24,6 @@ function changeLists(order: PageOrder, change: (lessons: PlacedCourse[]) => Plac
   };
 }
 
-/** The page's lessons and topics, drawn as someone puts them before the server answers. */
 export function usePageOrder({
   language,
   pageId,
@@ -77,7 +75,6 @@ export function usePageOrder({
     });
   }
 
-  /** The lessons of one kind about one product trade places on their own. */
   function moveLessons(list: Lessons, ids: readonly string[]) {
     const moved = ids.flatMap((id) => list.find((lesson) => lesson.id === id) ?? []);
 

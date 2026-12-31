@@ -8,7 +8,6 @@ const toWebUrl = (url: string) => toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, ur
 const toClip = ({ clipUrl, durationMs }: { clipUrl: string | null; durationMs: number | null }) =>
   clipUrl && durationMs !== null ? { durationMs, url: toWebUrl(clipUrl) } : null;
 
-/** The company's own pictures with these ids: sent for a lesson, or on one that's live. */
 export async function readDraftPictures(
   { ids, organizationId }: { ids: readonly string[]; organizationId: string },
   client: TransactionClient = db,

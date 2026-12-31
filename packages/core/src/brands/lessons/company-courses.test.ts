@@ -90,13 +90,11 @@ describe("the lessons on a company's page", () => {
         .set({ languages })
         .where(eq(tables.brandSites.organizationId, place.organizationId));
 
-    // A poster printed in one language, read by someone whose phone is in another.
     await expect(open("pt")).resolves.toStrictEqual({
       course: expect.objectContaining({ id: translated.id }),
       slugs: { en: course.slug, pt: translated.slug },
     });
 
-    // The company turned a language off: its page never sends anyone there.
     await offer(["en"]);
 
     await expect(open("pt", translated.slug)).resolves.toStrictEqual({

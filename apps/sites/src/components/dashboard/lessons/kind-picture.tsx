@@ -15,7 +15,6 @@ function Lines({ widths }: { widths: readonly string[] }) {
   ));
 }
 
-/** A pile of things to chase, and the same list done. */
 function WhyPicture() {
   return (
     <>
@@ -34,7 +33,6 @@ function WhyPicture() {
   );
 }
 
-/** A button to press, and what pressing it does. */
 function HowToPicture() {
   return (
     <>
@@ -57,7 +55,6 @@ function HowToPicture() {
   );
 }
 
-/** What each of the two kinds of lesson looks like, so nobody has to read which is which. */
 export function KindPicture({ kind }: { kind: LessonKind }) {
   return (
     <span

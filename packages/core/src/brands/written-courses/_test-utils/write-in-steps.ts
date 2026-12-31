@@ -22,7 +22,6 @@ import { ensureWrittenCourse } from "../written-course";
 
 const RUN = "writing";
 
-/** A path as any of its writers returns it, each lesson with a skill of its own. */
 function toPath({ lessons, title }: { lessons: readonly string[]; title: string }) {
   return taskResult({
     description: "Get a rider back on the road.",
@@ -40,7 +39,6 @@ function toPath({ lessons, title }: { lessons: readonly string[]; title: string 
   });
 }
 
-/** Every lesson is new to the library. */
 function mockNewLessons(): void {
   vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
     taskResult({ subjects: subjects.map(() => ({ terms: [] })) }),
@@ -75,7 +73,6 @@ export function mockTeamPath(lessons: number): void {
   mockNewLessons();
 }
 
-/** A written course's run, as its workflow makes it. */
 export async function writeInSteps(target: CourseTarget) {
   const course = await ensureWrittenCourse(target);
 

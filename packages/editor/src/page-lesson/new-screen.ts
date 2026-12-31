@@ -44,7 +44,6 @@ export function newScreen(type: AddedKind): DraftScreen {
   }
 }
 
-/** What a lesson of this kind can have besides pictures, as things stand. */
 export function listAddable({
   kind,
   screens,

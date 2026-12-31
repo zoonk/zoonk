@@ -21,7 +21,6 @@ const PICTURES_AT_ONCE = 6;
 
 const IS_WEB = /^https?:\/\//iu;
 
-/** The page someone typed, over https alone. Null when it isn't an address anyone can open. */
 export function toHelpPageUrl(typed: string): string | null {
   const address = typed.trim();
 
@@ -65,7 +64,6 @@ async function openFile(url: string): Promise<Uint8Array | null> {
   return opened ? opened.data : null;
 }
 
-/** The larger file when there's one, or the picture as the page shows it. */
 async function openPicture({ opens, url }: PagePicture): Promise<Uint8Array | null> {
   return (opens && (await openFile(opens))) || openFile(url);
 }
@@ -96,7 +94,6 @@ async function keepPictures<Kept>(
   return kept;
 }
 
-/** Leaves out the pictures nobody kept, and numbers the others from 1. */
 function renumber({ kept, text }: { kept: readonly unknown[]; text: string }): string {
   const numbers = new Map<number, number>();
 

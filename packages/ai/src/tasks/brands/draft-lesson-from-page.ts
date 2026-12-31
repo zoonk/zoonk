@@ -48,13 +48,11 @@ export type PageLesson = DraftedLesson<PageScreen>;
 
 export type DraftLessonFromPageParams = {
   company: string;
-  /** The language the lesson is written in. */
   language: string;
   /** The page's words in order, with `[picture 1]` where its first picture sits. */
   page: string;
   pictures: readonly { data: Uint8Array; mediaType: string }[];
   product: string;
-  /** What someone at the company says people will be able to do, or blank. */
   task: string;
   analytics?: AiGenerationContext;
   model?: string;

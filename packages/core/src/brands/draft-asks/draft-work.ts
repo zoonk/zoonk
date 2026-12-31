@@ -94,7 +94,6 @@ async function readNames({
   return { company, product: product?.name ?? company, website: product?.website ?? null };
 }
 
-/** Finds the steps in the recording, for the device that has it to cut their pictures. */
 export async function readAskedRecording({
   askId,
   holdId,
@@ -146,7 +145,6 @@ export async function readAskedRecording({
 
 export type AskedPage = { pictureIds: string[]; status: "read"; text: string };
 
-/** Opens the help page and keeps its pictures, private, as the company's own. */
 export async function readAskedPage(askId: string): Promise<AskedPage | Failure> {
   const { ask, input } = await getAsk(askId, "page");
   const { askedById: userId, organizationId } = ask;
@@ -268,7 +266,6 @@ export async function saveDraftedPage({
   await saveAskedDraft({ askId, draft });
 }
 
-/** The lesson as it's published, saying the same in another of its page's languages. */
 export async function draftAskedLanguage({
   askId,
   holdId,

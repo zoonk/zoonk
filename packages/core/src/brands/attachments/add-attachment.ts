@@ -21,7 +21,6 @@ function getSender(organizationId?: string) {
   return getBrandActor({ organizationId, role: "member", toolScope: BRAND_PROPOSE_SCOPE });
 }
 
-/** A place for one picture or clip, which goes straight to our private storage. */
 export async function createAttachmentUpload({ input, organizationId: asked }: Request): Promise<
   | BrandRefusal
   /** `limited`: the company sent enough files today. */

@@ -34,7 +34,6 @@ export const brandRequestInputSchema = z
   })
   .meta({ id: "BrandRequestInput" });
 
-/** What they read of it: a request nothing the company offers answers. */
 export const brandRequestSchema = z
   .object({
     answer: z

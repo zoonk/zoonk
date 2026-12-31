@@ -30,7 +30,6 @@ function LanguageRows({
 }: {
   languages: readonly string[];
   onPick: (language: string) => void;
-  /** The one being written now. */
   writing: string | null;
 }) {
   const locale = useAppLocale();
@@ -55,7 +54,6 @@ function LanguageRows({
   );
 }
 
-/** A live lesson as a draft in another of its page's languages, with the same pictures. */
 export function LanguageDrawer({
   languages,
   lessonId,

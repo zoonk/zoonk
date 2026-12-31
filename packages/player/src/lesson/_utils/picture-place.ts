@@ -21,7 +21,6 @@ export function placePicture(frame: PictureArea): Place {
   };
 }
 
-/** Where a part of the picture sits in the box `frame` fills. */
 export function placeInFrame({ area, frame }: { area: PictureArea; frame: PictureArea }): Place {
   return {
     height: percent(area.height / frame.height),
@@ -34,7 +33,6 @@ export function placeInFrame({ area, frame }: { area: PictureArea; frame: Pictur
 /** Large enough that a ring goes around the smallest icon instead of over it. */
 const SMALLEST_RING = "2.25rem";
 
-/** Where the ring around a part of the picture goes, on the middle of what it's around. */
 export function placeRing({
   area,
   frame,

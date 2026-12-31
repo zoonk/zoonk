@@ -1,7 +1,3 @@
-/**
- * Whole lessons for an AI to learn from, of an invented product. A test sends each one as it is,
- * with pictures of its own.
- */
 export const HOW_TO_EXAMPLE = {
   kind: "howTo",
   language: "en",

@@ -9,7 +9,6 @@ const TARGETS = 100;
 
 export type MergeTarget = Pick<AskedProblem, "asks" | "id" | "tickets" | "title">;
 
-/** The problems this one could be the same as: the others people ask, in its language. */
 export async function listMergeTargets({
   organizationId,
   problemId,

@@ -34,7 +34,6 @@ async function toBase64(blob: Blob): Promise<string> {
   return btoa(parts.join(""));
 }
 
-/** Every second, or every other one when that's more than we look at. */
 function toSeconds(duration: number): number[] {
   const every = Math.ceil(duration / RECORDING_LIMITS.frames);
   return Array.from({ length: Math.ceil(duration / every) }, (_, index) => index * every);

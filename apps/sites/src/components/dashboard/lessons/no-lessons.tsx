@@ -1,7 +1,6 @@
 import { useExtracted } from "next-intl";
 import { KindPicture } from "./kind-picture";
 
-/** Before the first lesson: what one looks like, over the button that starts it. */
 export function NoLessons() {
   const t = useExtracted();
 

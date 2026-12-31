@@ -47,7 +47,6 @@ export async function getBrandLessonMetadata(params: LessonParams): Promise<Meta
     : getNotFoundMetadata();
 }
 
-/** A company's lesson, opened from its page on zoonk.com. */
 export async function BrandLesson({ params }: { params: LessonParams }) {
   const { brand, isHere, language, page } = await readLesson(params);
 

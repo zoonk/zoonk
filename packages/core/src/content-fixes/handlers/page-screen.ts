@@ -4,7 +4,6 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type FixScope } from "../_utils/fix-scope";
 import { pageScreenProblems } from "./lesson-screens/page-rules";
 
-/** What a company's own lesson is for, when it's on its page. */
 export async function findLessonPage(
   db: TransactionClient,
   { lessonId, scope }: { lessonId: string; scope: FixScope },
@@ -14,7 +13,6 @@ export async function findLessonPage(
     : null;
 }
 
-/** What new words on one screen break of what a page's lesson has to be. */
 export async function pageScreenProblem(
   db: TransactionClient,
   {

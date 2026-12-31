@@ -116,7 +116,6 @@ internal fun SeriesPage(
     }
 }
 
-/** Main's `lg` page, whose list stands beside its picture. */
 private val PICTURE_BESIDE = 840.dp
 private val WIDE_COLUMN = 960.dp
 

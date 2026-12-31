@@ -136,7 +136,6 @@ function getScreenNote({ change, was }: Screen, words: ReviewWords): string | nu
   return was === null ? null : words.moved;
 }
 
-/** What people read on a screen, in the order they meet it, each option over its picture. */
 function ScreenLines({
   isNew,
   item: { lines, optionPictures },
@@ -230,7 +229,6 @@ function FigureChange({
 
 type Button = NonNullable<Screen["button"]["after"]>;
 
-/** A lesson's button as it's drawn, over the address it opens, which the approver opens too. */
 function ButtonSide({ button: { label, url }, note }: { button: Button; note: string | null }) {
   return (
     <div className="flex flex-col items-start gap-1.5">

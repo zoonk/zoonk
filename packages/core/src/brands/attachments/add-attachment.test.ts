@@ -11,7 +11,6 @@ import { deleteExpiredAttachments } from "./delete-expired-attachments";
 
 vi.mock("@vercel/blob");
 
-/** A company that pays nothing yet, and someone on its team. */
 async function company() {
   const { organization } = await brandSiteFixture({ site: { state: "ready" } });
   const { user } = await brandMemberFixture({ organizationId: organization.id, role: "member" });

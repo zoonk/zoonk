@@ -27,7 +27,6 @@ export const pictureAreaSchema = z
 
 export type PictureArea = z.infer<typeof pictureAreaSchema>;
 
-/** A page, a phone number or an address to write to. */
 const ACTION_PROTOCOL = /^(?:https|mailto|tel)$/u;
 
 const MAX_ACTION_URL = 2000;

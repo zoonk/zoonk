@@ -20,7 +20,6 @@ import { useMemo } from "react";
 
 type DraftPlayerProps = {
   draft: LessonDraft;
-  /** Where the lesson is made, which its ✕ and its end go back to. */
   exitHref: string;
   id: string;
   pictures: readonly DraftPicture[];

@@ -42,7 +42,6 @@ const barsScreenSchema = z.strictObject({
   /** `value` is as someone types it, its unit included: “35%”. */
   bars: z.array(z.strictObject({ id: rowId, name: text, value: text })).max(MOST_ROWS),
   id: uuidSchema(),
-  /** Who counted, and when. */
   source: text,
   text,
   type: z.literal("bars"),
@@ -82,13 +81,10 @@ const draftScreenSchema = z.discriminatedUnion("type", [
   whichScreenSchema,
 ]);
 
-/** A page's lesson as someone is making it, whatever is still missing. */
 export const lessonDraftSchema = z.strictObject({
-  /** The last screen's button. */
   action: z.strictObject({ label: text, url: text }),
   kind: z.enum(AcademyCourseKind),
   language: z.string().min(2).max(10),
-  /** What people asked that it answers. */
   problemId: uuidSchema().nullable(),
   productId: uuidSchema().nullable(),
   screens: z.array(draftScreenSchema).max(MOST_SCREENS),
@@ -100,7 +96,6 @@ export type LessonKind = LessonDraft["kind"];
 export type DraftScreen = z.infer<typeof draftScreenSchema>;
 export type ScreenOf<Type extends DraftScreen["type"]> = Extract<DraftScreen, { type: Type }>;
 
-/** A picture a draft names, as the team sees it. */
 export type DraftPicture = {
   clip: { durationMs: number; url: string } | null;
   height: number;

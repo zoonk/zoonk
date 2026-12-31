@@ -21,9 +21,7 @@ export type PageLessonRow = {
   counts: Pick<LessonNumbers, "finished" | "opened" | "wentOn"> | null;
   cover: LessonCover | null;
   id: string;
-  /** Someone changed it and hasn't published that. */
   isEdited: boolean;
-  /** What it's written in. */
   language: string;
   title: string;
 };
@@ -53,14 +51,12 @@ async function readDrafts(organizationId: string) {
   });
 }
 
-/** The page's lessons as its team counts them, in the page's order, and then what nobody sees yet. */
 export async function listPageLessons({
   language: asked,
   organizationId: company,
 }: { language?: string; organizationId?: string } = {}): Promise<
   | BrandRefusal
   | {
-      /** The company may start another one. */
       canAdd: boolean;
       drafts: PageLessonRow[];
       lessons: PageLessonRow[];

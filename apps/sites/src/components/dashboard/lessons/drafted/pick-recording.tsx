@@ -48,7 +48,6 @@ function VideoInput({
   );
 }
 
-/** Films with a phone's camera or records a computer's screen, or takes a video they have. */
 export function PickRecording({ onFile }: { onFile: (file: File) => void }) {
   const t = useExtracted();
   const [isRecording, setIsRecording] = useState(false);

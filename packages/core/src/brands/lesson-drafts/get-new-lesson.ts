@@ -3,7 +3,6 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { hasDraftRoom } from "./_utils/draft-room";
 
-/** What starting a lesson takes: whether the company may, and the products it can be about. */
 export async function getNewLesson({
   organizationId: company,
 }: { organizationId?: string } = {}): Promise<

@@ -27,7 +27,6 @@ export function getSiteLanguages(site: Pick<LiveSite, "languages">): SupportedLo
   return offered.length > 0 ? offered : ["en"];
 }
 
-/** What the company's own words are written in. */
 export function getMainLanguage(site: Pick<LiveSite, "languages">): SupportedLocale {
   return getSiteLanguages(site)[0] ?? "en";
 }

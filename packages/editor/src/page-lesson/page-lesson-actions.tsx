@@ -7,7 +7,6 @@ import { type saveLessonDraft } from "@zoonk/core/brands/lesson-drafts/save-less
 import { createContext, use } from "react";
 import { type ChangeActions } from "../changes/change-actions";
 
-/** What the browser sends for one picture: the still, and the same moving without its sound. */
 export type PictureFiles = {
   clip: { durationMs: number; file: Blob } | null;
   /** Made on the device, so sending it again finds the one it made. */
@@ -19,12 +18,9 @@ export type AttachAnswer =
   | { picture: DraftPicture; status: "added" }
   | { status: "failed" | "limited" | "subscriptionNeeded" | "tooSmall" | "unreadable" };
 
-/** `lessonId` names the lesson on the page, which a new one has from then on. */
 type PublishDraftAnswer = PublishAnswer & { lessonId?: string };
 
-/** What the maker asks of its app. Each is a thin call to core's function of the same job. */
 export type PageLessonActions = ChangeActions & {
-  /** Sends a picture from the browser straight to storage. */
   attach: (files: PictureFiles) => Promise<AttachAnswer>;
   publish: (
     input: Parameters<typeof publishLessonDraft>[0]["input"],

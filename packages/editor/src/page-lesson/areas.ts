@@ -24,12 +24,10 @@ const toEdges = ({ height, width, x, y }: PictureArea) => ({
   top: y,
 });
 
-/** Where a press on the box that shows `frame` lands on the whole picture. */
 export function toPicturePoint({ frame, point }: { frame: PictureArea; point: Point }): Point {
   return { x: frame.x + point.x * frame.width, y: frame.y + point.y * frame.height };
 }
 
-/** The area moved, as far as `within` lets it. */
 export function moveArea({
   area,
   by,
@@ -46,7 +44,6 @@ export function moveArea({
   };
 }
 
-/** One corner moved while the opposite one stays, never smaller than `least`. */
 export function resizeArea({
   area,
   by,
@@ -75,7 +72,6 @@ export function resizeArea({
   });
 }
 
-/** A new area with its middle on `point`, moved in from the edges. */
 export function areaAround({
   point,
   size,
@@ -127,7 +123,6 @@ export function isTooSmall(area: PictureArea, size: { height: number; width: num
   return Math.max(part.height, part.width) * kept < ATTACHMENT_LIMITS.minEdge;
 }
 
-/** All of the picture needs no frame. */
 export function toFrame(area: PictureArea): PictureArea | null {
   const edge = 0.005;
   const isWhole = area.width > 1 - edge && area.height > 1 - edge;

@@ -98,7 +98,6 @@ function readAlt(alt: string | undefined, line: string): string {
   return alt === undefined || alt === withoutBold(line).trim() ? "" : alt;
 }
 
-/** Null for a kind of screen a page's lesson doesn't have. */
 function readScreen(step: LiveStep, language: string): DraftScreen | null {
   const id = toOriginId(step);
 

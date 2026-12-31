@@ -1,7 +1,6 @@
 import { type StoredChange } from "../contract";
 import { type Attached, type StoredScreens } from "../handlers/lesson-screens/schema";
 
-/** The real pictures some changes take that no lesson showed before. */
 export function listAttached(changes: readonly StoredChange[]): Attached[] {
   return changes.flatMap((change) =>
     listWrittenScreens(change).flatMap(({ screens }) => screens.attached ?? []),
@@ -24,7 +23,6 @@ export function findFramedPicture(changes: readonly StoredChange[]): string | nu
 
 type Written = { screens: StoredScreens; title: string | null };
 
-/** Every lesson a change writes screens for, whether it's there or comes with the change. */
 function listWrittenScreens(change: StoredChange): Written[] {
   if (change.op === "setScreens") {
     return [{ screens: change, title: null }];

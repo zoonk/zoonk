@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A lesson's real picture on a card, cut to the card's shape.
 struct LessonCover: View {
   static let aspectRatio = 1.5
 

@@ -3,7 +3,6 @@ import { type Pixels, fitRing } from "./fit-ring";
 
 type Box = { bottom: number; left: number; right: number; shade: number; top: number };
 
-/** A phone's screen in white, with these boxes drawn on it in order. */
 function draw(boxes: Box[]): Pixels {
   const [width, height] = [360, 780];
   const data = new Uint8ClampedArray(width * height * 4).fill(255);
@@ -33,7 +32,6 @@ const press = (pixels: Pixels, x: number, y: number) => {
 const BUTTON = { bottom: 740, left: 20, right: 340, shade: 20, top: 700 };
 
 const screen = draw([
-  // Two rows, each an icon, its words and a number far to the right.
   { bottom: 172, left: 20, right: 32, shade: 60, top: 160 },
   { bottom: 172, left: 44, right: 150, shade: 60, top: 160 },
   { bottom: 172, left: 300, right: 340, shade: 60, top: 160 },

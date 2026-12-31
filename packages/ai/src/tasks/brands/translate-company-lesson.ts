@@ -42,11 +42,8 @@ type Answer = z.infer<typeof schema>;
 
 export type TranslateCompanyLessonParams = {
   company: string;
-  /** The language to write in. */
   language: string;
-  /** In the order people read them. */
   lines: readonly LessonLine[];
-  /** What the company's page and help say in that language, where the product's own words are. */
   productWords?: string;
   analytics?: AiGenerationContext;
   model?: string;

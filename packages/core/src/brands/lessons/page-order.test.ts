@@ -68,7 +68,6 @@ function own({ organizationId, page }: CompanyWorld) {
   return { change, reorder, show, undo };
 }
 
-/** Puts another lesson at the end of the page. */
 async function addLast({
   organizationId,
   product,

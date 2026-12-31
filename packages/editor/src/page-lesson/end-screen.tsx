@@ -67,7 +67,6 @@ function AddressField({
   );
 }
 
-/** What the lesson leads to: its last screen's button, and the place it opens. */
 export function EndScreen({
   action,
   onChange,

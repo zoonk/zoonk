@@ -11,11 +11,9 @@ export type BrandProblemDetail = AskedProblem & {
   merged: { id: string; title: string }[];
   /** The problem this one was merged into, whose counts and lesson it shows. */
   mergedInto: { id: string; title: string } | null;
-  /** What it says beside its title. */
   summary: string | null;
 };
 
-/** One thing people ask the company. */
 export async function getBrandProblem({
   organizationId,
   problemId,

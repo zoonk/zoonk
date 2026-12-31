@@ -38,7 +38,6 @@ export function LessonVisual({
 }: {
   className?: string;
   compact?: boolean;
-  /** On a company's page, whose screen says in one line what its bars mean. */
   isPlain?: boolean;
   visual: LessonVisualData | null | undefined;
 }) {

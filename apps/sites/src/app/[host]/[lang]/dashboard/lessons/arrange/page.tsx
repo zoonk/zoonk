@@ -32,7 +32,6 @@ async function Arrange({ searchParams }: Pick<Props, "searchParams">) {
   );
 }
 
-/** Where each lesson stands on the page, the topics they're on, and what was taken off it. */
 export default async function ArrangePage({ searchParams }: Props) {
   const t = await getExtracted();
 

@@ -43,7 +43,6 @@ import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.LessonCover
 import java.util.UUID
 
-/** What a card opens: a lesson at once, or the list of a few that go in order. */
 internal fun CompanyCourse.route(brandSlug: String): AppRoute =
     if (isSeries) AppRoute.BrandSeries(brandSlug, slug) else AppRoute.CompanyLesson(brandSlug, slug)
 
@@ -53,7 +52,6 @@ internal fun PageEntry.route(brandSlug: String): AppRoute =
         is PageEntry.Course -> AppRoute.CatalogCourse(id.toString())
     }
 
-/** What every card of a page needs to draw itself. */
 internal class CardLook(
     val color: String?,
     val finished: Set<UUID>,
@@ -69,13 +67,11 @@ internal fun shareRows(
     return List(rows) { row -> (count + row) / rows }
 }
 
-/** Entries in rows that fill the page. [id] tells one list of a page from another. */
 internal fun LazyGridScope.entryCards(
     id: String,
     entries: List<PageEntry>,
     width: Dp,
     look: CardLook,
-    /** Names each lesson's product, where the page has several and the list doesn't say. */
     namesProduct: Boolean = false,
 ) {
     val across = courseColumns(width)
@@ -105,9 +101,7 @@ internal fun LazyGridScope.entryCards(
     }
 }
 
-/** How a card holds its picture and its words. */
 private sealed interface CardShape {
-    /** On a phone's list, and beside a wide page's first lesson. */
     data class Beside(
         val picture: Dp,
     ) : CardShape
@@ -176,10 +170,6 @@ private fun EntryCard(
     }
 }
 
-/**
- * Main's `LeadingLessons`: the page's first lesson, its product large, the one thing someone sees before reading, and on a wide
- * page the next few beside it.
- */
 @Composable
 internal fun LeadingLessons(
     lead: CompanyCourse,
@@ -216,7 +206,6 @@ internal fun LeadingLessons(
 /** On a wide page, as many as the first lesson's height holds. */
 internal const val MOST_BESIDE = 3
 
-/** Main's `StillPicture`: a lesson's real picture on a card, cut to its shape. */
 @Composable
 internal fun CoverPicture(
     cover: LessonCover,
@@ -230,7 +219,6 @@ internal fun CoverPicture(
     ProductPictureBox(CARD_RATIO, modifier) { FramedPicture(cover.url, alt = null, shown, Modifier.fillMaxSize()) }
 }
 
-/** What it's called, how long it takes, and a check once this device finished it. */
 @Composable
 private fun LessonWords(
     lesson: CompanyCourse,
@@ -277,6 +265,5 @@ private fun CourseWords(
 
 internal const val CARD_RATIO = 3f / 2
 
-/** Main's seven columns of twelve for the page's first lesson, and a third of a lesson alone in its row. */
 private const val LEAD_SHARE = 7f / 12
 private const val LONE_SHARE = 1f / 3

@@ -87,7 +87,6 @@ const common = {
    * answer nobody names stays as a kept screen's do.
    */
   answers: z.array(z.strictObject({ asked, text: text.nullable() })).optional(),
-  /** A real picture the company sent, in place of one that's drawn or already in a lesson. */
   attachment: z.strictObject({ alt: text, id: idSchema }).optional(),
   citation: z.strictObject({ page: sourcePageSchema, sourceId: idSchema }).nullable().optional(),
   content: content.optional(),
@@ -255,7 +254,6 @@ const attachedSchema = z.object({
   clipDigest: z.string().nullable(),
   digest: z.string(),
   id: idSchema,
-  /** Its lesson is the team's, so its copy is too. */
   teamOnly: z.boolean(),
 });
 

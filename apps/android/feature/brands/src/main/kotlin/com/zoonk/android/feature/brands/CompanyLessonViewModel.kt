@@ -15,16 +15,13 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentAction
 import kotlinx.coroutines.launch
 
-/** What the bar's main action does on the screen in view. */
 internal enum class LessonMove {
     Continue,
     SeeAnswer,
 
-    /** The picture is what's pressed, so the bar's own way on is quiet. */
     PassRing,
     OpenProduct,
 
-    /** The lesson is over, and its last screen had no way into the product. */
     Leave,
 }
 
@@ -46,7 +43,6 @@ internal class CompanyLessonViewModel(
 
     private var answered by handle.saveable(key = "answered") { mutableStateOf(emptyList<String>()) }
 
-    /** Null past the last screen, where the lesson is over. */
     val step: LessonStep? get() = lesson.steps.getOrNull(position)
 
     val isOver get() = step == null
@@ -55,7 +51,6 @@ internal class CompanyLessonViewModel(
 
     val pick: String? get() = step?.let { picks[it.id] }
 
-    /** The guess in view shows its answer. */
     val showsAnswer: Boolean get() = step?.let { it.id in answered } == true
 
     val move: LessonMove
@@ -70,7 +65,6 @@ internal class CompanyLessonViewModel(
             }
         }
 
-    /** The lesson after this one, read ahead so it opens with no wait. */
     val next: Resource<PageLesson>? =
         lesson.next?.let { brands.lesson[address.copy(courseSlug = it.courseSlug, place = it.place.toInt())] }
 
@@ -111,7 +105,6 @@ internal class CompanyLessonViewModel(
         visit.goOn()
     }
 
-    /** What they passed so far goes out now, as they may not come back. */
     fun leave() = visit.leave()
 
     private fun moveTo(place: Int) {

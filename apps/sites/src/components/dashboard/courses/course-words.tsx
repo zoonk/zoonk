@@ -59,7 +59,6 @@ function InPlaceField({
   );
 }
 
-/** What a few lessons that go in order are called on the company's page. */
 export function useCourseWords({
   course: { id, title },
 }: {

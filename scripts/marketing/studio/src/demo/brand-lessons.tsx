@@ -8,7 +8,6 @@ import {
   useSourCupLesson,
 } from "./company-lessons";
 
-/** Where each scene opens its lesson, from its first screen. */
 const PLACES = { compare: 2, guess: 0, ring: 1, switch: 2 };
 
 export function RemindersLesson() {

@@ -24,7 +24,6 @@ export type LessonScreen =
 
 export type CompanyLessonStory = { screens: LessonScreen[]; title: string };
 
-/** The booking app's how-to, whose five pictures the hero, the editor and the counts share. */
 export function useRemindersLesson(): CompanyLessonStory {
   const t = useExtracted("brandDemo");
   const screens = useBookingScreens();
@@ -73,7 +72,6 @@ export function useRemindersLesson(): CompanyLessonStory {
   };
 }
 
-/** The roastery's why: a cup gone wrong, then every way to make a good one, its own included. */
 export function useSourCupLesson(): CompanyLessonStory {
   const t = useExtracted("brandDemo");
   const title = t("Why today’s cup tastes sour");
@@ -176,7 +174,6 @@ const GLASS = { height: 0.82, width: 0.42, x: 0.36, y: 0.1 };
 const ICE = { height: 0.3, width: 0.3, x: 0.41, y: 0.12 };
 const BAG = { height: 0.7, width: 0.3, x: 0.345, y: 0.16 };
 
-/** The roastery's iced coffee, as its video became a lesson. */
 export function useIcedCoffeeLesson(): CompanyLessonStory {
   const t = useExtracted("brandDemo");
   const title = t("Iced coffee that isn’t watery");

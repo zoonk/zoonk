@@ -400,7 +400,6 @@ internal fun GuessHookView(
     )
 }
 
-/** A guess's options, each a line of words or a picture whose name lands on it once checked. */
 @Composable
 fun GuessOptions(
     step: LessonStep,
@@ -525,7 +524,6 @@ internal fun ExplanationView(
     }
 }
 
-/** A real picture of a product shows the part of it that matters, with what to press. Any other shows whole. */
 @Composable
 private fun ExplanationPicture(
     step: LessonStep,
@@ -722,7 +720,6 @@ private fun StepOptions(
     pictured: Map<String, String>,
     selectedId: String?,
     isChecked: Boolean,
-    /** Pictures show their names. */
     isNamed: Boolean,
     pickedCorrect: Boolean?,
     isGuess: Boolean,

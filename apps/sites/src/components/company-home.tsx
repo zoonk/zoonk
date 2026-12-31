@@ -5,7 +5,6 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { CompanyPageMain } from "@zoonk/ui/patterns/company-page/company-page";
 import { CompanyFront } from "./company-front";
 
-/** The home of a company's own site. */
 export async function CompanyHome({ site }: { site: LiveSite }) {
   const { claimed, color, name, organizationId, slug, website } = site;
   const place = { language: await getAppLocale(), organizationId };

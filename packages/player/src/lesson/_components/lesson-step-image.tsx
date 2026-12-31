@@ -39,7 +39,6 @@ export function LessonStepImage({
   priority = false,
 }: {
   className?: string;
-  /** What stands in for one that can't be shown, where the screen can't be read without it. */
   fallback?: React.ReactNode;
   frame?: LessonPictureFrame;
   image: PlayableStepImage;

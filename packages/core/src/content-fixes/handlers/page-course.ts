@@ -16,13 +16,11 @@ type PageCourse = {
   kind: AcademyCourseKind;
   language: string;
   organizationId: string;
-  /** The course it says in another language, which holds its place. */
   originalId?: string;
   problemId?: string;
   productId: string;
 };
 
-/** Why nobody would find a lesson in this language. */
 export async function languageProblem(
   db: TransactionClient,
   { language, organizationId }: { language: string; organizationId: string },
@@ -36,7 +34,6 @@ export async function languageProblem(
     : `language: the page isn't in ${language}. Ask for it with prepare_page_language, or write the lesson in ${languages.join(" or ")}.`;
 }
 
-/** Why a lesson can't be what answers this problem. */
 export async function answerProblem(
   db: TransactionClient,
   { language, problemId }: { language: string; problemId: string },
@@ -102,7 +99,6 @@ export async function findOriginal(
     : { kind: original.kind, ...(original.productId && { productId: original.productId }) };
 }
 
-/** The product a lesson is about: the one named, or the only one there is. */
 export async function findLessonProduct(
   db: TransactionClient,
   { organizationId, productId }: { organizationId: string; productId?: string },
@@ -145,17 +141,12 @@ export async function roomProblem(
     : "Without a plan, a page has one lesson, and it has it already.";
 }
 
-/** A lesson's first words, for whoever finds it outside its page. */
 export function describeLesson(screens: readonly { content?: Record<string, unknown> }[]): string {
   const { question, text } = screens[0]?.content ?? {};
   const line = [text, question].find((words) => typeof words === "string");
   return withoutBold(line ?? "").trim();
 }
 
-/**
- * Puts a course on the company's page, as the answer to what someone asked: last of its kind, or
- * where the course it translates is.
- */
 export async function placeOnPage(
   tx: TransactionClient,
   { id: courseId, kind, language, organizationId, originalId, problemId, productId }: PageCourse,

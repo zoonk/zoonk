@@ -101,7 +101,6 @@ public struct FollowedBrand: Equatable, Identifiable, Sendable {
     public let title: String
     public let courseID: String?
     public let openingSlug: String?
-    /// A lesson the company made about its product.
     public let lessonSlug: String?
     public init(
       title: String, courseID: String?, openingSlug: String? = nil, lessonSlug: String? = nil
@@ -161,7 +160,6 @@ public struct FollowedBrands: Equatable, Sendable {
   }
 }
 
-/// Zoonk's own course about a brand's product.
 public struct BrandCourse: Equatable, Identifiable, Sendable {
   public let id: String
   public let title: String

@@ -1,6 +1,5 @@
 import Foundation
 
-/// Something a brand's page teaches: a lesson of the company's, or Zoonk's own course about a product.
 public enum BrandLesson: Equatable, Identifiable, Sendable {
   case company(CompanyCourse)
   case zoonk(BrandCourse)
@@ -33,7 +32,6 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
     }
   }
 
-  /// What else it can be found by.
   fileprivate var about: [String] {
     switch self {
     case .company(let course): [course.productName] + course.lessons.map(\.title)
@@ -41,7 +39,6 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
     }
   }
 
-  /// Everything its screens say.
   fileprivate var said: String {
     switch self {
     case .company(let course): course.words
@@ -51,11 +48,10 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
 }
 
 public struct BrandFinder: Equatable, Sendable {
-  /// Fewer than this are all on screen at once, so topics and a field would only be more to read.
+  /// This many are all on screen at once, so topics and a field would only be more to read.
   private static let mostWithoutTopics = 7
 
   public let lessons: [CompanyCourse]
-  /// Zoonk's own about its products.
   public let courses: [BrandCourse]
   public let topics: [BrandTopic]
   public let isLong: Bool
@@ -97,7 +93,6 @@ public struct BrandFinder: Equatable, Sendable {
     all.filter { $0.topicID == topicID }
   }
 
-  /// The topic at an address, which is its name, numbered where two read alike.
   public func topicID(for slug: String) -> BrandTopic.ID? {
     var taken = Set<String>()
     for topic in topics {

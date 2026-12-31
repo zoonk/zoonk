@@ -24,7 +24,6 @@ export async function isSentFile({ organizationId, pathname }: SentFile): Promis
   return isCompanyFile({ organizationId, pathname }) && !(await isDocumentFile(pathname));
 }
 
-/** A picture, clip or recording someone on the team put in the company's place for one. */
 export async function readSentFile(file: SentFile): Promise<Uint8Array | null> {
   const blob = (await isSentFile(file)) ? await readUploadedBlob(file.pathname) : null;
   return blob?.bytes ?? null;

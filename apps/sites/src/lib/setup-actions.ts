@@ -14,7 +14,6 @@ import { z } from "zod";
 const MAX_ADDRESS = 320;
 const addressSchema = z.string().trim().toLowerCase().min(1).max(MAX_ADDRESS);
 
-/** Shows the page to everyone, at the address its owner picked. */
 export async function goLiveAction(address: Unchecked<string>) {
   const parsed = addressSchema.safeParse(address);
   const site = await getRequestTeamSite();

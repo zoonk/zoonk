@@ -6,12 +6,9 @@ import { FILLER_WORDS } from "./filler-words";
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
 export const COURSES_WITH_TOPICS = 8;
 
-/** What a page's field and topics know of a lesson or a course. */
 type Findable = {
-  /** What else it can be found by: its line, its product, its lessons. */
   about: readonly string[];
   id: string;
-  /** Everything its screens say. */
   said?: string;
   title: string;
   topicId: string | null;
@@ -103,7 +100,6 @@ function isSameWord({
 }: {
   fillers: ReadonlySet<string>;
   isFinished: boolean;
-  /** Only a screen says it. */
   isSaid: boolean;
   typed: string;
   written: string;

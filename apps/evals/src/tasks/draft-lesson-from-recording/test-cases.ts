@@ -4,7 +4,6 @@ import { type ExpectedStep } from "../company-lesson-checks";
 
 type Seconds = readonly [from: number, to: number];
 
-/** `during` is when its picture shows it. */
 type RecordedStep = ExpectedStep & { during: Seconds; moves?: true };
 
 export type RecordingCaseInput = Omit<DraftLessonFromRecordingParams, "frames"> & {
@@ -12,13 +11,10 @@ export type RecordingCaseInput = Omit<DraftLessonFromRecordingParams, "frames"> 
 };
 
 export type RecordingExpected = {
-  /** Moments whose only news is a button that says what it does. */
   obvious: readonly { during: Seconds; name: string }[];
-  /** When the finished result is on the picture. */
   result: readonly Seconds[];
   /** With the result. */
   screens: { max: number; min: number };
-  /** What nobody would guess, so the lesson has to have it. */
   steps: readonly RecordedStep[];
 };
 

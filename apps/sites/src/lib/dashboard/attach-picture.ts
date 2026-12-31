@@ -7,7 +7,6 @@ import { addLessonPictureAction } from "./lesson-actions";
 
 type Sent = { pathname: string } | { status: Exclude<AttachAnswer["status"], "added"> };
 
-/** Straight from the browser to our storage. */
 async function sendFile(file: Blob): Promise<Sent> {
   const answer = await createAttachmentUploadAction({ contentType: file.type });
 
@@ -28,7 +27,6 @@ const PROBLEMS: Partial<Record<string, Exclude<AttachAnswer["status"], "added">>
   unreadable: "unreadable",
 };
 
-/** Sends a picture, or a clip and its still, and keeps them for a lesson to show. */
 export async function attachPicture({ clip, id, still }: PictureFiles): Promise<AttachAnswer> {
   const [picture, moving] = await Promise.all([sendFile(still), clip ? sendFile(clip.file) : null]);
 

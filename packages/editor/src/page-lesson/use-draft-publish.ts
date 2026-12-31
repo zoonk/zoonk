@@ -10,7 +10,6 @@ import { type WrittenDraft } from "./use-saved-draft";
 
 export type Published = { isNew: boolean; lessonId: string };
 
-/** Puts the lesson on the page, or says where it isn't finished. */
 export function useDraftPublish({
   id,
   onMissing,
@@ -18,7 +17,6 @@ export function useDraftPublish({
   written: { draft, flush },
 }: {
   id: string;
-  /** Takes someone to the first place something is missing. */
   onMissing: (place: string) => void;
   onPublished: (published: Published) => void;
   written: WrittenDraft;

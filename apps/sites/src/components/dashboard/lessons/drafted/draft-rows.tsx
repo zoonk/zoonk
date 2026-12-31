@@ -10,7 +10,6 @@ import { LinkIcon, VideoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useDraftPrice } from "./draft-price";
 
-/** Two ways to a draft our AI makes from what the company already has, each with its price. */
 export function DraftRows({
   isFree,
   onFilm,

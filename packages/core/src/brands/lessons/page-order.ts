@@ -6,21 +6,14 @@ import { type PlacedCourse, listPlacedCourses } from "./company-courses";
 
 export type { PlacedCourse } from "./company-courses";
 
-/** One product's lessons. The ones of one kind trade places among themselves. */
 export type ProductLessons = {
   howTo: PlacedCourse[];
   product: PlacedCourse["product"];
   why: PlacedCourse[];
 };
 
-export type PageOrder = {
-  hidden: PlacedCourse[];
-  products: ProductLessons[];
-  /** Every topic, one nobody sees yet included. */
-  topics: TeamTopic[];
-};
+export type PageOrder = { hidden: PlacedCourse[]; products: ProductLessons[]; topics: TeamTopic[] };
 
-/** A company's page as it's put together: each product's lessons in their order, and its topics. */
 export async function readPageOrder(page: {
   language: string;
   organizationId: string;
@@ -46,7 +39,6 @@ export async function readPageOrder(page: {
   return { hidden, products, topics };
 }
 
-/** The same for the person putting it in order. */
 export async function getPageOrder({
   language: asked,
   organizationId: company,

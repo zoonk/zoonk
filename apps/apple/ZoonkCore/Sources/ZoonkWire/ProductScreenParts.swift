@@ -15,7 +15,6 @@ public struct PictureArea: Codable, Hashable, Sendable {
   }
 }
 
-/// The ways people do something, the company's product last.
 public struct WaysToCompare: Codable, Hashable, Sendable {
   public struct Way: Codable, Hashable, Sendable {
     public let name: String
@@ -27,8 +26,6 @@ public struct WaysToCompare: Codable, Hashable, Sendable {
   public let ours: Way
 }
 
-/// The way into a company's product, on its lesson's last screen: a page, a phone number or an
-/// address to write to.
 public struct ProductAction: Codable, Hashable, Sendable {
   public let label: String
   public let url: String

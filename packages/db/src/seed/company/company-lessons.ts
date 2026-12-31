@@ -14,7 +14,6 @@ import { finishedJob, invoiceDraft, invoiceSent, paidInvoices, reminder } from "
 /** The company's own, as `COMPANY_WRITER` in core, so its team can change a lesson that shows one. */
 const OWN_PICTURE = { ...SEED_PROVENANCE, model: "company" };
 
-/** The page's main language, which its other one is a translation of. */
 const MAIN = "en";
 
 type Picture = ReturnType<typeof reminder>;
@@ -39,7 +38,6 @@ const NOTE = t(
 
 const ALL_PAID = t("Five invoices, all paid", "Cinco faturas, todas pagas");
 
-/** The green button, wherever its screen has it. */
 const buttonAt = (y: number) => ({ height: 56 / 720, width: 342 / 390, x: 24 / 390, y: y / 720 });
 
 export const COMPANY_COURSES: PageCourse[] = [
@@ -375,7 +373,6 @@ async function writeScreen({
     .onConflictDoUpdate({ set: step, target: tables.steps.id });
 }
 
-/** What the page's visitors open: lessons made of the company's own screens, in both its languages. Its main language's courses, by id. */
 export async function writeCompanyLessons({
   companyId,
   db,

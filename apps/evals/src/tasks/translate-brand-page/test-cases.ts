@@ -4,10 +4,7 @@ import {
   type TranslateBrandPageParams,
 } from "@zoonk/ai/tasks/brands/translate-brand-page";
 
-export type TranslateBrandPageExpected = {
-  /** Names that stay as they are. */
-  keeps: string[];
-};
+export type TranslateBrandPageExpected = { keeps: string[] };
 
 const BIKES: BrandPageLine[] = [
   { kind: "page", text: "Bikes and parts for hilly places, and how to keep them rolling." },

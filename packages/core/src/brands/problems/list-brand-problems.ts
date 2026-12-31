@@ -18,12 +18,7 @@ export async function listBrandProblems({
   organizationId,
   page: askedPage,
   waiting = false,
-}: {
-  organizationId?: string;
-  page?: number;
-  /** Only what no lesson answers. */
-  waiting?: boolean;
-} = {}): Promise<
+}: { organizationId?: string; page?: number; waiting?: boolean } = {}): Promise<
   | BrandRefusal
   | {
       /** How often the most asked one was, on whatever page it is. */

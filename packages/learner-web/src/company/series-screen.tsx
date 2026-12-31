@@ -41,7 +41,6 @@ function SeriesRow({
   );
 }
 
-/** A few lessons that go in order, each a press away, with a check on what this device finished. */
 export function SeriesScreen({
   course: { cover, lessons, slug, title },
   home,
@@ -49,7 +48,6 @@ export function SeriesScreen({
 }: {
   course: Pick<CompanyCourse, "cover" | "lessons" | "slug" | "title">;
   home: string;
-  /** In the app's frame, whose bar over it already leads back. */
   isInApp?: boolean;
 }) {
   const finished = useFinishedLessons();

@@ -11,7 +11,6 @@ import { type Metadata } from "next";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/courses/[courseSlug]">;
 
-/** The same for everyone. */
 export const ensureStatic = "navigation";
 
 /** One static answer, as a course's page is, so it reads its address outside any boundary. */

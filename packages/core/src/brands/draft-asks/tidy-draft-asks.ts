@@ -10,7 +10,6 @@ const CUTTING_DAYS = 30;
 
 const daysAgo = (days: number) => new Date(Date.now() - days * MS_PER_DAY);
 
-/** Ends the asks nobody will finish, and deletes the pictures a run left behind. */
 export async function tidyDraftAsks(): Promise<number> {
   const [stopped, left] = await Promise.all([
     db.query.brandDraftAsks.findMany({

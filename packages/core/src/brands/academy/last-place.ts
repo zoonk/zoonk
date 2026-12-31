@@ -1,6 +1,5 @@
 import { type AcademyCourseKind, type TransactionClient, matching, max, tables } from "@zoonk/db";
 
-/** Where the page's last lesson of a kind is, whichever product it's about. */
 export async function findLastPlace(
   tx: TransactionClient,
   { kind, organizationId }: { kind: AcademyCourseKind; organizationId: string },

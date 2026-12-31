@@ -39,7 +39,6 @@ function toUrl(url: string): string {
   return toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url });
 }
 
-/** Plays over its still, silent and in a loop, and holds still for whoever asks their device for less motion. */
 function Clip({
   clip,
   image,
@@ -146,10 +145,6 @@ export function UpcomingProductPicture({
   return <Still alt="" frame={frame} image={image} loading="eager" />;
 }
 
-/**
- * A real picture of a product: the part of it that matters, still or moving, and the one thing to
- * press on it. Pressing it goes on, as it would in the product.
- */
 export function ProductPicture({
   frame = WHOLE_PICTURE,
   image,
@@ -161,12 +156,10 @@ export function ProductPicture({
 }: {
   frame?: PictureArea;
   image: PlayableStepImage;
-  /** The screen that leads into the product. */
   isLast?: boolean;
   onPress: () => void;
   priority?: boolean;
   ring?: PictureArea;
-  /** What the screen's own words call it. */
   ringName: string | null;
 }) {
   const t = useExtracted();

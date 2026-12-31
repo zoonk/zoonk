@@ -21,7 +21,6 @@ import com.zoonk.android.feature.player.model.PictureArea
 import com.zoonk.android.ui.theme.ZoonkRadius
 import kotlin.math.roundToInt
 
-/** Lays a picture out so that its [frame] fills the box around it, which cuts the rest. */
 fun Modifier.showing(frame: PictureArea): Modifier =
     layout { measurable, constraints ->
         val box = constraints.maxWidth to constraints.maxHeight
@@ -34,7 +33,6 @@ fun Modifier.showing(frame: PictureArea): Modifier =
         }
     }
 
-/** The box a real picture of a product is cut to, a card's on its page and a screen's in its lesson. */
 @Composable
 fun ProductPictureBox(
     ratio: Float,
@@ -52,7 +50,6 @@ fun ProductPictureBox(
     )
 }
 
-/** The [frame] of the picture at [url], filling the box it's in. Draws nothing outside [LocalPrivatePictures]. */
 @Composable
 fun FramedPicture(
     url: String,

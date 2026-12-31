@@ -14,7 +14,6 @@ import androidx.compose.ui.text.input.ImeAction
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedTextField
 
-/** The field that narrows a list of a page as someone types. */
 @Composable
 internal fun SearchField(
     words: TextFieldState,

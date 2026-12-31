@@ -35,7 +35,6 @@ export async function cutClip({
   /** In seconds from the video's start, as are the other two. */
   end: number;
   file: Blob;
-  /** All that's kept of its picture. */
   part?: PictureArea | null;
   start: number;
   stillAt: number;

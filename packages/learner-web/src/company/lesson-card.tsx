@@ -20,15 +20,8 @@ import "./lesson-cards.css";
 const PHONE_WIDTH = 112;
 const LEAD_WIDTHS = { computer: 640, phone: "screen" } as const;
 
-type CardProps = {
-  course: CompanyCourse;
-  /** Its product, where the list around it doesn't say. */
-  group?: string;
-  home: string;
-  isMain?: boolean;
-};
+type CardProps = { course: CompanyCourse; group?: string; home: string; isMain?: boolean };
 
-/** Read by screen readers for the check on a lesson, and on a whole series, finished on this device. */
 export function FinishedMark({ className }: { className?: string }) {
   const t = useExtracted();
 
@@ -53,7 +46,6 @@ function useFacts({ course: { language, lessons, minutes }, group }: CardProps):
   ].filter((fact) => typeof fact === "string");
 }
 
-/** What it's called, how long it takes, and a check once this device finished it. */
 function CardWords({ titleClassName, ...card }: CardProps & { titleClassName: string }) {
   const { language, lessons, title } = card.course;
   const facts = useFacts(card);
@@ -82,14 +74,7 @@ function CardWords({ titleClassName, ...card }: CardProps & { titleClassName: st
   );
 }
 
-/** The page's first lesson, its product large: the one thing a visitor sees before reading. */
-export function LeadLessonCard({
-  isAlone,
-  ...card
-}: CardProps & {
-  /** Nothing stands beside it on a computer. */
-  isAlone: boolean;
-}) {
+export function LeadLessonCard({ isAlone, ...card }: CardProps & { isAlone: boolean }) {
   const { course, home, isMain } = card;
 
   return (
@@ -103,11 +88,9 @@ export function LeadLessonCard({
   );
 }
 
-/** How wide a card's picture is on a computer, by how many share its row. */
 const ROW_WIDTHS: Record<number, number> = { 1: 400, 2: 544, 3: 352, 4: 256 };
 const LEAST_WIDTH = 256;
 
-/** A lesson in a list: beside its picture on a phone, under it on a computer unless it's alone in its row. */
 export function LessonCard({ inRow, ...card }: CardProps & { inRow: number }) {
   const { course, home } = card;
 
@@ -149,7 +132,6 @@ function BesidePicture({ count, cover }: { count: number; cover: LessonCover }) 
   );
 }
 
-/** One of the few beside the lead on a computer: under its picture when it's the only one, beside it otherwise. */
 export function BesideLessonCard({ count, ...card }: CardProps & { count: number }) {
   const { course, home } = card;
 

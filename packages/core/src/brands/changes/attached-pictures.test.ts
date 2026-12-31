@@ -16,7 +16,6 @@ import { undoBrandChanges } from "./publish-brand-changes";
 
 vi.mock("@vercel/blob");
 
-/** The company's AI sends a picture that moves, unless it's `still`, through its own login. */
 async function attach({ organizationId, owner }: CompanyWorld, { still = false } = {}) {
   await logInCommandLine(owner);
 
@@ -41,12 +40,7 @@ async function attach({ organizationId, owner }: CompanyWorld, { still = false }
 
 const HALF = { height: 0.5, width: 0.5, x: 0.5, y: 0.25 };
 
-type Shown = {
-  /** The part of it to show. */
-  frame?: typeof HALF;
-  /** Named like a picture a lesson already has. */
-  isLive?: boolean;
-};
+type Shown = { frame?: typeof HALF; isLive?: boolean };
 
 async function suggest(
   { lessonId, organizationId, owner }: CompanyWorld,

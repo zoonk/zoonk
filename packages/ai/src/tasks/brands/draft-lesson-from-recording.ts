@@ -64,13 +64,10 @@ export type RecordedLesson = DraftedLesson<RecordedScreen> & {
 
 export type DraftLessonFromRecordingParams = {
   company: string;
-  /** The language the lesson is written in. */
   language: string;
   product: string;
-  /** What the recording shows at each of these seconds, in order. */
   frames: readonly { data: Uint8Array; mediaType: string; second: number }[];
   seconds: number;
-  /** What someone at the company says people will be able to do, or blank. */
   task: string;
   analytics?: AiGenerationContext;
   model?: string;
@@ -97,7 +94,6 @@ function toNearest(second: number, seen: readonly number[]): number {
   );
 }
 
-/** Every moment is one it saw, in order, and a clip's picture is one of its own. */
 function toRecordedLesson({
   answer: { area, button, result, steps, title },
   seconds,

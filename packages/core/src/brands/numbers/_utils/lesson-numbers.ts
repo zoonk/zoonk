@@ -1,7 +1,6 @@
 import { db, sql } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 
-/** How far visitors got in one lesson of a company's page, its team left out. It names nobody. */
 export type LessonNumbers = {
   courseId: string;
   finished: number;
@@ -9,14 +8,11 @@ export type LessonNumbers = {
   lessonId: string;
   /** Visits in which someone pressed something, so a page that only loaded isn't one. */
   opened: number;
-  /** Each screen it has now, in order, and the visits that got that far. */
   screens: { reached: number; stepId: string }[];
   title: string;
-  /** Visits that pressed the button into the product. */
   wentOn: number;
 };
 
-/** What a company's numbers cover unless someone asks for another period. */
 export const NUMBERS_DAYS = 30;
 
 /**

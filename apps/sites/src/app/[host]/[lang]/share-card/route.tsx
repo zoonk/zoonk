@@ -61,7 +61,6 @@ function Mark({ color, logo, name }: { color: string | null; logo: string | null
   );
 }
 
-/** What a shared link shows: the company's mark, what it offers or one of its lessons, and its address. */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/[host]/[lang]/share-card">,

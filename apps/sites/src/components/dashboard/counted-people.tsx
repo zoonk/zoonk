@@ -2,7 +2,6 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted, useFormatter } from "next-intl";
 import { SubscribeInvite } from "./subscribe-invite";
 
-/** People as a company that doesn't subscribe reads them: how many. */
 export function CountedPeople({
   isOwner,
   recentLearners,

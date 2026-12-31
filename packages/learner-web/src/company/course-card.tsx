@@ -61,27 +61,16 @@ export const PROFILE_CARD_LINK_CLASS =
 export const PROFILE_CARD_TITLE_CLASS =
   "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
 
-/** One of Zoonk's own courses about a product: beside its picture on a phone, under it on a computer. */
 export function CourseCard({
   color,
   course: { imageUrl, lessonCount, slug, title },
-  group,
   home,
 }: {
   color: string | null;
   course: Pick<BrandCourse, "imageUrl" | "lessonCount" | "slug" | "title">;
-  /** Its topic, where the list around it doesn't say. */
-  group?: string;
-  /** Where the app keeps the company's pages, such as `/b/acme`. */
   home: string;
 }) {
   const t = useExtracted();
-
-  const facts = [
-    group,
-    lessonCount !== null &&
-      t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonCount }),
-  ].filter(Boolean);
 
   return (
     <Link
@@ -91,8 +80,10 @@ export function CourseCard({
       <CoursePicture className={COURSE_PICTURE_CLASS} color={color} imageUrl={imageUrl} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>{title}</span>
-        {facts.length > 0 && (
-          <span className="text-muted-foreground text-compact">{facts.join(" · ")}</span>
+        {lessonCount !== null && (
+          <span className="text-muted-foreground text-compact">
+            {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonCount })}
+          </span>
         )}
       </span>
     </Link>

@@ -6,7 +6,6 @@ import { findAsk, listDraftedLanguages, listOpenAsks, toDraftAsk } from "./_util
 import { findOpenLanguages } from "./_utils/open-languages";
 import { type DraftAsk } from "./contract";
 
-/** How a draft someone asked for is going, for the screen that waits for it. */
 export async function getDraftAsk({
   id,
   organizationId: asked,
@@ -24,7 +23,6 @@ export async function getDraftAsk({
   return ask ? { ask: toDraftAsk(ask), status: "ready" } : { status: "notFound" };
 }
 
-/** The ones still being read, and the ones waiting for someone to choose their video again. */
 export async function listOpenDraftAsks(
   asked?: string,
 ): Promise<BrandRefusal | { asks: DraftAsk[]; status: "ready" }> {
@@ -38,7 +36,6 @@ export async function listOpenDraftAsks(
   return { asks: asks.map((ask) => toDraftAsk(ask)), status: "ready" };
 }
 
-/** The page's languages a published lesson isn't in, nor has a draft in. */
 export async function listOpenLanguages({
   lessonId,
   organizationId: asked,

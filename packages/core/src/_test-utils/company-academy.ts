@@ -1,7 +1,6 @@
 import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 
-/** Two topics with lessons on why the product is worth it: three on the first, one of them hidden. */
 export async function companyAcademy({
   organizationId,
   productId,

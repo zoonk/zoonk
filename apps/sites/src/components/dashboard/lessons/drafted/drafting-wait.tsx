@@ -9,18 +9,15 @@ import { type Drafting } from "./use-drafting";
 const WHOLE = 100;
 const NO_STILLS: readonly string[] = [];
 
-/** What's happening to what they sent, and each picture of their lesson as it's taken. */
 export function DraftingWait({
   address,
   state,
   stills = NO_STILLS,
   video,
 }: {
-  /** The help page being read. */
   address?: string;
   state: Exclude<Drafting, { phase: "failed" | "idle" }>;
   stills?: readonly string[];
-  /** What they filmed, on this device. */
   video?: string;
 }) {
   const t = useExtracted();

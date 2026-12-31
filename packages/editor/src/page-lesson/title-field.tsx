@@ -6,7 +6,6 @@ import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { useExtracted } from "next-intl";
 import { TheirWords, type Theirs } from "./their-words";
 
-/** The lesson's name, which is the page's title and is typed over in place. */
 export function TitleField({
   disabled,
   language,

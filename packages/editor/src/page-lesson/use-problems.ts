@@ -14,7 +14,6 @@ export function useTell({
   problems,
   screenId,
 }: {
-  /** They tried to publish. */
   asked: boolean;
   problems: readonly DraftProblem[];
   /** Null for what the lesson itself has. */

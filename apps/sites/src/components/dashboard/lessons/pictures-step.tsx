@@ -6,7 +6,6 @@ import { useExtracted } from "next-intl";
 import { DraftRows } from "./drafted/draft-rows";
 import { OwnAIRow } from "./own-ai-row";
 
-/** Where a lesson's pictures come from: this device, or a draft our AI or their own makes. */
 export function PicturesStep({
   busy,
   isFree,

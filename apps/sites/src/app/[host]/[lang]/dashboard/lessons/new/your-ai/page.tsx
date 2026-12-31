@@ -42,7 +42,6 @@ async function YourAI() {
   );
 }
 
-/** What to ask an AI the company already uses, so it makes the lesson. */
 export default async function YourAIPage() {
   const t = await getExtracted();
 

@@ -26,7 +26,6 @@ enum AppRoute: Hashable, Identifiable {
   case brands
   case brand(slug: String, tab: BrandTab = .lessons, topic: String? = nil)
   case product(slug: String, brandSlug: String, tab: ProductTab = .lessons)
-  /// A few of a company's lessons that go in order.
   case companyCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
   case catalog
@@ -84,7 +83,6 @@ enum AppRoute: Hashable, Identifiable {
   case startGoal(goal: String? = nil, draftId: String? = nil)
   /// `tailor` opens every setup question still left, also once lesson 1 was started.
   case goalSetup(goalId: String, tailor: Bool = false)
-  /// A lesson on a company's page, for anyone.
   case companyLesson(CompanyLessonPlace)
   case courseStart(courseId: String, chapterId: String? = nil)
   case explain(goalId: String)

@@ -8,7 +8,6 @@ import { getExtracted } from "next-intl/server";
 
 type Props = LayoutProps<"/[lang]/b/[brandSlug]/products/[productSlug]">;
 
-/** One of a company's products: what it's for, then its lessons, all always there. */
 export default async function ProductLayout({ children, params }: Props) {
   const [t, { language, product }] = await Promise.all([getExtracted(), readProduct(params)]);
 

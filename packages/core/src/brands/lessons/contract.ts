@@ -7,7 +7,6 @@ import { type CompanyCourse, companyCourseSchema } from "./company-course";
 
 const MAX_LANGUAGE_LENGTH = 10;
 
-/** The most screens a company's lesson has. */
 export const MAX_COMPANY_SCREENS = 10;
 
 export const nextCompanyLessonSchema = z

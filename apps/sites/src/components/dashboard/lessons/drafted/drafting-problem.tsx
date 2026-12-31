@@ -2,7 +2,6 @@ import { FieldError } from "@zoonk/ui/components/field";
 import { useExtracted } from "next-intl";
 import { type DraftingProblem } from "./use-drafting";
 
-/** What happened and what to do about it. A draft that didn't work cost nothing. */
 export function DraftingProblemLine({
   from,
   problem,

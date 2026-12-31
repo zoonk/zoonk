@@ -11,7 +11,6 @@ export type PageCaseInput = Omit<DraftLessonFromPageParams, "page" | "pictures">
 };
 
 export type PageExpected = {
-  /** Pictures that show no step of the task, or only an obvious button. */
   leavesOut: readonly number[];
   screens: { max: number; min: number };
   steps: readonly PageStep[];

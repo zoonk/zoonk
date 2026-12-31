@@ -11,7 +11,6 @@ import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { WaitingDot } from "./waiting-dot";
 
-/** The courses only the company's own people take, under what visitors see. */
 export function TeamCourses({ courses }: { courses: readonly TeamCourse[] }) {
   const t = useExtracted();
 

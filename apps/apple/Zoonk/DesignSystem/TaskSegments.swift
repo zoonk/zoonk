@@ -77,7 +77,6 @@ extension View {
 
 private struct ProgressInBar<Progress: View>: ViewModifier {
   let progress: Progress?
-  /// The most it takes in the bar, for progress with no width of its own.
   var barWidth: CGFloat?
 
   @Environment(\.isToolbarVertical) private var isToolbarVertical

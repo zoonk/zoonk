@@ -17,7 +17,6 @@ async function startLostPages() {
   );
 }
 
-/** Pages whose reading or translation was lost, and ones their company left halfway. */
 export async function startOwedBrandPages() {
   await settleEach({ mails: sendOwedMailStep(), pages: startLostPages() });
 }

@@ -21,7 +21,6 @@ export const FRAME_EDGES = { long: 1100, short: 480 } as const;
 
 const language = z.string().min(2).max(MAX_LANGUAGE);
 
-/** What someone already said the lesson is about, before they pressed. */
 const place = {
   language,
   problemId: uuidSchema().nullable(),
@@ -32,7 +31,6 @@ const place = {
 export const draftAskInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...place,
-    /** Where its pictures were sent. */
     frames: z.string().min(1).max(MAX_PATHNAME),
     kind: z.literal("recording"),
   }),
@@ -68,7 +66,6 @@ export type DraftAsk = {
   /** How long the recording was, to tell it from another one. */
   seconds: number | null;
   state: DraftAskState;
-  /** What the lesson will be called: the person's own name for it, or ours. */
   title: string;
 };
 

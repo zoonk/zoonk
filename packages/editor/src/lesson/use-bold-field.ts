@@ -39,7 +39,6 @@ export function useBoldField({
   onChange,
   value,
 }: {
-  /** Whether text from outside puts the keyboard there, as it does in a line someone just opened. */
   focuses?: boolean;
   language: string;
   onChange: (text: string) => void;
@@ -87,7 +86,6 @@ export function useBoldField({
     return () => document.removeEventListener("selectionchange", read);
   }, [language]);
 
-  /** Makes what was typed since a press of bold as that press asked. */
   function settle(field: HTMLElement) {
     const picked = readSelection(field);
 

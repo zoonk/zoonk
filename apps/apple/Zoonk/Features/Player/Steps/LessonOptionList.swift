@@ -10,7 +10,6 @@ struct LessonOption: Identifiable {
   var picture: LessonStepImage?
 }
 
-/// An option its screen may draw a picture for.
 protocol PictureOption {
   var id: String { get }
   var isCorrect: Bool { get }
@@ -22,7 +21,6 @@ extension HookContent.Option: PictureOption {}
 extension CheckContent.Option: PictureOption {}
 
 extension LessonStep {
-  /// Its options, each with the picture drawn for it.
   func listed(_ options: [some PictureOption]) -> [LessonOption] {
     options.map {
       LessonOption(

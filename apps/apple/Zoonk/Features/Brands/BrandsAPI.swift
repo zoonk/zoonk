@@ -73,7 +73,6 @@ struct BrandsAPI: BrandsAPIClient {
   func count(
     _ moment: CompanyLessonVisit.Moment, lessonID: String, brandSlug: String, token: String?
   ) async throws {
-    // It goes out even as the app closes.
     let time = await BackgroundTime("Lesson visit")
     defer { Task { await time.end() } }
 

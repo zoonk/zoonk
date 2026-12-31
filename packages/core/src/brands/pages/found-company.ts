@@ -40,7 +40,6 @@ export async function describeCompany({
 
 type Found = FoundProducts & PageRun & { company: BrandDescription; kind: string; site: BrandSite };
 
-/** Null once it was closed or taken down, or when this run saved it already. */
 async function findReading(
   tx: TransactionClient,
   { organizationId, runId }: Pick<Found, "organizationId" | "runId">,

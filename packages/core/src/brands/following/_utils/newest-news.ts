@@ -169,7 +169,6 @@ async function findNewestJobs({ ids, of }: Asked) {
   );
 }
 
-/** Each one's newest lesson, course, release that's already out, or job, by its id. */
 export async function findNewestNews(asked: Asked): Promise<Map<string, BrandNews>> {
   if (asked.ids.length === 0) {
     return new Map();

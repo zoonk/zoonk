@@ -43,7 +43,6 @@ function droppedClips(stored: StoredChange, fresh: StoredChange | undefined): st
   return fresh ? findStoredHandler(stored).linkedSince(stored, fresh) : null;
 }
 
-/** Whether every picture the changes take was copied as it was reviewed. */
 function hasCopies(changes: readonly StoredChange[], copies: AttachedCopies): boolean {
   return listAttached(changes).every(({ id }) => copies.has(id));
 }
@@ -186,12 +185,7 @@ async function claimFixes(
   return fixes;
 }
 
-type Decision = {
-  /** The pictures it takes, copied before its transaction. */
-  copies: AttachedCopies;
-  deciderId: string;
-  scope: FixScope;
-};
+type Decision = { copies: AttachedCopies; deciderId: string; scope: FixScope };
 
 /** Writes one claimed fix, or says why what it changes is no longer as it was reviewed. */
 async function writeFix(

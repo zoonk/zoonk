@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A lesson on a company's page, for anyone: it plays on the device alone, so there's no account,
-/// plan or saved answer. Opened again, it starts over.
 struct CompanyLessonScreen: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
@@ -52,7 +50,6 @@ private struct CompanyLessonPlayer: View {
   @Environment(BrandsStore.self) private var store
   @State private var play: CompanyLessonPlay
   @State private var visibleAnswer: String?
-  /// Counts what was pressed on a picture, for the tap the hand feels.
   @State private var presses = 0
   @State private var barHeight: CGFloat = 0
 

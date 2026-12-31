@@ -8,12 +8,9 @@ export const PAGE_LESSON_LIMITS = {
   minBars: 2,
   minScreens: 2,
   optionWords: 60,
-  /** The most screens of a why that show no real picture: a guess, bars, a comparison. */
   screensWithoutPicture: 3,
   title: 70,
-  /** Pictures to tell apart in “Which is right?”. */
   whichPictures: 2,
 } as const;
 
-/** As a page's limits count them. */
 export const countCharacters = (text: string) => withoutBold(text).trim().length;

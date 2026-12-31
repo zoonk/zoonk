@@ -34,7 +34,6 @@ type Product = { id: string; imageUrl: string | null; name: string };
 const STEP_PARAM = "step";
 
 const STEPS = ["kind", "title", "product", "pictures"] as const;
-/** Other ways to the pictures, each a page of its own from there. */
 const DRAFTED_STEPS = ["film", "page"] as const;
 type Step = (typeof DRAFTED_STEPS | typeof STEPS)[number];
 
@@ -179,14 +178,12 @@ function ProductStep({
 
 const NEW_ACTION: LessonDraft["action"] = { label: "", url: "" };
 
-/** One question a screen: what the lesson is for, what it's called, whose it is, and its pictures. */
 export function NewLesson({
   asked,
   isFree,
   language,
   products,
 }: {
-  /** What people asked that it answers. */
   asked: { id: string; title: string } | null;
   /** The company has no plan, so this is the one lesson it makes for nothing. */
   isFree: boolean;

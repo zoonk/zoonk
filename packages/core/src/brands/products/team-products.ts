@@ -99,7 +99,6 @@ export type TeamProduct = Place & {
     elsewhere: string | null;
     id: string;
     imageUrl: string | null;
-    /** The line under its name in this language, or null until it's written. */
     line: string | null;
     name: string;
     slug: string;

@@ -47,7 +47,6 @@
     width: 50%;
   }
 
-  /* The page's only lesson: the words stand at the picture's foot, inside one card. */
   .wide-card {
     flex-direction: row;
     align-items: flex-end;

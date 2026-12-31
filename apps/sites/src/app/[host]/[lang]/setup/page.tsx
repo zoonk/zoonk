@@ -14,7 +14,6 @@ import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-/** Where a team is with its page, worked out from what's there, so it's the same on any device. */
 async function Step({ person, site }: Pick<BrandDashboard, "person"> & { site: LiveSite }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const website = site.website ?? site.name;

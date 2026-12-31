@@ -117,7 +117,6 @@ function actionProblems(
   ];
 }
 
-/** A ring that the frame cuts off sends people to press something they can't see. */
 function ringProblems({ frame, ring }: Pick<Explanation, "frame" | "ring">, path: string) {
   const isInside =
     !frame ||
@@ -238,7 +237,6 @@ function countProblems(screens: readonly Screen[], page: AcademyCourseKind): str
   ].filter((problem) => problem !== false);
 }
 
-/** What a lesson on a company's page has to be: the product itself, one picture and one line at a time. */
 export function pageLessonProblems({
   list,
   page,

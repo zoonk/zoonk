@@ -52,7 +52,6 @@ export async function openPage(
   );
 }
 
-/** What we read of a company becomes its team's page, which only they see until they go live. */
 export async function openClaimedPage(
   tx: TransactionClient,
   organizationId: string,

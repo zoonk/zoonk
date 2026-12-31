@@ -28,11 +28,8 @@ type Page = {
   color: string | null;
   /** Who what's asked goes to, or null for a company that isn't here to read it. */
   company: { name: string; slug: string } | null;
-  /** Zoonk's own courses about its products. */
   courses: readonly BrandCourse[];
-  /** Where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
   home: string;
-  /** Nobody claimed the page, so what's asked becomes a plan on Zoonk. */
   isUnclaimed?: boolean;
   lessons: readonly CompanyCourse[];
   products: readonly BrandProductSummary[];
@@ -107,7 +104,6 @@ function ZoonkCourses({
   );
 }
 
-/** Everything the page teaches, in its own order. */
 function Everything({ color, company, courses, home, lessons }: Page) {
   const parts = [...Map.groupBy(lessons, ({ product }) => product.id).values()];
 
@@ -135,7 +131,6 @@ function Everything({ color, company, courses, home, lessons }: Page) {
   );
 }
 
-/** It teaches nothing yet: what it makes, then its website. */
 function NothingYet({ home, products, website }: Page) {
   const t = useExtracted();
 
@@ -163,7 +158,6 @@ function NothingYet({ home, products, website }: Page) {
   );
 }
 
-/** What's about the words someone typed, or on the topic they opened. */
 function Found({
   color,
   entries,
@@ -213,10 +207,6 @@ function NothingFound({
   );
 }
 
-/**
- * What a company's page teaches: its lessons, or what it makes while there are none. One with many
- * gets a field and a row of topics, and what nobody finds goes to the company.
- */
 export function CompanyLessons(page: Page) {
   const { company, courses, home, isUnclaimed = false, lessons, topics } = page;
   const language = useAppLocale();

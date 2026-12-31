@@ -127,7 +127,6 @@ export function setBold(
   ]);
 }
 
-/** Makes a stretch of the text bold, or plain when all of it is bold already. */
 export function toggleBold(parts: readonly BoldPart[], picked: Range): BoldPart[] {
   const range = widen(parts, picked);
   return setBold(parts, { ...range, isBold: !isRangeBold(parts, range) });

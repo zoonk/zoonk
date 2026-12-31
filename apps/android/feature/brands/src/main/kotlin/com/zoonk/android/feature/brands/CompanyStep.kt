@@ -28,27 +28,22 @@ import com.zoonk.android.feature.player.steps.WaysCompared
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonkType
 
-/** Which of a screen's two pages this is, or the whole of it in one column. */
 internal enum class CompanyStepPart(
     val shows: Boolean,
     val says: Boolean,
 ) {
     Whole(shows = true, says = true),
 
-    /** What there is to look at, or a screen that keeps whole. */
     Shown(shows = true, says = false),
 
-    /** The picture's line, or a guess's options. */
     Said(shows = false, says = true),
 }
 
-/** Where a screen shows: how tall its page is, and whether it's wider than a phone's. */
 internal class CompanyStepView(
     val room: Dp,
     val isWide: Boolean,
 )
 
-/** One screen of a company's lesson: one thing to look at and one line. */
 @Composable
 internal fun CompanyStep(
     step: LessonStep,
@@ -109,7 +104,6 @@ private fun Explained(
     }
 }
 
-/** Over bars or ways compared, a company's one line is what they say. */
 @Composable
 private fun Lined(
     line: String,

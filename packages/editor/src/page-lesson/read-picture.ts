@@ -18,7 +18,6 @@ const JPEG_QUALITY = 0.9;
 export const isVideo = (file: File) => file.type.startsWith("video/");
 const isImage = (file: File) => file.type.startsWith("image/");
 
-/** The pictures and clips among what someone picked, dropped or pasted, in its order. */
 export function listMedia(files: Iterable<File>): File[] {
   return [...files].filter((file) => isImage(file) || isVideo(file));
 }
@@ -28,7 +27,6 @@ export async function toJpeg(canvas: OffscreenCanvas): Promise<File> {
   return new File([blob], "picture.jpg", { type: "image/jpeg" });
 }
 
-/** Somewhere to draw a picture of this shape, no larger than a lesson draws one. */
 export function toCanvas({ height, width }: { height: number; width: number }): OffscreenCanvas {
   const scale = Math.min(1, MAX_EDGE / Math.max(height, width));
   return new OffscreenCanvas(Math.round(width * scale), Math.round(height * scale));

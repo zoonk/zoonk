@@ -1,15 +1,11 @@
 import { type SQL, db, sql } from "@zoonk/db";
 import { problemRoots } from "./merged-problems";
 
-/** What people ask a company, by how often: the most asked first. */
 export type AskedProblem = {
-  /** Times visitors sent it from the company's page. */
   asks: number;
-  /** Its title is a visitor's own words. */
   fromVisitor: boolean;
   id: string;
   language: string;
-  /** The course that answers it, on the page or not. */
   lesson: { courseId: string; isOnPage: boolean; title: string } | null;
   /** Support tickets the company sent about it, and questions it typed. */
   tickets: number;
@@ -56,17 +52,14 @@ export function countedProblems(organizationId: string): SQL {
   `;
 }
 
-/** The ones somebody asked. */
 export function askedProblems(organizationId: string): SQL {
   return sql`
     SELECT * FROM (${countedProblems(organizationId)}) counted WHERE asks > 0 OR tickets > 0
   `;
 }
 
-/** A sort of `askedProblems`, the same wherever they're listed. */
 export const MOST_ASKED: SQL = sql`asks + tickets DESC, id`;
 
-/** The one asked most that no lesson answers. */
 export async function findTopProblem(organizationId: string): Promise<AskedProblem | null> {
   const [top] = (
     await db.execute<AskedProblem>(sql`

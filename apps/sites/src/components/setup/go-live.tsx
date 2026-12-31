@@ -12,7 +12,6 @@ import { AddressField, useAddressWords } from "../address-field";
 import { type AddressProblem, useAddress } from "../use-address";
 import { SetupBack } from "./setup-back";
 
-/** The last thing before everyone can open the page: where they open it. */
 export function GoLive({ address: suggested }: { address: string }) {
   const t = useExtracted();
   const formId = useId();

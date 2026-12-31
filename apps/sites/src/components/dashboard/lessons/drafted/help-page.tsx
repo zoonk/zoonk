@@ -14,7 +14,6 @@ import { DraftingProblemLine } from "./drafting-problem";
 import { DraftingWait } from "./drafting-wait";
 import { type DraftPlace, useDrafting } from "./use-drafting";
 
-/** Turns a help page's pictures and steps into a draft, or says why it can't and offers to film. */
 export function HelpPage({
   isFree,
   onFilm,

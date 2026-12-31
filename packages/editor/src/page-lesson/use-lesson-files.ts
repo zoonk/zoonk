@@ -16,7 +16,6 @@ import { isVideo } from "./read-picture";
 import { type LessonPictures } from "./use-pictures";
 import { type WrittenDraft } from "./use-saved-draft";
 
-/** A video waiting for someone to pick its moment, and the place it's for. */
 type Waiting = { file: File; place: string };
 
 export type FileTarget = { after: string | null } | { place: string };
@@ -28,7 +27,6 @@ export type ClipCrop = {
   ring: PictureArea | null;
 };
 
-/** Puts a picture in a draft at a screen or at an answer, wherever that is by now. */
 export function putPicture(
   draft: LessonDraft,
   { pictureId, place }: { pictureId: string | null; place: string },
@@ -77,16 +75,11 @@ function putRing(
   };
 }
 
-/**
- * Takes what someone picked, dropped or pasted into the lesson: each a screen of its own, in order,
- * or the picture of the place they picked it for. A video first asks for its moment.
- */
 export function useLessonFiles({
   onAdded,
   pictures,
   written: { draft, update },
 }: {
-  /** The first screen it made. */
   onAdded: (id: string) => void;
   pictures: LessonPictures;
   written: Pick<WrittenDraft, "draft" | "update">;
@@ -171,7 +164,6 @@ export function useLessonFiles({
   return {
     cropClip,
     take,
-    /** The video whose moment is being picked, and what comes of it. */
     video: waiting[0] && {
       ...waiting[0],
       onClose: () => {

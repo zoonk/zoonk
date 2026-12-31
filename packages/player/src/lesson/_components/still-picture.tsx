@@ -14,7 +14,6 @@ type Still = {
 /** How wide the box is drawn, in CSS pixels, up to where the screen gets wide and from there on. */
 type StillWidths = { computer: number; phone: number | "screen" };
 
-/** A card's shape, which a picture is cut to unless its place needs another. */
 const CARD_RATIO = 3 / 2;
 
 /** The part shown fills the box, so the whole picture is asked for that much larger. */
@@ -27,10 +26,6 @@ function getSizes({ computer, phone }: StillWidths, shown: number): string {
   return `(max-width: 640px) ${onPhone}, ${String(Math.round(computer / shown))}px`;
 }
 
-/**
- * A lesson's real picture away from its screen: on a card, cut to `ratio`, or `isWhole`, with all its
- * screen shows of it, for reading and print.
- */
 export function StillPicture({
   alt = "",
   className,
@@ -44,7 +39,6 @@ export function StillPicture({
   /** Left out where the words beside it already say it. */
   alt?: string;
   className?: string;
-  /** The page's first picture, loaded ahead of the others. */
   isMain?: boolean;
   isWhole?: boolean;
   picture: Still;

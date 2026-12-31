@@ -17,7 +17,6 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/problems/[problemId]">;
 
-/** The one next step: make its lesson, then put it on the page, where every visitor finds it. */
 function ProblemBar({ problem: { id, lesson } }: { problem: BrandProblemDetail }) {
   if (!lesson) {
     return <MakeLessonBar problemId={id} />;

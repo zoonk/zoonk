@@ -6,7 +6,6 @@ import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 
 const WHOLE_PERCENT = 100;
 
-/** One value for each thing compared, none under zero, which a row's name and its number say whole. */
 export function isPlainChart({ chart, series }: ChartVisual): boolean {
   return chart === "bar" && series.length === 1 && !series[0]?.values.some((value) => value < 0);
 }

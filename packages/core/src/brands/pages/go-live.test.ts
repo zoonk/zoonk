@@ -22,7 +22,6 @@ const judge = vi.hoisted(() =>
 
 vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({ checkBrandAddress: judge }));
 
-/** Someone's website, typed after another page took a name like it, with its page made. */
 async function typedWebsite(website: string) {
   const page = await requestBrandPage({ locale: "en", website });
 
@@ -40,7 +39,6 @@ async function typedWebsite(website: string) {
   return { address: page.slug, organizationId, previewKey: page.previewKey };
 }
 
-/** Its owner proved the website, so its page waits for them to go live, with no lesson on it. */
 async function claimedPage(page: { organizationId: string }) {
   const owner = await userFixture();
 

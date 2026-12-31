@@ -12,7 +12,6 @@ export type TeamCourse = {
   title: string;
 };
 
-/** Every course only a company's own people take. */
 export async function listTeamCourses({
   organizationId,
   page: askedPage,

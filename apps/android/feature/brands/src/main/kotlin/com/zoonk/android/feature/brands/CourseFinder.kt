@@ -31,7 +31,6 @@ import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandTopic
 import com.zoonk.api.models.CompanyCourse
 
-/** What a page teaches as someone narrows it: by a topic, or by what they type. */
 @Stable
 internal class CourseFinder(
     val entries: List<PageEntry>,
@@ -41,7 +40,6 @@ internal class CourseFinder(
     private val picked: () -> String?,
     private val onPick: (String?) -> Unit,
 ) {
-    /** Fewer are all on screen at once. */
     val isLong get() = entries.size >= ENTRIES_WITH_FINDER
 
     val words by derivedStateOf { typed.text.trim().toString() }
@@ -59,7 +57,6 @@ internal class CourseFinder(
         }
     }
 
-    /** Shows one topic, or everything for a null [key], instead of what was typed. */
     fun pick(key: String?) {
         typed.clearText()
         onPick(key)
@@ -84,7 +81,6 @@ internal fun rememberCourseFinder(
     }
 }
 
-/** One field for finding, and one row of topics. */
 @Composable
 internal fun CourseFinderBar(
     finder: CourseFinder,

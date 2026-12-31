@@ -90,7 +90,6 @@ function useGroups({
   query,
   results,
 }: {
-  /** Over what someone typed, for a company that takes questions. */
   askLabel: string | null;
   query: string;
   results: SiteSearchResults;

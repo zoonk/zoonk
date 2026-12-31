@@ -23,7 +23,6 @@ const COLOR_STEP = 8;
 const PARTS = 4;
 /** What rounded corners leave of a straight edge. */
 const EDGE_SHARE = 0.8;
-/** The press itself, then a fingertip around it. */
 const NEAR = 10;
 const FAR = 20;
 const BESIDE = [0, -NEAR, NEAR, -FAR, FAR];
@@ -35,7 +34,6 @@ function readColor({ data, width }: Pixels, x: number, y: number): Color {
   return [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
 }
 
-/** The color most of the picture has right around a point: what its words stand on. */
 function findGround(pixels: Pixels, { x, y }: Point): Color {
   const seen = new Map<string, { color: Color; count: number }>();
 
@@ -53,7 +51,6 @@ function findGround(pixels: Pixels, { x, y }: Point): Color {
   return most?.color ?? readColor(pixels, x, y);
 }
 
-/** What stands together around a point, such as an icon and its words. */
 function growAround({ hasInk, point, size }: Search): Box {
   const box = { bottom: point.y + 1, left: point.x, right: point.x + 1, top: point.y };
 
@@ -102,7 +99,6 @@ type Search = {
   size: { height: number; width: number };
 };
 
-/** All of the ground joined to a point, whatever stands on it. */
 function spread({ from, isInk, size }: Omit<Search, "hasInk" | "point"> & Ground): Box {
   const box = { bottom: from.y + 1, left: from.x, right: from.x + 1, top: from.y };
   const seen = new Uint8Array(size.width * size.height);
@@ -141,7 +137,6 @@ function spread({ from, isInk, size }: Omit<Search, "hasInk" | "point"> & Ground
 
 type Ground = { from: Point; isInk: (x: number, y: number) => boolean };
 
-/** The button the ground is, when an edge goes all around it. */
 function findButton({
   inkShare,
   size,

@@ -87,7 +87,6 @@ function readNewLesson(items: ReviewedChange["items"]) {
     : [];
 }
 
-/** A page's lesson nobody has seen yet, under its own name. */
 function NewPageLesson({ change, words }: { change: ReviewedChange; words: ReviewWords }) {
   const title = change.title ?? words.presence.created;
 
@@ -111,7 +110,6 @@ function NewPageLesson({ change, words }: { change: ReviewedChange; words: Revie
   );
 }
 
-/** The pictures a change needs made, and how far they are. */
 function Drawing({
   change: { media, newMedia },
   words,

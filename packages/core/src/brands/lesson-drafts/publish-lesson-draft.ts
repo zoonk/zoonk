@@ -34,7 +34,6 @@ async function keepPictures({
     );
 }
 
-/** The lesson this press made, or made before its answer got lost. */
 async function findMade(batchId: string): Promise<string | null> {
   const fixes = await db.query.contentFixes.findMany({
     columns: { changes: true },
@@ -67,7 +66,6 @@ function overLive({ draft, live }: SavedDraft, lesson: PageLesson): LessonDraft 
   return merged.theirs.length > 0 ? null : merged.draft;
 }
 
-/** The live lesson moved on, so the draft now stands on it, and says both. */
 async function moveOnto({ draft, id, live }: SavedDraft, lesson: PageLesson): Promise<void> {
   const now = lesson.draft;
 

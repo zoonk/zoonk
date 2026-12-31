@@ -84,7 +84,6 @@ export function ScreenMenu({
   onReplace,
   screen,
 }: {
-  /** It shows one, though that may not have got to us. */
   hasPicture: boolean;
   onAlt: (alt: string) => void;
   onEarlier?: () => void;

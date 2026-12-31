@@ -21,7 +21,6 @@ import { useRef } from "react";
 import { type AddedKind, listAddable } from "./new-screen";
 import { fileInputProps, useTakeFiles } from "./pick-picture";
 
-/** What a lesson can have next: more pictures, or one of the few screens that aren't one. */
 export function AddMenu({
   kind,
   onAdd,

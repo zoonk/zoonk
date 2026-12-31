@@ -29,7 +29,6 @@ function Tools({
 }: {
   framing: PictureArea | null;
   onChange: (change: Change) => void;
-  /** Keeps only this part, which takes a clip a moment. */
   onCrop: (area: PictureArea) => Promise<void>;
   onFraming: (area: PictureArea | null) => void;
   rings: boolean;
@@ -108,7 +107,6 @@ function Tools({
   );
 }
 
-/** A screen's picture, with the ring on what people press and the part of it they see. */
 export function PictureScreen({
   onChange,
   onCropClip,
@@ -120,15 +118,12 @@ export function PictureScreen({
   teaches,
 }: {
   onChange: (change: Change) => void;
-  /** Whether it worked. */
   onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onFiles: (files: File[]) => void;
   pictures: LessonPictures;
   problem?: string;
-  /** Something on it can be ringed for people to press. */
   rings: boolean;
   screen: ScreenOf<"picture">;
-  /** Nobody has ringed anything in this lesson yet, so the picture says how. */
   teaches: boolean;
 }) {
   const t = useExtracted();

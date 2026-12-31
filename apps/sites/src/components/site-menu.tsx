@@ -22,7 +22,6 @@ import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { MenuIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The page someone is in, by the first part of its address. The home is the lessons. */
 const LESSON_PATHS = new Set(["", "courses", "start", "topics"]);
 
 /** Its lessons first; someone's own day comes last, since it's known only once they are. */

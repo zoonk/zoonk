@@ -7,15 +7,12 @@ import { type DraftScreen, type LessonDraft, type ScreenOf } from "./draft-contr
 type Explanation = { content: StepContentByKind["explanation"]; kind: "explanation" };
 type Guess = { content: StepContentByKind["hook"]; kind: "hook" };
 
-/** A screen as the player reads it, with the pictures it names by their ids. */
 export type WrittenScreen = (Explanation | Guess) & {
   id: string;
-  /** By the option that shows it. */
   optionPictures: Record<string, string>;
   pictureId: string | null;
 };
 
-/** A page's words are one line each, however someone typed or pasted them. */
 export const toLine = (text: string) => text.trim().replaceAll(/\s+/gu, " ");
 
 /** Nobody drew it, so `prompt` only tells one picture from another. */
@@ -116,7 +113,6 @@ function writeScreen(
   }
 }
 
-/** What a draft without problems says, screen by screen. */
 export function toWrittenScreens({ action, language, screens }: LessonDraft): WrittenScreen[] {
   const url = toActionUrl(action.url);
   const button = url ? { label: toLine(action.label), url } : undefined;

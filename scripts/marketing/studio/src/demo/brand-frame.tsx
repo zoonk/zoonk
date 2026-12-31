@@ -173,7 +173,6 @@ function AppFrame({
 }: {
   children: ReactNode;
   company: StandIn;
-  /** A page with a way back, which on a phone has no company over it. */
   isTask?: boolean;
   person: string;
   tabs: Tab[];

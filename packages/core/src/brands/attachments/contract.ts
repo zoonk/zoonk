@@ -14,7 +14,6 @@ export const ATTACHMENT_LIMITS = {
   pictureBytes: MAX_SOURCE_UPLOAD_BYTES,
 } as const;
 
-/** What a file may be, by what it's sent as. */
 export const ATTACHMENT_FILES: Readonly<
   Record<AttachmentContentType, { ending: string; maxBytes: number }>
 > = {
@@ -55,9 +54,7 @@ export const attachmentSchema = z.strictObject({
   }),
 });
 
-/** A real picture of the product, for a screen to take by its id. */
 export type Attachment = {
-  /** The same picture moving. */
   clip: { durationMs: number; url: string } | null;
   /** Deleted then, unless changes that use it wait or went live. */
   expiresAt: Date | null;
@@ -67,7 +64,6 @@ export type Attachment = {
   width: number;
 };
 
-/** What's wrong with the files, for whoever sent them to fix. */
 export type AttachmentProblem =
   /** Not a JPEG, PNG or WebP, one that moves, or one too large to open. */
   | "unreadable"

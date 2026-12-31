@@ -129,7 +129,6 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       productId: product.id,
     });
 
-  // A lesson of the page as someone makes it, which the older editor's lesson above isn't.
   const making = foundRow(
     await db
       .insert(tables.brandLessonDrafts)

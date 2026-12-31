@@ -4,7 +4,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 const WIDTHS = { computer: 72, phone: 72 };
 
-/** A lesson's first real picture at the start of its row, or its room while it has none. */
 export function LessonCover({ className, cover }: { className?: string; cover: Cover | null }) {
   return (
     <span

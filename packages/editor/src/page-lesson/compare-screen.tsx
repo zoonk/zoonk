@@ -62,7 +62,6 @@ function WayFields({
   way: { goodFor, name, stopsAt },
 }: {
   examples: Way;
-  /** Where its problems are told. */
   field: string;
   onChange: (change: Partial<Way>) => void;
   onRemove?: () => void;
@@ -118,7 +117,6 @@ function WayFields({
   );
 }
 
-/** Each way people do it, the company's last, laid out as visitors read them. */
 export function CompareScreen({
   onChange,
   screen: { others, ours },

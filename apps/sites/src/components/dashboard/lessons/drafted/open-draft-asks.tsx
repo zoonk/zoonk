@@ -124,7 +124,6 @@ function WaitingRecording({ ask }: { ask: DraftAsk }) {
   );
 }
 
-/** One our AI is still on. The page draws again until it's a draft in the list. */
 function BeingDrafted({ asks }: { asks: readonly DraftAsk[] }) {
   const t = useExtracted();
   const router = useRouter();
@@ -154,7 +153,6 @@ function BeingDrafted({ asks }: { asks: readonly DraftAsk[] }) {
   );
 }
 
-/** Drafts whose page was closed before they were done: still being read, or without their pictures. */
 export function OpenDraftAsks({ asks }: { asks: readonly DraftAsk[] }) {
   const reading = asks.filter(({ state }) => state === "reading");
   const waiting = asks.filter(({ state }) => state === "cutting");

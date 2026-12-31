@@ -53,12 +53,10 @@ export function playingOnly(seconds: number, clip: Buffer): Buffer {
   return shorter;
 }
 
-/** Every file a test sent or kept, as the real store has them all. */
 const store = { blobs: new Map<string, { bytes: Uint8Array; contentType: string }>() };
 
 export const storedFiles = () => store.blobs;
 
-/** What someone on `organizationId`'s team sent to our storage, one place for each file. */
 export function sendFiles<Name extends string>(
   organizationId: string,
   files: Record<Name, Uint8Array>,
@@ -81,7 +79,6 @@ export function sendFiles<Name extends string>(
   return { blobs, sent: Object.fromEntries(placed.map(({ name, pathname }) => [name, pathname])) };
 }
 
-/** Real pictures of the company's, ready for its screens. */
 export async function attachShots(organizationId: string, count: number): Promise<string[]> {
   const picture = await shot();
 

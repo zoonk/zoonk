@@ -6,7 +6,6 @@ import { ArrowUpDownIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeMenu } from "../courses/change-menu";
 
-/** What few people need of their lessons: their order and topics, and courses for the team alone. */
 export function PageMenu() {
   const t = useExtracted();
   const router = useRouter();

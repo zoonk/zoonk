@@ -40,7 +40,6 @@ async function listDone(organizationId: string): Promise<Set<HomeCard>> {
   return new Set(HOME_CARDS.filter((card) => card !== "problems" && done[card]));
 }
 
-/** What this person could still do with the company's page, without what they put away. */
 export async function listHomeCards({
   organizationId,
   role,

@@ -30,7 +30,6 @@ async function takeBack(sent: Sent | null): Promise<boolean> {
   return data?.status === "removed";
 }
 
-/** The files and links a team's course is written from. They join its private docs as it's written. */
 export function useCourseMaterial() {
   const t = useExtracted();
   const [items, setItems] = useState<CourseMaterial[]>([]);

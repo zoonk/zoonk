@@ -20,7 +20,6 @@ type Checked = Pick<StoredScreens, "after" | "attached" | "before"> & {
   teamOnly: boolean;
 };
 
-/** Each picture is one the company just sent, one the lesson had, or a checked one its readers may see. */
 async function checkPictures(
   db: TransactionClient,
   { after, attached = [], before, list, page, problems, scope, teamOnly }: Checked,

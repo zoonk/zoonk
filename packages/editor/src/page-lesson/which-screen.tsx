@@ -63,7 +63,6 @@ function PictureAnswer({
             <ImagePlusIcon aria-hidden="true" className="text-muted-foreground size-6" />
           ))}
       </FileButton>
-      {/* Its own label wraps the mark and the word, so either one is pressed. */}
       <label
         className={cn(
           "min-h-control flex items-center gap-2 text-sm",
@@ -93,7 +92,6 @@ function PictureAnswer({
   );
 }
 
-/** Two of their pictures, one of them right, where people really get it wrong. */
 export function WhichScreen({
   language,
   onChange,
@@ -104,7 +102,6 @@ export function WhichScreen({
 }: {
   language: string;
   onChange: (change: Partial<Pick<ScreenOf<"which">, "options" | "reveal">>) => void;
-  /** The first goes to the answer that was pressed, and one more to the other. */
   onFiles: (optionId: string, files: File[]) => void;
   pictures: LessonPictures;
   screen: ScreenOf<"which">;

@@ -7,7 +7,6 @@ import { getExtracted } from "next-intl/server";
 
 type Props = LayoutProps<"/[lang]/b/[brandSlug]">;
 
-/** A company on zoonk.com: who it is, then its lessons, products, jobs and people, all always there. */
 export default async function BrandLayout({ children, params }: Props) {
   const [t, { brand, language }] = await Promise.all([getExtracted(), readBrand(params)]);
 

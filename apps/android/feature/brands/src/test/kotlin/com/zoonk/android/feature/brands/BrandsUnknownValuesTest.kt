@@ -20,7 +20,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** What a company teaches and hires for stays readable when it has a value this build doesn't know. */
 @RunWith(AndroidJUnit4::class)
 class BrandsUnknownValuesTest {
     @get:Rule

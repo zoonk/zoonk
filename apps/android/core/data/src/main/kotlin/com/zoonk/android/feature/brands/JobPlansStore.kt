@@ -20,22 +20,18 @@ fun interface JobPlansApi {
     )
 }
 
-/** What came of starting a plan with a company. */
 enum class CompanyPlanStart {
-    /** It's the learner's current goal now. */
     Started,
 
     /** The company sees who learns with it, and the learner hasn't accepted that yet. */
     ConsentNeeded,
 
-    /** The company closed the job meanwhile. */
     JobClosed,
 
     /** The company doesn't pay for plans to get ready for its jobs, so it takes the learner's own subscription. */
     SubscriptionNeeded,
 }
 
-/** The plans that get learners ready for companies' jobs. */
 class JobPlansStore(
     private val api: JobPlansApi,
     private val cache: AppCache,

@@ -50,7 +50,6 @@ fun openWebPage(
 /** A page, a phone number or an address to write to: what a company's own button on its lesson may open. */
 private val PRODUCT_SCHEMES = setOf("https", "mailto", "tel")
 
-/** Opens a company's button into its product: its page in the browser, or the phone or the mail app ready to call or write. */
 fun openProduct(
     context: Context,
     url: String,

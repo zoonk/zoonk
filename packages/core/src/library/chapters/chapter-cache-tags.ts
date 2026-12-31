@@ -2,7 +2,6 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { getCourseCurriculumCacheTag, getLibraryChapterCacheTag, siteTag } from "../../cache/tags";
 
-/** What says which reads show a chapter in one course. */
 export const PLACEMENT = {
   columns: { courseId: true },
   with: { course: { columns: { organizationId: true } } },

@@ -39,7 +39,6 @@ export type CourseGoalOrigin = {
   sourceCourseId?: string;
 };
 
-/** What the goal started from: a card, a company's job, or the goal it replaces. */
 function toOriginColumns({
   card,
   openingId,
@@ -66,7 +65,6 @@ type GoalRecord = {
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
-  /** The company's job the goal prepares for. */
   openingId?: string;
   /** The company the goal starts with, from the site the request reached; null for the learner's own. */
   organizationId?: string | null;

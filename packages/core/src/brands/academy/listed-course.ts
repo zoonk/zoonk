@@ -18,8 +18,6 @@ function standing(hiddenAt: { isNotNull: true } | { isNull: true }) {
   } satisfies Filter<"academyCourses">;
 }
 
-/** A course on the company's page now, which anyone can open. */
 export const LISTED_COURSE = standing({ isNull: true });
 
-/** One the company took off its page, which goes back to its place when it's shown again. */
 export const HIDDEN_COURSE = standing({ isNotNull: true });

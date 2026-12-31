@@ -12,7 +12,6 @@ import { getBrandProblem } from "./get-brand-problem";
 const TITLE = "Get paid sooner";
 const HIDDEN = { courses: [], lessons: [] };
 
-/** A company that made a lesson for what someone outside its team asked, and hasn't shown it yet. */
 async function answered() {
   const { organizationId, owner, problem, product } = await payingCompany();
 

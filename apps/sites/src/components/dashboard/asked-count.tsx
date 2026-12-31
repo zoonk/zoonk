@@ -14,7 +14,6 @@ function toShownCount(asked: Asked): { isRough: boolean; shown: number } {
   return asked.tickets === 0 ? { isRough: false, shown: count } : toRoughCount(count);
 }
 
-/** How often something was asked, in a row, where there's room for a number alone. */
 export function useAskedNumber(): (asked: Asked) => string {
   const format = useFormatter();
 
@@ -24,7 +23,6 @@ export function useAskedNumber(): (asked: Asked) => string {
   };
 }
 
-/** How often something was asked: from the page, in support tickets, or both. */
 export function useAskedLabel(asked: Asked): string {
   const t = useExtracted();
   const { isRough, shown: count } = toShownCount(asked);

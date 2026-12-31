@@ -34,7 +34,6 @@ function privateRowsOf({ organizationId, userId }: LearnerScope) {
   } satisfies Filter<"mediaAssets">;
 }
 
-/** A picture's file, or the one where it moves. */
 function isAt(pathname: string) {
   const url = { like: `%/${escapeLike(pathname)}` };
   return { OR: [{ clipUrl: url }, { url }] };

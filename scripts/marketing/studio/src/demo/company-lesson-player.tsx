@@ -122,7 +122,6 @@ function LessonAt({ at, story }: { at: number; story: CompanyLessonStory }) {
   );
 }
 
-/** A made-up company's lesson in the real player, open on one of its screens. */
 export function CompanyLessonPlayer(props: { at: number; story: CompanyLessonStory }) {
   const isMounted = useIsMounted();
 

@@ -42,16 +42,13 @@ async function findWrittenCourse({
     : null;
 }
 
-/** The course as it is now, for a read that makes nothing. */
 export async function readWrittenCourse(target: CourseTarget): Promise<WrittenCourse | null> {
   const brief = await readBrief(target);
   return brief && findWrittenCourse({ brief, db, target });
 }
 
-/** Until its run names its lessons, nothing wrote it. */
 const NOT_WRITTEN = { model: "none", promptVersion: "none", runId: "none" };
 
-/** The course and its one chapter, empty until its run names the lessons. */
 export async function createWrittenCourse({
   brief,
   target,

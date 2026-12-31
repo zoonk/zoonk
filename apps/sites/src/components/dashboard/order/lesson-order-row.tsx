@@ -21,7 +21,6 @@ import { useExtracted } from "next-intl";
 import { ChangeMenu, MoveItems, type Moves } from "../courses/change-menu";
 import { LessonCover } from "../lessons/lesson-cover";
 
-/** Holds a lesson on no topic, where a topic's id would be. */
 const NO_TOPIC = "none";
 
 export type LessonMoves = Moves & { onHide: () => void; onTopic: (topicId: string | null) => void };
@@ -78,13 +77,11 @@ function LessonMenu({
   );
 }
 
-/** Where its team changes it: a lesson on its own, or a few that go in order. */
 function toHref({ id, lessons }: PlacedCourse): string {
   const [only, another] = lessons;
   return only && !another ? `/dashboard/lessons/${only.id}` : `/dashboard/courses/${id}`;
 }
 
-/** A lesson where it stands on the page, moved by its grip or its menu. */
 export function LessonOrderRow({
   course,
   moves,

@@ -13,12 +13,10 @@ const SPOTS = [
   { x: 452, y: 168 },
 ];
 
-/** From a circle's middle to its number's baseline. */
 const NUMBER_DROP = 9;
 
 const PATH = "M110 214C130 130 190 96 262 96S420 96 452 168";
 
-/** The tablet beside a made-up robot arm: where the arm goes, and what to press. */
 function draw({ action, spots, title }: { action: string; spots: number; title: string }) {
   return drawScreen({
     ...TABLET,
@@ -107,7 +105,6 @@ function draw({ action, spots, title }: { action: string; spots: number; title: 
   });
 }
 
-/** The robot maker's own screens, one picture each. */
 export function useRobotScreens(): Record<"play" | "save", ProductPictureFile> {
   const t = useExtracted("brandDemo");
 

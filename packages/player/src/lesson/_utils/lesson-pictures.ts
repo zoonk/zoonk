@@ -13,7 +13,6 @@ export function pictureKey(stepId: string, optionId?: string): string {
   return optionId ? `${stepId}:${optionId}` : stepId;
 }
 
-/** The options of a question or a guess. */
 function listChoices(step: PlayableLibraryStep) {
   if (step.kind === "check") {
     return step.content.options;

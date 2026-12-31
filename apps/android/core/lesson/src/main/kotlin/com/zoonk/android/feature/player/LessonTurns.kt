@@ -23,7 +23,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.enterHint
 import kotlin.math.abs
 
-/** A swipe turns a lesson's screens, each way only while it has somewhere to go. */
 @Composable
 fun Modifier.turnsScreens(
     onBack: (() -> Unit)?,
@@ -48,7 +47,6 @@ fun Modifier.turnsScreens(
 
 private const val SWIPE_DISTANCE = 96f
 
-/** The way back to the screen before, then a lesson's own actions. */
 @Composable
 fun LessonStepActions(
     onBack: () -> Unit,
@@ -75,7 +73,6 @@ fun RingedContinueButton(
 
 val LessonStep.pictureUrls: List<String> get() = listOfNotNull(image?.url) + optionPictures.values.map { it.url }
 
-/** The next screens' pictures load ahead, so they show at once when someone gets there. */
 @Composable
 fun PreloadPictures(urls: List<String>) {
     val pictures = LocalPrivatePictures.current ?: return

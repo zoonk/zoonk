@@ -18,7 +18,6 @@ import { FRAMES_CONTENT_TYPE } from "./recording-frames";
 
 type Request = { input: unknown; organizationId?: string };
 
-/** A place for a recording's pictures, which go straight to our private storage for a day. */
 export async function createFramesUpload(
   asked?: string,
 ): Promise<BrandRefusal | { status: "limited" } | { status: "ready"; upload: PrivateUpload }> {
@@ -41,7 +40,6 @@ export async function createFramesUpload(
   return { status: "ready", upload };
 }
 
-/** The product a draft names has to be the company's own. */
 async function isOwnProduct({
   organizationId,
   productId,

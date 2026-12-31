@@ -29,7 +29,6 @@ export type TranslateBrandPageParams = {
   company: string;
   /** The app language to write in. */
   language: string;
-  /** In the page's order. */
   lines: readonly BrandPageLine[];
   model?: string;
   reasoning?: Reasoning;

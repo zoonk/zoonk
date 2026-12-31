@@ -21,7 +21,6 @@ import { WhichScreen } from "./which-screen";
 
 type Edit = (write: (screen: DraftScreen) => DraftScreen) => void;
 
-/** Changes a screen only while it's still of the kind it was when it was drawn. */
 function toEdit<Type extends DraftScreen["type"]>(edit: Edit, type: Type) {
   return (change: Partial<Omit<ScreenOf<Type>, "id" | "type">>) =>
     edit((screen) => (screen.type === type ? { ...screen, ...change } : screen));
@@ -136,7 +135,6 @@ function PictureEditor({
 
 type LineProps = Pick<React.ComponentProps<typeof LineField>, "onEnter" | "theirs" | "tools">;
 
-/** The one line of a screen without a picture is over what it shows, as it is in the lesson. */
 function WordedEditor({
   draft: { language },
   edit,
@@ -201,7 +199,6 @@ function WordedEditor({
   );
 }
 
-/** One screen of the lesson, open to change. */
 export function ScreenEditor({
   onCropClip,
   onEnter,

@@ -4,7 +4,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/componen
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Narrows a long page's lessons to what someone types. */
 export function FinderField({ onType, value }: { onType: (words: string) => void; value: string }) {
   const t = useExtracted();
   const question = t("What do you want to do?");

@@ -25,7 +25,6 @@ export async function cutRecording({
 }: {
   cuts: readonly PictureCut[];
   file: File;
-  /** Each picture as it's taken, to show it. */
   onPicture: (still: File) => void;
 }): Promise<(string | null)[]> {
   const pictures: (string | null)[] = [];

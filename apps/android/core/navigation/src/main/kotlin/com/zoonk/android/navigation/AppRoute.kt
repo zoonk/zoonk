@@ -215,14 +215,12 @@ sealed interface AppRoute : NavKey {
         val tab: ProductTab = ProductTab.Lessons,
     ) : AppRoute
 
-    /** A few of a company's lessons that go in order. */
     @Serializable
     data class BrandSeries(
         val brandSlug: String,
         val slug: String,
     ) : AppRoute
 
-    /** The lesson at [place], from 1, of what a company teaches at [courseSlug]. */
     @Serializable
     data class CompanyLesson(
         val brandSlug: String,

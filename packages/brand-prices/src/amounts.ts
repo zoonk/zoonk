@@ -2,15 +2,12 @@
 export const BRAND_PRICES = {
   /** An estimate of the AI that drafts a lesson from a help page. */
   draftFromPageAi: 10,
-  /** The same from a recording. */
   draftFromRecordingAi: 20,
-  /** The same for a lesson in another language. */
   draftInLanguageAi: 1,
   finishedLesson: 10,
   month: 4900,
   /** An estimate of the AI one new lesson uses, for people deciding. A bill holds the real amount. */
   newLessonAi: 60,
-  /** The same for a page's own few words in one more language. */
   newPageLanguageAi: 1,
   /** The same for one new picture, checked and sometimes drawn twice. */
   newPictureAi: 2,

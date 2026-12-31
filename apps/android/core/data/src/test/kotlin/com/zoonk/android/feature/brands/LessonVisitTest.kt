@@ -9,7 +9,6 @@ import org.junit.Test
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
-/** A company reads these counts to learn where people stop, so each thing counts once, and somebody who only looked not at all. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LessonVisitTest {
     private val screens = List(4) { UUID.randomUUID() }

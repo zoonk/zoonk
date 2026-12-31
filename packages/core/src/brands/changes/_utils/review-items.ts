@@ -14,7 +14,6 @@ import { archivedProducts, foundLines } from "./review-websites";
 
 const saidSchema = z.object({ line: z.string() }).nullable();
 
-/** What a page says of a product in one language. */
 const lineOf = (said: unknown) => saidSchema.parse(said ?? null)?.line ?? null;
 
 function idsOf(value: unknown): string[] {

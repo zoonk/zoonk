@@ -19,10 +19,6 @@ function readWeb(typed: string): string | null {
   return HOST.test(url.hostname) ? url.toString() : null;
 }
 
-/**
- * Where a button goes, from what someone types: a web address with or without its https, an email
- * or a phone number. Null while it isn't one yet.
- */
 export function toActionUrl(typed: string): string | null {
   const text = typed.trim();
   const email = EMAIL.exec(text)?.groups?.address;
@@ -41,7 +37,6 @@ export function toActionUrl(typed: string): string | null {
   return url && url.length <= MAX_ADDRESS ? url : null;
 }
 
-/** The same address as someone reads it. */
 export function toShownAddress(url: string): string {
   return url.replace(/^(?:https:\/\/|mailto:|tel:)/u, "").replace(/\/$/u, "");
 }

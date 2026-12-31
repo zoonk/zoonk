@@ -13,7 +13,6 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/lessons/new">;
 
-/** What people asked that someone pressed “Make it” on, unless it's gone since. */
 async function readAsked(problemId: string | undefined) {
   const answer = problemId ? await getBrandProblem({ problemId }) : null;
 

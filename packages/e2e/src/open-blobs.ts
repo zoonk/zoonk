@@ -13,13 +13,11 @@ const SHARED = { "access-control-allow-origin": "*" };
 
 const drop = (route: Route) => route.abort();
 
-/** Nothing a page sends gets there, until what this answers is called. */
 export async function dropUploads(context: BrowserContext): Promise<() => Promise<void>> {
   await context.route(`${UPLOAD_ORIGIN}/**`, drop);
   return () => context.unroute(`${UPLOAD_ORIGIN}/**`, drop);
 }
 
-/** Lets a page send files to the app's stand-in for Vercel Blob and see the pictures it keeps. */
 export async function openBlobs(context: BrowserContext): Promise<void> {
   await context.route(`${UPLOAD_ORIGIN}/**`, async (route) => {
     const request = route.request();

@@ -10,7 +10,6 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 
-/** The lessons of the company's page someone finished, the newest first. */
 export async function PersonFinishedList({ finished }: { finished: PageFinish[] }) {
   const [t, day] = await Promise.all([getExtracted(), getViewerDay()]);
 

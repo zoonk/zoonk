@@ -5,7 +5,6 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { useExtracted } from "next-intl";
 import { WHOLE } from "./areas";
 
-/** The lesson's last screen in small, with the button as someone names it. */
 export function EndPicture({
   frame,
   label,

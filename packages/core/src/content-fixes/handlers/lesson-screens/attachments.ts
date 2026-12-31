@@ -20,7 +20,6 @@ function toPictureRequest({ alt, id }: { alt: string; id: string }) {
   return { alt, prompt: id };
 }
 
-/** Puts the real pictures an entry names on its screen and its options. */
 export function setAttachments({ entry, screen }: { entry: Entry; screen: Screen }): void {
   if (entry.attachment) {
     const { id } = entry.attachment;
@@ -83,7 +82,6 @@ export function listPictureIds(screen: Screen): string[] {
   ];
 }
 
-/** What keeps a screen from showing only a part of its new picture. */
 function partProblem(screens: readonly Screen[], sent: BrandAttachment): string | null {
   const frames = screens.flatMap(({ content, mediaAssetId }) => {
     const { data: frame } = pictureAreaSchema.safeParse(content.frame);

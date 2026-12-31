@@ -81,7 +81,6 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
 import kotlinx.coroutines.launch
 
-/** Main's `CompanyLessonPlayer`: a lesson on a company's page, playing at once for anyone, a screen at a time. */
 @Composable
 fun CompanyLessonScreen(
     route: AppRoute.CompanyLesson,
@@ -270,7 +269,6 @@ private fun NextLessonButton(
     )
 }
 
-/** Its pictures load ahead: this lesson's, then what the next one opens on. */
 @Composable
 private fun Preload(model: CompanyLessonViewModel) {
     val next =
@@ -308,7 +306,6 @@ private fun LessonProgress(model: CompanyLessonViewModel) {
 
 private val PROGRESS_WIDTH = 352.dp
 
-/** Whether a guess was right, once its answer shows; null on any other screen. */
 private fun guessVerdict(model: CompanyLessonViewModel): Verdict? {
     val guess = (model.step?.content as? StepContent.Guess)?.content?.takeIf { model.showsAnswer } ?: return null
     return if (guess.options.find { it.id == model.pick }?.isCorrect == true) Verdict.GuessRight else Verdict.Guess
@@ -325,7 +322,6 @@ private fun guessBand(model: CompanyLessonViewModel): (@Composable () -> Unit)? 
     }
 }
 
-/** One screen in one column, or across an unfolded book's fold: what it shows on one page and what it says or asks on the other. */
 @Composable
 private fun LessonPages(
     model: CompanyLessonViewModel,
@@ -392,7 +388,6 @@ private fun LessonPages(
 
 private val PAGE_PADDING = 16.dp
 
-/** The end of a lesson whose last screen has no button into the product. */
 @Composable
 private fun LessonOver(title: String) =
     Column(

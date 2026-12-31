@@ -4,7 +4,6 @@ import { BackLink } from "@zoonk/ui/components/page-top";
 import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
 
-/** To the question before, which is the page before in the browser's history too. */
 export function StepBack() {
   const t = useExtracted();
   const ref = useEscapeClick<HTMLButtonElement>();

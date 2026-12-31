@@ -35,7 +35,6 @@ async function readUpdates({
   });
 }
 
-/** One product of a page. Null when the page has no such product. */
 export async function readProductParts({
   language,
   page,

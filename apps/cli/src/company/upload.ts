@@ -34,7 +34,6 @@ ffmpeg -i clip.mp4 -ss 2 -frames:v 1 still.png
 
 type LocalFile = { bytes: Buffer; contentType: string; path: string };
 
-/** A picture alone, or a clip with the still that stands for it. */
 export type LocalPicture = { clip?: LocalFile; picture: LocalFile };
 
 function wrongUsage(message: string): CliError {
@@ -147,7 +146,6 @@ async function uploadPicture({ clip, picture }: LocalPicture, post: Post) {
   return { file: basename((clip ?? picture).path), ...added };
 }
 
-/** In the order they were named, whichever finishes first. */
 export async function uploadPictures({
   files,
   post,

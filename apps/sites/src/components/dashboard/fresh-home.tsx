@@ -14,13 +14,11 @@ import { useExtracted } from "next-intl";
 
 const PICTURE_WIDTHS = { computer: 256, phone: "screen" } as const;
 
-/** Before anyone comes: the page as people get it from the company, and the way to send it. */
 export function FreshHome({
   company: { address, color, logo, name },
   lesson,
 }: {
   company: Pick<BrandDashboard["company"], "address" | "color" | "logo" | "name">;
-  /** The page's first; the company stands for it while there's none. */
   lesson?: CompanyCourse;
 }) {
   const t = useExtracted();

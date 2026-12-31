@@ -71,7 +71,6 @@ export function useSentToCompanyLabel(company: string): string {
   });
 }
 
-/** `children` is the field, or nothing where one on the page already has their words. */
 export function SendToCompany({
   children,
   className,
@@ -118,7 +117,6 @@ export function SendToCompany({
   );
 }
 
-/** The last thing on a company's page: what they still want, in their own words. */
 export function AskCompany({ company }: { company: Company }) {
   const t = useExtracted();
   const id = useId();

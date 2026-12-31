@@ -31,7 +31,6 @@ import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentCompare
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentCompareOthersInner
 
-/** Main's `WaysCompared`: each way someone does this today with what it's good for and where it stops, the company's last. */
 @Composable
 fun WaysCompared(compare: PlayableLibraryStepExplanationContentCompare) {
     OutlinedCard(Modifier.fillMaxWidth()) {

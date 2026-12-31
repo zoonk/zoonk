@@ -45,7 +45,6 @@ function AskedRow({ problem }: { problem: AskedProblem }) {
   );
 }
 
-/** What people asked that no lesson answers yet, each a press from being one. */
 export function PeopleAsked({ problems }: { problems: readonly AskedProblem[] }) {
   const t = useExtracted();
 

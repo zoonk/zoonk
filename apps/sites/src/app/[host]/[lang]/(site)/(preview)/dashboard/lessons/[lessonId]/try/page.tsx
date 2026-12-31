@@ -28,7 +28,6 @@ async function Draft({ params }: Props) {
   );
 }
 
-/** Someone on the team plays their lesson as a visitor will, before anyone else can. */
 export default function TryLessonPage(props: Props) {
   return (
     <Suspense fallback={<CompanyLessonSkeleton />}>

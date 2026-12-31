@@ -5,7 +5,6 @@ import { useSelectedLayoutSegments } from "next/navigation";
 import { ClaimRoom } from "./claim-room";
 import { HomeRoom } from "./home-room";
 
-/** The company's lessons, whole or narrowed to a topic. */
 const HOME_SEGMENTS = new Set([undefined, "start", "topics"]);
 
 /**

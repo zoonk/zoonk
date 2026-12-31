@@ -38,7 +38,6 @@ public final class CompanyLessonPlay {
   public func pick(on step: LessonStep) -> String? { picks[step.id] }
   public func result(of step: LessonStep) -> LessonStepResult? { results[step.id] }
 
-  /// The guess on this screen still hides its answer.
   public var asksGuess: Bool { step.flatMap(guess(on:)) != nil }
 
   public func pick(_ optionID: String, on step: LessonStep) {
@@ -47,7 +46,6 @@ public final class CompanyLessonPlay {
     picks[step.id] = optionID
   }
 
-  /// With a pick or without one.
   public func seeAnswer() {
     guard let step, let hook = guess(on: step) else { return }
     visit.open()

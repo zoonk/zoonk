@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Everything a brand's page or a product's teaches, in the page's own order: each product's lessons,
-/// why it's worth it before how to use it, then Zoonk's own courses.
 struct BrandLessonList: View {
   let finder: BrandFinder
   let brand: Brand
@@ -22,7 +20,6 @@ struct BrandLessonList: View {
     }
   }
 
-  /// Fewer than this read as one list, whichever kind each is.
   private static let howTosWithHeading = 3
 
   var body: some View {
@@ -82,8 +79,6 @@ struct BrandLessonList: View {
   }
 }
 
-/// A section's lessons: rows on a phone, and a grid where the page is wide, with the page's first
-/// large beside the one after it.
 private struct LessonCards: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.isPaneSplit) private var isPaneSplit
@@ -160,7 +155,6 @@ private struct LeadColumns: Layout {
   }
 }
 
-/// What's about the words someone typed, or on the topic they opened.
 struct FoundLessons: View {
   let lessons: [BrandLesson]
   let brand: Brand
@@ -183,7 +177,6 @@ struct FoundLessons: View {
   }
 }
 
-/// What a company makes, by its real pictures. One without a picture shows its name alone.
 struct ProductPictures: View {
   @Environment(\.stacksContent) private var isStacked
   @Environment(AppRouter.self) private var router

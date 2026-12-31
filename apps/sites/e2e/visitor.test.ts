@@ -37,7 +37,6 @@ test("a visitor taps through a lesson on the real product, to the company's butt
   await page.getByRole("link", { name: /Turn on a lamp/u }).click();
   await page.waitForURL("**/lessons/*");
 
-  // The product's own button on the picture is what goes on.
   await page.getByRole("button", { exact: true, name: RINGED }).click();
 
   await expect(page.getByRole("link", { name: PRODUCT_ACTION.label })).toHaveAttribute(
@@ -367,7 +366,6 @@ test("someone with no account fixes what we found, enters one code and is led to
 
   await expect(page.getByText("Only you see this")).toBeVisible();
 
-  // Nothing was written for it.
   await expect(
     db.$count(tables.academyCourses, matching.academyCourses({ course: { organizationId } })),
   ).resolves.toBe(0);

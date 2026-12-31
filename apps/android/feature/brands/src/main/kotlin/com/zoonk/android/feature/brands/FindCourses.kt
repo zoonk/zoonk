@@ -16,17 +16,14 @@ import kotlin.math.min
  * Main's `find-courses.ts`: a company's topics, and finding what its page teaches as someone types, with nothing asked of the server.
  */
 
-/** What a page teaches: a lesson of the company's own, or a few in order, or one of Zoonk's courses about its products. */
 internal sealed interface PageEntry {
     val id: UUID
     val title: String
     val topicId: UUID?
     val product: BrandCourseProduct
 
-    /** What else it can be found by. */
     val about: List<String>
 
-    /** Everything its screens say. */
     val said: String
 
     data class Lesson(
@@ -52,11 +49,9 @@ internal sealed interface PageEntry {
     }
 }
 
-/** A topic a page can be narrowed to. */
 internal data class CourseTopic(
     val id: UUID,
     val name: String,
-    /** The last part of its address on the web: its name, numbered where two read alike. */
     val slug: String,
 )
 
@@ -76,7 +71,6 @@ internal fun courseTopics(
     }
 }
 
-/** What a page teaches, each with every word it can be found by: what it's called, says, is about and teaches. */
 internal class CourseIndex(
     entries: List<PageEntry>,
     topics: List<BrandTopic>,

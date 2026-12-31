@@ -8,7 +8,6 @@ import { type LessonPictures } from "./use-pictures";
 import { useTell } from "./use-problems";
 import { type WrittenDraft } from "./use-saved-draft";
 
-/** What the lesson leads to, under the screen it leads there from. */
 export function LessonEnd({
   pictures,
   publish: { isAsked, problems },

@@ -9,7 +9,6 @@ import { FoldedRows } from "../folded-rows";
 import { LessonCover } from "../lessons/lesson-cover";
 import { ShowCourseButton } from "../show-on-page";
 
-/** What the company took off its page, each one press from where it was. */
 export function HiddenLessons({
   lessons,
   onShow,

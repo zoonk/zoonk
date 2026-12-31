@@ -37,7 +37,6 @@ import java.time.ZoneOffset
 import java.util.Locale
 import kotlin.time.toJavaInstant
 
-/** Main's page of one of a company's products: what it is, then its lessons. */
 @Composable
 fun ProductScreen(
     route: AppRoute.Product,

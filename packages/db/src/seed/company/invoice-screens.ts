@@ -77,7 +77,6 @@ const PAID = t("Paid", "Paga");
 
 type Screen = (language: SeedLanguage) => ReturnType<typeof screen>;
 
-/** Every invoice paid, the newest on its due day. */
 export const paidInvoices: Screen = (language) =>
   screen([
     title(t("Invoices", "Faturas").in(language)),
@@ -150,7 +149,6 @@ export const invoiceSent: Screen = (language) =>
     }),
   ]);
 
-/** The reminder off, for the screen that shows the switch, or on, for what pressing it did. */
 export const reminder =
   (isOn: boolean): Screen =>
   (language) =>

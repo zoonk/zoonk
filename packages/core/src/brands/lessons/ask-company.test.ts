@@ -81,7 +81,6 @@ describe(askCompany, () => {
         })),
       );
 
-    // However many come at once, one more fits.
     const sent = await Promise.all(
       ["gold", "silver", "steel"].map((kind) => ask(slug, `Buy ${kind}`)),
     );

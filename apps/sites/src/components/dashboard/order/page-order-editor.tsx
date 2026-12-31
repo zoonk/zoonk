@@ -63,14 +63,12 @@ function LessonRows({
   );
 }
 
-/** One product's lessons as its page has them: why it's worth it, then how to use it. */
 function ProductOrder({
   isAlone,
   lessons: { howTo, product, why },
   ...rows
 }: {
   edits: Edits;
-  /** The page has no other product's, so nothing says which one this is. */
   isAlone: boolean;
   lessons: ProductLessons;
   topics: readonly NamedTopic[];
@@ -98,7 +96,6 @@ function ProductOrder({
   );
 }
 
-/** The page's lessons where visitors find them, then its topics and what's hidden. */
 export function PageOrderEditor({
   language,
   pageId,
@@ -116,7 +113,6 @@ export function PageOrderEditor({
     saved,
   });
 
-  /** The topic being named, or a new one. */
   const naming = useSheets<{ topicId: string | null }>();
   const { hidden, products, topics } = order;
   const lessons = products.flatMap(({ howTo, why }) => [...why, ...howTo]);

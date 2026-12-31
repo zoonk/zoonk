@@ -4,7 +4,6 @@ import { type LessonVisitInput } from "@zoonk/core/brands/lessons/contract";
 import { getBrowserApiUrl } from "../lib/browser-api-url";
 import { getWorkflowAuthHeaders } from "../lib/workflow/auth-headers";
 
-/** How long someone stays on a screen before the ones they passed are sent together. */
 const PAUSE_MS = 4000;
 
 type Moment = Omit<LessonVisitInput, "reached">;

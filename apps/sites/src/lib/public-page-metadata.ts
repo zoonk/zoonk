@@ -24,7 +24,6 @@ export async function getPublicPageMetadata({
   path: string;
   /** Where the page is in each language that has it, for one whose address changes with the language. */
   paths?: Record<string, string>;
-  /** What its share picture names, instead of the company's page. */
   shared?: Record<string, string>;
   site: LiveSite;
   title: string;

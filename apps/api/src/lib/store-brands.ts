@@ -31,7 +31,6 @@ export function toStoreProfile(brand: BrandProfile) {
   };
 }
 
-/** The same for one of its products. */
 export function toStoreProduct(product: BrandProduct) {
   return {
     ...product,

@@ -24,7 +24,6 @@ import { WHOLE } from "./areas";
 import { type LessonPictures } from "./use-pictures";
 import { useScreenName } from "./use-screen-words";
 
-/** Where the strip ends: what the lesson leads to. */
 export const END = "end";
 
 const TILE_CLASS =
@@ -84,7 +83,6 @@ function TilePicture({ pictures, screen }: { pictures: LessonPictures; screen: D
   );
 }
 
-/** How many people got to a place, over the ones who opened the lesson. */
 type Reach = { count: number; opened: number };
 
 function Tile({
@@ -100,7 +98,6 @@ function Tile({
   isCurrent: boolean;
   name: string;
   onPick: () => void;
-  /** Null for a lesson nobody opened yet. */
   reach: Reach | null;
 }) {
   const t = useExtracted();
@@ -164,7 +161,6 @@ function Tile({
   );
 }
 
-/** The whole lesson on one line: each screen in its order, a place to add one, and where it leads. */
 export function LessonStrip({
   add,
   current,
@@ -183,7 +179,6 @@ export function LessonStrip({
   onPick: (place: string) => void;
   onReorder: (ids: string[]) => void;
   pictures: LessonPictures;
-  /** The places something is missing in, once someone tried to publish. */
   problems: ReadonlySet<string>;
   screens: readonly DraftScreen[];
 }) {

@@ -48,7 +48,6 @@ struct BrandCoursePicture: View {
   }
 }
 
-/// One of Zoonk's own courses about a product, which opens in the catalog.
 struct BrandCourseRow: View {
   @ScaledMetric(relativeTo: .body) private var width = 112.0
   let course: BrandCourse

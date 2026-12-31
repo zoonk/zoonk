@@ -39,7 +39,6 @@ export type EditedPageLesson = {
   history: LessonChange[];
   /** What names it: the lesson's, or the draft's until it's live. */
   id: string;
-  /** Says something its page doesn't yet. */
   isEdited: boolean;
   numbers: DraftNumbers | null;
   pictures: DraftPicture[];
@@ -47,7 +46,6 @@ export type EditedPageLesson = {
   place: number;
 };
 
-/** What someone goes on with: a draft over the live lesson, the lesson alone, or a draft alone. */
 async function findEdited(place: { id: string; organizationId: string }) {
   const saved = await findDraft(place);
   const lessonId = saved ? saved.lessonId : place.id;
@@ -76,7 +74,6 @@ async function readLiveHistory({
   return readHistory({ applied, organizationId });
 }
 
-/** Null until someone opens it. */
 async function readNumbers({
   live: { id, steps },
   organizationId,

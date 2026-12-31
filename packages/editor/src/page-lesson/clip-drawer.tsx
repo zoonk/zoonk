@@ -115,7 +115,6 @@ export function ClipDrawer({
   const refuse = () =>
     showErrorToast(t("This browser can’t cut that video. Try another one, or a screenshot."));
 
-  /** Plays the part that's picked, over and over. */
   function loop() {
     const element = video.current;
 

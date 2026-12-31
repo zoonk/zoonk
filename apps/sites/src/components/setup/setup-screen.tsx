@@ -3,7 +3,6 @@ import { StepDots } from "@zoonk/learn/_components/step-dots";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { type BackTo, SetupBack } from "./setup-back";
 
-/** One of the steps between a company typing its website and its page. */
 export function SetupScreen({
   back,
   step,

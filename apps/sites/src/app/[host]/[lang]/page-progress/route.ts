@@ -3,7 +3,6 @@ import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 
 const NO_STORE = { headers: { "cache-control": "no-store" } };
 
-/** For a browser that waits for a company's website to be read: how far its page is. */
 export async function GET() {
   const site = (await getRequestSite()) ?? (await getTeamSite());
 

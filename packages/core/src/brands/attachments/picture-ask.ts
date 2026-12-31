@@ -51,7 +51,6 @@ export async function askForPictures(
   };
 }
 
-/** What an ask still waits for, for anyone on the team. */
 export async function getPictureAsk({
   askId,
   organizationId: asked,

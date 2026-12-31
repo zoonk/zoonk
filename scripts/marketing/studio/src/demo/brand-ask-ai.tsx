@@ -34,7 +34,6 @@ function Step({
   );
 }
 
-/** A company's own AI after doing a task in its product: a picture and a line for each step. */
 export function AskYourAI() {
   const t = useExtracted("brandDemo");
   const { depositOff, depositOn, hours, settings } = useBookingScreens();

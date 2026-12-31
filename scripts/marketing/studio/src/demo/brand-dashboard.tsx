@@ -17,7 +17,6 @@ import { useExtracted } from "next-intl";
 import { DashboardFrame } from "./brand-frame";
 import { photo } from "./product-drawing";
 
-/** What visitors sent the booking app, the ones no lesson answers yet in blue. */
 export function QuestionsPage() {
   const t = useExtracted("brandDemo");
 
@@ -61,7 +60,6 @@ export function QuestionsPage() {
   );
 }
 
-/** The roastery's video of an iced coffee, while its steps are found. */
 export function FilmPage() {
   const t = useExtracted("brandDemo");
 

@@ -49,7 +49,6 @@ export function placeScreen(
     : { frame: part, part: null, ring };
 }
 
-/** A lesson our AI wrote, as if someone had made it by hand. */
 export function toDraft({
   area = null,
   button,
@@ -63,7 +62,6 @@ export function toDraft({
   place: Pick<Place, "language" | "problemId" | "productId" | "title">;
   screens: readonly (DraftedScreen & Marked & { pictureId: string | null })[];
   title: string;
-  /** Where the product lives, for the last button until someone says better. */
   website: string | null;
 }): LessonDraft {
   return {

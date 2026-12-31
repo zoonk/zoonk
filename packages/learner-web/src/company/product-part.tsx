@@ -9,7 +9,6 @@ import { BesideLessonCard, LeadLessonCard, LessonCard } from "./lesson-card";
 /** On a computer, as many as the lead's height holds. */
 const MOST_BESIDE = 3;
 
-/** The first lesson large, the next few beside it on a computer, then the rest in full rows. */
 function LeadingLessons({ home, lessons }: { home: string; lessons: readonly CompanyCourse[] }) {
   const [lead, ...others] = lessons;
   const beside = others.slice(0, MOST_BESIDE);
@@ -47,10 +46,8 @@ function LessonGrid({ home, lessons }: { home: string; lessons: readonly Company
   );
 }
 
-/** Fewer than this read as one list, whichever kind each is. */
 const HOW_TOS_WITH_HEADING = 3;
 
-/** One product's lessons: why it's worth it, then how to use it. The page's first is large. */
 export function ProductPart({
   home,
   isFirst,
@@ -60,7 +57,6 @@ export function ProductPart({
   home: string;
   isFirst: boolean;
   lessons: readonly CompanyCourse[];
-  /** Over its lessons, when the page has another product's too. */
   name: string | null;
 }) {
   const t = useExtracted();

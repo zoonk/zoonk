@@ -630,7 +630,6 @@ public struct HookContent: Codable, Hashable, Sendable {
   @IfKnown public package(set) var drawn: DrawnOpening?
 }
 
-/// What an option's own picture shows.
 public struct LessonOptionPicture: Codable, Hashable, Sendable {
   public let alt: String
   public let prompt: String
@@ -652,7 +651,6 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let tip: GrammarTip?
   /// The part of its picture the screen shows; nil for all of it.
   public let frame: PictureArea?
-  /// What someone presses on the picture to go on.
   public let ring: PictureArea?
   public let compare: WaysToCompare?
   public let action: ProductAction?

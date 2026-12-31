@@ -15,22 +15,16 @@ function isNew({ items }: ReviewedChange): boolean {
   return items.some((item) => item.kind === "presence" && item.change === "created");
 }
 
-/** The screens of a page's lesson that's all new, or none for any other change. */
 export function listBoardScreens(change: ReviewedChange): Screen[] {
   return isNew(change)
     ? change.items.flatMap((item) => (item.kind === "screen" && item.isPage ? [item] : []))
     : [];
 }
 
-/** Whether some of it is read across the page, not down a column. */
 export function needsBoard({ changes }: { changes: readonly ReviewedChange[] }): boolean {
   return changes.some((change) => listBoardScreens(change).length > 0);
 }
 
-/**
- * Every screen of a new lesson beside the next, so a set of lessons is read without scrolling
- * through each at full size: a row to swipe on a phone, and as many across as fit on a computer.
- */
 export function LessonBoard({
   facts,
   screens,

@@ -1,12 +1,9 @@
 import CoreGraphics
 import Foundation
 
-/// A lesson a company made about its product, or a few that go in order.
 public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public enum Kind: Sendable {
-    /// How to do one thing with the product, for someone who has it.
     case howTo
-    /// Why the product is worth it, for someone deciding.
     case why
   }
 
@@ -14,7 +11,6 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
     public let url: URL
     /// The whole picture's, in pixels; nil when it isn't known.
     public let size: CGSize?
-    /// The part of it its screen shows.
     public let frame: PictureArea
 
     public init(url: URL, size: CGSize?, frame: PictureArea) {
@@ -38,7 +34,6 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let slug: String
   public let kind: Kind
   public let title: String
-  /// Nil without a real picture.
   public let cover: Cover?
   /// What it's written in, which can be another language than the page's.
   public let language: String
@@ -48,7 +43,6 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let productID: String
   public let productName: String
   public let topicID: String?
-  /// Everything its screens say, to find it by.
   public let words: String
 
   public init(
@@ -102,7 +96,6 @@ public struct CompanyLesson: Equatable, Sendable {
   public let steps: [LessonStep]
   public let brand: Brand
   public let course: CompanyCourse
-  /// Nil after the page's last one.
   public let next: Next?
 
   public init(
@@ -118,10 +111,8 @@ public struct CompanyLesson: Equatable, Sendable {
   }
 }
 
-/// What a course's address opens.
 public enum CompanyCourseOpening: Equatable, Sendable {
   case failed
-  /// It left the company's page, whose address may be on a printed poster.
   case gone
   case lesson
   case loading

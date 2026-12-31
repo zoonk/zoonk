@@ -13,7 +13,6 @@ import { DraftingWait } from "./drafting-wait";
 import { PickRecording } from "./pick-recording";
 import { type DraftPlace, useDrafting } from "./use-drafting";
 
-/** Turns one recording of a task into a draft with its own pictures. */
 export function FilmIt({ isFree, place }: { isFree: boolean; place: DraftPlace }) {
   const t = useExtracted();
   const price = useDraftPrice({ cents: BRAND_PRICES.draftFromRecordingAi, isFree });

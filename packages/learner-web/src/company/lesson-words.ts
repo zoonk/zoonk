@@ -3,7 +3,6 @@ import { toPlainLine } from "@zoonk/utils/text-repairs";
 
 type Step = PlayableLibraryLesson["steps"][number];
 
-/** What a screen says, without its marks: its title and line, or its question. */
 function getStepLines(step: Step): string[] {
   if (step.kind === "explanation") {
     return [step.content.title, step.content.text].filter((line) => line !== undefined);
@@ -23,7 +22,6 @@ export const getStepWords = (step: Step) =>
     .map((line) => toPlainLine(line))
     .join(" ");
 
-/** What a search result and a shared link say under the lesson's name. */
 export function getLessonDescription({ description, steps }: PlayableLibraryLesson): string {
   return description.trim() || (steps[0] ? getStepWords(steps[0]) : "");
 }

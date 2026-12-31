@@ -4,7 +4,6 @@ enum JobPlanAnswer: Equatable, Sendable {
   /// The company sees who prepares for its jobs, and the person hasn't accepted that yet.
   case consentNeeded
   case started
-  /// The company closed the job meanwhile.
   case jobClosed
   /// The company doesn't pay for this job's plans, so it takes the person's own subscription.
   case subscriptionNeeded

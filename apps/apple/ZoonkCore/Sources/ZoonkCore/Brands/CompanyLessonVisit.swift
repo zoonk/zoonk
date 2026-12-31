@@ -7,7 +7,6 @@ public final class CompanyLessonVisit {
   public struct Moment: Equatable, Sendable {
     public var finished = false
     public var opened = false
-    /// The screens they got to since the last one sent.
     public var reached: [String] = []
     public var wentOn = false
 
@@ -23,7 +22,6 @@ public final class CompanyLessonVisit {
   private let pause: Duration
   private let send: (Moment) -> Void
 
-  /// `pause` is how long someone stays on a screen before the ones they passed go out together.
   public init(pause: Duration = .seconds(4), send: @escaping (Moment) -> Void) {
     self.pause = pause
     self.send = send

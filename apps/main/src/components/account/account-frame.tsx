@@ -4,7 +4,6 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** `reading` has room for something to read before deciding, and `lessons` for lessons' screens side by side. */
 const MEASURES = {
   lessons: "[--page-measure:60rem]",
   question: "[--page-measure:24rem]",

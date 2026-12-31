@@ -96,7 +96,6 @@ const courseRow = z.strictObject({
   audience: z.enum(["public", "team"]).default("public"),
   chapters: z.array(chapterRow).min(1),
   description: outlineText,
-  /** Only for one on the page. */
   kind: z.enum(AcademyCourseKind).optional(),
   originalId: idSchema.optional(),
   problemId: idSchema.optional(),

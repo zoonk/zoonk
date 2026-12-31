@@ -31,7 +31,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.shareLink
 import com.zoonk.android.ui.theme.zoonkType
 
-/** A row's place in a list taken in order. */
 @Composable
 internal fun RowNumber(index: Int) = Text(formatNumber((index + 1).toDouble(), currentLocale()), style = MaterialTheme.zoonkType.data)
 

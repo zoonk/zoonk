@@ -45,7 +45,6 @@ export async function getSiteProduct({
 
 const SEARCH_LIMIT = 5;
 
-/** A company's products and what it teaches about them, by name. */
 export async function searchSite({ language, organizationId, query }: Place & { query: string }) {
   const words = normalizeString(query);
 
