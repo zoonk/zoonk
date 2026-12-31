@@ -60,7 +60,7 @@ async function Course({ params }: Pick<Props, "params">) {
     return missing();
   }
 
-  const { address, color } = mine;
+  const { address, color, isClosed } = mine;
 
   // A law's course of ours has nothing to edit: whoever runs the company has a page for it.
   if (making?.law && runsCompany(mine)) {
@@ -83,11 +83,19 @@ async function Course({ params }: Pick<Props, "params">) {
   }
 
   if (making && !making.law) {
-    return <MadePage color={color} company={company} making={making} seen={seen} />;
+    return (
+      <MadePage
+        color={color}
+        company={company}
+        isClosed={isClosed}
+        making={making}
+        seen={seen}
+      />
+    );
   }
 
   return seen ? (
-    <LedPage color={color} company={company} seen={seen} />
+    <LedPage color={color} company={company} isClosed={isClosed} seen={seen} />
   ) : (
     <KeptPage company={company} trainingId={trainingId} />
   );

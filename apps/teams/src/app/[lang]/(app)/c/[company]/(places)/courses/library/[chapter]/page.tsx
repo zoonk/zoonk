@@ -1,5 +1,6 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { LibraryCourse, findPicture } from "@/components/library/library-course";
+import { findPicture } from "@/components/library/find-picture";
+import { LibraryCourse } from "@/components/library/library-course";
 import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
 import { LIBRARY_PATH, PART_PARAM } from "@/lib/library-paths";

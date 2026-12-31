@@ -6,6 +6,7 @@ import { type TeamsWorld } from "../teams-world";
 import { leaveUnsigned } from "../unsigned-work";
 import { startTypedList } from "./fill-people";
 import { fillTopics } from "./fill-topics";
+import { pickFaces } from "./fill-looks";
 import { type FullRead } from "./full-read";
 
 const LONG_AGO = new Date("2026-01-08");
@@ -97,6 +98,21 @@ async function fillHall(world: TeamsWorld): Promise<{ trainingId: string }> {
       })),
     );
 
+  // Whoever keeps it right picked a face, where the others have a photo.
+  await pickFaces(world, ["writer"]);
+  return { trainingId };
+}
+
+/** A day that's still ahead is the only one a reminder says. */
+async function waitForLater(world: TeamsWorld): Promise<{ trainingId: string }> {
+  const { trainingId } = world.refunds;
+
+  await world.db
+    .update(tables.teamsWorks)
+    .set({ dueOn: new Date("2099-01-08") })
+    .where(matching.teamsWorks({ doneOn: { isNull: true }, trainingId }));
+
+  await pickFaces(world, ["nina"]);
   return { trainingId };
 }
 
@@ -117,7 +133,7 @@ async function placeOfCida({ db }: TeamsWorld) {
 }
 
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
-  listToRemind: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
+  listToRemind: [inOwnWorld({ input: waitForLater })],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeHome: [inOwnWorld({ input: (world) => leaveUnsigned(world, ["nina"]).then(() => ({})) })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],

@@ -6,6 +6,7 @@ import { listPictures } from "@zoonk/core/teams/pictures/list-pictures";
 import { listProgress } from "@zoonk/core/teams/results/list-progress";
 import { listToRemind } from "@zoonk/core/teams/results/list-to-remind";
 import { seeWritten } from "@zoonk/core/teams/results/see-written";
+import { listPoints } from "@zoonk/core/teams/trainings/list-points";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
 import { INVALID, sentTo } from "./change-for";
@@ -53,4 +54,15 @@ export async function listPicturesAction(
   company: Unchecked<string>,
 ): Promise<TeamsAnswer<z.output<typeof listPictures.output>>> {
   return typeof company === "string" ? readTeams(listPictures, { company, input: {} }) : INVALID;
+}
+
+export async function listPointsAction(
+  company: Unchecked<string>,
+  trainingId: Unchecked<string>,
+): Promise<TeamsAnswer<z.output<typeof listPoints.output>>> {
+  const { data: input } = listPoints.input.safeParse({ trainingId });
+
+  return typeof company === "string" && input
+    ? readTeams(listPoints, { company, input })
+    : INVALID;
 }

@@ -8,7 +8,6 @@ import { type NamedThing } from "@/components/give/giving";
 import { useChange } from "@/components/use-change";
 import { takeLibraryAction } from "@/lib/actions/training-actions";
 import { getCoursePath } from "@/lib/training-paths";
-import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { type seeLibraryCourse } from "@zoonk/core/teams/library/see-library-course";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -27,6 +26,7 @@ import {
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
+import { findPicture } from "./find-picture";
 
 type Seen = z.output<typeof seeLibraryCourse.output>;
 type Chapter = Seen["chapters"][number];
@@ -38,11 +38,6 @@ type InCompany = {
   mayGive: boolean;
   seen: Seen;
 };
-
-/** The first of its lessons that has one says what it's about. */
-export function findPicture({ lessons }: Pick<Chapter, "lessons">): LessonIcon | null {
-  return lessons.find(({ picture }) => picture !== null)?.picture ?? null;
-}
 
 /** Null when they're all written. */
 function useToWrite(chapters: readonly Chapter[], cost: WritingCost): string | null {

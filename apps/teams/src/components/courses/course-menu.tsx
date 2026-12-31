@@ -9,6 +9,7 @@ import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { DropdownMenuItem, DropdownMenuSwitchItem } from "@zoonk/ui/components/dropdown-menu";
 import {
   ArchiveIcon,
+  FileMinusIcon,
   ImageIcon,
   PencilIcon,
   PlusIcon,
@@ -21,6 +22,7 @@ import { useState } from "react";
 import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
 import { canChange } from "./can-change";
 import { PartsSheet, useAddPartLabel } from "./draft/add-part";
+import { LeftOutSheet, useLeftOutLabel } from "./left-out-sheet";
 import { PickPicture } from "./pick-picture";
 import { type SeenTraining } from "./seen-training";
 import { useTakeOff } from "./take-off";
@@ -38,12 +40,12 @@ export function CourseMenu({
   parts?: Omit<React.ComponentProps<typeof PartsSheet>, "company" | "onClose" | "training">;
   training: SeenTraining;
 }) {
-  const { id: trainingId, isOpen, isRequired, keeper, state, title } = training;
+  const { id: trainingId, isOpen, isRequired, keeper, points, state, title } = training;
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const { change, pending, save } = useChange();
 
-  const [opened, setOpened] = useState<"change" | "keeper" | "name" | "parts" | "picture" | null>(
+  const [opened, setOpened] = useState<"change" | "keeper" | "leftOut" | "name" | "parts" | "picture" | null>(
     null,
   );
 
@@ -51,6 +53,7 @@ export function CourseMenu({
 
   const askLabel = useAskLabel();
   const partLabel = useAddPartLabel();
+  const leftOutLabel = useLeftOutLabel();
 
   const takeOff = useTakeOff({
     back: getCompanyPath(company, "/courses"),
@@ -84,6 +87,12 @@ export function CourseMenu({
               description: "Opens the pictures a course's cover can have.",
               message: "Change its picture",
             })}
+          </DropdownMenuItem>
+        )}
+        {points.leftOut > 0 && (
+          <DropdownMenuItem onClick={() => setOpened("leftOut")}>
+            <FileMinusIcon aria-hidden="true" />
+            {leftOutLabel}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => setOpened("keeper")}>
@@ -128,6 +137,9 @@ export function CourseMenu({
       )}
       {opened === "parts" && parts && (
         <PartsSheet company={company} onClose={close} training={training} {...parts} />
+      )}
+      {opened === "leftOut" && (
+        <LeftOutSheet company={company} onClose={close} trainingId={trainingId} />
       )}
       {opened === "picture" && (
         <PickPicture company={company} onClose={close} trainingId={trainingId} />

@@ -88,9 +88,31 @@ function Lessons({ company, training }: { company: string; training: SeenTrainin
   );
 }
 
-function GoingBar({ company, seen }: { company: string; seen: SeenProgress }) {
+type OfSeen = {
+  company: string;
+  /** Nothing new is given or sent there. */
+  isClosed: boolean;
+  seen: SeenProgress;
+};
+
+/** A course nobody has waits to be given. One people have, for whoever still has it. */
+function GoingBar({ company, isClosed, seen }: OfSeen) {
   const t = useExtracted();
-  const { dueOn, isInPerson, toRemind, trainingId } = seen;
+  const { dueOn, isGoing, isInPerson, people, toRemind, trainingId } = seen;
+
+  if (isClosed) {
+    return null;
+  }
+
+  if (people === 0 && !isGoing) {
+    return (
+      <BottomBar>
+        <BottomBarActions>
+          <GiveIt company={company} isMain seen={seen} />
+        </BottomBarActions>
+      </BottomBar>
+    );
+  }
 
   if (toRemind.people === 0) {
     return null;
@@ -115,13 +137,17 @@ function GoingBar({ company, seen }: { company: string; seen: SeenProgress }) {
   );
 }
 
-function GiveIt({ company, seen }: { company: string; seen: SeenProgress }) {
-  const { lawGiving: law, title, today, trainingId } = seen;
+function GiveIt({
+  company,
+  isMain = false,
+  seen: { lawGiving: law, picture, title, today, trainingId },
+}: Pick<OfSeen, "company" | "seen"> & { isMain?: boolean }) {
 
   return (
     <Give
       company={company}
-      from={{ what: { law, thing: { kind: "training", trainingId }, title } }}
+      from={{ what: { law, picture, thing: { kind: "training", trainingId }, title } }}
+      isMain={isMain}
       size="bar"
       today={today}
     />
@@ -154,7 +180,7 @@ function Going({
   );
 }
 
-type OfCourse = { color: string | null; company: string };
+type OfCourse = { color: string | null; company: string; isClosed: boolean };
 
 async function getBack(company: string) {
   const t = await getExtracted();
@@ -162,16 +188,16 @@ async function getBack(company: string) {
 }
 
 /** For whoever leads people and writes nothing: how it goes, and nothing of how it's made. */
-export async function LedPage({ color, company, seen }: OfCourse & { seen: SeenProgress }) {
+export async function LedPage({ color, company, isClosed, seen }: OfCourse & { seen: SeenProgress }) {
   const { keeper, trainingId } = seen;
 
   const [back, notes] = await Promise.all([getBack(company), readNotes(company, trainingId)]);
 
   return (
     <PlaceChildPage
-      actions={<GiveIt company={company} seen={seen} />}
+      actions={!isClosed && seen.people > 0 && <GiveIt company={company} seen={seen} />}
       back={back}
-      bar={!keeper?.canSay && <GoingBar company={company} seen={seen} />}
+      bar={!keeper?.canSay && <GoingBar company={company} isClosed={isClosed} seen={seen} />}
       header={<GoingHead color={color} company={company} seen={seen} />}
     >
       {keeper?.canSay && <SettleStillRight company={company} cost={null} trainingId={trainingId} />}
@@ -188,6 +214,7 @@ export async function LedPage({ color, company, seen }: OfCourse & { seen: SeenP
 export async function MadePage({
   color,
   company,
+  isClosed,
   making,
   seen,
 }: OfCourse & { making: SeenTraining; seen: SeenProgress | null }) {
@@ -212,12 +239,15 @@ export async function MadePage({
     <PlaceChildPage
       actions={
         <>
-          {seen && <GiveIt company={company} seen={seen} />}
+          {seen && !isClosed && seen.people > 0 && <GiveIt company={company} seen={seen} />}
           <CourseMenu company={company} parts={{ cost, ...parts }} training={making} />
         </>
       }
       back={back}
-      bar={seen && items.length === 0 && <GoingBar company={company} seen={seen} />}
+      bar={
+        seen &&
+        items.length === 0 && <GoingBar company={company} isClosed={isClosed} seen={seen} />
+      }
       header={
         seen ? (
           <GoingHead color={color} company={company} seen={seen} />
