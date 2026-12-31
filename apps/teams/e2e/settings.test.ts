@@ -22,7 +22,7 @@ test("a role opens beside the settings, keeps the list there and leads back", as
   const role = page.getByRole("heading", { name: "Owns it" });
 
   await expect(role).toBeFocused();
-  await expect(page.getByText("Maya Torres", { exact: true }).last()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Maya Torres" })).toBeVisible();
 
   await expect(list.getByRole("link", { name: "Who does what" })).toHaveAttribute(
     "aria-current",

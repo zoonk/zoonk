@@ -146,7 +146,7 @@ describe("somebody who leaves", () => {
     await expect(leave(new Date("2026-06-15T16:00:00Z"))).resolves.toStrictEqual([]);
     await expect(seen()).resolves.toMatchObject({ codes: [code], hasPasskey: false });
 
-    await db
+    await database
       .insert(tables.passkeys)
       .values({
         backedUp: true,

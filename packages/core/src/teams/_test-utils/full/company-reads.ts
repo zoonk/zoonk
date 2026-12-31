@@ -124,6 +124,7 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
       return { trainingId: world.refunds.trainingId };
     }),
   ],
+  listRoles: [placedIn({ emailDomain: "finch.example" })],
   listSentCertificates: [
     inOwnWorld(async ({ db: client, organizationId, people }) => {
       await client
