@@ -22,8 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -32,7 +30,9 @@ import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.conversation.LevelScore
 import com.zoonk.android.feature.conversation.bandRange
+import com.zoonk.android.feature.conversation.taskActivity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -44,7 +44,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.PAGE_GAP
@@ -192,7 +191,7 @@ private fun PastRow(
             .atZone(ZoneId.systemDefault())
             .toLocalDate()
     ListRow(
-        headline = { Text(call.title) },
+        headline = { Text(call.activity?.let { taskActivity(it, call.title) } ?: call.title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         supporting = { Text(listOf(call.character, formatDate(date, currentLocale())).factsLine()) },
         meta = { CallScore(call) },
@@ -204,22 +203,5 @@ private fun PastRow(
 private fun CallScore(call: PastCall) {
     val low = call.bandLow
     val high = call.bandHigh
-    val rated = call.rated
-    val atLevel = call.atLevel
-    val locale = currentLocale()
-
-    fun count(value: Long) = formatNumber(value.toDouble(), locale)
-    when {
-        low != null && high != null -> {
-            Text(bandRange(low, high))
-        }
-
-        rated != null && rated > 0 && atLevel != null -> {
-            val score = listOf(call.level, stringResource(R.string.conversation_goals_met, count(atLevel), count(rated))).factsLine()
-            Text(
-                "${call.level} ${count(atLevel)}/${count(rated)}",
-                Modifier.clearAndSetSemantics { contentDescription = score },
-            )
-        }
-    }
+    if (low != null && high != null) Text(bandRange(low, high)) else LevelScore(call.level, call.atLevel, call.rated)
 }

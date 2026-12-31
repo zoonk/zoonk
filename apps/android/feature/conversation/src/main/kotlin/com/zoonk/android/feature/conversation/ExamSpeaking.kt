@@ -186,7 +186,7 @@ internal fun ExamTaskIntro(
     prepStartedAt: Long?,
     onStartPrep: () -> Unit,
     onClose: () -> Unit,
-    lastTry: LazyListScope.() -> Unit,
+    lastResult: LazyListScope.() -> Unit,
     actions: @Composable () -> Unit,
 ) {
     val card: @Composable () -> Unit = { SpeakingCardView(task.card, conversation.targetLanguage) }
@@ -218,7 +218,7 @@ internal fun ExamTaskIntro(
             item(key = "prep") { PrepClock(task, prepStartedAt, onStartPrep, Modifier.callItem()) }
         }
         if (!beside) item(key = "card") { Column(Modifier.callItem()) { card() } }
-        lastTry()
+        lastResult()
     }
 }
 

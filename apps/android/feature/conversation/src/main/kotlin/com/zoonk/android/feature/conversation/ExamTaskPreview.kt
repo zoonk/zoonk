@@ -21,8 +21,10 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.SpeakingPaperTask
@@ -55,49 +57,41 @@ internal fun LazyListScope.unwrittenTask(
         )
     }
     if (task.prepMinutes > 0) item("prep") { TaskFact(R.drawable.ic_timer, preparation(task), Modifier.callItem()) }
-    if (task.criteria.isNotEmpty()) {
-        item("rated") {
-            val criteria = task.criteria.map { criterionGloss(it.key, it.name) }
-            Text(
-                stringResource(R.string.speaking_rated_on, formatList(criteria, currentLocale())),
-                Modifier.callItem(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    lastTry(speakingTask, openResult)
+    lastResult(speakingTask, openResult)
 }
 
-/** How the learner's last try went, with the way back to its result. */
-internal fun LazyListScope.lastTry(
+/** The learner's last result of the task: its score and the way back to it. */
+internal fun LazyListScope.lastResult(
     speakingTask: SpeakingTaskPreview,
     openResult: (UUID) -> Unit,
 ) {
     val last = speakingTask.task.lastTry ?: return
-    if (last.rated > 0 && speakingTask.level == SpeakingTaskPreview.Level.UNKNOWN_DEFAULT_OPEN_API) return
-    item("last-try") {
+    item("last-result") {
         ListRow(
-            headline = { Text(lastTryWords(last.atLevel, last.nearLevel, last.rated, speakingTask.level.value)) },
+            headline = { Text(stringResource(R.string.speaking_last_result)) },
             modifier = Modifier.callItem().bleed(LIST_ITEM_INSET),
             leading = { MarkIcon(R.drawable.ic_history) },
+            meta = { LevelScore(speakingTask.level.knownValue(), last.atLevel, last.rated) },
             onClick = { openResult(last.conversationId) },
         )
     }
 }
 
+/** How many of the rated criteria reach the exam's level; nothing without a rating or for a [level] newer than the build. */
 @Composable
-private fun lastTryWords(
-    atLevel: Long,
-    nearLevel: Long,
-    rated: Long,
-    level: String,
-): String =
-    when {
-        rated == 0L -> stringResource(R.string.speaking_last_none)
-        atLevel > 0 -> stringResource(R.string.speaking_last_at, atLevel.toString(), rated.toString(), level)
-        nearLevel > 0 -> stringResource(R.string.speaking_last_near, nearLevel.toString(), rated.toString(), level)
-        else -> stringResource(R.string.speaking_last_below, level)
-    }
+internal fun LevelScore(
+    level: String?,
+    atLevel: Long?,
+    rated: Long?,
+) {
+    if (level == null || atLevel == null || rated == null || rated == 0L) return
+    val locale = currentLocale()
+
+    fun count(value: Long) = formatNumber(value.toDouble(), locale)
+    Text(factsLine(level, stringResource(R.string.conversation_goals_met, count(atLevel), count(rated))))
+}
+
+private fun SpeakingTaskPreview.Level.knownValue() = value.takeUnless { this == SpeakingTaskPreview.Level.UNKNOWN_DEFAULT_OPEN_API }
 
 @Composable
 private fun preparation(task: SpeakingPaperTask): String {

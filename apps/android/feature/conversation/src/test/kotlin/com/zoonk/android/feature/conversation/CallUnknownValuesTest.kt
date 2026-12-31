@@ -40,7 +40,7 @@ class CallUnknownValuesTest {
         fun words(task: SpeakingTask) =
             shown.of {
                 val exam = knownValue<ExamSpeakingTask>("ExamSpeakingTask.level").copy(task = task)
-                ExamTaskIntro(conversation, exam, prepStartedAt = null, onStartPrep = {}, onClose = {}, lastTry = {}) {}
+                ExamTaskIntro(conversation, exam, prepStartedAt = null, onStartPrep = {}, onClose = {}, lastResult = {}) {}
             }
 
         val known = words(knownValue("SpeakingTask.mode"))
@@ -74,8 +74,9 @@ class CallUnknownValuesTest {
         assertEquals(known.filterNot { it == examiner }, words(preview.level, newRole))
 
         val newLevel = unknownValue<SpeakingTaskPreview>("SpeakingTaskPreview.level").level
-        val withoutLastTry = words(newLevel, SpeakingPaperTask.Role.EXAMINER)
-        assertEquals(1, (known - withoutLastTry.toSet()).size)
+        val withoutScore = words(newLevel, SpeakingPaperTask.Role.EXAMINER)
+        assertEquals(1, (known - withoutScore.toSet()).size)
+        assertTrue(appString(R.string.speaking_last_result) in withoutScore)
     }
 
     @Test

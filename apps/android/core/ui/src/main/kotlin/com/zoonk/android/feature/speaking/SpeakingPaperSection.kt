@@ -82,7 +82,7 @@ fun SpeakingPaperSection(
 fun CallsPaused(modifier: Modifier = Modifier) {
     OutlinedCard(modifier.fillMaxWidth()) {
         Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.ic_call_end), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(painterResource(R.drawable.ic_pause_circle), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.conversation_paused_title), style = MaterialTheme.typography.titleSmall)
                 Text(

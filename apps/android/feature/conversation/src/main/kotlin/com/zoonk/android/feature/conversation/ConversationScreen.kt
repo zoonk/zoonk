@@ -372,7 +372,7 @@ private fun Conversation(
                     prepStartedAt,
                     model::startPrep,
                     exits::close,
-                    lastTry = { preview?.speakingTask?.let { lastTry(it, exits::openResult) } },
+                    lastResult = { preview?.speakingTask?.let { lastResult(it, exits::openResult) } },
                     actions = action,
                 )
             } else {
