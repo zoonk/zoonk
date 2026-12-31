@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
 import { toPlainWords } from "./plain-words";
+import { readShownWords } from "./shown-words";
 
 export type LessonText = { id: string; text: string; title: string };
 
@@ -24,6 +25,7 @@ export async function readLessonTexts(
   });
 
   const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+  const readShown = await readShownWords(db, lessons);
 
   return lessonIds.flatMap((id) => {
     const lesson = byId.get(id);
@@ -33,7 +35,11 @@ export async function readLessonTexts(
           {
             id,
             text: lesson.steps
-              .flatMap(({ content, item }) => [toPlainWords(content), toPlainWords(item?.content)])
+              .flatMap(({ content, item }) => [
+                toPlainWords(content),
+                ...readShown(content),
+                toPlainWords(item?.content),
+              ])
               .filter(Boolean)
               .join("\n"),
             title: lesson.title,
