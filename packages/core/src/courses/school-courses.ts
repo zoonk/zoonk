@@ -3,6 +3,8 @@ import { db, getListedCourseWhere } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { type LessonIcon } from "../library/icons/lesson-icon-contract";
+import { loadLessonCovers } from "../library/lessons/lesson-covers";
 
 /** Zoonk's own catalog is written for grown readers. Younger grades get what's written for their curriculum. */
 const GROWN_READERS_FROM = 15;
@@ -15,14 +17,22 @@ export function readsWholeCatalog(age: number): boolean {
 const WITH_LESSONS = {
   courseChapters: {
     columns: {},
-    with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+    orderBy: { position: "asc" },
+    with: {
+      chapter: {
+        columns: {},
+        with: { lessons: { columns: { lessonId: true }, orderBy: { position: "asc" } } },
+      },
+    },
   },
 } as const;
 
-function countLessons(course: {
-  courseChapters: { chapter: { lessons: readonly unknown[] } }[];
-}): number {
-  return course.courseChapters.reduce((sum, { chapter }) => sum + chapter.lessons.length, 0);
+function listLessonIds({
+  courseChapters,
+}: {
+  courseChapters: { chapter: { lessons: { lessonId: string }[] } }[];
+}): string[] {
+  return courseChapters.flatMap(({ chapter }) => chapter.lessons.map(({ lessonId }) => lessonId));
 }
 
 export type OtherCourse = {
@@ -30,6 +40,8 @@ export type OtherCourse = {
   id: string;
   imageUrl: string | null;
   lessons: number;
+  /** Its first lesson's. */
+  picture: LessonIcon | null;
   title: string;
 };
 
@@ -53,17 +65,24 @@ export async function listOtherCourses(language: string): Promise<OtherCourse[]>
     with: { ...WITH_LESSONS, categories: { columns: { category: true } } },
   });
 
-  return courses
-    .map((course) => ({
-      categories: course.categories.map(({ category }) => category),
-      id: course.id,
-      imageUrl: course.imageUrl,
-      lessons: countLessons(course),
-      title: course.title,
-    }))
-    .filter(({ lessons }) => lessons > 0)
-    .toSorted((a, b) => b.lessons - a.lessons)
+  const longest = courses
+    .map((course) => ({ ...course, lessonIds: listLessonIds(course) }))
+    .filter(({ lessonIds }) => lessonIds.length > 0)
+    .toSorted((a, b) => b.lessonIds.length - a.lessonIds.length)
     .slice(0, MOST_OTHERS);
+
+  const covers = await loadLessonCovers({
+    lessonIds: longest.flatMap(({ lessonIds }) => lessonIds.slice(0, 1)),
+  });
+
+  return longest.map(({ categories, id, imageUrl, lessonIds, title }) => ({
+    categories: categories.map(({ category }) => category),
+    id,
+    imageUrl,
+    lessons: lessonIds.length,
+    picture: covers.get(lessonIds[0] ?? "")?.picture ?? null,
+    title,
+  }));
 }
 
 /** A course a school may give, read before the change that gives it. */

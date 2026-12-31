@@ -113,6 +113,45 @@ describe("a teacher's day", () => {
     expect(next).toMatchObject({ className: "East early", day: "2026-09-14" });
   });
 
+  it("says when each class meets next, the ones nobody gave an hour last", async () => {
+    // 10:00 in Chicago on Tuesday: 6A is over and 6B is still to come.
+    vi.useFakeTimers({ now: new Date("2026-09-08T15:00:00Z"), toFake: ["Date"] });
+    const ada = await userFixture();
+
+    const teaches = (inClass: string): SeededAdult => ({
+      email: ada.email,
+      name: ["Ada", "Moss"],
+      place: { inClass, subject: "math" },
+      role: "teacher",
+    });
+
+    const { id, key } = await addSchool({
+      staff: ["5C", "6A", "6B"].map((name) => teaches(name)),
+      timeZone: "America/Chicago",
+      times: {
+        "5C": { ends: "08:50", starts: "08:00" },
+        "6A": { ends: "09:50", starts: "09:00" },
+        "6B": { ends: "11:50", starts: "11:00" },
+      },
+    });
+
+    await workInSchool(id, ({ db }) =>
+      db
+        .update(tables.classSubjects)
+        .set({ meets: [] })
+        .where(eq(tables.classSubjects.id, seededSubjectId(key, { name: "5C", subject: "math" }))),
+    );
+
+    await signInToSchool(ada);
+    const { classes } = await readToday();
+
+    expect(classes).toMatchObject([
+      { className: "6B", next: { day: "2026-09-08", starts: "11:00" } },
+      { className: "6A", next: { day: "2026-09-14", starts: "09:00" } },
+      { className: "5C", next: null, subjects: [{ next: null, subjectKey: "math" }] },
+    ]);
+  });
+
   it("shows the year's first class all through the holidays before it", async () => {
     vi.useFakeTimers({ now: new Date("2026-06-20T15:00:00Z"), toFake: ["Date"] });
     const ada = await userFixture();

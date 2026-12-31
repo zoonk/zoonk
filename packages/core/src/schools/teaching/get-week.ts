@@ -1,4 +1,5 @@
 import "server-only";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameItems } from "../library/name-items";
@@ -17,6 +18,8 @@ import { type Suggestion, getTeachingLanguage, listSuggestions } from "./teachin
 export type WeekClass = {
   /** What it's planned on, or what's suggested. */
   itemIds: string[];
+  /** What it's on. Null while nobody wrote a lesson for it. */
+  picture: LessonIcon | null;
   planned: PlannedClass | null;
   /** The version a suggestion would be saved with. */
   suggestedPlanId: string | null;
@@ -156,16 +159,17 @@ export async function getWeek({
           ? [...new Set([...planned.itemIds, ...planned.taughtItemIds])]
           : [suggested?.item.id ?? ""].filter(Boolean);
 
-        const titles = itemIds.flatMap(
-          (id) => own.find((item) => item.id === id)?.title ?? names[id] ?? [],
+        const topics = itemIds.flatMap(
+          (id) => [...own, ...names].find((item) => item.id === id) ?? [],
         );
 
         return {
           itemIds,
+          picture: topics.find(({ picture }) => picture)?.picture ?? null,
           planned,
           suggestedPlanId: plans.get(itemIds[0] ?? "") ?? null,
           time,
-          title: titles.join(", ") || null,
+          title: topics.map(({ title }) => title).join(", ") || null,
           track: index,
         };
       });

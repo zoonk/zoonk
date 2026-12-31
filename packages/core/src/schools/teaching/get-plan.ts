@@ -36,6 +36,12 @@ export type PlanPage = {
   wait: ItemWait | null;
 };
 
+/** What another plan of the class is about, for each time that has one. */
+async function nameTimes(times: PlanClass["times"]): Promise<Record<string, string>> {
+  const items = await nameItems(times.map(({ itemId }) => itemId));
+  return Object.fromEntries(items.map(({ id, title }) => [id, title]));
+}
+
 function pickFor({ plans, schoolClass }: { plans: readonly SharedPlan[]; schoolClass: PlanClass }) {
   return pickPlan({
     age: schoolClass.age,
@@ -118,7 +124,7 @@ export async function getPlan({
     hasLessons ? listItemPlans(itemId) : [],
     hasLessons ? listItemLessons(itemId) : [],
     hasLessons && seen.planId ? getSharedPlan(seen.planId) : null,
-    nameItems(seen.class.times.map((time) => time.itemId)),
+    nameTimes(seen.class.times),
   ]);
 
   if (item.status !== "ready") {
@@ -241,7 +247,7 @@ export async function getPlanDraft({
         toClassContent({ content: shared.content, own: isUsed ? own.version.content : null }),
       item: item.data,
       lessons,
-      names: await nameItems(schoolClass.times.map((time) => time.itemId)),
+      names: await nameTimes(schoolClass.times),
       newer: null,
       otherLanguages: listOtherLanguages({ plans, shared }),
       own: own && { className: own.version.className, isUsed, versionId: own.version.sessionId },

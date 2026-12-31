@@ -1,9 +1,16 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
+import { type LessonIcon } from "../icons/lesson-icon-contract";
+import { loadLessonCovers } from "../lessons/lesson-covers";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 
-export type CourseLesson = { id: string; minutes: number; title: string };
+export type CourseLesson = {
+  id: string;
+  minutes: number;
+  picture: LessonIcon | null;
+  title: string;
+};
 
 export type CourseUnit = { id: string; lessons: CourseLesson[]; title: string };
 
@@ -46,11 +53,24 @@ export async function loadCourseUnits(
     return null;
   }
 
+  const covers = await loadLessonCovers({
+    lessonIds: course.courseChapters.flatMap(({ chapter: { lessons } }) =>
+      lessons.map(({ lesson }) => lesson.id),
+    ),
+  });
+
   const units = course.courseChapters.map(({ chapter: { id, lessons, title } }) => ({
     id,
     lessons: lessons.flatMap(({ lesson }) =>
       lesson.stage === course.stage
-        ? [{ id: lesson.id, minutes: lesson.estimatedMinutes, title: lesson.title }]
+        ? [
+            {
+              id: lesson.id,
+              minutes: lesson.estimatedMinutes,
+              picture: covers.get(lesson.id)?.picture ?? null,
+              title: lesson.title,
+            },
+          ]
         : [],
     ),
     title,

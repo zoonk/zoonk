@@ -3,11 +3,14 @@ import { db } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { cacheLife, cacheTag } from "next/cache";
 import { SCHOOL_LIBRARY_CACHE_TAG, getLibraryLessonCacheTag } from "../../cache/tags";
+import { type LessonIcon } from "../icons/lesson-icon-contract";
+import { loadLessonCovers } from "./lesson-covers";
 import { CURRENT_STEPS } from "./lesson-versions";
 
 export type WrittenLesson = {
   id: string;
   minutes: number;
+  picture: LessonIcon | null;
   stage: ContentStage | null;
   title: string;
 };
@@ -34,13 +37,19 @@ export async function listWrittenLessons(lessonIds: string[]): Promise<WrittenLe
     return [];
   }
 
-  const lessons = await db.query.lessons.findMany({
-    columns: { estimatedMinutes: true, id: true, stage: true, title: true },
-    where: { contentStatus: "completed", id: { in: [...lessonIds] }, steps: CURRENT_STEPS },
-  });
+  const [lessons, covers] = await Promise.all([
+    db.query.lessons.findMany({
+      columns: { estimatedMinutes: true, id: true, stage: true, title: true },
+      where: { contentStatus: "completed", id: { in: [...lessonIds] }, steps: CURRENT_STEPS },
+    }),
+    loadLessonCovers({ lessonIds }),
+  ]);
 
   return lessonIds.flatMap((id) => {
     const lesson = lessons.find((one) => one.id === id);
-    return lesson ? [{ ...lesson, minutes: lesson.estimatedMinutes }] : [];
+
+    return lesson
+      ? [{ ...lesson, minutes: lesson.estimatedMinutes, picture: covers.get(id)?.picture ?? null }]
+      : [];
   });
 }
