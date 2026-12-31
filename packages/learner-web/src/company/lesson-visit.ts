@@ -6,17 +6,20 @@ import { getWorkflowAuthHeaders } from "../lib/workflow/auth-headers";
 
 const PAUSE_MS = 4000;
 
-type Moment = Omit<LessonVisitInput, "reached">;
+type Moment = Omit<LessonVisitInput, "embedded" | "reached">;
 
 /**
  * Tells a company how far one visit to its lesson got. Nothing goes out before the first press, each
- * thing goes out once, and nothing on screen ever waits for it or hears that it failed.
+ * thing goes out once, and nothing on screen ever waits for it or hears that it failed. `embedded`
+ * plays inside another page, so nothing about who it is goes along.
  */
 export function createLessonVisit({
   brandSlug,
+  embedded = false,
   lessonId,
 }: {
   brandSlug: string;
+  embedded?: boolean;
   lessonId: string;
 }) {
   const url = `${getBrowserApiUrl()}/v1/brands/${encodeURIComponent(brandSlug)}/lessons/${lessonId}/visits`;
@@ -34,13 +37,19 @@ export function createLessonVisit({
       return;
     }
 
-    const body = { ...moment, ...(waiting.length > 0 && { reached: waiting }) };
+    const body = {
+      ...(embedded && { embedded }),
+      ...moment,
+      ...(waiting.length > 0 && { reached: waiting }),
+    };
+
     waiting = [];
 
     void Promise.resolve(person)
       .then((headers) =>
         fetch(url, {
           body: JSON.stringify(body satisfies LessonVisitInput),
+          credentials: embedded ? "omit" : "same-origin",
           headers: { ...headers, "Content-Type": "application/json" },
           // It goes out even as the page closes.
           keepalive: true,
@@ -96,3 +105,5 @@ export function createLessonVisit({
     },
   };
 }
+
+export type LessonVisit = ReturnType<typeof createLessonVisit>;

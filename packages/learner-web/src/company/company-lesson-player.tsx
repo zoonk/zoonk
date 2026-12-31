@@ -27,13 +27,14 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Activity, useEffect, useEffectEvent, useMemo } from "react";
+import { Activity, useEffect, useMemo } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { keepFinishedLesson } from "./finished-lessons";
 import { getLessonHref } from "./lesson-href";
-import { createLessonVisit } from "./lesson-visit";
+import { type LessonVisit, createLessonVisit } from "./lesson-visit";
+import { useLessonVisit } from "./use-lesson-visit";
 
 type CompanyLessonPlayerProps = {
   company: { name: string; slug: string };
@@ -44,8 +45,6 @@ type CompanyLessonPlayerProps = {
   next: NextCompanyLesson | null;
   nextPicture: CoverPicture | null;
 };
-
-type Visit = ReturnType<typeof createLessonVisit>;
 
 /** The next lesson takes this one's place in the history, so ✕ and Back lead to the page from any of them. */
 function NextLink({
@@ -93,52 +92,24 @@ function FollowVisit({
   lesson: { id, steps },
   nextPicture,
   visit,
-}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: Visit | null }) {
-  const { screen, state } = useLessonPlayer();
-  const { engaged } = state;
-  const stepId = screen.step?.id;
-  const isLast = state.phase === "completed" || stepId === steps.at(-1)?.id;
+}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: LessonVisit | null }) {
+  const { engaged } = useLessonPlayer().state;
   const isSignedIn = useLearnerSummary().status === "ready";
 
+  // Before anything the visit says, so all of it goes with who they are.
   useEffect(() => {
     if (engaged && isSignedIn) {
       visit?.knowPerson();
     }
   }, [engaged, isSignedIn, visit]);
 
+  const { isLast } = useLessonVisit({ steps, visit });
+
   useEffect(() => {
-    if (stepId) {
-      visit?.reach(stepId);
-    }
-
-    if (engaged) {
-      visit?.open();
-    }
-
     if (engaged && isLast) {
       keepFinishedLesson(id);
-      visit?.finish();
     }
-  }, [engaged, id, isLast, stepId, visit]);
-
-  const leave = useEffectEvent(() => visit?.leave());
-
-  useEffect(() => {
-    const onHide = () => {
-      if (document.visibilityState === "hidden") {
-        leave();
-      }
-    };
-
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("pagehide", leave);
-
-    return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("pagehide", leave);
-      leave();
-    };
-  }, []);
+  }, [engaged, id, isLast]);
 
   return (
     isLast &&
@@ -176,7 +147,7 @@ function usePageSlots({
   next,
   visit,
 }: Pick<CompanyLessonPlayerProps, "company" | "home" | "lesson" | "next"> & {
-  visit: Visit | null;
+  visit: LessonVisit | null;
 }): LessonPlayerSlots {
   const productNext = <NextLink company={company} home={home} next={next} />;
 
@@ -188,7 +159,7 @@ function usePageSlots({
   };
 }
 
-function LessonVisit(props: CompanyLessonPlayerProps) {
+function PlayedLesson(props: CompanyLessonPlayerProps) {
   const { company, counts, home, lesson, nextPicture } = props;
   const pageHref = home || "/";
 
@@ -232,7 +203,7 @@ export function CompanyLessonPlayer(props: CompanyLessonPlayerProps) {
     <LearnerProvider>
       <UntrackedLearnProvider>
         <VisitChoicesProvider>
-          <LessonVisit key={bfcacheId} {...props} />
+          <PlayedLesson key={bfcacheId} {...props} />
         </VisitChoicesProvider>
       </UntrackedLearnProvider>
     </LearnerProvider>

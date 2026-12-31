@@ -1,4 +1,5 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { readEmbedPath } from "@zoonk/core/brands/lessons/embed/embed-path";
 import { hostnameOf, siteAddress } from "@zoonk/core/brands/sites/host";
 import {
   PREVIEW_COOKIE,
@@ -109,6 +110,30 @@ async function proxyApi(
   return NextResponse.rewrite(new URL(pathname + search, API_URL), { request: { headers } });
 }
 
+/**
+ * A lesson inside someone else's page. It's one page for everyone, so the company's name in its path
+ * lets it be kept whole, and nothing that says who asks goes along.
+ */
+function showEmbed({
+  embed: { language, lessonId },
+  request,
+  slug,
+}: {
+  embed: NonNullable<ReturnType<typeof readEmbedPath>>;
+  request: NextRequest;
+  slug: string;
+}) {
+  const headers = new Headers(request.headers);
+
+  for (const name of ["authorization", "cookie", PREVIEW_HEADER]) {
+    headers.delete(name);
+  }
+
+  headers.set(LOCALE_HEADER, language);
+  const url = new URL(`/embed/${language}/${slug}/${lessonId}`, request.url);
+  return NextResponse.rewrite(url, { request: { headers } });
+}
+
 function getAddress({
   authority,
   host,
@@ -152,6 +177,14 @@ export default function proxy(request: NextRequest) {
 
   if (!address || /%(?:2f|5c|25)/iu.test(pathname)) {
     return missing();
+  }
+
+  const embed = readEmbedPath(pathname);
+
+  if (embed) {
+    return address.slug && SAFE_METHODS.has(request.method)
+      ? showEmbed({ embed, request, slug: address.slug })
+      : missing();
   }
 
   const origin = `${request.nextUrl.protocol}//${authority}`;
