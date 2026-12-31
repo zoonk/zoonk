@@ -111,10 +111,11 @@ function Bar({
   lesson: { course, id, isEdited },
   maker,
   onChanged,
+  onDone,
   onNext,
   onTry,
   started,
-}: Pick<MakerProps, "lesson" | "onChanged" | "onTry"> & {
+}: Pick<MakerProps, "lesson" | "onChanged" | "onDone" | "onTry"> & {
   maker: MakerState;
   onNext?: () => void;
   started: KeptDraft;
@@ -136,16 +137,21 @@ function Bar({
     tellChanged(isChanged);
   }, [isChanged]);
 
-  async function tryIt() {
+  async function leave(go: () => void) {
     setIsLeaving(true);
     const isSaved = await flush();
     setIsLeaving(false);
 
     if (isSaved) {
-      setTried("1");
-      onTry();
+      go();
     }
   }
+
+  const tryIt = () =>
+    leave(() => {
+      setTried("1");
+      onTry();
+    });
 
   return (
     <MakerBar
@@ -153,6 +159,7 @@ function Bar({
       canTry={!pictures.isSending}
       isLeaving={isLeaving}
       isOffline={problem === "offline"}
+      onDone={onDone && (() => void leave(onDone))}
       onNext={onNext}
       onPublish={() => publish.press({ isNew })}
       onTry={() => void tryIt()}
@@ -269,6 +276,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           lesson={props.lesson}
           maker={maker}
           onChanged={props.onChanged}
+          onDone={props.onDone}
           onNext={screen ? goOn : undefined}
           onTry={onTry}
           started={started}
