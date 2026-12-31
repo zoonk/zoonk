@@ -27,7 +27,7 @@ These have no point for others:
 
 > We made our Next.js builds on Vercel 13 seconds faster with one flag:
 
-It tells, and never gives an order: "we're using an agent to…", not "use an agent to…". Advice from a stranger reads as a lecture, so what we learned comes at the end, as what we do now.
+**We share, we don't teach.** The post says what helped us, never what others should do or that we know better: "this helps us catch UX problems tests miss", not "use an agent to…".
 
 One part of a product never stands for all of it: say what the product is, then "in one mission, …".
 
@@ -80,7 +80,7 @@ The way you'd tell a colleague at the next desk:
 >
 > It writes down every moment it doesn't know what to do next: 6 in 27 minutes, mostly in places with nothing to do.
 >
-> Our tests only say if the game works, so this is how we decide what to fix next.
+> Our tests only check if the game works, so this helps us catch UX problems they miss.
 
 - **Short sentences with someone doing something:** "we were packing 396 MB into a cache no build could ever use".
 - **Facts as they are.** No joke, drama, adjective or moral of ours, and no question to get replies.
@@ -97,4 +97,4 @@ Write it again from the facts, the way a Brazilian developer posts. Terms they s
 >
 > Ele anota quando não sabe o que fazer: 6 vezes em 27 minutos, a maioria em lugares sem nada para fazer.
 >
-> Os testes só dizem se o jogo funciona, então é assim que decidimos o que arrumar.
+> Os testes só veem se o jogo funciona. Assim achamos os problemas de UX que escapam.
