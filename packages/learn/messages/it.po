@@ -65,7 +65,7 @@ msgstr "A seguire"
 #: src/_components/chapter-mark.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
-msgstr "{total, plural, one {{done, number} di # lezione completata} other {{done, number} di # lezioni completate}}"
+msgstr "{total, plural, one {{done, number} su # lezione completata} other {{done, number} su # lezioni completate}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
@@ -931,12 +931,12 @@ msgstr "<number>+{points}</number> <words>Potenza Mentale</words>"
 #: src/_components/moment-readouts.tsx
 msgctxt "b73TgX"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} sounded right} one {<number>#</number> of {answered} sounded right} other {<number>#</number> of {answered} sounded right}}"
-msgstr "{correct, plural, =0 {<number>#</number> pronunciate bene su {answered}} one {<number>#</number> su {answered} pronunciata bene} other {<number>#</number> su {answered} pronunciate bene}}"
+msgstr "{correct, plural, =0 {<number>#</number> su {answered} pronunciate bene} one {<number>#</number> su {answered} pronunciata bene} other {<number>#</number> su {answered} pronunciate bene}}"
 
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> giuste su {answered}} one {<number>#</number> su {answered} giusta} other {<number>#</number> su {answered} giuste}}"
+msgstr "{correct, plural, =0 {<number>#</number> su {answered} giuste} one {<number>#</number> su {answered} giusta} other {<number>#</number> su {answered} giuste}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, one {# risposta corretta per vincere} other {# risposte 
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# giuste su {total}} one {# su {total} giusta} other {# su {total} giuste}}"
+msgstr "{correct, plural, =0 {# su {total} giuste} one {# su {total} giusta} other {# su {total} giuste}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3082,7 +3082,7 @@ msgstr "Lo scudo del Briccone"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# scudi rotti su {segments}} one {# scudo rotto su {segments}} other {# scudi rotti su {segments}}}"
+msgstr "{cracked, plural, =0 {# piastre rotte su {segments}} one {# piastra rotta su {segments}} many {# piastre rotte su {segments}} other {# piastre rotte su {segments}}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -4556,7 +4556,7 @@ msgstr "Ancora da imparare"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# giuste su {total, number}} one {# su {total, number} giusta} other {# su {total, number} giuste}}"
+msgstr "{correct, plural, =0 {# su {total, number} giuste} one {# su {total, number} giusta} other {# su {total, number} giuste}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -12361,7 +12361,7 @@ msgstr "Punteggio"
 #: src/session/story/story-done.tsx
 msgctxt "62a7NR"
 msgid "{correct} of {total} right"
-msgstr "{correct} su {total} corrette"
+msgstr "{correct} su {total} giuste"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12648,7 +12648,7 @@ msgstr "Spiegazioni rapide"
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
 msgid "{done, plural, =0 {# of {total} missions today} one {# of {total} missions today} other {# of {total} missions today}}"
-msgstr "{done, plural, =0 {Oggi # missioni su {total}} one {# missione su {total} oggi} other {# missioni su {total} oggi}}"
+msgstr "{done, plural, =0 {# missioni su {total} oggi} one {# missione su {total} oggi} other {# missioni su {total} oggi}}"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "Uzc7nh"
@@ -12720,7 +12720,7 @@ msgstr "Esercizi"
 #: src/skill-test/question-meter.tsx
 msgctxt "9dlw6A"
 msgid "{right, number} of {total, number} right"
-msgstr "{right, number} su {total, number} corrette"
+msgstr "{right, number} su {total, number} giuste"
 
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
 #. Under “Leave the test?”, in a test whose clock is stopped.
@@ -13389,7 +13389,7 @@ msgstr "Questa materia non è ancora nel tuo piano."
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
 msgid "{correct, number} of {answered, number} right"
-msgstr "{correct, number} su {answered, number} corrette"
+msgstr "{correct, number} su {answered, number} giuste"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "BZdkSg"

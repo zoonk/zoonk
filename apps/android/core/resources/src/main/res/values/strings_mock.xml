@@ -8,6 +8,7 @@
         <item quantity="one">%1$s of %2$d right</item>
         <item quantity="other">%1$s of %2$d right</item>
     </plurals>
+    <string name="mock_right_answers_decimal">%1$s of %2$s right</string>
     <!-- The score and subject of a mock, such as "30 of 43 right · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">New mock exam</string>

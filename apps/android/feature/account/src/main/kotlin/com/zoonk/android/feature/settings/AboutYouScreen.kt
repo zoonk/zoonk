@@ -299,7 +299,7 @@ private fun AnsweredTally(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Readout(
-            pluralStringResource(R.plurals.profile_questions_answered_of, total, shown.format(answered), shown.format(total)),
+            stringResource(R.string.profile_questions_answered_of, shown.format(answered), shown.format(total)),
             shown.format(answered),
         )
         MeterParts(

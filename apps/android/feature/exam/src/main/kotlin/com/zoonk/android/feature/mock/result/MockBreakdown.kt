@@ -41,7 +41,6 @@ import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultAreasInner
 import com.zoonk.api.models.MockResultTopicsInner
 import com.zoonk.api.models.NetCalibration
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 internal fun hasBreakdown(result: MockResult): Boolean = result.areas.size > 1 || result.topics.size > 1
@@ -323,7 +322,12 @@ private fun CalibrationInsight(result: MockResult) {
                 }
 
                 NetCalibration.Advice.BLANK_UNSURE -> {
-                    pluralStringResource(R.plurals.mock_result_blank_gain, floor(gain).toInt(), formatNumber(gain, currentLocale()))
+                    pointsText(
+                        R.plurals.mock_result_blank_gain,
+                        R.string.mock_result_blank_gain_decimal,
+                        gain,
+                        formatNumber(gain, currentLocale()),
+                    )
                 }
 
                 NetCalibration.Advice.KEEP_ANSWERING -> {

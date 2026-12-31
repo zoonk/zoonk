@@ -65,7 +65,7 @@ msgstr "À suivre"
 #: src/_components/chapter-mark.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
-msgstr "{total, plural, one {{done, number} leçon terminée sur #} other {{done, number} leçons terminées sur #}}"
+msgstr "{total, plural, one {{done, number} sur # leçon terminée} other {{done, number} sur # leçons terminées}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
@@ -936,7 +936,7 @@ msgstr "{correct, plural, =0 {<number>#</number> mot bien prononcé sur {answere
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> sur {answered} sans erreur} one {<number>#</number> sur {answered} correcte} other {<number>#</number> sur {answered} correctes}}"
+msgstr "{correct, plural, =0 {<number>#</number> bonne réponse sur {answered}} one {<number>#</number> bonne réponse sur {answered}} many {<number>#</number> bonnes réponses sur {answered}} other {<number>#</number> bonnes réponses sur {answered}}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, one {# bonne réponse pour gagner} other {# bonnes répo
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# sur {total} sans erreur} one {# sur {total} correcte} other {# sur {total} correctes}}"
+msgstr "{correct, plural, =0 {# bonne réponse sur {total}} one {# bonne réponse sur {total}} many {# bonnes réponses sur {total}} other {# bonnes réponses sur {total}}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3082,7 +3082,7 @@ msgstr "Le bouclier du Farceur"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# sur {segments} plaques brisées} one {# sur {segments} plaques brisées} other {# sur {segments} plaques brisées}}"
+msgstr "{cracked, plural, =0 {# plaque brisée sur {segments}} one {# plaque brisée sur {segments}} many {# plaques brisées sur {segments}} other {# plaques brisées sur {segments}}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -4195,7 +4195,7 @@ msgstr "Examen blanc {number}"
 #: src/questions/test-out-result.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} sur {total, number} répondues"
+msgstr "{answered, number} sur {total, number} complétées"
 
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
@@ -4556,7 +4556,7 @@ msgstr "Encore à découvrir"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# sur {total, number} sans erreur} one {# sur {total, number} correcte} other {# sur {total, number} correctes}}"
+msgstr "{correct, plural, =0 {# bonne réponse sur {total, number}} one {# bonne réponse sur {total, number}} many {# bonnes réponses sur {total, number}} other {# bonnes réponses sur {total, number}}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -8862,7 +8862,7 @@ msgstr "Nous n’avons pas pu l’ajouter. Réessaie dans un instant."
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "oXWlEB"
 msgid "<link>Create a free account</link> to send your material with your goal."
-msgstr "<link>Crée un compte gratuit</link> pour conserver tes documents avec ton objectif."
+msgstr "<link>Crée un compte gratuit</link> pour envoyer tes documents avec ton objectif."
 
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
@@ -11382,7 +11382,7 @@ msgstr "Retenir des choses sur toi"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "IwTRj9"
 msgid "{answered, number} <rest>of {total, number} answered</rest>"
-msgstr "{answered, number} <rest>sur {total, number} répondues</rest>"
+msgstr "{answered, number} <rest>sur {total, number} complétées</rest>"
 
 #. An example the learner could write about how they learn best.
 #: src/profile-questions/learner-sayings.tsx
@@ -12648,7 +12648,7 @@ msgstr "Explications rapides"
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
 msgid "{done, plural, =0 {# of {total} missions today} one {# of {total} missions today} other {# of {total} missions today}}"
-msgstr "{done, plural, =0 {# mission accomplie sur {total} aujourd’hui} one {# mission terminée sur {total} aujourd’hui} other {# missions terminées sur {total} aujourd’hui}}"
+msgstr "{done, plural, =0 {# mission terminée sur {total} aujourd’hui} one {# mission terminée sur {total} aujourd’hui} other {# missions terminées sur {total} aujourd’hui}}"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "Uzc7nh"

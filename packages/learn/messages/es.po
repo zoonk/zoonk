@@ -687,7 +687,7 @@ msgstr "más el <strong>{day}</strong>"
 #: src/_components/lesson-allowance.tsx
 msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
-msgstr "Quedan <strong>{left}</strong> de {total}"
+msgstr "<strong>{left}</strong> de {total} disponibles"
 
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
@@ -931,12 +931,12 @@ msgstr "<number>+{points}</number> <words>Poder Mental</words>"
 #: src/_components/moment-readouts.tsx
 msgctxt "b73TgX"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} sounded right} one {<number>#</number> of {answered} sounded right} other {<number>#</number> of {answered} sounded right}}"
-msgstr "{correct, plural, =0 {<number>#</number> de {answered} se pronunciaron bien} one {<number>#</number> de {answered} sonó bien} other {<number>#</number> de {answered} sonaron bien}}"
+msgstr "{correct, plural, =0 {<number>#</number> de {answered} sonaron bien} one {<number>#</number> de {answered} sonó bien} other {<number>#</number> de {answered} sonaron bien}}"
 
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> de {answered} acertadas} one {<number>#</number> de {answered} correcta} other {<number>#</number> de {answered} correctas}}"
+msgstr "{correct, plural, =0 {<number>#</number> de {answered} correctas} one {<number>#</number> de {answered} correcta} other {<number>#</number> de {answered} correctas}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -1549,7 +1549,7 @@ msgstr "{total, plural, one {Fase {number, number}, {done, number} de # lección
 #: src/_components/use-set-progress-text.ts
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
-msgstr "{done, plural, =0 {# completados de {total, number}} one {# de {total, number} completado} other {# de {total, number} completados}}"
+msgstr "{done, plural, =0 {# de {total, number} completados} one {# de {total, number} completado} other {# de {total, number} completados}}"
 
 #. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, one {# respuesta correcta para ganar} other {# respuesta
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# de {total} acertadas} one {# de {total} correcta} other {# de {total} correctas}}"
+msgstr "{correct, plural, =0 {# de {total} correctas} one {# de {total} correcta} other {# de {total} correctas}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3082,7 +3082,7 @@ msgstr "El escudo del Tramposo"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# de {segments} rotos} one {# de {segments} rotos} other {# de {segments} rotos}}"
+msgstr "{cracked, plural, =0 {# de {segments} rotas} one {# de {segments} rota} other {# de {segments} rotas}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -4556,7 +4556,7 @@ msgstr "Aún no lo sabes"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# de {total, number} acertadas} one {# de {total, number} correcta} other {# de {total, number} correctas}}"
+msgstr "{correct, plural, =0 {# de {total, number} correctas} one {# de {total, number} correcta} other {# de {total, number} correctas}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts

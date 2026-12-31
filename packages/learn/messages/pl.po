@@ -931,12 +931,12 @@ msgstr "<number>+{points}</number> <words>pkt Mocy Umysłu</words>"
 #: src/_components/moment-readouts.tsx
 msgctxt "b73TgX"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} sounded right} one {<number>#</number> of {answered} sounded right} other {<number>#</number> of {answered} sounded right}}"
-msgstr "{correct, plural, =0 {<number>#</number> z {answered} zabrzmiało poprawnie} one {<number>#</number> słowo z {answered} zabrzmiało poprawnie} few {<number>#</number> słowa z {answered} zabrzmiały poprawnie} many {<number>#</number> słów z {answered} zabrzmiało poprawnie} other {<number>#</number> słowa z {answered} zabrzmiało poprawnie}}"
+msgstr "{correct, plural, =0 {<number>#</number> słów z {answered} zabrzmiało poprawnie} one {<number>#</number> słowo z {answered} zabrzmiało poprawnie} few {<number>#</number> słowa z {answered} zabrzmiały poprawnie} many {<number>#</number> słów z {answered} zabrzmiało poprawnie} other {<number>#</number> słowa z {answered} zabrzmiało poprawnie}}"
 
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> z {answered} odpowiedzi było poprawnych} one {<number>#</number> poprawna odpowiedź z {answered}} few {<number>#</number> poprawne odpowiedzi z {answered}} many {<number>#</number> poprawnych odpowiedzi z {answered}} other {<number>#</number> poprawnej odpowiedzi z {answered}}}"
+msgstr "{correct, plural, =0 {<number>#</number> z {answered} poprawnie} one {<number>#</number> z {answered} poprawnie} few {<number>#</number> z {answered} poprawnie} many {<number>#</number> z {answered} poprawnie} other {<number>#</number> z {answered} poprawnie}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, one {# poprawna odpowiedź daje wygraną} few {# poprawn
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# z {total} odpowiedzi było poprawnych} one {# poprawna odpowiedź z {total}} few {# poprawne odpowiedzi z {total}} many {# poprawnych odpowiedzi z {total}} other {# poprawnej odpowiedzi z {total}}}"
+msgstr "{correct, plural, =0 {# z {total} poprawnie} one {# z {total} poprawnie} few {# z {total} poprawnie} many {# z {total} poprawnie} other {# z {total} poprawnie}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -3082,7 +3082,7 @@ msgstr "Tarcza Spryciarza"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# z {segments} rozbitych} one {# z {segments} rozbita} few {# z {segments} rozbite} many {# z {segments} rozbitych} other {# z {segments} rozbitej}}"
+msgstr "{cracked, plural, =0 {Rozbito # z {segments}} one {Rozbito # z {segments}} few {Rozbito # z {segments}} many {Rozbito # z {segments}} other {Rozbito # z {segments}}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -4195,7 +4195,7 @@ msgstr "Egzamin próbny {number}"
 #: src/questions/test-out-result.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} z {total, number} pytań ma już odpowiedź"
+msgstr "{answered, number} z {total, number} pytań z odpowiedzią"
 
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
@@ -4556,7 +4556,7 @@ msgstr "Jeszcze nieznane"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# z {total, number} odpowiedzi było poprawnych} one {# poprawna odpowiedź z {total, number}} few {# poprawne odpowiedzi z {total, number}} many {# poprawnych odpowiedzi z {total, number}} other {# poprawnej odpowiedzi z {total, number}}}"
+msgstr "{correct, plural, =0 {# z {total, number} poprawnie} one {# z {total, number} poprawnie} few {# z {total, number} poprawnie} many {# z {total, number} poprawnie} other {# z {total, number} poprawnie}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -8868,7 +8868,7 @@ msgstr "<link>Utwórz bezpłatne konto</link>, aby dołączyć materiały do swo
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "sZeMHW"
 msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
-msgstr "<link>Załóż bezpłatne konto</link>, aby dodać PDF, zdjęcie notatek lub dowolny tekst do celu."
+msgstr "<link>Utwórz bezpłatne konto</link>, aby dodać do celu plik PDF, zdjęcie notatek lub dowolny tekst."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
 #: src/onboarding/entry/attach-notices.tsx
@@ -11382,7 +11382,7 @@ msgstr "Zapamiętuj informacje o tobie"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "IwTRj9"
 msgid "{answered, number} <rest>of {total, number} answered</rest>"
-msgstr "{answered, number} <rest>z {total, number} pytań ma już odpowiedź</rest>"
+msgstr "{answered, number} <rest>z {total, number} pytań z odpowiedzią</rest>"
 
 #. An example the learner could write about how they learn best.
 #: src/profile-questions/learner-sayings.tsx

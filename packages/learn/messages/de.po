@@ -936,7 +936,7 @@ msgstr "{correct, plural, =0 {<number>#</number> von {answered} Wörtern richtig
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> von {answered} waren richtig} one {<number>#</number> von {answered} ist richtig} other {<number>#</number> von {answered} sind richtig}}"
+msgstr "{correct, plural, =0 {<number>#</number> von {answered} richtig} one {<number>#</number> von {answered} richtig} other {<number>#</number> von {answered} richtig}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, one {# richtige Antwort zum Sieg} other {# richtige Antw
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# von {total} waren richtig} one {# von {total} ist richtig} other {# von {total} sind richtig}}"
+msgstr "{correct, plural, =0 {# von {total} richtig} one {# von {total} richtig} other {# von {total} richtig}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4556,7 +4556,7 @@ msgstr "Noch nicht bekannt"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# von {total, number} waren richtig} one {# von {total, number} ist richtig} other {# von {total, number} sind richtig}}"
+msgstr "{correct, plural, =0 {# von {total, number} richtig} one {# von {total, number} richtig} other {# von {total, number} richtig}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts

@@ -65,7 +65,7 @@ msgstr "Sıradaki"
 #: src/_components/chapter-mark.tsx
 msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
-msgstr "{total, plural, other {{done, number} ders tamamlandı (toplam # ders)}}"
+msgstr "{total, plural, other {{done, number} / # ders tamamlandı}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
@@ -1997,7 +1997,7 @@ msgstr "Planımı oluştur"
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
 msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
-msgstr "{count, plural, one {# gözlük çifti} other {# çift gözlük}}"
+msgstr "{count, plural, one {# çift gözlük} other {# çift gözlük}}"
 
 #. How many fights against the Trickster the learner has won, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
@@ -3082,7 +3082,7 @@ msgstr "Hilebaz’ın kalkanı"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.nbNiMs"
 msgid "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}"
-msgstr "{cracked, plural, =0 {# / {segments} kırıldı} other {# / {segments} kırıldı}}"
+msgstr "{cracked, plural, =0 {# / {segments} plaka kırıldı} one {# / {segments} plaka kırıldı} other {# / {segments} plaka kırıldı}}"
 
 #. Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel.
 #: src/checkpoints/trickster-shield.tsx
@@ -8868,7 +8868,7 @@ msgstr "Materyalini hedefinle birlikte göndermek için <link>ücretsiz hesap ol
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "sZeMHW"
 msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
-msgstr "Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için <link>Ücretsiz hesap oluştur</link>."
+msgstr "Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için <link>ücretsiz hesap oluştur</link>."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
 #: src/onboarding/entry/attach-notices.tsx

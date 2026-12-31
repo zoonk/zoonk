@@ -936,7 +936,7 @@ msgstr "{correct, plural, =0 {正しく発音できたのは<number>#</number>�
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {正解は<number>#</number>問でした（全{answered}問）} other {<number>#</number>問に正解しました（全{answered}問）}}"
+msgstr "{correct, plural, =0 {<number>#</number>問正解（全{answered}問）} other {<number>#</number>問正解（全{answered}問）}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, other {正解#問で勝利}}, {misses, plural, other {�
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {正解は#問でした（全{total}問）} other {#問に正解しました（全{total}問）}}"
+msgstr "{correct, plural, =0 {#問正解（全{total}問）} other {#問正解（全{total}問）}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4556,7 +4556,7 @@ msgstr "まだわからない"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {正解は#問でした（全{total, number}問）} other {#問に正解しました（全{total, number}問）}}"
+msgstr "{correct, plural, =0 {#問正解（全{total, number}問）} other {#問正解（全{total, number}問）}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -8874,7 +8874,7 @@ msgstr "<link>無料アカウントを作成</link>すると、目標にPDFや�
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
-msgstr "{count, plural, other {残り#件のアップロード}}"
+msgstr "{count, plural, other {アップロード残り#件}}"
 
 #. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
 #: src/onboarding/entry/attach-notices.tsx

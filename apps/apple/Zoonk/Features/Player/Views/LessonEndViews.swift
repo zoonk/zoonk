@@ -564,7 +564,7 @@ struct LessonReadouts: View {
       localized: "**\(correct)** of \(answered) right", table: "Player",
       locale: .appLanguage,
       comment:
-        "At a lesson's end: the answers the learner got right out of those answered. Keep the ** around the first number: it shows large."
+        "At a lesson's end: the answers the learner got right out of those answered. The first number shows large."
     )
 
     for run in score.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true

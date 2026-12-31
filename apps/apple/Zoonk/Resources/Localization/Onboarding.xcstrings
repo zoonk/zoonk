@@ -2,10 +2,10 @@
   "sourceLanguage" : "en",
   "strings" : {
     "**Create a free account** to add a PDF, a photo of your notes or any text to your goal." : {
-      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
+      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up."
     },
     "**Create a free account** to send your material with your goal." : {
-      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
+      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return."
     },
     "%@ level test" : {
       "comment" : "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\"."

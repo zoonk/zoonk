@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Kinds } from "../translations/messages.ts";
+import { type Kinds } from "../translations/groups.ts";
 
 const PrintfArguments = z
   .object({ byName: z.record(z.string(), z.object({ suffix: z.string() })) })

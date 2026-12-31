@@ -936,7 +936,7 @@ msgstr "{correct, plural, =0 {<number>#</number> de {answered} com a pronúncia 
 #: src/_components/moment-readouts.tsx
 msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
-msgstr "{correct, plural, =0 {<number>#</number> de {answered} certas} other {<number>#</number> de {answered} corretas}}"
+msgstr "{correct, plural, =0 {<number>#</number> de {answered} corretas} other {<number>#</number> de {answered} corretas}}"
 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
@@ -2860,7 +2860,7 @@ msgstr "{count, plural, one {# acerto para vencer} other {# acertos para vencer}
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {# de {total} certas} other {# de {total} corretas}}"
+msgstr "{correct, plural, =0 {# de {total} corretas} other {# de {total} corretas}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -4556,7 +4556,7 @@ msgstr "Ainda não sabe"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {# de {total, number} certas} other {# de {total, number} corretas}}"
+msgstr "{correct, plural, =0 {# de {total, number} corretas} other {# de {total, number} corretas}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -12361,7 +12361,7 @@ msgstr "pontuação"
 #: src/session/story/story-done.tsx
 msgctxt "62a7NR"
 msgid "{correct} of {total} right"
-msgstr "Acertou {correct} de {total}"
+msgstr "{correct} de {total} corretas"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12720,7 +12720,7 @@ msgstr "Prática"
 #: src/skill-test/question-meter.tsx
 msgctxt "9dlw6A"
 msgid "{right, number} of {total, number} right"
-msgstr "Acertou {right, number} de {total, number}"
+msgstr "{right, number} de {total, number} corretas"
 
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
 #. Under “Leave the test?”, in a test whose clock is stopped.
@@ -13389,7 +13389,7 @@ msgstr "Essa matéria ainda não está no seu plano."
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
 msgid "{correct, number} of {answered, number} right"
-msgstr "Acertou {correct, number} de {answered, number}"
+msgstr "{correct, number} de {answered, number} corretas"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "BZdkSg"
