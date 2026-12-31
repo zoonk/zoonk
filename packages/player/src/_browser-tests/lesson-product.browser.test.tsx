@@ -9,6 +9,9 @@ import { contentStep, explanationStep, inlineImage } from "../preview/preview-st
 const image = { alt: "The call, with Help under it", prompt: "The call" };
 const shown = { image: inlineImage({ alt: image.alt }) };
 
+/** A picture whose file isn't one. */
+const gone = (alt: string) => ({ ...inlineImage({ alt }), url: "data:image/png;base64,AAAA" });
+
 const guessStep = contentStep("hook", {
   content: {
     options: [
@@ -71,6 +74,31 @@ describe("a company's lesson on its own product", () => {
     await expect
       .element(page.getByRole("link", { name: /^Open Speaking/u }))
       .toHaveAttribute("href", "https://example.com/speaking");
+  });
+
+  it("says what a picture to choose shows when the picture can't be", async () => {
+    const choose = contentStep("hook", {
+      content: {
+        options: [
+          {
+            id: "a",
+            isCorrect: true,
+            picture: { alt: "The flap inside", prompt: "a" },
+            text: "In",
+          },
+          { id: "b", isCorrect: false, picture: { alt: "The flap out", prompt: "b" }, text: "Out" },
+        ],
+        question: "Which one stays closed?",
+        reveal: "The flap has to go inside.",
+        variant: "guess",
+      },
+      optionPictures: { a: gone("The flap inside"), b: gone("The flap out") },
+    });
+
+    renderLessonPlayer({ isPageLesson: true, lesson: buildLesson([choose]) });
+
+    await expect.element(page.getByText("The flap inside")).toBeVisible();
+    await expect.element(page.getByText("The flap out")).toBeVisible();
   });
 
   it("plays on a company's page as its screens alone, each with one line, and stops at the product", async () => {

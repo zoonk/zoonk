@@ -164,6 +164,7 @@ function LessonScreen({
   step: PlayableLibraryStep;
   turn: ScreenTurn | null;
 }) {
+  const { isPageLesson, lesson } = useLessonPlayerConfig();
   const runtime = useLessonPlayer();
   const [left, setLeft] = useState(runtime);
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
@@ -181,6 +182,8 @@ function LessonScreen({
               className="flex flex-1 flex-col"
               data-screen={screenKey}
               data-screen-hidden={isShown ? undefined : ""}
+              // A company's lesson can be in another of its page's languages than the reader's.
+              lang={isPageLesson ? lesson.language : undefined}
             >
               <LessonStage
                 isShown={isShown}

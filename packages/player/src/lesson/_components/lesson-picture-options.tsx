@@ -115,6 +115,19 @@ function PictureOptionContent({
   const startedPending = useFirstValue(pending);
   const pictureText = option.picture?.alt ?? <LessonRichText text={option.text} />;
 
+  const description = (
+    // Its room above and below keeps the words clear of the corner key and pick mark.
+    <p
+      className={cn(
+        OPTION_DESCRIPTION_CLASS,
+        "bg-muted/50 grid place-items-center px-2 py-8 text-center text-sm leading-snug wrap-anywhere",
+      )}
+      style={OPTION_DESCRIPTION_STYLE}
+    >
+      {pictureText}
+    </p>
+  );
+
   return (
     <div className="@container flex w-full flex-col gap-2">
       <div className="relative grid grid-cols-1">
@@ -135,22 +148,12 @@ function PictureOptionContent({
           </LessonPicturePending>
         )}
 
-        {!image && !pending && (
-          // Its room above and below keeps the words clear of the corner key and pick mark.
-          <p
-            className={cn(
-              OPTION_DESCRIPTION_CLASS,
-              "bg-muted/50 grid place-items-center px-2 py-8 text-center text-sm leading-snug wrap-anywhere",
-            )}
-            style={OPTION_DESCRIPTION_STYLE}
-          >
-            {pictureText}
-          </p>
-        )}
+        {!image && !pending && description}
 
         {image && (
           <LessonStepImage
             className={cn(OPTION_PICTURE_CLASS, "col-start-1 row-start-1 self-start")}
+            fallback={description}
             frame="question"
             image={image}
             kind="option"

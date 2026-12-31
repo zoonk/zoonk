@@ -104,8 +104,7 @@ function FollowVisit({
 
   useEffect(() => {
     if (engaged && isSignedIn) {
-      // Without it the finish still counts, naming nobody.
-      visit?.knowPerson().catch(() => null);
+      visit?.knowPerson();
     }
   }, [engaged, isSignedIn, visit]);
 

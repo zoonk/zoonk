@@ -31,6 +31,7 @@ export const PICTURE_FRAME_CLASS: Record<LessonPictureFrame, string> = {
 
 export function LessonStepImage({
   className,
+  fallback = null,
   frame = "inline",
   image,
   kind = "scene",
@@ -38,6 +39,8 @@ export function LessonStepImage({
   priority = false,
 }: {
   className?: string;
+  /** What stands in for one that can't be shown, where the screen can't be read without it. */
+  fallback?: React.ReactNode;
   frame?: LessonPictureFrame;
   image: PlayableStepImage;
   kind?: LessonPictureKind;
@@ -47,7 +50,7 @@ export function LessonStepImage({
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   if (failedUrl === image.url) {
-    return null;
+    return fallback;
   }
 
   /** Private images bypass the optimizer's shared cache so they remain session-protected. */

@@ -23,7 +23,7 @@ export function createLessonVisit({
   const url = `${getBrowserApiUrl()}/v1/brands/${encodeURIComponent(brandSlug)}/lessons/${lessonId}/visits`;
   const seen = new Set<string>();
   const said = new Set<string>();
-  let headers: Record<string, string> = {};
+  let person: Promise<Record<string, string>> | null = null;
   let waiting: string[] = [];
   let isOpened = false;
   let pause: ReturnType<typeof setTimeout> | undefined;
@@ -38,14 +38,18 @@ export function createLessonVisit({
     const body = { ...moment, ...(waiting.length > 0 && { reached: waiting }) };
     waiting = [];
 
-    void fetch(url, {
-      body: JSON.stringify(body satisfies LessonVisitInput),
-      headers: { ...headers, "Content-Type": "application/json" },
-      // It goes out even as the page closes.
-      keepalive: true,
-      method: "POST",
+    void Promise.resolve(person)
+      .then((headers) =>
+        fetch(url, {
+          body: JSON.stringify(body satisfies LessonVisitInput),
+          headers: { ...headers, "Content-Type": "application/json" },
+          // It goes out even as the page closes.
+          keepalive: true,
+          method: "POST",
+        }),
+      )
       // A count that didn't get through is never worth a word to whoever is learning.
-    }).catch(() => null);
+      .catch(() => null);
   }
 
   function say(name: keyof Moment) {
@@ -58,9 +62,16 @@ export function createLessonVisit({
   return {
     finish: () => say("finished"),
     goOn: () => say("wentOn"),
-    /** Someone with an account may have agreed that the company sees what they finish. */
-    knowPerson: async () => {
-      headers = { ...(await getWorkflowAuthHeaders()) };
+    /**
+     * Someone with an account may have agreed that the company sees what they finish, and the
+     * company's own team never counts. What's said from here on waits to know them, and names nobody
+     * when it can't.
+     */
+    knowPerson: () => {
+      person ??= getWorkflowAuthHeaders().then(
+        (headers) => ({ ...headers }),
+        () => ({}),
+      );
     },
     leave: () => {
       if (isOpened) {

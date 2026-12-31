@@ -112,9 +112,16 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
  * Every screen of a lesson on one page: what paper shows, what someone without scripts reads, and
  * what search engines and AI find in the page's HTML.
  */
-export function LessonReading({ lesson: { steps, title } }: { lesson: PlayableLibraryLesson }) {
+export function LessonReading({
+  lesson: { language, steps, title },
+}: {
+  lesson: PlayableLibraryLesson;
+}) {
   return (
-    <article className="lesson-reading mx-auto max-w-2xl flex-col gap-8 p-6 text-base">
+    <article
+      className="lesson-reading mx-auto max-w-2xl flex-col gap-8 p-6 text-base"
+      lang={language}
+    >
       <h1 className="text-title">{title}</h1>
       <ol className="contents">
         {steps.map((step) => (
