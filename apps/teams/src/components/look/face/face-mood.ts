@@ -4,8 +4,8 @@ export type FaceMood = "angry" | "annoyed" | "gone" | "leaving" | "listening" | 
 type Expression = {
   /** Each brow from its outer end to its inner one, and the right one the other way around. */
   brows: readonly [string, string];
-  /** What the eyes do: how far they look away, and how open they are. */
-  look: { away: number; open: number };
+  /** What the eyes do: how far they look away, how open they are, and how wide when they're shut. */
+  look: { away: number; open: number; wide?: number };
   mouth: string;
 };
 
@@ -23,7 +23,7 @@ export const EXPRESSIONS: Readonly<Record<FaceMood, Expression>> = {
   },
   gone: {
     brows: ["M43 47.5Q49 46.5 55 47.5", "M77 47.5Q71 46.5 65 47.5"],
-    look: { away: 0, open: 0.22 },
+    look: { away: 0, open: 0.45, wide: 1.5 },
     mouth: "M53.5 77Q60 73.5 66.5 77",
   },
   leaving: {
