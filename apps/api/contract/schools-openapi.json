@@ -21661,6 +21661,27 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "classSubjectId": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "classSubjectId",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "work": {
                   "nullable": true,
                   "type": "object",
@@ -21693,6 +21714,7 @@
                 "classId",
                 "className",
                 "count",
+                "subjects",
                 "work"
               ],
               "additionalProperties": false
@@ -38594,48 +38616,50 @@
       "SeeClassLearningOutput": {
         "type": "object",
         "properties": {
-          "group": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "choice": {
-                "nullable": true,
-                "type": "object",
-                "properties": {
-                  "misconception": {
-                    "nullable": true,
-                    "type": "string"
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choice": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "misconception": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "picked": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    }
                   },
-                  "picked": {
-                    "type": "string"
-                  },
-                  "question": {
+                  "required": [
+                    "misconception",
+                    "picked",
+                    "question"
+                  ],
+                  "additionalProperties": false
+                },
+                "personIds": {
+                  "type": "array",
+                  "items": {
                     "type": "string"
                   }
                 },
-                "required": [
-                  "misconception",
-                  "picked",
-                  "question"
-                ],
-                "additionalProperties": false
-              },
-              "personIds": {
-                "type": "array",
-                "items": {
+                "skillId": {
                   "type": "string"
                 }
               },
-              "skillId": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "choice",
-              "personIds",
-              "skillId"
-            ],
-            "additionalProperties": false
+              "required": [
+                "choice",
+                "personIds",
+                "skillId"
+              ],
+              "additionalProperties": false
+            }
           },
           "needs": {
             "type": "object",
@@ -38671,7 +38695,7 @@
           }
         },
         "required": [
-          "group",
+          "groups",
           "needs",
           "skills"
         ],
@@ -38680,6 +38704,49 @@
       "SeeClassOutput": {
         "type": "object",
         "properties": {
+          "attendance": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "slot": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "taken": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "here": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "of": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "here",
+                  "of"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "day",
+              "slot",
+              "taken"
+            ],
+            "additionalProperties": false
+          },
           "hasFamilies": {
             "type": "boolean"
           },
@@ -38801,6 +38868,9 @@
                 "id": {
                   "type": "string"
                 },
+                "isLanguage": {
+                  "type": "boolean"
+                },
                 "key": {
                   "type": "string"
                 },
@@ -38821,6 +38891,7 @@
               "required": [
                 "hasWork",
                 "id",
+                "isLanguage",
                 "key",
                 "mayGiveWork",
                 "maySeeMarks",
@@ -38870,6 +38941,7 @@
           }
         },
         "required": [
+          "attendance",
           "hasFamilies",
           "hasLessons",
           "id",
