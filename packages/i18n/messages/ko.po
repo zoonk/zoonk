@@ -25,11 +25,6 @@ msgctxt "-Yqoej"
 msgid "{count, plural, one {# miss loses} other {# misses lose}}"
 msgstr "{count, plural, other {#번 틀리면 패배}}"
 
-#. Over the numbered courses that teach one product to someone who has it. The value is its name.
-msgctxt "-_JYqU"
-msgid "How to use {arg1}"
-msgstr "{arg1} 사용 방법"
-
 #. The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”.
 msgctxt "-_nYFE"
 msgid "get ready for the SAT"
@@ -43,11 +38,6 @@ msgstr "잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간�
 msgctxt "-ibRMj"
 msgid "Exam day: {arg1}"
 msgstr "시험일: {arg1}"
-
-#. Title when nothing a company makes helps with what a person wants. The value is its name, like “Halden Bikes”.
-msgctxt "-oHRcH"
-msgid "This one goes beyond {arg1}"
-msgstr "이 목표는 {arg1}의 범위를 벗어나요"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -248,7 +238,6 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "새 배지!"
 
-#. The name of a line with what a person wants to get done, on a company's page.
 #. The goal field for VoiceOver
 msgctxt "2y6XA1"
 msgid "Your goal"
@@ -289,10 +278,6 @@ msgstr "{count, plural, other {답변 {arg1}개}}"
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, other {{arg1}. 살펴볼 장소가 #곳 있어요.}}"
-
-msgctxt "3Zw1es"
-msgid "Your files"
-msgstr "내 파일"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -753,11 +738,6 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "도움 받기"
 
-#. No courses match the words in the field.
-msgctxt "BJJcVW"
-msgid "No course on this yet."
-msgstr "아직 이 주제에 관한 코스가 없어요."
-
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
@@ -850,10 +830,6 @@ msgctxt "Cq0rzD"
 msgid "No lessons skipped"
 msgstr "건너뛴 레슨 없음"
 
-msgctxt "CuT1-i"
-msgid "We couldn’t read this"
-msgstr "내용을 읽지 못했어요"
-
 #. What screen readers say for a tab: its name and how many maps it holds.
 msgctxt "CwoEpH"
 msgid "{count, plural, one {{arg1}, {arg2} map} other {{arg1}, {arg2} maps}}"
@@ -935,11 +911,6 @@ msgstr "코스를 불러올 수 없어요"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "코스를 골라 시작하거나, 무엇을 준비하고 있는지 Zoonk에게 알려 주세요."
-
-#. Title while we look at the photo a person sent a company.
-msgctxt "Fagua3"
-msgid "Looking at your photo"
-msgstr "사진을 살펴보는 중"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1144,11 +1115,6 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Store에서 관리하기"
 
-#. Title while we work out which of a company's products help with what a person wants.
-msgctxt "Jm9E_o"
-msgid "Finding what will help"
-msgstr "도움이 될 내용을 찾는 중"
-
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1266,11 +1232,6 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "계속하면 {arg1} 및 {arg2}에 동의하게 돼요."
 
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-msgctxt "LzFY7s"
-msgid "What you ask {arg1} for"
-msgstr "{arg1}에 요청한 내용"
-
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
@@ -1371,11 +1332,6 @@ msgstr "계획 만들기가 중단됐어요"
 msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
-
-#. A brand without courses.
-msgctxt "NVorSj"
-msgid "No courses yet"
-msgstr "아직 코스가 없어요"
 
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
@@ -1602,10 +1558,6 @@ msgstr "챕터 {arg1} · {arg2}"
 msgctxt "RvXow3"
 msgid "Building your {arg1} plan"
 msgstr "{arg1} 계획을 만들고 있어요"
-
-msgctxt "Rwwa6g"
-msgid "Change it"
-msgstr "바꾸기"
 
 #. A chapter whose lessons aren't written yet, for a Plus learner. %1$s is how many.
 msgctxt "S0y9kj"
@@ -1856,11 +1808,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "보안을 위해 {arg1}로 보낸 코드를 입력해 주세요."
 
-#. Other courses about the product.
-msgctxt "VyDfeS"
-msgid "More courses"
-msgstr "더 많은 코스"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
@@ -1906,11 +1853,6 @@ msgstr "계획에서 {arg1}을(를) 제외해요."
 msgctxt "XDO3JU"
 msgid "Ask something else"
 msgstr "다른 질문하기"
-
-#. A product and what it does.
-msgctxt "XEkW2l"
-msgid "About"
-msgstr "소개"
 
 #. The day's missions done, after asking the buddy
 msgctxt "XFps1Q"
@@ -1972,11 +1914,6 @@ msgctxt "YQztiS"
 msgid "Pass for a {arg1} on your page"
 msgstr "내 페이지에 {arg1} 합격 표시"
 
-#. Title over the box when what a person wrote or sent doesn't say what they want to do.
-msgctxt "Ygfh1n"
-msgid "What do you want to be able to do?"
-msgstr "무엇을 할 수 있게 되고 싶으세요?"
-
 #. A block that moves today's missions
 msgctxt "YimScf"
 msgid "Counts toward a mission"
@@ -2019,11 +1956,6 @@ msgstr "이걸 보면 어떤 상황을 함께 연습할지 알 수 있어요."
 msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "{arg1}은(는) {arg2}에 속해요."
-
-#. The title over a company's products that help with what a person wants to get done.
-msgctxt "ZGwwxu"
-msgid "What will help"
-msgstr "도움이 되는 것"
 
 #. This image couldn’t be used.
 msgctxt "ZIwyqP"
@@ -2535,10 +2467,6 @@ msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "실제 시험에 맞춰 계획을 세울 수 있도록 공식 공고를 올려 주세요."
 
-msgctxt "gE4ONC"
-msgid "We can’t help with this one"
-msgstr "이 부분은 도와드릴 수 없어요"
-
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
 msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."
@@ -2737,11 +2665,6 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, other {이 레슨에서 기억할 내용 {arg1}개}}"
 
-#. Title over the box that puts back what a person wrote to a company, for them to change it.
-msgctxt "kb4F-L"
-msgid "What should we change?"
-msgstr "무엇을 바꾸면 좋을까요?"
-
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -2811,10 +2734,6 @@ msgstr "학습 알림"
 msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "레슨을 만들고 있어요"
-
-msgctxt "mHXHTv"
-msgid "Your file"
-msgstr "내 파일"
 
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
@@ -2976,10 +2895,6 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "이메일 주소와 메시지를 확인하고 다시 시도해 보세요."
 
-msgctxt "r17kHG"
-msgid "Learn it on Zoonk"
-msgstr "Zoonk에서 배우기"
-
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "현재 요금제에서는 오늘 새 목표를 더 시작할 수 없어요. 내일 다시 시도해 보세요."
@@ -3078,11 +2993,6 @@ msgstr "Zoonk를 업데이트하고, <em>계속 배워요.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "현재"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "{arg1} 사용 시작하기"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"

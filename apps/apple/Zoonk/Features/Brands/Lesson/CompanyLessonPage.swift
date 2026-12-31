@@ -154,11 +154,7 @@ struct CompanyLessonPage: View {
     let result = play.result(of: step)
 
     return LessonOptionList(
-      options: options.map {
-        LessonOption(
-          id: $0.id, text: $0.text, isCorrect: $0.isCorrect, pictureAlt: $0.picture?.alt,
-          picture: step.optionPictures[$0.id])
-      },
+      options: step.listed(options),
       selectedId: play.pick(on: step), isChecked: result != nil, pickedCorrect: result?.isCorrect,
       isLocked: result != nil, takesNumberKeys: isInView, isGuess: true
     ) { play.pick($0, on: step) }

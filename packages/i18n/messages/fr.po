@@ -25,11 +25,6 @@ msgctxt "-Yqoej"
 msgid "{count, plural, one {# miss loses} other {# misses lose}}"
 msgstr "{count, plural, one {# erreur te fait perdre} many {# erreurs te font perdre} other {# erreurs te font perdre}}"
 
-#. Over the numbered courses that teach one product to someone who has it. The value is its name.
-msgctxt "-_JYqU"
-msgid "How to use {arg1}"
-msgstr "Comment utiliser {arg1}"
-
 #. The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”.
 msgctxt "-_nYFE"
 msgid "get ready for the SAT"
@@ -43,11 +38,6 @@ msgstr "Ton plan commence après les bases de ces matières. Un test rapide dét
 msgctxt "-ibRMj"
 msgid "Exam day: {arg1}"
 msgstr "Jour de l’examen : {arg1}"
-
-#. Title when nothing a company makes helps with what a person wants. The value is its name, like “Halden Bikes”.
-msgctxt "-oHRcH"
-msgid "This one goes beyond {arg1}"
-msgstr "Ça dépasse ce que propose {arg1}"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -248,7 +238,6 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "Un nouveau badge !"
 
-#. The name of a line with what a person wants to get done, on a company's page.
 #. The goal field for VoiceOver
 msgctxt "2y6XA1"
 msgid "Your goal"
@@ -289,10 +278,6 @@ msgstr "{count, plural, one {{arg1} réponse} many {{arg1} réponses} other {{ar
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, one {{arg1} avec # endroit à explorer.} many {{arg1} avec # endroits à explorer.} other {{arg1} avec # endroits à explorer.}}"
-
-msgctxt "3Zw1es"
-msgid "Your files"
-msgstr "Tes fichiers"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -753,11 +738,6 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Obtenir de l’aide"
 
-#. No courses match the words in the field.
-msgctxt "BJJcVW"
-msgid "No course on this yet."
-msgstr "Aucun cours ne traite encore ce sujet."
-
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
@@ -850,10 +830,6 @@ msgctxt "Cq0rzD"
 msgid "No lessons skipped"
 msgstr "Aucune leçon sautée"
 
-msgctxt "CuT1-i"
-msgid "We couldn’t read this"
-msgstr "On n’a pas réussi à lire ça"
-
 #. What screen readers say for a tab: its name and how many maps it holds.
 msgctxt "CwoEpH"
 msgid "{count, plural, one {{arg1}, {arg2} map} other {{arg1}, {arg2} maps}}"
@@ -935,11 +911,6 @@ msgstr "Cours indisponibles"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "Commence par un cours ou dis à Zoonk ce que tu prépares."
-
-#. Title while we look at the photo a person sent a company.
-msgctxt "Fagua3"
-msgid "Looking at your photo"
-msgstr "Analyse de ta photo"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1144,11 +1115,6 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Gérer dans l’App Store"
 
-#. Title while we work out which of a company's products help with what a person wants.
-msgctxt "Jm9E_o"
-msgid "Finding what will help"
-msgstr "Recherche de ce qui pourrait t’aider"
-
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1266,11 +1232,6 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "En continuant, tu acceptes nos {arg1} et notre {arg2}."
 
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-msgctxt "LzFY7s"
-msgid "What you ask {arg1} for"
-msgstr "Ce que tu demandes à {arg1}"
-
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
@@ -1371,11 +1332,6 @@ msgstr "La préparation de ton plan s’est arrêtée"
 msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Mets un autre objectif en pause pour commencer l’un de ceux-ci."
-
-#. A brand without courses.
-msgctxt "NVorSj"
-msgid "No courses yet"
-msgstr "Pas encore de cours"
 
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
@@ -1602,10 +1558,6 @@ msgstr "Chapitre {arg1} · {arg2}"
 msgctxt "RvXow3"
 msgid "Building your {arg1} plan"
 msgstr "Préparation de ton plan {arg1}"
-
-msgctxt "Rwwa6g"
-msgid "Change it"
-msgstr "Modifier"
 
 #. A chapter whose lessons aren't written yet, for a Plus learner. %1$s is how many.
 msgctxt "S0y9kj"
@@ -1856,11 +1808,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Pour ta sécurité, saisis le code que nous avons envoyé à {arg1}."
 
-#. Other courses about the product.
-msgctxt "VyDfeS"
-msgid "More courses"
-msgstr "Plus de cours"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
@@ -1906,11 +1853,6 @@ msgstr "Ton plan n’inclut pas {arg1}."
 msgctxt "XDO3JU"
 msgid "Ask something else"
 msgstr "Poser une autre question"
-
-#. A product and what it does.
-msgctxt "XEkW2l"
-msgid "About"
-msgstr "À propos"
 
 #. The day's missions done, after asking the buddy
 msgctxt "XFps1Q"
@@ -1972,11 +1914,6 @@ msgctxt "YQztiS"
 msgid "Pass for a {arg1} on your page"
 msgstr "Réussite avec {arg1} sur ta page"
 
-#. Title over the box when what a person wrote or sent doesn't say what they want to do.
-msgctxt "Ygfh1n"
-msgid "What do you want to be able to do?"
-msgstr "Qu’est-ce que tu veux pouvoir faire ?"
-
 #. A block that moves today's missions
 msgctxt "YimScf"
 msgid "Counts toward a mission"
@@ -2019,11 +1956,6 @@ msgstr "Ça me permet de savoir quelles situations travailler avec toi."
 msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "{arg1} appartient au groupe {arg2}."
-
-#. The title over a company's products that help with what a person wants to get done.
-msgctxt "ZGwwxu"
-msgid "What will help"
-msgstr "Ce qui t’aidera"
 
 #. This image couldn’t be used.
 msgctxt "ZIwyqP"
@@ -2535,10 +2467,6 @@ msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Importe l’avis officiel pour que ton plan corresponde à l’examen réel."
 
-msgctxt "gE4ONC"
-msgid "We can’t help with this one"
-msgstr "On ne peut pas t’aider avec ça"
-
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
 msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."
@@ -2737,11 +2665,6 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {{arg1} idée à retenir de cette leçon} many {{arg1} idées à retenir de cette leçon} other {{arg1} idées à retenir de cette leçon}}"
 
-#. Title over the box that puts back what a person wrote to a company, for them to change it.
-msgctxt "kb4F-L"
-msgid "What should we change?"
-msgstr "Que veux-tu modifier ?"
-
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -2811,10 +2734,6 @@ msgstr "Rappel d’étude"
 msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "Des leçons arrivent"
-
-msgctxt "mHXHTv"
-msgid "Your file"
-msgstr "Ton fichier"
 
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
@@ -2976,10 +2895,6 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "Vérifie ton adresse e-mail et ton message, puis réessaie."
 
-msgctxt "r17kHG"
-msgid "Learn it on Zoonk"
-msgstr "L’apprendre sur Zoonk"
-
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "Tu as atteint la limite de nouveaux objectifs pour aujourd’hui avec ta formule. Réessaie demain."
@@ -3078,11 +2993,6 @@ msgstr "Mets Zoonk à jour. <em>Continue à apprendre.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Actuelle"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "commencer avec {arg1}"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"

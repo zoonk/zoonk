@@ -335,11 +335,7 @@ private struct HookStepView: View {
         LessonAskedQuestion(step: step, text: question, part: part)
       }
       LessonOptionList(
-        options: options.map {
-          LessonOption(
-            id: $0.id, text: $0.text, isCorrect: $0.isCorrect, pictureAlt: $0.picture?.alt,
-            picture: step.optionPictures[$0.id])
-        },
+        options: step.listed(options),
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
         isChecked: context.result?.checked == true,
         pickedCorrect: context.result?.isCorrect,
@@ -521,11 +517,7 @@ private struct CheckStepView: View {
     case .turn:
       LessonAskedQuestion(step: step, text: content.question, part: part)
       LessonOptionList(
-        options: content.options.map {
-          LessonOption(
-            id: $0.id, text: $0.text, isCorrect: $0.isCorrect, pictureAlt: $0.picture?.alt,
-            picture: step.optionPictures[$0.id])
-        },
+        options: step.listed(content.options),
         selectedId: context.answer.flatMap { if case .check(let id) = $0 { id } else { nil } },
         isChecked: context.result?.checked == true,
         pickedCorrect: context.result?.isCorrect,

@@ -182,8 +182,8 @@ private struct CompanyLessonPlayer: View {
 
   @ViewBuilder private var actions: some View {
     if case .explanation(let content) = play.step?.content, let action = content.action {
-      next.buttonStyle(.outline)
       back
+      next.buttonStyle(.outline)
       ProductActionButton(action: action, pressed: play.openedProduct)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
