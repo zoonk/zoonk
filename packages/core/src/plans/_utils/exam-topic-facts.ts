@@ -12,7 +12,6 @@ type Notice = Pick<
   "areasBySubject" | "scoredAreas" | "topicLevels" | "writtenAreas"
 >;
 
-/** What each of an exam's topics is worth, how it's asked, and what the learner knows of it already. */
 export function readExamTopicFacts({
   answers,
   details,
@@ -21,7 +20,6 @@ export function readExamTopicFacts({
   weighted,
 }: {
   answers: readonly UntaughtAnswer[];
-  /** The goal's own, which hold the subjects the learner said they know. */
   details: unknown;
   graph: PlanGraph;
   notice: Notice;

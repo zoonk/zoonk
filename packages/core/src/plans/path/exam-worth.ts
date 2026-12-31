@@ -41,7 +41,6 @@ export function getExamWorth({
   topicLevels: readonly TopicLevel[];
   /** The same topics once each subject's average weight is its share of the exam. */
   weighted: PlanGraph;
-  /** The subjects the exam asks only as a text to write. */
   writtenAreas?: ReadonlySet<string>;
 }): Map<string, number> {
   const scores = scoreAskedTopics({ graph, levels: topicLevels });

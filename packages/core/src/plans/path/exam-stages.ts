@@ -47,6 +47,35 @@ function isTouched({ items }: SavedStage): boolean {
 }
 
 /**
+ * The stage after the ones begun. Learn has shown it and its lessons are written, so new answers
+ * change what comes after it, and only the learner's own move takes it from there.
+ */
+function findShownStage({
+  asked,
+  groups,
+  moves = [],
+}: {
+  asked: ReadonlySet<string>;
+  groups: readonly SavedGroup[];
+  moves?: ChapterMoves["moves"];
+}): SavedStage | undefined {
+  const stages = groups.flatMap((group) => group.stages);
+  const takes = createMoveMatch(moves);
+
+  const shown = stages.some((stage) => isTouched(stage))
+    ? stages.find(
+        (stage) => !isTouched(stage) && stage.items.some(({ status }) => status === "todo"),
+      )
+    : undefined;
+
+  const isMoved = shown?.items.some(
+    (item) => asked.has(item.key) || moves.some((move) => takes(move, item)),
+  );
+
+  return isMoved ? undefined : shown;
+}
+
+/**
  * What the stages that stay hold now: a row saved for lessons nobody had written takes the topic's
  * first ones, which leave `free`.
  */
@@ -170,9 +199,13 @@ export function cutExamSections<Item extends ChapterLesson>({
   order: ExamOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
 }): PathSection<Item>[] {
+  const shown = findShownStage({ asked: deeper, groups, moves: chapterMoves?.moves });
+
   const kept = groups.map((group) => ({
     group,
-    stages: keepsGroup(group) ? group.stages : group.stages.filter((stage) => isTouched(stage)),
+    stages: keepsGroup(group)
+      ? group.stages
+      : group.stages.filter((stage) => isTouched(stage) || stage === shown),
   }));
 
   const keptKeys = new Set(
@@ -217,10 +250,17 @@ export function cutExamSections<Item extends ChapterLesson>({
     topics,
   });
 
+  const own = held.flatMap(({ group, stages }) => (keepsGroup(group) ? [] : stages));
+
   const { begun, todo } = fillOpenStage({
-    begun: held.flatMap(({ group, stages }) => (keepsGroup(group) ? [] : stages)),
+    begun: own.filter(({ id }) => id !== shown?.id),
     openStage,
-    todo: [...asked, ...visits.map((own) => ({ id: null, items: own })), ...toStages(later)],
+    todo: [
+      ...asked,
+      ...own.filter(({ id }) => id === shown?.id),
+      ...visits.map((visit) => ({ id: null, items: visit })),
+      ...toStages(later),
+    ],
   });
 
   return [

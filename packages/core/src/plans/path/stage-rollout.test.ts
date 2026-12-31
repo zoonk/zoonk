@@ -137,7 +137,7 @@ describe("a path saved before stages got short", () => {
     });
   });
 
-  it("keeps the stage an exam's learner is in, and opens every other topic with a short one after it", async () => {
+  it("keeps the stage an exam's learner is in and the next, and opens every other topic with a short one after them", async () => {
     freezeClock(PATH_NOW);
     const { goal, items, plan } = await savedWithLongStages("exam");
     await settleItems({ ids: [pick(items, 0).id] });
@@ -146,10 +146,14 @@ describe("a path saved before stages got short", () => {
 
     const stages = (await readShape(goal.id)).flatMap((group) => group.stages);
     const lessons = (await listItems(plan.id)).filter(({ kind }) => kind === "lesson");
-    const topics = lessons.slice(0, 4 + 5 * 2).map(({ skillId }) => skillId);
+    const topics = lessons.slice(0, 2 * 4 + 5 * 2).map(({ skillId }) => skillId);
 
-    expect(stages[0]).toStrictEqual([3, 4]);
-    expect(stages.slice(1, 7).map(([, size]) => size)).toStrictEqual([2, 2, 2, 2, 2, 2]);
+    expect(stages.slice(0, 2)).toStrictEqual([
+      [3, 4],
+      [4, 4],
+    ]);
+
+    expect(stages.slice(2, 8).map(([, size]) => size)).toStrictEqual([2, 2, 2, 2, 2, 2]);
     expect(new Set(topics).size).toBe(CHAPTERS.length);
   });
 

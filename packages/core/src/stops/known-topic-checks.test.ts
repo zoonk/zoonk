@@ -174,18 +174,24 @@ describe("the topics an exam's path puts off as known", () => {
   });
 });
 
-/** They asked for interest next, which `right` answers from before the plan taught it say they know. */
-async function answeredInterest(right: number) {
+/** They finished their first lesson, and `right` answers say they know the topic of the next stage. */
+async function answeredNextTopic(right: number) {
   freezeClock(PATH_NOW);
 
   const fixture = await pathGoalFixture({
-    chapters: ["Interest", "Ratios"].map((title) => ({ area: MATH, lessons: 4, title })),
+    chapters: ["Percentages", "Interest", "Ratios"].map((title) => ({
+      area: MATH,
+      lessons: 4,
+      title,
+    })),
     goal: { kind: "exam" },
   });
 
-  const { goal, plan, skills } = fixture;
-  const interest = pick(skills, 0);
-  const questions = await lowGuessOrderItems(interest.id);
+  const { goal, items } = fixture;
+  const first = pick(items, 0);
+  const ahead = items.filter((item) => item.kind === "lesson" && item.skillId !== first.skillId);
+  const topicId = pick(ahead, 0).skillId ?? "";
+  const questions = await lowGuessOrderItems(topicId);
 
   await Promise.all(
     questions.map(({ item }, index) =>
@@ -194,28 +200,22 @@ async function answeredInterest(right: number) {
         evidence: "independent",
         isCorrect: index < right,
         itemId: item.id,
-        skillId: interest.id,
+        skillId: topicId,
         userId: goal.userId,
       }),
     ),
   );
 
-  await db
-    .update(tables.plans)
-    .set({ settings: { chapterMoves: [{ skillIds: [interest.id], to: "next" }] } })
-    .where(eq(tables.plans.id, plan.id));
+  await settleItems({
+    ids: items.flatMap((item) => (item.stageId === first.stageId ? [item.id] : [])),
+  });
 
   await refreshGoalPath({ goalId: goal.id });
-
-  const own = fixture.items.filter(
-    ({ kind, skillId }) => kind === "lesson" && skillId === interest.id,
-  );
-
-  const stopKey = `lesson:${pick(own, 0).lessonId}`;
+  const stopKey = `lesson:${pick(ahead, 0).lessonId}`;
 
   return {
     ...fixture,
-    interest,
+    topicId,
     skipTopic: () => skipStop({ goalId: goal.id, scope: "topic", stopKey, timeZone: PATH_ZONE }),
     stopKey,
   };
@@ -223,7 +223,7 @@ async function answeredInterest(right: number) {
 
 describe("a topic an exam's learner has shown they know", () => {
   it("is offered whole on its next lesson, and skipping it counts its lessons as known until an undo", async () => {
-    const { goal, interest, plan, skipTopic, stopKey } = await answeredInterest(3);
+    const { goal, plan, skipTopic, stopKey, topicId } = await answeredNextTopic(3);
 
     const readOffer = async () => {
       const { block, nextKey } = await readNext(goal.id);
@@ -238,7 +238,7 @@ describe("a topic an exam's learner has shown they know", () => {
       const items = await listItems(plan.id);
 
       return items.flatMap(({ kind, skillId, status }) =>
-        kind === "lesson" && skillId === interest.id ? [status] : [],
+        kind === "lesson" && skillId === topicId ? [status] : [],
       );
     };
 
@@ -258,7 +258,7 @@ describe("a topic an exam's learner has shown they know", () => {
   });
 
   it("stays when a miss came after the screen that offered it", async () => {
-    const { skipTopic } = await answeredInterest(2);
+    const { skipTopic } = await answeredNextTopic(2);
 
     await expect(skipTopic()).resolves.toMatchObject({ status: "changed" });
   });

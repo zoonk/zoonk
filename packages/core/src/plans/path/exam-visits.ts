@@ -172,16 +172,13 @@ export function orderVisits<Item extends ChapterLesson>({
   studied,
   topics,
 }: {
-  /** The stages that come before these, in order. */
   before: readonly { lessons: number; topic: string }[];
   /** Each topic's lessons left, what it needs most first. Of topics worth the same, the first leads. */
   lessons: ReadonlyMap<string, readonly Slice<Item>[]>;
   /** The topic that leads whatever it's worth. */
   opening: string | null;
   prerequisites: ReadonlyMap<string, readonly string[]>;
-  /** Topics the learner has shown they know, so nothing waits for them. */
   proven: ReadonlySet<string>;
-  /** How many lessons of each topic are behind the learner. */
   studied: ReadonlyMap<string, number>;
   topics: ReadonlyMap<string, ExamTopic>;
 }): Slice<Item>[][] {

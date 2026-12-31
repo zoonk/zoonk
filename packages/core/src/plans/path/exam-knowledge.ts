@@ -28,7 +28,6 @@ export type UntaughtAnswer = {
 export type ExamKnowledge = {
   /** How much of each topic the learner knows without this plan's lessons, from 0 to 1. */
   known: ReadonlyMap<string, number>;
-  /** Topics answered right too often to be luck, with no miss since. */
   proven: ReadonlySet<string>;
   /** Topics the learner may know, which their own answers haven't proven yet. */
   unproven: ReadonlySet<string>;
@@ -75,7 +74,6 @@ export function readExamKnowledge({
   /** Oldest first. */
   answers: readonly UntaughtAnswer[];
   graph: PlanGraph;
-  /** The subjects the learner said they know. */
   knownAreas: ReadonlySet<string>;
   /** False when they may know some and never said which, so their answers have to tell. */
   saidWhichAreas?: boolean;

@@ -297,18 +297,16 @@ describe("an exam's path", () => {
     expect(buildPath(examInput()).settings).not.toHaveProperty("reviewChecks");
   });
 
-  it("keeps the stage the learner is in and orders the rest again", () => {
+  it("keeps the stage the learner is in and the one Learn shows next, and orders the rest again", () => {
     const first = buildPath(examInput());
-    const [, underway] = listLessons(first);
     const again = rebuild(first, { done: 1, knows: [LAW, ENGLISH] });
-    const lessons = listLessons(again);
+    const idsOf = (built: BuiltPath) => listLessons(built).map(({ lessonId }) => lessonId);
 
-    expect(lessons[0]?.status).toBe("done");
-    expect(lessons[1]?.lessonId).toBe(underway?.lessonId);
+    expect(idsOf(again).slice(0, 4)).toStrictEqual(idsOf(first).slice(0, 4));
 
     expect(
       listTopics(again)
-        .slice(1, 4)
+        .slice(2, 5)
         .every((id) => id.startsWith(COMPUTING)),
     ).toBe(true);
   });

@@ -47,7 +47,6 @@ function toStageCloser({
 }
 
 export type StageCards = {
-  /** The topics an exam's past papers ask a lot. */
   askedOften: ReadonlySet<string>;
   covers: ReadonlyMap<string, LessonCover>;
   oneStage: ReadonlySet<string>;

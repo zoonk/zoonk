@@ -17,7 +17,6 @@ function groupLessons(items: readonly TopicItem[]) {
   );
 }
 
-/** The topics whose lessons on the path are all still to do. */
 function listUnopenedTopics(items: readonly TopicItem[]): Set<string> {
   return new Set(
     [...groupLessons(items)].flatMap(([skillId, own]) =>
@@ -55,7 +54,6 @@ function listTopicsToCheck({
     .map(({ skillId }) => skillId);
 }
 
-/** The proven topics with lessons left, which their learner is offered to skip. */
 function listTopicsToSkip({
   exam: { proven },
   items,
