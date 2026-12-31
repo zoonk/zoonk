@@ -6,7 +6,8 @@ import { type StageWithStops } from "@zoonk/core/view-models/learn/learn-contrac
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
-import { StageLesson, StageLessonSkeleton, StageLessons } from "../_components/stage-lessons";
+import { PictureCardSkeleton } from "../_components/picture-card";
+import { StageLesson, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { type StopOpen } from "../_components/stop-row";
 import { canStartStop, getStopKind } from "../session/set-stops";
@@ -108,7 +109,7 @@ export function StageRowsSkeleton({ className }: { className?: string }) {
   return (
     <StageLessons aria-hidden="true" className={className} count={LOADING_LESSONS.length}>
       {LOADING_LESSONS.map((lesson) => (
-        <StageLessonSkeleton key={lesson} />
+        <PictureCardSkeleton key={lesson} />
       ))}
     </StageLessons>
   );

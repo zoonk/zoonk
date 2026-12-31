@@ -21,7 +21,7 @@ import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SparklesIcon } from "lucide-react";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
-import { PEOPLE } from "./people-fixtures";
+import { JOINERS, PEOPLE } from "./people-fixtures";
 import { SectionLabel } from "./specimen-page";
 
 const OPEN = { href: "#card" } as const;
@@ -104,7 +104,7 @@ function States() {
       />
       <PictureCard open={OPEN} title="No picture yet" />
       <PictureCardSkeleton />
-      <PictureCardAdd open={{ onClick: () => {} }}>Add</PictureCardAdd>
+      <PictureCardAdd open={OPEN}>Add</PictureCardAdd>
     </>
   );
 }
@@ -148,7 +148,7 @@ function Specimen({ state }: { state: string }) {
           <CoverFrame
             line="tessa@finchhome.com and bruno@finchhome.com"
             subject={{
-              drawing: <CoverFaces people={PEOPLE.slice(5, 7)} />,
+              drawing: <CoverFaces people={JOINERS} />,
               ground: { company: "#1f6b52" },
               kind: "drawing",
             }}
@@ -168,10 +168,10 @@ function Specimen({ state }: { state: string }) {
       return (
         <div className="flex flex-col gap-8">
           <PictureCards>
-            <States2 />
+            <Two />
           </PictureCards>
           <PictureCards fill>
-            <States2 />
+            <Two />
           </PictureCards>
         </div>
       );
@@ -214,7 +214,7 @@ function Specimen({ state }: { state: string }) {
   }
 }
 
-function States2() {
+function Two() {
   return (
     <>
       <PictureCard open={OPEN} picture={getSticker("speech bubble")} title="Answer first" />

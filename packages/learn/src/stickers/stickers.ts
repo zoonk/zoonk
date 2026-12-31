@@ -1,10 +1,11 @@
+/* oxlint-disable max-lines -- One entry a picture, each with the literal paths the bundler needs. */
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 
 /**
  * Pictures of our own library that a screen names itself. Written out one by one, because the bundler
  * finds a file only by its literal path; that's what serves them from every app with no copy of its own.
  */
-const STICKERS = {
+export const STICKERS = {
   "alarm clock": {
     smallUrl: new URL("files/alarm-clock-96.webp", import.meta.url).href,
     url: new URL("files/alarm-clock-256.webp", import.meta.url).href,
@@ -334,5 +335,3 @@ export type StickerName = keyof typeof STICKERS;
 export function getSticker(name: StickerName): LessonIcon {
   return STICKERS[name];
 }
-
-export const STICKER_NAMES = Object.keys(STICKERS) as StickerName[];

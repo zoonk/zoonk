@@ -104,9 +104,11 @@ export function CourseCover({
   return (
     <li className="group/course relative flex min-w-0 flex-col" data-slot="course-cover">
       <CourseArt className={open && PRESSABLE_CLASS} {...art}>
-        {chip && <span className="absolute start-2 top-2 z-10 flex">{chip}</span>}
+        {chip && <span className="absolute inset-s-2 top-2 z-10 flex">{chip}</span>}
         {mark && (
-          <span className="text-muted-foreground absolute end-2.5 top-2.5 z-10 flex">{mark}</span>
+          <span className="text-muted-foreground absolute inset-e-2.5 top-2.5 z-10 flex">
+            {mark}
+          </span>
         )}
       </CourseArt>
       <span className="long-words mt-3 text-sm font-medium text-balance wrap-anywhere">

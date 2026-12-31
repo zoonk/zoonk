@@ -1,15 +1,18 @@
 const HASH = 31;
-const HASH_SIZE = 2 ** 32;
+const HASH_SIZE = 4_294_967_296;
 
-/** The eight soft grounds behind initials, as hues; `[data-face]` in `globals.css` has their strength. */
-export const FACE_HUES = [20, 65, 110, 155, 200, 245, 290, 335] as const;
+const FIRST_HUE = 20;
+const HUES = 8;
+const FULL_TURN = 360;
 
-/** Always the same one for the same person. */
+/**
+ * One of eight soft grounds behind a person's initials, always the same for the same person.
+ * `[data-face]` in `globals.css` has their strength.
+ */
 export function getFaceHue(id: number | string): number {
-  const hash = [...String(id)].reduce(
-    (total, letter) => (total * HASH + (letter.codePointAt(0) ?? 0)) % HASH_SIZE,
-    0,
-  );
+  const hash = new TextEncoder()
+    .encode(String(id))
+    .reduce((total, byte) => (total * HASH + byte) % HASH_SIZE, 0);
 
-  return FACE_HUES[hash % FACE_HUES.length] ?? FACE_HUES[0];
+  return FIRST_HUE + (hash % HUES) * (FULL_TURN / HUES);
 }

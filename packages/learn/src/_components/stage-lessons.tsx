@@ -2,7 +2,7 @@ import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract"
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { type LearnKind } from "./kind-tile";
 import { ListRowTrailing } from "./list-group";
-import { PictureCard, PictureCardSkeleton, PictureCards } from "./picture-card";
+import { PictureCard, PictureCards } from "./picture-card";
 import { StopPicture } from "./stop-picture";
 import { type StopOpen } from "./stop-row";
 
@@ -64,5 +64,3 @@ export function StageLesson({
     />
   );
 }
-
-export { PictureCardSkeleton as StageLessonSkeleton };

@@ -49,7 +49,6 @@
     "./_components/kind-tile": "./src/_components/kind-tile.tsx",
     "./_components/lesson-allowance": "./src/_components/lesson-allowance.tsx",
     "./_components/lesson-icon": "./src/_components/lesson-icon.tsx",
-    "./_components/lesson-icon-drawing": "./src/_components/lesson-icon-drawing.tsx",
     "./_components/lesson-not-written-notice": "./src/_components/lesson-not-written-notice.tsx",
     "./_components/lesson-picture": "./src/_components/lesson-picture.tsx",
     "./_components/lesson-skeleton": "./src/_components/lesson-skeleton.tsx",

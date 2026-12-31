@@ -104,7 +104,7 @@ const SIXTY = 60;
 const FEW = 3;
 const FINCH: Ground = { company: "#1f6b52" };
 
-function getCourses(state: string): readonly Course[] {
+function pickCourses(state: string): readonly Course[] {
   if (state === "sixty") {
     return Array.from({ length: SIXTY }, (_, index) => COURSES[index % COURSES.length]).flatMap(
       (course) => course ?? [],
@@ -112,6 +112,10 @@ function getCourses(state: string): readonly Course[] {
   }
 
   return state === "german" ? GERMAN : COURSES.slice(0, state === "three" ? FEW : undefined);
+}
+
+function getCourses(state: string): readonly (Course & { id: string })[] {
+  return pickCourses(state).map((course, index) => ({ ...course, id: `course-${index}` }));
 }
 
 export function CourseCoverSpecimen({ state }: { state: string }) {
@@ -122,12 +126,12 @@ export function CourseCoverSpecimen({ state }: { state: string }) {
         lang={state === "german" ? "de" : undefined}
       >
         <CourseShelf>
-          {getCourses(state).map(({ foot, isDraft, isRequired, sticker, title }, index) => (
+          {getCourses(state).map(({ foot, id, isDraft, isRequired, sticker, title }) => (
             <CourseCover
               chip={isDraft && <CourseChip>{state === "german" ? "Entwurf" : "Draft"}</CourseChip>}
               ground={isRequired ? "neutral" : FINCH}
               isDraft={isDraft}
-              key={`${title}-${index}`}
+              key={id}
               mark={isRequired && <ShieldCheckIcon aria-label="Required" className="size-4" />}
               open={{ href: "#course" }}
               picture={sticker && getSticker(sticker)}

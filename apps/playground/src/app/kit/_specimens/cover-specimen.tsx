@@ -23,7 +23,7 @@ import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
 import { getStages, picture } from "./learn-fixtures";
-import { PEOPLE } from "./people-fixtures";
+import { JOINERS, PEOPLE } from "./people-fixtures";
 
 type Lesson = { done?: boolean; picture: ReturnType<typeof picture> | null; title: string };
 
@@ -163,7 +163,7 @@ const SHOTS: Readonly<Record<string, Shot>> = {
     line: "hugo@finchhome.com and two more",
     second: "One by one",
     subject: {
-      drawing: <CoverFaces people={PEOPLE.slice(2, 5)} />,
+      drawing: <CoverFaces people={PEOPLE.slice(2).slice(0, 3)} />,
       ground: { company: COMPANY },
       kind: "drawing",
     },
@@ -180,7 +180,7 @@ const SHOTS: Readonly<Record<string, Shot>> = {
     line: "tessa@finchhome.com and bruno@finchhome.com",
     second: "One by one",
     subject: {
-      drawing: <CoverFaces people={PEOPLE.slice(5, 7)} />,
+      drawing: <CoverFaces people={JOINERS} />,
       ground: { company: COMPANY },
       kind: "drawing",
     },

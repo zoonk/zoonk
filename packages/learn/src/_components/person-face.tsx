@@ -20,6 +20,9 @@ export type FaceState = "done" | "underWay";
 export type FaceSize = number | string;
 
 const PERCENT = 100;
+const FACE_SIZE = 40;
+const STACK_SIZE = 28;
+const MOST_STACKED = 4;
 
 /** The ring grows with the face, between what a 24px one can show and what a large one can carry. */
 const RING: CSSPropertiesWithVariables = {
@@ -121,7 +124,7 @@ export function PersonFace({
   isPicked = false,
   person,
   share,
-  size = 40,
+  size = FACE_SIZE,
   state,
 }: {
   /** Drawn in place of the photo, such as a made-up person's face. */
@@ -165,7 +168,7 @@ export function PersonFace({
           {isPicked && <CheckBadge className="bg-selected text-selected-foreground" />}
           {isDone && !isPicked && <CheckBadge className="bg-success text-background" />}
           {dot && (
-            <span className="bg-foreground ring-background absolute end-0 top-0 size-[clamp(0.5rem,20cqw,1rem)] rounded-full ring-2" />
+            <span className="bg-foreground ring-background absolute inset-e-0 top-0 size-[clamp(0.5rem,20cqw,1rem)] rounded-full ring-2" />
           )}
         </span>
       </span>
@@ -185,9 +188,9 @@ export function FaceStack({
   className,
   count,
   isNamed = false,
-  most = 4,
+  most = MOST_STACKED,
   people,
-  size = 28,
+  size = STACK_SIZE,
 }: {
   className?: string;
   /** Everybody, when `people` holds only the first ones. */
@@ -234,7 +237,7 @@ export function FaceStack({
             style={{ ...overlap, height: size, width: size }}
           >
             <span className="text-[34cqw] leading-none font-medium tabular-nums">
-              +{format.number(more)}
+              {format.number(more, { signDisplay: "always" })}
             </span>
           </span>
         )}

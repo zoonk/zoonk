@@ -34,8 +34,14 @@ const MOST = 60;
 /** One in three has a photo. */
 const PHOTO_EVERY = 3;
 
+const JOINING_FROM = 5;
+const JOINING = 2;
+
 export const PEOPLE: readonly FacePerson[] = Array.from({ length: MOST }, (_, index) => ({
   id: `person-${index}`,
   image: index % PHOTO_EVERY === 0 ? PHOTOS[(index / PHOTO_EVERY) % PHOTOS.length] : null,
   name: NAMES[index % NAMES.length] ?? "Ana Souza",
 }));
+
+/** Tessa and Bruno. */
+export const JOINERS = PEOPLE.slice(JOINING_FROM, JOINING_FROM + JOINING);

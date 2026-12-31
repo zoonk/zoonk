@@ -31,8 +31,8 @@ type Specimen = (props: { state: string }) => React.ReactNode;
 
 const SPECIMENS = {
   belt: BeltSpecimen,
-  cover: CoverSpecimen,
   "course-cover": CourseCoverSpecimen,
+  cover: CoverSpecimen,
   "date-leaf": DateLeafSpecimen,
   duel: DuelSpecimen,
   "duel-header": DuelHeaderSpecimen,
