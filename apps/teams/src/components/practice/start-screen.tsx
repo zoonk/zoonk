@@ -15,7 +15,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { startCallAction, startChatAction } from "./practice-actions";
 import { usePracticeCosts } from "./practice-costs";
-import { ON_STAGE, PracticeStage, StageMiddle } from "./practice-stage";
+import { ON_STAGE, PracticeStage, STAGE_END, StageMiddle } from "./practice-stage";
 import { usePracticeAction } from "./use-practice-action";
 import { useStartCall } from "./use-start-call";
 
@@ -189,7 +189,10 @@ export function StartScreen({
             </p>
           </div>
         </StageMiddle>
-        <div className="bg-background sticky bottom-0 mx-auto flex w-full max-w-md items-start gap-2 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:mb-auto">
+        <div
+          className="bg-background sticky bottom-0 mx-auto flex w-full max-w-md items-start gap-2 pt-2 lg:mb-auto"
+          style={STAGE_END}
+        >
           {currency ? (
             <Costs currency={currency}>{(costs) => <Ways {...ways} costs={costs} />}</Costs>
           ) : (

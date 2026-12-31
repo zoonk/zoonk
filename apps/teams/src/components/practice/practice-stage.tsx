@@ -14,6 +14,11 @@ const PAPER: CSSPropertiesWithVariables = { "--stage-paper": "var(--background)"
 /** What's white on it again, such as a bubble or a button beside the main one. */
 export const ON_STAGE: CSSPropertiesWithVariables = { "--background": "var(--stage-paper)" };
 
+/** Under the buttons of a stage, which has no bar of its own: a phone's edge, or the page's. */
+export const STAGE_END: React.CSSProperties = {
+  paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+};
+
 /** A whole screen about one person. `TaskFrame` goes in it. */
 export function PracticeStage({ children }: { children: React.ReactNode }) {
   return (

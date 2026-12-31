@@ -26,7 +26,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HintLine } from "./hint";
 import { MoodFace } from "./mood-face";
-import { ON_STAGE, PracticeStage, StageMiddle } from "./practice-stage";
+import { ON_STAGE, PracticeStage, STAGE_END, StageMiddle } from "./practice-stage";
 
 const FACE = "min(13.5rem, 34dvh)";
 
@@ -231,7 +231,7 @@ export function CallScreen({
               {isCaptioned && <Captions call={call} name={name} />}
             </WhoCalls>
           </StageMiddle>
-          <div className="mx-auto flex w-full max-w-md flex-col gap-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto flex w-full max-w-md flex-col gap-5" style={STAGE_END}>
             <CallAnnouncer
               call={call}
               ended={ending?.state === "saving"}
