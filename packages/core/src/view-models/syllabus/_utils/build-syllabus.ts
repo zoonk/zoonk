@@ -27,6 +27,7 @@ import {
   getNotPlannedReason,
   indexTopicSkills,
   namesAnyTopic,
+  readWrittenTest,
   withHeadingStatuses,
   withoutQuestions,
 } from "./syllabus-topics";
@@ -250,8 +251,9 @@ export function buildSyllabus(
     });
 
     const topicSkills = { all: skillsByTopic, own: new Set(ownSkills) };
+    const { test, wrote } = readWrittenTest(draft.writtenPart, input.writtenPractice);
 
-    const built = withoutQuestions({ draft, practice: input.writtenPractice }).map((topic) => ({
+    const built = withoutQuestions({ test, topics: draft.topics }).map((topic) => ({
       ...buildTopic({
         chapters: linked,
         items: { all: items, own },
@@ -262,6 +264,7 @@ export function buildSyllabus(
         skipped,
         skippedBaseIds: input.skippedBaseIds,
         topic,
+        wrote,
       }),
       frequency: draft.topicFrequency?.get(topic) ?? null,
       heading: draft.topicHeadings?.get(topic) ?? null,

@@ -563,6 +563,67 @@ describe(buildSyllabus, () => {
     });
   });
 
+  it("counts a topic only asked in writing as studied once an answer to its test is graded", () => {
+    const input = oldGraphInput();
+    const part = "Prova escrita";
+    const topic = "Produção de textos";
+
+    const written = {
+      area: PT,
+      name: "Escrever um resumo",
+      skillId: "s-summary",
+      topics: [topic],
+      written: true,
+    };
+
+    const answer = {
+      attemptId: crypto.randomUUID(),
+      date: "2026-05-04",
+      range: null,
+      taskKey: "summary",
+      title: "Resumo",
+    };
+
+    const statusAfter = (answers: (typeof answer)[]) =>
+      buildSyllabus({
+        ...input,
+        notice: notice && {
+          ...notice,
+          subjects: notice.subjects.map((subject) =>
+            subject.name === PT
+              ? { ...subject, topics: [...subject.topics, topic], writtenSections: [part] }
+              : subject,
+          ),
+        },
+        skills: [...input.skills, written],
+        writtenPractice: {
+          cadence: "finalWeeks",
+          finalWeeksFrom: null,
+          lessonsBetween: { biweekly: 30, weekly: 15 },
+          parts: [part],
+          subjects: [
+            {
+              answers,
+              points: {
+                max: 20,
+                minimum: null,
+                name: part,
+                range: null,
+                standing: null,
+                tasks: [],
+              },
+              trend: [],
+            },
+          ],
+        },
+      })
+        .subjects.find(({ name }) => name === PT)
+        ?.topics.find(({ name }) => name === topic)?.status;
+
+    expect(statusAfter([])).toBe("toStudy");
+    expect(statusAfter([answer])).toBe("studied");
+  });
+
   it("says a notice topic no skill teaches isn't in the plan yet", () => {
     const syllabus = buildSyllabus({
       ...oldGraphInput(),
