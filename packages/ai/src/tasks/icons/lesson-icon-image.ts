@@ -3,6 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { generateImage } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { readFailedAttempts } from "../../provenance/gateway-metadata";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
 import { saysImageRefused } from "../_utils/generate-image-with-safety-retry";
@@ -37,8 +38,18 @@ export type LessonIconImageParams = {
   useFallback?: boolean;
 };
 
+/** One that was only down may still draw what the others refuse. */
+function isRefusedByEveryModel(error: Error): boolean {
+  const models = readFailedAttempts(error);
+
+  return (
+    models.length > 0 &&
+    models.every((answers) => answers.some((answer) => saysImageRefused(answer)))
+  );
+}
+
 /**
- * One image call, so its workflow step pays for one drawing per try. Null when the models refuse the
+ * One image call, so its workflow step pays for one drawing per try. Null when every model refuses the
  * subject, which asking again doesn't change. It's never rewritten into one they'd draw, as other
  * pictures are: every lesson that asks for the name would show something else. The prompt keeps the
  * no-training filter: the icon's name may come from a private lesson.
@@ -74,8 +85,7 @@ export async function generateLessonIconImage({
     }),
   );
 
-  // The message is the last model's answer: one that was only down may still draw what the first refused.
-  if (error && saysImageRefused(error.message)) {
+  if (error && isRefusedByEveryModel(error)) {
     logWarning("The image models refused a lesson icon");
     return null;
   }

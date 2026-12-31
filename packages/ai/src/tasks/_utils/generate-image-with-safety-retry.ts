@@ -1,4 +1,4 @@
-import { stringifyUnknown } from "@zoonk/utils/json";
+import { getString, stringifyUnknown } from "@zoonk/utils/json";
 import { type GenerateImageResult, generateImage } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { rewriteImageInputForSafetyRetry } from "../images/image-prompt-safety-rewrite";
@@ -81,16 +81,19 @@ export function saysImageRefused(text: string): boolean {
   return safetyRejectionSignals.some((signal) => words.includes(signal));
 }
 
-/** `JSON.stringify` skips an Error's non-enumerable `message`, so messages are added explicitly. */
+/** Never the request an error carries: our own prompt can name a safety policy or a trademark. */
 function getErrorInspectionText({ error, depth = 0 }: { error: unknown; depth?: number }): string {
   if (depth > MAX_ERROR_INSPECTION_DEPTH || error === null || error === undefined) {
     return "";
   }
 
-  const errorText = error instanceof Error ? `${error.name}\n${error.message}` : "";
-  const objectText = stringifyUnknown(error);
-  const cause = error instanceof Error ? error.cause : null;
-  const causeText = getErrorInspectionText({ depth: depth + 1, error: cause });
+  if (!(error instanceof Error)) {
+    return stringifyUnknown(error);
+  }
 
-  return [errorText, objectText, causeText].filter(Boolean).join("\n");
+  const causeText = getErrorInspectionText({ depth: depth + 1, error: error.cause });
+
+  return [error.name, error.message, getString(error, "responseBody"), causeText]
+    .filter(Boolean)
+    .join("\n");
 }

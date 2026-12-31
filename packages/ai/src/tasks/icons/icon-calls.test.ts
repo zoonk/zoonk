@@ -24,11 +24,19 @@ vi.mock("../../data-protection", async (importOriginal) => ({
 const need = { name: "rubber stamp", searchWords: [] };
 const shared = { contentScope: "shared" as const };
 
-/** As the gateway throws it: the last model's answer, over what the ones before it said. */
-function lastAnswer(message: string) {
+const refusal = "Output content violated safety policies.";
+
+/** As the gateway throws it: the last model's answer, with every model's in the response. */
+function failedCall(answers: string[]) {
+  const modelAttempts = answers.map((error) => ({ providerAttempts: [{ error }] }));
+
   return new GatewayInternalServerError({
-    cause: { responseBody: "Your request was rejected by the safety system." },
-    message,
+    cause: {
+      responseBody: JSON.stringify({
+        providerMetadata: { gateway: { routing: { modelAttempts } } },
+      }),
+    },
+    message: answers.at(-1) ?? "",
     statusCode: 400,
   });
 }
@@ -53,12 +61,14 @@ describe("icon library calls", () => {
     ).toStrictEqual([undefined, undefined]);
   });
 
-  it("takes the last model's refusal as final, but not its outage after another model refused", async () => {
+  it("takes a refusal as final only when every model refused, so an outage never costs a name its icon", async () => {
     vi.mocked(generateImage)
-      .mockRejectedValueOnce(lastAnswer("Output content violated safety policies."))
-      .mockRejectedValueOnce(lastAnswer("Service unavailable"));
+      .mockRejectedValueOnce(failedCall(["Rejected by the safety system", refusal]))
+      .mockRejectedValueOnce(failedCall(["Service unavailable", refusal]))
+      .mockRejectedValueOnce(failedCall([refusal, "Service unavailable"]));
 
     await expect(generateLessonIconImage({ need })).resolves.toBeNull();
+    await expect(generateLessonIconImage({ need })).rejects.toThrow(refusal);
     await expect(generateLessonIconImage({ need })).rejects.toThrow("Service unavailable");
   });
 });
