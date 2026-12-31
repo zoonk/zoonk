@@ -15,19 +15,15 @@ struct CompanyLessonRow: View {
   }
 
   var body: some View {
-    Group {
-      if course.isSeries {
-        PageLink(route: .companyCourse(slug: course.slug, brandSlug: brandSlug)) { row }
-      } else {
-        Button {
-          router.open(.companyLesson(first))
-        } label: {
-          row.contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .task { await store.lesson(at: first).prepare() }
-      }
+    Button {
+      router.open(
+        course.isSeries
+          ? .companyCourse(slug: course.slug, brandSlug: brandSlug) : .companyLesson(first))
+    } label: {
+      row.contentShape(.rect)
     }
+    .buttonStyle(.plain)
+    .task { if !course.isSeries { await store.lesson(at: first).prepare() } }
     .listRowSeparator(.hidden)
   }
 
