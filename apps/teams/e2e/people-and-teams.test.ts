@@ -43,11 +43,12 @@ async function openCompany({
 
 async function pick(page: Page, { company, names }: { company: string; names: string[] }) {
   await page.goto(`/c/${company}/people`);
-  await page.getByRole("button", { name: "Select" }).click();
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Select people" }).click();
 
   await names.reduce<Promise<void>>(async (earlier, name) => {
     await earlier;
-    await page.getByRole("checkbox", { name }).click();
+    await page.getByRole("button", { name: new RegExp(name, "u") }).click();
   }, Promise.resolve());
 }
 
@@ -278,7 +279,9 @@ test("somebody invited lands on the first lesson of what their team already has"
   await page.getByRole("button", { exact: true, name: "Teams" }).click();
   await tickAndSave(page, group);
 
-  await expect(page.getByRole("button", { name: "Select" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(`${invited}.*${group}`, "u") }),
+  ).toBeVisible();
 
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const theirs = await phone.newPage();

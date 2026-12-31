@@ -146,7 +146,7 @@ test("somebody types their people one by one, and they're in with nothing else t
 
   await page.getByRole("textbox", { name: "Work email, Dan Cho" }).fill("dan@finch.example");
 
-  await expect(page.getByText("$10 more a month")).toBeVisible();
+  await expect(page.getByText("$15 more a month")).toBeVisible();
 
   await page.getByRole("button", { name: "Invite 2 people" }).click();
 
@@ -263,9 +263,9 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}$`, "u"));
 
-  await ivy.goto(`/en/c/${address}/courses`);
+  await ivy.goto(`/en/c/${address}/practice`);
 
-  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses$`, "u"));
+  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/practice$`, "u"));
 });
 
 test("an invitation opens for its own email alone, and a list lets in whoever asked with theirs", async ({
@@ -323,6 +323,16 @@ test("a link asks whoever logged in from somewhere else for an email of the comp
 
   await expect(stranger.getByRole("button", { name: "Use another account" })).toBeVisible();
   await expect(stranger.getByRole("button", { name: "Ask to join" })).toHaveCount(0);
+
+  // Whoever made it can end it, and then it leads nobody in.
+  await page.goto(`/c/${address}/people/add`);
+  await page.getByRole("button", { name: "Stop it" }).click();
+
+  await expect(page.getByRole("heading", { name: "Links to join" })).toHaveCount(0);
+
+  await stranger.goto(path);
+
+  await expect(stranger.getByRole("button", { name: "Use another account" })).toHaveCount(0);
 });
 
 test("whoever has no plan reads the price before sending a link, and a yes opens the plan", async ({

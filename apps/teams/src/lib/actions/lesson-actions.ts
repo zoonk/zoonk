@@ -8,14 +8,24 @@ import {
 } from "@zoonk/core/brands/changes/publish-brand-changes";
 import { refreshWhenNew } from "@zoonk/core/brands/changes/refresh-when-new";
 import { addLessonPicture } from "@zoonk/core/brands/courses/add-lesson-picture";
+import {
+  type DrawnAnswer,
+  type DrawnEditsInput,
+  drawnAnswerSchema,
+} from "@zoonk/core/brands/courses/drawn-edits-contract";
 import { findLessonSources } from "@zoonk/core/brands/courses/find-lesson-sources";
 import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contract";
 import { type PreviewAnswer, checkPreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
 import { publishLesson } from "@zoonk/core/brands/courses/publish-lesson";
 import { type LineAsk, suggestLine } from "@zoonk/core/brands/courses/suggest-line";
+import { askApi } from "@zoonk/core/follow-ups/ask-api";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { headers } from "next/headers";
 import { openUploadAction } from "./document-actions";
+
+/** A second or two, and longer when the API was asleep. */
+const DRAWING_TIMEOUT_MS = 60_000;
 
 /**
  * What the shared editor asks, bound to one company by the page that draws it. Core reads whose lesson it is and
@@ -29,6 +39,25 @@ export async function publishLessonAction(
   return isUuid(organizationId)
     ? refreshWhenNew(await publishLesson({ input, organizationId }))
     : ({ status: "invalid" } as const);
+}
+
+/** Only the API has the browser that lays a drawing out, so it's asked as whoever pressed. */
+export async function publishDrawnAction(
+  organizationId: Unchecked<string>,
+  edits: Unchecked<DrawnEditsInput>,
+): Promise<DrawnAnswer> {
+  if (!isUuid(organizationId)) {
+    return { status: "invalid" };
+  }
+
+  const answer = await askApi({
+    cookie: (await headers()).get("cookie") ?? "",
+    input: { edits, organizationId },
+    path: "drawn-lessons",
+    timeoutMs: DRAWING_TIMEOUT_MS,
+  });
+
+  return refreshWhenNew(drawnAnswerSchema.parse(answer));
 }
 
 export async function finishChangeAction(

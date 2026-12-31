@@ -26,22 +26,17 @@ export function ZoonkForTeams() {
   );
 }
 
-export function StepPage({
+/** A screen of its own: whose it is on top, and what it's for under it. */
+export function StepFrame({
   bar,
   children,
   end,
   mark,
-  subtitle,
-  title,
-  wide = false,
 }: {
   bar?: React.ReactNode;
-  children?: React.ReactNode;
+  children: React.ReactNode;
   end?: { href: string; label: string };
   mark?: React.ReactNode;
-  subtitle?: React.ReactNode;
-  title: React.ReactNode;
-  wide?: boolean;
 }) {
   return (
     <div
@@ -62,6 +57,26 @@ export function StepPage({
           </LearnLink>
         )}
       </header>
+      {children}
+      {bar}
+    </div>
+  );
+}
+
+export function StepPage({
+  children,
+  subtitle,
+  title,
+  wide = false,
+  ...frame
+}: Omit<React.ComponentProps<typeof StepFrame>, "children"> & {
+  children?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  title: React.ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <StepFrame {...frame}>
       <main
         className={cn(
           "mx-auto flex w-full max-w-155 flex-1 flex-col pt-4 pb-10 lg:pt-14",
@@ -72,8 +87,7 @@ export function StepPage({
         {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
         {children && <div className="mt-8 flex flex-col gap-10">{children}</div>}
       </main>
-      {bar}
-    </div>
+    </StepFrame>
   );
 }
 

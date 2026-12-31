@@ -10,6 +10,7 @@ import { anEmail } from "../an-email";
 import { get } from "../ask-teams";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
+import { pickFaces } from "./fill-looks";
 import { startPast } from "./fill-people";
 import { type FullRead } from "./full-read";
 import { keepByName } from "./law-reads";
@@ -153,6 +154,7 @@ export const LEFT_READS: Partial<Record<string, readonly FullRead[]>> = {
   readRequired: [
     inOwnWorld(async (world) => {
       const { trainingId } = await teachWithEverything(world);
+      await pickFaces(world, ["noah"]);
       return { trainingId };
     }),
   ],

@@ -21,6 +21,7 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessage, sendSoon } from "../messages/owe-message";
 import { readToday } from "../people/_utils/read-today";
 import { isClosedOnceSettled } from "../people/keep-owned";
+import { type DrawnFace } from "../people/person-look-contract";
 import { type Entering, enterPlace } from "./_utils/enter-place";
 import { findInviter } from "./_utils/find-inviter";
 import { readAccount } from "./_utils/read-account";
@@ -225,6 +226,7 @@ async function findAccount({
 export async function acceptInvitation(
   token: string,
   locale: SupportedLocale,
+  face: DrawnFace | null = null,
 ): Promise<UsedInvitation> {
   const invited = await findInvited(token, new Date());
 
@@ -255,7 +257,7 @@ export async function acceptInvitation(
 
     await systemDb(tx, organizationId)
       .update(tables.teamsPeople)
-      .set({ inviteUsedAt: now })
+      .set({ inviteUsedAt: now, ...(face && { drawnFace: face }) })
       .where(matching.teamsPeople({ id, inviteUsedAt: { isNull: true }, userId: account.id }));
 
     return toJoined(tx, { opened, organizationId });

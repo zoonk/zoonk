@@ -1,9 +1,11 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { getPeopleBack } from "@/components/app/people-back";
 import { BringPeople } from "@/components/people/bring-people";
+import { JoinLinks } from "@/components/people/join-links";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
+import { getJoinLinks } from "@/lib/reads";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -33,6 +35,8 @@ async function Bring({ params, searchParams }: Props) {
     getTitle(),
   ]);
 
+  const links = await getJoinLinks(company.address);
+
   // A company opened a moment ago has nobody on People to go back to.
   const back =
     query.new === "1"
@@ -50,6 +54,7 @@ async function Bring({ params, searchParams }: Props) {
       <FreshVisit>
         <BringPeople company={company.address} offer={offer} />
       </FreshVisit>
+      <JoinLinks company={company.address} links={links} />
     </PlaceChildPage>
   );
 }

@@ -2,9 +2,19 @@ import { FreshVisit } from "@/components/app/fresh-visit";
 import { CloseCompany, ClosedCompany } from "@/components/data/closing";
 import { KeptRows, TakeRows } from "@/components/data/data-rows";
 import { SettingsPage } from "@/components/settings/settings-page";
+import { HISTORY_PATH } from "@/components/settings/settings-places";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getClosing } from "@/lib/reads";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { HistoryIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -28,6 +38,16 @@ async function YourData({ company: { address, name, role } }: { company: MyCompa
         <PageSectionTitle>{t("How long we keep it")}</PageSectionTitle>
         <KeptRows />
       </PageSection>
+      <ListGroup>
+        <ListRowLink href={getCompanyPath(address, HISTORY_PATH)}>
+          <ListRowIcon>
+            <HistoryIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Change history")}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      </ListGroup>
       {role === "owns" &&
         (closedAt ? (
           <FreshVisit>

@@ -32,6 +32,7 @@
     "./_components/cover-faces": "./src/_components/cover-faces.tsx",
     "./_components/cover-frame": "./src/_components/cover-frame.tsx",
     "./_components/cover-progress": "./src/_components/cover-progress.tsx",
+    "./_components/cover-size": "./src/_components/cover-size.ts",
     "./_components/cover-skeleton": "./src/_components/cover-skeleton.tsx",
     "./_components/data-note": "./src/_components/data-note.tsx",
     "./_components/day-segments": "./src/_components/day-segments.tsx",

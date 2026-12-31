@@ -66,7 +66,7 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
     if (decision.kind === "join") {
       return {
         description: decision.names.join(", "),
-        href: getCompanyPath(company, "/people/waiting"),
+        href: getCompanyPath(company, "/people"),
         icon: UserPlusIcon,
         key: "join",
         title: t("{count, plural, one {# person asked to join} other {# people asked to join}}", {

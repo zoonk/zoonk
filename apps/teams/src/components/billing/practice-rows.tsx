@@ -10,20 +10,19 @@ import {
   ListRowDescription,
   ListRowIcon,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Switch } from "@zoonk/ui/components/switch";
 import { BookOpenIcon, type LucideIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useTransition } from "react";
+import { useKindNames } from "./kind-names";
 import { useSave } from "./use-action-press";
 
 const CALL_MINUTES = 4;
 
 /** `on` never waits for the server to move. */
 export function UseRow({
-  amount,
   canTurnOn,
   company,
   icon: Icon,
@@ -32,7 +31,6 @@ export function UseRow({
   on,
   what,
 }: {
-  amount?: string;
   /** Turning it on again spends more, which only an owner decides. */
   canTurnOn: boolean;
   company: string;
@@ -42,6 +40,7 @@ export function UseRow({
   on: boolean;
   what: "calls" | "chats" | "help";
 }) {
+  const t = useExtracted();
   const [shown, setShown] = useOptimistic(on);
   const [, startTransition] = useTransition();
   const { save } = useSave();
@@ -53,9 +52,16 @@ export function UseRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        <ListRowDescription>{note}</ListRowDescription>
+        <ListRowDescription>
+          {shown || canTurnOn
+            ? note
+            : t({
+                description:
+                  "Under a switch that's off, for somebody who isn't the company's owner: turning it on costs money.",
+                message: "Only an owner can turn it on",
+              })}
+        </ListRowDescription>
       </ListRowContent>
-      {amount && <ListRowTrailing>{amount}</ListRowTrailing>}
       <Switch
         aria-label={name}
         checked={shown}
@@ -71,8 +77,9 @@ export function UseRow({
   );
 }
 
-export function NewContentRow({ amount, currency }: { amount?: string; currency: BillCurrency }) {
+export function NewContentRow({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
+  const names = useKindNames();
   const about = useEstimatedPrice(useAppLocale(), currency);
 
   return (
@@ -81,13 +88,7 @@ export function NewContentRow({ amount, currency }: { amount?: string; currency:
         <BookOpenIcon />
       </ListRowIcon>
       <ListRowContent>
-        <ListRowTitle>
-          {t({
-            description:
-              "On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.",
-            message: "New content",
-          })}
-        </ListRowTitle>
+        <ListRowTitle>{names.newLesson}</ListRowTitle>
         <ListRowDescription>
           {t({
             description:
@@ -97,24 +98,22 @@ export function NewContentRow({ amount, currency }: { amount?: string; currency:
           })}
         </ListRowDescription>
       </ListRowContent>
-      {amount && <ListRowTrailing>{amount}</ListRowTrailing>}
     </ListRow>
   );
 }
 
 export function PracticeRows({
-  amounts,
   currency,
   on,
   ...row
 }: {
-  amounts?: { call: string; chat: string } | null;
   canTurnOn: boolean;
   company: string;
   currency: BillCurrency;
   on: { calls: boolean; chats: boolean };
 }) {
   const t = useExtracted();
+  const names = useKindNames();
   const locale = useAppLocale();
   const about = useEstimatedPrice(locale, currency);
   const { call, chat } = TEAM_PRICES[currency];
@@ -123,12 +122,11 @@ export function PracticeRows({
     <>
       <UseRow
         {...row}
-        amount={amounts?.call}
         icon={PhoneIcon}
-        name={t("Practice calls")}
+        name={names.call}
         note={t({
           description:
-            "Under “Practice calls”. {price} already says it's an estimate, such as About $0.45.",
+            "Under “Practice by phone”. {price} already says it's an estimate, such as About $0.45.",
           message: "{price} for {minutes, plural, one {# minute} other {# minutes}}",
           values: { minutes: CALL_MINUTES, price: about(call) },
         })}
@@ -137,9 +135,8 @@ export function PracticeRows({
       />
       <UseRow
         {...row}
-        amount={amounts?.chat}
         icon={MessageCircleIcon}
-        name={t("Practice chats")}
+        name={names.chat}
         note={t({
           description:
             "Under what a company pays for by use. {price} already says it's an estimate, such as About $0.03.",

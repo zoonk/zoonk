@@ -55,6 +55,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Add them" }).click();
 
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
+
   await expect(page.getByText("2 of 2 people")).toBeVisible();
 
   await page.goto(`${required}/past`);
