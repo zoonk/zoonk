@@ -1,5 +1,7 @@
+import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSectionName, listWrittenTasks } from "../../library/exams/written-tasks";
+import { isWrittenSubject } from "../mocks/written-subject";
 import { namesMatch } from "./name-match";
 
 function subjectNamesSection(
@@ -46,28 +48,33 @@ export function getWrittenTaskOptions(structure: ExamStructure) {
     );
 }
 
+type Subject = ExamStructure["subjects"][number];
+
 /**
- * The essay a notice describes with no paper of its own, when it names the subject as where it's
- * sat. A paper it shares with other subjects names them all, so there only the subject's own name counts.
+ * The subjects an essay or a paper the notice names without listing its questions belongs to. Its name
+ * can hold other subjects' words ("Specific Knowledge and Essay"), so a subject that is a written test
+ * comes first, and else one named exactly like it.
  */
-function getEssaySections({
+function listUnlistedTests({
+  names,
   structure,
-  subject,
 }: {
+  names: readonly string[];
   structure: ExamStructure;
-  subject: ExamStructure["subjects"][number];
-}): string[] {
-  const papers = structure.mock?.sections ?? [];
+}): Subject[] {
+  const tests = structure.subjects.filter((subject) => isWrittenSubject({ structure, subject }));
 
-  const isNamed = structure.formats
-    .flatMap(({ kind, sections }) => (kind === "essay" ? (sections ?? []) : []))
-    .some((section) =>
-      papers.some(({ name }) => namesMatch(name, section))
-        ? namesMatch(section, subject.name)
-        : subjectNamesSection(subject, section),
-    );
+  if (tests.length > 0) {
+    return tests;
+  }
 
-  return isNamed ? listWrittenTasks({ structure }).map(({ section }) => section) : [];
+  const own = new Set(names.map((name) => normalizeString(name)));
+
+  return structure.subjects.filter(
+    ({ group, name, questions }) =>
+      own.has(normalizeString(name)) ||
+      (questions === null && own.has(normalizeString(group ?? ""))),
+  );
 }
 
 /**
@@ -79,17 +86,24 @@ export function getWrittenSections({
   subject,
 }: {
   structure: ExamStructure;
-  subject: ExamStructure["subjects"][number];
+  subject: Subject;
 }): string[] {
-  const written = (structure.mock?.sections ?? []).filter((section) => section.kind === "written");
+  const essayPapers = structure.formats.flatMap(({ kind, sections }) =>
+    kind === "essay" ? (sections ?? []) : [],
+  );
 
-  const sections =
-    written.length === 0
-      ? getEssaySections({ structure, subject })
-      : written
-          .filter((section) => (section.tasks ?? []).length > 0)
-          .filter((section) => subjectNamesSection(subject, section.name))
-          .map((section) => getSectionName(section));
+  const tasks = listWrittenTasks({ structure });
+  const isOnly = new Set(tasks.map(({ section }) => section)).size === 1;
+
+  const sections = tasks
+    .filter(({ paper, provisional, section }) =>
+      provisional && isOnly
+        ? listUnlistedTests({ names: [paper, section, ...essayPapers], structure }).some(
+            ({ name }) => name === subject.name,
+          )
+        : subjectNamesSection(subject, paper),
+    )
+    .map(({ section }) => section);
 
   return [...new Set(sections)];
 }

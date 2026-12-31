@@ -11,7 +11,7 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readLatestWrittenMocks } from "../../learner/facts/written-mocks";
-import { readWrittenSamples } from "../../learner/facts/written-samples";
+import { type WrittenSample, readWrittenSamples } from "../../learner/facts/written-samples";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks, statedWritingTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -100,6 +100,20 @@ async function loadWriteActions({
 
     return { availability, blockId: block?.id, taskKey };
   };
+}
+
+/** Never answered first, then by how long ago; `samples` come newest first. */
+function orderByLastAnswer<Task extends { key: string }>({
+  samples,
+  tasks,
+}: {
+  samples: readonly WrittenSample[];
+  tasks: readonly Task[];
+}): Task[] {
+  const last = ({ key }: Task) =>
+    samples.find(({ prompt }) => prompt.taskKey === key)?.answeredAt.getTime() ?? 0;
+
+  return tasks.toSorted((first, second) => last(first) - last(second));
 }
 
 const TREND_SAMPLES = 4;
@@ -210,7 +224,8 @@ export async function loadWrittenPracticeView({
               errors: grade.errorCount,
             };
           }),
-        writeActions: ownTasks.flatMap<
+        // The one written longest ago first, so "Write" on the page starts it.
+        writeActions: orderByLastAnswer({ samples: own, tasks: ownTasks }).flatMap<
           NonNullable<NonNullable<WrittenPractice["subjects"]>[number]["writeActions"]>[number]
         >((task) => {
           const scope = scopes.get(task.key);
