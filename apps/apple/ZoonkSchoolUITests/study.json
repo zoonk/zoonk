@@ -90,7 +90,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The bridge of roots",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -109,7 +110,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "Your street",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -128,7 +130,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "Two plants",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -147,7 +150,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Your street to scale",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "isInClass": false,
@@ -170,7 +174,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "A plant in the dark",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "tests": [],
@@ -191,7 +196,8 @@
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
             "title": "Paint that matches",
-            "opensOn": null
+            "opensOn": null,
+            "picture": null
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -255,7 +261,8 @@
               },
               "title": "Your street to scale",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": "2026-12-28",
@@ -275,7 +282,8 @@
               },
               "title": "Find equal ratios",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "subject": {
@@ -305,11 +313,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "Paint that matches",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
-                  "title": "Paint that matches"
+                  "title": "Paint that matches",
+                  "picture": null
                 },
                 {
                   "item": {
@@ -333,11 +343,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "A recipe for the whole class picnic",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
-                  "title": "A recipe for the whole class picnic"
+                  "title": "A recipe for the whole class picnic",
+                  "picture": null
                 }
               ],
               "title": "Mixes and recipes"
@@ -826,7 +838,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The bridge of roots",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -845,7 +858,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Paint that matches",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -864,7 +878,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "Your street",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -883,7 +898,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "Two plants",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "isInClass": false,
@@ -906,7 +922,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "A plant in the dark",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "tests": [],
@@ -927,7 +944,8 @@
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
             "title": "Ratios check",
-            "opensOn": "2026-12-23"
+            "opensOn": "2026-12-23",
+            "picture": null
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -991,7 +1009,8 @@
               },
               "title": "Ratios check",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -1011,7 +1030,8 @@
               },
               "title": "Your street to scale",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": "2026-12-28",
@@ -1031,7 +1051,8 @@
               },
               "title": "Find equal ratios",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "subject": {
@@ -1061,11 +1082,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "Paint that matches",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
-                  "title": "Paint that matches"
+                  "title": "Paint that matches",
+                  "picture": null
                 },
                 {
                   "item": {
@@ -1089,11 +1112,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "A recipe for the whole class picnic",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
-                  "title": "A recipe for the whole class picnic"
+                  "title": "A recipe for the whole class picnic",
+                  "picture": null
                 }
               ],
               "title": "Mixes and recipes"
@@ -2185,7 +2210,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The bridge of roots",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2204,7 +2230,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Paint that matches",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2223,7 +2250,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "Your street",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2242,7 +2270,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "Two plants",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2261,7 +2290,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Your street to scale",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "isInClass": false,
@@ -2284,7 +2314,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "A plant in the dark",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "tests": [],
@@ -2305,7 +2336,8 @@
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
             "title": "Ratios check",
-            "opensOn": "2026-12-23"
+            "opensOn": "2026-12-23",
+            "picture": null
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -2369,7 +2401,8 @@
               },
               "title": "Ratios check",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2389,7 +2422,8 @@
               },
               "title": "Your street to scale",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": "2026-12-28",
@@ -2409,7 +2443,8 @@
               },
               "title": "Find equal ratios",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "subject": {
@@ -2439,11 +2474,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "Paint that matches",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
-                  "title": "Paint that matches"
+                  "title": "Paint that matches",
+                  "picture": null
                 },
                 {
                   "item": {
@@ -2467,11 +2504,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "A recipe for the whole class picnic",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
-                  "title": "A recipe for the whole class picnic"
+                  "title": "A recipe for the whole class picnic",
+                  "picture": null
                 }
               ],
               "title": "Mixes and recipes"
@@ -2567,7 +2606,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Find equal ratios",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2586,7 +2626,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The bridge of roots",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2605,7 +2646,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Paint that matches",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2624,7 +2666,8 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "Your street",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2643,7 +2686,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "Two plants",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2662,7 +2706,8 @@
                 "name": { "en": "Mathematics", "es": "Matemáticas" }
               },
               "title": "Your street to scale",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "isInClass": false,
@@ -2685,7 +2730,8 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "A plant in the dark",
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "tests": [],
@@ -2706,7 +2752,8 @@
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
             "title": "Ratios check",
-            "opensOn": "2026-12-23"
+            "opensOn": "2026-12-23",
+            "picture": null
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -2768,7 +2815,8 @@
               },
               "title": "Ratios check",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2788,7 +2836,8 @@
               },
               "title": "Your street to scale",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": "2026-12-28",
@@ -2808,7 +2857,8 @@
               },
               "title": "Find equal ratios",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "subject": {
@@ -2838,11 +2888,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "Paint that matches",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
-                  "title": "Paint that matches"
+                  "title": "Paint that matches",
+                  "picture": null
                 },
                 {
                   "item": {
@@ -2866,11 +2918,13 @@
                       "name": { "en": "Mathematics", "es": "Matemáticas" }
                     },
                     "title": "A recipe for the whole class picnic",
-                    "opensOn": null
+                    "opensOn": null,
+                    "picture": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
-                  "title": "A recipe for the whole class picnic"
+                  "title": "A recipe for the whole class picnic",
+                  "picture": null
                 }
               ],
               "title": "Mixes and recipes"
@@ -2905,7 +2959,8 @@
               },
               "title": "Your street",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2925,7 +2980,8 @@
               },
               "title": "The bridge of roots",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2945,7 +3001,8 @@
               },
               "title": "The Crow and the Pitcher",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2965,7 +3022,8 @@
               },
               "title": "The Lion and the Mouse",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": null,
@@ -2985,7 +3043,8 @@
               },
               "title": "The octopus who escaped",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "subject": {
@@ -3023,7 +3082,8 @@
               },
               "title": "Two plants",
               "isDone": false,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             },
             {
               "dueOn": "2026-12-31",
@@ -3043,7 +3103,8 @@
               },
               "title": "A plant in the dark",
               "isDone": true,
-              "opensOn": null
+              "opensOn": null,
+              "picture": null
             }
           ],
           "subject": {
