@@ -1,31 +1,17 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
+import { Door, Doors } from "@/components/look/doors";
+import { getSubjectPicture } from "@/components/look/kind-stickers";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentCertificatePath, getSubjectPath } from "@/lib/school-paths";
-import { getSchoolSubject } from "@/lib/school-subject";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getCertificates } from "@zoonk/core/schools/student/get-certificates";
 import { getMySubjects } from "@zoonk/core/schools/student/get-my-subjects";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { PictureCardSkeleton, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { AwardIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -35,114 +21,85 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Subjects") };
 }
 
+/** What their school calls their grades, once a teacher shared something. */
+async function readMarksName(me: { personId: string; schoolId: string }): Promise<string | null> {
+  const [marks, words] = await Promise.all([
+    getSharedMarks({ personId: me.personId }),
+    getSchoolWords({ language: await getAppLocale(), schoolId: me.schoolId }),
+  ]);
+
+  return marks.status === "ready" && marks.data && words ? words.myMarks : null;
+}
+
+/** A card for each subject, then their grades and every course they finished here, whatever year it was. */
 async function Subjects() {
-  const [t, language, answer] = await Promise.all([
+  const [t, language, answer, me] = await Promise.all([
     getExtracted(),
     getAppLocale(),
     getMySubjects(),
+    getMyName(),
   ]);
 
-  if (answer.status === "signedOut") {
+  if (answer.status === "signedOut" || !me?.isStudent) {
     return <SignInGate isStudents next="/subjects" />;
   }
 
   const { languages, subjects } = readyOrMissing(answer);
 
-  if (subjects.length === 0) {
-    return <p className="text-muted-foreground text-sm">{t("Nothing here yet")}</p>;
+  const [marksName, finished] = await Promise.all([
+    readMarksName(me),
+    getCertificates({ personId: me.personId }),
+  ]);
+
+  const certificates = finished.status === "ready" ? finished.data.certificates : [];
+
+  if (subjects.length === 0 && !marksName && certificates.length === 0) {
+    return <p className="text-muted-foreground text-base">{t("Nothing here yet")}</p>;
   }
 
   return (
-    <ListGroup>
-      {subjects.map(({ id, key, name, share }) => (
-        <ListRowLink href={getSubjectPath(id)} key={id}>
-          <ListRowLeading>
-            <SubjectGlyph subject={getSchoolSubject(key)} />
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{readName({ language, languages, name })}</ListRowTitle>
-          </ListRowContent>
-          {/* An empty bar has nothing to say. */}
-          {share !== null && share > 0 && (
-            <ListRowTrailing>
-              <span className="sr-only">{t("{share, number, percent} done", { share })}</span>
-              <Meter as="span" className="w-24 sm:w-64">
-                <MeterFill as="span" className="bg-success" share={share} />
-              </Meter>
-            </ListRowTrailing>
-          )}
-        </ListRowLink>
+    <Doors>
+      {subjects.map(({ id, key, name }) => (
+        <Door
+          key={id}
+          open={{ href: getSubjectPath(id) }}
+          picture={getSubjectPicture({ languages, subjectKey: key })}
+          title={readName({ language, languages, name })}
+        />
       ))}
-    </ListGroup>
+      {marksName && <Door kind="grades" open={{ href: "/my-marks" }} title={marksName} />}
+      {certificates.map(({ code, title }) => (
+        <Door
+          key={code}
+          kind="reportCard"
+          open={{ href: getStudentCertificatePath({ code, personId: me.personId }) }}
+          title={title}
+        >
+          {t({ description: "Under a course a student finished.", message: "Certificate" })}
+        </Door>
+      ))}
+    </Doors>
   );
 }
 
-/** Every course they finished here, whatever year it was. */
-async function Certificates() {
-  const [t, me] = await Promise.all([getExtracted(), getMyName()]);
-  const answer = me?.isStudent ? await getCertificates({ personId: me.personId }) : null;
-  const certificates = answer?.status === "ready" ? answer.data.certificates : [];
-
+function SubjectsSkeleton() {
   return (
-    me &&
-    certificates.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>{t("Certificates")}</PageSectionTitle>
-        <ListGroup>
-          {certificates.map(({ code, language, title }) => (
-            <ListRowLink
-              href={getStudentCertificatePath({ code, personId: me.personId })}
-              key={code}
-            >
-              <ListRowIcon>
-                <AwardIcon />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle lang={language}>{title}</ListRowTitle>
-              </ListRowContent>
-            </ListRowLink>
-          ))}
-        </ListGroup>
-      </PageSection>
-    )
+    <PictureCards aria-hidden="true">
+      <PictureCardSkeleton />
+      <PictureCardSkeleton />
+      <PictureCardSkeleton />
+      <PictureCardSkeleton />
+    </PictureCards>
   );
-}
-
-/** One tap away, once a teacher shared something. */
-async function MarksLink() {
-  const [language, me] = await Promise.all([getAppLocale(), getMyName()]);
-
-  const [marks, words] = me?.isStudent
-    ? await Promise.all([
-        getSharedMarks({ personId: me.personId }),
-        getSchoolWords({ language, schoolId: me.schoolId }),
-      ])
-    : [];
-
-  return marks?.status === "ready" && marks.data && words ? (
-    <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/my-marks">
-      {words.myMarks}
-    </LearnLink>
-  ) : null;
 }
 
 export default async function SubjectsPage() {
   const t = await getExtracted();
 
   return (
-    <SchoolRootPage
-      action={
-        <Suspense fallback={null}>
-          <MarksLink />
-        </Suspense>
-      }
-      title={t("Subjects")}
-    >
-      <Suspense fallback={<ListSkeleton />}>
+    <SchoolRootPage title={t("Subjects")}>
+      <Suspense fallback={<SubjectsSkeleton />}>
         <Subjects />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Certificates />
       </Suspense>
     </SchoolRootPage>
   );

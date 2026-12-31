@@ -1445,6 +1445,7 @@
     "./schools/phone/school-tasks": "./src/schools/phone/school-tasks.ts",
     "./schools/places/find-place": "./src/schools/places/find-place.ts",
     "./schools/places/grade-age": "./src/schools/places/grade-age.ts",
+    "./schools/places/grown-ups": "./src/schools/places/grown-ups.ts",
     "./schools/places/level-letters": "./src/schools/places/level-letters.ts",
     "./schools/places/place-schema": "./src/schools/places/place-schema.ts",
     "./schools/places/place-words": "./src/schools/places/place-words.ts",

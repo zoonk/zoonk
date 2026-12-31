@@ -1,16 +1,24 @@
+import { StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { KindPicture } from "@/components/look/picture";
+import { ThingHead } from "@/components/look/thing-head";
 import { CatchUp } from "@/components/student-app/catch-up";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getMyDay } from "@zoonk/core/schools/student/get-my-day";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("While you were away") };
+
+  return {
+    title: t({
+      description: "What a class did on the days a student wasn't at school.",
+      message: "What you missed",
+    }),
+  };
 }
 
 async function Missed() {
@@ -28,14 +36,22 @@ export default async function CatchUpPage() {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
+    <StudentChildPage
       back={{ href: "/today", label: t("Today") }}
       className="gap-9"
-      title={t("While you were away")}
+      header={
+        <ThingHead
+          art={<KindPicture className="size-full" kind="missed" />}
+          title={t({
+            description: "What a class did on the days a student wasn't at school.",
+            message: "What you missed",
+          })}
+        />
+      }
     >
       <Suspense fallback={<ListSkeleton />}>
         <Missed />
       </Suspense>
-    </PlaceChildPage>
+    </StudentChildPage>
   );
 }

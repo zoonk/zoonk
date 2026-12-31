@@ -1,7 +1,7 @@
 import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { FamilyDay } from "@/components/family/family-day";
+import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/family-day";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
 import { ClassesToday } from "@/components/today/classes-today";
@@ -56,8 +56,21 @@ async function readFirstDay(current: CurrentSchool | null) {
   return answer?.status === "ready" ? answer.data : null;
 }
 
+/** A parent who doesn't also work at a school. */
+async function isOnlyFamily(): Promise<boolean> {
+  const mine = await getMySchools();
+
+  return mine !== null && mine.kind !== "student" && mine.schools.some(({ isFamily }) => isFamily)
+    ? !mine.schools.some(({ roles }) => roles.length > 0)
+    : false;
+}
+
 /** A town's office adds schools, whoever pays talks to us, and only someone with classes has a week to look at. */
 async function TitleLink() {
+  if (await isOnlyFamily()) {
+    return <FamilyAwayLink />;
+  }
+
   const [t, today, current] = await Promise.all([getExtracted(), getToday(), getCurrentSchool()]);
 
   if (current && canAddSchools(current.areas)) {
@@ -98,11 +111,15 @@ async function Today() {
     return <StudentToday />;
   }
 
-  const worksHere = mine?.schools.some(({ roles }) => roles.length > 0) ?? false;
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
-  if (hasFamily && !worksHere) {
-    return <FamilyDay isOnly />;
+  if (await isOnlyFamily()) {
+    return (
+      <>
+        <FamilyDay isOnly />
+        <FamilyAwayBar />
+      </>
+    );
   }
 
   // A teacher's own children come under their day, from whichever school they go to.

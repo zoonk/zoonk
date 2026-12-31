@@ -1,90 +1,102 @@
 "use client";
 
+import { showComingDay } from "@/lib/school-clock";
 import { type ClassGoal } from "@zoonk/core/schools/goal/class-goal";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { BUDDY_KINDS } from "@zoonk/learn/buddies/buddy-labels";
+import { Buddy } from "@zoonk/ui/components/buddy";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { MailIcon } from "lucide-react";
+import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PickBuddyCard } from "../buddy/pick-buddy-card";
-import { OwnBuddy, type SchoolBuddy } from "../buddy/school-buddy";
+import { useRef, useState } from "react";
+import { LazyBuddyDialog } from "../buddy/lazy-buddy-dialog";
+import { SCHOOL_LOOK } from "../buddy/school-buddy";
 import { ClassGoalLine } from "../goal/class-goal-line";
+import { Door, Doors } from "../look/doors";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
+import { TEAM_BUDDIES, TeamBuddy } from "../room/race-track";
 import { useTestDays } from "../tests/use-test-days";
-import { ItemRow } from "./item-row";
-import { type SchoolEvent, SchoolEvents } from "./school-events";
-import { CatchUpCard, TopCard } from "./top-card";
+import { ItemDoor, getItemPicture } from "./item-door";
+import { type OwnStudent } from "./own-student";
+import { StartCatchUp, StartItem } from "./start-item";
 
-function Items({
-  endOf,
-  items,
-  lead,
-  title,
-}: {
-  endOf?: (item: DayItem) => React.ReactNode;
-  items: readonly DayItem[];
-  lead?: React.ReactNode;
-  title: string;
-}) {
+export type SchoolEvent = { day: string; title: string };
+
+/** Three cards, and the fourth says how many more there are. */
+const MOST = 3;
+/** From here on nobody is asked to pick a character, and the class's week is drawn without any. */
+const TEEN = 13;
+
+/** Done with everything: their class's four, at the flag. */
+function AtTheFlag() {
   return (
-    items.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>{title}</PageSectionTitle>
-        <ListGroup>
-          {items.map((item) => (
-            <ItemRow end={endOf?.(item)} item={item} key={item.key} lead={lead} />
-          ))}
-        </ListGroup>
-      </PageSection>
-    )
+    <span className="flex items-end">
+      {TEAM_BUDDIES.map((kind, index) => (
+        <TeamBuddy className="-me-2 h-20 w-auto lg:h-24" isHappy key={kind} team={index} />
+      ))}
+    </span>
   );
 }
 
-function NothingToDo({
-  buddy,
-  hasLessons,
-  hasNews,
-}: {
-  buddy: SchoolBuddy | null;
-  hasLessons: boolean;
-  hasNews: boolean;
-}) {
+/** On a student's Today until they pick one, and never again. */
+function PickBuddyDoor({ personId }: { personId: string }) {
   const t = useExtracted();
-
-  if (!hasLessons) {
-    return (
-      !hasNews && (
-        <p className="text-muted-foreground text-base">
-          {t({
-            description: "On a student's Today when no test or school event is near.",
-            message: "Nothing coming up",
-          })}
-        </p>
-      )
-    );
-  }
+  const opener = useRef<Element | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
 
   return (
-    <p className="flex items-center gap-2.5 text-base">
-      {buddy && (
-        <OwnBuddy buddy={buddy} className="me-2 [--buddy-height:7rem]" expression="cheer" />
+    <>
+      <Door
+        art={
+          <span className="flex items-end justify-center">
+            {BUDDY_KINDS.slice(0, MOST).map((kind) => (
+              <Buddy
+                {...SCHOOL_LOOK}
+                className="[--buddy-height:3rem]"
+                fit="ink"
+                key={kind}
+                kind={kind}
+              />
+            ))}
+          </span>
+        }
+        open={{
+          onClick: () => {
+            opener.current = document.activeElement;
+            setIsPicking(true);
+          },
+        }}
+        title={t("Choose your buddy")}
+      />
+      {isPicking && (
+        <LazyBuddyDialog
+          buddy={null}
+          onClose={() => {
+            setIsPicking(false);
+
+            if (opener.current instanceof HTMLElement) {
+              opener.current.focus();
+            }
+          }}
+          personId={personId}
+        />
       )}
-      <DoneMark className="size-5" />
-      {t({ description: "On a student's Today when nothing is left to do.", message: "All done" })}
-    </p>
+    </>
   );
 }
 
-/** A student's Today: one thing to do, what's due, and nothing about what they owe. */
+/** A student's Today: what's now, what's next as pictures, and nothing about what they owe. */
 export function StudentDay({
-  day: { catchUp, due, isInClass, next, replies, tests, top },
+  day: { catchUp, due, next, replies, tests, top },
   events,
   goal,
   hasLessons,
   languages,
-  me: { buddy, personId },
+  me: { age, buddy, personId },
   today,
 }: {
   day: Day;
@@ -93,18 +105,22 @@ export function StudentDay({
   /** Without lessons there's nothing to do here, only days to know about. */
   hasLessons: boolean;
   languages: string[];
-  me: { buddy: SchoolBuddy | null; personId: string };
+  me: Pick<OwnStudent, "age" | "buddy" | "personId">;
   today: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const showDays = useTestDays();
+  const [showsAll, setShowsAll] = useState(false);
+  const isTeen = age !== null && age >= TEEN;
 
   // A day that passed isn't shown: something late is simply next.
   const dueDay = ({ dueOn, opensOn }: DayItem) =>
     dueOn && dueOn >= today ? showDays({ day: dueOn, opensOn, today }) : null;
 
-  const testEnd = (item: DayItem) => {
+  const wrote = t("Your teacher wrote");
+
+  const testLine = (item: DayItem) => {
     if (item.isAgain) {
       return t({
         description: "Takes a test they already handed in once more.",
@@ -120,67 +136,117 @@ export function StudentDay({
       : dueDay(item);
   };
 
-  // The teacher wrote about it and would like another try.
-  const dueEnd = (item: DayItem) => (
-    <>
-      {item.hasWords && (
-        <>
-          <MailIcon aria-hidden="true" className="text-foreground size-4" />
-          <span className="sr-only">{t("Your teacher wrote")}</span>
-        </>
-      )}
-      {dueDay(item)}
-    </>
-  );
-
   const [first = null, ...others] = next;
   const now = top ?? first;
 
-  // One thing to do now. Someone who was away starts there, and the class's lesson waits its turn. A test
-  // that's open closes, so it comes before both.
-  const hasMissed = (catchUp ?? []).some(({ items }) => items.length > 0);
-  const isAwayFirst = hasMissed && !isInClass && now?.kind !== "test";
+  const missedDays = (catchUp ?? [])
+    .map(({ day }) => formatIsoDate({ isoDate: day, locale, role: "weekday", today }))
+    .join(", ");
+
+  const missedTitle = t({
+    description: "What a class did on the days a student wasn't at school.",
+    message: "What you missed",
+  });
+
+  const show = (item: DayItem, line: React.ReactNode, isLetter = false) => (
+    <ItemDoor
+      item={item}
+      key={item.key}
+      languages={languages}
+      picture={isLetter ? "message" : undefined}
+    >
+      {line}
+    </ItemDoor>
+  );
+
+  const cards = [
+    ...(hasLessons && !buddy && !isTeen ? [<PickBuddyDoor key="buddy" personId={personId} />] : []),
+    ...(catchUp && now
+      ? [
+          <Door key="missed" kind="missed" open={{ href: "/catch-up" }} title={missedTitle}>
+            {missedDays}
+          </Door>,
+        ]
+      : []),
+    ...replies.map((item) => show(item, wrote, true)),
+    ...due.map((item) => show(item, item.hasWords ? wrote : dueDay(item), item.hasWords)),
+    ...tests.map((item) => show(item, testLine(item))),
+    ...events.map(({ day, title }) => (
+      <Door key={`${day}-${title}`} kind="plan" title={title}>
+        {day === today ? t("Today") : showComingDay({ day, locale, today })}
+      </Door>
+    )),
+    ...others.map((item) => show(item, null)),
+  ];
+
+  // One over the limit fits where "1 more" would be.
+  const isCut = !showsAll && cards.length > MOST + 1;
+  const isDone = !now && !catchUp;
+  const nameOf = ({ subject }: DayItem) =>
+    readName({ language: locale, languages, name: subject.name });
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="relative flex flex-col gap-3 empty:hidden">
-        {/* It stands on the first card's edge, in the title's own row, so it takes no room of its own. */}
-        {buddy && (now ?? catchUp) && (
-          <span className="pointer-events-none absolute inset-e-5 bottom-full sm:inset-e-7">
-            <OwnBuddy buddy={buddy} className="[--buddy-height:4.75rem]" />
-          </span>
-        )}
-        {now && !isAwayFirst && <TopCard item={now} languages={languages} today={today} />}
-        {catchUp && (
-          <CatchUpCard
-            days={catchUp
-              .map(({ day }) => formatIsoDate({ isoDate: day, locale, role: "weekday", today }))
-              .join(", ")}
-            hasToDo={hasMissed}
-            isFirst={isAwayFirst}
+    <div className="flex flex-col gap-4">
+      <CoverShelf>
+        {now && (
+          <SchoolCover
+            actions={<StartItem item={now} size="lg" />}
+            line={[nameOf(now), dueDay(now)].filter(Boolean).join(" · ")}
+            picture={getItemPicture({ item: now, languages })}
+            title={now.title}
           />
         )}
-        {hasLessons && !buddy && <PickBuddyCard personId={personId} />}
-      </div>
-
-      {!now && !catchUp && (
-        <NothingToDo
-          buddy={buddy}
-          hasLessons={hasLessons}
-          hasNews={[events, tests, replies].some((list) => list.length > 0)}
-        />
+        {!now && catchUp && (
+          <SchoolCover
+            actions={<StartCatchUp />}
+            line={missedDays}
+            picture={getKindPicture("missed")}
+            title={missedTitle}
+          />
+        )}
+        {isDone && hasLessons && (
+          <SchoolCover
+            {...(isTeen ? { picture: getKindPicture("goal") } : { art: <AtTheFlag /> })}
+            title={t({
+              description: "On a student's Today when nothing is left to do.",
+              message: "All done",
+            })}
+          />
+        )}
+        {isDone && !hasLessons && cards.length === 0 && (
+          <SchoolCover
+            picture={getKindPicture("nothing")}
+            title={t({
+              description: "On a student's Today when no test or school event is near.",
+              message: "Nothing coming up",
+            })}
+          />
+        )}
+      </CoverShelf>
+      {cards.length > 0 && (
+        <Doors>
+          {isCut ? cards.slice(0, MOST) : cards}
+          {isCut && (
+            <Door
+              art={
+                <span className="bg-background grid size-[60cqw] place-items-center rounded-full">
+                  <EllipsisIcon aria-hidden="true" className="text-muted-foreground size-[45%]" />
+                </span>
+              }
+              open={{ onClick: () => setShowsAll(true) }}
+              title={t({
+                description:
+                  "[button] Opens the list of everything that waits for somebody, past the first ones.",
+                message: "{count, number} more",
+                values: { count: cards.length - MOST },
+              })}
+            />
+          )}
+        </Doors>
       )}
-
-      <SchoolEvents events={events} today={today} />
-      <Items endOf={dueEnd} items={isAwayFirst && now ? [now, ...due] : due} title={t("To do")} />
-      <Items
-        items={replies}
-        lead={<MailIcon aria-hidden="true" className="text-muted-foreground size-4" />}
-        title={t("Your teacher wrote")}
-      />
-      <Items endOf={testEnd} items={tests} title={t("Tests")} />
-      <Items items={others} title={t("Next lessons")} />
-      {goal && <ClassGoalLine goal={goal} />}
+      {goal && (
+        <ClassGoalLine className="mt-5 max-w-3xl" goal={goal} hasBuddies={!isTeen} isQuiet />
+      )}
     </div>
   );
 }

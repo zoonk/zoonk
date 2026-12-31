@@ -17,12 +17,18 @@ const WALK = "min-w-0 transition-[flex-grow] duration-700 ease-out motion-reduce
 export function ClassGoalLine({
   className,
   goal: { share },
+  hasBuddies = true,
   isOnWall = false,
+  isQuiet = false,
 }: {
   className?: string;
   goal: ClassGoal;
+  /** False from 13 up, where the bar and the flag say it. */
+  hasBuddies?: boolean;
   /** Sized by the wall it's on, for a back row. */
   isOnWall?: boolean;
+  /** Its title is only read aloud, on a page that shows what it is. */
+  isQuiet?: boolean;
 }) {
   const t = useExtracted();
   const isThere = share === 1;
@@ -32,7 +38,12 @@ export function ClassGoalLine({
       className={cn(isOnWall && "justify-center gap-[3cqw]", className)}
       data-slot="class-goal"
     >
-      <PageSectionTitle className={cn(isOnWall && "text-[4.6cqw] leading-none tracking-tight")}>
+      <PageSectionTitle
+        className={cn(
+          isOnWall && "text-[4.6cqw] leading-none tracking-tight",
+          isQuiet && "sr-only",
+        )}
+      >
         {isThere
           ? t({
               description: "A whole class got to what it was doing together this week.",
@@ -50,7 +61,7 @@ export function ClassGoalLine({
           <span
             className={cn("flex shrink-0 items-end", isOnWall ? "space-x-[-1cqw]" : "-space-x-1.5")}
           >
-            {TEAM_BUDDIES.map((kind, index) => (
+            {(hasBuddies ? TEAM_BUDDIES : []).map((kind, index) => (
               <TeamBuddy
                 className={isOnWall ? "h-[13cqw] w-auto" : "h-14 w-auto"}
                 isHappy={isThere}

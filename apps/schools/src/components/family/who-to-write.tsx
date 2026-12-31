@@ -1,7 +1,6 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { Face } from "@/components/class/face";
 import { KeptNote } from "@/components/messages/kept-note";
 import { LastWhen, LastWords } from "@/components/messages/last-said";
 import { getTalkPath } from "@/lib/family-paths";
@@ -16,7 +15,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
@@ -39,7 +38,7 @@ const MAX_WORDS = 2000;
 function WrittenRow({
   subject,
   timeZone,
-  written: { at, initials, isMine, isNew, language, name, talkId, words },
+  written: { at, id, isMine, isNew, language, name, talkId, words },
 }: {
   subject: string | null;
   timeZone: string;
@@ -48,7 +47,7 @@ function WrittenRow({
   return (
     <ListRowLink href={getTalkPath(talkId)}>
       <ListRowLeading>
-        <Face initials={initials} />
+        <PersonFace isNamed person={{ id, name }} size={44} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>
@@ -90,8 +89,7 @@ export function WhoToWrite({
   }
 
   return (
-    <PageSection>
-      <PageSectionTitle>{t("Messages")}</PageSectionTitle>
+    <>
       <ListGroup>
         {written.map((one) => (
           <WrittenRow
@@ -106,7 +104,7 @@ export function WhoToWrite({
           .map((teacher) => (
             <ListRowButton key={teacher.id} onClick={() => setTo(teacher)}>
               <ListRowLeading>
-                <Face initials={teacher.initials} />
+                <PersonFace isNamed person={teacher} size={44} />
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>{teacher.name}</ListRowTitle>
@@ -143,6 +141,6 @@ export function WhoToWrite({
           <KeptNote />
         </FormSheet>
       )}
-    </PageSection>
+    </>
   );
 }
