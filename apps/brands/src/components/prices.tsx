@@ -59,6 +59,16 @@ function PriceCard() {
       message: "Lessons and changes from your own AI",
     }),
     t({
+      description:
+        "On the prices card, what a company's page and lessons are drawn in: its own colors and typeface, from its website.",
+      message: "Your own colors and typeface",
+    }),
+    t({
+      description:
+        "On the prices card, what a company can do with its lessons: play them inside pages of its own website.",
+      message: "Lessons inside your own website",
+    }),
+    t({
       description: "On the prices card, what a company gets: its page in the languages it picks.",
       message: "Any of {count} languages",
       values: { count: String(SUPPORTED_LOCALES.length) },

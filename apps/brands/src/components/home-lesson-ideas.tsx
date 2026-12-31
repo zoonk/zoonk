@@ -100,12 +100,58 @@ export function HowToIdea() {
   );
 }
 
-export function NumbersIdea() {
+export function OwnSiteIdea() {
   const t = useExtracted();
 
   return (
     <IdeaField
       flip
+      headline={t.rich({
+        description:
+          "On the companies' site: a lesson plays inside a page of the company's own website, such as a help article. “It” is the lesson. <em> marks the part on its own line.",
+        message: "Put it <em>on your own site.</em>",
+        values: { em },
+      })}
+      lead={t({
+        description: "Under “Put it on your own site.”",
+        message:
+          "Paste one line of code, and the lesson plays inside your help page or your shop, in your own colors and typeface.",
+      })}
+      scene={
+        <Scene height={860} phone={620}>
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message:
+                "A roastery’s own shop: this week’s beans, and under them a lesson that asks why your coffee tastes sour.",
+            })}
+            at={[0, 30, 320, -4]}
+            name="shopPage"
+            phone={[14, 20, 220, -4]}
+          />
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message:
+                "A help page on a booking app’s own website, with a lesson playing between its lines.",
+            })}
+            at={[280, 80, 330, 4]}
+            layer={3}
+            name="helpPage"
+            phone={[150, 110, 226, 4]}
+          />
+        </Scene>
+      }
+      tone="paper"
+    />
+  );
+}
+
+export function NumbersIdea() {
+  const t = useExtracted();
+
+  return (
+    <IdeaField
       headline={t.rich({
         description:
           "On the companies' site: a company sees the screen where people leave each lesson. <em> marks the part on its own line.",

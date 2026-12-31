@@ -54,7 +54,7 @@ export function CompanyMark({ className, company }: { className: string; company
   );
 }
 
-function CompanyName({ company }: { company: StandIn }) {
+export function CompanyName({ company }: { company: StandIn }) {
   return (
     <span className="flex items-center gap-2.5">
       <CompanyMark className="size-7" company={company} />

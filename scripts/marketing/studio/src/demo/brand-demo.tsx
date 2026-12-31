@@ -4,12 +4,15 @@ import { FilmPage, QuestionsPage } from "./brand-dashboard";
 import {
   FreshBagLesson,
   NewSpotLesson,
+  RemindersInside,
   RemindersLesson,
   SaveSpotLesson,
+  SourCupInside,
   SourCupLesson,
   WaysToCoffeeLesson,
 } from "./brand-lessons";
 import { DraftScreenPage, MakerScreen, NumbersScreen, PublishedScreen } from "./brand-maker";
+import { HelpPage, ShopPage } from "./brand-own-site";
 import { BikesPage, BookingPage, RoasteryPage, RobotsPage } from "./brand-pages";
 import { JobPlan } from "./brand-plan";
 import { BrandProducts, BrandTeam, JobOpening } from "./brand-profile";
@@ -23,6 +26,7 @@ export const BRAND_SCREENS: Readonly<Record<string, ComponentType>> = {
   "brand-draft": DraftScreenPage,
   "brand-film": FilmPage,
   "brand-fresh-bag": FreshBagLesson,
+  "brand-help-page": HelpPage,
   "brand-job": JobOpening,
   "brand-job-plan": JobPlan,
   "brand-maker": MakerScreen,
@@ -32,11 +36,14 @@ export const BRAND_SCREENS: Readonly<Record<string, ComponentType>> = {
   "brand-published": PublishedScreen,
   "brand-questions": QuestionsPage,
   "brand-reminders": RemindersLesson,
+  "brand-reminders-inside": RemindersInside,
   "brand-roastery": RoasteryPage,
   "brand-robots": RobotsPage,
   "brand-save-spot": SaveSpotLesson,
   "brand-share-card": BrandShareCard,
+  "brand-shop-page": ShopPage,
   "brand-sour-cup": SourCupLesson,
+  "brand-sour-cup-inside": SourCupInside,
   "brand-team": BrandTeam,
   "brand-ways-to-coffee": WaysToCoffeeLesson,
 };

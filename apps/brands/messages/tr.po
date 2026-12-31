@@ -137,11 +137,11 @@ msgctxt "tx0jN7"
 msgid "The people who work at the booking app, with their jobs."
 msgstr "Rezervasyon uygulamasında çalışan kişiler ve iş ilanları."
 
-#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
+#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop, each in its own colors and typeface. “It” is the company's page on Zoonk. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
-msgctxt "F1lAnQ"
-msgid "Robots, coffee, <em>software.</em>"
-msgstr "Robotlar, kahve, <em>yazılım.</em>"
+msgctxt "QpER5B"
+msgid "It looks <em>like your website.</em>"
+msgstr ""
 
 #. Names a row of example pages for screen readers.
 #: src/components/home-examples.tsx
@@ -220,6 +220,30 @@ msgstr "Bir robot üreticisinin dersinin açılışı, sonunda elde edeceğin ş
 msgctxt "-c0puo"
 msgid "The next step: the arm’s own screen, with a ring on the button to press."
 msgstr "Sıradaki adım: robot kolunun kendi ekranı ve basılacak düğmenin etrafında bir halka."
+
+#. On the companies' site: a lesson plays inside a page of the company's own website, such as a help article. “It” is the lesson. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "dDfjvL"
+msgid "Put it <em>on your own site.</em>"
+msgstr ""
+
+#. Under “Put it on your own site.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "I0220M"
+msgid "Paste one line of code, and the lesson plays inside your help page or your shop, in your own colors and typeface."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "pNr0GP"
+msgid "A roastery’s own shop: this week’s beans, and under them a lesson that asks why your coffee tastes sour."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "z4Xuft"
+msgid "A help page on a booking app’s own website, with a lesson playing between its lines."
+msgstr ""
 
 #. On the companies' site: a company sees the screen where people leave each lesson. <em> marks the part on its own line.
 #: src/components/home-lesson-ideas.tsx
@@ -484,6 +508,18 @@ msgstr "Paylaşım yapan kişilerin adları ve e-posta adresleri"
 msgctxt "Bz3yKq"
 msgid "Lessons and changes from your own AI"
 msgstr "Kendi yapay zekânın yazdığı dersler ve yaptığı değişiklikler"
+
+#. On the prices card, what a company's page and lessons are drawn in: its own colors and typeface, from its website.
+#: src/components/prices.tsx
+msgctxt "rsIFJo"
+msgid "Your own colors and typeface"
+msgstr ""
+
+#. On the prices card, what a company can do with its lessons: play them inside pages of its own website.
+#: src/components/prices.tsx
+msgctxt "kY1FEs"
+msgid "Lessons inside your own website"
+msgstr ""
 
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx

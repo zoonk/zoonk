@@ -6,6 +6,7 @@ import {
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LessonEmbedShell } from "@zoonk/player/lesson/embed/lesson-embed-shell";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -88,7 +89,14 @@ function toLesson({ screens, title }: CompanyLessonStory, language: string): Pla
   };
 }
 
-function LessonAt({ at, story }: { at: number; story: CompanyLessonStory }) {
+type Shown = {
+  at: number;
+  /** As it plays inside the company's own website. */
+  isInside?: boolean;
+  story: CompanyLessonStory;
+};
+
+function LessonAt({ at, isInside = false, story }: Shown) {
   const lesson = toLesson(story, useAppLocale());
 
   return (
@@ -119,19 +127,12 @@ function LessonAt({ at, story }: { at: number; story: CompanyLessonStory }) {
       }}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
-      <LessonPlayerShell />
+      {isInside ? <LessonEmbedShell /> : <LessonPlayerShell />}
     </LessonPlayerProvider>
   );
 }
 
-export function CompanyLessonPlayer({
-  company,
-  ...props
-}: {
-  at: number;
-  company: StandIn;
-  story: CompanyLessonStory;
-}) {
+export function CompanyLessonPlayer({ company, ...props }: Shown & { company: StandIn }) {
   const isMounted = useIsMounted();
 
   return (

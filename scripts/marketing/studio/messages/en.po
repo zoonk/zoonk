@@ -236,6 +236,7 @@ msgstr "When someone books"
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-own-site.tsx
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
@@ -405,6 +406,41 @@ msgctxt "brandDemo.DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "Scan to open the lesson"
 
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-own-site.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.4CBhGW"
+msgid "yourbookingapp.com"
+msgstr "yourbookingapp.com"
+
+#: src/demo/brand-own-site.tsx
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Ww0nna"
+msgid "Clients who don’t show up"
+msgstr "Clients who don’t show up"
+
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.cxQcTl"
+msgid "Most of them just forgot. Remind them the day before."
+msgstr "Most of them just forgot. Remind them the day before."
+
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.h-4Pq5"
+msgid "yourroastery.com"
+msgstr "yourroastery.com"
+
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.lYeFDx"
+msgid "This week’s beans"
+msgstr "This week’s beans"
+
+#. A button on a made-up coffee roaster's own shop.
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.ADKef8"
+msgid "Add to cart"
+msgstr "Add to cart"
+
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.IwG5N0"
@@ -459,11 +495,6 @@ msgstr "Get booked by clients in other cities"
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
 msgstr "A booking page for people who work by the hour."
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.Ww0nna"
-msgid "Clients who don’t show up"
-msgstr "Clients who don’t show up"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.zYf_L1"
@@ -554,12 +585,6 @@ msgstr "Products"
 msgctxt "brandDemo.9AcATF"
 msgid "Jobs"
 msgstr "Jobs"
-
-#. A made-up web address of a company's site. Keep it as it is.
-#: src/demo/brand-profile.tsx
-msgctxt "brandDemo.4CBhGW"
-msgid "yourbookingapp.com"
-msgstr "yourbookingapp.com"
 
 #. What a booking app's booking page is for, on the company's page.
 #: src/demo/brand-profile.tsx
