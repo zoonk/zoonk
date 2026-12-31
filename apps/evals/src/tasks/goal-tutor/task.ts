@@ -1,5 +1,9 @@
 import { type Task } from "@/lib/types";
 import {
+  type LessonScopeContext,
+  type PlanScopeContext,
+} from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import {
   type GenerateGoalTutorAnswerParams,
   generateGoalTutorAnswer,
 } from "@zoonk/ai/tasks/tutor/goal-tutor";
@@ -17,6 +21,7 @@ import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-reques
 import { createAnswerLinks } from "@zoonk/core/lesson-questions/tutor-app-links";
 import { LEARNER_NEEDS_CASES } from "../lesson-question/learner-needs-cases";
 import { QUANTUM_PLAN } from "../lesson-question/screen-contexts";
+import { SUGGESTION_CASES } from "../lesson-question/suggestion-cases";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LANGUAGE_CHAPTER_CASES } from "./language-chapter-cases";
 import { type ExpectedPlanChange, checkPlanChange } from "./scorer";
@@ -132,6 +137,32 @@ function standInPlanChange({
   };
 }
 
+function planOnScreen(screen: LessonScopeContext): PlanScopeContext {
+  return {
+    ...QUANTUM_PLAN,
+    course: null,
+    goal: {
+      ...QUANTUM_PLAN.goal,
+      kind: screen.course.targetLanguage ? "language" : "learn",
+      title: screen.course.title,
+    },
+    language: screen.lesson.language,
+    screen,
+    stage: {
+      ...QUANTUM_PLAN.stage,
+      chapters: [
+        { lessonsDone: 0, lessonsTotal: 3, state: "current", title: screen.chapter.title },
+      ],
+    },
+    today: {
+      date: QUANTUM_PLAN.today.date,
+      items: [
+        { canDo: null, kind: "lesson", minutes: 6, status: "active", title: screen.lesson.title },
+      ],
+    },
+  };
+}
+
 async function generate({
   appTools,
   lookUps,
@@ -229,6 +260,16 @@ export const goalTutorTask: Task<GoalTutorInput, GoalTutorOutput, ExpectedPlanCh
   testCases: [
     ...TEST_CASES,
     ...LANGUAGE_CHAPTER_CASES,
+    ...SUGGESTION_CASES.map((testCase) => ({
+      ...testCase,
+      expected: undefined,
+      userInput: {
+        contextSnapshot: planOnScreen(testCase.userInput.contextSnapshot),
+        priorTurns: [],
+        question: testCase.userInput.question,
+        suggestion: testCase.userInput.suggestion,
+      },
+    })),
     ...LEARNER_NEEDS_CASES.map((testCase) => ({
       ...testCase,
       expected: undefined,
