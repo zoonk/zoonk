@@ -235,7 +235,7 @@ internal fun mockEssayCount(
     val text = (run.drafts[question.itemId]?.answer as? Answer.Text)?.text.orEmpty()
     question.writing?.let { return writingCount(text, it) }
     val words = countWords(text)
-    return if (words > 0) WritingCount(pluralStringResource(R.plurals.mock_words, words, words), over = false, share = null) else null
+    return if (words > 0) WritingCount(pluralStringResource(R.plurals.mock_words, words, words)) else null
 }
 
 @Composable

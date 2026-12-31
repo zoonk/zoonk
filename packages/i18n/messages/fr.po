@@ -1071,11 +1071,6 @@ msgctxt "Kd5yQk"
 msgid "Then: {arg1}"
 msgstr "Puis : {arg1}"
 
-#. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
-msgctxt "KiVjR7"
-msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
-msgstr "{count, plural, one {environ {arg1} sur {arg2} ligne} many {environ {arg1} sur {arg2} lignes} other {environ {arg1} sur {arg2} lignes}}"
-
 #. What screen readers say for a row's Try again, naming its chapter.
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
@@ -1742,11 +1737,6 @@ msgctxt "Xq36y9"
 msgid "Zoonk saves the mind maps you choose to your photos."
 msgstr "Zoonk enregistre dans tes photos les cartes mentales que tu choisis."
 
-#. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
-msgctxt "Xq4oOc"
-msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
-msgstr "{count, plural, one {environ {arg1} lignes sur {arg2} · risque de ne pas tenir sur la copie} many {environ {arg1} lignes sur {arg2} · risque de ne pas tenir sur la copie} other {environ {arg1} lignes sur {arg2} · risque de ne pas tenir sur la copie}}"
-
 #. Spoken label of the toolbar button shown when the learner's goals didn't load
 msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
@@ -2336,11 +2326,6 @@ msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1} avec {count, plural, one {{arg2} lieu} other {{arg2} lieux}} à explorer : {arg3}."
 
-#. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
-msgctxt "hQgTIk"
-msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
-msgstr "{count, plural, one {environ {arg1} lignes sur {arg2} · la fin ne sera pas lue} many {environ {arg1} lignes sur {arg2} · la fin ne sera pas lue} other {environ {arg1} lignes sur {arg2} · la fin ne sera pas lue}}"
-
 #. Learn failed to load
 msgctxt "hZQV4m"
 msgid "Learn didn’t load"
@@ -2788,11 +2773,6 @@ msgstr "Appuie sur Enregistrer et autorise l’accès au micro."
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "Demander à {arg1} à propos de cette tâche"
-
-#. An empty answer field's line count, against the question's limit.
-msgctxt "uFGOyt"
-msgid "{count, plural, one {0 of # line} other {0 of # lines}}"
-msgstr "{count, plural, one {0 sur # ligne} many {0 sur # lignes} other {0 sur # lignes}}"
 
 msgctxt "uHpakq"
 msgid "Review done"

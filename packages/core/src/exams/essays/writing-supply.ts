@@ -11,6 +11,7 @@ import { readEssayContent } from "./_utils/essay-content";
 import { listPracticeWritingTasks } from "./_utils/practice-writing-tasks";
 import { getWritingScope, isSameWritingScope } from "./_utils/writing-scope";
 import { matchesWritingTaskBasis } from "./_utils/writing-task-basis";
+import { hasSameLength } from "./writing-length";
 
 export type WritingRequest = { count: number; taskKey: string };
 
@@ -168,6 +169,7 @@ export async function loadUnseenWritingPrompts({
       own?.scope.available &&
       !used.has(item.id) &&
       matchesWritingTaskBasis({ prompt: writing, task: own.task }) &&
+      hasSameLength({ prompt: writing, task: own.task }) &&
       isSameWritingScope({ choices: own.scope.choices, prompt: writing })
       ? [{ id: item.id, writing }]
       : [];

@@ -92,20 +92,18 @@ struct WritingClosingRows: View {
     router.open(.subject(subjectKey: subject?.key ?? prompt.taskKey))
   }
 
-  /// The server's count, against the question's limit when it has one; older results leave it to
-  /// this device.
+  /// The server's count, against the length the exam asks for; older results leave it to this
+  /// device.
   private var lineCount: String {
+    if prompt.answerLength?.unit == .words {
+      return WritingLabels.count(WordCount.count(text), unit: .words, of: prompt.answerLength)
+    }
+
     let lines =
       grade.estimatedLines
       ?? WritingLines.estimate(text, charactersPerLine: prompt.charactersPerLine)
 
-    guard let limit = prompt.lines else {
-      return String(
-        localized: "about \(lines) lines", table: "Essay",
-        comment: "An answer's estimated handwritten lines")
-    }
-
-    return String(localized: "about \(lines) of \(limit) lines", table: "Essay")
+    return WritingLabels.count(lines, unit: .lines, of: prompt.answerLength)
   }
 }
 
