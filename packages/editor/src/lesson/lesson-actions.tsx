@@ -2,6 +2,10 @@
 
 import { type PublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { type addLessonPicture } from "@zoonk/core/brands/courses/add-lesson-picture";
+import {
+  type DrawnAnswer,
+  type DrawnEditsInput,
+} from "@zoonk/core/brands/courses/drawn-edits-contract";
 import { type findLessonSources } from "@zoonk/core/brands/courses/find-lesson-sources";
 import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contract";
 import { type LineAsk, type suggestLine } from "@zoonk/core/brands/courses/suggest-line";
@@ -26,6 +30,8 @@ export type LessonEditorActions = ChangeActions & {
   deleteExplanations: (placeId: string) => Promise<PublishAnswer>;
   findSources: (lessonId: string, words: string) => ReturnType<typeof findLessonSources>;
   publish: (draft: LessonDraft) => Promise<PublishAnswer>;
+  /** Only where lessons are on drawings: publishes the words somebody changed on one. */
+  publishDrawn?: (edits: DrawnEditsInput) => Promise<DrawnAnswer>;
   suggestLine: (ask: LineAsk) => ReturnType<typeof suggestLine>;
 };
 

@@ -6,6 +6,7 @@ import {
   deleteExplanationsAction,
   findSourcesAction,
   finishChangeAction,
+  publishDrawnAction,
   publishLessonAction,
   suggestLineAction,
   undoChangeAction,
@@ -19,6 +20,7 @@ export function getLessonEditorActions(organizationId: string): LessonEditorActi
     findSources: findSourcesAction.bind(null, organizationId),
     finish: finishChangeAction.bind(null, organizationId),
     publish: publishLessonAction.bind(null, organizationId),
+    publishDrawn: publishDrawnAction.bind(null, organizationId),
     suggestLine: suggestLineAction.bind(null, organizationId),
     undo: undoChangeAction.bind(null, organizationId),
   };

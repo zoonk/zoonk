@@ -2,7 +2,6 @@ import "server-only";
 import { type DrawingParts, cropEndings } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { pictureMarkup } from "./book-picture";
-import { statesOf } from "./check-drawn-lesson";
 import { toLook, toPart } from "./crop-drawing";
 import { type DrawingArea, type DrawingBook } from "./drawing-contract";
 import { findPictures } from "./drawing-pictures";
@@ -18,6 +17,7 @@ import {
   recordDrawing,
   stateKey,
 } from "./program/record-drawing";
+import { recordLesson } from "./program/record-lesson";
 import { SMALL_CARD_WIDTH, onRuler, smallCard } from "./small-drawing";
 
 export type Endings = {
@@ -39,7 +39,7 @@ async function packEndings({
   program: string;
   stage: Stage;
 }): Promise<Endings> {
-  const recorded = await recordDrawing(program, statesOf(lesson));
+  const recorded = await recordLesson(program, lesson);
   const { book, placeOf } = await packDrawing({ drawing: recorded, stage });
 
   return {
