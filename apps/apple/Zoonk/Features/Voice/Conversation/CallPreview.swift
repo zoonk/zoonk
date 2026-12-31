@@ -10,7 +10,8 @@ struct CallPreview: View {
 
   let source: CallSource
   let title: String
-  let topics: [String]
+  var mock: Components.Schemas.SpeakingMockExam?
+  var speakingTask: Components.Schemas.SpeakingTaskPreview?
   var intro: CallIntro?
   var practice: PracticeCall?
   var previewId: String?
@@ -20,15 +21,6 @@ struct CallPreview: View {
 
   static let topicQuestion = LocalizedStringResource(
     "What do you want to talk about?", table: "Voice")
-  static let aboutUnit = LocalizedStringResource(
-    "A short voice call with an AI character, about this unit.", table: "Voice")
-
-  private var isExam: Bool {
-    switch source {
-    case .examSpeaking, .speakingMock: true
-    case .checkpoint, .personal, .practice: false
-    }
-  }
 
   private var calls: Resource<UnitCalls>? {
     guard case .personal(let goalId, nil) = source else { return nil }
@@ -105,25 +97,28 @@ struct CallPreview: View {
             }), paused: paused, limit: limited
         ) { actions }
         .disabled(visit.request.isRunning)
+      } else if let speakingTask {
+        ZoonkList { UnwrittenExamTask(speakingTask: speakingTask) }
+          .taskTitle(
+            examTaskTitle(
+              speakingTask.title, number: speakingTask.number, of: speakingTask.taskCount)
+          )
+          .bottomBar(note: problem ?? gate) { actions }
+          .lonePage()
       } else {
         ZoonkList {
           if source.choosesSituation {
             composer
           } else {
             Section {
-              PageHeader(title)
-              if case .practice = source {
-                Text(Self.aboutUnit).foregroundStyle(.mutedForeground)
-              }
-            }
-            if isExam, !topics.isEmpty {
-              Section {
-                ForEach(topics, id: \.self) { topic in
-                  Label(topic, systemImage: "circle")
-                }
-              } header: {
-                SectionTitle(
-                  Text("What you’ll practice", tableName: "Voice", comment: "Topics for a call"))
+              PageHeader(mock.flatMap { speakingMockName($0.rawValue) } ?? Text(title))
+              if let line = mock.flatMap({ speakingMockLine($0.rawValue) }) {
+                line.foregroundStyle(.mutedForeground)
+              } else if case .practice = source {
+                Text(
+                  "A short voice call with an AI character, about this unit.", tableName: "Voice"
+                )
+                .foregroundStyle(.mutedForeground)
               }
             }
           }
@@ -175,7 +170,7 @@ struct CallPreview: View {
 
       if let calls = calls?.value, let written = calls.personal?.value1 {
         topic(
-          written.title, symbol: "pencil",
+          written.title,
           source: .personal(goalId: calls.goalId, scenarioId: written.scenarioId))
       }
     }
@@ -183,9 +178,7 @@ struct CallPreview: View {
     if let calls = calls?.value, !calls.earlier.isEmpty {
       Section {
         ForEach(calls.earlier, id: \.chapterId) { unit in
-          topic(
-            unit.title, symbol: "phone",
-            source: .practice(chapterId: unit.chapterId, goalId: calls.goalId))
+          topic(unit.title, source: .practice(chapterId: unit.chapterId, goalId: calls.goalId))
         }
       } header: {
         SectionTitle(
@@ -198,11 +191,11 @@ struct CallPreview: View {
     }
   }
 
-  private func topic(_ title: String, symbol: String, source: CallSource) -> some View {
+  private func topic(_ title: String, source: CallSource) -> some View {
     Button {
       refresh(source)
     } label: {
-      ListRow(title) { RowSymbol(symbol) }.disclosureChevron()
+      ListRow(title).disclosureChevron()
     }
   }
 

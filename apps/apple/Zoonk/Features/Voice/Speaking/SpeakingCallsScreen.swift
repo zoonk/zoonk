@@ -53,7 +53,7 @@ private struct PastCalls: View {
         ListRow(
           call.title, descriptionFacts: [call.character, PlanDate.moment(call.endedAt)]
         ) {
-          RowSymbol("checkmark.circle")
+          EmptyView()
         } trailing: {
           CallStanding(call: call)
         }

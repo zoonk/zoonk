@@ -69,13 +69,9 @@ private struct SpeakingChoices: View {
           }
         }
 
-        if canCall, let mock = calls.mock?.value1, mock != .unrecognized {
+        if canCall, let mock = calls.mock?.value1, let name = speakingMockName(mock.rawValue) {
           call(.speakingMock(goalId: calls.goalId)) {
-            ListRow(
-              mock == .ielts
-                ? Text("IELTS speaking mock", tableName: "Voice")
-                : Text("TOEFL speaking mock", tableName: "Voice")
-            ) { RowSymbol(AppTab.mockExam.systemImage) }
+            ListRow(name) { RowSymbol(AppTab.mockExam.systemImage) }
           }
         }
 
@@ -98,11 +94,6 @@ private struct SpeakingChoices: View {
     return UnitCallName(characterName: character, scenarioTitle: nil).title
   }
 
-  private var situation: String {
-    guard let current else { return "" }
-    return current.situation ?? String(localized: CallPreview.aboutUnit)
-  }
-
   private func cover(limit: HelpLimit?, now: Date) -> StudyCover {
     let art = StudyCover.Art.activity(.conversation)
 
@@ -113,7 +104,11 @@ private struct SpeakingChoices: View {
     }
 
     let line =
-      if let limit, !limit.needsAccount { limit.words(.callTime, now: now).said } else { situation }
+      if let limit, !limit.needsAccount {
+        limit.words(.callTime, now: now).said
+      } else {
+        current?.situation ?? ""
+      }
     return StudyCover(art: art, title: title, line: line)
   }
 

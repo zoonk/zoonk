@@ -260,7 +260,9 @@
     "Help" : {
       "comment" : "[call-hints] Shows phrases to use in the call"
     },
-    "IELTS speaking mock" : {},
+    "IELTS speaking mock" : {
+      "comment" : "A speaking mock's name"
+    },
     "Imagine the scene in a photo and talk about it" : {
       "comment" : "What a speaking exam task asks"
     },
@@ -413,9 +415,6 @@
     "Speak now" : {
       "comment" : "Shown the moment the microphone is on: an instruction to start talking now, not a button."
     },
-    "Speaking" : {
-      "comment" : "Title of an exam’s speaking paper, on the exam page, beside the paper’s name"
-    },
     "Speaking practice needs a subscription" : {},
     "Start" : {
       "comment" : "[start-button] Button that starts a voice call"
@@ -472,7 +471,9 @@
     "This takes about half a minute." : {},
     "This task has no estimate" : {},
     "Tip: %@" : {},
-    "TOEFL speaking mock" : {},
+    "TOEFL speaking mock" : {
+      "comment" : "A speaking mock's name"
+    },
     "Try again" : {
       "comment" : "Calls again\nLoads calls again\nRetries saving a call\nRetries saving the round\nSays the same word again"
     },
@@ -559,9 +560,6 @@
       "comment" : "The speaking task to do on this call"
     },
     "Start call" : {},
-    "What you’ll practice" : {
-      "comment" : "Topics for a call"
-    },
     "A short voice call with an AI character, about this unit." : {},
     "Choose another topic" : {
       "comment" : "Opens the page where the learner says what to talk about in a voice call"
@@ -569,13 +567,16 @@
     "From your lessons" : {
       "comment" : "Title over a list of situations the learner already studied, each a voice call they can start."
     },
-    "Open" : {
-      "comment" : "[open-action] Opens an exam speaking task"
-    },
     "Order breakfast, buy a train ticket…" : {
       "comment" : "Placeholder in the field where a learner types what they want to talk about in a voice call: two everyday examples."
     },
-    "What do you want to talk about?" : {}
+    "What do you want to talk about?" : {},
+    "A short speaking test with an examiner. After it, an estimated band for each criterion." : {
+      "comment" : "What the IELTS speaking mock is"
+    },
+    "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion." : {
+      "comment" : "What the TOEFL speaking mock is"
+    }
   },
   "version" : "1.0"
 }

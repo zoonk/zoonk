@@ -80,7 +80,6 @@ struct ExamList: View {
   @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
-  @State private var openSpeakingTask: String?
   @State private var sheet: ExamSheet?
   /// What a sheet leads to, opened once it's down.
   @State private var afterSheet: AppLink?
@@ -141,8 +140,7 @@ struct ExamList: View {
               }
               map
             case .speaking:
-              ExamSpeakingSection(
-                exam: exam, pinsAction: pinsSpeakingAction, openTask: $openSpeakingTask)
+              ExamSpeakingSection(exam: exam, pinsAction: pinsSpeakingAction)
             case .subjects: ExamSubjectsSection(exam: exam)
             case .about: about
             }
@@ -1043,11 +1041,10 @@ private struct ExamSpeakingSection: View {
 
   let exam: ExamView
   let pinsAction: Bool
-  @Binding var openTask: String?
 
   var body: some View {
     if let paper = exam.speaking {
-      SpeakingPaperSection(paper: paper, goalId: exam.goalId, openTask: $openTask)
+      SpeakingPaperSection(paper: paper, goalId: exam.goalId)
         .id(Self.place)
     } else if let mock = exam.speakingMock {
       SpeakingMockSection(
@@ -1067,21 +1064,10 @@ struct SpeakingMockSection: View {
     Section {
       Label {
         VStack(alignment: .leading, spacing: 4) {
-          mock.name
+          speakingMockName(mock.rawValue)?
             .typeStyle(.body.weight(.semibold))
-          Group {
-            switch mock {
-            case .ielts:
-              Text(
-                "A short speaking test with an examiner. After it, an estimated band for each criterion.",
-                tableName: "Exam", comment: "What the IELTS speaking mock is")
-            case .toefl:
-              Text(
-                "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion.",
-                tableName: "Exam", comment: "What the TOEFL speaking mock is")
-            }
-          }
-          .foregroundStyle(.mutedForeground)
+          speakingMockLine(mock.rawValue)?
+            .foregroundStyle(.mutedForeground)
         }
       } icon: {
         Image(systemName: "mic")
@@ -1108,17 +1094,6 @@ struct SpeakingMockSection: View {
         ExamSpeakingMockAction(goalId: goalId)
           .buttonStyle(.outline)
       }
-    }
-  }
-}
-
-extension ExamView.SpeakingMock {
-  fileprivate var name: Text {
-    switch self {
-    case .ielts:
-      Text("IELTS speaking mock", tableName: "Exam", comment: "A speaking mock's name")
-    case .toefl:
-      Text("TOEFL speaking mock", tableName: "Exam", comment: "A speaking mock's name")
     }
   }
 }

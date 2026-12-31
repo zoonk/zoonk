@@ -3,7 +3,6 @@ import SwiftUI
 /// Main's Speaking exam: the tasks of the goal's speaking paper. A goal without one has Speaking.
 struct SpeakingExamScreen: View {
   @Environment(VoiceServices.self) private var voice
-  @State private var openTask: String?
 
   static let title = LocalizedStringResource(
     "Speaking exam", table: "Voice", comment: "Speaking tasks for this exam")
@@ -26,8 +25,7 @@ struct SpeakingExamScreen: View {
       Section { PageHeader(Self.title) }
 
       if let value = paper.value {
-        SpeakingPaperSection(
-          paper: value, goalId: goalId, title: Text(value.title), openTask: $openTask)
+        SpeakingPaperSection(paper: value, goalId: goalId, title: Text(value.title))
       } else if case .failed = paper.state {
         GoalLoadFailure { await paper.refresh() }
       } else {
