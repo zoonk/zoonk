@@ -12,17 +12,20 @@ export function ReadyCard({
   person,
   readyId,
   says,
+  starts,
 }: {
   company: string;
   person: PracticePerson;
   readyId: string;
   says: string;
+  starts: "annoyed" | "listening";
 }) {
   const who = useWho();
   const add = usePracticeAction();
 
   return (
     <PracticeCard
+      mood={starts}
       open={{
         onClick: () => {
           if (!add.isBusy) {

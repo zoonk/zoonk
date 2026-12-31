@@ -1,5 +1,3 @@
-"use client";
-
 import { type PracticeMood, type PracticePerson } from "@zoonk/core/practice/practice-person";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";

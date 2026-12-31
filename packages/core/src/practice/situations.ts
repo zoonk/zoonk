@@ -76,6 +76,7 @@ const listedSchema = z.object({
   person: practicePersonSchema,
   picture: lessonIconSchema.nullable(),
   says: z.string(),
+  starts: practicePageSchema.shape.starts,
   title: z.string(),
 });
 
@@ -107,12 +108,12 @@ export const listSituations = defineTeamsRead({
     return {
       costs,
       ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map((ready) => {
-        const { opening, person, title } = getReadyPage(ready, languages[0]).page;
+        const { opening, person, starts, title } = getReadyPage(ready, languages[0]).page;
         const picture = pictureOf({ readyId: ready.id });
-        return { id: ready.id, person, picture, says: opening, title };
+        return { id: ready.id, person, picture, says: opening, starts, title };
       }),
       yours: situations.map((situation) => {
-        const { opening, person } = practicePageSchema.parse(situation.page);
+        const { opening, person, starts } = practicePageSchema.parse(situation.page);
 
         return {
           id: situation.id,
@@ -120,6 +121,7 @@ export const listSituations = defineTeamsRead({
           person,
           picture: pictureOf(situation),
           says: opening,
+          starts,
           title: situation.title,
         };
       }),

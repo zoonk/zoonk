@@ -41,9 +41,10 @@ export function MyCards({
 
   return (
     <>
-      {given.map(({ person, says, situationId, workId }) => (
+      {given.map(({ person, says, situationId, starts, workId }) => (
         <PracticeCard
           key={workId}
+          mood={starts}
           open={{ href: getPracticePath({ company, situationId, workId }) }}
           person={person}
           says={says}
@@ -52,9 +53,10 @@ export function MyCards({
           <Tried id={situationId} team={team} />
         </PracticeCard>
       ))}
-      {open.map(({ id, isDone, person, says }) => (
+      {open.map(({ id, isDone, person, says, starts }) => (
         <PracticeCard
           key={id}
+          mood={starts}
           open={{ href: getPracticePath({ company, situationId: id }) }}
           person={person}
           says={says}
@@ -66,9 +68,10 @@ export function MyCards({
       ))}
       {team
         .filter(({ id }) => !mine.has(id))
-        .map(({ id, person, says }) => (
+        .map(({ id, person, says, starts }) => (
           <PracticeCard
             key={id}
+            mood={starts}
             open={{ href: getSituationPagePath({ company, situationId: id }) }}
             person={person}
             says={says}
@@ -98,9 +101,10 @@ export function CompanyCards({
 
   return (
     <>
-      {sorted.map(({ id, isDraft, person, says }) => (
+      {sorted.map(({ id, isDraft, person, says, starts }) => (
         <PracticeCard
           key={id}
+          mood={starts}
           open={{ href: getSituationPagePath({ company, situationId: id }) }}
           person={person}
           says={says}
@@ -118,8 +122,15 @@ export function CompanyCards({
           )}
         </PracticeCard>
       ))}
-      {ready.map(({ id, person, says }) => (
-        <ReadyCard company={company} key={id} person={person} readyId={id} says={says} />
+      {ready.map(({ id, person, says, starts }) => (
+        <ReadyCard
+          company={company}
+          key={id}
+          person={person}
+          readyId={id}
+          says={says}
+          starts={starts}
+        />
       ))}
     </>
   );
@@ -145,9 +156,10 @@ export function OwnCards({
 
   return (
     <>
-      {mine.map(({ person, runId, says }) => (
+      {mine.map(({ person, runId, says, starts }) => (
         <PracticeCard
           key={runId}
+          mood={starts}
           open={{ href: getCompanyPath(company, `/practice/run/${runId}`) }}
           person={person}
           says={says}

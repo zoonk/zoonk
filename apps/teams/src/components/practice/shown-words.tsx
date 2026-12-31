@@ -38,7 +38,7 @@ export function ShownWords({
           <YourWords
             className={cn(
               onPick && "max-w-full",
-              isPicked && "ring-success ring-offset-background ring-2 ring-offset-2",
+              isPicked && "ring-foreground ring-offset-background ring-2 ring-offset-2",
             )}
           >
             {words || "…"}

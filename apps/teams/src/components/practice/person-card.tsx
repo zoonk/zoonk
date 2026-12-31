@@ -8,7 +8,15 @@ import { getFirstName } from "@zoonk/utils/first-name";
 const FACE = 168;
 
 /** The head of a practice's page: who it is, what they say first and who they are to whoever answers. */
-export function PersonCard({ person, says }: { person: PracticePerson; says: string }) {
+export function PersonCard({
+  person,
+  says,
+  starts,
+}: {
+  person: PracticePerson;
+  says: string;
+  starts: "annoyed" | "listening";
+}) {
   const ground = getGround("conversation");
 
   return (
@@ -20,7 +28,7 @@ export function PersonCard({ person, says }: { person: PracticePerson; says: str
       style={{ flex: "1 1 19rem", maxWidth: "min(100%, 26rem)" }}
     >
       <PracticeBubble className="text-base">{says}</PracticeBubble>
-      <PracticeFace person={person} size={FACE} />
+      <PracticeFace mood={starts} person={person} size={FACE} />
       <div className="flex flex-col gap-1">
         <PageTitle>{getFirstName(person.name)}</PageTitle>
         <p className="text-muted-foreground text-sm first-letter:uppercase">{person.relation}</p>

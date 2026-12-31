@@ -55,7 +55,7 @@ export function SituationPage() {
       title={title}
     >
       <PersonColumns>
-        <PersonCard person={{ ...DIANE, relation: t("a customer") }} says={says} />
+        <PersonCard person={{ ...DIANE, relation: t("a customer") }} says={says} starts="annoyed" />
         <PersonFacts>
           <WhoTried
             company={ADDRESS}

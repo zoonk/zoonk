@@ -28,7 +28,7 @@ const daySchema = z.iso.date();
 
 /** For a person's eyes: to an AI it's two long addresses in each row. */
 const NO_PICTURE = { picture: true } as const;
-const NO_FACE = { ...NO_PICTURE, person: true, says: true } as const;
+const NO_FACE = { ...NO_PICTURE, person: true, says: true, starts: true } as const;
 
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",

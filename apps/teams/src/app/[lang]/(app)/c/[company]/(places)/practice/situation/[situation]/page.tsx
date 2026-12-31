@@ -47,7 +47,7 @@ async function Situation({ params, searchParams }: Props) {
   const people = practiced.status === "ready" ? practiced.data : null;
 
   const shown = situation
-    ? { person: situation.page.person, says: situation.page.opening }
+    ? { person: situation.page.person, says: situation.page.opening, starts: situation.page.starts }
     : people;
 
   if (!shown) {

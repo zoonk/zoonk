@@ -19,11 +19,15 @@ import { countTimes, pickNextScene } from "./next-scene";
 import { runPageSchema, runResultSchema } from "./practice-run";
 import { READY_SITUATIONS } from "./ready/ready-situations";
 
-/** Who it's with and the first thing they say, which is all a card needs. */
-const metSchema = z.object({ person: practicePersonSchema, says: z.string() });
+/** Who it's with, how they arrive and the first thing they say, which is all a card needs. */
+const metSchema = z.object({
+  person: practicePersonSchema,
+  says: z.string(),
+  starts: practicePageSchema.shape.starts,
+});
 
-function toMet({ opening, person }: Pick<PracticeScene, "opening" | "person">) {
-  return { person, says: opening };
+function toMet({ opening, person, starts }: Pick<PracticeScene, "opening" | "person" | "starts">) {
+  return { person, says: opening, starts };
 }
 
 export async function readReadySituations(client: OwnDb) {
@@ -192,7 +196,6 @@ export const seeSituation = defineOwnRead({
       course,
       offer: scene.offer,
       ...toMet(scene),
-      starts: scene.starts,
       story: ready?.openingTells ? null : scene.story,
       title: scene.title,
       withColleague: page.person,

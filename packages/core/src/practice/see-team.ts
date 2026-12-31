@@ -27,6 +27,7 @@ export const seeTeamPractice = defineTeamsRead({
         id: uuidSchema(),
         person: practicePersonSchema,
         says: z.string(),
+        starts: practicePageSchema.shape.starts,
         title: z.string(),
       }),
     ),
@@ -89,8 +90,8 @@ export const seeTeamPractice = defineTeamsRead({
           return [];
         }
 
-        const { opening, person } = practicePageSchema.parse(situation.page);
-        return [{ done, given: people, id, person, says: opening, title: situation.title }];
+        const { opening, person, starts } = practicePageSchema.parse(situation.page);
+        return [{ done, given: people, id, person, says: opening, starts, title: situation.title }];
       }),
       today,
     };
@@ -113,6 +114,7 @@ export const seeWhoPracticed = defineTeamsRead({
     people: z.array(shownPersonSchema.extend({ isDone: z.boolean() })),
     person: practicePersonSchema,
     says: z.string(),
+    starts: practicePageSchema.shape.starts,
     title: z.string(),
     today: z.date(),
   }),
@@ -136,7 +138,7 @@ export const seeWhoPracticed = defineTeamsRead({
     const isShown = given <= MOST_FACES;
     const byPerson = Map.groupBy(isShown ? rounds : [], ({ personId }) => personId);
     const lookOf = await db.findLooks([...byPerson.keys()]);
-    const { opening, person } = practicePageSchema.parse(situation.page);
+    const { opening, person, starts } = practicePageSchema.parse(situation.page);
 
     return {
       done,
@@ -154,6 +156,7 @@ export const seeWhoPracticed = defineTeamsRead({
         ),
       person,
       says: opening,
+      starts,
       title: situation.title,
       today,
     };

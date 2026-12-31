@@ -57,7 +57,7 @@ function useFromWords({ dueOn, givenBy }: Pick<Given, "dueOn" | "givenBy">, toda
 /** The first practice somebody was given: who waits for an answer, large, and the way in. */
 export function GivenCover({
   company,
-  given: { dueOn, givenBy, person, says, situationId, workId },
+  given: { dueOn, givenBy, person, says, situationId, starts, workId },
   today,
 }: {
   company: string;
@@ -80,7 +80,7 @@ export function GivenCover({
           )
         }
         subject={{
-          drawing: <PracticeFace person={person} size={FACE} />,
+          drawing: <PracticeFace mood={starts} person={person} size={FACE} />,
           ground: "conversation",
           kind: "drawing",
         }}
