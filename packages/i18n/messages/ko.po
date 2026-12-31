@@ -664,10 +664,6 @@ msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
 msgstr "{count, plural, other {쉬운 문제 #개를 틀렸어요. 먼저 복습해 보세요.}}"
 
-msgctxt "9kPajz"
-msgid "Create your free account to continue."
-msgstr "계속 이용하려면 무료 계정을 만드세요."
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -1528,6 +1524,11 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "모의고사 선택하기"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "RCWm71"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr "전체 단계에서 하나를 일시 중지하거나, 한 번에 더 많이 공부하려면 구독해 주세요."
+
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1685,10 +1686,6 @@ msgstr "Google로 계속하려면 사용법 유도를 끄세요."
 msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "삭제하고 있어요…"
-
-msgctxt "UDVKIY"
-msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
-msgstr "현재 요금제에서는 오늘 새 목표를 더 보낼 수 없어요. 내일 다시 시도해 보세요."
 
 #. VoiceOver in Explain: what the wrong step of a worked answer should say
 msgctxt "UE6nkS"
@@ -2323,10 +2320,6 @@ msgctxt "cyNpWq"
 msgid "The microphone is off"
 msgstr "마이크가 꺼져 있어요"
 
-msgctxt "czosRf"
-msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
-msgstr "계정이 없으면 하루에 새 목표를 몇 개만 보낼 수 있어요. 계속하려면 무료 계정을 만드세요."
-
 #. Tab of lesson maps, with how many open
 msgctxt "d9Om3I"
 msgid "Lesson maps {arg1}"
@@ -2919,10 +2912,6 @@ msgstr "이 답변을 바탕으로 계획의 속도를 조절할게요."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "이메일 주소와 메시지를 확인하고 다시 시도해 보세요."
-
-msgctxt "r5Pjhu"
-msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
-msgstr "현재 요금제에서는 오늘 새 목표를 더 시작할 수 없어요. 내일 다시 시도해 보세요."
 
 msgctxt "rEABtu"
 msgid "Go to today’s essay"

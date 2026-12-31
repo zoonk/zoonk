@@ -664,10 +664,6 @@ msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
 msgstr "{count, plural, one {Hai sbagliato # domanda facile. Ripassala per prima.} other {Hai sbagliato # domande facili. Ripassale per prime.}}"
 
-msgctxt "9kPajz"
-msgid "Create your free account to continue."
-msgstr "Crea il tuo account gratuito per continuare."
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -1528,6 +1524,11 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Scegli una simulazione d’esame"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "RCWm71"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr "Metti in pausa un piano in Tutte le fasi o passa a una formula per studiare più cose insieme."
+
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1685,10 +1686,6 @@ msgstr "Disattiva Accesso Guidato per continuare con Google."
 msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "Rimozione…"
-
-msgctxt "UDVKIY"
-msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
-msgstr "Hai raggiunto il limite di nuovi obiettivi che puoi inviare oggi con la tua formula. Riprova domani."
 
 #. VoiceOver in Explain: what the wrong step of a worked answer should say
 msgctxt "UE6nkS"
@@ -2323,10 +2320,6 @@ msgctxt "cyNpWq"
 msgid "The microphone is off"
 msgstr "Il microfono è disattivato"
 
-msgctxt "czosRf"
-msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
-msgstr "Senza un account puoi inviare pochi nuovi obiettivi al giorno. Crea un account gratuito per continuare."
-
 #. Tab of lesson maps, with how many open
 msgctxt "d9Om3I"
 msgid "Lesson maps {arg1}"
@@ -2919,10 +2912,6 @@ msgstr "Questo mi aiuta a stabilire il ritmo del tuo piano."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "Controlla l’indirizzo email e il messaggio, poi riprova."
-
-msgctxt "r5Pjhu"
-msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
-msgstr "Hai raggiunto il limite di nuovi obiettivi che puoi iniziare oggi con la tua formula. Riprova domani."
 
 msgctxt "rEABtu"
 msgid "Go to today’s essay"

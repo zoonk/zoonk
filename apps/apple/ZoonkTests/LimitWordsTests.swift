@@ -31,13 +31,13 @@ final class LimitWordsTests: XCTestCase {
     // 02:30 UTC on the 14th is still the 13th in São Paulo.
     XCTAssertEqual(
       lessons(Date(timeIntervalSince1970: 1_794_623_400)),
-      [title, "More later today, or subscribe to keep going."])
+      [title, "More later today."])
     XCTAssertEqual(
       lessons(Date(timeIntervalSince1970: 1_794_627_000)),
-      [title, "More tomorrow, or subscribe to keep going."])
+      [title, "More tomorrow."])
     XCTAssertEqual(
       lessons(Date(timeIntervalSince1970: 1_795_339_800)),
-      [title, "More on November 22, or subscribe to keep going."])
+      [title, "More on November 22."])
     XCTAssertEqual(lessons(nil), [title])
   }
 
@@ -53,13 +53,13 @@ final class LimitWordsTests: XCTestCase {
 
     XCTAssertEqual(
       lessons(noon, now: lateNight),
-      ["You’ve used your free lessons", "More tomorrow, or subscribe to keep going."])
+      ["You’ve used your free lessons", "More tomorrow."])
 
     let midnight = try XCTUnwrap(wake(lateNight))
     XCTAssertEqual(midnight, calendar.startOfDay(for: noon))
     XCTAssertEqual(
       lessons(noon, now: midnight),
-      ["You’ve used your free lessons", "More later today, or subscribe to keep going."])
+      ["You’ve used your free lessons", "More later today."])
 
     let opening = try XCTUnwrap(wake(midnight))
     XCTAssertEqual(opening, noon)

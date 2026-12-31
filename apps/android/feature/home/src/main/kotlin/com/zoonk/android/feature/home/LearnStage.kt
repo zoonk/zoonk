@@ -65,7 +65,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.WholeWordsText
-import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
@@ -216,12 +215,11 @@ private fun StopCover(
     val shown =
         when {
             limit != null -> {
-                val words = limitWords(limit, LimitSubject.Lessons)
                 val line =
                     if (limit.needsAccount) {
                         stringResource(R.string.limit_lessons_guest_line)
                     } else {
-                        gateSentence(words.title.orEmpty(), if (words.opened) null else comesBackLine(limit, mentionSubscription = false))
+                        gateSentence(limitWords(limit, LimitSubject.Lessons))
                     }
                 cover.copy(line = line)
             }

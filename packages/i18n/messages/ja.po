@@ -664,10 +664,6 @@ msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
 msgstr "{count, plural, other {やさしい問題を#問間違えました。まずはその問題から復習しましょう。}}"
 
-msgctxt "9kPajz"
-msgid "Create your free account to continue."
-msgstr "続けるには、無料アカウントを作成してください。"
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -1528,6 +1524,11 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "模試を選ぶ"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "RCWm71"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr "「すべてのフェーズ」で1つを一時停止するか、サブスクリプションに登録して同時にもっと学習しましょう。"
+
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1685,10 +1686,6 @@ msgstr "Googleで続けるには、アクセスガイドをオフにしてくだ
 msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "削除しています…"
-
-msgctxt "UDVKIY"
-msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
-msgstr "今日送信した新しい目標の数が、ご利用のプランの上限に達しました。明日もう一度試してください。"
 
 #. VoiceOver in Explain: what the wrong step of a worked answer should say
 msgctxt "UE6nkS"
@@ -2323,10 +2320,6 @@ msgctxt "cyNpWq"
 msgid "The microphone is off"
 msgstr "マイクがオフになっています"
 
-msgctxt "czosRf"
-msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
-msgstr "アカウントなしで送信できる新しい目標は1日に数件です。続けるには、無料アカウントを作成してください。"
-
 #. Tab of lesson maps, with how many open
 msgctxt "d9Om3I"
 msgid "Lesson maps {arg1}"
@@ -2919,10 +2912,6 @@ msgstr "これをもとに学習計画のペースを決めます。"
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "メールアドレスとメッセージを確認して、もう一度お試しください。"
-
-msgctxt "r5Pjhu"
-msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
-msgstr "今日始めた新しい目標の数が、ご利用のプランの上限に達しました。明日もう一度試してください。"
 
 msgctxt "rEABtu"
 msgid "Go to today’s essay"

@@ -664,10 +664,6 @@ msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
 msgstr "{count, plural, one {# kolay soruyu yanlış cevapladın. Önce bu soruya tekrar bak.} other {# kolay soruyu yanlış cevapladın. Önce bu sorulara tekrar bak.}}"
 
-msgctxt "9kPajz"
-msgid "Create your free account to continue."
-msgstr "Devam etmek için ücretsiz bir hesap oluştur."
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -1528,6 +1524,11 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Deneme sınavı seç"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "RCWm71"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr "Tüm aşamalar'da bir planı duraklat veya aynı anda daha fazla çalışmak için abone ol."
+
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1685,10 +1686,6 @@ msgstr "Google ile devam etmek için Denetimli Erişim’i kapat."
 msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "Kaldırılıyor…"
-
-msgctxt "UDVKIY"
-msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
-msgstr "Paketinin günlük yeni hedef gönderme sınırına ulaştın. Yarın tekrar dene."
 
 #. VoiceOver in Explain: what the wrong step of a worked answer should say
 msgctxt "UE6nkS"
@@ -2323,10 +2320,6 @@ msgctxt "cyNpWq"
 msgid "The microphone is off"
 msgstr "Mikrofon kapalı"
 
-msgctxt "czosRf"
-msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
-msgstr "Hesap oluşturmadan günde birkaç yeni hedef gönderebilirsin. Devam etmek için ücretsiz hesap oluştur."
-
 #. Tab of lesson maps, with how many open
 msgctxt "d9Om3I"
 msgid "Lesson maps {arg1}"
@@ -2919,10 +2912,6 @@ msgstr "Bu, planının temposunu nasıl ayarlayacağımı gösterir."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "E-posta adresini ve mesajını kontrol edip tekrar dene."
-
-msgctxt "r5Pjhu"
-msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
-msgstr "Paketinin günlük yeni hedef başlatma sınırına ulaştın. Yarın tekrar dene."
 
 msgctxt "rEABtu"
 msgid "Go to today’s essay"

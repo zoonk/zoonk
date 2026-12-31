@@ -292,7 +292,7 @@ private struct MockChooser: View {
     }
 
     if case .refused(let limit) = status {
-      return BarNote(limit.sentence(), tone: .status)
+      return BarNote(limit.words().said, tone: .status)
     }
 
     if let pickedOption, let returnsOn = gradingReturns(pickedOption) {

@@ -1,13 +1,12 @@
 "use client";
 
-import { useComesBackLine, useLimitSentence } from "../_components/comes-back-words";
+import { useLimitSentence } from "../_components/comes-back-words";
 import { type LessonLimit, useLessonLimitWords } from "../_components/help-limit-notice";
 
-/** What holds a lesson as one line, beside a button that already says Subscribe. */
+/** What holds a lesson as one line, over the buttons that are its way on. */
 export function useHeldLessonLine(limit: LessonLimit): { hidden: boolean; text: string } {
   const sentence = useLimitSentence();
-  const { opened, provisional, title } = useLessonLimitWords(limit);
-  const { line } = useComesBackLine(limit, false);
+  const words = useLessonLimitWords(limit);
 
-  return { hidden: provisional === true, text: sentence(opened ? { title } : { line, title }) };
+  return { hidden: words.provisional === true, text: sentence(words) };
 }

@@ -195,7 +195,7 @@ msgctxt "limits.d8xWY_"
 msgid "You can try again now."
 msgstr "이제 다시 시도해 보세요."
 
-#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
+#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.mEm9UA"
 msgid "{title}. {line}"
@@ -219,21 +219,21 @@ msgstr "지금 이 마인드맵을 만들 수 있어요"
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
-msgctxt "_n0Tyw"
-msgid "You’ll have enough on {date}, or subscribe to create it now."
-msgstr "{date}에는 레슨 이용 횟수가 충분해져요. 지금 만들려면 구독하세요."
+msgctxt "DSB5sL"
+msgid "You’ll have enough on {date}."
+msgstr "{date}에는 레슨이 충분해져요."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "nPsVn3"
-msgid "You’ll have enough later today, or subscribe to create it now."
-msgstr "오늘 늦게면 레슨 이용 횟수가 충분해져요. 지금 만들려면 구독하세요."
+msgctxt "7t5N-I"
+msgid "You’ll have enough later today."
+msgstr "오늘 중으로 레슨이 충분해져요."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "hC3dwO"
-msgid "You’ll have enough tomorrow, or subscribe to create it now."
-msgstr "내일이면 레슨 이용 횟수가 충분해져요. 지금 만들려면 구독하세요."
+msgctxt "cNPpEJ"
+msgid "You’ll have enough tomorrow."
+msgstr "내일이면 레슨이 충분해져요."
 
 #: src/_components/comes-back-words.ts
 msgctxt "eFx_I9"
@@ -7177,12 +7177,6 @@ msgctxt "6KX751"
 msgid "You’ve made all the maps you can without an account."
 msgstr "계정 없이 만들 수 있는 마인드맵을 모두 만들었어요."
 
-#. Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.
-#: src/mind-maps/own-map-stops.tsx
-msgctxt "kTQa58"
-msgid "You’ve used your mind maps. Subscribe to make this one now."
-msgstr "마인드맵 이용 횟수를 모두 썼어요. 지금 이 마인드맵을 만들려면 구독해 주세요."
-
 #: src/mind-maps/own-mind-map-screen.tsx
 #: src/mind-maps/own-mind-maps-list.tsx
 msgctxt "y7-AgT"
@@ -9228,11 +9222,6 @@ msgstr "오늘은 새 목표를 더 시작할 수 없어요"
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "시작할 수 있는 새 목표를 다 시작했어요"
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.EyYg-R"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "전체 단계에서 하나를 일시 중지하거나, 한 번에 더 많이 공부하려면 구독해 주세요."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.vgEt1I"
