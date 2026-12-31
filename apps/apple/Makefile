@@ -13,8 +13,9 @@ XCODEBUILD_ARGUMENTS ?=
 # runner. The path lands in each link command, so a build restored from another runner would link
 # every package again. Nothing here compiles Metal, so CI builds with Xcode's own toolchain alone.
 CI_TOOLCHAIN := $(if $(CI),TOOLCHAINS=com.apple.dt.toolchain.XcodeDefault)
-XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) $(CI_TOOLCHAIN) -project "$(PROJECT)"
-XCODEBUILD = ZOONK_API_CLIENT_READY=1 $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data DerivedData/Make --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
+BUILD_FOLDER := DerivedData/Make
+XCODEBUILD_COMMAND = xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath $(BUILD_FOLDER) $(XCODEBUILD_ARGUMENTS) $(CI_TOOLCHAIN) -project "$(PROJECT)"
+XCODEBUILD = ZOONK_API_CLIENT_READY=1 $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data $(BUILD_FOLDER) --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
 # A Swift warning in our targets fails these builds, the ones checks and CI run, as a Kotlin warning
 # fails Android's. The project, ZoonkAPI's and ZoonkCore's manifests read this switch, so other Swift packages,
 # which Xcode builds with their warnings suppressed, keep building; Xcode's own build and
@@ -29,7 +30,7 @@ BUILD_FLAGS = -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNIN
 UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
 MAC_TEST_LIMITS = $(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)"
 
-.PHONY: build build-ios store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios simulator-app store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -38,6 +39,10 @@ api-client:
 
 build-ios: api-client
 	$(XCODEBUILD) -scheme "$(APP_SCHEME)" $(BUILD_FLAGS) -destination "generic/platform=iOS" build
+
+# The app `pnpm iphone` opens, built for a simulator you install it on yourself. Prints where it is.
+simulator-app:
+	@node scripts/simulator-build.mts
 
 # The app as the stores get it, except its version and its signature. Main compiles it after each merge (apple.yml), so
 # a release only packages it.
@@ -70,8 +75,17 @@ test: ONLY_TESTING ?= ZoonkTests
 test: TEST_LIMITS := $(UNIT_TEST_LIMITS)
 ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
+# `pnpm iphone` opens the app these test, so locally both build it into one folder with the same settings: one that
+# differs, such as the signature or warnings as errors, makes each command compile the app again and store it twice.
+# The test targets always fail on a warning, and so does the app in `make check` and CI. The app needs no debug-symbol
+# file beside the objects it was linked from.
+test ui-test: BUILD_FOLDER := DerivedData/Simulator
+ifndef CI
+test ui-test: ZOONK_WARNINGS_AS_ERRORS :=
+test ui-test: WARNINGS_AS_ERRORS :=
+endif
 test ui-test: api-client
-	node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+	node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
 
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
