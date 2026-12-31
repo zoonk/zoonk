@@ -520,7 +520,7 @@
             "covers": ["EF06LP03", "EF67LP06", "EF67LP38", "EF89LP37"],
             "text": "Reconhecer o efeito de sentido decorrente da escolha de uma determinada palavra ou expressão.",
             "name": "Efeito da escolha das palavras",
-            "picture": "color swatch"
+            "picture": "paint palette"
           },
           {
             "code": "D19",
@@ -996,7 +996,7 @@
             "covers": ["EF67LP06", "EM13LP06"],
             "text": "Reconhecer o efeito de sentido decorrente da escolha de uma determinada palavra ou expressão.",
             "name": "Efeito da escolha das palavras",
-            "picture": "color swatch"
+            "picture": "paint palette"
           },
           {
             "code": "D19",

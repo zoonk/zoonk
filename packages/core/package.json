@@ -1812,6 +1812,7 @@
     "stripe:company-price": "tsx scripts/stripe-company-price.ts",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
     "curricula:bncc": "tsx scripts/build-bncc.ts",
+    "curricula:names": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local --import ../../scripts/dev/register-core-imports.mts scripts/name-curricula.ts",
     "schools:official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/load-official-schools.ts",
     "schools:read-official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/read-official-schools.ts",
     "schools:clean-backup": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local --import ../../scripts/dev/register-core-imports.mts scripts/clean-restored-backup.ts",

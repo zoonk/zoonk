@@ -42,12 +42,14 @@ export const checkNameTopics: TaskCodeChecks<NameTopicsExpected> = ({ output, te
       .map(({ length, value }) => `${length} topics wear the same ${value}.`),
     Object.entries(avoid).flatMap(([index, wrong]) => {
       const picture = pictures[Number(index)];
+
       return picture && wrong.includes(picture)
         ? [`"${names[Number(index)]}" wears a ${picture}.`]
         : [];
     }),
     Object.entries(keep).flatMap(([index, words]) => {
       const name = normalizeString(names[Number(index)] ?? "");
+
       return words.some((word) => name.includes(normalizeString(word)))
         ? []
         : [`"${names[Number(index)]}" lost what tells it apart (${words.join(" or ")}).`];

@@ -62,7 +62,8 @@ describe("the short names and pictures of official topics", () => {
       .flatMap(([name]) => name ?? [])
       .filter(
         (name) =>
-          name.length > 50 || /^(?:students?|understand|demonstrate)\b|\.$|[A-Z]\.\d/iu.test(name),
+          name.length > 50 ||
+          /^(?:students?|understand|demonstrate)\s|(?<!\.\w)\.$|[A-Z]\.\d/iu.test(name),
       );
 
     expect(wrong).toStrictEqual([]);

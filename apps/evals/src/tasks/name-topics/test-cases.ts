@@ -67,7 +67,7 @@ export const TEST_CASES: TestCase<NameTopicsExpected, NameTopicsParams>[] = [
           grades: "4",
           heading: "Represent and interpret data.",
           subject: "math",
-          text: "Make a line plot to display a data set of measurements in fractions of a unit ($\\frac{1}{2}$, $\\frac{1}{4}$, $\\frac{1}{8}$). Solve problems involving addition and subtraction of fractions by using information presented in line plots. *For example, from a line plot find and interpret the difference in length between the longest and shortest specimens in an insect collection.*",
+          text: String.raw`Make a line plot to display a data set of measurements in fractions of a unit ($\frac{1}{2}$, $\frac{1}{4}$, $\frac{1}{8}$). Solve problems involving addition and subtraction of fractions by using information presented in line plots. *For example, from a line plot find and interpret the difference in length between the longest and shortest specimens in an insect collection.*`,
         },
         {
           grades: "4",
@@ -126,7 +126,7 @@ export const TEST_CASES: TestCase<NameTopicsExpected, NameTopicsParams>[] = [
           grades: "4",
           heading: "Extend understanding of fraction equivalence and ordering.",
           subject: "math",
-          text: "Explain why a fraction $\\frac{a}{b}$ is equivalent to a fraction $\\frac{(n \\times a)}{(n \\times b)}$ by using visual fraction models, with attention to how the number and size of the parts differ even though the two fractions themselves are the same size. Use this principle to recognize and generate equivalent fractions.",
+          text: String.raw`Explain why a fraction $\frac{a}{b}$ is equivalent to a fraction $\frac{(n \times a)}{(n \times b)}$ by using visual fraction models, with attention to how the number and size of the parts differ even though the two fractions themselves are the same size. Use this principle to recognize and generate equivalent fractions.`,
         },
       ],
     },

@@ -71,11 +71,12 @@ describe("naming the topics a school brought", () => {
     const batches = await take();
 
     expect(batches).toHaveLength(1);
+
     await Promise.all(batches.map((batch) => nameOwnTopics(batch)));
     // A step that runs again finds nothing left to pay for.
     await Promise.all(batches.map((batch) => nameOwnTopics(batch)));
 
-    expect(vi.mocked(nameTopics).mock.calls).toHaveLength(1);
+    expect(vi.mocked(nameTopics)).toHaveBeenCalledOnce();
 
     expect(vi.mocked(nameTopics).mock.calls[0]?.[0].topics).toStrictEqual([
       { grades: "6", heading: "The sea", subject: "math", text: TIDES },
