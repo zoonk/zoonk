@@ -210,10 +210,8 @@ struct TutorAskControl: View {
       Label {
         title
       } icon: {
-        let buddy = summary.summary.value?.buddy ?? BuddyLook()
-        BuddyFace(
-          kind: buddy.kind, glasses: buddy.glasses,
-          cue: offers ? ActCue(id: 1, act: .glance) : nil)
+        // The buddy's face with no name beside it reads as a picture of somebody, not as a way to ask.
+        Image(systemName: offers ? "questionmark.bubble.fill" : "questionmark.bubble")
       }
     }
     .accessibilityLabel(spoken ?? title)
@@ -222,39 +220,13 @@ struct TutorAskControl: View {
 }
 
 extension View {
-  /// The ask-the-buddy button after a task's main action: main's 44pt outline square with the
-  /// buddy's face, as tall as the action beside it, at every size. A face alone reads as a picture of
-  /// somebody, so a question's bubble on its corner says what a press does; it fills when `offers`.
-  func tutorAskIcon(offers: Bool = false) -> some View {
+  /// The ask-the-buddy button after a task's main action: main's 44pt outline square, as tall as the
+  /// action beside it, at every size.
+  func tutorAskIcon() -> some View {
     labelStyle(.iconOnly)
       .buttonStyle(.outline.icon)
       .controlSize(.large)
-      .overlay(alignment: .topTrailing) {
-        TutorAskMark(isFilled: offers)
-          .offset(x: 8, y: -8)
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
       .barAsk()
-  }
-}
-
-private struct TutorAskMark: View {
-  let isFilled: Bool
-
-  var body: some View {
-    Image(systemName: "questionmark.bubble.fill")
-      .symbolRenderingMode(.palette)
-      .foregroundStyle(
-        isFilled ? Color(.background) : Color(.mutedForeground),
-        isFilled ? Color(.foreground) : Color(.background)
-      )
-      .overlay {
-        if !isFilled {
-          Image(systemName: "questionmark.bubble").foregroundStyle(.mutedForeground)
-        }
-      }
-      .font(.system(size: 17, weight: .medium))
   }
 }
 

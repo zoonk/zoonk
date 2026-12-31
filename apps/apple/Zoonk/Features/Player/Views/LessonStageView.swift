@@ -598,7 +598,7 @@ struct LessonAskButton: View {
           store.ask()
         }
       }
-      .tutorAskIcon(offers: offers)
+      .tutorAskIcon()
     }
   }
 }

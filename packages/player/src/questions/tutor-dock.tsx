@@ -17,7 +17,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
-import { AskTutorMark } from "./ask-tutor-face";
+import { AskTutorIcon } from "./ask-tutor-face";
 import { QuestionComposer } from "./lesson-question-composer";
 import { isAboutCheckedAnswer } from "./lesson-question-context";
 import { LessonQuestionNavigationContext } from "./lesson-question-navigation";
@@ -259,7 +259,7 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
 
 /**
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
- * buddy's face alone, leaving the row's room to the main action.
+ * icon alone, leaving the row's room to the main action.
  */
 export function TutorAskButton({
   offers = false,
@@ -303,7 +303,7 @@ export function TutorAskButton({
           onClick={open}
           render={
             <Button
-              className="question-ask with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+              className="question-ask with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
               data-slot="question-ask"
               size="lg"
               type="button"
@@ -311,7 +311,7 @@ export function TutorAskButton({
             />
           }
         >
-          <AskTutorMark identity={buddy.identity} offers={isOffering} />
+          <AskTutorIcon offers={isOffering} />
           <span className="max-lg:hidden">{t("Ask")}</span>
           <span className="sr-only lg:hidden">{ask}</span>
         </TooltipTrigger>

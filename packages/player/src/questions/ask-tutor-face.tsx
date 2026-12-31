@@ -1,53 +1,47 @@
-import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MessageCircleQuestionMarkIcon } from "lucide-react";
 
-const OFFER = { act: "glance" } as const;
-
-const FACE_CLASS = "flex size-[min(1.5rem,36px)] items-center justify-center *:size-full!";
-
-export function AskTutorFace({ identity }: { identity: TutorIdentity }) {
+export function AskTutorFace({
+  className,
+  identity,
+}: {
+  className?: string;
+  identity: TutorIdentity;
+}) {
   return (
-    <span aria-hidden="true" className={FACE_CLASS}>
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-[min(1.5rem,36px)] items-center justify-center *:size-full!",
+        className,
+      )}
+    >
       {identity.avatar}
     </span>
   );
 }
 
 /**
- * The buddy on a button that opens it: its face alone reads as a picture of somebody, so a question's
- * bubble on the button's corner says what a press does wherever the button has no words. With
- * `offers` the learner looks stuck: the bubble fills and the buddy glances once. The button is its
- * containing block.
+ * The icon of a button that opens the buddy, wherever the button doesn't show its name: the buddy's
+ * face there reads as a picture of somebody, not as a way to ask. With `offers` the learner looks
+ * stuck, and the bubble fills.
  */
-export function AskTutorMark({
-  identity,
+export function AskTutorIcon({
+  className,
   offers = false,
 }: {
-  identity: TutorIdentity;
+  className?: string;
   offers?: boolean;
 }) {
   return (
-    <>
-      {offers && identity.buddy ? (
-        <span aria-hidden="true" className={FACE_CLASS}>
-          <BuddyArt buddy={identity.buddy} reaction={OFFER} view="face" />
-        </span>
-      ) : (
-        <AskTutorFace identity={identity} />
+    <MessageCircleQuestionMarkIcon
+      aria-hidden="true"
+      className={cn(
+        "size-6!",
+        offers && "fill-foreground [&>path:not(:first-child)]:stroke-background",
+        className,
       )}
-      <MessageCircleQuestionMarkIcon
-        aria-hidden="true"
-        className={cn(
-          "absolute -inset-e-2 -top-2 size-5!",
-          offers
-            ? "fill-foreground stroke-background"
-            : "fill-background stroke-muted-foreground lg:hidden",
-        )}
-        data-offers={offers ? "" : undefined}
-        data-slot="question-ask-mark"
-      />
-    </>
+    />
   );
 }
