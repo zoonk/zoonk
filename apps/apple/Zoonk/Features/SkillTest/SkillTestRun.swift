@@ -159,7 +159,7 @@ struct SkillTestRun: View {
 
   @ViewBuilder private var content: some View {
     if let result = test.result?.value1 {
-      SkillTestEnd(test: test, result: result)
+      SkillTestEnd(test: test, result: result).lonePage()
     } else if checking {
       VStack(alignment: .leading, spacing: 24) {
         Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
@@ -312,7 +312,7 @@ struct SkillTestRun: View {
             ].compactMap(\.self))
         }
       }.typeStyle(.data).foregroundStyle(.mutedForeground)
-    }.taskColumn().bottomBar {
+    }.taskColumn().bottomBar(inTaskColumn: true) {
       retry
       PracticeMainButton(
         title: LocalizedStringResource(

@@ -2,11 +2,15 @@ import SwiftUI
 
 extension View {
   /// In a sheet (`zoonkSheet()`) the bar is the sheet's footer: on a phone its buttons stack with
-  /// the main one on top (`BarLines`).
+  /// the main one on top (`BarLines`). `inTaskColumn`: under a page of `taskWidth()`, a wide bar's
+  /// buttons end where the page does, as a question's do, rather than at the window's corner.
   func bottomBar<Actions: View>(
-    note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
+    note: BarNote? = nil, band: BarBand? = nil, inTaskColumn: Bool = false,
+    @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(BottomBarPlacement(shownNote: note, band: band, actions: actions()))
+    modifier(
+      BottomBarPlacement(
+        shownNote: note, band: band, inTaskColumn: inTaskColumn, actions: actions()))
   }
 }
 
@@ -182,6 +186,7 @@ private struct BandArrival: ViewModifier {
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let shownNote: BarNote?
   let band: BarBand?
+  let inTaskColumn: Bool
   let actions: Actions
 
   @Environment(\.isInSheet) private var isInSheet
@@ -193,6 +198,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   @State private var paneHasMoreBelow = false
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
+
+  private var spansWideBar: Bool { isWide && !inTaskColumn }
 
   private var note: BarNote? { keepsOnlyMain && band == nil ? nil : shownNote }
 
@@ -208,7 +215,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   func body(content: Content) -> some View {
     content
       .barNote(note, inBar: noteIsInBar, hairline: hasHairline) {
-        $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask, spansWideBar: isWide)
+        $0.barNoteLines(isWide: isWide).barColumn(
+          column, isTask: isTask, spansWideBar: spansWideBar)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
       .bottomSafeAreaBar {
@@ -218,7 +226,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
             VStack(spacing: 0) {
               if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)
-                  .barColumn(column, isTask: isTask, spansWideBar: isWide)
+                  .barColumn(column, isTask: isTask, spansWideBar: spansWideBar)
                   .cappedBarNote()
                   .barNoteBackdrop(overVerdict: band != nil, hairline: hasHairline)
                   .background {
@@ -263,7 +271,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .environment(\.mainActionFillsRow, !isWide)
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
-      .barColumn(column, isTask: isTask, spansWideBar: isWide)
+      .barColumn(column, isTask: isTask, spansWideBar: spansWideBar)
       .padding(.top, pageMargin)
       .barFootRoom()
     }

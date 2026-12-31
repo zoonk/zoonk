@@ -199,7 +199,7 @@ struct PersonSkillScreen: View {
               comment: "Where someone used a skill."))
         }
       }
-    }.lonePage().bottomBar { LearnThis(goal: goal, closes: asSheet) }
+    }.bottomBar { LearnThis(goal: goal, closes: asSheet) }.lonePage()
   }
 }
 

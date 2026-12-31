@@ -42,15 +42,16 @@ struct PageLoadFailure<Label: View, Line: View>: View {
           .controlSize(.large)
       }
     }
-    .lonePage()
 
     if inBar {
-      message.bottomBar {
-        way
-          .buttonStyle(.mainAction)
-      }
-    } else {
       message
+        .bottomBar {
+          way
+            .buttonStyle(.mainAction)
+        }
+        .lonePage()
+    } else {
+      message.lonePage()
     }
   }
 

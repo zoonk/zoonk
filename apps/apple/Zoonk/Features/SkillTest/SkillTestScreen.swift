@@ -192,7 +192,7 @@ private struct SkillTestStart: View {
           } else {
             actions
           }
-        }
+        }.lonePage()
       }
     }.toolbar {
       ToolbarItem(placement: .cancellationAction) {
