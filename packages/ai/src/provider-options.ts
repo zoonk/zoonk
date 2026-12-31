@@ -1,6 +1,7 @@
 import { type GatewayProviderOptions } from "@ai-sdk/gateway";
 import { type LanguageModelCallOptions } from "ai";
 import { getModelFamily } from "./_utils/model-family";
+import { NO_PROMPT_TRAINING } from "./data-protection";
 import { getOfferedServiceTiers } from "./pricing/call-cost";
 import { TASK_WAITS } from "./task-waits";
 
@@ -53,7 +54,7 @@ type ProviderOptionsResult = {
 } & ReasoningOptions;
 
 type ImageProviderOptionsResult = {
-  gateway: Pick<GatewayProviderOptions, "models">;
+  gateway: Pick<GatewayProviderOptions, "disallowPromptTraining" | "models">;
   openai?: { background?: "transparent"; output_format: "webp"; quality: ImageGenerationQuality };
 };
 
@@ -153,11 +154,14 @@ export type ImageCall = { model: string; providerOptions: ImageProviderOptionsRe
  */
 export function buildImageCalls({
   background,
+  holdsLearnerText = false,
   model,
   quality,
   useFallback,
 }: {
   background?: "transparent";
+  /** The prompt writes out a learner's own words or files, not only what to draw. */
+  holdsLearnerText?: boolean;
   model: string;
   quality: ImageGenerationQuality;
   useFallback: boolean;
@@ -173,7 +177,7 @@ export function buildImageCalls({
           {
             model: first,
             providerOptions: {
-              gateway: { models: rest },
+              gateway: { models: rest, ...(holdsLearnerText && NO_PROMPT_TRAINING) },
               ...(isOpenAIModel(first) && {
                 openai: { ...(background ? { background } : {}), output_format: "webp", quality },
               }),

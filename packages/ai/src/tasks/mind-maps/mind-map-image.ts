@@ -57,6 +57,8 @@ export async function generateMindMapImage({
       drawPicture({
         analytics,
         buildPrompt: buildMindMapImagePrompt,
+        // A map of a learner's file has the file's own points in its prompt.
+        holdsLearnerText: true,
         input: content,
         model,
         quality,

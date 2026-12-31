@@ -226,4 +226,12 @@ describe(buildImageCalls, () => {
       },
     ]);
   });
+
+  it("keeps a picture that writes out a learner's file away from providers that train, in every call", () => {
+    const calls = buildImageCalls({ ...flare, holdsLearnerText: true });
+
+    expect(
+      calls.map(({ providerOptions }) => providerOptions.gateway.disallowPromptTraining),
+    ).toStrictEqual([true, true]);
+  });
 });

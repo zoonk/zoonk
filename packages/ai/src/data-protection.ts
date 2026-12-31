@@ -13,7 +13,7 @@ type ProviderOptions = NonNullable<
  * The privacy policy promises a learner's data never trains a model. Our own provider keys are
  * covered by their API terms; this filter covers calls billed to the gateway and isn't enforced on
  * our keys (https://vercel.com/docs/ai-gateway/security-and-compliance/disallow-prompt-training).
- * A picture's prompt has no filter: it says what to draw, never anything about the learner.
+ * A picture's prompt has no filter unless it writes out a learner's words (`holdsLearnerText`).
  */
 export const NO_PROMPT_TRAINING = { disallowPromptTraining: true } satisfies GatewayProviderOptions;
 
