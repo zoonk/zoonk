@@ -13,6 +13,7 @@ export const refundAfter45Days: ReadySituation = {
     person: {
       about: "polite and stubborn",
       age: 34,
+      face: "refund-after-45-days",
       gender: "man",
       name: "Tom Rivera",
       relation: "a customer",

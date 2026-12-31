@@ -13,6 +13,7 @@ export const tooExpensive: ReadySituation = {
     person: {
       about: "friendly and sharp",
       age: 51,
+      face: "too-expensive",
       gender: "woman",
       name: "Helen Brandt",
       relation: "buys for the Alder Hotel",

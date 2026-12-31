@@ -1,14 +1,13 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { practicePersonSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { PRACTICE_MOODS } from "@zoonk/ai/tasks/practice/practice-turn";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
-import { type OwnDb } from "../teams/access/own-db";
-import { readTimeZone } from "../teams/lessons/_utils/read-returns";
 import { readWhoAsked } from "./asked-to-show";
 import { readColleagueCode } from "./colleague-code";
-import { listComingBack } from "./coming-back";
 import { getPracticeHelp } from "./danger/get-practice-help";
+import { nameMood } from "./mood";
 import {
   type OpenRun,
   countedLines,
@@ -76,30 +75,6 @@ const helpSchema = z.object({
   lines: z.array(lineSchema),
 });
 
-async function readComesBack({
-  db,
-  now,
-  situationId,
-}: {
-  db: OwnDb;
-  now: Date;
-  situationId: string | null;
-}): Promise<{ day: Date; today: Date } | null> {
-  if (!situationId) {
-    return null;
-  }
-
-  const [runs, timeZone, company] = await Promise.all([
-    db.query.practiceRuns.findMany({ where: { situationId } }),
-    readTimeZone(db),
-    db.query.teamsCompanies.findFirst(),
-  ]);
-
-  const today = getDateInTimeZone({ date: now, timeZone });
-  const [back] = company?.chatsOn ? listComingBack(runs, timeZone) : [];
-  return back && back.day > today ? { day: back.day, today } : null;
-}
-
 /** What they hide stays on our server. */
 export const seePractice = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
@@ -107,7 +82,6 @@ export const seePractice = defineOwnRead({
   output: z.object({
     channel: z.enum(["phone", "chat", "colleague"]),
     code: z.string().nullable(),
-    comesBack: z.object({ day: z.date(), today: z.date() }).nullable(),
     courseId: z.string().nullable(),
     end: endSchema.nullable(),
     goals: z.array(z.string()),
@@ -115,9 +89,11 @@ export const seePractice = defineOwnRead({
     isHard: z.boolean(),
     language: z.string(),
     lines: z.array(shownLineSchema),
+    /** As they are after the last thing they said, or as they left. */
+    mood: z.enum(PRACTICE_MOODS),
     offer: z.string(),
     partner: z.string().nullable(),
-    person: z.object({ about: z.string(), name: z.string(), relation: z.string() }),
+    person: practicePersonSchema,
     side: z.enum(["answer", "play"]).nullable(),
     situationId: z.string().nullable(),
     story: z.string(),
@@ -143,7 +119,6 @@ export const seePractice = defineOwnRead({
     return {
       channel: open.run.channel,
       code: partner ? null : readColleagueCode({ now, run: open.run }),
-      comesBack: await readComesBack({ db, now, situationId: open.run.situationId }),
       courseId: course?.id ?? null,
       end: readEnd(open),
       goals,
@@ -151,6 +126,7 @@ export const seePractice = defineOwnRead({
       isHard,
       language,
       lines: open.lines,
+      mood: nameMood(open.run.mood),
       offer,
       partner: partner?.name ?? null,
       person,

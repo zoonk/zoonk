@@ -28,6 +28,7 @@ const daySchema = z.iso.date();
 
 /** For a person's eyes: to an AI it's two long addresses in each row. */
 const NO_PICTURE = { picture: true } as const;
+const NO_FACE = { ...NO_PICTURE, person: true, says: true } as const;
 
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
@@ -200,8 +201,8 @@ const getSituations = defineCapability({
   name: "list_situations",
   open: true,
   output: listSituations.output.extend({
-    ready: z.array(listSituations.output.shape.ready.element.omit(NO_PICTURE)),
-    yours: z.array(listSituations.output.shape.yours.element.omit(NO_PICTURE)),
+    ready: z.array(listSituations.output.shape.ready.element.omit(NO_FACE)),
+    yours: z.array(listSituations.output.shape.yours.element.omit(NO_FACE)),
   }),
   path: "/situations",
   products,

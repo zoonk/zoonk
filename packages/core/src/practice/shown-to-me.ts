@@ -5,6 +5,7 @@ import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams
 import { matching } from "../teams/access/matching";
 import { notThere } from "../teams/access/teams-answer";
 import { oweMessage } from "../teams/messages/owe-message";
+import { shownPersonSchema } from "../teams/people/person-look-contract";
 import { shownWordsSchema } from "./show-practice";
 
 const MAX_ANSWER = 1000;
@@ -16,7 +17,12 @@ export const listShownToMe = defineTeamsRead({
   needs: "works",
   output: z.object({
     shown: z.array(
-      z.object({ by: z.string(), id: uuidSchema(), isAnswered: z.boolean(), title: z.string() }),
+      z.object({
+        by: shownPersonSchema,
+        id: uuidSchema(),
+        isAnswered: z.boolean(),
+        title: z.string(),
+      }),
     ),
   }),
   reach: "people",
@@ -27,9 +33,11 @@ export const listShownToMe = defineTeamsRead({
       with: { person: { columns: { name: true } } },
     });
 
+    const lookOf = await db.findLooks(shown.map(({ personId }) => personId));
+
     return {
-      shown: shown.map(({ answeredAt, id, person, words }) => ({
-        by: person.name,
+      shown: shown.map(({ answeredAt, id, person, personId, words }) => ({
+        by: { id: personId, look: lookOf(personId), name: person.name },
         id,
         isAnswered: answeredAt !== null,
         title: shownWordsSchema.parse(words).title,
@@ -46,8 +54,7 @@ export const seeShownPractice = defineTeamsRead({
   output: z.object({
     answer: z.string().nullable(),
     answerLine: z.int().nullable(),
-    by: z.string(),
-    byId: uuidSchema(),
+    by: shownPersonSchema,
     id: uuidSchema(),
     words: shownWordsSchema,
   }),
@@ -63,12 +70,12 @@ export const seeShownPractice = defineTeamsRead({
     }
 
     const { answer, answerLine, id, person, personId, words } = shown;
+    const lookOf = await db.findLooks([personId]);
 
     return {
       answer,
       answerLine,
-      by: person.name,
-      byId: personId,
+      by: { id: personId, look: lookOf(personId), name: person.name },
       id,
       words: shownWordsSchema.parse(words),
     };

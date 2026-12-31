@@ -1,6 +1,6 @@
 import "server-only";
 import { type PracticeDanger } from "@zoonk/ai/tasks/practice/practice-marks";
-import { type PracticeTurn } from "@zoonk/ai/tasks/practice/practice-turn";
+import { type PracticeMoodName, type PracticeTurn } from "@zoonk/ai/tasks/practice/practice-turn";
 import { getDoorNote, getMoodNote } from "@zoonk/ai/tasks/practice/speak-on-call";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
 import { tables } from "@zoonk/db";
@@ -144,10 +144,11 @@ function findGiven({ lines }: PracticeForModel, requestId: string): string | nul
 
 type HeardOnCall = {
   danger: PracticeDanger | null;
-  goalsDone: boolean[];
   /** What they say next, when our rules opened a door: a yes, a goodbye, what they hid or a doubt. */
   goOn: string | null;
   leaves: boolean;
+  /** For their face, and nothing of why. */
+  mood: PracticeMoodName;
   note: string;
 };
 
@@ -158,12 +159,12 @@ export type HearingCallLine = {
   over: Promise<unknown>;
 };
 
-function toHeard({ danger, goalsDone, leaves, turn }: HeardPractice, words: string | null) {
+function toHeard({ danger, leaves, turn }: HeardPractice, words: string | null) {
   return {
     danger,
     goOn: words === null ? null : getDoorNote({ mood: turn.mood, words }),
-    goalsDone,
     leaves: leaves !== null,
+    mood: turn.mood,
     note: getMoodNote(turn.mood),
   };
 }

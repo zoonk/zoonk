@@ -1,20 +1,30 @@
-import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { asc, db, desc } from "@zoonk/db";
+import {
+  type PracticeScene,
+  practicePageSchema,
+  practicePersonSchema,
+} from "@zoonk/ai/tasks/practice/practice-page";
+import { type TeamsSituation, asc, db, desc } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
+import { readTimeZone } from "../teams/lessons/_utils/read-returns";
 import { findGiven, getGivenId, listLeft, outlineCourses } from "../teams/lessons/given";
-import { readPictures } from "../teams/pictures/read-pictures";
+import { shownPersonSchema } from "../teams/people/person-look-contract";
 import { findUnspoken } from "./_utils/find-unspoken";
-import { readWhoAsked } from "./asked-to-show";
 import { countTimes, pickNextScene } from "./next-scene";
 import { runPageSchema, runResultSchema } from "./practice-run";
+import { READY_SITUATIONS } from "./ready/ready-situations";
 
-const personSchema = z.object({ about: z.string(), name: z.string(), relation: z.string() });
+/** Who it's with and the first thing they say, which is all a card needs. */
+const metSchema = z.object({ person: practicePersonSchema, says: z.string() });
+
+function toMet({ opening, person }: Pick<PracticeScene, "opening" | "person">) {
+  return { person, says: opening };
+}
 
 export async function readReadySituations(client: OwnDb) {
   const [situations, works] = await Promise.all([
@@ -45,33 +55,25 @@ export const listMyPractices = defineOwnRead({
   output: z.object({
     canChat: z.boolean(),
     given: z.array(
-      z.object({
+      metSchema.extend({
         dueOn: z.date().nullable(),
-        givenBy: z.string().nullable(),
-        person: personSchema,
-        picture: lessonIconSchema.nullable(),
+        givenBy: shownPersonSchema.nullable(),
         situationId: uuidSchema(),
-        title: z.string(),
         workId: uuidSchema(),
       }),
     ),
     /** Their own, newest first. Nobody at the company can tell they exist. */
-    mine: z.array(z.object({ runId: uuidSchema(), title: z.string() })),
-    open: z.array(
-      z.object({
-        id: uuidSchema(),
-        isDone: z.boolean(),
-        picture: lessonIconSchema.nullable(),
-        title: z.string(),
-      }),
-    ),
+    mine: z.array(metSchema.extend({ runId: uuidSchema() })),
+    open: z.array(metSchema.extend({ id: uuidSchema(), isDone: z.boolean() })),
+    today: z.date(),
   }),
-  run: async ({ db: client }) => {
-    const [company, ready, runs, unspoken] = await Promise.all([
+  run: async ({ db: client, now }) => {
+    const [company, ready, runs, unspoken, timeZone] = await Promise.all([
       client.query.teamsCompanies.findFirst(),
       readReadySituations(client),
       client.query.practiceRuns.findMany({ orderBy: (row) => [desc(row.createdAt), desc(row.id)] }),
       findUnspoken({ db: client, tx: db }),
+      readTimeZone(client),
     ]);
 
     const done = new Set(
@@ -88,35 +90,37 @@ export const listMyPractices = defineOwnRead({
       where: { id: { in: assignments.flatMap(({ givenById }) => givenById ?? []) } },
     });
 
+    const lookOf = await client.findLooks(names.map(({ id }) => id));
+
     const givenBy = (assignmentId: string) => {
-      const giver = assignments.find(({ id }) => id === assignmentId)?.givenById;
-      return names.find(({ id }) => id === giver)?.name ?? null;
+      const giverId = assignments.find(({ id }) => id === assignmentId)?.givenById;
+      const giver = names.find(({ id }) => id === giverId);
+      return giver ? { id: giver.id, look: lookOf(giver.id), name: giver.name } : null;
     };
 
-    const pictureOf = await readPictures([
-      ...ready.given.map(({ situation }) => situation),
-      ...ready.others,
-    ]);
+    // Whoever comes next, so the face on the card is the one that opens.
+    const meetNext = ({ id, language, page }: Pick<TeamsSituation, "id" | "language" | "page">) =>
+      toMet(
+        pickNextScene({
+          language,
+          page: practicePageSchema.parse(page),
+          timesBefore: runs.filter(
+            (run) => run.situationId === id && !run.copiedFromId && run.id !== unspoken?.id,
+          ).length,
+        }),
+      );
 
     const given = ready.given.map(({ situation, work }) => ({
+      ...meetNext(situation),
       dueOn: work.dueOn,
       givenBy: givenBy(work.assignmentId),
-      person: pickNextScene({
-        language: situation.language,
-        page: practicePageSchema.parse(situation.page),
-        timesBefore: runs.filter(
-          (run) => run.situationId === situation.id && !run.copiedFromId && run.id !== unspoken?.id,
-        ).length,
-      }).person,
-      picture: pictureOf(situation),
       situationId: situation.id,
-      title: situation.title,
       workId: work.id,
     }));
 
     const mine = runs.flatMap(({ copiedFromId, id, page, situationId }) => {
       const own = situationId || copiedFromId ? undefined : runPageSchema.safeParse(page).data;
-      return own && !own.tryOf ? [{ runId: id, title: own.scene.title }] : [];
+      return own && !own.tryOf ? [{ ...toMet(own.scene), runId: id }] : [];
     });
 
     return {
@@ -124,11 +128,11 @@ export const listMyPractices = defineOwnRead({
       given,
       mine,
       open: ready.others.map((situation) => ({
+        ...meetNext(situation),
         id: situation.id,
         isDone: done.has(situation.id),
-        picture: pictureOf(situation),
-        title: situation.title,
       })),
+      today: getDateInTimeZone({ date: now, timeZone }),
     };
   },
 });
@@ -154,21 +158,20 @@ export const seeSituation = defineOwnRead({
     canChat: z.boolean(),
     /** The course it's a part of, which goes on with these lessons. Null for a practice given on its own. */
     course: z.object({ givenId: uuidSchema(), lessonsLeft: z.int(), title: z.string() }).nullable(),
-    goals: z.array(z.string()),
     offer: z.string(),
-    person: personSchema,
-    picture: lessonIconSchema.nullable(),
-    story: z.string(),
+    person: practicePersonSchema,
+    says: z.string(),
+    starts: z.enum(["annoyed", "listening"]),
+    /** Null when what they say first tells it already. */
+    story: z.string().nullable(),
     title: z.string(),
-    whoAsked: z.string().nullable(),
-    withColleague: z.object({ name: z.string(), relation: z.string() }),
+    withColleague: practicePersonSchema,
   }),
   run: async ({ actor: { organizationId }, db: client }, { situationId, workId }) => {
-    const [company, situation, timesBefore, whoAsked, course] = await Promise.all([
+    const [company, situation, timesBefore, course] = await Promise.all([
       client.query.teamsCompanies.findFirst(),
       client.query.teamsSituations.findFirst({ where: { id: situationId, state: "ready" } }),
       countTimes({ db: client, tx: db }, { situationId }),
-      readWhoAsked(client, workId),
       workId ? readItsCourse({ client: db, db: client, organizationId }, workId) : null,
     ]);
 
@@ -177,9 +180,9 @@ export const seeSituation = defineOwnRead({
     }
 
     const { language } = situation;
-    const pictureOf = await readPictures([situation]);
     const page = practicePageSchema.parse(situation.page);
-    const { goals, offer, person, story, title } = pickNextScene({ language, page, timesBefore });
+    const scene = pickNextScene({ language, page, timesBefore });
+    const ready = READY_SITUATIONS.find(({ id }) => id === situation.readyId);
 
     const isCallable = situation.channels.includes("phone") && Boolean(company?.callsOn);
 
@@ -187,14 +190,12 @@ export const seeSituation = defineOwnRead({
       canCall: isCallable && getProvidersFor("practice").some((voice) => voice.isAvailable()),
       canChat: company?.chatsOn ?? false,
       course,
-      goals,
-      offer,
-      person,
-      picture: pictureOf(situation),
-      story,
-      title,
-      whoAsked,
-      withColleague: { name: page.person.name, relation: page.person.relation },
+      offer: scene.offer,
+      ...toMet(scene),
+      starts: scene.starts,
+      story: ready?.openingTells ? null : scene.story,
+      title: scene.title,
+      withColleague: page.person,
     };
   },
 });

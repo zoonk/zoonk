@@ -13,6 +13,7 @@ export const toldAboutHarassmentPt: PracticePage = {
   person: {
     about: "nervosa, escolhe as palavras",
     age: 27,
+    face: "told-about-harassment",
     gender: "woman",
     name: "Nora Prado",
     relation: "há um ano na sua equipe",

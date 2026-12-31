@@ -1186,6 +1186,7 @@
     "./practice/play-practice": "./src/practice/play-practice.ts",
     "./practice/practice-hint": "./src/practice/practice-hint.ts",
     "./practice/practice-minutes": "./src/practice/practice-minutes.ts",
+    "./practice/practice-person": "./src/practice/practice-person.ts",
     "./practice/ready/ready-situations": "./src/practice/ready/ready-situations.ts",
     "./practice/review-run": "./src/practice/review-run.ts",
     "./practice/scene": "./src/practice/scene.ts",

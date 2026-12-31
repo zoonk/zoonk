@@ -9,6 +9,7 @@ export const sofaArrivedTornPt: PracticePage = {
   person: {
     about: "com pressa, sem grosseria",
     age: 58,
+    face: "sofa-arrived-torn",
     gender: "woman",
     name: "Diana Farias",
     relation: "uma cliente",

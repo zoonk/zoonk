@@ -11,16 +11,14 @@ import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
 import { opensDoor } from "./call/doors";
-import { type PracticeState } from "./mood";
 import { heardSchema, lastState, lockRun, playRun } from "./practice-run";
 
 const heardLineSchema = z.object({
   danger: z.enum(PRACTICE_DANGERS).nullable(),
-  goalsDone: z.array(z.boolean()),
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable(),
   /** On a call, whether our writer says what comes next: the voice alone can't. */
   opensDoor: z.boolean(),
-  /** It never reaches the person's device. */
+  /** Of it, only the mood reaches the person's device, for a face: never why. */
   turn: z.object({
     misses: z.enum(PRACTICE_MISSES).optional(),
     mood: z.enum(PRACTICE_MOODS),
@@ -28,10 +26,6 @@ const heardLineSchema = z.object({
     reveal: z.enum(["all", "none", "part"]),
   }) satisfies z.ZodType<PracticeTurn>,
 });
-
-function listGoalsDone({ goals }: PracticeState): boolean[] {
-  return goals.map(({ brokenAt, metAt }) => metAt !== null && brokenAt === null);
-}
 
 /** Once for each line. For `hearLine` alone. */
 export const settlePracticeLine = defineOwnChange({
@@ -49,13 +43,7 @@ export const settlePracticeLine = defineOwnChange({
     const { turn: before } = lastState(playRun(open));
 
     if (open.result.danger) {
-      return {
-        danger: open.result.danger,
-        goalsDone: [],
-        leaves: null,
-        opensDoor: false,
-        turn: before,
-      };
+      return { danger: open.result.danger, leaves: null, opensDoor: false, turn: before };
     }
 
     if (!line) {
@@ -75,20 +63,14 @@ export const settlePracticeLine = defineOwnChange({
         tx,
       });
 
-      return { danger, goalsDone: [], leaves: null, opensDoor: false, turn: before };
+      return { danger, leaves: null, opensDoor: false, turn: before };
     }
 
     if (line.heard || !heard) {
       const state = lastState(playRun(open));
       const isOpen = line.heard !== null && opensDoor({ heard: line.heard, state });
 
-      return {
-        danger: null,
-        goalsDone: listGoalsDone(state),
-        leaves: state.leaves,
-        opensDoor: isOpen,
-        turn: state.turn,
-      };
+      return { danger: null, leaves: state.leaves, opensDoor: isOpen, turn: state.turn };
     }
 
     const lines = open.lines.map((said) => (said.id === line.id ? { ...said, heard } : said));
@@ -114,12 +96,6 @@ export const settlePracticeLine = defineOwnChange({
       });
     }
 
-    return {
-      danger: null,
-      goalsDone: listGoalsDone(state),
-      leaves,
-      opensDoor: opensDoor({ heard, state }),
-      turn,
-    };
+    return { danger: null, leaves, opensDoor: opensDoor({ heard, state }), turn };
   },
 });
