@@ -4,7 +4,7 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
-import { getSkillArea, getWrittenTestAreas } from "../path/graph-areas";
+import { getAreasOf, getSkillArea, getWrittenTestAreas } from "../path/graph-areas";
 import { toIsoDate } from "../path/plan-date";
 import { keptWritingArea } from "../path/plan-writing-scope";
 import { listSkillHeadings } from "../path/skill-headings";
@@ -15,6 +15,17 @@ import { type PlanContext } from "./plan-context";
 function getAreas(context: PlanContext): string[] {
   const { graph } = context.state;
   return [...new Set(graph.skills.map((skill) => getSkillArea(skill)))];
+}
+
+/** What an exam asks in writing: a test of its own, such as the essay, or subjects lessons teach too. */
+function listWrittenParts({ goal, state: { graph, settings } }: PlanContext): string[] {
+  const subjects = getAreasOf({ graph, skillIds: new Set(settings.writtenSkillIds) });
+
+  return goal.kind === "exam"
+    ? [...new Set([...getWrittenTestAreas(graph), ...subjects])].filter(
+        keptWritingArea(settings.skippedAreas),
+      )
+    : [];
 }
 
 /** So "more history" can name the skills of its heading in an area that also holds geography. */
@@ -83,9 +94,6 @@ export function toPlanEditInput({
     targetDate: state.goal.targetDate,
     today: toIsoDate(context.today),
     writtenOnly: listWrittenOnlyAreas({ ...state, goal }),
-    writtenParts:
-      goal.kind === "exam"
-        ? [...getWrittenTestAreas(state.graph)].filter(keptWritingArea(state.settings.skippedAreas))
-        : [],
+    writtenParts: listWrittenParts(context),
   };
 }
