@@ -79,31 +79,22 @@ export async function readRequestedExam({
     plan,
   });
 
-  const [noticeId] = sourceIds;
-
-  const sameNotice =
-    noticeId && !latest.blueprintId
-      ? await findExamOfNoticeStep({
-          contentCountry: getContentCountry(request),
-          request: latest.identity,
-          sourceId: noticeId,
-        })
-      : null;
-
-  if (sameNotice) {
-    return sameNotice;
-  }
+  const { blueprintId, identity } = await findExamOfNoticeStep({
+    contentCountry: getContentCountry(request),
+    lookup: latest,
+    sourceId: sourceIds[0],
+  });
 
   const saved = await readExamBlueprint({
     analytics,
     background: true,
     board,
-    identity: latest.identity,
-    isNew: !latest.blueprintId,
+    identity,
+    isNew: !blueprintId,
     notDownloaded,
     sourceIds,
   });
 
   // An exam's content rarely changes between editions, so the last one still says what to study.
-  return saved?.examBlueprintId ?? latest.blueprintId;
+  return saved?.examBlueprintId ?? blueprintId;
 }

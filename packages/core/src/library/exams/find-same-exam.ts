@@ -209,8 +209,8 @@ export async function findSameExam({
 }
 
 /**
- * The stored exam read from this notice under another name, which a search by name can miss. One
- * notice can hold several jobs, each an exam of its own.
+ * The stored exam of this notice under another name, which a search by name can miss. One notice can
+ * hold several jobs, each an exam of its own.
  */
 export async function findExamOfNotice({
   contentCountry,

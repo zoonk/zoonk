@@ -231,27 +231,23 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
 
 async function readExam({
   context,
-  lookup: { blueprintId, identity },
+  lookup,
 }: {
   context: ResearchContext<ExamResearchPlan>;
   lookup: ExamLookup;
 }): Promise<ResearchResult> {
   const { analytics, goal, uploads } = context;
-  const { board, notDownloaded, sourceIds } = await findExamSources({ context, identity });
-  const [noticeId] = sourceIds;
 
-  const sameNotice =
-    noticeId && !blueprintId && uploads.length === 0
-      ? await findExamOfNoticeStep({
-          contentCountry: goal.contentCountry,
-          request: identity,
-          sourceId: noticeId,
-        })
-      : null;
+  const { board, notDownloaded, sourceIds } = await findExamSources({
+    context,
+    identity: lookup.identity,
+  });
 
-  if (sameNotice) {
-    return finishExam({ analytics, examBlueprintId: sameNotice, goal, isShared: true });
-  }
+  const { blueprintId, identity } = await findExamOfNoticeStep({
+    contentCountry: goal.contentCountry,
+    lookup,
+    sourceId: sourceIds[0],
+  });
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
   // reach providers that train on prompts.
