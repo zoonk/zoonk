@@ -53,6 +53,7 @@ const studentTermSchema = z.object({
   hasComment: z.boolean(),
   /** Closed for them, in this class or in the one they moved to. */
   isClosed: z.boolean(),
+  isOurs: z.boolean(),
   /** Of the marks they owe, how many aren't there. */
   missing: z.int(),
   value: z.number().nullable(),
@@ -207,6 +208,7 @@ function toStudentTerms({
           gradeKey: term.gradeKey,
           hasComment: term.comment !== null,
           isClosed: term.closedAt !== null,
+          isOurs: term.isOurs,
           missing: term.missing,
           value: term.value,
           where: term.where,

@@ -24,6 +24,7 @@ type Scope = { classId: string } | { classSubjectId: string; termKey: string };
 type When = SeenGrades["nextSharing"];
 
 export function ResultDecision({
+  isBlank = false,
   sharesWithFamilies,
   closeLabel,
   closed,
@@ -33,6 +34,7 @@ export function ResultDecision({
   nextSharing,
   timeZone,
 }: {
+  isBlank?: boolean;
   sharesWithFamilies: boolean;
   closeLabel: string;
   closed: boolean;
@@ -98,6 +100,8 @@ export function ResultDecision({
     );
   }
 
+  const confirmLabel = isBlank ? t("Close without grades") : closeLabel;
+
   const confirm = () => {
     if (review === "close") {
       if ("classId" in scope) {
@@ -125,7 +129,7 @@ export function ResultDecision({
         <FormSheet
           busy={pending}
           title={review === "close" ? closeLabel : t("Share these grades?")}
-          action={review === "close" ? closeLabel : t("Share results")}
+          action={review === "close" ? confirmLabel : t("Share results")}
           beside={
             <Button type="button" variant="outline" size="lg" disabled={pending} onClick={cancel}>
               {t("Cancel")}
@@ -140,7 +144,12 @@ export function ResultDecision({
           />
           <p className="text-lg font-semibold">{subject}</p>
           {review === "close" ? (
-            <p>{t("Only a school leader can change closed grades. Nothing is shared yet.")}</p>
+            <>
+              {isBlank && (
+                <p className="font-medium">{t("There are no grades for this subject yet.")}</p>
+              )}
+              <p>{t("Only a school leader can change closed grades. Nothing is shared yet.")}</p>
+            </>
           ) : (
             <>
               <p>{sayShown(review)}</p>

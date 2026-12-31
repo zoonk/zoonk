@@ -7,13 +7,16 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
   const columns = grades.columns.filter((one) => one.termKey === term.key && !one.isRecovery);
 
   const students = grades.students.filter(
-    ({ hasLeft, terms: own }) => !hasLeft && own[term.key]?.where === "here",
+    ({ hasLeft, terms: own }) =>
+      !hasLeft && own[term.key]?.isOurs && own[term.key]?.where === "here",
   );
 
   const gaps = missingGrades({ columns, students, termKey: term.key });
 
   const needsComment = (student: (typeof students)[number]) =>
     getTermScale({ scales: grades.scales, student, termKey: term.key })?.kind === "comment";
+
+  const hasColumns = columns.length > 0 || students.every((student) => needsComment(student));
 
   const showsComments = grades.hasComments || students.some((student) => needsComment(student));
 
@@ -30,7 +33,8 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
     return (
       own !== undefined &&
       !own.isClosed &&
-      (own.missing > 0 ||
+      ((!hasColumns && !needsComment(student) && own.value === null) ||
+        own.missing > 0 ||
         (needsComment(student) && !own.hasComment) ||
         gaps.some((one) => one.student === student))
     );
@@ -42,7 +46,7 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
 
   return {
     gaps,
-    hasColumns: columns.length > 0 || students.every((student) => needsComment(student)),
+    hasColumns,
     isMissing,
     optional,
     people,

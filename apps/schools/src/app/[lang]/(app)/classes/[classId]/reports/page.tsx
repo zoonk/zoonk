@@ -4,6 +4,7 @@ import { SubjectTabs } from "@/components/class/subject-tabs";
 import { ReportCards } from "@/components/marks/report-cards";
 import { ReportsScreen } from "@/components/marks/reports-screen";
 import { getMarkedSubjects } from "@/lib/marked-subject";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getReportsPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -37,7 +38,7 @@ async function Reports({ params, searchParams }: Props) {
 
   const termKey = typeof query.term === "string" ? query.term : undefined;
 
-  if (typeof query.comment !== "string") {
+  if (query.show !== "comments") {
     const [grades, words] = await Promise.all([
       getGrades({ classSubjectId: subject.id }),
       getSchoolWords({ language, schoolId: seen.schoolId }),
@@ -71,8 +72,8 @@ async function Reports({ params, searchParams }: Props) {
 
   return (
     <ReportsScreen
-      first={query.comment}
-      key={JSON.stringify([subject.id, reports.termKey, query.comment])}
+      first={readId(query.for) ?? "all"}
+      key={JSON.stringify([subject.id, reports.termKey, query.for])}
       reports={reports}
       title={
         marked.length > 1 ? (

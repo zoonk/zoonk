@@ -1,18 +1,17 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
+import { AttendanceSheet, TimetableSheet } from "@/components/diary/class-sheets";
 import { Door, Doors } from "@/components/look/doors";
 import { PapersScreen } from "@/components/marks/papers-screen";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import {
-  getAttendancePath,
   getClassKeysPath,
   getClassPath,
   getDiaryPath,
   getPapersPath,
   getReportsPath,
-  getTimetablePath,
 } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -33,7 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Papers") };
 }
 
-async function PaperDoors({ classId }: { classId: string }) {
+async function PaperDoors({
+  classId,
+  view,
+}: {
+  classId: string;
+  view: string | string[] | undefined;
+}) {
   const [access, current, t] = await Promise.all([
     getClass({ classId }),
     getCurrentSchool(),
@@ -44,7 +49,16 @@ async function PaperDoors({ classId }: { classId: string }) {
     return <SignInGate next={getPapersPath(classId)} />;
   }
 
-  const { may, name, schoolId } = readyOrMissing(access);
+  const room = readyOrMissing(access);
+  const { may, name, schoolId } = room;
+
+  if (view === "attendance") {
+    return may.seeAttendance ? <AttendanceSheet room={room} /> : notFound();
+  }
+
+  if (view === "timetable") {
+    return may.changeClass ? <TimetableSheet classId={classId} /> : notFound();
+  }
 
   const families =
     current?.school.id === schoolId &&
@@ -81,12 +95,16 @@ async function PaperDoors({ classId }: { classId: string }) {
         {may.seeAttendance && (
           <Door
             kind="worksheet"
-            title={t("Attendance")}
-            open={{ href: getAttendancePath(classId) }}
+            title={t("Attendance sheet")}
+            open={{ href: `${getPapersPath(classId)}?show=attendance` }}
           />
         )}
         {may.changeClass && (
-          <Door kind="hours" title={t("Timetable")} open={{ href: getTimetablePath(classId) }} />
+          <Door
+            kind="hours"
+            title={t("Timetable")}
+            open={{ href: `${getPapersPath(classId)}?show=timetable` }}
+          />
         )}
         {families && (
           <Door
@@ -103,8 +121,8 @@ async function PaperDoors({ classId }: { classId: string }) {
 async function Papers({ params, searchParams }: Props) {
   const [language, { classId }, query] = await Promise.all([getAppLocale(), params, searchParams]);
 
-  if (query.view !== "print" && !readId(query.for)) {
-    return <PaperDoors classId={classId} />;
+  if (query.show !== "print" && !readId(query.for)) {
+    return <PaperDoors classId={classId} view={query.show} />;
   }
 
   const answer = await getPapers({ classId });

@@ -199,7 +199,7 @@ export function CouncilScreen({
   const [isPicking, setIsPicking] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
   const student = students.find(({ enrollmentId }) => enrollmentId === currentId);
-  const back = { href: `${getPapersPath(classId)}?view=print` as const, label: className };
+  const back = { href: `${getPapersPath(classId)}?show=print` as const, label: className };
 
   const outcomeWords = nameDecisions(words);
 

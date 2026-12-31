@@ -53,7 +53,7 @@ function OpenClasses({ classes }: { classes: Year["openClasses"] }) {
         </PageSectionTitle>
         <ListGroup>
           {classes.map(({ id, name }) => (
-            <ListRowLink href={`${getPapersPath(id)}?view=print`} key={id}>
+            <ListRowLink href={`${getPapersPath(id)}?show=print`} key={id}>
               <ListRowContent>
                 <ListRowTitle>{name}</ListRowTitle>
               </ListRowContent>

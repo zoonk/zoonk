@@ -95,6 +95,7 @@ function TermAction({
 
   return (
     <ResultDecision
+      isBlank={!hasColumns}
       sharesWithFamilies={grades.sharesWithFamilies}
       key={term.closedOn}
       scope={scope}
@@ -142,7 +143,9 @@ function openStudent({
   }
 
   if (papers === "print" && student.terms[term.key]?.isClosed) {
-    return { href: getPapersPath(classId, student.personId) };
+    return {
+      href: `${getPapersPath(classId, student.personId)}&term=${encodeURIComponent(term.key)}`,
+    };
   }
 
   return { href: `${gradesHref}&for=${student.personId}` };
@@ -178,10 +181,10 @@ export function ReportCards({
   const path = { classId, subjectId: classSubjectId, termKey: term.key };
   const gradesHref = getGradesPath(path);
   const reportHref = getReportsPath(path);
-  const comment = (id: string) => `${reportHref}&comment=${id}` as const;
+  const comment = (id: string) => `${reportHref}&show=comments&for=${id}` as const;
 
   const printHref =
-    `${getPapersPath(classId)}?view=print&term=${encodeURIComponent(term.key)}` as const;
+    `${getPapersPath(classId)}?show=print&term=${encodeURIComponent(term.key)}` as const;
 
   const review = reviewTerm({ grades, term });
   const { students, gaps, showsComments, required, optional } = review;
