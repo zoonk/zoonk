@@ -22,7 +22,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 
 /** Main's `PendingRedoSection`: the lessons the learner asked to study again. */
 @Composable
@@ -38,7 +38,7 @@ internal fun PendingRedoSection(page: PlanPageState) {
                         Icon(
                             painterResource(R.drawable.ic_replay),
                             contentDescription = stringResource(R.string.tutor_deepen_redo),
-                            modifier = Modifier.size(markSize()),
+                            modifier = Modifier.size(rowMarkSize()),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     },

@@ -73,7 +73,7 @@ import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.everyLessonDone
-import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
@@ -479,7 +479,7 @@ private fun SkillRow(skill: MapSkill) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) { SkillDot(skill.state) }
+        Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) { SkillDot(skill.state) }
         Text(skill.name, modifier = Modifier.weight(1f).alignByBaseline(), style = MaterialTheme.typography.bodyMedium)
         Text(
             modifier = Modifier.alignByBaseline(),

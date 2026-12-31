@@ -28,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -108,6 +107,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PlaceMark
@@ -461,7 +461,7 @@ private fun ExplanationContinue(
             headline = { Text(explanation.displayName) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             highlighted = true,
-            leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
+            leading = { MarkIcon(R.drawable.ic_play_arrow) },
             supporting = listRowDescription(stringResource(R.string.learn_continue_draft)),
             onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
