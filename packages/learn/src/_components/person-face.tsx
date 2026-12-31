@@ -236,8 +236,8 @@ export function FaceStack({
             className="ring-background bg-muted text-muted-foreground @container-size relative grid shrink-0 place-items-center rounded-full ring-2"
             style={{ ...overlap, height: size, width: size }}
           >
-            <span className="text-[34cqw] leading-none font-medium tabular-nums">
-              {format.number(more, { signDisplay: "always" })}
+            <span className="text-[30cqw] leading-none font-medium tabular-nums">
+              {format.number(more, { notation: "compact", signDisplay: "always" })}
             </span>
           </span>
         )}
