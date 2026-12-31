@@ -1,11 +1,11 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ExportTown } from "@/components/results/export-results";
+import { ResultsMenu } from "@/components/results/results-menu";
 import { getTownPath, getTownSquarePath, readTownSquare } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { SquareReadout } from "@/components/results/square-readout";
 import { TownSquareView } from "@/components/results/town-square-view";
-import { RoundQuestions } from "@/components/rounds/round-links";
+import { findRoundTestPath } from "@/components/rounds/round-links";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getTownSquare } from "@zoonk/core/schools/results/get-results";
@@ -19,6 +19,33 @@ import { Suspense } from "react";
 type Props = PageProps<"/[lang]/results/town">;
 
 export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
+
+/** From what a grade got in a subject to what it was asked, and the same as a table. */
+async function SquareMenu({
+  gradeKey,
+  mayTake,
+  schoolId,
+  seesTests,
+  source,
+  subjectKey,
+}: {
+  gradeKey: string;
+  mayTake: boolean;
+  schoolId: string;
+  seesTests: boolean;
+  source: string;
+  subjectKey: string;
+}) {
+  return (
+    <ResultsMenu
+      questionsHref={
+        seesTests ? await findRoundTestPath({ gradeKey, source, subjectKey }) : undefined
+      }
+      schoolId={schoolId}
+      table={mayTake ? { kind: "town", source, square: { gradeKey, subjectKey } } : null}
+    />
+  );
+}
 
 async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
   const asked = readTownSquare(await searchParams) ?? notFound();
@@ -49,16 +76,16 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
     <PlaceChildPage
       actions={
         !school && (
-          <>
-            <Suspense fallback={null}>
-              {areas.rounds && (
-                <RoundQuestions gradeKey={gradeKey} source={source} subjectKey={subjectKey} />
-              )}
-            </Suspense>
-            {areas.results === "change" && (
-              <ExportTown schoolId={schoolId} source={source} square={{ gradeKey, subjectKey }} />
-            )}
-          </>
+          <Suspense fallback={null}>
+            <SquareMenu
+              gradeKey={gradeKey}
+              mayTake={areas.results === "change"}
+              schoolId={schoolId}
+              seesTests={areas.rounds !== undefined}
+              source={source}
+              subjectKey={subjectKey}
+            />
+          </Suspense>
         )
       }
       back={
@@ -95,6 +122,7 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
     >
       <TownSquareView
         square={square}
+        subjectKey={subjectKey}
         toPath={Object.fromEntries(
           schools.map(({ id }) => [id, getTownSquarePath({ ...place, insideId: id })]),
         )}

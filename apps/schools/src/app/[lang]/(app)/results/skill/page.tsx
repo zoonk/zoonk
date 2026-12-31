@@ -1,7 +1,10 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { ThingHead } from "@/components/look/thing-head";
+import { findPractice } from "@/components/results/find-practice";
 import { getSquarePath, readMeasure, readSquare } from "@/components/results/results-path";
-import { StudentRows } from "@/components/results/student-rows";
+import { StuckStudents } from "@/components/results/student-tiles";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import {
@@ -9,7 +12,8 @@ import {
   getResults,
   getStuckStudents,
 } from "@zoonk/core/schools/results/get-results";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -18,6 +22,8 @@ import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/results/skill">;
+
+const PICTURE_SIZE = 96;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -44,6 +50,7 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
 
   const { students } = readyOrMissing(answer);
   const skill = readyOrMissing(seen).skills.find((one) => one.skillId === skillId) ?? notFound();
+  const practice = await findPractice({ skillId, students, subjectKey });
   const { languages, measure, subjects } = readyOrMissing(results) ?? notFound();
   const subject = subjects.find(({ key }) => key === subjectKey) ?? notFound();
 
@@ -53,16 +60,46 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
         href: getSquarePath({ gradeKey, measure, schoolId, subjectKey, termKey }),
         label: readName({ language: locale, languages, name: subject.name }),
       }}
-      title={skill.name}
+      className="gap-9"
+      header={
+        <ThingHead
+          art={
+            <LessonPicture
+              className="size-full"
+              picture={skill.picture ?? getSubjectPicture({ languages, subjectKey })}
+              size={PICTURE_SIZE}
+            />
+          }
+          line={
+            students.length > 0
+              ? t("Got half or more wrong")
+              : t({
+                  description: "Of a skill every student of a grade answered well enough.",
+                  message: "Nobody got half or more wrong",
+                })
+          }
+          title={skill.name}
+        />
+      }
     >
-      {students.length > 0 ? (
-        <PageSection>
-          <PageSectionTitle>{t("Got half or more wrong")}</PageSectionTitle>
-          <StudentRows students={students} />
-        </PageSection>
-      ) : (
-        <p className="text-muted-foreground text-sm">{t("Nobody got half or more wrong")}</p>
-      )}
+      <StuckStudents
+        action={(className) => {
+          const href = practice.get(className);
+
+          return (
+            href && (
+              <EnterLink className="self-start" href={href} size="lg">
+                {t({
+                  description:
+                    "[button] Opens the practice there is on one skill, for the students of a class who need it.",
+                  message: "Find them practice",
+                })}
+              </EnterLink>
+            )
+          );
+        }}
+        students={students}
+      />
     </PlaceChildPage>
   );
 }

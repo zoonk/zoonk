@@ -1,4 +1,7 @@
 import { getCertificateUrl } from "@/lib/training/certificate-url";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { getTrainingHours } from "@zoonk/core/schools/training/get-training";
 import {
   ListGroup,
@@ -58,7 +61,18 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
     formatDuration({ locale, totalSeconds: count * SECONDS_PER_MINUTE });
 
   if (minutes === 0) {
-    return null;
+    return (
+      <CoverShelf>
+        <SchoolCover
+          ground="unwritten"
+          picture={getKindPicture("training")}
+          title={t({
+            description: "No teacher of a school took a course in the last year.",
+            message: "Nobody took a course yet",
+          })}
+        />
+      </CoverShelf>
+    );
   }
 
   return (
@@ -67,7 +81,7 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
         <PageSectionTitle>
           {t({
             description: "The courses a school's teachers took, and for how long.",
-            message: "Teacher training, last 12 months",
+            message: "Last 12 months",
           })}
         </PageSectionTitle>
         <PageSectionDetail>{say(minutes)}</PageSectionDetail>
