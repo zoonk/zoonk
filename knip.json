@@ -106,6 +106,7 @@
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts",
         "scripts/geography/build-map-data.ts",
+        "src/brands/look/page/*.ts!",
         "src/library/drawings/page/scripts/*.ts!"
       ],
       "project": [

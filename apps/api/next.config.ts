@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { LOOK_FILES } from "@zoonk/core/brands/look/next-config";
 import { DRAWING_FILES, DRAWING_PACKAGES } from "@zoonk/core/library/drawings/next-config";
 import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
@@ -133,9 +134,10 @@ const PROGRAM_RUNTIMES = [
   "../../node_modules/.pnpm/sql.js@*/node_modules/sql.js/{package.json,dist/sql-wasm.*}",
 ];
 
-/** What running and laying out a lesson's drawing loads from disk. */
+/** What running and laying out a lesson's drawing, or a company's home page, loads from disk. */
 const DRAWING_RUNTIME = [
   ...DRAWING_FILES,
+  ...LOOK_FILES,
   "../../packages/core/src/images/fonts/**/*",
   "../../packages/core/node_modules/quickjs-wasi/package.json",
   "../../node_modules/.pnpm/quickjs-wasi@*/node_modules/quickjs-wasi/**",

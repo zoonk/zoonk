@@ -1,6 +1,8 @@
 import { eq, foundRow, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
+import { ownsLookFonts, toCompanyLook } from "../../brands/look/get-company-look";
+import { companyLookSchema } from "../../brands/look/look-contract";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { changesField, sharedRowHandler } from "./shared-row";
 
@@ -49,6 +51,9 @@ const siteFields = {
       error: "Each language appears once",
     })
     .meta({ description: "The first is the main one" }),
+  look: companyLookSchema
+    .nullable()
+    .meta({ description: "What the page wears, all of it at once. null for our own design" }),
 };
 
 export const brandSiteSet = sharedRowHandler({
@@ -59,15 +64,22 @@ export const brandSiteSet = sharedRowHandler({
 
     return (
       site && {
-        row: { color: site.color, languages: site.languages },
+        row: { color: site.color, languages: site.languages, look: toCompanyLook(site.look) },
         unit: { id: site.organizationId, kind: "organization" },
       }
     );
   },
   model: "BrandSite",
-  rules: "The company's color and the languages its page is in.",
+  rules:
+    "The color behind the company's initials, the languages its page is in, and the page's own look: its colors, its corners and its typefaces.",
   table: "brand_sites",
   validate: async (row, next, { db, id }) => {
+    const look = changesField({ next, row }, "look") ? toCompanyLook(next.look) : null;
+
+    if (look && !(await ownsLookFonts({ look, siteId: id }, db))) {
+      return "That typeface isn't this company's. Take one of get_company's, or attach it with attach_font.";
+    }
+
     if (!changesField({ next, row }, "languages")) {
       return null;
     }
