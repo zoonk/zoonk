@@ -11,11 +11,11 @@ import { FacePicker } from "./face-picker";
 export function MyFace({
   account,
   className,
-  company: { address, drawnFace, id, personName },
+  company: { address, drawnFace, personId, personName },
 }: {
   account: Pick<MyCompanies["account"], "image">;
   className?: string;
-  company: Pick<MyCompany, "address" | "drawnFace" | "id" | "personName">;
+  company: Pick<MyCompany, "address" | "drawnFace" | "personId" | "personName">;
 }) {
   const { save } = useChange();
   const [picked, setPicked] = useState(drawnFace);
@@ -33,7 +33,7 @@ export function MyFace({
     <FacePicker
       className={className}
       onPick={(face) => void pick(face)}
-      person={{ id, image: account.image, name: personName }}
+      person={{ id: personId, image: account.image, name: personName }}
       picked={picked}
     />
   );

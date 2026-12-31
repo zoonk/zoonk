@@ -8,14 +8,18 @@ import { FOLLOW_UP_SECRET_HEADER } from "./follow-up-contract";
  * secret our apps share. Throws when it can't answer.
  */
 export async function askApi({
+  cookie,
   input,
   path,
   timeoutMs,
 }: {
+  /** Of the person who asked, for what the API does only as them. */
+  cookie?: string;
   input: unknown;
   path:
     | "brand-pages/start"
     | "company-billing"
+    | "drawn-lessons"
     | "follow-ups"
     | "live-call-deadline"
     | "mind-map-run"
@@ -35,6 +39,7 @@ export async function askApi({
     headers: {
       ...(await getApiDeploymentHeaders()),
       "Content-Type": "application/json",
+      ...(cookie && { Cookie: cookie, Origin: new URL(API_URL).origin }),
       [FOLLOW_UP_SECRET_HEADER]: secret,
     },
     method: "POST",

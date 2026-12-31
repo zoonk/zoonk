@@ -1,9 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { DoorSkeleton } from "@/components/join/door-page";
 import { JoinForm } from "@/components/join/join-form";
 import { LinkEnded } from "@/components/join/link-ended";
 import { OtherAccount } from "@/components/join/other-account";
-import { CompanyName } from "@/components/steps/company-name";
-import { StepPage } from "@/components/steps/step-page";
 import { MY_COMPANY_PATH } from "@/lib/company-paths";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { readJoinLink } from "@zoonk/core/teams/joining/ask-to-join";
@@ -60,9 +59,7 @@ async function Join({ params }: Pick<Props, "params">) {
         });
 
   if (!mine) {
-    return (
-      <SignInGate how={toLogin(emailDomain)} mark={<CompanyName {...company} />} title={title} />
-    );
+    return <SignInGate company={company} how={toLogin(emailDomain)} title={title} />;
   }
 
   if (otherDomain) {
@@ -80,6 +77,7 @@ async function Join({ params }: Pick<Props, "params">) {
     <JoinForm
       company={company}
       email={mine.account.email}
+      image={mine.account.image}
       isKnown={isKnown}
       personName={mine.account.name}
       title={title}
@@ -90,7 +88,7 @@ async function Join({ params }: Pick<Props, "params">) {
 
 export default function JoinPage({ params }: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<DoorSkeleton />}>
       <Join params={params} />
     </Suspense>
   );

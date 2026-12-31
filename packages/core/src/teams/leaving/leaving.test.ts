@@ -1,4 +1,12 @@
-import { type Filter, type TeamsProof, eq, foundRow, matching, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type TeamsProof,
+  db as database,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,6 +89,7 @@ describe("somebody who leaves", () => {
 
     await expect(get(world, { as: "nina", capability: seeLeaving })).resolves.toStrictEqual({
       codes: expect.arrayContaining([code, asked.code]),
+      hasPasskey: false,
       leavesOn: new Date(LAST_DAY),
     });
 
@@ -135,7 +144,20 @@ describe("somebody who leaves", () => {
     await closeLastDays({ now: THE_DAY_AFTER, organizationId: world.organizationId });
 
     await expect(leave(new Date("2026-06-15T16:00:00Z"))).resolves.toStrictEqual([]);
-    await expect(seen()).resolves.toMatchObject({ codes: [code] });
+    await expect(seen()).resolves.toMatchObject({ codes: [code], hasPasskey: false });
+
+    await database
+      .insert(tables.passkeys)
+      .values({
+        backedUp: true,
+        counter: 0,
+        credentialID: code,
+        deviceType: "multiDevice",
+        publicKey: code,
+        userId: nina.userId,
+      });
+
+    await expect(seen()).resolves.toMatchObject({ hasPasskey: true });
 
     await expect(world.as("nina", () => findDoor(world.address))).resolves.toStrictEqual({
       status: "left",

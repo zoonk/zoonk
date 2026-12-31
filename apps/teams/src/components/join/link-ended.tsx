@@ -1,18 +1,19 @@
-import { StepPage } from "@/components/steps/step-page";
-import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+"use client";
+
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
+import { DoorPage } from "./door-page";
 
 /** `href` has its language in it already: the app's own link would write it twice. */
 function LogIn({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
-    <BottomBar>
-      <BottomBarActions>
-        <LearnerDocumentLink href={href}>{t("Log in")}</LearnerDocumentLink>
-      </BottomBarActions>
-    </BottomBar>
+    <EnterLink href={href} link={DocumentLink} size="lg">
+      {t("Log in")}
+    </EnterLink>
   );
 }
 
@@ -26,11 +27,13 @@ export function LinkEnded({
   const t = useExtracted();
 
   return (
-    <StepPage
-      bar={loginHref && <LogIn href={loginHref} />}
-      subtitle={t("Ask whoever sent it for a new one.")}
+    <DoorPage
+      line={t("Ask whoever sent it for a new one.")}
+      picture={getSticker("envelope")}
       title={t("This link ended")}
-    />
+    >
+      {loginHref && <LogIn href={loginHref} />}
+    </DoorPage>
   );
 }
 
@@ -38,13 +41,15 @@ export function AlreadyIn({ loginHref }: { loginHref: string }) {
   const t = useExtracted();
 
   return (
-    <StepPage
-      bar={<LogIn href={loginHref} />}
+    <DoorPage
+      picture={getSticker("key")}
       title={t({
         description:
           "Title for somebody who opens an invitation they used before. Under it, a button to log in.",
         message: "You’re in already",
       })}
-    />
+    >
+      <LogIn href={loginHref} />
+    </DoorPage>
   );
 }

@@ -58,7 +58,9 @@ A company trains its own people on any subject. The public pages are static, in 
 - **A picture is the thing's own or none:** a course with no picture shows the book mark, never a sticker picked for it. `getSticker` is for things that aren't a course, such as a signature or a first month.
 - **The app is in the language somebody learns in** (`TeamsPerson.language`, picked in the account menu, on the list that brought them, or by the page they joined on). `CompanyGate` opens any page again in it, and a course's title comes in the language of its lessons.
 - **Nothing private wears a lock:** it reads as closed or paid. Where it matters, the row's small line says "Only you see it", and somebody's own Zoonk is "Learn anything you want".
-- **The search finds what somebody can open,** or a law's course they can add. Each kind follows its page's rule (`core/teams/search`), and new ones join there. A new page of Settings joins `settings-places.ts`, which its list and the search share.
+- **The search finds what somebody can open,** or a law's course they can add. Each kind follows its page's rule (`core/teams/search`), and new ones join there. A new page of Settings joins `settings-places.ts`, which its list and the search share; one opened from another says which (`inside`).
+- **Settings is a list with the open page beside it** (`ListDetailSplit`), in `(places)/settings/layout.tsx`. Each page draws `SettingsPage`, and what it opens opens in that same column.
+- **A way into a company, or out of it, is one cover** (`components/join/door-page.tsx`): its mark or the first thing that waits inside, in its color, with one line and one button.
 - **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
 - **An action that changes something calls `showChange()`,** and one that opens Stripe ends with `leaveFromAction` ([why](../sites/AGENTS.md)).
 - **What's only somebody's own is under their face** (certificates, Who sees what, their language, their own Zoonk), and on a phone Settings too, for whoever runs training.

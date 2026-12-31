@@ -296,8 +296,8 @@ export async function requestNaming(
   await openWork(tx, { by: requestId, courseId, organizationId });
 
   await changeBrief(tx, {
-    change: ({ namings }) => ({
-      ...(payer.kind === "free" && { askedToWrite: askedAt }),
+    change: ({ askedToWrite, namings }) => ({
+      ...(payer.kind === "free" && { askedToWrite: askedToWrite ?? askedAt }),
       namings: [...namings, askedAt],
     }),
     organizationId,
