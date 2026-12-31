@@ -4,7 +4,7 @@ import { type PathProgressView } from "@zoonk/core/view-models/progress/get-prog
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatShare } from "../_utils/percent";
-import { useObjectiveScore, useScoreText } from "./exam-score";
+import { useObjectiveScore, useScoreText } from "./lead-score";
 import { type StudyCount, type getPlanTopics, getStudyCounts } from "./study-counts";
 
 export type Preparation = NonNullable<PathProgressView["preparation"]>;

@@ -2,15 +2,24 @@
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { GaugeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRowIcon } from "../_components/list-group";
+import { PendingMeter } from "../_components/pending-readout";
 import { SheetRow } from "../_components/sheet-row";
 import { useFormatShare } from "../_utils/percent";
-import { useLeadScore, useScoreText } from "../preparation/exam-score";
-import { ExamPreparationDetails } from "../preparation/preparation-details";
+import { useLeadScore, useScoreText } from "../preparation/lead-score";
+import { type ExamPreparationDetails } from "../preparation/preparation-details";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { useExamScreen } from "./exam-context";
+
+const sheet = createOnDemand(() => import("../preparation/preparation-details"));
+
+function PreparationSheet(props: React.ComponentProps<typeof ExamPreparationDetails>) {
+  const details = sheet.useModule();
+  return details ? <details.ExamPreparationDetails {...props} /> : <PendingMeter />;
+}
 
 export type ExamPreparationView = {
   next: GoalStop | null;
@@ -32,6 +41,8 @@ export function ExamPreparation({
   const formatShare = useFormatShare();
   const scoreText = useScoreText();
   const { hrefs } = useExamScreen();
+  // Asked for once the page is up, so a tap finds it here.
+  sheet.useLoadAfterPage();
   const lead = useLeadScore({ preparation, subjects: syllabus?.subjects ?? [] });
 
   return (
@@ -44,7 +55,7 @@ export function ExamPreparation({
       title={t("Your preparation")}
       trailing={lead ? scoreText(lead) : formatShare(preparation.value)}
     >
-      <ExamPreparationDetails
+      <PreparationSheet
         next={next}
         preparation={preparation}
         subjectHref={hrefs.subject}

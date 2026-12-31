@@ -7,7 +7,8 @@ import { useExtracted } from "next-intl";
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
-import { ExamScore, useLeadScore } from "./exam-score";
+import { ExamScore } from "./exam-score";
+import { useLeadScore } from "./lead-score";
 import { NextStopRow } from "./next-stop-row";
 import { getPlanTopics } from "./study-counts";
 import {
