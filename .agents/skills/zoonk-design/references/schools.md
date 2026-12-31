@@ -4,8 +4,8 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 
 ## Circles are who, pictures are what
 
-- **A circle is somebody.** A class is its short name in a circle (`getClassMark`: "7B", "3ª série A" is 3ªA). A student is their initials on one of eight soft grounds that's always theirs: never a photo or a drawn face, and their buddy shows only on their own screens, since four buddies tell nobody apart in a class of 26. An adult is their photo or their initials. A school is its crest, a rounded square.
-- **A picture is something.** A lesson, a topic and what a class does have their own drawing from our library, the same on every page that shows them. Everything else has one fixed sticker for its kind (`KindPicture`), over its name, and a sticker means one thing. A picture without color isn't written yet, and nothing else is.
+- **A circle is somebody.** A class is its short name in a circle ("7B", and "3ª série A" is 3ªA). A student is their initials on one of eight soft grounds that's always theirs: never a photo or a drawn face, and their buddy shows only on their own screens, since four buddies tell nobody apart in a class of 26. An adult is their photo or their initials. A school is its crest, a rounded square.
+- **A picture is something.** A lesson, a topic and what a class does have their own drawing from our library, the same on every page that shows them. Everything else has one fixed sticker for its kind, over its name, and a sticker means one thing. A picture without color isn't written yet, and nothing else is.
 - **Marks count, they don't explain.** A blue check is done, a blue ring is how much, a black dot or number waits for you, amber is somebody who needs you or a blank only you can fill, a small clock on a class is attendance nobody took. One mark a fact, no word that repeats it, and never a mark for late, behind or missing work.
 
 ## A page

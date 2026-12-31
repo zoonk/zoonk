@@ -108,7 +108,7 @@ Hold every screen you design, build or review to one bar: a principal designer a
 - **States and consistency.** The same thing looks and behaves the same everywhere: compare the screen with its siblings in every area (other page tops, other task ends, other lists, other asides), side by side in [the role read](references/craft.md#the-role-read), and reuse their pieces before drawing a new one. Every control has a rest, hover, pressed, focus, disabled and busy look; a pick, the current item and the current tab are each drawn one way; no state changes a size or moves a neighbor. Then the details: numbers in a column line up and end together, nothing truncated that the person needs, no layout shift when data arrives. ([Rules](references/craft.md#states))
 - **Behavior.** The same control does the same thing on every screen, by key and by click, because the piece that draws it carries its key: each shortcut shows its keycap (`ShortcutKbd`) and is in the one list `?` opens, number keys answer a screen's one list of choices, a key presses only what is on screen, every panel closes with Esc, a press outside and its ✕ and gives focus back, and Esc does what ✕ does without losing work. ([Rules](references/craft.md#behavior))
 
-Judge every aspect in every state: 390 and 1440, light and dark, more contrast, long Portuguese and German words, empty, loading, error and keyboard focus, each looked at, not assumed. The bar is the same on iOS and Android, which draw this design inside their native components ([iOS and Android](references/native.md)).
+Judge every aspect in every state: 390 and 1440, light and dark, more contrast, long Portuguese and German words, empty, loading, error and keyboard focus, each looked at, not assumed. The bar is the same [on iOS and Android](#ios-and-android).
 
 ### Rethink when stuck
 
@@ -120,7 +120,7 @@ Use what you built in the production build, at every size, as the people it serv
 
 ## Zoonk for Schools
 
-Teachers, principals, families and children use a product of their own: [Zoonk for Schools](references/schools.md) says how it shows a school and which calls are already made.
+Teachers, families and children: [their pages](references/schools.md).
 
 ## iOS and Android
 

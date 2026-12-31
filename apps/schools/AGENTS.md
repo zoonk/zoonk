@@ -33,13 +33,13 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 Its public pages are static; the rest is signed in.
 
-- **How a page looks and what goes on it** is in [Zoonk for Schools](../../.agents/skills/zoonk-design/references/schools.md): circles are who, pictures are what, one black button. Read it before you draw or change a page, web or phone.
+- **How a page looks and what goes on it** is in [Zoonk for Schools](../../.agents/skills/zoonk-design/references/schools.md). Read it before you draw or change a page, web or phone.
 - **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. Only `/codes` and the forms (`SiteForm`) ask our server anything. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
 - **Pages with the sidebar are `[lang]/(app)`.** Its one layout draws the frame and never remounts. A page the sidebar lists draws `SchoolRootPage` and joins `useSchoolPlaces`; one opened from it draws `PlaceChildPage` from `@zoonk/learn/shell/place-page`.
 - **A full-screen task sits beside `(app)`,** with a layout that imports `utilities.css` and wraps `AppMessages` and `SchoolProviders`.
 - **The public site says only what the app does today.** A PR that changes what people in a school do updates these pages too, and each sentence on `/safety` is true of the code and tested. Nothing that starts switched off is sold there, and what a country doesn't have (cards to hold up, an official exam) is left out of its language's pages (`src/components/site/own-place.ts`).
 - **Prices are Stripe's** (`getPrices` in core), never typed in a page. The visitor's location picks the currency: the proxy serves a static copy of `/` and `/pricing` for each. No other public page names an amount or a discount.
-- **Say what a school gets, never how it's made,** such as content written on demand.
+- **Say what a school gets,** never how it's made.
 - **The pages' pictures** are the studio's `school-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site schools --base http://127.0.0.1:5199`.
 - **Read the session inside a `Suspense`,** never in a layout or at a page's top. A page nobody signed in to shows `SignInGate` under its title. A cookie, header or parameter a page reads is named in the root layout's `instant` sample.
 - **A class as faces is drawn once,** in `components/class`: `FaceGrid` (tap or type), `Face`. Students are named (`StudentNames`), not initials.
@@ -58,12 +58,12 @@ Its public pages are static; the rest is signed in.
 - **A write goes through `useChange`,** which asks for the second step or says why not. Settings save at once (`useSettingChange`), but typed words.
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
 - **Never leave a page right after a Server Action.** One that changed something, even a cookie, redraws the page in its answer, and leaving meanwhile fails in Safari and Firefox. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
-- **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.
+- **A student's page** never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
 - **A student's change goes to a route** (`api/student-work`), so a page left open through a release can still save.
 - **A paper is drawn once,** by `@zoonk/print`: the page shows it in a `PrintArea` and `/api/papers` makes a class's file from the same facts. Nothing keeps the file. `getSchoolWords` names marks, terms and report cards. Its language is its own (`InLanguage`).
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core.
 - **A family's link is `/m#…`** and shows that one message, in the language of whoever it was sent to, which may be one the app doesn't speak: its words come from core (`ours`), with their own `lang` and `dir`. A page title, a preview and an address never say a child's name. Anything else asks for the code first.
-- **A family's screens are for a tired parent on an old phone:** one question, big answers, no menu to learn, and everything readable can be heard (`ReadAloudButton`, in the phone's own voice). `/children/<id>` is their page about one child, and `/people/<id>` the school's.
+- **Everything a family reads can be heard** (`ReadAloudButton`, in the phone's own voice). `/children/<id>` is their page about one child, and `/people/<id>` the school's.
 - **A time is the school's,** wherever its reader is: `showSchoolMoment`. So is the day a form sends: `useTodayInZone(school.timeZone)`, as `useIsoToday` is UTC here.
 - **Tests:** `pnpm e2e:schools`. They sign in to the database as production does, never as a superuser. `makeSchool` writes one invented school for a test, and `writeFamilyMessage` a message with the link each adult got.
