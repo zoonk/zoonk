@@ -188,7 +188,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               }
             ],
             "id": "7cbde6bc-7fec-7d5c-823b-7233c1c9f9a8",
@@ -209,7 +210,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               }
             ],
             "id": "8ed32b82-136b-7005-8fb2-d77b4c7c8f3c",
