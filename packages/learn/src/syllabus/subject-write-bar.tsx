@@ -14,27 +14,6 @@ import { useWritingTaskName } from "../writing/writing-header";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { type WrittenSubject } from "./subject-written-score";
 
-/** What the test asks for: its questions, and their line limit when they share one. */
-export function useWrittenFacts() {
-  const t = useExtracted();
-
-  return function writtenFacts({ points, questions }: WrittenSubject): string[] {
-    const limits = new Set(points.tasks.map((task) => task.writingTask?.lines ?? null));
-    const [lines] = limits.size === 1 ? limits : [];
-
-    return [
-      questions &&
-        t({
-          description:
-            "How many questions of an exam's written test are answered in writing, not by picking an option.",
-          message: "{count, plural, one {# written question} other {# written questions}}",
-          values: { count: questions },
-        }),
-      lines && t("{lines, plural, one {Up to # line} other {Up to # lines}}", { lines }),
-    ].filter((fact) => typeof fact === "string");
-  };
-}
-
 type WriteAction = NonNullable<WrittenSubject["writeActions"]>[number];
 
 type Writing = {

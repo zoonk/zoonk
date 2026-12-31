@@ -309,31 +309,31 @@ private fun SubjectHero(
             style = MaterialTheme.typography.headlineMedium,
         )
 
-        val info = if (written != null) writtenFacts(written) else subjectLead(syllabus, subject)
-        (info + subjectScore(subject.share, subject.qualifyingParts))
+        val lead = if (written != null) listOfNotNull(writtenCount(written)) else subjectLead(syllabus, subject)
+        (lead + subjectScore(subject.share, subject.qualifyingParts) + listOfNotNull(writtenMinimum(subject, written)))
             .takeIf { it.isNotEmpty() }
             ?.let { Facts(it) }
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
             Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        val onlyWritten = written.takeIf { subject.isOnlyWritten(it) }
-        if (onlyWritten?.points?.range == null) SubjectReadouts(subject, Modifier.padding(top = 16.dp), onlyWritten)
+        if (!subject.isOnlyWritten(written) || written?.points?.range == null) SubjectReadouts(subject, Modifier.padding(top = 16.dp))
     }
 }
 
-/** What the test asks for: its questions, and their line limit when they share one. */
+/** How many questions the written test has, when it's more than one. */
 @Composable
-private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
-    val lines =
-        written.points.tasks
-            .map { it.writingTask?.lines?.toInt() }
-            .distinct()
-            .singleOrNull()
-    return listOfNotNull(
-        written.questions?.toInt()?.let { pluralStringResource(R.plurals.goalcontent_written_question_count, it, it) },
-        lines?.let { pluralStringResource(R.plurals.essay_up_to_lines, it, it) },
-    )
-}
+private fun writtenCount(written: WrittenPracticeSubjectsInner): String? =
+    written.questions?.toInt()?.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.goalcontent_written_question_count, it, it) }
+
+/**
+ * The least to earn in the written test, until an estimated score marks it on its own scale. A test that only has to be
+ * passed says it where the others say their share.
+ */
+@Composable
+private fun writtenMinimum(
+    subject: PathSyllabusSubject,
+    written: WrittenPracticeSubjectsInner?,
+): String? = written?.points?.takeIf { it.range == null && subject.qualifyingParts.isNullOrEmpty() }?.let { minimumLine(it) }
 
 @Composable
 internal fun factsStyle() = MaterialTheme.zoonkType.data

@@ -87,6 +87,9 @@ internal val TopicGroup<PathSyllabusTopic>.studiedCount: Pair<Int, Int>?
 internal val TopicGroup<PathSyllabusTopic>.chapters: List<PathSyllabusChapter>
     get() = items.flatMap { it.chapters }.distinctBy { it.chapterId?.toString() ?: it.title }
 
+internal val TopicGroup<PathSyllabusTopic>.opens: Boolean
+    get() = children.isNotEmpty() || chapters.isNotEmpty()
+
 internal val TopicGroup<PathSyllabusTopic>.frequency: PathSyllabusTopic.Frequency?
     get() = if (items.any { it.frequency == PathSyllabusTopic.Frequency.HIGH }) PathSyllabusTopic.Frequency.HIGH else null
 

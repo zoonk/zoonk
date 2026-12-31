@@ -13,6 +13,7 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowLeading,
   ListRowTitle,
@@ -120,14 +121,14 @@ function useStatusText() {
   };
 }
 
-function ChildTopic({ child, isMarked }: { child: Group["children"][number]; isMarked: boolean }) {
+function ChildTopic({ child }: { child: Group["children"][number] }) {
   const statusText = useStatusText();
   const mark = getTopicMark(child.topic);
 
   return (
     <li className={cn("flex gap-3 py-2", CHILD_INDENT[Math.min(child.depth, 3)])}>
       <span className="flex h-5 items-center">
-        <TopicMark holdsRoom={isMarked} mark={mark} small />
+        <TopicMark mark={mark} small />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className={cn("text-sm", mark?.kind === "notPlanned" && "text-muted-foreground")}>
@@ -141,8 +142,10 @@ function ChildTopic({ child, isMarked }: { child: Group["children"][number]; isM
   );
 }
 
-function GroupCount({ group }: { group: Group }) {
-  const t = useExtracted();
+type StudiedCount = { studied: number; total: number };
+
+/** Its topics studied, or known, of all of them; null for a lone topic or one without a status. */
+function countStudied(group: Group): StudiedCount | null {
   const topics = groupItems(group);
 
   if (group.children.length === 0 || topics.some((topic) => topic.status === null)) {
@@ -153,16 +156,22 @@ function GroupCount({ group }: { group: Group }) {
     (topic) => topic.status === "studied" || topic.status === "known",
   ).length;
 
+  return { studied, total: topics.length };
+}
+
+function GroupCount({ studied, total }: StudiedCount) {
+  const t = useExtracted();
+
   return (
-    <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-      <span aria-hidden="true">{`${studied}/${topics.length}`}</span>
+    <>
+      <span aria-hidden="true">{`${studied}/${total}`}</span>
       <span className="sr-only">
         {t(
           "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}",
-          { done: studied, total: topics.length },
+          { done: studied, total },
         )}
       </span>
-    </span>
+    </>
   );
 }
 
@@ -170,17 +179,34 @@ function getGroupFrequency(group: Group): SyllabusTopic["frequency"] {
   return groupItems(group).some((topic) => topic.frequency === "high") ? "high" : null;
 }
 
-/** `isMarked` when any topic of the subject has a mark, so each keeps its room. */
-type GroupProps = { group: Group; isMarked: boolean; showFrequency: boolean };
+function opens(group: Group): boolean {
+  return group.children.length > 0 || getGroupChapters(group).length > 0;
+}
 
-function GroupLine({ group, isMarked, showFrequency }: GroupProps) {
+/** What some row of the subject ends with, in the count's characters: a row without it keeps its room. */
+type EndRoom = { chevron: boolean; count: number };
+
+function getEndRoom(groups: readonly Group[]): EndRoom {
+  const totals = groups.map((group) => countStudied(group)?.total ?? null);
+
+  return {
+    chevron: groups.some((group) => opens(group)),
+    count: Math.max(0, ...totals.map((total) => (total ? `${total}/${total}`.length : 0))),
+  };
+}
+
+type GroupProps = { group: Group; room: EndRoom; showFrequency: boolean };
+
+function GroupLine({ group, room, showFrequency }: GroupProps) {
   const statusText = useStatusText();
   const mark = getGroupMark(groupItems(group));
+  const count = countStudied(group);
+  const isFrequent = showFrequency && getGroupFrequency(group) === "high";
 
   return (
     <>
       <ListRowLeading>
-        <TopicMark holdsRoom={isMarked} mark={mark} />
+        <TopicMark mark={mark} />
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
@@ -192,8 +218,12 @@ function GroupLine({ group, isMarked, showFrequency }: GroupProps) {
           {group.children.length === 0 && <TopicNote topic={group.topic} />}
         </ListRowContent>
         <ListRowTrailing className="empty:hidden">
-          {showFrequency && <FrequencyChip frequency={getGroupFrequency(group)} />}
-          <GroupCount group={group} />
+          {isFrequent && <FrequencyChip frequency="high" />}
+          {(count || isFrequent) && room.count > 0 && (
+            <span className="shrink-0 text-end" style={{ minWidth: `${room.count}ch` }}>
+              {count && <GroupCount {...count} />}
+            </span>
+          )}
         </ListRowTrailing>
       </ListRowBody>
     </>
@@ -204,13 +234,14 @@ function TopicGroupRow({
   chapterHref,
   ...props
 }: GroupProps & { chapterHref: ((chapterId: string) => string) | null }) {
-  const { group, isMarked } = props;
+  const { group, room } = props;
   const chapters = getGroupChapters(group);
 
-  if (group.children.length === 0 && chapters.length === 0) {
+  if (!opens(group)) {
     return (
       <ListRow>
         <GroupLine {...props} />
+        {room.chevron && <ListRowChevronSpace />}
       </ListRow>
     );
   }
@@ -227,7 +258,7 @@ function TopicGroupRow({
           {group.children.length > 0 && (
             <ul className="flex flex-col">
               {group.children.map((child) => (
-                <ChildTopic child={child} isMarked={isMarked} key={child.topic.name} />
+                <ChildTopic child={child} key={child.topic.name} />
               ))}
             </ul>
           )}
@@ -267,19 +298,25 @@ export function SubjectTopics({
   topics: readonly SyllabusTopic[];
 }) {
   const showFrequency = setsApart(topics);
-  const isMarked = topics.some((topic) => topic.status !== null);
 
-  return splitByHeading(topics).map((run, index) => (
+  const runs = splitByHeading(topics).map((run) => ({
+    groups: groupTopics(run.topics),
+    heading: run.heading,
+  }));
+
+  const room = getEndRoom(runs.flatMap(({ groups }) => groups));
+
+  return runs.map((run, index) => (
     <div className="@container/topics flex flex-col gap-2" key={run.heading ?? `topics-${index}`}>
       {run.heading && <PageSectionLabel id={getHeadingId(index)}>{run.heading}</PageSectionLabel>}
 
       <ListGroup as="ul" aria-labelledby={run.heading ? getHeadingId(index) : labelledBy}>
-        {groupTopics(run.topics).map((group) => (
+        {run.groups.map((group) => (
           <li key={group.topic.name}>
             <TopicGroupRow
               chapterHref={chapterHref}
               group={group}
-              isMarked={isMarked}
+              room={room}
               showFrequency={showFrequency}
             />
           </li>

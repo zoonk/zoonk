@@ -37,13 +37,6 @@ struct WrittenPartPoints: Hashable, Decodable, Sendable {
     guard minimum.unit == .percent else { return minimum.value }
     return max.map { minimum.value / 100 * $0 }
   }
-
-  /// Where the minimum falls on the part's scale, as a share of it.
-  var minimumShare: Double? {
-    guard let minimum else { return nil }
-    guard minimum.unit != .percent else { return minimum.value / 100 }
-    return max.flatMap { $0 > 0 ? minimum.value / $0 : nil }
-  }
 }
 
 /// The exam's projected score with its written part: a total once every part is measured.

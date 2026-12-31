@@ -11,7 +11,7 @@ import {
   DetailContinueLink,
   DetailLayout,
 } from "../_components/detail-page";
-import { useSubjectScore } from "../exam/use-subject-score";
+import { useMinimumLine, useSubjectScore } from "../exam/use-subject-score";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
 import { namesModules } from "./names-modules";
@@ -23,7 +23,7 @@ import { SubjectMatrix } from "./subject-matrix";
 import { SubjectMore } from "./subject-more";
 import { NotPlannedCallout, type SubjectActions } from "./subject-not-planned";
 import { SubjectReadouts } from "./subject-readouts";
-import { WriteBesideLesson, WriteBottomBar, useWrittenFacts } from "./subject-write-bar";
+import { WriteBesideLesson, WriteBottomBar } from "./subject-write-bar";
 import { SubjectWrittenPractice } from "./subject-written-practice";
 import {
   SubjectWrittenScore,
@@ -88,6 +88,41 @@ function useOriginFact({
   return subject.source === "notice" && syllabus.fromMaterial ? t("From your material") : null;
 }
 
+/**
+ * What a written test adds to its subject's facts: how many questions it has, when it's more than
+ * one, and the least to earn in it until an estimated score marks it on its own scale.
+ */
+function useWrittenFacts({
+  subject,
+  written,
+}: {
+  subject: SyllabusSubject;
+  written: WrittenSubject | null;
+}): { minimum: string | null; questions: string | null } {
+  const t = useExtracted();
+  const minimumLine = useMinimumLine();
+
+  if (!written) {
+    return { minimum: null, questions: null };
+  }
+
+  // A test that only has to be passed says its minimum where the others say their share.
+  const saysMinimum = written.points.range !== null || Boolean(subject.qualifyingParts?.length);
+
+  return {
+    minimum: saysMinimum ? null : minimumLine(written.points),
+    questions:
+      written.questions && written.questions > 1
+        ? t({
+            description:
+              "How many questions of an exam's written test are answered in writing, not by picking an option.",
+            message: "{count, plural, one {# written question} other {# written questions}}",
+            values: { count: written.questions },
+          })
+        : null,
+  };
+}
+
 function SubjectFacts({
   subject,
   syllabus,
@@ -99,15 +134,12 @@ function SubjectFacts({
 }) {
   const origin = useOriginFact({ subject, syllabus });
   const score = useSubjectScore()(subject);
-  const writtenFacts = useWrittenFacts();
+  const { minimum, questions } = useWrittenFacts({ subject, written });
   const known = useKnownLine()({ subject, topicCount: subject.topics.length });
   const alsoIn = useAlsoIn({ sharedExams: syllabus.sharedExams, sharedWith: subject.sharedWith });
 
-  const info = written
-    ? writtenFacts(written)
-    : [origin].filter((fact) => fact && !subject.qualifyingParts?.length);
-
-  const facts = [...info, ...score];
+  const lead = written ? questions : !subject.qualifyingParts?.length && origin;
+  const facts = [lead, ...score, minimum].filter((fact) => typeof fact === "string");
 
   return (
     <>
@@ -239,9 +271,7 @@ export function SubjectScreen({
     >
       <DetailAside>
         <SubjectHeader subject={subject} syllabus={syllabus} written={written} />
-        {!hasWrittenStanding(onlyWritten) && (
-          <SubjectReadouts subject={subject} written={onlyWritten} />
-        )}
+        {!hasWrittenStanding(onlyWritten) && <SubjectReadouts subject={subject} />}
         <NotPlannedCallout actions={actions} isModule={isModule} subject={subject} />
       </DetailAside>
 
