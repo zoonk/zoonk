@@ -1091,6 +1091,21 @@ msgctxt "OLJUt-"
 msgid "Send my first invoice"
 msgstr "첫 인보이스 보내기"
 
+#: src/page-lesson/first-pictures.tsx
+msgctxt "J2x_rs"
+msgid "Add photos, screenshots or clips"
+msgstr "사진, 스크린샷 또는 클립 추가"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "DX84Hy"
+msgid "First the result, then what isn’t obvious"
+msgstr "먼저 결과를 보여 주고, 그다음 잘 드러나지 않는 부분을 보여 주세요"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "J1nOLj"
+msgid "In the order you’d tell it"
+msgstr "말하는 순서대로"
+
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
 msgctxt "BLxzoj"
@@ -1151,21 +1166,6 @@ msgstr "아직 저장되지 않았어요. 계속 저장을 시도할게요. 그�
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "다음"
-
-#: src/page-lesson/page-lesson-editor.tsx
-msgctxt "J2x_rs"
-msgid "Add photos, screenshots or clips"
-msgstr "사진, 스크린샷 또는 클립 추가"
-
-#: src/page-lesson/page-lesson-editor.tsx
-msgctxt "DX84Hy"
-msgid "First the result, then what isn’t obvious"
-msgstr "먼저 결과를 보여 주고, 그다음 잘 드러나지 않는 부분을 보여 주세요"
-
-#: src/page-lesson/page-lesson-editor.tsx
-msgctxt "J1nOLj"
-msgid "In the order you’d tell it"
-msgstr "말하는 순서대로"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"

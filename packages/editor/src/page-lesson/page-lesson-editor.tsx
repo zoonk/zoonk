@@ -5,17 +5,16 @@ import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-less
 import { isSameDraft } from "@zoonk/core/brands/lesson-drafts/merge-draft";
 import { FieldError } from "@zoonk/ui/components/field";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { AddMenu } from "./add-menu";
 import { ClipDrawer } from "./clip-drawer";
+import { FirstPictures } from "./first-pictures";
 import { LengthNote } from "./length-note";
 import { LessonEnd } from "./lesson-end";
 import { END, LessonStrip } from "./lesson-strip";
 import { MakerBar } from "./maker-bar";
 import { type AddedKind, newScreen, placeScreens } from "./new-screen";
 import { type PageLessonActions, PageLessonActionsContext } from "./page-lesson-actions";
-import { PicturePlace } from "./pick-picture";
 import { ScreenEditor } from "./screen-editor";
 import { ScreenMenu } from "./screen-menu";
 import { TitleField } from "./title-field";
@@ -241,7 +240,6 @@ function focusFirstField(box: HTMLElement | null) {
 }
 
 function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }) {
-  const t = useExtracted();
   const box = useRef<HTMLDivElement>(null);
   const maker = useMaker({ ...props, started });
   const { files, place, publish, screen, takeHere, written } = maker;
@@ -267,13 +265,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
           <LengthNote kind={draft.kind} screens={screens.length} />
-          {screens.length === 0 && (
-            <PicturePlace multiple onFiles={takeHere} title={t("Add photos, screenshots or clips")}>
-              {draft.kind === "howTo"
-                ? t("First the result, then what isn’t obvious")
-                : t("In the order you’d tell it")}
-            </PicturePlace>
-          )}
+          {screens.length === 0 && <FirstPictures kind={draft.kind} onFiles={takeHere} />}
           <CurrentScreen
             maker={maker}
             onEnter={() => {

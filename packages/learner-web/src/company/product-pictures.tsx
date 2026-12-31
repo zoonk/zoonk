@@ -1,10 +1,7 @@
 import { type BrandProductSummary } from "@zoonk/core/brands/directory/contract";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PROFILE_CARD_LINK_CLASS } from "./course-card";
-
-const NAME_CLASS =
-  "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
+import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "./course-card";
 
 export function ProductPictures({
   home,
@@ -36,7 +33,7 @@ export function ProductPictures({
                     />
                   </span>
                 )}
-                <span className={NAME_CLASS}>{name}</span>
+                <span className={PROFILE_CARD_TITLE_CLASS}>{name}</span>
               </LearnLink>
             </li>
           ))}
@@ -47,7 +44,7 @@ export function ProductPictures({
           {named.map(({ id, name, slug }) => (
             <li key={id}>
               <LearnLink className={PROFILE_CARD_LINK_CLASS} href={`${home}/products/${slug}`}>
-                <span className={NAME_CLASS}>{name}</span>
+                <span className={PROFILE_CARD_TITLE_CLASS}>{name}</span>
               </LearnLink>
             </li>
           ))}

@@ -16,6 +16,7 @@
     "./messages/*.po": "./messages/*.po",
     "./page-lesson/clip-drawer": "./src/page-lesson/clip-drawer.tsx",
     "./page-lesson/cut-clip": "./src/page-lesson/cut-clip.ts",
+    "./page-lesson/first-pictures": "./src/page-lesson/first-pictures.tsx",
     "./page-lesson/page-lesson-actions": "./src/page-lesson/page-lesson-actions.tsx",
     "./page-lesson/page-lesson-editor": "./src/page-lesson/page-lesson-editor.tsx",
     "./page-lesson/pick-picture": "./src/page-lesson/pick-picture.tsx",

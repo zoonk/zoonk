@@ -1,8 +1,7 @@
 import { type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { PicturePlace } from "@zoonk/editor/page-lesson/pick-picture";
+import { FirstPictures } from "@zoonk/editor/page-lesson/first-pictures";
 import { useFilesOnPage } from "@zoonk/editor/page-lesson/use-files-on-page";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { useExtracted } from "next-intl";
 import { DraftRows } from "./drafted/draft-rows";
 import { OwnAIRow } from "./own-ai-row";
 
@@ -19,21 +18,11 @@ export function PicturesStep({
   onDrafted: (step: "film" | "page") => void;
   onFiles: (files: File[]) => void;
 }) {
-  const t = useExtracted();
   useFilesOnPage((files) => !busy && onFiles(files));
 
   return (
     <div className="flex flex-col gap-6">
-      <PicturePlace
-        busy={busy}
-        multiple
-        onFiles={onFiles}
-        title={t("Add photos, screenshots or clips")}
-      >
-        {kind === "howTo"
-          ? t("First the result, then what isn’t obvious")
-          : t("In the order you’d tell it")}
-      </PicturePlace>
+      <FirstPictures busy={busy} kind={kind} onFiles={onFiles} />
       <ListGroup>
         {kind === "howTo" && (
           <DraftRows

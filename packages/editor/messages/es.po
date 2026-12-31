@@ -1091,6 +1091,21 @@ msgctxt "OLJUt-"
 msgid "Send my first invoice"
 msgstr "Enviar mi primera factura"
 
+#: src/page-lesson/first-pictures.tsx
+msgctxt "J2x_rs"
+msgid "Add photos, screenshots or clips"
+msgstr "Agregar fotos, capturas de pantalla o clips"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "DX84Hy"
+msgid "First the result, then what isn’t obvious"
+msgstr "Primero, el resultado; luego, lo que no es evidente"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "J1nOLj"
+msgid "In the order you’d tell it"
+msgstr "En el orden en que lo contarías"
+
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
 msgctxt "BLxzoj"
@@ -1151,21 +1166,6 @@ msgstr "Aún no se guardó. Seguiremos intentándolo y, mientras tanto, está en
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Siguiente"
-
-#: src/page-lesson/page-lesson-editor.tsx
-msgctxt "J2x_rs"
-msgid "Add photos, screenshots or clips"
-msgstr "Agregar fotos, capturas de pantalla o clips"
-
-#: src/page-lesson/page-lesson-editor.tsx
-msgctxt "DX84Hy"
-msgid "First the result, then what isn’t obvious"
-msgstr "Primero, el resultado; luego, lo que no es evidente"
-
-#: src/page-lesson/page-lesson-editor.tsx
-msgctxt "J1nOLj"
-msgid "In the order you’d tell it"
-msgstr "En el orden en que lo contarías"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
