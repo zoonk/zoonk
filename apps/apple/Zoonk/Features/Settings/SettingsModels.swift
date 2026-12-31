@@ -172,6 +172,8 @@ struct PlanAllowance: Equatable, Sendable {
 
   struct UnfinishedLesson: Equatable, Sendable {
     let id: String
+    /// How much of it is done, from 0 to 1.
+    let share: Double
     let title: String
   }
 
@@ -259,7 +261,7 @@ extension PlanAllowance {
             usedTotal: item.usedTotal, availableAt: item.availableAt)
         }),
       unfinishedLesson: allowance.unfinishedLesson.map {
-        UnfinishedLesson(id: $0.id, title: $0.title)
+        UnfinishedLesson(id: $0.id, share: $0.share, title: $0.title)
       })
   }
 }

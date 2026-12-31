@@ -56,7 +56,7 @@
         <item quantity="other">From your last %d shorter mock exams</item>
     </plurals>
     <string name="plan_full_mocks">From full mock exams</string>
-    <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
+    <!-- How much of the plan is done, big at the Plan's top, or read after the title of a lesson left halfway: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>
     <string name="plan_you_are_here_suffix">, you are here</string>
     <string name="plan_done_suffix">, done</string>

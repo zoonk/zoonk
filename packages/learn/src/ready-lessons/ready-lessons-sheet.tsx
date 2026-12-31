@@ -22,9 +22,11 @@ import { HelpLimitNotice, LessonLimitNotice, needsAccount } from "../_components
 import { AllowanceCells } from "../_components/limit-row";
 import { useLeftWords } from "../_components/limit-row-words";
 import { createOnDemandContent } from "../_components/on-demand-content";
+import { ProgressRing } from "../_components/progress-ring";
 import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-action-class";
+import { useFormatProgressShare } from "../_utils/percent";
 import { getTaskMainAction } from "../_utils/task-focus";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { useLearnRoutes } from "../learn-context";
@@ -144,20 +146,39 @@ function ReadyLessonsTrigger({ children }: { children: React.ReactElement }) {
   );
 }
 
+/** As thin as the plain play mark's line, once drawn at its size. */
+const RING_STROKE = 6;
+
 const ROW_CLASS = cn(
   SURFACE_CLASS,
   "press hover:bg-muted/40 focus-visible:ring-ring/50 flex w-full items-center gap-3 p-3 text-left outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
 );
 
-function RowContent({ children, end }: { children: React.ReactNode; end?: React.ReactNode }) {
+function RowContent({
+  children,
+  end,
+  share,
+}: {
+  children: React.ReactNode;
+  end?: React.ReactNode;
+  /** How much of a lesson they left is done, from 0 to 1. */
+  share?: number;
+}) {
   return (
     <>
-      <span
-        aria-hidden="true"
-        className="border-border flex size-9 shrink-0 items-center justify-center rounded-full border"
-      >
-        <PlayIcon className="size-4" />
-      </span>
+      {share === undefined ? (
+        <span
+          aria-hidden="true"
+          className="border-border flex size-9 shrink-0 items-center justify-center rounded-full border"
+        >
+          <PlayIcon className="size-4" />
+        </span>
+      ) : (
+        // The ring keeps a margin inside its box: a step larger, it's as wide as the plain mark.
+        <ProgressRing className="-m-0.5 size-10" share={share} strokeWidth={RING_STROKE}>
+          <PlayIcon className="size-4" />
+        </ProgressRing>
+      )}
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
         <span className="min-w-0 grow text-base font-medium">{children}</span>
         {end}
@@ -172,7 +193,9 @@ function RowContent({ children, end }: { children: React.ReactNode; end?: React.
  * learner's limit the one they left and what gets them more.
  */
 export function TryLessonRow({ className }: { className?: string }) {
+  const t = useExtracted();
   const title = useTryLessonWords();
+  const formatShare = useFormatProgressShare();
   const leftWords = useLeftWords();
   const routes = useLearnRoutes();
   const lessons = useReadyLessons();
@@ -185,7 +208,17 @@ export function TryLessonRow({ className }: { className?: string }) {
       <div className={cn("flex flex-col gap-2", className)}>
         {unfinished && (
           <LearnLink className={ROW_CLASS} href={hrefOf(unfinished.id)} lessonWritten>
-            <RowContent>{unfinished.title}</RowContent>
+            <RowContent share={unfinished.share}>
+              {unfinished.title}{" "}
+              <span className="sr-only">
+                {t({
+                  description:
+                    'After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".',
+                  message: "{percent} done",
+                  values: { percent: formatShare(unfinished.share) },
+                })}
+              </span>
+            </RowContent>
           </LearnLink>
         )}
         <LimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />

@@ -205,7 +205,7 @@ struct TryLessonCard: View {
       if let limit = left.limit {
         VStack(spacing: 8) {
           if let unfinished = left.unfinished {
-            card(Text(verbatim: unfinished.title)) {
+            card(Text(verbatim: unfinished.title), share: unfinished.share) {
               router.open(.lesson(lessonId: unfinished.id, tried: .entry))
             }
           }
@@ -220,15 +220,14 @@ struct TryLessonCard: View {
     }
   }
 
-  private func card(_ title: Text, allowance: Allowance? = nil, action: @escaping () -> Void)
-    -> some View
-  {
+  /// `share` is how much of a lesson they left is done.
+  private func card(
+    _ title: Text, share: Double? = nil, allowance: Allowance? = nil,
+    action: @escaping () -> Void
+  ) -> some View {
     Button(action: action) {
       HStack(spacing: 12) {
-        Image(systemName: "play")
-          .typeStyle(.meta)
-          .frame(width: mark, height: mark)
-          .overlay(Circle().strokeBorder(Color.border))
+        playMark(share)
           .layoutPart(.mark, words: false)
           .accessibilityHidden(true)
 
@@ -249,6 +248,28 @@ struct TryLessonCard: View {
     }
     .buttonStyle(.plain)
     .disabled(isDisabled)
+    .accessibilityValue(share.map(Self.said) ?? "")
+  }
+
+  private static func said(_ share: Double) -> String {
+    String(
+      localized: "\(goalProgressPercent(share)) done", table: "Onboarding", locale: .appLanguage,
+      comment:
+        "After the title of a lesson the learner left halfway: how much of it they did, such as “40% done”."
+    )
+  }
+
+  @ViewBuilder
+  private func playMark(_ share: Double?) -> some View {
+    let play = Image(systemName: "play").typeStyle(.meta)
+
+    if let share {
+      GoalRing(share: share, size: mark) { play }
+    } else {
+      play
+        .frame(width: mark, height: mark)
+        .overlay(Circle().strokeBorder(Color.border))
+    }
   }
 
   @ViewBuilder

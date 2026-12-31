@@ -529,7 +529,9 @@ msgid "{percent} of {level} done"
 msgstr "{percent}完了（{level}）"
 
 #. How much of the plan is done. {percent} is like "3%".
+#. After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".
 #: src/_components/goal-percent.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
 #: src/syllabus/subject-readouts.tsx
 msgctxt "ia4UQp"
 msgid "{percent} done"

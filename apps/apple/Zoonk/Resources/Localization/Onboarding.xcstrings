@@ -1328,6 +1328,9 @@
     },
     "Only your first lesson takes a while." : {
       "comment" : "The buddy while the learner's first lesson is written"
+    },
+    "%@ done" : {
+      "comment" : "After the title of a lesson the learner left halfway: how much of it they did, such as “40% done”."
     }
   },
   "version" : "1.0"

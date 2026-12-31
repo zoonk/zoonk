@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { type LearningEvent, db } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { cacheTag } from "next/cache";
 import { getAllowanceCacheTag, getUserProgressCacheTag } from "../../cache/tags";
@@ -11,10 +11,38 @@ import {
   NOT_A_CAPSULE,
   listFinishedLessonIds,
 } from "../../lesson-player/_utils/lesson-runs";
+import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { filterVisibleLibraryRows } from "../../library/_utils/library-visibility";
+import { CURRENT_STEPS, LESSON_PROGRESS_WINDOW_MS } from "../../library/lessons/lesson-versions";
+import { getRequestInstant } from "./request-instant";
 
 /** Each visit to a lesson can leave a run open, so the last few can all be of one lesson. */
 const LATEST_RUNS = 20;
+
+type OpenRun = Pick<LearningEvent, "contentIds" | "place" | "startedAt">;
+
+/** By the furthest screen they reached this week. A lesson starts once its first screen is done. */
+async function readShareDone(lessonId: string, runs: readonly OpenRun[]): Promise<number> {
+  const [now, steps] = await Promise.all([
+    getRequestInstant(),
+    db.query.steps.findMany({
+      columns: { id: true },
+      orderBy: { position: "asc" },
+      where: { lessonId, ...CURRENT_STEPS },
+    }),
+  ]);
+
+  const since = now.getTime() - LESSON_PROGRESS_WINDOW_MS;
+
+  const visits = runs.filter(
+    (run) => getString(run.contentIds, "lessonId") === lessonId && run.startedAt.getTime() >= since,
+  );
+
+  const { place } = savedPlace({ places: readPlaces(visits.toReversed()), steps });
+  const reached = steps.findIndex((step) => step.id === place?.stepId);
+
+  return Math.max(reached, 1) / steps.length;
+}
 
 export async function readUnfinishedLesson(userId: string): Promise<Allowance["unfinishedLesson"]> {
   "use cache: private";
@@ -22,7 +50,7 @@ export async function readUnfinishedLesson(userId: string): Promise<Allowance["u
   cacheTag(getAllowanceCacheTag(userId), getUserProgressCacheTag(userId));
 
   const runs = await db.query.learningEvents.findMany({
-    columns: { contentIds: true },
+    columns: { contentIds: true, place: true, startedAt: true },
     limit: LATEST_RUNS,
     orderBy: { startedAt: "desc" },
     where: {
@@ -74,5 +102,7 @@ export async function readUnfinishedLesson(userId: string): Promise<Allowance["u
   }
 
   const { id, targetLanguage, title } = unfinished;
-  return inLearnerScript({ id, title }, { language: targetLanguage, userId });
+  const share = await readShareDone(id, runs);
+
+  return inLearnerScript({ id, share, title }, { language: targetLanguage, userId });
 }

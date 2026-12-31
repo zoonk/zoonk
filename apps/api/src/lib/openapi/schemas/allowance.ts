@@ -63,7 +63,11 @@ export const allowanceResponseSchema = z
       .meta({ description: "When the UTC daily counts start over" }),
     tier: z.enum(["free", "guest", "plus"]).meta({ description: "The learner's plan" }),
     unfinishedLesson: z
-      .object({ id: uuidSchema(), title: z.string() })
+      .object({
+        id: uuidSchema(),
+        share: z.number().min(0).max(1).describe("How much of it is done"),
+        title: z.string(),
+      })
       .nullable()
       .meta({
         description:

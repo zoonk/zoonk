@@ -13,6 +13,7 @@ import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
 const EARLIER_THIS_MONTH = new Date("2026-09-03T09:00:00Z");
+const EMPTY_PLACE = { atMap: false, examples: [], guesses: [], missing: [], samples: [] };
 
 describe(getAllowance, () => {
   beforeEach(() => {
@@ -140,7 +141,13 @@ describe(getAllowance, () => {
     await Promise.all([
       planFixture({ goalId: goal.id, items: [{ lessonId: planned.lesson.id }] }),
       usageRecordsFixture({ count: 4, createdAt: NOW, userId: guest.id }),
-      lessonRunFixture({ ...run, lessonId: left.lesson.id, startedAt: hoursAgo(4) }),
+      lessonRunFixture({ ...run, lessonId: left.lesson.id, startedAt: hoursAgo(4) }).then(
+        ({ id }) =>
+          db
+            .update(tables.learningEvents)
+            .set({ place: { ...EMPTY_PLACE, stepId: left.steps[3]?.id ?? "" } })
+            .where(eq(tables.learningEvents.id, id)),
+      ),
       lessonRunFixture({
         ...run,
         endedAt: hoursAgo(2),
@@ -159,7 +166,11 @@ describe(getAllowance, () => {
     await usageRecordsFixture({ count: 1, createdAt: NOW, userId: guest.id });
 
     await expect(getAllowance()).resolves.toMatchObject({
-      unfinishedLesson: { id: left.lesson.id, title: left.lesson.title },
+      unfinishedLesson: {
+        id: left.lesson.id,
+        share: 3 / left.steps.length,
+        title: left.lesson.title,
+      },
     });
   });
 });

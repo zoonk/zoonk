@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -67,6 +68,7 @@ import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
@@ -89,6 +91,7 @@ import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -223,7 +226,7 @@ fun TryLessonEntry(
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        left.unfinished?.let { TryLessonRow(it.title, { lessons.goOn(it) }, enabled) }
+        left.unfinished?.let { TryLessonRow(it.title, { lessons.goOn(it) }, enabled, share = it.share) }
         LimitNotice(
             limit,
             if (limit.needsAccount) LimitSubject.Help else LimitSubject.Lessons,
@@ -242,24 +245,29 @@ private fun TryLessonRow(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     left: ShownAllowance? = null,
+    /** How much of a lesson they left is done, from 0 to 1. */
+    share: Double? = null,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val size = 32.dp * glyphScale()
+    val play = @Composable { Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null, Modifier.size(size / 2)) }
+    val done = share?.let { stringResource(R.string.plan_readout_done, formatProgressShare(it, currentLocale())) }
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { done?.let { stateDescription = it } }
             .heightIn(min = 56.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(32.dp * glyphScale()).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null, Modifier.size(16.dp * glyphScale()))
+        if (share == null) {
+            Box(Modifier.size(size).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape), Alignment.Center) { play() }
+        } else {
+            GoalRing(share.toFloat(), size = size) { play() }
         }
         FlowRow(
             Modifier.weight(1f),

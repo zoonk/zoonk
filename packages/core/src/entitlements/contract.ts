@@ -79,7 +79,7 @@ export type Allowance = {
   resets: { day: Date };
   tier: EntitlementTier;
   /** With no lessons left, the last one started outside their goals and not finished: it goes on without another start. */
-  unfinishedLesson: { id: string; title: string } | null;
+  unfinishedLesson: { id: string; share: number; title: string } | null;
 };
 
 function isUsedUp(limit: number | null, used: number): boolean {
