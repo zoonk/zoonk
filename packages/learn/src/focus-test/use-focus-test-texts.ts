@@ -49,7 +49,7 @@ export function useSubjectStateText() {
   return stateText;
 }
 
-/** The test's invitation: also its row's line on All stages while it hasn't started. */
+/** The test's invitation: also its row's line on Full plan while it hasn't started. */
 export function useFocusTestTitle() {
   const t = useExtracted();
 

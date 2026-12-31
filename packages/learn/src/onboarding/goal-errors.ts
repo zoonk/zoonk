@@ -46,7 +46,7 @@ export function useGoalLimitWords() {
     switch (reason) {
       case "activeGoals":
         return {
-          line: t("Pause one in All stages to start another."),
+          line: t("Pause a goal in its full plan to start another."),
           title: t("That’s all the goals you can study at once"),
         };
       case "dailyExplanations":

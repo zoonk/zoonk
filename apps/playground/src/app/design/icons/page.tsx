@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Icons" };
 
 const NAVIGATION = [
   { icon: RouteIcon, label: "Learn" },
-  { icon: MapIcon, label: "All stages" },
+  { icon: MapIcon, label: "Full plan" },
   { icon: NotebookPenIcon, label: "Mistakes notebook" },
   { icon: BarChart3Icon, label: "Statistics" },
 ] as const;

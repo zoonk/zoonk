@@ -158,7 +158,7 @@ function earnedSomething({ beats }: CompletionStory): boolean {
   );
 }
 
-/** A skipped lesson leaves the path for All stages' "Skipped", so one tap brings a slip back. */
+/** A skipped lesson leaves the path for Full plan's "Skipped", so one tap brings a slip back. */
 function useOfferUndo() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();

@@ -208,7 +208,7 @@ struct ZoonkUITests {
     app.primaryNavigationItem("Search").tap()
     let statistics = app.buttons["Statistics"].firstMatch
     if !statistics.exists || !statistics.isHittable {
-      app.collectionViews.containing(.button, identifier: "All stages").firstMatch.swipeUp()
+      app.collectionViews.containing(.button, identifier: "Full plan").firstMatch.swipeUp()
     }
     try #require(statistics.waitForExistence(timeout: 5), "Expected Search to list Statistics")
     statistics.tap()

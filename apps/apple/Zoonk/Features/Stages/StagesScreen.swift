@@ -2,7 +2,7 @@ import SwiftUI
 
 struct StagesScreen: View {
   nonisolated static let title = LocalizedStringResource(
-    "All stages", table: "Plan", comment: "All stages in a learning goal")
+    "Full plan", table: "Plan", comment: "The page with the learner's whole study plan, every stage from first to last")
 
   let chapters: Bool
 

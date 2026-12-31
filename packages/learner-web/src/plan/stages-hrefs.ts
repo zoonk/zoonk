@@ -5,7 +5,7 @@ import { getStageHref } from "../home/stage-param";
 import { getPlanFocusTestHref } from "../lib/focus-test/focus-test-href";
 import { getFightHref } from "../lib/session/fight-href";
 
-/** All stages, or only one subject's: `subject` is the page's own query. */
+/** Full plan, or only one subject's: `subject` is the page's own query. */
 export function getStagesHref(subject: string | null) {
   return subject === null ? "/plan" : (`/plan?subject=${encodeURIComponent(subject)}` as const);
 }

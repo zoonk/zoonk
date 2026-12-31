@@ -44,7 +44,7 @@ import { StagesWithoutPlan, getGoalStatus, getShownPlan } from "./stages-without
 
 export async function getStagesMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("All stages") };
+  return { title: t("Full plan") };
 }
 
 /** An exam's course can finish before its plan does, so its certificate is read before the end. */

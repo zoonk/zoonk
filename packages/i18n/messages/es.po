@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "tema por cubrir"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "Pausa un objetivo en su plan completo o suscríbete para estudiar más a la vez."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "respondida"
@@ -1397,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Elegir un simulacro de examen"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Pausa un plan en Todas las fases o suscríbete para estudiar más a la vez."
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1994,10 +1994,6 @@ msgstr "Agregando foto…"
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Ir con el Tramposo"
-
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "Los objetivos archivados desaparecen de Aprender y de Todas las fases. Lo que aprendiste sigue en tu progreso."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"

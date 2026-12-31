@@ -17,7 +17,7 @@ import { HEADING_CLASS } from "./home-layout";
 const HEADING_NAME_CLASS =
   "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold lg:text-xl lg:tracking-tight";
 
-/** With large text, "All stages" goes under a name whose longest word doesn't fit beside it. */
+/** With large text, "Full plan" goes under a name whose longest word doesn't fit beside it. */
 const HEADING_NAME_STYLE: React.CSSProperties = {
   flex: "1 1 min-content",
   overflowWrap: "break-word",
