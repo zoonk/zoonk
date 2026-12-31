@@ -996,6 +996,10 @@ msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
 msgstr "El nombre es el que la persona registró en su cuenta de Zoonk; Zoonk no verifica documentos de identidad."
 
+msgctxt "HcmhP6"
+msgid "Taking your time? {arg1} can explain it another way."
+msgstr "¿Necesitas más tiempo? {arg1} puede explicarlo de otra manera."
+
 #. Asks the learner to confirm the exam's day
 msgctxt "HdOOQV"
 msgid "Is this your exam date?"
@@ -2117,6 +2121,10 @@ msgstr "{count, plural, one {Al máximo durante {arg1} día} many {Al máximo du
 msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "Crear una cuenta gratis para hacer preguntas"
+
+msgctxt "aYfqt2"
+msgid "No thanks"
+msgstr "No, gracias"
 
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.

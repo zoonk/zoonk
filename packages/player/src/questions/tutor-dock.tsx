@@ -1,6 +1,5 @@
 "use client";
 
-import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { useTaskFootHeight } from "@zoonk/learn/_components/task-foot-height";
 import {
   TASK_ASIDE_HEADER_CLASS,
@@ -18,7 +17,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
-import { AskTutorFace } from "./ask-tutor-face";
+import { AskTutorMark } from "./ask-tutor-face";
 import { QuestionComposer } from "./lesson-question-composer";
 import { isAboutCheckedAnswer } from "./lesson-question-context";
 import { LessonQuestionNavigationContext } from "./lesson-question-navigation";
@@ -262,7 +261,14 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
  * buddy's face alone, leaving the row's room to the main action.
  */
-export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
+export function TutorAskButton({
+  offers = false,
+  onOpen,
+}: {
+  /** The learner looks stuck here. Once they've opened the buddy on this screen, they know. */
+  offers?: boolean;
+  onOpen?: (offered: boolean) => void;
+}) {
   const t = useExtracted();
   const buddy = useTutorBuddy();
   const descriptionId = useId();
@@ -272,53 +278,51 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
   }
 
   const { name } = buddy.identity;
-  const offers = offer !== undefined && !buddy.opened;
-
+  const isOffering = offers && !buddy.consulted;
   const ask = t("Ask {name}", { name });
 
-  const label = offers
+  const label = isOffering
     ? t({
         description:
-          "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.",
+          "Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. {name} is the buddy's name.",
         message: "Ask {name}. {name} can explain this another way.",
         values: { name },
       })
     : ask;
 
+  const open = () => {
+    onOpen?.(isOffering);
+    buddy.open();
+  };
+
   return (
-    <Tooltip>
-      <TooltipTrigger
-        aria-describedby={descriptionId}
-        onClick={() => buddy.open(offer)}
-        render={
-          <Button
-            className="question-ask with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
-            data-slot="question-ask"
-            size="lg"
-            type="button"
-            variant="outline"
-          />
-        }
-      >
-        <AskTutorFace identity={buddy.identity} offers={offers} />
-        <span className="max-lg:hidden">{t("Ask")}</span>
-        <span className="sr-only lg:hidden">{ask}</span>
-        {offers && (
-          <span
-            aria-hidden="true"
-            className="bg-selected absolute top-1 right-1 size-2 rounded-full"
-            data-slot="question-ask-offer"
-          />
-        )}
-      </TooltipTrigger>
-      <span className="sr-only" id={descriptionId}>
-        {offers ? (
-          t("{name} can explain this another way.", { name })
-        ) : (
-          <span className="max-lg:hidden">{name}</span>
-        )}
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          aria-describedby={descriptionId}
+          onClick={open}
+          render={
+            <Button
+              className="question-ask with-aside:hidden relative h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+              data-slot="question-ask"
+              size="lg"
+              type="button"
+              variant="outline"
+            />
+          }
+        >
+          <AskTutorMark identity={buddy.identity} offers={isOffering} />
+          <span className="max-lg:hidden">{t("Ask")}</span>
+          <span className="sr-only lg:hidden">{ask}</span>
+        </TooltipTrigger>
+        <span className="sr-only max-lg:hidden" id={descriptionId}>
+          {name}
+        </span>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+      <span className="with-aside:hidden sr-only" role="status">
+        {isOffering && t("{name} can explain this another way.", { name })}
       </span>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
+    </>
   );
 }

@@ -16,6 +16,8 @@ import {
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { LESSON_EXPLAIN_PRIMARY_ID, pressKeepingFocus } from "./_utils/lesson-focus";
+import { isExplaining } from "./_utils/lesson-steps";
+import { useStrugglePause } from "./controls/use-struggle-pause";
 import { PracticeVerdict, usePracticeAssessment } from "./feedback/lesson-verdict";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 
@@ -33,11 +35,23 @@ export function LessonStepActions({
   sheet?: boolean;
 }) {
   const { screen } = useLessonPlayer();
-  const { deferred } = useLessonPlayerConfig();
+  const { deferred, lesson, track } = useLessonPlayerConfig();
+  const { isStruggling, quickCheck, step } = screen;
+  const isPaused = useStrugglePause(!deferred && !quickCheck && isExplaining(step) ? step : null);
 
   return (
     <QuestionActions
-      ask={<TutorAskButton offer={!deferred && screen.struggleOffer ? "simpler" : undefined} />}
+      ask={
+        <TutorAskButton
+          offers={!deferred && (isStruggling || isPaused)}
+          onOpen={(offered) =>
+            track({
+              name: "Tutor Opened",
+              properties: { lesson_id: lesson.id, offered, step_kind: step?.kind ?? null },
+            })
+          }
+        />
+      }
       back={
         <QuestionBack
           disabled={!backEnabled}

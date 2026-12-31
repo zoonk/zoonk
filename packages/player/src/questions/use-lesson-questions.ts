@@ -72,7 +72,6 @@ export type LessonQuestionController = {
   canAskQuestions: boolean;
   changeDraft: (draft: string) => void;
   checkAnswer: (questionId: string) => Promise<void>;
-  chooseSuggestion: (suggestion: OfferedSuggestion) => void;
   close: () => void;
   latestOffer: LessonQuestionResource | undefined;
   load: () => Promise<boolean>;
@@ -189,9 +188,6 @@ export function useLessonQuestions({
     [dispatch],
   );
 
-  const chooseSuggestion = (suggestion: OfferedSuggestion) =>
-    dispatch({ suggestion, type: "suggestionChosen" });
-
   const { checkAnswer, retryAnswer, streamAnswer } = useLessonQuestionAnswers({
     canAskQuestions,
     connection,
@@ -233,7 +229,6 @@ export function useLessonQuestions({
     canAskQuestions,
     changeDraft,
     checkAnswer,
-    chooseSuggestion,
     close,
     decideTeachingChange,
     latestOffer: state.questions.findLast(hasTutorOffer),

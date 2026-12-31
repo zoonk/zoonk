@@ -32,7 +32,7 @@ export function TutorBuddyProvider({
     setShown({ opened: false, visit });
   }
 
-  const { chooseSuggestion, close, open, state, suggestions } = controller;
+  const { close, open, state } = controller;
 
   const askAbout = controller.ask;
   const hasConversation = state.questions.length > 0 || state.creating !== null || state.hasMore;
@@ -62,23 +62,15 @@ export function TutorBuddyProvider({
       drawerOpen,
       identity,
       navigation,
-      open: (suggestion) => {
+      open: () => {
         setShown({ opened: true, visit });
         open(context, { keepDraft: asideShown });
-        const offered = suggestions.find(({ id }) => id === suggestion);
-
-        if (offered) {
-          chooseSuggestion({ question: offered.label, suggestion: offered.id });
-        }
       },
-      opened: shown.opened,
-      popup: asideShown ? undefined : "dialog",
       suggests: suggests && state.questions.length === 0,
     };
   }, [
     askAbout,
     asideShown,
-    chooseSuggestion,
     close,
     consulted,
     context,
@@ -87,10 +79,8 @@ export function TutorBuddyProvider({
     identity,
     navigation,
     open,
-    shown.opened,
     state.context,
     state.questions,
-    suggestions,
     suggests,
     visit,
   ]);
