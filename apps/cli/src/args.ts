@@ -73,15 +73,6 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
-    "staff repair-exam-job",
-    {
-      arguments: 1,
-      build: ([goalId], { apply }) =>
-        post("/staff/exam-job-repair", { apply: apply === true, goalId }),
-      options: ["apply"],
-    },
-  ],
-  [
     "staff repair-exam-reading",
     {
       arguments: 1,
