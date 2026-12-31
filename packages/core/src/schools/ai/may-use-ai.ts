@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { listWholePerson } from "../people/person-ids";
 import { limitAiHelp } from "../places/ai-help";
+import { isGrownUp } from "../places/grown-ups";
 import { type AiHelp, type Grade } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { type AiTool } from "../schools/school-settings";
@@ -71,14 +72,17 @@ function hasMoney({
 const readChosen = ({ chosen, settings }: SchoolFacts, isSafety = false) =>
   isSafety ? chosen : settings;
 
-/** The student's grade, in a year that's open and a school that keeps records. */
+/**
+ * The student's grade, in a year that's open and a school that keeps records. With a teacher alone our team approved, a
+ * grown-up answers for themselves, and no model reads or hears anybody younger.
+ */
 async function findGrade({ db, enrollmentId, school }: Asked) {
   const enrollment = await db.query.enrollments.findFirst({
     where: { id: enrollmentId },
     with: { schoolClass: { with: { year: { columns: { rules: true, state: true } } } } },
   });
 
-  if (!enrollment || !school.keepsRecords || enrollment.schoolClass.year.state !== "open") {
+  if (!enrollment || enrollment.schoolClass.year.state !== "open") {
     return null;
   }
 
@@ -86,7 +90,8 @@ async function findGrade({ db, enrollmentId, school }: Asked) {
   const { stages } = yearRulesSchema.parse(schoolClass.year.rules);
 
   const grade = stages.flatMap((stage) => stage.grades).find(({ key }) => key === gradeKey);
-  return grade ? { classId, grade, personId } : null;
+  const isOpen = grade && (school.keepsRecords || (school.admitsStudents && isGrownUp(grade)));
+  return isOpen ? { classId, grade, personId } : null;
 }
 
 /**
@@ -112,11 +117,22 @@ export async function mayTeacherUseAi({
   return found !== null && !(await familySaidNo(asked.db, found.personId));
 }
 
-type Rules = Pick<SchoolFacts, "aiStop" | "place" | "settings">;
+type Rules = Pick<SchoolFacts, "aiStop" | "keepsRecords" | "kind" | "place" | "settings">;
+
+/** With no school to answer for them, a teacher alone turns no AI on for anybody under 18. */
+export function isTooYoungForAi({
+  grade,
+  school: { keepsRecords, kind },
+}: {
+  grade: Grade;
+  school: Pick<SchoolFacts, "keepsRecords" | "kind">;
+}): boolean {
+  return kind === "solo" && !keepsRecords && !isGrownUp(grade);
+}
 
 /** What the school chose for a grade, never past what its place allows today. */
 function getHelp({ grade, school }: { grade: Grade; school: Omit<Rules, "aiStop"> }): AiHelp {
-  const asked = school.settings.ai[grade.key];
+  const asked = isTooYoungForAi({ grade, school }) ? undefined : school.settings.ai[grade.key];
   return asked ? limitAiHelp({ asked, code: school.place, grade }).help : "off";
 }
 
@@ -160,7 +176,7 @@ export async function mayUseAi({
   }
 
   const { classId, grade, personId } = found;
-  const help = getHelp({ grade, school: { place: school.place, settings } });
+  const help = getHelp({ grade, school: { ...school, settings } });
 
   if (help === "off" || (await familySaidNo(db, personId))) {
     return false;

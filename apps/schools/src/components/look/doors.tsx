@@ -1,6 +1,12 @@
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
-import { PictureCard, PictureCards, type PictureOpen } from "@zoonk/learn/_components/picture-card";
+import {
+  PictureCard,
+  PictureCards,
+  type PictureOpen,
+  type PictureState,
+} from "@zoonk/learn/_components/picture-card";
 import { pictureColumns } from "@zoonk/learn/_components/picture-columns";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LockIcon } from "lucide-react";
@@ -14,6 +20,8 @@ const LEAST = 9;
 const COLUMNS: CSSPropertiesWithVariables = {
   ...pictureColumns({ fill: true, least: LEAST }),
   "--fill-inset": "0px",
+  // The cards of a cover's shelf share its row. On a page that's a column, that would stretch them down it.
+  flex: "none",
 };
 
 /**
@@ -47,11 +55,29 @@ function LockMark() {
   );
 }
 
+function PickedMark() {
+  const t = useExtracted();
+
+  return (
+    <>
+      <DoneMark />
+      <span className="sr-only">
+        {t({
+          description: "Said by a screen reader after the name of an answer somebody chose.",
+          message: "Picked",
+        })}
+      </span>
+    </>
+  );
+}
+
 /** One page to open, by its picture and its name. */
 export function Door({
   count,
   isLocked = false,
+  isPicked = false,
   open,
+  state,
   title,
   ...shown
 }: (
@@ -67,8 +93,12 @@ export function Door({
   count?: { label: string; tone?: "needed" | "todo"; value: number };
   /** Opens after a second step. */
   isLocked?: boolean;
+  /** One of the answers somebody chose, where a question takes several. */
+  isPicked?: boolean;
   /** Left out, it can't be opened. */
   open?: PictureOpen;
+  /** `done` has its check. */
+  state?: PictureState;
   title: string;
 }) {
   const { children } = shown;
@@ -79,16 +109,17 @@ export function Door({
     <PictureCard
       art={"art" in shown ? shown.art : undefined}
       chevron={false}
+      ground={isPicked ? "learn" : undefined}
       mark={
-        isLocked ? (
-          <LockMark />
-        ) : (
-          count &&
-          count.value > 0 && <CountMark count={count.value} label={count.label} tone={count.tone} />
-        )
+        (isLocked && <LockMark />) ||
+        (isPicked && <PickedMark />) ||
+        (count && count.value > 0 && (
+          <CountMark count={count.value} label={count.label} tone={count.tone} />
+        ))
       }
       open={open}
       picture={"picture" in shown ? shown.picture : picture}
+      state={state}
       title={title}
     >
       {children}

@@ -9,6 +9,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
 import { HereChip } from "../look/here-chip";
 import { getSubjectPicture } from "../look/kind-stickers";
@@ -101,7 +102,7 @@ function useUnder() {
 }
 
 /** While the class packs up. */
-function FinishCover({
+export function FinishCover({
   meeting,
   name,
   onSaid,
@@ -120,14 +121,15 @@ function FinishCover({
 }) {
   const askFinish = useFinishTitle();
   const finish = useFinish({ meeting, onSaid });
+  const isPlanned = meeting.plans.length > 0;
 
   return (
     <SchoolCover
-      actions={<FinishAnswers finish={finish} meeting={meeting} />}
+      actions={<FinishAnswers finish={finish} isPlanned={isPlanned} />}
       line={<Line school={school}>{[name, topic].filter(Boolean).join(", ")}</Line>}
-      note={<FinishRest finish={finish} meeting={meeting} takesPhotos={takesPhotos} />}
+      note={<FinishRest finish={finish} isPlanned={isPlanned} takesPhotos={takesPhotos} />}
       picture={picture}
-      title={askFinish(meeting)}
+      title={askFinish({ className: meeting.className, isPlanned })}
     />
   );
 }
@@ -205,7 +207,7 @@ export function ClassCover({
           startsClass
         )
       }
-      chip={roll?.taken && <HereChip href={rollHref} isUnsent={isUnsent} taken={roll.taken} />}
+      chip={roll?.taken && <HereChip href={rollHref} taken={roll.taken} />}
       line={
         <Line school={school}>
           {sayUnder({
@@ -216,6 +218,7 @@ export function ClassCover({
           })}
         </Line>
       }
+      note={isUnsent && <SavedOnPhone />}
       picture={picture}
       title={title ?? name}
     />
@@ -269,7 +272,12 @@ export function LineCover({
     <SchoolCover
       actions={
         // Who asked for somebody is never fetched ahead, since opening it is written down.
-        <EnterLink href={href} prefetch={kind === "ask" ? false : undefined} size="lg">
+        <EnterLink
+          aria-label={`${action}: ${title}`}
+          href={href}
+          prefetch={kind === "ask" ? false : undefined}
+          size="lg"
+        >
           {action}
         </EnterLink>
       }

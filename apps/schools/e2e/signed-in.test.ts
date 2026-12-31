@@ -37,7 +37,8 @@ test("whoever lost a phone logs out of it from another one", async ({
   await expect(onLost.getByRole("heading", { name: "You’re not in a school yet" })).toBeVisible();
 
   await page.goto("/help");
-  await page.getByRole("button", { name: "Log out everywhere" }).click();
+  await page.getByRole("button", { name: "Account options" }).click();
+  await page.getByRole("menuitem", { name: "Log out everywhere" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Log out" }).click();
 
   await expect(page).not.toHaveURL(/\/help$/u);

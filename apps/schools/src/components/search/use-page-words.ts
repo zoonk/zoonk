@@ -24,7 +24,7 @@ export function usePageWords(): Partial<Record<string, string>> {
       description:
         "[search-words] What teachers type to find the library of official topics, each with a lesson, an activity, a worksheet and a quick check. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
       message:
-        "library, lessons, activities, worksheets, curriculum, standards, topics, skills, materials, print worksheet",
+        "library, lessons, activities, worksheets, curriculum, standards, topics, skills, materials, print worksheet, upload file, my own material, slides, document, handout",
     }),
     "/messages": t({
       description:

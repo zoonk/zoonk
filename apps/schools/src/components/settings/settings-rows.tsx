@@ -1,58 +1,78 @@
 "use client";
 
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowContent, ListRowTitle } from "@zoonk/learn/_components/list-group";
+import { useExtracted } from "next-intl";
+import { type PictureKind } from "../look/kind-stickers";
+import { KindPicture } from "../look/picture";
 import { groupSettings } from "./group-settings";
 import { SettingLink } from "./setting-link";
-import { useSettingWords } from "./use-settings-pages";
+
+function useSections() {
+  const t = useExtracted();
+
+  return {
+    ai: { kind: "ai", label: t("AI") },
+    data: {
+      kind: "records",
+      label: t({ description: "Records and history.", message: "Records" }),
+    },
+    grading: {
+      kind: "grades",
+      label: t({ description: "A school’s grading rules.", message: "Grades" }),
+    },
+    messages: { kind: "message", label: t("Families") },
+    roles: { kind: "loginCard", label: t("Who sees what") },
+    school: {
+      kind: "school",
+      label: t({
+        description: "Settings for a school’s name, crest and tools.",
+        message: "School",
+      }),
+    },
+    students: { kind: "loginCode", label: t("Students") },
+    year: { kind: "plan", label: t({ description: "The school year.", message: "Year" }) },
+  } satisfies Record<string, { kind: PictureKind; label: string }>;
+}
 
 export function SettingsRows({
   areas,
   contract,
-  schoolName,
   town,
 }: {
   areas: SchoolAreas;
-  /** The plan's row, read on the server. */
   contract: React.ReactNode;
-  schoolName: string;
-  /** The row of the town the school is in, after the school's own. */
   town: React.ReactNode;
 }) {
-  const words = useSettingWords(schoolName);
+  const sections = useSections();
   const groups = groupSettings(areas);
-  const first = groups[0]?.[0];
 
   return (
-    <div className="flex flex-col gap-6">
-      {groups.map((group, index) => (
-        <ListGroup key={group[0]}>
-          {group.map((setting) => {
-            if (setting === "contract") {
-              return contract;
-            }
+    <ListGroup>
+      {groups.map((group, index) => {
+        const [setting] = group;
 
-            const { icon: Icon, label } = words[setting];
+        if (setting === "contract") {
+          return contract;
+        }
 
-            return (
-              <SettingLink isFirst={setting === first} key={setting} setting={setting}>
-                <ListRowIcon>
-                  <Icon aria-hidden="true" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{label}</ListRowTitle>
-                </ListRowContent>
-              </SettingLink>
-            );
-          })}
-          {index === 0 && town}
-        </ListGroup>
-      ))}
-    </div>
+        const { kind, label } = sections[setting === "history" ? "data" : setting];
+
+        return (
+          <SettingLink
+            isFirst={index === 0}
+            key={setting}
+            setting={setting}
+            inside={setting === "school" ? [...group, "town"] : group}
+          >
+            <KindPicture kind={kind} className="size-8" />
+            <ListRowContent>
+              <ListRowTitle>{label}</ListRowTitle>
+            </ListRowContent>
+          </SettingLink>
+        );
+      })}
+      {town}
+    </ListGroup>
   );
 }

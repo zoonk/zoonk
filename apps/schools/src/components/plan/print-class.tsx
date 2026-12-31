@@ -8,8 +8,8 @@ import { ClassPlan, type ClassPlanWords } from "@zoonk/print/documents/class-pla
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { getPaper } from "@zoonk/utils/paper-size";
 import { useExtracted } from "next-intl";
+import { findRoomChange } from "./plan-parts";
 import { SheetPages } from "./sheet-pages";
-import { findRoomChange } from "./step-list";
 import { useClassSets, useGroupsLine } from "./use-class-sets";
 
 type Content = NonNullable<PlanPage["content"]>;

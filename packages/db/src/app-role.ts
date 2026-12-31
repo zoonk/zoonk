@@ -62,8 +62,8 @@ const GRANTS = `
     LOOP
       EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE %s TO ${APP_ROLE}', target.name);
       IF target.relrowsecurity AND target.name::text IN (
-        'official_schools', 'schools', 'school_agreements', 'school_logins', 'school_keys', 'school_sessions',
-        'school_dues', 'school_town_asks', 'lesson_pins', 'organization_contracts', 'contract_payments', 'certificates'
+        'official_schools', 'schools', 'school_admissions', 'school_agreements', 'school_logins', 'school_keys',
+        'school_sessions', 'school_dues', 'school_town_asks', 'lesson_pins', 'organization_contracts', 'contract_payments', 'certificates'
       ) AND NOT EXISTS (
         SELECT FROM pg_policy WHERE polrelid = target.name AND polname = 'service_lookup'
       ) THEN

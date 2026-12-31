@@ -1,6 +1,7 @@
 import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { changeSchool } from "../access/run-school-capability";
+import { sayHowItWent } from "../day/say-how-it-went";
 import { savePlans } from "../teaching/save-plan";
 import { makeOneSchool } from "./one-school";
 import { signInToSchool } from "./sign-in";
@@ -64,5 +65,9 @@ export async function makeMathTeacher() {
     return saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
   };
 
-  return { classSubjectId, items, plan, planOne, school, signInTeacher, teacher };
+  /** Says in the diary that a class happened, finished. */
+  const teach = (day: string) =>
+    changeSchool(sayHowItWent, { classSubjectId, day, note: "", slot: 1, state: "taught" });
+
+  return { classSubjectId, items, plan, planOne, school, signInTeacher, teach, teacher };
 }

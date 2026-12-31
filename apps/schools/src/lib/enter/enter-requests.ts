@@ -1,6 +1,7 @@
 import { type StudentSignIn } from "@zoonk/core/schools/keys/sign-in-student";
 import { type StudentCodeAnswer } from "@zoonk/core/schools/keys/student-door";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+import { type SentColleague, type answerAsColleague } from "./answer-colleague";
 import { type SentFamilyCode, type enterFamily } from "./enter-family";
 import {
   type SentCard,
@@ -31,6 +32,13 @@ export function sendFamilyCode(body: SentFamilyCode) {
 
 export function sendInvitation(body: SentInvitation) {
   return postToApp<Awaited<ReturnType<typeof joinInvited>>>({ body, path: "/api/enter/join" });
+}
+
+export function sendColleagueAnswer(body: SentColleague) {
+  return postToApp<Awaited<ReturnType<typeof answerAsColleague>>>({
+    body,
+    path: "/api/enter/colleague",
+  });
 }
 
 export function sendLeaving() {

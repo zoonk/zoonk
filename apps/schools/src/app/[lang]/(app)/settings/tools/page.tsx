@@ -48,6 +48,7 @@ export default async function ToolsPage() {
 
   return (
     <SettingsPage
+      back={{ href: "/settings/school", label: t("School") }}
       title={t({
         description: "A school's settings: which parts of the app it uses.",
         message: "What your school uses",

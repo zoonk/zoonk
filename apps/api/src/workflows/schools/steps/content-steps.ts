@@ -10,6 +10,7 @@ import { type HomeTranslation } from "@zoonk/core/schools/content/home-idea";
 import { takeContentWork } from "@zoonk/core/schools/content/take-content-work";
 import { translateHomeIdea } from "@zoonk/core/schools/content/translate-home-idea";
 import {
+  type LanguageRun,
   type OwnLessonRun,
   type WritingRun,
   beginWriting,
@@ -31,7 +32,9 @@ export async function translateHomeIdeaStep(translation: HomeTranslation): Promi
   await translateHomeIdea(translation);
 }
 
-export async function beginWritingStep(key: WritingKey): Promise<OwnLessonRun | WritingRun | null> {
+export async function beginWritingStep(
+  key: WritingKey,
+): Promise<LanguageRun | OwnLessonRun | WritingRun | null> {
   "use step";
   return beginWriting(key);
 }

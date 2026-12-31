@@ -1,5 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type Stage } from "./place-schema";
+import { type Grade } from "./place-schema";
 
 export type GradeName = {
   key: string;
@@ -20,7 +20,9 @@ function readName(name: string): { number: number | null; words: string[] } {
   return { number: number ? Number(number) : null, words: plain.match(/\p{L}+/gu) ?? [] };
 }
 
-export function listGradeNames(stages: Stage[]): GradeName[] {
+export function listGradeNames(
+  stages: readonly { grades: readonly Pick<Grade, "key" | "name" | "short">[] }[],
+): GradeName[] {
   return stages
     .flatMap(({ grades }) => grades)
     .map(({ key, name, short }, order) => ({

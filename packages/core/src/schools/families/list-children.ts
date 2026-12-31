@@ -7,16 +7,20 @@ import { readSaidAway, saidAwaySchema } from "../absences/said-away";
 import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { readLooks } from "../attendance/read-seen";
+import { listMeetings } from "../day/class-meets";
+import { toInstant } from "../day/school-time";
 import { getFullName, getInitials, mapFirstNames } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
 import { getFamilyWords } from "../messages/family-words/family-words";
 import { asksBack, readAsks, readTranslations } from "../messages/message-asks";
+import { afterQuietHours } from "../messages/quiet-hours";
 import { getPastDay, pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
-import { yearRulesSchema } from "../places/year-schema";
+import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { findOpensOn } from "../tests/opens-on";
 import { toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
@@ -28,9 +32,16 @@ const AHEAD_DAYS = 7;
 const ASKED_DAYS = 30;
 const MOST_COMING = 4;
 
+/** Enough to say a cold: the days with classes a family picks from. */
+const CLASS_DAYS = 5;
+
 const childSchema = z.object({
+  /** The next days with classes, today's first when it has some. */
+  classDays: z.array(z.iso.date()),
   className: z.string().nullable(),
   coming: z.array(comingSchema),
+  /** What their initials come from everywhere else. */
+  fullName: z.string(),
   id: z.string(),
   initials: z.string(),
   languages: z.array(z.string()),
@@ -46,6 +57,8 @@ const childSchema = z.object({
   today: z.object({
     at: z.iso.datetime().nullable(),
     day: z.iso.date(),
+    /** Their classes have ended for the day, so what a class said is no longer about now. */
+    isOver: z.boolean(),
     state: z.enum(["away", "here", "late", "noClasses", "unknown"]),
   }),
 });
@@ -72,6 +85,33 @@ function readToday(said: readonly Said[]) {
   }
 
   return { at, state: last.meaning === "late" ? ("late" as const) : ("here" as const) };
+}
+
+/** Whether the last class of the day ended, or the school went quiet where nobody wrote the hours. */
+function isDayOver({
+  calendar,
+  meets,
+  now,
+  rules,
+  school: { settings, timeZone },
+  today,
+}: {
+  calendar: ReturnType<typeof buildCalendar>;
+  meets: readonly unknown[];
+  now: Date;
+  rules: YearRules;
+  school: SchoolFacts;
+  today: string;
+}): boolean {
+  const ends = meets
+    .flatMap((one) => listMeetings({ calendar, date: today, meets: one, rules }))
+    .flatMap((meeting) => meeting.ends ?? []);
+
+  const last = ends.toSorted().at(-1);
+
+  return last
+    ? toInstant({ day: today, time: last, timeZone }) <= now
+    : afterQuietHours({ now, quiet: settings.quietHours, timeZone }) > now;
 }
 
 type Place = Pick<Enrollment, "endsOn" | "personId" | "startsOn">;
@@ -122,6 +162,11 @@ export const listChildren = defineSchoolList({
     });
 
     const enrollments = places.filter(({ kind }) => kind === "main");
+
+    const taught = await reach.classSubjects.findMany({
+      columns: { classId: true, meets: true },
+      where: { classId: { in: places.map(({ classId }) => classId) } },
+    });
 
     const until = new Date(now.getTime() + AHEAD_DAYS * MS_PER_DAY);
 
@@ -221,8 +266,15 @@ export const listChildren = defineSchoolList({
                 })),
               );
 
+        const classDays = calendar
+          .filter((one) => one.date >= today && hasClasses(one))
+          .slice(0, CLASS_DAYS)
+          .map(({ date: day }) => day);
+
         children.push({
+          classDays,
           className: schoolClass.name,
+          fullName: getFullName(person),
           coming: [...listSchoolDays({ calendar, last, today }), ...work]
             .toSorted((a, b) => comesOn(a, today).localeCompare(comesOn(b, today)))
             .slice(0, MOST_COMING),
@@ -230,10 +282,23 @@ export const listChildren = defineSchoolList({
           initials: getInitials(person),
           languages: rules.languages,
           name: person.calledName ?? person.givenName,
-          nextClassDay: calendar.find((one) => one.date >= today && hasClasses(one))?.date ?? null,
+          nextClassDay: classDays[0] ?? null,
           saidAway: readSaidAway({ days: saidAway, isCounted: seen.state === "away", today }),
           schoolId,
-          today: { day: today, ...seen },
+          today: {
+            day: today,
+            isOver: isDayOver({
+              calendar,
+              meets: taught
+                .filter((subject) => own.some((place) => place.classId === subject.classId))
+                .map(({ meets }) => meets),
+              now,
+              rules,
+              school,
+              today,
+            }),
+            ...seen,
+          },
         });
       }
     }
@@ -245,8 +310,12 @@ export const listChildren = defineSchoolList({
 const questionSchema = z.object({
   /** The button to its own page, in their language. */
   answer: z.string(),
+  /** Whom it's about, by the names their family calls them. */
+  children: z.array(z.object({ id: z.string(), initials: z.string(), name: z.string() })),
   choices: z.array(answerChoiceSchema),
   deliveryId: z.string(),
+  /** Who at school asks. Null when it's the school itself. */
+  from: z.object({ id: z.string(), initials: z.string(), name: z.string() }).nullable(),
   kind: z.string(),
   language: z.string(),
   schoolId: z.string(),
@@ -329,8 +398,20 @@ export const listQuestions = defineSchoolList({
       return [
         {
           answer: getFamilyWords(language).answer,
+          children: children
+            .filter((child) => childIds.includes(child.id))
+            .map((child) => ({
+              id: child.id,
+              initials: getInitials(child),
+              name: child.calledName ?? child.givenName,
+            })),
           choices,
           deliveryId: id,
+          from: message.sender && {
+            id: message.sender.id,
+            initials: getInitials(message.sender),
+            name: getFullName(message.sender),
+          },
           isFirst: asks.kind === "absence" && past === null,
           kind: asks.kind,
           language,

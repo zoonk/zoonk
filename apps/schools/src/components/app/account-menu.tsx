@@ -9,7 +9,6 @@ import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
 import { LazyBuddyDialog } from "../buddy/lazy-buddy-dialog";
 import { type SchoolBuddy } from "../buddy/school-buddy";
-import { TalkMenuItem } from "../safety/talk-menu";
 import { HelpMenuItem } from "./help-link";
 import { SettingsMenuItem } from "./settings-link";
 import { useLeaving } from "./use-leaving";
@@ -38,16 +37,11 @@ export function AccountMenu({ at, hasLessons, hasLibrary, hasSettings, kind, per
   return (
     <>
       <Account onLogout={() => void leave()} person={person}>
-        {kind === "student" && (
-          <>
-            {hasLessons && (
-              <DropdownMenuItem onClick={() => setIsPicking(true)}>
-                <SmileIcon aria-hidden="true" />
-                {t("Your buddy")}
-              </DropdownMenuItem>
-            )}
-            <TalkMenuItem />
-          </>
+        {kind === "student" && hasLessons && (
+          <DropdownMenuItem onClick={() => setIsPicking(true)}>
+            <SmileIcon aria-hidden="true" />
+            {t("Your buddy")}
+          </DropdownMenuItem>
         )}
         {hasLibrary && (
           <DropdownMenuItem render={<LearnLink href="/library" />}>

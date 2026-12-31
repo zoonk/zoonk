@@ -1,4 +1,4 @@
-import { foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -6,6 +6,8 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { readOpenAdmission } from "../alone/open-admission";
+import { isTooYoung, readAdmissionState } from "../alone/see-admission";
 import { findFollowed } from "../classes/find-followed";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
@@ -49,6 +51,11 @@ const firstDaySchema = z.object({
   needsTeam: z.boolean(),
   /** Its class, when it has just one, whose own page says when it meets. */
   onlyClassId: z.string().nullable(),
+  /**
+   * How far a teacher alone is with letting their students log in: to `ask`, waiting for the `colleague`, `checking` with
+   * our team, or approved with no `cards` made yet. Null when there's nothing to do about it.
+   */
+  studentLogins: z.enum(["ask", "cards", "checking", "colleague"]).nullable(),
   students: z.number(),
 });
 
@@ -154,6 +161,35 @@ function readRecords({
   return { isChecking: isOpen && isAccepted, needsAgreement: isOpen && !isAccepted };
 }
 
+async function readStudentLogins(about: {
+  db: SchoolsDb;
+  now: Date;
+  school: SchoolFacts;
+}): Promise<FirstDay["studentLogins"]> {
+  const { db, school } = about;
+
+  if (school.kind !== "solo") {
+    return null;
+  }
+
+  const state = await readAdmissionState({ ...about, open: await readOpenAdmission(db) });
+
+  if (state === "notHere") {
+    return null;
+  }
+
+  if (state === "approved") {
+    const cards = await db.$count(tables.schoolKeys, eq(tables.schoolKeys.kind, "card"));
+    return cards === 0 ? "cards" : null;
+  }
+
+  if (state === "filling") {
+    return (await isTooYoung(db, school)) ? null : "ask";
+  }
+
+  return state;
+}
+
 /** What's still to do before a school runs by itself, each gone once it's done. */
 export const seeFirstDay = defineSchoolRead({
   area: "settings",
@@ -176,6 +212,7 @@ export const seeFirstDay = defineSchoolRead({
       students,
       hasNoTopics,
       firstClasses,
+      studentLogins,
     ] = await Promise.all([
       db.query.schools
         .findFirst({ columns: { confirmedAt: true }, where: { id: school.id } })
@@ -210,6 +247,7 @@ export const seeFirstDay = defineSchoolRead({
         orderBy: { id: "asc" },
         where: { year: { state: "open" } },
       }),
+      readStudentLogins({ db, now, school }),
     ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
@@ -237,6 +275,7 @@ export const seeFirstDay = defineSchoolRead({
       ),
       needsTeam: isNew && !isTeam,
       onlyClassId: firstClasses.length === 1 ? (firstClasses[0]?.id ?? null) : null,
+      studentLogins,
       students,
     };
   },

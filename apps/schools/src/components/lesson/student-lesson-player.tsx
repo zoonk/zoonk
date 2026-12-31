@@ -7,11 +7,13 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { isHeardStep } from "@zoonk/player/lesson/heard/heard-step";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useCallback, useMemo, useState } from "react";
-import { renderTalkMenuItem } from "../safety/talk-menu";
+import { TaskHand } from "../safety/raised-hand";
 import { renderSignStep } from "../signing/sign-step";
 import { SigningChoice, renderSigningMenuItem } from "../signing/signing-choice";
 import { renderLessonEnd } from "./lesson-end";
 import { SchoolLessonVisit } from "./school-lesson-visit";
+
+const HAND = <TaskHand />;
 
 function StudentLessonVisit({
   assignmentId,
@@ -57,11 +59,11 @@ function StudentLessonVisit({
       adapters={adapters}
       completion={completion}
       exit="/today"
+      headerEnd={HAND}
       learnerId={learnerId}
       lesson={lesson}
       renderHeaderItem={renderSignStep}
       renderSettingItem={renderSigningMenuItem}
-      reportMenuItem={renderTalkMenuItem}
       run={run}
     />
   );

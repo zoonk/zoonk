@@ -11,7 +11,7 @@ import {
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { CalendarDaysIcon, CheckIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { TalkMenu } from "../safety/talk-menu";
+import { TaskHeaderEnd } from "../safety/raised-hand";
 
 /** What stands where the questions would be: before its time, after it, or once it's handed in. */
 export function TestStop({
@@ -46,7 +46,7 @@ export function TestStop({
           </EnterLink>
         </TaskActions>
       }
-      headerEnd={<TalkMenu />}
+      headerEnd={<TaskHeaderEnd />}
     >
       <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
         <TaskStopMessage
@@ -74,7 +74,7 @@ export function SignInAgain() {
           </EnterLink>
         </TaskActions>
       }
-      headerEnd={<TalkMenu />}
+      headerEnd={<TaskHeaderEnd />}
     >
       <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
         <TaskStopMessage

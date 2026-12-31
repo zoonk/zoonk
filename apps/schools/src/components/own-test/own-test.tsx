@@ -14,7 +14,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { TalkMenu } from "../safety/talk-menu";
+import { TaskHeaderEnd } from "../safety/raised-hand";
 import { SignQuestion } from "../signing/sign-question";
 import { SigningChoice } from "../signing/signing-choice";
 import { TestClock } from "./test-clock";
@@ -186,7 +186,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
             questions={questions}
             signed={test.signed}
           />
-          <TalkMenu />
+          <TaskHeaderEnd />
         </>
       }
       headerTitle={<TestClock deadline={run.deadline} onTimeUp={run.timeUp} />}
@@ -255,7 +255,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
           </EnterButton>
         </TaskActions>
       }
-      headerEnd={<TalkMenu />}
+      headerEnd={<TaskHeaderEnd />}
     >
       <div className="flex flex-1 flex-col justify-center gap-3">
         <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>

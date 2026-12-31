@@ -1,85 +1,166 @@
-import { getItemPath, getNewPlanPath, getPlanPath } from "@/lib/school-paths";
+import { getPiecePath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
-import { NotWritten } from "../plan/not-written";
+import { Door, Doors } from "../look/doors";
+import { getSubjectPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
+import { useWaitWords } from "../plan/making-plan";
+import { CodeTag } from "./code-tag";
 import { ContentReports } from "./content-reports";
 import { FoundItems } from "./found-items";
-import { OfficialCredit, OfficialText } from "./official-text";
-import { ReadyList } from "./ready-list";
-import { WrittenWith } from "./written-with";
+import { type ClassToUse, UseIt } from "./use-it";
 
-/** Where its one button goes: the plan the class has, or a new one on its next free day. */
-function PlanAction({ page: { item, planned, track } }: { page: LibraryPage }) {
+function useTopicLine({
+  isWritten,
+  page: { plan, planned, track, wait },
+}: {
+  isWritten: boolean;
+  page: LibraryPage;
+}): { language?: string; words: string | null } {
   const t = useExtracted();
+  const whyNot = useWaitWords(wait);
 
-  if (!track) {
-    return null;
+  if (plan) {
+    return { language: plan.language, words: plan.content.plan.goal };
   }
 
+  if (wait?.kind === "writing") {
+    return {
+      words: planned
+        ? t({
+            description: "A class's plan is being written. Today is the app's first page.",
+            message: "We’re making it. You’ll find it on Today.",
+          })
+        : t("We’re making it."),
+    };
+  }
+
+  if (wait?.kind === "notWritten" && track && !isWritten) {
+    return { words: t("Takes about 10 minutes") };
+  }
+
+  return { words: whyNot };
+}
+
+/** What's in a topic, each a page of its own. One with nothing in it isn't there. */
+function TopicDoors({
+  page: { item, lessons, moreLessons, moreWriting, plan, questions, task, track },
+}: {
+  page: LibraryPage;
+}) {
+  const t = useExtracted();
+  const at = { itemId: item.id, subjectId: track?.classSubjectId };
+  const activity = plan?.content.plan.steps.find(({ kind }) => kind === "activity");
+  const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+
   return (
-    <BottomBar>
-      <BottomBarActions>
-        <EnterLink
-          href={
-            planned
-              ? getPlanPath(planned.id)
-              : getNewPlanPath({
-                  gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
-                  itemId: item.id,
-                  subjectId: track.classSubjectId,
+    <Doors>
+      {(lessons.length > 0 || plan) && (
+        <Door
+          kind="lesson"
+          open={{ href: getPiecePath({ ...at, piece: "lesson" }) }}
+          title={t("Lesson")}
+        >
+          {moreLessons
+            ? t({
+                description: "Some lessons of a topic are still being written.",
+                message: "More on the way",
+              })
+            : minutes > 0 && t("{minutes, number} min", { minutes })}
+        </Door>
+      )}
+      {(activity ?? task) && (
+        <Door
+          kind={activity ? "activity" : "writing"}
+          open={{ href: getPiecePath({ ...at, piece: "activity" }) }}
+          title={
+            activity
+              ? t({
+                  description: "What a class does together, with no screens.",
+                  message: "Activity",
                 })
+              : t({ description: "A text for students to write.", message: "Writing" })
           }
         >
-          {planned
+          {moreWriting
             ? t({
-                description: "[button] Opens the plan a class already has. {name} is the class.",
-                message: "Open {name}’s plan",
-                values: { name: track.className },
+                description: "Some lessons of a topic are still being written.",
+                message: "More on the way",
               })
-            : t({
-                description: "[button] Plans a topic for a class. {name} is the class.",
-                message: "Plan it for {name}",
-                values: { name: track.className },
-              })}
-        </EnterLink>
-      </BottomBarActions>
-    </BottomBar>
+            : activity && t("{minutes, number} min", { minutes: activity.minutes })}
+        </Door>
+      )}
+      {plan && (
+        <Door
+          kind="worksheet"
+          open={{ href: getPiecePath({ ...at, piece: "sheet" }) }}
+          title={t("Worksheet")}
+        >
+          {t("{count, plural, one {# exercise} other {# exercises}}", {
+            count: plan.content.worksheet.exercises.length,
+          })}
+        </Door>
+      )}
+      {questions > 0 && (
+        <Door
+          kind="test"
+          open={{ href: getPiecePath({ ...at, piece: "questions" }) }}
+          title={t({
+            description: "[question-label] The questions there are for a test.",
+            message: "Questions",
+          })}
+        >
+          {questions}
+        </Door>
+      )}
+    </Doors>
   );
 }
 
-/** One page for an official item in any country: what it asks, what's ready, and one thing to do next. */
+/** One topic in any country: what it's about, the class it can go to, and what's in it. */
 export function ItemView({
+  asked,
+  back,
+  classes,
   gradeNames,
+  languages,
   page,
-  standing,
+  timeZone,
 }: {
+  /** The time of a class they came from. */
+  asked: { day?: string; slot?: number };
+  back: { href: string; label: string };
+  classes: readonly ClassToUse[];
   /** By grade key, for the topics an exam's code asks about. */
   gradeNames: Record<string, string>;
+  /** The school's. */
+  languages: readonly string[];
   page: LibraryPage;
-  standing: React.ReactNode;
+  /** The school's. */
+  timeZone: string;
 }) {
-  const t = useExtracted();
-  const { asksAbout, item, lessons, others, plan, task, track, wait } = page;
-  const classes = track ? [track, ...others] : [];
-  // A lesson that's here says for itself that somebody writes for this age.
-  const saysWait = wait && !(wait.kind === "tooYoung" && lessons.length > 0);
-  const hasOurs = item.isShared && (plan !== null || task !== null || lessons.length > 0);
+  const { asksAbout, item, lessons, plan, task, track, wait } = page;
+  const isWritten = plan !== null || task !== null || lessons.length > 0;
+  const line = useTopicLine({ isWritten, page });
+  const [first, ...others] = classes;
 
-  const inOrder = classes.toSorted((a, b) =>
-    a.className.localeCompare(b.className, undefined, { numeric: true }),
-  );
+  if (item.isExam) {
+    return (
+      <PlaceChildPage actions={<CodeTag item={item} />} back={back} title={item.title}>
+        <FoundItems gradeNames={gradeNames} items={asksAbout} />
+      </PlaceChildPage>
+    );
+  }
 
   return (
     <PlaceChildPage
       actions={
-        hasOurs &&
+        item.isShared &&
+        isWritten &&
         track && (
           <ContentReports classSubjectId={track.classSubjectId} itemId={item.id}>
             <TaskHeaderMenu>
@@ -88,44 +169,34 @@ export function ItemView({
           </ContentReports>
         )
       }
-      back={{
-        href: "/library",
-        label: t({ description: "A school's official topics.", message: "Library" }),
-      }}
-      bar={<PlanAction page={page} />}
-      title={<ItemLine locale={item.language} text={item.title} />}
+      back={back}
+      header={
+        <CoverShelf>
+          <SchoolCover
+            actions={
+              first && (
+                <UseIt
+                  asked={asked}
+                  classes={[first, ...others]}
+                  isNew={!isWritten && wait?.kind === "notWritten"}
+                  itemId={item.id}
+                  timeZone={timeZone}
+                />
+              )
+            }
+            chip={<CodeTag item={item} />}
+            ground={isWritten ? "next" : "unwritten"}
+            line={line.words && <span lang={line.language}>{line.words}</span>}
+            picture={
+              item.picture ??
+              getSubjectPicture({ languages, subjectKey: item.subjectKeys[0] ?? null })
+            }
+            title={item.title}
+          />
+        </CoverShelf>
+      }
     >
-      {others.length > 0 && (
-        <PageTabs
-          label={t({ description: "The groups of students a school teaches.", message: "Classes" })}
-        >
-          {inOrder.map(({ className, classSubjectId, gradeKey }) => (
-            <PageTab
-              current={classSubjectId === track?.classSubjectId}
-              href={getItemPath({ itemId: item.id, subjectId: classSubjectId })}
-              key={`${classSubjectId}:${gradeKey}`}
-            >
-              {className}
-            </PageTab>
-          ))}
-        </PageTabs>
-      )}
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
-        <div className="flex min-w-0 flex-col gap-9">
-          <OfficialText item={item} />
-          <ReadyList {...page} />
-          {asksAbout.length > 0 && <FoundItems gradeNames={gradeNames} items={asksAbout} />}
-          {/* The next page says it too, beside the button that has it written. */}
-          {saysWait && !(track && !page.planned && wait.kind === "notWritten") && (
-            <NotWritten isWriting={item.isWriting && !task} wait={wait} />
-          )}
-          <div className="flex flex-col gap-3 empty:hidden">
-            {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}
-            <OfficialCredit item={item} />
-          </div>
-        </div>
-        {standing}
-      </div>
+      {isWritten && <TopicDoors page={page} />}
     </PlaceChildPage>
   );
 }

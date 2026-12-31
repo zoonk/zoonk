@@ -28,6 +28,7 @@ const toUsualTerm = ({ gradeKey }: Pick<Student, "gradeKey">): StudentTerm => ({
   gradeKey,
   hasComment: false,
   isClosed: false,
+  isOurs: true,
   missing: 0,
   value: null,
   where: "here",

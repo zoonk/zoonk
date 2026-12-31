@@ -1,6 +1,5 @@
 "use client";
 
-import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
@@ -10,7 +9,13 @@ import { sayHowItWentAction } from "./finish-action";
 export type Finish = "noClass" | "notAll" | "yes";
 
 /** What the class diary gets, with the note and the photos somebody added before they answered. */
-export function useFinish({ meeting, onSaid }: { meeting: TodayMeeting; onSaid: () => void }) {
+export function useFinish({
+  meeting,
+  onSaid,
+}: {
+  meeting: { classSubjectId: string | null; day: string; sessionSlot: number };
+  onSaid: (answer: Finish) => void;
+}) {
   const onFailed = useChangeSaveFailed();
   const board = useBoardPhotos();
   const [note, setNote] = useState("");
@@ -37,7 +42,7 @@ export function useFinish({ meeting, onSaid }: { meeting: TodayMeeting; onSaid: 
       );
 
       if (isSaved) {
-        onSaid();
+        onSaid(answer);
       } else {
         onFailed();
       }

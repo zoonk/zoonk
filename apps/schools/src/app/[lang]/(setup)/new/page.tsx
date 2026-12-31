@@ -34,9 +34,8 @@ function readChosen({ name, place, school, town, university }: Query): ChosenSch
     return null;
   }
 
-  return where
-    ? { from: "typed", isUniversity: university !== undefined, name, place, town: where }
-    : { from: "alone", name, place };
+  const about = { isUniversity: university !== undefined, name, place };
+  return where ? { from: "typed", town: where, ...about } : { from: "alone", ...about };
 }
 
 async function Steps({ searchParams }: Pick<PageProps<"/[lang]/new">, "searchParams">) {

@@ -1580,6 +1580,13 @@ export const relations = defineRelations(tables, (r) => ({
   savedMindMaps: {
     user: r.one.users({ from: r.savedMindMaps.userId, optional: false, to: r.users.id }),
   },
+  schoolAdmissions: {
+    officialSchool: r.one.officialSchools({
+      from: r.schoolAdmissions.officialSchoolId,
+      to: r.officialSchools.id,
+    }),
+    school: r.one.schools({ from: r.schoolAdmissions.schoolId, optional: false, to: r.schools.id }),
+  },
   schoolAgreements: {
     school: r.one.schools({ from: r.schoolAgreements.schoolId, optional: false, to: r.schools.id }),
   },
@@ -1779,6 +1786,14 @@ export const relations = defineRelations(tables, (r) => ({
       from: [r.schoolPeople.schoolId, r.schoolPeople.id],
       to: [r.studentEmails.schoolId, r.studentEmails.personId],
     }),
+    studentWords: r.many.studentWords({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.studentWords.schoolId, r.studentWords.personId],
+    }),
+    studentCourses: r.many.studentCourses({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.studentCourses.schoolId, r.studentCourses.personId],
+    }),
     trainingLessons: r.many.trainingLessons({
       from: [r.schoolPeople.schoolId, r.schoolPeople.id],
       to: [r.trainingLessons.schoolId, r.trainingLessons.personId],
@@ -1852,6 +1867,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   schools: {
+    admissions: r.many.schoolAdmissions({ from: r.schools.id, to: r.schoolAdmissions.schoolId }),
     agreements: r.many.schoolAgreements({ from: r.schools.id, to: r.schoolAgreements.schoolId }),
     dues: r.many.schoolDues({ from: r.schools.id, to: r.schoolDues.schoolId }),
     holds: r.many.recordHolds({ from: r.schools.id, to: r.recordHolds.schoolId }),
@@ -2072,6 +2088,20 @@ export const relations = defineRelations(tables, (r) => ({
   studentEmails: {
     person: r.one.schoolPeople({
       from: [r.studentEmails.schoolId, r.studentEmails.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
+  studentWords: {
+    person: r.one.schoolPeople({
+      from: [r.studentWords.schoolId, r.studentWords.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
+  studentCourses: {
+    person: r.one.schoolPeople({
+      from: [r.studentCourses.schoolId, r.studentCourses.personId],
       optional: false,
       to: [r.schoolPeople.schoolId, r.schoolPeople.id],
     }),

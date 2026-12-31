@@ -7,7 +7,7 @@ import { signInMathTeacher } from "./teacher";
 
 const DAYS_AHEAD = 9;
 
-/** A class ready to plan, open at the hour a teacher would teach it. */
+/** A topic just put on a class's calendar, with its plan open. */
 async function openPlan(
   page: Page,
   { day, ...device }: Parameters<typeof signInMathTeacher>[0] & { day?: string },
@@ -15,10 +15,12 @@ async function openPlan(
   const { classSubjectId, itemId } = await signInMathTeacher(device);
   const query = new URLSearchParams({ class: classSubjectId, ...(day && { day }) });
   await page.goto(`/library/${itemId}/plan?${query}`);
+  await page.getByRole("button", { name: /^Use it with/u }).click();
+  await page.waitForURL("**/plans/**");
   return { itemId };
 }
 
-test("a class goes from what's next to paper in four taps, and is there to teach", async ({
+test("a class goes from what's next to paper in five taps, and is there to teach", async ({
   baseURL,
   context,
   page,
@@ -42,12 +44,13 @@ test("a class goes from what's next to paper in four taps, and is there to teach
   await expect(page.getByRole("heading", { name: "Item 1" })).toBeVisible();
 
   // Looked at before it's planned, it's for nobody's class yet, so nothing is counted.
-  await page.getByRole("link", { name: /Fold and compare/u }).click();
+  await page.getByRole("link", { name: /^Activity/u }).click();
 
   await expect(page.getByText("In pairs One folds, the other marks.")).toBeVisible();
 
   await page.getByRole("link", { name: "Item 1" }).click();
-  await page.getByRole("link", { name: /^Plan it for/u }).click();
+  await page.getByRole("button", { name: /^Use it with/u }).click();
+  await page.waitForURL("**/plans/**");
   await page.getByRole("button", { name: "Print" }).click();
 
   await expect(page.locator("html[data-printed]")).toBeAttached();
@@ -60,9 +63,43 @@ test("a class goes from what's next to paper in four taps, and is there to teach
   await page.getByRole("link", { name: /Item 1/u }).click();
 
   await expect(page.getByText("The activity")).toBeVisible();
+
+  // Its first step is a press away, with what to say behind another.
+  await page.getByRole("link", { name: "Start class" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "The start" })).toBeVisible();
+
+  await page.getByRole("button", { name: "What to say" }).click();
+
+  await expect(page.getByRole("dialog").getByText("Hands go up.")).toBeVisible();
 });
 
-test("a sentence in the box opens a class's draft, which the teacher saves", async ({
+test("a teacher puts their own words on a class's calendar, and finds their plan again", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId } = await signInMathTeacher({ baseURL, context });
+  await page.goto(`/classes/${classId}/plan`);
+  await page.getByRole("link", { name: "Another topic" }).click();
+  await page.getByRole("textbox", { name: "A topic or your own words" }).fill("Trip to the river");
+  await page.getByRole("button", { name: "Plan it" }).click();
+  await page.waitForURL(/\/plans\/[\da-f-]{36}$/u);
+
+  await expect(page.getByRole("heading", { level: 1, name: "Trip to the river" })).toBeVisible();
+
+  const plan = page.getByRole("textbox", { name: "Your plan" });
+  await plan.fill("Leave at 9:10.");
+  const saved = page.waitForResponse((response) => response.request().method() === "POST");
+  await plan.blur();
+  await saved;
+  await page.goto(`/classes/${classId}/plan`);
+  await page.getByRole("link", { name: /Trip to the river/u }).click();
+
+  await expect(page.getByRole("textbox", { name: "Your plan" })).toHaveValue("Leave at 9:10.");
+});
+
+test("a sentence in the box opens the topic for its class, ready to use", async ({
   baseURL,
   context,
   page,
@@ -77,7 +114,7 @@ test("a sentence in the box opens a class's draft, which the teacher saves", asy
 
   await page.keyboard.press("Enter");
 
-  await expect(page.getByRole("button", { name: /^Save to/u })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Use it with/u })).toBeVisible();
 });
 
 test("a teacher says what's wrong with a class, and our team reads it without a student's name", async ({
@@ -112,10 +149,9 @@ test("a planned class moves to another day with the keyboard alone", async ({
     .slice(0, "YYYY-MM-DD".length);
 
   await openPlan(page, { baseURL, context, day });
-  await page.getByRole("button", { name: /^Save to/u }).click();
-  await page.waitForURL("**/plans/**");
   await page.goto(`/week?day=${day}`);
-  await page.getByRole("button", { name: "Move Item 1" }).press("Enter");
+  await page.getByRole("button", { name: "Move a class" }).press("Enter");
+  await page.getByRole("button", { name: /Item 1/u }).press("Enter");
 
   const first = page.getByRole("dialog").getByRole("listitem").getByRole("button").first();
   const name = await first.innerText();
@@ -123,6 +159,8 @@ test("a planned class moves to another day with the keyboard alone", async ({
 
   const weekday = name.slice(0, "Mon".length);
   const moved = page.getByRole("link", { name: new RegExp(`^${weekday}.*Item 1`, "u") });
+
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
 
   await expect(moved).toBeVisible();
 
@@ -137,8 +175,6 @@ test("a teacher's own link opens from its step, and comes back after it's taken 
   page,
 }) => {
   await openPlan(page, { baseURL, context });
-  await page.getByRole("button", { name: /^Save to/u }).click();
-  await page.waitForURL("**/plans/**");
   await page.getByRole("button", { name: /The start/u }).click();
   await page.getByRole("button", { name: "Add a link" }).click();
   await page.getByRole("textbox", { name: "Address" }).fill("video.example.com/half-a-pizza");

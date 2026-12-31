@@ -30,6 +30,7 @@ export default async function NoteSettingsPage() {
 
   return (
     <SettingsPage
+      back={{ href: "/settings/students", label: t("Students") }}
       title={t({
         description:
           "A school's settings: the few choices of a note a teacher writes with one tap.",

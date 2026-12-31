@@ -131,7 +131,7 @@ async function OwnWork({
           ? {
               href: getPiecePath({
                 itemId: task.itemId,
-                piece: "writing",
+                piece: "activity",
                 subjectId: classSubjectId,
               }),
               label: task.content.title,

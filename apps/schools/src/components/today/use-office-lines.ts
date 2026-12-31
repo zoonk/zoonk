@@ -1,3 +1,4 @@
+import { PLANS_TO_READ_PATH } from "@/lib/library-paths";
 import { getFamiliesWaitingPath } from "@/lib/school-paths";
 import { getOwnTownPath } from "@/lib/town-paths";
 import { useExtracted, useFormatter } from "next-intl";
@@ -17,7 +18,7 @@ export function useDrawPlans() {
               message: "Open",
             }),
             end: String(count),
-            href: "/plans",
+            href: PLANS_TO_READ_PATH,
             quantity: t("{count, plural, one {# lesson plan} other {# lesson plans}}", { count }),
             title: t("Plans to read"),
           },

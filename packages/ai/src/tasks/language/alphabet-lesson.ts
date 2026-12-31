@@ -7,6 +7,7 @@ import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { toBullets } from "../_utils/to-bullets";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import fixPrompt from "./alphabet-lesson-fix.prompt.md";
@@ -54,6 +55,7 @@ export type PublishedAlphabetLesson = Omit<AlphabetLessonContent, "letters" | "s
 export type ReadingWord = { romanization: string | null; translation: string; word: string };
 
 type AlphabetTaskParams = {
+  readerStage?: ContentStage | null;
   targetLanguage: string;
   learnerLanguage: string;
   model?: string;
@@ -63,7 +65,7 @@ type AlphabetTaskParams = {
   analytics?: AiGenerationContext;
 };
 
-export type AlphabetLessonInputs = {
+export type AlphabetLessonInputs = Pick<AlphabetTaskParams, "readerStage"> & {
   /** The script's whole basic set is taught once this lesson is done. */
   completes: boolean;
   lesson: number;
@@ -94,6 +96,7 @@ function formatInputs({ lesson, reads, signs, words }: AlphabetLessonInputs): st
 }
 
 function selectRules({
+  readerStage,
   completes = false,
   learnerLanguage,
   lesson,
@@ -104,10 +107,11 @@ function selectRules({
   const wholeWords = listBasicSigns(targetLanguage) === null;
 
   return selectPromptVariants({
-    template,
+    template: fillStageRules({ stage: readerStage, template }),
     variants: {
       completes,
       first: lesson === 1,
+      school: Boolean(readerStage),
       sharedCharacters: wholeWords && getBaseLanguage(learnerLanguage) === "ja",
       wholeWords,
     },

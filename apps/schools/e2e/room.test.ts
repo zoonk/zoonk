@@ -115,7 +115,7 @@ test("cards read with no signal reach each student's own record by themselves", 
 
   await page.getByRole("button", { name: "Student 3" }).click();
   await page.getByRole("button", { name: "B, a cart" }).click();
-  await page.getByRole("button", { name: "Show the answer" }).click();
+  await page.getByRole("button", { name: "Show everyone the answer" }).click();
   await page.getByRole("button", { name: "Finish" }).click();
 
   await expect(page.getByText("Saved on this device")).toBeVisible();
@@ -147,14 +147,14 @@ test("a big screen nobody signed in on follows the teacher, and waits for the an
   const { classId } = await signInWithQuestions({ baseURL, context });
 
   await page.goto(`/classes/${classId}/ask`);
-  await page.getByRole("radio", { name: "Hands" }).click();
+  await page.getByRole("combobox", { name: "How the class answers" }).selectOption("hands");
   await page.getByRole("button", { name: "Show on a big screen" }).click();
 
-  const code = page.getByText(/^[2-9A-Z]{3}-[2-9A-Z]{3}$/u);
+  const code = page.locator("[data-slot=board-code]");
 
-  await expect(code).toBeVisible();
+  await expect(code).toHaveText(/^[2-9A-Z]{3}-[2-9A-Z]{3}$/u);
 
-  const typed = await code.innerText();
+  const typed = (await code.textContent()) ?? "";
   await page.getByRole("button", { name: "Close" }).click();
 
   const projector = await browser.newContext({ baseURL });
@@ -176,7 +176,7 @@ test("a big screen nobody signed in on follows the teacher, and waits for the an
 
   await expect(wall.getByRole("img", { name: "Right" })).toBeHidden();
 
-  await page.getByRole("button", { name: "Show the answer" }).click();
+  await page.getByRole("button", { name: "Show everyone the answer" }).click();
 
   await expect(wall.getByRole("img", { name: "Right" })).toBeVisible();
 

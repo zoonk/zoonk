@@ -79,7 +79,7 @@ export function AiToolSwitches({
         message: "Being tested. We’ve tried it on adults’ voices, not on children’s.",
       }),
       icon: <MicIcon />,
-      label: t("Listens to students read aloud"),
+      label: t("Listen to students read and speak"),
       tool: "readAloud",
     },
   ];

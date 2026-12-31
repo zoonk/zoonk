@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ToldStep, planTelling } from "./plan-telling";
+import { type ToldStep, listWhoKnows, planTelling } from "./plan-telling";
 
 /** 7:50 in the morning, before the first class. */
 const askedAt = new Date("2026-09-08T14:50:00Z");
@@ -44,6 +44,15 @@ describe(planTelling, () => {
 
     expect(plan(60, all)).toStrictEqual({ nextAt: at(200), tell: [] });
     expect(plan(200, all).tell).toStrictEqual(helperIds);
+  });
+
+  it("starts with whom the student picked, then goes on in the school's order", () => {
+    const picked: ToldStep = { at: at(0), personId: "omar", step: "asked" };
+    const facts = { askedAt, helperIds, minutes: 10, now: at(10), told: [picked, told("omar", 0)] };
+
+    expect(plan(0, [picked]).tell).toStrictEqual(["omar"]);
+    expect(planTelling(facts)).toStrictEqual({ nextAt: at(20), tell: ["ines"] });
+    expect(listWhoKnows(facts)).toStrictEqual(["omar", "ines"]);
   });
 
   it("works with the only two people of a small school", () => {

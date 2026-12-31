@@ -52,6 +52,7 @@ export const instant = {
       params: {
         assignmentId: "sample",
         classId: "00000000-0000-7000-8000-000000000000",
+        classSubjectId: "00000000-0000-7000-8000-000000000000",
         code: "K7M2QP",
         courseId: "00000000-0000-7000-8000-000000000000",
         deliveryId: "00000000-0000-7000-8000-000000000000",
@@ -87,6 +88,7 @@ export const instant = {
         item: null,
         kind: null,
         lesson: null,
+        list: null,
         make: null,
         mine: null,
         name: null,
@@ -104,6 +106,7 @@ export const instant = {
         text: null,
         town: null,
         university: null,
+        week: null,
         welcome: null,
         year: null,
       },

@@ -12,6 +12,7 @@ export const SHARED_LIBRARY = "00000000-0000-0000-0000-000000000000";
 const LOOKUP_MODELS: ReadonlySet<string> = new Set([
   "OfficialSchool",
   "School",
+  "SchoolAdmission",
   "SchoolAgreement",
   "SchoolDue",
   "SchoolKey",

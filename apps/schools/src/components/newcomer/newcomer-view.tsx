@@ -1,7 +1,8 @@
 "use client";
 
+import { getClassKeysPath } from "@/lib/class-paths";
 import { getNewMessagePath } from "@/lib/family-paths";
-import { getClassKeysPath, getStudentPath, getTestPath } from "@/lib/school-paths";
+import { getStudentPath, getTestPath } from "@/lib/school-paths";
 import { draftFirstTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type Newcomer } from "@zoonk/core/schools/day/newcomer";

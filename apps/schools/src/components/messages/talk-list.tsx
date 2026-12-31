@@ -10,34 +10,30 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
-import { UsersIcon } from "lucide-react";
-import { getFormatter } from "next-intl/server";
-import { Face } from "../class/face";
+import { ClassCircle } from "../look/class-circle";
 import { AudienceName } from "./audience-name";
 import { LastWhen, LastWords } from "./last-said";
+import { TalkName } from "./talk-name";
 
 /** The other person, a class for a message to many, or the school when it wrote itself. */
 function Who({
-  initials,
-  isToMany,
   school,
+  talk: { audience, name, withId },
 }: {
-  initials: string | null;
-  isToMany: boolean;
   school: MySchool | undefined;
+  talk: Pick<ListedTalk, "audience" | "name" | "withId">;
 }) {
-  if (initials) {
-    return <Face className="size-10" initials={initials} />;
+  if (name && withId) {
+    return <PersonFace isNamed person={{ id: withId, name }} size={48} />;
   }
 
-  return isToMany ? (
-    <span className="bg-muted flex size-10 items-center justify-center rounded-full">
-      <UsersIcon aria-hidden="true" className="size-4.5" />
-    </span>
+  return audience?.className ? (
+    <ClassCircle isNamed name={audience.className} size={48} />
   ) : (
     <CompanyMark
-      className="size-10 rounded-full"
+      className="size-12"
       color={school?.color}
       logo={school?.crestUrl}
       name={school?.name ?? ""}
@@ -46,7 +42,7 @@ function Who({
 }
 
 /** Everyone this person is writing with, the last one first: what was said last, by whom and when. */
-export async function TalkList({
+export function TalkList({
   currentId,
   schools,
   talks,
@@ -56,13 +52,24 @@ export async function TalkList({
   schools: readonly MySchool[];
   talks: readonly ListedTalk[];
 }) {
-  const format = await getFormatter();
   const isSeveral = new Set(talks.map(({ schoolId }) => schoolId)).size > 1;
 
   return (
     <ListGroup>
       {talks.map((talk) => {
-        const { at, audience, children, id, isMine, isNew, language, name, schoolId, words } = talk;
+        const {
+          at,
+          audience,
+          children,
+          id,
+          isMine,
+          isNew,
+          language,
+          name,
+          relation,
+          schoolId,
+          words,
+        } = talk;
         const school = schools.find((one) => one.id === schoolId);
 
         return (
@@ -73,16 +80,15 @@ export async function TalkList({
             key={id}
           >
             <ListRowLeading>
-              <Who initials={talk.initials} isToMany={audience !== null} school={school} />
+              <Who school={school} talk={talk} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>
-                {audience ? <AudienceName audience={audience} /> : (name ?? school?.name)}
-                {children.length > 0 && (
-                  <span className="text-muted-foreground font-normal">
-                    {` · ${format.list(children)}`}
-                  </span>
+                {audience && <AudienceName audience={audience} />}
+                {!audience && name && (
+                  <TalkName aboutChildren={children} name={name} relation={relation} />
                 )}
+                {!audience && !name && school?.name}
               </ListRowTitle>
               <LastWords
                 isMine={isMine && !audience}

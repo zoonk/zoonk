@@ -13,7 +13,7 @@ import { type TeachingTrack } from "../teaching/list-teaching";
 import { keepAskable } from "./count-questions";
 import { type ListedItem } from "./library-contract";
 import { listGradeItems } from "./shared-items";
-import { readTracks } from "./teaching-tracks";
+import { nameSubjects, readTracks } from "./teaching-tracks";
 
 type Taught = { curriculum: string; gradeKey: string; skillIds: string[]; subjectKey: string };
 
@@ -146,10 +146,7 @@ export async function getQuestionShelf({
   const ofGrade = taught.filter((one) => one.gradeKey === gradeKey);
   const mine = tracks.filter((track) => track.gradeKey === gradeKey);
 
-  const names = new Map([
-    ...place.subjects.map(({ key, name }) => [key, name] as const),
-    ...tracks.map((track) => [track.subjectKey, track.subjectName] as const),
-  ]);
+  const names = nameSubjects({ place, tracks });
 
   const subjectKeys = [...names.keys()].filter((key) =>
     ofGrade.some(({ subjectKey }) => subjectKey === key),

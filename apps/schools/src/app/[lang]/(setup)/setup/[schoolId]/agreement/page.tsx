@@ -44,7 +44,7 @@ export default async function AgreementPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <StepPage title={t("Who answers for your students’ records?")}>
+        <StepPage title={t("Who signs for your school?")}>
           <ListSkeleton />
         </StepPage>
       }

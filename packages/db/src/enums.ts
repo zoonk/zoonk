@@ -218,6 +218,8 @@ export const ContentPiece = {
   /** The class, its activity, its worksheet and its quick check. */
   classPlan: "classPlan",
   lessons: "lessons",
+  /** A language outline (zero minutes), then each lesson by id. */
+  languageLesson: "languageLesson",
   /** One lesson from a teacher's own file, only for their school. `itemId` is the lesson's. */
   ownLesson: "ownLesson",
   /** One lesson of everyone's, on a topic no official item asks. `itemId` is the lesson's. */

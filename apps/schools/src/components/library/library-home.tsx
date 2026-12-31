@@ -1,135 +1,141 @@
-import { OWN_TESTS_PATH, getItemPath } from "@/lib/school-paths";
-import { getSchoolSubject } from "@/lib/school-subject";
+import { OTHER_SUBJECTS_PATH, OWN_LIBRARY_PATH, getSubjectShelfPath } from "@/lib/library-paths";
+import { getItemPath, getQuestionShelfPath } from "@/lib/school-paths";
 import { type NextForClass } from "@zoonk/core/schools/library/get-library";
-import { type OwnLibraryLesson } from "@zoonk/core/schools/library/own-library-lessons";
-import {
-  ListGroup,
-  ListRowBody,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { type LibrarySubject } from "@zoonk/core/schools/library/get-subject-shelf";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { ClipboardCheckIcon, FileTextIcon } from "lucide-react";
+import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
-import { ItemCode } from "./item-code";
-import { OwnLessonList } from "./own-lesson-list";
-import { OwnLessonRows } from "./own-lesson-rows";
+import { Door, Doors } from "../look/doors";
+import { getSubjectPicture } from "../look/kind-stickers";
 
-function NextRow({ item, track }: NextForClass) {
-  return (
-    <li>
-      <ListRowLink href={getItemPath({ itemId: item.id, subjectId: track.classSubjectId })}>
-        <span className="text-muted-foreground w-12 shrink-0 self-center text-xs wrap-anywhere">
-          {track.className}
-        </span>
-        <ListRowLeading>
-          <SubjectGlyph subject={getSchoolSubject(track.subjectKey)} />
-        </ListRowLeading>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle className="line-clamp-2">
-              <ItemLine text={item.title} />
-            </ListRowTitle>
-          </ListRowContent>
-          {item.code && (
-            <ListRowTrailing>
-              <ItemCode>{item.code}</ItemCode>
-            </ListRowTrailing>
-          )}
-        </ListRowBody>
-      </ListRowLink>
-    </li>
-  );
+/** One row on a computer. Every class's next is on its own Plan. */
+const MOST_NEXT = 4;
+/** For whoever teaches none, the first of the place's, and then the rest behind one door. */
+const FIRST_SUBJECTS = 5;
+
+/** Classes that need the same topic next are one card. */
+function groupNext(next: readonly NextForClass[]) {
+  return [...Map.groupBy(next, ({ item }) => item.id).values()]
+    .flatMap((same) => (same[0] ? [{ first: same[0], same }] : []))
+    .slice(0, MOST_NEXT);
 }
 
-/** Before anything is typed: what each class needs next, and what this teacher made. */
-export function LibraryHome({
-  canBringFile,
-  givesTests,
+function NextCards({
+  languages,
   next,
-  own,
-  teaches,
 }: {
-  canBringFile: boolean;
-  /** A substitute plans classes and gives none of them a test. */
-  givesTests: boolean;
+  languages: readonly string[];
   next: readonly NextForClass[];
-  own: readonly OwnLibraryLesson[];
-  teaches: boolean;
 }) {
   const t = useExtracted();
+  const list = new Intl.Collator(undefined, { numeric: true });
 
   return (
-    <div className="flex flex-col gap-10">
-      {next.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("Next for your classes")}</PageSectionTitle>
-          <ListGroup as="ul">
-            {next.map((one) => (
-              <NextRow key={`${one.track.classSubjectId}:${one.track.gradeKey}`} {...one} />
-            ))}
-          </ListGroup>
-        </PageSection>
-      )}
-      {teaches && (
-        <PageSection>
-          <PageSectionTitle>
-            {t({ description: "What this teacher planned or made.", message: "Made by you" })}
-          </PageSectionTitle>
-          <ListGroup>
-            <ListRowLink href="/plans">
-              <ListRowIcon>
-                <FileTextIcon />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{t("Lesson plans")}</ListRowTitle>
-              </ListRowContent>
-            </ListRowLink>
-            {givesTests && (
-              <ListRowLink href={OWN_TESTS_PATH}>
-                <ListRowIcon>
-                  <ClipboardCheckIcon />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{t("Tests")}</ListRowTitle>
-                </ListRowContent>
-              </ListRowLink>
-            )}
-            {canBringFile && <OwnLessonRows />}
-          </ListGroup>
-        </PageSection>
-      )}
-      {own.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>
-            {t({
-              description: "[heading] The lessons a teacher asked for, on a topic or from a file.",
-              message: "Written for you",
-            })}
-          </PageSectionTitle>
-          <OwnLessonList lessons={own} />
-        </PageSection>
-      )}
-    </div>
+    <PageSection>
+      <PageSectionTitle>{t("Next for your classes")}</PageSectionTitle>
+      <PictureCards>
+        {groupNext(next).map(({ first: { item, track }, same }) => (
+          <PictureCard
+            key={item.id}
+            open={{
+              href: getItemPath({
+                itemId: item.id,
+                subjectId: same.length === 1 ? track.classSubjectId : null,
+              }),
+            }}
+            picture={item.picture ?? getSubjectPicture({ languages, subjectKey: track.subjectKey })}
+            state={item.isWritten ? "ready" : "waiting"}
+            title={item.title}
+          >
+            {same
+              .map((one) => one.track.className)
+              .toSorted(list.compare)
+              .join(" · ")}
+          </PictureCard>
+        ))}
+      </PictureCards>
+    </PageSection>
   );
 }
 
-const ROWS = ["w-44", "w-56", "w-36"];
+/** Before anything is typed: what each class needs next, and a door to everything there is. */
+export function LibraryHome({
+  hasOwn,
+  hasQuestions,
+  hasTraining,
+  languages,
+  next,
+  subjects,
+}: {
+  /** They plan or make something. */
+  hasOwn: boolean;
+  hasQuestions: boolean;
+  hasTraining: boolean;
+  /** The school's. */
+  languages: readonly string[];
+  next: readonly NextForClass[];
+  subjects: readonly LibrarySubject[];
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const mine = subjects.filter(({ isMine }) => isMine);
+  const shown = mine.length > 0 ? mine : subjects.slice(0, FIRST_SUBJECTS);
 
-export function LibraryRowsSkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-6">
-      <Skeleton className="h-4 w-36 rounded-sm" />
-      {ROWS.map((width) => (
-        <Skeleton className={`${width} h-4 rounded-sm`} key={width} />
-      ))}
-    </div>
+    <>
+      {next.length > 0 && <NextCards languages={languages} next={next} />}
+      <PageSection>
+        {next.length > 0 && (
+          <PageSectionTitle>
+            {t({
+              description: "[heading] Everything in a teacher's library.",
+              message: "Everything",
+            })}
+          </PageSectionTitle>
+        )}
+        <Doors>
+          {shown.map(({ key, name }) => (
+            <Door
+              key={key}
+              open={{ href: getSubjectShelfPath({ subjectKey: key }) }}
+              picture={getSubjectPicture({ languages, subjectKey: key })}
+              title={readName({ language: locale, languages: [...languages], name })}
+            />
+          ))}
+          {subjects.length > shown.length && (
+            <Door kind="library" open={{ href: OTHER_SUBJECTS_PATH }} title={t("Other subjects")} />
+          )}
+          {hasOwn && (
+            <Door
+              kind="theirWork"
+              open={{ href: OWN_LIBRARY_PATH }}
+              title={t({ description: "What a teacher planned or made.", message: "Yours" })}
+            />
+          )}
+          {hasQuestions && (
+            <Door
+              kind="test"
+              open={{ href: getQuestionShelfPath() }}
+              title={t({
+                description: "[question-label] The questions there are for a test.",
+                message: "Questions",
+              })}
+            />
+          )}
+          {hasTraining && (
+            <Door
+              kind="training"
+              open={{ href: "/library/training" }}
+              title={t({
+                description: "Courses teachers take for themselves.",
+                message: "For you",
+              })}
+            />
+          )}
+        </Doors>
+      </PageSection>
+    </>
   );
 }
