@@ -13,16 +13,20 @@ function getUrl(name: string, size: 96 | 256): string {
 
 /** Every picture's id by its name. One the database already has, drawn by the app, stays as it is. */
 export async function writeLessonPictures({
-  courses,
+  courses = [],
   db,
+  named = [],
 }: {
-  courses: readonly SeedCourse[];
+  courses?: readonly SeedCourse[];
   db: TransactionClient;
+  /** Pictures no lesson's cover has, such as a law's. */
+  named?: readonly string[];
 }): Promise<ReadonlyMap<string, string>> {
   const names = [
-    ...new Set(
-      courses.flatMap(({ covers }) => Object.values(covers ?? {}).map(({ picture }) => picture)),
-    ),
+    ...new Set([
+      ...named,
+      ...courses.flatMap(({ covers }) => Object.values(covers).map(({ picture }) => picture)),
+    ]),
   ].toSorted();
 
   await Promise.all(

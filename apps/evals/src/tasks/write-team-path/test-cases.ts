@@ -3,6 +3,8 @@ import { type WriteTeamPathParams } from "@zoonk/ai/tasks/brands/write-team-path
 import { type BrandPathExpected } from "../_fixtures/check-brand-path";
 
 export type TeamPathExpected = BrandPathExpected & {
+  /** The fewest lessons its rules need when each lesson is one idea. */
+  atLeast?: number;
   /** What the pages say about the need, each in any one of its wordings: a path without it is any company's. */
   says: string[][];
 };
@@ -19,6 +21,25 @@ Paciente que chega com mais de 15 minutos de atraso é remarcado, menos gestante
 O caderno azul guarda os encaixes do dia. A Dra. Lívia não atende às quartas.
 # Limpeza
 O lixo comum sai às 19h.`;
+
+/** Fifteen rules that nine or ten different things decide, for a job of one afternoon. */
+const DELIVERY = [
+  "Book a delivery only when the whole order is in the warehouse.",
+  "Offer two delivery windows, 8 to 12 or 13 to 17, never an exact hour.",
+  "Call the customer the day before, between 16:00 and 18:00, and text if nobody answers.",
+  "Up to 50 pounds, one person carries it. Over 50 pounds, two people do, always.",
+  "Anything over 150 pounds needs the lift truck.",
+  "More than three floors without an elevator costs $40 more, agreed before the day.",
+  "Wear indoor covers on your shoes from the front door on.",
+  "Take a photo of the doorway and of the floor before anything goes in.",
+  "If an item doesn't fit through the door, never take off a door or a window. Take it back and call the store.",
+  "Nobody under 18 can sign for a delivery.",
+  "When nobody is home, wait 15 minutes, call twice, then leave the orange card.",
+  "A second trip is free the first time and costs $35 after that.",
+  "Damage the customer sees at the door goes on the slip before they sign.",
+  "Damage reported within 48 hours is replaced. After 48 hours it goes to the repair team.",
+  "Old furniture is taken away only when it was paid for in the order, up to two pieces.",
+];
 
 const EXPECTATIONS =
   "Someone new on the team follows these lessons and does this part of the job as the pages say, not as any company would.";
@@ -116,6 +137,31 @@ const NEEDS = [
     ],
   },
   {
+    company: "Finch Home",
+    drawn: true,
+    expected: {
+      absent: [],
+      atLeast: 8,
+      says: [
+        ["150"],
+        ["$40"],
+        ["orange card"],
+        ["$35"],
+        ["48 hours"],
+        ["under 18"],
+        ["two pieces"],
+      ],
+    },
+    id: "en-fifteen-rules-one-idea-each",
+    language: "en",
+    need: {
+      summary: "Deliver furniture to a customer's home, from booking to leaving",
+      title: "Deliver furniture our way",
+    },
+    pages: DELIVERY.join("\n"),
+    rules: DELIVERY,
+  },
+  {
     company: "Casa Pinheiro",
     expected: { absent: [], says: [["30"], ["90"], ["500"], ["gerente"], ["crédito"]] },
     id: "pt-typed-reembolso",
@@ -134,16 +180,20 @@ const NEEDS = [
   },
 ] as const satisfies readonly (Pick<
   WriteTeamPathParams,
-  "company" | "houseWords" | "language" | "need" | "pages" | "rules"
+  "company" | "drawn" | "houseWords" | "language" | "need" | "pages" | "rules"
 > & {
-  expected: { absent: readonly string[]; says: readonly (readonly string[])[] };
+  expected: { absent: readonly string[]; atLeast?: number; says: readonly (readonly string[])[] };
   id: string;
 })[];
 
 export const TEST_CASES: TestCase<TeamPathExpected, WriteTeamPathParams>[] = NEEDS.map(
   ({ expected, id, ...userInput }) => ({
     expectations: EXPECTATIONS,
-    expected: { absent: [...expected.absent], says: expected.says.map((words) => [...words]) },
+    expected: {
+      ...expected,
+      absent: [...expected.absent],
+      says: expected.says.map((words) => [...words]),
+    },
     id,
     userInput,
   }),

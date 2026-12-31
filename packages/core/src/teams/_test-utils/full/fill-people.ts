@@ -10,7 +10,6 @@ import { get } from "../ask-teams";
 import { innerTeams } from "../capabilities";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
-import { fillFaces } from "./fill-faces";
 
 const FAR_OFF = new Date("2099-01-08");
 const DONE = new Date("2026-04-08");
@@ -51,7 +50,6 @@ async function fillPlaces({ db: client, groupId, people }: TeamsWorld): Promise<
     set(people.nina.id, {
       buddyId: people.marcus.id,
       buddyUntil: FAR_OFF,
-      drawnFace: "fern",
       leavesOn: FAR_OFF,
       place: "Ithaca",
     }),
@@ -319,7 +317,6 @@ async function connectAi({ organizationId, people }: TeamsWorld): Promise<void> 
 export async function fillPeople(world: TeamsWorld): Promise<void> {
   await fillCompany(world);
   await fillPlaces(world);
-  await fillFaces(world);
   await fillList(world);
   await fillProofs(world);
   await fillLinks(world);

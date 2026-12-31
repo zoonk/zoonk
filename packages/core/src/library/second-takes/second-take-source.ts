@@ -61,7 +61,10 @@ export async function findSecondTakeSource({
         with: {
           homeCourse: {
             columns: { audience: true, country: true, format: true, id: true, title: true },
-            with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { name: true } } },
+            with: {
+              ...COURSE_PRODUCT_SELECT.with,
+              organization: { columns: { kind: true, name: true } },
+            },
           },
         },
       },

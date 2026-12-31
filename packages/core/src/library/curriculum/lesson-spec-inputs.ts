@@ -3,7 +3,7 @@ import "server-only";
 import { db, sameAs } from "@zoonk/db";
 import { readHouseWords } from "../../teams/company/house-words";
 import { readTeamLessonBrief } from "../../teams/trainings/team-lesson-brief";
-import { getContentOwner } from "../_utils/content-organization";
+import { getContentOwner, isBrandLesson } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
@@ -28,8 +28,8 @@ import { loadLessonSurroundings, outsideChapters } from "./lesson-surroundings";
 type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback">;
 
 export type LessonSpecInputs = {
-  /** A company's lesson, which its people can change line by line. */
-  forCompany: boolean;
+  /** A lesson of a company's page, which its people change line by line. */
+  forBrand: boolean;
   prompt: SpecPrompt;
   homeChapterId: string | null;
   scope: CurriculumScope;
@@ -88,7 +88,7 @@ async function loadSecondTakeSpecInputs({
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forBrand: isBrandLesson({ chapter, lesson }),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -128,7 +128,10 @@ function readLessonForSpec(lessonId: string) {
           with: {
             homeCourse: {
               columns: { audience: true, country: true, id: true, title: true },
-              with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { name: true } } },
+              with: {
+                ...COURSE_PRODUCT_SELECT.with,
+                organization: { columns: { kind: true, name: true } },
+              },
             },
           },
         },
@@ -174,7 +177,7 @@ async function loadDeepeningSpecInputs({
         with: {
           homeCourse: {
             columns: { audience: true, country: true, title: true },
-            with: { ...COURSE_PRODUCT_SELECT.with },
+            with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { kind: true } } },
           },
         },
       },
@@ -201,7 +204,7 @@ async function loadDeepeningSpecInputs({
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forBrand: isBrandLesson({ chapter, lesson }),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -293,7 +296,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forBrand: isBrandLesson({ chapter, lesson }),
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,

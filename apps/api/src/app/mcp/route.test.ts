@@ -152,6 +152,7 @@ async function askTeam() {
       get_training: { trainingId },
       list_lesson_questions: lesson,
       list_points: { trainingId },
+      name_course: { requestId: randomUUID(), title: "Big refunds", words: "Ask a lead first." },
       propose_changes: rename(courseId),
     } satisfies Asked,
     options: await connectAs({ organizationId, user: { ...owner, password: "Testuser123!" } }),

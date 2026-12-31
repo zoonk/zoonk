@@ -186,6 +186,7 @@ export class CompanyWriter {
         .values({
           ...attrs,
           askKeeperOn: isDraft ? null : this.day(-120),
+          iconId: written.iconId,
           keeperId: this.person(keeper).id,
           state: isDraft ? "draft" : "ready",
           title: written.title,

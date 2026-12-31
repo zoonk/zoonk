@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
-import { drawFaces } from "../_test-utils/full/fill-faces";
+import { fillPhotos, pickFaces } from "../_test-utils/full/fill-looks";
 import { fillPictures } from "../_test-utils/full/fill-pictures";
 import { type FullRead } from "../_test-utils/full/full-read";
 import { FULL_READS } from "../_test-utils/full/full-reads";
@@ -59,7 +59,8 @@ describe("what a read says", () => {
 
         if (isOwnWorld) {
           await fillPictures(world);
-          await drawFaces(world);
+          await fillPhotos(world);
+          await pickFaces(world, ["leo", "nina"]);
         }
 
         const answer = await readAs(world, as, asked);

@@ -6,6 +6,8 @@ import template from "./write-team-path.prompt.md";
 
 export type WriteTeamPathParams = BrandPathOptions & {
   company: string;
+  /** Each lesson is taught on one drawing, so it holds one idea. */
+  drawn?: boolean;
   /** The words that company uses and avoids. */
   houseWords?: HouseWords;
   need: { summary: string; title: string };
@@ -27,6 +29,7 @@ const MIN_LESSONS = 2;
 /** Read by one company's team alone, since its input holds what only they may know. */
 export function writeTeamPath({
   company,
+  drawn = false,
   houseWords,
   need,
   pages,
@@ -52,6 +55,6 @@ export function writeTeamPath({
     rules,
     task: "write-team-path",
     template,
-    variants: { houseWords: hasHouseWords(houseWords), rules: rules.length > 0 },
+    variants: { drawn, houseWords: hasHouseWords(houseWords), rules: rules.length > 0 },
   });
 }

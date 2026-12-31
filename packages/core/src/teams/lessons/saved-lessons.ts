@@ -2,9 +2,11 @@ import "server-only";
 import { type Filter, type TransactionClient, desc, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { type Given, findGiven, getGivenId, outlineCourses } from "./given";
 import { openForChange } from "./play-lesson";
 
@@ -31,6 +33,7 @@ export const savedLessonSchema = z.object({
   courseTitle: z.string(),
   givenId: uuidSchema(),
   lessonId: uuidSchema(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
 });
 
@@ -73,12 +76,22 @@ export async function listSavedLessons({
   const given = await findCourses(db, [...new Set(saved.map(({ trainingId }) => trainingId))]);
   const courses = await outlineCourses({ client, db, organizationId }, given);
 
+  const pictureOf = await readLessonPictures(saved.map(({ lessonId }) => lessonId));
+
   return saved.flatMap(({ lessonId, trainingId }) => {
     const course = courses.find((one) => one?.training.id === trainingId);
     const lesson = course?.lessons.find(({ id }) => id === lessonId);
 
     return course && lesson
-      ? [{ courseTitle: course.title, givenId: getGivenId(course), lessonId, title: lesson.title }]
+      ? [
+          {
+            courseTitle: course.title,
+            givenId: getGivenId(course),
+            lessonId,
+            picture: pictureOf(lessonId),
+            title: lesson.title,
+          },
+        ]
       : [];
   });
 }

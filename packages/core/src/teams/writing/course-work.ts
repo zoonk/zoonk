@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
+import { readDayStart } from "../money/_utils/read-day-start";
 import {
   type Brief,
   TEST_WORK,
@@ -59,6 +60,36 @@ export async function isPutAway(tx: TransactionClient, course: Course): Promise<
 export async function isAtWork(tx: TransactionClient, course: Course): Promise<boolean> {
   const edition = await findEdition(tx, course);
   return edition !== undefined && isGoing(readBrief(edition.training.brief), course.courseId);
+}
+
+/** Naming is on us, so this stands where a price would. */
+export const MAX_NAMINGS_A_DAY = 30;
+
+/**
+ * Whether a company had us name as many courses today as it can without paying for any lesson of them. Each ask is one,
+ * another try of the same course included, and only `writeCourse` after it takes it off: a lesson somebody typed
+ * themselves pays for nothing. The caller's write adds its own (`namings`), and holds the company's course home from
+ * before this until then, so many at once can't pass it together.
+ */
+export async function hasNamedEnough(
+  tx: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<boolean> {
+  const since = await readDayStart(tx, { now, organizationId });
+
+  // Every ask changes its row, so the rest of the list has none from today.
+  const trainings = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
+    columns: { brief: true },
+    where: { updatedAt: { gte: since } },
+  });
+
+  const unpaid = trainings.flatMap(({ brief }) => {
+    const { askedToWrite, namings } = readBrief(brief);
+    const today = namings.filter((at) => Date.parse(at) >= since.getTime());
+    return today.filter((at) => askedToWrite === null || askedToWrite <= at);
+  });
+
+  return unpaid.length >= MAX_NAMINGS_A_DAY;
 }
 
 /** In the write that asks, so it shows from the press on. */

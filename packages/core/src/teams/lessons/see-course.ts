@@ -7,6 +7,7 @@ import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { readPictures } from "../pictures/read-pictures";
 import { readCompanyWords } from "../required/company-part";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
@@ -28,6 +29,7 @@ const lessonSchema = z.object({
   isStarted: z.boolean(),
   isWritten: z.boolean(),
   minutes: z.int(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
 });
 
@@ -121,7 +123,12 @@ export const seeCourse = defineOwnRead({
     ]);
 
     const today = getDateInTimeZone({ date: now, timeZone });
-    const pictureOf = await readPictures([training]);
+
+    const [pictureOf, lessonPictureOf] = await Promise.all([
+      readPictures([training]),
+      readLessonPictures(lessons.map(({ id }) => id)),
+    ]);
+
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
 
     return {
@@ -142,7 +149,6 @@ export const seeCourse = defineOwnRead({
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
-      picture: pictureOf(training),
       lessons: lessons.map(
         ({ chapterId, id, isCheck, isKnown, minutes, part, title, version }) => ({
           chapterId,
@@ -154,9 +160,11 @@ export const seeCourse = defineOwnRead({
           isStarted: Boolean(part?.lastSeenAt ?? part?.place),
           isWritten: version !== null,
           minutes,
+          picture: lessonPictureOf(id),
           title,
         }),
       ),
+      picture: pictureOf(training),
       practice: await readPractice(database, {
         needs: (work && needs.get(work.id)) ?? [],
         training,

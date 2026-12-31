@@ -34,6 +34,7 @@ Nothing here gives anybody anything. A person [approves it first](/docs/approvin
 | Suggest changes for an admin to approve | `propose_changes` | `team changes propose` | `POST /changes` |
 | Suggest putting back what changes replaced | `undo_changes` | `team changes undo` | `POST /changes/{batchId}/undo` |
 | Take back suggestions nobody approved yet | `withdraw_changes` | `team changes withdraw` | `POST /changes/{batchId}/withdraw` |
+| Have a course's lessons named, for a person to have written | `name_course` | `team name-course` | `POST /trainings/named` |
 | Ask to give something to your teams, for a person to approve | `ask_for_team` | `team ask` | `POST /requests` |
 | Take back a request nobody decided yet | `withdraw_request` | `team request withdraw` | `POST /requests/{requestId}/withdraw` |
 
