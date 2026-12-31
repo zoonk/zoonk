@@ -4,9 +4,7 @@
     "“%@”" : {
       "comment" : "The goal the learner said, quoted"
     },
-    "%@ is an AI study buddy and can make mistakes." : {
-
-    },
+    "%@ is an AI study buddy and can make mistakes." : {},
     "%lld lessons from %@" : {
       "localizations" : {
         "en" : {
@@ -61,12 +59,8 @@
         }
       }
     },
-    "A newer suggestion replaced this one." : {
-
-    },
-    "A ready course in the catalog" : {
-
-    },
+    "A newer suggestion replaced this one." : {},
+    "A ready course in the catalog" : {},
     "A short call out loud with %@, %@." : {
       "localizations" : {
         "en" : {
@@ -77,92 +71,42 @@
         }
       }
     },
-    "A short call out loud, at your level." : {
-
-    },
+    "A short call out loud, at your level." : {},
     "About “%@”" : {
       "comment" : "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
     },
-    "About this call" : {
-
-    },
-    "About this chapter" : {
-
-    },
-    "About this lesson" : {
-
-    },
-    "About this mock exam" : {
-
-    },
-    "About this module" : {
-
-    },
-    "About this part" : {
-
-    },
-    "About this question" : {
-
-    },
-    "About this speaking mock" : {
-
-    },
-    "About this subject" : {
-
-    },
-    "About this task" : {
-
-    },
-    "About your answer" : {
-
-    },
-    "About your answer to “%@”" : {
-
-    },
-    "About your plan" : {
-
-    },
+    "About this call" : {},
+    "About this chapter" : {},
+    "About this lesson" : {},
+    "About this mock exam" : {},
+    "About this module" : {},
+    "About this part" : {},
+    "About this question" : {},
+    "About this speaking mock" : {},
+    "About this subject" : {},
+    "About this task" : {},
+    "About your answer" : {},
+    "About your answer to “%@”" : {},
+    "About your plan" : {},
     "Apply" : {
       "comment" : "[setting] Turns on what the tutor suggested."
     },
-    "Ask %@" : {
-
-    },
-    "Ask %@ about this call" : {
-
-    },
-    "Ask %@ about this chapter" : {
-
-    },
-    "Ask %@ about this mock exam" : {
-
-    },
-    "Ask %@ about this module" : {
-
-    },
-    "Ask %@ about this question" : {
-
-    },
-    "Ask %@ about this screen" : {
-
-    },
-    "Ask %@ about this speaking mock" : {
-
-    },
-    "Ask %@ about this subject" : {
-
-    },
-    "Ask %@ about this task" : {
-
-    },
-    "Ask %@ about your answer" : {
-
-    },
+    "Ask %@" : {},
+    "Ask %@ about this call" : {},
+    "Ask %@ about this chapter" : {},
+    "Ask %@ about this mock exam" : {},
+    "Ask %@ about this module" : {},
+    "Ask %@ about this question" : {},
+    "Ask %@ about this screen" : {},
+    "Ask %@ about this speaking mock" : {},
+    "Ask %@ about this subject" : {},
+    "Ask %@ about this task" : {},
+    "Ask %@ about your answer" : {},
     "Ask %@ about your plan" : {
       "comment" : "Ask button for VoiceOver; the argument is the buddy's name"
     },
     "Ask %@. %@ can explain this another way." : {
-      "comment" : "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.",
+      "comment" : "Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -172,168 +116,80 @@
         }
       }
     },
-    "Ask about this question" : {
-
-    },
-    "Ask about this screen" : {
-
-    },
-    "Ask about your answer" : {
-
-    },
-    "Ask questions about this call" : {
-
-    },
-    "Ask questions about this chapter" : {
-
-    },
-    "Ask questions about this lesson" : {
-
-    },
-    "Ask questions about this mock exam" : {
-
-    },
-    "Ask questions about this module" : {
-
-    },
-    "Ask questions about this speaking mock" : {
-
-    },
-    "Ask questions about this subject" : {
-
-    },
-    "Ask questions about this task" : {
-
-    },
-    "Ask questions about your plan" : {
-
-    },
-    "Asking questions needs a subscription" : {
-
-    },
-    "being prepared" : {
-
-    },
-    "Calls are paused for everyone right now. Try again later." : {
-
-    },
+    "Ask about this question" : {},
+    "Ask about this screen" : {},
+    "Ask about your answer" : {},
+    "Ask questions about this call" : {},
+    "Ask questions about this chapter" : {},
+    "Ask questions about this lesson" : {},
+    "Ask questions about this mock exam" : {},
+    "Ask questions about this module" : {},
+    "Ask questions about this speaking mock" : {},
+    "Ask questions about this subject" : {},
+    "Ask questions about this task" : {},
+    "Ask questions about your plan" : {},
+    "Asking questions needs a subscription" : {},
+    "being prepared" : {},
+    "Calls are paused for everyone right now. Try again later." : {},
     "Change country" : {
       "comment" : "Moves the goal's lessons to the country the buddy offered"
     },
-    "Change my plan" : {
-
-    },
+    "Change my plan" : {},
     "Charts" : {
       "comment" : "Title of a requested chart."
     },
-    "Check again" : {
-
-    },
-    "Choose" : {
-
-    },
-    "Choose where to focus" : {
-
-    },
+    "Check again" : {},
+    "Choose" : {},
+    "Choose where to focus" : {},
     "Code" : {
       "comment" : "Title of a program the learner can run."
     },
-    "Couldn’t load earlier messages. Try again." : {
-
-    },
+    "Couldn’t load earlier messages. Try again." : {},
     "Country: %@" : {
       "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
     },
-    "Create a free account" : {
-
-    },
-    "Create a free account to start the conversation." : {
-
-    },
+    "Create a free account" : {},
+    "Create a free account to start the conversation." : {},
     "Diagrams" : {
       "comment" : "Title of a requested diagram."
     },
-    "Does my plan cover all of it?" : {
-
-    },
+    "Does my plan cover all of it?" : {},
     "Drawing it…" : {
       "comment" : "The buddy is drawing a requested view of a lesson."
     },
-    "Energy, belt, right answers and when you study best." : {
-
-    },
-    "Explain in more detail" : {
-
-    },
-    "Explain it more simply" : {
-
-    },
-    "Find which subjects should get more of your study time." : {
-
-    },
-    "For new goals and your examples. It doesn’t change the plans you already have." : {
-
-    },
-    "Get answer" : {
-
-    },
-    "Give me another example" : {
-
-    },
-    "How could I approach this situation?" : {
-
-    },
+    "Energy, belt, right answers and when you study best." : {},
+    "Explain in more detail" : {},
+    "Explain it more simply" : {},
+    "Find which subjects should get more of your study time." : {},
+    "For new goals and your examples. It doesn’t change the plans you already have." : {},
+    "Get answer" : {},
+    "Give me another example" : {},
+    "How could I approach this situation?" : {},
     "How do I say “%@”?" : {
       "comment" : "A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning."
     },
     "How else could I say it?" : {
       "comment" : "A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better."
     },
-    "I couldn’t draw this example." : {
-
-    },
+    "I couldn’t draw this example." : {},
     "Keep official date" : {
       "comment" : "Declines a change and keeps the exam's official date"
     },
-    "Lesson added" : {
-
-    },
-    "Lesson to be written" : {
-
-    },
-    "Lessons removed" : {
-
-    },
-    "Load earlier messages" : {
-
-    },
-    "Loading the conversation…" : {
-
-    },
-    "Log in" : {
-
-    },
-    "lower priority" : {
-
-    },
-    "Manage" : {
-
-    },
-    "Message %@" : {
-
-    },
+    "Lesson added" : {},
+    "Lesson to be written" : {},
+    "Lessons removed" : {},
+    "Load earlier messages" : {},
+    "Loading the conversation…" : {},
+    "Log in" : {},
+    "lower priority" : {},
+    "Manage" : {},
+    "Message %@" : {},
     "Mission done" : {
       "comment" : "Asking the buddy completed one of the day's missions"
     },
-    "Mistakes notebook" : {
-
-    },
-    "Mock exams need a subscription" : {
-
-    },
-    "No answer available." : {
-
-    },
+    "Mistakes notebook" : {},
+    "Mock exams need a subscription" : {},
+    "No answer available." : {},
     "Not now" : {
       "comment" : "Declines a plan change the buddy proposed"
     },
@@ -372,27 +228,15 @@
     "Practiced in the final weeks before the exam, each draft graded." : {
       "comment" : "Describes when essay practice comes in the learner's plan."
     },
-    "Redo" : {
-
-    },
-    "Redo this lesson" : {
-
-    },
+    "Redo" : {},
+    "Redo this lesson" : {},
     "Retry last question" : {
       "comment" : "Retries a question the buddy may already have received."
     },
-    "Save" : {
-
-    },
-    "Saved. You can change it in Preferences." : {
-
-    },
-    "Saved. You can change it in your plan." : {
-
-    },
-    "Saved. Your new plan is getting ready, and you can keep studying." : {
-
-    },
+    "Save" : {},
+    "Saved. You can change it in Preferences." : {},
+    "Saved. You can change it in your plan." : {},
+    "Saved. Your new plan is getting ready, and you can keep studying." : {},
     "Say %lld words again" : {
       "comment" : "The buddy offers pronunciation practice",
       "localizations" : {
@@ -416,69 +260,37 @@
         }
       }
     },
-    "See, correct or delete what your buddy remembers about you." : {
-
-    },
-    "Send" : {
-
-    },
-    "Something went wrong. Try again." : {
-
-    },
-    "Start a new goal" : {
-
-    },
-    "Starting another goal needs a subscription" : {
-
-    },
-    "Statistics" : {
-
-    },
-    "Subscribe" : {
-
-    },
-    "Subscription" : {
-
-    },
+    "See, correct or delete what your buddy remembers about you." : {},
+    "Send" : {},
+    "Something went wrong. Try again." : {},
+    "Start a new goal" : {},
+    "Starting another goal needs a subscription" : {},
+    "Statistics" : {},
+    "Subscribe" : {},
+    "Subscription" : {},
     "Suggestions" : {
       "comment" : "Questions to the buddy sent with one tap"
     },
     "Tables" : {
       "comment" : "Title of a requested table."
     },
-    "Take a mock exam" : {
-
-    },
-    "Take the test" : {
-
-    },
-    "Test: %@" : {
-
-    },
-    "That’s after the official exam date, %@." : {
-
-    },
-    "The official exam date is %@." : {
-
-    },
+    "Take a mock exam" : {},
+    "Take the test" : {},
+    "Test: %@" : {},
+    "That’s after the official exam date, %@." : {},
+    "The official exam date is %@." : {},
     "Thinking…" : {
       "comment" : "The study buddy is writing its answer; it speaks as \"I\"."
     },
-    "This conversation is no longer available." : {
-
-    },
-    "This one wasn’t answered." : {
-
-    },
+    "This conversation is no longer available." : {},
+    "This one wasn’t answered." : {},
     "This step isn’t available anymore." : {
       "comment" : "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since"
     },
     "Timelines" : {
       "comment" : "Title of a requested timeline."
     },
-    "Today" : {
-
-    },
+    "Today" : {},
     "Today’s missions: %lld of %lld" : {
       "comment" : "The day's missions done, after asking the buddy",
       "localizations" : {
@@ -499,75 +311,35 @@
     "Undone." : {
       "comment" : "The learner undid a change to how a lesson is shown."
     },
-    "Undone. Your plan is back as it was." : {
-
-    },
+    "Undone. Your plan is back as it was." : {},
     "Use in my lessons" : {
       "comment" : "Keeps this drawing on this lesson screen and the request for the goal."
     },
-    "Use my date" : {
-
-    },
-    "Walk me through this answer" : {
-
-    },
-    "We couldn’t finish this answer." : {
-
-    },
-    "We couldn’t open this step. Try again." : {
-
-    },
-    "We couldn’t send this question. Try again." : {
-
-    },
-    "We couldn’t send your last question. Try again." : {
-
-    },
-    "We’ll make a new plan for it. Finished lessons stay done." : {
-
-    },
-    "What comes next?" : {
-
-    },
-    "What idea is this question about?" : {
-
-    },
-    "What is this question asking?" : {
-
-    },
-    "What it includes and its price." : {
-
-    },
-    "What should I practice first?" : {
-
-    },
-    "What should I practice next?" : {
-
-    },
-    "What will I be able to do after this chapter?" : {
-
-    },
-    "What’s left to study here?" : {
-
-    },
+    "Use my date" : {},
+    "Walk me through this answer" : {},
+    "We couldn’t finish this answer." : {},
+    "We couldn’t open this step. Try again." : {},
+    "We couldn’t send this question. Try again." : {},
+    "We couldn’t send your last question. Try again." : {},
+    "We’ll make a new plan for it. Finished lessons stay done." : {},
+    "What comes next?" : {},
+    "What idea is this question about?" : {},
+    "What is this question asking?" : {},
+    "What it includes and its price." : {},
+    "What should I practice first?" : {},
+    "What should I practice next?" : {},
+    "What will I be able to do after this chapter?" : {},
+    "What’s left to study here?" : {},
     "Where you live: %@" : {
       "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
     },
-    "Why am I studying this?" : {
-
-    },
-    "Why did I get this estimate?" : {
-
-    },
-    "Why did I miss these questions?" : {
-
-    },
+    "Why am I studying this?" : {},
+    "Why did I get this estimate?" : {},
+    "Why did I miss these questions?" : {},
     "Worked steps" : {
       "comment" : "Title of a worked example."
     },
-    "Yesterday" : {
-
-    },
+    "Yesterday" : {},
     "You picked %@ on “%@”" : {
       "comment" : "The learner’s displayed choice followed by the lesson question or prompt."
     },
@@ -577,17 +349,14 @@
     "You: %@" : {
       "comment" : "VoiceOver: the learner's question to the buddy"
     },
-    "You’ve been logged out." : {
-
-    },
+    "You’ve been logged out." : {},
     "Your buddy and practice calls use %@." : {
       "comment" : "{variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”."
     },
-    "Your plan and its billing." : {
-
-    },
-    "Your plan stays as it was." : {
-
+    "Your plan and its billing." : {},
+    "Your plan stays as it was." : {},
+    "%@ can explain this another way." : {
+      "comment" : "VoiceOver hears this once the buddy offers help to a learner who looks stuck. The argument is the buddy's name."
     }
   },
   "version" : "1.0"

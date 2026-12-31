@@ -48,7 +48,7 @@ export function CharacterRow({
   name,
   talking = false,
 }: {
-  detail: string;
+  detail?: string;
   place?: string;
   icon?: React.ReactNode;
   name: string;
@@ -65,9 +65,11 @@ export function CharacterRow({
       )}
       <p className="text-muted-foreground min-w-0 text-sm leading-snug">
         <span className="text-foreground font-medium">{name}</span>
-        <span className="block text-xs">
-          <FactSegments facts={[detail, place !== detail && place]} />
-        </span>
+        {detail && (
+          <span className="block text-xs">
+            <FactSegments facts={[detail, place !== detail && place]} />
+          </span>
+        )}
       </p>
     </div>
   );

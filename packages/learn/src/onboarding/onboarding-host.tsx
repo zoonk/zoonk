@@ -34,7 +34,7 @@ export function OnboardingPage({
 }
 
 /**
- * `leads` makes the screen the page's subject, as the plan's reveal is on Learn and All stages: its
+ * `leads` makes the screen the page's subject, as the plan's reveal is on Learn and Full plan: its
  * actions pin to the bottom, as on a page of its own, and its title is the page's unless the header
  * holds one (`titled`). `keepsTitle` names the goal box under a header that has a titled section of
  * its own; anywhere else the box's own words are enough. Under it, `isVisitor` says they can start

@@ -1450,9 +1450,9 @@ msgstr "Esta página no existe"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Todas las fases"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Plan completo"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1636,6 +1636,8 @@ msgid "Mock exam"
 msgstr "Simulacro de examen"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -3189,6 +3191,16 @@ msgstr "Elegir un nivel para evaluar"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Hacer la prueba"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tus llamadas"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Examen de expresión oral"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

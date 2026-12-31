@@ -114,7 +114,7 @@ const OWNERS: Record<string, string> = {
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanRevealParts.swift: revealStart":
-    "Learn or All stages itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
+    "Learn or Full plan itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
@@ -217,8 +217,7 @@ const OWNERS: Record<string, string> = {
     "The live call, above the split ConversationLiveView draws.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
-  "Features/Voice/Speaking/SpeakingScreen.swift: more":
-    "The speaking hub owns history pagination above its PaneSplit.",
+  "Features/Voice/Speaking/SpeakingCallsScreen.swift: more": "Your calls, a page with no split.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",

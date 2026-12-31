@@ -3,7 +3,7 @@
 import { createContext, use, useOptimistic, useState } from "react";
 
 /**
- * What a request on All stages started, held by the page's screen above its layout switches: the
+ * What a request on Full plan started, held by the page's screen above its layout switches: the
  * suggestion is drawn twice (a line under 72rem, a panel from it) and the editor is a sheet under
  * 768px and a side panel from it. Whichever copy or frame started a request, the one a resize
  * shows is busy with it and shows how it went. The page's screen holds one per goal.

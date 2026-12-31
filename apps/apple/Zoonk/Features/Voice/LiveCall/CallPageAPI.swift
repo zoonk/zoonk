@@ -52,13 +52,6 @@ enum CallSource: Hashable, Sendable {
   }
 }
 
-extension CallPage {
-  var practiceTopics: [String] {
-    guard let activity, let name = topics.first else { return topics }
-    return [speakingTaskActivity(activity, officialName: name)] + topics.dropFirst()
-  }
-}
-
 extension PracticeCall {
   var helpLimit: HelpLimit? {
     guard let limit, let tier = LearnerTier(rawValue: limit.tier.rawValue) else { return nil }

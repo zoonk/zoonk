@@ -140,9 +140,7 @@ struct ExamList: View {
               }
               map
             case .speaking:
-              ExamSpeakingSection(
-                exam: exam,
-                pinsAction: pinsSpeakingAction)
+              ExamSpeakingSection(exam: exam, pinsAction: pinsSpeakingAction)
             case .subjects: ExamSubjectsSection(exam: exam)
             case .about: about
             }
@@ -1066,21 +1064,10 @@ struct SpeakingMockSection: View {
     Section {
       Label {
         VStack(alignment: .leading, spacing: 4) {
-          mock.name
+          speakingMockName(mock.rawValue)?
             .typeStyle(.body.weight(.semibold))
-          Group {
-            switch mock {
-            case .ielts:
-              Text(
-                "A short speaking test with an examiner. After it, an estimated band for each criterion.",
-                tableName: "Exam", comment: "What the IELTS speaking mock is")
-            case .toefl:
-              Text(
-                "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion.",
-                tableName: "Exam", comment: "What the TOEFL speaking mock is")
-            }
-          }
-          .foregroundStyle(.mutedForeground)
+          speakingMockLine(mock.rawValue)?
+            .foregroundStyle(.mutedForeground)
         }
       } icon: {
         Image(systemName: "mic")
@@ -1099,7 +1086,7 @@ struct SpeakingMockSection: View {
             .foregroundStyle(.mutedForeground)
           }
         } icon: {
-          Image(systemName: "phone.down")
+          Image(systemName: "pause.circle")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .noticeCard()
@@ -1107,17 +1094,6 @@ struct SpeakingMockSection: View {
         ExamSpeakingMockAction(goalId: goalId)
           .buttonStyle(.outline)
       }
-    }
-  }
-}
-
-extension ExamView.SpeakingMock {
-  fileprivate var name: Text {
-    switch self {
-    case .ielts:
-      Text("IELTS speaking mock", tableName: "Exam", comment: "A speaking mock's name")
-    case .toefl:
-      Text("TOEFL speaking mock", tableName: "Exam", comment: "A speaking mock's name")
     }
   }
 }

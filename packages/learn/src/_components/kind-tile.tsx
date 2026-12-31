@@ -4,7 +4,7 @@ import {
   DumbbellIcon,
   ListChecksIcon,
   type LucideIcon,
-  MessagesSquareIcon,
+  MicIcon,
   NetworkIcon,
   NotebookPenIcon,
   PenLineIcon,
@@ -34,11 +34,7 @@ type KindMarks = { fill: string; icon: LucideIcon; text: string };
  */
 const KIND_MARKS = {
   challenge: { fill: "bg-kind-mock", icon: SwordsIcon, text: "text-kind-mock" },
-  conversation: {
-    fill: "bg-kind-conversation",
-    icon: MessagesSquareIcon,
-    text: "text-kind-conversation",
-  },
+  conversation: { fill: "bg-kind-conversation", icon: MicIcon, text: "text-kind-conversation" },
   essay: { fill: "bg-kind-conversation", icon: PenLineIcon, text: "text-kind-conversation" },
   lesson: { fill: "bg-faint", icon: BookOpenIcon, text: "text-muted-foreground" },
   mindMap: { fill: "bg-kind-mind-map", icon: NetworkIcon, text: "text-kind-mind-map" },

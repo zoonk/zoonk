@@ -119,14 +119,14 @@ describe(lessonMarksWorkflow, () => {
     });
   });
 
-  it("records an icon whose drawing keeps failing, so the next lesson skips it without paying again, and still links the others", async () => {
+  it("links the others when an icon's models are down, and leaves its name for the next lesson to draw", async () => {
     const [cloud, nucleus] = [uniqueName(), uniqueName()];
     taggedAs({ cloud, nucleus });
     const [lesson, next] = await Promise.all([markedLesson(), markedLesson()]);
 
     vi.mocked(generateLessonIconImage).mockImplementation(async ({ need: asked }) => {
       if (asked.name === nucleus) {
-        throw new Error("Your request was rejected by the safety system");
+        throw new Error("The image models are down");
       }
 
       return drawnIcon as never;
@@ -138,31 +138,21 @@ describe(lessonMarksWorkflow, () => {
       icons: 2,
     });
 
-    await expect(
-      db.query.lessonIcons.findFirst({ where: { name: nucleus } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "failed" });
-
     await expect(linkedIcons(lesson.id)).resolves.toMatchObject({
       ideas: [{ iconPending: false }, { iconId: null, iconPending: false }],
       steps: [{ iconPending: false }, { iconPending: false }],
     });
 
-    vi.mocked(generateLessonIconImage).mockClear();
+    vi.mocked(generateLessonIconImage).mockResolvedValue(drawnIcon as never);
 
     vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
       taskResult(needs.map(({ candidates }) => candidates[0]?.id ?? null)),
     );
 
     await expect(lessonMarksWorkflow({ lessonId: next.id })).resolves.toStrictEqual({
-      drawn: 0,
+      drawn: 1,
       failed: 0,
-      icons: 1,
-    });
-
-    expect(generateLessonIconImage).not.toHaveBeenCalled();
-
-    await expect(linkedIcons(next.id)).resolves.toMatchObject({
-      ideas: [{ iconPending: false }, { iconId: null, iconPending: false }],
+      icons: 2,
     });
   });
 

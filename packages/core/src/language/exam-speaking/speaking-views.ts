@@ -5,6 +5,7 @@ import {
   type SpeakingCriterionView,
   type SpeakingPaperTaskView,
   type SpeakingPaperView,
+  type SpeakingTaskPreview,
   type SpeakingTaskView,
 } from "./speaking-contract";
 import { type SpeakingFormat, type SpeakingTaskFormat } from "./speaking-format";
@@ -52,6 +53,24 @@ export function toSpeakingTaskView({
   };
 }
 
+type LastTries = ReadonlyMap<string, SpeakingPaperTaskView["lastTry"]>;
+
+function toPaperTaskView({
+  format,
+  lastTries,
+  task,
+}: {
+  format: SpeakingFormat;
+  lastTries: LastTries;
+  task: SpeakingTaskFormat;
+}): SpeakingPaperTaskView {
+  return {
+    ...toSpeakingTaskView({ format, task }),
+    criteria: listTaskCriteria({ format, task: task.key }).map(({ key, name }) => ({ key, name })),
+    lastTry: lastTries.get(task.key) ?? null,
+  };
+}
+
 export function toSpeakingPaperView({
   access,
   format,
@@ -59,7 +78,7 @@ export function toSpeakingPaperView({
 }: {
   access: SpeakingPaperView["access"];
   format: SpeakingFormat;
-  lastTries: ReadonlyMap<string, SpeakingPaperTaskView["lastTry"]>;
+  lastTries: LastTries;
 }): SpeakingPaperView {
   return {
     access,
@@ -71,14 +90,26 @@ export function toSpeakingPaperView({
     prepMinutes: format.prepMinutes,
     prepTasks: [...format.prepTasks],
     source: format.source,
-    tasks: format.tasks.map((task) => ({
-      ...toSpeakingTaskView({ format, task }),
-      criteria: listTaskCriteria({ format, task: task.key }).map(({ key, name }) => ({
-        key,
-        name,
-      })),
-      lastTry: lastTries.get(task.key) ?? null,
-    })),
+    tasks: format.tasks.map((task) => toPaperTaskView({ format, lastTries, task })),
+    title: format.title,
+  };
+}
+
+export function toSpeakingTaskPreview({
+  format,
+  lastTries,
+  task,
+}: {
+  format: SpeakingFormat;
+  lastTries: LastTries;
+  task: SpeakingTaskFormat;
+}): SpeakingTaskPreview {
+  return {
+    language: SPEAKING_EXAM_LANGUAGES[format.exam],
+    level: format.level,
+    number: format.tasks.indexOf(task) + 1,
+    task: toPaperTaskView({ format, lastTries, task }),
+    taskCount: format.tasks.length,
     title: format.title,
   };
 }

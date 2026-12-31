@@ -7,7 +7,7 @@ import { DemoPlanPath } from "./demo-plan-path";
 
 const LESSONS = 3;
 
-/** A person's plan for a job, as All stages draws it: its stages down one line to the job. */
+/** A person's plan for a job, as Full plan draws it: its stages down one line to the job. */
 export function JobPlan() {
   const t = useExtracted("brandDemo");
 

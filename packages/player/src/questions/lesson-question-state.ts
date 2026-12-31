@@ -74,7 +74,6 @@ export type LessonQuestionAction =
     }
   | { type: "earlierThreadLoadFailed" }
   | { draft: string; type: "draftChanged" }
-  | { suggestion: OfferedSuggestion; type: "suggestionChosen" }
   | (OfferedSuggestion & { type: "questionCreateStarted" })
   | { question: LessonQuestionResource; type: "questionCreated" }
   | { reason: LessonQuestionApiError; type: "questionCreateFailed" }
@@ -202,13 +201,6 @@ export function lessonQuestionReducer(
       return { ...state, isOpen: false };
     case "draftChanged":
       return { ...state, ...clearSendError(state), draft: action.draft };
-    case "suggestionChosen":
-      return {
-        ...state,
-        ...clearSendError(state),
-        draft: action.suggestion.question,
-        suggestion: action.suggestion,
-      };
     case "questionCreateStarted":
       return reduceQuestionCreateStarted({
         question: action.question,

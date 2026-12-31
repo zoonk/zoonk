@@ -227,4 +227,11 @@ export const TEST_CASES = [
     id: "en-steady-beat",
     origin: "production",
   }),
+  marksCase({
+    expectations: `
+      - In Portuguese, a lesson about a story's characters
+      - Each character's icon is that character by name ("goku", "vegeta", "bulma"), never an object from the story
+    `,
+    id: "pt-herois-dragon-ball",
+  }),
 ];

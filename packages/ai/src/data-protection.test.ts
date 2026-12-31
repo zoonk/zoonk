@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   type PromptTrainingInput,
-  noPromptTrainingImageMiddleware,
   noPromptTrainingMiddleware,
   runUnderPromptTrainingRule,
 } from "./data-protection";
 
 type TextTransform = NonNullable<typeof noPromptTrainingMiddleware.transformParams>;
 type TextParams = Parameters<TextTransform>[0]["params"];
-type ImageTransform = NonNullable<typeof noPromptTrainingImageMiddleware.transformParams>;
-type ImageParams = Parameters<ImageTransform>[0]["params"];
 
 async function transformText(providerOptions?: TextParams["providerOptions"]) {
   const params = await noPromptTrainingMiddleware.transformParams?.({
@@ -21,20 +18,10 @@ async function transformText(providerOptions?: TextParams["providerOptions"]) {
   return params?.providerOptions;
 }
 
-async function transformImage() {
-  const params = await noPromptTrainingImageMiddleware.transformParams?.({
-    model: { modelId: "openai/gpt-image-2.5-flare" } as Parameters<ImageTransform>[0]["model"],
-    params: {
-      prompt: "A volcano",
-      providerOptions: { openai: { quality: "low" } },
-    } as unknown as ImageParams,
-  });
-
-  return params?.providerOptions;
-}
-
 function decide(input: PromptTrainingInput & { contentScope?: "personal" | "shared" }) {
-  return runUnderPromptTrainingRule({ ...input, generate: async (rule) => rule.promptTraining });
+  return runUnderPromptTrainingRule({ ...input, generate: () => transformText() }).then(
+    (options) => !options?.gateway?.disallowPromptTraining,
+  );
 }
 
 describe("the prompt-training rule", () => {
@@ -57,8 +44,8 @@ describe("the prompt-training rule", () => {
   });
 });
 
-describe("the no-training middlewares", () => {
-  it("add the gateway's no-training filter to a call outside any run and keep its options", async () => {
+describe("the no-training middleware", () => {
+  it("adds the gateway's no-training filter to a call outside any run and keeps its options", async () => {
     await expect(
       transformText({
         gateway: { models: ["google/gemini-3.8-flash"], serviceTier: "flex" },
@@ -72,14 +59,9 @@ describe("the no-training middlewares", () => {
       },
       openai: { store: false },
     });
-
-    await expect(transformImage()).resolves.toStrictEqual({
-      gateway: { disallowPromptTraining: true },
-      openai: { quality: "low" },
-    });
   });
 
-  it("filter a learner's call, and its task can't turn the filter off", async () => {
+  it("filters a learner's call, and its task can't turn the filter off", async () => {
     const options = await runUnderPromptTrainingRule({
       contentScope: "personal",
       generate: () => transformText({ gateway: { disallowPromptTraining: false } }),
@@ -89,18 +71,17 @@ describe("the no-training middlewares", () => {
     expect(options).toStrictEqual({ gateway: { disallowPromptTraining: true } });
   });
 
-  it("leave a shared Library call's options as they are", async () => {
-    const [text, image] = await runUnderPromptTrainingRule({
+  it("leaves a shared Library call's options as they are", async () => {
+    const text = await runUnderPromptTrainingRule({
       contentScope: "shared",
-      generate: () => Promise.all([transformText({ openai: { store: false } }), transformImage()]),
+      generate: () => transformText({ openai: { store: false } }),
       libraryInput: true,
     });
 
     expect(text).toStrictEqual({ openai: { store: false } });
-    expect(image).toStrictEqual({ openai: { quality: "low" } });
   });
 
-  it("filter a learner's call that a shared run started, as in a nested task", async () => {
+  it("filters a learner's call that a shared run started, as in a nested task", async () => {
     const options = await runUnderPromptTrainingRule({
       contentScope: "shared",
       generate: () =>

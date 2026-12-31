@@ -110,6 +110,19 @@ export const speakingPaperViewSchema = z
 
 export type SpeakingPaperView = z.infer<typeof speakingPaperViewSchema>;
 
+export const speakingTaskPreviewSchema = z
+  .object({
+    language: paperFields.language,
+    level: paperFields.level,
+    number: z.int().meta({ description: "The task's place in its paper, from 1" }),
+    task: speakingPaperTaskSchema,
+    taskCount: z.int(),
+    title: paperFields.title,
+  })
+  .meta({ id: "SpeakingTaskPreview" });
+
+export type SpeakingTaskPreview = z.infer<typeof speakingTaskPreviewSchema>;
+
 const speakingCardSchema = z
   .object({
     instructions: z.array(z.string()).meta({ description: "In the exam's language" }),

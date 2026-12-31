@@ -1450,9 +1450,9 @@ msgstr "Bu sayfa bulunamadı"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Tüm aşamalar"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Tüm plan"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1636,6 +1636,8 @@ msgid "Mock exam"
 msgstr "Deneme sınavı"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -3189,6 +3191,16 @@ msgstr "Test edilecek bir seviye seç"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Testi çöz"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Sohbetlerin"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Konuşma sınavı"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

@@ -267,5 +267,8 @@ export function modePalette(lookup: Lookup): Map<string, Rgba> {
     colors.set(name, over({ ...color, alpha: tint.share }, background));
   }
 
+  // Laid on the page, it would match a sheet's lighter ground in dark and be a gray patch on a verdict's panel.
+  colors.set("selected-tint", seeThroughColor({ ...lookup, name: "selected-tint" }));
+
   return colors;
 }

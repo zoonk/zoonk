@@ -2810,25 +2810,43 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(missed).hyperdriveStreak).toBeNull();
   });
 
-  it("offers the last explanation before the second question missed in a row", () => {
-    const steps = [
-      explanationStep("first"),
-      checkStep("q1"),
-      explanationStep("second"),
-      checkStep("q2"),
-    ];
+  it("offers help at the second question missed in a row, and only there", () => {
+    const once = play(
+      [checkStep("q1"), checkStep("q2"), checkStep("q3")],
+      answerCheck("q1", false),
+    );
 
-    const once = play(steps, [{ type: "continue" }, ...answerCheck("q1", false)]);
+    expect(getLessonScreen(once).isStruggling).toBe(false);
 
-    expect(getLessonScreen(once).struggleOffer).toBeNull();
+    const twice = playOn(once, [{ type: "continue" }, ...answerCheck("q2", false)]);
 
-    const twice = playOn(once, [
-      { type: "continue" },
-      { type: "continue" },
-      ...answerCheck("q2", false),
-    ]);
+    expect(getLessonScreen(twice).isStruggling).toBe(true);
+    expect(getLessonScreen(playOn(twice, [{ type: "continue" }])).isStruggling).toBe(false);
+  });
 
-    expect(getLessonScreen(twice).struggleOffer?.id).toBe("second");
+  it("offers help when the second try of one answer is missed too", () => {
+    const first = play([fillBlankStep("tiles"), checkStep("q")], answerCheck("tiles", false));
+
+    expect([first.phase, getLessonScreen(first).isStruggling]).toStrictEqual(["playing", false]);
+
+    const second = playOn(first, [{ type: "tryAgain" }, ...answerCheck("tiles", false)]);
+
+    expect([second.phase, getLessonScreen(second).isStruggling]).toStrictEqual(["feedback", true]);
+  });
+
+  it("starts counting misses over after a right answer", () => {
+    const recovered = play(
+      [checkStep("q1"), checkStep("q2"), checkStep("q3")],
+      [
+        ...answerCheck("q1", false),
+        { type: "continue" },
+        ...answerCheck("q2", true),
+        { type: "continue" },
+        ...answerCheck("q3", false),
+      ],
+    );
+
+    expect(getLessonScreen(recovered).isStruggling).toBe(false);
   });
 
   it("leaves out a speaking screen heard instead only once the learner can't listen either", () => {

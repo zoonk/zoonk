@@ -54,7 +54,7 @@ const visitorSummaryRewrite = {
   source: "/api/learner/summary",
 };
 
-/** All stages prefetches its subject links together. Direct visits and other pages need just one subject. */
+/** Full plan prefetches its subject links together. Direct visits and other pages need just one subject. */
 function planSubjectsRewrite(routeBase: string) {
   return {
     destination: `${routeBase}/:lang/plan/subjects/:subject`,

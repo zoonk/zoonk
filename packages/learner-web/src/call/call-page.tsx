@@ -1,6 +1,7 @@
 import { callSourceSchema } from "@zoonk/core/language/conversations/call-page-contract";
 import { getCallPage } from "@zoonk/core/language/conversations/get-call-page";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
+import { listUnitCalls } from "@zoonk/core/language/conversations/list-unit-calls";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -12,6 +13,7 @@ import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
 import { type RouteProps } from "../i18n/route-props";
+import { readCallOrigin } from "../lib/language/call-href";
 import { getTutorAsker } from "../lib/learn/tutor-viewer";
 import { CallClient } from "./call-client";
 
@@ -32,14 +34,16 @@ async function Content({ searchParams }: Props) {
     return missing;
   }
 
-  const [result, tutor, session] = await Promise.all([
+  const isChoosing = source.data.kind === "personal" && !source.data.scenarioId;
+
+  const [result, tutor, session, topics] = await Promise.all([
     getCallPage(source.data),
     getTutorAsker(),
     getLearnerSession(),
+    isChoosing ? listUnitCalls({ goalId: source.data.goalId }) : null,
   ]);
 
-  const origin =
-    from === "exam" || from === "unit" || from === "plan" || from === "buddy" ? from : "speaking";
+  const origin = readCallOrigin(from) ?? "speaking";
 
   if (!session || result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: "/call", query: { ...source.data, from: origin } }} />;
@@ -72,6 +76,7 @@ async function Content({ searchParams }: Props) {
           ])}
           page={page}
           source={source.data}
+          topics={topics?.status === "ready" ? topics.calls : null}
           tutor={tutor}
           userId={session.user.id}
         />

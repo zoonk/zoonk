@@ -1450,9 +1450,9 @@ msgstr "This page isn’t here"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "All stages"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Full plan"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1636,6 +1636,8 @@ msgid "Mock exam"
 msgstr "Mock exam"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -3189,6 +3191,16 @@ msgstr "Pick a level to test"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Take the test"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Your calls"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Speaking exam"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"
