@@ -114,7 +114,7 @@ private struct LearnStartGoal: View {
       resume
       GoalStartEntry(
         keepsTitle: hasExplanation,
-        notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
+        notesFreeStart: isVisitor,
         goal: $goal, composer: composer)
       if let mission = page?.value, mission.next != nil {
         PageMissionRow(mission: mission) { showsPage = true }
@@ -398,7 +398,7 @@ private struct LearnSetupWait: View {
       }.listRowSeparator(.hidden)
     }
     .bottomBar {
-      if waits {
+      if waits || (limit != nil && view.guide.lesson.hold?.playsReady == true) {
         PlayLessonNowButton(goalID: view.goal.id)
       }
     }

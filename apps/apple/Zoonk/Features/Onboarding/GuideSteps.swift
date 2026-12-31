@@ -154,7 +154,7 @@ private struct GuideStepMark: View {
         .background(Color.success.opacity(0.1), in: .circle)
         .background(Color(.systemBackground), in: .circle)
         .overlay { Circle().strokeBorder(Color.success, lineWidth: 2) }
-        .background { Circle().strokeBorder(Color.success.opacity(0.15), lineWidth: 8).padding(-8) }
+        .background { Circle().strokeBorder(Color.success.opacity(0.15), lineWidth: 6).padding(-6) }
     case .working:
       GoalRing(share: max(0.05, min(1, step.share)), size: size, turns: step.turns) {
         Image(systemName: step.symbol)
@@ -171,7 +171,7 @@ private struct GuideStepMark: View {
         .background(Color(.systemBackground), in: .circle)
         .overlay {
           Circle().strokeBorder(
-            Color.mutedForeground, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            Color.mutedForeground.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
         }
     case .todo:
       Image(systemName: step.symbol)
@@ -265,7 +265,8 @@ extension GuideStep {
       }
 
     return GuideStep(
-      id: "lesson", state: state, symbol: isReady ? "play" : "clock",
+      id: "lesson", state: state,
+      symbol: guide.lesson.hold != nil ? "book" : isReady ? "play" : "clock",
       title: Text(OnboardingCopy.lessonOne), detail: detail)
   }
 

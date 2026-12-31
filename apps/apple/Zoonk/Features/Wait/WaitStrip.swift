@@ -191,7 +191,7 @@ struct HeldStrip: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      Image(systemName: "play")
+      Image(systemName: "book")
         .typeStyle(.rowTitle)
         .foregroundStyle(.mutedForeground)
         .frame(width: size, height: size)

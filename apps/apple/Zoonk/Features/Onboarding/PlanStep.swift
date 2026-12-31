@@ -113,7 +113,7 @@ struct PlanStep: View {
 /// Main's `PlanWait`: the goal's name, the buddy's line and the way to the plan, the step being
 /// written filling its ring. While lesson 1 is written, "Play a lesson now" opens the lessons ready
 /// to play; once it's ready, "Start lesson 1"; once the plan is, "See plan". Nothing moves on by
-/// itself. A lesson 1 that a limit holds is next with the way on, since no wait ends in it.
+/// itself. No wait ends in a lesson 1 that a limit holds, so the bar has the way on.
 private struct PlanWaitView: View {
   let view: GoalOnboarding
   let run: FollowedRun
@@ -170,7 +170,12 @@ private struct PlanWaitView: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       case .held(let limit, _):
-        LimitLogIn(limit: limit)
+        if view.guide.lesson.hold?.playsReady == true {
+          PlayLessonNowButton(goalID: view.goal.id, isQuiet: true)
+        } else {
+          LimitLogIn(limit: limit)
+        }
+
         LimitWayOn(limit: limit)
           .buttonStyle(.mainAction)
           .keyboardShortcut(.defaultAction)
@@ -236,10 +241,12 @@ private struct PlanWaitView: View {
         share: share, turns: isLate(seconds: seconds, since: started, at: date))
       plan = .plan()
     case .lessonReady(let ready):
-      lesson = nextLesson(ready)
+      lesson = GuideStep(
+        id: "lesson", state: .current, symbol: "play", title: Text(verbatim: ready.title),
+        detail: Text(OnboardingCopy.lessonOne))
       plan = .plan()
     case .held(_, let next):
-      lesson = nextLesson(next)
+      lesson = lessonRow(next?.title)
       plan = .plan()
     case .plan(let phase):
       let seconds = GenerationWait.usualSeconds(.curriculum)
@@ -260,13 +267,6 @@ private struct PlanWaitView: View {
     }
 
     return [.goal(guide), personalize, lesson, plan].compactMap(\.self)
-  }
-
-  private func nextLesson(_ lesson: GenerationWait.FirstLesson?) -> GuideStep {
-    GuideStep(
-      id: "lesson", state: .current, symbol: "play",
-      title: lesson.map { Text(verbatim: $0.title) } ?? Text(OnboardingCopy.lessonOne),
-      detail: lesson == nil ? nil : Text(OnboardingCopy.lessonOne))
   }
 
   private func lessonRow(_ title: String?) -> GuideStep {
