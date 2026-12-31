@@ -215,6 +215,8 @@ export const planSchema = z.object({
   state: classStateSchema,
   /** Whether there's an earlier copy to go back to. */
   undoes: z.boolean(),
+  /** What its teacher wrote themselves, for a class with no plan of ours. */
+  words: z.string(),
 });
 export type SeenPlan = z.output<typeof planSchema>;
 
@@ -325,6 +327,7 @@ export const seePlan = defineSchoolRead({
       starts: time?.starts ?? null,
       state: row.state,
       undoes: before !== undefined,
+      words: own.words,
     };
   },
   target: aboutPlan,

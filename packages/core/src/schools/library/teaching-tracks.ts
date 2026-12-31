@@ -7,13 +7,16 @@ import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
 import { listOwnLessons } from "./own-lessons";
 import { getSharedItem, listGradeItems } from "./shared-items";
 
+/** One subject of a grade, by what it follows at a school. */
+type Followed = Pick<TeachingTrack, "curriculum" | "gradeKey" | "schoolId" | "subjectKey">;
+
 /** A school's own curriculum, in the shape a list of everyone's has. Nobody has written from one. */
 function pickOwnItems({
   items,
   track: { curriculum, gradeKey, subjectKey },
 }: {
   items: readonly SearchedItem[];
-  track: TeachingTrack;
+  track: Followed;
 }): ListedItem[] {
   return items
     .filter(
@@ -69,7 +72,7 @@ export async function readTracks(schoolId: string): Promise<SchoolAnswer<Teachin
 }
 
 /** What a class's curriculum asks of it, in order. */
-export async function listTrackItems(track: TeachingTrack): Promise<ListedItem[]> {
+export async function listTrackItems(track: Followed): Promise<ListedItem[]> {
   const { curriculum, gradeKey, schoolId, subjectKey } = track;
 
   if (!curriculum) {

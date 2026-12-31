@@ -1,10 +1,9 @@
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
-import { toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
 import { letsStudentsIn } from "../access/grants";
 import { getSchoolDay } from "../access/school-day";
-import { listItemNames } from "../library/shared-items";
+import { nameItems } from "../library/name-items";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema } from "../teaching/class-state";
@@ -105,16 +104,13 @@ const PRESENT = new Set(["late", "present"]);
 async function namePlans(today: Today): Promise<Today> {
   const { meetings, next } = today;
   const planned = [...meetings, ...(next ? [next] : [])].flatMap(({ plans }) => plans);
-  const names = await listItemNames(toIdKey(planned.map(({ itemId }) => itemId)));
+  const names = await nameItems(planned.map(({ itemId }) => itemId));
 
   const named = <Meeting extends { plans: Today["meetings"][number]["plans"] }>(
     meeting: Meeting,
   ): Meeting => ({
     ...meeting,
-    plans: meeting.plans.map((plan) => ({
-      ...plan,
-      title: names.find(({ id }) => id === plan.itemId)?.title ?? null,
-    })),
+    plans: meeting.plans.map((plan) => ({ ...plan, title: names[plan.itemId] ?? null })),
   });
 
   return {

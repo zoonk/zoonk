@@ -8,6 +8,7 @@ import {
   undoPlanChange,
 } from "@zoonk/core/schools/teaching/change-plan";
 import { planOwnVersion, plannedVersionSchema } from "@zoonk/core/schools/teaching/own-versions";
+import { planOwnTopic, writePlanWords } from "@zoonk/core/schools/teaching/plan-own-topic";
 import { answerPlan, sendPlans } from "@zoonk/core/schools/teaching/review-plans";
 import { movePlan, removePlan, savePlans } from "@zoonk/core/schools/teaching/save-plan";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -27,6 +28,15 @@ export async function planOwnVersionAction(
   return parsed.success
     ? planOwnVersion(parsed.data)
     : { message: parsed.error.message, status: "invalid" };
+}
+
+/** A topic in the teacher's own words, for what no curriculum has. */
+export async function planOwnTopicAction(sent: Unchecked<z.input<typeof planOwnTopic.input>>) {
+  return runChange(planOwnTopic, sent);
+}
+
+export async function writePlanWordsAction(sent: Unchecked<z.input<typeof writePlanWords.input>>) {
+  return runChange(writePlanWords, sent);
 }
 
 export async function removePlanAction(sent: Unchecked<z.input<typeof removePlan.input>>) {

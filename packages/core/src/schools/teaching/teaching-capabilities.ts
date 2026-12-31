@@ -1,10 +1,11 @@
 import { type SchoolCapability } from "../access/define-school-capability";
 import { seeWithoutNames } from "../content/report-content";
-import { listOwnItem, listOwnItems } from "../library/list-own-items";
+import { listOwnItem, listOwnItemNames, listOwnItems } from "../library/list-own-items";
 import { askOwnLessonAgain, keepOwnLessons, listOwnLessons } from "../library/own-lessons";
 import { answerNewerPlan, changeClassPlan, changePlanLinks, undoPlanChange } from "./change-plan";
 import { listTeaching } from "./list-teaching";
 import { listOwnVersions } from "./own-versions";
+import { planOwnTopic, writePlanWords } from "./plan-own-topic";
 import { answerPlan, listPlansToRead, sendPlans } from "./review-plans";
 import { movePlan, removePlan, savePlans } from "./save-plan";
 import { seeClassToPlan, seePlan } from "./see-plan";
@@ -18,12 +19,14 @@ export const TEACHING_CAPABILITIES: readonly SchoolCapability[] = [
   changePlanLinks,
   keepOwnLessons,
   listOwnItem,
+  listOwnItemNames,
   listOwnItems,
   listOwnLessons,
   listOwnVersions,
   listPlansToRead,
   listTeaching,
   movePlan,
+  planOwnTopic,
   removePlan,
   savePlans,
   seeClassToPlan,
@@ -32,5 +35,6 @@ export const TEACHING_CAPABILITIES: readonly SchoolCapability[] = [
   seeWithoutNames,
   sendPlans,
   undoPlanChange,
+  writePlanWords,
   askOwnLessonAgain,
 ];

@@ -1,6 +1,7 @@
 import "server-only";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { nameItems } from "../library/name-items";
 import { listItemPlans, pickPlan } from "../library/shared-items";
 import { listTrackItems } from "../library/teaching-tracks";
 import {
@@ -101,7 +102,14 @@ export async function getWeek({
     tracks,
   } = shown.data;
 
-  const items = await Promise.all(tracks.map((track) => listTrackItems(track)));
+  const [items, names] = await Promise.all([
+    Promise.all(tracks.map((track) => listTrackItems(track))),
+    nameItems(
+      tracks.flatMap(({ planned }) =>
+        planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
+      ),
+    ),
+  ]);
 
   const isInside = (one: { day: string }) => one.day >= from && one.day <= until;
 
@@ -148,7 +156,9 @@ export async function getWeek({
           ? [...new Set([...planned.itemIds, ...planned.taughtItemIds])]
           : [suggested?.item.id ?? ""].filter(Boolean);
 
-        const titles = itemIds.flatMap((id) => own.find((item) => item.id === id)?.title ?? []);
+        const titles = itemIds.flatMap(
+          (id) => own.find((item) => item.id === id)?.title ?? names[id] ?? [],
+        );
 
         return {
           itemIds,

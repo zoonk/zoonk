@@ -1,6 +1,8 @@
 import "server-only";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
+import { type ListedItem } from "../library/library-contract";
+import { listUnitsOf } from "../library/list-units";
 import { nameItems } from "../library/name-items";
 import { listTrackItems } from "../library/teaching-tracks";
 import {
@@ -39,11 +41,23 @@ export type DiaryLine = {
   track: Partial<Pick<PlanTrack, "schoolId">> & Pick<PlanTrack, "className" | "subjectKey">;
 };
 
+/** A few topics under what they're about, or under nothing where a curriculum names none. */
+export type YearUnit = {
+  items: (ListedItem & {
+    isTaught: boolean;
+    /** Its plan in this class. Null when it has none. */
+    sessionId: string | null;
+  })[];
+  name: string | null;
+};
+
 export type PlanList = {
   /** What's planned from today on, the soonest first. */
   coming: ListedPlan[];
   /** What each subject taught so far of what its curriculum asks for the year, once it taught something. */
   progress: { of: number; taught: number; track: PlanTrack }[];
+  /** Everything each subject's curriculum asks for the year, by unit. Only for one class. */
+  year: { track: PlanTrack; units: YearUnit[] }[];
   /** The next time each has with nothing planned. Only for one class. */
   free: { time: ClassTime; track: PlanTrack }[];
   /** The class diary: what was taught, or wasn't, the latest first. */
@@ -100,6 +114,33 @@ function getMostNext({ classId, tracks }: { classId: string | undefined; tracks:
 /** By day, and those with none after, in the order they came. */
 export function byTime(a: Pick<NextItem, "time">, b: Pick<NextItem, "time">): number {
   return (a.time?.day ?? "9999").localeCompare(b.time?.day ?? "9999");
+}
+
+/** A subject's whole year in one class, each topic with its plan and whether it was taught. */
+function readYear(
+  subjects: readonly { items: readonly ListedItem[]; track: TeachingTrack }[],
+): Promise<PlanList["year"]> {
+  return Promise.all(
+    subjects.flatMap(({ items, track }) =>
+      items.length === 0
+        ? []
+        : [
+            listUnitsOf({ items, schoolId: track.schoolId }).then((units) => ({
+              track,
+              units: units.map(({ items: own, name }) => ({
+                items: own.map((item) => ({
+                  ...item,
+                  isTaught: track.taughtItemIds.includes(item.id),
+                  // One taught twice opens the last time it was.
+                  sessionId:
+                    track.planned.findLast(({ itemIds }) => itemIds.includes(item.id))?.id ?? null,
+                })),
+                name,
+              })),
+            })),
+          ],
+    ),
+  );
 }
 
 /** A class's plans and its diary, or those of every class somebody teaches. */
@@ -171,6 +212,7 @@ export async function getPlanList({
         .toSorted(byTime),
       today: range.from,
       uncharted,
+      year: classId ? await readYear(withItems) : [],
     },
     status: "ready",
   };

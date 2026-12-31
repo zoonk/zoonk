@@ -55,10 +55,12 @@ const ownPlanSchema = z.object({
   said: z.string().nullable(),
   /** The latest last. */
   was: z.array(placeSchema),
+  /** What the teacher wrote themselves, for a class with no plan of ours. Undo is about ours, so it stays. */
+  words: z.string().default(""),
 });
 export type OwnPlan = z.infer<typeof ownPlanSchema>;
 
-const NOTHING: OwnPlan = { byIds: [], content: null, revision: 0, said: null, was: [] };
+const NOTHING: OwnPlan = { byIds: [], content: null, revision: 0, said: null, was: [], words: "" };
 
 export function readOwnPlan(stored: unknown): OwnPlan {
   return stored === null ? NOTHING : ownPlanSchema.parse(stored);
@@ -88,6 +90,7 @@ export function stepOwnPlan({
     revision: own.revision + 1,
     said,
     was: [...own.was, { byIds, content: before, planId, said: saidBefore }].slice(-MOST_BACK),
+    words: own.words,
   };
 }
 
@@ -113,6 +116,7 @@ export function stepBack(own: OwnPlan): { own: OwnPlan; planId: string | null } 
           revision: own.revision + 1,
           said: last.said,
           was: own.was.slice(0, -1),
+          words: own.words,
         },
         planId: last.planId,
       }
