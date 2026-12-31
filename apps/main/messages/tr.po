@@ -6600,6 +6600,16 @@ msgid "Which exams can I study for?"
 msgstr "Hangi sınavlara hazırlanabilirim?"
 
 #: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.lGY7h_"
+msgid "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner."
+msgstr "Planın, en çok puan getiren konulardan başlar ve her branşa sırayla yer verir. Zaten bildiklerin daha sonra gelir, yanlış yaptıklarınsa daha kısa sürede tekrar karşına çıkar."
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.X0KkSI"
+msgid "What if I don’t have much time to study?"
+msgstr "Çalışmak için fazla vaktim yoksa ne olur?"
+
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"
 msgid "The personal tutor offering to give percentages more room in a plan."
 msgstr "Kişisel öğretmenin, planda yüzdelere daha fazla yer açmayı öneriyor."

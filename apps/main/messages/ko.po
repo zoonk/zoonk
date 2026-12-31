@@ -6600,6 +6600,16 @@ msgid "Which exams can I study for?"
 msgstr "어떤 시험을 준비할 수 있나요?"
 
 #: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.lGY7h_"
+msgid "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner."
+msgstr "계획은 배점이 높은 과목부터 시작해 모든 과목을 차례로 다뤄요. 이미 아는 내용은 나중에 나오고, 틀린 내용은 더 빨리 다시 나와요."
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.X0KkSI"
+msgid "What if I don’t have much time to study?"
+msgstr "공부할 시간이 많지 않으면 어떻게 하면 좋을까요?"
+
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"
 msgid "The personal tutor offering to give percentages more room in a plan."
 msgstr "계획에서 백분율에 더 비중을 두자고 제안하는 개인 튜터."

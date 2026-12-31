@@ -6600,6 +6600,16 @@ msgid "Which exams can I study for?"
 msgstr "¿Para qué exámenes puedo prepararme?"
 
 #: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.lGY7h_"
+msgid "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner."
+msgstr "Tu plan empieza por los temas que valen más puntos y dedica tiempo a cada materia. Lo que ya sabes viene después y lo que respondes mal vuelve antes."
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.X0KkSI"
+msgid "What if I don’t have much time to study?"
+msgstr "¿Qué pasa si no tengo mucho tiempo para estudiar?"
+
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"
 msgid "The personal tutor offering to give percentages more room in a plan."
 msgstr "El tutor personal propone dar más espacio a los porcentajes en un plan."

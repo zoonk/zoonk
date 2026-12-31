@@ -6600,6 +6600,16 @@ msgid "Which exams can I study for?"
 msgstr "どの試験の対策ができますか？"
 
 #: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.lGY7h_"
+msgid "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner."
+msgstr "学習計画は配点の高い科目から始まり、すべての科目を順番に扱います。すでに知っている内容は後回しになり、間違えた問題は早めに復習します。"
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.X0KkSI"
+msgid "What if I don’t have much time to study?"
+msgstr "学習時間があまり取れない場合はどうなりますか？"
+
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"
 msgid "The personal tutor offering to give percentages more room in a plan."
 msgstr "学習計画の中で割合をもっと大きく扱うよう提案する専属チューター。"
