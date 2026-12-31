@@ -38,7 +38,7 @@ export type BrandChangeRow = {
   /** Everything it changed, by name; null for the page or the company's own details. */
   changed: { title: string | null; unit: ContentFixUnit }[];
   decider: string | null;
-  /** The first text it changed; null for one that changes no words, such as an order. */
+  /** The first text it changed; null for something new, or one that changes no words, such as an order. */
   firstWords: ChangedWords | null;
   id: string;
   isYours: boolean;
@@ -194,6 +194,7 @@ export async function listBrandChanges({
 
     const isStaff = first.organizationId === null;
     const stored = batch.flatMap((fix) => fix.changes);
+    const kind = readChangeKind(stored, names);
 
     return [
       {
@@ -209,10 +210,10 @@ export async function listBrandChanges({
           unit: fix.unit,
         })),
         decider: isStaff || !first.decider ? null : getPersonName(first.decider),
-        firstWords: readChangedWords(stored, names)[0] ?? null,
+        firstWords: kind === "created" ? null : (readChangedWords(stored, names)[0] ?? null),
         id,
         isYours: first.proposerId === actor.userId,
-        kind: readChangeKind(stored, names),
+        kind,
         proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
