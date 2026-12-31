@@ -19,9 +19,9 @@ export function CompanyLessonPage({
   company,
   counts,
   home,
-  page: { course, lesson: written, next, nextCover },
+  page: { course, lesson: written, next, nextPicture },
 }: Pick<React.ComponentProps<typeof CompanyLessonPlayer>, "company" | "counts" | "home"> & {
-  page: Pick<PageLesson, "course" | "lesson" | "next" | "nextCover">;
+  page: Pick<PageLesson, "course" | "lesson" | "next" | "nextPicture">;
 }) {
   const lesson = { ...written, title: getPageLessonTitle({ course, lesson: written }) };
 
@@ -34,7 +34,7 @@ export function CompanyLessonPage({
           home={home}
           lesson={lesson}
           next={next}
-          nextCover={nextCover}
+          nextPicture={nextPicture}
         />
       </div>
       <LessonReading lesson={lesson} />

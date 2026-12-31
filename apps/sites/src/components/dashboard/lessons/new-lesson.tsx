@@ -212,6 +212,7 @@ export function NewLesson({
 
     const draft: LessonDraft = {
       action: NEW_ACTION,
+      cover: null,
       kind,
       language,
       problemId: asked?.id ?? null,

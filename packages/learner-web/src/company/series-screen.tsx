@@ -9,13 +9,13 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageTitle } from "@zoonk/learn/_components/page";
-import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { LessonCoverPicture } from "@zoonk/player/lesson/_components/lesson-cover-picture";
 import { CompanyMain } from "./company-main";
 import { useFinishedLessons } from "./finished-lessons";
-import { FinishedMark } from "./lesson-card";
 import { getLessonHref } from "./lesson-href";
+import { FinishedMark } from "./lesson-row";
 
-const WIDTHS = { computer: 480, phone: "screen" } as const;
+const COVER_WIDTH = 64;
 
 function SeriesRow({
   href,
@@ -53,13 +53,12 @@ export function SeriesScreen({
   const finished = useFinishedLessons();
 
   return (
-    <CompanyMain
-      className="grid max-w-240 content-start gap-6 pt-2 lg:grid-cols-2 lg:gap-14"
-      isInApp={isInApp}
-    >
-      {cover && <StillPicture isMain picture={cover} widths={WIDTHS} />}
-      <div className="flex min-w-0 flex-col gap-6">
-        <PageTitle>{title}</PageTitle>
+    <CompanyMain className="max-w-2xl pt-2" isInApp={isInApp}>
+      <div className="flex min-w-0 flex-col gap-6 lg:gap-8">
+        <div className="flex items-center gap-4 lg:gap-5">
+          <LessonCoverPicture className="size-14 lg:size-16" cover={cover} width={COVER_WIDTH} />
+          <PageTitle>{title}</PageTitle>
+        </div>
         <ListGroup as="ol">
           {lessons.map((lesson, index) => (
             <li key={lesson.id}>

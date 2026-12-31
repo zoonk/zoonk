@@ -161,6 +161,12 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Kurs"
 
+#. In a change to a company's page: the small picture beside a lesson's title in the list of lessons.
+#: src/brands/review-words.ts
+msgctxt "hl9bd4"
+msgid "Cover"
+msgstr "Titelbild"
+
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
 msgid "What customers already know"
@@ -533,6 +539,11 @@ msgstr "Noch zu erstellendes Bild"
 msgctxt "l2Ozjx"
 msgid "New recording to make"
 msgstr "Noch zu erstellende Aufnahme"
+
+#: src/brands/review-words.ts
+msgctxt "gxv26g"
+msgid "The lesson’s first picture"
+msgstr "Erstes Bild der Lektion"
 
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
@@ -969,14 +980,6 @@ msgctxt "RrfQpL"
 msgid "No lesson on this yet."
 msgstr "Dazu gibt es noch keine Lektion."
 
-#: src/company/course-card.tsx
-#: src/company/job-sections.tsx
-#: src/company/lesson-card.tsx
-#: src/people/use-skill-words.ts
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# Lektion} other {# Lektionen}}"
-
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
 #: src/company/course-topics.tsx
@@ -1100,6 +1103,13 @@ msgctxt "6-_dOC"
 msgid "Learned here"
 msgstr "Hier gelernt"
 
+#: src/company/job-sections.tsx
+#: src/company/lesson-row.tsx
+#: src/people/use-skill-words.ts
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# Lektion} other {# Lektionen}}"
+
 #: src/company/job-understood.tsx
 msgctxt "An59dM"
 msgid "Fix something"
@@ -1133,21 +1143,21 @@ msgctxt "9YazHG"
 msgid "Company"
 msgstr "Unternehmen"
 
-#: src/company/lesson-card.tsx
-msgctxt "EQpfkS"
-msgid "Finished"
-msgstr "Abgeschlossen"
-
-#: src/company/lesson-card.tsx
-msgctxt "CFgeHP"
-msgid "{count} min"
-msgstr "{count} Min."
-
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/lesson-list.tsx
 msgctxt "DedT4t"
 msgid "Courses by Zoonk"
 msgstr "Kurse von Zoonk"
+
+#: src/company/lesson-row.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Abgeschlossen"
+
+#: src/company/lesson-row.tsx
+msgctxt "CFgeHP"
+msgid "{count} min"
+msgstr "{count} Min."
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx

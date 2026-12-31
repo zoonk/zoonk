@@ -1,13 +1,5 @@
-import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  COURSE_CARD_CLASS,
-  COURSE_PICTURE_CLASS,
-} from "@zoonk/ui/patterns/company-page/company-page";
-import { useExtracted } from "next-intl";
-import { Link } from "../i18n/navigation";
-import { getZoonkCourseHref } from "./lesson-href";
 
 /**
  * Its box is there before the picture is, lit like one on the company's own color, so a card looks
@@ -60,32 +52,3 @@ export const PROFILE_CARD_LINK_CLASS =
 
 export const PROFILE_CARD_TITLE_CLASS =
   "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
-
-export function CourseCard({
-  color,
-  course: { imageUrl, lessonCount, slug, title },
-  home,
-}: {
-  color: string | null;
-  course: Pick<BrandCourse, "imageUrl" | "lessonCount" | "slug" | "title">;
-  home: string;
-}) {
-  const t = useExtracted();
-
-  return (
-    <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)}
-      href={getZoonkCourseHref({ home, slug })}
-    >
-      <CoursePicture className={COURSE_PICTURE_CLASS} color={color} imageUrl={imageUrl} />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>{title}</span>
-        {lessonCount !== null && (
-          <span className="text-muted-foreground text-compact">
-            {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonCount })}
-          </span>
-        )}
-      </span>
-    </Link>
-  );
-}

@@ -50,7 +50,7 @@ async function HomeContent() {
   if (isNew) {
     return (
       <HomeFrame title={t("Your page is live")}>
-        <FreshHome company={company} lesson={lesson} />
+        <FreshHome company={company} hasPoster={lesson !== undefined} />
         {topProblem && (
           <div className="max-w-column">
             <TopProblem problem={topProblem} />

@@ -1061,6 +1061,22 @@ msgctxt "WkVf8_"
 msgid "Add another way"
 msgstr "방법 추가"
 
+#: src/page-lesson/cover-field.tsx
+msgctxt "OLJND7"
+msgid "Change the cover"
+msgstr "표지 바꾸기"
+
+#: src/page-lesson/cover-field.tsx
+#: src/page-lesson/cover-picker.tsx
+msgctxt "V2QzLd"
+msgid "Pick a cover"
+msgstr "표지 선택하기"
+
+#: src/page-lesson/cover-picker.tsx
+msgctxt "gxv26g"
+msgid "The lesson’s first picture"
+msgstr "레슨의 첫 이미지"
+
 #. Over the words of the button a lesson ends with.
 #: src/page-lesson/end-picture.tsx
 #: src/page-lesson/end-screen.tsx
@@ -1361,6 +1377,791 @@ msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
 msgstr "절반 정도예요. 대부분은 한 번만 살짝 독촉하면 됐어요."
 
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Y2rP6c"
+msgid "A plane"
+msgstr "비행기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "EWyIFv"
+msgid "An apple"
+msgstr "사과"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "fZaUVb"
+msgid "A baby bottle"
+msgstr "젖병"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "lcRrje"
+msgid "A backpack"
+msgstr "배낭"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Jge1j0"
+msgid "A ball"
+msgstr "공"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "DKgdk5"
+msgid "A banknote"
+msgstr "지폐"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "aT1qiz"
+msgid "A battery"
+msgstr "배터리"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "HtOywM"
+msgid "A beach umbrella"
+msgstr "비치 파라솔"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "_PNGf6"
+msgid "A mug of beer"
+msgstr "맥주잔"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "EAD6i1"
+msgid "A bell"
+msgstr "종"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "mAimv9"
+msgid "A bicycle"
+msgstr "자전거"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Uph24n"
+msgid "A book"
+msgstr "책"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Smmaud"
+msgid "A box"
+msgstr "상자"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "SpWUb8"
+msgid "A boxing glove"
+msgstr "권투 글러브"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "br57ka"
+msgid "A brain"
+msgstr "뇌"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "GA1ec3"
+msgid "A loaf of bread"
+msgstr "빵"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "3YGz9N"
+msgid "A briefcase"
+msgstr "서류 가방"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "f6t-Be"
+msgid "A broom"
+msgstr "빗자루"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "hQ3zha"
+msgid "A target"
+msgstr "과녁"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "1pDFGN"
+msgid "A calculator"
+msgstr "계산기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "0kL0VK"
+msgid "A calendar"
+msgstr "달력"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "1GC0sT"
+msgid "A camera"
+msgstr "카메라"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "9xCqAC"
+msgid "A tent"
+msgstr "텐트"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "NPG_u7"
+msgid "A candle"
+msgstr "양초"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "a9GCqt"
+msgid "A car"
+msgstr "자동차"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "dWxfsG"
+msgid "A carrot"
+msgstr "당근"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "BZ-NhT"
+msgid "A cat"
+msgstr "고양이"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "fii7Gg"
+msgid "A clock"
+msgstr "시계"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "AZDi_s"
+msgid "A cup of coffee"
+msgstr "커피 한 잔"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "7Hb-RE"
+msgid "A comb"
+msgstr "빗"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Na8mGY"
+msgid "Confetti"
+msgstr "색종이 조각"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "piPA7S"
+msgid "A page of text"
+msgstr "글이 적힌 페이지"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "UoCMY7"
+msgid "A cookie"
+msgstr "쿠키"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "YFxXJk"
+msgid "A cooking pot"
+msgstr "냄비"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "OTZudg"
+msgid "A tube of cream"
+msgstr "크림 튜브"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "R9EvQR"
+msgid "A bank card"
+msgstr "은행 카드"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "vBz1Tp"
+msgid "The moon"
+msgstr "달"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "j5z3RG"
+msgid "A delivery truck"
+msgstr "배달 트럭"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "U3RIxL"
+msgid "A dog"
+msgstr "개"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "eKiYP_"
+msgid "A door"
+msgstr "문"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "k1x1_R"
+msgid "An envelope"
+msgstr "봉투"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "HrwrgI"
+msgid "An eraser"
+msgstr "지우개"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "MA_Nfk"
+msgid "A test paper"
+msgstr "시험지"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "YH2AWc"
+msgid "A pair of glasses"
+msgstr "안경"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "acKeWb"
+msgid "A factory"
+msgstr "공장"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "cmY17L"
+msgid "A faucet"
+msgstr "수도꼭지"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "2uCba_"
+msgid "A checkered flag"
+msgstr "체크무늬 깃발"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "8kBs6L"
+msgid "A flame"
+msgstr "불꽃"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "ba9T5v"
+msgid "A potted plant"
+msgstr "화분에 심은 식물"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "1ttnbg"
+msgid "A game controller"
+msgstr "게임 컨트롤러"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "WeMP-a"
+msgid "A gear"
+msgstr "톱니바퀴"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Z5hWDB"
+msgid "A gift"
+msgstr "선물"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "nMCUNt"
+msgid "A globe"
+msgstr "지구본"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "XjIw5v"
+msgid "A graduation cap"
+msgstr "학사모"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "eP6f7-"
+msgid "A grill"
+msgstr "그릴"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "kjNC1K"
+msgid "A guitar"
+msgstr "기타"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "S7YcAM"
+msgid "A handshake"
+msgstr "악수"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "mgfQVA"
+msgid "A hard hat"
+msgstr "안전모"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "vuPNLT"
+msgid "Headphones"
+msgstr "헤드폰"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "6r2a-h"
+msgid "A heart"
+msgstr "하트"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Sm4zWa"
+msgid "A hospital"
+msgstr "병원"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "fYENvq"
+msgid "A bed"
+msgstr "침대"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "9XA2dj"
+msgid "A house"
+msgstr "집"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "-_hQOR"
+msgid "A name badge"
+msgstr "명찰"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "yplYaR"
+msgid "A jacket"
+msgstr "재킷"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "9kpEf6"
+msgid "A key"
+msgstr "열쇠"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "KB762S"
+msgid "A ladder"
+msgstr "사다리"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "B0v8Df"
+msgid "A laptop"
+msgstr "노트북"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "z2DQyt"
+msgid "A cake"
+msgstr "케이크"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "hb-IqY"
+msgid "A leaf"
+msgstr "잎사귀"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "mc9G6g"
+msgid "A life ring"
+msgstr "구명 튜브"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "qevyPU"
+msgid "A light bulb"
+msgstr "전구"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "OfM-mo"
+msgid "A list"
+msgstr "목록"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "rNPp7N"
+msgid "A magnifying glass"
+msgstr "돋보기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "RYE9ZS"
+msgid "A map"
+msgstr "지도"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "1Scd_6"
+msgid "A tape measure"
+msgstr "줄자"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "tG64DB"
+msgid "A piece of meat"
+msgstr "고기 한 조각"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "FDcoht"
+msgid "A medal"
+msgstr "메달"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "BQzDdJ"
+msgid "A megaphone"
+msgstr "확성기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "XxiXg1"
+msgid "A microphone"
+msgstr "마이크"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Byo651"
+msgid "A microscope"
+msgstr "현미경"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "-3kExF"
+msgid "A motorcycle"
+msgstr "오토바이"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "IaRf6J"
+msgid "A mountain"
+msgstr "산"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "4QM4FZ"
+msgid "A music note"
+msgstr "음표"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "VSQPXW"
+msgid "Nail polish"
+msgstr "매니큐어"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "KAyxpo"
+msgid "An office building"
+msgstr "사무실 건물"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "TZWVm9"
+msgid "An open book"
+msgstr "펼친 책"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "IpOCYh"
+msgid "An oven"
+msgstr "오븐"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "9P-cnm"
+msgid "A padlock"
+msgstr "자물쇠"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "DZdOT8"
+msgid "A paint palette"
+msgstr "팔레트"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "gbcvhe"
+msgid "A paint roller"
+msgstr "페인트 롤러"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "lv0_sC"
+msgid "A paintbrush"
+msgstr "붓"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "wAGyXb"
+msgid "A passport"
+msgstr "여권"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Hvex35"
+msgid "A card reader"
+msgstr "카드 단말기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "iA4jIY"
+msgid "A pencil"
+msgstr "연필"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "kS2eeQ"
+msgid "A framed picture"
+msgstr "액자"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "eqaO5O"
+msgid "A piggy bank"
+msgstr "돼지 저금통"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "pXu8n7"
+msgid "A pill bottle"
+msgstr "약병"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "IRED76"
+msgid "A pizza"
+msgstr "피자"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "wFTxWs"
+msgid "A power plug"
+msgstr "전원 플러그"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "BBwp6X"
+msgid "A drill"
+msgstr "전동 드릴"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "goPoUP"
+msgid "A price tag"
+msgstr "가격표"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "gtFkKi"
+msgid "A printer"
+msgstr "프린터"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "CvXAnh"
+msgid "A pushpin"
+msgstr "압정"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "ai_D18"
+msgid "A puzzle piece"
+msgstr "퍼즐 조각"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "BfUpjE"
+msgid "A receipt"
+msgstr "영수증"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "ylVji2"
+msgid "A recipe book"
+msgstr "요리책"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "8B8I76"
+msgid "A recycling bin"
+msgstr "재활용품 수거함"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Gcb4WP"
+msgid "A fridge"
+msgstr "냉장고"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "CKTjRn"
+msgid "A robot"
+msgstr "로봇"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "mAq-6p"
+msgid "A rocket"
+msgstr "로켓"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "6RRt1o"
+msgid "A running shoe"
+msgstr "운동화"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "E8hpvw"
+msgid "A sandwich"
+msgstr "샌드위치"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "trTuwd"
+msgid "A pair of scissors"
+msgstr "가위"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "dtX8Q-"
+msgid "A wave"
+msgstr "파도"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "jc2rDd"
+msgid "A sewing machine"
+msgstr "재봉틀"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "8gnJyX"
+msgid "A shield"
+msgstr "방패"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "_CyDee"
+msgid "A shopping bag"
+msgstr "쇼핑백"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "W7UcvK"
+msgid "A shopping cart"
+msgstr "쇼핑 카트"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "94P7zl"
+msgid "A signpost"
+msgstr "표지판"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "_Xx_Bg"
+msgid "A phone"
+msgstr "전화기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "FjMGPr"
+msgid "A snowflake"
+msgstr "눈송이"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "-DaiLr"
+msgid "A bar of soap"
+msgstr "비누"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Yx9S4b"
+msgid "A sofa"
+msgstr "소파"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "VFJja9"
+msgid "A speech bubble"
+msgstr "말풍선"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "Y8heQR"
+msgid "Coins"
+msgstr "동전"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "9WMGj9"
+msgid "A star"
+msgstr "별"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "gDtHdQ"
+msgid "A stethoscope"
+msgstr "청진기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "SM62by"
+msgid "A chart going up"
+msgstr "상승 그래프"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "L5DYsl"
+msgid "A stopwatch"
+msgstr "스톱워치"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "npxhWT"
+msgid "A store"
+msgstr "가게"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "NRBUed"
+msgid "A suitcase"
+msgstr "여행 가방"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "j8f65Y"
+msgid "The sun"
+msgstr "태양"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "ZNk0Ly"
+msgid "A sunflower"
+msgstr "해바라기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "-AK-BH"
+msgid "A swimming pool"
+msgstr "수영장"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "ncxI77"
+msgid "A T-shirt"
+msgstr "티셔츠"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "jvawbo"
+msgid "A lamp"
+msgstr "램프"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "WdWjXx"
+msgid "A teapot"
+msgstr "찻주전자"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "_fWx6k"
+msgid "A desk phone"
+msgstr "유선 전화기"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "vsbQUc"
+msgid "A telescope"
+msgstr "망원경"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "enIgX-"
+msgid "A TV"
+msgstr "TV"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "EoADFz"
+msgid "A thermometer"
+msgstr "온도계"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "-dUPaQ"
+msgid "A ticket"
+msgstr "티켓"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "VUF_kg"
+msgid "A light switch"
+msgstr "전등 스위치"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "tbBj0C"
+msgid "A toolbox"
+msgstr "공구함"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "x0bLb1"
+msgid "A tooth"
+msgstr "치아"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "jFOdY4"
+msgid "A train"
+msgstr "기차"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "7j6dQ_"
+msgid "A tree"
+msgstr "나무"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "3RbPEo"
+msgid "A trophy"
+msgstr "트로피"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "rxpKUc"
+msgid "An umbrella"
+msgstr "우산"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "YDbJ1O"
+msgid "A wallet"
+msgstr "지갑"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "YUe6PT"
+msgid "A wristwatch"
+msgstr "손목시계"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "L52yWS"
+msgid "A water bottle"
+msgstr "물병"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "hLSkCY"
+msgid "A drop of water"
+msgstr "물방울"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "iFBHzU"
+msgid "A watering can"
+msgstr "물뿌리개"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "95Dybt"
+msgid "A wheelchair"
+msgstr "휠체어"
+
+#: src/page-lesson/use-drawing-names.ts
+msgctxt "O67hDf"
+msgid "A wrench"
+msgstr "렌치"
+
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
 msgid "Taken out"
@@ -1487,6 +2288,11 @@ msgstr "도입 질문은 첫 번째에 와야 해요. 맨 앞으로 옮기세요
 msgctxt "NwFVZk"
 msgid "Open on a picture. Move this one later."
 msgstr "첫 화면은 사진으로 시작하세요. 이 사진을 뒤로 옮기세요."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "mcI1gY"
+msgid "Pick a cover."
+msgstr "표지를 골라 보세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "GV8yf6"

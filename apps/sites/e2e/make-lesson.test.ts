@@ -84,6 +84,19 @@ async function tryOut(page: Page) {
   await page.goBack();
 }
 
+/** It opens on a screenshot, so it needs a cover someone picks. */
+async function publishUnderCover(page: Page) {
+  const publish = page.getByRole("button", { name: "Publish" });
+  await publish.click();
+
+  await page
+    .getByRole("dialog", { name: "Pick a cover" })
+    .getByRole("button", { name: "A receipt" })
+    .click();
+
+  await publish.click();
+}
+
 test("makes a lesson from three pictures, tries it, and a visitor takes it", async ({
   browser,
   context,
@@ -94,7 +107,7 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
   await tryOut(page);
   await page.reload();
   await page.getByRole("button", { name: /Where it leads/u }).click();
-  await page.getByRole("button", { name: "Publish" }).click();
+  await publishUnderCover(page);
 
   const open = page.getByRole("link", { name: "See it" });
 
@@ -168,7 +181,7 @@ test("never publishes over a picture that didn't get through", async ({
   await expect(lost).toBeHidden();
 
   await page.getByRole("button", { name: /Where it leads/u }).click();
-  await publish.click();
+  await publishUnderCover(page);
 
   await expect(page.getByRole("link", { name: "See it" })).toBeVisible();
 });

@@ -135,6 +135,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       .values({
         draft: {
           action: { label: "", url: "" },
+          cover: null,
           kind: "why",
           language: "en",
           problemId: null,

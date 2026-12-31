@@ -1,9 +1,8 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { useExtracted } from "next-intl";
-import { CardGrid } from "./card-grid";
-import { CourseCard } from "./course-card";
-import { ProductPart } from "./product-part";
+import { CourseRow, TitleRows } from "./lesson-row";
+import { PART_TITLE_CLASS, ProductPart } from "./product-part";
 import { NoLessons } from "./profile-empties";
 
 type Taught = {
@@ -22,9 +21,9 @@ function ZoonkCourses({
   const t = useExtracted();
 
   return (
-    <section className="flex flex-col gap-4 lg:gap-5">
+    <section className="flex flex-col gap-5 lg:gap-6">
       {!isAlone && (
-        <h2 className="text-section">
+        <h2 className={PART_TITLE_CLASS}>
           {t({
             description:
               "On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.",
@@ -32,9 +31,9 @@ function ZoonkCourses({
           })}
         </h2>
       )}
-      <CardGrid cards={courses}>
-        {(course) => <CourseCard color={color} course={course} home={home} />}
-      </CardGrid>
+      <TitleRows items={courses}>
+        {(course) => <CourseRow color={color} course={course} home={home} />}
+      </TitleRows>
     </section>
   );
 }

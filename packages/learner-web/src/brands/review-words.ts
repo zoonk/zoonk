@@ -35,6 +35,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       id: "lessonCourse",
       message: "Course",
     }),
+    cover: t({
+      description:
+        "In a change to a company's page: the small picture beside a lesson's title in the list of lessons.",
+      message: "Cover",
+    }),
     customersKnow: t("What customers already know"),
     description: t("Description"),
     drawing: t({
@@ -194,6 +199,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
         recording: t("New recording to make"),
       },
     },
+    ownPicture: t("The lesson’s first picture"),
     parts: await getPartWords(),
     pictures: { added: t("New picture"), removed: t("Removed picture") },
     presence: {

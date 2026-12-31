@@ -1,10 +1,12 @@
 "use client";
 
-import { findDraftProblems } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import {
+  type DraftProblem,
+  findDraftProblems,
+} from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { usePublish } from "../changes/use-publish";
-import { END } from "./lesson-strip";
 import { usePageLessonActions } from "./page-lesson-actions";
 import { type WrittenDraft } from "./use-saved-draft";
 
@@ -17,7 +19,7 @@ export function useDraftPublish({
   written: { draft, flush },
 }: {
   id: string;
-  onMissing: (place: string) => void;
+  onMissing: (problem: DraftProblem) => void;
   onPublished: (published: Published) => void;
   written: WrittenDraft;
 }) {
@@ -32,11 +34,7 @@ export function useDraftPublish({
 
     if (first) {
       setIsAsked(true);
-
-      if (first.screenId ?? first.field.startsWith("action")) {
-        onMissing(first.screenId ?? END);
-      }
-
+      onMissing(first);
       return;
     }
 

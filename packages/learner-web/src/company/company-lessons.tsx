@@ -13,13 +13,11 @@ import { useExtracted } from "next-intl";
 import { useParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { AskCompany, SendToCompany } from "./ask-company";
-import { CardGrid } from "./card-grid";
-import { CourseCard } from "./course-card";
 import { CourseTopics } from "./course-topics";
 import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
 import { FinderField } from "./finder-field";
-import { LessonCard } from "./lesson-card";
 import { LessonList } from "./lesson-list";
+import { CourseRow, LessonRow, TitleRows } from "./lesson-row";
 import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
@@ -114,21 +112,19 @@ function Found({
     .size;
 
   return (
-    <CardGrid cards={entries}>
-      {({ course, lesson }, inRow) => (
-        <>
-          {lesson && (
-            <LessonCard
-              course={lesson}
-              group={productCount > 1 ? lesson.product.name : undefined}
-              home={home}
-              inRow={inRow}
-            />
-          )}
-          {course && <CourseCard color={color} course={course} home={home} />}
-        </>
-      )}
-    </CardGrid>
+    <TitleRows items={entries}>
+      {({ course, lesson }) =>
+        lesson ? (
+          <LessonRow
+            course={lesson}
+            group={productCount > 1 ? lesson.product.name : undefined}
+            home={home}
+          />
+        ) : (
+          <CourseRow color={color} course={course} home={home} />
+        )
+      }
+    </TitleRows>
   );
 }
 

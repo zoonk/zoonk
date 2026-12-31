@@ -71,7 +71,7 @@ export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer"
 export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-7">
-      <h1 className="max-w-3xl min-w-0 text-xl leading-7 font-semibold tracking-tight text-balance wrap-anywhere lg:text-2xl lg:leading-8">
+      <h1 className="max-w-3xl min-w-0 text-2xl leading-8 font-semibold tracking-tight text-balance wrap-anywhere lg:text-3xl lg:leading-9">
         {children}
       </h1>
       {end}
@@ -79,36 +79,20 @@ export function CompanyPageTitle({ children, end }: { children: ReactNode; end?:
   );
 }
 
-export const COURSE_GRID_CLASS = "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3";
-
-export const COURSE_CARD_CLASS = "items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3";
-
-export const COURSE_PICTURE_CLASS =
-  "h-18 w-26 rounded-lg sm:aspect-3/2 sm:h-auto sm:w-full sm:rounded-xl";
-
-const NEXT_LESSONS = ["one", "two", "three"];
+const FIRST_LESSONS = ["one", "two", "three", "four", "five", "six"];
 
 function CompanyPageLessonsRoom() {
   return (
-    <div className="flex flex-col gap-10 lg:gap-12">
-      <div className="flex flex-col gap-3 lg:max-w-2xl">
-        <Skeleton className="aspect-3/2 w-full rounded-xl" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-6 w-4/5 rounded-sm" />
-          <Skeleton className="h-3.5 w-12 rounded-sm" />
-        </div>
-      </div>
-      <div className={COURSE_GRID_CLASS}>
-        {NEXT_LESSONS.map((lesson) => (
-          <div className={cn("flex", COURSE_CARD_CLASS)} key={lesson}>
-            <Skeleton className={cn("shrink-0", COURSE_PICTURE_CLASS)} />
-            <div className="flex w-full flex-col gap-2">
-              <Skeleton className="h-4 w-4/5 rounded-sm" />
-              <Skeleton className="h-3.5 w-2/5 rounded-sm" />
-            </div>
+    <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2 lg:gap-y-7">
+      {FIRST_LESSONS.map((lesson) => (
+        <div className="flex items-center gap-4 lg:gap-5" key={lesson}>
+          <Skeleton className="size-12 shrink-0 rounded-lg" />
+          <div className="flex w-full flex-col gap-2">
+            <Skeleton className="h-5 w-3/5 rounded-sm" />
+            <Skeleton className="h-3.5 w-12 rounded-sm" />
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -122,7 +106,7 @@ export function CompanyPageRoom({ bar }: { bar?: ReactNode }) {
         <Skeleton className="size-7 rounded-[22%]" />
       </CompanyPageHeader>
       <CompanyPageMain aria-hidden="true">
-        <Skeleton className="mb-6 h-7 w-96 max-w-full rounded-md lg:mb-7 lg:h-8" />
+        <Skeleton className="mb-6 h-8 w-96 max-w-full rounded-md lg:mb-7 lg:h-9" />
         <CompanyPageLessonsRoom />
       </CompanyPageMain>
     </CompanyPage>

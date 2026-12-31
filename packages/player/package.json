@@ -9,6 +9,7 @@
     "./drawings/drawing-board": "./src/drawings/drawing-board.tsx",
     "./drawings/drawing-still": "./src/drawings/drawing-still.tsx",
     "./drawings/small-drawing": "./src/drawings/small-drawing.tsx",
+    "./lesson/_components/lesson-cover-picture": "./src/lesson/_components/lesson-cover-picture.tsx",
     "./lesson/_components/marked-text": "./src/lesson/_components/marked-text.tsx",
     "./lesson/_components/product-picture": "./src/lesson/_components/product-picture.tsx",
     "./lesson/_components/product-picture.css": "./src/lesson/_components/product-picture.css",

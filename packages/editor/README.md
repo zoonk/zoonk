@@ -45,6 +45,8 @@ An app mounts it with `<PageLessonEditor actions lesson onPublished onTry takeFi
 
 **The server keeps the draft**, saved as someone writes, so they go on from their phone to their laptop and two people can write at once. `useSavedDraft` sends what this device wrote over what it last had, and core joins it with a colleague's (`mergeDraft`). Until the server answers, the device has it too.
 
+**The cover asks nobody anything it can tell.** A photo that comes first is the cover by itself (`usePhotoCover`), told from a screenshot by its pixels (`isPhoto`). For a screenshot, someone picks a drawing from the ones `listDrawings` answers.
+
 **Pictures never wait for the network.** `usePictures` shows a picture from the device and sends it behind. A video is cut on the device (`cutClip`), so only the seconds someone picked leave it, without sound. A press on a screenshot rings the control under it (`fitRing`), read from its pixels.
 
 What's wrong with a draft is one list, `findDraftProblems` in core: the editor shows each where it is and the server refuses to publish on the same ones, so a new rule goes there. It never stops someone from writing.

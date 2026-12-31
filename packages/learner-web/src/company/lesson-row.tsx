@@ -1,26 +1,20 @@
 "use client";
 
-import { type CompanyCourse, type LessonCover } from "@zoonk/core/brands/lessons/company-course";
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { LessonCoverPicture } from "@zoonk/player/lesson/_components/lesson-cover-picture";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  COURSE_CARD_CLASS,
-  COURSE_PICTURE_CLASS,
-} from "@zoonk/ui/patterns/company-page/company-page";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
-import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "./course-card";
+import { CoursePicture, PROFILE_CARD_LINK_CLASS } from "./course-card";
 import { useFinishedLessons } from "./finished-lessons";
-import { getCourseHref } from "./lesson-href";
-import "./lesson-cards.css";
+import { getCourseHref, getZoonkCourseHref } from "./lesson-href";
 
-const PHONE_WIDTH = 112;
-const LEAD_WIDTHS = { computer: 640, phone: "screen" } as const;
-
-type CardProps = { course: CompanyCourse; group?: string; home: string; isMain?: boolean };
+const PICTURE_CLASS = "size-12";
+const PICTURE_WIDTH = 48;
 
 export function FinishedMark({ className }: { className?: string }) {
   const t = useExtracted();
@@ -33,116 +27,118 @@ export function FinishedMark({ className }: { className?: string }) {
   );
 }
 
-function useFacts({ course: { language, lessons, minutes }, group }: CardProps): string[] {
-  const t = useExtracted();
-  const userLanguage = useAppLocale();
-
-  return [
-    group,
-    lessons.length > 1 &&
-      t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.length }),
-    t("{count} min", { count: String(minutes) }),
-    language !== userLanguage && getLanguageName({ targetLanguage: language, userLanguage }),
-  ].filter((fact) => typeof fact === "string");
+/** What a company's page teaches, two in a line where the page has room for whole titles. */
+export function TitleRows<Item extends { id: string }>({
+  children,
+  items,
+}: {
+  children: (item: Item) => React.ReactNode;
+  items: readonly Item[];
+}) {
+  return (
+    <div className="@container">
+      <ul className="grid gap-x-12 gap-y-6 @3xl:grid-cols-2 @3xl:gap-y-7">
+        {items.map((item) => (
+          <li key={item.id}>{children(item)}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-function CardWords({ titleClassName, ...card }: CardProps & { titleClassName: string }) {
-  const { language, lessons, title } = card.course;
-  const facts = useFacts(card);
-  const finished = useFinishedLessons();
-
+/** People look for its title, so that leads, and the picture beside it stays small. */
+function TitleRow({
+  children: picture,
+  facts,
+  href,
+  isFinished = false,
+  language,
+  title,
+}: {
+  children: React.ReactNode;
+  facts: readonly (string | false | null | undefined)[];
+  href: React.ComponentProps<typeof Link>["href"];
+  isFinished?: boolean;
+  language?: string;
+  title: string;
+}) {
   return (
-    <span className="flex min-w-0 flex-1 items-start gap-3">
+    <Link className={cn(PROFILE_CARD_LINK_CLASS, "items-center gap-4 lg:gap-5")} href={href}>
+      {picture}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span
-          className={cn(
-            "text-pretty wrap-anywhere decoration-1 underline-offset-4 group-hover:underline",
-            titleClassName,
-          )}
+          className="text-base leading-snug font-semibold tracking-tight text-pretty wrap-anywhere decoration-1 underline-offset-4 group-hover:underline lg:text-lg lg:leading-snug"
           lang={language}
         >
           {title}
         </span>
         <span className="text-muted-foreground font-mono text-xs tabular-nums">
-          {facts.join(" · ")}
+          {facts.filter(Boolean).join(" · ")}
         </span>
       </span>
-      {lessons.every(({ id }) => finished.has(id)) && (
-        <FinishedMark className="flex h-lh shrink-0 items-center" />
-      )}
-    </span>
-  );
-}
-
-export function LeadLessonCard({ isAlone, ...card }: CardProps & { isAlone: boolean }) {
-  const { course, home, isMain } = card;
-
-  return (
-    <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, "flex-col gap-3", isAlone && "wide-card")}
-      href={getCourseHref({ course, home })}
-    >
-      {course.cover && <StillPicture isMain={isMain} picture={course.cover} widths={LEAD_WIDTHS} />}
-      <CardWords {...card} titleClassName="text-section lg:text-2xl lg:leading-8" />
+      {isFinished && <FinishedMark className="flex shrink-0 items-center" />}
     </Link>
   );
 }
 
-const ROW_WIDTHS: Record<number, number> = { 1: 400, 2: 544, 3: 352, 4: 256 };
-const LEAST_WIDTH = 256;
-
-export function LessonCard({ inRow, ...card }: CardProps & { inRow: number }) {
-  const { course, home } = card;
+export function LessonRow({
+  course,
+  group,
+  home,
+}: {
+  course: CompanyCourse;
+  group?: string;
+  home: string;
+}) {
+  const { cover, language, lessons, minutes, title } = course;
+  const t = useExtracted();
+  const userLanguage = useAppLocale();
+  const finished = useFinishedLessons();
 
   return (
-    <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS, inRow === 1 && "beside-card")}
-      data-count={inRow}
+    <TitleRow
+      facts={[
+        group,
+        lessons.length > 1 &&
+          t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.length }),
+        t("{count} min", { count: String(minutes) }),
+        language !== userLanguage && getLanguageName({ targetLanguage: language, userLanguage }),
+      ]}
       href={getCourseHref({ course, home })}
+      isFinished={lessons.every(({ id }) => finished.has(id))}
+      language={language}
+      title={title}
     >
-      {course.cover && (
-        <StillPicture
-          className={COURSE_PICTURE_CLASS}
-          picture={course.cover}
-          widths={{ computer: ROW_WIDTHS[inRow] ?? LEAST_WIDTH, phone: PHONE_WIDTH }}
-        />
-      )}
-      <CardWords {...card} titleClassName={PROFILE_CARD_TITLE_CLASS} />
-    </Link>
+      <LessonCoverPicture className={PICTURE_CLASS} cover={cover} width={PICTURE_WIDTH} />
+    </TitleRow>
   );
 }
 
-/**
- * Beside the lead, whose picture is 3:2 in seven of twelve columns, the shape that makes one picture,
- * or two under each other, end level with it. Three are as tall as the lead with its words.
- */
-const LEVEL_RATIOS: Record<number, number> = { 1: 1.0714, 2: 1.365 };
-
-function BesidePicture({ count, cover }: { count: number; cover: LessonCover }) {
-  const ratio = LEVEL_RATIOS[count];
-  const picture = { picture: cover, widths: { computer: 432, phone: PHONE_WIDTH } };
-
-  return ratio ? (
-    <>
-      <StillPicture {...picture} className={cn(COURSE_PICTURE_CLASS, "lg:hidden")} />
-      <StillPicture {...picture} className="hidden lg:block" ratio={ratio} />
-    </>
-  ) : (
-    <StillPicture {...picture} className={COURSE_PICTURE_CLASS} />
-  );
-}
-
-export function BesideLessonCard({ count, ...card }: CardProps & { count: number }) {
-  const { course, home } = card;
+export function CourseRow({
+  color,
+  course: { imageUrl, lessonCount, slug, title },
+  home,
+}: {
+  color: string | null;
+  course: Pick<BrandCourse, "imageUrl" | "lessonCount" | "slug" | "title">;
+  home: string;
+}) {
+  const t = useExtracted();
 
   return (
-    <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS, count > 1 && "beside-card")}
-      data-count={count}
-      href={getCourseHref({ course, home })}
+    <TitleRow
+      facts={[
+        lessonCount !== null &&
+          t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonCount }),
+      ]}
+      href={getZoonkCourseHref({ home, slug })}
+      title={title}
     >
-      {course.cover && <BesidePicture count={count} cover={course.cover} />}
-      <CardWords {...card} titleClassName={PROFILE_CARD_TITLE_CLASS} />
-    </Link>
+      <CoursePicture
+        className={cn(PICTURE_CLASS, "rounded-lg")}
+        color={color}
+        imageUrl={imageUrl}
+      />
+    </TitleRow>
   );
 }

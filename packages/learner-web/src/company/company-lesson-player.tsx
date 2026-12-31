@@ -1,6 +1,6 @@
 "use client";
 
-import { type LessonCover } from "@zoonk/core/brands/lessons/company-course";
+import { type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
@@ -42,7 +42,7 @@ type CompanyLessonPlayerProps = {
   home: string;
   lesson: PlayableLibraryLesson;
   next: NextCompanyLesson | null;
-  nextCover: LessonCover | null;
+  nextPicture: CoverPicture | null;
 };
 
 type Visit = ReturnType<typeof createLessonVisit>;
@@ -91,9 +91,9 @@ function NextLink({
 
 function FollowVisit({
   lesson: { id, steps },
-  nextCover,
+  nextPicture,
   visit,
-}: Pick<CompanyLessonPlayerProps, "lesson" | "nextCover"> & { visit: Visit | null }) {
+}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: Visit | null }) {
   const { screen, state } = useLessonPlayer();
   const { engaged } = state;
   const stepId = screen.step?.id;
@@ -142,11 +142,11 @@ function FollowVisit({
 
   return (
     isLast &&
-    nextCover && (
+    nextPicture && (
       <Activity mode="hidden">
         <UpcomingProductPicture
-          frame={nextCover.frame ?? undefined}
-          image={{ ...nextCover, alt: "", id: nextCover.url }}
+          frame={nextPicture.frame ?? undefined}
+          image={{ ...nextPicture, alt: "", id: nextPicture.url }}
         />
       </Activity>
     )
@@ -189,7 +189,7 @@ function usePageSlots({
 }
 
 function LessonVisit(props: CompanyLessonPlayerProps) {
-  const { company, counts, home, lesson, nextCover } = props;
+  const { company, counts, home, lesson, nextPicture } = props;
   const pageHref = home || "/";
 
   const visit = useFirstValue(() =>
@@ -216,7 +216,7 @@ function LessonVisit(props: CompanyLessonPlayerProps) {
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       <LessonPlayerShell />
-      <FollowVisit lesson={lesson} nextCover={nextCover} visit={visit} />
+      <FollowVisit lesson={lesson} nextPicture={nextPicture} visit={visit} />
     </LessonPlayerProvider>
   );
 }

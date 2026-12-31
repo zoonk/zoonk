@@ -15,6 +15,7 @@ import {
   UndoIcon,
 } from "lucide-react";
 import { ChangedText } from "./changed-text";
+import { CoverChange } from "./cover-change";
 import { Labeled, Note } from "./labeled";
 import { listChanges } from "./list-changes";
 import { MarkedWords } from "./marked-words";
@@ -268,6 +269,8 @@ function MarkChange({
 
 export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWords }) {
   switch (item.kind) {
+    case "cover":
+      return <CoverChange item={item} words={words} />;
     case "field":
       return <FieldChange item={item} words={words} />;
     case "forgotten":
