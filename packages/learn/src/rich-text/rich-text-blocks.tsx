@@ -3,6 +3,7 @@ import { isProgramOutput } from "@zoonk/utils/code-fence";
 import { RichTable } from "../_components/rich-table";
 import { useAppLocale } from "../_utils/locale";
 import { CodeBlock } from "../code/code-block";
+import { PlainCode } from "../code/plain-code";
 import { readCommands } from "../code/read-commands";
 import {
   type RichInlineSegment,
@@ -85,12 +86,14 @@ function joinOutputs(blocks: readonly RichBlock[]): { block: RichBlock; output: 
 function RichBlockView({
   block,
   canCopy,
+  isPlain,
   markStyle,
   output,
   paragraphTag,
 }: {
   block: RichBlock;
   canCopy: boolean;
+  isPlain: boolean;
   markStyle?: RichMarkStyle;
   output: string | null;
   paragraphTag: "p" | "h1" | "h2" | "h3";
@@ -100,7 +103,11 @@ function RichBlockView({
   }
 
   if (block.kind === "code") {
-    return <CodeBlock {...block} canCopy={canCopy} output={output} />;
+    return isPlain ? (
+      <PlainCode {...block} />
+    ) : (
+      <CodeBlock {...block} canCopy={canCopy} output={output} />
+    );
   }
 
   if (block.kind === "list") {
@@ -148,6 +155,7 @@ export const LESSON_BODY_CLASS = "text-foreground text-lg leading-relaxed";
 export function RichTextBlocks({
   canCopy = false,
   className,
+  isPlain = false,
   locale,
   mark,
   markStyle,
@@ -157,6 +165,8 @@ export function RichTextBlocks({
   /** Its code has a button that copies it, for what someone takes to their own editor. */
   canCopy?: boolean;
   className?: string;
+  /** Its code wraps in one color, for paper and for whatever reads a page without its styles. */
+  isPlain?: boolean;
   locale?: string;
   /** A quote of the text to mark where it first appears. */
   mark?: string | null;
@@ -165,20 +175,23 @@ export function RichTextBlocks({
   text: string;
 }) {
   const appLocale = useAppLocale();
-  const blocks = parseRichBlocks(text);
+  const read = parseRichBlocks(text);
+  const blocks = mark ? markRichBlocks(read, mark) : read;
+  const drawn = isPlain ? blocks.map((block) => ({ block, output: null })) : joinOutputs(blocks);
 
   return (
     <div
       className={cn("flex max-w-full min-w-0 flex-col gap-3", className)}
       data-slot="lesson-rich-text"
     >
-      {joinOutputs(mark ? markRichBlocks(blocks, mark) : blocks).map(({ block, output }, index) => {
+      {drawn.map(({ block, output }, index) => {
         const key = `${block.kind}-${index}`;
 
         return (
           <RichBlockView
             block={typesetBlock({ block, locale: locale ?? appLocale })}
             canCopy={canCopy}
+            isPlain={isPlain}
             key={key}
             markStyle={markStyle}
             output={output}

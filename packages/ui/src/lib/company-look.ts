@@ -319,6 +319,8 @@ export function getLookSheet(look: DrawnLook, selector: string): string {
     getColorSheet(colors, selector),
     dark &&
       `@media ${CALM} and (prefers-color-scheme:dark){${writeRule(selector, getColors(dark))}}`,
+    (dark ?? isDark(colors.page)) &&
+      `@media print{${writeRule(selector, getColors(toPaperLook(look).colors))}}`,
   ]
     .filter(Boolean)
     .join("\n");

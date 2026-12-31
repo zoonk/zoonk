@@ -1,4 +1,6 @@
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
+import { removeCodeFences } from "@zoonk/utils/code-fence";
+import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 
 type Step = PlayableLibraryLesson["steps"][number];
@@ -17,9 +19,10 @@ function getStepLines(step: Step): string[] {
   return [];
 }
 
+/** What a screen says in words, for a line somewhere else: its code and tables stay on it. */
 export const getStepWords = (step: Step) =>
   getStepLines(step)
-    .map((line) => toPlainLine(line))
+    .map((line) => toPlainLine(removeMarkdownTables(removeCodeFences(line))))
     .join(" ");
 
 export function getLessonDescription({ description, steps }: PlayableLibraryLesson): string {

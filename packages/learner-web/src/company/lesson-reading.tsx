@@ -4,6 +4,7 @@ import {
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -50,11 +51,7 @@ function Explanation({ step: { content, image } }: { step: StepOf<"explanation">
       )}
       <Picture frame={frame} image={image} ring={ring} />
       <LessonVisual isPlain visual={visual} />
-      {heading !== text && (
-        <p>
-          <LessonRichText text={text} />
-        </p>
-      )}
+      {heading !== text && <RichTextBlocks isPlain text={text} />}
       {compare && (
         <dl className="flex flex-col gap-3">
           {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
@@ -80,9 +77,7 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
     return (
       <>
         <Picture image={image} />
-        <p>
-          <LessonRichText text={content.text} />
-        </p>
+        <RichTextBlocks isPlain text={content.text} />
       </>
     );
   }
@@ -102,9 +97,7 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
           </li>
         ))}
       </ul>
-      <p>
-        <LessonRichText text={content.reveal} />
-      </p>
+      <RichTextBlocks isPlain text={content.reveal} />
     </>
   );
 }
