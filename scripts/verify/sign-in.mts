@@ -117,18 +117,25 @@ async function signInWithCode({
   }
 }
 
-/** A company's page has no sign-in of its own: its `/login` brings the session over from the API. */
+/** These apps have no sign-in of their own: their `/login` brings the session over from the API, and on to this page. */
+const AFTER_LOGIN = new Map([
+  ["sites", "/dashboard"],
+  ["teams", "/c"],
+]);
+
 async function openCompanySession({
   baseUrl,
+  next,
   storageState,
 }: {
   baseUrl: string;
+  next: string;
   storageState: StorageState;
 }): Promise<StorageState> {
   const context = await request.newContext({ storageState });
 
   try {
-    const response = await context.get(new URL("/login?next=/dashboard", baseUrl).href);
+    const response = await context.get(new URL(`/login?next=${next}`, baseUrl).href);
 
     // A login that fails stays on the API's own pages.
     if (!response.ok() || new URL(response.url()).origin !== new URL(baseUrl).origin) {
@@ -159,7 +166,9 @@ export async function signIn({
 
   const mailboxUrl = getMailboxCaptureUrl(serviceUrl("mailbox"));
 
-  if (app !== "sites") {
+  const next = AFTER_LOGIN.get(app);
+
+  if (!next) {
     return signInWithCode({ app, baseUrl, email, mailboxUrl });
   }
 
@@ -170,5 +179,5 @@ export async function signIn({
     mailboxUrl,
   });
 
-  return { learner, storageState: await openCompanySession({ baseUrl, storageState }) };
+  return { learner, storageState: await openCompanySession({ baseUrl, next, storageState }) };
 }
