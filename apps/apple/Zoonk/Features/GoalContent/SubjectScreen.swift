@@ -900,7 +900,9 @@ private struct SubjectTopicsSheet: View {
               SectionLabel(Text(heading))
             } else if index == 0, !questions.isEmpty {
               SectionLabel(
-                Text("Topics", tableName: "Plan", comment: "Labels the topics an exam subject tests"))
+                Text(
+                  "Topics", tableName: "Plan",
+                  comment: "Labels the topics an exam subject tests"))
             }
           } footer: {
             if index == runs.count - 1, let source = subject.topicFrequencySource {
