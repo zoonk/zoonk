@@ -79,7 +79,7 @@ jobs:
         working-directory: scripts/deploy
         run: bundle exec fastlane ios needed
 
-  # Before the upload, so an app that closes on the oldest iOS never gets a build to submit.
+  # Before the upload, so an app that closes on the oldest iOS or the newest never gets a build to submit.
   ios-tests:
     needs: ios-needed
     if: needs.ios-needed.outputs.needed == 'true'

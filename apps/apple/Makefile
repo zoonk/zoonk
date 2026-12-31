@@ -124,7 +124,7 @@ run-mac-tests:
 # and a Mac that comes with that iOS runs them. Its older Xcode has older test libraries, so this Xcode's go along.
 IPHONE_TESTS := DerivedData/IPhoneTests.xctestproducts
 TEST_LIBRARIES = $(shell xcrun --sdk iphonesimulator --show-sdk-platform-path)/Developer
-OLDEST_IOS = $(shell sed -n 's/^export const OLDEST_IOS = "\(.*\)";$$/\1/p' scripts/simulators.mts)
+IOS = $(shell sed -n 's/^export const OLDEST_IOS = "\(.*\)";$$/\1/p' scripts/simulators.mts)
 build-iphone-tests: api-client
 	$(XCODEBUILD) -scheme "$(APP_SCHEME)" -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
 		$(BUILD_FLAGS) -testProductsPath $(IPHONE_TESTS) build-for-testing
@@ -134,7 +134,7 @@ build-iphone-tests: api-client
 run-iphone-tests: ONLY_TESTING ?= $(IPHONE_SUITE)
 run-iphone-tests:
 	xcodebuild test-without-building -testProductsPath $(IPHONE_TESTS) \
-		-destination "platform=iOS Simulator,name=iPhone 17,OS=$(OLDEST_IOS)" $(UNIT_TEST_LIMITS) \
+		-destination "platform=iOS Simulator,name=iPhone 17,OS=$(IOS)" $(UNIT_TEST_LIMITS) \
 		-parallel-testing-enabled NO $(ONLY_THESE) $(XCODEBUILD_ARGUMENTS)
 
 SWIFT_FORMAT := xcrun swift-format

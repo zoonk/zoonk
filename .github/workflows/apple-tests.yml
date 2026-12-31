@@ -1,7 +1,7 @@
 name: Apple Unit Tests
 
-# Runs the full iPhone suite on the oldest iOS the app supports, before a store build is uploaded
-# (apps-build.yml) and on demand. Main runs the same tests on Mac after each merge, where the few that
+# Runs the full iPhone suite on the oldest iOS the app supports and the newest, before a store build is
+# uploaded (apps-build.yml) and on demand. Main runs the same tests on Mac after each merge, where the few that
 # need an iPhone skip themselves.
 on:
   workflow_call:
@@ -60,10 +60,19 @@ jobs:
           retention-days: 1
 
   test:
+    name: test (${{ matrix.ios }} iOS)
     needs: build
-    # Comes with the oldest iOS the app supports.
-    runs-on: macos-26
+    # Each Mac comes with its iOS.
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ios: oldest
+            mac: macos-26
+          - ios: newest
+            mac: xcode-27
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -74,12 +83,16 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --name iphone-tests --dir "$RUNNER_TEMP"
           zstd -dcq "$RUNNER_TEMP/iphone-tests.tar.zst" | tar -C apps/apple -xf -
 
+      - name: Use the Xcode that built the tests
+        if: matrix.ios == 'newest'
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_27.3.app/Contents/Developer" >> "$GITHUB_ENV"
+
       - name: Run unit tests
         env:
           XCODEBUILD_ARGUMENTS: -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
           # The app's own log lines would bury the test names.
           TEST_RUNNER_OS_ACTIVITY_MODE: disable
-        run: make -C apps/apple run-iphone-tests
+        run: make -C apps/apple run-iphone-tests ${{ matrix.ios == 'newest' && 'IOS=latest' || '' }}
 
       - name: Report unit test results
         if: always()
