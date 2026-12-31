@@ -7,15 +7,18 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
 /**
  * Decides once for the whole screen where its two pages meet, so its frame, bars, snackbars, sheets and pages ([spreadFold]) agree
  * on every frame. A tall window splits only with something that [fillsPage] beside the turn, as a title alone would face its
- * answers across an empty half. With [spreads] false a fold still splits it.
+ * answers across an empty half. With [spreads] false a fold still splits it. The first page takes [leadingShare] of a window with
+ * no fold, for a few words beside something wider, such as code.
  */
 @Composable
 fun SpreadScreen(
@@ -23,6 +26,7 @@ fun SpreadScreen(
     spreads: Boolean = true,
     hasPassage: Boolean = false,
     fillsPage: Boolean = false,
+    leadingShare: Float = HALF_WINDOW,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
@@ -31,6 +35,7 @@ fun SpreadScreen(
                 acrossWindow = spreads && (fillsPage || isShortWindow()),
                 result = result,
                 hasPassage = hasPassage,
+                leadingShare = leadingShare,
             ),
         content = content,
     )
@@ -109,6 +114,8 @@ fun readingBeside(
     return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() && spread.shows
 }
 
+private const val HALF_WINDOW = 0.5f
+
 internal val LocalSpread = compositionLocalOf<Spread?> { null }
 
 @Composable
@@ -116,14 +123,17 @@ private fun spread(
     acrossWindow: Boolean,
     result: Boolean,
     hasPassage: Boolean = false,
+    leadingShare: Float = HALF_WINDOW,
 ): Spread {
     val info = windowAdaptiveInfo()
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val hinge = info.windowPosture.allVerticalHingeBounds.firstOrNull()
     val passage = hasPassage && acrossWindow && passageFitsBeside()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val turn = window.width * if (rtl) 1 - leadingShare else leadingShare
     val middle =
-        Rect(window.width / 2f, 0f, window.width / 2f, window.height.toFloat())
+        Rect(turn, 0f, turn, window.height.toFloat())
             .takeIf {
                 passage ||
                     (

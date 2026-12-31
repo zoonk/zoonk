@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -26,6 +27,8 @@ import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.UnsupportedStepView
 import com.zoonk.android.feature.player.steps.WaysCompared
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.WordsAndFigures
+import com.zoonk.android.ui.richtext.splitAtFigures
 import com.zoonk.android.ui.theme.zoonkType
 
 internal enum class CompanyStepPart(
@@ -38,6 +41,15 @@ internal enum class CompanyStepPart(
 
     Said(shows = false, says = true),
 }
+
+/** The code and tables a screen's words are about, which a wide screen sets beside them. */
+internal val LessonStep.figures: WordsAndFigures?
+    get() =
+        (content as? StepContent.Explanation)
+            ?.content
+            ?.takeIf {
+                image == null && it.visual == null && it.compare == null
+            }?.let { splitAtFigures(it.text) }
 
 internal class CompanyStepView(
     val room: Dp,
@@ -53,16 +65,17 @@ internal fun CompanyStep(
     showsAnswer: Boolean,
     onPick: (String?) -> Unit,
     onPress: () -> Unit,
+    link: @Composable () -> Unit,
 ) {
     when (val content = step.content) {
         is StepContent.Explanation -> {
-            Explained(step.image, content.content, part, view, onPress)
+            Explained(step, content.content, part, view, onPress, link)
         }
 
         is StepContent.Fact -> {
             val image = step.image
             when {
-                image != null -> PicturedLine(image, null, content.content.text, part, view, onPress)
+                image != null -> PicturedLine(image, null, content.content.text, part, view, onPress, link)
                 part.shows -> Lined(content.content.text) { LessonStepVisual(content.content.visual, isPlain = true) }
             }
         }
@@ -79,29 +92,46 @@ internal fun CompanyStep(
 
 @Composable
 private fun Explained(
-    image: StepImage?,
+    step: LessonStep,
     content: ExplanationStepContent,
     part: CompanyStepPart,
     view: CompanyStepView,
     onPress: () -> Unit,
+    link: @Composable () -> Unit,
 ) {
+    val image = step.image
+    val figures = remember(step) { step.figures }
     val compare = content.compare
     when {
         image != null -> {
-            PicturedLine(image, content, content.text, part, view, onPress)
+            PicturedLine(image, content, content.text, part, view, onPress, link)
+        }
+
+        figures != null && part != CompanyStepPart.Whole -> {
+            if (part.shows) Line(figures.words) else Linked(link) { Line(figures.figures) }
         }
 
         part.shows && (content.visual != null || compare != null) -> {
             Lined(content.text) {
                 LessonStepVisual(content.visual, isPlain = true)
                 compare?.let { WaysCompared(it) }
+                link()
             }
         }
 
         part.shows -> {
-            Line(content.text)
+            Linked(link) { Line(content.text) }
         }
     }
+}
+
+@Composable
+private fun Linked(
+    link: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    content()
+    link()
 }
 
 @Composable
@@ -118,7 +148,7 @@ private fun Line(
     text: String,
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Start,
-) = RichText(text, modifier, style = MaterialTheme.zoonkType.lessonText.copy(textAlign = textAlign))
+) = RichText(text, modifier, style = MaterialTheme.zoonkType.lessonText.copy(textAlign = textAlign), canCopy = true)
 
 /** The picture takes the room its line leaves: a phone's whole screen has to stay readable. */
 @Composable
@@ -129,6 +159,7 @@ private fun PicturedLine(
     part: CompanyStepPart,
     view: CompanyStepView,
     onPress: () -> Unit,
+    link: @Composable () -> Unit,
 ) {
     val picture = @Composable { ProductPicture(image, content, onPress) }
     when (part) {
@@ -137,14 +168,14 @@ private fun PicturedLine(
         }
 
         CompanyStepPart.Said -> {
-            Line(line)
+            Linked(link) { Line(line) }
         }
 
         CompanyStepPart.Whole -> {
             // A phone's screenshot is narrower than a tablet's column, so its line stands under it.
             val align = if (view.isWide) TextAlign.Center else TextAlign.Start
             Layout(
-                contents = listOf(picture, { Line(line, textAlign = align) }),
+                contents = listOf(picture, { Linked(link) { Line(line, textAlign = align) } }),
             ) { (pictures, lines), constraints ->
                 val loose = constraints.copy(minWidth = 0, minHeight = 0)
                 val words = lines.single().measure(loose)

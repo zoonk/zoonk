@@ -54,12 +54,14 @@ import com.zoonk.android.feature.player.turnsScreens
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictBar
@@ -67,6 +69,7 @@ import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
@@ -78,8 +81,10 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.leadingPage
 import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadFold
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @Composable
 fun CompanyLessonScreen(
@@ -87,7 +92,7 @@ fun CompanyLessonScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val address = PageLessonAddress(route.brandSlug, route.courseSlug, route.place, currentLocale().language)
+    val address = PageLessonAddress(route.brandSlug, route.courseSlug, route.lessonSlug, currentLocale().language)
     val resource = app.brands.lesson[address]
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
@@ -98,10 +103,12 @@ fun CompanyLessonScreen(
                 viewModel(key = address.toString()) {
                     CompanyLessonViewModel(shown.value, address, createSavedStateHandle(), app.brands, app.finishedLessons)
                 }
+            val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
             CompanyLessonPlayer(
                 model,
+                finished,
                 onClose = navigator::closeTask,
-                onNext = {
+                onOpen = {
                     navigator.closeTask()
                     navigator.open(it)
                 },
@@ -113,10 +120,10 @@ fun CompanyLessonScreen(
         }
 
         LoadState.Empty, LoadState.Failed(ApiError.NotFound) -> {
-            // A lesson that left the company's page opens what the company has instead, since its address may be on a poster.
+            // A lesson that left opens its course, or what the company has instead, since its address may be on a poster.
             LaunchedEffect(Unit) {
                 navigator.closeTask()
-                navigator.open(AppRoute.Brand(route.brandSlug))
+                navigator.open(AppRoute.CompanyCourse(route.brandSlug, route.courseSlug))
             }
         }
 
@@ -131,30 +138,33 @@ fun CompanyLessonScreen(
 @Composable
 internal fun CompanyLessonPlayer(
     model: CompanyLessonViewModel,
+    finished: Set<UUID>,
     onClose: () -> Unit,
-    onNext: (AppRoute.CompanyLesson) -> Unit,
+    onOpen: (AppRoute) -> Unit,
 ) {
     val context = LocalContext.current
     val step = model.step
     val goToProduct: () -> Unit = {
-        model.action?.let {
+        (model.action ?: model.link)?.let {
             model.openProduct()
             openProduct(context, it.url.toString())
         }
     }
-    val nextLesson = model.lesson.next
+    val company = model.lesson.companySlug
     val goNext = {
-        if (nextLesson == null) {
-            onClose()
-        } else {
-            onNext(AppRoute.CompanyLesson(model.lesson.companySlug, nextLesson.courseSlug, nextLesson.place.toInt()))
-        }
+        onOpen(model.lesson.next?.let { AppRoute.CompanyLesson(company, it.courseSlug, it.lessonSlug) } ?: AppRoute.Brand(company))
     }
+    val figures = remember(step) { step?.figures }
 
     LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
     Preload(model)
 
-    SpreadScreen(result = model.isOver, spreads = step?.image != null) {
+    SpreadScreen(
+        result = model.isOver,
+        spreads = step?.image != null || figures != null,
+        fillsPage = figures != null,
+        leadingShare = if (figures == null) 0.5f else WORDS_SHARE,
+    ) {
         TaskScaffold(
             onClose = onClose,
             modifier =
@@ -194,8 +204,12 @@ internal fun CompanyLessonPlayer(
             title = { LessonProgress(model) },
             bottomBar = {
                 TaskActionBar {
-                    LessonStepActions(onBack = model::goBack, backEnabled = model.position > 0) { main ->
-                        LessonActions(model, goToProduct, goNext, main)
+                    if (model.isOver) {
+                        TaskActions { main -> LessonActions(model, goToProduct, goNext, main) }
+                    } else {
+                        LessonStepActions(onBack = model::goBack, backEnabled = model.position > 0) { main ->
+                            LessonActions(model, goToProduct, goNext, main)
+                        }
                     }
                 }
             },
@@ -203,7 +217,7 @@ internal fun CompanyLessonPlayer(
             barTone = guessVerdict(model)?.tone,
             barArrives = true,
         ) { padding ->
-            LessonPages(model, Modifier.padding(padding))
+            LessonPages(model, finished, goToProduct, Modifier.padding(padding))
         }
     }
 }
@@ -232,7 +246,12 @@ private fun LessonActions(
         }
 
         LessonMove.Leave -> {
-            NextLessonButton(model.lesson, goNext, modifier)
+            if (model.lesson.course.isCourse && model.lesson.next != null) {
+                model.action?.let { OutlinedButton(goToProduct) { Text(it.label) } }
+                Button(goNext, modifier, trailingIcon = enterHint()) { Text(nextLessonWords(model.lesson)) }
+            } else {
+                NextLessonButton(model.lesson, goNext, modifier)
+            }
         }
 
         LessonMove.PassRing -> {
@@ -258,16 +277,12 @@ private fun NextLessonButton(
     lesson: PageLesson,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) = OutlinedButton(onClick, modifier) {
-    val next = lesson.next
-    Text(
-        if (next == null) {
-            stringResource(R.string.brands_lesson_more_from, lesson.company.name)
-        } else {
-            stringResource(R.string.brands_lesson_next, next.title)
-        },
-    )
-}
+) = OutlinedButton(onClick, modifier) { Text(nextLessonWords(lesson)) }
+
+@Composable
+private fun nextLessonWords(lesson: PageLesson): String =
+    lesson.next?.let { stringResource(R.string.brands_lesson_next, it.title) }
+        ?: stringResource(R.string.brands_lesson_more_from, lesson.company.name)
 
 @Composable
 private fun Preload(model: CompanyLessonViewModel) {
@@ -325,6 +340,8 @@ private fun guessBand(model: CompanyLessonViewModel): (@Composable () -> Unit)? 
 @Composable
 private fun LessonPages(
     model: CompanyLessonViewModel,
+    finished: Set<UUID>,
+    goToProduct: () -> Unit,
     modifier: Modifier,
 ) {
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -339,13 +356,19 @@ private fun LessonPages(
     ) {
         val step = model.step
         if (step == null) {
-            LessonOver(model.lesson.title)
+            LessonOver(model.lesson, finished)
             return@BoxWithConstraints
         }
         val fold = spreadFold(maxWidth, span)
         val view = CompanyStepView(room = maxHeight - PAGE_PADDING * 2, isWide = maxWidth >= CARDS_FROM)
+        val content: @Composable (CompanyStepPart) -> Unit = { part ->
+            CompanyStep(step, part, view, model.pick, model.showsAnswer, model::pick, model::goOn) {
+                model.link?.let { ProductLink(it.label, goToProduct) }
+            }
+        }
 
         key(step.id) {
+            val hasFigures = remember(step) { step.figures != null }
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
             TrackBarEdge(column = scroll, turn = turnScroll)
@@ -353,7 +376,7 @@ private fun LessonPages(
             if (fold == null) {
                 Box(Modifier.fillMaxSize().verticalScroll(scroll).focusOnShow(step.id), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.taskColumn().padding(vertical = PAGE_PADDING)) {
-                        CompanyStep(step, CompanyStepPart.Whole, view, model.pick, model.showsAnswer, model::pick, model::goOn)
+                        content(CompanyStepPart.Whole)
                     }
                 }
             } else {
@@ -367,7 +390,7 @@ private fun LessonPages(
                         .taskColumn()
                         .padding(vertical = PAGE_PADDING),
                 ) {
-                    CompanyStep(step, CompanyStepPart.Shown, view, model.pick, model.showsAnswer, model::pick, model::goOn)
+                    content(CompanyStepPart.Shown)
                 }
                 Box(
                     Modifier
@@ -376,10 +399,10 @@ private fun LessonPages(
                         .semantics { isTraversalGroup = true }
                         .verticalScroll(turnScroll)
                         .wrapContentWidth(Alignment.Start)
-                        .taskColumn()
+                        .then(if (hasFigures) Modifier.figuresColumn() else Modifier.taskColumn())
                         .padding(vertical = PAGE_PADDING),
                 ) {
-                    CompanyStep(step, CompanyStepPart.Said, view, model.pick, model.showsAnswer, model::pick, model::goOn)
+                    content(CompanyStepPart.Said)
                 }
             }
         }
@@ -388,18 +411,41 @@ private fun LessonPages(
 
 private val PAGE_PADDING = 16.dp
 
+/** At a desk someone reads what to do on one side and copies it from the other, which has room for about 90 characters. */
+private const val WORDS_SHARE = 0.36f
+private val FIGURES_WIDTH = 896.dp
+
 @Composable
-private fun LessonOver(title: String) =
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .wrapContentWidth()
-            .taskColumn()
-            .padding(vertical = PAGE_PADDING),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        DoneMark(Modifier.size(48.dp))
-        StepTitle(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-    }
+private fun Modifier.figuresColumn(): Modifier {
+    val margin = pageMargin()
+    return widthIn(max = FIGURES_WIDTH).fillMaxWidth().layoutPageMargin(margin).padding(horizontal = margin)
+}
+
+/** The place a screen is about, on the company's own site. */
+@Composable
+private fun ProductLink(
+    label: String,
+    onClick: () -> Unit,
+) = OutlinedButton(onClick, trailingIcon = { ButtonIcon(R.drawable.ic_north_east) }) { Text(label) }
+
+/** What someone finished: the lesson, or with its last one, the whole course. */
+@Composable
+private fun LessonOver(
+    lesson: PageLesson,
+    finished: Set<UUID>,
+) = Column(
+    Modifier
+        .fillMaxSize()
+        .verticalScroll(rememberScrollState())
+        .wrapContentWidth()
+        .taskColumn()
+        .padding(vertical = PAGE_PADDING),
+    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    DoneMark(Modifier.size(48.dp))
+    val course = lesson.course
+    val title = if (course.isCourse && lesson.next == null) course.title else lesson.title
+    StepTitle(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    if (course.isCourse) CourseMeter(remember(course, finished) { CourseProgress(course, finished) }, Modifier.widthIn(max = 176.dp))
+}

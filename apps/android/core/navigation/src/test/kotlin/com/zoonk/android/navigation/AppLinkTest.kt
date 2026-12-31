@@ -45,9 +45,14 @@ class AppLinkTest {
             "/pt/b/halden-bikes/topics/repairs" to AppRoute.Brand("halden-bikes", topic = "repairs"),
             "/b/halden-bikes/products/rain-bike" to AppRoute.Product("halden-bikes", "rain-bike"),
             "/b/halden-bikes/products/rain-bike/updates" to AppRoute.Product("halden-bikes", "rain-bike", ProductTab.Updates),
-            "/b/halden-bikes/courses/quiet-chain" to AppRoute.BrandSeries("halden-bikes", "quiet-chain"),
+            "/b/halden-bikes/courses/quiet-chain" to AppRoute.CompanyCourse("halden-bikes", "quiet-chain"),
             "/pt/b/halden-bikes/lessons/quiet-chain" to AppRoute.CompanyLesson("halden-bikes", "quiet-chain"),
-            "/b/halden-bikes/lessons/quiet-chain/2" to AppRoute.CompanyLesson("halden-bikes", "quiet-chain", place = 2),
+            "/b/halden-bikes/lessons/quiet-chain/clean-it" to
+                AppRoute.CompanyLesson(
+                    "halden-bikes",
+                    "quiet-chain",
+                    lessonSlug = "clean-it",
+                ),
             "/b/halden-bikes/jobs/workshop-mechanic" to AppRoute.Job("halden-bikes", "workshop-mechanic"),
             "/pt/@Ana_Souza" to AppRoute.Person("ana_souza"),
             "/@ana_souza/projects" to AppRoute.Person("ana_souza", PersonTab.Projects),

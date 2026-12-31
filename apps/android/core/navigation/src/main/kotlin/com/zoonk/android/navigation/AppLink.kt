@@ -464,7 +464,7 @@ object AppLink {
 
             4 -> {
                 when (third.takeIf { first == "b" }) {
-                    "courses" -> AppRoute.BrandSeries(brandSlug = second, slug = path[3])
+                    "courses" -> AppRoute.CompanyCourse(brandSlug = second, slug = path[3])
                     "lessons" -> AppRoute.CompanyLesson(brandSlug = second, courseSlug = path[3])
                     "jobs" -> AppRoute.Job(brandSlug = second, slug = path[3])
                     "products" -> AppRoute.Product(brandSlug = second, slug = path[3])
@@ -476,13 +476,7 @@ object AppLink {
             5 -> {
                 when (third.takeIf { first == "b" }) {
                     "lessons" -> {
-                        path[4].toIntOrNull()?.takeIf { it > 0 }?.let {
-                            AppRoute.CompanyLesson(
-                                brandSlug = second,
-                                courseSlug = path[3],
-                                place = it,
-                            )
-                        }
+                        AppRoute.CompanyLesson(brandSlug = second, courseSlug = path[3], lessonSlug = path[4])
                     }
 
                     "products" -> {

@@ -17,6 +17,7 @@ import com.zoonk.api.models.BrandProduct
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.CompanyAskInput
+import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.CompanyLesson
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.FollowedProduct
@@ -196,6 +197,10 @@ private class FakeBrandsApi(
     ): BrandProfile = unused()
 
     override suspend fun lesson(address: PageLessonAddress): CompanyLesson = unused()
+
+    override suspend fun course(course: CourseInLanguage): CompanyCourse = unused()
+
+    override suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, String> = unused()
 
     override suspend fun countVisit(
         session: AuthenticatedSession?,

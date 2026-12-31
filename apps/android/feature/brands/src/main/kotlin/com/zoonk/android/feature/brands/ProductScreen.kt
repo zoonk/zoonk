@@ -77,24 +77,30 @@ private fun ProductPage(
                 .toString()
         }
     val jobs = openJobs(brand.slug, company.value?.hasJobs == true, app)
-    val taught = remember(product) { product.companyCourses.map(PageEntry::Lesson) + product.courses.map(PageEntry::Course) }
+    val taught = remember(product) { product.companyCourses.map { PageEntry.Company(it) } + product.courses.map(PageEntry::Course) }
     val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
     val look = RowLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
     val people = rememberPeople(PeopleList.Product(brand.slug, product.slug), isShown = tab == ProductTab.People, app)
 
     ProfilePage(
         name = product.name,
-        tabs = ProductTab.entries.map { CountTab(it.label(brand.isClaimed)) },
+        tabs = ProductTab.entries.map { CountTab(it.label()) },
         tab = tab.ordinal,
         onTab = { tab = ProductTab.entries[it] },
         onBack = { navigator.back() },
         follow = { PageFollow(FollowTarget(product.id, FollowTarget.Kind.Product), product.name, brand.mark, app, navigator) },
         menu = { ProfileMenu(product.name, "/b/${brand.slug}/products/${product.slug}", site) },
         header = { ProductHeader(product) },
-        columns = { if (tab == ProductTab.People) peopleColumns(it) else courseColumns(it) },
+        columns = {
+            when (tab) {
+                ProductTab.Courses -> titleColumns(it)
+                ProductTab.People -> peopleColumns(it)
+                ProductTab.Updates, ProductTab.Jobs -> courseColumns(it)
+            }
+        },
     ) { width ->
         when (tab) {
-            ProductTab.Lessons -> {
+            ProductTab.Courses -> {
                 productLessons(taught, look) { noLessons() }
             }
 
@@ -117,10 +123,10 @@ private fun ProductPage(
 }
 
 @Composable
-private fun ProductTab.label(isClaimed: Boolean): String =
+private fun ProductTab.label(): String =
     stringResource(
         when (this) {
-            ProductTab.Lessons -> if (isClaimed) R.string.brands_lessons else R.string.brands_courses
+            ProductTab.Courses -> R.string.brands_courses
             ProductTab.Updates -> R.string.brands_updates
             ProductTab.Jobs -> R.string.brands_jobs
             ProductTab.People -> R.string.brands_people
