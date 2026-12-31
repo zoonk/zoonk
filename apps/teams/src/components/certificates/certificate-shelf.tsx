@@ -26,6 +26,7 @@ const SEAL_SIZE = 96;
 const PAPER = { height: "76%", padding: "7cqw", width: "82%" };
 const MARK = { height: "11cqw", width: "11cqw" };
 const NAME = { fontSize: "7.5cqw", lineHeight: 1.2, maxWidth: "65%" };
+
 const SEAL = {
   bottom: "5cqw",
   height: "27cqw",
