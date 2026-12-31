@@ -30,7 +30,7 @@ BUILD_FLAGS = -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNIN
 UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
 MAC_TEST_LIMITS = $(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)"
 
-.PHONY: build build-ios simulator-app store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios simulator-app oldest-ios store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests build-iphone-tests run-iphone-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -43,6 +43,10 @@ build-ios: api-client
 # The app `pnpm iphone` opens, built for a simulator you install it on yourself. Prints where it is.
 simulator-app:
 	@node scripts/simulator-build.mts
+
+# Installs the iOS `make test` runs on.
+oldest-ios:
+	@node scripts/install-oldest-ios.mts
 
 # The app as the stores get it, except its version and its signature. Main compiles it after each merge (apple.yml), so
 # a release only packages it.
@@ -70,11 +74,14 @@ archive:
 ipa:
 	sh scripts/export-ipa.sh "$(ARCHIVE)" "$(PROFILE)" DerivedData/Export
 
-test: SCHEME := $(UNIT_TEST_SCHEME)
-test: ONLY_TESTING ?= ZoonkTests
+# A lesson's taps close the app only on the oldest iOS, so that UI test runs with the suite too.
+IPHONE_SUITE := ZoonkTests ZoonkUITests/ZoonkUITests/aLessonStaysOpenAsItsAnswersAreTapped()
+test: SCHEME := $(APP_SCHEME)
+test: ONLY_TESTING ?= $(IPHONE_SUITE)
 test: TEST_LIMITS := $(UNIT_TEST_LIMITS)
 ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
+ui-test: ON_IOS := --newest
 # `pnpm iphone` opens the app these test, so locally both build it into one folder with the same settings: one that
 # differs, such as the signature or warnings as errors, makes each command compile the app again and store it twice.
 # The test targets always fail on a warning, and so does the app in `make check` and CI. The app needs no debug-symbol
@@ -85,7 +92,10 @@ simulator-app test ui-test: ZOONK_WARNINGS_AS_ERRORS :=
 test ui-test: WARNINGS_AS_ERRORS :=
 endif
 test ui-test: api-client
-	node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+	node scripts/with-simulator.mts $(ON_IOS) $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO $(ONLY_THESE) test
+
+# Each name in ONLY_TESTING, which a space separates.
+ONLY_THESE = $(foreach name,$(ONLY_TESTING),-only-testing:"$(name)")
 
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
@@ -108,6 +118,24 @@ test-mac build-mac-tests: api-client
 run-mac-tests:
 	xcodebuild -quiet test-without-building -xctestrun $(wildcard DerivedData/Make/Build/Products/$(UNIT_TEST_SCHEME)*.xctestrun) \
 		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(MAC_RESULT_ARGUMENTS) $(XCODEBUILD_ARGUMENTS) $(OR_PRINT_FAILURES)
+
+# The iPhone suite in two halves, for apple-tests.yml: GitHub's Macs with this Xcode have no iOS as old as the app
+# supports, and lose one they download in the middle of a run (actions/runner-images#15374). So one compiles the tests
+# and a Mac that comes with that iOS runs them. Its older Xcode has older test libraries, so this Xcode's go along.
+IPHONE_TESTS := DerivedData/IPhoneTests.xctestproducts
+TEST_LIBRARIES = $(shell xcrun --sdk iphonesimulator --show-sdk-platform-path)/Developer
+IOS = $(shell sed -n 's/^export const OLDEST_IOS = "\(.*\)";$$/\1/p' scripts/simulators.mts)
+build-iphone-tests: api-client
+	$(XCODEBUILD) -scheme "$(APP_SCHEME)" -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+		$(BUILD_FLAGS) -testProductsPath $(IPHONE_TESTS) build-for-testing
+	cp -R "$(TEST_LIBRARIES)"/Library/*Frameworks/*.framework "$(TEST_LIBRARIES)"/usr/lib/*.dylib \
+		$(IPHONE_TESTS)/Binaries/0/Debug-iphonesimulator
+
+run-iphone-tests: ONLY_TESTING ?= $(IPHONE_SUITE)
+run-iphone-tests:
+	xcodebuild test-without-building -testProductsPath $(IPHONE_TESTS) \
+		-destination "platform=iOS Simulator,name=iPhone 17,OS=$(IOS)" $(UNIT_TEST_LIMITS) \
+		-parallel-testing-enabled NO $(ONLY_THESE) $(XCODEBUILD_ARGUMENTS)
 
 SWIFT_FORMAT := xcrun swift-format
 

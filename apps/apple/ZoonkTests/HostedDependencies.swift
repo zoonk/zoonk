@@ -8,15 +8,32 @@ import XCTest
 
 extension AppDependencies {
   /// The app's dependencies for a screen a test hosts whole: signed in, with `transport` answering
-  /// the API, by default as if offline.
+  /// the API, by default as if offline, and one gray picture for every address.
   @MainActor
   static func hosted(
     transport: any ClientTransport = OfflineTransport(),
+    account: CurrentAccount? = .planTestAccount,
     learnerSummaryAPI: (any LearnerSummaryAPIClient)? = nil
   ) -> AppDependencies {
     AppDependencies(
-      clients: .test(transport), session: .preview(account: .planTestAccount),
-      imageLoader: .live(), subscriptionStore: .live(), learnerSummaryAPI: learnerSummaryAPI)
+      clients: .test(transport), session: .preview(account: account),
+      imageLoader: .gray, subscriptionStore: .live(), learnerSummaryAPI: learnerSummaryAPI)
+  }
+}
+
+extension ImageLoader {
+  /// One small picture for every address.
+  static var gray: ImageLoader {
+    let picture = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).pngData {
+      UIColor.gray.setFill()
+      $0.fill($0.format.bounds)
+    }
+
+    return ImageLoader(apiBaseURL: URL(string: "https://api.zoonk.test")!) { request in
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+      return (picture, response)
+    }
   }
 }
 
