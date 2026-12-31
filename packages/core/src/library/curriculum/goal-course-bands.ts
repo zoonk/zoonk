@@ -1,5 +1,4 @@
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
-import { withoutWrittenPractice } from "../../plans/path/graph-areas";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
@@ -79,12 +78,12 @@ export function groupGoalCourseBands({
   levels: Readonly<Record<string, CourseLevel>>;
   nearSkillIds?: ReadonlySet<string>;
 }): GoalCourseNeed[] {
-  const marked = graph.skills.map((skill) => ({
-    ...skill,
-    asked: nearSkillIds.has(idsByKey[skill.key] ?? ""),
-  }));
+  const taught = graph.skills.filter(
+    (skill) =>
+      goal.kind !== "exam" || !skill.outcome || nearSkillIds.has(idsByKey[skill.key] ?? ""),
+  );
 
-  const saved = withoutWrittenPractice({ goal, graph: { skills: marked } }).skills.map((skill) => ({
+  const saved = taught.map((skill) => ({
     ...skill,
     level: levels[idsByKey[skill.key] ?? ""] ?? skill.level,
   }));

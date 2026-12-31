@@ -4,8 +4,9 @@ import { findActiveSubscription } from "../../auth/subscription";
 import { getExamPrepAccess } from "../../entitlements/limits";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
-import { getSkillArea, isPracticedByWriting } from "../../plans/path/graph-areas";
+import { getSkillArea } from "../../plans/path/graph-areas";
 import { type PlanGraph } from "../../plans/path/plan-state";
+import { listWrittenPractice } from "../../plans/path/written-practice";
 import { type PreparationTestKind } from "../preparation-math";
 import { type PlanReader, loadMeasuredSkills } from "./load-measured-skills";
 import { loadSkillImportance } from "./skill-importance";
@@ -13,12 +14,11 @@ import { loadSkillImportance } from "./skill-importance";
 type TestGoal = Pick<Goal, "kind">;
 
 /** One the learner also asked for lessons on is still measured with the rest of its test, by writing. */
-function listWrittenTestSkills(graph: PlanGraph): PlanGraph["skills"] {
-  const areas = new Set(
-    graph.skills.filter((skill) => isPracticedByWriting(skill)).map((skill) => getSkillArea(skill)),
-  );
-
-  return graph.skills.filter((skill) => skill.outcome && areas.has(getSkillArea(skill)));
+function listWrittenTestSkills(
+  plan: Parameters<typeof listWrittenPractice>[0],
+): PlanGraph["skills"] {
+  const areas = new Set([...listWrittenPractice(plan)].map((skill) => getSkillArea(skill)));
+  return plan.graph.skills.filter((skill) => skill.outcome && areas.has(getSkillArea(skill)));
 }
 
 async function loadGoalTestKind({
@@ -114,8 +114,10 @@ export async function loadPreparationFacts({
   });
 
   const writtenIds = new Set(
-    measuredGoal?.kind === "exam"
-      ? listWrittenTestSkills(graph).map((skill) => survivorOf(skill.skillId))
+    measuredGoal
+      ? listWrittenTestSkills({ goal: measuredGoal, graph, settings: picks }).map((skill) =>
+          survivorOf(skill.skillId),
+        )
       : [],
   );
 

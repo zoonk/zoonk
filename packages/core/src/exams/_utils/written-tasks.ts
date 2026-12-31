@@ -79,19 +79,29 @@ function listUnlistedTests({
 }
 
 /**
- * The subjects a written paper belongs to: those it names, by their own name or their part's. When
- * questions share the paper (ENEM's first day), or it names none, it's the one that says it's a
- * written test.
+ * The subjects a written test belongs to: the one with its own name, which tells apart two written
+ * on one paper, and else those its paper names, by their name or their part's. When questions share
+ * the paper (ENEM's first day), or it names none, it's the one that says it's a written test.
  */
-function listPaperSubjects({
+function listTestSubjects({
   isOnly,
   paper,
+  section,
   structure,
 }: {
   isOnly: boolean;
   paper: string;
+  section: string;
   structure: ExamStructure;
 }): Subject[] {
+  const own = structure.subjects.filter(
+    ({ name }) => normalizeString(name) === normalizeString(section),
+  );
+
+  if (own.length > 0) {
+    return own;
+  }
+
   const named = structure.subjects.filter((subject) => subjectNamesSection(subject, paper));
 
   if (named.length > 0 && !namesObjectiveSitting({ part: paper, structure })) {
@@ -128,13 +138,31 @@ export function getWrittenSections({
       const owners =
         provisional && isOnly
           ? listUnlistedTests({ names: [paper, section, ...essayPapers], structure })
-          : listPaperSubjects({ isOnly, paper, structure });
+          : listTestSubjects({ isOnly, paper, section, structure });
 
       return owners.some(({ name }) => name === subject.name);
     })
     .map(({ section }) => section);
 
   return [...new Set(sections)];
+}
+
+/**
+ * A plan can name its written test in words its notice doesn't use. When it's the only test without a
+ * paper and one paper has no test, that paper is its own.
+ */
+export function findLastPaper({
+  papers,
+  taken,
+  unpaired,
+}: {
+  papers: readonly string[];
+  taken: readonly string[];
+  /** How many tests have no paper. */
+  unpaired: number;
+}): string | null {
+  const left = papers.filter((paper) => !taken.includes(paper));
+  return unpaired === 1 && left.length === 1 ? (left[0] ?? null) : null;
 }
 
 export function getWrittenTasks({

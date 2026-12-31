@@ -1,9 +1,10 @@
 import "server-only";
 import { type Goal, type TransactionClient, sql } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { addDays } from "../../plans/path/plan-date";
 import { longTaskSchema } from "../../sessions/block-identity";
 import { type TurnState } from "./dated-mocks";
-import { type LongTaskRecord } from "./due-long-task";
+import { DAYS_BETWEEN_ESSAYS, type LongTaskRecord } from "./due-long-task";
 
 async function loadPlanRecords({
   client,
@@ -24,18 +25,25 @@ async function loadPlanRecords({
   });
 }
 
-/** The last answer they wrote anywhere, a mock's too, so the plan doesn't ask for one right after it. */
+/** An answer they handed in lately, a mock's too, so the plan doesn't ask for one right after it. */
 async function loadLastWriting({
   client,
+  today,
   userId,
 }: {
   client: TransactionClient;
+  today: Date;
   userId: string;
 }): Promise<LongTaskRecord[]> {
-  const last = await client.query.writingAdmissions.findFirst({
+  const last = await client.query.attempts.findFirst({
     columns: { localDate: true },
-    orderBy: { localDate: "desc" },
-    where: { userId },
+    orderBy: { answeredAt: "desc" },
+    where: {
+      RAW: (row) => sql`jsonb_typeof(${row.answer} -> 'writing') = 'object'`,
+      // A day more than the gap, since `today` is a label and their day can start before it.
+      answeredAt: { gt: addDays(today, -DAYS_BETWEEN_ESSAYS - 1) },
+      userId,
+    },
   });
 
   return last ? [{ kind: "essay", lessons: 0, localDate: last.localDate }] : [];
@@ -68,6 +76,7 @@ export async function loadLongTaskRecords({
   client,
   goal,
   timeZone,
+  today,
   turns,
 }: {
   /** The plan asks for written answers on its own now, so the learner's last one counts too. */
@@ -75,11 +84,12 @@ export async function loadLongTaskRecords({
   client: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
   timeZone: string;
+  today: Date;
   turns: readonly TurnState[];
 }): Promise<LongTaskRecord[]> {
   const [planned, lastWriting] = await Promise.all([
     loadPlanRecords({ client, goalId: goal.id }),
-    asksForWriting ? loadLastWriting({ client, userId: goal.userId }) : [],
+    asksForWriting ? loadLastWriting({ client, today, userId: goal.userId }) : [],
   ]);
 
   return [...planned, ...lastWriting, ...toTurnRecords({ timeZone, turns })];

@@ -1,7 +1,7 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import "server-only";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
-import { getWrittenSections } from "../../exams/_utils/written-tasks";
+import { findLastPaper, getWrittenSections } from "../../exams/_utils/written-tasks";
 import { type ExamPicks, NO_EXAM_PICKS, toChosenStructure } from "../../exams/choices/exam-choices";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { type ExamStructure, topicFrequencySchema } from "../../library/exams/blueprint-contract";
@@ -14,7 +14,8 @@ import {
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { type ExamDomains, readExamDomains } from "../path/exam-domain-size";
 import { getWrittenTestAreas } from "../path/graph-areas";
-import { type PlanGraph } from "../path/plan-state";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
+import { withoutWrittenPractice } from "../path/written-practice";
 import {
   type ExamSubjectShare,
   getAreaShares,
@@ -22,6 +23,8 @@ import {
   getLessonShares,
   getScoredAreas,
 } from "./exam-subject-shares";
+
+type PlanPicks = ExamPicks & Partial<Pick<PlanSettings, "skippedAreas">>;
 
 type ExamFacts = {
   /** By each notice subject's name, the plan's areas that teach it. */
@@ -64,15 +67,27 @@ function listWrittenTests({
   structure: ExamStructure;
 }): ExamFacts["writtenTests"] {
   const tasks = listWrittenTasks({ structure });
+  const papers = [...new Set(tasks.map(({ section }) => section))];
+
+  const papersOf = new Map(
+    structure.subjects.map((subject) => [subject.name, getWrittenSections({ structure, subject })]),
+  );
+
+  const tests = [...getWrittenTestAreas(graph)].map((area) => {
+    const subject = structure.subjects.find(({ name }) => areasBySubject.get(name)?.includes(area));
+    return { area, own: (subject && papersOf.get(subject.name)) ?? [area] };
+  });
+
+  const last = findLastPaper({
+    papers,
+    taken: [...papersOf.values(), ...tests.map(({ own }) => own)].flat(),
+    unpaired: tests.filter(({ own }) => !own.some((paper) => papers.includes(paper))).length,
+  });
 
   return new Map(
-    [...getWrittenTestAreas(graph)].map((area) => {
-      const subject = structure.subjects.find(({ name }) =>
-        areasBySubject.get(name)?.includes(area),
-      );
-
-      const sections = subject ? getWrittenSections({ structure, subject }) : [area];
-      return [area, tasks.filter(({ section }) => sections.includes(section))];
+    tests.map(({ area, own }) => {
+      const found = own.some((paper) => papers.includes(paper)) ? own : [last];
+      return [area, tasks.filter(({ section }) => found.includes(section))];
     }),
   );
 }
@@ -84,9 +99,9 @@ async function loadNoticeFacts({
   picks,
 }: {
   blueprint?: NoticeBlueprint | null;
-  goal: Pick<Goal, "examBlueprintId" | "language">;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   graph: PlanGraph;
-  picks: ExamPicks;
+  picks: PlanPicks;
 }): Promise<ExamFacts> {
   const blueprint = known === undefined ? await loadLearnerBlueprint(goal) : known;
 
@@ -106,7 +121,16 @@ async function loadNoticeFacts({
     ...readExamDomains(parsed, areasBySubject),
     ...(scoredAreas && { scoredAreas }),
     examSubjects: parsed ? getExamSubjectShares({ graph, structure: parsed }) : null,
-    lessonShares: parsed ? getLessonShares({ graph, structure: parsed }) : null,
+    lessonShares: parsed
+      ? getLessonShares({
+          structure: parsed,
+          taught: withoutWrittenPractice({
+            goal,
+            graph,
+            settings: { skippedAreas: picks.skippedAreas ?? [] },
+          }),
+        })
+      : null,
     topicLevels: topicLevels.flatMap((level) =>
       (areasBySubject.get(level.subject) ?? []).map((area) => ({ ...level, subject: area })),
     ),
@@ -124,7 +148,7 @@ export function loadExamFacts({
   blueprint?: NoticeBlueprint | null;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   graph: PlanGraph;
-  picks?: ExamPicks;
+  picks?: PlanPicks;
 }): Promise<ExamFacts> | ExamFacts {
   if (goal.kind === "exam") {
     return loadNoticeFacts({ blueprint, goal, graph, picks });

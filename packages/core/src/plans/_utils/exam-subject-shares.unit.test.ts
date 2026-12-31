@@ -228,16 +228,12 @@ function withWriting(tasks: ReturnType<typeof task>[]) {
 }
 
 describe(getLessonShares, () => {
-  const plan = graphOf(["Law", "Auditing", "Prova discursiva"]);
-
-  const graph: PlanGraph = {
-    skills: plan.skills.map((skill) => ({ ...skill, outcome: skill.area === "Prova discursiva" })),
-  };
+  const taught = graphOf(["Law", "Auditing"]);
 
   it("gives what a written test asks about part of its points, by what each question is worth", () => {
     const shares = getLessonShares({
-      graph,
       structure: withWriting([task(30, ["Law"]), task(70, ["Auditing"])]),
+      taught,
     });
 
     expect([...(shares ?? [])].map(([area, share]) => [area, share.toFixed(2)])).toStrictEqual([
@@ -247,7 +243,7 @@ describe(getLessonShares, () => {
   });
 
   it("gives none of them to a subject when the test asks for a text on any theme", () => {
-    const shares = getLessonShares({ graph, structure: withWriting([task(100)]) });
+    const shares = getLessonShares({ structure: withWriting([task(100)]), taught });
 
     expect(shares).toStrictEqual(
       new Map([

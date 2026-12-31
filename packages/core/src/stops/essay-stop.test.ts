@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -157,6 +159,20 @@ describe("an essay between two blocks", () => {
     await expect(skippedStop({ goalId: goal.id, stopKey: ESSAY_KEY })).resolves.toMatchObject({
       next: { block: { kind: "lessons" }, nextKey: nextLessonKey },
     });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
+  });
+
+  it("comes a week after the last answer they handed in, whatever they only opened since", async () => {
+    const { goal, nextLessonKey, user } = await essayGoalFixture();
+
+    await db
+      .insert(tables.writingAdmissions)
+      .values({ extra: false, id: randomUUID(), localDate: PATH_TODAY, userId: user.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: ESSAY_KEY });
+
+    await attemptFixture({ answer: { writing: {} }, answeredAt: PATH_NOW, userId: user.id });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
   });

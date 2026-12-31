@@ -2,7 +2,6 @@ import "server-only";
 import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadPlanStart } from "../../language/aims/course-start";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { loadLanguageStart } from "../../language/levels/current-language-level";
@@ -128,7 +127,7 @@ export async function loadPlannerInputs({
   userId,
 }: {
   difficultyBias: DifficultyBias;
-  examPicks?: ExamPicks;
+  examPicks?: Parameters<typeof loadExamFacts>[0]["picks"];
   goal: Parameters<typeof findStartLessonId>[0] & Pick<Goal, "examBlueprintId">;
   graph: PlanGraph;
   languageFocus: LanguageFocus;

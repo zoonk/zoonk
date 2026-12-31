@@ -63,8 +63,8 @@ export function placeGraphSkill({
 }
 
 /**
- * Lessons teach every subject but a written test, so an outcome mark on all of a subject's skills is
- * a mistake that would leave a plan nothing on it.
+ * A subject asked in questions has lessons, so an outcome mark on all of its skills is a mistake that
+ * would leave a plan nothing on it.
  */
 export function keepSubjectsTaught({
   outline,
@@ -77,7 +77,7 @@ export function keepSubjectsTaught({
 
   const untaught = new Set(
     (outline?.subjects ?? [])
-      .filter((subject) => subject.topics.length > 0 && !isWrittenTestSubject(subject))
+      .filter((subject) => subject.questions && !isWrittenTestSubject(subject))
       .map((subject) => subject.name)
       .filter((name) => !taught.has(name)),
   );

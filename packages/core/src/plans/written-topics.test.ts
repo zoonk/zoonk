@@ -8,6 +8,7 @@ import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanAtToken } from "./_utils/plan-token";
+import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
 import { commitPath } from "./path/commit-path";
@@ -147,19 +148,33 @@ describe("the topics an exam asks for in writing", () => {
     await expect(lessonsOn("Discursiva")).resolves.toHaveLength(6);
   });
 
-  it("have lessons in a plan on the written test alone, which asks for answers all along", async () => {
-    const { goal, graph, lessonsOn, plan } = await setup();
+  it("have lessons, and answers all along, only while the learner studies nothing else", async () => {
+    const { goal, graph, lessonsOn } = await setup();
+    const others = { areas: ["Português", "Direito"] };
 
-    await createGoalPath({
+    await createGoalPath({ goalId: goal.id, graph });
+
+    await changeGoalPath({
       goalId: goal.id,
-      graph: { ...graph, skills: graph.skills.filter((skill) => skill.outcome) },
+      input: { operations: [{ ...others, kind: "skipAreas" }] },
     });
 
     await expect(lessonsOn("Discursiva")).resolves.toHaveLength(6);
 
-    await expect(
-      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
-    ).resolves.toMatchObject({ settings: { writtenCadence: "weekly" } });
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+      plan: { writtenPractice: { cadence: "weekly" } },
+    });
+
+    await changeGoalPath({
+      goalId: goal.id,
+      input: { operations: [{ ...others, kind: "restoreAreas" }] },
+    });
+
+    await expect(lessonsOn("Discursiva")).resolves.toHaveLength(0);
+
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+      plan: { writtenPractice: { cadence: "finalWeeks" } },
+    });
   });
 
   it("bring back lessons a notice change moved into them, after every lesson was finished", async () => {

@@ -1,12 +1,12 @@
 import "server-only";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
-import { withoutWrittenPractice } from "../path/graph-areas";
 import { keepWithinAim, sizeLanguageGraph } from "../path/language-size";
 import { listCoursePlaces, splitAtStart } from "../path/passed-lessons";
 import { type PlanGraph, type PlanState } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { getSettledSkillIds } from "../path/settled-skills";
 import { getSpareLessons, keepTopicLessons } from "../path/topic-lessons";
+import { withoutWrittenPractice } from "../path/written-practice";
 import { keepPastBasicsBands } from "./level-bands";
 import { type PathContext } from "./plan-context";
 import { type loadPlannerInputs } from "./planner-inputs";
@@ -161,7 +161,12 @@ export function shapePlannerInputs<
     state,
   });
 
-  const planned = withoutWrittenPractice({ goal: context.goal, graph: sizedPlan });
+  const planned = withoutWrittenPractice({
+    goal: context.goal,
+    graph: sizedPlan,
+    settings: state.settings,
+  });
+
   const { ahead, passed } = (hasLater && sides) || { ahead: credited, passed: [] };
 
   const lessons = keepPastBasicsBands({

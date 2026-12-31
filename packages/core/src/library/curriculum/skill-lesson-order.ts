@@ -5,10 +5,10 @@ import { type GoalKind, type PlanItem, db, matching, tables } from "@zoonk/db";
 import { hashKeyed } from "../../plans/_utils/plan-inputs-key";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { getSkillCourses } from "../../plans/_utils/skill-courses";
-import { withoutWrittenPractice } from "../../plans/path/graph-areas";
-import { parsePlanGraph } from "../../plans/path/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { listTopicsToOrder } from "../../plans/path/topic-lessons";
+import { withoutWrittenPractice } from "../../plans/path/written-practice";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { LIBRARY_BANK } from "../items/question-bank";
 import { EVERYONE } from "../private-to";
@@ -19,7 +19,12 @@ import { EVERYONE } from "../private-to";
  */
 const TOPICS_AHEAD = 8;
 
-type OrderedPlan = { goal: { kind: GoalKind }; graph: unknown; items: Pick<PlanItem, "skillId">[] };
+type OrderedPlan = {
+  goal: { kind: GoalKind };
+  graph: unknown;
+  items: Pick<PlanItem, "skillId">[];
+  settings: unknown;
+};
 
 /** The Library's lessons for each skill: what every learner can be given. */
 function loadPublicLessons(
@@ -38,7 +43,7 @@ function getLessonSetKey(lessons: readonly PlannerLesson[]): string {
 }
 
 /** The topics an exam's path comes to next, each opened with only its first lessons. */
-function listOpeningTopics({ goal, items }: Omit<OrderedPlan, "graph">): Set<string> {
+function listOpeningTopics({ goal, items }: Pick<OrderedPlan, "goal" | "items">): Set<string> {
   const topics = goal.kind === "exam" ? items.flatMap(({ skillId }) => skillId ?? []) : [];
   return new Set([...new Set(topics)].slice(0, TOPICS_AHEAD));
 }
@@ -51,7 +56,11 @@ async function listUnorderedSkills({
   only: ReadonlySet<string> | null;
   plan: OrderedPlan;
 }): Promise<string[]> {
-  const graph = withoutWrittenPractice({ goal: plan.goal, graph: parsePlanGraph(plan.graph) });
+  const graph = withoutWrittenPractice({
+    goal: plan.goal,
+    graph: parsePlanGraph(plan.graph),
+    settings: parsePlanSettings(plan.settings),
+  });
 
   // The whole plan's lessons, since the topics that share a chapter divide its lessons between them.
   const lessons = await loadPublicLessons({
@@ -96,7 +105,7 @@ export async function listSkillsToOrder({
   skillIds?: readonly string[];
 }): Promise<string[]> {
   const plans = await db.query.plans.findMany({
-    columns: { graph: true },
+    columns: { graph: true, settings: true },
     where: { goal: { kind: { ne: "language" } }, goalId: { in: [...goalIds] } },
     with: {
       goal: { columns: { kind: true } },

@@ -78,4 +78,26 @@ describe(getWrittenSections, () => {
       ),
     ).toStrictEqual([subjects.at(-1)?.name]);
   });
+
+  it("tells apart two written tests on one day by their own names", () => {
+    const day = { day: 1, minutes: 300, name: "1º dia", questions: null };
+    const tasks = [{ count: 1, description: "Up to 30 lines." }];
+
+    const structure = blueprintStructure({
+      mock: {
+        sections: [
+          { ...day, kind: "objective" },
+          { ...day, kind: "written", ownName: "Redação", tasks },
+          { ...day, kind: "written", ownName: "Peça técnica", tasks },
+        ],
+      },
+      subjects: ["Linguagens", "Redação", "Peça técnica"].map((name, index) =>
+        subject(name, { group: day.name, questions: index === 0 ? 45 : null }),
+      ),
+    });
+
+    expect(
+      structure.subjects.map((own) => getWrittenSections({ structure, subject: own })),
+    ).toStrictEqual([[], ["Redação"], ["Peça técnica"]]);
+  });
 });

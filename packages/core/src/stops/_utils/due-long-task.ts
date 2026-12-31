@@ -16,7 +16,7 @@ export const LESSONS_BETWEEN_ESSAYS: Record<Exclude<WrittenCadence, "finalWeeks"
   weekly: 15,
 };
 
-const DAYS_BETWEEN_ESSAYS = 7;
+export const DAYS_BETWEEN_ESSAYS = 7;
 
 /**
  * When a plan starts asking for written answers: the exam's last 30 days, or the second half of a

@@ -15,10 +15,16 @@ import {
 } from "../../../library/exams/words/learner-exam";
 import { readPlanItemFacts } from "../../../plans/_utils/plan-item-facts";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
-import { getSkillArea, withoutWrittenPractice } from "../../../plans/path/graph-areas";
+import { getSkillArea } from "../../../plans/path/graph-areas";
 import { type PathItem } from "../../../plans/path/path-item";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
-import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
+import {
+  type PlanGraph,
+  type PlanSettings,
+  parsePlanGraph,
+  parsePlanSettings,
+} from "../../../plans/path/plan-state";
+import { listWrittenPractice } from "../../../plans/path/written-practice";
 import { loadAreaCourses, loadChapterTitles, withSkills } from "./syllabus-content";
 import { type SyllabusInput, type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 import { getPastBasicsSkillIds, withTestedOutSkills } from "./syllabus-known-skills";
@@ -59,11 +65,13 @@ function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem 
 function toSkills({
   goal,
   graph,
+  settings = { skippedAreas: [] },
 }: {
   goal: Pick<Goal, "kind">;
   graph: PlanGraph;
+  settings?: Pick<PlanSettings, "skippedAreas">;
 }): SyllabusSkill[] {
-  const taught = new Set(withoutWrittenPractice({ goal, graph }).skills);
+  const written = listWrittenPractice({ goal, graph, settings });
 
   return graph.skills.map((skill) => ({
     area: getSkillArea(skill),
@@ -71,7 +79,7 @@ function toSkills({
     name: skill.name,
     skillId: skill.skillId,
     topics: skill.topics ?? [],
-    ...(!taught.has(skill) && { written: true }),
+    ...(written.has(skill) && { written: true }),
   }));
 }
 
@@ -127,13 +135,17 @@ async function readSyllabusPlan(
 export async function loadSyllabusMembership(goal: Pick<Goal, "id" | "kind">) {
   const plan = await readSyllabusPlan(goal);
 
-  return (
-    plan && {
-      items: plan.items,
-      skills: toSkills({ goal, graph: parsePlanGraph(plan.graph) }),
-      skippedAreas: parsePlanSettings(plan.settings).skippedAreas,
-    }
-  );
+  if (!plan) {
+    return null;
+  }
+
+  const settings = parsePlanSettings(plan.settings);
+
+  return {
+    items: plan.items,
+    skills: toSkills({ goal, graph: parsePlanGraph(plan.graph), settings }),
+    skippedAreas: settings.skippedAreas,
+  };
 }
 
 /** Returns null without a plan; GET callers should share their already-read blueprint and saved plan. */
@@ -212,7 +224,7 @@ export async function loadSyllabusInput(
     knownSkillIds: listKnownSkills({ events: claimEvents, passedOver }),
     notice,
     pastBasicsSkillIds,
-    skills: toSkills({ goal, graph }),
+    skills: toSkills({ goal, graph, settings }),
     skippedAreas: settings.skippedAreas,
     skippedBaseIds,
     writtenPractice,

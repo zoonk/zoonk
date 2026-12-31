@@ -19,6 +19,7 @@ import { getWrittenTestAreas } from "../path/graph-areas";
 import { toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
+import { getWrittenCadence } from "../path/written-practice";
 import { type WrittenPractice } from "../written-practice-contract";
 import { writtenHistory } from "./written-history";
 import { getWrittenPartShare } from "./written-part-share";
@@ -46,7 +47,7 @@ export function getWrittenPracticeView({
   const writingFrom = getWritingStart(goal);
 
   return {
-    cadence: settings.writtenCadence,
+    cadence: getWrittenCadence({ graph, settings }),
     finalWeeksFrom: writingFrom && toIsoDate(writingFrom),
     lessonsBetween: LESSONS_BETWEEN_ESSAYS,
     parts,

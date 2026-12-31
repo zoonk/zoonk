@@ -210,7 +210,8 @@ const planSettingsSchema = z.object({
    * the settings, and so the inputs key, they were saved with.
    */
   stopsAtAim: z.boolean().optional(),
-  writtenCadence: z.enum(WRITTEN_CADENCES).default("finalWeeks"),
+  /** When the plan asks for written answers, once the learner chose it (`getWrittenCadence`). */
+  writtenCadenceChoice: z.enum(WRITTEN_CADENCES).optional(),
   writtenSkillIds: z.array(z.string()).optional(),
 });
 

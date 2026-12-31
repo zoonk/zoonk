@@ -5,7 +5,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listSubjectPlaces } from "../../library/exams/subject-places";
 import { listPlanShares } from "../../library/exams/subject-shares";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
-import { getSkillArea, withoutWrittenPractice } from "../path/graph-areas";
+import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph } from "../path/plan-state";
 
 const MIN_STATED_SHARE = 1 / 2;
@@ -93,14 +93,14 @@ function listWrittenShares({
  * test has none, a part of what the ones that ask about it count for.
  */
 export function getLessonShares({
-  graph: full,
   structure,
+  taught,
 }: {
-  graph: PlanGraph;
   structure: ExamStructure;
+  /** The plan's topics that have lessons. */
+  taught: PlanGraph;
 }): Map<string, number> | null {
-  const graph = withoutWrittenPractice({ goal: { kind: "exam" }, graph: full });
-  const shares = getAreaShares({ graph, structure });
+  const shares = getAreaShares({ graph: taught, structure });
 
   if (!shares) {
     return null;

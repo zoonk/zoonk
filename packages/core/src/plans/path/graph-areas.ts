@@ -1,4 +1,3 @@
-import { type GoalKind } from "@zoonk/db";
 import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "./plan-state";
 
 export function getSkillArea(skill: Pick<PlanGraphSkill, "area">): string {
@@ -15,29 +14,6 @@ export function getAreasOf({
   return new Set(
     graph.skills.filter((skill) => skillIds.has(skill.skillId)).map((skill) => getSkillArea(skill)),
   );
-}
-
-type GraphTopic = { asked?: boolean; outcome?: boolean };
-
-/**
- * An exam's outcome topics are its written test's: the learner writes answers and gets them
- * corrected, and no lesson teaches how to unless they ask for it.
- */
-export function isPracticedByWriting({ asked, outcome }: GraphTopic): boolean {
-  return outcome === true && !asked;
-}
-
-/** The topics lessons teach. */
-export function withoutWrittenPractice<Graph extends { skills: GraphTopic[] }>({
-  goal,
-  graph,
-}: {
-  goal: { kind: GoalKind };
-  graph: Graph;
-}): Graph {
-  return goal.kind === "exam" && graph.skills.some((skill) => isPracticedByWriting(skill))
-    ? { ...graph, skills: graph.skills.filter((skill) => !isPracticedByWriting(skill)) }
-    : graph;
 }
 
 export function getWrittenTestAreas(graph: PlanGraph): Set<string> {

@@ -381,7 +381,7 @@ describe(normalizeSkillGraph, () => {
     ]);
   });
 
-  it("marks only the notice's written test as practiced by writing, never a subject named after it", () => {
+  it("marks the notice's written test as practiced by writing, never a subject that has lessons", () => {
     const written = { group: "Prova discursiva (P3)", questions: null, weight: null };
 
     const outline = {
@@ -396,7 +396,14 @@ describe(normalizeSkillGraph, () => {
         },
         { ...written, name: "Prova Discursiva", topics: ["Questões", "Peça técnica"] },
         { ...written, name: "Estudo de caso", topics: ["Um estudo de caso em 30 linhas"] },
-        { ...written, name: "Direito Penal", topics: ["1 Crimes", "2 Penas"] },
+        { ...written, group: null, name: "Writing", topics: ["Task 1", "Task 2"] },
+        {
+          ...written,
+          group: "Conhecimentos específicos (P2)",
+          name: "Registro e Redação",
+          questions: 90,
+          topics: ["1 Registro", "2 Revisão"],
+        },
       ],
       topicFrequency: [],
     };
@@ -406,9 +413,11 @@ describe(normalizeSkillGraph, () => {
         rawSkill({ area: "Redação Oficial", key: "letters", topics: ["S1.1"] }),
         rawSkill({ area: "Prova Discursiva", key: "piece", topics: ["S2.2"] }),
         rawSkill({ area: "Estudo de caso", key: "case", topics: ["S3.1"] }),
+        rawSkill({ area: "Writing", key: "report", outcome: true, topics: ["S4.1"] }),
+        rawSkill({ area: "Writing", key: "opinion", outcome: true, topics: ["S4.2"] }),
         // Marked by mistake: with no lessons on them, the plan would teach nothing of its subject.
-        rawSkill({ area: "Direito Penal", key: "crimes", outcome: true, topics: ["S4.1"] }),
-        rawSkill({ area: "Direito Penal", key: "penalties", outcome: true, topics: ["S4.2"] }),
+        rawSkill({ area: "Registro e Redação", key: "record", outcome: true, topics: ["S5.1"] }),
+        rawSkill({ area: "Registro e Redação", key: "revise", outcome: true, topics: ["S5.2"] }),
       ]),
       outline,
     );
@@ -417,8 +426,10 @@ describe(normalizeSkillGraph, () => {
       ["letters", false],
       ["piece", true],
       ["case", true],
-      ["crimes", false],
-      ["penalties", false],
+      ["report", true],
+      ["opinion", true],
+      ["record", false],
+      ["revise", false],
     ]);
   });
 

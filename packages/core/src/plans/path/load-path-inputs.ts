@@ -18,7 +18,6 @@ import { shapePlannerInputs } from "../_utils/replan-input";
 import { loadTopicEvidence } from "../_utils/untaught-answers";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
-import { teachOnlyWriting } from "../path/only-writing";
 import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
 import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
@@ -115,7 +114,7 @@ export async function loadPathInputs({
   now,
   quickLessonStandIns = false,
   relearnSkillIds,
-  state: planned,
+  state,
   wording,
 }: {
   client?: TransactionClient;
@@ -135,14 +134,11 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved: graph }, startedItems, quickLessons] = await Promise.all([
-    known ?? loadExtraPlanGraph({ context, state: planned, wording }),
+  const [{ resolved }, startedItems, quickLessons] = await Promise.all([
+    known ?? loadExtraPlanGraph({ context, state, wording }),
     loadStartedItems(client, goal.id),
-    loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state: planned }),
+    loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
-
-  const state = teachOnlyWriting({ goal, state: { ...planned, graph } });
-  const resolved = state.graph;
 
   const details = getLanguageDetails({ goal, state }) ?? goal.details;
   const languageFocus = state.goal.languageFocus ?? "balanced";

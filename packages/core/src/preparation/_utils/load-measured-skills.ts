@@ -100,5 +100,5 @@ export async function loadMeasuredSkills({
     }
   }
 
-  return { graph, picks: { examChoices, examSubjects }, plan, skills, survivorOf };
+  return { graph, picks: { examChoices, examSubjects, skippedAreas }, plan, skills, survivorOf };
 }

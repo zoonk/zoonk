@@ -24,6 +24,7 @@ import {
   parsePlanSettings,
 } from "../../plans/path/plan-state";
 import { leaveOutCalls } from "../../plans/path/unit-calls";
+import { getWrittenCadence } from "../../plans/path/written-practice";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
 import { type LongTaskRecord, getDueLongTask, getWritingStart } from "./due-long-task";
@@ -160,7 +161,7 @@ async function loadLongTaskFacts({
 
   const facts = {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: settings.writtenCadence,
+    essayCadence: getWrittenCadence({ graph, settings }),
     heldForTurn: isHeldForTurn(turns),
     mockCadence: settings.mocks.cadence,
     mocksAllowed: subscribed,
@@ -169,6 +170,7 @@ async function loadLongTaskFacts({
       client,
       goal,
       timeZone,
+      today,
       turns,
     }),
     today,

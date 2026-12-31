@@ -1,8 +1,9 @@
 import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
-import { getSkillArea, withoutWrittenPractice } from "../path/graph-areas";
+import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { isReviewOff } from "../path/study-choices";
+import { withoutWrittenPractice } from "../path/written-practice";
 import { type PlanView } from "../plan-view-contract";
 import { listPlanAreaNames } from "./plan-area-order";
 import { type PlanReadContext } from "./plan-read-projection";
@@ -18,7 +19,7 @@ export function buildAreas({
   partAreas: ReadonlyMap<string, string>;
   settings: PlanSettings;
 }): PlanView["areas"] {
-  const taught = withoutWrittenPractice({ goal, graph });
+  const taught = withoutWrittenPractice({ goal, graph, settings });
   const names = taught.skills.map((skill) => getSkillArea(skill));
 
   const colorFor = goal.kind === "exam" ? getExamAreaColor({ graph }) : null;

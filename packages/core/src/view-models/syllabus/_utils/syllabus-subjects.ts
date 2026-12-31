@@ -6,6 +6,7 @@ import {
 } from "../../../exams/_utils/match-areas";
 import { namesMatch } from "../../../exams/_utils/name-match";
 import { subjectLabels } from "../../../exams/_utils/subject-labels";
+import { findLastPaper } from "../../../exams/_utils/written-tasks";
 import { orderByQuestions } from "../../../library/exams/subject-questions";
 import { type TopicFrequencySource } from "../../../library/exams/topic-frequency";
 import { type SyllabusSubject, type SyllabusView } from "../syllabus-contract";
@@ -60,16 +61,18 @@ export function matchWrittenParts({
       null,
   );
 
-  const [left, ...others] = parts.filter((part) => !named.includes(part));
-
   const unnamed = drafts.filter(
     ({ areas }, index) =>
       named[index] === null && areas.length > 0 && areas.every((area) => writtenAreas.has(area)),
   );
 
-  return left && others.length === 0 && unnamed.length === 1
-    ? named.map((part, index) => (drafts[index] === unnamed[0] ? left : part))
-    : named;
+  const last = findLastPaper({
+    papers: parts,
+    taken: named.filter((part) => part !== null),
+    unpaired: unnamed.length,
+  });
+
+  return named.map((part, index) => (drafts[index] === unnamed[0] ? last : part));
 }
 
 function toModule(area: string): SubjectDraft {
