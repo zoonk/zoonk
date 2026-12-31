@@ -3,6 +3,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
+import {
+  findTodaysAttendance,
+  readTodaysRolls,
+  todaysAttendanceSchema,
+} from "../attendance/todays-attendance";
 import { nameCourses } from "../classes/name-courses";
 import { nameTeachers } from "../classes/name-teachers";
 import { localizedSchema } from "../places/place-schema";
@@ -28,6 +33,8 @@ export const shownNameSchema = z
   .meta({ id: "ShownName" });
 
 const classSchema = z.object({
+  /** The attendance that's on, or was last. Null on a day without classes, and for whoever may not read it. */
+  attendance: todaysAttendanceSchema.nullable(),
   /** False at a university, where nobody writes to a family. */
   hasFamilies: z.boolean(),
   /** The school has our lessons, and all that comes with them. */
@@ -131,13 +138,16 @@ export const seeClass = defineSchoolRead({
     const isClosed = row.year.state === "closed";
 
     // None needs another, so they share a trip.
-    const [theirs, students] = await Promise.all([
+    const [theirs, students, rolls] = await Promise.all([
       readTheirAreas({ classId, db, now, personId: actor.personId, school }),
       listClassmates({
         db,
         school,
         where: inClassNow({ classId, now, timeZone: school.timeZone, year: row.year }),
       }),
+      may("see", "attendance")
+        ? readTodaysRolls({ classId, db, now, timeZone: school.timeZone })
+        : [],
     ]);
 
     const hasMarks = isToolOn({ settings: school.settings, tool: "marks" });
@@ -165,6 +175,17 @@ export const seeClass = defineSchoolRead({
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
 
     return {
+      attendance: may("see", "attendance")
+        ? findTodaysAttendance({
+            gradeKeys: row.gradeKeys,
+            isTheirs: theirs({ area: "attendance" }),
+            now,
+            rolls,
+            rules,
+            subjects: row.subjects,
+            timeZone: school.timeZone,
+          })
+        : null,
       hasFamilies: hasFamilies(school),
       hasLessons: hasLessons(school.plan),
       id: classId,
