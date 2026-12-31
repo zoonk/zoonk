@@ -1,8 +1,10 @@
 name: Apple Unit Tests
 
-# Runs the full iPhone suite on demand. Main runs the same tests on Mac after each merge, where
-# the few that need an iPhone skip themselves.
+# Runs the full iPhone suite on the oldest iOS the app supports, before a store build is uploaded
+# (apps-build.yml) and on demand. Main runs the same tests on Mac after each merge, where the few that
+# need an iPhone skip themselves.
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -32,6 +34,9 @@ jobs:
               package: "@zoonk/i18n"
           - name: Restore the Swift packages and the API client
             uses: ./.github/actions/apple-packages
+          # GitHub's Macs only come with the newest ones.
+          - name: Install the oldest iOS the app supports
+            run: make -C apps/apple oldest-ios
 
       - name: Run unit tests
         env:

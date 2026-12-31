@@ -79,8 +79,18 @@ jobs:
         working-directory: scripts/deploy
         run: bundle exec fastlane ios needed
 
+  # Before the upload, so an app that closes on the oldest iOS never gets a build to submit.
+  ios-tests:
+    needs: ios-needed
+    if: needs.ios-needed.outputs.needed == 'true'
+    permissions:
+      # Restoring main's Swift packages reads its artifacts.
+      actions: read
+      contents: read
+    uses: ./.github/workflows/apple-tests.yml
+
   ios:
-    needs: [version, ios-needed]
+    needs: [version, ios-needed, ios-tests]
     if: needs.ios-needed.outputs.needed == 'true'
     runs-on: xcode-27
     timeout-minutes: 90
@@ -190,9 +200,9 @@ jobs:
   # Mac that built it costs far more than this runner, so the wait happens here. The run passes once
   # the build can be submitted.
   ios-processed:
-    needs: [version, ios-needed, ios]
+    needs: [version, ios-needed, ios-tests, ios]
     # A build Apple already has skips the job above, and may still be processing.
-    if: ${{ !cancelled() && needs.ios-needed.result == 'success' && needs.version.result == 'success' && needs.ios.result != 'failure' }}
+    if: ${{ !cancelled() && needs.ios-needed.result == 'success' && needs.version.result == 'success' && needs.ios-tests.result != 'failure' && needs.ios.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: app-testing

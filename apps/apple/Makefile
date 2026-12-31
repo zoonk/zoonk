@@ -30,7 +30,7 @@ BUILD_FLAGS = -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNIN
 UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
 MAC_TEST_LIMITS = $(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)"
 
-.PHONY: build build-ios simulator-app store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios simulator-app oldest-ios store-app store-sources archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -43,6 +43,10 @@ build-ios: api-client
 # The app `pnpm iphone` opens, built for a simulator you install it on yourself. Prints where it is.
 simulator-app:
 	@node scripts/simulator-build.mts
+
+# Installs the simulator `make test` and `make ui-test` run on.
+oldest-ios:
+	@node scripts/install-oldest-ios.mts
 
 # The app as the stores get it, except its version and its signature. Main compiles it after each merge (apple.yml), so
 # a release only packages it.
