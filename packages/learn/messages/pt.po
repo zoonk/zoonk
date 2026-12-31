@@ -8956,14 +8956,14 @@ msgid "get ready for the SAT, speak Spanish…"
 msgstr "passar no Enem, falar inglês…"
 
 #: src/onboarding/entry/goal-entry.tsx
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "Começar um objetivo"
-
-#: src/onboarding/entry/goal-entry.tsx
 msgctxt "eMGSGz"
 msgid "Your plan starts from the plan someone shared with you."
 msgstr "Seu plano começa com base no plano que alguém compartilhou com você."
+
+#: src/onboarding/entry/goal-entry.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "Começar um objetivo"
 
 #. An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”.
 #: src/onboarding/entry/goal-examples.tsx

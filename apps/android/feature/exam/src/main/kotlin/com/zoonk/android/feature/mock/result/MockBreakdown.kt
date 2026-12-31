@@ -58,7 +58,7 @@ internal fun Breakdown(
 ) {
     if (result.areas.size <= 1) {
         ResultSection(stringResource(R.string.mock_result_by_topic)) {
-            TopicRows(result.topics, inPoints, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) }
+            Column { TopicRows(result.topics, inPoints, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) } }
         }
         return
     }

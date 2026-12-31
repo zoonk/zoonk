@@ -73,7 +73,7 @@ function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[
   };
 
   return (
-    <>
+    <div>
       <ul className="flex flex-col" id={listId} ref={listRef}>
         {(open ? sorted : sorted.slice(0, TOPICS_SHOWN)).map((topic) => (
           <li
@@ -99,7 +99,7 @@ function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[
           open={open}
         />
       )}
-    </>
+    </div>
   );
 }
 
