@@ -2,7 +2,9 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readPracticeSkill } from "../../library/items/practice-bank";
+import { listLessonPictures } from "../../library/lessons/list-lesson-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { shaped } from "../access/shaped";
@@ -36,7 +38,7 @@ const roomToAskSchema = roomViewSchema
   .omit({ askedItemIds: true, courses: true, hasLessons: true, lastItemIds: true, lessonIds: true })
   .extend({
     /** Lessons of the class to put on the board: its latest first, and then the next ones. */
-    lessons: z.array(z.object({ id: z.string(), title: z.string() })),
+    lessons: z.array(z.object({ id: z.string(), picture: lessonIconSchema, title: z.string() })),
     /** Null when no skill of the class has a question a card can answer. */
     set: z
       .object({
@@ -50,9 +52,9 @@ const roomToAskSchema = roomViewSchema
         title: z.string(),
       })
       .nullable(),
-    skills: z.array(z.object({ id: z.string(), name: z.string() })),
+    skills: z.array(z.object({ id: z.string(), name: z.string(), picture: lessonIconSchema })),
     /** With nothing to ask or show yet, the official topics it's at, each to have a lesson written about. */
-    topics: z.array(z.object({ id: z.string(), title: z.string() })),
+    topics: z.array(z.object({ id: z.string(), picture: lessonIconSchema, title: z.string() })),
   })
   .meta({ id: "RoomToAsk" });
 export type RoomToAsk = z.output<typeof roomToAskSchema>;
@@ -251,8 +253,9 @@ export async function getRoom({
         ...new Set([...(await listLessonsNow(room)), ...(await listTopicLessons(topics))]),
       ];
 
-      const [names, skills] = await Promise.all([
+      const [names, pictures, skills] = await Promise.all([
         getLessonNameRows(toIdKey(lessonIds)),
+        listLessonPictures(toIdKey(lessonIds)),
         age === null
           ? []
           : listSkillsNow({
@@ -276,7 +279,7 @@ export async function getRoom({
 
       const lessons = lessonIds.flatMap((id) => {
         const title = names.find((row) => row.id === id)?.title;
-        return title ? [{ id, title }] : [];
+        return title ? [{ id, picture: pictures.get(id) ?? null, title }] : [];
       });
 
       const isEmpty = set === null && lessons.length === 0;
@@ -288,7 +291,7 @@ export async function getRoom({
           set,
           skills,
           topics: isEmpty
-            ? topics.slice(0, MOST_TOPICS).map(({ id, title }) => ({ id, title }))
+            ? topics.slice(0, MOST_TOPICS).map(({ id, picture, title }) => ({ id, picture, title }))
             : [],
         },
         status: "ready",

@@ -1,7 +1,14 @@
 "use client";
 
 import { type PracticeView } from "@zoonk/core/view-models/practice/practice-contract";
-import { HistoryIcon, MicIcon, NetworkIcon, NotebookPenIcon, TimerIcon } from "lucide-react";
+import {
+  GraduationCapIcon,
+  HistoryIcon,
+  MicIcon,
+  NetworkIcon,
+  NotebookPenIcon,
+  TimerIcon,
+} from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useEffect } from "react";
 import { ListGroup, ListRowIconLink } from "../_components/list-group";
@@ -12,6 +19,7 @@ import { usePageNames } from "../shell/use-page-names";
 
 export type PracticeHrefs = {
   calls: string;
+  exam: string;
   lessons: string;
   /** Null for a site without them. */
   mindMaps: string | null;
@@ -34,7 +42,7 @@ export function PracticeHeader() {
 /** What there is to go back over, a row each with how much it holds. */
 export function PracticeScreen({
   hrefs,
-  practice: { calls, lessons, mindMaps, mistakes, mock },
+  practice: { calls, exam, lessons, mindMaps, mistakes, mock },
 }: {
   hrefs: PracticeHrefs;
   practice: PracticeView;
@@ -69,6 +77,9 @@ export function PracticeScreen({
             title={t("Mock exam")}
             trailing={formatDuration(mock.minutes)}
           />
+        )}
+        {exam && (
+          <ListRowIconLink href={hrefs.exam} icon={<GraduationCapIcon />} title={t("Your exam")} />
         )}
         {calls && (
           <ListRowIconLink

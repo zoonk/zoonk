@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { shownNameSchema } from "../day/see-class";
 import { localizedSchema } from "../places/place-schema";
 import { TEST_WAYS } from "../tests/test-rules";
@@ -14,6 +15,8 @@ const givenSchema = z.object({
   kind: assignmentKindSchema,
   /** Whose title a lesson goes by. */
   lessonId: z.string().nullable(),
+  /** The lesson's. Null for work of any other kind, which goes by its kind's. */
+  picture: lessonIconSchema,
   subjectKey: z.string(),
   title: z.string(),
 });

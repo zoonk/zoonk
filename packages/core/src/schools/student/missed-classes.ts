@@ -20,11 +20,13 @@ export function listMissedClasses({
     return subject.taught
       .filter((session) => session.day === day)
       .flatMap(({ itemIds, photos, sessionId, topicIds }) => {
-        const title = topicIds.flatMap((id) => library.topics.get(id) ?? []).join(", ") || null;
+        const topics = topicIds.flatMap((id) => library.topics.get(id) ?? []);
+        const picture = topics.find((topic) => topic.picture)?.picture ?? null;
+        const title = topics.map((topic) => topic.title).join(", ") || null;
         const hasLesson = hasWork || itemIds.some((id) => library.lessonsOfItem.has(id));
 
         return photos.length > 0 || (title && !hasLesson)
-          ? [{ photos, sessionId, subject, title }]
+          ? [{ photos, picture, sessionId, subject, title }]
           : [];
       });
   });

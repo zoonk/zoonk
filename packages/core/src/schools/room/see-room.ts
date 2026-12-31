@@ -51,6 +51,7 @@ export const roomViewSchema = z.object({
       name: shownNameSchema,
       /** On their card, and theirs for as long as they're in the class. */
       number: z.int().nullable(),
+      personId: z.string(),
     }),
   ),
   /** Those this person teaches here. */
@@ -170,11 +171,12 @@ export const seeRoom = defineSchoolRead({
         findPlace({ changes: school.settings.place, code: school.place }).answerCards !== false,
       place: school.place,
       seenBy: actor.personId,
-      students: students.map(({ enrollmentId, name, number }) => ({
+      students: students.map(({ enrollmentId, name, number, personId }) => ({
         enrollmentId,
         isAway: away.has(enrollmentId),
         name,
         number,
+        personId,
       })),
       subjects: own.map(({ id, subjectKey: key }) => ({ id, key, name: nameOf(key) })),
       teams: (await readLastTeams({ classId, db })) ?? [],

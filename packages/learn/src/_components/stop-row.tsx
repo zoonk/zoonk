@@ -10,6 +10,7 @@ import { useFormatDuration } from "../_utils/time-format";
 import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { CHIP_CLASS } from "./chip";
 import { KindMark } from "./kind-tile";
 import { DoneMark, SkippedMark } from "./status-mark";
@@ -79,17 +80,14 @@ function StopMark({ stop }: { stop: GoalStop }) {
 
 function useStatusText() {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
   return ({ status }: GoalStop): string => {
     switch (status) {
       case "done":
         return t(", done");
       case "known":
-        return t({
-          description:
-            "Read aloud after a lesson's title in today's list: a test showed the learner already knows it.",
-          message: ", already known",
-        });
+        return alreadyKnown;
       case "skipped":
         return t({
           description:

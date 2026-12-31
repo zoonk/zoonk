@@ -1,5 +1,6 @@
 import Foundation
 
+/// A written test's question as the exam words it, with how many there are of it.
 struct WrittenTaskFact: Hashable, Decodable, Sendable {
   var count: Int
   var description: String

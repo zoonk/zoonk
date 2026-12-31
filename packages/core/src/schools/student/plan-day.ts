@@ -1,6 +1,7 @@
 import { type AssignmentKind, type ContentStage } from "@zoonk/db/enums";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { type CourseUnit } from "../../library/courses/load-course-lessons";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { isOldEnough } from "../work/old-enough";
 import { findOpenLessons } from "../work/open-lessons";
 import { type DayItem, type StudentDay } from "./day-contract";
@@ -15,11 +16,11 @@ export type StudentCourse = { stage: ContentStage | null; units: CourseUnit[] };
 export type Library = {
   courses: ReadonlyMap<string, StudentCourse>;
   /** By lesson. */
-  lessons: ReadonlyMap<string, { minutes: number; title: string }>;
+  lessons: ReadonlyMap<string, { minutes: number; picture: LessonIcon | null; title: string }>;
   /** The lessons proven to teach each official item. */
   lessonsOfItem: ReadonlyMap<string, readonly string[]>;
   /** What each official item is called, for the days they were away. */
-  topics: ReadonlyMap<string, string>;
+  topics: ReadonlyMap<string, { picture: LessonIcon | null; title: string }>;
 };
 
 const REPLY_DAYS = 7;
@@ -62,6 +63,7 @@ export function toItem({
     minutes: lesson?.minutes ?? null,
     opens: { assignmentId: given.id },
     opensOn: given.opensOn,
+    picture: lesson?.picture ?? null,
     subject,
     title: given.title ?? lesson?.title ?? "",
   };
@@ -148,7 +150,7 @@ export function toLessonItem({
   subject,
 }: {
   courseId: string;
-  lesson: { id: string; minutes: number; title: string };
+  lesson: { id: string; minutes: number; picture: LessonIcon | null; title: string };
   library: Library;
   mine: MyWork;
   subject: Subject;
@@ -169,6 +171,7 @@ export function toLessonItem({
         minutes: lesson.minutes,
         opens: { classSubjectId: subject.id, courseId, lessonId: lesson.id },
         opensOn: null,
+        picture: lesson.picture,
         subject,
         title: lesson.title,
       };

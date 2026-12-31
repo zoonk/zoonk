@@ -64,11 +64,11 @@ data class PlanRead(
 enum class PlanShown { Current, Stale, Dropped }
 
 interface PlanApi {
-    /** Brings back one row of the plan's skipped rows, or one lesson of a row. */
+    /** Brings back one row of the plan's skipped rows, one lesson of a row, or what a topic's skip took. */
     suspend fun addBack(
         session: AuthenticatedSession,
         goalId: UUID,
-        key: String,
+        addition: PlanAddition,
     )
 
     suspend fun plan(
@@ -350,9 +350,9 @@ class LivePlanApi(
     override suspend fun addBack(
         session: AuthenticatedSession,
         goalId: UUID,
-        key: String,
+        addition: PlanAddition,
     ) {
-        moments.hear(perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }.onboardingMissions)
+        moments.hear(perform { api.clients(session).plans.addBackToPlan(goalId, addition) }.onboardingMissions)
     }
 
     override suspend fun end(
@@ -420,11 +420,18 @@ class PlanStore(
             MutationResult.Obsolete -> throw ApiException(ApiError.Unauthorized)
         }
 
-    /** Main's `addBackToPlan`: a skipped row, or one of its lessons, back to its place on the path, and Undo after a skip. */
+    /**
+     * Main's `addBackToPlan`: a skipped row, or one of its lessons, back to its place on the path, and Undo after a skip. With
+     * [topic], [key] is a skipped lesson's and everything left out of its topic comes back.
+     */
     suspend fun addBack(
         goalId: UUID,
         key: String,
-    ): MutationResult<Unit> = write(goalId) { api.addBack(it, goalId, key) }
+        topic: Boolean = false,
+    ): MutationResult<Unit> {
+        val addition = PlanAddition(key, if (topic) PlanAddition.Scope.TOPIC else null)
+        return write(goalId) { api.addBack(it, goalId, addition) }
+    }
 
     /** Main's `updateGoal` revalidates the learning profile too. */
     suspend fun setStatus(

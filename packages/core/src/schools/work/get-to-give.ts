@@ -1,10 +1,10 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { type z } from "zod";
-import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { toIdKey } from "../../library/_utils/shared-rows";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
-import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { type TextToRead, readReadingText } from "../reading/reading-texts";
@@ -12,6 +12,7 @@ import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
 import { type OwnTest, listOwnTests } from "../tests/own-tests";
+import { findLessonToGive } from "./lesson-to-give";
 import { STAGES, getOldest, isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
@@ -50,13 +51,13 @@ export type GiveMenu = GiveRoom & {
   goAhead: boolean | null;
   /** Lessons, practice and questions about earlier years all come from one. It may have none written yet. */
   hasCourse: boolean;
-  lessons: { id: string; minutes: number; title: string }[];
+  lessons: { id: string; minutes: number; picture: LessonIcon | null; title: string }[];
   /** What they gave other classes in this subject, those of the same grades first. */
   ownTests: OwnTest[];
   /** Practice there are questions for: on what the class did lately, and then on what it's at. */
-  skills: { id: string; name: string }[];
+  skills: { id: string; name: string; picture: LessonIcon | null }[];
   /** What the class is at, with no lesson yet. Empty once there's one to give. */
-  topics: { id: string; title: string }[];
+  topics: { id: string; picture: LessonIcon | null; title: string }[];
 };
 
 function toRoom({
@@ -195,7 +196,7 @@ export async function getGiveMenu({
         skills,
         topics:
           lessons.length === 0
-            ? topics.slice(0, MOST_TOPICS).map(({ id, title }) => ({ id, title }))
+            ? topics.slice(0, MOST_TOPICS).map(({ id, picture, title }) => ({ id, picture, title }))
             : [],
       },
       status: "ready",
@@ -208,7 +209,13 @@ export type ToGive = GiveRoom & {
   isForAll: boolean;
   /** Null when what was asked for can't be given to this class. */
   what:
-    | { kind: "lesson"; lessonId: string; minutes: number; title: string }
+    | {
+        kind: "lesson";
+        lessonId: string;
+        minutes: number;
+        picture: LessonIcon | null;
+        title: string;
+      }
     | (PracticeToGive & { kind: "practice" })
     | (TextToRead & { kind: "readAloud" })
     | null;
@@ -217,29 +224,6 @@ export type ToGive = GiveRoom & {
 function toReceivers({ room, stage }: { room: Room; stage: ContentStage | null }) {
   const students = keepOldEnough({ stage, students: room.students });
   return { ...toRoom(room), isForAll: students.length === room.students.length, students };
-}
-
-/** Only what `giveWork` would take: a lesson someone keeps to themselves has no name here. */
-async function findLessonToGive({
-  age,
-  lessonId,
-  ownLessonIds,
-}: {
-  age: number;
-  lessonId: string;
-  ownLessonIds: readonly string[];
-}) {
-  const [isShared, stage] = await Promise.all([
-    isSharedLesson(lessonId),
-    readLessonStage(lessonId),
-  ]);
-
-  if (!(isShared || ownLessonIds.includes(lessonId)) || !isOldEnough({ age, stage })) {
-    return null;
-  }
-
-  const [lesson] = await getLessonNameRows([lessonId]);
-  return lesson ? { ...lesson, stage } : null;
 }
 
 /** One lesson, or practice on one skill, ready to give with a press. */
@@ -305,6 +289,7 @@ export async function getToGive({
             kind: "lesson",
             lessonId: lesson.id,
             minutes: lesson.estimatedMinutes,
+            picture: lesson.picture,
             title: lesson.title,
           },
         },

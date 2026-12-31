@@ -65,7 +65,7 @@ test.describe("Study sessions API", () => {
       playableLessonFixture({ lesson: { title: "Compare two ratios" } }),
     ]);
 
-    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:2:test" });
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:3:test" });
 
     await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
 
@@ -129,7 +129,7 @@ test.describe("Study sessions API", () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: { skills: plannedSkills(skills) },
-      inputsKey: "stages:2:test",
+      inputsKey: "stages:3:test",
     });
 
     await Promise.all(
@@ -442,7 +442,7 @@ test.describe("Study sessions API", () => {
       playableLessonFixture({ lesson: { title: "Read a supply curve" } }),
     ]);
 
-    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:2:test" });
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:3:test" });
 
     await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
 

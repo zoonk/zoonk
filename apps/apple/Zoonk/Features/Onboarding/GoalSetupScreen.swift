@@ -461,9 +461,11 @@ private struct GoalSteps: View {
         ? (progress == nil ? .title : nil)
         : testTop?.question == nil ? .title : nil
     )
-    // A required question has Back only; the ⋯ menu sits over the questions that are optional.
+    // A question with no way past it has Back only. The exam's job is required too, but a learner
+    // can leave to look it up.
     .taskOptions(
-      isShown: testTop == nil && flow.leavingFrom != .finishLater && !isRequiredScreen,
+      isShown: testTop == nil && flow.leavingFrom != .finishLater
+        && (!isRequiredScreen || step == .target),
       label: moreLabel
     ) {
       moreActions
