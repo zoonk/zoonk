@@ -318,7 +318,7 @@ private fun learnerGroups(
             SearchItem(
                 "speaking",
                 stringResource(R.string.navigation_speaking),
-                SearchAction.Open(AppRoute.Speaking()),
+                SearchAction.Open(AppRoute.Speaking),
                 PlaceIcon.Speaking.icon,
             ).takeIf { places?.speaking == true },
             SearchItem(

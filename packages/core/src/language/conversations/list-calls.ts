@@ -24,6 +24,7 @@ function toPastCall(row: LanguageConversation): PastCall[] {
 
   return [
     {
+      activity: view.examTask?.task.activity ?? null,
       atLevel: criteria?.filter((mark) => mark.standing === "at").length ?? null,
       bandHigh: band?.bandHigh ?? null,
       bandLow: band?.bandLow ?? null,
@@ -39,7 +40,7 @@ function toPastCall(row: LanguageConversation): PastCall[] {
 
 type CallHistoryResult =
   | Exclude<LanguageViewGoalResult, { status: "ready" }>
-  | { history: CallHistory; status: "ready" };
+  | { goalId: string; history: CallHistory; status: "ready" };
 
 export async function listCalls({
   cursor,
@@ -91,6 +92,7 @@ export async function listCalls({
   );
 
   return {
+    goalId: goal.id,
     history: {
       items,
       nextCursor: rows.length > PAGE_SIZE ? (rows[PAGE_SIZE - 1]?.id ?? null) : null,

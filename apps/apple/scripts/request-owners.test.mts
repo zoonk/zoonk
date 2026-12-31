@@ -215,8 +215,7 @@ const OWNERS: Record<string, string> = {
     "The live call, above the split ConversationLiveView draws.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
-  "Features/Voice/Speaking/SpeakingScreen.swift: more":
-    "The speaking hub owns history pagination above its PaneSplit.",
+  "Features/Voice/Speaking/SpeakingCallsScreen.swift: more": "Your calls, a page with no split.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",

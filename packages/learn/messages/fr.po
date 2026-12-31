@@ -276,8 +276,8 @@ msgid "Create a free account"
 msgstr "Créer un compte gratuit"
 
 #: src/_components/create-account-link.tsx
+#: src/_components/held-cover.tsx
 #: src/_components/subscribe-gate.tsx
-#: src/home/home-cover.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Se connecter"
@@ -334,6 +334,7 @@ msgstr "{days, plural, one {Encore environ # jour} other {Encore environ # jours
 #: src/focus-test/focus-test-screens.tsx
 #: src/home/home-cover.tsx
 #: src/home/home-list.tsx
+#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-result-steps.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mistakes/practice-done.tsx
@@ -374,6 +375,7 @@ msgstr "Continuer"
 #: src/focus-test/focus-test-screens.tsx
 #: src/home/home-cover.tsx
 #: src/home/home-preparing.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
@@ -1949,7 +1951,6 @@ msgstr "Impossible de charger plus de discussions. Réessaie."
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
@@ -3442,7 +3443,6 @@ msgstr "{count, plural, one {Entraînement prévu toutes les # leçons de ton pl
 #. [open-action] Opens what the row or card shows.
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
-#: src/language/exam-speaking/speaking-task-row.tsx
 #: src/language/progress/speaking-mock-card.tsx
 #: src/mind-maps/mind-map-row.tsx
 msgctxt "JfG49w"
@@ -5195,6 +5195,7 @@ msgstr "Lecture"
 #: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/exam-speaking/speaking-practice-row.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/language/unit/unit-mistakes.tsx
 #: src/mock/mock-speaking.tsx
 #: src/plan/plan-activities.tsx
@@ -5416,16 +5417,11 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, one {Une phrase à utiliser} other {Des phrases à utiliser}}"
 
 #: src/language/conversation/call-preview.tsx
-msgctxt "3qV6d_"
-msgid "Get the call ready"
-msgstr "Préparer l’appel"
-
-#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-situation.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "Rjn0nn"
-msgid "Choose a situation"
-msgstr "Choisir une situation"
+msgctxt "FK8v6_"
+msgid "What do you want to talk about?"
+msgstr "De quoi veux-tu parler ?"
 
 #: src/language/conversation/call-preview.tsx
 msgctxt "rMZfgB"
@@ -5436,11 +5432,6 @@ msgstr "Préparation de ton appel"
 msgctxt "tXuVy9"
 msgid "This takes about half a minute."
 msgstr "Ça prend environ trente secondes."
-
-#: src/language/conversation/call-preview.tsx
-msgctxt "Qm5B78"
-msgid "A short voice call with an AI character, about this unit."
-msgstr "Un court appel vocal avec un personnage incarné par l’IA, sur cette unité."
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
@@ -5524,26 +5515,22 @@ msgctxt "gc2Yof"
 msgid "Next task"
 msgstr "Tâche suivante"
 
+#. Placeholder in the field where a learner types what they want to talk about in a voice call: two everyday examples.
 #: src/language/conversation/call-situation.tsx
-msgctxt "LabLJO"
-msgid "Order breakfast"
-msgstr "Commander le petit-déjeuner"
+msgctxt "6-McvM"
+msgid "Order breakfast, buy a train ticket…"
+msgstr "Commander un petit-déjeuner, acheter un billet de train…"
+
+#. Title over a list of situations the learner already studied, each a voice call they can start.
+#: src/language/conversation/call-situation.tsx
+msgctxt "5yxABH"
+msgid "From your lessons"
+msgstr "Dans tes leçons"
 
 #: src/language/conversation/call-situation.tsx
-msgctxt "O70rs1"
-msgid "Buy a train ticket"
-msgstr "Acheter un billet de train"
-
-#: src/language/conversation/call-situation.tsx
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "Exemples"
-
-#: src/language/conversation/call-situation.tsx
-msgctxt "W3_4is"
-msgid "What you’ll practice"
-msgstr "Ce que tu vas travailler"
+msgctxt "Qm5B78"
+msgid "A short voice call with an AI character, about this unit."
+msgstr "Un court appel vocal avec un personnage incarné par l’IA, sur cette unité."
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "uIeu_F"
@@ -6110,6 +6097,24 @@ msgctxt "X_5MNN"
 msgid "{exam} · Task {number} of {count}"
 msgstr "{exam} · Tâche {number} sur {count}"
 
+#. Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers.
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "w8F7sL"
+msgid "{time} to prepare tasks {tasks}"
+msgstr "{time} de préparation pour les tâches {tasks}"
+
+#. Time the learner gets to prepare before answering a speaking exam task.
+#: src/language/exam-speaking/exam-task-preview.tsx
+msgctxt "S7Y0tA"
+msgid "{time} to prepare"
+msgstr "{time} de préparation"
+
+#: src/language/exam-speaking/exam-task-preview.tsx
+#: src/mock/mock-option-tiles.tsx
+msgctxt "h0uuWx"
+msgid "Last result"
+msgstr "Dernier résultat"
+
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
 msgid "Preparation time is over."
@@ -6142,19 +6147,21 @@ msgid "Your card"
 msgstr "Ta fiche"
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Examen d’expression orale"
+
+#: src/language/exam-speaking/speaking-paper-section.tsx
 msgctxt "ki33-V"
 msgid "Official format"
 msgstr "Format officiel"
 
+#. A row that opens the choice of what to talk about in a voice call, instead of the suggested one. A subject of everyday conversation, never a topic of a course or an exam.
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "ujkMRA"
-msgid "Call now"
-msgstr "Appeler maintenant"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "XUZ7Mj"
-msgid "Earlier units"
-msgstr "Unités précédentes"
+msgctxt "t8ZTgA"
+msgid "Choose another topic"
+msgstr "Choisir un autre sujet"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
@@ -6162,58 +6169,10 @@ msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "Tes appels"
 
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "KnmTNR"
-msgid "Speaking exam"
-msgstr "Examen d’expression orale"
-
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "3wsc3Q"
 msgid "{min}–{max} min"
 msgstr "{min}–{max} min"
-
-#. Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers.
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "w8F7sL"
-msgid "{time} to prepare tasks {tasks}"
-msgstr "{time} de préparation pour les tâches {tasks}"
-
-#. Time the learner gets to prepare before answering a speaking exam task.
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "S7Y0tA"
-msgid "{time} to prepare"
-msgstr "{time} de préparation"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "j4JxR0"
-msgid "Last try: no estimate"
-msgstr "Dernier essai : aucune estimation"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "PMoeDJ"
-msgid "Last try: at {level} on {count} of {rated} criteria"
-msgstr "Dernier essai : niveau {level} atteint sur {count} des {rated} critères"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "FD6ztN"
-msgid "Last try: near {level} on {count} of {rated} criteria"
-msgstr "Dernier essai : proche du niveau {level} sur {count} des {rated} critères"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "KYNzwA"
-msgid "Last try: below {level}"
-msgstr "Dernier essai : en dessous du niveau {level}"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "3BtroM"
-msgid "Rated on {criteria}."
-msgstr "Évaluation selon {criteria}."
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-#: src/mock/mock-option-tiles.tsx
-msgctxt "h0uuWx"
-msgid "Last result"
-msgstr "Dernier résultat"
 
 #. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
 #: src/language/grammar-tip/grammar-tip-steps.tsx
@@ -8979,6 +8938,11 @@ msgstr "Comprendre la physique quantique"
 msgctxt "_g7xra"
 msgid "How does inflation work?"
 msgstr "Comment fonctionne l’inflation ?"
+
+#: src/onboarding/entry/goal-examples.tsx
+msgctxt "3GLH-d"
+msgid "Examples"
+msgstr "Exemples"
 
 #: src/onboarding/entry/goal-field.tsx
 msgctxt "goalField.0u-6yz"

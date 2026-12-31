@@ -70,8 +70,6 @@ final class AppRouter {
   var isRestoringTest = false
   /// The update screen covers this window.
   var showsUpdate = false
-  /// The speaking paper's open task in this window, as main's `/speaking?task=`.
-  var speakingTask: String?
   /// The Buddy conversation open in this window, as main's `/buddy/{id}`.
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.
@@ -381,7 +379,7 @@ final class AppRouter {
   /// Something closing the app would take away: a task (a lesson, a practice, a mock, a call), a
   /// sheet, or words not sent yet.
   var hasOpenWork: Bool {
-    !tasks.isEmpty || hasOpenSheet || speakingTask != nil || isRestoringTest
+    !tasks.isEmpty || hasOpenSheet || isRestoringTest
       || unsentWork.allObjects.contains(where: \.isHeld)
   }
 

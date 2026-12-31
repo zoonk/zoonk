@@ -250,6 +250,8 @@
     "./settings/settings-page": "./src/settings/settings-page.tsx",
     "./skill-test/skill-test-page": "./src/skill-test/skill-test-page.tsx",
     "./skill-test/skill-test-start-page": "./src/skill-test/skill-test-start-page.tsx",
+    "./speaking/calls-page": "./src/speaking/calls-page.tsx",
+    "./speaking/speaking-exam-page": "./src/speaking/speaking-exam-page.tsx",
     "./speaking/speaking-page": "./src/speaking/speaking-page.tsx",
     "./styles/theme.css": "./src/styles/theme.css",
     "./test-out/test-out-metadata": "./src/test-out/test-out-metadata.ts",

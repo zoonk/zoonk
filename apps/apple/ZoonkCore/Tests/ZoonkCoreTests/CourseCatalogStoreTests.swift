@@ -78,16 +78,8 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertFalse(store.isLoadingMore)
   }
 
-  func testANextPageForARefreshedFirstPageIsDropped() async {
-    let paginationStarted = expectation(description: "Pagination request started")
-    let refreshStarted = expectation(description: "Refresh request started")
-    let api = SuspendedCourseCatalogAPI { requestCount in
-      if requestCount == 2 {
-        paginationStarted.fulfill()
-      } else if requestCount == 3 {
-        refreshStarted.fulfill()
-      }
-    }
+  func testANextPageForARefreshedFirstPageIsDropped() async throws {
+    let api = SuspendedCourseCatalogAPI()
     let store = CourseCatalogStore(api: api, language: "en")
     let firstPage = CourseCatalogPage(courses: [.testFixture], hasMore: true, nextCursor: "two")
     let refreshedPage = CourseCatalogPage(
@@ -95,14 +87,14 @@ final class CourseCatalogStoreTests: XCTestCase {
     let resource = store.courses(category: nil)
 
     let load = Task { await resource.load() }
-    await waitForCourseRequests(1, in: api)
+    try await waitForCourseRequests(1, in: api)
     await api.resolveCourseRequest(at: 0, with: firstPage)
     await load.value
 
     let pagination = Task { await store.loadMoreCourses(category: nil) }
-    await fulfillment(of: [paginationStarted], timeout: 1)
+    try await waitForCourseRequests(2, in: api)
     let refresh = Task { await resource.refresh() }
-    await fulfillment(of: [refreshStarted], timeout: 1)
+    try await waitForCourseRequests(3, in: api)
     await api.resolveCourseRequest(at: 2, with: refreshedPage)
     await refresh.value
     await api.resolveCourseRequest(
@@ -175,24 +167,14 @@ final class CourseCatalogStoreTests: XCTestCase {
     XCTAssertEqual(queries, [CatalogSearchQuery(language: "en", query: "stars")])
   }
 
-  func testLateCatalogSearchCannotReplaceANewerQuery() async {
-    let firstSearchStarted = expectation(description: "First catalog search started")
-    let secondSearchStarted = expectation(description: "Second catalog search started")
-    let api = SuspendedCourseCatalogAPI(
-      { _ in },
-      searchDidStart: { requestCount in
-        if requestCount == 1 {
-          firstSearchStarted.fulfill()
-        } else if requestCount == 2 {
-          secondSearchStarted.fulfill()
-        }
-      })
+  func testLateCatalogSearchCannotReplaceANewerQuery() async throws {
+    let api = SuspendedCourseCatalogAPI()
     let store = CourseCatalogStore(api: api, language: "en")
 
     let firstSearch = Task { await store.search(query: "stars")?.load() }
-    await fulfillment(of: [firstSearchStarted], timeout: 1)
+    try await waitForSearchRequests(1, in: api)
     let secondSearch = Task { await store.search(query: "planets")?.load() }
-    await fulfillment(of: [secondSearchStarted], timeout: 1)
+    try await waitForSearchRequests(2, in: api)
 
     await api.resolveSearchRequest(at: 1, with: .testFixture)
     await secondSearch.value
@@ -205,9 +187,18 @@ final class CourseCatalogStoreTests: XCTestCase {
   private func waitForCourseRequests(
     _ count: Int, in api: SuspendedCourseCatalogAPI, file: StaticString = #filePath,
     line: UInt = #line
-  ) async {
-    _ = try? await waitForTestCondition("Expected course requests", file: file, line: line) {
+  ) async throws {
+    try await waitForTestCondition("Expected course requests", file: file, line: line) {
       await api.courseRequestCount >= count
+    }
+  }
+
+  private func waitForSearchRequests(
+    _ count: Int, in api: SuspendedCourseCatalogAPI, file: StaticString = #filePath,
+    line: UInt = #line
+  ) async throws {
+    try await waitForTestCondition("Expected catalog searches", file: file, line: line) {
+      await api.searchRequestCount >= count
     }
   }
 }
@@ -293,8 +284,6 @@ private actor CourseCatalogAPIStub: CourseCatalogAPIClient {
 }
 
 private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
-  private let requestDidStart: @Sendable (Int) -> Void
-  private let searchDidStart: @Sendable (Int) -> Void
   private var requests: [TestContinuation<CourseCatalogPage>?] = []
   private var searchRequests: [TestContinuation<CatalogSearchResults>?] = []
 
@@ -302,12 +291,8 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
     requests.count
   }
 
-  init(
-    _ requestDidStart: @escaping @Sendable (Int) -> Void,
-    searchDidStart: @escaping @Sendable (Int) -> Void = { _ in }
-  ) {
-    self.requestDidStart = requestDidStart
-    self.searchDidStart = searchDidStart
+  var searchRequestCount: Int {
+    searchRequests.count
   }
 
   func resolveCourseRequest(at index: Int, with page: CourseCatalogPage) {
@@ -327,7 +312,6 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
   func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage {
     try await withTestContinuation { continuation in
       requests.append(continuation)
-      requestDidStart(requests.count)
     }
   }
 
@@ -358,7 +342,6 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
   func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults {
     try await withTestContinuation { continuation in
       searchRequests.append(continuation)
-      searchDidStart(searchRequests.count)
     }
   }
 }

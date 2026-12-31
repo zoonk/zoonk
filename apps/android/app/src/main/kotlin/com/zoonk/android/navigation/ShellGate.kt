@@ -135,7 +135,7 @@ private fun gatePage(route: AppRoute): GatePage? =
             GatePage(R.string.navigation_mind_maps, R.string.gate_mind_maps_description)
         }
 
-        is AppRoute.Speaking -> {
+        AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls -> {
             GatePage(R.string.navigation_speaking, R.string.gate_speaking_description)
         }
 

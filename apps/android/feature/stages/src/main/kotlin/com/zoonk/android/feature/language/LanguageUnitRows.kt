@@ -48,7 +48,7 @@ internal fun PronunciationRow(
         headline = { Text(pluralStringResource(R.plurals.language_say_again, count, count)) },
         onClick = onOpen,
         supporting = { Text(formatList(words, currentLocale()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leading = { MarkIcon(R.drawable.ic_mic, size = 16.dp) },
+        leading = { MarkIcon(R.drawable.ic_graphic_eq, size = 16.dp) },
     )
 }
 

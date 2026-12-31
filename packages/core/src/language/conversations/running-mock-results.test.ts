@@ -113,7 +113,9 @@ describe("a running mock's speaking task", () => {
     await expect(readLastTry()).resolves.toMatchObject({ conversationId: call.id });
 
     await expect(listCalls({ goalId: goal.id })).resolves.toMatchObject({
-      history: { items: [{ conversationId: call.id, rated: expect.any(Number) }] },
+      history: {
+        items: [{ activity: "weighProposals", conversationId: call.id, rated: expect.any(Number) }],
+      },
     });
 
     await expect(readCall(call.id)).resolves.toMatchObject({

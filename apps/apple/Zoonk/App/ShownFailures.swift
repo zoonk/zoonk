@@ -151,7 +151,7 @@ extension AppRoute {
     case .mockChooser, .mock: .mock
     case .mistakes, .mistakePractice: .mistakes
     case .lessons: .lessons
-    case .speaking: .speaking
+    case .speaking, .speakingExam, .speakingCalls: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
     case .brands: .following

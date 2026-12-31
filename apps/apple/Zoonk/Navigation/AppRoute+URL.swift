@@ -158,6 +158,8 @@ enum AppLink: Equatable {
       default: return nil
       }
     case (1, "speaking", _, _): return .route(.speaking)
+    case (2, "speaking", "exam", _): return .route(.speakingExam)
+    case (2, "speaking", "calls", _): return .route(.speakingCalls)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))
     case (2, "buddy", let conversationId, _):

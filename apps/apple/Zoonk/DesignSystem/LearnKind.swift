@@ -58,7 +58,7 @@ enum LearnKind {
   var systemImage: String {
     switch self {
     case .challenge: "figure.fencing"
-    case .conversation: "bubble.left.and.bubble.right"
+    case .conversation: "mic"
     case .essay: "pencil.line"
     case .lesson: "book"
     case .mindMap: ActionIcon.mindMap.rawValue

@@ -634,7 +634,7 @@ private fun TurnMark(
 }
 
 @Composable
-private fun MarkDisc(
+internal fun MarkDisc(
     @DrawableRes icon: Int,
     color: Color,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,

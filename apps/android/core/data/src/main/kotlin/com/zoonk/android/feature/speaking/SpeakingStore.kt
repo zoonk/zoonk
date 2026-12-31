@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.speaking
 
 import com.zoonk.android.data.ApiClients
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
@@ -12,15 +13,6 @@ import com.zoonk.api.models.CallHistory
 import com.zoonk.api.models.SpeakingPaper
 import com.zoonk.api.models.UnitCalls
 import java.util.UUID
-
-/** A goal's speaking paper, or none: a goal that isn't a language's practices on its exam page. */
-sealed interface SpeakingRead {
-    data class Paper(
-        val paper: SpeakingPaper,
-    ) : SpeakingRead
-
-    data object NotLanguage : SpeakingRead
-}
 
 interface SpeakingApi {
     suspend fun units(
@@ -34,10 +26,11 @@ interface SpeakingApi {
         cursor: UUID?,
     ): CallHistory
 
+    /** Null for a goal with no speaking paper. */
     suspend fun paper(
         session: AuthenticatedSession?,
         goalId: UUID,
-    ): SpeakingRead?
+    ): SpeakingPaper?
 }
 
 class LiveSpeakingApi(
@@ -57,16 +50,12 @@ class LiveSpeakingApi(
     override suspend fun paper(
         session: AuthenticatedSession?,
         goalId: UUID,
-    ): SpeakingRead? =
+    ): SpeakingPaper? =
         try {
-            SpeakingRead.Paper(perform { api.clients(session).language.getSpeakingPaper(goalId) })
+            perform { api.clients(session).language.getSpeakingPaper(goalId) }
         } catch (e: ApiException) {
-            if (e.status == UNPROCESSABLE) SpeakingRead.NotLanguage else throw e
+            if (e.error == ApiError.NotFound) null else throw e
         }
-
-    private companion object {
-        const val UNPROCESSABLE = 422
-    }
 }
 
 /** Each task's last try changes with every call saved, so the paper reads progress. */
@@ -74,12 +63,13 @@ class SpeakingStore(
     private val api: SpeakingApi,
     cache: AppCache,
 ) {
-    private val papers =
-        cache.keyed<UUID, SpeakingRead>(Audience.SignedIn, setOf(DataDomain.UserProgress, DataDomain.UserSubscription)) { session, goalId ->
+    val papers =
+        cache.keyed<UUID, SpeakingPaper>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserProgress, DataDomain.UserSubscription),
+        ) { session, goalId ->
             api.paper(session, goalId)
         }
-
-    fun paper(goalId: UUID) = papers[goalId]
 
     val units =
         cache.keyed<UUID, UnitCalls>(
@@ -92,6 +82,7 @@ class SpeakingStore(
         cache.keyed<UUID, CallHistory>(
             Audience.SignedIn,
             setOf(DataDomain.UserProgress),
+            isEmpty = { it.items.isEmpty() },
         ) { session, goalId -> api.history(session, goalId, null) }
 
     /** Appends the earlier calls, as [appendNext] does. */

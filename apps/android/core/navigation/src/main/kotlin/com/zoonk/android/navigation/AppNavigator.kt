@@ -229,7 +229,7 @@ class AppNavigator(
         push(currentStack, route)
     }
 
-    /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at a task. */
+    /** A page already open is gone back to, and shown at the place [route] asks for, such as a profile at its skills. */
     private fun push(
         stack: NavBackStack<NavKey>,
         route: AppRoute,
@@ -322,6 +322,5 @@ private fun rememberStackEntries(
 
 private fun AppRoute.isSamePage(other: AppRoute): Boolean =
     this == other ||
-        (this is AppRoute.Speaking && other is AppRoute.Speaking) ||
         (this is AppRoute.Person && other is AppRoute.Person && username == other.username) ||
         (this is AppRoute.Essay && other is AppRoute.Essay && blockId == other.blockId)

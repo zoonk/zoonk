@@ -175,7 +175,7 @@ private struct CertificateDetail: View {
 
         VStack(spacing: 8) {
           shareLink
-          EqualButtonRow { fileActions }
+          SharedButtonRow { fileActions }
           linkedInButton
         }
         .buttonSizing(.flexible)

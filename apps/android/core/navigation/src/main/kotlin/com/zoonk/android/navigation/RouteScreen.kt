@@ -34,7 +34,7 @@ val AppRoute.screen: String
 
             is AppRoute.Certificate -> "c"
 
-            is AppRoute.Speaking -> "speaking"
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls -> "speaking"
 
             AppRoute.Brands -> "brands"
 

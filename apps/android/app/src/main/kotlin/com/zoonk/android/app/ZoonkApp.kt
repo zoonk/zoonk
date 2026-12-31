@@ -618,8 +618,9 @@ private fun AppNavigationSuite(
     val search = LocalAppSearch.current
     val searchLabel = stringResource(R.string.navigation_search)
     val labels = AppTab.entries.map { it.title(buddy) } + listOfNotNull(searchLabel.takeIf { search != null })
-    // As main's tab bar, a page of its own (settings, statistics, a Study place, the catalog) marks no tab.
-    val markedTab = navigator.selectedTab.takeUnless { route.marksNoTab }
+    // As main's tab bar: Practice for the pages it lists, and no tab for a page of its own (settings, statistics, the catalog).
+    val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
+    val markedTab = if (shownPlace != null) AppTab.Practice else navigator.selectedTab.takeUnless { route.marksNoTab }
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
@@ -680,8 +681,6 @@ private fun AppNavigationSuite(
         }
 
         NavigationSuiteType.NavigationDrawer -> {
-            val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
-
             PermanentDrawerSheet {
                 DrawerSearchBar(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
 
@@ -697,7 +696,7 @@ private fun AppNavigationSuite(
                         DrawerVisitorLinks(navigator)
                     } else {
                         AppTab.entries.filter { it != AppTab.Practice }.forEach { tab ->
-                            val isSelected = tab == markedTab && shownPlace == null
+                            val isSelected = tab == markedTab
                             DrawerItem(
                                 label = tab.title(buddy),
                                 pending = tab == AppTab.Buddy && pendingBuddy,
@@ -862,16 +861,6 @@ private fun AppTab.title(buddy: LearnerSummaryBuddy?): String {
     return buddyName(BuddyKind.of(buddy.kind.value), buddy.name)
 }
 
-/** Pages main's phone tab bar marks no tab for: a page the sidebar lists on its own, settings and the catalog. */
-private val AppRoute.marksNoTab: Boolean
-    get() =
-        isOutsideTabs ||
-            section == AppSection.Settings ||
-            section == AppSection.Catalog ||
-            StudyPlace.Mistakes.isShowing(this) ||
-            StudyPlace.Speaking.isShowing(this) ||
-            StudyPlace.Lessons.isShowing(this)
-
 /** Material's gap between the navigation bar's items. */
 private val BAR_ITEM_GAP = 8.dp
 
@@ -879,12 +868,14 @@ private val BAR_ITEM_GAP = 8.dp
 private val RAIL_LABEL_WIDTH = 72.dp
 
 /**
- * Pages main's sidebar marks no tab for: the statistics, onboarding (a goal's start and setup), and the collection and
- * certificates its menus open.
+ * Pages main marks no tab for: the statistics, onboarding (a goal's start and setup), settings, the catalog, and the
+ * collection and certificates its menus open.
  */
-private val AppRoute.isOutsideTabs: Boolean
+private val AppRoute.marksNoTab: Boolean
     get() =
         section == AppSection.Statistics ||
+            section == AppSection.Settings ||
+            section == AppSection.Catalog ||
             section == AppSection.Onboarding ||
             this == AppRoute.Collection ||
             this == AppRoute.Certificates ||

@@ -11,6 +11,7 @@ import {
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
+import { CoverFrame } from "../_components/cover-frame";
 import { EnterButton, EnterLink } from "../_components/enter-button";
 import { SheetHeader } from "../_components/sheet-header";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
@@ -20,7 +21,6 @@ import { useExamMomentCopy } from "../exam/exam-moment";
 import { LearnLink } from "../learn-link";
 import { StoppedRebuildAction, useRebuildWords } from "../plan/plan-rebuild-notice";
 import { useHome } from "./home-context";
-import { CoverFrame } from "./home-cover";
 
 function ExamLink({ href }: { href: string }) {
   const t = useExtracted();
