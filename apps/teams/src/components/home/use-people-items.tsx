@@ -46,9 +46,9 @@ export function useJoinItem({ company, ground }: OnHome) {
 export function useLanguageItem({ company, ground }: OnHome) {
   const t = useExtracted();
   const nameOf = useLanguageInSentence();
-  const { what, who } = useOtherLanguageWords();
+  const { what } = useOtherLanguageWords();
 
-  return ({ gap, id }: DecisionOf<"otherLanguage">): QueueItem => {
+  return ({ gap, id, people }: DecisionOf<"otherLanguage">): QueueItem => {
     const { hasPolicy, readers } = gap;
     const names = readers.flatMap((reader) => reader.names);
     const count = readers.reduce((sum, { people }) => sum + people, 0);
@@ -58,7 +58,7 @@ export function useLanguageItem({ company, ground }: OnHome) {
 
     return {
       ...drawPeople(
-        names.map((one) => ({ id: one, name: one })),
+        people.map((person) => toFacePerson(person)),
         ground,
       ),
       actions: (
@@ -75,16 +75,7 @@ export function useLanguageItem({ company, ground }: OnHome) {
       ),
       href,
       key: `language:${id}`,
-      line: (
-        <>
-          {readers
-            .slice(0, 1)
-            .map((one) => who(one))
-            .join("")}
-          {". "}
-          {what(gap)}
-        </>
-      ),
+      line: what(gap),
       title: hasPolicy
         ? t({
             description:

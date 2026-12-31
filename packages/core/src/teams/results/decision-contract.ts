@@ -26,7 +26,12 @@ export const decisionSchema = z.discriminatedUnion("kind", [
     ),
   }),
   /** Whoever takes a course and reads a language that what the company wrote about it isn't in. */
-  aboutSchema.extend({ gap: wordsGapSchema, kind: z.literal("otherLanguage") }),
+  aboutSchema.extend({
+    gap: wordsGapSchema,
+    kind: z.literal("otherLanguage"),
+    /** The first of its readers. */
+    people: z.array(shownPersonSchema),
+  }),
   /** People somebody said yes to, who get in once the company has a plan. */
   z.object({ count: z.int(), kind: z.literal("plan") }),
   z.object({

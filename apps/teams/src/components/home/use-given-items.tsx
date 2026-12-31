@@ -26,7 +26,7 @@ const KIND_STICKERS = {
   meeting: "handshake",
   news: "megaphone",
   situation: "speech bubble",
-  task: "notebook",
+  task: "sticky note",
   training: null,
 } as const;
 
@@ -128,7 +128,7 @@ function drawStop({
 
   return withWhom
     ? drawPeople([toFacePerson(withWhom)], ground)
-    : drawPicture(picture ?? (kind === "learn" ? null : getSticker("notebook")), { ground });
+    : drawPicture(picture ?? (kind === "learn" ? null : getSticker("sticky note")), { ground });
 }
 
 export function useMonthStopItem(onHome: OnHome) {

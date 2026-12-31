@@ -1,5 +1,6 @@
 "use client";
 
+import { getFaceAddress } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { PLACE_PATHS, runsCompany } from "@/lib/places";
 import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
@@ -28,7 +29,14 @@ import { LanguageSheet } from "./my-language";
 /** They go by the name they have at this company; the address and the photo are their account's, for them alone. */
 function useMe() {
   const open = useCompany();
-  return open && { ...open.account, id: open.current.personId, name: open.current.personName };
+
+  if (!open) {
+    return null;
+  }
+
+  const { drawnFace, personId: id, personName: name } = open.current;
+  const image = drawnFace ? getFaceAddress(drawnFace) : open.account.image;
+  return { ...open.account, id, image, name };
 }
 
 function PageItem({ icon: Icon, label, path }: { icon: LucideIcon; label: string; path: string }) {

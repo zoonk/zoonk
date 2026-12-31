@@ -7,6 +7,7 @@ import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { KeepNextInSight } from "./keep-next-in-sight";
 
 type Month = NonNullable<z.output<typeof seeToday.output>["month"]>;
 
@@ -27,25 +28,28 @@ export function HomeMonth({ month, today }: { month: Month; today: Date }) {
   const last = items.at(-1)?.dueOn;
 
   return (
-    <MonthRoad>
-      {items.map((item) => (
-        <MonthStop
-          art={item.who && <PersonFace isNamed person={toFacePerson(item.who)} size="72%" />}
-          day={item.dueOn ? toDay(item.dueOn) : undefined}
-          key={item.workId}
-          picture={item.picture ?? (item.kind === "learn" ? null : getSticker("notebook"))}
-          state={toStopState(item, next)}
-          title={item.title}
+    <KeepNextInSight>
+      <MonthRoad>
+        {items.map((item) => (
+          <MonthStop
+            art={item.who && <PersonFace isNamed person={toFacePerson(item.who)} size="72%" />}
+            day={item.dueOn ? toDay(item.dueOn) : undefined}
+            key={item.workId}
+            picture={item.picture ?? (item.kind === "learn" ? null : getSticker("sticky note"))}
+            state={toStopState(item, next)}
+            title={item.title}
+          />
+        ))}
+        <MonthFlag
+          day={last ? toDay(last) : undefined}
+          isReached={items.every(({ doneOn }) => doneOn !== null)}
+          title={t({
+            description:
+              "Where the road of a new person's first month at a company ends, at a flag.",
+            message: "Your first month",
+          })}
         />
-      ))}
-      <MonthFlag
-        day={last ? toDay(last) : undefined}
-        isReached={items.every(({ doneOn }) => doneOn !== null)}
-        title={t({
-          description: "Where the road of a new person's first month at a company ends, at a flag.",
-          message: "Your first month",
-        })}
-      />
-    </MonthRoad>
+      </MonthRoad>
+    </KeepNextInSight>
   );
 }

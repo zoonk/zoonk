@@ -25,6 +25,8 @@ import { type DecisionOf, decisionSchema } from "./decision-contract";
 const CLASS_WITHIN_DAYS = 21;
 const MOST_PROPOSALS = 100;
 const MOST_JOINING = 100;
+/** As many as a cover shows. */
+const FACES = 3;
 
 async function readJoining(db: PeopleDb): Promise<DecisionOf<"join">[]> {
   const waiting = await db.query.teamsPeople.findMany({
@@ -171,12 +173,24 @@ async function readOtherLanguages(db: PeopleDb, now: Date): Promise<DecisionOf<"
     where: { id: { in: [...gaps.keys()] } },
   });
 
-  const pictureOf = await readPictures(trainings);
+  const missingOf = new Map(
+    [...gaps].map(([id, { readers }]) => [id, readers.filter(({ state }) => state === "missing")]),
+  );
+
+  const listShown = (id: string) =>
+    (missingOf.get(id) ?? [])
+      .flatMap(({ ids, names }) => names.map((name, index) => ({ id: ids[index] ?? "", name })))
+      .slice(0, FACES);
+
+  const [pictureOf, lookOf] = await Promise.all([
+    readPictures(trainings),
+    db.findLooks(trainings.flatMap(({ id }) => listShown(id).map((person) => person.id))),
+  ]);
 
   return trainings.flatMap((training) => {
     const { id, title } = training;
     const gap = gaps.get(id);
-    const readers = gap?.readers.filter(({ state }) => state === "missing") ?? [];
+    const readers = missingOf.get(id) ?? [];
 
     return gap && readers.length > 0
       ? [
@@ -184,6 +198,7 @@ async function readOtherLanguages(db: PeopleDb, now: Date): Promise<DecisionOf<"
             gap: { ...gap, readers },
             id,
             kind: "otherLanguage" as const,
+            people: listShown(id).map((person) => ({ ...person, look: lookOf(person.id) })),
             picture: pictureOf(training),
             title,
           },
