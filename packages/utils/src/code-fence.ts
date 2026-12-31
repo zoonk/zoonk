@@ -23,6 +23,16 @@ export type CodeFence = {
   title?: string;
 };
 
+const OUTPUTS: ReadonlySet<string> = new Set(["plaintext", "text", "txt"]);
+
+/** What a program prints. Under a name it's a file someone keeps, such as a `robots.txt`. */
+export function isProgramOutput({
+  language,
+  title,
+}: Pick<CodeFence, "language" | "title">): boolean {
+  return !title && OUTPUTS.has(language ?? "");
+}
+
 const LANGUAGE = /^[^\s{=]+(?=[\s{]|$)/u;
 const TITLE = /\btitle=(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/u;
 const MARKED_LINES = /\{(?<lines>[\d\s,-]+)\}/u;

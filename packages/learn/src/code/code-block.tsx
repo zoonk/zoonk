@@ -1,10 +1,10 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { type CodeFence } from "@zoonk/utils/code-fence";
+import { type CodeFence, isProgramOutput } from "@zoonk/utils/code-fence";
 import { useExtracted } from "next-intl";
 import { CODE_TEXT, CodeListing, SnippetLine } from "./code-listing";
 import { CopyCode } from "./copy-code";
 import { highlightCode } from "./highlight-code";
-import { ProgramOutput, isProgramOutputFence } from "./program-output";
+import { ProgramOutput } from "./program-output";
 import { type CommandLine, readCommands } from "./read-commands";
 
 /** Lines left out of a file. */
@@ -81,7 +81,7 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const t = useExtracted();
 
-  if (isProgramOutputFence(language)) {
+  if (isProgramOutput({ language, title })) {
     return <ProgramOutput className="bg-muted w-full rounded-xl px-3 py-2.5" text={code} />;
   }
 

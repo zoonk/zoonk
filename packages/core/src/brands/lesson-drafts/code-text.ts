@@ -1,4 +1,4 @@
-import { type LineRange, findCodeFences } from "@zoonk/utils/code-fence";
+import { type LineRange, findCodeFences, isProgramOutput } from "@zoonk/utils/code-fence";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type MarkdownTable, readMarkdownTable } from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
@@ -22,7 +22,6 @@ const FIX_WORDS: Record<SupportedLocale, readonly [string, string]> = {
 
 const OUTPUT = "text";
 const COMMANDS = "bash";
-const OUTPUTS: ReadonlySet<string> = new Set(["text", "plaintext", "txt"]);
 const SHORTEST_FENCE = 3;
 
 /** Longer than any run of backticks inside, so code that has a fence of its own stays whole. */
@@ -83,8 +82,6 @@ export function writeCodeText({ blocks, fixes, text, why }: CodeParts, language:
 
 type Fence = ReturnType<typeof findCodeFences>[number];
 
-const isOutput = ({ language, title }: Fence) => !title && OUTPUTS.has(language ?? "");
-
 const isTerminal = ({ language, title }: Fence) =>
   !title && findLanguage(language)?.name === "Bash";
 
@@ -97,13 +94,13 @@ function readBlocks(fences: readonly Fence[]): CodeBlock[] {
   return fences.flatMap((block, index): CodeBlock[] => {
     const id = String(index);
 
-    if (isOutput(block)) {
+    if (isProgramOutput(block)) {
       return isNextTo(index) ? [] : [{ commands: "", id, output: block.code, type: "terminal" }];
     }
 
     if (isTerminal(block)) {
       const under = fences[index + 1];
-      const output = under && isOutput(under) ? under.code : "";
+      const output = under && isProgramOutput(under) ? under.code : "";
       return [{ commands: block.code, id, output, type: "terminal" }];
     }
 

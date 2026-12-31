@@ -1,8 +1,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { isProgramOutput } from "@zoonk/utils/code-fence";
 import { RichTable } from "../_components/rich-table";
 import { useAppLocale } from "../_utils/locale";
 import { CodeBlock } from "../code/code-block";
-import { isProgramOutputFence } from "../code/program-output";
 import { readCommands } from "../code/read-commands";
 import {
   type RichInlineSegment,
@@ -70,7 +70,7 @@ function joinOutputs(blocks: readonly RichBlock[]): { block: RichBlock; output: 
     const above = blocks[index - 1];
 
     return block?.kind === "code" &&
-      isProgramOutputFence(block.language) &&
+      isProgramOutput(block) &&
       above?.kind === "code" &&
       readCommands(above)
       ? block.code

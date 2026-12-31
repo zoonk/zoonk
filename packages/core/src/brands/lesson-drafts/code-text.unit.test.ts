@@ -34,6 +34,14 @@ const PARTS: Parts = {
     },
     { commands: REQUEST, id: "2", output: '{ "ok": true }', type: "terminal" },
     { commands: "", id: "4", output: "Listening on :3000", type: "terminal" },
+    {
+      code: "User-agent: *\nAllow: /",
+      id: "5",
+      language: "text",
+      marked: [],
+      name: "robots.txt",
+      type: "file",
+    },
   ],
   fixes: [
     { fix: "Run `vercel link` | again", id: "0", says: "`401`" },
