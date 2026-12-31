@@ -22,6 +22,7 @@ data class ZoonkColors(
     /** Never a dot: an amber dot is review and practice. */
     val warning: Color,
     val warningText: Color,
+    val warningForeground: Color,
     val energy: Color,
     val selectedTint: Color,
     val kindReview: Color,
@@ -89,6 +90,7 @@ internal fun ZoonkPalette.zoonkColors() =
         brainText = brainText,
         warning = warning,
         warningText = warningText,
+        warningForeground = warningForeground,
         energy = energy,
         selectedTint = selectedTint,
         kindReview = kindReview,

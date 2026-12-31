@@ -15,6 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -94,12 +97,19 @@ fun TutorAskButton(
             Icon(
                 painterResource(if (nudged) R.drawable.ic_contact_support_filled else R.drawable.ic_contact_support),
                 contentDescription = null,
-                Modifier.size(ASK_ICON_SIZE * glyphScale()),
+                Modifier
+                    .size(
+                        ASK_ICON_SIZE * glyphScale(),
+                    ).then(if (nudged) Modifier.questionInk(MaterialTheme.zoonk.warningForeground) else Modifier),
                 tint = if (nudged) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
+
+/** Fills the hole the bubble's symbol leaves for its question mark. */
+private fun Modifier.questionInk(ink: Color) =
+    drawBehind { drawCircle(ink, radius = size.width * 0.26f, center = Offset(size.width * 0.48f, size.height * 0.46f)) }
 
 /** The symbol keeps more room around its bubble than the web's icon, so it takes 28dp to look as large as its 24px. */
 private val ASK_ICON_SIZE = 28.dp

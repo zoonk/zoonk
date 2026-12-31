@@ -192,6 +192,13 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         use: "A flag's chip, the one thing to improve.",
       },
       {
+        meaning: "What's drawn on solid amber.",
+        name: "warning-foreground",
+        on: "warning",
+        text: true,
+        use: "The question mark in the ask bubble once the learner looks stuck.",
+      },
+      {
         avoid: "Anything that isn't Brain Power.",
         meaning: "Brain Power, the reward for learning, and nothing else.",
         name: "brain",

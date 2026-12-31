@@ -40,7 +40,7 @@ export function AskTutorIcon({
       className={cn(
         "size-6!",
         offers
-          ? "text-warning [&>path:not(:first-child)]:stroke-background fill-current"
+          ? "text-warning [&>path:not(:first-child)]:stroke-warning-foreground fill-current"
           : "text-muted-foreground",
         className,
       )}

@@ -249,6 +249,7 @@
   --color-selected-tint: var(--selected-tint);
   --color-warning: var(--warning);
   --color-warning-text: var(--warning-text);
+  --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
   --color-success-text: var(--success-text);
   --color-border: var(--border);

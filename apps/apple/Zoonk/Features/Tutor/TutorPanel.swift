@@ -214,7 +214,10 @@ struct TutorAskControl: View {
         Image(systemName: offers ? "questionmark.bubble.fill" : "questionmark.bubble")
           .imageScale(.large)
           .fontWeight(.semibold)
-          .foregroundStyle(offers ? Color.warning : Color.mutedForeground)
+          .symbolRenderingMode(.palette)
+          .foregroundStyle(
+            offers ? Color.warningForeground : Color.mutedForeground,
+            offers ? Color.warning : Color.mutedForeground)
       }
     }
     .accessibilityLabel(spoken ?? title)
