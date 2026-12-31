@@ -116,6 +116,7 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
   const fields: [ReviewPart, string | null | undefined][] = [
     ["course", row.courseId && names.titles.get(row.courseId)],
     ["chapter", row.chapterId && names.titles.get(row.chapterId)],
+    ["product", row.productId && names.titles.get(row.productId)],
     ["kind", row.kind],
     ["audience", row.kind ? null : row.audience],
     ["description", row.kind ? null : row.description],
@@ -124,7 +125,6 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ["canDo", row.canDo],
     ["language", row.language],
     ["original", row.originalId && names.titles.get(row.originalId)],
-    ["product", row.productId && names.titles.get(row.productId)],
     ["problem", row.problemId && names.titles.get(row.problemId)],
     ["topic", row.topic],
     ["origin", row.origin],
