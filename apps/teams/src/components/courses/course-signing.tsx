@@ -24,7 +24,7 @@ import { useCourseRefusals } from "./use-refusals";
 /** Only documents that were read whole can be signed. */
 export type SignableDocument = { id: string; title: string };
 
-function SigningSheet({
+export function SigningSheet({
   company,
   documents,
   onClose,

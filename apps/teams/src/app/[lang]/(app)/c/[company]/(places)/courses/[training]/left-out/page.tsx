@@ -3,7 +3,7 @@ import { listToAdd } from "@/components/courses/list-to-add";
 import { OpenPointsWords } from "@/components/courses/open-points-words";
 import { getLessonsToAdd, getPoints, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -28,7 +28,7 @@ async function Points({ params }: Pick<Props, "params">) {
 
   // What was just added is being written, and the course's page shows it.
   if (isUnchecked) {
-    redirect({ href: getDraftPath({ company, trainingId }), locale: await getAppLocale() });
+    redirect({ href: getCoursePath({ company, trainingId }), locale: await getAppLocale() });
   }
 
   const open = points.filter(({ state }) => state === "open");
@@ -48,7 +48,7 @@ async function Points({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{ href: getDraftPath({ company, trainingId }), label: title }}
+      back={{ href: getCoursePath({ company, trainingId }), label: title }}
       title={open.length > 0 ? <OpenPointsWords count={open.length} isLaw={isLaw} /> : settled}
     >
       <LeftOut

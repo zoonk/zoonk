@@ -95,6 +95,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listEveryProof: { can: RUN, input: () => ({}) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  listGoing: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listOwners: { can: WORK, input: () => ({}) },

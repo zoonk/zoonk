@@ -72,7 +72,7 @@ function MarkField({
   );
 }
 
-function TestSheet({
+export function TestSheet({
   company,
   cost,
   onClose,

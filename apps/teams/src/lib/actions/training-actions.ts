@@ -203,7 +203,6 @@ export async function writeAgainAction(
   return changeFor(writeWhatFailed, company, input);
 }
 
-/** @lintignore The step that names a new course's lessons presses it. */
 export async function writeCourseAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof writeCourse>>,

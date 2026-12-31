@@ -1,0 +1,91 @@
+import { CompanyRootPage } from "@/components/app/company-page";
+import { CourseField } from "@/components/courses/need/course-field";
+import { getMyPlace } from "@/lib/my-company";
+import { missing } from "@/lib/ready-or-missing";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+import { CoursesMenu } from "./courses-menu";
+import { type ShelfTab, ShelfTabs } from "./shelf-tabs";
+
+type Params = Promise<{ company: string }>;
+
+export type Shelved = { company: string; isClosed: boolean; tabs: React.ReactNode };
+
+const COVERS = [0, 1, 2, 3, 4];
+
+function ShelfSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      {COVERS.map((cover) => (
+        <Skeleton className="aspect-3/2 rounded-xl" key={cover} />
+      ))}
+    </div>
+  );
+}
+
+async function Menu({ params }: { params: Params }) {
+  const { address, isClosed, role } = await getMyPlace({ params, place: "courses" });
+  return role !== "learns" && !isClosed && <CoursesMenu company={address} />;
+}
+
+async function Content({
+  children,
+  params,
+  tab,
+}: {
+  children: (shelved: Shelved) => React.ReactNode;
+  params: Params;
+  tab: ShelfTab;
+}) {
+  const { address, isClosed, role } = await getMyPlace({ params, place: "courses" });
+  const writes = role !== "learns";
+
+  // Zoonk's courses and the documents are for whoever makes courses.
+  if (!writes && tab !== "yours") {
+    return missing();
+  }
+
+  return (
+    <>
+      {writes && !isClosed && <CourseField company={address} />}
+      <Suspense fallback={<ShelfSkeleton />}>
+        {children({
+          company: address,
+          isClosed,
+          tabs: writes && <ShelfTabs company={address} current={tab} />,
+        })}
+      </Suspense>
+    </>
+  );
+}
+
+/** The one page of Courses, whichever of its shelves is open. */
+export async function CoursesPage({
+  children,
+  params,
+  tab,
+}: {
+  children: (shelved: Shelved) => React.ReactNode;
+  params: Params;
+  tab: ShelfTab;
+}) {
+  const t = await getExtracted();
+
+  return (
+    <CompanyRootPage
+      action={
+        <Suspense>
+          <Menu params={params} />
+        </Suspense>
+      }
+      title={t("Courses")}
+    >
+      <Suspense fallback={<ShelfSkeleton />}>
+        <Content params={params} tab={tab}>
+          {children}
+        </Content>
+      </Suspense>
+    </CompanyRootPage>
+  );
+}

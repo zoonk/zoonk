@@ -30,10 +30,16 @@ const daySchema = z.iso.date();
 /** For a person's eyes: to an AI it's two long addresses in each row. */
 const NO_PICTURE = { picture: true } as const;
 
+/** An AI is told how a course goes, and never by whom. */
+const NO_PEOPLE = { teams: true, who: true } as const;
+
 const editionSchema = seeTraining.output.shape.editions.element;
 const lessonsSchema = z.array(editionSchema.shape.lessons.element.omit(NO_PICTURE));
 const editionsSchema = z.array(editionSchema.extend({ lessons: lessonsSchema }));
-const practiceSchema = seeTraining.output.shape.situation.unwrap().omit(NO_PICTURE);
+
+const practiceSchema = seeTraining.output.shape.situation
+  .unwrap()
+  .omit({ ...NO_PICTURE, person: true });
 
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
@@ -97,8 +103,20 @@ const getTrainings = defineCapability({
   title: "Trainings",
 });
 
-function toProgressText({ dueOn, today, ...progress }: z.output<typeof seeProgress.output>) {
-  return { ...progress, dueOn: dueOn && toIsoDay(dueOn), today: toIsoDay(today) };
+function toProgressText({
+  dueOn,
+  news,
+  teams: _teams,
+  today,
+  who: _who,
+  ...progress
+}: z.output<typeof seeProgress.output>) {
+  return {
+    ...progress,
+    dueOn: dueOn && toIsoDay(dueOn),
+    news: news && { ...news, on: toIsoDay(news.on) },
+    today: toIsoDay(today),
+  };
 }
 
 const getTraining = defineCapability({
@@ -115,11 +133,12 @@ const getTraining = defineCapability({
       .nullable()
       .describe("The page with who finished, for the person to open. null: it isn't theirs to see"),
     progress: seeProgress.output
-      .omit(NO_PICTURE)
+      .omit({ ...NO_PICTURE, ...NO_PEOPLE })
       .extend({
         dueOn: daySchema
           .nullable()
           .describe("The first day anybody left was given, which can have passed"),
+        news: seeProgress.output.shape.news.unwrap().extend({ on: daySchema }).nullable(),
         today: daySchema,
       })
       .nullable(),
