@@ -205,7 +205,7 @@ export function TimelineRole({
       <div className={cn("transition-opacity", !isShown && HIDDEN_CLASS)}>
         <div className="flex flex-wrap gap-x-3">
           <Title
-            className="min-w-0 flex-1 basis-36 text-base font-medium tracking-tight wrap-break-word"
+            className="min-w-0 flex-1 basis-36 text-base font-medium tracking-tight text-balance wrap-break-word"
             data-slot="timeline-title"
           >
             {renderTitle ? renderTitle(words) : words}
