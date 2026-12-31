@@ -2,10 +2,11 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../cache/tags";
 import { getRequestInstant } from "../learner/facts/request-instant";
+import { readUnfinishedLesson } from "../learner/facts/unfinished-lesson";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { toAllowance, toShownAllowance } from "./_utils/allowance-view";
 import { readEntitlementViewer } from "./_utils/entitlement-viewer";
-import { type Allowance } from "./contract";
+import { type Allowance, getReachedCap } from "./contract";
 
 /**
  * Returns null without a session. A company's site gets what its screens draw: a limit once few uses
@@ -37,5 +38,10 @@ export async function getAllowance(): Promise<Allowance | null> {
     totals,
   });
 
-  return viewer.organizationId ? toShownAllowance(allowance) : allowance;
+  if (viewer.organizationId) {
+    return { ...toShownAllowance(allowance), unfinishedLesson: null };
+  }
+
+  const cap = getReachedCap({ allowance, kind: "lessonStart" });
+  return { ...allowance, unfinishedLesson: cap && (await readUnfinishedLesson(userId)) };
 }

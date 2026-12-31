@@ -1,9 +1,12 @@
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -110,6 +113,42 @@ describe(getAllowance, () => {
     expect(allowance?.items.find((item) => item.kind === "lessonStart")).toMatchObject({
       remaining: 4,
       totalLimit: 5,
+    });
+  });
+
+  it("names the tried lesson a guest with none left can still finish", async () => {
+    const [guest, left, finished, planned] = await Promise.all([
+      userFixture(),
+      playableLessonFixture(),
+      playableLessonFixture(),
+      playableLessonFixture(),
+    ]);
+
+    const goal = await goalFixture({ userId: guest.id });
+    const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * MS_PER_HOUR);
+    const run = { userId: guest.id };
+
+    await Promise.all([
+      planFixture({ goalId: goal.id, items: [{ lessonId: planned.lesson.id }] }),
+      usageRecordsFixture({ count: 4, createdAt: NOW, userId: guest.id }),
+      lessonRunFixture({ ...run, lessonId: left.lesson.id, startedAt: hoursAgo(4) }),
+      lessonRunFixture({
+        ...run,
+        endedAt: hoursAgo(2),
+        lessonId: finished.lesson.id,
+        startedAt: hoursAgo(3),
+      }),
+      lessonRunFixture({ ...run, lessonId: finished.lesson.id, startedAt: hoursAgo(2) }),
+      lessonRunFixture({ ...run, lessonId: planned.lesson.id, startedAt: hoursAgo(1) }),
+    ]);
+
+    mockGuestSession(guest.id);
+    await expect(getAllowance()).resolves.toMatchObject({ unfinishedLesson: null });
+
+    await usageRecordsFixture({ count: 1, createdAt: NOW, userId: guest.id });
+
+    await expect(getAllowance()).resolves.toMatchObject({
+      unfinishedLesson: { id: left.lesson.id, title: left.lesson.title },
     });
   });
 });
