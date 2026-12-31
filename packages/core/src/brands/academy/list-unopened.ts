@@ -33,7 +33,16 @@ const UNPUBLISHED_COURSE = {
 const UNPUBLISHED_LESSON = {
   NOT: {
     chapters: {
-      chapter: { courses: { course: { NOT: UNPUBLISHED_COURSE, archivedAt: { isNull: true }, userId: { isNull: true }, visibility: "public" } } },
+      chapter: {
+        courses: {
+          course: {
+            NOT: UNPUBLISHED_COURSE,
+            archivedAt: { isNull: true },
+            userId: { isNull: true },
+            visibility: "public",
+          },
+        },
+      },
     },
   },
   homeChapter: { homeCourse: UNPUBLISHED_COURSE },
