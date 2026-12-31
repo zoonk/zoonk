@@ -10,6 +10,7 @@ import {
   type PlayableStepImage,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { getCourseHref, getLessonHref } from "./lesson-href";
+import { listSorted } from "./lesson-words";
 
 type Step = PlayableLibraryLesson["steps"][number];
 type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
@@ -87,6 +88,30 @@ function writeHook({ content, image, optionPictures }: StepOf<"hook">, toUrl: To
   ]);
 }
 
+function writeSort({ content }: StepOf<"activity">): string {
+  return toText([
+    `**${content.prompt}**`,
+    ...(listSorted(content) ?? []).flatMap(({ cases, label }) => [
+      `**${label}**`,
+      cases.map(({ text, why }) => `- ${text} (${why})`).join("\n"),
+    ]),
+    content.check.explanation,
+  ]);
+}
+
+function writeStep(step: Step, toUrl: ToUrl): string | null {
+  switch (step.kind) {
+    case "explanation":
+      return writeExplanation(step, toUrl);
+    case "hook":
+      return writeHook(step, toUrl);
+    case "activity":
+      return writeSort(step);
+    default:
+      return null;
+  }
+}
+
 /** A lesson for an AI agent to read: its screens in order, their code as it's written. */
 export function writeLessonMarkdown(
   { address, course, lesson, next }: Pick<PageLesson, "address" | "course" | "lesson" | "next">,
@@ -99,13 +124,7 @@ export function writeLessonMarkdown(
     `# ${getPageLessonTitle({ course, lesson })}`,
     isCourse(course) &&
       `${writeLink(course.title, toMarkdownUrl(toUrl, getCourseHref({ course, home: "" })))} ${place}/${lessons.length}`,
-    ...lesson.steps.map((step) => {
-      if (step.kind === "explanation") {
-        return writeExplanation(step, toUrl);
-      }
-
-      return step.kind === "hook" && writeHook(step, toUrl);
-    }),
+    ...lesson.steps.map((step) => writeStep(step, toUrl)),
     next &&
       `→ ${writeLink(next.title, toMarkdownUrl(toUrl, getLessonHref({ ...next, home: "" })))}`,
   ])}\n`;

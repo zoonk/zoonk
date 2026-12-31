@@ -4,6 +4,22 @@ import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 
 type Step = PlayableLibraryLesson["steps"][number];
+type Activity = Extract<Step, { kind: "activity" }>["content"];
+
+/** Each group of a sort with the cases that go in it. Null for any other screen. */
+export function listSorted(content: Activity) {
+  if (content.template !== "categorize") {
+    return null;
+  }
+
+  const { groups, items } = content.fields;
+
+  return groups.map(({ id, label }) => ({
+    cases: items.filter(({ groupId }) => groupId === id),
+    id,
+    label,
+  }));
+}
 
 function getStepLines(step: Step): string[] {
   if (step.kind === "explanation") {
@@ -14,6 +30,10 @@ function getStepLines(step: Step): string[] {
     return step.content.variant === "guess"
       ? [step.content.question, step.content.reveal]
       : [step.content.text];
+  }
+
+  if (step.kind === "activity") {
+    return [step.content.prompt, step.content.check.explanation];
   }
 
   return [];

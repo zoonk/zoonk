@@ -9,6 +9,7 @@ import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
 import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
+import { listSorted } from "./lesson-words";
 
 type Step = PlayableLibraryLesson["steps"][number];
 type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
@@ -102,6 +103,33 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
   );
 }
 
+function Sort({ step: { content } }: { step: StepOf<"activity"> }) {
+  return (
+    <>
+      <h2 className="text-section">
+        <LessonRichText text={content.prompt} />
+      </h2>
+      <dl className="flex flex-col gap-3">
+        {listSorted(content)?.map(({ cases, id, label }) => (
+          <div key={id}>
+            <dt className="font-medium">{label}</dt>
+            {cases.map((item) => (
+              <dd key={item.id}>
+                <LessonRichText text={item.text} />
+                <br />
+                <span className="text-muted-foreground">
+                  <LessonRichText text={item.why} />
+                </span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <RichTextBlocks isPlain text={content.check.explanation} />
+    </>
+  );
+}
+
 /**
  * Every screen of a lesson on one page: what paper shows, what someone without scripts reads, and
  * what search engines and AI find in the page's HTML.
@@ -124,6 +152,7 @@ export function LessonReading({
           <li className="flex flex-col gap-3" key={step.id}>
             {step.kind === "explanation" && <Explanation step={step} />}
             {step.kind === "hook" && <Hook step={step} />}
+            {step.kind === "activity" && <Sort step={step} />}
           </li>
         ))}
       </ol>
