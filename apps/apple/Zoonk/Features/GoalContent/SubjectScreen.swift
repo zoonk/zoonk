@@ -683,9 +683,9 @@ private struct SubjectReadouts: View {
     }
 
     return AttributedString(
-      localized: "**\(share)** study progress", table: "Plan",
+      localized: "**\(share)** prepared", table: "Plan",
       comment:
-        "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
+        "How ready the learner is for their exam, in the words of \"Your preparation\", like \"14% prepared\""
     )
   }
 }

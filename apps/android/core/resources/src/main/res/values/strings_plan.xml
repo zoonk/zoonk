@@ -47,8 +47,8 @@
     <string name="plan_goal_limit_reached">That’s as many goals as you can study at once. Pause another goal to resume this one.</string>
     <string name="plan_save_failed">That didn’t save. Try again.</string>
 
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
-    <string name="plan_readout_study">%1$s study progress</string>
+    <!-- How ready the learner is for their exam, in the words of "Your preparation": "14% prepared". -->
+    <string name="plan_readout_study">%1$s prepared</string>
     <string name="plan_study_progress">Study progress</string>
     <string name="plan_short_mocks">From shorter mock exams</string>
     <plurals name="plan_short_mocks_count">

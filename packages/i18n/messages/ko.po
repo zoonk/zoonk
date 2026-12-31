@@ -2651,11 +2651,6 @@ msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
 msgstr "{arg1}에서도 다루는 주제는 한 번만 공부해도 해당 주제가 포함된 모든 시험에 반영돼요."
 
-#. The exam preparation readout on the Plan, its share drawn large, like "14% study progress"
-msgctxt "jg-QYd"
-msgid "**{arg1}** study progress"
-msgstr "학습 진도 **{arg1}**"
-
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
@@ -2753,6 +2748,11 @@ msgstr "레슨을 만들고 있어요"
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "마인드맵을 저장하지 못했어요. 다시 시도해 보세요."
+
+#. How ready the learner is for their exam, in the words of "Your preparation", like "14% prepared"
+msgctxt "mUCrvR"
+msgid "**{arg1}** prepared"
+msgstr "준비도 **{arg1}**"
 
 #. A test-out with no lessons left to skip.
 #. Title of a test's screen when the learner's plan already skips everything it covers.

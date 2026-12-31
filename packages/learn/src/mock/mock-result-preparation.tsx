@@ -31,8 +31,9 @@ export function PreparationReadout({ change }: { change: Preparation }) {
       )}
       <BigQuantity>
         {t({
-          description: 'The exam preparation readout. {percent} is like "14%".',
-          message: "{percent} study progress",
+          description:
+            'How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".',
+          message: "{percent} prepared",
           values: { percent: formatShare(change.after) },
         })}
       </BigQuantity>

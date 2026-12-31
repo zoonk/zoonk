@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
+#: src/_components/already-known-words.ts
+msgctxt "mDyVr-"
+msgid ", already known"
+msgstr ", zaten biliniyor"
+
 #: src/_components/answer-option.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
@@ -246,12 +252,6 @@ msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Ders ilerlemesi"
 
-#. [coverage-label] Label for material covered by studying.
-#: src/_components/coverage-bar.tsx
-msgctxt "cMaydB"
-msgid "Studied"
-msgstr "Çalışıldı"
-
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
 msgid "Already knew"
@@ -263,13 +263,11 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "Yeni"
 
+#. [coverage-label] Label for material covered by studying.
 #: src/_components/coverage-bar.tsx
-#: src/exam/exam-preparation.tsx
-#: src/mock/mock-result-plan.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "BcEbrR"
-msgid "Your preparation"
-msgstr "Hazırlığın"
+msgctxt "cMaydB"
+msgid "Studied"
+msgstr "Çalışıldı"
 
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
@@ -1061,6 +1059,12 @@ msgctxt "X-GQaA"
 msgid "Call, after Stage {number, number}"
 msgstr "Sohbet, {number, number}. aşamadan sonra"
 
+#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "PGkxOB"
+msgid "Stage {number, number}, {title}"
+msgstr "{number, number}. aşama, {title}"
+
 #. Read aloud for a finished stage on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "NbgomZ"
@@ -1072,12 +1076,6 @@ msgstr "{number, number}. aşama, {title}, tamamlandı"
 msgctxt "QVhEwS"
 msgid "Stage {number, number}, {title}, you are here"
 msgstr "{number, number}. aşama, {title}, şu an buradasın"
-
-#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
-#: src/_components/road-marks.tsx
-msgctxt "PGkxOB"
-msgid "Stage {number, number}, {title}"
-msgstr "{number, number}. aşama, {title}"
 
 #: src/_components/road.tsx
 #: src/_components/week-days-row.tsx
@@ -1375,12 +1373,6 @@ msgstr "“Bildiğini mi sanıyorsun? Göster bakalım.”"
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Hazırlıyoruz…"
-
-#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
-#: src/_components/stop-row.tsx
-msgctxt "mDyVr-"
-msgid ", already known"
-msgstr ", zaten biliniyor"
 
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
@@ -3989,6 +3981,13 @@ msgctxt "yMXlRJ"
 msgid "How did it go?"
 msgstr "Nasıl geçti?"
 
+#: src/exam/exam-preparation.tsx
+#: src/mock/mock-result-plan.tsx
+#: src/mock/mock-result-view.tsx
+msgctxt "BcEbrR"
+msgid "Your preparation"
+msgstr "Hazırlığın"
+
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
 msgid "Your score"
@@ -5061,6 +5060,12 @@ msgstr "Yanlışların üzerinde çalış"
 msgctxt "bNTu-z"
 msgid "Back to Stage {number, number}"
 msgstr "{number, number}. aşamaya dön"
+
+#: src/home/home-picked-stage.tsx
+#: src/stages/skipped-sheet.tsx
+msgctxt "j_N7U9"
+msgid "Add back"
+msgstr "Geri ekle"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
@@ -8530,12 +8535,12 @@ msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before} değerinden yükseldi"
 
-#. The exam preparation readout. {percent} is like "14%".
+#. How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".
 #: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "e6gkxX"
-msgid "{percent} study progress"
-msgstr "{percent} çalışma ilerlemesi"
+msgctxt "QlCPhj"
+msgid "{percent} prepared"
+msgstr "{percent} hazır"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -13181,11 +13186,6 @@ msgctxt "planSkippedLessons"
 msgid "Skipped lessons"
 msgstr "Atlanan dersler"
 
-#: src/stages/skipped-sheet.tsx
-msgctxt "j_N7U9"
-msgid "Add back"
-msgstr "Geri ekle"
-
 #. [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject.
 #: src/stages/stage-filters.tsx
 msgctxt "allSubjectsStages"
@@ -13536,7 +13536,7 @@ msgctxt "7GQT3i"
 msgid "Your preparation: {share}"
 msgstr "Hazırlığın: {share}"
 
-#. Title over an exam's subjects: each row leads with the share of the exam it counts for.
+#. Title over an exam's subjects, each with a bar as long as the share of the exam it counts for.
 #: src/syllabus/syllabus-section.tsx
 msgctxt "FRqGeg"
 msgid "What each subject is worth"

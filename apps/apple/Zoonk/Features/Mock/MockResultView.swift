@@ -1412,8 +1412,10 @@ private struct MockPreparationRow: View {
     VStack(alignment: .leading, spacing: 12) {
       let figure = BigQuantity(
         String(
-          localized: "\(percent(preparation.after)) study progress", table: "Mock",
-          comment: "Study progress after a mock exam, like “18% study progress”."))
+          localized: "\(percent(preparation.after)) prepared", table: "Mock",
+          comment:
+            "How ready the learner is for their exam, in the words of “Your preparation”, like “18% prepared”."
+        ))
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {

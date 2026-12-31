@@ -70,9 +70,6 @@
     "%@ points" : {
       "comment" : "A number of points with decimals, like 2.5 points"
     },
-    "%@ study progress" : {
-      "comment" : "Study progress after a mock exam, like “18% study progress”."
-    },
     "%@, not sure" : {
       "comment" : "A cell of the mock exam's answer sheet the learner marked with the \"Not sure\" button. %@ is \"Question 12\" or \"Written part\", so use a form that agrees with both."
     },
@@ -1260,6 +1257,9 @@
     },
     "These topics now come sooner" : {
       "comment" : "On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line."
+    },
+    "%@ prepared" : {
+      "comment" : "How ready the learner is for their exam, in the words of “Your preparation”, like “18% prepared”."
     }
   },
   "version" : "1.0"

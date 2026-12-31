@@ -2651,11 +2651,6 @@ msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
 msgstr "Os tópicos em comum com {arg1} contam para as duas provas, então você estuda cada um só uma vez."
 
-#. The exam preparation readout on the Plan, its share drawn large, like "14% study progress"
-msgctxt "jg-QYd"
-msgid "**{arg1}** study progress"
-msgstr "**{arg1}** de progresso nos estudos"
-
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
@@ -2753,6 +2748,11 @@ msgstr "Aulas a caminho"
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "Não foi possível salvar o mapa mental. Tente de novo."
+
+#. How ready the learner is for their exam, in the words of "Your preparation", like "14% prepared"
+msgctxt "mUCrvR"
+msgid "**{arg1}** prepared"
+msgstr "**{arg1}** de preparo"
 
 #. A test-out with no lessons left to skip.
 #. Title of a test's screen when the learner's plan already skips everything it covers.
