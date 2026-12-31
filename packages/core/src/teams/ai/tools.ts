@@ -19,6 +19,7 @@ import { listPoints } from "../trainings/list-points";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { billTextSchema, toBillText } from "./_utils/bill-text";
+import { nameCourse } from "./name-course";
 import { askForTeam, getRequest, withdrawRequest } from "./request-tools";
 import { seeWorkplace } from "./see-workplace";
 
@@ -29,6 +30,11 @@ const daySchema = z.iso.date();
 /** For a person's eyes: to an AI it's two long addresses in each row. */
 const NO_PICTURE = { picture: true } as const;
 const NO_FACE = { ...NO_PICTURE, person: true, says: true, starts: true } as const;
+
+const editionSchema = seeTraining.output.shape.editions.element;
+const lessonsSchema = z.array(editionSchema.shape.lessons.element.omit(NO_PICTURE));
+const editionsSchema = z.array(editionSchema.extend({ lessons: lessonsSchema }));
+const practiceSchema = seeTraining.output.shape.situation.unwrap().omit(NO_PICTURE);
 
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
@@ -120,10 +126,7 @@ const getTraining = defineCapability({
       .nullable(),
     training: seeTraining.output
       .omit(NO_PICTURE)
-      .extend({
-        situation: seeTraining.output.shape.situation.unwrap().omit(NO_PICTURE).nullable(),
-        today: daySchema,
-      }),
+      .extend({ editions: editionsSchema, situation: practiceSchema.nullable(), today: daySchema }),
   }),
   path: "/trainings/{trainingId}",
   products,
@@ -294,6 +297,7 @@ export const TEAMS_TOOLS = [
   getRequired,
   getResults,
   getTeamBill,
+  nameCourse,
   askForTeam,
   getRequest,
   withdrawRequest,

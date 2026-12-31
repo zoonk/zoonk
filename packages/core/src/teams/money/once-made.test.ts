@@ -28,7 +28,7 @@ import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { spendOn } from "../_test-utils/spend-on";
 import { makeCourse } from "../_test-utils/teams-courses";
 import { type HeldLesson } from "../jobs";
-import { requestCourseWriting, requestWriting } from "../writing/request-writing";
+import { requestLanguageWriting, requestWriting } from "../writing/request-writing";
 import { holdForCompany } from "./hold-for-company";
 
 const LESSON = 800_000n;
@@ -97,8 +97,10 @@ async function unwrittenCourse() {
   const press = (lessons: readonly string[] = lessonIds) =>
     db.transaction((tx) => requestWriting(tx, { courseId, lessons, payer, userId: user.id }));
 
-  const pressForCourse = () =>
-    db.transaction((tx) => requestCourseWriting(tx, { courseId, payer, userId: user.id }));
+  const pressForLanguage = () =>
+    db.transaction((tx) =>
+      requestLanguageWriting(tx, { courseId, lessons: 1, payer, userId: user.id }),
+    );
 
   /** What the last press set aside, which its run carries. */
   const listHeld = async (): Promise<HeldLesson[]> => {
@@ -128,7 +130,7 @@ async function unwrittenCourse() {
     }
   };
 
-  return { fail, lessonIds, listHeld, organizationId, press, pressForCourse };
+  return { fail, lessonIds, listHeld, organizationId, press, pressForLanguage };
 }
 
 describe("a company pays for what it got, once", () => {
@@ -464,7 +466,7 @@ describe("what fails again and again", () => {
   });
 
   it("is back the next morning where the company is, wherever that is", async () => {
-    const { fail, organizationId, pressForCourse } = await unwrittenCourse();
+    const { fail, organizationId, pressForLanguage } = await unwrittenCourse();
 
     await db
       .update(tables.teamsCompanies)
@@ -476,29 +478,29 @@ describe("what fails again and again", () => {
 
     for (let tries = 0; tries < FREE_TRIES; tries += 1) {
       // oxlint-disable-next-line no-await-in-loop -- One press after the other.
-      await pressForCourse();
+      await pressForLanguage();
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await fail(50_000);
     }
 
-    await expect(pressForCourse()).resolves.toStrictEqual({ status: "tooMany" });
+    await expect(pressForLanguage()).resolves.toStrictEqual({ status: "tooMany" });
 
     vi.setSystemTime(Date.now() + MS_PER_DAY / 2);
 
-    await expect(pressForCourse()).resolves.toStrictEqual({ status: "owed" });
+    await expect(pressForLanguage()).resolves.toStrictEqual({ status: "owed" });
   });
 
-  it("does the same for a course's plan", async () => {
-    const { fail, pressForCourse } = await unwrittenCourse();
+  it("does the same for the names of a course in another language", async () => {
+    const { fail, pressForLanguage } = await unwrittenCourse();
 
     for (let tries = 0; tries < FREE_TRIES; tries += 1) {
       // oxlint-disable-next-line no-await-in-loop -- One press after the other.
-      await expect(pressForCourse()).resolves.toStrictEqual({ status: "owed" });
+      await expect(pressForLanguage()).resolves.toStrictEqual({ status: "owed" });
 
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await fail(50_000);
     }
 
-    await expect(pressForCourse()).resolves.toStrictEqual({ status: "tooMany" });
+    await expect(pressForLanguage()).resolves.toStrictEqual({ status: "tooMany" });
   });
 });

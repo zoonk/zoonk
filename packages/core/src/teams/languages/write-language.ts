@@ -3,6 +3,7 @@ import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { asc, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { inTurn } from "../../_utils/in-turn";
 import { insertChapters } from "../../content-fixes/handlers/company-outline-rows";
 import {
   type ContentAnalytics,
@@ -72,7 +73,7 @@ export async function nameLanguage({
   const [{ description }, lessons] = await Promise.all([
     db.query.courses.findFirst({ where: { id: first.id } }).then(foundRow),
     db.query.lessons.findMany({
-      columns: { canDo: true, description: true, id: true, title: true },
+      columns: { canDo: true, description: true, iconId: true, id: true, title: true },
       where: { id: { in: taught.map(({ id }) => id) } },
     }),
   ]);
@@ -91,6 +92,11 @@ export async function nameLanguage({
     })),
     title: first.title,
   });
+
+  const named = data.lessons.map((lesson, place) => ({
+    iconId: byId.get(taught[place]?.id ?? "")?.iconId ?? null,
+    row: { ...lesson, id: crypto.randomUUID(), skillId: crypto.randomUUID() },
+  }));
 
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR NO KEY UPDATE`);
@@ -113,11 +119,7 @@ export async function nameLanguage({
         {
           description: data.description,
           id: crypto.randomUUID(),
-          lessons: data.lessons.map((lesson) => ({
-            ...lesson,
-            id: crypto.randomUUID(),
-            skillId: crypto.randomUUID(),
-          })),
+          lessons: named.map(({ row }) => row),
           title: data.title,
         },
       ],
@@ -130,6 +132,11 @@ export async function nameLanguage({
         targetLanguage: null,
         visibility: "private",
       },
+    });
+
+    // The same lesson has the same picture in every language.
+    await inTurn(named, async ({ iconId, row }) => {
+      await tx.update(tables.lessons).set({ iconId }).where(eq(tables.lessons.id, row.id));
     });
 
     foundRow(

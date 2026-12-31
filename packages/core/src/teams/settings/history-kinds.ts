@@ -109,6 +109,7 @@ export const HISTORY_KINDS = [
   "undoPastTraining",
   "undoPeopleList",
   "updateLanguage",
+  "writeCourse",
   "writeCourseTest",
   "writeToPeople",
   "writeWhatFailed",

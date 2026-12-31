@@ -8,7 +8,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readPictures } from "../pictures/read-pictures";
 import { listMissingNeeds } from "../required/company-part";
-import { isGoing, isUnchecked, readBrief } from "./brief";
+import { isGoing, isNamedOnly, isUnchecked, readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
 const MAX_TRAININGS = 500;
@@ -16,6 +16,8 @@ const MAX_TRAININGS = 500;
 const trainingSchema = z.object({
   documents: z.int(),
   id: uuidSchema(),
+  /** Its lessons have names, or are getting them, and nobody said to write them yet. */
+  isNamedOnly: z.boolean(),
   isOurs: z.boolean(),
   isRequired: z.boolean(),
   /** Nobody knows yet what it leaves out. */
@@ -106,6 +108,7 @@ export const listTrainings = defineTeamsRead({
       return {
         documents: documentIds.length,
         id,
+        isNamedOnly: isNamedOnly(brief),
         isOurs: cardId !== null && editions.length === 0,
         isRequired: cardId !== null,
         isUnchecked: isUnchecked(brief, courseId),

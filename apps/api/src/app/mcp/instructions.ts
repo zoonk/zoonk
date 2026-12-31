@@ -19,7 +19,7 @@ Nothing here reaches anybody. You suggest, and a person at the company reads all
 
 1. Start with get_workplace: it has the teams' ids, and the words the company uses and avoids.
 2. Read before you write: list_trainings and get_training say what's there, and get_lesson has today's words. describe_changes says what can change and how.
-3. To make a course, write every lesson whole, screens included, and send it in one propose_changes call: describe_changes with guide: lesson says how. Teach only what the company's own words say. Then writing it costs the company nothing. A lesson with no screens can't be approved.
+3. To make a course, write every lesson whole, screens included, and send it in one propose_changes call: describe_changes with guide: lesson says how. Teach only what the company's own words say. Then writing it costs the company nothing. A lesson with no screens can't be approved. When the person wants Zoonk to write it instead, name_course has its lessons named for free, and only they can press Write, at the writeAt link it answers.
 4. To give it to somebody, call ask_for_team with the batchId that propose_changes answered, so the person reads the course and who gets it on one page. Then give them only the link ask_for_team answered.
 5. Everything is for teams, never for a person: nobody's name is here, and a request that names somebody is refused.
 6. What somebody answered, got wrong or said in a practice is only theirs to see: nobody at the company can, in Zoonk either. Say that, and never send anybody to look for it. Who finished a course is another thing: whoever leads those people sees it at the peopleAt that get_training answers.

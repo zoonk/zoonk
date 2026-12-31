@@ -817,6 +817,7 @@
         "packages/core/src/teams/trainings/get-edition.ts",
         "packages/core/src/teams/trainings/lock-training.ts",
         "packages/core/src/teams/trainings/note-course-change.ts",
+        "packages/core/src/teams/pictures/course-picture.ts",
         "packages/core/src/teams/trainings/points/give-rules.ts",
         "packages/core/src/teams/trainings/points/place-points.ts",
         "packages/core/src/teams/trainings/points/point-pages.ts",

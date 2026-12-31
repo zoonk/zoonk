@@ -82,6 +82,7 @@ function useDraft(): SeenTraining {
   ];
 
   return {
+    about: null,
     documents: [],
     editions: [
       {
@@ -100,6 +101,7 @@ function useDraft(): SeenTraining {
           id: toId(index + 1),
           isRead: false,
           isUnsure: false,
+          picture: null,
           writing: "written",
         })),
         naming: "done",
@@ -147,6 +149,7 @@ function useDraft(): SeenTraining {
       picture: null,
       title: t("{name} wants her money back", { name: "Diane" }),
     },
+    stage: "written",
     state: "draft",
     test: null,
     title: t("Refunds after 30 days"),

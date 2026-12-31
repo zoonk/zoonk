@@ -50,7 +50,6 @@ async function fillPlaces({ db: client, groupId, people }: TeamsWorld): Promise<
     set(people.nina.id, {
       buddyId: people.marcus.id,
       buddyUntil: FAR_OFF,
-      drawnFace: "fern",
       leavesOn: FAR_OFF,
       place: "Ithaca",
     }),

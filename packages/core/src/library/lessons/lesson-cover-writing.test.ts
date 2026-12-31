@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   type RawLessonCovers,
   normalizeLessonCovers,
+  pickCoursePicture,
 } from "@zoonk/ai/tasks/lessons/_utils/normalize-lesson-covers";
 import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
 import { db, eq, matching, tables } from "@zoonk/db";
@@ -26,7 +27,7 @@ vi.mock("@zoonk/ai/tasks/lessons/lesson-covers", () => ({ generateLessonCovers: 
 
 const WRITTEN_AT = new Date("2026-01-01T00:00:00Z");
 
-function answerWith(pictures: string[][]) {
+function answerWith(pictures: string[][], course: string[] = []) {
   vi.mocked(generateLessonCovers).mockImplementation(async (params) => {
     const raw: RawLessonCovers = {
       covers: params.lessons.map((lesson, index) => ({
@@ -40,7 +41,12 @@ function answerWith(pictures: string[][]) {
       })),
     };
 
-    return taskResult(normalizeLessonCovers({ ...params, raw }));
+    const covers = normalizeLessonCovers({ ...params, raw });
+
+    return {
+      ...taskResult(covers),
+      coursePicture: pickCoursePicture({ covers, drawn: params.drawn, names: course }),
+    };
   });
 }
 

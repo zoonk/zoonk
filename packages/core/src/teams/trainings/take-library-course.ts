@@ -1,4 +1,4 @@
-import { eq, tables } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -11,6 +11,20 @@ import { findTeachableCourse, listFirstLessons } from "./find-teachable-course";
 
 const MAX_TITLE = 80;
 const MAX_CHAPTERS = 10;
+
+/** One of ours shows what it opens with, until somebody picks another. */
+async function findFirstPicture(
+  tx: TransactionClient,
+  lessons: readonly { id: string }[],
+): Promise<string | null> {
+  const rows = await tx.query.lessons.findMany({
+    columns: { iconId: true, id: true },
+    where: { iconId: { isNotNull: true }, id: { in: lessons.map(({ id }) => id) } },
+  });
+
+  const byId = new Map(rows.map(({ iconId, id }) => [id, iconId]));
+  return lessons.flatMap(({ id }) => byId.get(id) ?? [])[0] ?? null;
+}
 
 /**
  * Whoever gives them says yes to what's in them, so they're ready at once. This press has the first lessons
@@ -78,7 +92,7 @@ export const takeLibraryCourse = defineTeamsChange({
 
     await db
       .update(tables.teamsTrainings)
-      .set({ state: "ready" })
+      .set({ iconId: await findFirstPicture(tx, course.lessons), state: "ready" })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
     if (lessons.length === 0) {

@@ -25,6 +25,11 @@ export function useCourseRefusals() {
     }),
     languageTaken: t("It’s already in that language."),
     limitFull,
+    namedEnough: t({
+      description:
+        "Somebody asked for many new courses today and had none of them written. Naming a course's lessons is free, so there's a most for a day.",
+      message: "You named a lot of courses today. Write one, or try again tomorrow.",
+    }),
     noPlan: t({
       description: "The company has no plan, so nothing new is written.",
       message: "Your company needs a plan to write more.",
@@ -36,6 +41,10 @@ export function useCourseRefusals() {
     paused: t({
       description: "A company used all the AI we let it use before it pays its first bill.",
       message: "AI is paused until your first bill is paid.",
+    }),
+    stillNaming: t({
+      description: "Somebody asked to write a course whose lessons don't have names yet.",
+      message: "Its lessons are still being named.",
     }),
     tooLong: t("That’s too long for people to sign. Pick a shorter document."),
     tooMany: t("That’s a lot for one day. Try again tomorrow."),
