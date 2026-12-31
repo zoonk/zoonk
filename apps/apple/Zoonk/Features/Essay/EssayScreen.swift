@@ -543,6 +543,7 @@ struct WritingEditorPage: View {
   let essay: EssayView
   let onSend: () -> Void
   @State private var isFocused = false
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
   @Environment(\.scenePhase) private var scenePhase
 
   private var label: Text {
@@ -568,8 +569,9 @@ struct WritingEditorPage: View {
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
     }
-    .padding(.top, 8)
-    .padding(.bottom, 4)
+    // Over a keyboard that fills the window, this room is one more line to write on.
+    .padding(.top, keyboardFillsWindow ? 0 : 8)
+    .padding(.bottom, keyboardFillsWindow ? 0 : 4)
     .taskWidth()
     .taskProgressBar(WritingLineCount(count: count).accessibilityHidden(true))
     .bottomBar(note: note, inTaskColumn: true) {

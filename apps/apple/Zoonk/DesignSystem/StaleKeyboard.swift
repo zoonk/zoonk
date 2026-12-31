@@ -52,7 +52,7 @@ private struct NavigationBarStandIn: ViewModifier {
   @Environment(\.isInSheet) private var isInSheet
 
   func body(content: Content) -> some View {
-    content.padding(.top, keyboardFillsWindow && !isInSheet ? 12 : 0)
+    content.padding(.top, keyboardFillsWindow && !isInSheet ? 8 : 0)
   }
 }
 
