@@ -356,6 +356,8 @@ public final class SessionStore {
       responseJson = try await prompt.sign(requestJson: attempt.requestJson, onlyIfHere: isOffer)
     } catch PasskeyPromptError.canceled {
       return nil
+    } catch PasskeyPromptError.failed {
+      return isOffer ? nil : .passkeyUnavailable
     } catch {
       return isOffer ? nil : getFailure(error)
     }

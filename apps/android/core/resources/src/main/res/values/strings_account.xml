@@ -16,7 +16,7 @@
     <string name="account_email_placeholder">you@example.com</string>
     <string name="account_continue">Continue</string>
     <!-- %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link. -->
-    <string name="account_agreement">By continuing, you agree to the Zoonk %1$s and %2$s.</string>
+    <string name="account_agreement">By continuing, you agree to our %1$s and %2$s.</string>
     <string name="account_check_email_title">Check your email</string>
     <!-- %1$s is an email address. -->
     <string name="account_check_email_description">Enter the code we sent to %1$s.</string>
@@ -39,6 +39,7 @@
     <string name="account_failure_passkey_deleted">That passkey was deleted. Log in another way.</string>
     <!-- Shown after someone taps “Log in with passkey” on a phone or tablet that holds none for Zoonk. -->
     <string name="account_failure_no_passkey">This device has no passkey for Zoonk. Log in another way.</string>
+    <string name="account_failure_passkey_unavailable">This device can’t use passkeys right now. Log in another way.</string>
     <string name="account_failure_passkey_change">That didn’t work. Try again in a moment.</string>
     <!-- A title that invites the learner, right after signing up, to set up a passkey. -->
     <string name="account_passkey_offer_title">Log in faster next time</string>

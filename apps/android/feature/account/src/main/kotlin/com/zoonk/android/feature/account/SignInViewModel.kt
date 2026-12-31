@@ -146,7 +146,7 @@ class SignInViewModel(
                     }
 
                     is PasskeySignIn.Failed -> {
-                        failure = AccountFailure.SignIn
+                        failure = AccountFailure.PasskeyUnavailable
                         ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Passkey, answer.cause)
                     }
                 }
