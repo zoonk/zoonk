@@ -1,8 +1,10 @@
 import { CourseScreen } from "@/components/dashboard/courses/course-screen";
+import { WriteLessons } from "@/components/dashboard/courses/write-lessons";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandCourse } from "@zoonk/core/brands/courses/get-brand-course";
+import { getCourseWriting } from "@zoonk/core/brands/draft-asks/get-course-writing";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -30,8 +32,18 @@ async function Course({ params }: Props) {
   return (
     <CourseScreen canEdit={subscribed} color={company.color} saved={course}>
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
+      {subscribed && course.onPage && (
+        <Suspense>
+          <LessonsToWrite courseId={course.id} />
+        </Suspense>
+      )}
     </CourseScreen>
   );
+}
+
+async function LessonsToWrite({ courseId }: { courseId: string }) {
+  const { lessons } = await getCourseWriting({ courseId }).then(readyOrMissing);
+  return <WriteLessons courseId={courseId} lessons={lessons} />;
 }
 
 async function CourseSkeleton() {

@@ -1628,9 +1628,6 @@ importers:
       '@types/hast':
         specifier: 3.0.5
         version: 3.0.5
-      '@types/mdast':
-        specifier: 4.0.4
-        version: 4.0.4
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4

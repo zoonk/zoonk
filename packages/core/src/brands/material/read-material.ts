@@ -1,6 +1,7 @@
 import { type LineRange, readFenceInfo } from "@zoonk/utils/code-fence";
 import { findLanguage } from "../../library/activities/programs/program-languages";
 import { toCodeLines } from "./_utils/code-lines";
+import { isFenceEnd, readFenceStart } from "./_utils/fence-lines";
 import {
   type BlockKind,
   type Material,
@@ -9,8 +10,6 @@ import {
   type MaterialPiece,
 } from "./material-contract";
 
-/** Indented as far as the list it's in, which a page's Markdown can nest deep. */
-const OPENING = /^(?<indent>\s*)(?<fence>`{3,}(?=[^`]*$)|~{3,})(?<info>.*)$/u;
 const HEADING = /^(?<marks>#{1,6})\s+(?<words>.+)$/u;
 const OPTIONAL = /\b(?:advanced|bonus|extra credit|go(?:ing)? further|optional|stretch)\b/iu;
 const SAYS_OUTPUT = /\b(?:expect(?:ed)?|logs?|output|prints?|returns?|see|shows?)\b/iu;
@@ -30,14 +29,9 @@ const PROMPT = /^\s*\$ /u;
 
 type Fence = { code: string; end: number; language: string; marked: LineRange[]; title: string };
 
-function isClosing(line: string, fence: string): boolean {
-  const text = line.trim();
-  return text.length >= fence.length && text === fence.charAt(0).repeat(text.length);
-}
-
 function findClosing(lines: readonly string[], { fence, from }: { fence: string; from: number }) {
   for (let index = from; index < lines.length; index += 1) {
-    if (isClosing(lines[index] ?? "", fence)) {
+    if (isFenceEnd(lines[index] ?? "", fence)) {
       return index;
     }
   }
@@ -51,11 +45,13 @@ function unindent(line: string, indent: string): string {
 }
 
 function readFence(lines: readonly string[], index: number): Fence | null {
-  const { fence, indent = "", info = "" } = OPENING.exec(lines[index] ?? "")?.groups ?? {};
+  const start = readFenceStart(lines[index] ?? "");
 
-  if (!fence) {
+  if (!start) {
     return null;
   }
+
+  const { fence, indent, info } = start;
 
   const close = findClosing(lines, { fence, from: index + 1 });
   const { language, marked = [], title = "" } = readFenceInfo(info);

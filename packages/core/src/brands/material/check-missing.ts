@@ -1,18 +1,8 @@
 import { type CodeBlock, type DraftScreen } from "../lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
 import { isRunOf, shareOf, toCodeLines } from "./_utils/code-lines";
-import { type Material, type MaterialBlock } from "./material-contract";
+import { type LeftOutReason, type Material, type MaterialBlock } from "./material-contract";
 
-/** Why something the material has isn't on a screen, which whoever reads the draft can check. */
-export const LEFT_OUT_REASONS = [
-  "aside",
-  "earlier",
-  "optional",
-  "otherWay",
-  "versionControl",
-] as const;
-
-export type LeftOutReason = (typeof LEFT_OUT_REASONS)[number];
 export type LeftOut = { block: number; reason: LeftOutReason };
 
 /** So much of it stays in the later one that it's the same file, further on. */

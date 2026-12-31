@@ -2,9 +2,7 @@ import { type DraftedArea, type DraftedScreen } from "@zoonk/ai/tasks/brands/dra
 import { toPartArea } from "../../../library/steps/contract/picture-part";
 import { toShownAddress } from "../../lesson-drafts/action-address";
 import { type LessonDraft } from "../../lesson-drafts/draft-contract";
-import { type DraftAskInput } from "../contract";
-
-type Place = Exclude<DraftAskInput, { kind: "language" }>;
+import { type LessonPlace } from "../../material/to-written-draft";
 
 /** Around so much of the picture, a frame only cuts its edge. */
 const NEARLY_ALL = 0.95;
@@ -59,7 +57,7 @@ export function toDraft({
 }: {
   area?: DraftedArea | null;
   button: string;
-  place: Pick<Place, "language" | "problemId" | "productId" | "title">;
+  place: LessonPlace;
   screens: readonly (DraftedScreen & Marked & { pictureId: string | null })[];
   title: string;
   website: string | null;

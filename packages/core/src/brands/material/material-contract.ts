@@ -38,3 +38,14 @@ export type Material = {
 
 /** Stands where lines of a file were left out. */
 export const GAP = "⋯";
+
+/** Why something the material has isn't on a screen, which whoever reads the draft can check. */
+export const LEFT_OUT_REASONS = [
+  "aside",
+  "earlier",
+  "optional",
+  "otherWay",
+  "versionControl",
+] as const;
+
+export type LeftOutReason = (typeof LEFT_OUT_REASONS)[number];

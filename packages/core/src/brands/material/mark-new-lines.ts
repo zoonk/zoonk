@@ -46,7 +46,7 @@ function findNewLines(before: readonly string[], after: readonly string[]): numb
   return added;
 }
 
-export function toRanges(lines: readonly number[]): LineRange[] {
+function toRanges(lines: readonly number[]): LineRange[] {
   return lines.reduce<LineRange[]>((ranges, line) => {
     const last = ranges.at(-1);
 

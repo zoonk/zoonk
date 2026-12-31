@@ -1,5 +1,6 @@
 import { DashboardBack } from "@/components/dashboard/dashboard-back";
 import { ChangedLesson } from "@/components/dashboard/lessons/changed-lesson";
+import { LeftOut } from "@/components/dashboard/lessons/drafted/left-out";
 import { LessonMaker } from "@/components/dashboard/lessons/lesson-maker";
 import { LessonMenu } from "@/components/dashboard/lessons/lesson-menu";
 import { toLessonPath } from "@/components/dashboard/lessons/lesson-path";
@@ -63,6 +64,9 @@ async function Lesson({ params, searchParams }: Props) {
       <Page>
         {!canEdit && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
         <LessonMaker lesson={{ ...lesson, draft }} />
+        <Suspense>
+          <LeftOut draftId={lesson.id} />
+        </Suspense>
       </Page>
       {path && query[PUBLISHED_PARAM] && (
         <PublishedDrawer address={company.address} embed={lesson.embed} path={path} />

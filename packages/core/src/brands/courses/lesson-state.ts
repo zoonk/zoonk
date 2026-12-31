@@ -4,6 +4,8 @@ import { type DraftProblem } from "../lesson-drafts/draft-problems";
 /** `screenId` is null for what the lesson itself lacks, and for why our AI couldn't write it. */
 export type LessonProblem = {
   code: DraftAskProblem | DraftProblem["code"];
+  /** Why our AI couldn't write it, in its material's own words. */
+  said?: string;
   screenId: string | null;
 };
 
@@ -13,7 +15,7 @@ export type LessonState = {
   isEdited: boolean;
   /** The first thing it lacks to go live. Null for one that's ready, and for one nobody wrote. */
   problem: LessonProblem | null;
-  /** How many pictures it still waits for, which only the team can take. */
+  /** How many pictures it still waits for, or will once it's written. Only the team can take them. */
   shots: number;
   /** `draft` says something only the team reads, and `live` is what people open. */
   status: "draft" | "live" | "unwritten" | "writing";

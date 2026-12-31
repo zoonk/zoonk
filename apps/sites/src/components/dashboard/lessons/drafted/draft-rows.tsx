@@ -6,22 +6,22 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { LinkIcon, VideoIcon } from "lucide-react";
+import { PaperclipIcon, VideoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useDraftPrice } from "./draft-price";
 
 export function DraftRows({
   isFree,
   onFilm,
-  onPage,
+  onMaterial,
 }: {
   isFree: boolean;
   onFilm: () => void;
-  onPage: () => void;
+  onMaterial: () => void;
 }) {
   const t = useExtracted();
   const film = useDraftPrice({ cents: BRAND_PRICES.draftFromRecordingAi, isFree });
-  const page = useDraftPrice({ cents: BRAND_PRICES.draftFromPageAi, isFree });
+  const material = useDraftPrice({ cents: BRAND_PRICES.draftFromMaterialAi, isFree });
 
   return (
     <>
@@ -40,18 +40,18 @@ export function DraftRows({
           </ListRowDescription>
         </ListRowContent>
       </ListRowButton>
-      <ListRowButton onClick={onPage}>
+      <ListRowButton onClick={onMaterial}>
         <ListRowIcon>
-          <LinkIcon aria-hidden="true" />
+          <PaperclipIcon aria-hidden="true" />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle>{t("Use a help page")}</ListRowTitle>
+          <ListRowTitle>{t("Use what you have")}</ListRowTitle>
           <ListRowDescription>
             {t({
               description:
-                "A help page the company already has. {price} is an estimate, such as “About $0.05”, or “Free”.",
-              message: "Its pictures and steps become a draft · {price}",
-              values: { price: page },
+                "Under “Use what you have”: what a company can have a lesson written from. {price} is an estimate, such as “About $0.10”, or “Free”.",
+              message: "Links, files and pictures become a draft · {price}",
+              values: { price: material },
             })}
           </ListRowDescription>
         </ListRowContent>
