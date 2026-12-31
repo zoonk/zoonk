@@ -50,7 +50,7 @@ final class LearnVisitTests: XCTestCase {
     await api.serve(.goal(day))
 
     let retry = String(localized: "Try again", table: "Plan")
-    try await waitForTestCondition("Learn stayed on the rebuild wait", timeout: .seconds(15)) {
+    try await waitForTestCondition("Learn stayed on the rebuild wait", turns: 750) {
       spoken(in: visit.window).contains(retry)
     }
   }
