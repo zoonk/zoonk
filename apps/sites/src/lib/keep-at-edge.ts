@@ -1,8 +1,8 @@
 import { siteTag } from "@zoonk/core/cache/tags";
 
 /**
- * Keeps an answer near visitors until the company's page changes. On a preview every company has the
- * same address, and a cookie says whose it is.
+ * Keeps an answer near visitors until the company's page changes. Not on a preview, where every
+ * company has the same address.
  */
 export function keepAtEdge({
   organizationId,
@@ -11,9 +11,10 @@ export function keepAtEdge({
   organizationId: string;
   seconds: number;
 }): Record<string, string> {
-  return {
-    "Vercel-CDN-Cache-Control": `public, max-age=${seconds}`,
-    "Vercel-Cache-Tag": siteTag(organizationId),
-    ...(process.env.VERCEL_ENV === "preview" && { Vary: "Cookie" }),
-  };
+  return process.env.VERCEL_ENV === "preview"
+    ? {}
+    : {
+        "Vercel-CDN-Cache-Control": `public, max-age=${seconds}`,
+        "Vercel-Cache-Tag": siteTag(organizationId),
+      };
 }
