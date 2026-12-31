@@ -1,6 +1,8 @@
 import "server-only";
 import { getLessonSkillRows, getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
+import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { type ListedItem } from "../library/library-contract";
 import { STAGES, isOldEnough } from "./old-enough";
 
@@ -22,7 +24,7 @@ export async function listSkillsNow({
   lessonIds: readonly string[];
   most: number;
   topics: readonly ListedItem[];
-}): Promise<{ id: string; name: string }[]> {
+}): Promise<{ id: string; name: string; picture: LessonIcon | null }[]> {
   const taught = await getLessonSkillRows(toIdKey([...lessonIds]));
 
   const newest = taught.toSorted(
@@ -50,8 +52,12 @@ export async function listSkillsNow({
   const latest = inOrder.filter((id) => askable.has(id)).slice(0, most);
   const isNew = askedId !== undefined && askable.has(askedId) && !latest.includes(askedId);
 
-  return (isNew ? [askedId, ...latest] : latest).map((id) => ({
+  const shown = isNew ? [askedId, ...latest] : latest;
+  const pictures = await listSkillPictures(toIdKey(shown));
+
+  return shown.map((id) => ({
     id,
     name: names.find((row) => row.id === id)?.name ?? "",
+    picture: pictures.get(id) ?? null,
   }));
 }

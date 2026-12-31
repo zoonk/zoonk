@@ -1,6 +1,7 @@
 "use client";
 
-import { FaceGrid, FaceTile, type FaceTone } from "@/components/class/face-grid";
+import { FaceGrid, FaceTile } from "@/components/look/face-grid";
+import { type TileTone } from "@/components/look/student-tile";
 import { type AskedQuestion, type RoomQuestion, type RoomStudent } from "@/lib/room/room-run";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
@@ -49,23 +50,23 @@ function StudentFace({
   hasAnswered,
   isPicked,
   onPick,
-  student: { enrollmentId, name },
+  student: { enrollmentId, name, personId },
 }: {
   hasAnswered: boolean;
   isPicked: boolean;
   onPick: () => void;
   student: RoomStudent;
 }) {
-  const said: FaceTone = hasAnswered ? "solid" : "plain";
+  const said: TileTone = hasAnswered ? "solid" : "plain";
 
   return (
     <FaceTile
       checked={hasAnswered}
       id={enrollmentId}
-      initials={name.initials}
       mark={hasAnswered && <CheckIcon aria-hidden="true" />}
       name={name}
       onPress={onPick}
+      personId={personId}
       tone={isPicked ? "outline" : said}
     />
   );

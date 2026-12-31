@@ -179,6 +179,7 @@ describe("what the box makes of some words", () => {
       gradeKey: null,
       id: "fractions",
       isWritten: true,
+      picture: null,
       title: "Compare fractions",
     };
 

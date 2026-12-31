@@ -1,20 +1,31 @@
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolList } from "../access/define-school-capability";
 import { takesBoardPhotos } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
+import { nameCoursesOf } from "../classes/name-courses";
 import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { listRoundTests, roundTestToGiveSchema } from "../tests/list-round-tests";
+import { nameLessons } from "../work/name-lessons";
 import { makeDayMeetings } from "./day-meetings";
 import { listUntaken, readNotes, untakenRollSchema } from "./list-earlier";
 import { listNewcomers } from "./list-newcomers";
 import { listToCheck, toCheckSchema } from "./list-to-check";
+import { listNextTimes } from "./next-times";
 import { listTaughtSubjects } from "./taught-subjects";
+
+const plannedSchema = z.object({
+  id: z.string(),
+  itemId: z.string(),
+  picture: lessonIconSchema,
+  title: z.string().nullable(),
+});
 
 const meetingSchema = z.object({
   classId: z.string(),
@@ -26,7 +37,7 @@ const meetingSchema = z.object({
   endsAt: z.iso.datetime().nullable(),
   languages: z.array(z.string()),
   /** What's planned then, one for each grade that plans on its own. */
-  plans: z.array(z.object({ id: z.string(), itemId: z.string(), title: z.string().nullable() })),
+  plans: z.array(plannedSchema),
   schoolId: z.string(),
   sessionSlot: z.int(),
   starts: z.string().nullable(),
@@ -51,8 +62,32 @@ const todayMeetingSchema = meetingSchema.extend({
 });
 export type TodayMeeting = z.output<typeof todayMeetingSchema>;
 
+/** The next time something meets, today's included until it's over. Null when nobody gave it an hour. */
+const nextTimeSchema = z
+  .object({ day: z.iso.date(), starts: z.string(), startsAt: z.iso.datetime() })
+  .meta({ id: "NextTime" })
+  .nullable();
+
+const taughtSubjectSchema = z.object({
+  classSubjectId: z.string(),
+  next: nextTimeSchema,
+  subjectKey: z.string(),
+  subjectName: localizedSchema,
+});
+
+const taughtClassSchema = z.object({
+  classId: z.string(),
+  className: z.string(),
+  next: nextTimeSchema,
+  schoolId: z.string(),
+  /** Those they teach there, the soonest first. */
+  subjects: z.array(taughtSubjectSchema),
+});
+
 export const todaySchema = z.object({
   asOf: z.iso.datetime(),
+  /** Every class they teach, whether it meets today or not, the soonest first. */
+  classes: z.array(taughtClassSchema),
   /** Tests they gave with a question whose key we found wrong, in the last few days. */
   fixedTests: z.array(
     z.object({
@@ -101,33 +136,49 @@ export type Today = z.output<typeof todaySchema>;
 
 const PRESENT = new Set(["late", "present"]);
 
-/** Each planned class by what it's on. */
-async function namePlans(today: Today): Promise<Today> {
-  const { meetings, next } = today;
+/** Each planned class by what it's on, work to read by its lesson, and each subject that's a course by its title. */
+async function nameDay(today: Today): Promise<Today> {
+  const { classes, meetings, next, toCheck } = today;
   const planned = [...meetings, ...(next ? [next] : [])].flatMap(({ plans }) => plans);
-  const names = await listItemNames(toIdKey(planned.map(({ itemId }) => itemId)));
+
+  const [names, subjects, works] = await Promise.all([
+    listItemNames(toIdKey(planned.map(({ itemId }) => itemId))),
+    nameCoursesOf(classes.flatMap((one) => one.subjects)),
+    nameLessons(toCheck.flatMap(({ work }) => work ?? [])),
+  ]);
+
+  const inOrder = works.values();
+  const subjectOf = new Map(subjects.map((subject) => [subject.classSubjectId, subject]));
 
   const named = <Meeting extends { plans: Today["meetings"][number]["plans"] }>(
     meeting: Meeting,
   ): Meeting => ({
     ...meeting,
-    plans: meeting.plans.map((plan) => ({
-      ...plan,
-      title: names.find(({ id }) => id === plan.itemId)?.title ?? null,
-    })),
+    plans: meeting.plans.map((plan) => {
+      const topic = names.find(({ id }) => id === plan.itemId);
+      return { ...plan, picture: topic?.picture ?? null, title: topic?.title ?? null };
+    }),
   });
 
   return {
     ...today,
+    classes: classes.map((one) => ({
+      ...one,
+      subjects: one.subjects.map((subject) => subjectOf.get(subject.classSubjectId) ?? subject),
+    })),
     meetings: meetings.map((meeting) => named(meeting)),
     next: next && named(next),
+    toCheck: toCheck.map((one) => ({
+      ...one,
+      work: one.work && (inOrder.next().value ?? one.work),
+    })),
   };
 }
 
 /** One teacher's day in every school they work at, each class by its own school's clock. */
 export const listToday = defineSchoolList({
   area: "teaching",
-  complete: namePlans,
+  complete: nameDay,
   from: () => "everySchool",
   input: z.strictObject({
     /** The next day's classes too, for a phone that may have no signal then. Each says its day. */
@@ -199,13 +250,14 @@ export const listToday = defineSchoolList({
 
     const listPlans = (meeting: Parameters<typeof listSessions>[0]) =>
       listSessions(meeting).flatMap(({ id, itemIds: [itemId] }) =>
-        itemId ? [{ id, itemId, title: null }] : [],
+        itemId ? [{ id, itemId, picture: null, title: null }] : [],
       );
 
     const taughtSchools = new Set(taught.map(({ school }) => school.id));
 
     return {
       asOf: now.toISOString(),
+      classes: listNextTimes({ dayOf, now, taught }),
       fixedTests,
       hasClasses: taught.length > 0,
       meetings: meetings.map(({ rollSlot, ...meeting }) => {

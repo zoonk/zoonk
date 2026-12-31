@@ -1,11 +1,9 @@
 import "server-only";
-import { type z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getItemWait } from "../content/get-item-wait";
-import { listOwnLessonStates } from "../content/own-lesson-work";
 import {
   type ClassTime,
   type PlannedClass,
@@ -33,6 +31,7 @@ import {
 } from "./library-contract";
 import { readMoreToCome } from "./more-to-come";
 import { listOwnLessons, toLessonId } from "./own-lessons";
+import { readOwnLessons } from "./own-library-lessons";
 import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
 import {
@@ -47,44 +46,6 @@ const DAYS_AHEAD = 21;
 const AHEAD = { days: DAYS_AHEAD, kind: "ahead" } as const;
 
 export type NextForClass = NextItem & { track: TeachingTrack };
-
-/** What a teacher asked for from their file, with a class of theirs that could have it. */
-export type OwnLibraryLesson = {
-  id: string;
-  /** False for one only their school sees. */
-  isShared: boolean;
-  /** The official item whose lessons they are, when it's no lesson by itself. */
-  itemId: string | null;
-  lessonId: string | null;
-  /** `stopped`: it failed, and they can ask again. `needsPlan`: it's written once the school picks a plan. */
-  state: "needsPlan" | "ready" | "stopped" | "writing";
-  title: string;
-  track: TeachingTrack | null;
-};
-
-async function readOwnLessons({
-  lessons,
-  schoolId,
-  tracks,
-}: {
-  lessons: z.output<typeof listOwnLessons.output>["lessons"];
-  schoolId: string;
-  tracks: readonly TeachingTrack[];
-}): Promise<OwnLibraryLesson[]> {
-  const states = await listOwnLessonStates({ lessons, schoolId });
-
-  return lessons.map(({ gradeKey, id, isShared, itemId, lessonId, subjectKey, title }) => ({
-    id,
-    isShared,
-    itemId,
-    lessonId: toLessonId({ id, isShared, lessonId }),
-    state: states.get(id) ?? "stopped",
-    title,
-    track:
-      tracks.find((track) => track.subjectKey === subjectKey && track.gradeKey === gradeKey) ??
-      null,
-  }));
-}
 
 /** The classes a teacher may have lessons written for, from a file of their own. */
 function listClassesToWriteFor({
