@@ -62,6 +62,7 @@ export const PEOPLE_COLUMNS = {
     buddyId: "internal",
     buddyUntil: "internal",
     createdAt: "internal",
+    drawnFace: "face",
     email: "internal",
     firstDay: "internal",
     id: "internal",

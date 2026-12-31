@@ -77,6 +77,7 @@ async function joinFacts(
       awayUntil: away.awayUntil,
       // By now the company is held, and `now` may be from before a list that was started while this waited.
       becameOneAt: new Date(),
+      drawnFace: kept.drawnFace ?? gone.drawnFace,
       email: kept.email ?? gone.email,
       firstDay,
       importId: kept.importId ?? gone.importId,

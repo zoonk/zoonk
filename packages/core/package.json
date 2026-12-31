@@ -1445,6 +1445,8 @@
     "./teams/people/list-owners": "./src/teams/people/list-owners.ts",
     "./teams/people/list-people": "./src/teams/people/list-people.ts",
     "./teams/people/list-who-left": "./src/teams/people/list-who-left.ts",
+    "./teams/people/person-look-contract": "./src/teams/people/person-look-contract.ts",
+    "./teams/people/pick-face": "./src/teams/people/pick-face.ts",
     "./teams/people/pick-language": "./src/teams/people/pick-language.ts",
     "./teams/people/rename-person": "./src/teams/people/rename-person.ts",
     "./teams/people/same-people": "./src/teams/people/same-people.ts",

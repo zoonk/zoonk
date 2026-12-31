@@ -5,10 +5,11 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
+import { personLookSchema } from "../people/person-look-contract";
 
 const FACES = 5;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
+const personSchema = z.object({ id: uuidSchema(), look: personLookSchema, name: z.string() });
 
 const givenSchema = z.object({
   dueInDays: z.int().nullable(),
@@ -89,20 +90,27 @@ export const seeGroup = defineTeamsRead({
       return notThere();
     }
 
-    const { people: here } = group;
+    const { people } = group;
+    const shown = people.filter(({ leads }, index) => leads || index < FACES);
+    const lookOf = await db.findLooks(shown.map(({ personId }) => personId));
+
+    const toShown = ({ person }: (typeof people)[number]) => ({
+      ...person,
+      look: lookOf(person.id),
+    });
 
     return {
-      faces: here.slice(0, FACES).map(({ person }) => person),
+      faces: people.slice(0, FACES).map((own) => toShown(own)),
       given: assignments.map(({ situation, training, words, ...assignment }) => ({
         ...assignment,
         isRequired: Boolean(training?.cardId),
         title: training?.title ?? situation?.title ?? words,
       })),
       id: group.id,
-      leads: here.filter(({ leads }) => leads).map(({ person }) => person),
+      leads: people.filter(({ leads }) => leads).map((own) => toShown(own)),
       name: group.name,
       paths,
-      people: here.length,
+      people: people.length,
       today,
     };
   },

@@ -5877,6 +5877,28 @@ msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "일부 팀"
 
+#. Names a set of small pictures for a screen reader. Somebody picks which one their team sees beside their name.
+#: src/components/look/face-picker.tsx
+msgctxt "GunZeW"
+msgid "Your picture"
+msgstr ""
+
+#: src/components/look/face-picker.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr ""
+
+#: src/components/look/face-picker.tsx
+msgctxt "-HptfJ"
+msgid "Your initials"
+msgstr ""
+
+#. Names one of a few drawn faces for a screen reader, by its place.
+#: src/components/look/face-picker.tsx
+msgctxt "oJ-S1s"
+msgid "Drawn face {number, number}"
+msgstr ""
+
 #. Somebody's own words in quotation marks. {words} is a sentence such as “It’s too expensive.”
 #: src/components/look/practice-face.tsx
 msgctxt "xzyLv5"
@@ -6453,6 +6475,12 @@ msgstr "만 18세 미만인지 여부(법에서 요구하는 경우)"
 msgctxt "2QYMoD"
 msgid "Why somebody was excused from a course, which an inspector can read too"
 msgstr "코스를 면제받은 이유(점검 담당자도 읽을 수 있음)"
+
+#. In the list of what a company sees about each person: the picture beside their name.
+#: src/components/pages/privacy-page.tsx
+msgctxt "ILxPSk"
+msgid "The photo of the account they log in with, or the face they pick instead"
+msgstr ""
 
 #. In the list of what a company sees about each person: the courses it gave.
 #: src/components/pages/privacy-page.tsx
@@ -13073,6 +13101,11 @@ msgstr "내가 만 18세 미만인지 여부(법에서 요구하는 경우)"
 msgctxt "IO3iw4"
 msgid "Why you were excused from a course. An inspector can read it too"
 msgstr "코스를 면제받은 사유. 감독관도 볼 수 있어요"
+
+#: src/lib/sees-words.ts
+msgctxt "UduwD6"
+msgid "Your photo, or the face you pick instead"
+msgstr ""
 
 #: src/lib/sees-words.ts
 msgctxt "Tnqh-L"

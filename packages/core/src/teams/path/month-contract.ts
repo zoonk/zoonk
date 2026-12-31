@@ -1,9 +1,11 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { personLookSchema } from "../people/person-look-contract";
 
 const whoShownSchema = z.object({
   as: z.enum(["buddy", "lead", "person"]),
   id: uuidSchema(),
+  look: personLookSchema,
   name: z.string(),
 });
 

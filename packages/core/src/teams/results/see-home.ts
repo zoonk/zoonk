@@ -10,6 +10,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { personLookSchema } from "../people/person-look-contract";
 import { readWaitingProposals } from "../proposals/see-proposals";
 import { listLate, listMissingNeeds } from "../required/company-part";
 import { listBlankCourses } from "../trainings/list-blank-courses";
@@ -26,7 +27,7 @@ const DUE_WITHIN_DAYS = 21;
 const MOST_ROWS = 6;
 const MOST_PROPOSALS = 100;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
+const personSchema = z.object({ id: uuidSchema(), look: personLookSchema, name: z.string() });
 
 const decisionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("join"), names: z.array(z.string()) }),
@@ -305,6 +306,7 @@ export const seeHome = defineTeamsRead({
     ]);
 
     const day = starting[0]?.firstDay ?? null;
+    const lookOf = await db.findLooks(starting.map(({ id }) => id));
 
     return {
       decisions: decisions.slice(0, MOST_ROWS),
@@ -313,7 +315,7 @@ export const seeHome = defineTeamsRead({
         day,
         people: starting
           .filter(({ firstDay }) => Number(firstDay) === Number(day))
-          .map(({ id, name }) => ({ id, name })),
+          .map(({ id, name }) => ({ id, look: lookOf(id), name })),
       },
       people,
       today,

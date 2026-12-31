@@ -14,7 +14,7 @@ import { type ComponentProps } from "react";
 import { ADDRESS, toId } from "./team-day";
 import { TeamChildPage, TeamPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
-import { FINCH_HOME, LEO, NINA, NOAH } from "./team-people";
+import { FINCH_HOME, INITIALS, LEO, NINA, NOAH } from "./team-people";
 
 type Item = ComponentProps<typeof FirstMonth>["month"]["items"][number];
 type Open = ComponentProps<typeof MyToday>["open"][number];
@@ -22,8 +22,8 @@ type Open = ComponentProps<typeof MyToday>["open"][number];
 const FIRST_DAY = new Date("2027-01-04");
 const WEEK = Array.from({ length: 5 }, (_, index) => addDays(FIRST_DAY, index));
 
-const LEAD = { as: "lead", id: toId(1), name: LEO.name } as const;
-const BUDDY = { as: "buddy", id: toId(2), name: NINA.name } as const;
+const LEAD = { as: "lead", id: toId(1), look: INITIALS, name: LEO.name } as const;
+const BUDDY = { as: "buddy", id: toId(2), look: INITIALS, name: NINA.name } as const;
 
 type Planned = Pick<Item, "kind" | "title"> & Partial<Item>;
 

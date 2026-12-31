@@ -2,6 +2,9 @@ export type Company = { color: string; name: string };
 type Role = "leads" | "learns" | "owns" | "runs";
 export type Person = { name: string; role: Role };
 
+/** Nobody made up has a photo. */
+export const INITIALS = { drawnFace: null, photo: null } as const;
+
 /** It and everybody in it are made up. */
 export const FINCH_HOME = { color: "#1f6b52", name: "Finch Home" } as const satisfies Company;
 

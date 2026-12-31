@@ -5877,6 +5877,28 @@ msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "Algumas equipes"
 
+#. Names a set of small pictures for a screen reader. Somebody picks which one their team sees beside their name.
+#: src/components/look/face-picker.tsx
+msgctxt "GunZeW"
+msgid "Your picture"
+msgstr ""
+
+#: src/components/look/face-picker.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr ""
+
+#: src/components/look/face-picker.tsx
+msgctxt "-HptfJ"
+msgid "Your initials"
+msgstr ""
+
+#. Names one of a few drawn faces for a screen reader, by its place.
+#: src/components/look/face-picker.tsx
+msgctxt "oJ-S1s"
+msgid "Drawn face {number, number}"
+msgstr ""
+
 #. Somebody's own words in quotation marks. {words} is a sentence such as “It’s too expensive.”
 #: src/components/look/practice-face.tsx
 msgctxt "xzyLv5"
@@ -6453,6 +6475,12 @@ msgstr "Se a pessoa tem menos de 18 anos, quando a lei pede"
 msgctxt "2QYMoD"
 msgid "Why somebody was excused from a course, which an inspector can read too"
 msgstr "Por que alguém foi dispensado de um curso, o que um fiscal também pode ler"
+
+#. In the list of what a company sees about each person: the picture beside their name.
+#: src/components/pages/privacy-page.tsx
+msgctxt "ILxPSk"
+msgid "The photo of the account they log in with, or the face they pick instead"
+msgstr ""
 
 #. In the list of what a company sees about each person: the courses it gave.
 #: src/components/pages/privacy-page.tsx
@@ -13073,6 +13101,11 @@ msgstr "Se você tem menos de 18 anos, quando a lei pede"
 msgctxt "IO3iw4"
 msgid "Why you were excused from a course. An inspector can read it too"
 msgstr "Por que você foi dispensado(a) de um curso. Fiscais também podem ler"
+
+#: src/lib/sees-words.ts
+msgctxt "UduwD6"
+msgid "Your photo, or the face you pick instead"
+msgstr ""
 
 #: src/lib/sees-words.ts
 msgctxt "Tnqh-L"

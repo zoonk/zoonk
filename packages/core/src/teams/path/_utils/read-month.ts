@@ -2,6 +2,7 @@ import "server-only";
 import { type TeamsWork } from "@zoonk/db";
 import { type SystemDb } from "../../access/system-db";
 import { CLOCK, readClock } from "../../messages/owe-message";
+import { type PersonLook } from "../../people/person-look-contract";
 import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
 import { IN_A_MONTH } from "./in-a-month";
@@ -13,7 +14,7 @@ export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
   isRequired: boolean;
   kind: PathThing["kind"];
   title: string;
-  who: Who | null;
+  who: (Who & { look: PersonLook }) | null;
   workId: string;
 };
 
@@ -61,6 +62,7 @@ export async function readMonths(
   });
 
   const places = await findPlaces(db, works);
+  const lookOf = await db.findLooks([...places.values()].flatMap(({ who }) => who?.id ?? []));
 
   const placed = works.flatMap(({ assignment, id: workId, situation, training, ...work }) => {
     const place = places.get(workId);
@@ -85,7 +87,7 @@ export async function readMonths(
         personId: work.personId,
         startedOn: work.startedOn,
         title: training?.title ?? situation?.title ?? assignment.words ?? "",
-        who,
+        who: who && { ...who, look: lookOf(who.id) },
         workId,
       },
     ];

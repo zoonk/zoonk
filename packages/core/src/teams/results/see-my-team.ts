@@ -8,6 +8,7 @@ import { matching } from "../access/matching";
 import { type TeamsActor } from "../access/teams-actor";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { personLookSchema } from "../people/person-look-contract";
 import { getEdition } from "../trainings/get-edition";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { readTopics } from "./_utils/read-topics";
@@ -18,7 +19,7 @@ const RECENT_DAYS = 45;
 
 const MOST_PEOPLE = 60;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
+const personSchema = z.object({ id: uuidSchema(), look: personLookSchema, name: z.string() });
 
 const waitingSchema = personSchema.extend({ dueOn: z.date().nullable() });
 
@@ -127,7 +128,14 @@ export const seeMyTeam = defineTeamsRead({
 
     const things = ordered.slice(0, MOST_THINGS);
     const nearest = ordered.find(({ open }) => open.length > 0);
-    const inPerson = await findTaughtInPerson(db, { trainingIds: nearest ? [nearest.id] : [] });
+
+    const [inPerson, lookOf] = await Promise.all([
+      findTaughtInPerson(db, { trainingIds: nearest ? [nearest.id] : [] }),
+      db.findLooks([
+        ...people.map(({ id }) => id),
+        ...(nearest?.open ?? []).map(({ personId }) => personId),
+      ]),
+    ]);
 
     return {
       hard: topics.hard[0] ?? null,
@@ -138,12 +146,13 @@ export const seeMyTeam = defineTeamsRead({
             isInPerson: inPerson.has(nearest.id),
             minutes: await readMinutes(nearest, actor),
             people: nearest.open
-              .map(({ dueOn, person }) => ({ ...person, dueOn }))
+              .map(({ dueOn, person }) => ({ ...person, dueOn, look: lookOf(person.id) }))
               .toSorted(byName),
           }
         : null,
       people: people.map(({ id, name }) => ({
         id,
+        look: lookOf(id),
         name,
         states: things.map(({ given }) => {
           const theirs = given.filter(({ personId }) => personId === id);

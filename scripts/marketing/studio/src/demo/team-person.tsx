@@ -11,7 +11,7 @@ import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, toId } from "./team-day";
 import { TeamChildPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
-import { LEO, NINA } from "./team-people";
+import { INITIALS, LEO, NINA } from "./team-people";
 
 type Seen = Omit<ComponentProps<typeof Person>, "company" | "runs">;
 type Work = Seen["works"][number];
@@ -61,6 +61,7 @@ function usePerson(): Seen {
     hasMonth: false,
     id: toId(1),
     isAway: false,
+    look: INITIALS,
     name: NINA.name,
     shown: [{ id: toId(1), title: t("The sofa arrived torn") }],
     today: new Date(TODAY),

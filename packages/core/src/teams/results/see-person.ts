@@ -10,6 +10,7 @@ import { byName } from "../people/_utils/by-name";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { personLookSchema } from "../people/person-look-contract";
 import { getProofFile } from "../proof/_utils/proof-file";
 import { findWhatWaits } from "../work/give-missing";
 import { toState, workStateSchema } from "./_utils/work-state";
@@ -136,6 +137,7 @@ export const seePerson = defineTeamsRead({
     hasMonth: z.boolean(),
     id: uuidSchema(),
     isAway: z.boolean(),
+    look: personLookSchema,
     name: z.string(),
     shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
     today: z.date(),
@@ -192,7 +194,11 @@ export const seePerson = defineTeamsRead({
     }
 
     const { organizationId } = actor;
-    const waits = await readWaits(client, { now, organizationId, person, today });
+
+    const [waits, lookOf] = await Promise.all([
+      readWaits(client, { now, organizationId, person, today }),
+      client.findLooks([personId]),
+    ]);
 
     // One that ended is still what somebody typed from an old list, so it says until when it was good.
     const kept = proofs.filter(
@@ -214,6 +220,7 @@ export const seePerson = defineTeamsRead({
       hasMonth: works.some((work) => isInAMonth(work)),
       id: person.id,
       isAway: isAwayOn(today, person),
+      look: lookOf(personId),
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,
