@@ -74,7 +74,7 @@ The way you'd tell a colleague at the next desk, straight to the point:
 - **Quote the agent, the log or the prompt word for word.** They're often the best line, and a prompt people can copy goes in whole. Look for them in the raw log or the conversation, since a pull request leaves them out.
 - **Use the technical name** when there is one: O(n²), ISR, `React.lazy`, p90. Describing a known thing in everyday words ("measure them", "pages nobody came back to") sounds like an ad for it. Explain only what's ours or what few developers know.
 - **Say "we" for what the team did.** "I" is for what the owner did.
-- **Keep a number honest where it's said:** "up to", the input size, "stretched for the test". The device, the runs and the method go in the card's footer.
+- **Keep a number honest where it's said:** "up to", the input size, "stretched for the test". An estimate never reads as something that happened, and a warning in a README doesn't fix that, because the owner posts without opening it. The device, the runs and the method go in the card's footer.
 
 ## In Portuguese
 
