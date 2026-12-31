@@ -175,11 +175,11 @@ private fun Modifier.barBottom(): Modifier =
     }
 
 /** The share a column fills: right answers, or the net score where wrong answers cost. */
-private val ExamMockSummary.share: Float
+private val ExamMockSummary.share: Double
     get() {
-        if (total <= 0) return 0f
+        if (total <= 0) return 0.0
         val value = if (scoring == ExamMockSummary.Scoring.NET) measure else correct
-        return (value / total).toFloat().coerceIn(0f, 1f)
+        return (value / total).coerceIn(0.0, 1.0)
     }
 
 @Composable
@@ -192,7 +192,7 @@ private fun TakenColumn(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val locale = currentLocale()
-    val percent = formatPercent(mock.share.toDouble(), locale)
+    val percent = formatPercent(mock.share, locale)
     val axis =
         axisDate(
             mock.finishedAt
@@ -225,7 +225,7 @@ private fun TakenColumn(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(maxOf(mock.share, LEAST_FILL))
+                    .fillMaxHeight(maxOf(mock.share.toFloat(), LEAST_FILL))
                     .clip(BAR_SHAPE)
                     .background(fill),
             )
