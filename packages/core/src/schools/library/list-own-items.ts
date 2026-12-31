@@ -11,10 +11,14 @@ export const listOwnItem = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ itemId: uuidSchema(), schoolId: uuidSchema() }),
   name: "listOwnItem",
-  output: z.object({ item: libraryItemSchema.nullable() }),
+  output: z.object({
+    item: libraryItemSchema.nullable(),
+    /** The library's name for its picture, which is read outside the school. */
+    picture: z.string().nullable(),
+  }),
   run: async ({ reach }, { itemId }) => {
     const row = await findLibraryItem(reach, itemId);
-    return { item: row && toLibraryItem(row) };
+    return { item: row && toLibraryItem(row), picture: row?.picture ?? null };
   },
 });
 
@@ -25,6 +29,8 @@ const searchedSchema = z.object({
   id: z.string(),
   otherCodes: z.array(z.string()),
   parent: z.string().nullable(),
+  /** The library's name for it. */
+  picture: z.string().nullable(),
   shortTitle: z.string().nullable(),
   subjects: z.array(z.string()),
   teachable: z.boolean(),
@@ -53,6 +59,7 @@ export const listOwnItems = defineSchoolList({
         id: row.id,
         otherCodes: row.otherCodes,
         parent: row.parentId,
+        picture: row.picture,
         shortTitle: row.shortTitle,
         subjects: row.subjectKeys,
         teachable: row.isTeachable,

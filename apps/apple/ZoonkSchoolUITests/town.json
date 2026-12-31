@@ -51,7 +51,8 @@
           "roundTests": [],
           "schools": [],
           "toCheck": [],
-          "untaken": []
+          "untaken": [],
+          "classes": []
         }
       }
     },
@@ -154,7 +155,8 @@
             "roundTests": [],
             "schools": [],
             "toCheck": [],
-            "untaken": []
+            "untaken": [],
+            "classes": []
           }
         }
       }

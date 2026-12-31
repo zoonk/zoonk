@@ -97,12 +97,12 @@ function updateItems(db: LibraryDb, rows: readonly SavedItem[]) {
     UPDATE curriculum_items AS item SET
       publisher_id = next."publisherId", code = next.code, other_codes = next."otherCodes",
       covers = next.covers, text = next.text,
-      short_title = next."shortTitle", kind = next.kind, parent_id = next."parentId",
+      short_title = next."shortTitle", picture = next.picture, kind = next.kind, parent_id = next."parentId",
       position = next.position, grade_keys = next."gradeKeys", subject_keys = next."subjectKeys",
       is_teachable = next."isTeachable", is_writing = next."isWriting", replaced_by = next."replacedBy", updated_at = now()
     FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS next(
       id uuid, "publisherId" text, code text, "otherCodes" text[], covers text[], text text,
-      "shortTitle" text, kind text,
+      "shortTitle" text, picture text, kind text,
       "parentId" uuid, position int, "gradeKeys" text[], "subjectKeys" text[],
       "isTeachable" boolean, "isWriting" boolean, "replacedBy" text)
     WHERE item.id = next.id
@@ -148,7 +148,7 @@ export async function loadCurriculum(curriculum: Curriculum): Promise<LoadedCurr
   );
 
   const next = items.map((item) => ({
-    ...toItemRow({ frameworkId, ids, item, shortTitle: byPublisherId.get(item.id)?.shortTitle }),
+    ...toItemRow({ frameworkId, ids, item, saved: byPublisherId.get(item.id) }),
     id: ids.get(item.id) ?? "",
   }));
 

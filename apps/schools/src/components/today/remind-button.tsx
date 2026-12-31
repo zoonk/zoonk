@@ -2,20 +2,19 @@
 
 import { remindReaderAction } from "@/lib/message-actions";
 import { useChange } from "@/lib/use-change";
+import { type SeenFamiliesWaiting } from "@zoonk/core/schools/today/see-families-waiting";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type WaitingLine } from "./use-waiting-lines";
 
 /** Emails whoever has to answer a family that it waits, once a day. */
 export function RemindButton({
-  isMain = false,
   remind: { canRemind, id: deliveryId, remindedOn, schoolId, today },
 }: {
-  /** The one thing to do on the page. */
-  isMain?: boolean;
-  remind: NonNullable<WaitingLine["remind"]>;
+  remind: Pick<SeenFamiliesWaiting["waiting"][number], "canRemind" | "id" | "remindedOn"> & {
+    schoolId: string;
+    today: string;
+  };
 }) {
   const t = useExtracted();
 
@@ -41,10 +40,10 @@ export function RemindButton({
     canRemind && (
       <Button
         busy={pending}
-        className={cn("shrink-0", !isMain && "self-center")}
+        className="shrink-0 self-center"
         onClick={() => change(() => remindReaderAction({ deliveryId, schoolId }))}
-        size={isMain ? "lg" : "sm"}
-        variant={isMain ? "default" : "outline"}
+        size="sm"
+        variant="outline"
       >
         {t({
           description: "[button] Emails somebody at school that a family waits for their answer.",

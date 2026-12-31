@@ -2,6 +2,7 @@ import "server-only";
 import { askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { findItems } from "../curricula/find-items";
+import { getTopicTitle } from "../curricula/topic-title";
 import { getSharedIndexes } from "../library/search-library";
 import {
   type FoundTopic,
@@ -88,7 +89,7 @@ export async function findTopicsForRound({
         code,
         credit,
         id,
-        title: shortTitle ?? (hidesText ? (code ?? "") : text),
+        title: getTopicTitle({ code, hidesText, shortTitle, text }),
       })),
     }),
     status: "ready",

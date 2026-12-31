@@ -1,6 +1,6 @@
 import { type Curriculum, type CurriculumItem } from "../curricula/curriculum";
 
-type Row = { heading: string; text: string; title: string };
+type Row = { heading: string; picture: string; text: string; title: string };
 
 /** A curriculum with no codes: items under their headings, for one grade of one subject. */
 function makeCurriculum({
@@ -34,11 +34,12 @@ function makeCurriculum({
     },
     ...rows
       .filter((row) => row.heading === heading)
-      .map(({ text, title }) => ({
+      .map(({ picture, text, title }) => ({
         ...common,
         id: `${framework.id}:${title}`,
         kind: "statement",
         parent: `${framework.id}:${heading}`,
+        picture,
         shortTitle: title,
         teachable: true,
         text,
@@ -70,21 +71,25 @@ const ENGLAND = makeCurriculum({
   rows: [
     {
       heading: "Number: place value",
+      picture: "odometer",
       text: "read, write, order and compare numbers to at least 1,000,000 and determine the value of each digit",
       title: "Numbers up to a million",
     },
     {
       heading: "Number: multiplication and division",
+      picture: "gear pair",
       text: "identify multiples and factors, including finding all factor pairs of a number, and common factors of 2 numbers",
       title: "Factors and multiples",
     },
     {
       heading: "Number: fractions",
+      picture: "balance scale",
       text: "compare and order fractions whose denominators are all multiples of the same number",
       title: "Which fraction is bigger?",
     },
     {
       heading: "Number: fractions",
+      picture: "pizza",
       text: "identify, name and write equivalent fractions of a given fraction, represented visually, including tenths and hundredths",
       title: "Fractions of the same size",
     },
@@ -109,16 +114,19 @@ const MEXICO = makeCurriculum({
   rows: [
     {
       heading: "Proporcionalidad",
+      picture: "recipe card",
       text: "Not shown: see the program.",
       title: "Lo que falta en una tabla que crece al mismo ritmo",
     },
     {
       heading: "Proporcionalidad",
+      picture: "price tag",
       text: "Not shown: see the program.",
       title: "Porcentajes de una cantidad",
     },
     {
       heading: "Fracciones",
+      picture: "pie",
       text: "Not shown: see the program.",
       title: "Sumar fracciones con distinto denominador",
     },
