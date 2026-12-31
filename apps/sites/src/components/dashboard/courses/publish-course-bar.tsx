@@ -8,11 +8,15 @@ import {
 } from "@zoonk/core/brands/courses/get-brand-course";
 import { isReadyLesson } from "@zoonk/core/brands/courses/lesson-state";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { usePublish } from "../use-publish";
+import { WriteLessonsBar } from "./write-lessons-bar";
 
 const MIN_LESSONS = 2;
+const LOOK_EVERY_MS = 4000;
 
 /** All there is to do in a course that has nothing yet. */
 function FirstLessonBar({ onAdd }: { onAdd: () => void }) {
@@ -73,7 +77,9 @@ function PublishBar({
       <BottomBarActions>
         <EnterButton
           busy={publishing || opening}
-          disabled={lessons.length < MIN_LESSONS}
+          disabled={
+            lessons.length < MIN_LESSONS || lessons.some(({ state }) => state.status === "writing")
+          }
           onClick={press}
         >
           {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
@@ -83,20 +89,41 @@ function PublishBar({
   );
 }
 
-/** What's next for a course that isn't on the page yet: its first lesson, then the page. */
+/** One our AI can write now. What its pages can't carry waits for the team instead. */
+const isForAI = ({ hasPages, isNamed, state }: OutlineLesson): boolean =>
+  isNamed && hasPages && state.status === "unwritten" && state.problem?.code !== "noLesson";
+
+/**
+ * What's next for a course that isn't on the page yet: its first lesson, the ones our AI can write,
+ * then the page. While some are written, the screen is drawn again as each one is done.
+ */
 export function MakeCourseBar({
   onAdd,
   ...bar
 }: React.ComponentProps<typeof PublishBar> & { onAdd: (chapterId: string) => void }) {
-  const { chapters, onPage } = bar.course;
+  const { chapters, id: courseId, onPage } = bar.course;
   const [first] = chapters;
+  const router = useRouter();
+  const lessons = chapters.flatMap((chapter) => chapter.lessons);
+  const lessonIds = lessons.filter((lesson) => isForAI(lesson)).map(({ id }) => id);
+
+  usePoll({
+    active: lessons.some(({ state }) => state.status === "writing"),
+    intervalMs: LOOK_EVERY_MS,
+    onPoll: () => router.refresh(),
+    startNow: false,
+  });
 
   if (!onPage || onPage.isLive) {
     return null;
   }
 
-  return first && chapters.every(({ lessons }) => lessons.length === 0) ? (
-    <FirstLessonBar onAdd={() => onAdd(first.id)} />
+  if (first && lessons.length === 0) {
+    return <FirstLessonBar onAdd={() => onAdd(first.id)} />;
+  }
+
+  return lessonIds.length > 0 ? (
+    <WriteLessonsBar courseId={courseId} lessonIds={lessonIds} />
   ) : (
     <PublishBar {...bar} />
   );

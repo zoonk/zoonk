@@ -1,6 +1,8 @@
 import "server-only";
 import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
+import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type LessonAsk, readLessonAsks } from "../../draft-asks/_utils/lesson-asks";
+import { findQuoted } from "../../draft-asks/note-gone-lines";
 import { countShots } from "../../lesson-drafts/count-shots";
 import { lessonDraftSchema } from "../../lesson-drafts/draft-contract";
 import { findDraftProblems } from "../../lesson-drafts/draft-problems";
@@ -8,6 +10,7 @@ import { isSameDraft } from "../../lesson-drafts/merge-draft";
 import { type LessonState } from "../lesson-state";
 
 export const UNWRITTEN: LessonState = {
+  gone: [],
   isEdited: false,
   problem: null,
   savedAt: null,
@@ -38,6 +41,38 @@ function toWaiting(ask: LessonAsk | undefined, shots: number): LessonState {
         : null,
     shots,
   };
+}
+
+/** What each lesson still quotes of the lines its page lost. Someone may have changed it since. */
+async function readGone(
+  client: TransactionClient,
+  asks: ReadonlyMap<string, LessonAsk>,
+): Promise<ReadonlyMap<string, string[]>> {
+  const lost = new Map(
+    [...asks].flatMap(([id, { report }]): [string, string[]][] =>
+      report && report.gone.length > 0 ? [[id, report.gone]] : [],
+    ),
+  );
+
+  if (lost.size === 0) {
+    return new Map();
+  }
+
+  const lessons = await client.query.lessons.findMany({
+    columns: { id: true },
+    where: { id: { in: [...lost.keys()] } },
+    with: { steps: { columns: { content: true }, where: CURRENT_STEPS } },
+  });
+
+  return new Map(
+    lessons.map(({ id, steps }) => [
+      id,
+      findQuoted(
+        steps.map(({ content }) => content),
+        lost.get(id) ?? [],
+      ),
+    ]),
+  );
 }
 
 /** Each lesson's state, by its id. `lessonIds` are the company's own. */
@@ -80,12 +115,13 @@ export async function readLessonStates(
     readLessonAsks(client, { lessonIds, organizationId }),
   ]);
 
+  const gone = await readGone(client, asks);
   const opened = new Set(open.map(({ id }) => id));
   const saved = new Map(drafts.map((row) => [row.lessonId, row]));
 
   return new Map(
     lessons.map(({ contentStatus, id }) => {
-      const written = toWritten(contentStatus, opened.has(id));
+      const written = { ...toWritten(contentStatus, opened.has(id)), gone: gone.get(id) ?? [] };
       const row = saved.get(id);
       const draft = row && lessonDraftSchema.parse(row.draft);
 
@@ -103,6 +139,7 @@ export async function readLessonStates(
       return [
         id,
         {
+          gone: written.gone,
           isEdited: written.status === "live",
           problem: problem ? { code: problem.code, screenId: problem.screenId } : null,
           savedAt: row.updatedAt.toISOString(),

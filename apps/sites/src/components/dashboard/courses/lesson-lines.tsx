@@ -9,6 +9,7 @@ import {
   ListGroup,
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowLeading,
   ListRowLinkWithAction,
   ListRowTitle,
@@ -22,6 +23,7 @@ import { toLessonHref } from "./lesson-href";
 import { LessonItems } from "./lesson-items";
 import { LessonMark } from "./lesson-mark";
 import { type CourseEdits } from "./use-course-edits";
+import { useLessonNote } from "./use-lesson-note";
 import { WaitingDot } from "./waiting-dot";
 
 function Shots({ count }: { count: number }) {
@@ -54,6 +56,7 @@ function LessonWords({
 }) {
   const t = useExtracted();
   const { counts, hasWaiting, isNamed, state, title } = lesson;
+  const note = useLessonNote()(state);
   const isCounted = showsCounts && counts !== null && counts.opened > 0;
 
   return (
@@ -80,6 +83,7 @@ function LessonWords({
             </span>
           )}
         </span>
+        {note && <ListRowDescription>{note}</ListRowDescription>}
         {isCounted && <LessonVisits counts={counts} />}
       </ListRowContent>
       {state.shots > 0 && <Shots count={state.shots} />}

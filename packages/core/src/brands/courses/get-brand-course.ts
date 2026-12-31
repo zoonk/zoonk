@@ -30,6 +30,8 @@ import { type LessonState } from "./lesson-state";
 export type OutlineLesson = {
   /** What people read about it before they start. */
   description: string;
+  /** It was suggested from pages the company gave, so our AI can write it. */
+  hasPages: boolean;
   /** A change someone proposed to it waits for an admin. */
   hasWaiting: boolean;
   id: string;
@@ -167,6 +169,7 @@ const LESSON = {
         },
       },
     },
+    sources: { columns: { sourceId: true } },
   },
 } as const;
 
@@ -197,8 +200,12 @@ type Outlined = Omit<OutlineChapter, "lessons"> & {
 
 type Lesson = Course["courseChapters"][number]["chapter"]["lessons"][number]["lesson"];
 
-const toLesson = ({ chapters, description, id, originalId, title }: Lesson, courseId: string) => ({
+const toLesson = (
+  { chapters, description, id, originalId, sources, title }: Lesson,
+  courseId: string,
+) => ({
   description,
+  hasPages: sources.length > 0,
   id,
   isElsewhere: chapters.length > 1,
   isNamed: true,
