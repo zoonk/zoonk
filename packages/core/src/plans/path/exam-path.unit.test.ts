@@ -357,9 +357,12 @@ describe("an exam's path", () => {
     // The skip fills no fight, so the next one waits for another stage they study.
     expect(after.indexOf("fight")).toBe(rest.indexOf("fight") + 4);
 
-    const back = mark({ built: skipped, skillId: known, status: "todo" });
+    const back = listStages(mark({ built: skipped, skillId: known, status: "todo" }));
+    const before = listStages(rebuild(first, { done: 2 }));
 
-    expect(listStages(back).slice(0, 3)).toStrictEqual([opening, `${known} (4)`, next]);
+    // Two topics worth the same can trade their later turns.
+    expect(back.slice(0, 10)).toStrictEqual(before.slice(0, 10));
+    expect(back.toSorted()).toStrictEqual(before.toSorted());
 
     const ahead = listTopics(first)[9] ?? "";
 

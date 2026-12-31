@@ -1,15 +1,8 @@
 import { type ChapterMoves, createMoveMatch } from "./chapter-moves";
 import { type ChapterLesson } from "./chapter-turns";
-import {
-  LESSONS_PER_STAGE,
-  type Slice,
-  countLessons,
-  cutVisits,
-  joinSlices,
-  sliceItems,
-} from "./cut-visits";
+import { type Slice, countLessons, cutVisits, joinSlices, sliceItems } from "./cut-visits";
 import { type ExamOrder } from "./exam-order";
-import { orderVisits } from "./exam-visits";
+import { orderVisits, visitRoom } from "./exam-visits";
 import { type OpenStage, takeNext } from "./fill-open-stage";
 import { type CutStage, type PathSection } from "./keep-stages";
 import { getLessonKey } from "./plan-units";
@@ -19,6 +12,12 @@ import { type SkillLessonOrders } from "./topic-lessons";
 type Lessons<Item> = Map<string, Slice<Item>[]>;
 
 const topicOf = (item: Pick<ChapterLesson, "key" | "skillId">) => item.skillId ?? item.key;
+
+function countByTopic<Item extends ChapterLesson>(items: readonly Item[]): Map<string, number> {
+  return new Map(
+    [...Map.groupBy(items, topicOf)].map(([topic, own]) => [topic, countLessons(own)]),
+  );
+}
 
 /** Each topic's lessons, the ones it needs most first, then what nobody has written yet. */
 function listByTopic<Item extends ChapterLesson>({
@@ -93,7 +92,8 @@ function findShownStage({
 
 /**
  * What the stages that stay hold now: a row saved for lessons nobody had written takes the topic's
- * first ones, which leave `free`. A topic added back whole leaves it what one stage has no room for.
+ * first ones, which leave `free`. One not begun holds a single visit, so a topic added back comes
+ * back as it left.
  */
 function holdStages<Item extends ChapterLesson>({
   free,
@@ -105,6 +105,7 @@ function holdStages<Item extends ChapterLesson>({
   stages: readonly SavedStage[];
 }): CutStage<Item>[] {
   const byKey = new Map(items.map((item) => [item.key, item]));
+  const lessons = countByTopic(items);
 
   const cutTo = ({
     items: own,
@@ -136,17 +137,24 @@ function holdStages<Item extends ChapterLesson>({
     return cutTo({ items: free.get(topic) ?? [], size: row.lessons, topic });
   };
 
-  return stages.map(({ id, items: rows }) => {
-    const own = rows.flatMap((row) => fill(row));
+  return stages.map((stage) => {
+    const { id } = stage;
+    const own = stage.items.flatMap((row) => fill(row));
     const [first] = own;
 
-    if (!first || !hasTodo({ items: own }) || countLessons(own) <= LESSONS_PER_STAGE) {
+    if (!first || isTouched(stage) || !hasTodo({ items: own })) {
       return { id, items: own };
     }
 
     const topic = topicOf(first);
     const whole = [...own, ...(free.get(topic) ?? [])];
-    return { id, items: cutTo({ items: whole, size: LESSONS_PER_STAGE, topic }) };
+    const left = countLessons(whole);
+    const room = visitRoom({ left, studied: (lessons.get(topic) ?? 0) - left });
+
+    return {
+      id,
+      items: countLessons(own) > room ? cutTo({ items: whole, size: room, topic }) : own,
+    };
   });
 }
 
@@ -241,12 +249,6 @@ function takeAsked<Item extends ChapterLesson>({
 
 function toStages<Item extends ChapterLesson>(items: readonly Slice<Item>[]): CutStage<Item>[] {
   return cutVisits(items).map((own) => ({ id: null, items: own }));
-}
-
-function countByTopic<Item extends ChapterLesson>(items: readonly Item[]): Map<string, number> {
-  return new Map(
-    [...Map.groupBy(items, topicOf)].map(([topic, own]) => [topic, countLessons(own)]),
-  );
 }
 
 /**

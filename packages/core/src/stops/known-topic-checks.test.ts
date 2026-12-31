@@ -236,6 +236,12 @@ async function answeredNextTopic(right: number) {
       const rows = await listItems(plan.id);
       return topic.map(({ lessonId }) => rows.find((row) => row.lessonId === lessonId)?.status);
     },
+    /** The lessons of the stage they're on, from the first they haven't done. */
+    readStage: async () => {
+      const rows = await listItems(plan.id);
+      const stageId = rows.find(({ status }) => status === "todo")?.stageId;
+      return rows.flatMap((row) => (row.stageId === stageId ? [row.lessonId] : []));
+    },
     skipTopic: () => skipStop({ goalId: goal.id, scope: "topic", stopKey, timeZone: PATH_ZONE }),
     stopKey,
     topic,
@@ -244,10 +250,12 @@ async function answeredNextTopic(right: number) {
 
 describe("a topic an exam's learner has shown they know", () => {
   it("is offered whole on its next lesson, and skipping it counts its lessons as known until an undo", async () => {
-    const { goal, readOffer, readStatuses, skipTopic, stopKey } = await answeredNextTopic(3);
+    const { goal, readOffer, readStage, readStatuses, skipTopic, stopKey } =
+      await answeredNextTopic(3);
 
     await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
 
+    const stage = await readStage();
     await expect(skipTopic()).resolves.toMatchObject({ status: "skipped", story: null });
 
     await expect(readStatuses()).resolves.toStrictEqual([
@@ -263,6 +271,8 @@ describe("a topic an exam's learner has shown they know", () => {
 
     await expect(readStatuses()).resolves.toStrictEqual(["todo", "todo", "todo", "todo"]);
     await expect(readOffer()).resolves.toMatchObject({ canSkipTopic: true, key: stopKey });
+    await expect(readStage()).resolves.toStrictEqual(stage);
+    expect(stage).toHaveLength(2);
   });
 
   it("keeps the lesson they have open to go back to, and an undo leaves the one they skipped by itself skipped", async () => {

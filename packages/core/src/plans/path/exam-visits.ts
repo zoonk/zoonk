@@ -36,6 +36,15 @@ function visitSizes({ left, studied }: { left: number; studied: number }): numbe
     : [FIRST_VISIT_LESSONS, ...balanceSizes(left - FIRST_VISIT_LESSONS)];
 }
 
+/** The most lessons a topic's next visit holds, with `studied` of its lessons before it. */
+export function visitRoom({ left, studied }: { left: number; studied: number }): number {
+  if (studied >= FIRST_VISIT_LESSONS) {
+    return LESSONS_PER_STAGE;
+  }
+
+  return left <= ONE_VISIT_LESSONS ? ONE_VISIT_LESSONS : FIRST_VISIT_LESSONS;
+}
+
 function countVisits(studied: number): number {
   return studied < FIRST_VISIT_LESSONS
     ? 0
