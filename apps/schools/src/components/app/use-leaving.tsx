@@ -2,6 +2,8 @@
 
 import { type SessionKind, leaveDevice } from "@/lib/leave-device";
 import { wait } from "@/lib/wait";
+import { readKeptDay } from "@/offline/kept-day";
+import { loadUnsent } from "@/offline/load-unsent";
 import { listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
 import { listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { listSheetClasses, sendWaitingSheets } from "@/offline/waiting-sheets";
@@ -23,6 +25,12 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 const MOST_WAIT_MS = 3000;
+
+/** Read first, since somebody may leave before the page has read what an earlier one kept. */
+async function sendUnsent(): Promise<void> {
+  await loadUnsent(await readKeptDay());
+  await Promise.all([sendWaitingRolls(), sendWaitingRooms(), sendWaitingSheets()]);
+}
 
 /** Logs out once what this phone still holds was sent. `dialog` says what wasn't, and goes on the page. */
 export function useLeaving({
@@ -53,10 +61,7 @@ export function useLeaving({
 
   const leave = async () => {
     // On a line that carries nothing, whoever has the phone next would find the app still open.
-    await Promise.race([
-      Promise.all([sendWaitingRolls(), sendWaitingRooms(), sendWaitingSheets()]),
-      wait(MOST_WAIT_MS),
-    ]);
+    await Promise.race([sendUnsent(), wait(MOST_WAIT_MS)]);
 
     const left = [
       ...new Set([...listWaitingClasses(), ...listWaitingRooms(), ...listSheetClasses()]),
