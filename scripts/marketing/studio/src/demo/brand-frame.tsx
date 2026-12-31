@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
+import { StandInLook } from "./stand-in-look";
 import { STAND_INS, type StandIn } from "./stand-ins";
 
 export function useCompanyName(company: StandIn): string {
@@ -43,7 +44,7 @@ export function CompanyMark({ className, company }: { className: string; company
   return (
     <span
       className={cn(
-        "flex items-center justify-center rounded-[22%] text-white dark:inset-ring dark:inset-ring-white/15",
+        "flex items-center justify-center rounded-[22%] text-white inset-ring inset-ring-[light-dark(transparent,rgb(255_255_255/0.15))]",
         className,
       )}
       style={{ background: color }}
@@ -62,16 +63,20 @@ function CompanyName({ company }: { company: StandIn }) {
   );
 }
 
-/** A screen a phone tall, whose capture is all of it. */
-export function BrandScreen({ children }: { children: ReactNode }) {
+/** A screen a phone tall, whose capture is all of it. One of a company's own pages names it, and wears its look. */
+export function BrandScreen({ children, company }: { children: ReactNode; company?: StandIn }) {
+  const screen = (
+    <div
+      className="bg-background text-foreground flex h-dvh flex-col overflow-hidden"
+      data-slot="demo-content"
+    >
+      {children}
+    </div>
+  );
+
   return (
     <DemoLearnProvider>
-      <div
-        className="bg-background text-foreground flex h-dvh flex-col overflow-hidden"
-        data-slot="demo-content"
-      >
-        {children}
-      </div>
+      {company ? <StandInLook company={company}>{screen}</StandInLook> : screen}
     </DemoLearnProvider>
   );
 }
@@ -81,7 +86,7 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
   const t = useExtracted("brandDemo");
 
   return (
-    <BrandScreen>
+    <BrandScreen company={company}>
       <CompanyPage>
         <CompanyPageHeader className="justify-between">
           <CompanyName company={company} />
@@ -100,10 +105,10 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
   );
 }
 
-/** One step of starting: the company's name over one title. */
+/** One of a company's own pages, under its name alone. */
 export function StepFrame({ children, company }: { children: ReactNode; company: StandIn }) {
   return (
-    <BrandScreen>
+    <BrandScreen company={company}>
       <header className="flex h-16 shrink-0 items-center px-4">
         <CompanyName company={company} />
       </header>

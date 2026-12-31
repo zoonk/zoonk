@@ -13,6 +13,8 @@ import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { contentStep } from "@zoonk/player/preview/preview-steps";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { type CompanyLessonStory, type LessonScreen } from "./company-lessons";
+import { StandInLook } from "./stand-in-look";
+import { type StandIn } from "./stand-ins";
 
 const LESSON_ID = "00000000-0000-4000-8000-0000000000b0";
 
@@ -122,14 +124,23 @@ function LessonAt({ at, story }: { at: number; story: CompanyLessonStory }) {
   );
 }
 
-export function CompanyLessonPlayer(props: { at: number; story: CompanyLessonStory }) {
+export function CompanyLessonPlayer({
+  company,
+  ...props
+}: {
+  at: number;
+  company: StandIn;
+  story: CompanyLessonStory;
+}) {
   const isMounted = useIsMounted();
 
   return (
     <DemoLearnProvider>
-      <div className="contents" data-slot="demo-content">
-        {isMounted && <LessonAt {...props} />}
-      </div>
+      <StandInLook company={company}>
+        <div className="contents" data-slot="demo-content">
+          {isMounted && <LessonAt {...props} />}
+        </div>
+      </StandInLook>
     </DemoLearnProvider>
   );
 }
