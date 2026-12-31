@@ -31,7 +31,6 @@ struct CatalogFailureRecoveryView: View {
       } description: {
         description
       }
-      .lonePage()
       .bottomBar {
         // Retrying can't bring back deleted content, so leave the stale page instead.
         Button(action: dismiss.callAsFunction) {
@@ -43,6 +42,7 @@ struct CatalogFailureRecoveryView: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
+      .lonePage()
     } else {
       // The catalog's list fails under a page that stays, with its goal box and categories.
       PageLoadFailure(inBar: context != .catalog) {

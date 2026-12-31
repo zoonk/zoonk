@@ -57,7 +57,6 @@ struct CompletedLessonsList: View {
           }
         }
       }
-      .lonePage()
       .bottomBar {
         Button {
           router.showRoot(of: .learn)
@@ -67,6 +66,7 @@ struct CompletedLessonsList: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
+      .lonePage()
     case .failed(let error) where chips == nil:
       PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }

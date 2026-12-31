@@ -810,7 +810,6 @@ private struct MindMapStop: View {
         MindMapMakerBox(maker: maker, onMade: open)
       }
     }
-    .lonePage()
     .bottomBar {
       if let resendable {
         BusyButton(isBusy: maker.isRetrying) {
@@ -822,5 +821,6 @@ private struct MindMapStop: View {
         .keyboardShortcut(.defaultAction)
       }
     }
+    .lonePage()
   }
 }

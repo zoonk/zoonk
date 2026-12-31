@@ -227,11 +227,8 @@ function OperationChange({
   }
 }
 
-/**
- * Cached here, not only in its read: jsdiff reads the clock for its time limit, which a prefetch allows only inside a cache.
- * `compact` shows only the values that change, without each JSON field's whole before and after.
- */
-export async function ContentFixChanges({
+/** `compact` shows only the values that change, without each JSON field's whole before and after. */
+export function ContentFixChanges({
   compact = false,
   fix,
 }: {
@@ -241,8 +238,6 @@ export async function ContentFixChanges({
     "changes" | "drawings" | "location" | "media" | "names" | "pictures" | "rowLabels"
   >;
 }) {
-  "use cache: private";
-
   const media = new Map(fix.media.map((item) => [item.need.key, item]));
   const lang = fix.location.targetLanguage ?? fix.location.language ?? undefined;
 

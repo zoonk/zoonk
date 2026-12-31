@@ -39,12 +39,12 @@ struct NotFoundView: View {
         }
         .frame(maxWidth: 448)
       }
-      .lonePage()
       .bottomBar {
         if !router.tasks.isEmpty {
           home
         }
       }
+      .lonePage()
     } else {
       outsideApp
     }
@@ -65,8 +65,8 @@ struct NotFoundView: View {
       .multilineTextAlignment(.leading)
       .frame(maxWidth: 384, alignment: .leading)
     }
-    .lonePage()
     .bottomBar { home }
+    .lonePage()
   }
 
   private var home: some View {

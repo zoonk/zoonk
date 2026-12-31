@@ -294,7 +294,7 @@ struct PersonReport: View {
         if request.outcome == true {
           Text("Thanks. We’ll take a look.", tableName: "People", comment: "Your report arrived.")
         }
-      }.disabled(request.isRunning || request.outcome == true)
+      }.formRowEdges().disabled(request.isRunning || request.outcome == true)
         .navigationTitle(
           Text("Report \(name)", tableName: "People", comment: "Report a person or a project.")
         )

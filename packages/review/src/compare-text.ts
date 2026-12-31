@@ -1,5 +1,5 @@
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { diffArrays } from "diff";
+import { compareLists } from "./compare-lists";
 
 type Texts = { after: string; before: string };
 
@@ -100,25 +100,25 @@ type SentenceRun = { parts: TextPart[]; stays: boolean };
 
 /** The texts' sentences in order, in runs that stayed and runs that changed. */
 function compareSentences(texts: Texts): SentenceRun[] {
-  const { after, before } = toPieces(texts);
-
-  const runs = diffArrays(before, after, {
-    comparator: (left, right) => left.trim() === right.trim(),
+  const runs = compareLists({
+    ...toPieces(texts),
+    isSame: (left, right) => left.trim() === right.trim(),
   });
 
-  return runs.flatMap(({ added, removed, value }, index): SentenceRun[] => {
+  return runs.flatMap(({ kind, values }, index): SentenceRun[] => {
     const next = runs[index + 1];
 
-    if (removed) {
-      return [{ parts: compareRun(value, next?.added ? next.value : []), stays: false }];
+    if (kind === "removed") {
+      const added = next?.kind === "added" ? next.values : [];
+      return [{ parts: compareRun(values, added), stays: false }];
     }
 
-    if (added) {
-      const isDrawn = runs[index - 1]?.removed;
-      return isDrawn ? [] : [{ parts: compareRun([], value), stays: false }];
+    if (kind === "added") {
+      const isDrawn = runs[index - 1]?.kind === "removed";
+      return isDrawn ? [] : [{ parts: compareRun([], values), stays: false }];
     }
 
-    return [{ parts: [{ kind: "kept", text: value.join("") }], stays: true }];
+    return [{ parts: [{ kind, text: values.join("") }], stays: true }];
   });
 }
 
