@@ -6,6 +6,8 @@ import { normalizeString } from "@zoonk/utils/string";
 import { refuse } from "../access/define-school-capability";
 import { listFirstSubjects } from "../classes/subject-keys";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
+import { oweSchoolWork } from "../due/school-due";
+import { classLanguage } from "../language/class-language";
 import { goingPast } from "../people/enroll";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
@@ -14,7 +16,13 @@ import { toClassKey } from "./existing-people";
 import { type ListClass, type ListStudent } from "./list-contract";
 import { type Ids, type SavedClasses, type Saving, pickMade } from "./saving";
 
-export async function saveClasses({ db, list, place, year }: Saving): Promise<SavedClasses> {
+export async function saveClasses({
+  db,
+  duolingo,
+  list,
+  place,
+  year,
+}: Saving): Promise<SavedClasses> {
   const grades = listGradeNames(place.stages);
 
   const known = await db.query.schoolClasses.findMany({
@@ -22,7 +30,7 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
     where: { yearId: year.id },
   });
 
-  const idOf = new Map(known.map((one) => [toClassKey(grades, one), one.id]));
+  const idOf = new Map((duolingo ? [] : known).map((one) => [toClassKey(grades, one), one.id]));
   const names = new Set(known.map(({ name }) => name));
   const missing = list.classes.filter(({ key }) => !idOf.has(key));
 
@@ -65,6 +73,45 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
       .where(eq(tables.schoolClasses.id, id))
       .returning({ id: tables.schoolClasses.id })
       .then(foundRow);
+  }
+
+  if (duolingo) {
+    const additions = made.map(({ id: classId, key, gradeKeys }) => {
+      const { name } = foundRow(list.classes.find((one) => one.key === key));
+      const targetLanguage = duolingo.languages[name];
+      const suggested = duolingo.classes.find((one) => one.name === name);
+
+      if (!targetLanguage || !suggested) {
+        return refuse("notFound");
+      }
+
+      const { grades: subjectGrades, subjectKey } = classLanguage({
+        check: true,
+        gradeKeys,
+        loaded: duolingo.loaded,
+        rules,
+        suggest: suggested.minutes,
+        targetLanguage,
+      });
+
+      return { classId, grades: subjectGrades, id: randomUUIDv7(), subjectKey };
+    });
+
+    if (additions.length > 0) {
+      await db.insert(tables.classSubjects).values(additions);
+    }
+
+    await Promise.all(
+      additions.map(({ id }) =>
+        oweSchoolWork(db, { dueAt: duolingo.now, kind: "writeLanguageLesson", rowId: id }),
+      ),
+    );
+
+    return {
+      idOf: new Map(made.map((one) => [one.key, one.id])),
+      made,
+      subjects: additions.map((one) => one.id),
+    };
   }
 
   const subjects = [...made, ...grown].flatMap(({ gradeKeys, id: classId }) =>
