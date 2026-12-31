@@ -9,7 +9,6 @@ import {
   t,
 } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
-import { writeLessonPictures } from "../library/write-lesson-pictures";
 import { finishedJob, invoiceDraft, invoiceSent, paidInvoices, reminder } from "./invoice-screens";
 
 /** The company's own, as `COMPANY_WRITER` in core, so its team can change a lesson that shows one. */
@@ -29,8 +28,8 @@ type Screen = {
 type PageLesson = { screens: Screen[]; title: Localized };
 
 type PageCourse = {
-  /** A library picture's name, since its first screen is a screenshot. */
-  cover: string;
+  /** A thin icon's name, since its first screen is a screenshot. */
+  icon: string;
   key: string;
   kind: "howTo" | "why";
   lessons: PageLesson[];
@@ -50,7 +49,7 @@ const buttonAt = (y: number) => ({ height: 56 / 720, width: 342 / 390, x: 24 / 3
 
 export const COMPANY_COURSES: PageCourse[] = [
   {
-    cover: "banknote",
+    icon: "banknote",
     key: "paid-without-chasing",
     kind: "why",
     lessons: [
@@ -148,7 +147,7 @@ export const COMPANY_COURSES: PageCourse[] = [
     title: t("Get paid without chasing anyone", "Receba sem cobrar ninguém"),
   },
   {
-    cover: "calendar",
+    icon: "calendar",
     key: "when-to-remind",
     kind: "why",
     lessons: [
@@ -199,7 +198,7 @@ export const COMPANY_COURSES: PageCourse[] = [
     title: t("The best day for a reminder", "O melhor dia para lembrar"),
   },
   {
-    cover: "smartphone",
+    icon: "smartphone",
     key: "send-an-invoice",
     kind: "howTo",
     lessons: [
@@ -265,7 +264,7 @@ export const COMPANY_COURSES: PageCourse[] = [
     title: t("Send an invoice from your phone", "Envie uma fatura pelo celular"),
   },
   {
-    cover: "bell",
+    icon: "bell",
     key: "set-up-reminders",
     kind: "howTo",
     lessons: [
@@ -396,13 +395,8 @@ export async function writeCompanyLessons({
   organizationId: string;
   productId: string;
 }): Promise<string[]> {
-  const pictureIds = await writeLessonPictures({
-    db,
-    names: COMPANY_COURSES.map(({ cover }) => cover),
-  });
-
   async function writeCourse({
-    course: { cover, key, kind, lessons, title: name },
+    course: { icon, key, kind, lessons, title: name },
     language,
     position,
   }: {
@@ -491,7 +485,7 @@ export async function writeCompanyLessons({
 
     const place =
       language === MAIN
-        ? { iconId: pictureIds.get(cover), kind, position, productId }
+        ? { icon, kind, position, productId }
         : { originalId: companyId(`page-course:${key}:${MAIN}`) };
 
     const listed = { ...place, hiddenAt: null, language };

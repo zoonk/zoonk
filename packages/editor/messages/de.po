@@ -1377,787 +1377,667 @@ msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
 msgstr "Etwa die Hälfte. Bei den meisten reichte ein kleiner Anstoß."
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Y2rP6c"
 msgid "A plane"
 msgstr "Ein Flugzeug"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "EWyIFv"
 msgid "An apple"
 msgstr "Ein Apfel"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "fZaUVb"
-msgid "A baby bottle"
-msgstr "Eine Babyflasche"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "lcRrje"
 msgid "A backpack"
 msgstr "Ein Rucksack"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Jge1j0"
 msgid "A ball"
 msgstr "Ein Ball"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "DKgdk5"
 msgid "A banknote"
 msgstr "Ein Geldschein"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "aT1qiz"
 msgid "A battery"
 msgstr "Eine Batterie"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "HtOywM"
-msgid "A beach umbrella"
-msgstr "Ein Sonnenschirm"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_PNGf6"
 msgid "A mug of beer"
 msgstr "Ein Bierkrug"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "EAD6i1"
 msgid "A bell"
 msgstr "Eine Glocke"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "mAimv9"
-msgid "A bicycle"
-msgstr "Ein Fahrrad"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Uph24n"
 msgid "A book"
 msgstr "Ein Buch"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Smmaud"
 msgid "A box"
 msgstr "Eine Schachtel"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "SpWUb8"
 msgid "A boxing glove"
 msgstr "Ein Boxhandschuh"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "br57ka"
 msgid "A brain"
 msgstr "Ein Gehirn"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "GA1ec3"
-msgid "A loaf of bread"
-msgstr "Ein Brotlaib"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "3YGz9N"
 msgid "A briefcase"
 msgstr "Ein Aktenkoffer"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "f6t-Be"
 msgid "A broom"
 msgstr "Ein Besen"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "hQ3zha"
 msgid "A target"
 msgstr "Eine Zielscheibe"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "1pDFGN"
 msgid "A calculator"
 msgstr "Ein Taschenrechner"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "0kL0VK"
 msgid "A calendar"
 msgstr "Ein Kalender"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "1GC0sT"
 msgid "A camera"
 msgstr "Eine Kamera"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9xCqAC"
 msgid "A tent"
 msgstr "Ein Zelt"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "NPG_u7"
-msgid "A candle"
-msgstr "Eine Kerze"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "a9GCqt"
 msgid "A car"
 msgstr "Ein Auto"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "dWxfsG"
 msgid "A carrot"
 msgstr "Eine Karotte"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BZ-NhT"
 msgid "A cat"
 msgstr "Eine Katze"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "fii7Gg"
 msgid "A clock"
 msgstr "Eine Uhr"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "AZDi_s"
 msgid "A cup of coffee"
 msgstr "Eine Tasse Kaffee"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "7Hb-RE"
-msgid "A comb"
-msgstr "Ein Kamm"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Na8mGY"
 msgid "Confetti"
 msgstr "Konfetti"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "piPA7S"
 msgid "A page of text"
 msgstr "Eine Textseite"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "UoCMY7"
 msgid "A cookie"
 msgstr "Ein Keks"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YFxXJk"
 msgid "A cooking pot"
 msgstr "Ein Kochtopf"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "OTZudg"
-msgid "A tube of cream"
-msgstr "Eine Cremetube"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "R9EvQR"
 msgid "A bank card"
 msgstr "Eine Bankkarte"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "vBz1Tp"
 msgid "The moon"
 msgstr "Der Mond"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "j5z3RG"
 msgid "A delivery truck"
 msgstr "Ein Lieferwagen"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "U3RIxL"
 msgid "A dog"
 msgstr "Ein Hund"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "eKiYP_"
 msgid "A door"
 msgstr "Eine Tür"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "k1x1_R"
 msgid "An envelope"
 msgstr "Ein Briefumschlag"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "HrwrgI"
 msgid "An eraser"
 msgstr "Ein Radiergummi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "MA_Nfk"
 msgid "A test paper"
 msgstr "Ein Testblatt"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YH2AWc"
 msgid "A pair of glasses"
 msgstr "Brille"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "acKeWb"
 msgid "A factory"
 msgstr "Eine Fabrik"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "cmY17L"
 msgid "A faucet"
 msgstr "Ein Wasserhahn"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "2uCba_"
 msgid "A checkered flag"
 msgstr "Eine Zielflagge"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "8kBs6L"
 msgid "A flame"
 msgstr "Eine Flamme"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "ba9T5v"
-msgid "A potted plant"
-msgstr "Eine Topfpflanze"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "1ttnbg"
 msgid "A game controller"
 msgstr "Ein Gamecontroller"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "WeMP-a"
 msgid "A gear"
 msgstr "Ein Zahnrad"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Z5hWDB"
 msgid "A gift"
 msgstr "Ein Geschenk"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "nMCUNt"
 msgid "A globe"
 msgstr "Ein Globus"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "XjIw5v"
 msgid "A graduation cap"
 msgstr "Ein Doktorhut"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "eP6f7-"
-msgid "A grill"
-msgstr "Ein Grill"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "kjNC1K"
 msgid "A guitar"
 msgstr "Eine Gitarre"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "S7YcAM"
 msgid "A handshake"
 msgstr "Ein Handschlag"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "mgfQVA"
 msgid "A hard hat"
 msgstr "Ein Schutzhelm"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "vuPNLT"
 msgid "Headphones"
 msgstr "Kopfhörer"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "6r2a-h"
 msgid "A heart"
 msgstr "Ein Herz"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Sm4zWa"
 msgid "A hospital"
 msgstr "Ein Krankenhaus"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "fYENvq"
 msgid "A bed"
 msgstr "Ein Bett"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9XA2dj"
 msgid "A house"
 msgstr "Ein Haus"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-_hQOR"
 msgid "A name badge"
 msgstr "Ein Namensschild"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "yplYaR"
 msgid "A jacket"
 msgstr "Eine Jacke"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9kpEf6"
 msgid "A key"
 msgstr "Ein Schlüssel"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "KB762S"
-msgid "A ladder"
-msgstr "Eine Leiter"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "B0v8Df"
 msgid "A laptop"
 msgstr "Ein Laptop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "z2DQyt"
 msgid "A cake"
 msgstr "Ein Kuchen"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "hb-IqY"
 msgid "A leaf"
 msgstr "Ein Blatt"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "mc9G6g"
 msgid "A life ring"
 msgstr "Ein Rettungsring"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "qevyPU"
 msgid "A light bulb"
 msgstr "Eine Glühbirne"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "OfM-mo"
 msgid "A list"
 msgstr "Eine Liste"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "rNPp7N"
 msgid "A magnifying glass"
 msgstr "Eine Lupe"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "RYE9ZS"
 msgid "A map"
 msgstr "Eine Karte"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "1Scd_6"
-msgid "A tape measure"
-msgstr "Ein Maßband"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "tG64DB"
 msgid "A piece of meat"
 msgstr "Ein Stück Fleisch"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "FDcoht"
 msgid "A medal"
 msgstr "Eine Medaille"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BQzDdJ"
 msgid "A megaphone"
 msgstr "Ein Megafon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "XxiXg1"
 msgid "A microphone"
 msgstr "Ein Mikrofon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Byo651"
 msgid "A microscope"
 msgstr "Ein Mikroskop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-3kExF"
 msgid "A motorcycle"
 msgstr "Ein Motorrad"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "IaRf6J"
 msgid "A mountain"
 msgstr "Ein Berg"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "4QM4FZ"
 msgid "A music note"
 msgstr "Eine Musiknote"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "VSQPXW"
-msgid "Nail polish"
-msgstr "Nagellack"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "KAyxpo"
 msgid "An office building"
 msgstr "Ein Bürogebäude"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "TZWVm9"
 msgid "An open book"
 msgstr "Ein aufgeschlagenes Buch"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "IpOCYh"
-msgid "An oven"
-msgstr "Ein Backofen"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9P-cnm"
 msgid "A padlock"
 msgstr "Ein Vorhängeschloss"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "DZdOT8"
 msgid "A paint palette"
 msgstr "Eine Farbpalette"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "gbcvhe"
 msgid "A paint roller"
 msgstr "Eine Farbrolle"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "lv0_sC"
 msgid "A paintbrush"
 msgstr "Ein Pinsel"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "wAGyXb"
-msgid "A passport"
-msgstr "Ein Reisepass"
-
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "Hvex35"
-msgid "A card reader"
-msgstr "Ein Kartenlesegerät"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "iA4jIY"
 msgid "A pencil"
 msgstr "Ein Bleistift"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "kS2eeQ"
 msgid "A framed picture"
 msgstr "Ein gerahmtes Bild"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "eqaO5O"
 msgid "A piggy bank"
 msgstr "Ein Sparschwein"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "pXu8n7"
 msgid "A pill bottle"
 msgstr "Ein Tablettenfläschchen"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "IRED76"
 msgid "A pizza"
 msgstr "Eine Pizza"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "wFTxWs"
 msgid "A power plug"
 msgstr "Netzstecker"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BBwp6X"
 msgid "A drill"
 msgstr "Eine Bohrmaschine"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "goPoUP"
 msgid "A price tag"
 msgstr "Ein Preisschild"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "gtFkKi"
 msgid "A printer"
 msgstr "Ein Drucker"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "CvXAnh"
 msgid "A pushpin"
 msgstr "Eine Reißzwecke"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "ai_D18"
 msgid "A puzzle piece"
 msgstr "Ein Puzzleteil"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BfUpjE"
 msgid "A receipt"
 msgstr "Ein Kassenbon"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "ylVji2"
-msgid "A recipe book"
-msgstr "Ein Kochbuch"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "8B8I76"
 msgid "A recycling bin"
 msgstr "Ein Recyclingbehälter"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Gcb4WP"
 msgid "A fridge"
 msgstr "Ein Kühlschrank"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "CKTjRn"
 msgid "A robot"
 msgstr "Ein Roboter"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "mAq-6p"
 msgid "A rocket"
 msgstr "Eine Rakete"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "6RRt1o"
-msgid "A running shoe"
-msgstr "Ein Laufschuh"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "E8hpvw"
 msgid "A sandwich"
 msgstr "Ein Sandwich"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "trTuwd"
 msgid "A pair of scissors"
 msgstr "Schere"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "dtX8Q-"
 msgid "A wave"
 msgstr "Eine Welle"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "jc2rDd"
-msgid "A sewing machine"
-msgstr "Eine Nähmaschine"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "8gnJyX"
 msgid "A shield"
 msgstr "Ein Schild"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_CyDee"
 msgid "A shopping bag"
 msgstr "Eine Einkaufstasche"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "W7UcvK"
 msgid "A shopping cart"
 msgstr "Ein Einkaufswagen"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "94P7zl"
 msgid "A signpost"
 msgstr "Ein Wegweiser"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_Xx_Bg"
 msgid "A phone"
 msgstr "Ein Telefon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "FjMGPr"
 msgid "A snowflake"
 msgstr "Eine Schneeflocke"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "-DaiLr"
-msgid "A bar of soap"
-msgstr "Ein Stück Seife"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Yx9S4b"
 msgid "A sofa"
 msgstr "Ein Sofa"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "VFJja9"
 msgid "A speech bubble"
 msgstr "Eine Sprechblase"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Y8heQR"
 msgid "Coins"
 msgstr "Münzen"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9WMGj9"
 msgid "A star"
 msgstr "Ein Stern"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "gDtHdQ"
 msgid "A stethoscope"
 msgstr "Ein Stethoskop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "SM62by"
 msgid "A chart going up"
 msgstr "Ein steigendes Diagramm"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "L5DYsl"
 msgid "A stopwatch"
 msgstr "Eine Stoppuhr"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "npxhWT"
 msgid "A store"
 msgstr "Ein Geschäft"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "NRBUed"
 msgid "A suitcase"
 msgstr "Ein Koffer"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "j8f65Y"
 msgid "The sun"
 msgstr "Die Sonne"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "ZNk0Ly"
-msgid "A sunflower"
-msgstr "Eine Sonnenblume"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-AK-BH"
 msgid "A swimming pool"
 msgstr "Ein Schwimmbad"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "ncxI77"
 msgid "A T-shirt"
 msgstr "Ein T-Shirt"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "jvawbo"
 msgid "A lamp"
 msgstr "Eine Lampe"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "WdWjXx"
-msgid "A teapot"
-msgstr "Eine Teekanne"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_fWx6k"
 msgid "A desk phone"
 msgstr "Ein Festnetztelefon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "vsbQUc"
 msgid "A telescope"
 msgstr "Ein Teleskop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "enIgX-"
 msgid "A TV"
 msgstr "Ein Fernseher"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "EoADFz"
 msgid "A thermometer"
 msgstr "Ein Thermometer"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-dUPaQ"
 msgid "A ticket"
 msgstr "Ein Ticket"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "VUF_kg"
 msgid "A light switch"
 msgstr "Ein Lichtschalter"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "tbBj0C"
 msgid "A toolbox"
 msgstr "Ein Werkzeugkasten"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "x0bLb1"
-msgid "A tooth"
-msgstr "Ein Zahn"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "jFOdY4"
 msgid "A train"
 msgstr "Ein Zug"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "7j6dQ_"
 msgid "A tree"
 msgstr "Ein Baum"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "3RbPEo"
 msgid "A trophy"
 msgstr "Ein Pokal"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "rxpKUc"
 msgid "An umbrella"
 msgstr "Ein Regenschirm"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YDbJ1O"
 msgid "A wallet"
 msgstr "Ein Portemonnaie"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YUe6PT"
 msgid "A wristwatch"
 msgstr "Armbanduhr"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "L52yWS"
-msgid "A water bottle"
-msgstr "Eine Wasserflasche"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "hLSkCY"
 msgid "A drop of water"
 msgstr "Ein Wassertropfen"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "iFBHzU"
-msgid "A watering can"
-msgstr "Eine Gießkanne"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "95Dybt"
 msgid "A wheelchair"
 msgstr "Ein Rollstuhl"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "O67hDf"
 msgid "A wrench"
 msgstr "Ein Schraubenschlüssel"

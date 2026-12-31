@@ -151,7 +151,7 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
 
   return [
     { change: "created", kind: "presence" },
-    ...(row.cover ? [coverItem({ after: row.cover, before: null, names })] : []),
+    ...(row.cover ? [coverItem({ after: row.cover, before: null })] : []),
     ...fields.flatMap(([part, after]): ReviewItem[] =>
       after ? [{ after, before: null, kind: "field", part }] : [],
     ),

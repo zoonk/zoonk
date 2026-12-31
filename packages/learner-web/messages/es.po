@@ -1154,22 +1154,11 @@ msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Completado"
 
-#: src/company/lesson-row.tsx
-msgctxt "CFgeHP"
-msgid "{count} min"
-msgstr "{count} min"
-
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Las lecciones de {company} vuelven el {date}"
-
-#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
-#: src/company/product-part.tsx
-msgctxt "1VBd52"
-msgid "How to"
-msgstr "Cómo hacer"
 
 #. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx

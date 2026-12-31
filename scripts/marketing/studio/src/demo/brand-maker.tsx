@@ -6,7 +6,7 @@ import {
   type LessonDraft,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type DraftNumbers } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
-import { type CoverChoice, OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-drawings";
+import { type CoverChoice, OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-icons";
 import { type PageLessonActions } from "@zoonk/editor/page-lesson/page-lesson-actions";
 import { PageLessonEditor } from "@zoonk/editor/page-lesson/page-lesson-editor";
 import { tabStorage } from "@zoonk/learn/_utils/device-storage";
@@ -24,7 +24,6 @@ import {
   useIcedCoffeeLesson,
   useRemindersLesson,
 } from "./company-lessons";
-import { toDrawing } from "./lesson-drawing";
 import { type StandIn } from "./stand-ins";
 
 const DRAFT_ID = "00000000-0000-4000-8000-0000000000c0";
@@ -34,7 +33,6 @@ const refuse = () => Promise.resolve({ status: "invalid" as const });
 const ACTIONS: PageLessonActions = {
   attach: () => Promise.resolve({ status: "failed" }),
   finish: refuse,
-  listDrawings: () => Promise.resolve([]),
   publish: refuse,
   save: refuse,
   undo: refuse,
@@ -103,7 +101,6 @@ function toNumbers(reached: readonly Reached[]): DraftNumbers {
 
 function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
   const language = useAppLocale();
-  const drawing = toDrawing(cover === OWN_PICTURE ? undefined : cover);
 
   // The editor opens where this tab left it.
   useFirstValue(() => tabStorage.set(`page-lesson-place:${DRAFT_ID}`, toId("screen", at)));
@@ -115,7 +112,6 @@ function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
         canEdit: true,
         course: null,
         draft: toDraft(story, { cover, language }),
-        drawing: drawing && cover !== OWN_PICTURE ? { drawing, name: cover } : null,
         history: [],
         id: DRAFT_ID,
         isEdited: false,

@@ -1,7 +1,6 @@
 import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 
 export const brandCourseProductSchema = z
@@ -23,12 +22,18 @@ export type CoverPicture = z.infer<typeof coverPictureSchema>;
 
 const lessonCoverSchema = z
   .object({
-    drawing: lessonIconSchema,
-    picture: coverPictureSchema.nullable().meta({ description: "Its first picture" }),
+    icon: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "A thin icon, as an SVG path on a 24 by 24 grid that has only M, L, C and Z with full coordinates. It's drawn as a line 1.5 wide with round ends, in the color of the words beside it",
+      }),
+    picture: coverPictureSchema.nullable().meta({ description: "Its first picture, a photo" }),
   })
   .meta({
     description:
-      "One of our drawings, or its own first picture when that has no words to read. Both are null for a lesson with neither, which shows a lesson's mark",
+      "What stands beside a lesson's title: a thin icon, or its own first picture when that's a photo. Both are null while nobody picked one",
     id: "LessonCover",
   });
 

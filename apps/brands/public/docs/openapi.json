@@ -497,7 +497,7 @@
                         "properties": {
                           "cover": {
                             "type": "string",
-                            "description": "The small picture beside its title: the name of a drawing, or picture for its own first one"
+                            "description": "What stands beside its title: the name of a thin icon, or picture for its own first picture"
                           },
                           "id": {
                             "type": "string",
@@ -572,7 +572,7 @@
                               "properties": {
                                 "cover": {
                                   "type": "string",
-                                  "description": "The small picture beside its title: the name of a drawing, or picture for its own first one"
+                                  "description": "What stands beside its title: the name of a thin icon, or picture for its own first picture"
                                 },
                                 "id": {
                                   "type": "string",
@@ -634,7 +634,7 @@
                               "properties": {
                                 "cover": {
                                   "type": "string",
-                                  "description": "The small picture beside its title: the name of a drawing, or picture for its own first one"
+                                  "description": "What stands beside its title: the name of a thin icon, or picture for its own first picture"
                                 },
                                 "id": {
                                   "type": "string",

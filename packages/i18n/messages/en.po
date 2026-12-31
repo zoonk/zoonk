@@ -276,6 +276,11 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "Archive your {arg1} goal?"
 
+#. A task's length
+msgctxt "4VOchn"
+msgid "{arg1} min"
+msgstr "{arg1} min"
+
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"

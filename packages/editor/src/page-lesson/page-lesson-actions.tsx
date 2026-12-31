@@ -4,7 +4,6 @@ import { type PublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { type DraftPicture } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type publishLessonDraft } from "@zoonk/core/brands/lesson-drafts/publish-lesson-draft";
 import { type saveLessonDraft } from "@zoonk/core/brands/lesson-drafts/save-lesson-draft";
-import { type NamedDrawing } from "@zoonk/core/brands/lessons/cover-drawing-files";
 import { createContext, use } from "react";
 import { type ChangeActions } from "../changes/change-actions";
 
@@ -23,7 +22,6 @@ type PublishDraftAnswer = PublishAnswer & { lessonId?: string };
 
 export type PageLessonActions = ChangeActions & {
   attach: (files: PictureFiles) => Promise<AttachAnswer>;
-  listDrawings: () => Promise<readonly NamedDrawing[]>;
   publish: (
     input: Parameters<typeof publishLessonDraft>[0]["input"],
   ) => Promise<PublishDraftAnswer>;

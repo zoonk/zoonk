@@ -1,11 +1,11 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
-import { OWN_PICTURE, coverChoiceSchema } from "../../brands/lessons/cover-drawings";
+import { OWN_PICTURE, coverChoiceSchema } from "../../brands/lessons/cover-icons";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
-import { coverProblem, findCoverIcon, renameOnlyLesson } from "./page-course";
+import { renameOnlyLesson, toIcon } from "./page-course";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
@@ -16,15 +16,13 @@ const NOT_ON_PAGE =
 const cardFields = {
   cover: coverChoiceSchema.meta({
     description:
-      "The small picture beside its title, never with words on it: picture, when its first one is a photo, or a drawing's name",
+      "What stands beside its title: picture, when its first one is a photo, or a thin icon's name",
   }),
   title: outlineTitle,
   topicId: idSchema
     .nullable()
     .meta({ description: "The BrandTopic people find it under, or null for none" }),
 };
-
-const ICON = { columns: { name: true } } as const;
 
 const cardSchema = z.object(cardFields).partial();
 
@@ -35,11 +33,10 @@ async function placeProblem(
   db: TransactionClient,
   { id, rows }: { id: string; rows: Rows },
 ): Promise<string | null> {
-  const { cover, topicId } = cardSchema.parse(rows.next);
+  const { topicId } = cardSchema.parse(rows.next);
   const isMoved = changesField(rows, "topicId");
-  const isRedrawn = changesField(rows, "cover");
 
-  if (!isMoved && !isRedrawn) {
+  if (!isMoved && !changesField(rows, "cover")) {
     return null;
   }
 
@@ -57,11 +54,7 @@ async function placeProblem(
         })
       : null;
 
-  if (isMoved && topicId && !topic) {
-    return `No BrandTopic with id ${topicId}.`;
-  }
-
-  return isRedrawn ? coverProblem(db, cover) : null;
+  return isMoved && topicId && !topic ? `No BrandTopic with id ${topicId}.` : null;
 }
 
 export const academyCourseSet = sharedRowHandler({
@@ -70,7 +63,7 @@ export const academyCourseSet = sharedRowHandler({
   load: async (db, id) => {
     const course = await db.query.courses.findFirst({
       where: { id },
-      with: { academyCourse: { with: { icon: ICON, original: { with: { icon: ICON } } } } },
+      with: { academyCourse: { with: { original: true } } },
     });
 
     const place = course?.academyCourse?.original ?? course?.academyCourse;
@@ -79,7 +72,7 @@ export const academyCourseSet = sharedRowHandler({
       course && {
         problem: course.academyCourse ? undefined : NOT_ON_PAGE,
         row: {
-          cover: place?.icon?.name ?? OWN_PICTURE,
+          cover: place?.icon ?? OWN_PICTURE,
           title: course.title,
           topicId: course.brandTopicId,
         },
@@ -100,7 +93,7 @@ export const academyCourseSet = sharedRowHandler({
       foundRow(
         await tx
           .update(tables.academyCourses)
-          .set({ iconId: await findCoverIcon(tx, cover) })
+          .set({ icon: toIcon(cover) })
           .where(eq(tables.academyCourses.courseId, id))
           .returning({ courseId: tables.academyCourses.courseId }),
       );

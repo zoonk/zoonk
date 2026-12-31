@@ -40,7 +40,6 @@ import {
   openingWorkMode,
 } from "./enums";
 import { goals } from "./goals";
-import { lessonIcons } from "./library";
 import { products } from "./products";
 import { skills } from "./skills";
 import { sources } from "./sources";
@@ -1052,8 +1051,8 @@ export const academyCourses = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Taken off the page by the company, which can put it back. */
     hiddenAt: timestamp("hidden_at", { precision: 3 }),
-    /** The drawing beside its title. Null shows its own first picture, for one with no words to read. */
-    iconId: uuid("icon_id"),
+    /** The icon beside its title, by its name. Null shows its own first picture, for one that opens on a photo. */
+    icon: varchar({ length: 40 }),
     kind: academyCourseKind(),
     /** The course's own language. */
     language: varchar({ length: 10 }).notNull(),
@@ -1082,13 +1081,6 @@ export const academyCourses = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     foreignKey({
-      columns: [t.iconId],
-      foreignColumns: [lessonIcons.id],
-      name: "academy_courses_icon_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
-    foreignKey({
       columns: [t.originalId],
       foreignColumns: [t.courseId],
       name: "academy_courses_original_id_fkey",
@@ -1103,9 +1095,6 @@ export const academyCourses = pgTable(
       .onUpdate("cascade")
       .onDelete("set null"),
     uniqueIndex("academy_courses_original_id_language_key").on(t.originalId, t.language),
-    index("academy_courses_icon_id_idx")
-      .on(t.iconId)
-      .where(sql`(icon_id IS NOT NULL)`),
     index("academy_courses_product_id_idx").on(t.productId),
   ],
 );

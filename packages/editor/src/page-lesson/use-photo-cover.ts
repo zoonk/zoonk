@@ -5,7 +5,7 @@ import {
   type LessonDraft,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
-import { OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-drawings";
+import { OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-icons";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { isPhoto } from "./is-photo";
 import { readPixels } from "./read-pixels";

@@ -13,8 +13,8 @@ import { CoursePicture, PROFILE_CARD_LINK_CLASS } from "./course-card";
 import { useFinishedLessons } from "./finished-lessons";
 import { getCourseHref, getZoonkCourseHref } from "./lesson-href";
 
-const PICTURE_CLASS = "size-12";
-const PICTURE_WIDTH = 48;
+const PHOTO_CLASS = "size-12 rounded-lg";
+const PHOTO_WIDTH = 48;
 
 export function FinishedMark({ className }: { className?: string }) {
   const t = useExtracted();
@@ -27,10 +27,14 @@ export function FinishedMark({ className }: { className?: string }) {
   );
 }
 
-/** People look for its title, so that leads, and the picture beside it stays small. */
+/**
+ * People look for its title, so that leads. In a list with a photo, every row has a photo's room, so
+ * the titles start on one edge.
+ */
 function TitleRow({
   children: picture,
   facts,
+  hasPhotos,
   href,
   isFinished = false,
   language,
@@ -38,26 +42,36 @@ function TitleRow({
 }: {
   children: React.ReactNode;
   facts: readonly (string | false | null | undefined)[];
+  hasPhotos: boolean;
   href: React.ComponentProps<typeof Link>["href"];
   isFinished?: boolean;
   language?: string;
   title: string;
 }) {
+  const line = facts.filter(Boolean).join(" · ");
+
   return (
-    <Link className={cn(PROFILE_CARD_LINK_CLASS, "items-center gap-4 lg:gap-5")} href={href}>
-      {picture}
+    <Link
+      className={cn(
+        PROFILE_CARD_LINK_CLASS,
+        "text-base leading-snug lg:text-lg lg:leading-snug",
+        hasPhotos ? "items-center gap-4 lg:gap-5" : "hit-area relative items-start gap-3.5",
+      )}
+      href={href}
+    >
+      {hasPhotos ? picture : <span className="flex h-lh items-center">{picture}</span>}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span
-          className="text-base leading-snug font-semibold tracking-tight text-pretty wrap-anywhere decoration-1 underline-offset-4 group-hover:underline lg:text-lg lg:leading-snug"
+          className="font-medium tracking-tight text-pretty wrap-anywhere decoration-1 underline-offset-4 group-hover:underline"
           lang={language}
         >
           {title}
         </span>
-        <span className="text-muted-foreground font-mono text-xs tabular-nums">
-          {facts.filter(Boolean).join(" · ")}
-        </span>
+        {line && (
+          <span className="text-muted-foreground font-mono text-xs tabular-nums">{line}</span>
+        )}
       </span>
-      {isFinished && <FinishedMark className="flex shrink-0 items-center" />}
+      {isFinished && <FinishedMark className="flex h-lh shrink-0 items-center" />}
     </Link>
   );
 }
@@ -65,13 +79,15 @@ function TitleRow({
 export function LessonRow({
   course,
   group,
+  hasPhotos,
   home,
 }: {
   course: CompanyCourse;
   group?: string;
+  hasPhotos: boolean;
   home: string;
 }) {
-  const { cover, language, lessons, minutes, title } = course;
+  const { cover, language, lessons, title } = course;
   const t = useExtracted();
   const userLanguage = useAppLocale();
   const finished = useFinishedLessons();
@@ -82,15 +98,20 @@ export function LessonRow({
         group,
         lessons.length > 1 &&
           t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.length }),
-        t("{count} min", { count: String(minutes) }),
         language !== userLanguage && getLanguageName({ targetLanguage: language, userLanguage }),
       ]}
+      hasPhotos={hasPhotos}
       href={getCourseHref({ course, home })}
       isFinished={lessons.every(({ id }) => finished.has(id))}
       language={language}
       title={title}
     >
-      <LessonCoverPicture className={PICTURE_CLASS} cover={cover} width={PICTURE_WIDTH} />
+      <LessonCoverPicture
+        className={hasPhotos ? cn(PHOTO_CLASS, "bg-muted/60") : "size-6"}
+        cover={cover}
+        iconClassName={hasPhotos ? "size-6" : undefined}
+        width={PHOTO_WIDTH}
+      />
     </TitleRow>
   );
 }
@@ -112,14 +133,11 @@ export function CourseRow({
         lessonCount !== null &&
           t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonCount }),
       ]}
+      hasPhotos
       href={getZoonkCourseHref({ home, slug })}
       title={title}
     >
-      <CoursePicture
-        className={cn(PICTURE_CLASS, "rounded-lg")}
-        color={color}
-        imageUrl={imageUrl}
-      />
+      <CoursePicture className={PHOTO_CLASS} color={color} imageUrl={imageUrl} />
     </TitleRow>
   );
 }

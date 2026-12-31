@@ -25,7 +25,7 @@ They're always of your real product. A person who follows a lesson looks for wha
 
 Only your team sees a picture before its lesson is approved. One no lesson uses is deleted.
 
-On your page, each lesson is its title with a small picture beside it, called its cover: its first photo. When a lesson starts with a screenshot, whose words nobody can read that small, your AI picks one of our drawings instead, such as a receipt for sending an invoice.
+On your page, each lesson is its title with a small picture beside it, called its cover: its first photo. When a lesson starts with a screenshot, whose words nobody can read that small, your AI picks a thin icon instead, such as a receipt for sending an invoice.
 
 ## What you see before approving
 

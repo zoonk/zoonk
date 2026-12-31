@@ -7,7 +7,7 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { QrCode } from "@zoonk/ui/components/qr-code";
 import { getExtracted } from "next-intl/server";
 
-const COVER_WIDTH = 256;
+const PHOTO_WIDTH = 256;
 
 function PosterCompany({ site }: { site: LiveSite }) {
   return (
@@ -30,7 +30,11 @@ export async function Poster({ course, site }: { course: CompanyCourse; site: Li
     <article className="@container aspect-210/297 w-full overflow-hidden rounded-sm bg-white text-neutral-950 shadow-lg [print-color-adjust:exact] print:h-dvh print:w-dvw print:rounded-none print:shadow-none">
       <div className="flex h-full flex-col justify-between gap-[6cqw] p-[7cqw]">
         <div className="flex flex-col gap-[6cqw]">
-          <LessonCoverPicture className="size-[22cqw]" cover={course.cover} width={COVER_WIDTH} />
+          <LessonCoverPicture
+            className={course.cover.picture ? "size-[22cqw]" : "ms-[-1cqw] size-[13cqw]"}
+            cover={course.cover}
+            width={PHOTO_WIDTH}
+          />
           <h1 className="text-[10cqw]/[1.05] font-semibold tracking-tight text-balance wrap-anywhere">
             {course.title}
           </h1>

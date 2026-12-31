@@ -32,7 +32,7 @@ function ZoonkCourses({
           })}
         </h2>
       )}
-      <TitleRows items={courses}>
+      <TitleRows hasPhotos items={courses}>
         {(course) => <CourseRow color={color} course={course} home={home} />}
       </TitleRows>
     </section>
@@ -56,14 +56,8 @@ export function LessonList({
 
   return (
     <>
-      {parts.map((part, index) => (
-        <ProductPart
-          home={home}
-          isFirst={index === 0}
-          key={part[0]?.product.id}
-          lessons={part}
-          name={toName(part)}
-        />
+      {parts.map((part) => (
+        <ProductPart home={home} key={part[0]?.product.id} lessons={part} name={toName(part)} />
       ))}
       {courses.length > 0 && (
         <ZoonkCourses color={color} courses={courses} home={home} isAlone={lessons.length === 0} />

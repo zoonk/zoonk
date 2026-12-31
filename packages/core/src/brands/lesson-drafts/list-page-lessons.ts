@@ -6,8 +6,8 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type LessonCover } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
-import { findCoverDrawings } from "../lessons/cover-drawing-files";
-import { OWN_PICTURE } from "../lessons/cover-drawings";
+import { getIconLine } from "../lessons/cover-icon";
+import { OWN_PICTURE } from "../lessons/cover-icons";
 import {
   type LessonNumbers,
   NUMBERS_DAYS,
@@ -45,29 +45,26 @@ async function readDraftCovers({
   drafts: readonly LessonDraft[];
   organizationId: string;
 }): Promise<(draft: LessonDraft) => LessonCover> {
-  const [drawings, pictures] = await Promise.all([
-    findCoverDrawings(drafts.flatMap(({ cover }) => cover ?? [])),
-    readDraftPictures({
-      ids: drafts.flatMap((draft) => findOwnPicture(draft)?.pictureId ?? []),
-      organizationId,
-    }),
-  ]);
+  const pictures = await readDraftPictures({
+    ids: drafts.flatMap((draft) => findOwnPicture(draft)?.pictureId ?? []),
+    organizationId,
+  });
 
   return (draft) => {
     const own = findOwnPicture(draft);
     const picture = pictures.find(({ id }) => id === own?.pictureId);
 
     return {
-      drawing: drawings.get(draft.cover ?? "") ?? null,
+      icon: getIconLine(draft.cover),
       picture: own && picture ? { ...picture, frame: own.frame } : null,
     };
   };
 }
 
 /** A file of the company's own, at an address its team can open before the page is live. */
-function toTeamCover({ drawing, picture }: LessonCover): LessonCover {
+function toTeamCover({ icon, picture }: LessonCover): LessonCover {
   return {
-    drawing,
+    icon,
     picture: picture && {
       ...picture,
       url: toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: picture.url }),

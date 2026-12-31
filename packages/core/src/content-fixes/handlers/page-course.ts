@@ -9,9 +9,8 @@ import {
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { findLastPlace } from "../../brands/academy/last-place";
-import { type CoverChoice, OWN_PICTURE } from "../../brands/lessons/cover-drawings";
+import { type CoverChoice, OWN_PICTURE } from "../../brands/lessons/cover-icons";
 import { hasLessonRoom } from "../../brands/lessons/lesson-room";
-import { findDrawnIcons } from "../../library/icons/drawn-icons";
 
 type PageCourse = {
   /** A translation has none, since its original's shows for both. */
@@ -133,26 +132,8 @@ export async function findLessonProduct(
     : { id: product.id };
 }
 
-/** The drawing a cover names, null for the lesson's own picture, or undefined for one nobody drew. */
-export async function findCoverIcon(
-  db: TransactionClient,
-  cover: CoverChoice,
-): Promise<string | null | undefined> {
-  return cover === OWN_PICTURE ? null : (await findDrawnIcons([cover], db)).get(cover);
-}
-
-export async function coverProblem(
-  db: TransactionClient,
-  cover: CoverChoice | undefined,
-): Promise<string | null> {
-  if (!cover) {
-    return "cover: say what stands beside its title: picture, when its first one is a photo, or the name of a drawing when it's a screenshot.";
-  }
-
-  return (await findCoverIcon(db, cover)) === undefined
-    ? `cover: nobody has drawn a ${cover} yet. Name another drawing.`
-    : null;
-}
+/** Null for the lesson's own picture. */
+export const toIcon = (cover: CoverChoice): string | null => (cover === OWN_PICTURE ? null : cover);
 
 /** Asked again as it goes live, one at a time, so two approved at once can't both be the free one. */
 export async function roomProblem(
@@ -201,7 +182,7 @@ export async function placeOnPage(
   const place = originalId
     ? { originalId }
     : {
-        iconId: await findCoverIcon(tx, cover),
+        icon: toIcon(cover),
         kind,
         position: (await findLastPlace(tx, { kind, organizationId })) + 1,
         productId,

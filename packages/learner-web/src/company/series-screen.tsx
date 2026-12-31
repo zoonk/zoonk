@@ -15,7 +15,7 @@ import { useFinishedLessons } from "./finished-lessons";
 import { getLessonHref } from "./lesson-href";
 import { FinishedMark } from "./lesson-row";
 
-const COVER_WIDTH = 64;
+const PHOTO_WIDTH = 64;
 
 function SeriesRow({
   href,
@@ -56,7 +56,11 @@ export function SeriesScreen({
     <CompanyMain className="pt-2" isInApp={isInApp} measure="column">
       <div className="flex min-w-0 flex-col gap-6 lg:gap-8">
         <div className="flex items-center gap-4 lg:gap-5">
-          <LessonCoverPicture className="size-14 lg:size-16" cover={cover} width={COVER_WIDTH} />
+          <LessonCoverPicture
+            className={cover.picture ? "size-14 lg:size-16" : "size-8"}
+            cover={cover}
+            width={PHOTO_WIDTH}
+          />
           <PageTitle>{title}</PageTitle>
         </div>
         <ListGroup as="ol">

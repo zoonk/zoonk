@@ -3,9 +3,9 @@ import { LessonCoverPicture } from "@zoonk/player/lesson/_components/lesson-cove
 import { Labeled } from "./labeled";
 import { type ReviewWords } from "./review-words";
 
-const WIDTH = 48;
+const WIDTH = 24;
 
-/** The small picture beside a lesson's title on the page, and the one before it. */
+/** What stands beside a lesson's title on the page, and what did before. */
 export function CoverChange({
   item: { after, before },
   words,
@@ -22,14 +22,10 @@ export function CoverChange({
 
   return (
     <div className="flex gap-6">
-      {covers.map(({ cover: { drawing }, label }) => (
+      {covers.map(({ cover: { icon }, label }) => (
         <Labeled key={label} label={label}>
-          {drawing ? (
-            <LessonCoverPicture
-              className="size-12"
-              cover={{ drawing, picture: null }}
-              width={WIDTH}
-            />
+          {icon ? (
+            <LessonCoverPicture className="size-6" cover={{ icon, picture: null }} width={WIDTH} />
           ) : (
             words.ownPicture
           )}

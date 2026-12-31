@@ -1,7 +1,7 @@
 import { type AcademyCourseKind } from "@zoonk/db/enums";
 import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../../content-fixes/handlers/page-course-example";
 import { MAX_COMPANY_SCREENS } from "../../lessons/contract";
-import { COVER_DRAWINGS } from "../../lessons/cover-drawings";
+import { COVER_ICONS } from "../../lessons/cover-icons";
 import { PAGE_LESSON_LIMITS } from "../../lessons/page-lesson-limits";
 
 const { buttonWords, line, minScreens, optionWords, title } = PAGE_LESSON_LIMITS;
@@ -33,12 +33,12 @@ Each is { "kind": "explanation", attachment: { id, alt }, content: { text, frame
 
 const COVER = `## Pick its cover
 
-cover is the small square beside its title on the page, so it never has words to read.
+cover is what stands beside its title on the page, too small for anything with words.
 
 - When the first picture is a photo: "picture". The square keeps its middle, so that's where the thing it's about has to be.
-- When it's a screenshot, whose words are too small to read there: one of our drawings, by its name. Take the thing people do this with or get from it, such as receipt for sending an invoice, never a symbol of an idea, and never one another lesson of the page has, which get_page_lessons says.
+- When it's a screenshot: a thin icon, by its name. Take the thing people do this with or get from it, such as receipt for sending an invoice, never a symbol of an idea, and never one another lesson of the page has, which get_page_lessons says.
 
-The drawings: ${COVER_DRAWINGS.join(", ")}.`;
+The icons: ${COVER_ICONS.join(", ")}.`;
 
 const CHECK = `## Before you propose
 

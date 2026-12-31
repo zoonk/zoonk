@@ -2,7 +2,7 @@ import "server-only";
 import { db, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { OWN_PICTURE } from "../../lessons/cover-drawings";
+import { OWN_PICTURE } from "../../lessons/cover-icons";
 import { type PlacedCourse, readPageOrder } from "../../lessons/page-order";
 import { siteUrl } from "../../sites/site-url";
 import { defineCapability } from "../define-capability";
@@ -12,7 +12,7 @@ const lessonSchema = z.object({
     .string()
     .meta({
       description:
-        "The small picture beside its title: the name of a drawing, or picture for its own first one",
+        "What stands beside its title: the name of a thin icon, or picture for its own first picture",
     }),
   id: uuidSchema().meta({
     description: "The AcademyCourse id to change its title, and what get_course takes",
@@ -87,8 +87,8 @@ export const getPageLessons = defineCapability({
     ]);
 
     const toLessons = (courses: readonly PlacedCourse[]) =>
-      courses.map(({ drawingName, id, placeId, slug: address, title, topicId }) => ({
-        cover: drawingName ?? OWN_PICTURE,
+      courses.map(({ iconName, id, placeId, slug: address, title, topicId }) => ({
+        cover: iconName ?? OWN_PICTURE,
         id,
         placeId,
         title,

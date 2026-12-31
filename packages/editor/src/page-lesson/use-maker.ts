@@ -5,7 +5,6 @@ import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-less
 import { useEffect, useEffectEvent, useState } from "react";
 import { END } from "./lesson-strip";
 import { type AddedKind, newScreen, placeScreens } from "./new-screen";
-import { useCoverDrawings } from "./use-cover-drawings";
 import { type Published, useDraftPublish } from "./use-draft-publish";
 import { useFilesOnPage } from "./use-files-on-page";
 import { putPicture, useLessonFiles } from "./use-lesson-files";
@@ -84,12 +83,7 @@ export function useMaker({
       go(added.id);
     },
     after,
-    cover: {
-      ...usePhotoCover({ canEdit, pictures, written }),
-      drawings: useCoverDrawings({ cover: written.draft.cover, saved: lesson.drawing }),
-      isPicking,
-      setIsPicking,
-    },
+    cover: { ...usePhotoCover({ canEdit, pictures, written }), isPicking, setIsPicking },
     files,
     moves: useScreenMoves({ place, written }),
     pictures,

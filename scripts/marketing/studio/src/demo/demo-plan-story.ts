@@ -10,7 +10,6 @@ import { learnViewSchema } from "@zoonk/core/view-models/learn/learn-contract";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { getSolutionCovers } from "./demo-plan-covers";
-import { toDrawing } from "./lesson-drawing";
 
 /** A plan's next lessons, as the learner's Learn shows them: done, next, after. */
 export type DemoPlan = {
@@ -75,7 +74,7 @@ export function toLearn(
     .map((stop, index) => ({
       ...stop,
       line: stop.key === base.next?.key ? line : null,
-      picture: toDrawing(pictures[index]),
+      picture: toPicture(pictures[index]),
       summary: null,
       title: lessons.titles[index] ?? stop.title,
     }));
@@ -109,6 +108,12 @@ export function toLearn(
     stage: { ...stage, stops, title: lessons.title },
     uploadRequest: null,
   };
+}
+
+export function toPicture(name: string | undefined): GoalStop["picture"] {
+  return name
+    ? { smallUrl: `/lesson-icons/${name}-96.webp`, url: `/lesson-icons/${name}-256.webp` }
+    : null;
 }
 
 /**

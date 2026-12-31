@@ -10,9 +10,9 @@ import {
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../content-fixes/handlers/page-course-example";
-import { iconNamed } from "../../library/icons/_test-utils/icon-named";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { listCompanyCourses } from "../lessons/company-courses";
+import { getIconLine } from "../lessons/cover-icon";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { listBrandChanges } from "./list-brand-changes";
@@ -125,8 +125,8 @@ describe("a lesson for a company's page", () => {
 
       expect(opened?.lesson.steps).toHaveLength(lesson?.screens.length ?? 0);
 
-      expect(opened?.course.cover).toMatchObject({
-        drawing: { url: expect.stringContaining(example.cover) },
+      expect(opened?.course.cover).toStrictEqual({
+        icon: getIconLine(example.cover),
         picture: null,
       });
 
@@ -254,19 +254,11 @@ describe("a lesson for a company's page", () => {
     const theirs = await company();
     const { organizationId, user } = theirs;
     const { create, model } = await lessonOf(theirs, HOW_TO_EXAMPLE);
-    await iconNamed("robot", "failed");
 
     await expect(
       propose(theirs, { create: { ...create, cover: undefined }, model }),
     ).resolves.toMatchObject({
       message: expect.stringContaining("say what stands beside its title"),
-      status: "invalid",
-    });
-
-    await expect(
-      propose(theirs, { create: { ...create, cover: "robot" }, model }),
-    ).resolves.toMatchObject({
-      message: expect.stringContaining("nobody has drawn a robot"),
       status: "invalid",
     });
 
@@ -288,10 +280,10 @@ describe("a lesson for a company's page", () => {
         ["en", "pt"].map((language) => listCompanyCourses({ language, organizationId })),
       );
 
-      return pages.flat().map(({ cover }) => (cover.drawing ? "drawing" : cover.picture?.url));
+      return pages.flat().map(({ cover }) => (cover.icon ? "icon" : cover.picture?.url));
     };
 
-    await expect(readCovers()).resolves.toStrictEqual(["drawing", "drawing"]);
+    await expect(readCovers()).resolves.toStrictEqual(["icon", "icon"]);
 
     const change = { model: "AcademyCourse", set: { cover: "picture" } };
 
@@ -315,7 +307,7 @@ describe("a lesson for a company's page", () => {
     await signInAs(user);
     await undoBrandChanges({ input: { batchId }, organizationId });
 
-    await expect(readCovers()).resolves.toStrictEqual(["drawing", "drawing"]);
+    await expect(readCovers()).resolves.toStrictEqual(["icon", "icon"]);
   });
 
   it("is never a quiz, a drawing or words our AI has to finish", async () => {

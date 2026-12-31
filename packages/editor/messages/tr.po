@@ -1377,787 +1377,667 @@ msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
 msgstr "Yaklaşık yarısı. Çoğu için küçük bir teşvik yeterliydi."
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Y2rP6c"
 msgid "A plane"
 msgstr "Uçak"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "EWyIFv"
 msgid "An apple"
 msgstr "Elma"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "fZaUVb"
-msgid "A baby bottle"
-msgstr "Biberon"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "lcRrje"
 msgid "A backpack"
 msgstr "Sırt çantası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Jge1j0"
 msgid "A ball"
 msgstr "Top"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "DKgdk5"
 msgid "A banknote"
 msgstr "Banknot"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "aT1qiz"
 msgid "A battery"
 msgstr "Pil"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "HtOywM"
-msgid "A beach umbrella"
-msgstr "Plaj şemsiyesi"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_PNGf6"
 msgid "A mug of beer"
 msgstr "Bira bardağı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "EAD6i1"
 msgid "A bell"
 msgstr "Zil"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "mAimv9"
-msgid "A bicycle"
-msgstr "Bisiklet"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Uph24n"
 msgid "A book"
 msgstr "Kitap"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Smmaud"
 msgid "A box"
 msgstr "Kutu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "SpWUb8"
 msgid "A boxing glove"
 msgstr "Boks eldiveni"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "br57ka"
 msgid "A brain"
 msgstr "Beyin"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "GA1ec3"
-msgid "A loaf of bread"
-msgstr "Ekmek somunu"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "3YGz9N"
 msgid "A briefcase"
 msgstr "Evrak çantası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "f6t-Be"
 msgid "A broom"
 msgstr "Süpürge"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "hQ3zha"
 msgid "A target"
 msgstr "Hedef tahtası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "1pDFGN"
 msgid "A calculator"
 msgstr "Hesap makinesi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "0kL0VK"
 msgid "A calendar"
 msgstr "Takvim"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "1GC0sT"
 msgid "A camera"
 msgstr "Fotoğraf makinesi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9xCqAC"
 msgid "A tent"
 msgstr "Çadır"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "NPG_u7"
-msgid "A candle"
-msgstr "Mum"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "a9GCqt"
 msgid "A car"
 msgstr "Araba"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "dWxfsG"
 msgid "A carrot"
 msgstr "Havuç"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BZ-NhT"
 msgid "A cat"
 msgstr "Kedi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "fii7Gg"
 msgid "A clock"
 msgstr "Saat"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "AZDi_s"
 msgid "A cup of coffee"
 msgstr "Kahve fincanı"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "7Hb-RE"
-msgid "A comb"
-msgstr "Tarak"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Na8mGY"
 msgid "Confetti"
 msgstr "Konfeti"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "piPA7S"
 msgid "A page of text"
 msgstr "Yazılı bir sayfa"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "UoCMY7"
 msgid "A cookie"
 msgstr "Kurabiye"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YFxXJk"
 msgid "A cooking pot"
 msgstr "Tencere"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "OTZudg"
-msgid "A tube of cream"
-msgstr "Krem tüpü"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "R9EvQR"
 msgid "A bank card"
 msgstr "Banka kartı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "vBz1Tp"
 msgid "The moon"
 msgstr "Ay"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "j5z3RG"
 msgid "A delivery truck"
 msgstr "Teslimat kamyonu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "U3RIxL"
 msgid "A dog"
 msgstr "Köpek"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "eKiYP_"
 msgid "A door"
 msgstr "Kapı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "k1x1_R"
 msgid "An envelope"
 msgstr "Zarf"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "HrwrgI"
 msgid "An eraser"
 msgstr "Silgi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "MA_Nfk"
 msgid "A test paper"
 msgstr "Sınav kâğıdı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YH2AWc"
 msgid "A pair of glasses"
 msgstr "Gözlük"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "acKeWb"
 msgid "A factory"
 msgstr "Fabrika"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "cmY17L"
 msgid "A faucet"
 msgstr "Musluk"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "2uCba_"
 msgid "A checkered flag"
 msgstr "Damalı bayrak"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "8kBs6L"
 msgid "A flame"
 msgstr "Alev"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "ba9T5v"
-msgid "A potted plant"
-msgstr "Saksı bitkisi"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "1ttnbg"
 msgid "A game controller"
 msgstr "Oyun kumandası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "WeMP-a"
 msgid "A gear"
 msgstr "Dişli"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Z5hWDB"
 msgid "A gift"
 msgstr "Hediye"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "nMCUNt"
 msgid "A globe"
 msgstr "Dünya küresi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "XjIw5v"
 msgid "A graduation cap"
 msgstr "Mezuniyet kepi"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "eP6f7-"
-msgid "A grill"
-msgstr "Mangal"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "kjNC1K"
 msgid "A guitar"
 msgstr "Gitar"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "S7YcAM"
 msgid "A handshake"
 msgstr "Tokalaşma"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "mgfQVA"
 msgid "A hard hat"
 msgstr "Baret"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "vuPNLT"
 msgid "Headphones"
 msgstr "Kulaklık"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "6r2a-h"
 msgid "A heart"
 msgstr "Kalp"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Sm4zWa"
 msgid "A hospital"
 msgstr "Hastane"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "fYENvq"
 msgid "A bed"
 msgstr "Yatak"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9XA2dj"
 msgid "A house"
 msgstr "Ev"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-_hQOR"
 msgid "A name badge"
 msgstr "Yaka kartı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "yplYaR"
 msgid "A jacket"
 msgstr "Ceket"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9kpEf6"
 msgid "A key"
 msgstr "Anahtar"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "KB762S"
-msgid "A ladder"
-msgstr "Merdiven"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "B0v8Df"
 msgid "A laptop"
 msgstr "Dizüstü bilgisayar"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "z2DQyt"
 msgid "A cake"
 msgstr "Pasta"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "hb-IqY"
 msgid "A leaf"
 msgstr "Yaprak"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "mc9G6g"
 msgid "A life ring"
 msgstr "Can simidi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "qevyPU"
 msgid "A light bulb"
 msgstr "Ampul"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "OfM-mo"
 msgid "A list"
 msgstr "Liste"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "rNPp7N"
 msgid "A magnifying glass"
 msgstr "Büyüteç"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "RYE9ZS"
 msgid "A map"
 msgstr "Harita"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "1Scd_6"
-msgid "A tape measure"
-msgstr "Şerit metre"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "tG64DB"
 msgid "A piece of meat"
 msgstr "Et parçası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "FDcoht"
 msgid "A medal"
 msgstr "Madalya"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BQzDdJ"
 msgid "A megaphone"
 msgstr "Megafon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "XxiXg1"
 msgid "A microphone"
 msgstr "Mikrofon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Byo651"
 msgid "A microscope"
 msgstr "Mikroskop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-3kExF"
 msgid "A motorcycle"
 msgstr "Motosiklet"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "IaRf6J"
 msgid "A mountain"
 msgstr "Dağ"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "4QM4FZ"
 msgid "A music note"
 msgstr "Nota"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "VSQPXW"
-msgid "Nail polish"
-msgstr "Oje"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "KAyxpo"
 msgid "An office building"
 msgstr "Ofis binası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "TZWVm9"
 msgid "An open book"
 msgstr "Açık kitap"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "IpOCYh"
-msgid "An oven"
-msgstr "Fırın"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9P-cnm"
 msgid "A padlock"
 msgstr "Asma kilit"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "DZdOT8"
 msgid "A paint palette"
 msgstr "Boya paleti"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "gbcvhe"
 msgid "A paint roller"
 msgstr "Boya rulosu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "lv0_sC"
 msgid "A paintbrush"
 msgstr "Boya fırçası"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "wAGyXb"
-msgid "A passport"
-msgstr "Pasaport"
-
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "Hvex35"
-msgid "A card reader"
-msgstr "Kart okuyucu"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "iA4jIY"
 msgid "A pencil"
 msgstr "Kurşun kalem"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "kS2eeQ"
 msgid "A framed picture"
 msgstr "Çerçeveli resim"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "eqaO5O"
 msgid "A piggy bank"
 msgstr "Kumbara"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "pXu8n7"
 msgid "A pill bottle"
 msgstr "İlaç şişesi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "IRED76"
 msgid "A pizza"
 msgstr "Pizza"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "wFTxWs"
 msgid "A power plug"
 msgstr "Elektrik fişi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BBwp6X"
 msgid "A drill"
 msgstr "Matkap"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "goPoUP"
 msgid "A price tag"
 msgstr "Fiyat etiketi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "gtFkKi"
 msgid "A printer"
 msgstr "Yazıcı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "CvXAnh"
 msgid "A pushpin"
 msgstr "Raptiye"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "ai_D18"
 msgid "A puzzle piece"
 msgstr "Yapboz parçası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "BfUpjE"
 msgid "A receipt"
 msgstr "Fiş"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "ylVji2"
-msgid "A recipe book"
-msgstr "Tarif kitabı"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "8B8I76"
 msgid "A recycling bin"
 msgstr "Geri dönüşüm kutusu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Gcb4WP"
 msgid "A fridge"
 msgstr "Buzdolabı"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "CKTjRn"
 msgid "A robot"
 msgstr "Robot"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "mAq-6p"
 msgid "A rocket"
 msgstr "Roket"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "6RRt1o"
-msgid "A running shoe"
-msgstr "Koşu ayakkabısı"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "E8hpvw"
 msgid "A sandwich"
 msgstr "Sandviç"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "trTuwd"
 msgid "A pair of scissors"
 msgstr "Makas"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "dtX8Q-"
 msgid "A wave"
 msgstr "Dalga"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "jc2rDd"
-msgid "A sewing machine"
-msgstr "Dikiş makinesi"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "8gnJyX"
 msgid "A shield"
 msgstr "Kalkan"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_CyDee"
 msgid "A shopping bag"
 msgstr "Alışveriş çantası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "W7UcvK"
 msgid "A shopping cart"
 msgstr "Alışveriş arabası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "94P7zl"
 msgid "A signpost"
 msgstr "Yol tabelası"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_Xx_Bg"
 msgid "A phone"
 msgstr "Telefon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "FjMGPr"
 msgid "A snowflake"
 msgstr "Kar tanesi"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "-DaiLr"
-msgid "A bar of soap"
-msgstr "Sabun kalıbı"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Yx9S4b"
 msgid "A sofa"
 msgstr "Kanepe"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "VFJja9"
 msgid "A speech bubble"
 msgstr "Konuşma balonu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "Y8heQR"
 msgid "Coins"
 msgstr "Madeni paralar"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "9WMGj9"
 msgid "A star"
 msgstr "Yıldız"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "gDtHdQ"
 msgid "A stethoscope"
 msgstr "Stetoskop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "SM62by"
 msgid "A chart going up"
 msgstr "Yükselen grafik"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "L5DYsl"
 msgid "A stopwatch"
 msgstr "Kronometre"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "npxhWT"
 msgid "A store"
 msgstr "Mağaza"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "NRBUed"
 msgid "A suitcase"
 msgstr "Bavul"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "j8f65Y"
 msgid "The sun"
 msgstr "Güneş"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "ZNk0Ly"
-msgid "A sunflower"
-msgstr "Ayçiçeği"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-AK-BH"
 msgid "A swimming pool"
 msgstr "Yüzme havuzu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "ncxI77"
 msgid "A T-shirt"
 msgstr "Tişört"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "jvawbo"
 msgid "A lamp"
 msgstr "Lamba"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "WdWjXx"
-msgid "A teapot"
-msgstr "Çaydanlık"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "_fWx6k"
 msgid "A desk phone"
 msgstr "Masa telefonu"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "vsbQUc"
 msgid "A telescope"
 msgstr "Teleskop"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "enIgX-"
 msgid "A TV"
 msgstr "Televizyon"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "EoADFz"
 msgid "A thermometer"
 msgstr "Termometre"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "-dUPaQ"
 msgid "A ticket"
 msgstr "Bilet"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "VUF_kg"
 msgid "A light switch"
 msgstr "Işık düğmesi"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "tbBj0C"
 msgid "A toolbox"
 msgstr "Alet çantası"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "x0bLb1"
-msgid "A tooth"
-msgstr "Diş"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "jFOdY4"
 msgid "A train"
 msgstr "Tren"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "7j6dQ_"
 msgid "A tree"
 msgstr "Ağaç"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "3RbPEo"
 msgid "A trophy"
 msgstr "Kupa"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "rxpKUc"
 msgid "An umbrella"
 msgstr "Şemsiye"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YDbJ1O"
 msgid "A wallet"
 msgstr "Cüzdan"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "YUe6PT"
 msgid "A wristwatch"
 msgstr "Kol saati"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "L52yWS"
-msgid "A water bottle"
-msgstr "Su şişesi"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "hLSkCY"
 msgid "A drop of water"
 msgstr "Su damlası"
 
-#: src/page-lesson/use-drawing-names.ts
-msgctxt "iFBHzU"
-msgid "A watering can"
-msgstr "Sulama kabı"
-
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "95Dybt"
 msgid "A wheelchair"
 msgstr "Tekerlekli sandalye"
 
-#: src/page-lesson/use-drawing-names.ts
+#: src/page-lesson/use-icon-names.ts
 msgctxt "O67hDf"
 msgid "A wrench"
 msgstr "İngiliz anahtarı"

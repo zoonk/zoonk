@@ -5,7 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
-import { coverChoiceSchema } from "../../brands/lessons/cover-drawings";
+import { coverChoiceSchema } from "../../brands/lessons/cover-icons";
 import { PAGE_LESSON_LIMITS } from "../../brands/lessons/page-lesson-limits";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { type FixScope } from "../_utils/fix-scope";
@@ -30,7 +30,6 @@ import { idSchema } from "./fix-handler";
 import { writtenScreensFields } from "./lesson-screens/schema";
 import {
   answerProblem,
-  coverProblem,
   describeLesson,
   findLessonProduct,
   findOriginal,
@@ -46,6 +45,9 @@ const pageTitle = outlineTitle.max(PAGE_LESSON_LIMITS.title);
 const courseWords = { language: z.enum(SUPPORTED_LOCALES), title: outlineTitle };
 const productId = idSchema.meta({ description: "The product it's about, from list_products" });
 
+const NO_COVER =
+  "cover: say what stands beside its title: picture, when its first one is a photo, or the name of an icon when it's a screenshot.";
+
 const pageCourseFields = z.strictObject({
   ...courseWords,
   audience: z.literal("public"),
@@ -53,7 +55,7 @@ const pageCourseFields = z.strictObject({
     .optional()
     .meta({
       description:
-        "The small picture beside its title on the page, never with words on it: picture, when its first one is a photo, or one of these drawings when it's a screenshot. A translation takes the other's",
+        "What stands beside its title on the page: picture, when its first one is a photo, or one of these thin icons when it's a screenshot. A translation takes the other's",
     }),
   kind: z
     .enum(AcademyCourseKind)
@@ -149,7 +151,7 @@ async function preparePageCourse(
     (allocated ? await roomProblem(db, { adds, organizationId }) : null) ??
     (await languageProblem(db, { language, organizationId })) ??
     (problemId ? await answerProblem(db, { language, problemId }) : null) ??
-    (originalId ? null : await coverProblem(db, cover));
+    (originalId || cover ? null : NO_COVER);
 
   if (problem) {
     return { problem };

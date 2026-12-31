@@ -112,13 +112,16 @@ function Found({
   const productCount = new Set(entries.map(({ course, lesson }) => (lesson ?? course)?.product.id))
     .size;
 
+  const hasPhotos = entries.some(({ course, lesson }) => course ?? lesson.cover.picture);
+
   return (
-    <TitleRows items={entries}>
+    <TitleRows hasPhotos={hasPhotos} items={entries}>
       {({ course, lesson }) =>
         lesson ? (
           <LessonRow
             course={lesson}
             group={productCount > 1 ? lesson.product.name : undefined}
+            hasPhotos={hasPhotos}
             home={home}
           />
         ) : (

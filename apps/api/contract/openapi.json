@@ -108861,12 +108861,14 @@
       "LessonCover": {
         "type": "object",
         "properties": {
-          "drawing": {
-            "$ref": "#/components/schemas/LessonIcon"
+          "icon": {
+            "nullable": true,
+            "description": "A thin icon, as an SVG path on a 24 by 24 grid that has only M, L, C and Z with full coordinates. It's drawn as a line 1.5 wide with round ends, in the color of the words beside it",
+            "type": "string"
           },
           "picture": {
             "nullable": true,
-            "description": "Its first picture",
+            "description": "Its first picture, a photo",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CoverPicture"
@@ -108875,11 +108877,11 @@
           }
         },
         "required": [
-          "drawing",
+          "icon",
           "picture"
         ],
         "additionalProperties": false,
-        "description": "One of our drawings, or its own first picture when that has no words to read. Both are null for a lesson with neither, which shows a lesson's mark"
+        "description": "What stands beside a lesson's title: a thin icon, or its own first picture when that's a photo. Both are null while nobody picked one"
       },
       "CoverPicture": {
         "type": "object",

@@ -11,7 +11,6 @@ const {
 export const relations = defineRelations(tables, (r) => ({
   academyCourses: {
     course: r.one.courses({ from: r.academyCourses.courseId, optional: false, to: r.courses.id }),
-    icon: r.one.lessonIcons({ from: r.academyCourses.iconId, to: r.lessonIcons.id }),
     original: r.one.academyCourses({
       from: r.academyCourses.originalId,
       to: r.academyCourses.courseId,

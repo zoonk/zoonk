@@ -6,7 +6,6 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type LessonChange, readApplied, readHistory } from "../courses/_utils/lesson-history";
 import { findTranslated } from "../draft-asks/_utils/find-translated";
-import { type NamedDrawing, findNamedDrawing } from "../lessons/cover-drawing-files";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { readDraftPictures } from "./_utils/draft-pictures";
 import { hasDraftRoom } from "./_utils/draft-room";
@@ -38,8 +37,6 @@ export type EditedPageLesson = {
   } | null;
   /** Null for a lesson on the page that holds something this editor has no place for. */
   draft: LessonDraft | null;
-  /** What its cover shows. Null for its own picture, and while nobody picked one. */
-  drawing: NamedDrawing | null;
   history: LessonChange[];
   /** What names it: the lesson's, or the draft's until it's live. */
   id: string;
@@ -138,12 +135,11 @@ export async function getLessonDraft({
 
   const { draft, id: ownId, isEdited, isTranslation, live } = found;
 
-  const [canEdit, history, numbers, pictures, drawing] = await Promise.all([
+  const [canEdit, history, numbers, pictures] = await Promise.all([
     hasDraftRoom({ organizationId }),
     live ? readLiveHistory({ live, organizationId }) : [],
     live ? readNumbers({ live, organizationId }) : null,
     draft ? readDraftPictures({ ids: listPictureIds(draft), organizationId }) : [],
-    findNamedDrawing(draft?.cover ?? null),
   ]);
 
   return {
@@ -151,7 +147,6 @@ export async function getLessonDraft({
       canEdit,
       course: live?.course ?? null,
       draft,
-      drawing,
       history,
       id: ownId,
       isEdited,

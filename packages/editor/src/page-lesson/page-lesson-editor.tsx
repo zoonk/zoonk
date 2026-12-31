@@ -165,7 +165,7 @@ function Heading({
   disabled,
   hasCover,
   maker: {
-    cover: { drawings, isPicking, offered, picture, setIsPicking },
+    cover: { isPicking, offered, picture, setIsPicking },
     publish: { isAsked, problems },
     written: { draft, edit, theirsAt },
   },
@@ -185,7 +185,6 @@ function Heading({
         <CoverField
           cover={cover}
           disabled={disabled}
-          drawings={drawings}
           onOpen={() => setIsPicking(true)}
           picture={picture}
           problemId={problem && problemId}
@@ -209,7 +208,6 @@ function Heading({
       {isPicking && (
         <CoverPicker
           current={cover}
-          drawings={drawings}
           onClose={() => setIsPicking(false)}
           onPick={(picked) => edit({ cover: picked })}
           photo={offered}

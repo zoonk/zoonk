@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 /**
- * The library's drawings a lesson on a company's page can have as its cover, in the order its team
- * picks from. Each is one thing anybody knows at a glance, with no words on it.
+ * The thin icons a lesson on a company's page can stand under, in the order its team picks from. Each
+ * is one thing anybody knows at a glance, and takes the company's own color.
  */
-export const COVER_DRAWINGS = [
+export const COVER_ICONS = [
   "smartphone",
   "laptop",
   "telephone",
@@ -53,7 +53,6 @@ export const COVER_DRAWINGS = [
   "stacked coins",
   "wallet",
   "credit card",
-  "payment terminal",
   "piggy bank",
   "calculator",
   "stock chart",
@@ -82,21 +81,16 @@ export const COVER_DRAWINGS = [
   "map",
   "signpost",
   "suitcase",
-  "passport",
   "airplane",
   "train",
   "car",
   "motorcycle",
-  "bicycle",
   "camping tent",
   "mountain",
-  "beach umbrella",
   "swimming pool",
   "toolbox",
   "wrench",
   "power drill",
-  "measuring tape",
-  "ladder",
   "paint roller",
   "paintbrush",
   "broom",
@@ -106,14 +100,9 @@ export const COVER_DRAWINGS = [
   "sofa",
   "hotel bed",
   "refrigerator",
-  "oven",
-  "sewing machine",
   "scissors",
   "coffee cup",
-  "teapot",
-  "water bottle",
   "beer mug",
-  "bread loaf",
   "cookie",
   "layered cake",
   "pizza",
@@ -122,30 +111,18 @@ export const COVER_DRAWINGS = [
   "apple",
   "carrot",
   "cooking pot",
-  "recipe book",
-  "grill",
   "heart shape",
   "stethoscope",
   "pill bottle",
   "thermometer",
-  "tooth",
   "eyeglasses",
   "wheelchair",
-  "baby bottle",
-  "comb",
-  "cream tube",
-  "nail polish",
-  "soap bar",
   "t-shirt",
   "jacket",
-  "running shoe",
   "watch",
   "umbrella",
   "tree",
   "leaf",
-  "sunflower",
-  "flowerpot",
-  "watering can",
   "dog",
   "cat",
   "sun",
@@ -160,15 +137,14 @@ export const COVER_DRAWINGS = [
   "picture frame",
   "ball",
   "boxing glove",
-  "candle",
   "confetti",
 ] as const;
 
-export type CoverDrawing = (typeof COVER_DRAWINGS)[number];
+export type CoverIcon = (typeof COVER_ICONS)[number];
 
-/** The lesson's own first picture, instead of a drawing. */
+/** The lesson's own first picture, instead of an icon. */
 export const OWN_PICTURE = "picture";
 
-export const coverChoiceSchema = z.enum([OWN_PICTURE, ...COVER_DRAWINGS]);
+export const coverChoiceSchema = z.enum([OWN_PICTURE, ...COVER_ICONS]);
 
 export type CoverChoice = z.infer<typeof coverChoiceSchema>;

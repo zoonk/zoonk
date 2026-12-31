@@ -305,7 +305,7 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
 
     if (change.model === "AcademyCourse" && field.field === "cover") {
       const { after, before } = coverFieldSchema.parse(field);
-      return [coverItem({ after, before, names })];
+      return [coverItem({ after, before })];
     }
 
     if (field.field === "topicId") {
