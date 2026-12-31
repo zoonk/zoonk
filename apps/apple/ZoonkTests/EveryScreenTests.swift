@@ -183,6 +183,8 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .mistakes),
     Screen(route: .lessons()),
     Screen(route: .speaking, "", .language),
+    Screen(route: .speakingExam, "", .language),
+    Screen(route: .speakingCalls, "", .language),
     Screen(route: .statistics(), says: "Days studied"),
     Screen(route: .statistics(section: .level), "level", says: "White belt"),
     Screen(route: .statistics(section: .energy), "energy", says: "1% today"),
