@@ -28,6 +28,7 @@ export function StudentNotes({
   name,
   notes,
   personId,
+  readers,
   today,
 }: {
   canWrite: boolean;
@@ -36,6 +37,8 @@ export function StudentNotes({
   name: string;
   notes: readonly PersonNoteView[];
   personId: string;
+  /** Who in the family would read one written for it. */
+  readers: readonly string[];
   /** By the school's clock, so a note of another year says so. */
   today: string;
 }) {
@@ -88,6 +91,7 @@ export function StudentNotes({
         kinds={kinds}
         onClose={() => setIsWriting(false)}
         person={isWriting ? { id: personId, name } : null}
+        readers={readers}
       />
     </PageSection>
   );

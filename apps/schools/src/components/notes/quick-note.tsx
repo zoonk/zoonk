@@ -5,6 +5,7 @@ import { type NoteKind } from "@zoonk/core/schools/notes/note-kinds";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   Drawer,
   DrawerContent,
@@ -13,6 +14,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
+import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
@@ -29,13 +31,16 @@ function NoteForm({
   kinds,
   onSaved,
   personId,
+  readers,
 }: {
   hasFamilies: boolean;
   kinds: readonly NoteKind[];
   onSaved: () => void;
   personId: string;
+  readers: readonly string[];
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const nameOf = useNoteKindName();
   const keyOf = useSentKey();
   const [kind, setKind] = useState<string | null>(null);
@@ -107,31 +112,22 @@ function NoteForm({
           value={words}
         />
         {hasFamilies && (
-          <Choices label={t("Who can read it")}>
-            <Toggle
-              onPressedChange={() => setFamilySees(false)}
-              pressed={!familySees}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description: "Who can read a note about a student: only the people who teach them.",
-                message: "Their teachers",
-              })}
-            </Toggle>
-            <Toggle
-              onPressedChange={() => setFamilySees(true)}
-              pressed={familySees}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description:
-                  "Who can read a note about a student: their teachers and their family.",
-                message: "Their family too",
-              })}
-            </Toggle>
-          </Choices>
+          <label className="flex min-h-11 items-center justify-between gap-4">
+            <span className="flex min-w-0 flex-col">
+              <span className="font-medium">
+                {t({
+                  description: "A switch: a note about a student is shown to their family.",
+                  message: "The family sees it",
+                })}
+              </span>
+              {readers.length > 0 && (
+                <span className="text-muted-foreground text-sm">
+                  {new Intl.ListFormat(locale).format(readers)}
+                </span>
+              )}
+            </span>
+            <Switch checked={familySees} onCheckedChange={setFamilySees} />
+          </label>
         )}
       </DrawerContent>
       <DrawerFooter
@@ -162,6 +158,7 @@ export function QuickNote({
   kinds,
   onClose,
   person,
+  readers,
 }: {
   /** Whether a family could read it, which is asked only then. */
   hasFamilies: boolean;
@@ -169,6 +166,8 @@ export function QuickNote({
   onClose: () => void;
   /** Whom it's about. Null while it's closed. */
   person: Person | null;
+  /** Who in the family would read it. */
+  readers: readonly string[];
 }) {
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open={person !== null}>
@@ -184,6 +183,7 @@ export function QuickNote({
               kinds={kinds}
               onSaved={onClose}
               personId={person.id}
+              readers={readers}
             />
           </>
         )}

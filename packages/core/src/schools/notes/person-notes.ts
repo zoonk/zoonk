@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
+import { getFullName } from "../day/shown-name";
 import { startTellingHelpers } from "../due/start-due-work";
 import { reportNote, unreportNote } from "../safety/open-asks";
 import { hasFamilies } from "../schools/has-families";
@@ -46,6 +47,8 @@ export const seeNotes = defineSchoolRead({
     hasFamilies: z.boolean(),
     kinds: z.array(kindSchema),
     notes: z.array(noteSchema),
+    /** Who in the family would read one written for it, for whoever may know its adults. */
+    readers: z.array(z.string()),
     today: z.iso.date(),
   }),
   run: async ({ actor, db, may, now, school }, { personId }) => {
@@ -56,6 +59,17 @@ export const seeNotes = defineSchoolRead({
       orderBy: (row) => [desc(row.happenedOn), desc(row.createdAt)],
       where: { area: "notes", personId, ...(!isStaff && { familySees: true }) },
     });
+
+    const seesAdults = isStaff && may("see", "contacts");
+
+    // An adult the school doesn't let see the child reads nothing of theirs.
+    const readers = seesAdults
+      ? await db.query.guardians.findMany({
+          orderBy: { createdAt: "asc" },
+          where: { childId: personId, maySee: true },
+          with: { adult: true },
+        })
+      : [];
 
     const nameOf = await nameWriters(db, notes);
     const kinds = listNoteKinds(school.settings);
@@ -73,6 +87,7 @@ export const seeNotes = defineSchoolRead({
         words: words && unseal(words),
         writtenBy: (writtenById && nameOf.get(writtenById)) ?? null,
       })),
+      readers: readers.map(({ adult }) => getFullName(adult)),
       today: toIsoDay(getSchoolDay({ now, timeZone: school.timeZone })),
     };
   },

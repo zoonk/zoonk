@@ -41,6 +41,18 @@ describe("a note about a student", () => {
     await expect(wordsFor("homeroom")).resolves.toHaveLength(2);
   });
 
+  // Named by mistake, an adult the school keeps from the child would be thought to have read about them.
+  it("names who in the family would read one, and never whoever may not see the child", async () => {
+    const readersFor = (persona: Persona) =>
+      world.as(persona, async () => {
+        const answer = await askSchool(seeNotes, { personId: world.home.personId });
+        return answer.status === "ready" ? answer.data.readers : null;
+      });
+
+    await expect(readersFor("homeroom")).resolves.toStrictEqual(["Maya Moss"]);
+    await expect(readersFor("mother")).resolves.toStrictEqual([]);
+  });
+
   it("reaches the person the school named when someone was hurt, until it's taken back", async () => {
     const [first, second] = [
       await write({ kind: "hurtSomeone", words: "Pushed Ben on the stairs" }),

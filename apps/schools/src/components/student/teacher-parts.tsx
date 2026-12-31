@@ -65,6 +65,7 @@ async function Notes({
       name={name}
       notes={answer.data.notes}
       personId={personId}
+      readers={answer.data.readers}
       today={answer.data.today}
     />
   );
