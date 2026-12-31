@@ -1,8 +1,9 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { RichTable } from "../_components/rich-table";
 import { useAppLocale } from "../_utils/locale";
-import { CodeBlock } from "../code/code-listing";
-import { ProgramOutput, isProgramOutputFence } from "../code/program-output";
+import { CodeBlock } from "../code/code-block";
+import { isProgramOutputFence } from "../code/program-output";
+import { readCommands } from "../code/read-commands";
 import {
   type RichInlineSegment,
   RichInlineSegments,
@@ -62,13 +63,36 @@ function RichTableBlock({ block }: { block: Extract<RichBlock, { kind: "table" }
   );
 }
 
+/** What a terminal prints goes with the commands right above it. */
+function joinOutputs(blocks: readonly RichBlock[]): { block: RichBlock; output: string | null }[] {
+  const findOutput = (index: number) => {
+    const block = blocks[index];
+    const above = blocks[index - 1];
+
+    return block?.kind === "code" &&
+      isProgramOutputFence(block.language) &&
+      above?.kind === "code" &&
+      readCommands(above)
+      ? block.code
+      : null;
+  };
+
+  return blocks.flatMap((block, index) =>
+    findOutput(index) === null ? [{ block, output: findOutput(index + 1) }] : [],
+  );
+}
+
 function RichBlockView({
   block,
+  canCopy,
   markStyle,
+  output,
   paragraphTag,
 }: {
   block: RichBlock;
+  canCopy: boolean;
   markStyle?: RichMarkStyle;
+  output: string | null;
   paragraphTag: "p" | "h1" | "h2" | "h3";
 }) {
   if (block.kind === "table") {
@@ -76,11 +100,7 @@ function RichBlockView({
   }
 
   if (block.kind === "code") {
-    if (isProgramOutputFence(block.language)) {
-      return <ProgramOutput className="bg-muted rounded-xl px-3 py-2.5" text={block.code} />;
-    }
-
-    return <CodeBlock code={block.code} language={block.language} />;
+    return <CodeBlock {...block} canCopy={canCopy} output={output} />;
   }
 
   if (block.kind === "list") {
@@ -126,6 +146,7 @@ function RichBlockView({
 export const LESSON_BODY_CLASS = "text-foreground text-lg leading-relaxed";
 
 export function RichTextBlocks({
+  canCopy = false,
   className,
   locale,
   mark,
@@ -133,6 +154,8 @@ export function RichTextBlocks({
   paragraphTag = "p",
   text,
 }: {
+  /** Its code has a button that copies it, for what someone takes to their own editor. */
+  canCopy?: boolean;
   className?: string;
   locale?: string;
   /** A quote of the text to mark where it first appears. */
@@ -149,14 +172,16 @@ export function RichTextBlocks({
       className={cn("flex max-w-full min-w-0 flex-col gap-3", className)}
       data-slot="lesson-rich-text"
     >
-      {(mark ? markRichBlocks(blocks, mark) : blocks).map((block, index) => {
+      {joinOutputs(mark ? markRichBlocks(blocks, mark) : blocks).map(({ block, output }, index) => {
         const key = `${block.kind}-${index}`;
 
         return (
           <RichBlockView
             block={typesetBlock({ block, locale: locale ?? appLocale })}
+            canCopy={canCopy}
             key={key}
             markStyle={markStyle}
+            output={output}
             paragraphTag={paragraphTag}
           />
         );

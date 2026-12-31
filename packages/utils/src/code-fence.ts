@@ -8,11 +8,47 @@ import { parseInlineMarkupRanges } from "./inline-markup";
 const OPENING_FENCE = /^(?<indent> {0,3})(?<fence>`{3,}(?=[^`]*$)|~{3,})(?<info>.*)\r?$/u;
 const CLOSING_FENCE = /^ {0,3}(?<fence>`{3,}|~{3,}) *\r?$/u;
 
-/** `end` is the line after the closing fence; a fence that never closes runs to the text's end. */
-export type CodeFence = { closed: boolean; code: string; end: number; language: string | null };
+/** The first line of a block is 1. */
+export type LineRange = { from: number; to: number };
 
-function readLanguage(info: string): string | null {
-  return info.trim().split(/\s/u)[0]?.toLowerCase() || null;
+/** `end` is the line after the closing fence; a fence that never closes runs to the text's end. */
+export type CodeFence = {
+  closed: boolean;
+  code: string;
+  end: number;
+  language: string | null;
+  /** The lines that matter, written `{4,7-9}` after the language. */
+  marked?: LineRange[];
+  /** The file the code is in, written `title="src/app.ts"` after the language. */
+  title?: string;
+};
+
+const LANGUAGE = /^[^\s{=]+(?=[\s{]|$)/u;
+const TITLE = /\btitle=(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/u;
+const MARKED_LINES = /\{(?<lines>[\d\s,-]+)\}/u;
+const LINE_RANGE = /^(?<from>\d{1,5})(?:-(?<to>\d{1,5}))?$/u;
+
+function readMarkedLines(info: string): LineRange[] {
+  const written = MARKED_LINES.exec(info)?.groups?.lines?.split(",") ?? [];
+
+  return written.flatMap((range) => {
+    const { from, to = from } = LINE_RANGE.exec(range.trim())?.groups ?? {};
+    return from && to ? [{ from: Number(from), to: Number(to) }] : [];
+  });
+}
+
+/** What docs write after a fence's marks: its language, then its file and the lines that matter. */
+function readInfo(info: string): Pick<CodeFence, "language" | "marked" | "title"> {
+  const written = info.trim();
+  const { double, single } = TITLE.exec(written)?.groups ?? {};
+  const title = (double ?? single)?.trim();
+  const marked = readMarkedLines(written);
+
+  return {
+    language: LANGUAGE.exec(written)?.[0].toLowerCase() ?? null,
+    ...(marked.length > 0 && { marked }),
+    ...(title && { title }),
+  };
 }
 
 /** A fence is one character repeated, so a closing one as long or longer starts with the opening one. */
@@ -43,7 +79,7 @@ export function readCodeFence(lines: readonly string[], index: number): CodeFenc
       .map((line) => unindent({ indent: indent.length, line }))
       .join("\n"),
     end: close === -1 ? lines.length : close + 1,
-    language: readLanguage(info),
+    ...readInfo(info),
   };
 }
 

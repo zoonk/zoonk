@@ -1,11 +1,10 @@
 import { findLanguage } from "@zoonk/core/library/activities/programs/program-languages";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
-import { withWordBreakPoints } from "./code-breaks";
+import { type LineRange } from "@zoonk/utils/code-fence";
 import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
 import { CodeTokens } from "./code-tokens";
-import { codeLineText, highlightCode } from "./highlight-code";
+import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
 import { useSpokenCode } from "./spoken-code";
 
 export { codeIndent, gluedIndent, ungluedIndent, wrapIndent } from "./code-indent";
@@ -16,7 +15,7 @@ export { CodeTokens, gluedTokens } from "./code-tokens";
  * column (`1ch`) wide and a field wraps where its mirror does, so neither takes the page's tracking
  * or `pretty` wrapping.
  */
-const CODE_TEXT = "text-start font-code text-block tracking-normal text-wrap [tab-size:4]";
+export const CODE_TEXT = "text-start font-code text-block tracking-normal text-wrap [tab-size:4]";
 export const CODE_EDITOR_TEXT =
   "text-start font-code text-sm leading-6 tracking-normal text-wrap [tab-size:4]";
 
@@ -84,16 +83,22 @@ const EDITABLE_CODE_CLASS =
 const CODE_FOCUS_CLASS =
   "bg-viz-highlight-soft forced-bar shadow-[inset_3px_0_0_var(--color-viz-highlight)] forced-colors:ps-0.5";
 
+const MARKED_EDGE = "forced-bar rounded-none shadow-[inset_2px_0_0_var(--foreground)]";
+
+/** One band across the lines that matter, their numbers included, so lines in a row read as one. */
+const MARKED_BAND =
+  "bg-(--code-surface) [--code-surface:color-mix(in_oklab,var(--muted),var(--foreground)_9%)]";
+
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
 
 /** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
 const KEEPS_SHAPE = "@lg:whitespace-pre";
 
 /**
- * A numbered line. In a narrow block it wraps, its extra rows marked under its number and starting
- * two columns past the line's `indent`; in a wide one it keeps its shape. Its `tone` starts after its number.
- * `spoken` is what a screen reader says for it (`useSpokenCode`), in place of its code; a line of
- * fields leaves it out and labels its fields.
+ * A line, after its `number` when it has one. In a narrow block it wraps, its extra rows marked
+ * under its number and starting two columns past the line's `indent`; in a wide one it keeps its
+ * shape. Its `tone` starts after its number. `spoken` is what a screen reader says for it
+ * (`useSpokenCode`), in place of its code; a line of fields leaves it out and labels its fields.
  */
 export function CodeLine({
   children,
@@ -101,6 +106,7 @@ export function CodeLine({
   field = false,
   highlighted = false,
   indent,
+  marked = false,
   number,
   spoken,
   tone = "plain",
@@ -109,23 +115,28 @@ export function CodeLine({
   field?: boolean;
   highlighted?: boolean;
   indent?: number;
-  number: number;
+  marked?: boolean;
+  number?: number;
   spoken?: string;
   tone?: CodeLineTone;
 }) {
   return (
     <div
-      className={cn("col-span-full grid grid-cols-subgrid items-start", className)}
+      className={cn(
+        "col-span-full grid grid-cols-subgrid items-start",
+        marked && MARKED_BAND,
+        className,
+      )}
       data-slot="code-line"
       data-tone={tone}
       {...props}
     >
-      <CodeLineNumber className={cn(field && "py-2.5")} number={number} />
+      {number !== undefined && <CodeLineNumber className={cn(field && "py-2.5")} number={number} />}
 
       <div
         aria-hidden={spoken === undefined ? undefined : true}
         className={cn(
-          "min-w-0 rounded-lg px-1.5 wrap-anywhere whitespace-pre-wrap",
+          "col-start-2 min-w-0 rounded-lg px-1.5 wrap-anywhere whitespace-pre-wrap",
           field &&
             "focus-within:ring-ring focus-within:ring-2 focus-within:ring-inset [&:not(:has(textarea))]:py-2.5",
           KEEPS_SHAPE,
@@ -133,9 +144,15 @@ export function CodeLine({
           tone === "editable" && EDITABLE_CODE_CLASS,
           tone === "error" && "bg-destructive/10",
           (tone === "current" || highlighted) && CODE_FOCUS_CLASS,
+          marked && MARKED_EDGE,
         )}
       >
-        <div style={indent === undefined ? undefined : wrapIndent(indent)}>{children}</div>
+        <div className="relative" style={indent === undefined ? undefined : wrapIndent(indent)}>
+          {children}
+          {number === undefined && indent !== undefined && (
+            <SnippetContinuationMarks indent={indent} />
+          )}
+        </div>
       </div>
 
       {spoken !== undefined && <span className="sr-only select-none">{spoken}</span>}
@@ -199,7 +216,8 @@ export function CodeFrame({
     >
       <div
         className={cn(
-          "grid w-full min-w-full grid-cols-[max-content_minmax(0,1fr)] @lg:w-max",
+          // A share of its own width would count for nothing while that width is worked out.
+          "grid w-full min-w-full grid-cols-[max-content_minmax(0,1fr)] @lg:w-max @lg:[--code-indent-step:1ch]",
           variant === "inset" ? "pr-2 pb-1" : "py-1.5 pr-1.5",
         )}
         data-slot="code-lines"
@@ -211,9 +229,14 @@ export function CodeFrame({
 }
 
 type CodeListingProps = {
+  className?: string;
   code: string;
   label: string;
   language: string | null;
+  /** The lines that matter, which stand out. */
+  marked?: readonly LineRange[];
+  /** Off for a part of a file, whose lines have other numbers there. */
+  numbered?: boolean;
   /** What a screen reader says for a line; given only where no translations load, such as Admin. */
   speakLine?: (text: string, number: number) => string;
   toneOf?: (lineNumber: number) => CodeLineTone;
@@ -226,7 +249,17 @@ function TranslatedCodeListing(props: CodeListingProps) {
 }
 
 export function CodeListing(props: CodeListingProps) {
-  const { code, label, language, speakLine, toneOf, variant } = props;
+  const {
+    className,
+    code,
+    label,
+    language,
+    marked = [],
+    numbered = true,
+    speakLine,
+    toneOf,
+    variant,
+  } = props;
 
   if (!speakLine) {
     return <TranslatedCodeListing {...props} />;
@@ -237,13 +270,15 @@ export function CodeListing(props: CodeListingProps) {
 
   return (
     <CodeFrame
+      className={className}
       description={findLanguage(language)?.name}
       label={label}
       lines={texts}
       variant={variant}
     >
       {lines.map((tokens, index) => {
-        const tone = toneOf?.(index + 1) ?? "plain";
+        const number = index + 1;
+        const tone = toneOf?.(number) ?? "plain";
         const text = texts[index] ?? "";
         const key = `${index}:${text}`;
 
@@ -252,8 +287,9 @@ export function CodeListing(props: CodeListingProps) {
             aria-current={tone === "current" ? "step" : undefined}
             indent={codeIndent(text)}
             key={key}
-            number={index + 1}
-            spoken={speakLine(text, index + 1)}
+            marked={marked.some(({ from, to }) => number >= from && number <= to)}
+            number={numbered ? number : undefined}
+            spoken={speakLine(text, number)}
             tone={tone}
           >
             <CodeTokens tokens={tokens} />
@@ -261,6 +297,32 @@ export function CodeListing(props: CodeListingProps) {
         );
       })}
     </CodeFrame>
+  );
+}
+
+/** A line with no number, its extra rows indented after an arrow. */
+export function SnippetLine({
+  before,
+  className,
+  tokens,
+  ...props
+}: React.ComponentProps<"span"> & {
+  /** What stands before its code without being part of it, such as a terminal's `$`. */
+  before?: React.ReactNode;
+  tokens: readonly CodeToken[];
+}) {
+  const indent = codeIndent(codeLineText(tokens));
+
+  return (
+    <span
+      className={cn("relative block wrap-anywhere whitespace-pre-wrap", className)}
+      style={wrapIndent(indent)}
+      {...props}
+    >
+      {before}
+      <CodeTokens tokens={tokens} />
+      <SnippetContinuationMarks indent={indent} />
+    </span>
   );
 }
 
@@ -293,64 +355,11 @@ export function CodeSnippet({ code, language }: { code: string; language: string
 
       {lines.map((tokens, index) => {
         const key = `${index}:${codeLineText(tokens)}`;
-        const indent = codeIndent(codeLineText(tokens));
 
         return (
-          <span
-            aria-hidden="true"
-            className="relative block wrap-anywhere whitespace-pre-wrap"
-            data-slot="code-snippet-line"
-            key={key}
-            style={wrapIndent(indent)}
-          >
-            <CodeTokens tokens={tokens} />
-            <SnippetContinuationMarks indent={indent} />
-          </span>
+          <SnippetLine aria-hidden="true" data-slot="code-snippet-line" key={key} tokens={tokens} />
         );
       })}
     </span>
-  );
-}
-
-/**
- * Code inside a sentence. A word of it short enough to fit on a line moves to the next one whole;
- * a longer one splits where a code line would, its pieces ending flush with the column.
- */
-/** Short code with a space keeps to one line, in a box of its own. */
-export function isBoxedInlineCode(code: string): boolean {
-  return code.length <= 24 && code.includes(" ");
-}
-
-export function InlineCode({ children }: { children: React.ReactNode }) {
-  const chip = (
-    <code
-      className="bg-muted text-foreground font-code rounded-sm box-decoration-clone px-0.5 py-0.5 text-[0.85em] leading-tight wrap-anywhere whitespace-pre-wrap"
-      translate="no"
-    >
-      {typeof children === "string" ? withWordBreakPoints(children) : children}
-    </code>
-  );
-
-  return typeof children === "string" && isBoxedInlineCode(children) ? (
-    <span className="inline-block max-w-full">{chip}</span>
-  ) : (
-    chip
-  );
-}
-
-export function CodeBlock({ code, language }: { code: string; language: string | null }) {
-  const t = useExtracted();
-
-  return (
-    <CodeListing
-      code={code}
-      label={t({
-        description:
-          "Name of a block of program code in a lesson or a question, read by screen readers.",
-        message: "Code",
-      })}
-      language={language}
-      variant="panel"
-    />
   );
 }

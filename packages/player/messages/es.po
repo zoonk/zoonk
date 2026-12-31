@@ -830,7 +830,7 @@ msgstr "Aún no hay notas"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/controls/product-bar-action.tsx
+#: src/lesson/controls/product-action.tsx
 #: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"

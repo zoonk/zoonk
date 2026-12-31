@@ -164,7 +164,7 @@ function getPrimaryAction(
 }
 
 function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
-  if (!step || state.run.status === "refused" || endsInProduct(step)) {
+  if (!step || state.run.status === "refused" || endsInProduct(state, step)) {
     return false;
   }
 

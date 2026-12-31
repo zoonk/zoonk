@@ -3,7 +3,8 @@
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { GrammarTipSteps } from "@zoonk/learn/language/grammar-tip/grammar-tip-steps";
-import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -15,7 +16,7 @@ import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pict
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { WaysCompared } from "../_components/ways-compared";
-import { ProductBarAction } from "../controls/product-bar-action";
+import { ProductAction } from "../controls/product-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { AppliedFigures } from "./applied-figures-context";
@@ -33,7 +34,14 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   );
 }
 
-function ExplanationWords({ step: { content, marks } }: { step: StepOf<"explanation"> }) {
+function ExplanationWords({
+  step: { content, marks },
+  words,
+}: {
+  step: StepOf<"explanation">;
+  /** Its text without the code and tables it ends in, where those stand beside it. */
+  words: string | undefined;
+}) {
   const { isPageLesson } = useLessonPlayerConfig();
   const highlighter = useTermHighlighter();
   const { compare, text, tip, title, visual } = content;
@@ -59,14 +67,19 @@ function ExplanationWords({ step: { content, marks } }: { step: StepOf<"explanat
         className={cn(
           LESSON_BODY_CLASS,
           // A phone's screenshot is narrower than a computer's column, so its line stands under it.
-          isPageLesson ? "sm:text-center" : highlighter,
+          isPageLesson && !words && "sm:text-center",
+          !isPageLesson && highlighter,
         )}
         marks={marks}
-        text={text}
+        text={words ?? text}
       />
     </>
   );
 }
+
+/** At a desk someone reads what to do on one side and copies it from the other. */
+const WORDS_BESIDE_CODE =
+  "lg:pointer-fine:grid lg:pointer-fine:max-w-[calc(--spacing(90)+--spacing(12)+56rem)] lg:pointer-fine:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] lg:pointer-fine:gap-12";
 
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
@@ -78,18 +91,26 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
   const explored = !applied && content.explore ? content.explore : null;
+  const split = isPageLesson ? splitAtFigures(content.text) : null;
 
   return (
-    <PlayerReadScene className="gap-5 sm:gap-6">
+    <PlayerReadScene className={cn("gap-5 sm:gap-6", split && WORDS_BESIDE_CODE)}>
       <QuestionPages
-        fillsPage={hasPicture || [applied, content.visual, explored].some(Boolean)}
+        fillsPage={hasPicture || [applied, content.visual, explored, split].some(Boolean)}
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-            <ExplanationWords step={step} />
+            <ExplanationWords step={step} words={split?.words} />
           </div>
         }
       >
+        {split && (
+          <RichTextBlocks
+            canCopy
+            className={cn(LESSON_BODY_CLASS, "w-full")}
+            text={split.figures}
+          />
+        )}
         {applied ? (
           <div className="order-first">
             <span hidden id={ideaId}>
@@ -119,7 +140,7 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
           </>
         )}
         {content.compare && <WaysCompared compare={content.compare} />}
-        <ProductBarAction content={content} />
+        <ProductAction step={step} />
         {content.exampleLineSlot && (
           <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
         )}

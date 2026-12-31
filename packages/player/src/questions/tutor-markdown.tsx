@@ -1,7 +1,9 @@
 "use client";
 
 import { isTutorAppPath, readTutorBlockLink } from "@zoonk/core/lesson-questions/tutor-app-links";
-import { CodeBlock, CodeListing, InlineCode } from "@zoonk/learn/code/code-listing";
+import { CodeBlock } from "@zoonk/learn/code/code-block";
+import { CodeListing } from "@zoonk/learn/code/code-listing";
+import { InlineCode } from "@zoonk/learn/code/inline-code";
 import { DisplayMath } from "@zoonk/learn/rich-text/display-math";
 import { isPlainClick } from "@zoonk/learn/shell/app-history";
 import {

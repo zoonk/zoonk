@@ -29,7 +29,7 @@ import {
   focusLessonAfterTurn,
   pressKeepingFocus,
 } from "./_utils/lesson-focus";
-import { isReadStep } from "./_utils/lesson-steps";
+import { endsInProduct, isReadStep } from "./_utils/lesson-steps";
 import { isNumberAnswer } from "./_utils/number-answer";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import {
@@ -119,7 +119,7 @@ function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const { step } = screen;
   const take = state.failedTake;
 
-  if (step?.kind === "explanation" && step.content.action) {
+  if (endsInProduct(state, step)) {
     return slots.productNext;
   }
 

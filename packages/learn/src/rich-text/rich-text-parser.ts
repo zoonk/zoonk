@@ -1,4 +1,4 @@
-import { findCodeFences, readCodeFence } from "@zoonk/utils/code-fence";
+import { type CodeFence, findCodeFences, readCodeFence } from "@zoonk/utils/code-fence";
 import { parseInlineMarkup } from "@zoonk/utils/inline-markup";
 import { type MarkdownTableAlign, readMarkdownTable } from "@zoonk/utils/markdown-table";
 import { findMath } from "@zoonk/utils/math-spans";
@@ -11,7 +11,7 @@ import { type RichInlineSegment } from "./rich-inline-segments";
  * steps split by a code block or an example's frame number on; `start` is null for bullets.
  */
 export type RichBlock =
-  | { code: string; kind: "code"; language: string | null }
+  | (Pick<CodeFence, "code" | "language" | "marked" | "title"> & { kind: "code" })
   | { items: RichInlineSegment[][]; kind: "list"; start: number | null }
   | { kind: "paragraph"; lines: RichInlineSegment[][] }
   | {
@@ -173,7 +173,8 @@ export function readBlockAt(
   const fence = readCodeFence(lines, index);
 
   if (fence) {
-    return { block: { code: fence.code, kind: "code", language: fence.language }, end: fence.end };
+    const { closed: _closed, end, ...block } = fence;
+    return { block: { ...block, kind: "code" }, end };
   }
 
   const read = readMarkdownTable(lines, index);
@@ -211,6 +212,23 @@ function readBlocks(lines: readonly string[], from: number): RichBlock[] {
 
 export function parseRichBlocks(text: string): RichBlock[] {
   return readBlocks(text.split(/\r?\n/u), 0);
+}
+
+const isFigure = ({ kind }: RichBlock) => kind === "code" || kind === "table";
+
+/**
+ * A text that ends in code or tables, as its words and what they're about, for a wide screen to set
+ * side by side. Null for any other text.
+ */
+export function splitAtFigures(text: string): { figures: string; words: string } | null {
+  const lines = text.split(/\r?\n/u);
+  const start = lines.findIndex((_, index) => readBlockAt(lines, index) !== null);
+  const words = lines.slice(0, Math.max(start, 0)).join("\n").trim();
+  const figures = lines.slice(start).join("\n");
+
+  return words && parseRichBlocks(figures).every((block) => isFigure(block))
+    ? { figures, words }
+    : null;
 }
 
 function toShownText(segments: readonly RichInlineSegment[]): string {

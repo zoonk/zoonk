@@ -35,7 +35,7 @@ export function LessonStepActions({
   secondary: React.ReactNode;
   sheet?: boolean;
 }) {
-  const { screen } = useLessonPlayer();
+  const { screen, state } = useLessonPlayer();
   const { deferred, lesson, slots, track } = useLessonPlayerConfig();
   const { isStruggling, quickCheck, step } = screen;
   const isPaused = useStrugglePause(!deferred && !quickCheck && isExplaining(step) ? step : null);
@@ -57,7 +57,9 @@ export function LessonStepActions({
             data-lesson-back={sheet ? undefined : true}
             onClick={(event) => pressKeepingFocus(event, onBack)}
           />
-          {slots.onReplay && endsInProduct(step) && <ReplayAction onReplay={slots.onReplay} />}
+          {slots.onReplay && endsInProduct(state, step) && (
+            <ReplayAction onReplay={slots.onReplay} />
+          )}
         </>
       }
       secondary={secondary}
