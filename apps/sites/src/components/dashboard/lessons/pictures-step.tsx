@@ -32,7 +32,7 @@ export function PicturesStep({
         title={t("Add photos, screenshots or clips")}
       >
         {kind === "howTo"
-          ? t("Skip the obvious taps. Show what people wouldn’t guess.")
+          ? t("First what they’ll have at the end. Then only what people wouldn’t guess.")
           : t("In the order you’d tell it")}
       </PicturePlace>
       <ListGroup>

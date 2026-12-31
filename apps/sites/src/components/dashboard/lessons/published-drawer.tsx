@@ -14,27 +14,34 @@ import { QrCode } from "@zoonk/ui/components/qr-code";
 import { useExtracted } from "next-intl";
 import { CopyLink } from "./copy-link";
 
-/** Where a new lesson is, to hand to someone at once: its address to paste and its code to scan. */
-export function PublishedDrawer({ address, slug }: { address: string; slug: string }) {
+/** Where a lesson is, to hand to someone at once: its address to paste and its code to scan. */
+export function LessonLinkDrawer({
+  address,
+  onClose,
+  path,
+}: {
+  address: string;
+  onClose: () => void;
+  /** On the company's page, such as `/lessons/send-an-invoice`. */
+  path: string;
+}) {
   const t = useExtracted();
-  const router = useRouter();
-  const pathname = usePathname();
-  const url = `https://${address}/lessons/${slug}`;
+  const url = `https://${address}${path}`;
 
   return (
-    <Drawer onOpenChange={(isOpen) => !isOpen && router.replace(pathname)} open>
+    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
       <DrawerPopup>
         <SheetHeader>
           <DrawerTitle>{t("It’s on your page")}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col items-center gap-5 pt-2">
           <QrCode className="size-44 rounded-xl" label={t("Scan to open the lesson")} url={url} />
-          <p className="font-mono text-sm break-all">{`${address}/lessons/${slug}`}</p>
+          <p className="font-mono text-sm break-all">{`${address}${path}`}</p>
         </DrawerContent>
         <DrawerFooter>
           <a
             className={buttonVariants({ size: "lg", variant: "outline" })}
-            href={`/lessons/${slug}`}
+            href={path}
             rel="noreferrer"
             target="_blank"
           >
@@ -45,4 +52,12 @@ export function PublishedDrawer({ address, slug }: { address: string; slug: stri
       </DrawerPopup>
     </Drawer>
   );
+}
+
+/** The same, once a new lesson is on the page. */
+export function PublishedDrawer(place: { address: string; path: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  return <LessonLinkDrawer {...place} onClose={() => router.replace(pathname)} />;
 }

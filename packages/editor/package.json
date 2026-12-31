@@ -22,6 +22,7 @@
     "./page-lesson/picture-problem": "./src/page-lesson/picture-problem.tsx",
     "./page-lesson/read-picture": "./src/page-lesson/read-picture.ts",
     "./page-lesson/use-files-on-page": "./src/page-lesson/use-files-on-page.ts",
+    "./page-lesson/use-saved-draft": "./src/page-lesson/use-saved-draft.ts",
     "./preview/draft-player": "./src/preview/draft-player.tsx",
     "./preview/lesson-preview": "./src/preview/lesson-preview.tsx",
     "./preview/try-lesson": "./src/preview/try-lesson.tsx",

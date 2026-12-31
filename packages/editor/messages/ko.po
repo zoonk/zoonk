@@ -580,6 +580,7 @@ msgstr "이 그림은 20MB가 넘어요. 더 작은 그림을 선택해 주세�
 
 #: src/lesson/screen-picture.tsx
 #: src/page-lesson/picture-problem.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
@@ -1157,9 +1158,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "사진, 스크린샷 또는 클립 추가"
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "2oq87D"
-msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr "뻔한 누르기는 건너뛰세요. 사람들이 예상하지 못할 부분을 보여 주세요."
+msgctxt "HOZJKk"
+msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
+msgstr "먼저 마지막에 어떤 결과를 얻을지 적고, 그다음에는 사람들이 예상하기 어려운 내용만 적어 주세요."
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"

@@ -3,6 +3,7 @@
 import { dropLessonDraftAction, startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
 import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { LessonHistory } from "@zoonk/editor/lesson/lesson-history";
+import { forgetKept } from "@zoonk/editor/page-lesson/use-saved-draft";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
@@ -16,6 +17,7 @@ import {
   HistoryIcon,
   LanguagesIcon,
   ListIcon,
+  QrCodeIcon,
   SquareArrowOutUpRightIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -24,7 +26,10 @@ import { useState } from "react";
 import { ChangeMenu } from "../courses/change-menu";
 import { useChangeActions } from "../dashboard-context";
 import { useShowOnPage } from "../show-on-page";
+import { useChangedLesson } from "./changed-lesson";
 import { LanguageDrawer } from "./drafted/language-drawer";
+import { toLessonPath } from "./lesson-path";
+import { LessonLinkDrawer } from "./published-drawer";
 
 /** Throws the draft away, which one press brings back. */
 function useDropDraft({ course, id }: EditedPageLesson) {
@@ -39,9 +44,10 @@ function useDropDraft({ course, id }: EditedPageLesson) {
       return;
     }
 
+    // The maker holds what was thrown away, and would save it again.
     if (course) {
-      showSuccessToast(t("It says what’s on your page again"));
-      router.refresh();
+      forgetKept(id);
+      globalThis.location.reload();
       return;
     }
 
@@ -61,12 +67,58 @@ function useDropDraft({ course, id }: EditedPageLesson) {
   };
 }
 
+/** What someone does with a lesson people can open. */
+function OnPageItems({ onLink, path }: { onLink: () => void; path: string }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <DropdownMenuItem render={<a href={path} rel="noreferrer" target="_blank" />}>
+        <SquareArrowOutUpRightIcon aria-hidden="true" />
+        {t("See it on your page")}
+      </DropdownMenuItem>
+      <DropdownMenuItem aria-haspopup="dialog" onClick={onLink}>
+        <QrCodeIcon aria-hidden="true" />
+        {t({
+          description: "Opens a lesson's link to copy and its QR code, to hand to people.",
+          message: "Link and QR code",
+        })}
+      </DropdownMenuItem>
+    </>
+  );
+}
+
+function ShowItem({ isHidden, onPress }: { isHidden: boolean; onPress: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <DropdownMenuItem onClick={onPress}>
+      {isHidden ? <EyeIcon aria-hidden="true" /> : <EyeOffIcon aria-hidden="true" />}
+      {isHidden ? t("Show on your page") : t("Take it off your page")}
+    </DropdownMenuItem>
+  );
+}
+
+function DropItem({ isNew, onPress }: { isNew: boolean; onPress: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <DropdownMenuItem onClick={onPress}>
+      <Trash2Icon aria-hidden="true" />
+      {isNew ? t("Delete this draft") : t("Throw my changes away")}
+    </DropdownMenuItem>
+  );
+}
+
 /** What can be done with a whole lesson. */
 export function LessonMenu({
+  address,
   languages,
   lesson,
   placeId,
 }: {
+  /** Where the company's page is, such as `acme.zoonk.app`. */
+  address: string;
   /** The page's other languages it isn't in yet. */
   languages: readonly string[];
   lesson: EditedPageLesson;
@@ -76,29 +128,20 @@ export function LessonMenu({
   const router = useRouter();
   const actions = useChangeActions();
   const [showsHistory, setShowsHistory] = useState(false);
+  const [showsLink, setShowsLink] = useState(false);
   /** As the menu had them: a press takes its language off, and one that failed is pressed again. */
   const [offered, setOffered] = useState<readonly string[] | null>(null);
   const { setShown } = useShowOnPage();
   const drop = useDropDraft(lesson);
-  const { canEdit, course, draft, history, isEdited, place } = lesson;
+  const { isChanged } = useChangedLesson();
+  const { canEdit, course, draft, history } = lesson;
+  const isEdited = lesson.isEdited || isChanged;
+  const path = course && !course.isHidden ? toLessonPath(lesson) : null;
 
   return (
     <>
       <ChangeMenu label={t("Change “{title}”", { title: draft?.title ?? "" })}>
-        {course && !course.isHidden && (
-          <DropdownMenuItem
-            render={
-              <a
-                href={`/lessons/${course.slug}${place > 1 ? `/${String(place)}` : ""}`}
-                rel="noreferrer"
-                target="_blank"
-              />
-            }
-          >
-            <SquareArrowOutUpRightIcon aria-hidden="true" />
-            {t("See it on your page")}
-          </DropdownMenuItem>
-        )}
+        {path && <OnPageItems onLink={() => setShowsLink(true)} path={path} />}
         {course?.isSeries && (
           <DropdownMenuItem onClick={() => router.push(`/dashboard/courses/${course.id}`)}>
             <ListIcon aria-hidden="true" />
@@ -121,18 +164,16 @@ export function LessonMenu({
           </DropdownMenuItem>
         )}
         {placeId && course && (
-          <DropdownMenuItem onClick={() => setShown({ id: placeId, shown: course.isHidden })}>
-            {course.isHidden ? <EyeIcon aria-hidden="true" /> : <EyeOffIcon aria-hidden="true" />}
-            {course.isHidden ? t("Show on your page") : t("Take it off your page")}
-          </DropdownMenuItem>
+          <ShowItem
+            isHidden={course.isHidden}
+            onPress={() => setShown({ id: placeId, shown: course.isHidden })}
+          />
         )}
-        {(isEdited || !course) && (
-          <DropdownMenuItem onClick={() => void drop()}>
-            <Trash2Icon aria-hidden="true" />
-            {course ? t("Throw my changes away") : t("Delete this draft")}
-          </DropdownMenuItem>
-        )}
+        {(isEdited || !course) && <DropItem isNew={!course} onPress={() => void drop()} />}
       </ChangeMenu>
+      {showsLink && path && (
+        <LessonLinkDrawer address={address} onClose={() => setShowsLink(false)} path={path} />
+      )}
       {offered && (
         <LanguageDrawer
           languages={offered}

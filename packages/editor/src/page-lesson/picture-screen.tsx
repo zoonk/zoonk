@@ -8,7 +8,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { WHOLE, areaAround, ringWithin, toFrame } from "./areas";
+import { WHOLE, areaAround, isTooSmall, ringWithin, toFrame } from "./areas";
 import { PicturePlace } from "./pick-picture";
 import { PictureCanvas } from "./picture-canvas";
 import { PictureProblemNote } from "./picture-problem";
@@ -163,6 +163,11 @@ export function PictureScreen({
     const ring = screen.ring && ringWithin({ frame: area, ring: screen.ring });
     const clip = picture?.clip;
 
+    if (frame && picture && isTooSmall(frame, picture)) {
+      showErrorToast(t("That picture is too small to look sharp. Choose a larger one."));
+      return;
+    }
+
     if (!clip || !frame) {
       onChange({ frame, ring });
     } else if (!(await onCropClip({ clip, part: frame, ring }))) {
@@ -180,6 +185,7 @@ export function PictureScreen({
           framing={framing}
           onFraming={setFraming}
           onRing={rings ? (ring) => onChange({ ring }) : undefined}
+          onUnframe={() => setFraming(null)}
           picture={picture}
           ring={screen.ring}
           teaches={teaches}

@@ -32,6 +32,11 @@ export function readKept(id: string): KeptDraft | null {
   return keptSchema.safeParse(deviceStorage.getJson(toStorageKey(id))).data ?? null;
 }
 
+/** For a draft that's thrown away, whose last words may not have been sent. */
+export function forgetKept(id: string): void {
+  deviceStorage.remove(toStorageKey(id));
+}
+
 const isAt = (one: TheirWords, path: readonly string[]) => one.path.join("/") === path.join("/");
 
 type Problem = "offline" | "subscriptionNeeded" | null;

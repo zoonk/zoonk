@@ -115,6 +115,7 @@ function Maker({ at, reached, story }: MakerProps) {
         pictures: story.screens.flatMap((screen, index) => toPicture(screen, index)),
         place: 1,
       }}
+      onChanged={() => null}
       onPublished={() => null}
       onTry={() => null}
     />

@@ -8,6 +8,8 @@ type Place = Exclude<DraftAskInput, { kind: "language" }>;
 
 /** Around so much of the picture, a frame only cuts its edge. */
 const NEARLY_ALL = 0.95;
+/** Less of it than any product fills, so what's marked is something on the product. */
+const HARDLY_ANY = 0.1;
 
 function holds(outer: DraftedArea, inner: DraftedArea): boolean {
   return (
@@ -20,11 +22,12 @@ function holds(outer: DraftedArea, inner: DraftedArea): boolean {
 
 /** The product alone, without the computer's own bars, unless that would cut the ring off. */
 function toFrame(area: DraftedArea | null, ring: DraftedArea | null): DraftedArea | null {
-  if (!area || area.width * area.height >= NEARLY_ALL || (ring && !holds(area, ring))) {
+  if (!area || (ring && !holds(area, ring))) {
     return null;
   }
 
-  return area;
+  const share = area.width * area.height;
+  return share > HARDLY_ANY && share < NEARLY_ALL ? area : null;
 }
 
 type Marked = Pick<DraftedScreen, "press"> & { clip?: object | null };

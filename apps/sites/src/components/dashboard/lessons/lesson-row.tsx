@@ -75,13 +75,35 @@ export function LessonRow({
   );
 }
 
-/** What the two parts of every bar are, where any lesson has one. */
+/** What the parts of every bar are, where any lesson has one. The number over it counts all of it. */
 export function LessonLegend() {
   const t = useExtracted();
 
   const parts = [
-    { className: "bg-success", name: t("Went to your product") },
-    { className: "bg-success/40", name: t("Finished") },
+    {
+      className: "bg-success",
+      name: t({
+        description:
+          "In a legend of what people did with a lesson, beside “Finished it” and “Opened it”: they went on to the company's product. “They” is the people, so the three are verbs in the plural.",
+        message: "Went to your product",
+      }),
+    },
+    {
+      className: "bg-success/40",
+      name: t({
+        description:
+          "In a legend of what people did with a lesson, beside “Went to your product” and “Opened it”. “They” is the people, so the three are verbs in the plural.",
+        message: "Finished it",
+      }),
+    },
+    {
+      className: "bg-surface-3",
+      name: t({
+        description:
+          "In a legend of what people did with a lesson, beside “Went to your product” and “Finished it”. “They” is the people, so the three are verbs in the plural.",
+        message: "Opened it",
+      }),
+    },
   ];
 
   return (

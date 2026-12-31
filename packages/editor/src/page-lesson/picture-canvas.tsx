@@ -18,7 +18,7 @@ const RING_SHARE = 0.18;
 
 /** Leaves its line and the way on in sight, on a phone too. */
 const HEIGHT_CLASS =
-  "[--picture-max-h:clamp(15rem,calc(100dvh_-_32rem),44rem)] lg:[--picture-max-h:clamp(16rem,calc(100dvh_-_18rem),52rem)]";
+  "[--picture-max-h:clamp(15rem,calc(100dvh_-_32rem),44rem)] lg:[--picture-max-h:clamp(16rem,calc(100dvh_-_22rem),52rem)]";
 
 /** The picture as large as its shape lets it be, and its tools right beside it. */
 const ROW_CLASS =
@@ -74,6 +74,7 @@ export function PictureCanvas({
   framing,
   onFraming,
   onRing,
+  onUnframe,
   picture,
   ring,
   teaches,
@@ -85,6 +86,8 @@ export function PictureCanvas({
   onFraming: (area: PictureArea) => void;
   /** Left out where nothing on the picture is pressed. */
   onRing?: (area: PictureArea | null) => void;
+  /** Leaves the frame as it was. */
+  onUnframe: () => void;
   picture: DraftPicture;
   ring: PictureArea | null;
   /** Says how a ring is put there, for someone who never did. */
@@ -150,6 +153,7 @@ export function PictureCanvas({
             look="frame"
             name={t("The part people see")}
             onChange={onFraming}
+            onLeave={onUnframe}
           />
         ) : (
           ring &&

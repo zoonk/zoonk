@@ -11,6 +11,9 @@ import {
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { finishedJob, invoiceDraft, invoiceSent, paidInvoices, reminder } from "./invoice-screens";
 
+/** The company's own, as `COMPANY_WRITER` in core, so its team can change a lesson that shows one. */
+const OWN_PICTURE = { ...SEED_PROVENANCE, model: "company" };
+
 /** The page's main language, which its other one is a translation of. */
 const MAIN = "en";
 
@@ -347,7 +350,7 @@ async function writeScreen({
   const mediaAssetId = drawn ? companyId(`picture:${id}`) : null;
 
   if (drawn && mediaAssetId) {
-    const asset = { ...drawn, kind: "image" as const, organizationId, ...SEED_PROVENANCE };
+    const asset = { ...drawn, kind: "image" as const, organizationId, ...OWN_PICTURE };
 
     await db
       .insert(tables.mediaAssets)

@@ -2217,11 +2217,6 @@ msgid "Choose a video"
 msgstr "Wybierz film"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "9JNJ00"
-msgid "It says what’s on your page again"
-msgstr "Znowu pokazuje zawartość twojej strony"
-
-#: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Cofnij"
@@ -2236,11 +2231,11 @@ msgctxt "CnDIiX"
 msgid "See it on your page"
 msgstr "Zobacz na swojej stronie"
 
-#. Opens the few lessons that go in order with this one.
+#. Opens a lesson's link to copy and its QR code, to hand to people.
 #: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "Ompkd7"
-msgid "All of the series"
-msgstr "Cała seria"
+msgctxt "xam7iw"
+msgid "Link and QR code"
+msgstr "Link i kod QR"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2254,14 +2249,20 @@ msgid "Take it off your page"
 msgstr "Usuń ze swojej strony"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
+msgctxt "aYTYmW"
+msgid "Delete this draft"
+msgstr "Usuń ten szkic"
+
+#: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "h9PV2u"
 msgid "Throw my changes away"
 msgstr "Odrzuć moje zmiany"
 
+#. Opens the few lessons that go in order with this one.
 #: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "aYTYmW"
-msgid "Delete this draft"
-msgstr "Usuń ten szkic"
+msgctxt "Ompkd7"
+msgid "All of the series"
+msgstr "Cała seria"
 
 #. A lesson nobody named yet.
 #: src/components/dashboard/lessons/lesson-row.tsx
@@ -2286,17 +2287,23 @@ msgctxt "jsxJIf"
 msgid "{opened} opened, {finished} finished, {wentOn} went to your product"
 msgstr "{opened} otwarć, {finished} ukończeń, {wentOn} przejść do twojego produktu"
 
+#. In a legend of what people did with a lesson, beside “Finished it” and “Opened it”: they went on to the company's product. “They” is the people, so the three are verbs in the plural.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "N7Q20E"
 msgid "Went to your product"
-msgstr "Przejścia do twojego produktu"
+msgstr "Przeszli do twojego produktu"
 
-#. On one person's page in a company's dashboard: over the lessons they finished.
+#. In a legend of what people did with a lesson, beside “Went to your product” and “Opened it”. “They” is the people, so the three are verbs in the plural.
 #: src/components/dashboard/lessons/lesson-row.tsx
-#: src/components/dashboard/person-finished.tsx
-msgctxt "EQpfkS"
-msgid "Finished"
-msgstr "Ukończony"
+msgctxt "mvsnOh"
+msgid "Finished it"
+msgstr "Ukończyli ją"
+
+#. In a legend of what people did with a lesson, beside “Went to your product” and “Finished it”. “They” is the people, so the three are verbs in the plural.
+#: src/components/dashboard/lessons/lesson-row.tsx
+msgctxt "r9WBMI"
+msgid "Opened it"
+msgstr "Otworzyli ją"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "Rfvi9_"
@@ -2400,9 +2407,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "Dodaj zdjęcia, zrzuty ekranu lub filmy"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
-msgctxt "2oq87D"
-msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr "Pomiń oczywiste naciśnięcia. Pokaż, czego inni by się nie domyślili."
+msgctxt "HOZJKk"
+msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
+msgstr "Najpierw pokaż efekt końcowy. Potem tylko to, czego inni by się nie domyślili."
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J1nOLj"
@@ -2682,6 +2689,12 @@ msgstr "Obserwuje od"
 msgctxt "-eH89J"
 msgid "Since"
 msgstr "Od"
+
+#. On one person's page in a company's dashboard: over the lessons they finished.
+#: src/components/dashboard/person-finished.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Ukończony"
 
 #. On one person's page in a company's dashboard: over the courses and plans they started.
 #: src/components/dashboard/person-learning.tsx

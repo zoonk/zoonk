@@ -580,6 +580,7 @@ msgstr "画像が20MBを超えています。小さい画像を選んでくだ�
 
 #: src/lesson/screen-picture.tsx
 #: src/page-lesson/picture-problem.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
@@ -1157,9 +1158,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "写真、スクリーンショット、動画を追加"
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "2oq87D"
-msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr "すぐわかる操作は省きましょう。予想しにくいところを見せましょう。"
+msgctxt "HOZJKk"
+msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
+msgstr "まず完成形を伝えます。その後は、聞き手が予想できないことだけを伝えます。"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"

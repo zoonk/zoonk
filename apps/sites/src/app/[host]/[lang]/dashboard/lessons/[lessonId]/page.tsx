@@ -1,6 +1,8 @@
 import { DashboardBack } from "@/components/dashboard/dashboard-back";
+import { ChangedLesson } from "@/components/dashboard/lessons/changed-lesson";
 import { LessonMaker } from "@/components/dashboard/lessons/lesson-maker";
 import { LessonMenu } from "@/components/dashboard/lessons/lesson-menu";
+import { toLessonPath } from "@/components/dashboard/lessons/lesson-path";
 import { PublishedDrawer } from "@/components/dashboard/lessons/published-drawer";
 import { PUBLISHED_PARAM } from "@/components/dashboard/lessons/published-param";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -43,10 +45,11 @@ async function Lesson({ params, searchParams }: Props) {
     return redirect({ href: `/dashboard/courses/${course?.id ?? ""}/${lessonId}`, locale });
   }
 
-  const menu = { lesson, placeId: course?.placeId ?? null };
+  const menu = { address: company.address, lesson, placeId: course?.placeId ?? null };
+  const path = toLessonPath(lesson);
 
   return (
-    <>
+    <ChangedLesson>
       <PageTopBar
         actions={
           canEdit && (
@@ -61,10 +64,8 @@ async function Lesson({ params, searchParams }: Props) {
         {!canEdit && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
         <LessonMaker lesson={{ ...lesson, draft }} />
       </Page>
-      {course && query[PUBLISHED_PARAM] && (
-        <PublishedDrawer address={company.address} slug={course.slug} />
-      )}
-    </>
+      {path && query[PUBLISHED_PARAM] && <PublishedDrawer address={company.address} path={path} />}
+    </ChangedLesson>
   );
 }
 

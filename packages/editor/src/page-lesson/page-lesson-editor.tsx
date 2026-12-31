@@ -3,7 +3,6 @@
 import { type LessonDraft } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { isSameDraft } from "@zoonk/core/brands/lesson-drafts/merge-draft";
-import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { FieldError } from "@zoonk/ui/components/field";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
@@ -27,9 +26,12 @@ import { usePlace, useScreenMoves } from "./use-lesson-place";
 import { usePictures } from "./use-pictures";
 import { useTell } from "./use-problems";
 import { type KeptDraft, type WrittenDraft, readKept, useSavedDraft } from "./use-saved-draft";
+import { useTabValue } from "./use-tab-value";
 
 type MakerProps = {
   lesson: EditedPageLesson & { draft: LessonDraft };
+  /** Whether it says something its page doesn't, each time that changes. */
+  onChanged: (isChanged: boolean) => void;
   /** It's on the page. */
   onPublished: (published: Published) => void;
   /** Goes to where the lesson is played as a visitor does. Everything written is saved by then. */
@@ -44,7 +46,7 @@ function useMaker({
   onPublished,
   started,
   takeFiles,
-}: Omit<MakerProps, "onTry"> & { started: KeptDraft }) {
+}: Pick<MakerProps, "lesson" | "onPublished" | "takeFiles"> & { started: KeptDraft }) {
   const { canEdit, id } = lesson;
 
   const pictures = usePictures({
@@ -184,10 +186,11 @@ function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => v
 function Bar({
   lesson: { course, id, isEdited },
   maker,
+  onChanged,
   onNext,
   onTry,
   started,
-}: Pick<MakerProps, "lesson" | "onTry"> & {
+}: Pick<MakerProps, "lesson" | "onChanged" | "onTry"> & {
   maker: MakerState;
   onNext?: () => void;
   started: KeptDraft;
@@ -198,11 +201,13 @@ function Bar({
     written: { draft, flush, problem },
   } = maker;
 
-  const triedKey = `page-lesson-tried:${id}`;
-  const [isTried, setIsTried] = useState(() => tabStorage.get(triedKey) !== null);
+  const [tried, setTried] = useTabValue(`page-lesson-tried:${id}`);
   const [isLeaving, setIsLeaving] = useState(false);
   const isNew = course === null;
   const isChanged = isEdited || !isSameDraft(draft, started.draft);
+
+  const tellChanged = useEffectEvent((now: boolean) => onChanged(now));
+  useEffect(() => tellChanged(isChanged), [isChanged]);
 
   async function tryIt() {
     setIsLeaving(true);
@@ -210,15 +215,14 @@ function Bar({
     setIsLeaving(false);
 
     if (isSaved) {
-      tabStorage.set(triedKey, "1");
-      setIsTried(true);
+      setTried("1");
       onTry();
     }
   }
 
   return (
     <MakerBar
-      canPublish={isNew ? isTried && !onNext : isChanged}
+      canPublish={isNew ? tried !== null && !onNext : isChanged}
       canTry={!pictures.isSending}
       isLeaving={isLeaving}
       isOffline={problem === "offline"}
@@ -228,6 +232,15 @@ function Bar({
       publishing={publish.publishing}
     />
   );
+}
+
+/** A screen's line, or where the lesson leads. Never the place for its picture, which comes before both. */
+function focusFirstField(box: HTMLElement | null) {
+  const field =
+    box?.querySelector<HTMLElement>("[data-line-field]") ??
+    box?.querySelector<HTMLElement>("input:not([type=file])");
+
+  field?.focus();
 }
 
 function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }) {
@@ -260,7 +273,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           {screens.length === 0 && (
             <PicturePlace multiple onFiles={takeHere} title={t("Add photos, screenshots or clips")}>
               {draft.kind === "howTo"
-                ? t("Skip the obvious taps. Show what people wouldn’t guess.")
+                ? t("First what they’ll have at the end. Then only what people wouldn’t guess.")
                 : t("In the order you’d tell it")}
             </PicturePlace>
           )}
@@ -270,9 +283,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
               goOn();
 
               // The next one is drawn by then, so someone types line after line.
-              requestAnimationFrame(() =>
-                box.current?.querySelector<HTMLElement>("[data-line-field], input")?.focus(),
-              );
+              requestAnimationFrame(() => focusFirstField(box.current));
             }}
           />
           {screens.length > 0 && !screen && (
@@ -284,6 +295,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
         <Bar
           lesson={props.lesson}
           maker={maker}
+          onChanged={props.onChanged}
           onNext={screen ? goOn : undefined}
           onTry={onTry}
           started={started}

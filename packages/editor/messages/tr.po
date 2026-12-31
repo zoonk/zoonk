@@ -580,6 +580,7 @@ msgstr "Bu görsel 20 MB’tan büyük. Daha küçük bir görsel seç."
 
 #: src/lesson/screen-picture.tsx
 #: src/page-lesson/picture-problem.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "Bu görsel net görünemeyecek kadar küçük. Daha büyük bir tane seç."
@@ -1157,9 +1158,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "Fotoğraf, ekran görüntüsü veya video ekle"
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "2oq87D"
-msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr "Bariz adımları atla. İnsanların tahmin edemeyeceği şeyleri göster."
+msgctxt "HOZJKk"
+msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
+msgstr "Önce sonunda ne elde edeceklerini anlat. Sonra sadece insanların tahmin edemeyeceği şeyleri."
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"

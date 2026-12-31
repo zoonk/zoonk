@@ -43,6 +43,7 @@ export function AreaBox({
   look,
   name,
   onChange,
+  onLeave,
   onRemove,
 }: {
   area: PictureArea;
@@ -50,6 +51,8 @@ export function AreaBox({
   look: keyof typeof LOOKS;
   name: string;
   onChange: (area: PictureArea) => void;
+  /** After Escape, which lets go of the box first. */
+  onLeave?: () => void;
   onRemove?: () => void;
 }) {
   const t = useExtracted();
@@ -119,6 +122,10 @@ export function AreaBox({
           } else if (onRemove && (event.key === "Backspace" || event.key === "Delete")) {
             event.preventDefault();
             onRemove();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.currentTarget.blur();
+            onLeave?.();
           }
         }}
         type="button"

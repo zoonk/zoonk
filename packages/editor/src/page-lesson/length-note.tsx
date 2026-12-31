@@ -1,21 +1,18 @@
 "use client";
 
 import { GOOD_LENGTH, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { Button } from "@zoonk/ui/components/button";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
-
-const SAID_KEY = "page-lesson-length-said";
+import { useTabValue } from "./use-tab-value";
 
 /** Says once that a lesson is getting long. It never stops anyone. */
 export function LengthNote({ kind, screens }: { kind: LessonKind; screens: number }) {
   const t = useExtracted();
-  const [isSaid, setIsSaid] = useState(() => tabStorage.get(SAID_KEY) !== null);
+  const [said, setSaid] = useTabValue("page-lesson-length-said");
   const most = GOOD_LENGTH[kind];
 
-  if (isSaid || screens <= most) {
+  if (said || screens <= most) {
     return null;
   }
 
@@ -29,15 +26,7 @@ export function LengthNote({ kind, screens }: { kind: LessonKind; screens: numbe
           count: String(most),
         })}
       </p>
-      <Button
-        aria-label={t("Close")}
-        onClick={() => {
-          tabStorage.set(SAID_KEY, "1");
-          setIsSaid(true);
-        }}
-        size="icon"
-        variant="ghost"
-      >
+      <Button aria-label={t("Close")} onClick={() => setSaid("1")} size="icon" variant="ghost">
         <XIcon aria-hidden="true" />
       </Button>
     </div>

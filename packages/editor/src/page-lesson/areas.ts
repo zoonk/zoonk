@@ -1,3 +1,5 @@
+import { ATTACHMENT_LIMITS } from "@zoonk/core/brands/attachments/contract";
+import { toPartPixels } from "@zoonk/core/library/steps/contract/picture-part";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { clamp } from "@zoonk/utils/clamp";
 
@@ -116,6 +118,13 @@ export function ringWithin({
     left.right - left.left > ring.width / 2 && left.bottom - left.top > ring.height / 2;
 
   return isSeen ? toArea(left) : null;
+}
+
+/** Whether a part would blur on a phone, once the picture is kept at the size lessons draw. */
+export function isTooSmall(area: PictureArea, size: { height: number; width: number }): boolean {
+  const kept = Math.min(1, ATTACHMENT_LIMITS.edge / Math.max(size.height, size.width));
+  const part = toPartPixels(area, size);
+  return Math.max(part.height, part.width) * kept < ATTACHMENT_LIMITS.minEdge;
 }
 
 /** All of the picture needs no frame. */

@@ -126,6 +126,16 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
   );
 
   await visitor.close();
+
+  // Thrown away, what someone wrote after stays gone.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^1\. /u }).click();
+  await line(page).click();
+  await page.keyboard.type("Not this. ");
+  await page.getByRole("button", { name: `Change “${TITLE}”` }).click();
+  await page.getByRole("menuitem", { name: "Throw my changes away" }).click();
+
+  await expect(line(page)).toHaveText(FIRST);
 });
 
 test("never publishes over a picture that didn't get through", async ({

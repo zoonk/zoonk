@@ -46,6 +46,7 @@
     "./brands/approvals/define-brand-action": "./src/brands/approvals/define-brand-action.ts",
     "./brands/approvals/run-brand-action": "./src/brands/approvals/run-brand-action.ts",
     "./brands/attachments/add-attachment": "./src/brands/attachments/add-attachment.ts",
+    "./brands/attachments/contract": "./src/brands/attachments/contract.ts",
     "./brands/attachments/delete-expired-attachments": "./src/brands/attachments/delete-expired-attachments.ts",
     "./brands/attachments/picture-ask": "./src/brands/attachments/picture-ask.ts",
     "./brands/billing/answer-billing": "./src/brands/billing/answer-billing.ts",

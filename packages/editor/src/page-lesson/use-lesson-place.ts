@@ -1,29 +1,20 @@
 "use client";
 
 import { type LessonDraft } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { closeToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { END } from "./lesson-strip";
 import { type WrittenDraft } from "./use-saved-draft";
-
-const toPlaceKey = (id: string) => `page-lesson-place:${id}`;
+import { useTabValue } from "./use-tab-value";
 
 /** Where someone is in the lesson, which this tab keeps while they try it. */
 export function usePlace(id: string, { screens }: LessonDraft) {
-  const [picked, setPicked] = useState(() => tabStorage.get(toPlaceKey(id)));
+  const [picked, go] = useTabValue(`page-lesson-place:${id}`);
   const isThere = picked === END || screens.some((screen) => screen.id === picked);
   const current = isThere && picked && screens.length > 0 ? picked : (screens[0]?.id ?? END);
 
-  return {
-    current,
-    go: (place: string) => {
-      tabStorage.set(toPlaceKey(id), place);
-      setPicked(place);
-    },
-    index: screens.findIndex((screen) => screen.id === current),
-  };
+  return { current, go, index: screens.findIndex((screen) => screen.id === current) };
 }
 
 type Place = ReturnType<typeof usePlace>;

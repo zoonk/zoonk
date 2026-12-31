@@ -580,6 +580,7 @@ msgstr "That picture is over 20 MB. Choose a smaller one."
 
 #: src/lesson/screen-picture.tsx
 #: src/page-lesson/picture-problem.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "That picture is too small to look sharp. Choose a larger one."
@@ -1157,9 +1158,9 @@ msgid "Add photos, screenshots or clips"
 msgstr "Add photos, screenshots or clips"
 
 #: src/page-lesson/page-lesson-editor.tsx
-msgctxt "2oq87D"
-msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr "Skip the obvious taps. Show what people wouldn’t guess."
+msgctxt "HOZJKk"
+msgid "First what they’ll have at the end. Then only what people wouldn’t guess."
+msgstr "First what they’ll have at the end. Then only what people wouldn’t guess."
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"
