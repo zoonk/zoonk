@@ -26,11 +26,8 @@
     "./_components/choice-chips": "./src/_components/choice-chips.tsx",
     "./_components/choice-rows": "./src/_components/choice-rows.tsx",
     "./_components/comes-back-words": "./src/_components/comes-back-words.ts",
-<<<<<<< HEAD
     "./_components/copy-words-bar": "./src/_components/copy-words-bar.tsx",
-=======
     "./_components/course-cover": "./src/_components/course-cover.tsx",
->>>>>>> origin/cw/shared-look-pieces
     "./_components/cover": "./src/_components/cover.tsx",
     "./_components/cover-faces": "./src/_components/cover-faces.tsx",
     "./_components/cover-frame": "./src/_components/cover-frame.tsx",
