@@ -29,6 +29,7 @@ https://api.zoonk.com/mcp
 
 - [What you can ask](/docs/asking)
 - [Make a lesson with your AI](/docs/writing-lessons)
+- [Your colors and typeface](/docs/look)
 - [How approval works](/docs/approving)
 - [Everything a tool can do](/docs/tools)
 - [API](/docs/api)

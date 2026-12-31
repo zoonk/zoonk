@@ -46,6 +46,15 @@ A company without a plan has one lesson, which you can make and change for free,
 
 A course only the company's team opens is another thing: `audience: "team"`, with `guide: "lesson"`.
 
+## Make the page look like the company's website
+
+`BrandSite`'s `look` has the page's colors, corner and typefaces, sent whole. `get_company` answers it with the company's `fonts`.
+
+1. Read the design tokens where they are, such as the CSS variables or the Tailwind theme of the company's own code. Don't guess them from a screenshot.
+2. `describe_changes` with `models: "BrandSite"` says what each token becomes, with an example.
+3. A typeface that isn't in `fonts` is `attach_font`, with every weight's file in one call. Only send one the company may use on a website.
+4. `propose_changes`, and give the person `approveAt`. They approve it from a sample of their page.
+
 ## Prepare something about the page or the bill
 
 - "Set our limit to $75" is `prepare_monthly_limit`, "pay for applicants" is `prepare_pay_for_applicants`, "write our page in Spanish" is `prepare_page_language`, and "move our page to acme.zoonk.app" is `prepare_page_address`. The old address goes on opening the page.
