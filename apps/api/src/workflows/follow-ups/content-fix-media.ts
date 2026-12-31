@@ -118,7 +118,15 @@ async function prepareItem({ need, work }: { need: ContentFixMediaNeed; work: Wo
         return;
       case "icon": {
         const result = await drawFixIconStep(need);
-        await recordFixMediaStep({ fixId, key: need.key, result });
+
+        await (result
+          ? recordFixMediaStep({ fixId, key: need.key, result })
+          : failFixMediaStep({
+              fixId,
+              need,
+              problems: ["The image models refuse to draw this subject."],
+            }));
+
         return;
       }
       case "marks": {
