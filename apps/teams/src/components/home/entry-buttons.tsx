@@ -1,7 +1,8 @@
 "use client";
 
 import { usePlanSheet } from "@/components/billing/plan-sheet-context";
-import { tickWorkAction } from "@/components/today/today-actions";
+import { useLanguageInSentence } from "@/components/given/given-title";
+import { startLanguageAction, tickWorkAction } from "@/components/today/today-actions";
 import { useChange } from "@/components/use-change";
 import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { answerForNewPersonAction } from "@/lib/actions/path-actions";
@@ -37,7 +38,10 @@ export function TickButton({
     >
       {isNews
         ? t({ description: "A button. They read what changed in a course.", message: "Got it" })
-        : t({ description: "A button. Says they did something on their list.", message: "I did it" })}
+        : t({
+            description: "A button. Says they did something on their list.",
+            message: "I did it",
+          })}
     </EnterButton>
   );
 }
@@ -152,7 +156,45 @@ export function PlanButton() {
 
   return (
     <EnterButton busy={isOpening} onClick={() => void press()} size="lg">
-      {t({ description: "A button. Opens what a plan costs, to start it.", message: "See the plan" })}
+      {t({
+        description: "A button. Opens what a plan costs, to start it.",
+        message: "See the plan",
+      })}
+    </EnterButton>
+  );
+}
+
+/** It leaves for their own Zoonk, where a language is learned. */
+export function LanguageButton({
+  company,
+  language,
+  workId,
+}: {
+  company: string;
+  language: string;
+  workId: string;
+}) {
+  const t = useExtracted();
+  const nameOf = useLanguageInSentence();
+  const { change, pending } = useChange();
+
+  const goal = t({
+    description:
+      "What somebody's private Zoonk opens with, after “I want to”. {language} is a language's name.",
+    message: "learn {language}",
+    values: { language: nameOf(language) },
+  });
+
+  return (
+    <EnterButton
+      busy={pending}
+      onClick={() => change(() => startLanguageAction({ company, goal, workId }))}
+      size="lg"
+    >
+      {t({
+        description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+        message: "Start",
+      })}
     </EnterButton>
   );
 }

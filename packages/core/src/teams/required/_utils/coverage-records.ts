@@ -56,7 +56,7 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     // The earliest of each says as much as all of them of whether one came before.
     db.$groups(
       tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], min: ["doneOn"] },
+      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn", min: ["doneOn"] },
       matching.teamsProofs(where),
     ),
   ]);
@@ -78,11 +78,21 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     })),
   ];
 
+  const latestOf = first.flatMap(({ max: doneOn, personId, trainingId }) =>
+    doneOn ? [{ doneOn, personId, trainingId }] : [],
+  );
+
   const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
     doneOn ? [{ doneOn, lawGroup, personId, trainingId }] : [],
   );
 
-  return { company, earliestOf, laws: new Map(laws.map((law) => [law.id, law])), records };
+  return {
+    company,
+    earliestOf,
+    latestOf,
+    laws: new Map(laws.map((law) => [law.id, law])),
+    records,
+  };
 }
 
 /**

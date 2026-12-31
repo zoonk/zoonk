@@ -2,11 +2,9 @@
 
 import { useCompany } from "@/components/app/company-context";
 import { TeamsLink } from "@/components/app/teams-link";
-import { useWhatsLeft } from "@/components/given/use-whats-left";
 import { QuietLine } from "@/components/practice/practice-parts";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getOwnCoursePath, toOwnZoonk } from "@/lib/own-zoonk";
-import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -14,68 +12,20 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import {
-  TASK_WRAPPING_ACTION_CLASS,
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/_components/task-layout";
+import { Stage, StageObject, StageTitle } from "@zoonk/learn/_components/stage";
+import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
-import { MomentHeader } from "@zoonk/learn/session/moment-header";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, EyeOffIcon, RotateCcwIcon } from "lucide-react";
+import { AwardIcon, EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DidItHelp } from "./did-it-help";
+import { EndPicture, EndStops } from "./end-picture";
 import { type EndPlace, useNext } from "./use-next";
-
-function AnswerMarks({ right, wrong }: Pick<FinishedLesson, "right" | "wrong">) {
-  const t = useExtracted();
-
-  const marks = [
-    {
-      className: "bg-success text-background",
-      count: right,
-      icon: CheckIcon,
-      label: t("{count, plural, one {# right answer} other {# right answers}}", { count: right }),
-    },
-    {
-      className: "bg-warning text-background",
-      count: wrong,
-      icon: RotateCcwIcon,
-      label: t("{count, plural, one {# to see again} other {# to see again}}", { count: wrong }),
-    },
-  ].filter(({ count }) => count > 0);
-
-  return (
-    <ul className="flex flex-col gap-5">
-      {marks.map(({ className, count, icon: Icon, label }) => (
-        <li className="flex flex-col gap-2" key={label}>
-          <span aria-hidden="true" className="flex flex-wrap gap-1.5">
-            {Array.from({ length: count }, (_, index) => (
-              <span
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-full forced-color-adjust-none",
-                  className,
-                )}
-                key={index}
-              >
-                <Icon className="size-4 stroke-[2.5]" />
-              </span>
-            ))}
-          </span>
-          <span className="text-muted-foreground text-sm">{label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** It never leaves this screen. */
 function Missed({ missed }: Pick<FinishedLesson, "missed">) {
@@ -105,7 +55,7 @@ function Missed({ missed }: Pick<FinishedLesson, "missed">) {
   ) : null;
 }
 
-function EndActions({
+function EndAction({
   finished,
   onTryAgain,
   place,
@@ -116,44 +66,26 @@ function EndActions({
 }) {
   const t = useExtracted();
   const next = useNext({ finished, place });
-  const today = getCompanyPath(place.company);
 
-  const done = t({
-    description: "[button] Leaves a finished lesson for the Today page.",
-    message: "Done",
-  });
-
-  if (finished.passed !== false && !next) {
+  if (finished.passed === false) {
     return (
-      <EnterLink href={today} link={TeamsLink}>
-        <TaskActionLabel>{done}</TaskActionLabel>
-      </EnterLink>
+      <EnterButton onClick={onTryAgain}>
+        <TaskActionLabel>{t("Try again")}</TaskActionLabel>
+      </EnterButton>
     );
   }
 
   return (
-    <>
-      <TeamsLink
-        className={cn(
-          buttonVariants({ size: "xl", variant: "outline" }),
-          TASK_WRAPPING_ACTION_CLASS,
-        )}
-        href={today}
-      >
-        <TaskActionLabel>{done}</TaskActionLabel>
-      </TeamsLink>
-      {finished.passed === false ? (
-        <EnterButton onClick={onTryAgain}>
-          <TaskActionLabel>{t("Try again")}</TaskActionLabel>
-        </EnterButton>
-      ) : (
-        next && (
-          <EnterLink href={next.href} link={TeamsLink}>
-            <TaskActionLabel>{next.label}</TaskActionLabel>
-          </EnterLink>
-        )
-      )}
-    </>
+    <EnterLink href={next?.href ?? getCompanyPath(place.company)} link={TeamsLink}>
+      <TaskActionLabel>
+        {next?.label ??
+          t({
+            description:
+              "[button] Leaves a finished lesson for the first page of the company's app.",
+            message: "Done",
+          })}
+      </TaskActionLabel>
+    </EnterLink>
   );
 }
 
@@ -208,57 +140,85 @@ function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepG
   ) : null;
 }
 
-/** The lessons are done and the course isn't. */
-function WhatsLeft({ waitsFor: [first] }: Pick<FinishedLesson, "waitsFor">) {
-  const toWords = useWhatsLeft();
-  const words = toWords({ lessons: 0, minutes: PRACTICE_MINUTES, waitsFor: first ?? null });
-  return words && <p className="text-base font-medium text-pretty">{words}</p>;
+/** The first time only: what it says holds for every lesson after. */
+function WhoSees() {
+  const t = useExtracted();
+  const open = useCompany();
+
+  return (
+    open && (
+      <p className="text-muted-foreground text-sm text-balance">
+        {t({
+          description:
+            "Once, at the end of the first lesson somebody takes at work. {company} is the company's name.",
+          message: "{company} sees that you finished, never your answers.",
+          values: { company: open.current.name },
+        })}
+      </p>
+    )
+  );
+}
+
+function Certificate({ company }: { company: string }) {
+  const t = useExtracted();
+
+  return (
+    <ListGroup>
+      <ListRowLink href={getCompanyPath(company, "/courses/certificates")}>
+        <ListRowIcon>
+          <AwardIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>
+            {t({
+              description: "At the end of a course that gives a certificate: opens it.",
+              message: "Your certificate",
+            })}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+    </ListGroup>
+  );
 }
 
 /** No score, no prize and nothing to come back for. */
 function LessonEnd({
-  completion,
   finished,
-  onRetry,
   onTryAgain,
   place,
-}: Pick<LessonEndSlotProps, "completion" | "onRetry"> & {
+}: {
   finished: FinishedLesson;
   onTryAgain: () => void;
   place: EndPlace;
 }) {
-  const t = useExtracted();
   const title = useEndTitle({ finished, place });
-
-  const isCourseDone =
-    finished.passed !== false && !finished.next && finished.waitsFor.length === 0;
-
-  // What the company wrote comes before the test that's the next lesson.
-  const nextLesson = finished.waitsFor[0] === "companyWords" ? null : finished.next;
-
-  if (completion.status === "failed") {
-    return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
-  }
+  const { isFirst, keepGoing, missed, next, passed, proofId, stops, waitsFor } = finished;
+  const isCourseDone = passed !== false && !next && waitsFor.length === 0;
 
   return (
     <>
-      <TaskBody className="gap-8">
-        <MomentHeader title={title} />
-        <AnswerMarks right={finished.right} wrong={finished.wrong} />
-        {finished.passed !== null && <Missed missed={finished.missed} />}
-        {finished.passed !== false && nextLesson && (
-          <p className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-sm">{t("Next lesson")}</span>
-            <span className="text-base font-medium text-pretty">{nextLesson.title}</span>
-          </p>
-        )}
-        {finished.passed !== false && !nextLesson && <WhatsLeft waitsFor={finished.waitsFor} />}
-        {isCourseDone && <DidItHelp company={place.company} givenId={place.givenId} />}
-        {isCourseDone && finished.keepGoing && <KeepGoing keepGoing={finished.keepGoing} />}
-      </TaskBody>
+      <Stage>
+        <StageObject>
+          <EndPicture
+            isDone={passed !== false}
+            picture={stops.find(({ id }) => id === place.lessonId)?.picture ?? null}
+          />
+        </StageObject>
+        <StageTitle>{title}</StageTitle>
+        <div className="row-start-5 mt-8 flex w-full flex-col items-center gap-8">
+          {stops.length > 1 && <EndStops at={place.lessonId} stops={stops} />}
+          {isFirst && <WhoSees />}
+          <div className="flex w-full flex-col gap-8 text-start empty:hidden">
+            {passed !== null && <Missed missed={missed} />}
+            {isCourseDone && proofId && <Certificate company={place.company} />}
+            {isCourseDone && <DidItHelp company={place.company} givenId={place.givenId} />}
+            {isCourseDone && keepGoing && <KeepGoing keepGoing={keepGoing} />}
+          </div>
+        </div>
+      </Stage>
       <TaskActionBar>
         <TaskActions>
-          <EndActions finished={finished} onTryAgain={onTryAgain} place={place} />
+          <EndAction finished={finished} onTryAgain={onTryAgain} place={place} />
         </TaskActions>
       </TaskActionBar>
     </>
@@ -267,16 +227,17 @@ function LessonEnd({
 
 export function renderLessonEnd({
   completion,
-  finished,
   onRetry,
+  finished,
   ...props
-}: Omit<React.ComponentProps<typeof LessonEnd>, "finished"> & { finished: FinishedLesson | null }) {
+}: Omit<React.ComponentProps<typeof LessonEnd>, "finished"> &
+  Pick<LessonEndSlotProps, "completion" | "onRetry"> & { finished: FinishedLesson | null }) {
   if (completion.status === "failed") {
     return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
   }
 
   return finished && completion.status === "saved" ? (
-    <LessonEnd completion={completion} finished={finished} onRetry={onRetry} {...props} />
+    <LessonEnd finished={finished} {...props} />
   ) : (
     <LessonEndWait />
   );

@@ -226,6 +226,56 @@ function useKept(): (clause: Said<LawCard["proof"]["keepFor"]>) => string {
   };
 }
 
+/** Its first sentence, without the period: what follows only explains it, and is on the law's own page. */
+function toFirstSentence(text: string, locale: string): string {
+  const [first] = new Intl.Segmenter(locale, { granularity: "sentence" }).segment(text);
+  return (first?.segment ?? text).trim().replace(/[.。]$/u, "");
+}
+
+function pickSaid<Claim extends readonly { kind: string }[]>(claim: Claim): Said<Claim>[] {
+  return claim.filter((clause): clause is Said<Claim> => clause.kind === "says");
+}
+
+/**
+ * Each fact of a law in a few words, beside a training. Undefined where the law doesn't say, or we didn't read it.
+ * A number is said alone, and only a claim with none says its own first sentence.
+ */
+export function useShortClaims() {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const firstOf = useFirst();
+  const againOf = useAgain();
+  const keptOf = useKept();
+
+  const toShort = (counted: string, words?: LawCard["name"]): string | undefined =>
+    counted || (words && toFirstSentence(readWords(words, locale), locale));
+
+  return {
+    again: (claim: LawGroup["again"]) => {
+      const [clause] = pickSaid(claim);
+      return clause && toShort(againOf(clause), clause.words);
+    },
+    first: (claim: LawGroup["first"]) => {
+      const [clause] = pickSaid(claim);
+      return clause && toShort(firstOf(clause), clause.words);
+    },
+    /** The longest covers the others. */
+    keep: (claim: LawCard["proof"]["keepFor"]) => {
+      const [clause] = pickSaid(claim).toSorted((a, b) => b.years - a.years);
+      const time = clause && (clause.years > 0 || clause.days) ? keptOf(clause) : "";
+
+      return time
+        ? t({
+            description:
+              "For how long a law wants the record of a training kept, in a few words. {time} is such as “6 years” or “1 year after they leave”.",
+            message: "Keep the record {time}",
+            values: { time },
+          })
+        : clause && toShort("", clause.words);
+    },
+  };
+}
+
 /** Everything a card says, in words made from its own numbers, so a screen never tells another date than ours. */
 export function useClaims(card: LawCard, place: Place) {
   const t = useExtracted();

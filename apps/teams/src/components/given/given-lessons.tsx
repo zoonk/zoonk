@@ -1,99 +1,48 @@
-"use client";
-
 import { CourseChapters } from "@/components/courses/course-chapters";
 import { getLessonPath } from "@/lib/learn-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { ChapterMark } from "@zoonk/learn/_components/chapter-mark";
-import {
-  ListRowContent,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
+import { type PictureState, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { findNext } from "./find-next";
+import { StopCard } from "./stop-card";
 
 type SeenCourse = z.output<typeof seeCourse.output>;
 type Lesson = SeenCourse["lessons"][number];
-type InCompany = { company: string };
+type OfCourse = { company: string; givenId: string };
 
-export function LessonMark({
-  isDone,
-  isKnown = false,
-  isNext,
-}: {
-  isDone: boolean;
-  isKnown?: boolean;
-  isNext: boolean;
-}) {
-  const t = useExtracted();
-
+function toState({ isDone, isGoing, isKnown }: Lesson): PictureState {
   if (isDone) {
-    return (
-      <StatusMark
-        label={t({
-          description:
-            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
-          id: "studyItemDone",
-          message: "Done",
-        })}
-        status="done"
-      />
-    );
+    return "done";
   }
 
   if (isKnown) {
-    return (
-      <StatusMark
-        label={t({
-          description:
-            "A lesson of a course at work that somebody doesn't need: their practice showed they know it.",
-          message: "You know this",
-        })}
-        status="skipped"
-      />
-    );
+    return "known";
   }
 
-  return isNext ? (
-    <StatusMark label={t("Up next")} status="next" />
-  ) : (
-    <StatusMark label={t("Coming up")} status="todo" />
-  );
+  return isGoing ? "making" : "waiting";
 }
 
-export function LessonRow({
-  givenId,
-  company,
-  isNext,
-  lesson: { id, isDone, isKnown, minutes, title },
-}: InCompany & { givenId: string; isNext: boolean; lesson: Lesson }) {
-  const t = useExtracted();
-
+export function LessonCard({ company, givenId, lesson }: OfCourse & { lesson: Lesson }) {
   return (
-    <ListRowLink href={getLessonPath({ company, givenId, lessonId: id })}>
-      <ListRowLeading>
-        <LessonMark isDone={isDone} isKnown={isKnown} isNext={isNext} />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing>{t("{minutes} min", { minutes: String(minutes) })}</ListRowTrailing>
-    </ListRowLink>
+    <StopCard
+      href={getLessonPath({ company, givenId, lessonId: lesson.id })}
+      picture={lesson.picture}
+      state={toState(lesson)}
+      title={lesson.title}
+    />
   );
 }
 
 /** Each chapter says how far they are in it, and the one they're in is open. */
-export function LessonsByChapter({
+export function ChapterCards({
   chapters,
-  nextId,
-  ...course
-}: InCompany & Pick<SeenCourse, "chapters" | "givenId" | "lessons"> & { nextId?: string }) {
+  lessons,
+  ...ofCourse
+}: OfCourse & Pick<SeenCourse, "chapters" | "lessons">) {
   const t = useExtracted();
-  const { lessons, ...inCourse } = course;
+  const nextId = findNext(lessons)?.id;
 
   return (
     <CourseChapters
@@ -103,19 +52,14 @@ export function LessonsByChapter({
         const done = its.filter(({ isDone, isKnown }) => isDone || isKnown).length;
         const isNext = its.some((lesson) => lesson.id === nextId);
 
-        const lengths = t("{count, plural, one {# lesson} other {# lessons}}", {
-          count: its.length,
-        });
-
         return {
-          children: its.map((lesson) => (
-            <LessonRow
-              isNext={lesson.id === nextId}
-              key={lesson.id}
-              lesson={lesson}
-              {...inCourse}
-            />
-          )),
+          children: (
+            <PictureCards>
+              {its.map((lesson) => (
+                <LessonCard key={lesson.id} lesson={lesson} {...ofCourse} />
+              ))}
+            </PictureCards>
+          ),
           id,
           isOpen: isNext,
           mark: (
@@ -131,10 +75,9 @@ export function LessonsByChapter({
           ),
           title,
           value:
-            left &&
-            (done > 0
+            left && done > 0
               ? t("{done, number} of {total, number}", { done, total: its.length })
-              : lengths),
+              : undefined,
         };
       })}
     />

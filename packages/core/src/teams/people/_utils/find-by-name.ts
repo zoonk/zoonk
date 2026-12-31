@@ -11,14 +11,21 @@ export const WORKS_THERE = {
 } satisfies Filter<"teamsPeople">;
 
 /**
- * By the start of any of their names. Every name is read, since the database can't tell that "Jose" is José,
+ * By the start of any of their names, or of their email for whoever may read it. Every name is read, since the database can't tell that "Jose" is José,
  * and it takes longer to sort thousands than to hand them over.
  */
-export async function findPeopleByName(db: Reads<"teamsPeople">, search: string): Promise<Named[]> {
+export async function findPeopleByName(
+  db: Reads<"teamsPeople">,
+  search: string,
+  { byEmail = false }: { byEmail?: boolean } = {},
+): Promise<Named[]> {
   const people = await db.query.teamsPeople.findMany({
-    columns: { id: true, name: true },
+    columns: { email: true, id: true, name: true },
     where: WORKS_THERE,
   });
 
-  return searchByWords(people.toSorted(byName), { search, toText: ({ name }) => name });
+  return searchByWords(people.toSorted(byName), {
+    search,
+    toText: ({ email, name }) => (byEmail ? `${name} ${email}` : name),
+  });
 }

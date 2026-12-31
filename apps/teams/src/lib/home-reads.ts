@@ -47,12 +47,7 @@ export async function getQueue(company: string) {
   ]);
 
   return {
-    entries: orderQueue({
-      home,
-      mine,
-      newPeople: newPeople.rows,
-      questions: questions.questions,
-    }),
+    entries: orderQueue({ home, mine, newPeople: newPeople.rows, questions: questions.questions }),
     mine,
   };
 }

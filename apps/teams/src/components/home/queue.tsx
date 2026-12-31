@@ -7,7 +7,7 @@ import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { QueueContext } from "./queue-context";
 import { type QueueItem } from "./queue-item";
 
@@ -15,7 +15,13 @@ const MOST_CARDS = 4;
 
 type Settled = { item: QueueItem; words: string };
 
-function SettledCover({ onNext, settled: { item, words } }: { onNext: () => void; settled: Settled }) {
+function SettledCover({
+  onNext,
+  settled: { item, words },
+}: {
+  onNext: () => void;
+  settled: Settled;
+}) {
   const t = useExtracted();
 
   return (
@@ -75,10 +81,7 @@ export function Queue({
   const shown = isOpen ? others : others.slice(0, MOST_CARDS);
   const more = others.length - shown.length;
 
-  const settle = useCallback(
-    (words: string) => cover && setSettled({ item: cover, words }),
-    [cover],
-  );
+  const settle = (words: string) => cover && setSettled({ item: cover, words });
 
   const pick = (key: string) => {
     setSettled(null);
@@ -99,40 +102,41 @@ export function Queue({
         {settled?.words}
       </p>
       <CoverShelf>
-      {settled && <SettledCover onNext={goOn} settled={settled} />}
-      {!settled && cover && (
-        <QueueContext value={settle}>
-          <CoverFrame
-            key={cover.key}
-            line={cover.line}
-            share={cover.share}
-            subject={cover.subject}
-            title={cover.title}
-          >
-            {cover.actions}
-          </CoverFrame>
-        </QueueContext>
-      )}
-      {shown.length + finished.length > 0 && (
-        <PictureCards>
-          {shown.map((item) => (
-            <Card item={item} key={item.key} onPick={() => pick(item.key)} />
-          ))}
-          {finished.slice(0, Math.max(0, MOST_CARDS - shown.length)).map((item) => (
-            <Card item={item} key={item.key} onPick={() => pick(item.key)} />
-          ))}
-        </PictureCards>
-      )}
-      {more > 0 && (
-        <Button className="self-start" onClick={() => setIsOpen(true)} variant="outline">
-          {t({
-            description: "[more-people] Ends a list of names that goes on.",
-            id: "morePeople",
-            message: "{count, number} more",
-            values: { count: more },
-          })}
-        </Button>
-      )}
+        {settled && <SettledCover onNext={goOn} settled={settled} />}
+        {!settled && cover && (
+          <QueueContext value={settle}>
+            <CoverFrame
+              key={cover.key}
+              line={cover.line}
+              share={cover.share}
+              subject={cover.subject}
+              tag={cover.tag}
+              title={cover.title}
+            >
+              {cover.actions}
+            </CoverFrame>
+          </QueueContext>
+        )}
+        {shown.length + finished.length > 0 && (
+          <PictureCards>
+            {shown.map((item) => (
+              <Card item={item} key={item.key} onPick={() => pick(item.key)} />
+            ))}
+            {finished.slice(0, Math.max(0, MOST_CARDS - shown.length)).map((item) => (
+              <Card item={item} key={item.key} onPick={() => pick(item.key)} />
+            ))}
+          </PictureCards>
+        )}
+        {more > 0 && (
+          <Button className="self-start" onClick={() => setIsOpen(true)} variant="outline">
+            {t({
+              description: "[more-people] Ends a list of names that goes on.",
+              id: "morePeople",
+              message: "{count, number} more",
+              values: { count: more },
+            })}
+          </Button>
+        )}
       </CoverShelf>
     </div>
   );

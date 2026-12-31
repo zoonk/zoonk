@@ -10,6 +10,14 @@ import { type z } from "zod";
 
 type Month = NonNullable<z.output<typeof seeToday.output>["month"]>;
 
+function toStopState(item: Month["items"][number], next: Month["items"][number] | null) {
+  if (item.doneOn) {
+    return "done";
+  }
+
+  return item === next ? "next" : "ahead";
+}
+
 /** Their whole first month, to the day it's over. What only their lead says is on it with nothing to press. */
 export function HomeMonth({ month, today }: { month: Month; today: Date }) {
   const t = useExtracted();
@@ -22,13 +30,11 @@ export function HomeMonth({ month, today }: { month: Month; today: Date }) {
     <MonthRoad>
       {items.map((item) => (
         <MonthStop
-          art={
-            item.who && <PersonFace isNamed person={toFacePerson(item.who)} size="72%" />
-          }
+          art={item.who && <PersonFace isNamed person={toFacePerson(item.who)} size="72%" />}
           day={item.dueOn ? toDay(item.dueOn) : undefined}
           key={item.workId}
-          picture={item.picture ?? getSticker(item.kind === "learn" ? "open book" : "notebook")}
-          state={item.doneOn ? "done" : item === next ? "next" : "ahead"}
+          picture={item.picture ?? (item.kind === "learn" ? null : getSticker("notebook"))}
+          state={toStopState(item, next)}
           title={item.title}
         />
       ))}
@@ -36,8 +42,7 @@ export function HomeMonth({ month, today }: { month: Month; today: Date }) {
         day={last ? toDay(last) : undefined}
         isReached={items.every(({ doneOn }) => doneOn !== null)}
         title={t({
-          description:
-            "Where the road of a new person's first month at a company ends, at a flag.",
+          description: "Where the road of a new person's first month at a company ends, at a flag.",
           message: "Your first month",
         })}
       />

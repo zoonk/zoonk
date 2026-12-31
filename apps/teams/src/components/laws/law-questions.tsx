@@ -17,7 +17,8 @@ import { useClaims } from "./claim-words";
 import { LawAsks } from "./law-asks";
 import { LawWhomMore } from "./law-leaves-out";
 import { LawQuotes } from "./law-quotes";
-import { LawRuleList, pickClauses } from "./law-rules";
+import { LawRuleList } from "./law-rule-list";
+import { pickClauses } from "./law-rules";
 import { useConditionWords } from "./law-words";
 import { type ToldClaim } from "./use-told";
 

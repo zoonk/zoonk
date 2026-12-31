@@ -22,5 +22,7 @@ export type QueueItem = {
   share?: number;
   state?: PictureState;
   subject: CoverSubject;
+  /** On the cover's corner, such as that it's a draft. */
+  tag?: React.ReactNode;
   title: string;
 };

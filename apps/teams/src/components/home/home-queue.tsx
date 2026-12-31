@@ -1,11 +1,11 @@
 import { type QueueEntry } from "@zoonk/core/teams/today/order-queue";
 import { type seeToday } from "@zoonk/core/teams/today/see-today";
 import { type z } from "zod";
+import { type OnHome } from "./on-home";
 import { Queue } from "./queue";
 import { type QueueItem } from "./queue-item";
-import { useDecisionItem } from "./use-decision-items";
-import { type OnHome } from "./on-home";
-import { toFinishedItem, useOwnItem } from "./use-own-items";
+import { toFinishedItem } from "./use-other-items";
+import { useQueueItem } from "./use-queue-item";
 
 const NOTHING: z.output<typeof seeToday.output>["finished"] = [];
 const NO_ITEMS: readonly QueueItem[] = [];
@@ -22,17 +22,12 @@ export function HomeQueue({
   entries: readonly QueueEntry[];
   finished?: z.output<typeof seeToday.output>["finished"];
 }) {
-  const toDecision = useDecisionItem(onHome);
-  const toOwn = useOwnItem(onHome);
-
-  const items = entries.map((entry) =>
-    entry.kind === "decision" ? toDecision(entry.decision) : toOwn(entry),
-  );
+  const toItem = useQueueItem(onHome);
 
   return (
     <Queue
       finished={finished.map((one) => toFinishedItem(onHome.company, one))}
-      items={[...items, ...also]}
+      items={[...entries.map((entry) => toItem(entry)), ...also]}
     />
   );
 }

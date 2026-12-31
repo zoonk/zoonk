@@ -34,14 +34,13 @@ export function StateMark({ state }: { state: WorkState }) {
       aria-label={names[state]}
       className={cn(
         "flex size-5 shrink-0 items-center justify-center rounded-full forced-color-adjust-none",
-        state === "done" ? "bg-success text-background" : "ring-[1.5px] ring-inset",
+        state === "done" ? "bg-success text-background" : "ring-2 ring-inset",
         state === "started" && "ring-success",
         state === "notYet" && "ring-input",
       )}
       role="img"
     >
       {state === "done" && <CheckIcon aria-hidden="true" className="size-3 stroke-[3.5]" />}
-      {state === "started" && <span className="bg-success size-2 rounded-full" />}
     </span>
   );
 }

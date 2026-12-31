@@ -3,8 +3,6 @@ import { type seeMyCourses } from "@zoonk/core/teams/today/see-my-courses";
 import { CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { OwnZoonkCover } from "./own-zoonk-cover";
@@ -18,6 +16,8 @@ export function TakeOne({
   open,
 }: Pick<Seen, "open"> & { company: string; ground: Ground }) {
   const t = useExtracted();
+  // What they finished has its place among their own.
+  const left = open.filter(({ isDone }) => !isDone);
 
   return (
     <PageSection>
@@ -28,18 +28,10 @@ export function TakeOne({
         })}
       </PageSectionTitle>
       <CourseShelf>
-        {open.map(({ givenId, isDone, isRequired, picture, title }) => (
+        {left.map(({ givenId, isRequired, picture, title }) => (
           <CourseCover
             ground={isRequired ? "neutral" : ground}
             key={givenId}
-            mark={
-              isDone && (
-                <>
-                  <DoneMark />
-                  <span className="sr-only">{t("Done")}</span>
-                </>
-              )
-            }
             open={{ href: getGivenPath(company, givenId) }}
             picture={picture}
             title={title}
@@ -69,7 +61,7 @@ export function SavedLessons({
               ground={ground}
               key={`${givenId}:${lessonId}`}
               open={{ href: getLessonPath({ company, givenId, lessonId }) }}
-              picture={getSticker("open book")}
+              picture={null}
               title={title}
             />
           ))}

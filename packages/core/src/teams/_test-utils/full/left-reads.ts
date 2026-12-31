@@ -12,6 +12,7 @@ import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
 import { startPast } from "./fill-people";
 import { type FullRead } from "./full-read";
+import { keepByName } from "./law-reads";
 
 const FAR = new Date("2099-01-08");
 const DONE = new Date("2026-04-08");
@@ -96,6 +97,32 @@ async function startLater({ db, people }: TeamsWorld): Promise<{ personId: strin
   return { personId };
 }
 
+/** With all a law can want on the certificate of a class. */
+async function teachWithEverything({ db, people, refunds }: TeamsWorld) {
+  const personId = people.noah.id;
+  const day = new Date("2026-03-20");
+
+  await db
+    .insert(tables.teamsProofs)
+    .values({
+      code: randomUUID(),
+      doneOn: day,
+      jobTitle: "Driver",
+      personId,
+      personName: "Noah Fischer",
+      plannedMinutes: 480,
+      source: "inPerson",
+      taughtAt: "Albany",
+      taughtBy: "Sam Okafor",
+      taughtOn: day,
+      taughtQualification: "Engineer",
+      title: "Refunds",
+      trainingId: refunds.trainingId,
+    });
+
+  return { personId, trainingId: refunds.trainingId };
+}
+
 const inOwnWorld = (input: FullRead["input"]): FullRead => ({ input, isOwnWorld: true });
 
 /** What's kept of whoever left, and what waits for whoever isn't there yet. */
@@ -105,6 +132,7 @@ export const LEFT_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld(async (world) => {
       const listId = await startPast(world);
       await get(world, { capability: keepPastList, sent: { isKept: true, listId } });
+      await keepByName(world);
       return {};
     }),
   ],
@@ -122,5 +150,6 @@ export const LEFT_READS: Partial<Record<string, readonly FullRead[]>> = {
     }),
   ],
   seePerson: [inOwnWorld(startLater)],
+  seeRecord: [inOwnWorld(teachWithEverything)],
   seeWhoLeft: [inOwnWorld(leaveRecords)],
 };

@@ -36,10 +36,10 @@ async function readStates(
   { today, trainingId }: { today: Date; trainingId: string },
 ): Promise<ReadonlyMap<string, WorkState>> {
   const coverage = await readCoverage(client, { today, trainingIds: [trainingId] });
-  const { coveredIds, missing } = coverage(trainingId);
+  const { covered, missing } = coverage(trainingId);
 
   return new Map<string, WorkState>([
-    ...coveredIds.map((id) => [id, "done"] as const),
+    ...covered.map(({ id }) => [id, "done"] as const),
     ...missing
       .filter(({ excused }) => !excused)
       .map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),

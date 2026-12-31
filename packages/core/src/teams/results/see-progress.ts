@@ -165,11 +165,11 @@ export const seeProgress = defineTeamsRead({
       findTaughtInPerson(client, { trainingIds: [trainingId] }),
     ]);
 
-    const { all, coveredIds, done, missing } = coverage(trainingId);
+    const { all, covered, done, missing } = coverage(trainingId);
     const waiting = missing.filter(({ excused }) => !excused);
 
     const stateOf = new Map<string, WorkState>([
-      ...coveredIds.map((id) => [id, "done"] as const),
+      ...covered.flatMap(({ id, isCounted }) => (isCounted ? [[id, "done"] as const] : [])),
       ...waiting.map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),
     ]);
 

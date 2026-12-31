@@ -56,22 +56,36 @@ export function usePicking(): Picking {
 
 export function PickButton() {
   const t = useExtracted();
-  const { isPicking, start, stop } = usePicking();
+  const { isPicking, start } = usePicking();
 
-  return (
+  return isPicking ? (
+    <StopPicking />
+  ) : (
     <Button
       className="ms-auto shrink-0"
       edge="end"
-      icon={!isPicking && <ListChecksIcon aria-hidden="true" />}
-      onClick={isPicking ? stop : start}
+      icon={<ListChecksIcon aria-hidden="true" />}
+      onClick={start}
       variant="ghost"
     >
-      {isPicking
-        ? t({ description: "A button. Ends picking people from a list.", message: "Cancel" })
-        : t({
-            description: "A button. Lets somebody pick several people from a list.",
-            message: "Select",
-          })}
+      {t({
+        description: "A button. Lets somebody pick several people from a list.",
+        message: "Select",
+      })}
     </Button>
+  );
+}
+
+/** Beside the list, while some of it is being picked. */
+export function StopPicking() {
+  const t = useExtracted();
+  const { isPicking, stop } = usePicking();
+
+  return (
+    isPicking && (
+      <Button className="ms-auto" edge="end" onClick={stop} size="sm" variant="ghost">
+        {t({ description: "A button. Ends picking people from a list.", message: "Cancel" })}
+      </Button>
+    )
   );
 }

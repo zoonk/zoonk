@@ -1,7 +1,8 @@
 import { type z } from "zod";
 import { type seeNewPeopleToMe } from "../path/for-new-people";
 import { type seeQuestionsToMe } from "../required/questions";
-import { type Decision, type seeHome } from "../results/see-home";
+import { type Decision } from "../results/decision-contract";
+import { type seeHome } from "../results/see-home";
 import { findNextStop } from "./find-next-stop";
 import { type TodayItem, type seeToday } from "./see-today";
 
@@ -62,6 +63,12 @@ function listMonth(month: Today["month"]): QueueEntry[] {
     : [];
 }
 
+const toGiven = (items: readonly TodayItem[]) =>
+  items.map((item) => ({ item, kind: "given" as const }));
+
+const toDecisions = (some: readonly Decision[]) =>
+  some.map((decision) => ({ decision, kind: "decision" as const }));
+
 /** By its day, then what somebody they know waits for or said, then the rest. */
 function listOwn({
   answers,
@@ -74,19 +81,17 @@ function listOwn({
 }: Today): QueueEntry[] {
   // Somebody else says when it's done, so it's there to know and never the thing to do.
   const theirs = open.filter(({ waitsForPerson }) => waitsForPerson === null);
-  const given = (items: readonly TodayItem[]) =>
-    items.map((item) => ({ item, kind: "given" as const }));
 
   return [
     ...listMonth(month),
-    ...given(theirs.filter(({ dueOn }) => dueOn !== null)),
+    ...toGiven(theirs.filter(({ dueOn }) => dueOn !== null)),
     ...answers.map((answer) => ({ answer, kind: "answer" as const })),
     ...toShow.map((ask) => ({ ask, kind: "toShow" as const })),
-    ...given(theirs.filter(({ dueOn }) => dueOn === null)),
+    ...toGiven(theirs.filter(({ dueOn }) => dueOn === null)),
     ...(returns > 0 ? [{ count: returns, kind: "returns" as const }] : []),
     ...comingBack.map((practice) => ({ kind: "someoneNew" as const, practice })),
     ...(leavesOn ? [{ day: leavesOn, kind: "lastDay" as const }] : []),
-    ...given(open.filter(({ waitsForPerson }) => waitsForPerson !== null)),
+    ...toGiven(open.filter(({ waitsForPerson }) => waitsForPerson !== null)),
   ];
 }
 
@@ -108,16 +113,13 @@ export function orderQueue({ home, mine, newPeople, questions }: Waiting): Queue
     .filter((decision) => decision.kind === "draft" || decision.kind === "proposal")
     .toSorted((a, b) => a.since.getTime() - b.since.getTime());
 
-  const decide = (some: readonly Decision[]) =>
-    some.map((decision) => ({ decision, kind: "decision" as const }));
-
   return [
-    ...decide(pick(STOPS_SOMEBODY)),
+    ...toDecisions(pick(STOPS_SOMEBODY)),
     ...waiting.map((question) => ({ kind: "question" as const, question })),
     ...newPeople.map((row) => ({ kind: "newPerson" as const, row })),
     ...listOwn(mine),
     ...(mine.nowOwns ? [{ kind: "nowOwns" as const, ...mine.nowOwns }] : []),
-    ...decide(pick(IS_ASKED)),
-    ...decide(drafts),
+    ...toDecisions(pick(IS_ASKED)),
+    ...toDecisions(drafts),
   ];
 }

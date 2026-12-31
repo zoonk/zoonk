@@ -1,8 +1,8 @@
 "use client";
 
+import { toFacePerson } from "@/components/look/to-face-person";
 import { StateMark } from "@/components/results/state-mark";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
-import { toFacePerson } from "@/components/look/to-face-person";
 import { type seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -35,7 +35,11 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
   const art = who ? (
     <PracticeArt size={`${PICTURE_SIZE}px`} who={who} />
   ) : (
-    <LessonPicture className="text-muted-foreground size-12" picture={picture} size={PICTURE_SIZE} />
+    <LessonPicture
+      className="text-muted-foreground size-12"
+      picture={picture}
+      size={PICTURE_SIZE}
+    />
   );
 
   const name = <span className="sr-only">{title}</span>;
@@ -46,7 +50,6 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
         <LearnLink
           className="focus-visible:ring-ring/50 inline-flex rounded-lg outline-none focus-visible:ring-[3px]"
           href={getTrainingPath(company, id)}
-          title={title}
         >
           {art}
           {name}
@@ -131,7 +134,7 @@ export function TeamGrid({ company, groups, people, things }: Team & { company: 
           />
         </InputGroup>
       )}
-      <div className="scrollbar-none -mx-(--page-gutter,0px) overflow-x-auto overscroll-x-contain px-(--page-gutter,0px)">
+      <div className="-mx-(--page-gutter,0px) scrollbar-none overflow-x-auto overscroll-x-contain px-(--page-gutter,0px)">
         <table className="border-collapse" style={{ minWidth: "min(100%, 44rem)" }}>
           <thead>
             <tr>

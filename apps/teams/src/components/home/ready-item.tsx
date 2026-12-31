@@ -1,8 +1,7 @@
-import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type getDayOne, isForChat } from "@/lib/home-reads";
+import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { type Ground } from "@zoonk/learn/_components/ground";
-import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getExtracted } from "next-intl/server";
 import { MainLink, drawPicture } from "./item-parts";
 import { type QueueItem } from "./queue-item";
@@ -13,10 +12,7 @@ async function findReady(company: string, { course, law, situation }: Day) {
   const getGivePath = (await isForChat(company)) ? getSendPath : getThingPath;
 
   if (course?.isReady) {
-    return {
-      path: getGivePath({ kind: "training", trainingId: course.id }),
-      title: course.title,
-    };
+    return { path: getGivePath({ kind: "training", trainingId: course.id }), title: course.title };
   }
 
   if (situation) {
@@ -53,7 +49,7 @@ export async function readReadyItem({
   const href = getCompanyPath(company, ready.path);
 
   return {
-    ...drawPicture(getSticker("open book"), { ground }),
+    ...drawPicture(null, { ground }),
     actions: (
       <MainLink href={href}>
         {t({ description: "A button. Opens who gets something.", message: "Give it to…" })}

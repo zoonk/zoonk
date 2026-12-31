@@ -1,11 +1,11 @@
 import { CompanyRootPage } from "@/components/app/company-page";
-import { TeamCards } from "@/components/home/team-cards";
+import { TeamCards } from "@/components/people/team-cards";
 import { getGroupPath } from "@/lib/lead-paths";
-import { getMyTeam } from "@/lib/home-reads";
 import { getMyPlace } from "@/lib/my-company";
+import { getGroups } from "@/lib/reads";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -20,14 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Whoever leads one team goes right to it. */
 async function Teams({ params }: Pick<Props, "params">) {
   const { address } = await getMyPlace({ params, place: "team" });
-  const { groups } = await getMyTeam(address);
+  const groups = await getGroups(address);
   const [only, ...others] = groups;
 
   if (only && others.length === 0) {
     redirect({ href: getGroupPath(address, only.id), locale: await getAppLocale() });
   }
 
-  return <TeamCards company={address} groups={groups} />;
+  return <TeamCards canAdd={false} company={address} isAll teams={groups} />;
 }
 
 export default async function TeamPage({ params }: Props) {

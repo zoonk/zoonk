@@ -49,9 +49,7 @@ async function Runs({ company }: { company: MyCompany }) {
   const ready = dayOne && (await readReadyItem({ company: address, day: dayOne, ground }));
 
   if (dayOne && !ready && entries.length === 0) {
-    return (
-      <FirstVisit company={address} lawsTitle={await getLawsTitle()} need={dayOne.need} />
-    );
+    return <FirstVisit company={address} lawsTitle={await getLawsTitle()} need={dayOne.need} />;
   }
 
   return (

@@ -1,9 +1,9 @@
+import { useDayWords } from "@/components/given/day";
 import { DayAhead, DayCount, DayThing, DaysAhead } from "@/components/look/days-ahead";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
 import { getRequirementPath } from "@/lib/required-paths";
-import { useDayWords } from "@/components/given/day";
 import { type seeDaysAhead } from "@zoonk/core/teams/results/see-days-ahead";
 import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { PersonFace } from "@zoonk/learn/_components/person-face";

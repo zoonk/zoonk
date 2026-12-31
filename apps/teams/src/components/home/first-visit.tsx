@@ -1,5 +1,5 @@
-import { DOCUMENTS_PATH } from "@/lib/training-paths";
 import { getCompanyPath } from "@/lib/company-paths";
+import { DOCUMENTS_PATH } from "@/lib/training-paths";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useExtracted } from "next-intl";

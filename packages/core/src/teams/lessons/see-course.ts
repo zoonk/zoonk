@@ -4,11 +4,13 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { loadLessonCovers } from "../../library/lessons/lesson-covers";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
-import { readLessonPictures } from "../pictures/lesson-pictures";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
+import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
 import { readCompanyWords } from "../required/company-part";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
@@ -28,6 +30,8 @@ const lessonSchema = z.object({
   isKnown: z.boolean(),
   isStarted: z.boolean(),
   isWritten: z.boolean(),
+  /** What it lets somebody do, under its name. */
+  line: z.string().nullable(),
   minutes: z.int(),
   picture: lessonIconSchema.nullable(),
   title: z.string(),
@@ -47,19 +51,20 @@ async function readPractice(
 
   const { id, title } = situation;
   const picture = (await readPictures([situation]))(situation);
+  const who = readPracticePerson(situation);
 
   if (work) {
     const isDone = work.practicedOn !== null;
 
     return isDone || needs.includes("practice")
-      ? { isDone, picture, situationId: id, title, workId: work.id }
+      ? { isDone, picture, situationId: id, title, who, workId: work.id }
       : null;
   }
 
   const company = await database.query.teamsCompanies.findFirst();
 
   return company?.chatsOn || company?.callsOn
-    ? { isDone: false, picture, situationId: id, title, workId: null }
+    ? { isDone: false, picture, situationId: id, title, who, workId: null }
     : null;
 }
 
@@ -75,7 +80,7 @@ export const seeCourse = defineOwnRead({
     doneOn: z.date().nullable(),
     dueOn: z.date().nullable(),
     excuse: excuseSchema.nullable(),
-    givenBy: z.string().nullable(),
+    givenBy: shownPersonSchema.nullable(),
     givenId: uuidSchema(),
     isRequired: z.boolean(),
     keptBy: z.string().nullable(),
@@ -88,6 +93,7 @@ export const seeCourse = defineOwnRead({
         picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
+        who: practicePersonSchema.nullable(),
         workId: uuidSchema().nullable(),
       })
       .nullable(),
@@ -124,9 +130,13 @@ export const seeCourse = defineOwnRead({
 
     const today = getDateInTimeZone({ date: now, timeZone });
 
-    const [pictureOf, lessonPictureOf] = await Promise.all([
+    const giverId = assignment?.givenById;
+    const giver = names.find((person) => person.id === giverId);
+
+    const [pictureOf, covers, lookOf] = await Promise.all([
       readPictures([training]),
-      readLessonPictures(lessons.map(({ id }) => id)),
+      loadLessonCovers({ lessonIds: lessons.map(({ id }) => id) }),
+      database.findLooks(giver ? [giver.id] : []),
     ]);
 
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
@@ -144,7 +154,7 @@ export const seeCourse = defineOwnRead({
         work && !work.doneOn
           ? await readExcuse({ organizationId, personId: actor.personId, today, work })
           : null,
-      givenBy: nameOf(assignment?.givenById),
+      givenBy: giver ? { id: giver.id, look: lookOf(giver.id), name: giver.name } : null,
       givenId: getGivenId(opened),
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
@@ -160,7 +170,8 @@ export const seeCourse = defineOwnRead({
           isStarted: Boolean(part?.lastSeenAt ?? part?.place),
           isWritten: version !== null,
           minutes,
-          picture: lessonPictureOf(id),
+          line: covers.get(id)?.line || null,
+          picture: covers.get(id)?.picture ?? null,
           title,
         }),
       ),

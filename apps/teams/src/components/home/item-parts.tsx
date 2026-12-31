@@ -3,8 +3,8 @@ import { CoverFaces, getCoverFaceSize } from "@zoonk/learn/_components/cover-fac
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { type FacePerson, FaceStack, PersonFace } from "@zoonk/learn/_components/person-face";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { PracticeArt } from "./practice-art";
 import { type QueueItem } from "./queue-item";
 

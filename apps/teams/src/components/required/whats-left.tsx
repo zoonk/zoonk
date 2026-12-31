@@ -1,8 +1,4 @@
-import { getCompanyPath } from "@/lib/company-paths";
 import { type InspectorFile } from "@zoonk/core/teams/proof/inspector";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Requirement } from "./part-words";
 
@@ -56,21 +52,4 @@ export function useMissingGroups(missing: Missing) {
     left: [...groups].flatMap(([what, people]) => (what ? [toLeft(what, people)] : [])),
     nothingYet: groups.get(null) ?? [],
   };
-}
-
-export function PrintSheets({ company, trainingId }: { company: string; trainingId: string }) {
-  const t = useExtracted();
-
-  return (
-    <LearnLink
-      className={buttonVariants({ size: "sm", variant: "outline" })}
-      href={getCompanyPath(company, `/sheets/${trainingId}`)}
-    >
-      <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-      {t({
-        description: "A button. Opens certificates to print and sign by hand.",
-        message: "Print them",
-      })}
-    </LearnLink>
-  );
 }

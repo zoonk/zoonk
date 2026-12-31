@@ -1,4 +1,4 @@
-import { asc, db, desc } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import "server-only";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
@@ -23,14 +23,12 @@ import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
-import {
-  type PracticePerson,
-  practicePersonSchema,
-  readPracticePerson,
-} from "../pictures/read-practice-person";
+import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
+import { answerSchema, readAnswersWaiting } from "./_utils/read-answers";
 import { readComingBack } from "./_utils/read-coming-back";
+import { findPracticePeople, finishedSchema, readFinished } from "./_utils/read-finished";
 import { byDayThenLength, getTheirDay } from "./_utils/their-day";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -200,129 +198,6 @@ async function readOpenWork(
     )
     .map((work) => toItem(work))
     .toSorted(byDayThenLength);
-}
-
-const answerSchema = z.object({
-  /** Their own words, which the answer is to. Null for a practice they showed, which its page has. */
-  asked: z.string().nullable(),
-  from: shownPersonSchema.nullable(),
-  id: uuidSchema(),
-  kind: z.enum(["note", "practice"]),
-  words: z.string(),
-});
-
-async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answerSchema>[]> {
-  const [notes, shown] = await Promise.all([
-    database.query.teamsNotes.findMany({
-      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
-      where: { answerSeenAt: { isNull: true }, answeredAt: { isNotNull: true } },
-    }),
-    database.query.teamsShownPractices.findMany({
-      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
-      where: { answerSeenAt: { isNull: true }, answeredAt: { isNotNull: true } },
-    }),
-  ]);
-
-  const ids = [...notes, ...shown].flatMap(({ toId }) => toId ?? []);
-
-  const [names, lookOf] = await Promise.all([
-    database.names.findMany({ where: { id: { in: ids } } }),
-    database.findLooks(ids),
-  ]);
-
-  const toAnswer = ({
-    answer,
-    id,
-    toId,
-  }: {
-    answer: string | null;
-    id: string;
-    toId: string | null;
-  }) => {
-    const person = names.find((one) => one.id === toId);
-
-    return {
-      from: person ? { id: person.id, look: lookOf(person.id), name: person.name } : null,
-      id,
-      words: answer ?? "",
-    };
-  };
-
-  return [
-    ...notes.map((note) => ({ ...toAnswer(note), asked: note.words, kind: "note" as const })),
-    ...shown.map((practice) => ({ ...toAnswer(practice), asked: null, kind: "practice" as const })),
-  ];
-}
-
-const FINISHED = 4;
-
-const finishedSchema = z.object({
-  id: uuidSchema(),
-  kind: z.enum(["situation", "training"]),
-  picture: lessonIconSchema.nullable(),
-  title: z.string(),
-  who: practicePersonSchema.nullable(),
-});
-
-/** What they finished last, each once however often they took it. */
-async function readFinished(
-  database: OwnDb,
-  open: readonly TodayItem[],
-): Promise<z.output<typeof finishedSchema>[]> {
-  const works = await database.query.teamsWorks.findMany({
-    orderBy: (row) => [desc(row.doneOn), desc(row.id)],
-    where: { doneOn: { isNotNull: true }, kind: { in: ["situation", "training"] } },
-  });
-
-  const isOpen = new Set(open.flatMap(({ situationId, trainingId }) => [situationId, trainingId]));
-
-  const about = [...new Set(works.map((work) => work.trainingId ?? work.situationId))]
-    .filter((id) => id !== null && !isOpen.has(id))
-    .slice(0, FINISHED);
-
-  const last = about.flatMap(
-    (id) => works.find(({ situationId, trainingId }) => (trainingId ?? situationId) === id) ?? [],
-  );
-
-  const [trainings, situations] = await Promise.all([
-    database.query.teamsTrainings.findMany({
-      where: { id: { in: last.flatMap(({ trainingId }) => trainingId ?? []) } },
-    }),
-    database.query.teamsSituations.findMany({
-      where: { id: { in: last.flatMap(({ situationId }) => situationId ?? []) } },
-    }),
-  ]);
-
-  const pictureOf = await readPictures([...trainings, ...situations]);
-
-  return last.flatMap(({ id, situationId, trainingId }) => {
-    const training = trainings.find((one) => one.id === trainingId);
-    const situation = situations.find((one) => one.id === situationId);
-    const title = training?.title ?? situation?.title;
-
-    return title
-      ? [
-          {
-            id,
-            kind: training ? ("training" as const) : ("situation" as const),
-            picture: pictureOf(training, situation),
-            title,
-            who: situation ? readPracticePerson(situation) : null,
-          },
-        ]
-      : [];
-  });
-}
-
-async function findPracticePeople(
-  database: OwnDb,
-  situationIds: readonly string[],
-): Promise<ReadonlyMap<string, PracticePerson | null>> {
-  const situations = await database.query.teamsSituations.findMany({
-    where: { id: { in: [...situationIds] } },
-  });
-
-  return new Map(situations.map((one) => [one.id, readPracticePerson(one)]));
 }
 
 /** Only what the company gave, and what's theirs from it. */
