@@ -35,7 +35,7 @@ function DayOff({ day, today }: { day: Date; today: Date }) {
 export async function NowOwnsRow({ params }: { params: Promise<{ company: string }> }) {
   const [t, { address, role }] = await Promise.all([
     getExtracted(),
-    getMyPlace({ params, place: "today" }),
+    getMyPlace({ params, place: "home" }),
   ]);
 
   const mine = role === "owns" ? await getToday(address) : null;

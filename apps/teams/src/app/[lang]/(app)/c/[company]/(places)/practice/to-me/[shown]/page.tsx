@@ -44,7 +44,7 @@ async function getBack({ params, searchParams }: Props) {
   if (from === "team") {
     return {
       href: getCompanyPath(company, "/team"),
-      label: t({ description: "The page of the team somebody leads.", message: "My team" }),
+      label: t({ description: "The page of the team somebody leads.", message: "Team" }),
     };
   }
 

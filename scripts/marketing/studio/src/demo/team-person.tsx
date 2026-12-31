@@ -110,7 +110,7 @@ export function PersonPage() {
         </>
       }
       at="team"
-      back={t("My team")}
+      back={t({ description: "The page of the team somebody leads.", message: "Team" })}
       person={LEO}
       subtitle={<PersonFacts company={ADDRESS} email={null} lastDay={null} {...person} />}
       title={

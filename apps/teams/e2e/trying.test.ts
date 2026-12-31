@@ -76,7 +76,7 @@ async function workElsewhere(page: Page, person: { email: string; name: string }
 
   await page.goto(`/c/${works.address}`);
 
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 }
 
 async function joinBy({

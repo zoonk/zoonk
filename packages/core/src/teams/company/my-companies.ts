@@ -21,6 +21,7 @@ export type MyCompany = {
   leads: boolean;
   logo: string | null;
   name: string;
+  personId: string;
   personName: string;
   role: "learns" | "owns" | "runs" | "writes";
 };
@@ -127,19 +128,31 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
     account: { email, image: image ?? null, name },
     companies: sorted
       .filter((person) => isIn(person))
-      .map(({ company, groups, language, look, name: personName, noticeHash, role }) => ({
-        address: company.address,
-        color: company.color,
-        hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
-        id: look.id,
-        isClosed: company.closedAt !== null,
-        language: language && isValidLocale(language) ? language : null,
-        leads: groups.length > 0,
-        logo: look.logo,
-        name: look.name,
-        personName,
-        role,
-      })),
+      .map(
+        ({
+          company,
+          groups,
+          id: personId,
+          language,
+          look,
+          name: personName,
+          noticeHash,
+          role,
+        }) => ({
+          address: company.address,
+          color: company.color,
+          hasReadNotice: noticeHash === getNoticeVersion(company.noticeLine),
+          id: look.id,
+          isClosed: company.closedAt !== null,
+          language: language && isValidLocale(language) ? language : null,
+          leads: groups.length > 0,
+          logo: look.logo,
+          name: look.name,
+          personId,
+          personName,
+          role,
+        }),
+      ),
     waiting: await Promise.all(
       sorted
         .filter((person) => !isIn(person))

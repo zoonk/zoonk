@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Certificates({ params }: Pick<Props, "params">) {
-  const { address } = await getMyPlace({ params, place: "courses" });
+  const { address } = await getMyPlace({ params, place: "home" });
   const { certificates } = await getMyCertificates(address);
   return <MyCertificates certificates={certificates} />;
 }

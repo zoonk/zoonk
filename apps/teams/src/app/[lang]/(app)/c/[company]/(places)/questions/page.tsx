@@ -43,7 +43,10 @@ export default async function QuestionsPage({ params }: Props) {
 
   return (
     <CompanyChildPage
-      back={{ label: t("Today"), path: "" }}
+      back={{
+        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
+        path: "",
+      }}
       measure="column"
       params={params}
       title={await getTitle()}
