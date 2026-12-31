@@ -108871,7 +108871,7 @@
           "title"
         ],
         "additionalProperties": false,
-        "description": "The lesson after this one: the next of its course, or the next course's first, in the page's order"
+        "description": "The lesson after this one: the next of its course, or the first of the product's next course"
       },
       "BrandList": {
         "type": "object",

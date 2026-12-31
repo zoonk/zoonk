@@ -12,7 +12,7 @@ async function company(site?: Parameters<typeof brandSiteFixture>[0]) {
 }
 
 describe(getCompanyLesson, () => {
-  it("leads through a page in its order: why before how, a series in turn, then the next product", async () => {
+  it("leads through a product in the page's order: why before how, then a series in turn", async () => {
     const { organizationId, productId } = await company();
     const other = await productFixture({ name: "Floor lamp", organizationId });
     const place = { organizationId, productId };
@@ -42,7 +42,7 @@ describe(getCompanyLesson, () => {
 
     await expect(read(series.course.slug, 2)).resolves.toMatchObject({
       lesson: { id: series.lessons[1]?.id },
-      next: { courseSlug: last.course.slug, place: 1 },
+      next: null,
     });
 
     await expect(read(last.course.slug)).resolves.toMatchObject({ next: null });

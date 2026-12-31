@@ -31,7 +31,8 @@ function findNext({
 
   const after = courses[courses.findIndex(({ id }) => id === course.id) + 1];
 
-  return after
+  // Each product has its own people, so its last lesson leads back to the page.
+  return after?.product.id === course.product.id
     ? { next: { courseSlug: after.slug, place: 1, title: after.title }, nextCover: after.cover }
     : { next: null, nextCover: null };
 }

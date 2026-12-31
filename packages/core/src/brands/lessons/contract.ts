@@ -13,7 +13,7 @@ export const nextCompanyLessonSchema = z
   .object({ courseSlug: companyCourseSchema.shape.slug, place: z.int().min(1), title: z.string() })
   .meta({
     description:
-      "The lesson after this one: the next of its course, or the next course's first, in the page's order",
+      "The lesson after this one: the next of its course, or the first of the product's next course",
     id: "NextCompanyLesson",
   });
 
