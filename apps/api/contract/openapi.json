@@ -31832,6 +31832,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -33742,7 +33752,7 @@
     "/brand-requests/{requestId}": {
       "get": {
         "deprecated": true,
-        "description": "What someone sent a company from its page, as `beyond`. Apps built from v2.16.0 call it.",
+        "description": "What someone wrote on a company's page, as `beyond`. Apps built from v2.16.0 call it.",
         "operationId": "getBrandRequest",
         "security": [
           {
@@ -33752,7 +33762,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Get a request to a company",
+        "summary": "Get what someone wrote on a company's page",
         "tags": [
           "Brands"
         ],
@@ -33764,10 +33774,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person sent a company from its page"
+              "description": "What a person wrote on a company's page"
             },
             "required": true,
-            "description": "What a person sent a company from its page"
+            "description": "What a person wrote on a company's page"
           }
         ],
         "responses": {
@@ -33827,7 +33837,7 @@
     "/brands/{brandSlug}/requests": {
       "post": {
         "deprecated": true,
-        "description": "Sends a company what someone looked for on its page and didn't find, as POST /brands/{brandSlug}/asks does, and answers `beyond` at once. Apps built from v2.16.0 call it.",
+        "description": "Answers what someone wrote on a company's page with `beyond` at once, so the app offers to learn it on Zoonk. It's theirs alone and gone in a day, and the company never gets it: only POST /brands/{brandSlug}/asks sends it something. Apps built from v2.16.0 call it.",
         "operationId": "createBrandRequest",
         "security": [
           {
@@ -33837,7 +33847,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Send a request to a company",
+        "summary": "Write on a company's page",
         "tags": [
           "Brands"
         ],
@@ -33866,7 +33876,7 @@
         },
         "responses": {
           "201": {
-            "description": "Sent",
+            "description": "What the app shows",
             "content": {
               "application/json": {
                 "schema": {
@@ -33916,7 +33926,7 @@
             }
           },
           "422": {
-            "description": "`MATERIAL_UNAVAILABLE`: files came without words, and no company gets a person's files. They're listed in `details.sourceIds`, and nothing is sent",
+            "description": "`MATERIAL_UNAVAILABLE`: files came without words. They're listed in `details.sourceIds`",
             "content": {
               "application/json": {
                 "schema": {
@@ -45330,7 +45340,7 @@
             "maxLength": 200
           },
           "words": {
-            "description": "What the person wrote. The company gets its first 300 characters",
+            "description": "What the person wrote. The company never gets it",
             "type": "string",
             "maxLength": 2000
           }
@@ -109947,7 +109957,7 @@
               "slug"
             ],
             "additionalProperties": false,
-            "description": "The company it was sent to"
+            "description": "The company whose page it was written on"
           },
           "fileLine": {
             "nullable": true,
@@ -110047,7 +110057,7 @@
           },
           "words": {
             "type": "string",
-            "description": "What the company got"
+            "description": "What the person wrote"
           }
         },
         "required": [

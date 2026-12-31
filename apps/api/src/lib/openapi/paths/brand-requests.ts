@@ -13,32 +13,32 @@ export const brandRequestPaths = {
   "/brand-requests/{requestId}": {
     get: {
       deprecated: true,
-      description: `What someone sent a company from its page, as \`beyond\`. ${STORE_APPS}`,
+      description: `What someone wrote on a company's page, as \`beyond\`. ${STORE_APPS}`,
       operationId: "getBrandRequest",
       requestParams: { path: brandRequestPathParamsSchema },
       responses: {
         "200": jsonResponse(brandRequestSchema, "The request"),
         ...authenticatedResourceErrors,
       },
-      summary: "Get a request to a company",
+      summary: "Get what someone wrote on a company's page",
     },
   },
   "/brands/{brandSlug}/requests": {
     post: {
       deprecated: true,
-      description: `Sends a company what someone looked for on its page and didn't find, as POST /brands/{brandSlug}/asks does, and answers \`beyond\` at once. ${STORE_APPS}`,
+      description: `Answers what someone wrote on a company's page with \`beyond\` at once, so the app offers to learn it on Zoonk. It's theirs alone and gone in a day, and the company never gets it: only POST /brands/{brandSlug}/asks sends it something. ${STORE_APPS}`,
       operationId: "createBrandRequest",
       requestBody: jsonBody(brandRequestInputSchema),
       requestParams: { path: brandPathParamsSchema },
       responses: {
-        "201": jsonResponse(brandRequestSchema, "Sent"),
+        "201": jsonResponse(brandRequestSchema, "What the app shows"),
         "202": jsonResponse(brandRequestSchema, "Never answered: the apps that call it know it"),
         ...authenticatedResourceErrors,
         "422": errorResponse(
-          "`MATERIAL_UNAVAILABLE`: files came without words, and no company gets a person's files. They're listed in `details.sourceIds`, and nothing is sent",
+          "`MATERIAL_UNAVAILABLE`: files came without words. They're listed in `details.sourceIds`",
         ),
       },
-      summary: "Send a request to a company",
+      summary: "Write on a company's page",
     },
   },
 };

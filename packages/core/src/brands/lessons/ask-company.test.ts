@@ -36,9 +36,8 @@ describe(askCompany, () => {
     ]);
 
     const first = foundRow((await listAsks(id))[0]);
-    const read = { askId: first.id, status: "sent" };
 
-    expect(sent).toStrictEqual([read, read, read]);
+    expect(sent).toStrictEqual(sent.map(() => ({ status: "sent" })));
 
     await sentAnHourAgo(first);
     await ask(slug, "Can I pay in euros?");
@@ -62,6 +61,28 @@ describe(askCompany, () => {
 
     await expect(listAsks(live.organization.id)).resolves.toStrictEqual([]);
     await expect(listAsks(draft.organization.id)).resolves.toStrictEqual([]);
+  });
+
+  it("takes no more new ones once a day brings more than people ask, and still counts the known", async () => {
+    const { organization } = await brandSiteFixture();
+    const { id: organizationId, slug } = organization;
+    await ask(slug, "Can I pay in euros?");
+
+    await db
+      .insert(tables.brandProblems)
+      .values(
+        Array.from({ length: 300 }, (_, index) => ({
+          fromVisitor: true,
+          identityKey: `visitor:${String(index)}`,
+          language: "en",
+          organizationId,
+          summary: String(index),
+          title: String(index),
+        })),
+      );
+
+    await expect(ask(slug, "Buy cheap watches")).resolves.toStrictEqual({ status: "full" });
+    await expect(ask(slug, "Can I pay in euros?")).resolves.toStrictEqual({ status: "sent" });
   });
 
   it("lists what visitors sent beside the tickets, the most asked first, with what answers it", async () => {

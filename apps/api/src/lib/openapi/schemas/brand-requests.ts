@@ -5,7 +5,7 @@ const MAX_LANGUAGE_LENGTH = 10;
 const MAX_REQUEST_WORDS = 2000;
 const MAX_TIME_ZONE_LENGTH = 200;
 
-/** What apps built from v2.16.0 send to a company's page. */
+/** What apps built from v2.16.0 send from a company's page. */
 export const brandRequestInputSchema = z
   .object({
     language: z
@@ -30,7 +30,7 @@ export const brandRequestInputSchema = z
       .trim()
       .max(MAX_REQUEST_WORDS)
       .optional()
-      .meta({ description: "What the person wrote. The company gets its first 300 characters" }),
+      .meta({ description: "What the person wrote. The company never gets it" }),
   })
   .meta({ id: "BrandRequestInput" });
 
@@ -52,7 +52,7 @@ export const brandRequestSchema = z
         name: z.string(),
         slug: z.string(),
       })
-      .meta({ description: "The company it was sent to" }),
+      .meta({ description: "The company whose page it was written on" }),
     fileLine: z.string().nullable().meta({ description: "Always null" }),
     files: z
       .array(z.object({ id: uuidSchema(), kind: z.enum(["document", "photo", "table"]) }))
@@ -73,7 +73,7 @@ export const brandRequestSchema = z
       )
       .meta({ description: "Always empty" }),
     status: z.literal("beyond").meta({ description: "Always `beyond`" }),
-    words: z.string().meta({ description: "What the company got" }),
+    words: z.string().meta({ description: "What the person wrote" }),
   })
   .meta({ id: "BrandRequest" });
 

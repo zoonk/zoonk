@@ -10,11 +10,12 @@ import { readBody } from "./helpers/response";
 const baseURL = process.env.E2E_BASE_URL ?? "";
 const CREATED = 201;
 
-test.describe("What an app in the stores sends a company", () => {
-  test("reaches the company once, and is answered at once as nothing it offers helps", async () => {
-    const [{ organization }, { api, userId }] = await Promise.all([
+test.describe("What someone writes on a company's page in an app from before its lessons", () => {
+  test("is theirs to learn on Zoonk, and never reaches the company or anyone else", async () => {
+    const [{ organization }, { api, userId }, other] = await Promise.all([
       brandSiteFixture(),
       createBearerLearner({ baseURL, prefix: "brand-request" }),
+      createBearerLearner({ baseURL, prefix: "brand-other" }),
     ]);
 
     const words = "Keep my shop open on sale day";
@@ -44,17 +45,15 @@ test.describe("What an app in the stores sends a company", () => {
 
     expect(read).toStrictEqual(sent);
 
-    const changed = await readBody({
-      response: await api.post(path, { data: { ...data, replacing: sent.id } }),
-      schema: brandRequestSchema,
-      status: CREATED,
-    });
+    const theirs = await other.api.get(`/v1/brand-requests/${sent.id}`);
 
-    expect(changed.id).toBe(sent.id);
+    expect(theirs.status()).toBe(404);
 
     await expect(
-      db.query.brandProblems.findFirst({ where: { id: sent.id } }),
-    ).resolves.toMatchObject({ askCount: 1, fromVisitor: true, title: words });
+      db.query.brandProblems.findFirst({
+        where: { fromVisitor: true, organizationId: organization.id },
+      }),
+    ).resolves.toBeUndefined();
 
     await expect(
       db.query.onboardingDrafts.findFirst({ where: { userId } }),
@@ -71,7 +70,7 @@ test.describe("What an app in the stores sends a company", () => {
     const path = `/v1/brands/${organization.slug}/requests`;
     const file = randomUUID();
 
-    const [onlyFile, signedOut, nowhere, theirs] = await Promise.all([
+    const [onlyFile, signedOut, nowhere, asked] = await Promise.all([
       api.post(path, { data: { language: "en", sourceIds: [file] } }),
       anonymous.post(path, { data: { language: "en", words: "Bake bread" } }),
       api.post(`/v1/brands/${randomUUID()}/requests`, {
@@ -89,14 +88,8 @@ test.describe("What an app in the stores sends a company", () => {
       error: { code: "MATERIAL_UNAVAILABLE", details: { sourceIds: [file] } },
     });
 
-    expect([signedOut, nowhere, theirs].map((response) => response.status())).toStrictEqual([
+    expect([signedOut, nowhere, asked].map((response) => response.status())).toStrictEqual([
       401, 404, 404,
     ]);
-
-    await expect(
-      db.query.brandProblems.findFirst({
-        where: { fromVisitor: true, organizationId: organization.id },
-      }),
-    ).resolves.toBeUndefined();
   });
 });

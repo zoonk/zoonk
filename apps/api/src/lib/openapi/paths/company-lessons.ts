@@ -10,6 +10,7 @@ import {
   jsonBody,
   jsonResponse,
   notFoundResponse,
+  tooManyRequestsResponse,
   validationErrorResponse,
 } from "../schemas/responses";
 import { PUBLIC_SECURITY } from "../security";
@@ -26,6 +27,7 @@ export const companyLessonPaths = {
         "204": { description: "Sent" },
         "400": validationErrorResponse,
         "404": notFoundResponse,
+        "429": tooManyRequestsResponse,
       },
       security: PUBLIC_SECURITY,
       summary: "Ask a company",
