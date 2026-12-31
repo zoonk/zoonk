@@ -11,7 +11,7 @@ import { type UsageDecision } from "../entitlements/contract";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { countLessonsToWrite } from "../library/language/chapter-lesson-order";
-import { type HeldStart } from "../sessions/next-hold-contract";
+import { type LessonOneHeld } from "../sessions/next-hold-contract";
 
 /**
  * A guest's one new lesson, while the lesson asked for next can take its place: they haven't started
@@ -114,7 +114,7 @@ export async function isLessonUnasked(input: {
 }
 
 /** What the day's AI budgets refuse, theirs or the one all guests share, reads as a day's cap. */
-function toHold({ decision, now }: { decision: UsageDecision; now: Date }): HeldStart | null {
+function toHold({ decision, now }: { decision: UsageDecision; now: Date }): LessonOneHeld | null {
   if (decision.status === "allowed") {
     return null;
   }
@@ -132,6 +132,7 @@ function toHold({ decision, now }: { decision: UsageDecision; now: Date }): Held
       resource: "lessonStart",
       tier: "guest",
     },
+    playsReady: cap?.resource !== "lessonStart",
     status: "limitReached",
   };
 }
@@ -146,7 +147,7 @@ export async function readGuestLessonAsk(
   organizationId: string | null,
   lessonId: string | null,
   written: boolean,
-): Promise<{ hold: HeldStart | null; unasked: boolean }> {
+): Promise<{ hold: LessonOneHeld | null; unasked: boolean }> {
   "use cache: private";
 
   cacheTag(getAllowanceCacheTag(userId));

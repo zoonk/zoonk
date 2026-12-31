@@ -4,7 +4,7 @@ import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
 import { readGuestLessonAsk } from "../../../lookahead/lesson-ask";
-import { type HeldStart } from "../../../sessions/next-hold-contract";
+import { type LessonOneHeld } from "../../../sessions/next-hold-contract";
 import { loadLessonHolds } from "../../../stops/_utils/next-hold";
 import { type OnboardingFirstLesson } from "../onboarding-contract";
 import { isPlanRevealOwed } from "../onboarding-steps";
@@ -23,7 +23,7 @@ export async function readLessonOneHold({
   /** Null, or without an id, while nobody knows which lesson it is. */
   firstLesson: { id: string | null; status: OnboardingFirstLesson["status"] } | null;
   goal: Parameters<typeof loadLessonHolds>[0]["goal"] & Pick<Goal, "kind" | "planRevealedAt">;
-}): Promise<HeldStart | null> {
+}): Promise<LessonOneHeld | null> {
   if (!isPlanRevealOwed(goal) || firstLesson?.status === "done") {
     return null;
   }
@@ -58,5 +58,6 @@ export async function readLessonOneHold({
     now: await getRequestInstant(),
   });
 
-  return holds.get(lessonId ?? NO_LESSON) ?? null;
+  const hold = holds.get(lessonId ?? NO_LESSON);
+  return hold ? { ...hold, playsReady: false } : null;
 }

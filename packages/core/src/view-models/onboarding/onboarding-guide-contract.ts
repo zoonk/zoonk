@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { studyNextHoldSchema } from "../../sessions/next-hold-contract";
+import { lessonOneHoldSchema } from "../../sessions/next-hold-contract";
 
 const GUIDE_STEPS = ["goal", "personalize", "lesson", "plan"] as const;
 const GUIDE_STEP_STATES = ["done", "current", "later", "todo"] as const;
@@ -27,10 +27,7 @@ export const onboardingGuideSchema = z
       }),
     lesson: z
       .object({
-        hold: studyNextHoldSchema.meta({
-          description:
-            "The cap holding lesson 1 before the learner starts it, known before the lesson is. For a guest it also covers a lesson nobody has written that they can't have written: their one new lesson is used (`limit` 1), or the day's AI budget for guests is spent (`period` `day`). Null once it's theirs to start and once the plan was shown",
-        }),
+        hold: lessonOneHoldSchema,
         preparationMinutes: z
           .int()
           .positive()

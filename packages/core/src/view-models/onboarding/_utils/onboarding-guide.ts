@@ -1,7 +1,7 @@
 import { type Goal, type GoalKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ExamChoiceView } from "../../../exams/choices/exam-choice-contract";
-import { type HeldStart } from "../../../sessions/next-hold-contract";
+import { type LessonOneHeld } from "../../../sessions/next-hold-contract";
 import { guideQuestionGroup } from "../guide-questions";
 import { type OnboardingStep, type OnboardingView } from "../onboarding-contract";
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
@@ -114,7 +114,7 @@ export function readGuide({
   earlierGoals: number;
   firstLesson: OnboardingView["firstLesson"];
   goal: Pick<Goal, "details" | "examBlueprintId" | "kind" | "planRevealedAt" | "questionsLaterAt">;
-  hold: HeldStart | null;
+  hold: LessonOneHeld | null;
   /** The country the learner chose when asked, an exam's required question. */
   pickedCountry: { name: string } | null;
   plannedSteps: readonly OnboardingStep[];

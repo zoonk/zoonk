@@ -57,13 +57,19 @@ describe("a guest's lesson 1", () => {
   });
 
   it.each([
-    ["they started five lessons", (userId: string) => usageRecordsFixture({ count: 5, userId })],
+    [
+      "they started five lessons, so none is left to play",
+      false,
+      (userId: string) => usageRecordsFixture({ count: 5, userId }),
+    ],
     [
       "their one new lesson was another",
+      true,
       (userId: string) => usageRecordsFixture({ count: 1, generated: true, userId }),
     ],
     [
       "all guests spent the day's budget",
+      true,
       () =>
         db
           .insert(tables.guestSpendDays)
@@ -72,7 +78,7 @@ describe("a guest's lesson 1", () => {
             spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
           }),
     ],
-  ])("is held instead of being called written when %s", async (_, useUp) => {
+  ])("is held instead of being called written when %s", async (_, playsReady, useUp) => {
     const { goal, guest, lesson } = await waitingGoalFixture();
     await useUp(guest.id);
 
@@ -81,7 +87,7 @@ describe("a guest's lesson 1", () => {
     ).resolves.toMatchObject({ status: "refused" });
 
     await expect(readLessonOne(goal.id)).resolves.toMatchObject({
-      hold: GUEST_HOLD,
+      hold: { ...GUEST_HOLD, playsReady },
       preparationMinutes: null,
       status: "stopped",
     });
