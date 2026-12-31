@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { type SkillLessonOrders } from "../path/topic-lessons";
 
-/** The lessons of each skill whose courses hold more than plans ask for, the ones it needs most first. */
+/** The lessons of each skill that plans take only some of at a time, the ones it needs most first. */
 export async function loadSkillLessonOrders(
   skillIds: readonly string[],
   client: TransactionClient = db,

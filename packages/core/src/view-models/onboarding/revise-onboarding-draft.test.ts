@@ -204,6 +204,24 @@ describe(reviseOnboardingDraft, () => {
     expect(removed.goals[0]?.draft.details).not.toHaveProperty("targetScore");
   });
 
+  it("lets go of the exam found for one job when the learner corrects it to another", async () => {
+    const { draft, exam } = await setup();
+
+    const edit = async (field: "targetPosition" | "targetScore") =>
+      readCard(
+        await reviseOnboardingDraft({
+          draftId: draft.id,
+          edit: { field, goal: 0, value: "Técnico" },
+        }),
+      ).goals[0]?.draft;
+
+    await expect(edit("targetScore")).resolves.toMatchObject({
+      examBlueprintId: exam.blueprint.id,
+    });
+
+    await expect(edit("targetPosition")).resolves.not.toHaveProperty("examBlueprintId");
+  });
+
   it("refuses a deadline past what a plan reaches before the card is saved", async () => {
     const { draft } = await setup();
     const value = `${new Date().getUTCFullYear() + 11}-01-01`;

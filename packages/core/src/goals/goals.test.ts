@@ -307,7 +307,7 @@ describe(listCurrentUserGoalPaths, () => {
     const user = await signInLearner();
     const [goal, skill] = await Promise.all([goalFixture({ userId: user.id }), skillFixture()]);
 
-    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:2:fixture" });
+    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:3:fixture" });
 
     await Promise.all(
       [

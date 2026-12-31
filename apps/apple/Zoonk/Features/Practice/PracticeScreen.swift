@@ -51,6 +51,13 @@ struct PracticePlaces: View {
         }
       }
     }
+    if practice.exam == true {
+      PageLink(route: .exam()) {
+        ListRow(Text(AppTab.exam.title)) {
+          RowSymbol(AppTab.exam.systemImage)
+        }
+      }
+    }
     if let calls = practice.calls {
       PageLink(route: .speaking) {
         SpeakingPracticeRow(count: calls.value1.count)

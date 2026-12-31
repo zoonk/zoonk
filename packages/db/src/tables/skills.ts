@@ -60,8 +60,8 @@ export const skills = pgTable(
     language: varchar({ length: 10 }).notNull(),
     /**
      * Its lessons, the ones it needs most first, ordered once its courses hold more of them than a
-     * plan asks for: a plan takes its lessons from the top. Empty until then, and a lesson added
-     * since is in none of it.
+     * plan asks for, or an exam's path is about to open it: both take its lessons from the top.
+     * Empty until then, and a lesson added since is in none of it.
      */
     lessonOrder: uuid("lesson_order").array().notNull().default([]),
     /** The set of lessons a run last ordered or gave up on, so no other run pays for it again. */

@@ -9,10 +9,14 @@ import { type PastTopicFrequency } from "./blueprint-past-contract";
 import { listUnratedSubjects, needsTopicFrequency } from "./topic-frequency";
 import { requireExamWording } from "./words/exam-publication";
 
+type LookupSubject = { name: string; topics: string[] };
+
 export type TopicFrequencyLookup = {
   board: string | null;
+  /** Those of `subjects` that `board`'s other exams don't rank yet either. */
+  boardSubjects: LookupSubject[];
   exam: string;
-  subjects: { name: string; topics: string[] }[];
+  subjects: LookupSubject[];
 };
 
 /** Internal workflow bridge: the blueprint must come from the research run that linked it. */
@@ -34,14 +38,26 @@ export async function findTopicFrequencyLookup({
     return null;
   }
 
+  const listSubjects = (board: boolean): LookupSubject[] =>
+    listUnratedSubjects({ board, structure, topicFrequency }).map(({ name, topics }) => ({
+      name,
+      topics,
+    }));
+
   return {
     board: blueprint.board,
+    boardSubjects: blueprint.board ? listSubjects(true) : [],
     exam: formatExamName(blueprint),
-    subjects: listUnratedSubjects({ structure, topicFrequency }).map((subject) => ({
-      name: subject.name,
-      topics: subject.topics,
-    })),
+    subjects: listSubjects(false),
   };
+}
+
+/** A subject keeps its own papers' ranking beside its board's, since each rates some of its topics. */
+function toSubjectKey({
+  name,
+  scope,
+}: Pick<PastTopicFrequency["subjects"][number], "name" | "scope">) {
+  return `${scope ?? "exam"}:${name}`;
 }
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
@@ -65,13 +81,13 @@ export async function recordTopicFrequency({
     });
 
     const earlier = examStructureSchema.safeParse(blueprint?.structure).data?.pastTopicFrequency;
-    const found = new Set(subjects.map((subject) => subject.name));
+    const found = new Set(subjects.map((subject) => toSubjectKey(subject)));
     const now = new Date();
 
     const pastTopicFrequency: PastTopicFrequency = {
       checkedAt: complete ? now.toISOString() : null,
       subjects: [
-        ...(earlier?.subjects ?? []).filter((subject) => !found.has(subject.name)),
+        ...(earlier?.subjects ?? []).filter((subject) => !found.has(toSubjectKey(subject))),
         ...subjects,
       ],
     };

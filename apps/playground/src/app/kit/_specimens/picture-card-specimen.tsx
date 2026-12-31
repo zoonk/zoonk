@@ -67,6 +67,7 @@ function States() {
       <PictureCard open={OPEN} picture={getSticker("speech bubble")} title="Ready" />
       <PictureCard open={OPEN} picture={getSticker("clock")} state="waiting" title="Not ready" />
       <PictureCard picture={getSticker("crate")} state="making" title="Being made" />
+      <PictureCard open={OPEN} picture={getSticker("clock")} state="known" title="Already known" />
       <PictureCard open={OPEN} picture={getSticker("receipt")} state="done" title="Done">
         October 3
       </PictureCard>

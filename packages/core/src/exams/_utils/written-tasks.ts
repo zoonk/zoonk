@@ -1,7 +1,8 @@
 import { normalizeString } from "@zoonk/utils/string";
+import { isWrittenTestName } from "@zoonk/utils/written-test-name";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSectionName, listWrittenTasks } from "../../library/exams/written-tasks";
-import { isWrittenSubject } from "../mocks/written-subject";
+import { isWrittenSubject, namesObjectiveSitting } from "../mocks/written-subject";
 import { namesMatch } from "./name-match";
 
 function subjectNamesSection(
@@ -78,6 +79,43 @@ function listUnlistedTests({
 }
 
 /**
+ * The subjects a written test belongs to: the one with its own name, which tells apart two written
+ * on one paper, and else those its paper names, by their name or their part's. When questions share
+ * the paper (ENEM's first day), or it names none, it's the one that says it's a written test.
+ */
+function listTestSubjects({
+  isOnly,
+  paper,
+  section,
+  structure,
+}: {
+  isOnly: boolean;
+  paper: string;
+  section: string;
+  structure: ExamStructure;
+}): Subject[] {
+  const own = structure.subjects.filter(
+    ({ name }) => normalizeString(name) === normalizeString(section),
+  );
+
+  if (own.length > 0) {
+    return own;
+  }
+
+  const named = structure.subjects.filter((subject) => subjectNamesSection(subject, paper));
+
+  if (named.length > 0 && !namesObjectiveSitting({ part: paper, structure })) {
+    return named;
+  }
+
+  const tests = (named.length === 0 && isOnly ? structure.subjects : named).filter(
+    ({ name }) => namesMatch(name, paper) || isWrittenTestName(name),
+  );
+
+  return tests.length > 0 ? tests : named;
+}
+
+/**
  * The written sections that are the subject's own test: named by it or by its own part. A task's
  * `subjects` are what it asks about, so they don't make a section theirs.
  */
@@ -96,16 +134,50 @@ export function getWrittenSections({
   const isOnly = new Set(tasks.map(({ section }) => section)).size === 1;
 
   const sections = tasks
-    .filter(({ paper, provisional, section }) =>
-      provisional && isOnly
-        ? listUnlistedTests({ names: [paper, section, ...essayPapers], structure }).some(
-            ({ name }) => name === subject.name,
-          )
-        : subjectNamesSection(subject, paper),
-    )
+    .filter(({ paper, provisional, section }) => {
+      const owners =
+        provisional && isOnly
+          ? listUnlistedTests({ names: [paper, section, ...essayPapers], structure })
+          : listTestSubjects({ isOnly, paper, section, structure });
+
+      return owners.some(({ name }) => name === subject.name);
+    })
     .map(({ section }) => section);
 
   return [...new Set(sections)];
+}
+
+/** What the plan calls a written test: its subject's name, or its paper's when several share it. */
+export function getWrittenTestName({
+  section,
+  structure,
+}: {
+  section: string;
+  structure: ExamStructure;
+}): string {
+  const [subject, ...others] = structure.subjects.filter((each) =>
+    getWrittenSections({ structure, subject: each }).includes(section),
+  );
+
+  return subject && others.length === 0 ? (subject.shortName ?? subject.name) : section;
+}
+
+/**
+ * A plan can name its written test in words its notice doesn't use. When it's the only test without a
+ * paper and one paper has no test, that paper is its own.
+ */
+export function findLastPaper({
+  papers,
+  taken,
+  unpaired,
+}: {
+  papers: readonly string[];
+  taken: readonly string[];
+  /** How many tests have no paper. */
+  unpaired: number;
+}): string | null {
+  const left = papers.filter((paper) => !taken.includes(paper));
+  return unpaired === 1 && left.length === 1 ? (left[0] ?? null) : null;
 }
 
 export function getWrittenTasks({

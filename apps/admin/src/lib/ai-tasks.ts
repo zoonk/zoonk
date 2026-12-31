@@ -56,6 +56,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "explain-wrong-answer": "Explains why an answer is wrong",
   "extract-exam-blueprint": "Reads an exam's notice into its subjects and rules",
   "extract-question-formats": "Lists an exam's question formats from its documents",
+  "find-board-topic-frequency": "Looks up how often an exam's board asks each topic elsewhere",
   "find-changed-lessons": "Finds the lessons a changed company page makes wrong",
   "find-choice-options": "Looks up how many options an exam's questions have",
   "find-course-weights": "Looks up how a course weighs each part of an exam",

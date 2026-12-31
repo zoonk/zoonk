@@ -20,11 +20,8 @@ import {
 } from "../../exams/choices/_test-utils/choice-blueprint";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { blueprintStructure } from "./_test-utils/exam-structure";
-import {
-  countActiveSourceGoals,
-  linkGoalToExamBlueprint,
-  toResearchPlanInput,
-} from "./exam-learners";
+import { countActiveSourceGoals, linkGoalToExamBlueprint } from "./exam-learners";
+import { toResearchPlanInput } from "./research-goal";
 import { MissingExamWordsError, listExamWords } from "./words/exam-words";
 import { toExamText } from "./words/learner-exam";
 

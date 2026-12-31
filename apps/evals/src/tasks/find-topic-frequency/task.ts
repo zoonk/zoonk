@@ -35,7 +35,10 @@ function findContradictions({
   });
 }
 
-const scoreTopicFrequency: TaskScorer<FindTopicFrequencyExpected> = ({ output, testCase }) => {
+export const scoreTopicFrequency: TaskScorer<FindTopicFrequencyExpected> = ({
+  output,
+  testCase,
+}) => {
   const found = JSON.parse(output) as TopicFrequencyFinding;
   const expected = testCase.expected;
 
