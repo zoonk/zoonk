@@ -36,8 +36,8 @@ type StatsCalendarColor = keyof typeof COLOR_CLASSES;
 export type StatsCalendarDay = {
   date: Date;
   detail: ChartPointDetail;
-  /** The color's opacity in percent, or none on a day without a value. */
-  shade: number | null;
+  /** The color's opacity, or none on a day without a value. */
+  shade: string | null;
 };
 
 export type StatsCalendarLegend = {
@@ -45,16 +45,16 @@ export type StatsCalendarLegend = {
   high: string;
   low: string;
   /** From the lightest to the darkest. */
-  shades: readonly number[];
+  shades: readonly string[];
   title: string;
 };
 
-function shadeProps(color: StatsCalendarColor, shade: number | null) {
+function shadeProps(color: StatsCalendarColor, shade: string | null) {
   if (shade === null) {
     return { className: "bg-surface-3" };
   }
 
-  const style: CSSPropertiesWithVariables = { "--shade": `${shade}%` };
+  const style: CSSPropertiesWithVariables = { "--shade": shade };
 
   return { className: COLOR_CLASSES[color], style };
 }

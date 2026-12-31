@@ -6,9 +6,9 @@ import { getProgressDayFormatter } from "../_components/progress-insight-date-la
 import { type StatsCalendarDay } from "../_components/stats-calendar";
 import { getActivityCalendarIntensity } from "./_utils/activity-calendar-intensity";
 
-const STUDIED_SHADES = [25, 45, 70, 100];
+const STUDIED_SHADES = ["25%", "45%", "70%", "100%"];
 
-function getActivityShades(days: LearningActivityDay[]): (number | null)[] {
+function getActivityShades(days: LearningActivityDay[]): (string | null)[] {
   const maximumTimeSpentSeconds = Math.max(0, ...days.map((day) => day.timeSpentSeconds));
 
   return days.map((day) => {
