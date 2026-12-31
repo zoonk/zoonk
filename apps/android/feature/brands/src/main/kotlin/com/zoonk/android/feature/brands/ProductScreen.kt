@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -76,7 +77,7 @@ private fun ProductPage(
                 .toString()
         }
     val jobs = openJobs(brand.slug, company.value?.hasJobs == true, app)
-    val finder = rememberCourseFinder(product.companyCourses, product.courses)
+    val taught = remember(product) { product.companyCourses.map(PageEntry::Lesson) + product.courses.map(PageEntry::Course) }
     val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
     val look = CardLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
     val people = rememberPeople(PeopleList.Product(brand.slug, product.slug), isShown = tab == ProductTab.People, app)
@@ -94,7 +95,7 @@ private fun ProductPage(
     ) { width ->
         when (tab) {
             ProductTab.Lessons -> {
-                companyLessons(finder, look, width, nothingYet = { noLessons() })
+                productLessons(taught, look, width) { noLessons() }
             }
 
             ProductTab.Updates -> {

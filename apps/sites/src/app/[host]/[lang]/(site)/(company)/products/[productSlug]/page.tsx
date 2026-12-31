@@ -1,7 +1,7 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite } from "@/lib/site";
 import { getSiteProduct } from "@zoonk/core/brands/sites/site-content";
-import { CompanyLessons } from "@zoonk/learner-web/company/company-lessons";
+import { ProductLessons } from "@zoonk/learner-web/company/lesson-list";
 import { UpdateRows } from "@zoonk/learner-web/company/update-rows";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { ProductHeader } from "@zoonk/learner-web/profile/product-header";
@@ -48,15 +48,11 @@ async function Product({ params }: Pick<Props, "params">) {
     <CompanyPageMain className="gap-8 pt-3 lg:pt-6">
       <ProductHeader product={product} />
       {product.companyCourses.length > 0 && (
-        <CompanyLessons
+        <ProductLessons
           color={site.color}
-          company={null}
           courses={product.courses}
           home=""
           lessons={product.companyCourses}
-          products={[]}
-          topics={[]}
-          website={null}
         />
       )}
       {product.updates.length > 0 && (

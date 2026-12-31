@@ -19,7 +19,7 @@ import { CourseTopics } from "./course-topics";
 import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
 import { FinderField } from "./finder-field";
 import { LessonCard } from "./lesson-card";
-import { ProductPart } from "./product-part";
+import { LessonList } from "./lesson-list";
 import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
@@ -76,59 +76,6 @@ function useOpenTopic(topics: readonly { id: string; slug: string }[]): string |
   const open = topics.find(({ slug }) => [slug, encodeURIComponent(slug)].includes(topic ?? ""));
 
   return open?.id ?? null;
-}
-
-function ZoonkCourses({
-  color,
-  courses,
-  home,
-  isAlone,
-}: Pick<Page, "color" | "courses" | "home"> & { isAlone: boolean }) {
-  const t = useExtracted();
-
-  return (
-    <section className="flex flex-col gap-4 lg:gap-5">
-      {!isAlone && (
-        <h2 className="text-section">
-          {t({
-            description:
-              "On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.",
-            message: "Courses by Zoonk",
-          })}
-        </h2>
-      )}
-      <CardGrid cards={courses}>
-        {(course) => <CourseCard color={color} course={course} home={home} />}
-      </CardGrid>
-    </section>
-  );
-}
-
-function Everything({ color, company, courses, home, lessons }: Page) {
-  const parts = [...Map.groupBy(lessons, ({ product }) => product.id).values()];
-
-  /** The page's own name is over all of it already. */
-  const toName = (part: readonly CompanyCourse[]) => {
-    const name = part[0]?.product.name ?? null;
-    return parts.length === 1 || (part === parts[0] && name === company?.name) ? null : name;
-  };
-
-  return (
-    <>
-      {parts.map((part, index) => (
-        <ProductPart
-          home={home}
-          isFirst={index === 0}
-          key={part[0]?.product.id}
-          lessons={part}
-          name={toName(part)}
-        />
-      ))}
-      {courses.length > 0 && (
-        <ZoonkCourses color={color} courses={courses} home={home} isAlone={lessons.length === 0} />
-      )}
-    </>
-  );
 }
 
 function NothingYet({ home, products, website }: Page) {
@@ -246,7 +193,7 @@ export function CompanyLessons(page: Page) {
         )}
         {found.length === 0 && (
           <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
-            {entries.length > 0 ? <Everything {...page} /> : <NothingYet {...page} />}
+            {entries.length > 0 ? <LessonList {...page} /> : <NothingYet {...page} />}
           </div>
         )}
       </div>

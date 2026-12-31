@@ -957,12 +957,6 @@ msgctxt "BO17zl"
 msgid "More from {company}"
 msgstr "More from {company}"
 
-#. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
-#: src/company/company-lessons.tsx
-msgctxt "DedT4t"
-msgid "Courses by Zoonk"
-msgstr "Courses by Zoonk"
-
 #. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
 #: src/company/company-lessons.tsx
 msgctxt "_VXN2t"
@@ -1148,6 +1142,12 @@ msgstr "Finished"
 msgctxt "CFgeHP"
 msgid "{count} min"
 msgstr "{count} min"
+
+#. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
+#: src/company/lesson-list.tsx
+msgctxt "DedT4t"
+msgid "Courses by Zoonk"
+msgstr "Courses by Zoonk"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx

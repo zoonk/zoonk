@@ -1,5 +1,3 @@
-"use client";
-
 import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

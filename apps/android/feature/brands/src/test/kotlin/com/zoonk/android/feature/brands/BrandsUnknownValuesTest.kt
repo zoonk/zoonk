@@ -65,9 +65,8 @@ class BrandsUnknownValuesTest {
 
     private fun shownLessons(lesson: CompanyCourse) =
         shown.of {
-            val finder = rememberCourseFinder(listOf(lesson), courses = emptyList())
             LazyVerticalGrid(GridCells.Fixed(1)) {
-                companyLessons(finder, CardLook(color = null, finished = emptySet(), onOpen = {}), 400.dp, nothingYet = {})
+                productLessons(listOf(PageEntry.Lesson(lesson)), CardLook(color = null, finished = emptySet(), onOpen = {}), 400.dp) {}
             }
         }
 }

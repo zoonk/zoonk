@@ -33,8 +33,8 @@ internal fun LazyGridScope.companyLessons(
     look: CardLook,
     width: Dp,
     nothingYet: LazyGridScope.() -> Unit,
-    pageName: String? = null,
-    notFound: (@Composable () -> Unit)? = null,
+    pageName: String?,
+    notFound: @Composable () -> Unit,
 ) {
     if (finder.isLong) wide(key = "finder") { Box(Modifier.padding(top = 20.dp)) { CourseFinderBar(finder, width) } }
     val found = finder.found
@@ -54,6 +54,13 @@ internal fun LazyGridScope.companyLessons(
         }
     }
 }
+
+internal fun LazyGridScope.productLessons(
+    entries: List<PageEntry>,
+    look: CardLook,
+    width: Dp,
+    nothingYet: LazyGridScope.() -> Unit,
+) = if (entries.isEmpty()) nothingYet() else everything(entries, pageName = null, look, width)
 
 private fun LazyGridScope.found(
     entries: List<PageEntry>,
@@ -156,7 +163,7 @@ private val AFTER_LEAD = 24.dp
 private val LEAD_BESIDE = 840.dp
 
 @Composable
-private fun NothingFound(action: (@Composable () -> Unit)?) =
+private fun NothingFound(action: @Composable () -> Unit) =
     Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
             stringResource(R.string.brands_lesson_not_found),
@@ -164,7 +171,7 @@ private fun NothingFound(action: (@Composable () -> Unit)?) =
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        action?.invoke()
+        action()
     }
 
 internal fun LazyGridScope.noLessons() =

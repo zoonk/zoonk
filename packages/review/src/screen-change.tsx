@@ -3,7 +3,6 @@ import {
   type ReviewLine,
   type ScreenPicture,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
-import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -14,6 +13,7 @@ import { OptionPictures } from "./option-pictures";
 import { ReadAloud } from "./read-aloud";
 import { type ReviewWords } from "./review-words";
 import { ReviewedPicture } from "./reviewed-picture";
+import { ScreenChart } from "./screen-chart";
 
 type Screen = Extract<ReviewItem, { kind: "screen" }>;
 
@@ -196,7 +196,7 @@ function FigureSide({
     <div className="flex flex-col gap-1.5">
       {note && <p className="text-muted-foreground text-xs">{note}</p>}
       <div className="review-figure">
-        <LessonVisual isPlain={isPage} visual={chart} />
+        {chart && <ScreenChart chart={chart} isPlain={isPage} />}
         {compare && <WaysCompared compare={compare} />}
       </div>
     </div>

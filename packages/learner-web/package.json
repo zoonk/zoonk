@@ -51,6 +51,7 @@
     "./company/job-sections": "./src/company/job-sections.tsx",
     "./company/lesson-href": "./src/company/lesson-href.ts",
     "./company/lesson-json-ld": "./src/company/lesson-json-ld.ts",
+    "./company/lesson-list": "./src/company/lesson-list.tsx",
     "./company/lesson-words": "./src/company/lesson-words.ts",
     "./company/lessons-back": "./src/company/lessons-back.tsx",
     "./company/product-rows": "./src/company/product-rows.tsx",
