@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getSectionName } from "../../library/exams/written-tasks";
+import { getSectionName, listWrittenTasks } from "../../library/exams/written-tasks";
 import { namesMatch } from "./name-match";
 
 function subjectNamesSection(
@@ -47,6 +47,30 @@ export function getWrittenTaskOptions(structure: ExamStructure) {
 }
 
 /**
+ * The essay a notice describes with no paper of its own, when it names the subject as where it's
+ * sat. A paper it shares with other subjects names them all, so there only the subject's own name counts.
+ */
+function getEssaySections({
+  structure,
+  subject,
+}: {
+  structure: ExamStructure;
+  subject: ExamStructure["subjects"][number];
+}): string[] {
+  const papers = structure.mock?.sections ?? [];
+
+  const isNamed = structure.formats
+    .flatMap(({ kind, sections }) => (kind === "essay" ? (sections ?? []) : []))
+    .some((section) =>
+      papers.some(({ name }) => namesMatch(name, section))
+        ? namesMatch(section, subject.name)
+        : subjectNamesSection(subject, section),
+    );
+
+  return isNamed ? listWrittenTasks({ structure }).map(({ section }) => section) : [];
+}
+
+/**
  * The written sections that are the subject's own test: named by it or by its own part. A task's
  * `subjects` are what it asks about, so they don't make a section theirs.
  */
@@ -57,10 +81,15 @@ export function getWrittenSections({
   structure: ExamStructure;
   subject: ExamStructure["subjects"][number];
 }): string[] {
-  const sections = (structure.mock?.sections ?? [])
-    .filter((section) => section.kind === "written" && (section.tasks ?? []).length > 0)
-    .filter((section) => subjectNamesSection(subject, section.name))
-    .map((section) => getSectionName(section));
+  const written = (structure.mock?.sections ?? []).filter((section) => section.kind === "written");
+
+  const sections =
+    written.length === 0
+      ? getEssaySections({ structure, subject })
+      : written
+          .filter((section) => (section.tasks ?? []).length > 0)
+          .filter((section) => subjectNamesSection(subject, section.name))
+          .map((section) => getSectionName(section));
 
   return [...new Set(sections)];
 }
