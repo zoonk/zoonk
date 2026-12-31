@@ -24,7 +24,6 @@ function listRuns(last: Run | null): Run[] {
   return runs.toReversed();
 }
 
-/** Each run with its entries. What both lists keep reads as `after` writes it. */
 function readRuns(last: Run | null, { after, before }: Lists): ListRun[] {
   const at = { after: 0, before: 0 };
 
@@ -64,7 +63,6 @@ export function compareLists({
   // Past the end of a list, the diagonals beyond it lead nowhere.
   const open = { from: Number.NEGATIVE_INFINITY, to: Number.POSITIVE_INFINITY };
 
-  /** The better of the two paths one edit away, where a tie removes before it adds. */
   function reach(diagonal: number): Path | null {
     const toRemove = paths[placeOf(diagonal - 1)];
     const toAdd = paths[placeOf(diagonal + 1)];
@@ -78,7 +76,6 @@ export function compareLists({
     return canRemove ? step(toRemove, "removed") : null;
   }
 
-  /** Reads on for as long as both lists say the same. */
   function keepReading({ last, read }: Path, diagonal: number): Path {
     const isKept = (index: number) => {
       const was = before[index];
